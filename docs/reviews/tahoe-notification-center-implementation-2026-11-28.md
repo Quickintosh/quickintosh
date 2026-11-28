@@ -96,3 +96,28 @@ cases with the native no-animation rule enabled. The center harness distinguishe
 persistent group controls from hover-only card controls and asserts that the
 expanded group clear button exists. These tests do not establish exact macOS
 animation equivalence or prove the absence of all stutter on the user's GPU.
+
+## Follow-up: control geometry and closed-notification ghosts
+
+Small clear controls now use a dedicated `NotifControl` (24x24, zero padding and
+insets, circular background and centered text). Generic text-button horizontal
+padding consumed the old banner clear control's entire width. Banner header
+spacing and fixed layout bounds keep the receipt time separate from the clear
+button. The details glyph is centered in a fixed 24px container; Show Less has
+padding appropriate to its 24px height. Inactive collapsed/expanded group bodies
+cannot accept input during their crossfade. Other shell button styles are unchanged.
+
+Notification lifecycle connections now belong to `pushPopup`, including sources
+that insert notifications without the server handler. A server `closed` signal
+removes its popup immediately before the QObject is destroyed. Previously this
+requested an animation while the model still held a dying notification, which
+could leave an empty glass delegate. Normal timeout/user dismissal still uses
+the visual departure animation and retains history as before.
+
+The delivery test checks synchronous removal from both models on `closed`.
+The private motion harness checks time/button non-overlap, 24x24 circular control
+bounds with full-size content areas, all five motion cases, and close-then-destroy
+cleanup. `controls.png` explicitly reveals controls in the test fixture for
+visual inspection; it is not evidence of physical-pointer hover automation.
+Artifacts: `notification-controls-fixed-motion-20261128` and
+`notification-controls-fixed-center-20261128` under the local review directory.

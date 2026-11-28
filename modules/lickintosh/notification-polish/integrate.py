@@ -161,7 +161,7 @@ s=s.replace('onClicked: NotifService.dismissGroup(root.items)','onClicked: root.
 write(p,s)
 
 # Final Tahoe components retain the original history/widget and live-glass owners.
-for name in ('NotifItem.qml','NotifStack.qml','NotifCenter.qml'):
+for name in ('NotifItem.qml','NotifStack.qml','NotifCenter.qml','NotifControl.qml'):
     write(base+name,(here/name).read_text())
 p=base+'NotifService.qml'
 s=(r/p).read_text().replace('    function pushPopup(notification) {',"    property var receiptTimes:new WeakMap()\n    function receivedTime(notification){if(!notification)return Date.now();if(!receiptTimes.has(notification))receiptTimes.set(notification,Date.now());return receiptTimes.get(notification)}\n    function pushPopup(notification) {\n        root.receiptTimes.set(notification,Date.now())",1)
@@ -169,3 +169,15 @@ s=s.replace('const present=(!root.dndEnabled',"const present=Number(rule.mutedUn
 s=s.replace('if(!root.dndEnabled)NotificationAudio.play(false,notification,rule)', 'if(!root.dndEnabled && Number(rule.mutedUntil || 0)<=Date.now())NotificationAudio.play(false,notification,rule)',1)
 s=s.replace('        imageSupported: true','        imageSupported: true\n        inlineReplySupported: true',1)
 write(p,s)
+
+# Lifecycle ownership belongs to insertion, including non-server notification sources.
+p=base+'NotifService.qml';s=(r/p).read_text()
+s=s.replace("            notification.closed.connect(function() {\n                root.removeFromCenter(notification)\n                root.removePopup(notification)\n            })",'',1)
+s=s.replace('    function pushPopup(notification) {','''    function pushPopup(notification) {
+        if(notification.closed)notification.closed.connect(function(){
+            root.removeFromCenter(notification)
+            root.removePopup(notification,true)
+        })''',1)
+write(p,s)
+
+p=base+'qmldir';s=(r/p).read_text();write(p,s+'\nNotifControl NotifControl.qml\n')

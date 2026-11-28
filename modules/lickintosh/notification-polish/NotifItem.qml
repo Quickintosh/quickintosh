@@ -72,12 +72,11 @@ spacing:8
     }
     Text{Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
    }
-   ToolButton{objectName:'notification-details-control';visible:!root.isStack;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
+   ToolButton{objectName:'notification-details-control';visible:!root.isStack;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;padding:0;leftInset:0;rightInset:0;topInset:0;bottomInset:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
     background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}
-    contentItem:CFVI{icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}
+    contentItem:Item{CFVI{anchors.centerIn:parent;icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}}
    }
-   ToolButton{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;text:'×';font.pixelSize:14;Accessible.name:I18n.tr('Clear');onClicked:root.dismissAnimated();background:Rectangle{radius:10;color:parent.hovered ? '#40ffffff':'#20ffffff'}
-contentItem:Text{text:parent.text;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:Theme.textSecondary;font.pixelSize:14}}
+   NotifControl{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.dismissAnimated()}
   }
   Flow{objectName:'notification-actions';Layout.fillWidth:true;spacing:6;visible:!root.replying && root.controlsVisible && (root.actions.length>0 || root.canReply)
    TahoeButton{objectName:'notification-reply-control';visible:root.canReply;text:I18n.tr('Reply');onClicked:(root.isStack || root.managedReply) ? root.replyRequested(root.notification):root.beginReply()}

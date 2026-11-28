@@ -47,6 +47,7 @@ Scope{
       property real progress:0
       property bool leaving:false
       property bool dismissAfter:false
+      onNotifObjChanged:if(!notifObj)Qt.callLater(()=>NotifService.removePopup(null,true))
       readonly property string app:String(notifObj?.appName || '')
       readonly property string summary:SettingsPreferences.canPreview() ? String(notifObj?.summary || ''):I18n.tr('Notification')
       readonly property string body:SettingsPreferences.canPreview() ? String(notifObj?.body || '').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''):''
@@ -72,10 +73,10 @@ Scope{
          NotifIcon{id:appIcon;anchors.fill:parent;icon:wrap.notifObj?.appIcon || '';appName:wrap.app;size:38;visible:!!resolvedSource}
         }
         ColumnLayout{Layout.fillWidth:true;spacing:5
-         RowLayout{Layout.fillWidth:true
+         RowLayout{Layout.fillWidth:true;spacing:8
           Text{Layout.fillWidth:true;text:wrap.app;color:Theme.textSecondary;font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
-          Text{text:I18n.tr('Now');color:Theme.textSecondary;font.pixelSize:10}
-          TahoeButton{implicitWidth:24;implicitHeight:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
+          Text{objectName:'notification-banner-time';Layout.alignment:Qt.AlignVCenter;text:I18n.tr('Now');color:Theme.textSecondary;font.pixelSize:10}
+          NotifControl{objectName:'notification-banner-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
          }
          Text{visible:!!wrap.summary;Layout.fillWidth:true;text:wrap.summary;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
          Text{visible:!!wrap.body;Layout.fillWidth:true;text:wrap.body;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight;textFormat:Text.PlainText}
