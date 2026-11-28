@@ -140,7 +140,7 @@ Scope {
    }
   }
   BoxGlass{
-   id:card;visible:root.present && (root.opened || !root.dragging) && !root.settingsOnly && !root.previewing && (!root.dragging || root.receiving)
+   id:card;visible:root.present && (root.opened || !root.dragging) && !root.settingsOnly && (!root.dragging || root.receiving)
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
    radius:22;color:root.fan ? 'transparent':'#501a1a20';transparent:root.fan;highlightEnabled:!root.fan;backdrop:root.fan ? null:card.registered

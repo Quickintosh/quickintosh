@@ -10,7 +10,7 @@ import qs.services
 import qs.components.glass
 Scope {
  id:root
- function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser/i.test(String(value || ''))}
+ function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:lickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
  function blocked(key){return options.recentAppBlacklist.some(item=>String(item.key || item).toLowerCase()===String(key).toLowerCase())}
  function removeRecent(key,name,permanent){if(permanent && !blocked(key))options.recentAppBlacklist=options.recentAppBlacklist.concat([{key:key,name:name || key}]);recentApps=recentApps.filter(app=>app.key!==key);send({action:'forget',key:key})}
  function focusWindow(address){send({action:'focusWindow',address:address})}
@@ -130,7 +130,7 @@ Scope {
  function operationFor(drop){const fmt='application/x-lickintosh-file-action';const value=drop.formats.indexOf(fmt)!==-1 ? drop.getDataAsString(fmt):'';return ['copy','move','link'].includes(value) ? value:drop.proposedAction===Qt.MoveAction ? 'move':drop.proposedAction===Qt.LinkAction ? 'link':'copy'}
  function fileAction(operation,entries,name,destination){
   const paths=entries.map(e=>e.trashUri || e.path)
-  if(operation==='open'){Quickshell.execDetached(['lickintosh-quicklook'].concat(entries.map(e=>e.path)));root.stackOpen=false}
+  if(operation==='open'){QuickLookState.show(entries.map(e=>e.path),0,'stack')}
   else if(operation==='preview'){QuickLookState.show(entries.map(e=>e.path),0,'stack')}
   else if(operation==='chooseApp' && entries.length){QuickLookState.send({action:'chooseApp',path:entries[0].path});root.stackOpen=false}
   else if(operation==='reveal'){Quickshell.execDetached(['lickintosh-finder','--select'].concat(paths));root.stackOpen=false}
@@ -334,7 +334,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
   onRestoreRequested:uris=>root.send({action:'restore',uris:uris})
   onFilesDropped:(urls,operation,destination)=>root.dropFiles(urls,operation,destination)
   onEmptyRequested:{root.stackOpen=false;root.requestEmptyTrash()}
-  onOpenRequested:paths=>{for(const path of paths)if(root.folder!=='trash')root.send({action:'recent',path:path});Quickshell.execDetached(['lickintosh-quicklook'].concat(paths));root.stackOpen=false}
+  onOpenRequested:paths=>{for(const path of paths)if(root.folder!=='trash')root.send({action:'recent',path:path});QuickLookState.show(paths,0,'stack')}
   onFileRequested:path=>{if(root.folder!=='trash')root.send({action:'recent',path:path});Quickshell.execDetached(['xdg-open',path]);root.stackOpen=false}
   onFolderRequested:path=>root.openStack(path,path.split('/').pop(),root.stackPoint,root.stackDropMode || DockDrag.stackDragging)
  }

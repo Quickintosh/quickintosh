@@ -34,7 +34,7 @@ Singleton {
  property string error:''
  property int openedSnapshot:0
  function addressOf(value){return String(value || '').replace(/^0x/i,'').toLowerCase()}
- readonly property var previewClient:opened && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && String(c.title || '').startsWith('Lickintosh Quick Look')) || null:null
+ readonly property var previewClient:opened && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && /^(?:Lickintosh|Quickintosh) Quick Look/.test(String(c.title || ''))) || null:null
  // Closed Quickshell toplevels can retain their last IPC object. Match the
  // current compositor client first, so reopening never selects the old surface.
  readonly property var previewToplevel:previewClient ? Hyprland.toplevels.values.find(t=>root.addressOf(t.address)===root.addressOf(previewClient.address)) || null:null
@@ -63,7 +63,13 @@ Singleton {
    const next=Object.assign({},thumbnailRequests);next[path]=token;thumbnailRequests=next;send({action:'thumbnail',path:path,version:token})
   }
  }
- function show(files,position,source){if(!enabled || !files.length)return;paths=files.slice();index=Math.max(0,Math.min(paths.length-1,position));context=source;if(!opened){openedSnapshot=GlassTracker.snapshotSerial+1;backgroundRefresh.restart();focusPending=true;focusSent=false;focusDeadline=Date.now()+1800}opened=true;if(data.path!==paths[index]){const path=paths[index],name=path.slice(path.lastIndexOf('/')+1),ext=name.split('.').pop().toLowerCase();data={path:path,name:name,url:urlFor(path),kind:['png','jpg','jpeg','webp','bmp'].includes(ext) ? 'image':'',preview:['png','jpg','jpeg','webp','bmp'].includes(ext) ? urlFor(path):'',mime:'image/'+ext}}backgroundRefresh.restart();send({action:'visible',value:true});inspect(1);requestFocus()}
+ function immediateKind(ext){
+  if(['png','jpg','jpeg','webp','bmp','gif','svg','avif'].includes(ext))return 'image'
+  if(['mp4','mkv','webm','mov','m4v','avi','ogv'].includes(ext))return 'video'
+  if(['mp3','flac','ogg','wav','m4a','aac','opus'].includes(ext))return 'audio'
+  return ''
+ }
+ function show(files,position,source){if(!enabled || !files.length)return;paths=files.slice();index=Math.max(0,Math.min(paths.length-1,position));context=source;if(!opened){openedSnapshot=GlassTracker.snapshotSerial+1;backgroundRefresh.restart();focusPending=true;focusSent=false;focusDeadline=Date.now()+1800}opened=true;if(data.path!==paths[index]){const path=paths[index],name=path.slice(path.lastIndexOf('/')+1),ext=name.split('.').pop().toLowerCase();data={path:path,name:name,url:urlFor(path),kind:root.immediateKind(ext),preview:root.immediateKind(ext)==='image' ? urlFor(path):'',mime:ext==='gif' ? 'image/gif':''}}backgroundRefresh.restart();send({action:'visible',value:true});inspect(1);requestFocus()}
  function inspect(page){loading=true;error='';notice='';send({action:'inspect',path:paths[index],page:page || 1,id:++requestId})}
  function close(){if(opened && enabled && context==='desktop'){returnToDesktop=true;desktopReturn.restart()}opened=false;focusPending=false;focusSent=false;data=({});loading=false;send({action:'visible',value:false})}
  function navigate(direction){if(context==='finder'){send({action:'navigate',direction:direction});return}const step=direction===2 || direction===4 ? -1:1;index=Math.max(0,Math.min(paths.length-1,index+step));inspect(1)}

@@ -187,7 +187,7 @@ def focus_window(address):
  clients=json.loads(subprocess.check_output(['hyprctl','clients','-j'],text=True,timeout=3));client=next((c for c in clients if c.get('address','').lower()==address.lower()),None)
  if not client:raise ValueError('The window has closed')
  workspace=client.get('workspace',{});name=workspace.get('name','');wid=workspace.get('id',0)
- def dispatch(expression):subprocess.run(['hyprctl','dispatch',expression],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=4)
+ def dispatch(expression):subprocess.run(['hyprctl','eval','hl.dispatch('+expression+')'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=4)
  if name.startswith('special:'):
   monitors=json.loads(subprocess.check_output(['hyprctl','monitors','-j'],text=True,timeout=3));shown=any(m.get('specialWorkspace',{}).get('name')==name for m in monitors)
   if not shown:

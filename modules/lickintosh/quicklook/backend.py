@@ -172,14 +172,13 @@ def delete_trash_entry(file):
  # perform the operation rather than trying to mutate them one by one.
  file.delete(None)
 
-_focus_module=None
-
 def focus_preview(address):
- global _focus_module
- if _focus_module is None:
-  path=Path(__file__).parent.parent/'tahoedock/backend.py'
-  spec=importlib.util.spec_from_file_location('_lickintosh_focus',path);_focus_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(_focus_module);_focus_module.emit=emit
- _focus_module.focus_window(address)
+ if not isinstance(address,str) or not address.startswith('0x') or not address[2:] or any(c not in '0123456789abcdefABCDEF' for c in address[2:]):raise ValueError('Invalid window address')
+ # The preview is already on the opening workspace. Do not import the Dock
+ # worker (which has unrelated module dependencies), or switch workspaces.
+ expression='hl.dispatch(hl.dsp.focus({window='+json.dumps('address:'+address)+'}))'
+ subprocess.run(['hyprctl','eval',expression],check=True,capture_output=True,timeout=4)
+ emit('focused',address=address)
 
 def thumbnail(value):
  source=local_path(value);stat=source.stat();key=hashlib.sha256((str(source)+str(stat.st_mtime_ns)+str(stat.st_size)).encode()).hexdigest()

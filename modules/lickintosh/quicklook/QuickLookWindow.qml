@@ -113,7 +113,7 @@ anchors.margins:12;clip:true
     Loader{anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet
      sourceComponent:window.raster ? imagePreview:window.kind==='video' || window.kind==='audio' ? mediaPreview:window.kind==='text' || window.kind==='binary' ? textPreview:window.kind==='archive' ? directoryPreview:window.kind==='font' ? fontPreview:genericPreview
     }
-    BusyIndicator{anchors.centerIn:parent;running:QuickLookState.loading;visible:running}
+    BusyIndicator{anchors.centerIn:parent;running:QuickLookState.loading && !['image','video','audio'].includes(window.kind);visible:running}
     Text{textFormat:Text.PlainText;anchors.centerIn:parent;width:parent.width-60;text:QuickLookState.error;color:'#ffb4ad';font.pixelSize:14;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;visible:QuickLookState.error!==''}
     GridView{anchors.fill:parent;visible:window.indexSheet;model:QuickLookState.paths;cellWidth:160;cellHeight:130;clip:true
      delegate:Rectangle{required property string modelData;required property int index;width:150;height:120;radius:12;color:'#24ffffff'

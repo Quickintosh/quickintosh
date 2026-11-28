@@ -11,6 +11,7 @@ replace('    function resolveIconForClient(c) {','''    function resolveIconForC
         const process=tahoeSurface.processIdentities[String(c.pid)]
         if(process?.icon){const resolved=DockIcons.byName(process.icon);if(resolved)return resolved}''')
 replace('displayName: appId,','displayName: tahoeSurface.processIdentities[String(c.pid)]?.name || appId,')
+replace('                var c = data[i]', '                var c = data[i]\n                if(/^(?:Lickintosh|Quickintosh) Quick Look(?: \u2014|$)/.test(String(c.title || c.initialTitle || "")))continue')
 replace('            var data   = JSON.parse(json)','            var data   = JSON.parse(json)\n            tahoeSurface.identifyClients(data)')
 replace('    property string activeAppId:', '    property int activeClientPid:0\n    property string activeAppId:')
 replace('dockRoot.activeAppId=dockRoot.resolveAppId({cls:d.class,initialClass:d.initialClass,title:d.title,initialTitle:d.initialTitle}).toLowerCase()','dockRoot.activeClientPid=Number(d.pid) || 0\n            dockRoot.activeAppId=dockRoot.resolveAppId({pid:d.pid,cls:d.class,initialClass:d.initialClass,title:d.title,initialTitle:d.initialTitle}).toLowerCase()')

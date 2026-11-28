@@ -3,6 +3,17 @@ from pathlib import Path
 from unittest.mock import patch
 spec=importlib.util.spec_from_file_location('quicklook_backend',Path(__file__).with_name('backend.py'));b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
 class QuickLookBackendTests(unittest.TestCase):
+ def test_focus_uses_native_eval_without_importing_dock(self):
+  with patch.object(b.subprocess,'run') as run,patch.object(b,'emit') as emit:
+   b.focus_preview('0xabc123')
+   args=run.call_args.args[0]
+   self.assertEqual(args[:2],['hyprctl','eval'])
+   self.assertIn('hl.dispatch(hl.dsp.focus',args[2])
+   self.assertIn('address:0xabc123',args[2])
+   emit.assert_called_once_with('focused',address='0xabc123')
+  for address in ['0x','bad','0xabc;exit']:
+   with self.assertRaises(ValueError):b.focus_preview(address)
+
  def test_preview_cache_invalidates_changed_file(self):
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/'preview.txt';p.write_text('first')
