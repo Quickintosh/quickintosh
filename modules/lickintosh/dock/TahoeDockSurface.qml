@@ -140,17 +140,22 @@ Scope {
  function refreshPreviews(){if(!workerReady)return;const folders=['recent',Quickshell.env('HOME')+'/Downloads'].concat(controller.pinnedFiles.filter(f=>f.isDir).map(f=>f.path));for(const path of folders)send({action:'previews',folders:[path],sort:preference(path,'sort')})}
  function updateThumbnail(path,url){const map=Object.assign({},thumbnails);map[path]=url;thumbnails=map}
 
+ // Launchpad and Dock share the installed DesktopEntry, including Exec flags.
+ // A pinned command is also an identity key; it is not necessarily an executable.
+ function launchApplication(entry){
+  const app=DesktopEntries.heuristicLookup(entry.desktopId || entry.key || entry.cmd)
+  if(app)app.execute();else controller.launchDetached(entry.cmd || entry.key)
+ }
  function activate(entry,modifiers,tile){
   if(entry.kind==='pin'){options.hoverToReveal=!options.hoverToReveal;return}
   if(entry.kind==='trash'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);openStack('trash','Trash',Qt.point(p.x+root.origin.x,p.y+root.origin.y));return}
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);openStack(entry.path,entry.name,Qt.point(p.x+root.origin.x,p.y+root.origin.y));return}
   if(entry.kind==='file'){send({action:'recent',path:entry.path});Quickshell.execDetached(['xdg-open',entry.path]);return}
-  if((modifiers & Qt.ShiftModifier) && entry.cmd){controller.launchDetached(entry.cmd);return}
+  if((modifiers & Qt.ShiftModifier) && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchApplication(entry);return}
   if(entry.instances && entry.instances.length){controller.cycleWindow(entry.key,entry.instances);return}
   if(entry.cmd==='__launchpad__'){LauncherState.openApplications();return}
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
-  const app=DesktopEntries.heuristicLookup(entry.key || entry.cmd)
-  if(!entry.pinned && app)app.execute();else controller.launchDetached(entry.cmd || entry.key)
+  root.launchApplication(entry)
  }
  function menu(entry,tile){
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);folder=entry.path;stackTitle=entry.name;stackPoint=Qt.point(p.x+root.origin.x,p.y+root.origin.y);frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true;return}
