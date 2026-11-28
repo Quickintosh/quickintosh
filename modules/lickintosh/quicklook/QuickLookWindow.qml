@@ -8,10 +8,18 @@ import qs.components
 import Quickshell.Io
 FloatingWindow {
  id:window
- visible:QuickLookState.opened || closeMotion.running
+ visible:(QuickLookState.opened && window.contentPresented) || closeMotion.running
  title:'Lickintosh Quick Look — '+(QuickLookState.data.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:880;implicitHeight:650;minimumSize:Qt.size(460,320)
+ // Decode inside the existing preview before mapping its native window.
+ // There is no fixed delay: a cached image can present immediately.
+ readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
+ property string videoReadyUrl:''
+ property bool contentPresented:false
+ function presentContent(){if(QuickLookState.opened && readyToPresent){window.contentPresented=true;window.presented=true}}
+ onReadyToPresentChanged:if(readyToPresent && QuickLookState.opened)Qt.callLater(window.presentContent)
+ onVisibleChanged:if(visible && QuickLookState.opened){QuickLookState.focusPending=true;QuickLookState.focusSent=false;QuickLookState.focusDeadline=Date.now()+1800;QuickLookState.requestFocus()}
  property bool glassReady: true
  readonly property rect glassRegion: Qt.rect(QuickLookState.geometry.x || 0, QuickLookState.geometry.y || 0, window.width, window.height)
  readonly property bool videoFrames:window.kind==='video' && video.contentRect.width>0 && video.contentRect.height>0
@@ -32,10 +40,12 @@ FloatingWindow {
   function onOpenedChanged() {
    if (QuickLookState.opened) {
     closeMotion.stop()
-    window.presented=true
+    window.retainedInfo=QuickLookState.data
+    Qt.callLater(window.presentContent)
    } else {
-    window.presented=false
-    if (window.motionDuration>0) closeMotion.restart()
+    const hadPresentation=window.presented
+    window.presented=false;window.contentPresented=false
+    if (hadPresentation && window.motionDuration>0) closeMotion.restart()
    }
   }
  }
@@ -110,7 +120,7 @@ onDoubleClicked:window.fullscreen=!window.fullscreen}
     id:content;anchors{top:header.bottom;left:parent.left;right:parent.right;bottom:footer.top}
 anchors.margins:12;clip:true
     VideoOutput{id:video;anchors.fill:parent;anchors.bottomMargin:50;visible:window.kind==='video' && !window.indexSheet;fillMode:VideoOutput.PreserveAspectFit;endOfStreamPolicy:VideoOutput.KeepLastFrame}
-    Loader{anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet
+    Loader{id:previewLoader;anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet
      sourceComponent:window.raster ? imagePreview:window.kind==='video' || window.kind==='audio' ? mediaPreview:window.kind==='text' || window.kind==='binary' ? textPreview:window.kind==='archive' ? directoryPreview:window.kind==='font' ? fontPreview:genericPreview
     }
     BusyIndicator{anchors.centerIn:parent;running:QuickLookState.loading && !['image','video','audio'].includes(window.kind);visible:running}
@@ -138,10 +148,10 @@ anchors.margins:12;spacing:10
   }
  }
  Component{id:imagePreview
-  Flickable{id:imageScroll;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
+  Flickable{id:imageScroll;readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
    Item{id:image;width:imageScroll.width*window.zoom;height:imageScroll.height*window.zoom;rotation:window.angle
-    Image{anchors.fill:parent;visible:window.info.mime!=='image/gif';source:visible ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;autoTransform:true;sourceSize:Qt.size(Math.ceil(window.width*window.screen.devicePixelRatio),Math.ceil(window.height*window.screen.devicePixelRatio));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
-    AnimatedImage{anchors.fill:parent;visible:window.info.mime==='image/gif';source:visible ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:visible;cache:false}
+    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil(imageScroll.width*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil(imageScroll.height*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false}
     Item{width:1;height:1
      Drag.dragType:Drag.Automatic;Drag.active:imageDrag.active;Drag.mimeData:({'text/uri-list':window.info.url+'\r\n','text/plain':window.info.path});Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction;Drag.imageSource:window.info.preview || '';Drag.imageSourceSize:Qt.size(96,96)
      Drag.onDragStarted:window.imageDragging=true
@@ -153,11 +163,12 @@ anchors.margins:12;spacing:10
 ScrollBar.horizontal:ScrollBar{}
   }
  }
- MediaPlayer{id:player;source:window.visible && ['video','audio'].includes(window.kind) ? window.info.url || '':'';audioOutput:AudioOutput{id:audio;volume:.65}
+ Connections{target:video.videoSink;function onVideoFrameChanged(){if(window.kind==='video' && video.videoSink.videoSize.width>0 && video.videoSink.videoSize.height>0)window.videoReadyUrl=String(window.info.url || '')}}
+ MediaPlayer{id:player;source:QuickLookState.opened && ['video','audio'].includes(window.kind) ? window.info.url || '':'';audioOutput:AudioOutput{id:audio;volume:.65}
 videoOutput:video
   onErrorOccurred:(code,message)=>QuickLookState.error=message
   onPlaybackStateChanged:QuickLookState.mediaPlaying=playbackState===MediaPlayer.PlayingState
-  onSourceChanged:{video.clearOutput();if(source.toString()!=='')play()}
+  onSourceChanged:{window.videoReadyUrl='';video.clearOutput();if(source.toString()!=='')play()}
  }
  Component{id:mediaPreview
   Item{
