@@ -8,8 +8,8 @@ import qs.components
 import Quickshell.Io
 FloatingWindow {
  id:window
- visible:(QuickLookState.opened && window.contentPresented) || closeMotion.running
- title:'Lickintosh Quick Look — '+(QuickLookState.data.name || '')
+ visible:window.contentPresented
+ title:'Lickintosh Quick Look — '+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:880;implicitHeight:650;minimumSize:Qt.size(460,320)
  // Decode inside the existing preview before mapping its native window.
@@ -17,9 +17,9 @@ FloatingWindow {
  readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
  property string videoReadyUrl:''
  property bool contentPresented:false
- function presentContent(){if(QuickLookState.opened && readyToPresent){window.contentPresented=true;window.presented=true}}
+ function presentContent(){if(QuickLookState.opened && readyToPresent && !window.presented){closeMotion.stop();window.contentPresented=true;window.presented=true;enterMotion.restart()}}
  onReadyToPresentChanged:if(readyToPresent && QuickLookState.opened)Qt.callLater(window.presentContent)
- onVisibleChanged:if(visible && QuickLookState.opened){QuickLookState.focusPending=true;QuickLookState.focusSent=false;QuickLookState.focusDeadline=Date.now()+1800;QuickLookState.requestFocus()}
+ onVisibleChanged:{QuickLookState.windowPresented=visible;if(visible && QuickLookState.opened){QuickLookState.focusPending=true;QuickLookState.focusSent=false;QuickLookState.focusDeadline=Date.now()+1800;QuickLookState.requestFocus()}}
  property bool glassReady: true
  readonly property rect glassRegion: Qt.rect(QuickLookState.geometry.x || 0, QuickLookState.geometry.y || 0, window.width, window.height)
  readonly property bool videoFrames:window.kind==='video' && video.contentRect.width>0 && video.contentRect.height>0
@@ -32,8 +32,17 @@ FloatingWindow {
  property var retainedInfo: ({})
  property bool presented: false
  readonly property var info:QuickLookState.opened ? QuickLookState.data : retainedInfo
- readonly property int motionDuration: Math.min(100,ShellMotion.fade())
- Timer { id:closeMotion; interval:Math.max(1,window.motionDuration); onTriggered:window.retainedInfo=({}) }
+ property real motionProgress:0
+ readonly property int enterDuration:ShellMotion.duration(260)
+ readonly property int exitDuration:ShellMotion.duration(230)
+ function finishPresentation(){
+  if(QuickLookState.opened)return
+  window.contentPresented=false
+  player.stop();trimPopup.close();shareMenu.close();window.fullscreen=false
+  window.retainedInfo=({})
+ }
+ NumberAnimation{id:enterMotion;target:window;property:'motionProgress';to:1;duration:window.enterDuration;easing.type:Easing.OutCubic}
+ NumberAnimation{id:closeMotion;target:window;property:'motionProgress';to:0;duration:window.exitDuration;easing.type:Easing.InOutCubic;onFinished:window.finishPresentation()}
  Connections {
   target: QuickLookState
   function onDataChanged() { if (QuickLookState.opened) window.retainedInfo=QuickLookState.data }
@@ -44,8 +53,8 @@ FloatingWindow {
     Qt.callLater(window.presentContent)
    } else {
     const hadPresentation=window.presented
-    window.presented=false;window.contentPresented=false
-    if (hadPresentation && window.motionDuration>0) closeMotion.restart()
+    enterMotion.stop();window.presented=false
+    if(hadPresentation){closeMotion.restart()}else window.finishPresentation()
    }
   }
  }
@@ -56,7 +65,7 @@ FloatingWindow {
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
  function sizeText(n){return n>1048576 ? (n/1048576).toFixed(1)+' MB':n>1024 ? (n/1024).toFixed(1)+' KB':n+' B'}
- Connections{target:QuickLookState;function onActivated(){Qt.callLater(()=>keys.forceActiveFocus())}function onDataChanged(){window.zoom=1;window.angle=0}function onOpenedChanged(){if(QuickLookState.opened){window.indexSheet=false;Qt.callLater(()=>keys.forceActiveFocus())}else{player.stop();trimPopup.close();shareMenu.close();window.fullscreen=false}}}
+ Connections{target:QuickLookState;function onActivated(){Qt.callLater(()=>keys.forceActiveFocus())}function onDataChanged(){if(QuickLookState.opened){window.zoom=1;window.angle=0}}function onOpenedChanged(){if(QuickLookState.opened){window.indexSheet=false;Qt.callLater(()=>keys.forceActiveFocus())}else{player.pause();trimPopup.close();shareMenu.close()}}}
  Process {
   command: ['hyprctl', '-j', 'hyprglass', 'status']
   running: true
@@ -70,10 +79,8 @@ FloatingWindow {
  FocusScope{
   id:keys;anchors.fill:parent;focus:true
   enabled:QuickLookState.opened
-  opacity:window.presented ? 1:0
-  scale:window.presented ? 1:.985
-  Behavior on opacity{NumberAnimation{duration:window.motionDuration;easing.type:Easing.OutCubic}}
-  Behavior on scale{NumberAnimation{duration:window.motionDuration;easing.type:Easing.OutCubic}}
+  opacity:window.motionProgress
+  scale:.97+.03*window.motionProgress
   transformOrigin:Item.Center
   Keys.onPressed:event=>{
    if(event.key===Qt.Key_Escape){window.closePreview();event.accepted=true}
@@ -164,7 +171,7 @@ ScrollBar.horizontal:ScrollBar{}
   }
  }
  Connections{target:video.videoSink;function onVideoFrameChanged(){if(window.kind==='video' && video.videoSink.videoSize.width>0 && video.videoSink.videoSize.height>0)window.videoReadyUrl=String(window.info.url || '')}}
- MediaPlayer{id:player;source:QuickLookState.opened && ['video','audio'].includes(window.kind) ? window.info.url || '':'';audioOutput:AudioOutput{id:audio;volume:.65}
+ MediaPlayer{id:player;source:(QuickLookState.opened || window.contentPresented) && ['video','audio'].includes(window.kind) ? window.info.url || '':'';audioOutput:AudioOutput{id:audio;volume:.65}
 videoOutput:video
   onErrorOccurred:(code,message)=>QuickLookState.error=message
   onPlaybackStateChanged:QuickLookState.mediaPlaying=playbackState===MediaPlayer.PlayingState

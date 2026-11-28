@@ -20,14 +20,20 @@ import qs.services
 import qs.quicklook
 import 'tahoedock'
 ShellRoot{
- QuickLookWindow{id:preview;property int emptyFrames:0;property int mediaFrames:0;FrameAnimation{running:preview.visible && QuickLookState.opened;onTriggered:{if(preview.raster && !preview.readyToPresent)preview.emptyFrames++;else preview.mediaFrames++}}}
+ property var exitFrames:[]
+ property var visibilityEvents:[]
+ Connections{target:preview;function onVisibleChanged(){visibilityEvents=visibilityEvents.concat([{visible:preview.visible,progress:preview.motionProgress}])}}
+ QuickLookWindow{id:preview;property int emptyFrames:0;property int mediaFrames:0;FrameAnimation{running:preview.visible;onTriggered:{if(!QuickLookState.opened)exitFrames=exitFrames.concat([{visible:preview.visible,progress:preview.motionProgress,stackPreview:stack.previewing,kind:preview.kind}]);if(preview.raster && !preview.readyToPresent)preview.emptyFrames++;else preview.mediaFrames++}}}
  Binding{target:QuickLookState;property:'active';value:true}
  Binding{target:QuickLookState;property:'enabled';value:true}
  DockStack{id:stack;opened:true;title:'Downloads';folder:'/tmp';point:Qt.point(1300,1000);files:[]}
  IpcHandler{target:'qa'
  function preview(path:string):void{QuickLookState.show([path],0,'stack')}
+ function resetMotion():void{exitFrames=[];visibilityEvents=[]}
+ function reduced(value:bool):void{SettingsPreferences.accessibility.reduceMotion=value}
+ function desktop(path:string):void{QuickLookState.show([path],0,'desktop')}
  function close():void{QuickLookState.close()}
- function state():string{return JSON.stringify({opened:QuickLookState.opened,stack:stack.opened,previewing:stack.previewing,data:QuickLookState.data,focus:QuickLookState.focusPending,geometry:QuickLookState.geometry,visible:preview.visible,emptyFrames:preview.emptyFrames,mediaFrames:preview.mediaFrames,readyToPresent:preview.readyToPresent})}
+ function state():string{return JSON.stringify({kind:preview.kind,progress:preview.motionProgress,presenting:QuickLookState.presenting,desktopReturn:QuickLookState.returnToDesktop,events:visibilityEvents,exits:exitFrames,opened:QuickLookState.opened,stack:stack.opened,previewing:stack.previewing,data:QuickLookState.data,focus:QuickLookState.focusPending,geometry:QuickLookState.geometry,visible:preview.visible,emptyFrames:preview.emptyFrames,mediaFrames:preview.mediaFrames,readyToPresent:preview.readyToPresent})}
  }
 }''')
  env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache');qs=env['QI_TEST_QS'];log=(out/'shell.log').open('w');p=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
@@ -44,7 +50,15 @@ ShellRoot{
    assert state['readyToPresent'] and state['emptyFrames']==0,state
    results.append({'focusAndMediaConfirmedMs':(time.monotonic()-start)*1000,'state':state})
    subprocess.run(['grim','-l','1',str(out/'stack-and-preview.png')],env=env,check=True)
-   call('close');time.sleep(.2);state=json.loads(call('state'));assert state['stack'] and not state['opened'],state
+   call('resetMotion');call('close');during=json.loads(call('state'));assert during['visible'] and during['previewing'] and during['kind']==expected and during['events']==[],during;time.sleep(.4);state=json.loads(call('state'));assert state['stack'] and not state['opened'] and not state['visible'] and not state['presenting'],state
+   assert state['events']==[{'visible':False,'progress':0}],state['events']
+   frames=state['exits'];assert frames and all(f['visible'] and f['stackPreview'] and f['kind'] for f in frames),frames
+   assert all(b['progress']<=a['progress']+.00001 for a,b in zip(frames,frames[1:])),frames
+   # A reopen halfway through departure must retain the same mapped surface.
+   if fixture==pic:
+    call('preview',str(pic));time.sleep(.3);call('close');time.sleep(.06);call('preview',str(pic));time.sleep(.3);reopened=json.loads(call('state'));assert reopened['visible'] and reopened['progress']>.99,reopened;call('close');time.sleep(.4)
+  call('reduced','true');call('preview',str(pic));time.sleep(.3);call('close');assert not json.loads(call('state'))['visible'],'Reduced motion did not close immediately'
+  call('reduced','false');call('desktop',str(pic));time.sleep(.4);call('close');desktopExit=json.loads(call('state'));assert desktopExit['visible'] and not desktopExit['desktopReturn'],desktopExit;time.sleep(.5)
   (out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
  finally:
   os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10);log.close()

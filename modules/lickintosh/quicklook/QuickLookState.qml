@@ -17,6 +17,11 @@ Singleton {
  property var thumbnailRequests:({})
  signal activated()
  property bool opened:false
+ property bool windowPresented:false
+ readonly property bool presenting:opened || windowPresented
+ onWindowPresentedChanged:if(!windowPresented)root.finishDesktopReturn()
+ property bool desktopReturnPending:false
+ function finishDesktopReturn(){if(!windowPresented && desktopReturnPending){desktopReturnPending=false;returnToDesktop=true;desktopReturn.restart()}}
  property bool restartReady:true
  property bool returnToDesktop:false
  property bool mediaPlaying:false
@@ -34,13 +39,13 @@ Singleton {
  property string error:''
  property int openedSnapshot:0
  function addressOf(value){return String(value || '').replace(/^0x/i,'').toLowerCase()}
- readonly property var previewClient:opened && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && /^(?:Lickintosh|Quickintosh) Quick Look/.test(String(c.title || ''))) || null:null
+ readonly property var previewClient:presenting && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && /^(?:Lickintosh|Quickintosh) Quick Look/.test(String(c.title || ''))) || null:null
  // Closed Quickshell toplevels can retain their last IPC object. Match the
  // current compositor client first, so reopening never selects the old surface.
  readonly property var previewToplevel:previewClient ? Hyprland.toplevels.values.find(t=>root.addressOf(t.address)===root.addressOf(previewClient.address)) || null:null
  readonly property var previewIpc:previewToplevel && previewToplevel.lastIpcObject ? previewToplevel.lastIpcObject:previewClient
  readonly property var geometry:{
-  const w=previewIpc;if(!opened || !w || !w.at)return ({})
+  const w=previewIpc;if(!presenting || !w || !w.at)return ({})
   const m=GlassTracker.monitorSnapshots.find(m=>m.id===w.monitor);if(!m)return ({})
   return {address:w.address,x:w.at[0]-m.x,y:w.at[1]-m.y,width:w.size ? w.size[0]:0,height:w.size ? w.size[1]:0,monitor:m.name}
  }
@@ -69,9 +74,9 @@ Singleton {
   if(['mp3','flac','ogg','wav','m4a','aac','opus'].includes(ext))return 'audio'
   return ''
  }
- function show(files,position,source){if(!enabled || !files.length)return;paths=files.slice();index=Math.max(0,Math.min(paths.length-1,position));context=source;if(!opened){openedSnapshot=GlassTracker.snapshotSerial+1;backgroundRefresh.restart();focusPending=true;focusSent=false;focusDeadline=Date.now()+1800}if(data.path!==paths[index]){const path=paths[index],name=path.slice(path.lastIndexOf('/')+1),ext=name.split('.').pop().toLowerCase();data={path:path,name:name,url:urlFor(path),kind:root.immediateKind(ext),preview:root.immediateKind(ext)==='image' ? urlFor(path):'',mime:ext==='gif' ? 'image/gif':''}}opened=true;backgroundRefresh.restart();send({action:'visible',value:true});inspect(1);requestFocus()}
+ function show(files,position,source){if(!enabled || !files.length)return;desktopReturnPending=false;returnToDesktop=false;desktopReturn.stop();paths=files.slice();index=Math.max(0,Math.min(paths.length-1,position));context=source;if(!opened){openedSnapshot=GlassTracker.snapshotSerial+1;backgroundRefresh.restart();focusPending=true;focusSent=false;focusDeadline=Date.now()+1800}if(data.path!==paths[index]){const path=paths[index],name=path.slice(path.lastIndexOf('/')+1),ext=name.split('.').pop().toLowerCase();data={path:path,name:name,url:urlFor(path),kind:root.immediateKind(ext),preview:root.immediateKind(ext)==='image' ? urlFor(path):'',mime:ext==='gif' ? 'image/gif':''}}opened=true;backgroundRefresh.restart();send({action:'visible',value:true});inspect(1);requestFocus()}
  function inspect(page){loading=true;error='';notice='';send({action:'inspect',path:paths[index],page:page || 1,id:++requestId})}
- function close(){if(opened && enabled && context==='desktop'){returnToDesktop=true;desktopReturn.restart()}opened=false;focusPending=false;focusSent=false;data=({});loading=false;send({action:'visible',value:false})}
+ function close(){if(opened && enabled && context==='desktop'){desktopReturnPending=true}opened=false;root.finishDesktopReturn();focusPending=false;focusSent=false;data=({});loading=false;send({action:'visible',value:false})}
  function navigate(direction){if(context==='finder'){send({action:'navigate',direction:direction});return}const step=direction===2 || direction===4 ? -1:1;index=Math.max(0,Math.min(paths.length-1,index+step));inspect(1)}
  function fileAction(operation,paths,name,destination){send({action:'fileOperation',operation:operation,paths:paths || [],name:name || '',destination:destination || ''})}
  function transfer(urls,destination,operation){const token=++transferSerial;send({action:'transfer',id:token,paths:urls.map(String),destination:destination,operation:operation});return token}

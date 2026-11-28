@@ -8,7 +8,7 @@ import qs.components.glass
 Scope {
  id:root
  property bool dragging:false
- readonly property bool previewing:QuickLookState.opened && QuickLookState.context==='stack'
+ readonly property bool previewing:QuickLookState.presenting && QuickLookState.context==='stack'
  property bool opened:false
  property bool settingsOnly:false
  property string title:''
