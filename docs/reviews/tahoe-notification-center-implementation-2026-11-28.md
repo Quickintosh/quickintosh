@@ -1,0 +1,75 @@
+# Tahoe-style Notification Center implementation
+
+The notification center keeps Quickintosh's existing live Liquid Glass, material
+preferences, native compositor profiles, history service and widget services.
+This is a Linux adaptation of the referenced Tahoe layout/flow, not a claim that
+Apple's private animation engine or every macOS-specific behavior was reproduced.
+
+## Changes
+
+- Right-aligned 344 logical pixel column, responsive to focused monitor; 16px
+  margin and existing top safe area. Widgets scale to the same column grid.
+- 23px glass cards, 28px app marks, 12px semibold titles and two-line collapsed
+  bodies. Relative receipt time; full details/actions are available on hover or
+  expansion. Clear controls no longer occupy every collapsed card permanently.
+- Primary click expands a grouped stack. Show Less returns to the top card;
+  detail controls expand a single message. Secondary click opens app options,
+  including one-hour mute, disable future notifications and notification settings.
+- Inline replies use the installed Quickshell Notification.hasInlineReply and
+  sendInlineReply API, with server capability advertisement enabled. Unsupported
+  apps only show their actual actions. No simulated send, independent phone
+  client or alternate message transport was added. KDE Connect can use this same
+  notification transport when it advertises inline replies.
+- Keyed notification delegates retain drafts when new notifications arrive.
+  Starting a reply from a collapsed card promotes it into the stable group view.
+- Expanded history only constructs cards in/near the visible scroll viewport.
+  A card containing an active draft stays alive outside it. A 103-message test
+  constructed 19 cards, rather than 103 complete glass/control trees.
+- Opening/closing use interruptible current-value motion from ShellMotion, with
+  cubic spatial easing. Group height and crossfade stay coordinated. Individual
+  exits retain their layout footprint until dismissal completes, like the fixed
+  lateral banners. No animation timer blocks input or lowers capture cadence.
+- Motion reduction, theme, privacy previews and Focus policies remain respected.
+  Muting retains history but suppresses both banner and sound until expiry.
+- Upper-right becomes the default delivery location. Dynamic Island stays an
+  explicit alternate route; existing per-app rules are preserved.
+
+## Build and deployment
+
+Owned components live under modules/lickintosh/notification-polish. integrate.py
+installs them after its upstream transformations. NotifCenter source deliberately
+keeps the later runtime-efficiency preparation anchors (2200ms warm timer/simple
+backdrop); responsiveness.py applies the retained/prewarmed runtime form. Do not
+copy a post-integration file back into those pre-integration anchors.
+
+Current-session activation uses a source overlay and in-process reload, not a
+NixOS switch or process restart. The previous overlay and notification preferences
+are backed up under ~/.local/state/quickintosh/active-review and the local review
+folder. The installed global placement was already corner, so no preference edit was needed;
+per-app rules, sounds, themes and all other preferences are retained.
+
+## Verification
+
+- Updated offscreen delivery test covers DND, island/corner routing, history,
+  stable groups, muted banners/sounds and receipt-time stability.
+- Private nested Hyprland UI tests cover collapse/expand, actual text-reply method
+  with a fixture notification, retained draft on new arrival, context-menu open/
+  close, light/dark appearance, fast close/reopen, group removal, empty state,
+  103-message stress and reduced motion. No user message was sent.
+- Screenshots inspected for collapsed, expanded, reply, options and empty states.
+  Live glass remains the same component/profile, not a screenshot replacement.
+- QML logs are checked for TypeError, ReferenceError, binding loops and load
+  failures. Software-rendered nested tests are not a production GPU benchmark,
+  proof of identical Apple motion timings, or validation of every remote app.
+
+Test entry points: tests/test_notification_delivery.py and
+ tests/check_tahoe_notification_center_ui.py (explicit private /tmp compositor,
+ no personal session bus, QI_NOTIFICATION_SOURCE, QI_NOTIFICATION_OUTPUT,
+ QI_TEST_QS). The UI fixture generates its own wallpaper and needs no private
+ profiles or downloaded reference assets.
+
+References and the earlier visual proposal are recorded in
+ tahoe-notifications-proposal-2026-11-28.md. The native edge-opening trackpad
+ gesture is compositor/device-specific; this change does not steal global
+ workspace gestures. Menu-bar toggle, outside click, Escape and scrolling remain
+ the supported shell entry/exit paths.

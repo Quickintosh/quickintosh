@@ -12,7 +12,7 @@ def edit(name,old,new):
 write(base+'NotifPopup.qml',(here/'NotifPopup.qml').read_text())
 write('ui/topbar/statusarea/controlcenter/ControlPrivacy.qml',(here/'ControlPrivacy.qml').read_text())
 p='ui/topbar/statusarea/controlcenter/qmldir';write(p,(r/p).read_text()+'\nControlPrivacy ControlPrivacy.qml\n')
-edit('services/SettingsPreferences.qml','   property JsonObject notifications:JsonObject{',"   property JsonObject notifications:JsonObject{\n    property string placement:'island'")
+edit('services/SettingsPreferences.qml','   property JsonObject notifications:JsonObject{',"   property JsonObject notifications:JsonObject{\n    property string placement:'corner'")
 p='settingsapp/SettingsContent.qml';s=(r/p).read_text();a="pref('Allow Notification Banners','notifications','banners','switch'),";assert a in s;s=s.replace(a,a+"\n    choice('Banner Location',['Dynamic Island','Upper Right'],SettingsPreferences.notifications.placement==='corner' ? 1:0,'notification-placement'),")
 a="  if(name==='notification-app')";assert a in s;s=s.replace(a,"  if(name==='notification-placement'){SettingsPreferences.notifications.placement=value===1 ? 'corner':'island';return}\n"+a);write(p,s)
 p=base+'NotifService.qml';s=(r/p).read_text();a=s.index('        if (ShellConfig.options.topbar.islandProvider === "rosa"');b=s.index('\n\n\n        if (!root.centerOpened',a)
@@ -158,4 +158,14 @@ s=s.replace('    property bool expanded: false','''    property bool expanded: f
     }''')
 s=s.replace('            stackItems: root.items','            stackItems: root.items\n            onStackDismissRequested:root.dismissAnimated()')
 s=s.replace('onClicked: NotifService.dismissGroup(root.items)','onClicked: root.dismissAnimated()')
+write(p,s)
+
+# Final Tahoe components retain the original history/widget and live-glass owners.
+for name in ('NotifItem.qml','NotifStack.qml','NotifCenter.qml'):
+    write(base+name,(here/name).read_text())
+p=base+'NotifService.qml'
+s=(r/p).read_text().replace('    function pushPopup(notification) {',"    property var receiptTimes:new WeakMap()\n    function receivedTime(notification){if(!notification)return Date.now();if(!receiptTimes.has(notification))receiptTimes.set(notification,Date.now());return receiptTimes.get(notification)}\n    function pushPopup(notification) {\n        root.receiptTimes.set(notification,Date.now())",1)
+s=s.replace('const present=(!root.dndEnabled',"const present=Number(rule.mutedUntil || 0)<=Date.now() && (!root.dndEnabled",1)
+s=s.replace('if(!root.dndEnabled)NotificationAudio.play(false,notification,rule)', 'if(!root.dndEnabled && Number(rule.mutedUntil || 0)<=Date.now())NotificationAudio.play(false,notification,rule)',1)
+s=s.replace('        imageSupported: true','        imageSupported: true\n        inlineReplySupported: true',1)
 write(p,s)

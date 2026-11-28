@@ -1,0 +1,113 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls.Basic
+import Quickshell
+import qs.components.glass
+import qs.components
+import qs.services
+BoxGlass{
+ id:root
+ objectName:"tahoe-notification-card"
+ property var notification:null
+ property bool showClose:true
+ property bool isStack:false
+ property bool managedReply:false
+ property var stackItems:[]
+ property bool expanded:false
+ property bool dismissing:false
+ property bool replying:false
+ property double receivedAt:Date.now()
+ property double clock:Date.now()
+ signal stackDismissRequested()
+ signal stackExpansionRequested()
+ signal replyRequested(var notification)
+ readonly property string app:String(notification?.appName || '')
+ readonly property string summary:SettingsPreferences.canPreview() ? String(notification?.summary || ''):I18n.tr('Notification')
+ readonly property string body:SettingsPreferences.canPreview() ? String(notification?.body || '').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''):''
+ readonly property bool canReply:!SettingsPreferences.locked && SettingsPreferences.canPreview() && notification?.hasInlineReply===true
+ readonly property var actions:SettingsPreferences.canPreview() ? Array.from(notification?.actions || []).filter(a=>a.identifier!=='default' && !(root.canReply && a.identifier==='inline-reply')):[]
+ readonly property string timeLabel:{const minutes=Math.max(0,Math.floor((clock-receivedAt)/60000));return minutes===0 ? I18n.tr('Now'):minutes<60 ? minutes+' '+I18n.tr('min ago'):minutes<1440 ? Math.floor(minutes/60)+' '+I18n.tr('h ago'):Qt.formatDate(new Date(receivedAt),'dd MMM')}
+ property real departure:1
+ property real arrival:0
+ Component.onCompleted:entry.start()
+ NumberAnimation{id:entry;target:root;property:"arrival";from:0;to:1;duration:ShellMotion.enter(.45);easing.type:Easing.OutCubic}
+ readonly property real naturalHeight:Math.max(64,content.implicitHeight+24)
+ implicitHeight:naturalHeight
+ height:naturalHeight
+ Layout.preferredHeight:height
+ radius:23
+ color:Theme.isLight ? '#30ffffff':'#28000000'
+ light:Qt.rgba(1,1,1,.18)
+ rimStrength:1.0
+ opacity:departure*arrival
+ transform:Translate{x:(1-root.departure)*30}
+ enabled:!dismissing
+ HoverHandler{id:hover}
+ Timer{interval:30000;running:root.visible;repeat:true;onTriggered:root.clock=Date.now()}
+ onNotificationChanged:{receivedAt=NotifService.receivedTime(notification);clock=Date.now();replying=false;expanded=false;exit.stop();dismissing=false;departure=1}
+ function closeExpanded(){replying=false;expanded=false}
+ function dismissAnimated(){if(dismissing || !notification)return;dismissing=true;entry.stop();exit.start()}
+ function defaultAction(){return NotifService.findDefaultAction(notification)}
+ function visibleActions(){return actions}
+ function beginReply(){expanded=true;replying=true;Qt.callLater(()=>replyInput.forceActiveFocus())}
+ function openOptions(){options.popup()}
+ function closeOptions(){options.close()}
+ function sendReply(){const text=replyInput.text.trim();if(!text || !canReply)return;notification.sendInlineReply(text);replyInput.clear();replying=false;dismissAnimated()}
+ NumberAnimation{id:exit;target:root;property:'departure';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=root.notification;if(n)n.dismiss()}}
+ TapHandler{acceptedButtons:Qt.RightButton;onTapped:root.openOptions()}
+ TapHandler{acceptedButtons:Qt.LeftButton;onTapped:{if(root.isStack){root.stackExpansionRequested();return}const action=root.defaultAction();if(action)action.invoke();else root.expanded=!root.expanded}}
+ ColumnLayout{
+  id:content;anchors{left:parent.left;right:parent.right;top:parent.top;leftMargin:14;rightMargin:14;topMargin:12}
+spacing:8
+  RowLayout{Layout.fillWidth:true;spacing:10
+   Item{Layout.preferredWidth:28;Layout.preferredHeight:28;Layout.alignment:Qt.AlignTop;Layout.topMargin:2
+    NotifIcon{id:appIcon;anchors.fill:parent;icon:root.notification?.appIcon || '';appName:root.app;size:28}
+    Rectangle{anchors.fill:parent;radius:8;color:Theme.fillControl;visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:root.app.charAt(0).toUpperCase();color:Theme.textPrimary;font.pixelSize:15;font.weight:Font.DemiBold}}
+   }
+   ColumnLayout{Layout.fillWidth:true;spacing:2
+    RowLayout{Layout.fillWidth:true;spacing:4
+     Text{Layout.fillWidth:true;text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
+     Text{text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;visible:hover.hovered || root.expanded}
+    }
+    Text{Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
+   }
+   ToolButton{visible:hover.hovered || root.expanded;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
+    background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}
+    contentItem:CFVI{icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}
+   }
+   ToolButton{visible:root.showClose && (hover.hovered || root.expanded);Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;text:'×';font.pixelSize:14;Accessible.name:I18n.tr('Clear');onClicked:root.dismissAnimated();background:Rectangle{radius:10;color:parent.hovered ? '#40ffffff':'#20ffffff'}
+contentItem:Text{text:parent.text;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:Theme.textSecondary;font.pixelSize:14}}
+  }
+  Flow{Layout.fillWidth:true;spacing:6;visible:!root.replying && (hover.hovered || root.expanded) && (root.actions.length>0 || root.canReply)
+   TahoeButton{visible:root.canReply;text:I18n.tr('Reply');onClicked:(root.isStack || root.managedReply) ? root.replyRequested(root.notification):root.beginReply()}
+   Repeater{model:root.actions;delegate:TahoeButton{required property var modelData;text:modelData.text;onClicked:modelData.invoke()}}
+  }
+  ColumnLayout{Layout.fillWidth:true;visible:root.replying;spacing:6
+   TextArea{id:replyInput;objectName:"notification-reply-input";Layout.fillWidth:true;Layout.preferredHeight:70;placeholderText:root.notification?.inlineReplyPlaceholder || I18n.tr('Reply');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:TextEdit.Wrap;selectByMouse:true;background:Rectangle{radius:12;color:Theme.isLight ? '#60ffffff':'#28000000';border.color:'#28ffffff'}
+Keys.onEscapePressed:root.replying=false}
+   RowLayout{Layout.alignment:Qt.AlignRight
+    TahoeButton{text:I18n.tr('Cancel');onClicked:root.replying=false}
+    TahoeButton{text:I18n.tr('Send');enabled:root.canReply && replyInput.text.trim().length>0;onClicked:root.sendReply()}
+   }
+  }
+  RowLayout{Layout.fillWidth:true;visible:root.expanded && !root.replying
+   Text{text:root.app;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:10}
+   Item{Layout.fillWidth:true}
+   TahoeButton{text:'…';Accessible.name:I18n.tr('Notification options');onClicked:root.openOptions()}
+  }
+ }
+ component Option:MenuItem{
+  implicitHeight:30;leftPadding:12;rightPadding:12
+  contentItem:Text{text:parent.text;font.family:'SF Pro Text';font.pixelSize:12;color:parent.highlighted ? 'white':Theme.textPrimary;verticalAlignment:Text.AlignVCenter}
+  background:Rectangle{radius:7;color:parent.highlighted ? '#0a84ff':'transparent'}
+ }
+ Menu{id:options;objectName:"notification-options-menu"
+  enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:ShellMotion.effects(.6);easing.type:Easing.OutCubic}}
+  exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:ShellMotion.effects(.5);easing.type:Easing.InCubic}}
+  Option{text:I18n.tr('Mute for 1 hour');onTriggered:SettingsPreferences.rule(root.app,'mutedUntil',Date.now()+3600000)}
+  Option{text:I18n.tr('Turn Off Notifications');onTriggered:SettingsPreferences.rule(root.app,'allowed',false)}
+  MenuSeparator{}
+  Option{text:I18n.tr('Notification Settings');onTriggered:SettingsLauncher.open('notifications')}
+  background:BoxGlass{radius:14;color:Theme.isLight ? '#40ffffff':'#40202026'}
+ }
+}

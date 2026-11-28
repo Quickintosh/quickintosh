@@ -19,8 +19,9 @@ property QtObject options:QtObject{
     'SettingsPreferences':'''property bool locked:false
 property QtObject notifications:QtObject{property var appNames:[];property bool banners:true;property string placement:'corner';property int duration:5000}
 property QtObject focus:QtObject{property bool allowCritical:false}
-function appRule(name){return name==='Blocked' ? {allowed:false}:{}}''',
-    'NotificationAudio':'function play(a,b,c){}function stop(){}',
+function appRule(name){return name==='Blocked' ? {allowed:false}:name==='Muted' ? {mutedUntil:Date.now()+3600000}:{}}''',
+    'NotificationAudio':'property int played:0;function play(a,b,c){played++}function stop(){}',
+    'FocusState':'function permits(n){return false}',
     'NotchState':'property bool focusActive:false',
    }
    for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
@@ -54,6 +55,7 @@ Scope{
   service.dndEnabled=true;service.pushPopup(message.createObject(null));check(Rosa.LickNotifications.received===1 && service.trackedCount===6,'DND keeps history silently')
   service.dndEnabled=false;ShellConfig.options.topbar.notchVisible=false;service.pushPopup(message.createObject(null));check(service.popupModel.count===4,'hidden island falls back to corner')
   const blocked=message.createObject(null,{appName:'Blocked'});service.pushPopup(blocked);check(blocked.dismissed && service.trackedCount===7,'blocked app is not tracked')
+  const audioCount=NotificationAudio.played,muted=message.createObject(null,{appName:'Muted'});service.pushPopup(muted);check(service.popupModel.count===4 && service.trackedCount===8 && NotificationAudio.played===audioCount,'muting keeps history without banner or sound');check(service.receivedTime(muted)===service.receivedTime(muted),'stable receipt timestamp')
   service.centerOpened=true;check(service.unreadCount===0,'opening center marks read')
   console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
  }}
