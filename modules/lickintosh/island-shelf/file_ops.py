@@ -115,7 +115,12 @@ class FileOperations(MediaOperations):
             self.preview_pending.add(key)
             def prepare():
                 preview=self.make_thumbnail(p,mime)
-                if preview:self.emit_preview(dict(type='preview',path=str(p),preview=preview))
+                if preview:
+                    # The on-disk thumbnail is now the ready cache. Keep only
+                    # outstanding jobs here, not every successful file/version.
+                    # Failed jobs retain the existing suppression policy.
+                    self.preview_pending.discard(key)
+                    self.emit_preview(dict(type='preview',path=str(p),preview=preview))
             self.preview_executor.submit(prepare)
         return ''
     def make_thumbnail(self,p,mime):

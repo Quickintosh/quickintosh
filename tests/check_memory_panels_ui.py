@@ -29,8 +29,14 @@ for phase,source in [('baseline',Path(os.environ['QI_MEMORY_BASE'])),('candidate
 }
 '''+shell[pos:];(root/'shell.qml').write_text(shell)
   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent');env.pop('DISPLAY',None)
-  config=Path(env['XDG_CONFIG_HOME'])/'lickintosh';config.mkdir(parents=True)
-  (config/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':'','videoPath':'','videoEnabled':False}}))
+  config=Path(env['HOME'])/'.config/lickintosh';config.mkdir(parents=True)
+  if os.environ.get('QI_MEMORY_CONFIG'):
+   (config/'shell-config.json').write_text(Path(os.environ['QI_MEMORY_CONFIG']).read_text())
+  else:(config/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':'','videoPath':'','videoEnabled':False}}))
+  if phase=='candidate' and os.environ.get('QI_MEMORY_ALLOCATOR'):
+   env['LD_PRELOAD']=os.environ['QI_MEMORY_ALLOCATOR']
+   env.pop('MALLOC_CONF',None)
+
   log=(out/(phase+'-panels.log')).open('w');app=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
   def call(target,method,*args):
    assert app.poll() is None,(out/(phase+'-panels.log')).read_text()
@@ -54,7 +60,10 @@ for phase,source in [('baseline',Path(os.environ['QI_MEMORY_BASE'])),('candidate
     for page in [0,1,2,6,7,8,10,14]:
      call('shelf','open',str(page));time.sleep(.24);call('shelf','close');time.sleep(.12)
     time.sleep(3.2);rows.append({'cycle':cycle+1,**memory()});(out/(phase+'-samples.json')).write_text(json.dumps(rows,indent=2))
-   report[phase]={'samplesKiB':rows,'ipcRoundtripMs':{'max':max(latencies),'median':sorted(latencies)[len(latencies)//2]},'frames':json.loads(call('memoryBench','frames')),'panelOpenClosePairs':16*len(rows)}
+   idleSeconds=float(os.environ.get('QI_MEMORY_IDLE_SECONDS','0'))
+   if idleSeconds:time.sleep(idleSeconds)
+   report[phase]={'idleMemoryKiB':memory(),'samplesKiB':rows,'ipcRoundtripMs':{'max':max(latencies),'median':sorted(latencies)[len(latencies)//2]},'frames':json.loads(call('memoryBench','frames')),'panelOpenClosePairs':16*len(rows)}
+   (out/'panels-result.json').write_text(json.dumps(report,indent=2))
   finally:
    if app.poll() is None:os.killpg(app.pid,signal.SIGTERM);app.wait(timeout=10)
    log.close()
