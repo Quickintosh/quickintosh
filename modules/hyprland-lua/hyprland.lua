@@ -285,7 +285,11 @@ local function opacityToggle()
 end
 
 hl.bind(m .. " + SHIFT + backslash", opacityToggle, { description = "Toggle active window transparency" })
-hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })
+if shellActions["reload"] then
+    hl.bind(m .. " + SHIFT + F5", hl.dsp.global("lickintosh:reload"), { description = "Reload active shell" })
+else
+    hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })
+end
 
 shellBind(m .. " + ALT + I", "ai", { description = "Shell AI assistant" })
 shellBind(m .. " + ALT + G", "game-mode", { description = "Toggle shell game mode" })

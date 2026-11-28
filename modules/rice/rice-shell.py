@@ -264,14 +264,14 @@ def terminate_pids(pids: list[int]) -> None:
         time.sleep(0.05)
 
 
-def stop_shell(name: str) -> None:
+def stop_shell(name: str, *, leaving: bool = True) -> None:
     if name == "caelestia" and is_running(name):
         run(["caelestia", "shell", "-k"], capture=True)
         deadline = time.monotonic() + 7
         while time.monotonic() < deadline and is_running(name):
             time.sleep(0.1)
     elif name in {"noctalia-legacy", "lickintosh", "eqsh"} and is_running(name):
-        if name == "lickintosh":
+        if name == "lickintosh" and leaving:
             run([name, "ipc", "call", "rice", "prepareStop"], capture=True, timeout=2)
             time.sleep(0.2)
         run([name, "kill"], capture=True, timeout=3)
@@ -283,7 +283,7 @@ def stop_shell(name: str) -> None:
         terminate_pids(remaining)
     if is_running(name):
         raise RiceError(f"could not stop {name}")
-    if name == "lickintosh":
+    if name == "lickintosh" and leaving:
         # Standalone Settings must not keep writing preferences after rice exit.
         settings = [pid for pid, _command, args in processes()
                     if any(arg.endswith('/settings.qml') and '-lickintosh-source-' in arg for arg in args.split())]
@@ -296,6 +296,39 @@ def stop_shell(name: str) -> None:
 def stop_all() -> None:
     for name in VALID_SHELLS:
         stop_shell(name)
+
+
+def managed_quickintosh() -> bool:
+    try:
+        result = run(["systemctl", "--user", "show", "quickintosh-session.service",
+                      "--property=LoadState", "--value"], capture=True, timeout=2)
+        return result.returncode == 0 and result.stdout.strip() == "loaded"
+    except OSError:
+        return False
+
+
+def reload_shell(name: str) -> None:
+    if name != "lickintosh":
+        raise RiceError(f"in-process reload is not supported for {name}; use restart")
+    # The IPC itself detects a live instance. Avoid registry scans, profile
+    # restoration, compositor reloads and launching another Qt process.
+    result = run(["lickintosh", "ipc", "call", "rice", "reload"], capture=True, timeout=30)
+    if result.returncode == 0:
+        return
+    if is_running(name):
+        raise RiceError("Reload was unavailable; the running shell was preserved. "
+                        + (result.stderr or result.stdout or "").strip())
+    start_shell(name)
+
+
+def restart_shell(name: str) -> None:
+    # Restart only the selected shell; this is not leaving/switching the rice.
+    # Preserve standalone Settings and the desktop/theme restoration snapshot.
+    if name == "lickintosh":
+        stop_shell(name, leaving=False)
+    else:
+        stop_shell(name)
+    start_shell(name)
 
 
 def start_shell(name: str) -> None:
@@ -319,6 +352,14 @@ def start_shell(name: str) -> None:
         "eqsh": ["eqsh", "--no-duplicate", "--daemonize"],
     }
     command = commands[name]
+    # A managed session must restart through its existing launcher. A detached
+    # launcher from a different generation may point to stale source/plugins.
+    managed = name == "lickintosh" and managed_quickintosh()
+    if managed:
+        run(["systemctl", "--user", "start", "quickintosh-session.service"], check=True, timeout=10)
+        if wait_until_ready(name):
+            return
+        raise RiceError(f"{name} service did not become ready")
     with LOG_FILE.open("a") as log:
         log.write(f"\n[{time.strftime('%Y-%m-%dT%H:%M:%S')}] starting {name}\n")
         log.flush()
@@ -462,6 +503,7 @@ LICKINTOSH_ACTIONS = {
     action: ["lickintosh", "ipc", "call", "rice", method]
     for action, method in {
         "launcher": "launcher", "launchpad": "launchpad", "spotlight": "spotlight", "command-runner": "command", "emoji": "emoji",
+        "reload": "reload",
         "control-center": "controlCenter", "bar-toggle": "bar", "dock-toggle": "dock",
         "settings": "settings", "session": "session", "notifications": "notifications",
         "wallpaper-picker": "wallpaper", "theme-mode": "theme", "nightlight": "nightlight",
@@ -705,6 +747,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("start")
     sub.add_parser("stop")
     sub.add_parser("restart")
+    sub.add_parser("reload")
     sub.add_parser("toggle")
     action_parser = sub.add_parser("action")
     action_parser.add_argument("name")
@@ -735,7 +778,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     with LOCK_FILE.open("a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            flags = fcntl.LOCK_EX | (fcntl.LOCK_NB if args.command == "reload" else 0)
+            fcntl.flock(lock, flags)
+        except BlockingIOError:
+            # Repeated reload keys must not queue expensive generations behind
+            # a reload/start/switch already in progress.
+            return 0
         if args.command == "switch":
             switch_shell(args.name)
             if args.json:
@@ -747,10 +796,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             ensure_running()
         elif args.command == "stop":
             stop_all()
+        elif args.command == "reload":
+            reload_shell(selected())
         elif args.command == "restart":
-            name = selected()
-            stop_all()
-            start_shell(name)
+            restart_shell(selected())
         elif args.command == "toggle":
             name = selected()
             stop_shell(name) if is_running(name) else start_shell(name)

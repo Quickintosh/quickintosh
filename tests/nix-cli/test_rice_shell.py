@@ -185,5 +185,59 @@ class RiceShellProcessCacheTests(unittest.TestCase):
             self.assertFalse(rice_shell.is_running('lickintosh'))
 
 
+
+
+class ReloadLifecycleTests(unittest.TestCase):
+    def test_reload_pressed_during_lifecycle_work_is_discarded(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as folder:
+            lockfile=Path(folder)/'lock'
+            with lockfile.open('a+') as held:
+                fcntl.flock(held,fcntl.LOCK_EX)
+                with mock.patch.object(rice_shell,'STATE_DIR',Path(folder)),mock.patch.object(rice_shell,'LOCK_FILE',lockfile),mock.patch.object(rice_shell,'reload_shell') as reload_:
+                    self.assertEqual(rice_shell.main(['reload']),0)
+                    reload_.assert_not_called()
+
+    def test_reload_uses_only_ipc_no_stop_scan_or_profile(self):
+        import subprocess
+        with mock.patch.object(rice_shell, 'run', return_value=subprocess.CompletedProcess([],0,'','')) as run, mock.patch.object(rice_shell,'is_running') as running, mock.patch.object(rice_shell,'start_shell') as start, mock.patch.object(rice_shell,'stop_shell') as stop:
+            rice_shell.reload_shell('lickintosh')
+            run.assert_called_once_with(['lickintosh','ipc','call','rice','reload'],capture=True,timeout=30)
+            running.assert_not_called();start.assert_not_called();stop.assert_not_called()
+
+    def test_failed_reload_preserves_running_shell(self):
+        import subprocess
+        with mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],1,'','unknown target')), mock.patch.object(rice_shell,'is_running',return_value=True), mock.patch.object(rice_shell,'start_shell') as start, mock.patch.object(rice_shell,'stop_shell') as stop:
+            with self.assertRaises(rice_shell.RiceError):rice_shell.reload_shell('lickintosh')
+            start.assert_not_called();stop.assert_not_called()
+
+    def test_reload_starts_absent_shell(self):
+        import subprocess
+        with mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],1,'','not running')), mock.patch.object(rice_shell,'is_running',return_value=False), mock.patch.object(rice_shell,'start_shell') as start:
+            rice_shell.reload_shell('lickintosh');start.assert_called_once_with('lickintosh')
+
+    def test_restart_does_not_stop_other_shells_or_restore_profile(self):
+        with mock.patch.object(rice_shell,'stop_shell') as stop, mock.patch.object(rice_shell,'stop_all') as all_, mock.patch.object(rice_shell,'start_shell') as start:
+            rice_shell.restart_shell('lickintosh')
+            stop.assert_called_once_with('lickintosh',leaving=False);start.assert_called_once_with('lickintosh');all_.assert_not_called()
+
+    def test_restarting_does_not_close_standalone_settings_or_leave_profile(self):
+        with mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell,'terminate_pids') as terminate:
+            rice_shell.stop_shell('lickintosh',leaving=False)
+            run.assert_not_called();terminate.assert_not_called()
+
+    def test_cold_restart_does_not_disable_game_mode_or_wait_for_profile_restore(self):
+        with mock.patch.object(rice_shell,'is_running',side_effect=[True,False,False]),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell.time,'sleep') as sleep:
+            rice_shell.stop_shell('lickintosh',leaving=False)
+            run.assert_called_once_with(['lickintosh','kill'],capture=True,timeout=3)
+            sleep.assert_not_called()
+
+    def test_managed_start_uses_service_launcher(self):
+        import subprocess
+        with mock.patch.object(rice_shell,'is_ready',return_value=False),mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'managed_quickintosh',return_value=True),mock.patch.object(rice_shell,'wait_until_ready',return_value=True),mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],0,'','')) as run,mock.patch.object(rice_shell.subprocess,'Popen') as detached:
+            rice_shell.start_shell('lickintosh')
+            self.assertIn(mock.call(['systemctl','--user','start','quickintosh-session.service'],check=True,timeout=10),run.call_args_list)
+            detached.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,45 @@
     // Local Nix integration: no installer or compositor keybind replacement.
-    property bool riceBarVisible: true
+    PersistentProperties {
+        id: riceReloadState
+        reloadableId: "rice-shell-runtime"
+        property bool barVisible: true
+        property double requestedAt: 0
+        property double completedAt: 0
+        property string lastError: ""
+    }
+    property alias riceBarVisible: riceReloadState.barVisible
+    Connections {
+        target: Quickshell
+        function onReloadCompleted() {
+            riceReloadState.completedAt = Date.now()
+            riceReloadState.lastError = ""
+            Quickshell.inhibitReloadPopup()
+        }
+        function onReloadFailed(errorString) { riceReloadState.lastError = errorString }
+    }
+    function riceReload() {
+        riceReloadState.requestedAt = Date.now()
+        riceReloadState.lastError = ""
+        Quickshell.reload(false)
+    }
+    GlobalShortcut {
+        id: riceReloadShortcut
+        appid: "lickintosh"
+        name: "reload"
+        description: "Reload Quickintosh"
+        onPressed: Qt.callLater(appRoot.riceReload)
+    }
     IpcHandler {
         target: "rice"
         function status(): string { return "ready" }
+        function reloadStatus(): string {
+            return JSON.stringify({requestedAt: riceReloadState.requestedAt,
+                completedAt: riceReloadState.completedAt, error: riceReloadState.lastError})
+        }
+        function reload(): void {
+            // Coalesce queued requests and reply before replacing the graph.
+            Qt.callLater(appRoot.riceReload)
+        }
         function state(): string {
             return JSON.stringify({ launcher: appRoot.spotlightOpened,
                 controlCenter: appRoot.ccOpened, notifications: appRoot.notifCenterOpened,

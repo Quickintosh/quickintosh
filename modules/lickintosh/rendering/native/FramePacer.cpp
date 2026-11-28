@@ -62,9 +62,12 @@ void FramePacer::attach(QQuickWindow *window){
  window->setPersistentGraphics(keepPrepared);window->setPersistentSceneGraph(keepPrepared);
  auto state=std::make_shared<WindowFrames>();state->id=++nextId;windows.insert(window,state);
  const auto shared=policy;
+ // Own render callbacks with the pacer, not the retained window. A QML reload
+ // destroys the old pacer while reusing the window; its callbacks must leave.
+ // DirectConnection keeps execution on the render thread as before.
  // Render-thread pacing, never a GUI/QML timer pretending to limit rendering.
  // Zero leaves the renderer/vsync untouched; no clock/mutex/sleep in that path.
- connect(window,&QQuickWindow::beforeFrameBegin,window,[shared,state]{
+ connect(window,&QQuickWindow::beforeFrameBegin,this,[shared,state]{
   if(shared->stopping.load(std::memory_order_relaxed))return;
   const int fps=shared->fps.load(std::memory_order_relaxed);
   if(fps<=0){state->lastLimit=0;return;}
@@ -73,7 +76,7 @@ void FramePacer::attach(QQuickWindow *window){
   if(state->deadline>now)std::this_thread::sleep_until(state->deadline);
   state->deadline=Clock::now()+period;
  },Qt::DirectConnection);
- connect(window,&QQuickWindow::frameSwapped,window,[shared,state]{
+ connect(window,&QQuickWindow::frameSwapped,this,[shared,state]{
   if(!shared->measuring.load(std::memory_order_relaxed) || shared->stopping)return;
   const auto now=Clock::now();std::lock_guard guard(state->mutex);
   if(state->lastFrame!=Clock::time_point{}){

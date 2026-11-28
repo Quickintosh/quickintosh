@@ -147,6 +147,20 @@ Para desfazer, pare a interface antes de restaurar os arquivos correspondentes d
 
 Para problemas, veja [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [DISCORD.md](DISCORD.md), [NATIVE-GLASS-RUNTIME.md](NATIVE-GLASS-RUNTIME.md) e os relatórios de revisão. Um teste isolado não garante comportamento de outra GPU, monitor, dispositivo de áudio ou autenticação.
 
+## Recarregar a shell
+
+Na Quickintosh, Super+Shift+F5 recarrega QML no mesmo processo pelo protocolo
+nativo do Hyprland. Não encerra a shell nem restaura o perfil da mesa. A recarga
+pode reconstruir controles e helpers; não substitui um restart ao trocar
+bibliotecas nativas ou variáveis de ambiente.
+
+No terminal, `rice-shell reload` solicita a mesma recarga por IPC e também pode
+iniciar a shell se estiver fechada. `rice-shell start` abre; `rice-shell restart`
+faz um reinício completo somente da shell selecionada. A saída e a troca para
+outra rice continuam restaurando o perfil como antes.
+
+Veja [validação e tempos medidos](reviews/soft-reload-2026-11-28.md).
+
 ## Arch e outros sistemas
 
 No Arch use [docs/ARCH.md](ARCH.md) e o bundle `#arch`, com os serviços do host e wrappers de GPU indicados ali. Não execute `nixos-rebuild` no Arch. Outras distribuições não foram validadas como instalações completas por esta revisão.

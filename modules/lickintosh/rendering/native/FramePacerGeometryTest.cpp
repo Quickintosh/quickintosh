@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QDebug>
 #include <QChronoTimer>
+#include <QQuickWindow>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -33,7 +34,7 @@ struct FramePacerGeometryTest {
   for(int i=0;i<count;++i)windows.insert(QString::number(i),QJsonObject{{"x",x+i*300},{"y",32},{"w",300},{"h",700},{"opacity",1.0},{"workspace",1},{"hidden",false}});
   return QJsonDocument(QJsonObject{{"supported",true},{"windows",windows},{"animating",animating},{"refreshHz",60.0}}).toJson(QJsonDocument::Compact);
  }
- static void require(bool value,const char* what){if(!value){qCritical()<<what;std::exit(1);}}
+ static void require(bool value,const char* what){if(!value){std::fprintf(stderr,"%s\n",what);std::exit(1);}}
  static void run(){
   FramePacer referencePacer,candidate;int referenceSignals=0,candidateSignals=0;
   QObject::connect(&referencePacer,&FramePacer::geometryChanged,[&]{++referenceSignals;});
@@ -76,6 +77,22 @@ struct FramePacerGeometryTest {
   deliver(packet(500,false));
   qInfo()<<"Equivalent geometry, policy, liveness and notifications for"<<events<<"packets";
  }
+ static void ownership(){
+  struct Window : QQuickWindow {
+   int beginConnections()const{return receivers(SIGNAL(beforeFrameBegin()));}
+   int swappedConnections()const{return receivers(SIGNAL(frameSwapped()));}
+  } window;
+  const int begins=window.beginConnections(),swaps=window.swappedConnections();
+  for(int i=0;i<100;++i){
+   {
+    FramePacer pacer;pacer.attach(&window);pacer.attach(&window);
+    require(window.beginConnections()==begins+1,"duplicate frame pacer attachment");
+    require(window.swappedConnections()==swaps+1,"duplicate frame statistics attachment");
+   }
+   require(window.beginConnections()==begins,"destroyed pacer left a frame callback on a reused window");
+   require(window.swappedConnections()==swaps,"destroyed pacer left a statistics callback on a reused window");
+  }
+ }
  static void benchmark(){
   const auto bytes=packet();constexpr int count=100000;FramePacer a,b;
   reference(a,bytes,true);b.consumeGeometry(bytes,true);
@@ -89,4 +106,4 @@ struct FramePacerGeometryTest {
   }
  }
 };
-int main(int argc,char** argv){qputenv("QT_QPA_PLATFORM","offscreen");QGuiApplication app(argc,argv);FramePacerGeometryTest::run();if(app.arguments().contains("--benchmark"))FramePacerGeometryTest::benchmark();return 0;}
+int main(int argc,char** argv){qputenv("QT_QPA_PLATFORM","offscreen");QGuiApplication app(argc,argv);FramePacerGeometryTest::run();FramePacerGeometryTest::ownership();if(app.arguments().contains("--benchmark"))FramePacerGeometryTest::benchmark();return 0;}
