@@ -35,6 +35,7 @@ ShellRoot{
  NotifCenter{id:center;opened:false}
  Component{id:message;QtObject{property int id:0;property string appName:'Mail';property string appIcon:'mail-client';property string summary:'Design review';property string body:'The updated files are ready for review.';property int urgency:1;property var actions:[];property bool tracked:true;property bool hasInlineReply:true;property string inlineReplyPlaceholder:'Reply';function sendInlineReply(text){app.replyValue=text}function dismiss(){NotifService.removeFromCenter(this);NotifService.removePopup(this,true)}}}
  function find(item,name){if(!item)return null;if(item.objectName===name && item.visible!==false)return item;for(const c of item.children || []){const result=find(c,name);if(result)return result}return null}
+ function shownControls(item){if(!item)return 0;let n=['notification-clear-control','notification-details-control','notification-actions','notification-group-clear'].includes(item.objectName) && item.visible && item.opacity>.01 ? 1:0;for(const c of item.children || [])n+=shownControls(c);return n}
  function countCards(item){if(!item)return 0;let n=item.objectName==='tahoe-notification-card' ? 1:0;for(const c of item.children || [])n+=countCards(c);return n}
  function stack(){return find(center.reviewWindow?.contentItem,'tahoe-notification-stack')}
  IpcHandler{target:'qa'
@@ -51,7 +52,7 @@ ShellRoot{
   function collapsedReply():void{const s=app.stack();s.expanded=false;Qt.callLater(()=>s.requestReply(s.items[0]))}
   function clearGroup():void{app.stack()?.dismissAnimated()}
   function toggle(value:bool):void{center.opened=value}
-  function state():string{const s=app.stack();return JSON.stringify({opened:center.opened,count:NotifService.trackedCount,stack:!!s,expanded:s?.expanded,height:s?.height,width:center.panelWidth,loadedCards:app.countCards(center.reviewWindow?.contentItem),reply:app.replyValue,draft:app.draftInput?.text || ''})}
+  function state():string{const s=app.stack();return JSON.stringify({opened:center.opened,count:NotifService.trackedCount,stack:!!s,expanded:s?.expanded,height:s?.height,width:center.panelWidth,shownControls:app.shownControls(center.reviewWindow?.contentItem),loadedCards:app.countCards(center.reviewWindow?.contentItem),reply:app.replyValue,draft:app.draftInput?.text || ''})}
  }
 }'''.replace('REVIEW_WALL_URL',wall.as_uri()))
  env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_CACHE_HOME=tmp+'/.cache',XDG_STATE_HOME=tmp+'/.state')
@@ -62,7 +63,7 @@ ShellRoot{
   def capture(name):subprocess.run(['grim','-l','1',str(out/(name+'.png'))],env=env,check=True)
   try:
    time.sleep(8);call('prepare');time.sleep(1);collapsed=state();assert collapsed['count']==3 and collapsed['stack'],collapsed;capture('collapsed')
-   call('expand','true');time.sleep(.4);expanded=state();assert expanded['expanded'] and expanded['height']>collapsed['height'],expanded;capture('expanded')
+   call('expand','true');time.sleep(.4);expanded=state();assert expanded['expanded'] and expanded['height']>collapsed['height'],expanded;assert expanded['shownControls']==0,expanded;capture('expanded')
    call('menu');time.sleep(.2);capture('options');call('closeMenu');call('reply');time.sleep(.3);capture('reply');call('appearance','light');time.sleep(.4);capture('reply-light');call('appearance','dark');time.sleep(.2);call('arriveWhileReplying');time.sleep(.3);assert state()['draft']=='Unsent draft',state();call('sendTestReply');time.sleep(.4);assert state()['reply']=='Isolated test reply',state();assert state()['count']==3,state()
    call('expand','false');time.sleep(.4);assert not state()['expanded']
    for _ in range(3):call('toggle','false');time.sleep(.1);call('toggle','true');time.sleep(.4)

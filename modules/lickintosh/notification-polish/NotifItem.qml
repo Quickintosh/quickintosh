@@ -21,6 +21,7 @@ BoxGlass{
  signal stackDismissRequested()
  signal stackExpansionRequested()
  signal replyRequested(var notification)
+ readonly property bool controlsVisible:hover.hovered || options.visible || root.replying
  readonly property string app:String(notification?.appName || '')
  readonly property string summary:SettingsPreferences.canPreview() ? String(notification?.summary || ''):I18n.tr('Notification')
  readonly property string body:SettingsPreferences.canPreview() ? String(notification?.body || '').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''):''
@@ -67,19 +68,19 @@ spacing:8
    ColumnLayout{Layout.fillWidth:true;spacing:2
     RowLayout{Layout.fillWidth:true;spacing:4
      Text{Layout.fillWidth:true;text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
-     Text{text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;visible:hover.hovered || root.expanded}
+     Text{text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;opacity:root.controlsVisible ? 1:0}
     }
     Text{Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
    }
-   ToolButton{visible:hover.hovered || root.expanded;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
+   ToolButton{objectName:'notification-details-control';visible:!root.isStack;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
     background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}
     contentItem:CFVI{icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}
    }
-   ToolButton{visible:root.showClose && (hover.hovered || root.expanded);Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;text:'×';font.pixelSize:14;Accessible.name:I18n.tr('Clear');onClicked:root.dismissAnimated();background:Rectangle{radius:10;color:parent.hovered ? '#40ffffff':'#20ffffff'}
+   ToolButton{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.preferredWidth:20;Layout.preferredHeight:20;padding:0;text:'×';font.pixelSize:14;Accessible.name:I18n.tr('Clear');onClicked:root.dismissAnimated();background:Rectangle{radius:10;color:parent.hovered ? '#40ffffff':'#20ffffff'}
 contentItem:Text{text:parent.text;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:Theme.textSecondary;font.pixelSize:14}}
   }
-  Flow{Layout.fillWidth:true;spacing:6;visible:!root.replying && (hover.hovered || root.expanded) && (root.actions.length>0 || root.canReply)
-   TahoeButton{visible:root.canReply;text:I18n.tr('Reply');onClicked:(root.isStack || root.managedReply) ? root.replyRequested(root.notification):root.beginReply()}
+  Flow{objectName:'notification-actions';Layout.fillWidth:true;spacing:6;visible:!root.replying && root.controlsVisible && (root.actions.length>0 || root.canReply)
+   TahoeButton{objectName:'notification-reply-control';visible:root.canReply;text:I18n.tr('Reply');onClicked:(root.isStack || root.managedReply) ? root.replyRequested(root.notification):root.beginReply()}
    Repeater{model:root.actions;delegate:TahoeButton{required property var modelData;text:modelData.text;onClicked:modelData.invoke()}}
   }
   ColumnLayout{Layout.fillWidth:true;visible:root.replying;spacing:6
@@ -90,11 +91,7 @@ Keys.onEscapePressed:root.replying=false}
     TahoeButton{text:I18n.tr('Send');enabled:root.canReply && replyInput.text.trim().length>0;onClicked:root.sendReply()}
    }
   }
-  RowLayout{Layout.fillWidth:true;visible:root.expanded && !root.replying
-   Text{text:root.app;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:10}
-   Item{Layout.fillWidth:true}
-   TahoeButton{text:'…';Accessible.name:I18n.tr('Notification options');onClicked:root.openOptions()}
-  }
+
  }
  component Option:MenuItem{
   implicitHeight:30;leftPadding:12;rightPadding:12
