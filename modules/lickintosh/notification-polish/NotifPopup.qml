@@ -11,9 +11,17 @@ Scope{
  id:root
  property var notifServer:null
  property bool warmed:false
+ property bool preparationHeld:false
+ function syncPreparation(){
+  if(preparationHeld===hasPopups)return
+  preparationHeld=hasPopups
+  GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels+(preparationHeld ? 1:-1))
+ }
+ Component.onCompleted:syncPreparation()
+ Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
  property var displayScreen:Quickshell.screens[0]
  readonly property bool hasPopups:NotifService.popupModel.count>0
- onHasPopupsChanged:if(hasPopups){displayScreen=Quickshell.screens.find(s=>s.name===Hyprland.focusedMonitor?.name) || Quickshell.screens[0];warmed=true}
+ onHasPopupsChanged:{syncPreparation();if(hasPopups){displayScreen=Quickshell.screens.find(s=>s.name===Hyprland.focusedMonitor?.name) || Quickshell.screens[0];warmed=true}}
  readonly property int popupWidth:Math.min(378,(root.displayScreen?.width || 1920)-40)
  Loader{
   active:root.warmed || root.hasPopups
@@ -33,7 +41,9 @@ Scope{
      delegate:Item{
       id:wrap
       required property var notifObj
-      width:root.popupWidth;height:card.height*(leaving ? progress:1)
+      // Keep the native surface and capture target stable throughout departure.
+      // Removing the delegate after the visual exit lets the column reflow once.
+      width:root.popupWidth;height:card.height
       property real progress:0
       property bool leaving:false
       property bool dismissAfter:false
@@ -45,7 +55,7 @@ Scope{
       function invoke(action){if(action)action.invoke();else NotifService.openAppOptions(notifObj);hide(true)}
       Component.onCompleted:arrival.start()
       NumberAnimation{id:arrival;target:wrap;property:'progress';from:0;to:1;duration:ShellMotion.enter(.56);easing.type:Easing.OutCubic}
-      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.5);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.removePopup(n,true);if(dismiss && n)n.dismiss()}}
+      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.removePopup(n,true);if(dismiss && n)n.dismiss()}}
       Connections{target:NotifService;function onDismissGenChanged(){wrap.hide(false)}function onPopupRemovalRequested(notification){if(notification===wrap.notifObj)wrap.hide(false)}}
       HoverHandler{id:hover}
       Timer{interval:SettingsPreferences.notifications.duration;running:!wrap.leaving && !hover.hovered;onTriggered:wrap.hide(false)}

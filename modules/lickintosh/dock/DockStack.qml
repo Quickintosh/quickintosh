@@ -106,7 +106,7 @@ Scope {
   id:window;visible:root.present || root.dragging;color:'transparent';exclusiveZone:-1
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{left:true;right:true;top:true;bottom:true}
-  WlrLayershell.namespace:'lickintosh:dock-stack';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.namespace:'lickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Bottom:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask:Region{item:root.opened && !root.previewing ? (root.receiving ? card:root.dragging ? null:window.contentItem):null}
   GlassBackdrop{element:'menus';gateEnabled:(!root.fan && !root.settingsOnly) || fileActions.popupActive || preferences.visible}
   MouseArea{anchors.fill:parent;onClicked:root.closeRequested()}
