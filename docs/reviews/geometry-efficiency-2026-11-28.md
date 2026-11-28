@@ -6,7 +6,7 @@ Preservar aparência, Liquid Glass vivo, painéis preparados, animações, resol
 FPS e cadência de atualização. Não descarregar componentes para baixar RAM.
 Nenhum compositor, aplicação, chamada ou shell pessoal foi reiniciado nesta
 rodada. A implementação abaixo foi compilada e validada em isolamento; **a
-biblioteca da sessão pessoal continua sendo a anterior**. Não foi modificado
+biblioteca da sessão pessoal continuou sendo a anterior durante os testes**. Não foi modificado
 seu launcher nem instalado um override de ambiente na sessão.
 
 O código está integrado à receita normal do módulo nativo, portanto uma futura
@@ -118,3 +118,22 @@ Referências primárias consultadas:
 [QProcess](https://doc.qt.io/qt-6/qprocess.html),
 [implementação Qt 6.11.2](https://github.com/qt/qtbase/blob/v6.11.2/src/corelib/io/qprocess_unix.cpp),
 [Process do Quickshell 0.3.1](https://github.com/quickshell-mirror/quickshell/blob/v0.3.1/src/io/process.cpp).
+
+## Ativação posterior solicitada pelo usuário
+
+Após a revisão acima, o usuário solicitou explicitamente a ativação na sessão
+atual. Foi substituída somente a referência à biblioteca nativa no launcher
+local, conservando todos os fontes QML e preferências ativos. Houve um reinício
+controlado somente da shell. Doze processos auxiliares do Helium encontrados no
+cgroup da shell foram previamente transferidos para o scope já existente de seu
+navegador, com verificação de executável e sobrevivência dos PIDs. Nenhuma
+aplicação foi fechada; essa transferência não representa economia de memória.
+
+O serviço retornou ativo, sem reinícios por falha; a biblioteca nova foi
+confirmada em `/proc/PID/maps`. O estado da shell coincidiu antes/depois, e a
+bandeja respondeu `ready`. Os limites de FPS continuaram em zero (sem cap).
+Foi mantida uma cópia do launcher anterior para rollback e criada uma raiz Nix
+local para preservar a biblioteca contra coleta. O registro da ativação está
+em `~/.local/state/quickintosh/active-review/geometry-fast-activation.json`.
+Não se atribui a esta mudança qualquer queda de RAM observada após reiniciar.
+A ativação não acrescenta uma medição global de ganho de CPU/GPU ou fluidez.
