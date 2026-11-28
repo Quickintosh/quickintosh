@@ -162,3 +162,65 @@ inside simultaneous delegate animation completions and does not rely on a dying
 notification QObject for exit identity. The private test additionally injects
 32 notifications in the same event-loop turn, rather than staggering every
 arrival through separate IPC calls, and waits for natural expiration.
+
+## Follow-up: receipt-time crash and adaptive short-message layout
+
+The actual Quickshell crash report at 20:24:11 shows SIGSEGV in
+`QV4::WeakMapPrototype::method_has`, through `QV4::ESTable::has` and
+`QV4::Value::sameValueZero`. This is the receipt-time WeakMap lookup introduced
+in the notification service. Receipt time now lives as a numeric `receivedAt`
+role in the history model. Lookup reads that role; no notification QObject is
+used as a WeakMap key. The private crash report/environment was not committed.
+
+Both banner and history headers reserve a trailing group for receipt time and
+fixed-size controls; the title anchors to the group's left edge instead of
+competing for implicit layout width. App icons are centered vertically against
+the text block, without the old fixed top offset. This handles a summary with no
+body as well as wrapped multi-line content. The history card's background action
+uses a MouseArea below the content, so pressing a child control does not also
+activate a passive parent left-button TapHandler. Delayed banner dismissal checks
+that the notification is still tracked before invoking it.
+
+The private motion test additionally renders short and long messages, checks
+icon/text vertical centers and a minimum time/clear-button gap, and captures
+`layout-short.png` and `layout-long.png`. The center test creates/dismisses/
+destroys 480 fixture notifications in 40 batches with QML garbage collection,
+as well as the existing expansion/reply/103-message tests. Successful fixture
+stress is not a guarantee against every possible Qt/native crash; the reported
+WeakMap call path itself has been removed. Review folders:
+`notification-adaptive-motion-20261128` and `notification-adaptive-center-20261128`.
+
+The private pointer test also hovers and presses the actual banner clear control
+18 times across six three-banner batches, asserting exactly one dismissal per
+click. These are physical Wayland pointer events in the isolated compositor.
+
+The remaining pre-expansion overlap was a separate collapsed-stack clear control
+anchored over the top card, while the card's own close slot was disabled for a
+stack. The group now uses that card's reserved close slot and emits a group-clear
+signal; the overlay button is removed. Tests measure the collapsed stack's
+receipt/clear gap and single-line icon/text centers. Minimum-height history cards
+center their content vertically, so title-only cards do not retain a top bias.
+
+## Capture shortcut recovery after the shell restart
+
+The installed Hyprland binding called `/run/current-system/sw/bin/rice-shell`;
+its installed IPC wrapper selected an old Nix-store source and reported
+`No running instances`. The per-user rice-shell launcher already targets the
+active review shell and successfully opened Capture.region (ready=true,
+opened=true, correct monitor). The test was cancelled afterward. Hyprland now
+prefers an existing per-user rice-shell launcher; live region/hub/Print bindings
+were replaced using hl.unbind/hl.bind without restarting the compositor. Other
+user key overrides remain supported by the existing configurableBind path.
+
+The details chevron is now conditional: it is absent for a short title/body,
+present when text is truncated, and retained while expanded so the user can
+collapse it. Title expansion wraps the title rather than toggling a flag without
+revealing it. The header's available-width calculation excludes a nonexistent
+chevron, avoiding a circular visibility/elision decision. The physical pointer
+test hovers the collapsed stack, verifies its time/clear gap, and presses the
+real details control on a long notification; it also clears a collapsed group
+with the native pointer. Short-message tests assert no details control exists.
+The final complete center run passed the 480-object churn and native controls.
+
+Apple behavior reference (details/options purpose, not an always-on control):
+https://support.apple.com/guide/mac-help/mh40609/mac

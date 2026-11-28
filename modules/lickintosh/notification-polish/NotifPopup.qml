@@ -69,7 +69,7 @@ Scope{
       function invoke(action){if(action)action.invoke();else NotifService.openAppOptions(notifObj);hide(true)}
       Component.onCompleted:{root.inputRegions=root.inputRegions.concat([cardInput]);arrival.start()}
       NumberAnimation{id:arrival;target:wrap;property:'progress';from:0;to:1;duration:ShellMotion.enter(.56);easing.type:Easing.OutCubic}
-      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.finishPopup(wrap.popupToken);if(dismiss && n)Qt.callLater(()=>n.dismiss())}}
+      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.finishPopup(wrap.popupToken);if(dismiss)Qt.callLater(()=>{if(n?.tracked)n.dismiss()})}}
       Connections{target:NotifService;function onDismissGenChanged(){wrap.hide(false)}function onPopupRemovalRequested(notification){if(notification===wrap.notifObj)wrap.hide(false)}}
       HoverHandler{id:hover;parent:card;enabled:wrap.inputActive}
       Timer{interval:SettingsPreferences.notifications.duration;running:!wrap.leaving && !hover.hovered;onTriggered:wrap.hide(false)}
@@ -80,16 +80,18 @@ Scope{
        Rectangle{anchors.fill:parent;radius:23;color:bannerGlass.nativeOverride ? (Theme.isLight ? '#14ffffff':'#10000000'):'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#25ffffff'}
        MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:wrap.invoke(NotifService.findDefaultAction(wrap.notifObj))}
        RowLayout{
-        id:content;anchors{left:parent.left;right:parent.right;top:parent.top;margins:14};spacing:12
-        Item{Layout.preferredWidth:38;Layout.preferredHeight:38;Layout.alignment:Qt.AlignTop;Layout.topMargin:3
+        id:content;objectName:'notification-banner-content';anchors{left:parent.left;right:parent.right;top:parent.top;margins:14};spacing:12
+        Item{objectName:'notification-banner-icon';Layout.minimumWidth:38;Layout.maximumWidth:38;Layout.preferredHeight:38;Layout.alignment:Qt.AlignVCenter
          Rectangle{anchors.fill:parent;radius:10;color:Theme.fillControl;visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:wrap.app.charAt(0).toUpperCase() || '•';color:Theme.textPrimary;font.pixelSize:20;font.weight:Font.DemiBold}}
          NotifIcon{id:appIcon;anchors.fill:parent;icon:wrap.notifObj?.appIcon || '';appName:wrap.app;size:38;visible:!!resolvedSource}
         }
-        ColumnLayout{Layout.fillWidth:true;spacing:5
-         RowLayout{Layout.fillWidth:true;spacing:8
-          Text{Layout.fillWidth:true;text:wrap.app;color:Theme.textSecondary;font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
-          Text{objectName:'notification-banner-time';Layout.alignment:Qt.AlignVCenter;text:I18n.tr('Now');color:Theme.textSecondary;font.pixelSize:10}
-          NotifControl{objectName:'notification-banner-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
+        ColumnLayout{objectName:'notification-banner-text';Layout.fillWidth:true;Layout.minimumWidth:0;spacing:5
+         Item{Layout.fillWidth:true;implicitHeight:24
+          Text{anchors{left:parent.left;right:bannerTrailing.left;rightMargin:8;verticalCenter:parent.verticalCenter};text:wrap.app;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
+          Row{id:bannerTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter};spacing:8
+           Text{objectName:'notification-banner-time';anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Now');color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:10}
+           NotifControl{objectName:'notification-banner-clear';width:24;height:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
+          }
          }
          Text{visible:!!wrap.summary;Layout.fillWidth:true;text:wrap.summary;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
          Text{visible:!!wrap.body;Layout.fillWidth:true;text:wrap.body;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight;textFormat:Text.PlainText}

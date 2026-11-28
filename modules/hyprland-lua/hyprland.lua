@@ -149,6 +149,10 @@ end
 
 local m = "SUPER"
 local rice = "/run/current-system/sw/bin/rice-shell"
+-- Explicit per-user launchers keep review/updated shells reachable after a crash.
+local userRice = os.getenv("HOME") .. "/.local/bin/rice-shell"
+local userRiceFile = io.open(userRice, "r")
+if userRiceFile then userRiceFile:close(); rice = userRice end
 local playerctl = "/run/current-system/sw/bin/playerctl"
 local function riceAction(name)
     return hl.dsp.exec_cmd(rice .. " action " .. name)

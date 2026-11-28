@@ -22,13 +22,15 @@ import qs.ui.topbar.statusarea.notifcenter
 ShellRoot{
  id:app
  property int desktopClicks:0
+ property var nextFields:({})
  PanelWindow{anchors{top:true;bottom:true;left:true;right:true}color:"#486c98";exclusiveZone:-1;WlrLayershell.layer:WlrLayer.Bottom;WlrLayershell.namespace:"qi-test-desktop";MouseArea{anchors.fill:parent;onClicked:app.desktopClicks++}}
- function controlGeometry(item){let result=[];if(item.objectName==='notification-banner-clear' || item.objectName==='notification-banner-time'){const p=item.mapToItem(null,0,0);result.push({name:item.objectName,x:p.x,y:p.y,width:item.width,height:item.height,contentWidth:item.contentItem?.width,contentHeight:item.contentItem?.height})}for(const c of item.children || [])result=result.concat(controlGeometry(c));return result}
+ function controlGeometry(item){let result=[];if(['notification-banner-clear','notification-banner-time','notification-banner-icon','notification-banner-text'].includes(item.objectName)){const p=item.mapToItem(null,0,0);result.push({name:item.objectName,x:p.x,y:p.y,width:item.width,height:item.height,contentWidth:item.contentItem?.width,contentHeight:item.contentItem?.height})}for(const c of item.children || [])result=result.concat(controlGeometry(c));return result}
  Banner{id:banner}
  NotifCenter{id:notificationCenter;opened:false}
  Component{id:message;QtObject{signal closed();property string appName:'Motion Test';property string summary:'Notification animation';property string body:'Testing smooth entrance and exit with live glass.';property string appIcon:'';property int urgency:1;property var actions:[];property bool tracked:true;function dismiss(){}}}
  IpcHandler{target:'qa'
- function createBanner():void{NotifService.dndEnabled=false;SettingsPreferences.locked=false;ShellConfig.options.notifications.enable=true;SettingsPreferences.notifications.banners=true;SettingsPreferences.notifications.sounds=false;SettingsPreferences.notifications.placement='corner';SettingsPreferences.notifications.duration=60000;const n=message.createObject(banner);NotifService.pushPopup(n)}
+ function createBanner():void{NotifService.dndEnabled=false;SettingsPreferences.locked=false;ShellConfig.options.notifications.enable=true;SettingsPreferences.notifications.banners=true;SettingsPreferences.notifications.sounds=false;SettingsPreferences.notifications.placement='corner';SettingsPreferences.notifications.duration=60000;const n=message.createObject(banner,app.nextFields);NotifService.pushPopup(n)}
+ function variant(kind:string):void{app.nextFields=kind==='short' ? {summary:'Short message',body:''}:kind==='long' ? {appName:'An application with a very long name',summary:'A much longer title that must adapt to the available space without touching the timestamp or close control',body:'Multiple lines of notification content to verify alignment, wrapping and adaptive height.'}:{}}
  function burst(count:int):void{for(let i=0;i<count;i++)createBanner()}
  function revealControls():void{for(const item of banner.activeItems){const scan=node=>{if(node.objectName==='notification-banner-clear'){node.opacity=1;node.enabled=true}for(const c of node.children || [])scan(c)};scan(item)}}
  function expireBanners():void{for(const item of banner.activeItems.slice()){const n=item.notifObj;n.closed();n.destroy()}}
@@ -47,7 +49,7 @@ ShellRoot{
   def ipc(*args):return subprocess.check_output([qs,'-p',tmp,'ipc','call','qa',*args],env=env,text=True,stderr=subprocess.DEVNULL,timeout=10)
   try:
    time.sleep(8);results=[]
-   for count,settle,reduced in [(1,.35,False),(1,.04,False),(3,.35,False),(2,.12,False),(1,.05,True)]:
+   for count,settle,reduced in ([] if os.environ.get('QI_NOTIFICATION_POINTER_ONLY') else [(1,.35,False),(1,.04,False),(3,.35,False),(2,.12,False),(1,.05,True)]):
     ipc('reset');ipc('reduced','true' if reduced else 'false')
     for _ in range(count):ipc('createBanner');time.sleep(settle)
     shown=json.loads(ipc('state'));assert shown['count']==count,shown
@@ -66,6 +68,14 @@ ShellRoot{
     assert state['prewarmActive']==0,state
     results.append(state)
    ipc('reduced','false');ipc('createBanner');time.sleep(.3);ipc('expireBanners');time.sleep(.4);assert json.loads(ipc('state'))['count']==0,'Destroyed notification left a ghost banner'
+   for kind in (() if os.environ.get('QI_NOTIFICATION_POINTER_ONLY') else ('short','long')):
+    ipc('variant',kind);ipc('createBanner');time.sleep(.4);layout=json.loads(ipc('state'))
+    controls=layout['geometry'][0];icon=next(c for c in controls if c['name']=='notification-banner-icon');text=next(c for c in controls if c['name']=='notification-banner-text');button=next(c for c in controls if c['name']=='notification-banner-clear');stamp=next(c for c in controls if c['name']=='notification-banner-time')
+    assert abs(icon['y']+icon['height']/2-text['y']-text['height']/2)<1,controls
+    assert stamp['x']+stamp['width']+7<=button['x'],controls
+    ipc('revealControls');subprocess.run(['grim',str(out/('layout-'+kind+'.png'))],env=env,check=True)
+    ipc('dismissBanners');time.sleep(.6);assert json.loads(ipc('state'))['count']==0
+   ipc('variant','default')
    # Real Wayland input into the private compositor: gaps and expired banners
    # must pass clicks to the desktop receiver, not merely look transparent.
    executable=Path('/tmp/qi-private-pointer-path').read_text().strip()+'/bin/qi-private-pointer'
@@ -89,6 +99,14 @@ ShellRoot{
     before=expired['desktopClicks'];click(1700,100);assert json.loads(ipc('state'))['desktopClicks']==before+1,'Expired banner swallowed desktop click'
     layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True))
     assert not [layer for monitor in layers.values() for group in monitor['levels'].values() for layer in group if layer['namespace']=='quickintosh:notification-banners'],'Banner layer still mapped after expiration'
+    # Hover and press the actual clear button repeatedly, rather than calling
+    # the delegate's hide() helper, to cover the user's close/move sequence.
+    for cycle in range(6):
+     ipc('burst','3');time.sleep(.35)
+     for remaining in (3,2,1):
+      current=json.loads(ipc('state'));button=min((c for group in current['geometry'] for c in group if c['name']=='notification-banner-clear'),key=lambda c:c['y'])
+      click(1920-418+button['x']+12,button['y']+12);time.sleep(.3)
+      afterClick=json.loads(ipc('state'));(out/'clear-click-debug.json').write_text(json.dumps({'cycle':cycle,'remaining':remaining,'before':current,'after':afterClick,'button':button},indent=2));assert afterClick['count']==remaining-1,{'cycle':cycle,'remaining':remaining,'actual':afterClick['count'],'button':button}
     for _ in range(3):ipc('createBanner')
     ipc('center','true');time.sleep(.7);assert json.loads(ipc('state'))['count']==0,'Opening center did not drain banners'
     ipc('center','false');time.sleep(.6);before=json.loads(ipc('state'))['desktopClicks'];click(1700,100);assert json.loads(ipc('state'))['desktopClicks']==before+1,'Closed notification center swallowed desktop click'

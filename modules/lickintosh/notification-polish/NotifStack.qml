@@ -36,12 +36,11 @@ Item{
   Repeater{model:Math.min(Math.max(0,root.items.length-1),2)
    delegate:BoxGlass{required property int index;z:-(index+1);width:parent.width-(index+1)*12;height:topCard.height;x:(index+1)*6;y:(index+1)*7;radius:23;color:Theme.isLight ? '#28ffffff':'#24000000';rimStrength:.7}
   }
-  NotifItem{id:topCard;width:parent.width;notification:root.items[0] || null;showClose:root.items.length===1;isStack:root.items.length>1;managedReply:true;stackItems:root.items
+  NotifItem{id:topCard;width:parent.width;notification:root.items[0] || null;showClose:true;isStack:root.items.length>1;managedReply:true;stackItems:root.items
    onStackExpansionRequested:root.expanded=true
+   onStackDismissRequested:root.dismissAnimated()
    onReplyRequested:notification=>root.requestReply(notification)
   }
-  HoverHandler{id:groupHover}
-  NotifControl{anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;visible:root.items.length>1 && groupHover.hovered;text:'×';onClicked:root.dismissAnimated()}
  }
  ColumnLayout{id:expandedBody;width:parent.width;enabled:root.expanded;spacing:8;opacity:root.expanded ? 1:0;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
   RowLayout{Layout.fillWidth:true;spacing:8;visible:root.items.length>1

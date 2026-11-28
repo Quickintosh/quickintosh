@@ -164,7 +164,16 @@ write(p,s)
 for name in ('NotifItem.qml','NotifStack.qml','NotifCenter.qml','NotifControl.qml'):
     write(base+name,(here/name).read_text())
 p=base+'NotifService.qml'
-s=(r/p).read_text().replace('    function pushPopup(notification) {',"    property var receiptTimes:new WeakMap()\n    function receivedTime(notification){if(!notification)return Date.now();if(!receiptTimes.has(notification))receiptTimes.set(notification,Date.now());return receiptTimes.get(notification)}\n    function pushPopup(notification) {\n        root.receiptTimes.set(notification,Date.now())",1)
+s=(r/p).read_text().replace('    function pushPopup(notification) {',"""    function receivedTime(notification){
+        if(!notification)return Date.now()
+        for(let i=0;i<_centerModel.count;i++){
+            const record=_centerModel.get(i)
+            if(record.notifObj===notification)return Number(record.receivedAt) || Date.now()
+        }
+        return Date.now()
+    }
+    function pushPopup(notification) {""",1)
+s=s.replace('_centerModel.append({ notifObj: notification })','_centerModel.append({ notifObj: notification, receivedAt: Date.now() })',1)
 s=s.replace('const present=(!root.dndEnabled',"const present=Number(rule.mutedUntil || 0)<=Date.now() && (!root.dndEnabled",1)
 s=s.replace('if(!root.dndEnabled)NotificationAudio.play(false,notification,rule)', 'if(!root.dndEnabled && Number(rule.mutedUntil || 0)<=Date.now())NotificationAudio.play(false,notification,rule)',1)
 s=s.replace('        imageSupported: true','        imageSupported: true\n        inlineReplySupported: true',1)
@@ -185,13 +194,13 @@ p=base+'qmldir';s=(r/p).read_text();write(p,s+'\nNotifControl NotifControl.qml\n
 # Finish simultaneous exits after the animation callbacks complete. Stable tokens
 # avoid relying on notification QObject lifetime or delegate role replacement.
 p=base+'NotifService.qml';s=(r/p).read_text()
-s=s.replace('    property var receiptTimes:new WeakMap()','''    property int nextPopupToken:0
+s=s.replace('    function receivedTime(notification){','''    property int nextPopupToken:0
     property var finishedPopupTokens:[]
     function finishPopup(token){root.finishedPopupTokens=root.finishedPopupTokens.concat([token]);Qt.callLater(root.flushFinishedPopups)}
     function flushFinishedPopups(){
         const tokens=root.finishedPopupTokens;root.finishedPopupTokens=[]
         for(let i=_popupModel.count-1;i>=0;i--)if(tokens.includes(_popupModel.get(i).popupToken))_popupModel.remove(i)
     }
-    property var receiptTimes:new WeakMap()''',1)
+    function receivedTime(notification){''',1)
 s=s.replace('_popupModel.insert(0,{ notifObj: notification })','_popupModel.insert(0,{ notifObj: notification,popupToken:++root.nextPopupToken })',1)
 write(p,s)

@@ -28,6 +28,8 @@ BoxGlass{
  readonly property bool canReply:!SettingsPreferences.locked && SettingsPreferences.canPreview() && notification?.hasInlineReply===true
  readonly property var actions:SettingsPreferences.canPreview() ? Array.from(notification?.actions || []).filter(a=>a.identifier!=='default' && !(root.canReply && a.identifier==='inline-reply')):[]
  readonly property string timeLabel:{const minutes=Math.max(0,Math.floor((clock-receivedAt)/60000));return minutes===0 ? I18n.tr('Now'):minutes<60 ? minutes+' '+I18n.tr('min ago'):minutes<1440 ? Math.floor(minutes/60)+' '+I18n.tr('h ago'):Qt.formatDate(new Date(receivedAt),'dd MMM')}
+ readonly property bool canExpand:!root.isStack && (root.expanded || bodyText.truncated || titleMeasure.advanceWidth>Math.max(0,titleHeader.width-timeText.implicitWidth-(root.showClose ? 30:0)-6))
+ TextMetrics{id:titleMeasure;font:titleText.font;text:titleText.text}
  property real departure:1
  property real arrival:0
  Component.onCompleted:entry.start()
@@ -56,27 +58,29 @@ BoxGlass{
  function sendReply(){const text=replyInput.text.trim();if(!text || !canReply)return;notification.sendInlineReply(text);replyInput.clear();replying=false;dismissAnimated()}
  NumberAnimation{id:exit;target:root;property:'departure';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=root.notification;if(n)n.dismiss()}}
  TapHandler{acceptedButtons:Qt.RightButton;onTapped:root.openOptions()}
- TapHandler{acceptedButtons:Qt.LeftButton;onTapped:{if(root.isStack){root.stackExpansionRequested();return}const action=root.defaultAction();if(action)action.invoke();else root.expanded=!root.expanded}}
+ MouseArea{anchors.fill:parent;acceptedButtons:Qt.LeftButton;onClicked:{if(root.isStack){root.stackExpansionRequested();return}const action=root.defaultAction();if(action)action.invoke();else if(root.canExpand)root.expanded=!root.expanded}}
  ColumnLayout{
-  id:content;anchors{left:parent.left;right:parent.right;top:parent.top;leftMargin:14;rightMargin:14;topMargin:12}
+  id:content;anchors{left:parent.left;right:parent.right;verticalCenter:parent.verticalCenter;leftMargin:14;rightMargin:14}
 spacing:8
   RowLayout{Layout.fillWidth:true;spacing:10
-   Item{Layout.preferredWidth:28;Layout.preferredHeight:28;Layout.alignment:Qt.AlignTop;Layout.topMargin:2
+   Item{objectName:'notification-card-icon';Layout.minimumWidth:28;Layout.maximumWidth:28;Layout.preferredHeight:28;Layout.alignment:Qt.AlignVCenter
     NotifIcon{id:appIcon;anchors.fill:parent;icon:root.notification?.appIcon || '';appName:root.app;size:28}
     Rectangle{anchors.fill:parent;radius:8;color:Theme.fillControl;visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:root.app.charAt(0).toUpperCase();color:Theme.textPrimary;font.pixelSize:15;font.weight:Font.DemiBold}}
    }
-   ColumnLayout{Layout.fillWidth:true;spacing:2
-    RowLayout{Layout.fillWidth:true;spacing:4
-     Text{Layout.fillWidth:true;text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
-     Text{text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;opacity:root.controlsVisible ? 1:0}
-    }
-    Text{Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
-   }
-   ToolButton{objectName:'notification-details-control';visible:!root.isStack;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;padding:0;leftInset:0;rightInset:0;topInset:0;bottomInset:0;Accessible.name:I18n.tr('Show details');onClicked:root.expanded=!root.expanded
+   ColumnLayout{objectName:'notification-card-text';Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2
+    Item{id:titleHeader;Layout.fillWidth:true;implicitHeight:Math.max(24,titleText.implicitHeight)
+     Text{id:titleText;objectName:'notification-card-title';wrapMode:root.expanded ? Text.Wrap:Text.NoWrap;maximumLineCount:root.expanded ? 6:1;anchors{left:parent.left;right:cardTrailing.left;rightMargin:6;verticalCenter:parent.verticalCenter};text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
+     RowLayout{id:cardTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter};spacing:6
+      Text{id:timeText;objectName:'notification-card-time';text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;opacity:root.controlsVisible ? 1:0}
+      ToolButton{objectName:'notification-details-control';visible:root.canExpand;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;padding:0;leftInset:0;rightInset:0;topInset:0;bottomInset:0;Accessible.name:I18n.tr('Show details');onClicked:{if(root.expanded)root.closeExpanded();else root.expanded=true}
     background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}
     contentItem:Item{CFVI{anchors.centerIn:parent;icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}}
    }
-   NotifControl{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.dismissAnimated()}
+      NotifControl{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.isStack ? root.stackDismissRequested():root.dismissAnimated()}
+     }
+    }
+    Text{id:bodyText;objectName:'notification-card-body';Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
+   }
   }
   Flow{objectName:'notification-actions';Layout.fillWidth:true;spacing:6;visible:!root.replying && root.controlsVisible && (root.actions.length>0 || root.canReply)
    TahoeButton{objectName:'notification-reply-control';visible:root.canReply;text:I18n.tr('Reply');onClicked:(root.isStack || root.managedReply) ? root.replyRequested(root.notification):root.beginReply()}
