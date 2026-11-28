@@ -45,6 +45,7 @@ signals:
 protected:
  bool eventFilter(QObject *,QEvent *) override;
 private:
+ friend struct FramePacerGeometryTest;
  void attach(QQuickWindow *window);
  QVariantMap renderedGeometry;
  bool hasGeometry=false;
@@ -62,6 +63,7 @@ private:
  QLocalSocket *geometrySocket=nullptr;
  QTimer *geometryTimeout=nullptr;
  QByteArray geometryReply;
+ QByteArray lastFrameGeometry;
  qint64 nextGeometryAttempt=0;
  bool keepPrepared=true;
  std::shared_ptr<FramePolicy> policy;

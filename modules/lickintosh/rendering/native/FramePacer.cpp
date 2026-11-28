@@ -103,6 +103,18 @@ void FramePacer::requestGeometry(){
 bool FramePacer::frameSynchronized()const{return lastFramePacket>0 && QDateTime::currentMSecsSinceEpoch()-lastFramePacket<1200;}
 void FramePacer::consumeGeometry(const QByteArray& bytes,bool fromFrame){
  if(!fromFrame && frameSynchronized())return;
+ // The compositor sends a heartbeat on every frame, including stationary
+ // video frames. Equal packets preserve both geometry and policy. Renew
+ // liveness without parsing JSON or rebuilding the same QVariant tree.
+ if(fromFrame && hasGeometry && !lastFrameGeometry.isEmpty() && bytes==lastFrameGeometry){
+  const bool wasSynchronized=frameSynchronized();
+  lastFramePacket=QDateTime::currentMSecsSinceEpoch();
+  if(!wasSynchronized){updateGeometryTimer();emit geometryChanged();}
+  return;
+ }
+ // A different packet may update policy and then hit the configured delivery
+ // cap. It must invalidate the fast path even when no map is delivered yet.
+ lastFrameGeometry.clear();
  const auto object=QJsonDocument::fromJson(bytes).object();
  const bool valid=object.value("supported").toBool() && object.value("windows").isObject();
  if(!valid && fromFrame)return;
@@ -115,6 +127,7 @@ void FramePacer::consumeGeometry(const QByteArray& bytes,bool fromFrame){
  if(hasGeometry!=valid || next!=renderedGeometry || wasSynchronized!=frameSynchronized()){
   hasGeometry=valid;renderedGeometry=next;lastGeometryDelivery=now;emit geometryChanged();
  }
+ if(valid && fromFrame)lastFrameGeometry=bytes;
  if(!valid)nextGeometryAttempt=now+2000;
 }
 bool FramePacer::watchFrames(){

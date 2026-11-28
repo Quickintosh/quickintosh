@@ -46,6 +46,8 @@ case "$*" in
 esac
 ''');nm.chmod(0o755)
   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',PATH=str(bin)+':'+os.environ['PATH']);env.pop('DISPLAY',None)
+  if os.environ.get('QI_NATIVE_'+phase.upper()):
+   env['QML_IMPORT_PATH']=os.environ['QI_NATIVE_'+phase.upper()]+'/lib/qt-6/qml:'+env.get('QML_IMPORT_PATH','')
   log=(out/(phase+'-visual.log')).open('w');app=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
   def call(target,method,*args):
    assert app.poll() is None,(out/(phase+'-visual.log')).read_text()
@@ -61,6 +63,7 @@ esac
     time.sleep(.04)
    raise RuntimeError('CC not ready '+(out/(phase+'-visual.log')).read_text()[-2000:])
   def capture(name):
+   if os.environ.get('QI_VISUAL_SETTLE_SECONDS'):time.sleep(float(os.environ['QI_VISUAL_SETTLE_SECONDS']))
    path=out/(phase+'-'+name+'.png');call('ccFrame','save',str(path))
    for _ in range(100):
     if path.exists():
@@ -75,6 +78,7 @@ esac
    for i in range(4):
     call('ccTest','setPanelExpanded','false');time.sleep(.3);start=time.monotonic();call('ccTest','setPanelExpanded','true');state=ready(True);times.append((time.monotonic()-start)*1000);qtTimes.append(state['openingMs']);capture('reopen-'+str(i))
    report[phase]={'state':ready(),'openingReadyWallMs':times,'openingQtMs':qtTimes};trials.append({'phase':phase,'openingQtMs':qtTimes})
+   (out/'visual-trials.json').write_text(json.dumps(trials,indent=2))
   finally:
    if app.poll() is None:os.killpg(app.pid,signal.SIGTERM);app.wait(timeout=10)
    log.close()
