@@ -16,6 +16,23 @@ try:index=json.loads((CACHE/'index.json').read_text())
 except (ValueError,OSError):index={}
 def emit(o):
  with output_lock:print(json.dumps(o,separators=(',',':')),flush=True)
+# Small metadata-only cache. Do not evict the prepared image fields: those are
+# required for immediate palette changes and already have a separate LRU bound.
+source_stamps=collections.OrderedDict()
+def source_material(source,matte):
+ info=source.stat()
+ identity=(info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+ key=(str(source),bool(matte))
+ cached=source_stamps.get(key)
+ if cached and cached[0]==identity:
+  source_stamps.move_to_end(key)
+  return cached[1],None
+ data=source.read_bytes()
+ stamp=hashlib.sha256(data+VERSION.encode()+str(bool(matte)).encode()).hexdigest()
+ source_stamps[key]=(identity,stamp)
+ if len(source_stamps)>128:source_stamps.popitem(last=False)
+ return stamp,data
+
 icon_catalog=None
 def find_icon(name):
  global icon_catalog
@@ -53,7 +70,7 @@ def raster(p):
  canvas=Image.new('RGBA',(SIZE,SIZE));canvas.alpha_composite(im,((SIZE-im.width)//2,(SIZE-im.height)//2));return canvas
 
 def prepare(job):
- source=path(job.get('matte') or job.get('geometry') or job['source']);data=source.read_bytes();stamp=hashlib.sha256(data+VERSION.encode()+str(bool(job.get('matte'))).encode()).hexdigest();file=CACHE/(stamp+'.npz')
+ source=path(job.get('matte') or job.get('geometry') or job['source']);stamp,data=source_material(source,job.get('matte'));file=CACHE/(stamp+'.npz')
  if stamp in prepared:
   prepared.move_to_end(stamp);return prepared[stamp],stamp
  if file.exists():
@@ -61,6 +78,7 @@ def prepare(job):
   prepared[stamp]=fields
   if len(prepared)>24:prepared.popitem(last=False)
   return fields,stamp
+ if data is None:data=source.read_bytes()
  im=raster(source);a=np.asarray(im,dtype=np.float32)/255;rgb=a[:,:,:3];alpha=a[:,:,3]
  lum=rgb@np.array([.2126,.7152,.0722],dtype=np.float32)
  yy,xx=np.mgrid[:SIZE,:SIZE];central=(xx>SIZE*.2)&(xx<SIZE*.8)&(yy>SIZE*.2)&(yy<SIZE*.8)&(alpha>.9)

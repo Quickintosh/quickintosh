@@ -23,8 +23,12 @@ class SpotifyBridge:
    art=str(item.get('art',''))
    if not art.startswith('https://'):art=''
    rows.append(dict(id=str(index)+':'+uri,uri=uri,title=str(item.get('title',''))[:300],artist=str(item.get('artist',''))[:300],art=art[:2048],length=max(0,min(86400,float(item.get('length',0) or 0)))))
-  self.snapshot=rows;self.received=time.monotonic()
-  if self.on_update:self.on_update()
+  now=time.monotonic()
+  # Identical snapshots are heartbeats, not queue changes. Renew freshness on
+  # every accepted POST; still publish recovery after the previous lease expired.
+  changed=self.snapshot is None or rows!=self.snapshot or now-self.received>15
+  self.snapshot=rows;self.received=now
+  if changed and self.on_update:self.on_update()
  def start(self,port=PORT):
   key=self.root/'spotify-bridge-token'
   if not key.is_file() or key.is_symlink() or key.stat().st_mode&0o077:return False
