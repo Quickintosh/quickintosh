@@ -3,13 +3,39 @@ import Quickshell
 import Quickshell.Wayland
 import qs.services
 import qs.rosa.services
+import qs.components.glass
 PanelWindow {
  id:root
- visible:root.reveal>0.001 && !IslandBus.locked
+ // Retain this small, input-transparent surface after preparation. Unmapping
+ // it destroys its QQuickWindow and forces glass/shader setup on every shake.
+ readonly property bool presented:root.reveal>0.001 && !IslandBus.locked
+ property bool surfaceRetained:false
+ readonly property bool nativeOverride:false
+ readonly property bool preload:RenderingState.prewarm
+ readonly property bool preloadReady:!IslandBus.locked && !PrivacyPresentation.fullscreen(root.screen?.name || "")
+ readonly property bool presentationActive:root.presented
+ property bool materialPrepared:false
+ property bool prewarming:false
+ readonly property bool captureSettled:basketMaterial.captureReady
+ onPresentedChanged:if(presented)surfaceRetained=true
+ onPrewarmingChanged:if(prewarming)surfaceRetained=true
+ onPreloadReadyChanged:if(preloadReady)GlassPrewarm.enqueue(root)
+ onVisibleChanged:if(!visible)materialPrepared=false
+ Component.onCompleted:GlassPrewarm.enqueue(root)
+ Component.onDestruction:GlassPrewarm.remove(root)
+ // Finish the native drop before opening another surface or mutating its model.
+ // URL data is copied because the native QQuickDropEvent expires on return.
+ function finishDrop(action,paths){if(!paths.length || IslandBus.locked)return;ShelfState.add(paths);if(action==='transform'){ShelfState.transformPaths=paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')));ShelfState.transformOpen=true}else if(action==='share'){ShelfState.send({action:'share',provider:ShelfState.capabilities.kdeconnect ? 'kdeconnect':'localsend',paths:paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')))})}else if(action==='copy')ShelfState.send({action:'copy',paths:paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')))});else if(action==='files')ShelfState.reveal(6);ShelfState.basketOpen=false}
+ function prepareMaterial(done){if(!basketBody.grabToImage(image=>done()))done()}
+ visible:(root.presented || root.surfaceRetained) && !IslandBus.locked
+ // A hidden/preparing basket has neither visible pixels nor an input region.
+ Binding{target:root.contentItem;property:'opacity';value:root.presented ? 1:0}
+ Region{id:basketInput;item:basketBody;radius:28}
+ Region{id:noInput}
  WlrLayershell.namespace:'quickintosh-drag-basket'
  WlrLayershell.layer:WlrLayer.Overlay
  WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
- mask:Region{item:basketBody;radius:28}
+ mask:root.presented ? basketInput:noInput
  exclusionMode:ExclusionMode.Ignore
  anchors{left:true;top:true}
  implicitWidth:260;implicitHeight:230;color:'transparent'
@@ -17,8 +43,8 @@ PanelWindow {
  margins.top:Math.max(4,Math.min(screen.height-height-4,ShelfState.basketPosition.y-screen.y-height/2))
  property real reveal:ShelfState.basketOpen && !IslandBus.locked ? 1:0
  Behavior on reveal{NumberAnimation{duration:180;easing.type:Easing.OutCubic}}
- ShelfRoundedSurface{id:basketBody;anchors.fill:parent;radius:28;color:'transparent';border.width:1;border.color:'#28ffffff';opacity:root.reveal;scale:.94+.06*root.reveal
-  ShelfPanelMaterial{anchors.fill:parent;cornerRadius:28}
+ ShelfRoundedSurface{id:basketBody;visible:root.presented || root.prewarming;anchors.fill:parent;radius:28;color:'transparent';border.width:1;border.color:'#28ffffff';opacity:root.prewarming ? 1:root.reveal;scale:.94+.06*root.reveal
+  ShelfPanelMaterial{id:basketMaterial;anchors.fill:parent;cornerRadius:28;presentationActive:root.presented}
   Grid{anchors.fill:parent;anchors.margins:12;columns:2;spacing:8
    Repeater{model:[{label:qsTr('Drop'),icon:'inbox',action:'drop'},{label:qsTr('Transform'),icon:'refresh-cw',action:'transform'},{label:qsTr('Files'),icon:'folder',action:'files'},{label:ShelfState.capabilities.share ? (ShelfState.capabilities.kdeconnect ? qsTr('KDE Connect'):qsTr('LocalSend')):qsTr('Copy'),icon:ShelfState.capabilities.share ? 'send':'copy',action:ShelfState.capabilities.share ? 'share':'copy'}]
     Rectangle{required property var modelData;width:114;height:99;radius:16;property bool highlighted:target.containsDrag || pointer.hovered;color:highlighted ? '#32ffffff':'#0cffffff';border.width:highlighted ? 1:0;border.color:'#38ffffff';scale:target.containsDrag ? 1.035:pointer.hovered ? 1.015:1
@@ -29,11 +55,11 @@ PanelWindow {
       ShelfIcon{anchors.horizontalCenter:parent.horizontalCenter;size:26;icon:'notch/'+modelData.icon+'.svg'}
       Text{anchors.horizontalCenter:parent.horizontalCenter;text:modelData.label;color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:12}
      }
-     DropArea{id:target;objectName:'basket-target-'+modelData.action;anchors.fill:parent;onEntered:drag=>{drag.accepted=drag.hasUrls;drag.accept(Qt.CopyAction)};onDropped:drop=>{const paths=Array.from(drop.urls).map(String);ShelfState.add(paths);if(modelData.action==='transform'){ShelfState.transformPaths=paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')));ShelfState.transformOpen=true}else if(modelData.action==='share'){ShelfState.send({action:'share',provider:ShelfState.capabilities.kdeconnect ? 'kdeconnect':'localsend',paths:paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')))})}else if(modelData.action==='copy')ShelfState.send({action:'copy',paths:paths.map(u=>decodeURIComponent(u.replace(/^file:\/\//,'')))});else if(modelData.action==='files')ShelfState.reveal(6);ShelfState.basketOpen=false;drop.accept(Qt.CopyAction)}}
+     DropArea{id:target;objectName:'basket-target-'+modelData.action;anchors.fill:parent;keys:['text/uri-list'];onEntered:drag=>{if(drag.hasUrls)drag.accept(Qt.CopyAction);else drag.accepted=false};onDropped:drop=>{const paths=Array.from(drop.urls).map(String),action=modelData.action;drop.accept(Qt.CopyAction);Qt.callLater(()=>root.finishDrop(action,paths))}}
     }
    }
   }
  }
- Timer{interval:60000;running:root.visible;onTriggered:ShelfState.basketOpen=false}
- Shortcut{sequence:'Escape';onActivated:ShelfState.basketOpen=false}
+ Timer{interval:60000;running:root.presented;onTriggered:ShelfState.basketOpen=false}
+ Shortcut{enabled:root.presented;sequence:'Escape';onActivated:ShelfState.basketOpen=false}
 }

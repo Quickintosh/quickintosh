@@ -5,6 +5,17 @@ import qs.components.glass
 Item{
   id:material
   property real cornerRadius:22
+  // Input-facing surfaces take priority over speculative panel preparation.
+  property bool presentationActive:material.visible && !!material.host?.visible
+  property bool interactionHeld:false
+  function syncInteraction(){
+   if(interactionHeld===presentationActive)return
+   interactionHeld=presentationActive
+   GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels+(interactionHeld ? 1:-1))
+  }
+  onPresentationActiveChanged:syncInteraction()
+  Component.onCompleted:syncInteraction()
+  Component.onDestruction:if(interactionHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
   readonly property bool captureReady:backdrop.captureSettled
   readonly property var materialState:({wallpaper:backdrop.wallpaperPath,tint:String(backdrop.tint),dim:ShellConfig.options.wallpaper.dim,host:!!host,ready:backdrop.ready,warm:backdrop.warm,settled:backdrop.captureSettled,region:backdrop.captureRegion,quads:backdrop.quads.length,screen:backdrop.screenSize,position:backdrop.windowPosition})
   readonly property var host:material.parent?.QsWindow.window || null
@@ -16,7 +27,7 @@ Item{
    const position=origin
    if(position.x!==backdrop.windowPosition.x || position.y!==backdrop.windowPosition.y)backdrop.windowPosition=position
   }
-  FrameAnimation{running:material.visible;onTriggered:material.syncPosition()}
+  FrameAnimation{running:material.visible && !!material.host?.visible;onTriggered:material.syncPosition()}
 
   LiquidGlassBackdrop{
    excludedPid:Quickshell.processId

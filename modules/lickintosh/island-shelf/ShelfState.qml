@@ -4,8 +4,21 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.rosa.services
+import qs.components.glass
 Singleton {
  id:root
+ // Interactive Island work wins over speculative preparation of hidden panels.
+ readonly property bool presentationBusy:Object.keys(IslandBus.expandedScreens).length>0 || basketOpen || ringOpen || selectionOpen || interactionCount>0 || menuCount>0
+ property bool preparationHeld:false
+ function syncPreparationPriority(){
+  if(preparationHeld===presentationBusy)return
+  preparationHeld=presentationBusy
+  GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels+(preparationHeld ? 1:-1))
+ }
+ onPresentationBusyChanged:syncPreparationPriority()
+ Component.onCompleted:syncPreparationPriority()
+ Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
+
  readonly property string pythonExecutable:'@PYTHON@'
  property double awakeUntil:0
  property string awakeError:''
