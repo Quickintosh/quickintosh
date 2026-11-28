@@ -121,3 +121,44 @@ cleanup. `controls.png` explicitly reveals controls in the test fixture for
 visual inspection; it is not evidence of physical-pointer hover automation.
 Artifacts: `notification-controls-fixed-motion-20261128` and
 `notification-controls-fixed-center-20261128` under the local review directory.
+
+## Follow-up: actual desktop hit testing with multiple banners
+
+The previous tests checked model removal and screenshots but did not send pointer
+input through the transparent space. A private Wayland pointer test now reproduces
+the gap swallowing desktop clicks with a batch of 12 banners. The fix uses a
+union of rounded per-card regions, excluding hidden/departing cards and the spaces
+between them. Coordinates bind explicitly to the column and delegate positions:
+Quickshell's Region.item tracks the item itself, not changes in its ancestors,
+so using a nested card as the item still left stale native hit rectangles after
+column reflow. This initial per-card-only attempt failed the new click test;
+explicit surface coordinates passed it. No global input forwarding is used.
+
+Banner hover follows the rendered card and is disabled during departure. A small
+read-only `notificationBanners.state` IPC exposes counts/progress/input state,
+without notification text, for future diagnosis of retained surfaces.
+
+Show Less uses the same borderless translucent control material as the adjacent
+clear button, with capsule rounding and measured text width, instead of the
+outlined generic settings-button style. Apple's Notification Center guide
+confirms its stack-collapse action; no claim is made that an expanded Tahoe
+screenshot was available for a pixel-level measurement of that particular button.
+
+The private test covers real desktop clicks before delivery, in a gap between 12
+visible cards, and after automatic expiry, plus opening/closing the actual center
+with three new banners. It asserts no mapped banner layer after expiry. Pointer
+injection refuses the host runtime and is used only inside the nested compositor.
+Artifacts are stored in `notification-input-motion-20261128` and
+`notification-input-center-20261128` under the local review directory.
+
+Technical reference: https://github.com/quickshell-mirror/quickshell/blob/master/src/core/region.cpp
+Behavior reference: https://support.apple.com/guide/mac-help/get-notifications-mchl2fb1258f/mac
+
+A subsequent read-only diagnostic in the real session exposed zero-progress
+leaving delegates still retained after a reload burst. Completed exits now enqueue
+stable per-popup tokens; one callLater flush removes matching rows backwards,
+after the animation callbacks finish. This avoids mutating the Repeater model
+inside simultaneous delegate animation completions and does not rely on a dying
+notification QObject for exit identity. The private test additionally injects
+32 notifications in the same event-loop turn, rather than staggering every
+arrival through separate IPC calls, and waits for natural expiration.

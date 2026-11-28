@@ -181,3 +181,17 @@ s=s.replace('    function pushPopup(notification) {','''    function pushPopup(n
 write(p,s)
 
 p=base+'qmldir';s=(r/p).read_text();write(p,s+'\nNotifControl NotifControl.qml\n')
+
+# Finish simultaneous exits after the animation callbacks complete. Stable tokens
+# avoid relying on notification QObject lifetime or delegate role replacement.
+p=base+'NotifService.qml';s=(r/p).read_text()
+s=s.replace('    property var receiptTimes:new WeakMap()','''    property int nextPopupToken:0
+    property var finishedPopupTokens:[]
+    function finishPopup(token){root.finishedPopupTokens=root.finishedPopupTokens.concat([token]);Qt.callLater(root.flushFinishedPopups)}
+    function flushFinishedPopups(){
+        const tokens=root.finishedPopupTokens;root.finishedPopupTokens=[]
+        for(let i=_popupModel.count-1;i>=0;i--)if(tokens.includes(_popupModel.get(i).popupToken))_popupModel.remove(i)
+    }
+    property var receiptTimes:new WeakMap()''',1)
+s=s.replace('_popupModel.insert(0,{ notifObj: notification })','_popupModel.insert(0,{ notifObj: notification,popupToken:++root.nextPopupToken })',1)
+write(p,s)

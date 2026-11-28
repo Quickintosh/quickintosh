@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.services
@@ -10,6 +11,7 @@ import qs.ui.topbar.statusarea.notifcenter
 Scope{
  id:root
  property var notifServer:null
+ property var inputRegions:[]
  property bool warmed:false
  property bool preparationHeld:false
  function syncPreparation(){
@@ -23,27 +25,38 @@ Scope{
  readonly property bool hasPopups:NotifService.popupModel.count>0
  onHasPopupsChanged:{syncPreparation();if(hasPopups){displayScreen=Quickshell.screens.find(s=>s.name===Hyprland.focusedMonitor?.name) || Quickshell.screens[0];warmed=true}}
  readonly property int popupWidth:Math.min(378,(root.displayScreen?.width || 1920)-40)
+ IpcHandler{target:'notificationBanners';function state():string{return JSON.stringify({count:NotifService.popupModel.count,regions:root.inputRegions.length,present:bannerLoader.item?.visible || false,banners:bannerLoader.item?.snapshot() || []})}}
  Loader{
+  id:bannerLoader
   active:root.warmed || root.hasPopups
   sourceComponent:PanelWindow{
    visible:root.hasPopups;color:'transparent';exclusiveZone:-1
+   function snapshot(){let result=[];for(let i=0;i<bannerRepeater.count;i++){const item=bannerRepeater.itemAt(i);if(item)result.push({progress:item.progress,leaving:item.leaving,input:item.inputActive,hovered:item.pointerInside,height:item.height})}return result}
    screen:root.displayScreen
    anchors{top:true;right:true}
    implicitWidth:root.popupWidth+40;implicitHeight:Math.max(1,column.implicitHeight+64)
    WlrLayershell.namespace:'quickintosh:notification-banners';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-   mask:Region{item:column}
+   mask:Region{regions:root.inputRegions}
    GlassBackdrop{id:bannerGlass;element:'notifpopup';gateEnabled:false}
    Column{
     id:column;anchors{top:parent.top;right:parent.right;topMargin:48;rightMargin:14};spacing:10
     move:Transition{NumberAnimation{properties:'y';duration:ShellMotion.spatial(.48);easing.type:Easing.OutCubic}}
     Repeater{
+     id:bannerRepeater
      model:NotifService.popupModel
      delegate:Item{
       id:wrap
       required property var notifObj
+      required property int popupToken
       // Keep the native surface and capture target stable throughout departure.
       // Removing the delegate after the visual exit lets the column reflow once.
       width:root.popupWidth;height:card.height
+      readonly property bool inputActive:!leaving && progress>.02 && !!notifObj
+      readonly property bool pointerInside:hover.hovered
+      // Region.item does not observe movement of the item's ancestors.
+      // Bind surface coordinates explicitly so reflow cannot leave stale hit boxes.
+      Region{id:cardInput;x:Math.round(column.x+wrap.x+(1-wrap.progress)*38);y:Math.round(column.y+wrap.y);width:wrap.inputActive ? wrap.width:0;height:wrap.inputActive ? wrap.height:0;radius:23}
+      Component.onDestruction:root.inputRegions=root.inputRegions.filter(region=>region!==cardInput)
       property real progress:0
       property bool leaving:false
       property bool dismissAfter:false
@@ -54,11 +67,11 @@ Scope{
       readonly property var actions:SettingsPreferences.canPreview() ? Array.from(notifObj?.actions || []).filter(action=>action.identifier!=='default'):[]
       function hide(dismiss){if(leaving)return;leaving=true;dismissAfter=!!dismiss;arrival.stop();departure.start()}
       function invoke(action){if(action)action.invoke();else NotifService.openAppOptions(notifObj);hide(true)}
-      Component.onCompleted:arrival.start()
+      Component.onCompleted:{root.inputRegions=root.inputRegions.concat([cardInput]);arrival.start()}
       NumberAnimation{id:arrival;target:wrap;property:'progress';from:0;to:1;duration:ShellMotion.enter(.56);easing.type:Easing.OutCubic}
-      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.removePopup(n,true);if(dismiss && n)n.dismiss()}}
+      NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.finishPopup(wrap.popupToken);if(dismiss && n)Qt.callLater(()=>n.dismiss())}}
       Connections{target:NotifService;function onDismissGenChanged(){wrap.hide(false)}function onPopupRemovalRequested(notification){if(notification===wrap.notifObj)wrap.hide(false)}}
-      HoverHandler{id:hover}
+      HoverHandler{id:hover;parent:card;enabled:wrap.inputActive}
       Timer{interval:SettingsPreferences.notifications.duration;running:!wrap.leaving && !hover.hovered;onTriggered:wrap.hide(false)}
       Item{
        id:card;width:parent.width;height:content.implicitHeight+28;opacity:wrap.progress;transformOrigin:Item.TopRight

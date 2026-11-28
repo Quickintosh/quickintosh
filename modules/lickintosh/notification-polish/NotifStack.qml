@@ -46,7 +46,7 @@ Item{
  ColumnLayout{id:expandedBody;width:parent.width;enabled:root.expanded;spacing:8;opacity:root.expanded ? 1:0;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
   RowLayout{Layout.fillWidth:true;spacing:8;visible:root.items.length>1
    Text{Layout.fillWidth:true;text:root.appName;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary}
-   TahoeButton{text:I18n.tr('Show less');implicitHeight:24;padding:0;leftPadding:10;rightPadding:10;onClicked:root.expanded=false}
+   NotifControl{id:showLess;objectName:'notification-show-less';text:I18n.tr('Show less');font.pixelSize:11;implicitWidth:showLessLabel.advanceWidth+20;Accessible.name:text;onClicked:root.expanded=false;TextMetrics{id:showLessLabel;font:showLess.font;text:showLess.text}}
    NotifControl{objectName:'notification-group-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;ToolTip.visible:hovered;ToolTip.text:I18n.tr('Clear All');onClicked:root.dismissAnimated()}
   }
   Repeater{model:ScriptModel{values:root.expanded ? root.items:[];objectProp:"id"}
