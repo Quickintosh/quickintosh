@@ -60,7 +60,7 @@ Scope{
       HoverHandler{id:hover}
       Timer{interval:SettingsPreferences.notifications.duration;running:!wrap.leaving && !hover.hovered;onTriggered:wrap.hide(false)}
       Item{
-       id:card;width:parent.width;height:content.implicitHeight+28;opacity:wrap.progress;scale:.97+.03*wrap.progress;transformOrigin:Item.TopRight
+       id:card;width:parent.width;height:content.implicitHeight+28;opacity:wrap.progress;transformOrigin:Item.TopRight
        transform:Translate{x:(1-wrap.progress)*38}
        BoxGlass{anchors.fill:parent;radius:23;visible:!bannerGlass.nativeOverride}
        Rectangle{anchors.fill:parent;radius:23;color:bannerGlass.nativeOverride ? (Theme.isLight ? '#14ffffff':'#10000000'):'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#25ffffff'}
@@ -75,7 +75,7 @@ Scope{
          RowLayout{Layout.fillWidth:true
           Text{Layout.fillWidth:true;text:wrap.app;color:Theme.textSecondary;font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
           Text{text:I18n.tr('Now');color:Theme.textSecondary;font.pixelSize:10}
-          TahoeButton{implicitWidth:24;implicitHeight:24;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
+          TahoeButton{implicitWidth:24;implicitHeight:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
          }
          Text{visible:!!wrap.summary;Layout.fillWidth:true;text:wrap.summary;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
          Text{visible:!!wrap.body;Layout.fillWidth:true;text:wrap.body;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight;textFormat:Text.PlainText}

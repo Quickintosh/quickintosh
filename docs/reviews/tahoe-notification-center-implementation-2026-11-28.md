@@ -73,3 +73,26 @@ References and the earlier visual proposal are recorded in
  gesture is compositor/device-specific; this change does not steal global
  workspace gestures. Menu-bar toggle, outside click, Escape and scrolling remain
  the supported shell entry/exit paths.
+
+## Follow-up: banner motion and expanded header controls
+
+The native `quickintosh:notification-banners` namespace was missing from the
+`quickintosh-panel-owned-animation` layer rule. It now receives `no_anim`, just
+like the menus/center: QML owns its translation and opacity rather than combining
+them with Hyprland's layer mapping animation. The banner no longer scales its
+text and glass by fractional amounts during arrival. Surface height remains
+stable until departure finishes. Live glass sampling is unchanged.
+
+The expanded app-group clear button is independent of card hover. It stays in
+the group header beside Show Less and identifies its action as Clear All on its
+own hover. The upper header clear button acts on the whole history. Individual
+card controls remain hover-only. Banner dismissal also remains hidden outside
+hover without removing its layout slot and shifting the text.
+
+Current verification artifacts: `notification-stability-motion-20261128` and
+`notification-stability-center-20261128` under the local review directory. The
+private motion harness exercises five arrival/departure/batch/reduced-motion
+cases with the native no-animation rule enabled. The center harness distinguishes
+persistent group controls from hover-only card controls and asserts that the
+expanded group clear button exists. These tests do not establish exact macOS
+animation equivalence or prove the absence of all stutter on the user's GPU.

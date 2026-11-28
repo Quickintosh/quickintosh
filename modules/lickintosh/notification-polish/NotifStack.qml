@@ -43,12 +43,11 @@ Item{
   HoverHandler{id:groupHover}
   TahoeButton{anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;implicitHeight:22;implicitWidth:22;visible:root.items.length>1 && groupHover.hovered;text:'×';onClicked:root.dismissAnimated()}
  }
- HoverHandler{id:expandedHover}
  ColumnLayout{id:expandedBody;width:parent.width;spacing:8;opacity:root.expanded ? 1:0;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
   RowLayout{Layout.fillWidth:true;spacing:8;visible:root.items.length>1
    Text{Layout.fillWidth:true;text:root.appName;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary}
    TahoeButton{text:I18n.tr('Show less');implicitHeight:24;onClicked:root.expanded=false}
-   ToolButton{objectName:'notification-group-clear';implicitWidth:22;implicitHeight:22;visible:expandedHover.hovered;contentItem:Text{text:'×';color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter};background:Rectangle{radius:11;color:'#20ffffff'};onClicked:root.dismissAnimated()}
+   ToolButton{objectName:'notification-group-clear';implicitWidth:22;implicitHeight:22;ToolTip.visible:groupClearPointer.hovered;ToolTip.text:I18n.tr('Clear All');contentItem:Text{text:'×';color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter};background:Rectangle{radius:11;color:'#20ffffff'};onClicked:root.dismissAnimated();HoverHandler{id:groupClearPointer}}
   }
   Repeater{model:ScriptModel{values:root.expanded ? root.items:[];objectProp:"id"}
    delegate:Item{
