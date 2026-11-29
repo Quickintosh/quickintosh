@@ -90,7 +90,7 @@ def path_row(s):
 
 def scroll_style(s):
  return s.replace(' ScrollBar.horizontal.policy:ScrollBar.AlwaysOff', """ ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
- ScrollBar.vertical:ScrollBar{width:5;policy:ShellConfig.options.appearance.scrollbarVisibility==='always' ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded;contentItem:Rectangle{implicitWidth:5;radius:2.5;color:Theme.isLight ? '#66000000':'#66ffffff';opacity:parent.active || parent.hovered ? 1:.45}background:Item{}}
+ ScrollBar.vertical:SettingsScrollBar{parent:root;x:root.width-width;y:0;height:root.height;z:20}
 """,1)
 
 
