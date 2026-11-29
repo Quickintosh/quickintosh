@@ -48,9 +48,9 @@ Scope {
  signal fileRequested(string path)
  signal removeRequested()
  signal preferenceRequested(string key,string value)
- Behavior on progress{NumberAnimation{duration:root.opened ? 240 : 170;easing.type:Easing.OutCubic}}
+ Behavior on progress{NumberAnimation{duration:ShellMotion.duration(root.opened ? 240 : 170);easing.type:Easing.InOutCubic}}
  onOpenedChanged:{if(opened){closeDelay.stop();present=true;selectedIndex=0;selection=[];anchorIndex=0;Qt.callLater(()=>{root.progress=1;keys.forceActiveFocus();if(root.settingsOnly)preferences.open()})}else{progress=0;closeDelay.restart()}}
- Timer{id:closeDelay;interval:180;onTriggered:root.present=false}
+ Timer{id:closeDelay;interval:ShellMotion.duration(180);onTriggered:root.present=false}
  ListModel{id:fileModel;dynamicRoles:true}
  function syncFiles(){
   for(let i=0;i<files.length;i++){

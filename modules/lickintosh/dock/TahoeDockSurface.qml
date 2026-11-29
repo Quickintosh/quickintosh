@@ -26,11 +26,14 @@ Scope {
  function trackDrag(area,drag){const p=area.mapToItem(dock.contentItem,drag.x,drag.y);root.lensPointer=root.vertical ? p.y:p.x;root.dragLensActive=true;root.revealed=true;hideDelay.stop()}
  function finishDragLens(){root.dragLensActive=false}
  property real lensStrength:options.magnificationEnabled && (lensHovered || dragLensActive) && !dockDragging && !stackOpen && !stackPending && !controller.menuVisible ? 1:0
- Behavior on lensStrength{NumberAnimation{duration:140;easing.type:Easing.OutCubic}}
- readonly property var lensLayout:{
+ Behavior on lensStrength{NumberAnimation{duration:ShellMotion.duration(180);easing.type:Easing.InOutCubic}}
+ readonly property var lensBase:{
   const base=[];let cursor=0
   for(const entry of root.entries){const span=entry.kind==='separator' ? 12:root.actualSize+(root.vertical ? 12:8);base.push({center:cursor+span/2,span:span,separator:entry.kind==='separator'});cursor+=span+5}
-  const length=Math.max(0,cursor-5),origin=((root.vertical ? dock.height:dock.width)-length)/2
+  return {cells:base,length:Math.max(0,cursor-5)}
+ }
+ readonly property var lensLayout:{
+  const base=root.lensBase.cells,length=root.lensBase.length,origin=((root.vertical ? dock.height:dock.width)-length)/2
   const zooms=[];let total=0
   for(const cell of base){const distance=Math.abs((root.lensPointer-origin)-cell.center)/(root.actualSize+13);const weight=distance<2.6 ? (1+Math.cos(Math.PI*distance/2.6))/2:0;const zoom=cell.separator ? 1:1+Math.max(0,root.options.magnification-1)*weight*root.lensStrength;zooms.push(zoom);total+=root.actualSize*(zoom-1)}
   const allowed=Math.max(0,root.available-length-24)
@@ -199,7 +202,7 @@ Scope {
     if(e.type==='ready'){root.workerReady=true;root.send({action:'identities',clients:root.identityClients});root.recentApps=e.apps;root.trashCount=e.trash;root.remember();root.refreshPreviews()}
     else if(e.type==='identities'){if(JSON.stringify(e.clients)!==JSON.stringify(root.processIdentities))root.processIdentities=e.clients}
     else if(e.type==='apps')root.recentApps=e.apps
-    else if(e.type==='files' && e.folder===root.folder && (root.stackPending || root.stackOpen)){root.files=e.items;root.stackPending=false;root.stackOpen=true}
+    else if(e.type==='files' && e.folder===root.folder && (root.stackPending || root.stackOpen)){root.files=e.items;root.stackOpen=true;root.stackPending=false}
     else if(e.type==='preview'){const next=Object.assign({},root.folderPreviews);next[e.folder]=e.items;root.folderPreviews=next}
     else if(e.type==='thumbnail')root.updateThumbnail(e.path,e.thumbnail)
     else if(e.type==='changed'){previewsDelay.restart();if(root.stackOpen && !root.stackMenuOnly && (e.folder===root.folder || root.folder==='recent' || root.folder==='trash'))stackRefresh.restart()}
@@ -239,7 +242,7 @@ Scope {
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate
     onHoveredChanged:{root.lensHovered=hovered;controller.hoverActive=hovered;if(hovered){root.revealed=true;hideDelay.stop()}else{if(!root.stackOpen && !root.stackPending)root.hoveredIndex=-1;root.hoverLabel='';if(options.hoverToReveal || controller.fullscreenActive)hideDelay.restart()}}
-    onPointChanged:{const p=plate.mapToItem(dock.contentItem,point.position.x,point.position.y);root.lensPointer=root.vertical ? p.y:p.x}
+    onPointChanged:{if(root.stackPending || root.stackOpen || root.controller.menuVisible)return;const p=plate.mapToItem(dock.contentItem,point.position.x,point.position.y);root.lensPointer=root.vertical ? p.y:p.x}
    }
   }
   Item {
