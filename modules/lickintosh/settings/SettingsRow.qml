@@ -5,6 +5,11 @@ import qs.components
 import qs.services
 Item{
  id:root
+ readonly property bool groupSeparator:{
+  if(!parent)return separator
+  const peers=parent.children.filter(item=>item.visible && item.height>0)
+  return peers.indexOf(root)<peers.length-1
+ }
  property string label:''
  property string description:''
  property string value:''
@@ -27,7 +32,7 @@ Item{
  Layout.fillWidth:true
  implicitHeight:Math.max(description ? 64:48,labels.implicitHeight+22)
  opacity:available ? 1:0.5
- Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.separator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
+ Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
   anchors.fill:parent;spacing:14
   ColumnLayout{
