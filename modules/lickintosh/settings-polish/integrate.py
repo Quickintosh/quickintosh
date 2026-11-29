@@ -122,7 +122,7 @@ edit('settingsapp/CompositorPage.qml',lambda s:s.replace("SettingsCard{SettingsR
 # Semantic UI text roles: set both the family and size, including repeated labels.
 for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/TopBarPage.qml','ui/settings/pages/RosaPage.qml','ui/settings/pages/SpotlightPage.qml']:
  p=r/relative;s=p.read_text()
- s=re.sub(r"(\b(?:Text|CFText)\s*\{)([^{}]*)",lambda m:m[1]+m[2]+("font.pixelSize:13;" if 'font.pixelSize' not in m[2] else ''),s)
+ s=re.sub(r"(\b(?:Text|CFText)\s*\{)([^{}]*)",lambda m:m[1]+("font.pixelSize:13;" if 'font.pixelSize' not in m[2] else '')+m[2],s)
  if relative.endswith('DockPage.qml'):
   s=s.replace('font.pixelSize:13;font.bold:true','font.pixelSize:12;font.weight:Font.DemiBold')
  p.write_text(s)
