@@ -19,8 +19,9 @@ ColumnLayout {
     ColumnLayout{anchors.fill:parent;anchors.margins:14;spacing:8
      Rectangle{Layout.fillWidth:true;Layout.preferredHeight:66;radius:10;color:'#26262d';clip:true
       Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:modelData.key==='notch' ? -12:12;width:modelData.key==='notch' ? 112:106;height:32;radius:modelData.key==='notch' ? 12:16;color:'black'
-       Rectangle{anchors.left:parent.left;anchors.leftMargin:7;anchors.verticalCenter:parent.verticalCenter;width:19;height:19;radius:10;color:'#6366dd';visible:modelData.key==='island'}
-       ShelfIcon{anchors.right:parent.right;anchors.rightMargin:9;anchors.verticalCenter:parent.verticalCenter;size:16;icon:'notch/bar-chart2.svg';color:'#9d9dff';visible:modelData.key==='island'}
+
+
+
       }
      }
      Text{text:modelData.title;color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold}
