@@ -1,3 +1,4 @@
+import "NotificationContent.js" as Notice
 import QtQuick
 import Quickshell
 import qs.rosa.services
@@ -22,7 +23,7 @@ QtObject {
   else if(kind==='vpn'){d.title=Vpn.up ? qsTr('Connected'):qsTr('Disconnected');d.subtitle=label || Vpn.iface;d.label=d.subtitle;d.value=Vpn.up ? Vpn.activityElapsed:qsTr('Off');d.color='#ff9f0a'}
   else if(kind==='net'){d.title=Network.connected || Network.wired ? qsTr('Connected'):qsTr('Disconnected');d.subtitle=label || Network.ssid;d.label=d.title;d.color='#30d158'}
   else if(kind==='bt'){const device=Bt.primary;const on=demo.bt ? demo.bt.on:Bt.connectedCount>0;const charge=demo.bt ? demo.bt.battery:device && device.batteryAvailable ? device.battery:-1;d.title=demo.bt ? demo.bt.name:Bt.label(device) || label;d.label=d.title;d.subtitle=on ? qsTr('Connected'):qsTr('Disconnected');d.value=on && charge>=0 ? Math.round(charge*100)+'%':'';d.color=on ? '#30d158':'#a1a1a6'}
-  else if(kind==='notif'){d.title=notification.title || '';d.label=d.title;d.subtitle=notification.body || '';d.initials=d.title.split(' ').map(x=>x[0] || '').join('').substring(0,2);d.time=qsTr('now');d.image=notification.image || '';d.appIcon=notification.icon ? notification.icon.startsWith('/') || notification.icon.startsWith('file:') || notification.icon.startsWith('image:') ? notification.icon:Quickshell.iconPath(notification.icon,true):'';d.canReply=notification.canReply===true;if(/discord/i.test(String(notification.icon || '')) && d.image){d.avatar=d.image;d.image=''}}
+  else if(kind==='notif'){Object.assign(d,Notice.normalize(notification));d.time=d.time || qsTr('now');d.appIcon=notification.icon ? notification.icon.startsWith('/') || notification.icon.startsWith('file:') || notification.icon.startsWith('image:') ? notification.icon:Quickshell.iconPath(notification.icon,true):''}
   else if(['cmdfail','taskfail','fail'].includes(kind)){d.color='#ff453a';d.title=label || qsTr('Failed');d.label=d.title;d.icon='x'}
   else if(kind==='cmd'){d.title=context.title || label || qsTr('Command');d.label=d.title;d.subtitle=context.result==='bad' ? qsTr('Failed'):qsTr('Completed');d.icon=context.result==='bad' ? 'x':'terminal';d.color=context.result==='bad' ? '#ff453a':'#30d158'}
   else if(kind==='task'){d.title=context.title || label || qsTr('Task');d.label=d.title;d.value=context.progress!==undefined && context.progress!==null ? Math.round(context.progress*100)+'%':context.result==='ok' ? qsTr('Done'):context.result==='bad' ? qsTr('Failed'):'';d.color=context.result==='bad' ? '#ff453a':context.result==='ok' ? '#30d158':'#a78bfa';d.icon=context.result==='ok' ? 'check':context.result==='bad' ? 'x':'terminal'}

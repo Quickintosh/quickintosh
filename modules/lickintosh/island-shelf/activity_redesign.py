@@ -15,7 +15,7 @@ def integrate(root):
  if missing:raise ValueError('Missing activity icon assets: '+', '.join(missing))
  policy=root/'island-shelf/ActivityIconPolicy.qml';policy.chmod(0o644);policy.write_text(policy.read_text().replace('@ICON_SPEC@',json.dumps(spec)))
  p=root/'island-shelf/qmldir'
- p.write_text(p.read_text()+'\nActivitySurface ActivitySurface.qml\nActivityData ActivityData.qml\nsingleton ActivityIconPolicy ActivityIconPolicy.qml\nIconSettings IconSettings.qml\n')
+ p.write_text(p.read_text()+'\nActivityNotification ActivityNotification.qml\nActivitySurface ActivitySurface.qml\nActivityData ActivityData.qml\nsingleton ActivityIconPolicy ActivityIconPolicy.qml\nIconSettings IconSettings.qml\n')
  p=root/'rosa/overlays/Island.qml';s=p.read_text().replace('    id: root','''    id: root
     readonly property var shelfActivity:ShelfState.activities.length ? ShelfState.activities[0]:null
     property int activityTrayCount:ShelfState.items.length
@@ -55,11 +55,11 @@ def integrate(root):
  s=s.replace('opacity: lit * (0.35 + 0.45 * breath)','opacity: pill.newEvent ? 0:lit * (0.35 + 0.45 * breath)',1)
  s=s.replace('opacity: 0.16 * win.chimeGlow','opacity: pill.newEvent ? 0:0.16 * win.chimeGlow',1)
  s=s.replace('onPressedChanged: win.pressed = pressed\n                onTapped: {','onPressedChanged: win.pressed = pressed\n                onTapped: {\n                    if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}',1)
- s=s.replace('                    id: pill','                    id: pill\n                    activityDemo:win.hub.demo\n                    activityContext:win.hub.shelfActivity || ({title:win.hub.kind===\"download\" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind===\"download\" ? win.hub.downloadPhase:win.hub.taskResult})\n                    activityNotification:({title:win.hub.notifSummary,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl})',1)
+ s=s.replace('                    id: pill','                    id: pill\n                    activityDemo:win.hub.demo\n                    activityContext:win.hub.shelfActivity || ({title:win.hub.kind===\"download\" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind===\"download\" ? win.hub.downloadPhase:win.hub.taskResult})\n                    activityNotification:({title:win.hub.notifSummary,appName:win.hub.notifApp,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl})',1)
  write(p,s)
  p=root/'rosa/overlays/IslandBody.qml';s=p.read_text().replace('import QtQuick\n','import QtQuick\nimport "../../island-shelf"\n',1)
  s=s.replace('    id: body','''    id: body
-    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
+    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,appName:body.notifApp,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
 ''',1)
  s=s.replace('        sourceComponent: {','        sourceComponent: {\n            if(eventData.supported)return newEventCard;',1)
  s=s.replace('    Component { id:voiceCard;', '''    Component{id:newEventCard;ActivitySurface{activity:eventData.value;presentation:'expanded';property real wantH:implicitHeight;onAction:(name,value)=>{if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
