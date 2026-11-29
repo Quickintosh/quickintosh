@@ -23,7 +23,10 @@ Scope {
  property string dragImage:''
  property int dragActions:Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
  property int dragAction:Qt.MoveAction
- readonly property bool dropInside:cardDrop.containsDrag
+ // A folder delegate can own the drag instead of the card DropArea.
+ property var dragTargets:[]
+ readonly property bool dropInside:dragTargets.some(target=>target?.containsDrag)
+ function trackTarget(target){dragTargets=dragTargets.filter(item=>item && item!==target);if(target.containsDrag)dragTargets=dragTargets.concat([target])}
  readonly property bool receiving:dropMode || (dragging && folder!==dragOrigin)
  signal openRequested(var paths)
  signal filesDropped(var urls,string operation,string destination)
@@ -49,8 +52,8 @@ Scope {
  signal removeRequested()
  signal preferenceRequested(string key,string value)
  Behavior on progress{NumberAnimation{duration:ShellMotion.duration(root.opened ? 240 : 170);easing.type:Easing.InOutCubic}}
- onOpenedChanged:{if(opened){closeDelay.stop();present=true;selectedIndex=0;selection=[];anchorIndex=0;Qt.callLater(()=>{root.progress=1;keys.forceActiveFocus();if(root.settingsOnly)preferences.open()})}else{progress=0;closeDelay.restart()}}
- Timer{id:closeDelay;interval:ShellMotion.duration(180);onTriggered:root.present=false}
+ onOpenedChanged:{if(opened){closeDelay.stop();present=true;selectedIndex=0;selection=[];anchorIndex=0;Qt.callLater(()=>{if(!root.opened)return;root.progress=1;if(!root.dropMode && !root.dragging)keys.forceActiveFocus();if(root.opened && root.settingsOnly)preferences.open()})}else{progress=0;closeDelay.restart()}}
+ Timer{id:closeDelay;interval:ShellMotion.duration(180);onTriggered:if(!root.opened && !root.dragging && !root.nativeRequested)root.present=false}
  ListModel{id:fileModel;dynamicRoles:true}
  function syncFiles(){
   for(let i=0;i<files.length;i++){
@@ -106,8 +109,8 @@ Scope {
   id:window;visible:root.present || root.dragging;color:'transparent';exclusiveZone:-1
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{left:true;right:true;top:true;bottom:true}
-  WlrLayershell.namespace:'lickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-  mask:Region{item:root.opened && !root.previewing ? (root.receiving ? card:root.dragging ? null:window.contentItem):null}
+  WlrLayershell.namespace:'lickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  mask:Region{item:root.opened && !root.previewing ? (root.dragging || DockDrag.stackDragging || DockDrag.desktopDragging || root.dropMode ? card:window.contentItem):null}
   GlassBackdrop{element:'menus';gateEnabled:(!root.fan && !root.settingsOnly) || fileActions.popupActive || preferences.visible}
   MouseArea{anchors.fill:parent;onClicked:root.closeRequested()}
   Item{id:nativeSource;width:1;height:1
@@ -116,7 +119,7 @@ Scope {
    Drag.mimeData:({'text/uri-list':root.dragPayload.join('\r\n')+'\r\n','application/x-lickintosh-file-action':root.dragAction===Qt.CopyAction ? 'copy':root.dragAction===Qt.LinkAction ? 'link':'move'})
    Drag.imageSource:root.dragImage;Drag.imageSourceSize:Qt.size(80,80);Drag.hotSpot:Qt.point(40,40)
    Drag.onDragStarted:{root.dragging=true;DockDrag.stackDragging=true}
-   Drag.onDragFinished:{root.nativeRequested=false;root.dragging=false;DockDrag.stackDragging=false;root.closeRequested()}
+   Drag.onDragFinished:{root.nativeRequested=false;root.dragging=false;DockDrag.stackDragging=false;if(root.dropMode)Qt.callLater(()=>root.closeRequested())}
   }
   FocusScope{
    id:keys;anchors.fill:parent;focus:true
@@ -141,24 +144,23 @@ Scope {
   }
   BoxGlass{
    id:card
-   visible:root.present && (root.opened || !root.dragging) && !root.settingsOnly && (!root.dragging || root.receiving)
+   visible:root.present && !root.settingsOnly
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
    radius:22;color:root.fan ? 'transparent':'#501a1a20';transparent:root.fan;highlightEnabled:!root.fan;backdrop:root.fan ? null:card.registered
    readonly property real finalX:root.dockPosition==='left' ? Math.min(window.width-width-12,root.point.x+48) : root.dockPosition==='right' ? Math.max(12,root.point.x-width-48) : Math.max(12,Math.min(window.width-width-12,root.point.x-width+76))
    readonly property real finalY:root.dockPosition==='bottom' ? Math.max(42,root.point.y-height-46) : Math.max(42,Math.min(window.height-height-20,root.point.y-height/2))
    x:finalX;y:finalY
-   opacity:root.dragging && !root.receiving ? 0:root.progress
+   opacity:root.progress
    transformOrigin:root.dockPosition==='bottom' ? Item.BottomRight:root.dockPosition==='left' ? Item.Left:Item.Right
    scale:.84+.16*root.progress
    transform:Translate{x:root.dockPosition==='left' ? -30*(1-root.progress) : root.dockPosition==='right' ? 30*(1-root.progress):0;y:root.dockPosition==='bottom' ? 42*(1-root.progress):0}
    MouseArea{anchors.fill:parent;acceptedButtons:Qt.LeftButton | Qt.RightButton;onClicked:mouse=>{if(mouse.button===Qt.RightButton){const p=card.mapToItem(window.contentItem,mouse.x,mouse.y);root.showFileMenu(-1,p.x,p.y)}else root.selection=[]}}
    DropArea{id:cardDrop;anchors.fill:parent
-    onEntered:drag=>{drag.accepted=drag.hasUrls;if(drag.hasUrls)leaveTarget.stop()}
-    onExited:if(root.receiving)leaveTarget.restart()
-    onDropped:drop=>{leaveTarget.stop();root.acceptDrop(drop,root.folder);root.closeRequested()}
+    onContainsDragChanged:root.trackTarget(cardDrop)
+    onEntered:drag=>{drag.accepted=drag.hasUrls}
+    onDropped:drop=>{root.acceptDrop(drop,root.folder);if(root.dropMode)root.closeRequested()}
    }
-   Timer{id:leaveTarget;interval:1000;onTriggered:if(root.receiving)root.closeRequested()}
    Rectangle{anchors.fill:parent;radius:22;color:'#08ffffff';visible:cardDrop.containsDrag}
    Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+root.selection.length+' selected':'');color:'white';font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
    Rectangle{
@@ -249,10 +251,12 @@ Scope {
    text:entry.item.name || '';color:'white';font.family:'SF Pro Text';font.pixelSize:entry.fan ? 12:11;elide:Text.ElideMiddle;wrapMode:entry.square ? Text.WrapAnywhere:Text.NoWrap;maximumLineCount:2
    horizontalAlignment:entry.square ? Text.AlignHCenter:entry.fan ? Text.AlignRight:Text.AlignLeft;verticalAlignment:Text.AlignVCenter
   }
-  DropArea{anchors.fill:parent;enabled:!!entry.item.directory
-   onEntered:drag=>{drag.accepted=drag.hasUrls;if(drag.accepted){leaveTarget.stop();openFolder.start()}}
+  DropArea{id:folderDrop;anchors.fill:parent;enabled:!!entry.item.directory
+   onContainsDragChanged:root.trackTarget(folderDrop)
+   Component.onDestruction:root.dragTargets=root.dragTargets.filter(target=>target!==folderDrop)
+   onEntered:drag=>{drag.accepted=drag.hasUrls;if(drag.accepted){openFolder.start()}}
    onExited:openFolder.stop()
-   onDropped:drop=>{openFolder.stop();root.acceptDrop(drop,entry.item.path);root.closeRequested()}
+   onDropped:drop=>{openFolder.stop();root.acceptDrop(drop,entry.item.path);if(root.dropMode)root.closeRequested()}
    Timer{id:openFolder;interval:650;onTriggered:root.folderRequested(entry.item.path)}
   }
   Item{id:dragProxy;width:1;height:1}

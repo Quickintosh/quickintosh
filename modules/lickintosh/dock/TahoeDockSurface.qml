@@ -124,7 +124,7 @@ Scope {
  function send(data){if(workerReady)worker.write(JSON.stringify(data)+'\n')}
  function preference(path,key){const setting=options.stackPreferences.find(p=>p.path===path);return setting && setting[key]!==undefined ? setting[key] : options[key==='display' ? 'stackDisplay' : key==='view' ? 'stackView' : 'stackSort']}
  function setPreference(path,key,value){let prefs=options.stackPreferences.slice();let i=prefs.findIndex(p=>p.path===path);const entry=i>=0 ? Object.assign({},prefs[i]) : {path:path};entry[key]=value;if(i>=0)prefs[i]=entry;else prefs.push(entry);options.stackPreferences=prefs;refreshPreviews();if(stackOpen && !stackMenuOnly && path===folder)send({action:'list',folder:path,sort:preference(path,'sort')})}
- function openStack(path,title,point,dropMode){stackDropMode=!!dropMode;stackMenuOnly=false;folder=path;stackTitle=title;stackPoint=point;frozenZoomIndex=hoveredIndex;stackPending=true;send({action:'list',folder:path,sort:preference(path,'sort')})}
+ function openStack(path,title,point,dropMode){if(root.stackOpen && root.folder===path && !root.stackMenuOnly){if(!dropMode)root.stackDropMode=false;return;}stackDropMode=!!dropMode;stackMenuOnly=false;folder=path;stackTitle=title;stackPoint=point;frozenZoomIndex=hoveredIndex;stackPending=true;send({action:'list',folder:path,sort:preference(path,'sort')})}
  function dropFiles(urls,operation,destination){
   if(destination==='trash')send({action:'trash',urls:urls})
   else if(destination==='recent')send({action:'recentDrop',urls:urls})
@@ -222,7 +222,7 @@ Scope {
  }}
  Connections{target:CaptureState;function onScreenshotSaved(path){root.send({action:'recent',path:path});previewsDelay.restart()}}
  Timer{id:previewsDelay;interval:120;onTriggered:root.refreshPreviews()}
- Timer{id:springDismiss;interval:1000;running:root.stackOpen && root.stackDropMode && root.dragHoveredPath==='' && !receiverStack.dropInside;onTriggered:{root.stackOpen=false;root.stackPending=false;root.stackDropMode=false}}
+ Timer{id:springDismiss;interval:1000;running:root.stackOpen && root.stackDropMode && root.dragHoveredPath==='' && !sourceStack.dropInside;onTriggered:{root.stackOpen=false;root.stackPending=false;root.stackDropMode=false}}
  Timer{id:stackRefresh;interval:120;onTriggered:root.send({action:'list',folder:root.folder,sort:root.preference(root.folder,'sort')})}
  Timer {interval:2500;running:root.options.showTrash;repeat:true;onTriggered:root.send({action:'refresh'})}
  Timer {id:hideDelay;interval:root.options.hideDelay;onTriggered:{if(!root.lensHovered && !edgeHover.hovered && !root.stackOpen && !root.stackPending && !root.controller.menuVisible)root.revealed=false;else if(root.options.hoverToReveal)hideDelay.restart()}}
@@ -336,8 +336,9 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
  TrashConfirm{opened:root.clearRecentConfirm;iconSource:IconResolver.byName('document-open-recent') || root.themeIcon('folder');heading:'Clear Recent Files?';message:'Remove the recent file history?\nYour files will stay in their folders.';confirmText:'Clear History';onCancelled:root.clearRecentConfirm=false;onConfirmed:{root.send({action:'removeRecentFiles',clear:true});root.clearRecentConfirm=false;previewsDelay.restart()}}
  TrashConfirm{opened:root.trashConfirm;count:root.trashCount;onCancelled:root.trashConfirm=false;onConfirmed:{root.trashConfirm=false;root.send({action:'empty'})}}
 
- DockStack {id:sourceStack;opened:root.stackOpen && !root.stackDropMode;dropMode:false;settingsOnly:root.stackMenuOnly;title:root.stackTitle;files:root.files;folder:root.folder;point:root.stackPoint;dockPosition:options.position;view:root.preference(root.folder,'view');sort:root.preference(root.folder,'sort');display:root.preference(root.folder,'display');thumbnailMap:root.thumbnails
-  onCloseRequested:{root.stackOpen=false;root.stackPending=false;root.stackDropMode=false;root.dragHoveredPath=''}
+ // Keep one surface alive when a manually opened stack becomes a drop target.
+ DockStack {id:sourceStack;opened:root.stackOpen;dropMode:root.stackDropMode;settingsOnly:root.stackMenuOnly;title:root.stackTitle;files:root.files;folder:root.folder;point:root.stackPoint;dockPosition:options.position;view:root.preference(root.folder,'view');sort:root.preference(root.folder,'sort');display:root.preference(root.folder,'display');thumbnailMap:root.thumbnails
+  onCloseRequested:if(!DockDrag.stackDragging && !DockDrag.desktopDragging){root.stackOpen=false;root.stackPending=false;root.stackDropMode=false;root.dragHoveredPath=''}
   onRemoveRequested:{const path=root.folder;root.stackOpen=false;if(path==='trash')options.showTrash=false;else if(path==='recent')options.showRecentFiles=false;else if(path===Quickshell.env('HOME')+'/Downloads')options.showDownloads=false;else controller.unpinFile(path)}
   onPreferenceRequested:(key,value)=>root.setPreference(root.folder,key,value)
   onFileActionRequested:(operation,entries,name,destination)=>root.fileAction(operation,entries,name,destination)
@@ -349,11 +350,6 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
   onFileRequested:path=>{if(root.folder!=='trash')root.send({action:'recent',path:path});Quickshell.execDetached(['xdg-open',path]);root.stackOpen=false}
   onFolderRequested:path=>root.openStack(path,path.split('/').pop(),root.stackPoint,root.stackDropMode || DockDrag.stackDragging)
  }
- DockStack {id:receiverStack;opened:root.stackOpen && root.stackDropMode;dropMode:true;title:root.stackTitle;files:root.files;folder:root.folder;point:root.stackPoint;dockPosition:options.position;view:root.preference(root.folder,'view');sort:root.preference(root.folder,'sort');display:root.preference(root.folder,'display');thumbnailMap:root.thumbnails
-  onCloseRequested:if(!DockDrag.stackDragging && !DockDrag.desktopDragging){root.stackOpen=false;root.stackPending=false;root.stackDropMode=false}
-  onFilesDropped:(urls,operation,destination)=>{root.dropFiles(urls,operation,destination);root.stackOpen=false;root.stackPending=false;root.stackDropMode=false}
-  onFolderRequested:path=>root.openStack(path,path.split('/').pop(),root.stackPoint,true)
-  onPreferenceRequested:(key,value)=>root.setPreference(root.folder,key,value)
- }
+
 
 }
