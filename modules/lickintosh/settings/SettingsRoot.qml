@@ -88,7 +88,8 @@ FloatingWindow{
      ListView{
       id:sidebar;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:1;cacheBuffer:100;reuseItems:true
       model:SettingsCatalog.sidebar
-      ScrollBar.vertical:SettingsScrollBar{parent:sidebar;x:sidebar.width-width;y:16;height:Math.max(0,sidebar.height-32);implicitWidth:10;padding:3}
+      Item{id:sidebarScrollHost;anchors.fill:parent;z:20}
+      ScrollBar.vertical:SettingsScrollBar{parent:sidebarScrollHost;x:sidebar.width-width;y:16;height:Math.max(0,sidebar.height-32);implicitWidth:10;padding:3}
       delegate:Item{
        id:entry;required property var modelData;required property int index;width:sidebar.width;height:(index>0 && SettingsCatalog.sidebar[index-1].group!==modelData.group ? 14:0)+(modelData.id==='account' ? 64:35)
        readonly property bool selected:SettingsCatalog.parentPage(window.route)===modelData.id && !window.query
