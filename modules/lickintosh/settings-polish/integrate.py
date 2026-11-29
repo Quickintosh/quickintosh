@@ -4,9 +4,6 @@ import sys,re,json
 r=Path(sys.argv[1])
 def edit(name,fn):
  p=r/name;p.write_text(fn(p.read_text()))
-# Wrappers participate as a whole row, rather than deciding from their one child.
-for name in ['ui/settings/widgets/ConfigSwitch.qml','ui/settings/pages/ConfigSwitch.qml','ui/settings/widgets/ConfigSlider.qml']:
- edit(name,lambda s:s.replace("separator:true", "separator:true").replace("id:root", "id:root\n readonly property bool groupSeparator:{if(!parent)return false;const peers=parent.children.filter(i=>i.visible && i.height>0);return peers.indexOf(root)<peers.length-1}",1).replace("id:control;", "id:control;groupSeparator:root.groupSeparator;",1))
 # Explicitly style legacy Text and CFText labels without replacing clock samples.
 for p in (r/'ui/settings/pages').glob('*.qml'):
  s=p.read_text()
@@ -44,3 +41,44 @@ for p in (r/'ui/settings/pages').glob('*.qml'):
  s=p.read_text().replace('"#18ffffff"',"(Theme.isLight ? '#10000000':'#18ffffff')")
  p.write_text(s)
 p=r/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Searching for applications…':'Buscando aplicativos…','Customize shelf':'Personalizar painel','Weather settings':'Configurações do clima','Customize your weather preferences.':'Personalize suas preferências do clima.','Configure…':'Configurar…'});p.write_text(json.dumps(d,ensure_ascii=False,indent=1)+'\n')
+
+# Keep every direct form row aligned, including repeater delegates.
+for name in ['SpotlightPage.qml','RosaPage.qml']:
+ p=r/'ui/settings/pages'/name;s=p.read_text()
+ s=s.replace('id: _aliasRow', 'id: _aliasRow;Layout.minimumHeight:48')
+ s=re.sub(r'(\bTextInput\s*\{)',r"\1font.family:'SF Pro Text';",s)
+ # Avoid duplicate font assignments introduced by earlier adapters.
+ s=s.replace("font.family:'SF Pro Text';font.family:'SF Pro Text';", "font.family:'SF Pro Text';")
+ p.write_text(s)
+# The miniature media artwork follows exactly the preview wallpaper.
+p=r/'ui/settings/pages/LockScreenPage.qml';s=p.read_text()
+s=s.replace('SettingsRow{label:', 'SettingsRow{label:')
+if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
+s=s.replace('TahoeButton{text:"Automatic Locking…";onClicked:root.navigate("auto-lock")}', "SettingsRow{label:I18n.tr('Automatic Locking');kind:'navigate';onActivated:root.navigate('auto-lock')}")
+s=s.replace('text: I18n.tr("♪  Mini lecteur")', 'text: I18n.tr("Mini player")')
+needle='                        Text {\n                            anchors.centerIn: parent\n                            text: I18n.tr("Mini player")'
+s=s.replace(needle,'                        Image{anchors.left:parent.left;anchors.leftMargin:5;anchors.verticalCenter:parent.verticalCenter;width:20;height:20;source:root.previewPath ? Qt.url("file://"+encodeURI(root.previewPath)):"";fillMode:Image.PreserveAspectCrop;smooth:true}\n                        Text {\n                            anchors.centerIn: parent\n                            text: I18n.tr("Mini player")')
+p.write_text(s)
+# Restore retains its existing action and moves into the compact footer.
+p=r/'settingsapp/CompositorPage.qml';s=p.read_text()
+a=s.index('  TahoeButton {',s.index('ColumnLayout{id:body'));b=s.index('  SettingsCard{',a)
+s=s[:a]+s[b:]
+pos=s.rfind('\n }')
+if pos<0:raise ValueError('compositor footer anchor missing')
+s=s[:pos]+"\n SettingsCard{SettingsRow{label:I18n.tr('Restore defaults');kind:'button';buttonText:I18n.tr('Restore…');available:root.canReset;onActivated:root.restoreDefaults()}}\n"+s[pos:]
+p.write_text(s)
+# Descriptions sit outside their grouped controls.
+p=r/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
+for marker in ['Préfixe suivi', 'Désactive les', 'Turn off']:
+ match=re.search(r'\s*CFText\s*\{[^{}]*'+marker+r'[^{}]*\}',s)
+ if match:
+  block=match[0];start=s.rfind('    ContentSection {',0,match.start());s=s[:match.start()]+s[match.end():];s=s[:start]+block+'\n'+s[start:]
+p.write_text(s)
+
+# Color rows use the common body font; popup surfaces follow the same theme.
+edit('components/ColorSetting.qml',lambda s:s.replace("text:root.label;color:Theme.textPrimary;font.pixelSize:13", "text:root.label;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13"))
+# All generated island option rows share the standard vertical rhythm.
+edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('RowLayout {', 'SettingsFormRow {').replace('RowLayout{', 'SettingsFormRow{'))
+# Settings shelf pickers must use the same popup and font as other settings.
+p=r/'island-shelf/ShelfAppearance.qml';s=p.read_text().replace('ShelfChoice{manageHold:!root.settingsPage;', 'TahoeCombo{')
+p.write_text(s)

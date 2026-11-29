@@ -6,11 +6,21 @@ ColumnLayout{
  property string title:''
  property string footer:''
  default property alias rows:column.data
+ function separators(){return column.children.filter(i=>i.visible && i.height>0 && i.toString().indexOf('QQuickRepeater')<0)}
+
  Layout.fillWidth:true;spacing:7
  Text{Layout.fillWidth:true;Layout.leftMargin:4;text:root.title;visible:!!text;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
  Rectangle{
   Layout.fillWidth:true;implicitHeight:column.implicitHeight+12;radius:12
   color:Theme.isLight ? '#f3f3f6':'#252529';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#15000000':'#20ffffff'
+  Repeater{
+   model:root.separators().slice(0,-1)
+   delegate:Rectangle{
+    required property var modelData
+    x:16;y:column.y+modelData.y+modelData.height-1;width:parent.width-32;height:1
+    color:Theme.isLight ? '#10000000':'#18ffffff'
+   }
+  }
   ColumnLayout{id:column;anchors{left:parent.left;right:parent.right;top:parent.top;topMargin:6;leftMargin:16;rightMargin:16}spacing:0}
  }
 }
