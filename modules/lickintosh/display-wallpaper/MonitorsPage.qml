@@ -9,7 +9,7 @@ ContentPage{
  property string selected:MonitorState.drafts[0]?.output || ''
  readonly property var chosen:MonitorState.drafts.find(s=>s.output===selected) || null
  readonly property var hardware:MonitorState.monitors.find(s=>s.name===selected) || null
- property bool advanced:false
+ readonly property bool advanced:true
  property bool identify:false
  function update(p){if(chosen)MonitorState.update(selected,p)}
  component Label:Text{color:Theme.textPrimary;font.pixelSize:13;verticalAlignment:Text.AlignVCenter}
@@ -58,7 +58,6 @@ ContentPage{
    TahoeCombo{id:neighbor;model:MonitorState.drafts.filter(s=>s.output!==root.selected && !s.disabled).map(s=>s.output);Layout.fillWidth:true}
    Repeater{model:['left','right','above','below'];delegate:TahoeButton{required property string modelData;text:modelData;onClicked:MonitorState.beside(root.selected,neighbor.currentText,modelData)}}
   }
-  TahoeButton{text:root.advanced ? 'Hide Advanced':'Advanced…';onClicked:root.advanced=!root.advanced}
  }
  ContentSection{
   visible:root.advanced && !!root.chosen;title:'Advanced'

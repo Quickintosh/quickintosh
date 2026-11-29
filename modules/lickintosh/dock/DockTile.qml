@@ -55,7 +55,7 @@ Item {
     required property var modelData;required property int index
     width:parent.width;height:parent.height;z:3-index
     x:index*2;y:-index*3;rotation:index===0 ? 0 : -index*5
-    Image{id:preview;anchors.fill:parent;source:root.thumbnailMap[parent.modelData.path] || parent.modelData.thumbnail || (parent.modelData.image ? 'file://'+parent.modelData.path.split('/').map(encodeURIComponent).join('/') : parent.modelData.directory ? IconResolver.forFolder() : IconResolver.forFile(parent.modelData.name));sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true}
+    Image{id:preview;anchors.fill:parent;source:root.thumbnailMap[parent.modelData.path] || parent.modelData.thumbnail || (parent.modelData.image ? 'file://'+parent.modelData.path.split('/').map(encodeURIComponent).join('/') : parent.modelData.directory ? IconResolver.forFolder() : IconResolver.forFile(parent.modelData.name));sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true;antialiasing:true}
 
    }
   }

@@ -2,7 +2,7 @@
 let
   pkgs = desktop.pkgs;
   config = desktop.config;
-  find = name: builtins.head (builtins.filter (p: p.name == name) config.environment.systemPackages);
+  find = name: builtins.head (builtins.filter (p: p.name == name || (p.pname or "") == name) config.environment.systemPackages);
   runtime = pkgs.buildEnv {
     name = "quickintosh-arch-runtime";
     paths = [ (import ../modules/lickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/lickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh config.system.build.lickintosh
