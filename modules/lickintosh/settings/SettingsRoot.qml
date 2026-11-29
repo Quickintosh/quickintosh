@@ -119,10 +119,6 @@ FloatingWindow{
       Layout.fillWidth:true;Layout.preferredHeight:74
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
       RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13
-       RowLayout{spacing:2
-        TahoeButton{text:'‹';implicitWidth:28;enabled:window.canBack;onClicked:window.back()}
-        TahoeButton{text:'›';implicitWidth:28;enabled:window.canForward;onClicked:window.forward()}
-       }
        Text{Layout.fillWidth:true;text:window.query ? 'Search Results':window.page?.title || 'Settings';font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold;color:Theme.textPrimary;elide:Text.ElideRight}
        TahoeButton{text:'?';implicitWidth:28;onClicked:pageHelp.open()}
       }

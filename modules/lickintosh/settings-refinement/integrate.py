@@ -75,3 +75,12 @@ edit('settings.qml',lambda s:s.replace('Layout.preferredWidth:248;Layout.fillHei
 edit('settings.qml',lambda s:s.replace("color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:18\n    ColumnLayout", "color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0\n    ColumnLayout"))
 for name in ['IconSettings.qml','NavigationSettings.qml']:
  edit('island-shelf/'+name,lambda s:s.replace("toggle.checked ? '#30d158':'#55555b'", "toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a'"))
+
+# Header navigation is intentionally hidden; keyboard history remains available.
+def remove_header_history(s):
+ a=s.find("       RowLayout{spacing:2\n        TahoeButton{text:'‹'")
+ if a>=0:
+  b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
+ return s
+edit('settings.qml',remove_header_history)
+write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
