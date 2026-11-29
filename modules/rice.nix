@@ -342,6 +342,7 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/switcher-polish}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/settings-polish}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/macshell-menu-review}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/notification-polish}/activity_fix.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/branding}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
