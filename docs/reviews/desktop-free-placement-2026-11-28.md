@@ -16,3 +16,17 @@ No user files/preferences are used. Artifacts: desktop-placement-20261128.
 Notification group clear no longer has a generic Clear All tooltip. The global
 clear control keeps its X shape and size on hover rather than changing into a
 text pill. Hover feedback remains a subtle color change.
+
+## Group spacing and full display bounds
+
+Free placement now clamps a single translation against the union of the selected
+icons. Each member receives exactly the same delta, preserving spacing even when
+alternately dragging against opposite screen edges. The grid spans both horizontal
+and vertical limits with uniformly distributed steps; no unused remainder is
+reserved at the left/bottom. Left and right stage margins are both 4 pixels.
+The existing cell sizes and icon appearance remain unchanged.
+
+The isolated full-QML test repeats 40 group moves against opposing boundaries and
+checks the original fractional spacing after every move, as well as exact last
+column/row reach, persisted free positions and snapped integer coordinates.
+Result: DESKTOP_FREE_AND_GRID_OK. Activated using a shell soft reload.

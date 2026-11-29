@@ -35,3 +35,27 @@ edit(name,'                var target = stage.cellFromCenter(centerX, centerY)',
 # Full stage dimensions change when the output/workarea changes.
 edit(name,'            onWidthChanged: stage.publishLayout()','            onWidthChanged: {stage.relayout();stage.publishLayout()}')
 edit(name,'            onHeightChanged: stage.publishLayout()','            onHeightChanged: {stage.relayout();stage.publishLayout()}')
+# Use one translation for the entire selection: clamping members separately
+# compresses their spacing whenever the group crosses a display edge.
+edit(name,'''                    const dx=(stage.cellX(origin.col)+stage.iconW/2-centerX)/stage.iconW
+                    const dy=(centerY-stage.cellY(origin.row)-stage.iconH/2)/stage.iconH
+                    for(const member of group){const from=stage.iconCells[member];result[member]={col:Math.max(0,Math.min((stage.width-stage.iconPad*2-stage.iconW)/stage.iconW,from.col+dx)),row:Math.max(0,Math.min((stage.height-stage.iconPad*2-stage.iconH)/stage.iconH,from.row+dy))}}''', '''                    let dx=(stage.cellX(origin.col)+stage.iconW/2-centerX)/stage.iconStepX
+                    let dy=(centerY-stage.cellY(origin.row)-stage.iconH/2)/stage.iconStepY
+                    let minCol=Infinity,maxCol=-Infinity,minRow=Infinity,maxRow=-Infinity
+                    for(const member of group){const from=stage.iconCells[member];minCol=Math.min(minCol,from.col);maxCol=Math.max(maxCol,from.col);minRow=Math.min(minRow,from.row);maxRow=Math.max(maxRow,from.row)}
+                    dx=Math.max(-minCol,Math.min(stage.iconCols-1-maxCol,dx))
+                    dy=Math.max(-minRow,Math.min(stage.iconRows-1-maxRow,dy))
+                    for(const member of group){const from=stage.iconCells[member];result[member]={col:from.col+dx,row:from.row+dy}}''')
+# Spread the grid evenly across the full usable width/height instead of losing
+# the remainder on the left/bottom. Free and snapped coordinates share a basis.
+edit(name,'            anchors.leftMargin: WidgetState.desktopOffsetX','            anchors.leftMargin: 4')
+edit(name,'            readonly property int iconCols: Math.max(1, Math.floor((stage.width - stage.iconPad * 2) / stage.iconW))','''            readonly property int iconCols: Math.max(1, Math.ceil((stage.width - stage.iconPad * 2) / stage.iconW))
+            readonly property real iconStepX: Math.max(1,(stage.width-stage.iconPad*2-stage.iconW)/Math.max(1,stage.iconCols-1))
+            readonly property real iconStepY: Math.max(1,(stage.height-stage.iconPad*2-stage.iconH)/Math.max(1,stage.iconRows-1))''')
+edit(name,'            readonly property int iconRows: Math.max(1, Math.floor((stage.height - stage.iconPad * 2) / stage.iconH))','            readonly property int iconRows: Math.max(1, Math.ceil((stage.height - stage.iconPad * 2) / stage.iconH))')
+edit(name,'return stage.width - stage.iconPad - (col + 1) * stage.iconW','return stage.width-stage.iconPad-stage.iconW-col*stage.iconStepX')
+edit(name,'return stage.iconPad + row * stage.iconH','return stage.iconPad+row*stage.iconStepY')
+edit(name,'Math.round((stage.width - stage.iconPad - centerX) / stage.iconW - 0.5)','Math.round((stage.width-stage.iconPad-stage.iconW/2-centerX)/stage.iconStepX)')
+edit(name,'Math.round((centerY - stage.iconPad - stage.iconH / 2) / stage.iconH)','Math.round((centerY-stage.iconPad-stage.iconH/2)/stage.iconStepY)')
+edit(name,'(stage.width-stage.iconPad*2-stage.iconW)/stage.iconW,saved[j].col','stage.iconCols-1,saved[j].col')
+edit(name,'(stage.height-stage.iconPad*2-stage.iconH)/stage.iconH,saved[j].row','stage.iconRows-1,saved[j].row')
