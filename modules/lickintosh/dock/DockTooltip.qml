@@ -11,7 +11,7 @@ Item {
  opacity:visible ? 1:0
  Shape{anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
   ShapePath{fillColor:root.fill;strokeColor:root.edge;strokeWidth:1
-   PathSvg{path:{const w=root.width,h=root.height,r=8,m=w/2,n=h/2;return 'M 8 0 H '+(w-r)+' Q '+w+' 0 '+w+' 8 '+(root.position==='right' ? 'V '+(n-5)+' L '+(w+5)+' '+n+' L '+w+' '+(n+5)+' ':'')+'V '+(h-r)+' Q '+w+' '+h+' '+(w-r)+' '+h+' '+(root.position==='bottom' ? 'H '+(m+5)+' L '+m+' '+(h+5)+' L '+(m-5)+' '+h+' ':'')+'H 8 Q 0 '+h+' 0 '+(h-r)+' '+(root.position==='left' ? 'V '+(n+5)+' L -5 '+n+' L 0 '+(n-5)+' ':'')+'V 8 Q 0 0 8 0 Z'}}
+   PathSvg{path:{const w=root.width,h=root.height,r=root.position==='bottom' ? 13:9,m=w/2,n=h/2;return 'M '+r+' 0 H '+(w-r)+' Q '+w+' 0 '+w+' '+r+' '+(root.position==='right' ? 'V '+(n-5)+' L '+(w+5)+' '+n+' L '+w+' '+(n+5)+' ':'')+'V '+(h-r)+' Q '+w+' '+h+' '+(w-r)+' '+h+' '+(root.position==='bottom' ? 'H '+(m+5)+' L '+m+' '+(h+5)+' L '+(m-5)+' '+h+' ':'')+'H '+r+' Q 0 '+h+' 0 '+(h-r)+' '+(root.position==='left' ? 'V '+(n+5)+' L -5 '+n+' L 0 '+(n-5)+' ':'')+'V '+r+' Q 0 0 '+r+' 0 Z'}}
   }
  }
  Text{id:label;anchors.centerIn:parent;width:Math.min(256,implicitWidth);textFormat:Text.PlainText;text:root.text;color:Theme.isLight ? '#17181b':'#f7f7fa';font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter}

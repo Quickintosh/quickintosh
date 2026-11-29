@@ -72,6 +72,6 @@ edit(name,'        renderType: Text.NativeRendering','        renderType: Text.Q
 name='ui/desktop/DesktopIcon.qml'
 edit(name,'        visible: root.selected','        visible: root.selected && !root.editing && !DockDrag.desktopDragging')
 edit(name,'        anchors.topMargin: 2\n        anchors.left: parent.left\n        anchors.right: parent.right\n        height: 22','        anchors.topMargin: 2\n        anchors.horizontalCenter:parent.horizontalCenter\n        width:Math.min(root.width,Math.max(64,renameInput.contentWidth+12))\n        height:22')
-edit(name,'        radius: 6\n        color: "#59000000"','        radius:4\n        color:"#f7f7fa"')
+edit(name,'        radius: 6\n        color: "#59000000"','        radius:4\n        color:Theme.isLight ? "#f7f7fa":"#303033"')
 edit(name,'        border.color: "#60ffffff"','        border.color:"#3985ef"')
-edit(name,'            color: "#ffffff"\n            selectionColor: "#a35cf0"','            color:"#202124"\n            horizontalAlignment:TextInput.AlignHCenter\n            selectionColor:"#3478f6"')
+edit(name,'            color: "#ffffff"\n            selectionColor: "#a35cf0"','            color:Theme.isLight ? "#202124":"#f5f5f7"\n            horizontalAlignment:TextInput.AlignHCenter\n            selectionColor:"#3478f6"')
