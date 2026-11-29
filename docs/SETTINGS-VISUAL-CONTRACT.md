@@ -36,3 +36,14 @@ User references: original 37 screenshots, followed by the five screenshots on
 Visual review must inspect the assembled Nix source and running Settings:
 earlier integration passes can rewrite dimensions. Build success alone is not
 visual acceptance. Save screenshots outside Git; never commit personal settings.
+
+## Page spacing correction
+
+Keep 18 logical px between peer sections and 24 px from the final content to
+its scrollable boundary. Compute contentHeight from the content item's actual
+y plus implicitHeight plus the footer inset; do not stack it with a Loader
+bottom margin or empty 20 px spacer Items. Page titles and controls retain
+their own existing insets. Spotlight's alias and system-action explanations
+are removed, rather than relocated. Hot Corners follows Widgets directly.
+Validate geometry in an isolated/offscreen session; never navigate the live
+user's Settings window for testing.

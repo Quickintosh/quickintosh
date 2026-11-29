@@ -212,3 +212,22 @@ for p in list((r/'settingsapp').glob('*.qml'))+list((r/'ui/settings/pages').glob
   s=re.sub(r'(\bScrollView\s*{)',r'\1\n ScrollBar.vertical:SettingsScrollBar{parent:root;x:root.width-width;y:0;height:root.height;z:20}',s,count=1)
   if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
   p.write_text(s)
+# Spacing contract: 18 px between sections, 24 px after the final content.
+# Remove legacy empty spacer Items: each also created a second layout gap.
+for p in (r/'ui/settings/pages').glob('*.qml'):
+ s=p.read_text()
+ s=re.sub(r'\bItem\s*{\s*Layout.fillWidth:\s*true\s*;?\s*Layout.preferredHeight:\s*20\s*;?\s*}', '',s)
+ if p.name=='SpotlightPage.qml':
+  for marker in ['Préfixe suivi', 'Désactive les']:
+   s=re.sub(r'\bCFText\s*{[^{}]*'+marker+r'[^{}]*}', '',s)
+ p.write_text(s)
+edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _col.implicitHeight + 56','contentHeight: _col.y + _col.implicitHeight + 24'))
+edit('settings.qml',lambda s:s.replace('Layout.bottomMargin:18;active:', 'Layout.bottomMargin:0;active:'))
+edit('settingsapp/SettingsContent.qml',lambda s:s.replace('contentHeight:column.implicitHeight+40','contentHeight:column.y+column.implicitHeight+24'))
+edit('ui/settings/pages/PrivacyIndicatorsPage.qml',lambda s:s.replace('contentHeight:content.implicitHeight+36','contentHeight:content.y+content.implicitHeight+24').replace('id:content;x:24;y:12;', 'id:content;x:24;y:16;').replace('width:root.availableWidth-48;spacing:22','width:root.availableWidth-48;spacing:18'))
+for relative in ['settingsapp/CompositorPage.qml','settingsapp/NativeGlassPage.qml']:
+ edit(relative,lambda s:s.replace('topPadding:8','topPadding:16').replace('bottomPadding:16','bottomPadding:24').replace('bottomPadding:20','bottomPadding:24').replace('width:root.availableWidth;spacing:20','width:root.availableWidth;spacing:18'))
+
+# Newer main also bounds content width; retain that while using the same gaps.
+edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _col.implicitHeight + 48','contentHeight: _col.y + _col.implicitHeight + 24').replace('spacing: 20','spacing: 18'))
+edit('settingsapp/SettingsContent.qml',lambda s:s.replace('spacing:20','spacing:18'))
