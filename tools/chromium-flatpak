@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Use the installed application instead of an unrooted Nix Store path.
+exec flatpak run org.chromium.Chromium "$@"
