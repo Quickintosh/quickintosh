@@ -11,6 +11,7 @@ ShellRoot {
  property int tab:0
  property var chosen:null
  property bool remember:false
+ property bool selectingRegion:false
  readonly property var items:data.groups[Math.min(tab,2)] || []
  function tr(en,pt){return data.portuguese ? pt:en}
  function selected(item){return chosen && chosen.kind===item.kind && chosen.key===item.key}
@@ -26,9 +27,9 @@ ShellRoot {
  FileView{path:Quickshell.env('QI_SHARE_DATA');onLoaded:{root.data=JSON.parse(text());root.remember=root.data.remember;root.changeTab(0)}}
  Process{id:writer;onExited:Qt.quit()}
  Process{id:region;command:['slurp','-f','%x,%y,%w,%h'];stdout:StdioCollector{id:area}
- onExited:code=>{if(code===0 && area.text.trim())root.finish({kind:'region',key:area.text.trim()});else win.visible=true}}
+ onExited:code=>{root.selectingRegion=false;if(code===0 && area.text.trim())root.finish({kind:'region',key:area.text.trim()});else win.visible=true}}
  FloatingWindow {
-  id:win;title:'Quickintosh Screen Sharing';color:'transparent';visible:true
+  id:win;onVisibleChanged:if(!visible)Qt.callLater(()=>{if(!win.visible && !root.selectingRegion)Qt.quit()});title:'Quickintosh Screen Sharing';color:'transparent';visible:true
   implicitWidth:740;implicitHeight:600;minimumSize:Qt.size(600,500)
   Rectangle {
    anchors.fill:parent;radius:24;color:'#b5242426';border.width:1;border.color:'#50ffffff'
@@ -97,7 +98,7 @@ ShellRoot {
      Column{anchors.centerIn:parent;spacing:18;visible:root.tab===3
       Image{anchors.horizontalCenter:parent.horizontalCenter;width:64;height:64;source:'display.svg';opacity:.75}
       Text{anchors.horizontalCenter:parent.horizontalCenter;text:root.tr('Select an area of your screen','Selecione uma área da tela');font.family:'SF Pro Display';font.pixelSize:19;color:'white'}
-      PickerButton{anchors.horizontalCenter:parent.horizontalCenter;text:root.tr('Choose Region…','Escolher região…');accent:true;onClicked:{win.visible=false;region.running=true}}
+      PickerButton{anchors.horizontalCenter:parent.horizontalCenter;text:root.tr('Choose Region…','Escolher região…');accent:true;onClicked:{root.selectingRegion=true;win.visible=false;region.running=true}}
      }
     }
     Rectangle{Layout.fillWidth:true;implicitHeight:1;color:'#16ffffff'}

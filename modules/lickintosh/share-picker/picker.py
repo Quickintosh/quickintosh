@@ -1,5 +1,5 @@
 """Portal protocol adapter. Never infer a source from the selected UI label."""
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, signal, subprocess, sys, tempfile
 from pathlib import Path
 
 def run(args, timeout=3):
@@ -65,6 +65,22 @@ def selection(reply, groups):
     if any(c in value for c in '\r\n'):return ''
     return '[SELECTION]'+flags+'/'+value
 
+def show_picker(command, env):
+    child=subprocess.Popen(command,env=env,stdout=sys.stderr,start_new_session=True)
+    def cancel(signum, _frame):raise SystemExit(128+signum)
+    previous=signal.signal(signal.SIGTERM,cancel)
+    try:
+        child.wait(timeout=600)
+    except subprocess.TimeoutExpired:
+        pass
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:child.wait(timeout=3)
+            except subprocess.TimeoutExpired:child.kill();child.wait()
+        signal.signal(signal.SIGTERM,previous)
+
+
 def main():
     groups=sources(os.environ)
     with tempfile.TemporaryDirectory(prefix='quickintosh-share-') as folder:
@@ -88,7 +104,8 @@ def main():
             item['subtitle']=' · '.join(dict.fromkeys(c.get('class','') for c in members)) or item.get('subtitle','')
         config=root/'sources.json';config.write_text(json.dumps(dict(groups=groups,remember='--allow-token' in sys.argv,portuguese=os.environ.get('LANG','').startswith('pt'))))
         env=dict(os.environ,QI_SHARE_DATA=str(config),QI_SHARE_RESPONSE=str(response),QT_QUICK_CONTROLS_STYLE='Basic')
-        subprocess.run([os.environ['QI_SHARE_QS'],'-p',str(Path(__file__).with_name('picker.qml'))],env=env,stdout=sys.stderr)
+        if env.get('WAYLAND_DISPLAY'):env.update(XDG_SESSION_TYPE='wayland',QT_QPA_PLATFORM='wayland')
+        show_picker([os.environ['QI_SHARE_QS'],'-p',str(Path(__file__).with_name('picker.qml'))],env)
         if response.exists():
             try:answer=selection(json.loads(response.read_text()),groups)
             except (ValueError,TypeError):answer=''

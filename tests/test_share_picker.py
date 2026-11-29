@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest import mock
+import subprocess
 spec=importlib.util.spec_from_file_location('picker',Path(__file__).resolve().parents[1]/'modules/lickintosh/share-picker/picker.py')
 picker=importlib.util.module_from_spec(spec);spec.loader.exec_module(picker)
 class PickerProtocol(unittest.TestCase):
@@ -17,4 +19,12 @@ class PickerProtocol(unittest.TestCase):
   self.assertEqual([x['key'] for x in groups[2]],['9','12'])
   self.assertEqual(picker.selection({'kind':'workspace-id','key':'12'},groups),'[SELECTION]/workspace-id:12')
  def test_cancel_emits_nothing(self):self.assertEqual(picker.selection({},self.groups()),'')
+ def test_picker_timeout_reaps_child(self):
+  child=mock.Mock();child.wait.side_effect=[subprocess.TimeoutExpired(['qs'],600),0];child.poll.return_value=None
+  with mock.patch.object(picker.subprocess,'Popen',return_value=child):picker.show_picker(['qs'],{})
+  child.terminate.assert_called_once();self.assertEqual(child.wait.call_args.kwargs,{'timeout':3})
+ def test_completed_picker_is_not_terminated(self):
+  child=mock.Mock();child.wait.return_value=0;child.poll.return_value=0
+  with mock.patch.object(picker.subprocess,'Popen',return_value=child):picker.show_picker(['qs'],{})
+  child.terminate.assert_not_called()
 if __name__=='__main__':unittest.main()
