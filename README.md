@@ -42,13 +42,13 @@ Arquitetura testada: **x86_64-linux**. É necessário usar flakes. A primeira co
 2. Clone:
 
    ```sh
-   git clone --branch main --single-branch git@github.com:anglesofsin/quikintosh.git ~/quickintosh
+   git clone --branch main --single-branch git@github.com:anglesofsin/quickintosh.git ~/quickintosh
    ```
 
 3. Integre o input e o módulo à sua flake NixOS. Exemplo completo em [examples/flake.nix](examples/flake.nix). Trecho principal:
 
    ```nix
-   inputs.quickintosh.url = "git+ssh://git@github.com/anglesofsin/quikintosh.git?ref=main";
+   inputs.quickintosh.url = "git+ssh://git@github.com/anglesofsin/quickintosh.git?ref=main";
    # Use o mesmo nixpkgs testado pela rice:
    inputs.nixpkgs.follows = "quickintosh/nixpkgs";
    ```

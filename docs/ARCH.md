@@ -9,7 +9,7 @@ O suporte Arch usa **pacman para os serviços do sistema e Nix para a rice**. O 
 Requisitos: Arch ou derivada com systemd, arquitetura x86_64, acesso a sudo e ao repositório, espaço livre para o Nix store e conexão para baixar/compilar os componentes. Reserve dezenas de GB; a primeira compilação pode ser longa. Use o driver de vídeo já apropriado à máquina. Não misture o plugin daqui com um Hyprland de versão diferente.
 
 ```sh
-git clone git@github.com:anglesofsin/quikintosh.git ~/quickintosh
+git clone git@github.com:anglesofsin/quickintosh.git ~/quickintosh
 cd ~/quickintosh
 # Leia o script; esta etapa usa pacman e mantém seus prompts normais.
 sudo bash arch/system-setup.sh

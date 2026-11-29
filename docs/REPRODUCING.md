@@ -1,6 +1,6 @@
 # Reconstruir o Hyprland e a Quickintosh
 
-O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28-r1`**, na branch **`main`** do repositório `anglesofsin/quikintosh`. A branch `main` contém esta revisão e as correções posteriores. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
+O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28-r1`**, na branch **`main`** do repositório `anglesofsin/quickintosh`. A branch `main` contém esta revisão e as correções posteriores. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
 
 Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substitui o sistema específico de discos, bootloader, GPU, usuários e rede de outra máquina. A instalação não depende dos diretórios temporários usados durante o desenvolvimento.
 
@@ -47,7 +47,7 @@ O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers
 
 ```sh
 git clone --branch main --single-branch \
-  https://github.com/anglesofsin/quikintosh.git ~/quickintosh
+  https://github.com/anglesofsin/quickintosh.git ~/quickintosh
 cd ~/quickintosh
 git fetch origin tag rice-share-2026-11-28-r1
 git checkout rice-share-2026-11-28-r1
@@ -77,7 +77,7 @@ Um build completo pode precisar baixar dependências e compilar o compositor, GT
 Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.quickintosh.nixosModules.default`. Para usar a tag fixa no input:
 
 ```nix
-inputs.quickintosh.url = "git+https://github.com/anglesofsin/quikintosh.git?ref=rice-share-2026-11-28-r1";
+inputs.quickintosh.url = "git+https://github.com/anglesofsin/quickintosh.git?ref=rice-share-2026-11-28-r1";
 inputs.nixpkgs.follows = "quickintosh/nixpkgs";
 ```
 

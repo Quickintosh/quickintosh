@@ -16,9 +16,9 @@ ContentPage {
    Layout.fillWidth:true;implicitHeight:174
    ColumnLayout{
     anchors.centerIn:parent;spacing:8
-    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:62;Layout.preferredHeight:62;source:Quickshell.shellDir+'/assets/pngs/linux-logo.png';layer.enabled:!Theme.isLight;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
+    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:62;Layout.preferredHeight:62;source:Quickshell.shellDir+'/assets/branding/quickintosh.png';layer.enabled:false;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
     Text{Layout.alignment:Qt.AlignHCenter;text:'Quickintosh';font.family:'SF Pro Text';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
-    Text{Layout.alignment:Qt.AlignHCenter;text:'Hyprland · Quickshell · '+(root.system.os || 'Linux');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary}
+    Text{Layout.alignment:Qt.AlignHCenter;text:root.system.os || 'Linux';font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary}
    }
   }
  }

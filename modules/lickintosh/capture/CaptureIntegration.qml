@@ -14,8 +14,8 @@ Scope {
  Connections {target:LauncherState;function onRequested(){if(CaptureState.opened)CaptureState.cancel()}}
  Connections {target:CaptureState;function onScreenshotSaved(path){
    if(Rosa.IslandConfig.s('enabled') && Rosa.IslandConfig.on('shot'))Rosa.IslandBus.screenshotSaved(path)
-   else Quickshell.execDetached(['notify-send','-a','Lickintosh Capture','Screenshot saved',path])
-  } function onCaptured(){root.captured()} function onError(message){console.warn("Capture:",message);Quickshell.execDetached(['notify-send','-a','Lickintosh Capture','Screenshot',message])}}
+   else Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot saved',path])
+  } function onCaptured(){root.captured()} function onError(message){console.warn("Capture:",message);Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot',message])}}
  CameraMirror {}
  PanelWindow {
   visible:CaptureState.recording
