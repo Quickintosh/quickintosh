@@ -95,3 +95,11 @@ Linux-supported features, wallpaper/material context and hardware differ. The
 Control Center's resize interaction and a complete end-to-end comparison of every
 subpanel against Apple remain unvalidated; existing catalog layout is preserved.
 This report intentionally separates implemented corrections from unverified scope.
+
+Further corrections: menus now include an external RectangularShadow, which
+renders the rounded shape without capturing the menu contents. Control Center
+completion ownership follows NumberAnimation.running and progress, with a timer
+fallback only when no animation is running. Its input region becomes empty as
+soon as closing starts. The headless review exercises interruption with the
+editor still open, immediate reopening and final cleanup. Enable this additional
+regression with QI_CONTROL_LIFETIME_REVIEW=1 when comparing the new source.

@@ -74,3 +74,39 @@ section=section.replace('color: "transparent"','color: "#ffffff"',1)
 section=section.replace('color: root.focusOn ? Theme.accent : "#fff"','color: root.focusOn ? "#7662e8":"#5b5b60"')
 section=section.replace('text: I18n.tr("Focus")','text: root.focusOn ? I18n.tr("Do Not Disturb"):I18n.tr("Focus")')
 s=s[:a]+section+s[b:];p.write_text(s)
+# A native-looking menu needs an external soft shadow, not a refractive rim.
+# RectangularShadow draws the rounded shape directly without capturing its contents.
+for name in paths+['island-shelf/ShelfMenu.qml','ui/widgets/WidgetContextMenu.qml','tahoedock/DockStack.qml']:
+ p=root/name;s=p.read_text()
+ if 'RectangularShadow {' not in s:
+  lines=s.splitlines();result=[]
+  for line in lines:
+   result.append(line)
+   if '#29292e' in line:
+    # Compact popup background declarations have to receive the child inside
+    # the Rectangle, rather than after its closing brace.
+    shadow="RectangularShadow { anchors.fill:parent; z:-1; radius:parent.radius; blur:22; offset.y:6; color:'#59000000' }"
+    if 'background:Rectangle{' in line:
+     result[-1]=line.replace('background:Rectangle{','background:Rectangle{'+shadow,1)
+    else:result.append('                        '+shadow)
+  s='\n'.join(result)+'\n'
+  if 'RectangularShadow {' in s and 'import QtQuick.Effects' not in s:s='import QtQuick.Effects\n'+s
+  p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+# Keep the backing panel until the actual presence animation completes, even
+# when rendering is slower than the configured duration. Stop input immediately.
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+if 'function finishControlCenterClose()' not in s:
+ s=s.replace('    property bool _ccLoaderActive: false','''    property bool _ccAnimating:false
+    function finishControlCenterClose(){if(!root.opened){ControlCatalog.galleryOpen=false;root._ccLoaderActive=false}}
+    property bool _ccLoaderActive: false''',1)
+ s=s.replace('onTriggered: if(!root.opened){ControlCatalog.galleryOpen=false;root._ccLoaderActive=false}', 'onTriggered: if(!root.opened && !root._ccAnimating)root.finishControlCenterClose()',1)
+ marker='''                    Behavior on showProgress {
+                        NumberAnimation {'''
+ replacement='''                    Behavior on showProgress {
+                        NumberAnimation {
+                            onRunningChanged:{root._ccAnimating=running;if(!running && !root.opened && ccContent.showProgress<=0.001)root.finishControlCenterClose()}'''
+ if marker not in s:raise ValueError('Control Center presence animation anchor missing')
+ s=s.replace(marker,replacement,1)
+ s=s.replace('mask: ControlCatalog.galleryOpen ? editMask : null','mask: !root.opened ? closedInputMask:ControlCatalog.galleryOpen ? editMask:null',1)
+ s=s.replace('                Region {\n                    id: editMask','                Region{id:closedInputMask;width:0;height:0}\n                Region {\n                    id: editMask',1)
+ p.write_text(s)

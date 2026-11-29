@@ -30,7 +30,8 @@ for phase in os.environ.get('QI_PHASE_ORDER','baseline,candidate').split(','):
 import Quickshell
 import Quickshell.Io
 import qs.ui.topbar.statusarea.controlcenter
-ShellRoot{ControlCenter{id:cc;opened:true}IpcHandler{target:'ccTest';function setPanelExpanded(value:bool):void{cc.opened=value}}}
+import qs.services
+ShellRoot{ControlCenter{id:cc;opened:true}IpcHandler{target:'ccTest';function setPanelExpanded(value:bool):void{cc.opened=value} function edit(value:bool):void{ControlCatalog.galleryOpen=value} function lifetime():string{return JSON.stringify({opened:cc.opened,active:cc._ccLoaderActive,animating:cc._ccAnimating || false,gallery:ControlCatalog.galleryOpen})}}}
 ''')
   bin=root/'bin';bin.mkdir();player=bin/'playerctl';player.write_text('''#!/bin/sh
 case "$*" in
@@ -79,6 +80,16 @@ esac
    initial=ready();time.sleep(.4);capture('initial');times=[];qtTimes=[]
    for i in range(4):
     call('ccTest','setPanelExpanded','false');time.sleep(.3);start=time.monotonic();call('ccTest','setPanelExpanded','true');state=ready(True);times.append((time.monotonic()-start)*1000);qtTimes.append(state['openingMs']);capture('reopen-'+str(i))
+   if phase=='candidate' and os.environ.get('QI_CONTROL_LIFETIME_REVIEW')=='1':
+    call('ccTest','edit','true');call('ccTest','setPanelExpanded','false');time.sleep(.04)
+    life=json.loads(call('ccTest','lifetime'))
+    if life['animating']:assert life['gallery'] and life['active'],life
+    call('ccTest','setPanelExpanded','true');time.sleep(.1)
+    life=json.loads(call('ccTest','lifetime'));assert life['opened'] and life['active'],life
+    call('ccTest','setPanelExpanded','false');time.sleep(.6)
+    life=json.loads(call('ccTest','lifetime'));assert not life['active'] and not life['animating'] and not life['gallery'],life
+    (out/'control-center-lifetime.json').write_text(json.dumps(life,indent=2))
+    call('ccTest','setPanelExpanded','true');ready(True)
    report[phase]={'state':ready(),'openingReadyWallMs':times,'openingQtMs':qtTimes};trials.append({'phase':phase,'openingQtMs':qtTimes})
    (out/'visual-trials.json').write_text(json.dumps(trials,indent=2))
   finally:

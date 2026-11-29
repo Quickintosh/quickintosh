@@ -7,3 +7,8 @@ Run diagnosis first. Use the normal user's home, the isolated session/config and
 Do not mix a distro Hyprland binary with the bundled plugin/config. Match the GPU wrapper to the actual driver. Preserve installer errors and inspect logs; do not skip failed steps and declare success. Read `docs/DISCORD.md` before adapting voice integration. Never copy credentials, Discord tokens or private user profiles into this repository.
 
 Validation available without desktop interaction: `python3 tests/test_arch_installer.py`, router tests in `tests/nix-cli`, Python/shell syntax checks, and `nix build .#arch`. A successful build/temp-home test does not establish that PAM, graphics, portals and Discord work on a different Arch machine. State what was tested and keep the target-machine checklist explicit.
+
+GUI validation must use a private headless compositor or offscreen renderer.
+Never show nested test windows on the user's display, switch their workspaces,
+or change their focus for tests. Use a separate HOME, runtime and D-Bus context.
+Applying the production shell to the user's session requires their authorization.
