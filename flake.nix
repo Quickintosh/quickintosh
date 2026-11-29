@@ -4,7 +4,7 @@
     nixgl = { url = "github:nix-community/nixGL"; inputs.nixpkgs.follows = "nixpkgs"; };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-patched.url = "github:NixOS/nixpkgs/9fbb54b33e91ee4ca368e35a78e0613c720600b3";
-    hyprland-src.url = "git+https://github.com/hyprwm/Hyprland.git?submodules=1";
+    hyprland-src.url = "git+https://github.com/hyprwm/Hyprland.git?rev=11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947&submodules=1";
     noctalia-src = { url = "git+https://github.com/noctalia-dev/noctalia.git"; inputs.nixpkgs.follows = "nixpkgs-patched"; };
     noctalia-legacy-src = { url = "git+https://github.com/noctalia-dev/noctalia.git?ref=legacy-v4"; inputs.nixpkgs.follows = "nixpkgs-patched"; };
     eqsh-src = { url = "git+https://github.com/eq-desktop/eqsh.git?submodules=1"; flake = false; };

@@ -1,6 +1,6 @@
 # Reconstruir o Hyprland e a Quickintosh
 
-O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28`**, na branch **`feat/droppy-island-surface`** do repositório `anglesofsin/quikintosh`. O `main` não contém todas as mudanças desta revisão. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
+O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28-r1`**, na branch **`feat/droppy-island-surface`** do repositório `anglesofsin/quikintosh`. O `main` não contém todas as mudanças desta revisão. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
 
 Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substitui o sistema específico de discos, bootloader, GPU, usuários e rede de outra máquina. A instalação não depende dos diretórios temporários usados durante o desenvolvimento.
 
@@ -20,7 +20,7 @@ Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substit
 | Instalação NixOS / Arch | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
 | Diagnóstico e testes | `scripts/check-rebuild.py`, `tests/`, testes dos componentes e `docs/reviews/` |
 
-A tag histórica `desktop-rebuild-2026-11-27` fica disponível para recuperação, mas não inclui as correções recentes de notificações, Quick Look, dock e Alt+Tab. Para compartilhar a sessão desta revisão, use `rice-share-2026-11-28` ou a branch indicada acima.
+A tag histórica `desktop-rebuild-2026-11-27` fica disponível para recuperação, mas não inclui as correções recentes de notificações, Quick Look, dock e Alt+Tab. Para compartilhar a sessão desta revisão, use `rice-share-2026-11-28-r1` ou a branch indicada acima.
 
 As fontes vendorizadas incluem seus assets, fontes, shaders e licenças. Não são submódulos que precisem ser encontrados em outro checkout local. Os inputs externos são obtidos pelas receitas Nix. Dependências externas ainda precisam estar disponíveis em seus servidores ou caches; Git não guarda todos os binários do Nix store.
 
@@ -49,8 +49,8 @@ O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers
 git clone --branch feat/droppy-island-surface --single-branch \
   https://github.com/anglesofsin/quikintosh.git ~/quickintosh
 cd ~/quickintosh
-git fetch origin tag rice-share-2026-11-28
-git checkout rice-share-2026-11-28
+git fetch origin tag rice-share-2026-11-28-r1
+git checkout rice-share-2026-11-28-r1
 git status --short
 python3 scripts/check-rebuild.py
 ```
@@ -77,7 +77,7 @@ Um build completo pode precisar baixar dependências e compilar o compositor, GT
 Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.quickintosh.nixosModules.default`. Para usar a tag fixa no input:
 
 ```nix
-inputs.quickintosh.url = "git+https://github.com/anglesofsin/quikintosh.git?ref=rice-share-2026-11-28";
+inputs.quickintosh.url = "git+https://github.com/anglesofsin/quikintosh.git?ref=rice-share-2026-11-28-r1";
 inputs.nixpkgs.follows = "quickintosh/nixpkgs";
 ```
 
@@ -176,7 +176,7 @@ Os scripts agora têm interpretadores ajustados pelo Nix e dependências de exec
 
 ### Compartilhamento de 28/11/2026
 
-A tag `rice-share-2026-11-28` inclui as correções recentes de notificações,
+A tag `rice-share-2026-11-28-r1` inclui as correções recentes de notificações,
 Quick Look nativo, Downloads, arraste para aplicativos, grade da mesa e Alt+Tab.
 O build limpo de `nix build .#shell-source --no-link` passou nesta revisão,
 assim como a auditoria estática e os três testes de exportação/restauração do
@@ -189,3 +189,20 @@ Hyprland e plugins devem continuar usando o mesmo flake.lock e toolchain.
 Não há dependência dos overlays de teste em active-review na instalação de outro
 usuário. As configurações de hardware, GPU, discos, usuário e credenciais são do
 computador de destino. Execute os builds nativos da seção 3 antes da ativação.
+
+
+A primeira tag `rice-share-2026-11-28` foi substituída por
+`rice-share-2026-11-28-r1`: a conferência adicional detectou que o lock público
+antigo selecionava Hyprland 0.56.2, enquanto a sessão atual usa 0.57.2. A revisão
+r1 fixa explicitamente o commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 e suas
+dependências, habilitando as receitas modernas de plugins e os mesmos patches.
+Não use a tag sem r1 para tentar reproduzir a sessão atual.
+
+
+Conferências da r1: `nix eval .#hyprland.version --raw` retorna
+`0.57.2+date=2026-11-09_11cbc6c`; os dois patches versionados passam em
+`git apply --reverse --check` no checkout modificado usado na sessão atual.
+A tentativa conjunta de build moderno de `#shell-source` e `#geometry-plugin`
+foi interrompida antes de concluir. O build de fontes mencionado acima passou
+antes da correção do lock; não deve ser interpretado como validação do conjunto
+nativo moderno da r1. Execute os builds da seção 3 no destino antes de ativar.
