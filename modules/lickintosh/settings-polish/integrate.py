@@ -143,3 +143,5 @@ edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace('title: I18n.tr("
 shutil.copyfile(Path(__file__).parent/'assets/dock-reference.png',r/'assets/settings-polish/dock-reference.png')
 
 shutil.copyfile(Path(__file__).parent/'assets/lock-reference.png',r/'assets/settings-polish/lock-reference.png')
+
+shutil.copyfile(Path(__file__).parent/'assets/lock-detail-reference.png',r/'assets/settings-polish/lock-detail-reference.png')
