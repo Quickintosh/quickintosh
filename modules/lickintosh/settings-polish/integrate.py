@@ -4,11 +4,23 @@ import sys,re,json,shutil
 r=Path(sys.argv[1])
 def edit(name,fn):
  p=r/name;p.write_text(fn(p.read_text()))
-# Explicitly style legacy Text and CFText labels without replacing clock samples.
+# Inspect complete QML objects, including nested anchors, before adding fonts.
+def text_blocks(source):
+ stack=[];result=[]
+ for token in re.finditer(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{}]',source):
+  if token[0]=='{':
+   prefix=source[max(0,token.start()-90):token.start()]
+   match=re.search(r'([A-Za-z_][\w.]*)\s*$',prefix)
+   stack.append((token.end(),match[1] if match else ''))
+  elif token[0]=='}' and stack:
+   start,kind=stack.pop()
+   if kind in ['Text','CFText']:result.append((start,token.start()))
+ return result
 for p in (r/'ui/settings/pages').glob('*.qml'):
  s=p.read_text()
  if p.name!='LockScreenPage.qml':
-  s=re.sub(r'\b(?:CFText|Text)\s*\{',lambda m:m[0]+"font.family:'SF Pro Text';" if 'font.family' not in s[m.end():s.find('}',m.end())] else m[0],s)
+  for start,end in sorted(text_blocks(s),reverse=True):
+   if 'font.family' not in s[start:end]:s=s[:start]+"font.family:'SF Pro Text';"+s[start:]
  p.write_text(s)
 edit('settingsapp/SettingsContent.qml',lambda s:s.replace("Layout.preferredHeight:active ? 160:0", "Layout.preferredHeight:active ? (root.pageId==='about' ? 110:160):0"))
 edit('ui/settings/pages/DockPage.qml',lambda s:s.replace('required property var modelData\n                Layout.fillWidth:true','required property var modelData\n                Layout.minimumHeight:48\n                Layout.fillWidth:true'))
@@ -184,3 +196,19 @@ p=r/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Desktop':'Am
 shutil.copyfile(Path(__file__).parent/'AboutPage.qml',r/'settingsapp/AboutPage.qml')
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAboutPage AboutPage.qml\n')
 p=r/'settings.qml';s=p.read_text();needle='source:window.route===';assert needle in s;s=s.replace(needle,"source:window.route==='about' ? Quickshell.shellDir+'/settingsapp/AboutPage.qml':window.route===",1);p.write_text(s)
+
+# Use one visible overflow indicator across legacy and native Settings pages.
+shutil.copyfile(Path(__file__).parent/'SettingsScrollBar.qml',r/'settingsapp/SettingsScrollBar.qml')
+p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nSettingsScrollBar SettingsScrollBar.qml\n')
+p=r/'ui/settings/widgets/ContentPage.qml';s=p.read_text()
+a=s.index('    ScrollBar.vertical: ScrollBar {');b=s.index('\n    ColumnLayout {',a)
+s=s[:a]+"    ScrollBar.vertical: SettingsScrollBar{parent:root;x:root.width-width;y:0;height:root.height;z:20}\n"+s[b:]
+if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
+s=s.replace('contentHeight: _col.implicitHeight + 56','contentWidth:availableWidth\n    contentHeight: _col.implicitHeight + 56')
+p.write_text(s)
+for p in list((r/'settingsapp').glob('*.qml'))+list((r/'ui/settings/pages').glob('*.qml')):
+ s=p.read_text()
+ if re.search(r'\bScrollView\s*{',s) and 'ScrollBar.vertical:' not in s:
+  s=re.sub(r'(\bScrollView\s*{)',r'\1\n ScrollBar.vertical:SettingsScrollBar{parent:root;x:root.width-width;y:0;height:root.height;z:20}',s,count=1)
+  if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
+  p.write_text(s)
