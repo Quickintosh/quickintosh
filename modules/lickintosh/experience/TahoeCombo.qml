@@ -6,10 +6,10 @@ ComboBox{
  property bool openBelow:false
  property string emptyText:""
  readonly property int optionHeight:openBelow ? 34:26
- implicitHeight:26;implicitWidth:Math.max(140,display.implicitWidth+44)
+ implicitHeight:26;implicitWidth:Math.max(76,display.implicitWidth+44)
  leftPadding:8;rightPadding:indicator.width+20;font.family:'SF Pro Text';font.pixelSize:13
  background:Rectangle{radius:6;color:control.hovered || control.popup.visible ? Theme.fillHover:'transparent'}
- contentItem:Text{id:display;text:control.displayText;font:control.font;color:Theme.textPrimary;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignRight;elide:Text.ElideRight}
+ contentItem:Text{id:display;text:control.displayText;font:control.font;color:Theme.textPrimary;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignLeft;elide:Text.ElideRight}
  indicator:Text{x:control.width-width-10;anchors.verticalCenter:parent.verticalCenter;text:'⌄';color:Theme.textSecondary;font.pixelSize:17}
  delegate:ItemDelegate{
   id:option
@@ -20,8 +20,8 @@ ComboBox{
   text:control.textAt(index)
   highlighted:control.highlightedIndex===index
   contentItem:Item{
-   Text{x:8;anchors.verticalCenter:parent.verticalCenter;text:'✓';visible:option.index===control.currentIndex;color:option.hovered ? 'white':Theme.textPrimary;font.family:control.font.family;font.pixelSize:12;font.bold:true}
-   Text{x:26;anchors.verticalCenter:parent.verticalCenter;width:parent.width-34;text:option.text;font:control.font;color:option.hovered ? 'white':Theme.textPrimary;elide:Text.ElideRight}
+   Text{anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter;text:'✓';visible:option.index===control.currentIndex;color:option.hovered ? 'white':Theme.textPrimary;font.family:control.font.family;font.pixelSize:12;font.bold:true}
+   Text{x:8;anchors.verticalCenter:parent.verticalCenter;width:parent.width-38;text:option.text;font:control.font;color:option.hovered ? 'white':Theme.textPrimary;elide:Text.ElideRight}
   }
   background:Rectangle{radius:6;color:option.hovered ? Theme.accent:'transparent';Behavior on color{ColorAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:90}}}
  }

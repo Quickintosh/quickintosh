@@ -40,7 +40,7 @@ Item{
    Text{Layout.fillWidth:true;text:root.description;visible:!!text;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;wrapMode:Text.WordWrap}
   }
   Loader{
-   Layout.preferredWidth:root.kind==='switch' ? 38:root.kind==='slider' ? 190:root.kind==='choice' || root.kind==='field' ? 190:item ? Math.min(300,item.implicitWidth):0
+   Layout.preferredWidth:root.kind==='switch' ? 38:root.kind==='slider' ? 190:root.kind==='choice' ? (item ? Math.min(300,item.implicitWidth):76):root.kind==='field' ? 190:item ? Math.min(300,item.implicitWidth):0
    Layout.preferredHeight:item ? item.implicitHeight:30
    enabled:root.available
    sourceComponent:root.kind==='switch' ? toggle:root.kind==='choice' ? choice:root.kind==='slider' ? slider:root.kind==='field' ? field:root.kind==='button' ? button:info
