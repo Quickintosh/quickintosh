@@ -81,10 +81,13 @@ def refine_header_history(s):
  a=s.find("       RowLayout{spacing:2\n        TahoeButton{text:'‹'")
  if a>=0:
   b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
- if "objectName:'settings-back'" not in s:
+ a=s.find("       RowLayout{spacing:6\n        TahoeButton{objectName:'settings-back'")
+ if a>=0:
+  b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
+ if "objectName:'settings-history'" not in s:
   s=s.replace('       Text{Layout.fillWidth:true;text:window.query',HEADER_NAV+'       Text{Layout.fillWidth:true;text:window.query',1)
  s=re.sub(r"       TahoeButton\{text:(?:I18n.tr\()?['\"]\?['\"](?:\))?;implicitWidth:28;onClicked:pageHelp.open\(\)\}\n",'',s)
  return s
-HEADER_NAV="       RowLayout{spacing:6\n        TahoeButton{objectName:'settings-back';glassStyle:true;navigationDirection:-1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');onClicked:window.back()}\n        TahoeButton{objectName:'settings-forward';glassStyle:true;navigationDirection:1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');onClicked:window.forward()}\n       }\n"
+HEADER_NAV="       Item {\n        objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32\n        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.65}\n        Row{anchors.fill:parent\n         TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}\n         TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}\n        }\n       }\n"
 edit('settings.qml',refine_header_history)
 write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
