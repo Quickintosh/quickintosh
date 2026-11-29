@@ -341,6 +341,8 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/desktop-polish}/free-placement.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/switcher-polish}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/settings-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/macshell-menu-review}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/branding}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
@@ -394,6 +396,9 @@ let
         ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
       ''}
 
+      # Electron loads this optional menu exporter with dlopen. Keep this
+      # directory restricted to libdbusmenu; never inject a full runtime here.
+      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=Hyprland
       export XDG_SESSION_DESKTOP=Hyprland
@@ -433,6 +438,9 @@ let
       export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (lickintosh-src + "/assets/fonts") ./lickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./lickintosh/interface-scale.py})"
       export QT_SCALE_FACTOR
+      # Electron loads this optional menu exporter with dlopen. Keep this
+      # directory restricted to libdbusmenu; never inject a full runtime here.
+      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=Hyprland
       export XDG_SESSION_DESKTOP=Hyprland
@@ -675,6 +683,18 @@ in
   # These are filesystem capabilities; rice selection still owns all appearance/defaults.
   services.dbus.packages = [ pkgs.gvfs ];
   systemd.packages = [ pkgs.gvfs ];
+  environment.sessionVariables.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libdbusmenu ];
+  systemd.user.services.quickintosh-startup-router = {
+    description = "Keep legacy Quickintosh startup on the selected user router";
+    wantedBy = [ "default.target" ];
+    before = [ "graphical-session-pre.target" ];
+    unitConfig.ConditionUser = riceUser;
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.python3}/bin/python3 ${../tools/repair-startup-router.py}";
+      RemainAfterExit = true;
+    };
+  };
   services.udisks2.enable = true;
   environment.systemPackages = [ shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell

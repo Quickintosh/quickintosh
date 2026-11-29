@@ -44,7 +44,7 @@ ScrollView{
    result.push(card('',SettingsCatalog.childPages('general').map(page=>nav(page.id))))
   }else if(pageId==='account'){
    result.push(card('Profile',[
-    pref('Display Name','profile','displayName','field',{value:SettingsPreferences.profile.displayName || sys.fullName || '',description:'The name shown by Lickintosh.'}),
+    pref('Display Name','profile','displayName','field',{value:SettingsPreferences.profile.displayName || sys.fullName || '',description:'The name shown by Quickintosh.'}),
     pref('Account Picture','profile','avatar','field',{description:'Path to your profile picture.'}),info('User Name',sys.user),info('Home Folder',sys.home)
    ]))
    result.push(card('Sign-In & Security',[button('Login Password','Change Password…','password'),nav('users'),nav('passwords')],'Your local Linux account is used here. Apple Account and iCloud sign-in require macOS.'))
@@ -67,7 +67,7 @@ ScrollView{
    if(disk.folders?.length)result.push(card('Documents & Files',disk.folders.map(item=>row(item.name,'navigate',{value:SettingsState.bytes(item.size),action:'folder',target:item.path})),'Select a category to open it in Finder.'))
   }else if(pageId==='defaults'){
    const labels={'x-scheme-handler/http':'Default web browser','x-scheme-handler/mailto':'Email','text/plain':'Text documents','application/pdf':'PDF documents','image/png':'PNG images','video/mp4':'MP4 videos','audio/mpeg':'MP3 audio'}
-   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],apps.map(a=>a.name),apps.findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:apps.length>0})), 'These application associations belong to the Lickintosh desktop profile.'))
+   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],apps.map(a=>a.name),apps.findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:apps.length>0})), 'These application associations belong to the Quickintosh desktop profile.'))
   }else if(pageId==='login'){
    result.push(card('Open at Login',(stateData.login?.items || []).map(item=>toggle(item.name,item.enabled,'login-toggle',{target:item.id,description:item.description})), 'Choose which applications start when you sign in. The original login-item preferences are restored when leaving this rice.'))
    if(!stateData.login?.items?.length)result.push(card('Login Items',[info('Applications','No desktop autostart entries found')]))
@@ -141,7 +141,7 @@ ScrollView{
    ],'These accessibility preferences apply to this shell.'))
   }else if(pageId==='activity'){
    result.push(card('App & Website Activity',[
-    pref('App Activity','activity','enabled','switch',{description:'Count time spent in the foreground app while Lickintosh is active.'}),
+    pref('App Activity','activity','enabled','switch',{description:'Count time spent in the foreground app while Quickintosh is active.'}),
     button('Activity History','Clear History…','usage-clear',{available:SettingsPreferences.activity.enabled || Object.keys(stateData.usage || {}).length>0})
    ],'Only application identifiers and durations are stored locally. Window titles and browsing history are not recorded.'))
    const today=Qt.formatDate(new Date(),'yyyy-MM-dd'),usage=stateData.usage?.[today] || {}
@@ -157,7 +157,7 @@ ScrollView{
   }else if(pageId==='app-permissions'){
    const flatpaks=stateData.privacy?.flatpaks || [],id=selectedPermissionApp || flatpaks[0]?.id || '',permissions=stateData.permissions?.app===id ? stateData.permissions.context || {}:{}
    const shares=String(permissions.shared || '').split(';'),files=String(permissions.filesystems || '').split(';')
-   result.push(card('Sandboxed Applications',[choice('Application',flatpaks.map(a=>a.name),flatpaks.findIndex(a=>a.id===id),'permission-app',{available:flatpaks.length>0})], 'User overrides are isolated to the Lickintosh rice and restored when leaving it.'))
+   result.push(card('Sandboxed Applications',[choice('Application',flatpaks.map(a=>a.name),flatpaks.findIndex(a=>a.id===id),'permission-app',{available:flatpaks.length>0})], 'User overrides are isolated to the Quickintosh rice and restored when leaving it.'))
    if(id)result.push(card('Access',[
     toggle('Network',!!stateData.permissions?.grants?.network,'permission',{permission:'network',target:id}),
     toggle('Home Folder',!!stateData.permissions?.grants?.home,'permission',{permission:'home',target:id}),
@@ -165,7 +165,7 @@ ScrollView{
    ],'Restart the application after changing sandbox permissions.'))
    else result.push(card('Applications',[info('Flatpak','No sandboxed application is installed')]))
   }else if(pageId==='passwords'){
-   result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. Lickintosh does not copy or display saved passwords.'))
+   result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. Quickintosh does not copy or display saved passwords.'))
   }else if(pageId==='accounts'){
    result.push(card('Connected Servers',Array.from(SettingsPreferences.servers).reduce((rows,server,index)=>rows.concat([row(server.name,'navigate',{action:'server-open',target:server.url,value:server.url}),button('Remove '+server.name,'Remove','server-remove',{target:index})]),[]), 'Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.'))
    result.push(card('Add a Server',[
@@ -198,7 +198,7 @@ ScrollView{
      input('Scrolling Speed','input:touchpad:scroll_factor','slider',{minimum:.1,maximum:3,step:.1})
     ]))
    }
-   result.push(card('Profile',[button('Restore Input Settings','Restore Original Settings','input-reset')],'Input overrides are active only in Lickintosh and are restored when switching to another rice.'))
+   result.push(card('Profile',[button('Restore Input Settings','Restore Original Settings','input-reset')],'Input overrides are active only in Quickintosh and are restored when switching to another rice.'))
   }else if(pageId==='shortcuts'){
    const shortcuts=stateData.shortcuts?.items || []
    result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
@@ -217,7 +217,7 @@ ScrollView{
    result.push(card('Automatic Locking',[
     pref('Lock Automatically When Idle','session','autoLock','switch'),
     pref('Start After','session','lockAfter','slider',{minimum:60,maximum:3600,step:60,description:Math.round(SettingsPreferences.session.lockAfter/60)+' minutes'})
-   ],'This timer applies while Lickintosh is running. Any independent system idle policy still applies.'))
+   ],'This timer applies while Quickintosh is running. Any independent system idle policy still applies.'))
   }else if(pageId==='appearance'){
    result.push(card('Appearance',[
     choice('Appearance',['Light','Dark','Automatic'],SettingsPreferences.profile.autoAppearance ? 2:Theme.isLight ? 0:1,'appearance'),

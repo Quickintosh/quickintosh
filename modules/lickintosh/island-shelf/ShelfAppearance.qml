@@ -20,6 +20,8 @@ ColumnLayout {
      Rectangle{Layout.fillWidth:true;Layout.preferredHeight:66;radius:10;color:'#26262d';clip:true
       Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:modelData.key==='notch' ? -12:12;width:modelData.key==='notch' ? 112:106;height:32;radius:modelData.key==='notch' ? 12:16;color:'black'
 
+
+
       }
      }
      Text{text:modelData.title;color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold}

@@ -30,7 +30,7 @@ edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace('TahoeButton{text
 edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('TahoeButton{text:I18n.tr("Customize shelf…");onClicked:Quickshell.execDetached(["quickintosh","ipc","call","shelf","open","8"])}', 'SettingsRow{label:I18n.tr("Customize shelf");kind:"navigate";onActivated:Quickshell.execDetached(["quickintosh","ipc","call","shelf","open","8"])}').replace('TahoeButton{text:I18n.tr("Weather Settings…");onClicked:SettingsLauncher.open(\'weather\')}', 'SettingsRow{label:I18n.tr("Weather settings");description:I18n.tr("Customize your weather preferences.");kind:"button";buttonText:I18n.tr("Configure…");onActivated:SettingsLauncher.open("weather")}'))
 # Sampling status is independent of whether an earlier list is available.
 edit('services/ShellConfig.qml',lambda s:s.replace('property var topConsumers: []','property var topConsumers: []\n    readonly property bool energyLoading:_sampleProc.running || energyFirstSample.running'))
-p=r/'ui/settings/pages/BatteryPage.qml';s=p.read_text();a=s.rfind(' ContentSection',0,s.index('ShellConfig.topConsumers'));assert a>=0;s=s[:a]+'''    SettingsCard {
+p=r/'ui/settings/pages/BatteryPage.qml';s=p.read_text();a=s.index('    ContentSection {\n        title: I18n.tr("Utilisation énergétique")') if '    ContentSection {\n        title: I18n.tr("Utilisation énergétique")' in s else s.index(" ContentSection{title:I18n.tr('Energy Usage')");s=s[:a]+'''    SettingsCard {
         title: I18n.tr("Utilisation énergétique")
         Item {
             Layout.fillWidth:true;implicitHeight:84
@@ -212,7 +212,6 @@ for p in list((r/'settingsapp').glob('*.qml'))+list((r/'ui/settings/pages').glob
   s=re.sub(r'(\bScrollView\s*{)',r'\1\n ScrollBar.vertical:SettingsScrollBar{parent:root;x:root.width-width;y:0;height:root.height;z:20}',s,count=1)
   if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
   p.write_text(s)
-
 # Spacing contract: 18 px between sections, 24 px after the final content.
 # Remove legacy empty spacer Items: each also created a second layout gap.
 for p in (r/'ui/settings/pages').glob('*.qml'):

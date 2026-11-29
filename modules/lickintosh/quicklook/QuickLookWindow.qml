@@ -9,7 +9,7 @@ import Quickshell.Io
 FloatingWindow {
  id:window
  visible:window.contentPresented
- title:'Lickintosh Quick Look — '+(window.info.name || '')
+ title:'Quickintosh Quick Look — '+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:880;implicitHeight:650;minimumSize:Qt.size(460,320)
  // Decode inside the existing preview before mapping its native window.

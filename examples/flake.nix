@@ -1,7 +1,7 @@
 {
   description = "Meu NixOS com Quickintosh";
   inputs = {
-    quickintosh.url = "git+ssh://git@github.com/anglesofsin/quikintosh.git?ref=main";
+    quickintosh.url = "git+ssh://git@github.com/anglesofsin/quickintosh.git?ref=main";
     nixpkgs.follows = "quickintosh/nixpkgs";
   };
   outputs = inputs@{ nixpkgs, ... }: {
