@@ -485,7 +485,7 @@ if shellActions["switcher-next"] then
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="lickintosh-settings",match={class="^org[.]lickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
-    hl.window_rule({name="lickintosh-quick-look",match={title="^(Lickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=true,border_size=0,no_shadow=true,opacity="1.0 1.0",tag="+hyprglass_disabled"})
+    hl.window_rule({name="lickintosh-quick-look",match={title="^(Lickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
 end
 
 hl.layer_rule({

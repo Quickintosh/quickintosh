@@ -388,6 +388,7 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./lickintosh/compositor/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
+        ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
       ''}
 
       QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${./lickintosh/rendering/launcher-env.py})"

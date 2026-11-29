@@ -176,7 +176,8 @@ def focus_preview(address):
  if not isinstance(address,str) or not address.startswith('0x') or not address[2:] or any(c not in '0123456789abcdefABCDEF' for c in address[2:]):raise ValueError('Invalid window address')
  # The preview is already on the opening workspace. Do not import the Dock
  # worker (which has unrelated module dependencies), or switch workspaces.
- expression='hl.dispatch(hl.dsp.focus({window='+json.dumps('address:'+address)+'}))'
+ selector=json.dumps('address:'+address)
+ expression='hl.dispatch(hl.dsp.focus({window='+selector+'}));hl.dispatch(hl.dsp.window.alter_zorder({mode="top",window='+selector+'}))'
  subprocess.run(['hyprctl','eval',expression],check=True,capture_output=True,timeout=4)
  emit('focused',address=address)
 

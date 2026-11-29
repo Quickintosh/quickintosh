@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
@@ -142,16 +141,6 @@ Scope {
   }
   BoxGlass{
    id:card
-   readonly property var previewGeometry:QuickLookState.geometry
-   layer.enabled:root.previewing && !!previewGeometry.address
-   layer.effect:MultiEffect{maskEnabled:true;maskInverted:true;maskSource:previewCutout;maskThresholdMin:0;maskSpreadAtMin:0}
-   Item{id:previewCutout;width:card.width;height:card.height;visible:false;layer.enabled:true
-    Rectangle{color:'white';radius:20;readonly property real previewScale:SettingsPreferences.accessibility.reduceMotion ? 1:.82+.18*QuickLookState.presentationProgress
-     x:card.previewGeometry.x-card.x+(card.previewGeometry.width || 0)*(1-previewScale)/2
-     y:card.previewGeometry.y-card.y+(card.previewGeometry.height || 0)*(1-previewScale)/2
-     width:(card.previewGeometry.width || 0)*previewScale;height:(card.previewGeometry.height || 0)*previewScale
-    }
-   }
    visible:root.present && (root.opened || !root.dragging) && !root.settingsOnly && (!root.dragging || root.receiving)
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)

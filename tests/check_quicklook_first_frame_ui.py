@@ -24,12 +24,13 @@ ShellRoot{
  property var exitFrames:[]
  property var visibilityEvents:[]
  Connections{target:preview;function onVisibleChanged(){visibilityEvents=visibilityEvents.concat([{visible:preview.visible,progress:preview.motionProgress}])}}
- QuickLookWindow{id:preview;property int emptyFrames:0;property int mediaFrames:0;FrameAnimation{running:preview.visible;onTriggered:{if(!QuickLookState.opened)exitFrames=exitFrames.concat([{visible:preview.visible,progress:preview.motionProgress,stackPreview:stack.previewing,kind:preview.kind}]);if(preview.raster && !preview.readyToPresent)preview.emptyFrames++;else preview.mediaFrames++}}}
+ QuickLookModal{}
+ QuickLookWindow{id:preview;property int emptyFrames:0;property int mediaFrames:0;FrameAnimation{running:preview.visible;onTriggered:{if(!QuickLookState.opened)exitFrames=exitFrames.concat([{visible:preview.visible,progress:preview.motionProgress,stackPreview:stack.previewing,kind:preview.kind}]);if(QuickLookState.opened && preview.visible && preview.raster && !preview.readyToPresent)preview.emptyFrames++;else preview.mediaFrames++}}}
  Binding{target:QuickLookState;property:'active';value:true}
  Binding{target:QuickLookState;property:'enabled';value:true}
  DockStack{id:stack;opened:true;title:'Downloads';folder:'/tmp';point:Qt.point(1300,1000);files:[]}
  IpcHandler{target:'qa'
- function preview(path:string):void{QuickLookState.show([path],0,'stack')}
+ function preview(path:string):void{preview.emptyFrames=0;preview.mediaFrames=0;QuickLookState.show([path],0,'stack')}
  function resetMotion():void{exitFrames=[];visibilityEvents=[]}
  function reduced(value:bool):void{SettingsPreferences.accessibility.reduceMotion=value}
  function desktop(path:string):void{QuickLookState.show([path],0,'desktop')}
@@ -50,21 +51,36 @@ ShellRoot{
     assert time.monotonic()<deadline,(active,state);time.sleep(.1)
    layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));levels=[(level,layer['namespace']) for monitor in layers.values() for level,group in monitor['levels'].items() for layer in group];assert ('2','lickintosh:dock-stack') in levels ,levels
    assert state['readyToPresent'] and state['emptyFrames']==0,state
-   if fixture==pic:
-    before=active;subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.window.move({x=75,y=35,relative=true}));hl.dispatch(hl.dsp.window.resize({x=60,y=40,relative=true}))'],env=env,check=True,capture_output=True);time.sleep(.2)
-    moved=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));assert moved['at']!=before['at'] and moved['size']!=before['size'],(before,moved)
+   if fixture==pic and not results:
+    pointerBinary=os.environ['QI_PRIVATE_POINTER']
+    def drag(x,y,dx,dy):
+     pointer=subprocess.Popen([pointerBinary],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+     def send(line):
+      pointer.stdin.write(line+'\n');pointer.stdin.flush();assert pointer.stdout.readline().strip()=='ok'
+     try:
+      cursor=json.loads(subprocess.check_output(['hyprctl','cursorpos','-j'],env=env,text=True))
+      send(f"at {x} {y}");time.sleep(.12)
+      landed=json.loads(subprocess.check_output(['hyprctl','cursorpos','-j'],env=env,text=True));print('POINTER',x,y,cursor,landed,flush=True)
+      assert abs(landed['x']-x)<4 and abs(landed['y']-y)<4,(cursor,landed,x,y)
+      send('down');time.sleep(.12);send(f'at {x+dx} {y+dy}');time.sleep(.2);send('up');time.sleep(.2)
+     finally:
+      pointer.stdin.write('quit\n');pointer.stdin.flush();pointer.wait(timeout=3)
+    before=active;drag(before['at'][0]+220,before['at'][1]+48,50,30)
+    moved=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));assert moved['address']==before['address'] and moved['at']!=before['at'],(before,moved)
+    time.sleep(.2);drag(moved['at'][0]+moved['size'][0]-3,moved['at'][1]+moved['size'][1]/2,60,0)
+    resized=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));assert resized['size'][0]>moved['size'][0],(moved,resized)
    results.append({'focusAndMediaConfirmedMs':(time.monotonic()-start)*1000,'state':state})
    subprocess.run(['grim','-l','1',str(out/'stack-and-preview.png')],env=env,check=True)
-   call('resetMotion');call('close');during=json.loads(call('state'));assert during['visible'] and during['previewing'] and during['kind']==expected and during['events']==[],during;time.sleep(.4);state=json.loads(call('state'));assert state['stack'] and not state['opened'] and not state['visible'] and not state['presenting'],state
-   assert state['events']==[{'visible':False,'progress':0}],state['events']
-   frames=state['exits'];assert frames and all(f['visible'] and f['stackPreview'] and f['kind'] for f in frames),frames
-   assert all(b['progress']<=a['progress']+.00001 for a,b in zip(frames,frames[1:])),frames
-   # A reopen halfway through departure must retain the same mapped surface.
+   call('resetMotion');call('close');time.sleep(.05);during=json.loads(call('state'));assert not during['visible'],during
+   time.sleep(.45);state=json.loads(call('state'));assert state['stack'] and not state['opened'] and not state['visible'] and not state['presenting'],state
+   assert len(state['events'])==1 and state['events'][0]['visible'] is False,state['events']
+   stats=json.loads(subprocess.check_output(['hyprctl','quickintosh:quicklook-order'],env=env,text=True));assert stats['draws']>0 and stats['snapshots']>0,stats
+   # Reopening during a native exit must present a ready, focused client.
    if fixture==pic:
     call('preview',str(pic));time.sleep(.3);call('close');time.sleep(.06);call('preview',str(pic));time.sleep(.3);reopened=json.loads(call('state'));assert reopened['visible'] and reopened['progress']>.99,reopened;call('close');time.sleep(.4)
   call('reduced','true');call('preview',str(pic));time.sleep(.3);call('close');assert not json.loads(call('state'))['visible'],'Reduced motion did not close immediately'
-  call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='lickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert desktopExit['visible'] and not desktopExit['desktopReturn'],desktopExit;time.sleep(.5)
-  (out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
+  call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='lickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert not desktopExit['visible'],desktopExit;time.sleep(.5)
+  (out/'native-order.json').write_text(json.dumps(stats,indent=2));(out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
  finally:
   os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10);log.close()
  text=(out/'shell.log').read_text()

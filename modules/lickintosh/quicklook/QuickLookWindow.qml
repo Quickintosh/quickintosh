@@ -6,14 +6,12 @@ import Quickshell
 import qs.services
 import qs.components
 import Quickshell.Io
-import qs.components.glass
 FloatingWindow {
  id:window
  visible:window.contentPresented
  title:'Lickintosh Quick Look — '+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:880;implicitHeight:650;minimumSize:Qt.size(460,320)
- GlassBackdrop{id:previewBackdrop;element:'quicklook';gateEnabled:false;excludedPid:QuickLookState.ownerPid;function computePosition(){return Qt.point(QuickLookState.geometry.x || 0,QuickLookState.geometry.y || 0)}}
  // Decode inside the existing preview before mapping its native window.
  // There is no fixed delay: a cached image can present immediately.
  readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
@@ -37,7 +35,7 @@ FloatingWindow {
  property real motionProgress:0
  onMotionProgressChanged:QuickLookState.presentationProgress=motionProgress
  readonly property int enterDuration:ShellMotion.duration(260)
- readonly property int exitDuration:ShellMotion.duration(230)
+ readonly property int exitDuration:0
  function finishPresentation(){
   if(QuickLookState.opened)return
   window.contentPresented=false
@@ -82,8 +80,8 @@ FloatingWindow {
  FocusScope{
   id:keys;anchors.fill:parent;focus:true
   enabled:QuickLookState.opened
-  opacity:window.motionProgress
-  scale:SettingsPreferences.accessibility.reduceMotion ? 1:.82+.18*window.motionProgress
+  opacity:1
+  scale:1
   transformOrigin:Item.Center
   Keys.onPressed:event=>{
    if(event.key===Qt.Key_Escape){window.closePreview();event.accepted=true}
@@ -95,8 +93,7 @@ FloatingWindow {
   }
   Rectangle{
    id:surface;anchors.fill:parent;anchors.margins:1;radius:20
-   color:Theme.plainSurfaces ? (Theme.isLight ? '#fafafa':'#22232b'):'transparent'
-   BoxGlass{anchors.fill:parent;radius:20;color:Theme.isLight ? '#30ffffff':'#20202027';z:-1}
+   color:window.glassReady && !Theme.plainSurfaces ? (Theme.isLight ? '#70ffffff' : '#58202027') : (Theme.isLight ? '#fafafa' : '#22232b')
    opacity:window.imageDragging ? .4 : 1
    Rectangle{anchors.fill:parent;anchors.margins:1;radius:19;color:Theme.isLight ? '#10ffffff':'#35000000'}
    Item{
@@ -155,6 +152,22 @@ anchors.margins:12;spacing:10
     Action{label:'‹';visible:window.kind==='pdf';enabled:(window.info.page || 1)>1;tip:'Previous page';onTriggered:QuickLookState.inspect(window.info.page-1)}
     Text{textFormat:Text.PlainText;visible:window.kind==='pdf';text:(window.info.page || 1)+' / '+(window.info.pages || 1);color:window.foreground;font.pixelSize:11}
     Action{label:'›';visible:window.kind==='pdf';enabled:window.info.page<window.info.pages;tip:'Next page';onTriggered:QuickLookState.inspect(window.info.page+1)}
+   }
+  }
+  // Native resize grabs start inside the client, clear of the outside-click shield.
+  Repeater{
+   model:[Qt.LeftEdge,Qt.RightEdge,Qt.TopEdge,Qt.BottomEdge,Qt.LeftEdge|Qt.TopEdge,Qt.RightEdge|Qt.TopEdge,Qt.LeftEdge|Qt.BottomEdge,Qt.RightEdge|Qt.BottomEdge]
+   delegate:MouseArea{
+    required property int modelData
+    readonly property bool horizontal:!!(modelData & (Qt.LeftEdge|Qt.RightEdge))
+    readonly property bool vertical:!!(modelData & (Qt.TopEdge|Qt.BottomEdge))
+    width:horizontal ? (vertical ? 12:6):window.width-24
+    height:vertical ? (horizontal ? 12:6):window.height-24
+    x:modelData & Qt.RightEdge ? window.width-width:horizontal ? 0:12
+    y:modelData & Qt.BottomEdge ? window.height-height:vertical ? 0:12
+    z:50;enabled:!window.fullscreen
+    cursorShape:horizontal && vertical ? (!!(modelData & Qt.LeftEdge)===!!(modelData & Qt.TopEdge) ? Qt.SizeFDiagCursor:Qt.SizeBDiagCursor):horizontal ? Qt.SizeHorCursor:Qt.SizeVerCursor
+    onPressed:event=>{event.accepted=true;window.startSystemResize(modelData)}
    }
   }
  }

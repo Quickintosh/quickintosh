@@ -18,6 +18,7 @@ int main(void){
  struct zwlr_virtual_pointer_v1*p=zwlr_virtual_pointer_manager_v1_create_virtual_pointer(manager,NULL);wl_display_roundtrip(d);
  char line[128];while(fgets(line,sizeof line,stdin)){
   double x,y;if(sscanf(line,"move %lf %lf",&x,&y)==2)zwlr_virtual_pointer_v1_motion(p,now(),wl_fixed_from_double(x),wl_fixed_from_double(y));
+  else if(sscanf(line,"at %lf %lf",&x,&y)==2)zwlr_virtual_pointer_v1_motion_absolute(p,now(),(uint32_t)x,(uint32_t)y,1920,1080);
   else if(!strncmp(line,"down",4))zwlr_virtual_pointer_v1_button(p,now(),0x110,WL_POINTER_BUTTON_STATE_PRESSED);
   else if(!strncmp(line,"up",2))zwlr_virtual_pointer_v1_button(p,now(),0x110,WL_POINTER_BUTTON_STATE_RELEASED);
   else if(!strncmp(line,"quit",4))break;
