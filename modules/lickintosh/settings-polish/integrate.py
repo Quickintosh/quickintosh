@@ -100,3 +100,14 @@ shutil.copyfile(Path(__file__).parent/'assets/navigation.png',assets/'navigation
 edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace("label:I18n.tr('Automatic Locking');kind:","iconIndex:2;label:I18n.tr('Automatic Locking');kind:"))
 edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('label:I18n.tr("Customize shelf");kind:', 'iconIndex:1;label:I18n.tr("Customize shelf");kind:'))
 edit('settingsapp/CompositorPage.qml',lambda s:s.replace("label:I18n.tr('Restore defaults');kind:","iconIndex:3;label:I18n.tr('Restore defaults');kind:"))
+
+# Composite editors need breathing room above and below their content.
+p=r/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
+s=s.replace('spacing: 10', 'spacing: 14')
+s=s.replace('id: _aliasRow;Layout.minimumHeight:48', 'id: _aliasRow;Layout.minimumHeight:48')
+s=s.replace('Layout.preferredHeight: 30', 'Layout.preferredHeight: 32')
+p.write_text(s)
+
+# Final geometry overrides earlier compact adapters: 12 px vertical breathing room.
+edit('settingsapp/SettingsCard.qml',lambda s:s.replace('leftMargin:14;rightMargin:14','leftMargin:16;rightMargin:16'))
+edit('settingsapp/SettingsRow.qml',lambda s:s.replace('description ? 60:44','description ? 64:48'))
