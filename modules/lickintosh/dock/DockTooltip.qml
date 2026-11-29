@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import qs.services
 Item {
  id:root
@@ -8,10 +9,10 @@ Item {
  readonly property color edge:Theme.isLight ? '#40000000':'#55ffffff'
  width:Math.min(280,label.implicitWidth+24);height:30
  opacity:visible ? 1:0
- Rectangle{width:11;height:11;radius:2;color:root.fill;border.width:1;border.color:root.edge;rotation:45
-  x:root.position==='left' ? -4:root.position==='right' ? root.width-7:(root.width-width)/2
-  y:root.position==='bottom' ? root.height-7:(root.height-height)/2
+ Shape{anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
+  ShapePath{fillColor:root.fill;strokeColor:root.edge;strokeWidth:1
+   PathSvg{path:{const w=root.width,h=root.height,r=8,m=w/2,n=h/2;return 'M 8 0 H '+(w-r)+' Q '+w+' 0 '+w+' 8 '+(root.position==='right' ? 'V '+(n-5)+' L '+(w+5)+' '+n+' L '+w+' '+(n+5)+' ':'')+'V '+(h-r)+' Q '+w+' '+h+' '+(w-r)+' '+h+' '+(root.position==='bottom' ? 'H '+(m+5)+' L '+m+' '+(h+5)+' L '+(m-5)+' '+h+' ':'')+'H 8 Q 0 '+h+' 0 '+(h-r)+' '+(root.position==='left' ? 'V '+(n+5)+' L -5 '+n+' L 0 '+(n-5)+' ':'')+'V 8 Q 0 0 8 0 Z'}}
+  }
  }
- Rectangle{anchors.fill:parent;radius:8;color:root.fill;border.width:1;border.color:root.edge}
  Text{id:label;anchors.centerIn:parent;width:Math.min(256,implicitWidth);textFormat:Text.PlainText;text:root.text;color:Theme.isLight ? '#17181b':'#f7f7fa';font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter}
 }

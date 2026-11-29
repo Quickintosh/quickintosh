@@ -19,9 +19,13 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.ui.desktop
+import qs.tahoedock
+import qs.ui.dock
 ShellRoot{
  id:app
  DesktopLayer{id:desktop}
+ Dock{}
+ DockTooltip{text:"Discord";width:90;height:30}
  function find(item){if(!item)return null;if(item.objectName==='desktop-stage')return item;for(const c of item.children || []){const result=find(c);if(result)return result}return null}
  function stage(){return desktop.reviewStage}
  IpcHandler{target:'qa'

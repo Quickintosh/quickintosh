@@ -67,3 +67,11 @@ edit(name,'        style: Text.Outline','        style: Text.Raised')
 edit(name,'        styleColor: Qt.rgba(0, 0, 0, 0.55)','        styleColor: Qt.rgba(0, 0, 0, 0.65)')
 edit(name,'        font.pixelSize: 12','        font.pixelSize: 12\n        font.weight: Font.Medium')
 edit(name,'        renderType: Text.NativeRendering','        renderType: Text.QtRendering')
+
+# Rename uses the label's exact width/alignment and an opaque native-style field.
+name='ui/desktop/DesktopIcon.qml'
+edit(name,'        visible: root.selected','        visible: root.selected && !root.editing && !DockDrag.desktopDragging')
+edit(name,'        anchors.topMargin: 2\n        anchors.left: parent.left\n        anchors.right: parent.right\n        height: 22','        anchors.topMargin: 2\n        anchors.horizontalCenter:parent.horizontalCenter\n        width:Math.min(root.width,Math.max(64,renameInput.contentWidth+12))\n        height:22')
+edit(name,'        radius: 6\n        color: "#59000000"','        radius:4\n        color:"#f7f7fa"')
+edit(name,'        border.color: "#60ffffff"','        border.color:"#3985ef"')
+edit(name,'            color: "#ffffff"\n            selectionColor: "#a35cf0"','            color:"#202124"\n            horizontalAlignment:TextInput.AlignHCenter\n            selectionColor:"#3478f6"')

@@ -297,6 +297,14 @@ Scope {
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
        onDragFinished:(delta,outside)=>{root.dockDragging=false;root.draggedKey='';if(!entry.pinned)return;if(outside>root.actualSize){controller.pinnedApps=controller.pinnedApps.filter((a,i)=>i!==entry.index)}}
       }
+DropArea{id:appDrop;anchors.fill:parent;enabled:slot.modelData.kind==='app'
+       onEntered:drag=>{root.trackDrag(appDrop,drag);drag.accepted=drag.hasUrls;if(drag.accepted){root.revealed=true;hideDelay.stop();appSpring.restart()}}
+       onPositionChanged:drag=>root.trackDrag(appDrop,drag)
+       onExited:{appSpring.stop();root.finishDragLens()}
+       // Hover only: never consume or launch a file on an application tile.
+       onDropped:drop=>{appSpring.stop();root.finishDragLens();drop.accepted=false}
+       Timer{id:appSpring;interval:900;onTriggered:if(appDrop.containsDrag){const instances=slot.modelData.instances || [];if(instances.length)root.focusWindow(instances[0].address);else root.activate(slot.modelData,0,tile)}}
+      }
 DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
        onPositionChanged:drag=>root.trackDrag(stackDrop,drag)
        onEntered:drag=>{root.trackDrag(stackDrop,drag);drag.accepted=drag.hasUrls;if(drag.accepted){root.dragHoveredPath=slot.modelData.path;springOpen.restart();root.revealed=true;hideDelay.stop()}}
@@ -304,14 +312,14 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
        onDropped:drop=>{root.finishDragLens();springOpen.stop();const operation=slot.modelData.path==='recent' ? 'copy':root.operationFor(drop);if(operation==='copy' && !(drop.supportedActions & Qt.CopyAction)){drop.accepted=false;return}root.dropFiles(drop.urls.map(String),operation,slot.modelData.path);drop.accept(operation==='copy' ? Qt.CopyAction:operation==='link' ? Qt.LinkAction:Qt.MoveAction);root.stackPending=false;root.stackOpen=false;root.stackDropMode=false}
        Timer{id:springOpen;interval:500;onTriggered:if(root.dragHoveredPath===slot.modelData.path){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);root.openStack(slot.modelData.path,slot.modelData.name,Qt.point(p.x+root.origin.x,p.y+root.origin.y),true)}}
       }
-      Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:stackDrop.containsDrag}
+      Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:false}
       DropArea{id:trashDrop;anchors.fill:parent;enabled:slot.modelData.kind==='trash'
        onPositionChanged:drag=>root.trackDrag(trashDrop,drag)
        onExited:root.finishDragLens()
        onEntered:drag=>{root.trackDrag(trashDrop,drag);drag.accepted=drag.hasUrls && drag.urls.every(u=>String(u).startsWith('file://')) && (drag.supportedActions & Qt.MoveAction)!==0;if(drag.accepted){root.revealed=true;hideDelay.stop()}}
        onDropped:drop=>{root.finishDragLens();if(drop.hasUrls && drop.urls.every(u=>String(u).startsWith('file://')) && (drop.supportedActions & Qt.MoveAction)!==0){root.send({action:'trash',urls:drop.urls.map(u=>u.toString())});if(drop.formats.indexOf('application/x-lickintosh-desktop')!==-1)DesktopFiles.clearSelection();drop.accept(Qt.MoveAction)}else drop.accepted=false}
       }
-      Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:slot.modelData.kind==='trash' && trashDrop.containsDrag}
+      Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:false}
       DockTooltip{visible:root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:slot.modelData.name || '';position:root.options.position
        x:root.vertical ? (root.options.position==='right' ? -width-10:tile.width+10):(tile.width-width)/2
        y:root.vertical ? (tile.height-height)/2:tile.height-8-root.actualSize*tile.zoom-height-12
