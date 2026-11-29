@@ -32,7 +32,7 @@ Item{
  opacity:available ? 1:0.5
  Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
-  anchors.fill:parent;spacing:14
+  anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:10;spacing:14
   Image{visible:root.iconIndex>=0;Layout.preferredWidth:18;Layout.preferredHeight:18;source:Quickshell.shellDir+'/assets/settings-polish/navigation.png';sourceClipRect:Qt.rect(root.iconIndex*543+60,160,420,420);fillMode:Image.PreserveAspectFit;smooth:true}
   ColumnLayout{
    id:labels;Layout.fillWidth:true;spacing:4
