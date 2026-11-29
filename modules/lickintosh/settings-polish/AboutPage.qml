@@ -32,10 +32,7 @@ ContentPage {
  SettingsCard{
   SettingsRow{label:'Janelas e efeitos';description:'Ajuste os efeitos ou restaure os padrões dessa página.';kind:'button';buttonText:'Configurar…';onActivated:root.navigate('compositor')}
  }
- SettingsCard{title:'Créditos'
-  SettingsRow{label:'Quickintosh';description:'Projeto do ambiente de trabalho';kind:'button';buttonText:'GitHub';onActivated:Qt.openUrlExternally('https://github.com/anglesofsin/quikintosh')}
-  SettingsRow{label:'MacShell · Rickky';description:'Referência de organização e componentes adaptados sob licença MIT';kind:'button';buttonText:'GitHub';onActivated:Qt.openUrlExternally('https://github.com/0-ss/MacShell')}
- }
+
  Text{Layout.fillWidth:true;text:'Adaptado para Linux, preservando suas preferências.';horizontalAlignment:Text.AlignHCenter;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;wrapMode:Text.WordWrap}
  SettingsCard{
   SettingsRow{label:'Informações do computador';kind:'button';buttonText:root.details ? 'Ocultar':'Mostrar';onActivated:root.details=!root.details}
