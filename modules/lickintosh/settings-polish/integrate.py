@@ -164,3 +164,19 @@ s=s.replace('function navigate(id,record){','''function navigate(id,record){''')
 s=s.replace("function onPagesChanged(){window.initialize()}","function onPagesChanged(){window.initialize()}")
 s=s.replace("route=next;query='';search.text='';SettingsPreferences.lastPage=next", "route=next;query='';search.text='';SettingsPreferences.lastPage=next;Qt.callLater(()=>{const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(next));if(index>=0)sidebar.positionViewAtIndex(index,ListView.Contain)})")
 p.write_text(s)
+
+# MacShell's About groups adapted to actual Quickintosh/CachyOS information.
+p=r/'settingsapp/SettingsContent.qml';s=p.read_text()
+s=s.replace("}else if(pageId==='about'){", """}else if(pageId==='about'){
+   result.push(card('Quickintosh',[
+    info('Desktop','Quickintosh'),
+    button('Configuration folder','Open…','folder',{target:Quickshell.env('HOME')+'/.config/lickintosh'})
+   ]))""",1)
+s=s.replace("Layout.preferredHeight:active ? (root.pageId==='about' ? 110:160):0", "Layout.preferredHeight:active ? (root.pageId==='about' ? 144:160):0")
+s=s.replace("root.pageId==='about' ?", "root.pageId==='about' ?")
+p.write_text(s)
+# Consistent section hierarchy for each content page; retain prior row clearances.
+p=r/'settings.qml';s=p.read_text().replace('Layout.preferredHeight:56','Layout.preferredHeight:52',1)
+s=s.replace('RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13','RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16',1)
+p.write_text(s)
+p=r/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Desktop':'Ambiente de trabalho','Settings interface':'Interface das configurações','macOS-inspired':'Inspirada no macOS','Configuration folder':'Pasta de configuração'});p.write_text(json.dumps(d,ensure_ascii=False,indent=1)+'\n')
