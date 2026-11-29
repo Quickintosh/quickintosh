@@ -11,14 +11,14 @@ Item {
  property int clockStyle:0
  property real clockWeight:1
  Layout.fillWidth:true
- implicitHeight:232
+ implicitHeight:214
  CFClippingRect {
-  anchors.centerIn:parent;width:Math.min(parent.width-24,336);height:210;radius:12
+  anchors.centerIn:parent;width:Math.min(parent.width,334);height:208;radius:12
   Image{anchors.fill:parent;source:preview.wallpaper;fillMode:Image.PreserveAspectCrop;sourceSize.width:672;asynchronous:true;smooth:true}
-  Rectangle{anchors.fill:parent;color:'#18000000'}
+  Rectangle{anchors.fill:parent;color:'#26000000'}
   Column{
-   anchors.top:parent.top;anchors.topMargin:14;anchors.horizontalCenter:parent.horizontalCenter;spacing:2
-   Text{anchors.horizontalCenter:parent.horizontalCenter;text:Qt.formatDate(new Date(),'dddd, d MMMM');font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.Medium;color:'#e6ffffff'}
+   anchors.top:parent.top;anchors.topMargin:14;anchors.horizontalCenter:parent.horizontalCenter;spacing:0
+   Text{anchors.horizontalCenter:parent.horizontalCenter;text:'Monday, September 21';font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.Medium;color:'#ccffffff'}
    Text{anchors.horizontalCenter:parent.horizontalCenter;text:'9:41';font.family:LockClockStyle.styleAt(preview.clockStyle).family;font.italic:LockClockStyle.styleAt(preview.clockStyle).italic;font.letterSpacing:LockClockStyle.styleAt(preview.clockStyle).spacing;font.weight:LockClockStyle.weightFor(preview.clockWeight);font.pixelSize:preview.largeClock ? 52:30;color:'#f2ffffff'}
   }
   Column{
