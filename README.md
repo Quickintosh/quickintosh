@@ -1,6 +1,8 @@
 # Quickintosh
 
-Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, baseada no Lickintosh e ampliada com Dynamic Island, Finder, Quick Look e Quickshot integrados.
+<img src="modules/lickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
+
+Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, com Dynamic Island, Finder, Quick Look e Quickshot integrados.
 
 Este repositório contém as fontes da shell, os assets do upstream, as modificações locais e as receitas Nix. Não depende dos checkouts `/home/pg/...` da máquina de desenvolvimento. O módulo instala a rice; não substitui a configuração de discos, bootloader, usuários ou senhas do seu sistema.
 
