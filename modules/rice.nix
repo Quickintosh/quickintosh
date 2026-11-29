@@ -338,6 +338,7 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/settings-consistency}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/memory-efficiency}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/desktop-polish}/free-placement.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/switcher-polish}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
