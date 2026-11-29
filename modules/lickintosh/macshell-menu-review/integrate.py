@@ -114,3 +114,4 @@ if 'function finishControlCenterClose()' not in s:
 # Keep compact native control details in a separately testable adapter.
 import subprocess
 subprocess.run([sys.executable,str(Path(__file__).with_name("control_details.py")),str(root)],check=True)
+subprocess.run([sys.executable,str(Path(__file__).parent.parent/'notification-polish/activity_fix.py'),str(root)],check=True)

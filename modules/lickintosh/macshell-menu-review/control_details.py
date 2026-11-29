@@ -3,6 +3,16 @@ from pathlib import Path
 import sys
 p=Path(sys.argv[1])/'ui/topbar/statusarea/controlcenter/ControlCenter.qml'
 s=p.read_text()
+# Material correction also applies to already-reviewed compact layouts.
+a=s.index('                    Rectangle {\n                        id: editPill') if '                    Rectangle {\n                        id: editPill' in s else -1
+if a>=0:
+    s=s[:a]+s[a:].replace('                    Rectangle {','                    BoxGlass {',1)
+a=s.index('                        id: editPill');b=s.index('                        Text {',a)
+section=s[a:b]
+section=section.replace('color: Qt.rgba(1,1,1,0.10)','backdrop: ccBackdrop\n                        color: root.glassColor\n                        light: root.glassRimColor\n                        rimStrength: root.glassRimStrength').replace('color: "#40000000"','backdrop: ccBackdrop\n                        color: root.glassColor\n                        light: root.glassRimColor\n                        rimStrength: root.glassRimStrength')
+section=section.replace('                        border.width: 1\n','').replace('                        border.color: "#30ffffff"\n','')
+s=s[:a]+section+s[b:]
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 if "// Tahoe compact control details v1" in s:
     sys.exit(0)
 # The editor button inherits the panel tint instead of adding black pigment.
