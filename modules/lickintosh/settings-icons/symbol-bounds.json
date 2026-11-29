@@ -1,0 +1,92 @@
+{
+  "wifiWidget.png": [
+    39,
+    48,
+    61,
+    48
+  ],
+  "btWidget.png": [
+    47,
+    41,
+    38,
+    60
+  ],
+  "adWidget.png": [
+    30,
+    45,
+    70,
+    51
+  ],
+  "shareWidget.png": [
+    31,
+    45,
+    65,
+    52
+  ],
+  "musicWidget.png": [
+    38,
+    41,
+    64,
+    51
+  ],
+  "volumeWidget.png": [
+    36,
+    43,
+    61,
+    49
+  ],
+  "displayWidget.png": [
+    33,
+    35,
+    64,
+    64
+  ],
+  "darkWidget.png": [
+    33,
+    39,
+    57,
+    58
+  ],
+  "focusWidget.png": [
+    43,
+    35,
+    53,
+    56
+  ],
+  "stageWidget.png": [
+    38,
+    35,
+    56,
+    54
+  ],
+  "calculator.png": [
+    40,
+    33,
+    49,
+    58
+  ],
+  "game.png": [
+    28,
+    41,
+    68,
+    45
+  ],
+  "timerWidget.png": [
+    43,
+    31,
+    53,
+    56
+  ],
+  "alarmWidget.png": [
+    38,
+    31,
+    56,
+    56
+  ],
+  "stopwatchWidget.png": [
+    38,
+    28,
+    52,
+    61
+  ]
+}
