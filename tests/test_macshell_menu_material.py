@@ -5,12 +5,12 @@ ROOT=Path(__file__).resolve().parents[1]
 class MenuMaterial(unittest.TestCase):
  def test_no_live_glass_in_opaque_menus(self):
   source=Path(os.environ.get('QI_MENU_SOURCE',str(Path.home()/'.local/state/quickintosh/active-review/qi-lickintosh-source-review')))
-  names=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml','island-shelf/ShelfMenu.qml']
+  names=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml','island-shelf/ShelfMenu.qml','ui/topbar/statusarea/StatusSubMenuWindow.qml','ui/widgets/WidgetContextMenu.qml','tahoedock/DockStack.qml','ui/topbar/statusarea/controlcenter/ControlCenter.qml']
   with tempfile.TemporaryDirectory() as tmp:
    for name in names:
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text((source/name).read_text())
    subprocess.run(['python3',str(ROOT/'modules/lickintosh/macshell-menu-review/integrate.py'),tmp],check=True)
-   for name in names:
+   for name in names[:6]:
     text=(Path(tmp)/name).read_text()
     self.assertNotIn('BoxGlass {',text,name)
     self.assertNotIn('LiquidGlassBackdrop{',text,name)

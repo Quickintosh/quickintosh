@@ -14,10 +14,11 @@ ComboBox{
   background:Rectangle{radius:6;color:parent.highlighted ? Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,.25):'transparent'}
  }
  popup:Popup{
-  y:-(6+Math.max(0,control.currentIndex)*32);width:Math.max(control.width,160);padding:5;implicitHeight:Math.min(300,contentItem.implicitHeight+10)
+  margins:8
+  y:-(6+Math.min(7,Math.max(0,control.currentIndex))*32);width:Math.max(control.width,160);padding:5;implicitHeight:Math.min(300,contentItem.implicitHeight+10)
   enter:Transition{ParallelAnimation{NumberAnimation{property:'opacity';from:0;to:1;duration:SettingsPreferences.accessibility.reduceMotion ? 0:160;easing.type:Easing.OutCubic}NumberAnimation{property:'scale';from:.97;to:1;duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.OutCubic}}}
   exit:Transition{NumberAnimation{property:'opacity';to:0;duration:SettingsPreferences.accessibility.reduceMotion ? 0:140;easing.type:Easing.OutCubic}}
-  background:Rectangle{radius:11;color:Theme.isLight ? '#f0f0f4':'#25272a';border.width:1;border.color:Theme.isLight ? '#24000000':'#38ffffff'}
+  background:Rectangle{radius:11;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#24000000':'#38ffffff'}
   contentItem:ListView{clip:true;implicitHeight:contentHeight;model:control.popup.visible ? control.delegateModel:null;currentIndex:control.highlightedIndex;ScrollIndicator.vertical:ScrollIndicator{}}
  }
 }

@@ -2,13 +2,13 @@
 from pathlib import Path
 import sys,re
 root=Path(sys.argv[1])
-paths=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml']
+paths=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml','ui/topbar/statusarea/StatusSubMenuWindow.qml']
 for name in paths:
  p=root/name;s=p.read_text()
  # BoxGlass-specific properties cannot survive conversion to a native rectangle.
  s=s.replace('BoxGlass {','Rectangle {')
  s=re.sub(r'^\s*(rimStrength|light):[^\n]*\n','\n',s,flags=re.M)
- s=re.sub(r'color: Qt.rgba\(0\.(?:10|08), 0\.(?:10|08), 0\.(?:11|08), 0\.(?:80|75)\)',"color: Theme.isLight ? '#fcfcfd':'#29292e'; border.width:1; border.color:Theme.isLight ? '#1a000000':'#21ffffff'",s)
+ s=re.sub(r'color:\s*Qt.rgba\(0\.(?:10|08), 0\.(?:10|08), 0\.(?:11|08), 0\.(?:80|75)\)',"color: Theme.isLight ? '#fcfcfd':'#29292e'; border.width:1; border.color:Theme.isLight ? '#1a000000':'#21ffffff'",s)
  # Prepared live captures would otherwise continue consuming resources under opaque menus.
  if name.endswith('PopupMenu.qml'):
   s=re.sub(r'GlassBackdrop \{id:menuBackdrop;[^\n]*\}', '',s)
@@ -24,3 +24,32 @@ if a>=0:
  s=s[:a]+" background:Rectangle{radius:10;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'}\n"+s[b:]
  s=s.replace('readonly property bool glassReady:background?.captureReady || false','readonly property bool glassReady:true')
  p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+
+# Desktop/widget menus already use a non-refractive rectangle; match both themes.
+p=root/'ui/widgets/WidgetContextMenu.qml'
+s=p.read_text().replace('color: Qt.rgba(0.16, 0.16, 0.18, 0.97)',"color:Theme.isLight ? '#fcfcfd':'#29292e'")
+s=re.sub(r"        BoxGlass \{[^{}]*\}\n",'',s)
+s=s.replace("visible:WidgetState.desktopMenuMaterial!=='glass'",'visible:true')
+s=s.replace("color:WidgetState.desktopMenuMaterial==='transparent' ? 'transparent':(Theme.isLight ? '#f3f3f6':'#252529')", "color:Theme.isLight ? '#fcfcfd':'#29292e'")
+s=re.sub(r"GlassBackdrop\{element:'menus';[^\n]*\}",'',s)
+s=s.replace('border.color: Qt.rgba(1, 1, 1, 0.12)',"border.color:Theme.isLight ? '#1a000000':'#21ffffff'")
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+# The tray host is itself a menu, not the Control Center panel.
+p=root/'ui/topbar/statusarea/StatusSubMenuWindow.qml';s=p.read_text()
+s=re.sub(r'GlassBackdrop \{ element: "menus"[^\n]*\}', '', s)
+p.write_text(s)
+# Download preferences reuse the same menu surface; retain every action and model.
+p=root/'tahoedock/DockStack.qml';s=p.read_text()
+s=s.replace('id:preferences;parent:window.contentItem',"id:preferences;parent:window.contentItem; background:Rectangle{radius:10;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'}")
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+# Keep the editor intact while the panel fades; do not swap its children mid-exit.
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+s=s.replace('            ControlCatalog.galleryOpen = false\n            _ccCloseTimer.restart()', '            _ccCloseTimer.restart()')
+s=s.replace('onTriggered: root._ccLoaderActive = false','onTriggered: if(!root.opened){ControlCatalog.galleryOpen=false;root._ccLoaderActive=false}')
+s=s.replace('easing.type: Easing.BezierSpline\n                            easing.bezierCurve: ShellMotion.effectsCurve','easing.type: Easing.OutCubic')
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+
+# Remove the obsolete menu-only material selector; widget surfaces stay configurable.
+p=root/'ui/settings/pages/WidgetsPage.qml';s=p.read_text()
+s=re.sub(r"\s*RowLayout\{Layout.fillWidth:true\s*Text\{text:(?:I18n.tr\()?['\"]Desktop context menu['\"](?:\))?;[^\n]*\}\s*TahoeCombo\{[^\n]*desktopMenuMaterial[^\n]*\}\s*\}",'',s)
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
