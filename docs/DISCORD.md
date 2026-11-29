@@ -102,10 +102,12 @@ Para clientes/mods graváveis já instalados:
 
 ```sh
 ./tools/install-discord-auto-repair.sh
-systemctl --user list-timers quickintosh-discord-repair.timer
+systemctl --user status quickintosh-discord-watch.service
 journalctl --user -u quickintosh-discord-repair.service -n 20
 ```
 
-O instalador copia somente o companion e seu instalador para o perfil local e ativa um timer por usuário (um minuto). A descoberta usa os executáveis Discord gerenciados em execução; após uma atualização, a próxima verificação reconhece o novo diretório. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
+O instalador copia somente o companion e seu instalador para o perfil local e ativa um monitor inotify por usuário, sem consultas periódicas. A descoberta usa os executáveis Discord gerenciados em execução; após uma atualização, a próxima verificação reconhece o novo diretório. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
 
-O timer não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. O empacotador ASAR da instalação do Shade e Node continuam necessários. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
+O monitor não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. O empacotador ASAR da instalação do Shade e Node continuam necessários. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
+
+O monitor aguarda eventos de gravação/renomeação nos diretórios de clientes. Atualizações em sequência são agrupadas por três segundos; erros têm até três novas tentativas com espera crescente. Arquivos já corrigidos são verificados pelo cabeçalho ASAR sem extrair o pacote inteiro. Antes da substituição, o instalador compara inode, tamanho e horário para evitar sobrescrever uma atualização concorrente. O antigo timer é desativado e o guard da shell cede ao serviço independente. O teste `tests/test_discord_watch.py` verifica eventos reais, agrupamento e ausência de reparos em repouso num home temporário.

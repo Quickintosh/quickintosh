@@ -1,0 +1,14 @@
+[Unit]
+Description=Watch Discord updates for Quickintosh call integration
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/quickintosh-discord-watch
+Restart=on-failure
+RestartSec=10
+Nice=15
+
+[Install]
+WantedBy=default.target

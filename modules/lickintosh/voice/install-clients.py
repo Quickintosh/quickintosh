@@ -62,6 +62,8 @@ def managed_clients():
         if '/clients/' not in str(exe) or 'Discord' not in exe.name: continue
         directory=exe.parent/'resources'
         if (directory/'bootstrap/manifest.json').exists(): resources.add(directory)
+    for archive in (Path.home()/'.local/share').glob('*/clients/*/resources/app.asar'):
+        if (archive.parent/'bootstrap/manifest.json').exists():resources.add(archive.parent)
     if not resources: return
     addon=Path.home()/'.local/share/lickintosh/discord-voice'
     addon.mkdir(parents=True,exist_ok=True)
@@ -71,6 +73,13 @@ def managed_clients():
     if asar is None: raise RuntimeError('Electron ASAR packager is unavailable for the Shade companion')
     for directory in resources:
         archive=directory/'app.asar'
+        with archive.open('rb') as stream:
+            _,size,_,length=struct.unpack('<4I',stream.read(16));header=json.loads(stream.read(length))
+            entry=header['files'].get('index.js',{})
+            if 'offset' in entry:
+                stream.seek(8+size+int(entry['offset']));code=stream.read(entry['size']).decode()
+                if 'lickintosh-voice-companion' in code:continue
+        expected=archive.stat()
         with tempfile.TemporaryDirectory(prefix='lickintosh-discord-') as temp:
             temp=Path(temp); unpack(archive,temp/'app')
             index=temp/'app/index.js';code=index.read_text()
@@ -81,6 +90,9 @@ def managed_clients():
             output=temp/'app.asar'
             js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
             subprocess.run(['node','--input-type=module','-e',js,str(asar),str(temp/'app'),str(output)],check=True)
+            current=archive.stat()
+            if (current.st_ino,current.st_size,current.st_mtime_ns)!=(expected.st_ino,expected.st_size,expected.st_mtime_ns):
+                raise RuntimeError('Discord is still updating; repair deferred')
             backup(archive)
             replacement=archive.with_suffix('.voice.tmp');shutil.copy2(output,replacement);replacement.replace(archive)
         print('Shade managed client: companion installed, original bootstrap retained (restart required)')

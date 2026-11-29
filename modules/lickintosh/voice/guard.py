@@ -1,31 +1,79 @@
-"""Repair companion entry points after managed-client/mod updates, without restart."""
+"""Event-driven repair: sleep in inotify, debounce updates, never restart clients."""
 from pathlib import Path
-import os,sys,time,json,subprocess,hashlib
+import ctypes,os,select,struct,subprocess,sys,time
 BASE=Path(__file__).parent
-# Guard owns no Discord credentials, messages, audio or network connections.
-def signature():
- paths=list((Path.home()/'.config').glob('*/sessionData/equicord.asar'))
- for proc in Path('/proc').iterdir():
-  if not proc.name.isdigit():continue
-  try:
-   exe=(proc/'exe').resolve(strict=True)
-   if '/clients/' in str(exe) and 'Discord' in exe.name:paths.append(exe.parent/'resources/app.asar')
-  except (OSError,RuntimeError):pass
- paths += [Path('/etc/equicord/desktop/renderer.js')]
- rows=[]
- for p in sorted(set(paths)):
-  try:s=p.stat();rows.append((str(p),s.st_mtime_ns,s.st_size))
-  except OSError:pass
- return rows
-if __name__=='__main__':
- previous=None
- while True:
-  current=signature()
-  if current!=previous:
-   r=None
-   try:
-    r=subprocess.run([sys.executable,str(BASE/'install-clients.py')],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=45)
-    if r.returncode:print('Voice integration repair: '+r.stderr[-400:],file=sys.stderr,flush=True)
-   except (OSError,subprocess.TimeoutExpired) as e:print(str(e),file=sys.stderr,flush=True)
-   if r is not None and r.returncode==0:previous=signature()
-  time.sleep(30)
+MASK=0x8|0x80|0x100|0x200|0x400|0x800 # close-write/move/create/delete; never access
+
+def targets():
+    roots=set()
+    for proc in Path('/proc').glob('[0-9]*'):
+        try:
+            exe=(proc/'exe').resolve(strict=True)
+            if '/clients/' in str(exe) and 'Discord' in exe.name:roots.add(exe.parent.parent)
+        except (OSError,RuntimeError):pass
+    # Persisted managed roots also catch updates while Discord is closed.
+    roots.update(p for p in (Path.home()/'.local/share').glob('*/clients') if p.is_dir())
+    dirs=set(roots)
+    for root in roots:
+        for version in root.iterdir():
+            if version.is_dir():
+                dirs.add(version)
+                if (version/'resources').is_dir():dirs.add(version/'resources')
+    for p in (Path.home()/'.config').glob('*/sessionData'):
+        if (p/'equicord.asar').exists():dirs.add(p)
+    if Path('/etc/equicord/desktop').is_dir():dirs.add(Path('/etc/equicord/desktop'))
+    return dirs
+
+def signature(dirs):
+    rows=[]
+    for directory in dirs:
+        for name in ('app.asar','equicord.asar','renderer.js'):
+            p=directory/name
+            try:
+                st=p.stat();rows.append((str(p),st.st_ino,st.st_size,st.st_mtime_ns))
+            except OSError:pass
+    return sorted(rows)
+
+def main():
+    libc=ctypes.CDLL(None,use_errno=True)
+    fd=libc.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
+    if fd<0:raise OSError(ctypes.get_errno(),'inotify_init1')
+    # The dedicated watcher supersedes the legacy shell-owned guard.
+    if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and (Path.home()/'.config/systemd/user/quickintosh-discord-watch.service').exists():
+        os.close(fd);return
+    watches={};last=None;deadline=time.monotonic()+2;retries=0
+    try:
+        while True:
+            dirs=targets() if not watches else set(watches.values())
+            for p in dirs-set(watches.values()):
+                wd=libc.inotify_add_watch(fd,os.fsencode(p),MASK)
+                if wd>=0:watches[wd]=p
+            timeout=max(0,deadline-time.monotonic()) if deadline is not None else None
+            ready,_,_=select.select([fd],[],[],timeout)
+            if ready:
+                data=os.read(fd,1024*1024);offset=0
+                while offset<len(data):
+                    wd,mask,cookie,length=struct.unpack_from('iIII',data,offset);offset+=16
+                    name=data[offset:offset+length].split(b'\0',1)[0];offset+=length
+                    if mask&0x8000:watches.pop(wd,None)
+                    if mask&0x40000000 or name in (b'app.asar',b'equicord.asar',b'renderer.js'):
+                        deadline=time.monotonic()+3;retries=0
+                # New version directories need watches before update completes.
+                for p in targets()-set(watches.values()):
+                    wd=libc.inotify_add_watch(fd,os.fsencode(p),MASK)
+                    if wd>=0:watches[wd]=p
+            if deadline is None or time.monotonic()<deadline:continue
+            current=signature(set(watches.values()))
+            deadline=None
+            if current==last:continue
+            try:
+                result=subprocess.run([sys.executable,str(BASE/'install-clients.py')],capture_output=True,text=True,timeout=60)
+                if result.returncode:raise RuntimeError(result.stderr[-600:])
+                last=signature(set(watches.values()));retries=0
+            except (OSError,subprocess.TimeoutExpired,RuntimeError) as error:
+                print('Discord companion repair: '+str(error),file=sys.stderr,flush=True)
+                retries+=1
+                if retries<=3:deadline=time.monotonic()+min(60,10*retries)
+    finally:os.close(fd)
+
+if __name__=='__main__':main()
