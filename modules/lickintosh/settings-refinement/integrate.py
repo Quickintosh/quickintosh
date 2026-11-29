@@ -70,3 +70,8 @@ for lang,catalog in catalogs.items():write(root/'assets/i18n'/f'{lang}.json',jso
 # The root source can be copied again after the original Tahoe adapter. Keep the
 # sidebar flush with the outer window at the final integration boundary.
 edit('settings.qml',lambda s:s.replace('Layout.preferredWidth:248;Layout.fillHeight:true;Layout.margins:9;Layout.rightMargin:0;radius:16','Layout.preferredWidth:252;Layout.fillHeight:true;Layout.margins:0;Layout.rightMargin:0;radius:0').replace("color:window.nativeGlass ? (Theme.isLight ? '#b8e9e9ed':'#b828282d') : (Theme.isLight ? '#e9e9ed':'#28282d');border.width:1;border.color:Theme.isLight ? '#12000000':'#14ffffff'", "color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0\n    Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:Theme.isLight ? '#16000000':'#12ffffff'}"))
+
+# No rounded internal corner between the translucent sidebar and content pane.
+edit('settings.qml',lambda s:s.replace("color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:18\n    ColumnLayout", "color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0\n    ColumnLayout"))
+for name in ['IconSettings.qml','NavigationSettings.qml']:
+ edit('island-shelf/'+name,lambda s:s.replace("toggle.checked ? '#30d158':'#55555b'", "toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a'"))

@@ -112,7 +112,7 @@ FloatingWindow{
    }
    Rectangle{
     Layout.fillWidth:true;Layout.fillHeight:true
-    color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:18
+    color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0
     ColumnLayout{
      anchors.fill:parent;spacing:0
      Item{

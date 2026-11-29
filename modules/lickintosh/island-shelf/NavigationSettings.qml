@@ -14,7 +14,7 @@ ColumnLayout{
     RowLayout{required property var modelData;Layout.fillWidth:true;Layout.preferredHeight:42
      Text{Layout.fillWidth:true;text:modelData.label;color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:13}
      Switch{id:toggle;checked:modelData.value;onToggled:ShelfNavigation.set(modelData.key,checked);padding:0;implicitWidth:40;implicitHeight:24
-      indicator:Rectangle{width:40;height:24;radius:12;color:toggle.checked ? '#30d158':'#55555b';Rectangle{x:toggle.checked ? 18:2;y:2;width:20;height:20;radius:10;color:'white';Behavior on x{NumberAnimation{duration:120}}}}
+      indicator:Rectangle{width:40;height:24;radius:12;color:toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a';Rectangle{x:toggle.checked ? 18:2;y:2;width:20;height:20;radius:10;color:'white';Behavior on x{NumberAnimation{duration:120}}}}
       contentItem:Item{}
      }
     }

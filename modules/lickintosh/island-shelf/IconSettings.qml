@@ -20,7 +20,7 @@ ColumnLayout {
     RowLayout{required property var modelData;Layout.fillWidth:true;Layout.preferredHeight:38
      Text{Layout.fillWidth:true;text:modelData.title;color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:13}
      Switch{id:toggle;Accessible.name:modelData.title;enabled:!['iconPolicyStatus','iconPolicyDevices'].includes(modelData.key) || root.option('iconPolicySmart');checked:root.option(modelData.key);onToggled:ActivityIconPolicy.set(modelData.key,checked);padding:0;implicitWidth:40;implicitHeight:24
-      indicator:Rectangle{opacity:toggle.enabled ? 1:.45;width:40;height:24;radius:12;color:toggle.checked ? '#30d158':'#55555b';Rectangle{x:toggle.checked ? 18:2;y:2;width:20;height:20;radius:10;color:'white'}}
+      indicator:Rectangle{opacity:toggle.enabled ? 1:.45;width:40;height:24;radius:12;color:toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a';Rectangle{x:toggle.checked ? 18:2;y:2;width:20;height:20;radius:10;color:'white'}}
       contentItem:Item{}
      }
     }
