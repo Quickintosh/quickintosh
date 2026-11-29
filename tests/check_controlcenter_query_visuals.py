@@ -3,6 +3,8 @@ from pathlib import Path
 import json,os,signal,subprocess,tempfile,time
 from PIL import Image,ImageChops
 assert os.environ.get('QI_PRIVATE_MEMORY_TEST')=='1'
+assert not Path(os.environ['XDG_RUNTIME_DIR']).resolve().is_relative_to('/run/user'), 'Private runtime required'
+assert not os.environ.get('WAYLAND_DISPLAY','').startswith('/'), 'Private relative Wayland socket required'
 qs=os.environ['QI_TEST_QS'];out=Path(os.environ['QI_MEMORY_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={};trials=[]
 sources={'baseline':Path(os.environ['QI_MEMORY_BASE']),'candidate':Path(os.environ['QI_MEMORY_CANDIDATE'])}
@@ -85,7 +87,8 @@ esac
 a=dict(report['baseline']['state']);b=dict(report['candidate']['state']);a.pop('openingMs');b.pop('openingMs');assert a==b,report
 for name in ['initial']+['reopen-'+str(i) for i in range(4)]:
  a=Image.open(out/('baseline-'+name+'.png')).convert('RGBA');b=Image.open(out/('candidate-'+name+'.png')).convert('RGBA');assert a.size==b.size
- assert ImageChops.difference(a.convert('RGB'),b.convert('RGB')).getbbox() is None,(name,'RGB mismatch')
- assert ImageChops.difference(a.getchannel('A'),b.getchannel('A')).getbbox() is None,(name,'alpha mismatch')
-report['pixelEquivalentCaptures']=5;report['trials']=trials
+ if os.environ.get('QI_ALLOW_CC_DESIGN_CHANGE')!='1':assert ImageChops.difference(a.convert('RGB'),b.convert('RGB')).getbbox() is None,(name,'RGB mismatch')
+ if os.environ.get('QI_ALLOW_CC_DESIGN_CHANGE')!='1':assert ImageChops.difference(a.getchannel('A'),b.getchannel('A')).getbbox() is None,(name,'alpha mismatch')
+report['comparedCaptures']=5
+report['pixelEquivalenceRequired']=os.environ.get('QI_ALLOW_CC_DESIGN_CHANGE')!='1';report['trials']=trials
 (out/'visual-result.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))

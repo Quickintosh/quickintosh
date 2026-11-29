@@ -10,6 +10,14 @@ class MenuMaterial(unittest.TestCase):
    for name in names:
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text((source/name).read_text())
    subprocess.run(['python3',str(ROOT/'modules/lickintosh/macshell-menu-review/integrate.py'),tmp],check=True)
+   cc=(Path(tmp)/'ui/topbar/statusarea/controlcenter/ControlCenter.qml').read_text()
+   self.assertIn("text:I18n.tr('Display')",cc)
+   self.assertIn("text:I18n.tr('Sound')",cc)
+   self.assertNotIn('color: focusWidget.enabled ? "#fff"',cc)
+   subprocess.run(['python3',str(ROOT/'modules/lickintosh/macshell-menu-review/integrate.py'),tmp],check=True)
+   stack=(Path(tmp)/'tahoedock/DockStack.qml').read_text()
+   preference_line=next(line for line in stack.splitlines() if 'id:preferences;' in line)
+   self.assertEqual(preference_line.count('background:'),1)
    for name in names[:6]:
     text=(Path(tmp)/name).read_text()
     self.assertNotIn('BoxGlass {',text,name)
