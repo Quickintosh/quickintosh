@@ -103,3 +103,28 @@ fallback only when no animation is running. Its input region becomes empty as
 soon as closing starts. The headless review exercises interruption with the
 editor still open, immediate reopening and final cleanup. Enable this additional
 regression with QI_CONTROL_LIFETIME_REVIEW=1 when comparing the new source.
+
+## Exact pixel audit — selectors
+
+`tools/visual/compare_pixels.py` compares same-size RGBA crops without implicit
+rescaling, alignment or masking; reports exact percentage, within-2 percentage,
+per-channel MAE/RMS, maximum difference and changed bounds, plus heatmap.
+Explicit masks and crop coordinates are recorded; dimension mismatch is an error.
+
+Reference is MacShell SPopUp, not native macOS. Equal model, font, width, renderer,
+scale and state: the 250×90 popup crop improved from 25.9156% exact pixels to
+99.8267% (22,461/22,500); all pixels are within 2 channel levels. Remaining 39
+pixels are confined to the closed-button arrow beneath the translucent menu.
+No exclusion mask was used. This does not establish macOS pixel parity.
+
+Implemented measured changes: 26 px closed control and rows, right-aligned closed
+value, 26 px text inset, independent checkmark slot, 6 px popup padding, 10 px
+radius and reference border/fill values. Keyboard activation continues through
+ComboBox's delegate; no separate application-selection backend was introduced.
+
+`tests/check_selector_motion_ui.py` recorded 20 opening/closing traces in the
+private headless compositor, with normal/reduced motion, monotonic opacity checks,
+10 interrupted reversals and closed/hidden final state. Trace JSON is in
+~/.local/state/quickintosh/reviews/pixel-audit-20261129/motion/selector-motion.json.
+These timing samples measure this renderer, not native macOS animation curves.
+Pixel artifacts are under pixel-audit-20261129/selector-{before,after}/.
