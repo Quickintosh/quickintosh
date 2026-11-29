@@ -4,7 +4,7 @@ import qs.services
 ComboBox{
  id:control
  implicitHeight:26;implicitWidth:Math.max(140,display.implicitWidth+44)
- leftPadding:8;rightPadding:22;font.family:'SF Pro Text';font.pixelSize:13
+ leftPadding:8;rightPadding:indicator.width+20;font.family:'SF Pro Text';font.pixelSize:13
  background:Rectangle{radius:6;color:control.hovered || control.popup.visible ? Theme.fillHover:'transparent'}
  contentItem:Text{id:display;text:control.displayText;font:control.font;color:Theme.textPrimary;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignRight;elide:Text.ElideRight}
  indicator:Text{x:control.width-width-10;anchors.verticalCenter:parent.verticalCenter;text:'⌄';color:Theme.textSecondary;font.pixelSize:17}
