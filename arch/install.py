@@ -143,7 +143,7 @@ class Activation:
         portal=bundle/'runtime/libexec/xdg-desktop-portal-hyprland'
         if not portal.exists():portal=bundle/'runtime/lib/xdg-desktop-portal-hyprland'
         self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
-                 '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart='+str(portal)+'\n')
+                 '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart=/usr/bin/python3 '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
         active=self.state/'rice/active-shell'
         if not active.exists():self.put(active,'lickintosh\n')
         self.put(self.home/'.config/xdg-desktop-portal/quickintosh-portals.conf','[preferred]\ndefault=hyprland;gtk;\norg.freedesktop.impl.portal.FileChooser=quickintosh-finder;gtk;\n')

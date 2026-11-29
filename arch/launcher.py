@@ -93,9 +93,13 @@ def main(argv):
         subprocess.run(['/usr/bin/systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
         return 0
     target=bundle/'runtime/bin'/name
+    if name=='xdg-desktop-portal-hyprland':
+        target=bundle/'runtime/libexec'/name
+        if not target.exists():target=bundle/'runtime/lib'/name
     if not target.is_file():raise RuntimeError('Command not included in this bundle: '+name)
     command=[str(target),*args]
     graphical=name in ['lickintosh','lickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh']
+    graphical=graphical or name=='xdg-desktop-portal-hyprland'
     if graphical and not (args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore']):
         command=graphics_command(command,data)
     os.execvpe(command[0],command,env)
