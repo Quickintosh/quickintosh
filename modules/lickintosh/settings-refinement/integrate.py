@@ -1,0 +1,68 @@
+"""Final Settings presentation/localization pass, after every page generator."""
+from pathlib import Path
+import json,re,shutil,sys
+root=Path(sys.argv[1]);here=Path(__file__).parent
+
+def write(p,text):
+ if p.is_symlink():p.unlink()
+ elif p.exists():p.chmod(p.stat().st_mode|0o200)
+ p.write_text(text)
+
+def edit(rel,fn):
+ p=root/rel
+ if p.exists():write(p,fn(p.read_text()))
+
+# One text inset per grouped card. Custom rows no longer disagree with SettingsRow.
+edit('settingsapp/SettingsRow.qml',lambda s:s.replace('anchors.leftMargin:10;anchors.rightMargin:10','anchors.leftMargin:0;anchors.rightMargin:0').replace('text:root.label;', 'text:I18n.tr(root.label);').replace('text:root.description;', 'text:I18n.tr(root.description);').replace('text:root.buttonText;', 'text:I18n.tr(root.buttonText);').replace('TahoeButton{text:root.buttonText;', 'TahoeButton{text:I18n.tr(root.buttonText);'))
+edit('settingsapp/SettingsCard.qml',lambda s:s.replace('text:root.title;', 'text:I18n.tr(root.title);').replace('text:root.footer;', 'text:I18n.tr(root.footer);'))
+edit('ui/settings/pages/AppearanceControls.qml',lambda s:s.replace('implicitHeight:body.implicitHeight+28','implicitHeight:body.implicitHeight+32').replace('margins:14}spacing:12','margins:16}spacing:12').replace('text:tile.caption;', 'text:I18n.tr(tile.caption);'))
+edit('components/TahoeButton.qml',lambda s:s.replace('text:control.text;', 'text:I18n.tr(control.text);'))
+edit('components/TahoeCombo.qml',lambda s:s.replace('text:control.displayText;', 'text:I18n.tr(control.displayText);').replace('text:control.textAt(index)', 'text:I18n.tr(control.textAt(index))'))
+
+# Native action footers do not need duplicate section labels or decorative icons.
+p=root/'components/HotCornersSettings.qml'
+if p.exists():write(p,(here/'HotCornersSettings.qml').read_text())
+p=root/'settingsapp/CompositorPage.qml'
+s=p.read_text();s=re.sub(r"SettingsCard\{title:I18n.tr\('Restore defaults'\);SettingsRow\{iconIndex:3;label:I18n.tr\('Restore defaults'\);kind:'button';buttonText:I18n.tr\('Restore…'\);available:root.canReset;onActivated:root.restoreDefaults\(\)\}\}", "RowLayout{Layout.fillWidth:true;Item{Layout.fillWidth:true}TahoeButton{objectName:'restore-compositor-defaults';text:I18n.tr('Restore Defaults');enabled:root.canReset;onClicked:root.restoreDefaults()}}",s);write(p,s)
+
+# Only presentation properties are rewritten. Models/IDs/actions retain raw values.
+literal=r'''("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')'''
+pattern=re.compile(r'(?P<prefix>\b(?:text|title|label|description|placeholderText|toolTipText|buttonText|caption|emptyText)\s*:\s*)'+literal)
+qs_tr=re.compile(r'\bqsTr\(\s*'+literal+r'\s*\)')
+for folder in ['settingsapp','ui/settings']:
+ for p in (root/folder).rglob('*.qml'):
+  text=p.read_text();updated=pattern.sub(lambda m:m['prefix']+'I18n.tr('+m[2]+')',text)
+  updated=qs_tr.sub(lambda m:'I18n.tr('+m[1]+')',updated)
+  if updated!=text:
+   if 'import qs.services\n' not in updated:updated='import qs.services\n'+updated
+   write(p,updated)
+
+# Merge catalogs instead of regenerating them and losing later additions.
+catalogs={lang:json.loads((root/'assets/i18n'/f'{lang}.json').read_text()) for lang in ['en','pt_BR','fr','es']}
+for line in (here.parent/'i18n/pt-BR.txt').read_text().splitlines():
+ if line and not line.startswith('#'):
+  key,value=line.split('|',1);catalogs['pt_BR'].setdefault(key,value);catalogs['en'].setdefault(key,key)
+extra=json.loads((here/'translations.json').read_text())
+for key,values in extra.items():
+ for lang,value in values.items():catalogs[lang][key]=value
+english=dict(catalogs['en'])
+# Canonical English strings also address older French-keyed entries.
+for key,canonical in english.items():
+ if not isinstance(canonical,str):continue
+ for lang,catalog in catalogs.items():catalog.setdefault(canonical,catalog.get(key,canonical) if lang!='en' else canonical)
+aliases={}
+for key,canonical in english.items():
+ if not isinstance(canonical,str):continue
+ for catalog in catalogs.values():
+  alias=catalog.get(key)
+  if isinstance(alias,str) and alias!=canonical:aliases.setdefault(alias,set()).add(canonical)
+for key,value in catalogs['pt_BR'].items():
+ if key in catalogs['en'] and isinstance(value,str) and value!=key:aliases.setdefault(value,set()).add(catalogs['en'][key])
+for key,values in extra.items():
+ for alias in values.values():
+  if alias!=key:aliases.setdefault(alias,set()).add(key)
+for alias,targets in aliases.items():
+ if len(targets)!=1:continue
+ canonical=next(iter(targets))
+ for lang,catalog in catalogs.items():catalog.setdefault(alias,catalog.get(canonical,canonical))
+for lang,catalog in catalogs.items():write(root/'assets/i18n'/f'{lang}.json',json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')

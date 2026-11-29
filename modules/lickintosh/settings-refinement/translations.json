@@ -1,0 +1,526 @@
+{
+  "Variable refresh rate": {
+    "en": "Variable refresh rate",
+    "pt_BR": "Taxa de atualização variável",
+    "fr": "Fréquence de rafraîchissement variable",
+    "es": "Frecuencia de actualización variable"
+  },
+  "10-bit color": {
+    "en": "10-bit color",
+    "pt_BR": "Cor de 10 bits",
+    "fr": "Couleur 10 bits",
+    "es": "Color de 10 bits"
+  },
+  "Color profile": {
+    "en": "Color profile",
+    "pt_BR": "Perfil de cor",
+    "fr": "Profil de couleur",
+    "es": "Perfil de color"
+  },
+  "Recent application count": {
+    "en": "Recent application count",
+    "pt_BR": "Quantidade de aplicativos recentes",
+    "fr": "Nombre d’applications récentes",
+    "es": "Número de aplicaciones recientes"
+  },
+  "Apps excluded from Recents": {
+    "en": "Apps excluded from Recents",
+    "pt_BR": "Apps excluídos dos recentes",
+    "fr": "Apps exclues des éléments récents",
+    "es": "Apps excluidas de recientes"
+  },
+  "Allow again": {
+    "en": "Allow again",
+    "pt_BR": "Permitir novamente",
+    "fr": "Autoriser à nouveau",
+    "es": "Permitir de nuevo"
+  },
+  "No excluded apps.": {
+    "en": "No excluded apps.",
+    "pt_BR": "Nenhum aplicativo excluído.",
+    "fr": "Aucune application exclue.",
+    "es": "Ninguna aplicación excluida."
+  },
+  "Text highlight color": {
+    "en": "Text highlight color",
+    "pt_BR": "Cor de destaque do texto",
+    "fr": "Couleur de surbrillance du texte",
+    "es": "Color de resaltado del texto"
+  },
+  "Icon appearance": {
+    "en": "Icon appearance",
+    "pt_BR": "Aparência dos ícones",
+    "fr": "Apparence des icônes",
+    "es": "Apariencia de los iconos"
+  },
+  "Hot Corners…": {
+    "en": "Hot Corners…",
+    "pt_BR": "Cantos de acesso rápido…",
+    "fr": "Coins actifs…",
+    "es": "Esquinas activas…"
+  },
+  "Restore Defaults": {
+    "en": "Restore Defaults",
+    "pt_BR": "Restaurar padrões",
+    "fr": "Rétablir les réglages par défaut",
+    "es": "Restablecer valores predeterminados"
+  },
+  "Hot Corners": {
+    "en": "Hot Corners",
+    "pt_BR": "Cantos de acesso rápido",
+    "fr": "Coins actifs",
+    "es": "Esquinas activas"
+  },
+  "Done": {
+    "en": "Done",
+    "pt_BR": "Concluído",
+    "fr": "Terminé",
+    "es": "Listo"
+  },
+  "Enable Hot Corners": {
+    "en": "Enable Hot Corners",
+    "pt_BR": "Ativar cantos de acesso rápido",
+    "fr": "Activer les coins actifs",
+    "es": "Activar esquinas activas"
+  },
+  "Disable Hot Corners in full screen": {
+    "en": "Disable Hot Corners in full screen",
+    "pt_BR": "Desativar cantos em tela cheia",
+    "fr": "Désactiver les coins en plein écran",
+    "es": "Desactivar esquinas en pantalla completa"
+  },
+  "Activation delay": {
+    "en": "Activation delay",
+    "pt_BR": "Atraso de ativação",
+    "fr": "Délai d’activation",
+    "es": "Retraso de activación"
+  },
+  "Top Left": {
+    "en": "Top Left",
+    "pt_BR": "Superior esquerdo",
+    "fr": "En haut à gauche",
+    "es": "Superior izquierda"
+  },
+  "Top Right": {
+    "en": "Top Right",
+    "pt_BR": "Superior direito",
+    "fr": "En haut à droite",
+    "es": "Superior derecha"
+  },
+  "Bottom Left": {
+    "en": "Bottom Left",
+    "pt_BR": "Inferior esquerdo",
+    "fr": "En bas à gauche",
+    "es": "Inferior izquierda"
+  },
+  "Bottom Right": {
+    "en": "Bottom Right",
+    "pt_BR": "Inferior direito",
+    "fr": "En bas à droite",
+    "es": "Inferior derecha"
+  },
+  "Tint color": {
+    "en": "Tint color",
+    "pt_BR": "Cor de tonalização"
+  },
+  "Palette color": {
+    "en": "Palette color",
+    "pt_BR": "Cor da paleta"
+  },
+  "Light tint": {
+    "en": "Light tint",
+    "pt_BR": "Tonalização clara"
+  },
+  "Dark tint": {
+    "en": "Dark tint",
+    "pt_BR": "Tonalização escura"
+  },
+  "Icon & widget style": {
+    "en": "Icon & widget style",
+    "pt_BR": "Estilo de ícones e widgets"
+  },
+  "Recent Applications": {
+    "en": "Recent Applications",
+    "pt_BR": "Aplicativos recentes"
+  },
+  "Display Profiles": {
+    "en": "Display Profiles",
+    "pt_BR": "Perfis de tela"
+  },
+  "Advanced": {
+    "en": "Advanced",
+    "pt_BR": "Avançado"
+  },
+  "Restore…": {
+    "en": "Restore…",
+    "pt_BR": "Restaurar…"
+  },
+  "Advanced settings…": {
+    "en": "Advanced settings…",
+    "pt_BR": "Configurações avançadas…"
+  },
+  "Animate opening applications": {
+    "en": "Animate opening applications",
+    "pt_BR": "Animar abertura de aplicativos"
+  },
+  "Animation duration": {
+    "en": "Animation duration",
+    "pt_BR": "Duração das animações"
+  },
+  "Apply renderer": {
+    "en": "Apply renderer",
+    "pt_BR": "Aplicar renderizador"
+  },
+  "Ask before emptying Trash": {
+    "en": "Ask before emptying Trash",
+    "pt_BR": "Perguntar antes de esvaziar a Lixeira"
+  },
+  "Auto-hide delay": {
+    "en": "Auto-hide delay",
+    "pt_BR": "Atraso para ocultar automaticamente"
+  },
+  "Blur optimizations": {
+    "en": "Blur optimizations",
+    "pt_BR": "Otimizações do desfoque"
+  },
+  "Blur radius": {
+    "en": "Blur radius",
+    "pt_BR": "Raio do desfoque"
+  },
+  "Blur resolution": {
+    "en": "Blur resolution",
+    "pt_BR": "Resolução do desfoque"
+  },
+  "Color temperature": {
+    "en": "Color temperature",
+    "pt_BR": "Temperatura da cor"
+  },
+  "Context menu blur": {
+    "en": "Context menu blur",
+    "pt_BR": "Desfoque dos menus de contexto"
+  },
+  "Custom FPS": {
+    "en": "Custom FPS",
+    "pt_BR": "FPS personalizado"
+  },
+  "Dark-area vibrance": {
+    "en": "Dark-area vibrance",
+    "pt_BR": "Vivacidade em áreas escuras"
+  },
+  "Date modified": {
+    "en": "Date modified",
+    "pt_BR": "Data de modificação"
+  },
+  "Display folders as": {
+    "en": "Display folders as",
+    "pt_BR": "Exibir pastas como"
+  },
+  "Dock magnification": {
+    "en": "Dock magnification",
+    "pt_BR": "Ampliação do Dock"
+  },
+  "Effects": {
+    "en": "Effects",
+    "pt_BR": "Efeitos"
+  },
+  "Extended display": {
+    "en": "Extended display",
+    "pt_BR": "Tela estendida"
+  },
+  "Folders & Trash": {
+    "en": "Folders & Trash",
+    "pt_BR": "Pastas e Lixeira"
+  },
+  "Frame diagnostics": {
+    "en": "Frame diagnostics",
+    "pt_BR": "Diagnóstico de quadros"
+  },
+  "Glass resolution": {
+    "en": "Glass resolution",
+    "pt_BR": "Resolução do vidro"
+  },
+  "Grid spacing": {
+    "en": "Grid spacing",
+    "pt_BR": "Espaçamento da grade"
+  },
+  "Hide corners in full screen": {
+    "en": "Hide corners in full screen",
+    "pt_BR": "Ocultar cantos em tela cheia"
+  },
+  "Hyprland blur opacity": {
+    "en": "Hyprland blur opacity",
+    "pt_BR": "Opacidade do desfoque do Hyprland"
+  },
+  "Hyprland blur theme": {
+    "en": "Hyprland blur theme",
+    "pt_BR": "Tema de desfoque do Hyprland"
+  },
+  "Icon Treatment": {
+    "en": "Icon Treatment",
+    "pt_BR": "Tratamento dos ícones"
+  },
+  "Icon size": {
+    "en": "Icon size",
+    "pt_BR": "Tamanho dos ícones"
+  },
+  "Icon tint": {
+    "en": "Icon tint",
+    "pt_BR": "Tonalização dos ícones"
+  },
+  "Interface FPS": {
+    "en": "Interface FPS",
+    "pt_BR": "FPS da interface"
+  },
+  "Keep panels prepared": {
+    "en": "Keep panels prepared",
+    "pt_BR": "Manter painéis preparados"
+  },
+  "Layer material intensity": {
+    "en": "Layer material intensity",
+    "pt_BR": "Intensidade do material das camadas"
+  },
+  "Liquid Glass FPS": {
+    "en": "Liquid Glass FPS",
+    "pt_BR": "FPS do Liquid Glass"
+  },
+  "Live": {
+    "en": "Live",
+    "pt_BR": "Ao vivo"
+  },
+  "Load": {
+    "en": "Load",
+    "pt_BR": "Carregar"
+  },
+  "Looping effects": {
+    "en": "Looping effects",
+    "pt_BR": "Efeitos contínuos"
+  },
+  "Matugen palette": {
+    "en": "Matugen palette",
+    "pt_BR": "Paleta do Matugen"
+  },
+  "Measure rendered frames": {
+    "en": "Measure rendered frames",
+    "pt_BR": "Medir quadros renderizados"
+  },
+  "Minimize windows into application icon": {
+    "en": "Minimize windows into application icon",
+    "pt_BR": "Minimizar janelas no ícone do aplicativo"
+  },
+  "Native refresh rate": {
+    "en": "Native refresh rate",
+    "pt_BR": "Taxa de atualização nativa"
+  },
+  "Noise": {
+    "en": "Noise",
+    "pt_BR": "Ruído"
+  },
+  "Passes": {
+    "en": "Passes",
+    "pt_BR": "Passagens"
+  },
+  "Position on screen": {
+    "en": "Position on screen",
+    "pt_BR": "Posição na tela"
+  },
+  "Primary": {
+    "en": "Primary",
+    "pt_BR": "Primária"
+  },
+  "Profile name": {
+    "en": "Profile name",
+    "pt_BR": "Nome do perfil"
+  },
+  "Reflect windows": {
+    "en": "Reflect windows",
+    "pt_BR": "Refletir janelas"
+  },
+  "Refresh rate": {
+    "en": "Refresh rate",
+    "pt_BR": "Taxa de atualização"
+  },
+  "Renderer": {
+    "en": "Renderer",
+    "pt_BR": "Renderizador"
+  },
+  "Rendering & Performance": {
+    "en": "Rendering & Performance",
+    "pt_BR": "Renderização e desempenho"
+  },
+  "Restart shell": {
+    "en": "Restart shell",
+    "pt_BR": "Reiniciar shell"
+  },
+  "Rotation": {
+    "en": "Rotation",
+    "pt_BR": "Rotação"
+  },
+  "Rounded screen corners": {
+    "en": "Rounded screen corners",
+    "pt_BR": "Cantos arredondados da tela"
+  },
+  "Screen Corners": {
+    "en": "Screen Corners",
+    "pt_BR": "Cantos da tela"
+  },
+  "Shadows": {
+    "en": "Shadows",
+    "pt_BR": "Sombras"
+  },
+  "Show Dock": {
+    "en": "Show Dock",
+    "pt_BR": "Mostrar Dock"
+  },
+  "Show Dock pin button": {
+    "en": "Show Dock pin button",
+    "pt_BR": "Mostrar botão de fixar o Dock"
+  },
+  "Show Downloads stack": {
+    "en": "Show Downloads stack",
+    "pt_BR": "Mostrar pilha Downloads"
+  },
+  "Show Recent Files stack": {
+    "en": "Show Recent Files stack",
+    "pt_BR": "Mostrar pilha de arquivos recentes"
+  },
+  "Show Trash": {
+    "en": "Show Trash",
+    "pt_BR": "Mostrar Lixeira"
+  },
+  "Show indicators for open applications": {
+    "en": "Show indicators for open applications",
+    "pt_BR": "Mostrar indicadores de aplicativos abertos"
+  },
+  "Show recent applications": {
+    "en": "Show recent applications",
+    "pt_BR": "Mostrar aplicativos recentes"
+  },
+  "Show scroll bars": {
+    "en": "Show scroll bars",
+    "pt_BR": "Mostrar barras de rolagem"
+  },
+  "Sidebar size": {
+    "en": "Sidebar size",
+    "pt_BR": "Tamanho da barra lateral"
+  },
+  "Size & Magnification": {
+    "en": "Size & Magnification",
+    "pt_BR": "Tamanho e ampliação"
+  },
+  "Sort folders by": {
+    "en": "Sort folders by",
+    "pt_BR": "Ordenar pastas por"
+  },
+  "Stack of files": {
+    "en": "Stack of files",
+    "pt_BR": "Pilha de arquivos"
+  },
+  "Use as": {
+    "en": "Use as",
+    "pt_BR": "Usar como"
+  },
+  "Vibrance": {
+    "en": "Vibrance",
+    "pt_BR": "Vivacidade"
+  },
+  "View stack contents as": {
+    "en": "View stack contents as",
+    "pt_BR": "Exibir conteúdo da pilha como"
+  },
+  "Widget drag preview": {
+    "en": "Widget drag preview",
+    "pt_BR": "Prévia ao arrastar widgets"
+  },
+  "Window motion FPS": {
+    "en": "Window motion FPS",
+    "pt_BR": "FPS do movimento das janelas"
+  },
+  "X-ray blur": {
+    "en": "X-ray blur",
+    "pt_BR": "Desfoque de raio X"
+  },
+  "above": {
+    "en": "above",
+    "pt_BR": "acima"
+  },
+  "below": {
+    "en": "below",
+    "pt_BR": "abaixo"
+  },
+  "left": {
+    "en": "left",
+    "pt_BR": "esquerda"
+  },
+  "right": {
+    "en": "right",
+    "pt_BR": "direita"
+  },
+  "preferred": {
+    "en": "preferred",
+    "pt_BR": "preferida"
+  },
+  "Alimentation": {
+    "en": "Power",
+    "pt_BR": "Energia"
+  },
+  "Assistant IA": {
+    "en": "AI Assistant",
+    "pt_BR": "Assistente de IA"
+  },
+  "Bruit": {
+    "en": "Noise",
+    "pt_BR": "Ruído"
+  },
+  "Contraste": {
+    "en": "Contrast",
+    "pt_BR": "Contraste"
+  },
+  "Dispersion chromatique": {
+    "en": "Chromatic dispersion",
+    "pt_BR": "Dispersão cromática"
+  },
+  "Flou des menus contextuels": {
+    "en": "Context menu blur",
+    "pt_BR": "Desfoque dos menus de contexto"
+  },
+  "Flou xray": {
+    "en": "X-ray blur",
+    "pt_BR": "Desfoque de raio X"
+  },
+  "Grossissement": {
+    "en": "Magnification",
+    "pt_BR": "Ampliação"
+  },
+  "Largeur du reflet": {
+    "en": "Reflection width",
+    "pt_BR": "Largura do reflexo"
+  },
+  "OSD et alertes": {
+    "en": "OSD & alerts",
+    "pt_BR": "OSD e alertas"
+  },
+  "Optimisations du flou": {
+    "en": "Blur optimizations",
+    "pt_BR": "Otimizações do desfoque"
+  },
+  "Rayon de flou": {
+    "en": "Blur radius",
+    "pt_BR": "Raio do desfoque"
+  },
+  "Taille du flou": {
+    "en": "Blur size",
+    "pt_BR": "Tamanho do desfoque"
+  },
+  "Teinte du verre": {
+    "en": "Glass tint",
+    "pt_BR": "Tonalização do vidro"
+  },
+  "Vibrance des zones sombres": {
+    "en": "Dark-area vibrance",
+    "pt_BR": "Vivacidade em áreas escuras"
+  },
+  "↶  Restore defaults": {
+    "en": "Restore Defaults",
+    "pt_BR": "Restaurar padrões"
+  }
+}
