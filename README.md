@@ -6,7 +6,7 @@ Este repositório contém as fontes da shell, os assets do upstream, as modifica
 
 ## Refazer este ambiente
 
-As alterações mais recentes estão na branch **`feat/droppy-island-surface`**. O `main` ainda não contém todas elas. Para reconstruir, siga o [guia de reprodução e restauração](docs/REPRODUCING.md), incluindo o perfil visual opcional, os pacotes de diagnóstico e a distinção entre fontes versionadas e arquivos pessoais.
+Todas as alterações atuais estão reunidas na branch **`main`**. Para reconstruir, siga o [guia de reprodução e restauração](docs/REPRODUCING.md), incluindo o perfil visual opcional, os pacotes de diagnóstico e a distinção entre fontes versionadas e arquivos pessoais.
 Para compartilhar a revisão de 28/11, use a tag **`rice-share-2026-11-28-r1`** e aplique o perfil visual opcional conforme o guia; a tag de 27/11 é histórica.
 
 ## O que está incluído
@@ -40,13 +40,13 @@ Arquitetura testada: **x86_64-linux**. É necessário usar flakes. A primeira co
 2. Clone:
 
    ```sh
-   git clone --branch feat/droppy-island-surface --single-branch git@github.com:anglesofsin/quikintosh.git ~/quickintosh
+   git clone --branch main --single-branch git@github.com:anglesofsin/quikintosh.git ~/quickintosh
    ```
 
 3. Integre o input e o módulo à sua flake NixOS. Exemplo completo em [examples/flake.nix](examples/flake.nix). Trecho principal:
 
    ```nix
-   inputs.quickintosh.url = "git+ssh://git@github.com/anglesofsin/quikintosh.git?ref=feat/droppy-island-surface";
+   inputs.quickintosh.url = "git+ssh://git@github.com/anglesofsin/quikintosh.git?ref=main";
    # Use o mesmo nixpkgs testado pela rice:
    inputs.nixpkgs.follows = "quickintosh/nixpkgs";
    ```
