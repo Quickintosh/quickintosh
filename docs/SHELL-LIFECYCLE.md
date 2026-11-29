@@ -29,3 +29,12 @@ Verify `systemctl --user status quickintosh-startup-router.service` and the shel
 ## Native application menus
 
 The shell now owns `com.canonical.AppMenu.Registrar` and reads exported `com.canonical.dbusmenu` menus for the focused application process. Layout changes and actions use D-Bus events rather than polling. Applications that do not export menus keep the category fallback. The private-bus regression test covers registration, layout, invoking an action and switching focus. This does not make unexported GTK/Electron menus available automatically; runtime export support is still required. Multiple windows sharing one PID currently select the latest registration for that PID.
+
+The Nix module also installs the boot migration service. Electron applications
+need `libdbusmenu` in their dynamic library lookup path; the shell wrapper and
+session environment supply only that library directory. Already running apps
+retain their original environment and may need reopening before they export
+menus. This was verified with a separate Motrix test profile: all five top-level
+menus and the lazily populated Task actions were exported. Native submenus,
+check marks and shortcut labels are preserved. Applications that do not support
+the export protocol still use the category fallback.

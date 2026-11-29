@@ -20,6 +20,12 @@ def item(layout,owner):
  if props.get('visible') is False:return None
  label=str(props.get('label','')).replace('__','\x00').replace('_','').replace('\x00','_')
  node={'label':label,'nativeAction':str(ident),'nativeOwner':owner,'disabled':props.get('enabled') is False}
+ if props.get('children-display')=='submenu':node['nativeSubmenu']=True
+ if props.get('toggle-type'):node['nativeChecked']=props.get('toggle-state')==1
+ shortcuts=props.get('shortcut',[])
+ if shortcuts:
+  symbols={'Control':'⌃','Ctrl':'⌃','Alt':'⌥','Shift':'⇧','Super':'⌘'}
+  node['nativeShortcut']=''.join(symbols.get(str(key),str(key).upper()) for key in shortcuts[0])
  if props.get('type')=='separator':node['separator']=True
  nested=[entry for child in children if (entry:=item(child,owner)) is not None]
  if nested:node['submenu']=nested
@@ -27,7 +33,7 @@ def item(layout,owner):
 
 class Registrar:
  def __init__(self):
-  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.entries={};self.pid=0;self.last=None;self.serial=0
+  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.entries={};self.pid=0;self.last=None;self.serial=0;self.pending=0
   self.bus.register_object(PATH,Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0],self.method,None,None)
   Gio.bus_own_name_on_connection(self.bus,NAME,Gio.BusNameOwnerFlags.NONE,None,None)
   self.bus.signal_subscribe(None,'com.canonical.dbusmenu',None,None,None,Gio.DBusSignalFlags.NONE,self.changed)
@@ -52,11 +58,17 @@ class Registrar:
  def owner_changed(self,bus,sender,path,interface,signal,parameters):
   name,old,new=parameters.unpack()
   if not new:
-   self.entries={k:v for k,v in self.entries.items() if v[0]!=name};self.refresh()
+   if any(v[0]==name for v in self.entries.values()):
+    self.entries={k:v for k,v in self.entries.items() if v[0]!=name};self.refresh()
  def changed(self,bus,sender,path,interface,signal,parameters):
-  if signal in ('LayoutUpdated','ItemsPropertiesUpdated') and any(v[0]==sender and v[2]==self.pid for v in self.entries.values()):self.refresh()
+  entry=self.selected()
+  if signal in ('LayoutUpdated','ItemsPropertiesUpdated') and entry and entry[:2]==(sender,path):self.refresh()
  def selected(self):return next((v for v in reversed(list(self.entries.values())) if v[2]==self.pid),None)
  def refresh(self):
+  # Coalesce property/layout bursts without polling or fetching on unrelated bus traffic.
+  if not self.pending:self.pending=GLib.idle_add(self.fetch)
+ def fetch(self):
+  self.pending=0
   self.serial+=1;serial=self.serial;entry=self.selected()
   if not entry:self.emit([]);return
   sender,path,pid=entry
@@ -75,7 +87,11 @@ class Registrar:
   if not entry or data.get('owner')!=entry[0]:return
   ident=int(data.get('id',0));sender,path,pid=entry
   if data.get('action')=='open':
-   self.bus.call(sender,path,'com.canonical.dbusmenu','AboutToShow',GLib.Variant('(i)',(ident,)),None,Gio.DBusCallFlags.NONE,1000,None,None)
+   def shown(bus,result):
+    try:bus.call_finish(result)
+    except GLib.Error:return
+    if self.selected()==entry:self.refresh()
+   self.bus.call(sender,path,'com.canonical.dbusmenu','AboutToShow',GLib.Variant('(i)',(ident,)),None,Gio.DBusCallFlags.NONE,1000,None,shown)
   elif data.get('action')=='invoke':
    self.bus.call(sender,path,'com.canonical.dbusmenu','Event',GLib.Variant('(isvu)',(ident,'clicked',GLib.Variant('i',0),0)),None,Gio.DBusCallFlags.NONE,1000,None,None)
  def stdin(self,source,condition):
