@@ -19,3 +19,8 @@ Sway compositor, before/after screenshots, all sixteen routes loaded. Inspected
 header without history controls. Software captures establish layout/loading, not
 GPU material parity with native Tahoe. No local compilation performed.
 Artifacts: ~/.local/state/quickintosh/reviews/settings-controls-20261129/
+
+Correction after user clarification: retain Back/Forward, remove Help (?). Glass
+is opt-in only for the history buttons; regular buttons retain their prior surface.
+History uses centered existing chevron image assets rather than text characters,
+with foreground tint following theme. Private Appearance/Desktop routes loaded.

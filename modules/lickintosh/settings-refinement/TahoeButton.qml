@@ -1,11 +1,14 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Controls.Basic
 import qs.services
 import Quickshell
 import qs.components.glass
 Button{
  id:control
- readonly property bool settingsMaterial:QsWindow.window && QsWindow.window.title==='Settings'
+ property bool glassStyle:false
+ property int navigationDirection:0
+ readonly property bool settingsMaterial:control.glassStyle && QsWindow.window && QsWindow.window.title==='Settings'
  readonly property int motionDuration:SettingsPreferences.accessibility.reduceMotion ? 0:110
  implicitHeight:32;implicitWidth:Math.max(64,label.implicitWidth+24)
  padding:7;leftPadding:12;rightPadding:12;font.family:'SF Pro Text';font.pixelSize:12
@@ -36,5 +39,8 @@ Button{
   }
  }
 
- contentItem:Text{id:label;text:control.text;font:control.font;color:control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+ contentItem:Item{
+ Image{anchors.centerIn:parent;width:18;height:18;visible:control.navigationDirection!==0;source:Quickshell.shellDir+'/assets/icons/chevron-'+(control.navigationDirection<0 ? 'left':'right')+'-bold.svg';sourceSize:Qt.size(36,36);fillMode:Image.PreserveAspectFit;smooth:true;layer.enabled:visible;layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}}
+ Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+ }
 }

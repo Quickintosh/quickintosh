@@ -119,8 +119,11 @@ FloatingWindow{
       Layout.fillWidth:true;Layout.preferredHeight:74
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
       RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13
+       RowLayout{spacing:6
+        TahoeButton{objectName:'settings-back';glassStyle:true;navigationDirection:-1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');onClicked:window.back()}
+        TahoeButton{objectName:'settings-forward';glassStyle:true;navigationDirection:1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');onClicked:window.forward()}
+       }
        Text{Layout.fillWidth:true;text:window.query ? 'Search Results':window.page?.title || 'Settings';font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold;color:Theme.textPrimary;elide:Text.ElideRight}
-       TahoeButton{text:'?';implicitWidth:28;onClicked:pageHelp.open()}
       }
      }
      Rectangle{Layout.fillWidth:true;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24;color:Theme.isLight ? '#18ff453a':'#28ff453a'

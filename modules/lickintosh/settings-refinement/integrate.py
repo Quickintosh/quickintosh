@@ -76,11 +76,15 @@ edit('settings.qml',lambda s:s.replace("color:Theme.isLight ? '#fafafa':'#1c1c1e
 for name in ['IconSettings.qml','NavigationSettings.qml']:
  edit('island-shelf/'+name,lambda s:s.replace("toggle.checked ? '#30d158':'#55555b'", "toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a'"))
 
-# Header navigation is intentionally hidden; keyboard history remains available.
-def remove_header_history(s):
+# Keep the native history controls; remove only the help button.
+def refine_header_history(s):
  a=s.find("       RowLayout{spacing:2\n        TahoeButton{text:'‹'")
  if a>=0:
   b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
+ if "objectName:'settings-back'" not in s:
+  s=s.replace('       Text{Layout.fillWidth:true;text:window.query',HEADER_NAV+'       Text{Layout.fillWidth:true;text:window.query',1)
+ s=re.sub(r"       TahoeButton\{text:(?:I18n.tr\()?['\"]\?['\"](?:\))?;implicitWidth:28;onClicked:pageHelp.open\(\)\}\n",'',s)
  return s
-edit('settings.qml',remove_header_history)
+HEADER_NAV="       RowLayout{spacing:6\n        TahoeButton{objectName:'settings-back';glassStyle:true;navigationDirection:-1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');onClicked:window.back()}\n        TahoeButton{objectName:'settings-forward';glassStyle:true;navigationDirection:1;implicitWidth:32;implicitHeight:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');onClicked:window.forward()}\n       }\n"
+edit('settings.qml',refine_header_history)
 write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
