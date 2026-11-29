@@ -1,22 +1,23 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import qs.settingsapp
 import qs.services
 import qs.components
 import qs.ui.settings.widgets
 Item{
- id:root;Layout.fillWidth:true;implicitHeight:36
+ id:root;Layout.fillWidth:true;implicitHeight:48
  readonly property var cfg:ShellConfig.options.edges
  readonly property var ids:['none','launchpad','spotlight','controlCenter','notifications','widgets','clipboard','quickNote','focus','lock','sleep']
  readonly property var labels:['—','Applications','Spotlight','Control Center','Notification Center','Edit Widgets','Clipboard','Quick Note','Focus','Lock Screen','Put Display to Sleep']
  function open(){editor.open()}
- TahoeButton{text:'Hot Corners…';onClicked:root.open()}
+ SettingsRow{anchors.fill:parent;label:I18n.tr('Hot Corners');kind:'navigate';onActivated:root.open()}
  Dialog{
   id:editor;parent:Overlay.overlay;anchors.centerIn:parent;width:Math.min(760,parent.width-40);modal:true;focus:true;header:null;padding:24
-  background:Rectangle{radius:18;color:Theme.isLight ? '#f6f6f8':'#252529';border.width:1;border.color:Theme.cardRim}
+  background:Rectangle{radius:18;color:Theme.isLight ? '#f6f6f8':'#202124';border.width:1;border.color:Theme.cardRim}
   contentItem:ColumnLayout{
    spacing:18
-   Text{text:'Hot Corners';color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:22;font.weight:Font.DemiBold}
+   Text{text:I18n.tr('Hot Corners');color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:22;font.weight:Font.DemiBold}
    ConfigSwitch{text:'Enable Hot Corners';checked:root.cfg.hotCorners;onToggled:value=>root.cfg.hotCorners=value}
    Item{
     Layout.fillWidth:true;Layout.preferredHeight:280

@@ -5,7 +5,7 @@ import qs.components
 import qs.services
 Item{
  id:root
- readonly property bool groupSeparator:{
+ property bool groupSeparator:{
   if(!parent)return separator
   const peers=parent.children.filter(item=>item.visible && item.height>0)
   return peers.indexOf(root)<peers.length-1
