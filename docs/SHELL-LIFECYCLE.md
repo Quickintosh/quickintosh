@@ -11,3 +11,5 @@ systemctl --user daemon-reload
 ```
 
 This applies without restarting the service. Confirm with `systemctl --user show quickintosh-session.service -p KillMode`. Shell subprocesses must still handle their owner exiting; the override intentionally preserves independently launched applications.
+
+Hyprland startup must use the same resolved `rice` launcher as its keybindings (`hl.exec_cmd(rice .. " start")`). A hardcoded system-generation router can launch an older source alongside the user service: Quickshell's `--no-duplicate` deduplicates a config path, not every generation of this rice. This was reproduced after reboot with one current service instance and one old store instance. Keep startup and interactive lifecycle management on the same router/service.

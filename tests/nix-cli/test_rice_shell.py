@@ -64,6 +64,13 @@ class DefaultBrowserTests(unittest.TestCase):
                 self.assertTrue(launch.call_args.kwargs['start_new_session'])
 
 
+class StartupRouterTests(unittest.TestCase):
+    def test_hyprland_start_uses_same_selected_router_as_keybinds(self):
+        config=(SOURCE_ROOT.parent/'hyprland-lua/hyprland.lua').read_text()
+        self.assertIn('hl.exec_cmd(rice .. " start")',config)
+        self.assertNotIn('hl.exec_cmd("/run/current-system/sw/bin/rice-shell start")',config)
+
+
 class SettingsRiceRestorationTests(unittest.TestCase):
     def test_only_owned_settings_are_closed_on_leave(self):
         processes=[(123,'quickshell','qs -p /nix/store/abc-lickintosh-source-1/settings.qml'),(124,'quickshell','qs -p /other/settings.qml')]

@@ -861,7 +861,7 @@ end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl setcursor MacTahoe-cursors 31")
-    hl.exec_cmd("/run/current-system/sw/bin/rice-shell start")
+    hl.exec_cmd(rice .. " start")
     hl.exec_cmd("touch /tmp/borders-off-global")
     hl.exec_cmd("kdeconnect-indicator")
     hl.exec_cmd("systemctl --user start nixos-fake-graphical-session.target")
