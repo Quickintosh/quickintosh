@@ -145,3 +145,5 @@ shutil.copyfile(Path(__file__).parent/'assets/dock-reference.png',r/'assets/sett
 shutil.copyfile(Path(__file__).parent/'assets/lock-reference.png',r/'assets/settings-polish/lock-reference.png')
 
 shutil.copyfile(Path(__file__).parent/'assets/lock-detail-reference.png',r/'assets/settings-polish/lock-detail-reference.png')
+
+shutil.copyfile(Path(__file__).parent/'assets/lock-controls.png',r/'assets/settings-polish/lock-controls.png')

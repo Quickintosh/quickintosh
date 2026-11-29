@@ -25,9 +25,9 @@ Item {
     visible:preview.notifications;x:446;y:469;width:716;height:110;radius:42
     gradient:Gradient{GradientStop{position:0;color:'#80627376'}GradientStop{position:1;color:'#90303e42'}}
     border.width:2;border.color:'#607b8b8e'
-    Image{x:26;y:16;width:84;height:78;source:Quickshell.shellDir+'/assets/settings-polish/lock-detail-reference.png';sourceClipRect:Qt.rect(504,584,84,78);smooth:true}
+    Rectangle{x:26;y:16;width:84;height:78;radius:24;color:'#306f858b';Image{anchors.centerIn:parent;width:40;height:44;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(65,230,235,270);fillMode:Image.PreserveAspectFit;smooth:true}}
     Text{x:140;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Notification');font.family:'SF Pro Text';font.pixelSize:28;font.weight:Font.DemiBold;color:'#f4f4f4'}
-    Image{x:651;y:35;width:24;height:34;source:Quickshell.shellDir+'/assets/settings-polish/lock-detail-reference.png';sourceClipRect:Qt.rect(1130,607,24,34);smooth:true}
+    Image{x:651;y:35;width:24;height:34;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(485,250,125,220);smooth:true}
    }
    Rectangle{
     visible:preview.mediaPlayer;x:446;y:595;width:716;height:144;radius:42
@@ -36,7 +36,9 @@ Item {
     CFClippingRect{x:26;y:22;width:100;height:100;radius:20;Image{anchors.fill:parent;source:preview.wallpaper;fillMode:Image.PreserveAspectCrop;smooth:true}}
     Text{x:152;y:25;text:I18n.tr('Mini player');font.family:'SF Pro Text';font.pixelSize:28;font.weight:Font.DemiBold;color:'#f4f4f4'}
     Text{x:152;y:64;text:I18n.tr('Artist — Song');font.family:'SF Pro Text';font.pixelSize:22;color:'#b8c5c8'}
-    Image{x:489;y:29;width:194;height:74;source:Quickshell.shellDir+'/assets/settings-polish/lock-detail-reference.png';sourceClipRect:Qt.rect(969,722,194,74);smooth:true}
+    Image{x:490;y:53;width:34;height:26;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(770,280,250,165);fillMode:Image.PreserveAspectFit;smooth:true}
+    Rectangle{x:550;y:29;width:70;height:70;radius:35;color:'#406f858b';Image{anchors.centerIn:parent;width:25;height:30;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(1180,260,175,200);fillMode:Image.PreserveAspectFit;smooth:true}}
+    Image{x:648;y:53;width:34;height:26;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(1505,280,250,175);fillMode:Image.PreserveAspectFit;smooth:true}
     Rectangle{x:152;y:114;width:316;height:7;radius:4;color:'#304c585d';Rectangle{width:190;height:7;radius:4;color:'#eef3f4'}}
     Rectangle{x:490;y:114;width:194;height:7;radius:4;color:'#304c585d'}
    }
