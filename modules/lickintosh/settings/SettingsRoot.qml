@@ -72,7 +72,7 @@ FloatingWindow{
     Layout.preferredWidth:248;Layout.fillHeight:true;Layout.margins:9;Layout.rightMargin:0;radius:16
     color:window.nativeGlass ? (Theme.isLight ? '#b8e9e9ed':'#b828282d') : (Theme.isLight ? '#e9e9ed':'#28282d');border.width:1;border.color:Theme.isLight ? '#12000000':'#14ffffff'
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:11;spacing:10
+     anchors.fill:parent;anchors.margins:11;anchors.rightMargin:4;spacing:10
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
