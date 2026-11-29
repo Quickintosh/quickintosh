@@ -54,3 +54,44 @@ Control Center interaction. The private headless compositor failed to initialize
 no host compositor was restarted or modified for these tests. Full-panel visual
 comparisons and host-GPU timing are therefore not validated by these artifacts.
 The new identity changes have not been activated in the live session.
+
+## Full-panel follow-up (headless)
+
+The visible nested compositor was stopped when the user required no test windows.
+Validation subsequently ran on a separate Sway headless output (`WLR_BACKENDS=headless`,
+Pixman, a private /tmp runtime/home and no session D-Bus). No workspace or focus
+operations were performed on the user's compositor during these tests.
+
+Results:
+- 48 Settings routes loaded; zero Loader errors. Eight selected routes were captured.
+- Full Control Center: five baseline and five candidate captures; identical backend
+  state and dimensions. Pixel equality passed before the intentional label/Focus
+  design changes. After those changes, comparison checks dimensions/state rather
+  than falsely requiring equal pictures.
+- Four reopenings each: baseline animation completion 250/429/445/437 ms;
+  candidate 248/447/444/430 ms. This software/headless sample is not evidence of a
+  host GPU speed improvement. No timing regression is established by this noisy sample.
+- Application menu: ten interrupted close/reopen cycles, final opened/animating/
+  closing flags all false. Saved actual headless screenshot.
+- Corrected an invalid Accessible.Group enum to Accessible.Grouping discovered in logs.
+- Added the Display and Sound headings and aligned slider/icon rows below them.
+- Fixed Focus white-on-white risk, using a white icon disc and contrasting moon.
+- Made Downloads preference material application idempotent.
+
+Reference: Apple's versioned macOS 26 Control Center guide:
+https://support.apple.com/en-us/guide/mac-help/mchl50f94f8f/26/mac/26
+Its S2200_ControlCenter illustration was downloaded for the comparison, not
+recreated or described as a screenshot of Quickintosh.
+
+Additional artifacts: ~/.local/state/quickintosh/reviews/tahoe-panels-20261129/
+- control-center-comparison.png: Apple reference | previous | candidate
+- application-menu.png; menu-cycles.json
+- visual-result.json; baseline/candidate initial and reopen captures
+- settings/pages.json: all 48 load results
+- settings/{general,appearance,about,island,controlcenter,battery,desktop,menubar}.png
+
+Limits: These do not establish pixel-identical macOS parity. Personal layout,
+Linux-supported features, wallpaper/material context and hardware differ. The
+Control Center's resize interaction and a complete end-to-end comparison of every
+subpanel against Apple remain unvalidated; existing catalog layout is preserved.
+This report intentionally separates implemented corrections from unverified scope.

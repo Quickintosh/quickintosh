@@ -40,7 +40,7 @@ s=re.sub(r'GlassBackdrop \{ element: "menus"[^\n]*\}', '', s)
 p.write_text(s)
 # Download preferences reuse the same menu surface; retain every action and model.
 p=root/'tahoedock/DockStack.qml';s=p.read_text()
-s=s.replace('id:preferences;parent:window.contentItem',"id:preferences;parent:window.contentItem; background:Rectangle{radius:10;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'}")
+s=re.sub(r'id:preferences;parent:window.contentItem[^\n]*',"id:preferences;parent:window.contentItem; background:Rectangle{radius:10;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'}",s)
 p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 # Keep the editor intact while the panel fades; do not swap its children mid-exit.
 p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
@@ -53,3 +53,24 @@ p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 p=root/'ui/settings/pages/WidgetsPage.qml';s=p.read_text()
 s=re.sub(r"\s*RowLayout\{Layout.fillWidth:true\s*Text\{text:(?:I18n.tr\()?['\"]Desktop context menu['\"](?:\))?;[^\n]*\}\s*TahoeCombo\{[^\n]*desktopMenuMaterial[^\n]*\}\s*\}",'',s)
 p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+# Tahoe labels its full-width Display and Sound controls above the slider.
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+for ident,label in [('displayWidget','Display'),('volumeWidget','Sound')]:
+ a=s.index('                                id: '+ident)
+ b=s.index('\n                    Repeater {',a)
+ section=s[a:b]
+ marker='                                CFSlider {'
+ if 'id: tahoeControlTitle' not in section:
+  section=section.replace(marker,"                                CFText { id: tahoeControlTitle; x:14; y:10; text:I18n.tr('"+label+"'); font.pixelSize:13; font.weight:Font.DemiBold; color:Theme.ink(parent,false) }\n"+marker,1)
+  section=section.replace('anchors.fill: parent\n                                    anchors.leftMargin: 40','anchors.fill: parent\n                                    anchors.topMargin:24\n                                    anchors.bottomMargin:6\n                                    anchors.leftMargin: 40',1)
+  section=section.replace('anchors.verticalCenter: parent.verticalCenter','anchors.verticalCenter: parent.verticalCenter\n                                    anchors.verticalCenterOffset:10')
+ s=s[:a]+section+s[b:]
+p.write_text(s)
+# A selected Focus tile must not put white labels on its previous white fill.
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+a=s.index('                                id: focusWidget');b=s.index('\n                    Repeater {',a);section=s[a:b]
+section=section.replace('color: focusWidget.enabled ? "#fff" : root.glassColor','color: root.glassColor')
+section=section.replace('color: "transparent"','color: "#ffffff"',1)
+section=section.replace('color: root.focusOn ? Theme.accent : "#fff"','color: root.focusOn ? "#7662e8":"#5b5b60"')
+section=section.replace('text: I18n.tr("Focus")','text: root.focusOn ? I18n.tr("Do Not Disturb"):I18n.tr("Focus")')
+s=s[:a]+section+s[b:];p.write_text(s)
