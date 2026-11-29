@@ -7,6 +7,7 @@ Este repositório contém as fontes da shell, os assets do upstream, as modifica
 ## Refazer este ambiente
 
 As alterações mais recentes estão na branch **`feat/droppy-island-surface`**. O `main` ainda não contém todas elas. Para reconstruir, siga o [guia de reprodução e restauração](docs/REPRODUCING.md), incluindo o perfil visual opcional, os pacotes de diagnóstico e a distinção entre fontes versionadas e arquivos pessoais.
+Para compartilhar a revisão de 28/11, use a tag **`rice-share-2026-11-28`** e aplique o perfil visual opcional conforme o guia; a tag de 27/11 é histórica.
 
 ## O que está incluído
 

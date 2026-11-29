@@ -1,4 +1,4 @@
-# Perfil visual de 27/11/2026
+# Perfil visual de 28/11/2026
 
 Snapshot sanitizado dos controles visuais da sessão, separado dos padrões genéricos. Não é um backup da pasta pessoal. Não importa wallpapers, credenciais, histórico, conteúdo de widgets, servidores ou pareamentos.
 

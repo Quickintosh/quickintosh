@@ -7,7 +7,7 @@
         "appearance": {
           "accentColor": "#1C7AFF",
           "accentMode": "auto",
-          "accentOverride": "#adc6ff",
+          "accentOverride": "#c5c0ff",
           "blurLayerPopups": true,
           "blurLayers": true,
           "blurParams": {},
@@ -305,12 +305,13 @@
     },
     ".config/lickintosh/core/widgets.json": {
       "json": {
+        "snapDesktopIcons": true,
         "allowCtrlFreePlacement": true,
         "avoidDesktopIcons": true,
         "desktopMenuMaterial": "glass",
         "desktopSort": "name",
         "dimWidgets": "auto",
-        "iconSize": 88,
+        "iconSize": 80,
         "iconSpacing": 40,
         "showDesktopWidgets": true,
         "showHidden": false,
@@ -362,7 +363,7 @@
       "text": "# Optional Quickintosh visual profile\nconfirm_os_window_close 0\nbackground_opacity 0\ndynamic_background_opacity yes\nwindow_margin_width 20\nsingle_window_margin_width 20\nresize_draw_strategy static\nresize_debounce_time 0.01\ninclude current-theme.conf\ninclude quickintosh-fonts.conf\n"
     },
     ".config/kitty/current-theme.conf": {
-      "text": "color0 #11131a\ncolor1 #ffb4ab\ncolor2 #adc6ff\ncolor3 #b1c6f7\ncolor4 #f4aeff\ncolor5 #adc6ff\ncolor6 #b1c6f7\ncolor7 #e1e2eb\ncolor8 #8c909f\ncolor9 #ffb4ab\ncolor10 #adc6ff\ncolor11 #b1c6f7\ncolor12 #f4aeff\ncolor13 #adc6ff\ncolor14 #b1c6f7\ncolor15 #e1e2eb\ncursor #e1e2eb\ncursor_text_color #11131a\nbackground #11131a\nforeground #e1e2eb\nselection_foreground #c2c6d5\nselection_background #424753\nactive_border_color #adc6ff\ninactive_border_color #424753\nurl_color #adc6ff\nactive_tab_foreground #002e69\nactive_tab_background #adc6ff\ninactive_tab_foreground #c2c6d5\ninactive_tab_background #424753\ncursor_trail_color #c2c6d5\n"
+      "text": "color0 #13121a\ncolor1 #ffb4ab\ncolor2 #c5c0ff\ncolor3 #c5c0ff\ncolor4 #ffabf0\ncolor5 #c5c0ff\ncolor6 #c5c0ff\ncolor7 #e5e1ec\ncolor8 #928fa0\ncolor9 #ffb4ab\ncolor10 #c5c0ff\ncolor11 #c5c0ff\ncolor12 #ffabf0\ncolor13 #c5c0ff\ncolor14 #c5c0ff\ncolor15 #e5e1ec\ncursor #e5e1ec\ncursor_text_color #13121a\nbackground #13121a\nforeground #e5e1ec\nselection_foreground #c8c4d6\nselection_background #474554\nactive_border_color #c5c0ff\ninactive_border_color #474554\nurl_color #c5c0ff\nactive_tab_foreground #2500a2\nactive_tab_background #c5c0ff\ninactive_tab_foreground #c8c4d6\ninactive_tab_background #474554\ncursor_trail_color #c8c4d6\n"
     }
   }
 }

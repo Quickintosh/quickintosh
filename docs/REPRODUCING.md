@@ -1,6 +1,6 @@
 # Reconstruir o Hyprland e a Quickintosh
 
-O ponto de recuperação desta revisão é a tag **`desktop-rebuild-2026-11-27`**, na branch **`feat/droppy-island-surface`** do repositório `anglesofsin/quikintosh`. O `main` não contém todas as mudanças desta revisão. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
+O ponto de recuperação desta revisão é a tag **`rice-share-2026-11-28`**, na branch **`feat/droppy-island-surface`** do repositório `anglesofsin/quikintosh`. O `main` não contém todas as mudanças desta revisão. A tag fixa as fontes; `flake.lock` fixa os inputs e as versões compatíveis do compositor e das dependências.
 
 Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substitui o sistema específico de discos, bootloader, GPU, usuários e rede de outra máquina. A instalação não depende dos diretórios temporários usados durante o desenvolvimento.
 
@@ -19,6 +19,8 @@ Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substit
 | Perfil visual opcional da revisão | `profiles/current-desktop/profile.json` |
 | Instalação NixOS / Arch | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
 | Diagnóstico e testes | `scripts/check-rebuild.py`, `tests/`, testes dos componentes e `docs/reviews/` |
+
+A tag histórica `desktop-rebuild-2026-11-27` fica disponível para recuperação, mas não inclui as correções recentes de notificações, Quick Look, dock e Alt+Tab. Para compartilhar a sessão desta revisão, use `rice-share-2026-11-28` ou a branch indicada acima.
 
 As fontes vendorizadas incluem seus assets, fontes, shaders e licenças. Não são submódulos que precisem ser encontrados em outro checkout local. Os inputs externos são obtidos pelas receitas Nix. Dependências externas ainda precisam estar disponíveis em seus servidores ou caches; Git não guarda todos os binários do Nix store.
 
@@ -47,8 +49,8 @@ O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers
 git clone --branch feat/droppy-island-surface --single-branch \
   https://github.com/anglesofsin/quikintosh.git ~/quickintosh
 cd ~/quickintosh
-git fetch origin tag desktop-rebuild-2026-11-27
-git checkout desktop-rebuild-2026-11-27
+git fetch origin tag rice-share-2026-11-28
+git checkout rice-share-2026-11-28
 git status --short
 python3 scripts/check-rebuild.py
 ```
@@ -75,7 +77,7 @@ Um build completo pode precisar baixar dependências e compilar o compositor, GT
 Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.quickintosh.nixosModules.default`. Para usar a tag fixa no input:
 
 ```nix
-inputs.quickintosh.url = "git+https://github.com/anglesofsin/quikintosh.git?ref=desktop-rebuild-2026-11-27";
+inputs.quickintosh.url = "git+https://github.com/anglesofsin/quikintosh.git?ref=rice-share-2026-11-28";
 inputs.nixpkgs.follows = "quickintosh/nixpkgs";
 ```
 
@@ -167,6 +169,23 @@ No Arch use [docs/ARCH.md](ARCH.md) e o bundle `#arch`, com os serviços do host
 
 ## Validação deste ponto de recuperação
 
-A auditoria conferiu 137 referências de arquivos Nix, 19 helpers de atalhos e 14 dependências transitivas locais, sem arquivos ausentes. A montagem real de `#shell-source` passou após corrigir duas incompatibilidades na ordem dos integradores: o banner de notificações e a criação de `SettingsPathRow`. Os testes de exportação/restauração sanitizada e do integrador de notificações passaram; a revisão estrutural de Settings também passou.
+A auditoria atual conferiu 142 referências de arquivos Nix, 19 helpers de atalhos e 14 dependências transitivas locais, sem arquivos ausentes. A montagem real de `#shell-source` passou após corrigir duas incompatibilidades na ordem dos integradores: o banner de notificações e a criação de `SettingsPathRow`. Os testes de exportação/restauração sanitizada e do integrador de notificações passaram; a revisão estrutural de Settings também passou.
 
 Os scripts agora têm interpretadores ajustados pelo Nix e dependências de execução explícitas. O repositório contém as fontes e receitas necessárias; não exige copiar o Nix store da máquina original. Uma reinstalação completa em disco vazio não foi executada. Os builds nativos e a disponibilidade dos downloads externos devem ser conferidos com os comandos da seção 3 antes de ativar em outra máquina.
+
+
+### Compartilhamento de 28/11/2026
+
+A tag `rice-share-2026-11-28` inclui as correções recentes de notificações,
+Quick Look nativo, Downloads, arraste para aplicativos, grade da mesa e Alt+Tab.
+O build limpo de `nix build .#shell-source --no-link` passou nesta revisão,
+assim como a auditoria estática e os três testes de exportação/restauração do
+perfil. O perfil visual foi reexportado com as preferências atuais e inclui
+Snap to Grid, sem posições de arquivos ou conteúdo pessoal.
+
+Isso valida a montagem das fontes; não equivale a uma instalação nova em outro
+computador nem a recompilar novamente todos os plugins nativos nesta auditoria.
+Hyprland e plugins devem continuar usando o mesmo flake.lock e toolchain.
+Não há dependência dos overlays de teste em active-review na instalação de outro
+usuário. As configurações de hardware, GPU, discos, usuário e credenciais são do
+computador de destino. Execute os builds nativos da seção 3 antes da ativação.

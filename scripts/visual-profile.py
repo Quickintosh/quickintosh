@@ -55,7 +55,7 @@ def export(home):
     files[ROOT+'core/settings-preferences.json']={'json':safe}
     widgets=read(home,ROOT+'core/widgets.json')
     # Widget contents, file names and desktop icon positions are personal data.
-    files[ROOT+'core/widgets.json']={'json':select(widgets,['allowCtrlFreePlacement','avoidDesktopIcons','desktopMenuMaterial','desktopSort','dimWidgets','iconSize','iconSpacing','showDesktopWidgets','showHidden','widgetMaterial','widgetStyle','widgetTint'])}
+    files[ROOT+'core/widgets.json']={'json':select(widgets,['snapDesktopIcons','allowCtrlFreePlacement','avoidDesktopIcons','desktopMenuMaterial','desktopSort','dimWidgets','iconSize','iconSpacing','showDesktopWidgets','showHidden','widgetMaterial','widgetStyle','widgetTint'])}
     privacy=read(home,ROOT+'core/privacy-indicators.json')
     files[ROOT+'core/privacy-indicators.json']={'json':select(privacy,['categories','controlCenter','enabled','hideFullscreen','island','showExpanded'])}
     utility=read(home,'.local/state/quickintosh/island-shelf/utilities.json')
