@@ -21,3 +21,9 @@ Keep `XDG_SESSION_TYPE=wayland`, `XDG_CURRENT_DESKTOP=Hyprland` and `XDG_SESSION
 Current Chromium selects portal capture based on session type; the obsolete WebRTCPipeWireCapturer feature flag was removed upstream: [Chromium change](https://chromium.googlesource.com/chromium/src.git/+/0473ca3222965c8537240b7f4119a35bb6826d06%5E!/). Do not replace this environment fix with obsolete flags or restart PipeWire during calls.
 
 The custom screen-share selector must quit when its FloatingWindow is closed. Otherwise its adapter keeps the portal waiting for a selection and subsequent requests can time out. Region selection intentionally hides the window, so it uses a separate state and returns to the picker on cancellation. The adapter bounds its wait and reaps its own child on termination. `tests/check_share_picker_lifecycle_ui.py` verifies three close/reopen and region-hide cycles in the private compositor.
+
+## A sourced setup script shadowing `env`
+
+A broad shortcut failure was reproduced with a shell setup file installed as executable `~/.local/bin/env`. Unlike GNU `env`, it sourced private shell settings and returned without executing its arguments. Entries starting with `env … application` therefore did nothing. The actual application's command could still work in a terminal. After restoring the executable, the user confirmed the affected shortcuts worked again.
+
+`python3 tools/repair-env-command.py` handles that recognized setup-file format only. It moves the sourced setup to `~/.config/shell/environment.sh`, updates the shell startup references, and restores the standard command. Existing settings remain private and are never copied into the repository. Unknown overrides are preserved for review. `tests/test_env_command_repair.py` verifies argument execution, preservation of sourced settings and safe rejection of unknown overrides.
