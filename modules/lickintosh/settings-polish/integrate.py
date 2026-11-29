@@ -118,3 +118,22 @@ s=s.replace('    HotCornersSettings{}', '    HotCornersSettings{Layout.topMargin
 p.write_text(s)
 # Restore action uses a named footer section as well.
 edit('settingsapp/CompositorPage.qml',lambda s:s.replace("SettingsCard{SettingsRow{iconIndex:3;", "SettingsCard{title:I18n.tr('Restore defaults');SettingsRow{iconIndex:3;"))
+
+# Semantic UI text roles: set both the family and size, including repeated labels.
+for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/TopBarPage.qml','ui/settings/pages/RosaPage.qml','ui/settings/pages/SpotlightPage.qml']:
+ p=r/relative;s=p.read_text()
+ s=re.sub(r"(\b(?:Text|CFText)\s*\{)([^{}]*)",lambda m:m[1]+m[2]+("font.pixelSize:13;" if 'font.pixelSize' not in m[2] else ''),s)
+ if relative.endswith('DockPage.qml'):
+  s=s.replace('font.pixelSize:13;font.bold:true','font.pixelSize:12;font.weight:Font.DemiBold')
+ p.write_text(s)
+# A dedicated preview keeps framing and typography independent from real lock UI.
+shutil.copyfile(Path(__file__).parent/'LockPreview.qml',r/'settingsapp/LockPreview.qml')
+p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nLockPreview LockPreview.qml\n')
+p=r/'ui/settings/pages/LockScreenPage.qml';s=p.read_text();a=s.index('        Item {');b=s.index('\n    ContentSection {',a)
+s=s[:a]+"""        LockPreview{
+            wallpaper:root.previewPath ? Qt.url('file://'+encodeURI(root.previewPath)):''
+            largeClock:root.cfg.clockLarge;notifications:root.cfg.showNotifications;mediaPlayer:root.cfg.showMediaPlayer
+            clockStyle:root.cfg.clockStyle;clockWeight:root.cfg.clockWeight
+        }
+    }
+"""+s[b:];p.write_text(s)
