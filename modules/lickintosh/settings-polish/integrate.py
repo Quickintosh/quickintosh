@@ -180,3 +180,7 @@ p=r/'settings.qml';s=p.read_text().replace('Layout.preferredHeight:56','Layout.p
 s=s.replace('RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13','RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16',1)
 p.write_text(s)
 p=r/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Desktop':'Ambiente de trabalho','Settings interface':'Interface das configurações','macOS-inspired':'Inspirada no macOS','Configuration folder':'Pasta de configuração'});p.write_text(json.dumps(d,ensure_ascii=False,indent=1)+'\n')
+
+shutil.copyfile(Path(__file__).parent/'AboutPage.qml',r/'settingsapp/AboutPage.qml')
+p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAboutPage AboutPage.qml\n')
+p=r/'settings.qml';s=p.read_text();needle='source:window.route===';assert needle in s;s=s.replace(needle,"source:window.route==='about' ? Quickshell.shellDir+'/settingsapp/AboutPage.qml':window.route===",1);p.write_text(s)
