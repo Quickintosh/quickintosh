@@ -59,3 +59,6 @@ s=s.replace('        function onRawEvent(event) {','''        function onRawEven
 s=s.replace('    Component.onCompleted: Hyprland.refreshToplevels()','''    Component.onCompleted:{GlassTracker.inventoryUsers++;GlassTracker.refreshMonitorSnapshot();Hyprland.refreshToplevels()}
     Component.onDestruction:GlassTracker.inventoryUsers=Math.max(0,GlassTracker.inventoryUsers-1)''',1);p.write_text(s)
 p=r/'ui/desktop/DesktopLayer.qml';s=p.read_text().replace('            id: stage','            id: stage\n            Connections{target:DesktopFiles;function onDesktopFocusedChanged(){if(DesktopFiles.desktopFocused)stage.forceActiveFocus()}}',1);p.write_text(s)
+# Native foreign-toplevel handles can be absent after a soft reload.
+import runpy
+runpy.run_path(str(here/'runtime_compat.py'))['update'](r)
