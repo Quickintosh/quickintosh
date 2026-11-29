@@ -41,3 +41,17 @@ Artifacts (outside Git):
 ~/.local/state/quickintosh/reviews/tahoe-native-motion-20261129/
 continuous-frames.png: actual 24 fps decoded sequence, 12–14 s.
 native-panel-curve.json: per-frame measurements.
+
+Reproduction after decoding the 12–14 s interval into 001.png…048.png at
+480×270 (24 fps, no interpolated frames):
+
+```sh
+python3 tools/visual/measure_panel_frames.py /path/to/frames \
+  --fps 24 --start 12 --closed 22 --opened 2 \
+  --roi 304,35,470,225 --output native-panel-curve.json
+```
+
+Requires Pillow. Re-running this measurement reproduced all 48 numeric records
+exactly. `native-close-open-evidence.png` shows the seven actual frames spanning
+each transition, with timestamps. This is evidence of the reference behavior,
+not a screenshot of Quickintosh or a claim of visual equivalence.
