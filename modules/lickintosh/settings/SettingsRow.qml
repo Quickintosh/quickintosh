@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.components
@@ -6,6 +7,7 @@ import qs.services
 Item{
  id:root
  property bool groupSeparator:false
+ property int iconIndex:-1
  property string label:''
  property string description:''
  property string value:''
@@ -31,6 +33,7 @@ Item{
  Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
   anchors.fill:parent;spacing:14
+  Image{visible:root.iconIndex>=0;Layout.preferredWidth:18;Layout.preferredHeight:18;source:Quickshell.shellDir+'/assets/settings-polish/navigation.png';sourceClipRect:Qt.rect(root.iconIndex*543,0,543,724);fillMode:Image.PreserveAspectFit;smooth:true}
   ColumnLayout{
    id:labels;Layout.fillWidth:true;spacing:4
    Text{Layout.fillWidth:true;text:root.label;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;wrapMode:Text.WordWrap}

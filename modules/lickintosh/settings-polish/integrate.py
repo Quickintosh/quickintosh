@@ -1,6 +1,6 @@
 """Final Settings presentation pass; retain existing actions and preference keys."""
 from pathlib import Path
-import sys,re,json
+import sys,re,json,shutil
 r=Path(sys.argv[1])
 def edit(name,fn):
  p=r/name;p.write_text(fn(p.read_text()))
@@ -82,3 +82,21 @@ edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('RowLayout {', 'Setting
 # Settings shelf pickers must use the same popup and font as other settings.
 p=r/'island-shelf/ShelfAppearance.qml';s=p.read_text().replace('ShelfChoice{manageHold:!root.settingsPage;', 'TahoeCombo{')
 p.write_text(s)
+
+# Give rows loaded by the island their own typography and aligned control column.
+edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('font.pixelSize: 14','font.pixelSize: 13').replace('Layout.preferredWidth: 140','Layout.preferredWidth: 190'))
+
+# Avoid inheriting the platform font from helper text or numeric editors.
+for name in ['ui/settings/pages/TopBarPage.qml','ui/settings/pages/SpotlightPage.qml','ui/settings/pages/RosaPage.qml']:
+ p=r/name;s=p.read_text();s=re.sub(r'font.pixelSize:\s*14', 'font.pixelSize:13',s);p.write_text(s)
+# Caption text lives outside the group, including the system-action explanation.
+
+# Constrain popup/field colors to neutral surfaces while preserving the accent.
+for name in ['components/TahoeField.qml','components/TahoeButton.qml']:
+ edit(name,lambda s:s.replace("'#30202028'", "'#272729'").replace("'#303f424c'", "'#2c2c2e'"))
+
+assets=r/'assets/settings-polish';assets.mkdir(parents=True,exist_ok=True)
+shutil.copyfile(Path(__file__).parent/'assets/navigation.png',assets/'navigation.png')
+edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace("label:I18n.tr('Automatic Locking');kind:","iconIndex:2;label:I18n.tr('Automatic Locking');kind:"))
+edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('label:I18n.tr("Customize shelf");kind:', 'iconIndex:1;label:I18n.tr("Customize shelf");kind:'))
+edit('settingsapp/CompositorPage.qml',lambda s:s.replace("label:I18n.tr('Restore defaults');kind:","iconIndex:3;label:I18n.tr('Restore defaults');kind:"))
