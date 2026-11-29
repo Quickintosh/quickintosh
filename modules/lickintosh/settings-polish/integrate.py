@@ -111,3 +111,10 @@ p.write_text(s)
 # Final geometry overrides earlier compact adapters: 12 px vertical breathing room.
 edit('settingsapp/SettingsCard.qml',lambda s:s.replace('leftMargin:14;rightMargin:14','leftMargin:16;rightMargin:16'))
 edit('settingsapp/SettingsRow.qml',lambda s:s.replace('description ? 60:44','description ? 64:48'))
+
+# Navigation actions belong to named sections with the same page spacing.
+p=r/'ui/settings/pages/DockPage.qml';s=p.read_text()
+s=s.replace('    HotCornersSettings{}', '    HotCornersSettings{Layout.topMargin:0;Layout.bottomMargin:0}')
+p.write_text(s)
+# Restore action uses a named footer section as well.
+edit('settingsapp/CompositorPage.qml',lambda s:s.replace("SettingsCard{SettingsRow{iconIndex:3;", "SettingsCard{title:I18n.tr('Restore defaults');SettingsRow{iconIndex:3;"))

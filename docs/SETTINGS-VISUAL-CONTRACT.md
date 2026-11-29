@@ -15,6 +15,9 @@ User references: original 37 screenshots, followed by the five screenshots on
   button bounds. The exclusion heading must not be underlined by a divider.
 - Pill and notch choice cards both show a plain black silhouette. No purple
   circle, equalizer, or other asymmetric ornament in either preview.
+- Hot Corners has a visible section title, intrinsic height and standard page
+  spacing (no extra gap after Widgets). Its dialog shares the Settings page
+  background and groups switches/sliders in SettingsCard surfaces.
 - Hot Corners is a full-width rounded card containing a PNG leading icon,
   a label, and navigation affordance. Preserve the central monitor artwork.
 - Energy initial-empty loading text only; retain rows on refresh, reserve
