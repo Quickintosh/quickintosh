@@ -62,3 +62,4 @@ p=r/'ui/desktop/DesktopLayer.qml';s=p.read_text().replace('            id: stage
 # Native foreign-toplevel handles can be absent after a soft reload.
 import runpy
 runpy.run_path(str(here/'runtime_compat.py'))['update'](r)
+runpy.run_path(str(here/'focus_tracking.py'))['fix'](r)
