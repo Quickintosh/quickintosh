@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import configparser
 import fcntl
 import json
 import os
@@ -90,6 +91,29 @@ def set_selected(name: str) -> None:
     temporary = STATE_FILE.with_suffix(".tmp")
     temporary.write_text(name + "\n")
     temporary.replace(STATE_FILE)
+
+
+def open_default_browser() -> None:
+    desktop = run(["xdg-settings", "get", "default-web-browser"], capture=True, check=True, timeout=3).stdout.strip()
+    if not desktop or "/" in desktop:
+        raise RiceError("No valid default browser is configured")
+    directories = [Path(os.environ.get("XDG_DATA_HOME", str(Path.home()/".local/share"))),
+                   *(Path(p) for p in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"))]
+    entry = next((d/"applications"/desktop for d in directories if (d/"applications"/desktop).is_file()), None)
+    if entry is None:
+        raise RiceError(f"Default browser desktop entry not found: {desktop}")
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(entry)
+    values = config["Desktop Entry"]
+    command = []
+    for arg in shlex.split(values.get("Exec", "")):
+        if arg in {"%u", "%U", "%f", "%F"}:continue
+        if arg == "%i":
+            if values.get("Icon"):command.extend(["--icon", values["Icon"]])
+        else:command.append(arg.replace("%c",values.get("Name", "")).replace("%k",str(entry)).replace("%%", "%"))
+    if not command:raise RiceError("Default browser has no launch command")
+    subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def processes() -> list[tuple[int, str, str]]:
@@ -754,6 +778,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("restart")
     sub.add_parser("reload")
     sub.add_parser("toggle")
+    sub.add_parser("browser")
     action_parser = sub.add_parser("action")
     action_parser.add_argument("name")
     return value
@@ -768,6 +793,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "capabilities":
         actions = sorted(supported_actions(selected()))
         print("return {" + ",".join('["' + a + '"]=true' for a in actions) + "}" if args.lua else json.dumps(actions))
+        return 0
+
+    if args.command == "browser":
+        open_default_browser()
         return 0
 
     # Read-only inspection must never wait behind a launcher, screenshot

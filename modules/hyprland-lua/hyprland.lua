@@ -238,7 +238,7 @@ hl.bind(m .. " + SHIFT + TAB",  hl.dsp.focus({ workspace = "e-1" }), { descripti
 
 -- 3. Launching
 hl.bind(m .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Kitty terminal" })
-hl.bind(m .. " + H", hl.dsp.exec_cmd("zen"), { description = "Zen browser" })
+hl.bind(m .. " + H", hl.dsp.exec_cmd(rice .. " browser"), { description = "Default browser" })
 hl.bind(m .. " + E", hl.dsp.exec_cmd("rice-file-manager"), { description = "Rice file manager" })
 
 -- 4. Active desktop shell (capabilities are reloaded on each explicit switch)

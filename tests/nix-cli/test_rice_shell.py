@@ -52,6 +52,18 @@ class RiceShellLegacyActionTests(unittest.TestCase):
                 runner.assert_called_once_with(command, check=True, timeout=10)
 
 
+class DefaultBrowserTests(unittest.TestCase):
+    def test_uses_configured_desktop_entry_without_url_placeholders(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            apps=Path(tmp)/'applications';apps.mkdir()
+            (apps/'browser.desktop').write_text('[Desktop Entry]\nName=My browser\nExec="/opt/My Browser/browser" %U\n')
+            with mock.patch.dict(os.environ,{'XDG_DATA_HOME':tmp}), mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],0,'browser.desktop\n','')), mock.patch.object(rice_shell.subprocess,'Popen') as launch:
+                rice_shell.open_default_browser()
+                self.assertEqual(launch.call_args.args[0],['/opt/My Browser/browser'])
+                self.assertTrue(launch.call_args.kwargs['start_new_session'])
+
+
 class SettingsRiceRestorationTests(unittest.TestCase):
     def test_only_owned_settings_are_closed_on_leave(self):
         processes=[(123,'quickshell','qs -p /nix/store/abc-lickintosh-source-1/settings.qml'),(124,'quickshell','qs -p /other/settings.qml')]
