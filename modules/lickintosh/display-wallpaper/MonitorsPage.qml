@@ -67,7 +67,7 @@ ContentPage{
  }
  ContentSection{
   title:'Display Profiles'
-  Line{TahoeCombo{id:profiles;Layout.fillWidth:true;model:Object.keys(MonitorState.profiles)}TahoeButton{text:'Load';enabled:profiles.count>0;onClicked:MonitorState.loadProfile(profiles.currentText)}TahoeButton{text:'Remove';enabled:profiles.count>0;onClicked:MonitorState.deleteProfile(profiles.currentText)}}
+  Line{TahoeCombo{id:profiles;openBelow:true;emptyText:I18n.tr("No saved profiles");Layout.fillWidth:true;model:Object.keys(MonitorState.profiles);displayText:count>0 ? currentText:I18n.tr('No saved profiles');background:Rectangle{radius:6;color:profiles.hovered || profiles.popup.visible ? Theme.fillHover:Theme.isLight ? '#16000000':'#18ffffff';border.width:1;border.color:Theme.isLight ? '#26000000':'#30ffffff'}}TahoeButton{text:'Load';enabled:profiles.count>0;onClicked:MonitorState.loadProfile(profiles.currentText)}TahoeButton{text:'Remove';enabled:profiles.count>0;onClicked:MonitorState.deleteProfile(profiles.currentText)}}
   Line{Field{id:profileName;Layout.fillWidth:true;placeholderText:'Profile name'}TahoeButton{text:'Save';enabled:profileName.text.trim()!=='';onClicked:MonitorState.saveProfile(profileName.text)}}
  }
  ContentSection{

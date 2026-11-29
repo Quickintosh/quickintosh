@@ -72,7 +72,7 @@ FloatingWindow{
     Layout.preferredWidth:248;Layout.fillHeight:true;Layout.margins:9;Layout.rightMargin:0;radius:16
     color:window.nativeGlass ? (Theme.isLight ? '#b8e9e9ed':'#b828282d') : (Theme.isLight ? '#e9e9ed':'#28282d');border.width:1;border.color:Theme.isLight ? '#12000000':'#14ffffff'
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:11;spacing:10
+     anchors.fill:parent;anchors.margins:11;anchors.rightMargin:4;spacing:10
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
@@ -91,7 +91,7 @@ FloatingWindow{
       Item{id:sidebarScrollHost;anchors.fill:parent;z:20}
       ScrollBar.vertical:SettingsScrollBar{parent:sidebarScrollHost;x:sidebar.width-width;y:16;height:Math.max(0,sidebar.height-32);implicitWidth:10;padding:3}
       delegate:Item{
-       id:entry;required property var modelData;required property int index;width:sidebar.width;height:(index>0 && SettingsCatalog.sidebar[index-1].group!==modelData.group ? 14:0)+(modelData.id==='account' ? 64:35)
+       id:entry;required property var modelData;required property int index;width:Math.max(0,sidebar.width-14);height:(index>0 && SettingsCatalog.sidebar[index-1].group!==modelData.group ? 14:0)+(modelData.id==='account' ? 64:35)
        readonly property bool selected:SettingsCatalog.parentPage(window.route)===modelData.id && !window.query
        Rectangle{
         anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:modelData.id==='account' ? 60:35;radius:7;color:entry.selected ? Theme.accent:itemMouse.containsMouse ? Theme.isLight ? '#10000000':'#15ffffff':'transparent'
