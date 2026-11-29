@@ -110,3 +110,7 @@ if 'function finishControlCenterClose()' not in s:
  s=s.replace('mask: ControlCatalog.galleryOpen ? editMask : null','mask: !root.opened ? closedInputMask:ControlCatalog.galleryOpen ? editMask:null',1)
  s=s.replace('                Region {\n                    id: editMask','                Region{id:closedInputMask;width:0;height:0}\n                Region {\n                    id: editMask',1)
  p.write_text(s)
+
+# Keep compact native control details in a separately testable adapter.
+import subprocess
+subprocess.run([sys.executable,str(Path(__file__).with_name("control_details.py")),str(root)],check=True)
