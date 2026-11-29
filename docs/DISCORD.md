@@ -95,3 +95,17 @@ O toque da shell para ao atender, recusar, recolher o cartão, cancelar a ligaç
 Fotos recebidas como WebP, GIF, JPEG ou PNG do CDN oficial são normalizadas para PNG de 128 px, inclusive antes de o destinatário atender. O cache preserva a última foto durante falhas de rede e as tentativas de download não bloqueiam eventos de mute/deafen. Avatares padrão do Discord também são aceitos. A normalização segue os [formatos e tamanhos documentados pelo Discord](https://github.com/discord/discord-api-docs/blob/main/developers/reference.mdx#image-formatting).
 
 O indicador de microfone representa uma conexão de captura ativa no PipeWire, não uma confirmação de que sua voz está sendo transmitida pela rede. Um cliente pode manter o microfone aberto mesmo sem estar transmitindo na chamada. Streams suspensos, desabilitados e conexões pausadas não ativam o indicador; uma captura real ativa continua sendo informada. As exceções por aplicativo permanecem nas configurações de privacidade.
+
+## Reparação automática independente da shell
+
+Para clientes/mods graváveis já instalados:
+
+```sh
+./tools/install-discord-auto-repair.sh
+systemctl --user list-timers quickintosh-discord-repair.timer
+journalctl --user -u quickintosh-discord-repair.service -n 20
+```
+
+O instalador copia somente o companion e seu instalador para o perfil local e ativa um timer por usuário (um minuto). A descoberta usa os executáveis Discord gerenciados em execução; após uma atualização, a próxima verificação reconhece o novo diretório. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
+
+O timer não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. O empacotador ASAR da instalação do Shade e Node continuam necessários. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.

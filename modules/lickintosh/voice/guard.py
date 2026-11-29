@@ -22,9 +22,10 @@ if __name__=='__main__':
  while True:
   current=signature()
   if current!=previous:
+   r=None
    try:
     r=subprocess.run([sys.executable,str(BASE/'install-clients.py')],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=45)
     if r.returncode:print('Voice integration repair: '+r.stderr[-400:],file=sys.stderr,flush=True)
    except (OSError,subprocess.TimeoutExpired) as e:print(str(e),file=sys.stderr,flush=True)
-   previous=signature()
+   if r is not None and r.returncode==0:previous=signature()
   time.sleep(30)

@@ -1,0 +1,8 @@
+[Unit]
+Description=Repair Quickintosh Discord call integration after updates
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/quickintosh-discord-install
+TimeoutStartSec=90
+Nice=15

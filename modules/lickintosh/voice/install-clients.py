@@ -2,11 +2,24 @@
 No client is restarted. Equibop uses its supported state.equicordDir setting.
 """
 from pathlib import Path
-import json,os,shutil,struct,time,subprocess,tempfile
+import fcntl,json,os,shutil,struct,time,subprocess,tempfile
 BASE=Path(__file__).parent
 ADDON='\n'+(BASE/'discord-bridge.js').read_text()
 MARKER='__lickintoshVoiceBridge'
 BACKUP=Path.home()/'.local/state/nixos-rice/voice-backup'/time.strftime('%Y%m%d-%H%M%S')
+
+def install_companion(source, destination):
+    data=source.read_bytes()
+    if destination.is_file() and destination.read_bytes()==data:return False
+    with tempfile.NamedTemporaryFile(dir=destination.parent,prefix=destination.name+'.',delete=False) as stream:
+        temporary=Path(stream.name)
+        stream.write(data)
+    try:
+        temporary.chmod(0o600)
+        os.replace(temporary,destination)
+    finally:temporary.unlink(missing_ok=True)
+    return True
+
 
 def backup(path):
     target=BACKUP/path.relative_to(Path.home()) if path.is_relative_to(Path.home()) else BACKUP/'system'/path.relative_to('/')
@@ -52,7 +65,7 @@ def managed_clients():
     if not resources: return
     addon=Path.home()/'.local/share/lickintosh/discord-voice'
     addon.mkdir(parents=True,exist_ok=True)
-    for name in ('main-hook.cjs','discord-bridge.js'): shutil.copy2(BASE/name,addon/name)
+    for name in ('main-hook.cjs','discord-bridge.js'): install_companion(BASE/name,addon/name)
     modules=Path.home()/'Shade/ShadeSelfbot/node_modules/.pnpm'
     asar=next(modules.glob('@electron+asar*/node_modules/@electron/asar/lib/asar.js'),None)
     if asar is None: raise RuntimeError('Electron ASAR packager is unavailable for the Shade companion')
@@ -92,4 +105,8 @@ def main():
         backup(state);data['equicordDir']=str(dest.parent)
         temp=state.with_suffix('.voice.tmp');temp.write_text(json.dumps(data,indent=2));temp.replace(state)
     print('Equibop mod: addon installed (client restart required)')
-if __name__=='__main__': main()
+if __name__=='__main__':
+    state=Path.home()/'.local/state/nixos-rice';state.mkdir(parents=True,exist_ok=True)
+    with (state/'voice-install.lock').open('a+') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        main()
