@@ -1,5 +1,10 @@
 -- Quickintosh entrypoint: packaged together with modules/infinite-desktop.
 -- Arch installs this at ~/.config/quickintosh/hypr/hyprland.lua and rewrites helper paths.
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+-- D-Bus/systemd-launched browsers must detect Wayland for portal capture.
+hl.exec_cmd("dbus-update-activation-environment --systemd XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland")
 hl.env("XCURSOR_THEME", "MacTahoe-cursors")
 hl.env("XCURSOR_SIZE", "31")
 hl.env("HYPRCURSOR_THEME", "MacTahoe-cursors")
