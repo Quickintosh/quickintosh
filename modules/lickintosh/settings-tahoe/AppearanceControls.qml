@@ -23,7 +23,7 @@ ColumnLayout {
   Layout.fillWidth:true
   implicitHeight:body.implicitHeight+28
   radius:14
-  color:Theme.isLight ? '#f1f1f3':'#25272a'
+  color:Theme.isLight ? '#ffffff':'#2b2b2d'
   border.width:SettingsPreferences.accessibility.increaseContrast ? 1:0
   border.color:Theme.textSecondary
   ColumnLayout{id:body;anchors{left:parent.left;right:parent.right;top:parent.top;margins:14}spacing:12}
@@ -38,7 +38,7 @@ ColumnLayout {
   property string mode:'light'
   property color tint:Theme.accent
   signal picked()
-  implicitWidth:icon ? 62:106
+  implicitWidth:icon ? Math.max(72,captionLabel.implicitWidth+16):106
   implicitHeight:icon ? 84:92
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
@@ -78,7 +78,7 @@ ColumnLayout {
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
-  Text{anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}text:I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
+  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}text:I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
   MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:tile.picked()}
  }
  Card{

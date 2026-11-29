@@ -1,0 +1,1 @@
+Settings PNG assets rasterized at 128 px from existing Quickintosh artwork, Adwaita symbolic icons, and Breeze preferences-desktop-effects. Original licenses apply. No font glyphs are used for the replacement icons.
