@@ -17,12 +17,12 @@ write(p,json.dumps(catalog,ensure_ascii=False,indent=2))
 p=root/'ui/settings/pages/ControlCenterPage.qml';s=p.read_text()
 mapping={'calcWidget':'calculator','gameModeWidget':'game'}
 s=re.sub(r'(id:\s*"([^"]+)"[^\n]*?icon:\s*)"[^"]*"',lambda m:m[1]+'"settings-png/'+mapping.get(m[2],m[2])+'.png"',s)
-s=s.replace('CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}',"Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/'+entry.modelData.icon;sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
+s=s.replace('CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}',"Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-':'')+entry.modelData.icon.split('/').pop();sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
 s=re.sub(r"\s*Text\{[^\n]*visible:!entry.modelData.icon[^\n]*\}",'',s)
 if 'import Quickshell\n' not in s:s='import Quickshell\n'+s
 write(p,s)
 p=root/'settingsapp/AppearanceControls.qml'
 if not p.exists():
  matches=list(root.rglob('AppearanceControls.qml'));p=matches[0]
-s=p.read_text();s=re.sub(r"Text\{(?:font.family:'SF Pro Text';)?anchors.centerIn:parent;text:'\+';font.pixelSize:20;color:Theme.textPrimary\}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/add.png';sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true}",s);s=s.replace("Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/add.png';sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true;opacity:Theme.isLight ? .65:1}")
+s=p.read_text();s=re.sub(r"Text\{(?:font.family:'SF Pro Text';)?anchors.centerIn:parent;text:'\+';font.pixelSize:20;color:Theme.textPrimary\}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true}",s);s=s.replace("Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;smooth:true;opacity:Theme.isLight ? .65:1}")
 write(p,s)
