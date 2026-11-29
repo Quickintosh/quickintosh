@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep Quickintosh startup on the current user router
+Before=graphical-session-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/quickintosh-startup-router
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

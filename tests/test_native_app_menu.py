@@ -1,0 +1,33 @@
+"""Exercise registrar/exported menu/action routing on a private session bus."""
+from pathlib import Path
+import os,sys,subprocess,json,threading,time
+from gi.repository import Gio,GLib
+assert os.environ.get('QI_PRIVATE_MENU_BUS')=='1'
+root=Path(__file__).resolve().parents[1];bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);actions=[]
+xml='''<node><interface name="com.canonical.dbusmenu"><method name="GetLayout"><arg type="i" direction="in"/><arg type="i" direction="in"/><arg type="as" direction="in"/><arg type="u" direction="out"/><arg type="(ia{sv}av)" direction="out"/></method><method name="Event"><arg type="i" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="in"/><arg type="u" direction="in"/></method></interface></node>'''
+def method(conn,sender,path,iface,name,params,call):
+ if name=='GetLayout':
+  child=GLib.Variant('(ia{sv}av)',(2,{'label':GLib.Variant('s','_New task')},[]))
+  menu=GLib.Variant('(ia{sv}av)',(1,{'label':GLib.Variant('s','_Task')},[child]))
+  call.return_value(GLib.Variant('(u(ia{sv}av))',(1,(0,{},[menu]))))
+ else:actions.append(params.unpack()[0]);call.return_value(None)
+bus.register_object('/menu',Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0],method,None,None)
+loop=GLib.MainLoop();thread=threading.Thread(target=loop.run,daemon=True);thread.start()
+p=subprocess.Popen([sys.executable,str(root/'modules/lickintosh/native-app-menu/broker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+try:
+ for _ in range(30):
+  try:
+   bus.call_sync('com.canonical.AppMenu.Registrar','/com/canonical/AppMenu/Registrar','com.canonical.AppMenu.Registrar','RegisterWindow',GLib.Variant('(uo)',(42,'/menu')),None,Gio.DBusCallFlags.NONE,1000,None);break
+  except GLib.Error:time.sleep(.1)
+ else:raise AssertionError('Registrar unavailable')
+ def command(data):p.stdin.write(json.dumps(data)+'\n');p.stdin.flush()
+ command({'focus':os.getpid()})
+ for _ in range(4):
+  result=json.loads(p.stdout.readline())
+  if result['menus']:break
+ assert result['menus'][0]['label']=='Task',result
+ assert result['menus'][0]['items'][0]['label']=='New task',result
+ command({'action':'invoke','owner':bus.get_unique_name(),'id':'2'});time.sleep(.2);assert actions==[2],actions
+ command({'focus':0});assert json.loads(p.stdout.readline())['menus']==[]
+ print('PRIVATE_APP_MENU_REGISTER_LAYOUT_ACTION_FOCUS_OK')
+finally:p.terminate();p.wait(timeout=3);loop.quit()

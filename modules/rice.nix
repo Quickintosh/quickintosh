@@ -306,6 +306,7 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/editor-layout}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
       ${pkgs.python3}/bin/python3 ${./lickintosh/notification-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./lickintosh/display-wallpaper}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/dock}/identity-integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/runtime-efficiency}/integrate.py $out
