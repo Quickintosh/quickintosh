@@ -43,7 +43,7 @@ def integrate(root):
  s=s.replace('readonly property bool droppyCompact:IslandConfig.s("interactionPreset")==="droppy" && !win.wide && !win.seeking','readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking',1)
  s=s.replace('target: win.big ? IslandConfig.s("mediaBigHeight")','target: pill.newEvent ? (win.wideKind==="notif" ? Math.max(88,body.want+24):64):win.big ? IslandConfig.s("mediaBigHeight")',1)
  s=s.replace('target: win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth"))','target: pill.newEvent ? 320:win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth"))',1)
- s=s.replace('Math.min(IslandConfig.s("radius"), surface.height / 2)','pill.newEvent ? (win.wide && win.wideKind==="notif" ? 24:surface.height/2):Math.min(IslandConfig.s("radius"), surface.height / 2)',1)
+ s=s.replace('Math.min(IslandConfig.s("radius"), surface.height / 2)','pill.newEvent ? (win.wide && win.wideKind==="notif" ? 16:surface.height/2):Math.min(IslandConfig.s("radius"), surface.height / 2)',1)
  s=s.replace('            id: sparks','            id: sparks\n            visible:!pill.newEvent',1)
  s=s.replace('visible: IslandConfig.s("goo") && count > 0', 'visible: !pill.newEvent && IslandConfig.s("goo") && count > 0',1)
  s=s.replace('visible: !IslandConfig.s("goo") ||', 'visible: pill.newEvent || !IslandConfig.s("goo") ||')

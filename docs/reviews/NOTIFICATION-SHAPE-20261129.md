@@ -3,7 +3,7 @@
 The expanded activity's host used `surface.height/2` as its corner radius for
 all redesigned events. A tall image notification therefore became an oval,
 independently of the child card's rounded rectangle. Expanded notification hosts
-now use a 24 px corner, matching the child card; compact events keep their capsule.
+now use a 16 px corner, matching the child card; compact events keep their capsule.
 
 Discord's notification image is presented as the sender avatar beside the title
 when its application icon identifies Discord. Other image notifications retain
@@ -22,3 +22,7 @@ Four Control Center reopen cycles plus interrupted editor close/reopen passed.
 Software rendering verifies layout and loading, not the production glass shader.
 
 Artifacts: ~/.local/state/quickintosh/reviews/notification-shape-20261129/
+
+Follow-up: reduced both host and card corners from 24 to 16 px at the user’s
+request. Re-ran all four private-render cases with 16 px assertions; all passed.
+Preview: ~/.local/state/quickintosh/reviews/notification-corners-16-20261129/preview.png

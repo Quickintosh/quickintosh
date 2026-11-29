@@ -42,7 +42,7 @@ ShellRoot {
    except RuntimeError:time.sleep(.1)
   states={}
   for name,event in [('text',dict(kind='notif',title='faded',subtitle='oi',initials='f',time='now')),('attachment',dict(kind='notif',title='faded',subtitle='oi',initials='f',time='now',image=image)),('reply',dict(kind='notif',title='faded',subtitle='A longer message that needs two lines for adaptive text layout',initials='f',time='now',canReply=True))]:
-   call('set',json.dumps(event));time.sleep(.3);states[name]=json.loads(call('state'));assert states[name]['corner']==24;
+   call('set',json.dumps(event));time.sleep(.3);states[name]=json.loads(call('state'));assert states[name]['corner']==16;
    if name=='reply':assert states[name]['height']==106
    if name=='attachment':assert states[name]['height']==192
    call('save',str(out/(name+'.png')))

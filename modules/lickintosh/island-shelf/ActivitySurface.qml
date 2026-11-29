@@ -29,7 +29,7 @@ Item {
  signal action(string name,string value)
  Accessible.role:Accessible.Button
  Accessible.name:activity.title || activity.kind || ''
- Rectangle{objectName:"activity-background";anchors.fill:parent;radius:root.expanded && root.notification ? 24:height/2;color:'black'}
+ Rectangle{objectName:"activity-background";anchors.fill:parent;radius:root.expanded && root.notification ? 16:height/2;color:'black'}
  Shape{visible:root.satellite && ['timer','download','cmd','task','print'].includes(root.activity.kind);anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
   ShapePath{fillColor:'transparent';strokeColor:root.accent;strokeWidth:2;capStyle:ShapePath.RoundCap
    PathAngleArc{centerX:root.width/2;centerY:root.height/2;radiusX:root.width/2-3;radiusY:root.height/2-3;startAngle:-90;sweepAngle:Math.max(.06,Math.min(1,root.activity.fraction || 0))*360}
