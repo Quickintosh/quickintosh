@@ -201,7 +201,7 @@ Não use a tag sem r1 para tentar reproduzir a sessão atual.
 
 Conferências da r1: `nix eval .#hyprland.version --raw` retorna
 `0.57.2+date=2026-11-09_11cbc6c`; os dois patches versionados passam em
-`git apply --reverse --check` no checkout modificado usado na sessão atual.
+`git apply --unidiff-zero --reverse --check` no checkout modificado usado na sessão atual.
 A tentativa conjunta de build moderno de `#shell-source` e `#geometry-plugin`
 foi interrompida antes de concluir. O build de fontes mencionado acima passou
 antes da correção do lock; não deve ser interpretado como validação do conjunto
