@@ -103,10 +103,9 @@ Singleton {
   }catch(e){console.warn('Quick Look protocol:',e)}}}
   onExited:{root.ready=false;root.bridgeReady=false;root.opened=false;if(root.active){root.restartReady=false;retry.restart()}}
  }
- Timer{interval:120;running:root.opened && root.focusPending;repeat:true;onTriggered:{GlassTracker.refreshWindows();root.requestFocus()}}
  Timer{id:backgroundRefresh;interval:120;onTriggered:if(root.opened){GlassTracker.captureSnapshot();GlassTracker.refreshWindows()}}
  Timer{id:retry;interval:1000;onTriggered:root.restartReady=true}
  Timer{id:desktopReturn;interval:180;onTriggered:root.returnToDesktop=false}
- Timer{interval:120;running:root.opened && (!root.geometry.address || root.focusPending);repeat:true;triggeredOnStart:true;onTriggered:{GlassTracker.captureSnapshot();GlassTracker.refreshWindows()}}
+ Timer{interval:120;running:root.opened && (!root.geometry.address || root.focusPending);repeat:true;triggeredOnStart:true;onTriggered:{GlassTracker.captureSnapshot();GlassTracker.refreshWindows();root.requestFocus()}}
  onEnabledChanged:if(!enabled){pending=[];returnToDesktop=false;close()}
 }

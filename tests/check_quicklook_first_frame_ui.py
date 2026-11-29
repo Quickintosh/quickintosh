@@ -1,6 +1,6 @@
 """Private media-ready presentation: cached/cold images, large JPEG, GIF and video."""
 from pathlib import Path
-import os,subprocess,tempfile,time,json,signal
+import os,subprocess,tempfile,time,json,signal,socket
 from PIL import Image
 assert os.environ['XDG_RUNTIME_DIR'].startswith('/tmp/')
 assert os.environ.get('DBUS_SESSION_BUS_ADDRESS')=='unix:path=/nonexistent'
@@ -38,7 +38,13 @@ ShellRoot{
  function state():string{return JSON.stringify({kind:preview.kind,progress:preview.motionProgress,presenting:QuickLookState.presenting,desktopReturn:QuickLookState.returnToDesktop,events:visibilityEvents,exits:exitFrames,opened:QuickLookState.opened,stack:stack.opened,previewing:stack.previewing,data:QuickLookState.data,focus:QuickLookState.focusPending,geometry:QuickLookState.geometry,visible:preview.visible,emptyFrames:preview.emptyFrames,mediaFrames:preview.mediaFrames,readyToPresent:preview.readyToPresent})}
  }
 }''')
- env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache');qs=env['QI_TEST_QS'];log=(out/'shell.log').open('w');p=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
+ env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache');qs=env['QI_TEST_QS'];log=(out/'shell.log').open('w');profile=None;profileLog=None;command=[qs,'-p',tmp]
+ if env.get('QI_RECENT_PROFILE'):
+  sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1];sock.close();command+=['--debug',str(port)]
+ p=subprocess.Popen(command,env=env,stdout=log,stderr=log,start_new_session=True)
+ if env.get('QI_RECENT_PROFILE'):
+  profileLog=(out/'qmlprofiler.log').open('w')
+  profile=subprocess.Popen(['/nix/store/fx21gyydnjdcy7r3ricmsq1iijdivdwl-qtdeclarative-6.11.2/bin/qmlprofiler','--attach','127.0.0.1','--port',str(port),'--include','javascript,binding,handlingsignal,animations,memory','--record','on','--interactive','--output',str(out/'recent.qtd')],env=env,stdin=subprocess.PIPE,stdout=profileLog,stderr=subprocess.STDOUT,start_new_session=True)
  def call(*a):return subprocess.check_output([qs,'-p',tmp,'ipc','call','qa',*a],env=env,text=True,stderr=subprocess.DEVNULL,timeout=8)
  try:
   time.sleep(8);results=[]
@@ -82,6 +88,12 @@ ShellRoot{
   call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='lickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert not desktopExit['visible'],desktopExit;time.sleep(.5)
   (out/'native-order.json').write_text(json.dumps(stats,indent=2));(out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
  finally:
+  if profile:
+   profile.stdin.write(b'f\n');profile.stdin.flush();time.sleep(3)
+   profile.stdin.write(b'q\n');profile.stdin.flush()
+   try:profile.wait(timeout=15)
+   except subprocess.TimeoutExpired:profile.terminate();profile.wait(timeout=5)
+   profileLog.close()
   os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10);log.close()
  text=(out/'shell.log').read_text()
  assert not any(e in text for e in ['ReferenceError','TypeError','Failed to load configuration','Binding loop']),text[-3000:]

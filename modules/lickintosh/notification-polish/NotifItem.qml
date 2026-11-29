@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
@@ -46,7 +47,7 @@ BoxGlass{
  transform:Translate{x:(1-root.departure)*30}
  enabled:!dismissing
  HoverHandler{id:hover}
- Timer{interval:30000;running:root.visible;repeat:true;onTriggered:root.clock=Date.now()}
+ Timer{interval:30000;running:root.visible && !!root.Window.window?.visible;repeat:true;onRunningChanged:if(running)root.clock=Date.now();onTriggered:root.clock=Date.now()}
  onNotificationChanged:{receivedAt=NotifService.receivedTime(notification);clock=Date.now();replying=false;expanded=false;exit.stop();dismissing=false;departure=1}
  function closeExpanded(){replying=false;expanded=false}
  function dismissAnimated(){if(dismissing || !notification)return;dismissing=true;entry.stop();exit.start()}
@@ -69,8 +70,10 @@ spacing:8
    }
    ColumnLayout{objectName:'notification-card-text';Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2
     Item{id:titleHeader;Layout.fillWidth:true;implicitHeight:Math.max(24,titleText.implicitHeight)
-     Text{id:titleText;objectName:'notification-card-title';wrapMode:root.expanded ? Text.Wrap:Text.NoWrap;maximumLineCount:root.expanded ? 6:1;anchors{left:parent.left;right:cardTrailing.left;rightMargin:6;verticalCenter:parent.verticalCenter};text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
-     RowLayout{id:cardTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter};spacing:6
+     Text{id:titleText;objectName:'notification-card-title';wrapMode:root.expanded ? Text.Wrap:Text.NoWrap;maximumLineCount:root.expanded ? 6:1;anchors{left:parent.left;right:cardTrailing.left;rightMargin:6;verticalCenter:parent.verticalCenter}
+text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
+     RowLayout{id:cardTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter}
+spacing:6
       Text{id:timeText;objectName:'notification-card-time';text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;opacity:root.controlsVisible ? 1:0}
       ToolButton{objectName:'notification-details-control';visible:root.canExpand;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;padding:0;leftInset:0;rightInset:0;topInset:0;bottomInset:0;Accessible.name:I18n.tr('Show details');onClicked:{if(root.expanded)root.closeExpanded();else root.expanded=true}
     background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}

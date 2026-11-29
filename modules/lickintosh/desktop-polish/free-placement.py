@@ -59,3 +59,11 @@ edit(name,'Math.round((stage.width - stage.iconPad - centerX) / stage.iconW - 0.
 edit(name,'Math.round((centerY - stage.iconPad - stage.iconH / 2) / stage.iconH)','Math.round((centerY-stage.iconPad-stage.iconH/2)/stage.iconStepY)')
 edit(name,'(stage.width-stage.iconPad*2-stage.iconW)/stage.iconW,saved[j].col','stage.iconCols-1,saved[j].col')
 edit(name,'(stage.height-stage.iconPad*2-stage.iconH)/stage.iconH,saved[j].row','stage.iconRows-1,saved[j].row')
+
+# Desktop label typography: native outline darkens every glyph edge. Keep SF Pro
+# and use a single subtle shadow with resolution-independent glyph rendering.
+name='ui/desktop/DesktopIcon.qml'
+edit(name,'        style: Text.Outline','        style: Text.Raised')
+edit(name,'        styleColor: Qt.rgba(0, 0, 0, 0.55)','        styleColor: Qt.rgba(0, 0, 0, 0.65)')
+edit(name,'        font.pixelSize: 12','        font.pixelSize: 12\n        font.weight: Font.Medium')
+edit(name,'        renderType: Text.NativeRendering','        renderType: Text.QtRendering')

@@ -17,7 +17,7 @@ FloatingWindow {
  readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
  property string videoReadyUrl:''
  property bool contentPresented:false
- function presentContent(){if(QuickLookState.opened && readyToPresent && !window.presented){closeMotion.stop();window.contentPresented=true;window.presented=true;enterMotion.restart()}}
+ function presentContent(){if(QuickLookState.opened && readyToPresent && !window.presented){window.contentPresented=true;window.presented=true;window.motionProgress=1}}
  onReadyToPresentChanged:if(readyToPresent && QuickLookState.opened)Qt.callLater(window.presentContent)
  onVisibleChanged:{QuickLookState.windowPresented=visible;if(visible && QuickLookState.opened){QuickLookState.focusPending=true;QuickLookState.focusSent=false;QuickLookState.focusDeadline=Date.now()+1800;QuickLookState.requestFocus()}}
  property bool glassReady: true
@@ -32,30 +32,30 @@ FloatingWindow {
  property var retainedInfo: ({})
  property bool presented: false
  readonly property var info:QuickLookState.opened ? QuickLookState.data : retainedInfo
+ readonly property string fileUrl:info.url || ''
+ readonly property string filePath:info.path || ''
+ readonly property string fileName:info.name || ''
+ readonly property string previewUrl:info.preview || ''
+ readonly property var dragMimeData:({'text/uri-list':fileUrl+'\r\n','text/plain':filePath})
  property real motionProgress:0
  onMotionProgressChanged:QuickLookState.presentationProgress=motionProgress
- readonly property int enterDuration:ShellMotion.duration(260)
- readonly property int exitDuration:0
  function finishPresentation(){
   if(QuickLookState.opened)return
+  window.motionProgress=0
   window.contentPresented=false
   player.stop();trimPopup.close();shareMenu.close();window.fullscreen=false
   window.retainedInfo=({})
  }
- NumberAnimation{id:enterMotion;target:window;property:'motionProgress';to:1;duration:window.enterDuration;easing.type:Easing.OutCubic}
- NumberAnimation{id:closeMotion;target:window;property:'motionProgress';to:0;duration:window.exitDuration;easing.type:Easing.InOutCubic;onFinished:window.finishPresentation()}
  Connections {
   target: QuickLookState
   function onDataChanged() { if (QuickLookState.opened) window.retainedInfo=QuickLookState.data }
   function onOpenedChanged() {
    if (QuickLookState.opened) {
-    closeMotion.stop()
     window.retainedInfo=QuickLookState.data
     Qt.callLater(window.presentContent)
    } else {
-    const hadPresentation=window.presented
-    enterMotion.stop();window.presented=false
-    if(hadPresentation){closeMotion.restart()}else window.finishPresentation()
+    window.presented=false
+    window.finishPresentation()
    }
   }
  }
@@ -109,7 +109,7 @@ onDoubleClicked:window.fullscreen=!window.fullscreen}
     Text{textFormat:Text.PlainText;id:fileTitle;anchors.verticalCenter:parent.verticalCenter;anchors.left:leftActions.right;anchors.right:rightActions.left;anchors.margins:12;text:window.info.name || 'Quick Look';elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:13;font.weight:Font.DemiBold
      Item{id:titleDrag; width:1;height:1
       Drag.dragType:Drag.Automatic;Drag.active:titleMouse.drag.active;Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction
-      Drag.mimeData:({'text/uri-list':(window.info.url || '')+'\r\n','text/plain':window.info.path || ''});Drag.imageSource:window.raster ? window.info.preview || '':IconResolver.forFile(window.info.name || '');Drag.imageSourceSize:Qt.size(80,80)
+      Drag.mimeData:window.dragMimeData;Drag.imageSource:window.raster ? window.previewUrl:IconResolver.forFile(window.fileName);Drag.imageSourceSize:Qt.size(80,80)
      }
      MouseArea{id:titleMouse;anchors.fill:parent;drag.target:titleDrag;drag.threshold:8;cursorShape:Qt.OpenHandCursor}
     }
@@ -177,7 +177,7 @@ anchors.margins:12;spacing:10
     Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false}
     Item{width:1;height:1
-     Drag.dragType:Drag.Automatic;Drag.active:imageDrag.active;Drag.mimeData:({'text/uri-list':window.info.url+'\r\n','text/plain':window.info.path});Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction;Drag.imageSource:window.info.preview || '';Drag.imageSourceSize:Qt.size(96,96)
+     Drag.dragType:Drag.Automatic;Drag.active:imageDrag.active;Drag.mimeData:window.dragMimeData;Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction;Drag.imageSource:window.info.preview || '';Drag.imageSourceSize:Qt.size(96,96)
      Drag.onDragStarted:window.imageDragging=true
      Drag.onDragFinished:window.imageDragging=false
      DragHandler{id:imageDrag;target:null;acceptedModifiers:Qt.AltModifier}
