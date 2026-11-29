@@ -17,6 +17,7 @@ Singleton {
  property var thumbnailRequests:({})
  signal activated()
  property bool opened:false
+ property real presentationProgress:0
  property bool windowPresented:false
  readonly property bool presenting:opened || windowPresented
  onWindowPresentedChanged:if(!windowPresented)root.finishDesktopReturn()

@@ -46,7 +46,7 @@ Item{
   RowLayout{Layout.fillWidth:true;spacing:8;visible:root.items.length>1
    Text{Layout.fillWidth:true;text:root.appName;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary}
    NotifControl{id:showLess;objectName:'notification-show-less';text:I18n.tr('Show less');font.pixelSize:11;implicitWidth:showLessLabel.advanceWidth+20;Accessible.name:text;onClicked:root.expanded=false;TextMetrics{id:showLessLabel;font:showLess.font;text:showLess.text}}
-   NotifControl{objectName:'notification-group-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;ToolTip.visible:hovered;ToolTip.text:I18n.tr('Clear All');onClicked:root.dismissAnimated()}
+   NotifControl{objectName:'notification-group-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.dismissAnimated()}
   }
   Repeater{model:ScriptModel{values:root.expanded ? root.items:[];objectProp:"id"}
    delegate:Item{

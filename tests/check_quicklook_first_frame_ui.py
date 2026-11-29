@@ -20,6 +20,7 @@ import qs.services
 import qs.quicklook
 import 'tahoedock'
 ShellRoot{
+ FloatingWindow{visible:true;title:'Quick Look ordering fixture';color:'#722020';implicitWidth:1800;implicitHeight:1000}
  property var exitFrames:[]
  property var visibilityEvents:[]
  Connections{target:preview;function onVisibleChanged(){visibilityEvents=visibilityEvents.concat([{visible:preview.visible,progress:preview.motionProgress}])}}
@@ -47,7 +48,11 @@ ShellRoot{
     active=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));state=json.loads(call('state'))
     if active.get('title','').startswith(('Lickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
     assert time.monotonic()<deadline,(active,state);time.sleep(.1)
+   layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));levels=[(level,layer['namespace']) for monitor in layers.values() for level,group in monitor['levels'].items() for layer in group];assert ('2','lickintosh:dock-stack') in levels ,levels
    assert state['readyToPresent'] and state['emptyFrames']==0,state
+   if fixture==pic:
+    before=active;subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.window.move({x=75,y=35,relative=true}));hl.dispatch(hl.dsp.window.resize({x=60,y=40,relative=true}))'],env=env,check=True,capture_output=True);time.sleep(.2)
+    moved=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));assert moved['at']!=before['at'] and moved['size']!=before['size'],(before,moved)
    results.append({'focusAndMediaConfirmedMs':(time.monotonic()-start)*1000,'state':state})
    subprocess.run(['grim','-l','1',str(out/'stack-and-preview.png')],env=env,check=True)
    call('resetMotion');call('close');during=json.loads(call('state'));assert during['visible'] and during['previewing'] and during['kind']==expected and during['events']==[],during;time.sleep(.4);state=json.loads(call('state'));assert state['stack'] and not state['opened'] and not state['visible'] and not state['presenting'],state
@@ -58,7 +63,7 @@ ShellRoot{
    if fixture==pic:
     call('preview',str(pic));time.sleep(.3);call('close');time.sleep(.06);call('preview',str(pic));time.sleep(.3);reopened=json.loads(call('state'));assert reopened['visible'] and reopened['progress']>.99,reopened;call('close');time.sleep(.4)
   call('reduced','true');call('preview',str(pic));time.sleep(.3);call('close');assert not json.loads(call('state'))['visible'],'Reduced motion did not close immediately'
-  call('reduced','false');call('desktop',str(pic));time.sleep(.4);call('close');desktopExit=json.loads(call('state'));assert desktopExit['visible'] and not desktopExit['desktopReturn'],desktopExit;time.sleep(.5)
+  call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='lickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert desktopExit['visible'] and not desktopExit['desktopReturn'],desktopExit;time.sleep(.5)
   (out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
  finally:
   os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10);log.close()

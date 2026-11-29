@@ -183,7 +183,7 @@ Scope {
                                     }
 
                                     Rectangle {
-                                        width: clearPointer.containsMouse ? clearLabel.implicitWidth+16:20
+                                        width:20
                                         height: 20
                                         radius: 10
                                         color:  Qt.rgba(1, 1, 1, 0.18)
@@ -192,8 +192,8 @@ Scope {
                                         Text {
                                             anchors.centerIn: parent
                                             id:clearLabel
-                                            text: clearPointer.containsMouse ? I18n.tr("Clear All"):"×"
-                                            font.pixelSize: clearPointer.containsMouse ? 11:15
+                                            text:"×"
+                                            font.pixelSize:15
                                             font.family: "SF Pro Text"
                                             color: Theme.ink(parent, false)
                                             renderType: Text.NativeRendering

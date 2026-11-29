@@ -6,12 +6,14 @@ import Quickshell
 import qs.services
 import qs.components
 import Quickshell.Io
+import qs.components.glass
 FloatingWindow {
  id:window
  visible:window.contentPresented
  title:'Lickintosh Quick Look — '+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:880;implicitHeight:650;minimumSize:Qt.size(460,320)
+ GlassBackdrop{id:previewBackdrop;element:'quicklook';gateEnabled:false;excludedPid:QuickLookState.ownerPid;function computePosition(){return Qt.point(QuickLookState.geometry.x || 0,QuickLookState.geometry.y || 0)}}
  // Decode inside the existing preview before mapping its native window.
  // There is no fixed delay: a cached image can present immediately.
  readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
@@ -33,6 +35,7 @@ FloatingWindow {
  property bool presented: false
  readonly property var info:QuickLookState.opened ? QuickLookState.data : retainedInfo
  property real motionProgress:0
+ onMotionProgressChanged:QuickLookState.presentationProgress=motionProgress
  readonly property int enterDuration:ShellMotion.duration(260)
  readonly property int exitDuration:ShellMotion.duration(230)
  function finishPresentation(){
@@ -80,7 +83,7 @@ FloatingWindow {
   id:keys;anchors.fill:parent;focus:true
   enabled:QuickLookState.opened
   opacity:window.motionProgress
-  scale:.97+.03*window.motionProgress
+  scale:SettingsPreferences.accessibility.reduceMotion ? 1:.82+.18*window.motionProgress
   transformOrigin:Item.Center
   Keys.onPressed:event=>{
    if(event.key===Qt.Key_Escape){window.closePreview();event.accepted=true}
@@ -92,7 +95,8 @@ FloatingWindow {
   }
   Rectangle{
    id:surface;anchors.fill:parent;anchors.margins:1;radius:20
-   color:window.glassReady && !Theme.plainSurfaces ? (Theme.isLight ? '#70ffffff' : '#58202027') : (Theme.isLight ? '#fafafa' : '#22232b')
+   color:Theme.plainSurfaces ? (Theme.isLight ? '#fafafa':'#22232b'):'transparent'
+   BoxGlass{anchors.fill:parent;radius:20;color:Theme.isLight ? '#30ffffff':'#20202027';z:-1}
    opacity:window.imageDragging ? .4 : 1
    Rectangle{anchors.fill:parent;anchors.margins:1;radius:19;color:Theme.isLight ? '#10ffffff':'#35000000'}
    Item{
@@ -157,7 +161,7 @@ anchors.margins:12;spacing:10
  Component{id:imagePreview
   Flickable{id:imageScroll;readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
    Item{id:image;width:imageScroll.width*window.zoom;height:imageScroll.height*window.zoom;rotation:window.angle
-    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil(imageScroll.width*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil(imageScroll.height*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false}
     Item{width:1;height:1
      Drag.dragType:Drag.Automatic;Drag.active:imageDrag.active;Drag.mimeData:({'text/uri-list':window.info.url+'\r\n','text/plain':window.info.path});Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction;Drag.imageSource:window.info.preview || '';Drag.imageSourceSize:Qt.size(96,96)

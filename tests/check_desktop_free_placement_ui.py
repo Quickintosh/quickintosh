@@ -1,0 +1,37 @@
+"""Private full-QML desktop placement checks, without the user's file model."""
+from pathlib import Path
+import os,tempfile,subprocess,time,json,signal
+assert os.environ['XDG_RUNTIME_DIR'].startswith('/tmp/')
+assert os.environ['DBUS_SESSION_BUS_ADDRESS']=='unix:path=/nonexistent'
+source=Path(os.environ['QI_QUICKLOOK_SOURCE']);out=Path(os.environ['QI_QUICKLOOK_OUTPUT']);out.mkdir(exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='qi-desktop-free-') as tmp:
+ root=Path(tmp)
+ for p in source.iterdir():
+  if p.name not in ('shell.qml','ui'):(root/p.name).symlink_to(p,target_is_directory=p.is_dir())
+ (root/'ui').mkdir()
+ for p in (source/'ui').iterdir():(root/'ui'/p.name).symlink_to(p,target_is_directory=p.is_dir())
+ directory=root/'ui/desktop';directory.unlink();directory.mkdir()
+ for p in (source/'ui/desktop').iterdir():(directory/p.name).symlink_to(p,target_is_directory=p.is_dir())
+ p=directory/'DesktopLayer.qml';s=p.read_text().replace('id: root','id: root;property var reviewStage:stage',1).replace('id: stage','id: stage;objectName:"desktop-stage"',1);p.unlink();p.write_text(s)
+ desk=root/'Desktop';desk.mkdir();(desk/'Example.txt').write_text('example');(desk/'Second.txt').write_text('second')
+ (root/'shell.qml').write_text('''import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+import qs.ui.desktop
+ShellRoot{
+ id:app
+ DesktopLayer{id:desktop}
+ function find(item){if(!item)return null;if(item.objectName==='desktop-stage')return item;for(const c of item.children || []){const result=find(c);if(result)return result}return null}
+ function stage(){return desktop.reviewStage}
+ IpcHandler{target:'qa'
+ function check():string{const stage=app.stage();if(!stage)return 'no-stage';stage.iconCells=({'Example.txt':{col:0,row:0},'Second.txt':{col:1,row:1}});WidgetState.snapDesktopIcons=false;const drop=stage.computeDrop('Example.txt',stage.width-179.5,201.25);const cell=drop['Example.txt'];if(Number.isInteger(cell.col)&&Number.isInteger(cell.row))throw new Error('Free placement snapped');stage.commitCells(drop);const saved=WidgetState.iconPositions.find(p=>p.name==='Example.txt');if(saved.col!==cell.col || saved.row!==cell.row)throw new Error('Position not persisted');WidgetState.snapDesktopIcons=true;const snapped=stage.computeDrop('Example.txt',200.25,180.75)['Example.txt'];if(!Number.isInteger(snapped.col)||!Number.isInteger(snapped.row))throw new Error('Grid mode did not snap');const menu=DesktopFiles.desktopMenu();if(!menu.some(item=>item.action==='desktop-snap'))throw new Error('Missing grid setting');return JSON.stringify({free:cell,grid:snapped,width:stage.width,height:stage.height})}
+ }
+}''')
+ env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache');qs=env['QI_TEST_QS']
+ with (out/'desktop.log').open('w') as log:
+  p=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
+  try:
+   time.sleep(8);result=subprocess.check_output([qs,'-p',tmp,'ipc','call','qa','check'],env=env,text=True,timeout=10);data=json.loads(result);(out/'placement.json').write_text(json.dumps(data,indent=2));subprocess.run(['grim',str(out/'desktop.png')],env=env,check=True);print('DESKTOP_FREE_AND_GRID_OK',flush=True)
+  finally:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=10)
+ text=(out/'desktop.log').read_text();assert not any(s in text for s in ['TypeError','ReferenceError','Binding loop','Failed to load configuration']),text[-4000:]
