@@ -175,7 +175,7 @@ def lickintosh_process_stamp(pid: int) -> str:
     """Validate an exact shell process, including protection against PID reuse."""
     process = Path('/proc') / str(int(pid))
     command = (process / 'cmdline').read_bytes().split(b'\0')
-    if not any(b'-lickintosh-source-' in arg for arg in command) or any(arg.endswith(b'/settings.qml') for arg in command):
+    if not any(arg.endswith(b'/shell.qml') and (b'lickintosh' in arg or b'quickintosh' in arg) for arg in command):
         raise ValueError('not the Lickintosh shell')
     fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
     if fields[0] in {'Z', 'X'}:
@@ -265,6 +265,11 @@ def terminate_pids(pids: list[int]) -> None:
 
 
 def stop_shell(name: str, *, leaving: bool = True) -> None:
+    # An intentional toggle must stop recovery, rather than racing its restart.
+    if name == "lickintosh" and managed_quickintosh():
+        if leaving and is_running(name):
+            run([name, "ipc", "call", "rice", "prepareStop"], capture=True, timeout=2)
+        run(["systemctl", "--user", "stop", "quickintosh-session.service"], check=True, timeout=20)
     if name == "caelestia" and is_running(name):
         run(["caelestia", "shell", "-k"], capture=True)
         deadline = time.monotonic() + 7

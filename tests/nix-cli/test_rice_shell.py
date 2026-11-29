@@ -60,7 +60,7 @@ class SettingsRiceRestorationTests(unittest.TestCase):
             stop.assert_called_once_with([123])
 
     def test_settings_restored_before_desktop_profile_on_leave(self):
-        with mock.patch.object(rice_shell, "is_running", return_value=False), mock.patch.object(rice_shell, "shell_pids", return_value=[]), mock.patch.object(rice_shell, "processes", return_value=[]), mock.patch.object(rice_shell, "run") as run:
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell, "is_running", return_value=False), mock.patch.object(rice_shell, "shell_pids", return_value=[]), mock.patch.object(rice_shell, "processes", return_value=[]), mock.patch.object(rice_shell, "run") as run:
             rice_shell.stop_shell("lickintosh")
             self.assertEqual([call.args[0] for call in run.call_args_list], [["lickintosh", "settings-restore"], ["lickintosh-desktop-profile", "leave"]])
 
@@ -167,6 +167,16 @@ class EqshIntegrationTests(unittest.TestCase):
                 self.assertNotIn("notch-active", rice_shell.supported_actions(shell))
 
 class RiceShellProcessCacheTests(unittest.TestCase):
+    def test_calculator_and_settings_never_validate_as_cached_shell(self):
+        for name in ('calculator.qml','settings.qml'):
+            with self.subTest(name=name), mock.patch.object(Path,'read_bytes',return_value=b'qs\0-p\0/nix/store/abc-lickintosh-source-1/'+name.encode()+b'\0'):
+                with self.assertRaises(ValueError):rice_shell.lickintosh_process_stamp(123)
+
+    def test_intentional_stop_disables_service_recovery_first(self):
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=True), mock.patch.object(rice_shell,'is_running',return_value=False), mock.patch.object(rice_shell,'shell_pids',return_value=[]), mock.patch.object(rice_shell,'run') as run:
+            rice_shell.stop_shell('lickintosh',leaving=False)
+            run.assert_called_once_with(['systemctl','--user','stop','quickintosh-session.service'],check=True,timeout=20)
+
     def test_live_process_avoids_relaunching_registry_for_each_shortcut(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(rice_shell, 'STATE_DIR', Path(folder)), \
@@ -222,12 +232,12 @@ class ReloadLifecycleTests(unittest.TestCase):
             stop.assert_called_once_with('lickintosh',leaving=False);start.assert_called_once_with('lickintosh');all_.assert_not_called()
 
     def test_restarting_does_not_close_standalone_settings_or_leave_profile(self):
-        with mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell,'terminate_pids') as terminate:
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell,'terminate_pids') as terminate:
             rice_shell.stop_shell('lickintosh',leaving=False)
             run.assert_not_called();terminate.assert_not_called()
 
     def test_cold_restart_does_not_disable_game_mode_or_wait_for_profile_restore(self):
-        with mock.patch.object(rice_shell,'is_running',side_effect=[True,False,False]),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell.time,'sleep') as sleep:
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell,'is_running',side_effect=[True,False,False]),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell.time,'sleep') as sleep:
             rice_shell.stop_shell('lickintosh',leaving=False)
             run.assert_called_once_with(['lickintosh','kill'],capture=True,timeout=3)
             sleep.assert_not_called()
