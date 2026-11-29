@@ -204,3 +204,6 @@ s=s.replace('    function receivedTime(notification){','''    property int nextP
     function receivedTime(notification){''',1)
 s=s.replace('_popupModel.insert(0,{ notifObj: notification })','_popupModel.insert(0,{ notifObj: notification,popupToken:++root.nextPopupToken })',1)
 write(p,s)
+# Notification replacements and rendering must not append the same event twice.
+import runpy
+runpy.run_path(str(here/'message_integrate.py'))['update'](r,here)
