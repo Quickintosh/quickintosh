@@ -938,3 +938,6 @@ if shellActions["switcher-next"] then
     local materialFile = io.open(materialPath, "r")
     if materialFile then materialFile:close();dofile(materialPath) end
 end
+
+-- A regular movable About window, never a full-screen input layer.
+hl.window_rule({name="quickintosh-about",match={title="^About Quickintosh$"},float=true,center=true,focus_on_activate=true,opacity="1.0 1.0"})

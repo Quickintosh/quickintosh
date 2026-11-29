@@ -5,6 +5,7 @@ Rectangle {
  id:root
  property url logo:''
  property var facts:[]
+ signal moveRequested()
  signal closeRequested()
  signal moreRequested()
  implicitWidth:340
@@ -27,27 +28,43 @@ Rectangle {
    }
   }
  }
- ColumnLayout {
-  anchors{fill:parent;leftMargin:24;rightMargin:24;topMargin:42;bottomMargin:22}
-  spacing:10
-  Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:104;Layout.preferredHeight:104;source:root.logo;sourceSize:Qt.size(208,208);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
-  Text{Layout.alignment:Qt.AlignHCenter;text:'Quickintosh';color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold}
-  Item{Layout.preferredHeight:5}
+ MouseArea {anchors.fill:parent;onPressed:root.moveRequested();z:-1}
+ Image {
+  x:(parent.width-width)/2;y:48;width:96;height:96
+  source:root.logo;sourceSize:Qt.size(192,192);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true
+ }
+ Text {
+  x:24;y:158;width:parent.width-48;height:30
+  text:'Quickintosh';horizontalAlignment:Text.AlignHCenter
+  color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold
+ }
+ Column {
+  id:factColumn;x:24;y:212;width:parent.width-48;spacing:8
   Repeater {
    model:root.facts
-   RowLayout{
+   Item {
+    id:factRow
     required property var modelData
-    Layout.fillWidth:true;spacing:10
-    Text{Layout.preferredWidth:77;text:modelData.label;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;horizontalAlignment:Text.AlignRight}
-    Text{Layout.fillWidth:true;text:modelData.value || '—';color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:11;wrapMode:Text.Wrap;maximumLineCount:2;elide:Text.ElideRight}
+    width:factColumn.width;height:Math.max(label.implicitHeight,value.implicitHeight)
+    Text {
+     id:label;objectName:'about-fact-label';x:0;y:0;width:77
+     text:factRow.modelData.label;color:Theme.textSecondary
+     font.family:'SF Pro Text';font.pixelSize:11
+     horizontalAlignment:Text.AlignRight
+    }
+    Text {
+     id:value;objectName:'about-fact-value';x:87;y:0;width:parent.width-x
+     text:factRow.modelData.value || '—';color:Theme.textPrimary
+     font.family:'SF Pro Text';font.pixelSize:11;wrapMode:Text.WordWrap
+    }
    }
   }
-  Item{Layout.fillHeight:true}
-  Rectangle{
-   Layout.alignment:Qt.AlignHCenter;implicitWidth:120;implicitHeight:28;radius:7
-   color:more.containsMouse ? Theme.isLight ? '#ffffff':'#626266':Theme.isLight ? '#f6f6f6':'#505054'
-   Text{anchors.centerIn:parent;text:qsTr('More Info…');color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:12}
-   MouseArea{id:more;anchors.fill:parent;hoverEnabled:true;onClicked:root.moreRequested()}
-  }
+ }
+ Rectangle {
+  objectName:'about-more';x:(parent.width-width)/2;y:parent.height-height-22
+  width:120;height:28;radius:7
+  color:more.containsMouse ? Theme.isLight ? '#ffffff':'#626266':Theme.isLight ? '#f6f6f6':'#505054'
+  Text{anchors.centerIn:parent;text:qsTr('More Info…');color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:12}
+  MouseArea{id:more;anchors.fill:parent;hoverEnabled:true;onClicked:root.moreRequested()}
  }
 }
