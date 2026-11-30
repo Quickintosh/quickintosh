@@ -33,7 +33,8 @@ Item{
  Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
   anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:10;spacing:14
-  Image{visible:root.iconIndex>=0;Layout.preferredWidth:18;Layout.preferredHeight:18;source:root.iconIndex===0 ? Quickshell.shellDir+'/assets/icons/settings-png/stageWidget.png':Quickshell.shellDir+'/assets/settings-polish/navigation.png';sourceSize:root.iconIndex===0 ? Qt.size(128,128):Qt.size(0,0);sourceClipRect:root.iconIndex===0 ? Qt.rect(37,38,54,54):Qt.rect(root.iconIndex*543+60,160,420,420);fillMode:Image.PreserveAspectFit;smooth:true}
+  Image{visible:root.iconIndex>=0;Layout.preferredWidth:22;Layout.preferredHeight:22;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(root.iconIndex===0 ? (Theme.isLight ? 'light-stageWidget.png':'stageWidget.png'):root.iconIndex===1 ? 'widgets.png':root.iconIndex===2 ? 'auto-lock.png':'backups.png');sourceSize:Qt.size(128,128);sourceClipRect:root.iconIndex===0 ? Qt.rect(38,35,56,54):Qt.rect(0,0,128,128);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
+
   ColumnLayout{
    id:labels;Layout.fillWidth:true;spacing:4
    Text{Layout.fillWidth:true;text:root.label;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;wrapMode:Text.WordWrap}

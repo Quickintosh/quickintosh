@@ -243,3 +243,10 @@ for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/TopBarPage.
  s=s.replace('font.pixelSize:12;font.weight:Font.DemiBold','font.pixelSize:13;font.weight:Font.Normal')
  s=s.replace('color: Theme.textSecondary','color: Theme.textPrimary')
  p.write_text(s)
+
+# Navigation actions occupy a complete row, including legacy untranslated variants.
+for p in (r/'ui/settings/pages').glob('*.qml'):
+ s=p.read_text()
+ s=re.sub(r'TahoeButton\{text:(?:I18n.tr\()?([\"\'])Weather Settings…\1\)?;onClicked:SettingsLauncher.open\(([\"\'])weather\2\)\}', 'SettingsRow{label:I18n.tr("Weather settings");kind:"navigate";onActivated:SettingsLauncher.open("weather")}',s)
+ s=s.replace('label:I18n.tr("Weather settings");description:I18n.tr("Customize your weather preferences.");kind:"button";buttonText:I18n.tr("Configure…")','label:I18n.tr("Weather settings");kind:"navigate"')
+ p.write_text(s)
