@@ -91,3 +91,12 @@ def refine_header_history(s):
 HEADER_NAV="       Item {\n        objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32\n        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.12}\n        Row{anchors.fill:parent\n         TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}\n         TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}\n        }\n       }\n"
 edit('settings.qml',refine_header_history)
 write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
+
+# Final-source assertions: do not let subsequent adapters restore legacy actions.
+p=root/'ui/settings/pages/RosaPage.qml'
+s=p.read_text()
+s=re.sub(r'TahoeButton\{text:I18n.tr\("Weather Settings…"\);onClicked:root.navigate\(\x27weather\x27\)\}', 'SettingsRow{objectName:"weather-settings-navigation";label:I18n.tr("Weather settings");kind:"navigate";onActivated:root.navigate("weather")}',s)
+s=s.replace('SettingsRow{label:I18n.tr("Customize shelf");', 'SettingsRow{objectName:"customize-shelf-navigation";iconIndex:-1;label:I18n.tr("Customize shelf");')
+assert 'TahoeButton{text:I18n.tr("Weather Settings…")' not in s
+assert 'iconIndex:1;label:I18n.tr("Customize shelf")' not in s
+write(p,s)
