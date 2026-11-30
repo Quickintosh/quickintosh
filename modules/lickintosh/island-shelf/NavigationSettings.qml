@@ -8,7 +8,7 @@ ColumnLayout{
  property bool settingsPage:false
  readonly property color ink:settingsPage ? Theme.textPrimary:ShelfStyle.primary
  Text{text:qsTr('Navigation');font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold;color:root.ink}
- Rectangle{Layout.fillWidth:true;implicitHeight:options.implicitHeight+8;radius:12;color:root.settingsPage ? Theme.card:'#0dffffff';border.width:1;border.color:'#20ffffff'
+ Rectangle{Layout.fillWidth:true;implicitHeight:options.implicitHeight+8;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):'#0dffffff';border.width:root.settingsPage ? 0:1;border.color:'#20ffffff'
   ColumnLayout{id:options;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:4;spacing:0
    Repeater{model:[{key:'navigationShown',label:qsTr('Show navigation'),value:ShelfNavigation.shown},{key:'navigationWidgets',label:qsTr('Show widgets page'),value:ShelfNavigation.widgetsShown},{key:'navigationTrayOnlyWithFiles',label:qsTr('Show Tray only when it contains files'),value:ShelfNavigation.trayOnlyWithFiles},{key:'navigationGestures',label:qsTr('Swipe between pages'),value:ShelfNavigation.gestures}]
     RowLayout{required property var modelData;Layout.fillWidth:true;Layout.preferredHeight:42
@@ -22,7 +22,7 @@ ColumnLayout{
   }
  }
  Text{text:qsTr('Favorites');font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold;color:root.ink}
- Rectangle{Layout.fillWidth:true;implicitHeight:slots.implicitHeight+16;radius:12;color:root.settingsPage ? Theme.card:'#0dffffff';border.width:1;border.color:'#20ffffff'
+ Rectangle{Layout.fillWidth:true;implicitHeight:slots.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):'#0dffffff';border.width:root.settingsPage ? 0:1;border.color:'#20ffffff'
   ColumnLayout{id:slots;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:8
    Repeater{model:4
     RowLayout{required property int index;Layout.fillWidth:true

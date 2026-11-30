@@ -96,7 +96,7 @@ ColumnLayout {
    }
   }
  }
- Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
+ Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.bottomMargin:-15;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
  Card{
   RowLayout{
    Layout.fillWidth:true;spacing:8
