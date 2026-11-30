@@ -25,8 +25,6 @@ def environment(bundle):
     env['XDG_SESSION_DESKTOP']='quickintosh'
     env['XDG_SESSION_TYPE']='wayland'
     env['QT_QPA_PLATFORM']='wayland'
-    for current,legacy,key in [('quickintosh-lock','lickintosh-lock','QUICKINTOSH_PAM_SERVICE'),('quickintosh-lock-fprint','lickintosh-lock-fprint','QUICKINTOSH_PAM_FPRINT_SERVICE')]:
-        if not (Path('/etc/pam.d')/current).is_file() and (Path('/etc/pam.d')/legacy).is_file():env[key]=legacy
     env['QT_QPA_PLATFORMTHEME']='xdgdesktopportal'
     env['NIXOS_OZONE_WL']='1'
     env['MOZ_ENABLE_WAYLAND']='1'

@@ -15,10 +15,6 @@ from pathlib import Path
 def authenticate(password, service='quickintosh-lock', library='/usr/lib/libpam.so.0', confdir=None):
     if os.getuid() == 0:
         raise RuntimeError('The lock authenticator must run as the desktop user.')
-    # Upgrades retain the same installed authentication policy until host setup
-    # installs its renamed equivalent. Never substitute a different PAM stack.
-    if confdir is None and service == 'quickintosh-lock' and not Path('/etc/pam.d/quickintosh-lock').is_file() and Path('/etc/pam.d/lickintosh-lock').is_file():
-        service = 'lickintosh-lock'
     if confdir is None and not (Path('/etc/pam.d') / service).is_file():
         raise RuntimeError('The Quickintosh host PAM policy is missing.')
     username = pwd.getpwuid(os.getuid()).pw_name
