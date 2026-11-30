@@ -8,6 +8,7 @@ import qs.settingsapp
 import qs.ui.settings.widgets
 ColumnLayout {
  id:root
+ property bool showReset:true
  Layout.fillWidth:true;spacing:20
  component FpsSetting:ColumnLayout{
   id:row
@@ -21,6 +22,7 @@ ColumnLayout {
   SettingsRow{visible:row.custom || row.presets.indexOf(row.limit)<0;label:'Custom FPS';kind:'field';value:String(row.limit);onEdited:text=>{const n=Number(text);if(Number.isFinite(n) && n>=0 && n<=1000)row.committed(Math.round(n))}}
  }
  ShelfButton {
+  visible:root.showReset
   Layout.alignment: Qt.AlignRight
   text: '↶  Restore defaults'
   Accessible.name: 'Restore rendering and motion defaults'

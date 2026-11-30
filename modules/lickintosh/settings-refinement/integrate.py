@@ -148,6 +148,12 @@ for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/Legac
  block=s[start:end]
  s=s[:start]+s[end:]
  # The immediately preceding closing brace belongs to the last ContentSection.
- close=s.rfind('}',0,start)
+ section=s.index('ContentSection {',s.index('title: I18n.tr("Réglages du flou")')-30) if False else s.rfind('ContentSection {',0,s.index('title: I18n.tr("Réglages du flou")'))
+ close=section+len('ContentSection {');depth=1
+ while depth:
+  if s[close]=='{':depth+=1
+  elif s[close]=='}':depth-=1
+  close+=1
+ close-=1
  s=s[:close]+block+'\n    '+s[close:]
  write(p,s)

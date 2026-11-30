@@ -1,3 +1,4 @@
+import "../../../island-shelf"
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -166,8 +167,9 @@ ColumnLayout {
   SettingsCard{title:I18n.tr('Icons & Widgets')
    SettingsRow{label:'Transparent widgets';kind:'switch';checked:WidgetState.widgetStyle==='transparent';onToggled:value=>WidgetState.widgetStyle=value ? 'transparent':'auto'}
    SettingsRow{label:'Layer material intensity';kind:'slider';number:root.options.iconTreatmentStrength;minimum:0;maximum:1;step:.05;value:Math.round(root.options.iconTreatmentStrength*100)+'%';separator:false;onCommitted:value=>root.options.iconTreatmentStrength=value}
+   ShelfButton{objectName:'reset-icons-widgets';Layout.alignment:Qt.AlignRight;text:I18n.tr('Restore Defaults');onClicked:{RenderingState.applyPreset('native');RenderingState.set('renderer','auto');RenderingState.set('measureFrames',false)}}
   }
-  RenderingSettings{}
+  RenderingSettings{showReset:false}
   CornerSettings{}
   SettingsCard{title:I18n.tr('Interface')
    SettingsRow{label:'Sidebar size';kind:'choice';choices:['Small','Medium','Large'];selection:['small','medium','large'].indexOf(root.options.sidebarSize);onPicked:index=>root.options.sidebarSize=['small','medium','large'][index]}
