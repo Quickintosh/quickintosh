@@ -42,6 +42,7 @@ ShellRoot {
       Image{anchors.centerIn:parent;width:26;height:26;source:'display.svg';sourceSize:Qt.size(78,78)}
      }
      ColumnLayout{spacing:4;Layout.fillWidth:true
+      DragHandler{target:null;onActiveChanged:if(active)win.startSystemMove()}
       Text{Layout.fillWidth:true;text:root.tr('Choose what to share','Escolha o que compartilhar');font.family:'SF Pro Display';font.pixelSize:22;font.weight:Font.DemiBold;color:'white';elide:Text.ElideRight}
       Text{Layout.fillWidth:true;text:root.tr('Only the selected source will be shared.','Somente a fonte selecionada será compartilhada.');font.family:'SF Pro Text';font.pixelSize:13;color:'#bfffffff';elide:Text.ElideRight}
      }

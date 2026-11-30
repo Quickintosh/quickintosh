@@ -34,7 +34,7 @@ FloatingWindow {
  onVisibleChanged:{if(visible){operation=ShelfState.transformOperation;placementAttempts=0;sizeSoon.restart();ShelfState.send({action:'presets'})}else sizeSoon.stop()}
  Timer{id:sizeSoon;interval:100;repeat:true;onTriggered:{if(!root.visible || ++root.placementAttempts>20){stop();return}if(!placement.running)placement.running=true}}
  Process{id:placement;command:['hyprctl','eval','for _,w in ipairs(hl.get_windows()) do if w.title=="Quickintosh Transform" then if not w.floating then hl.dispatch(hl.dsp.window.float({action="enable",window="address:"..w.address})) end;local m=w.monitor;if m then local width=math.min(414,math.floor(m.width/m.scale)-24);local height=math.min(680,math.floor(m.height/m.scale)-48);hl.dispatch(hl.dsp.window.resize({x=width,y=height,window="address:"..w.address}));hl.dispatch(hl.dsp.window.move({x=m.x+math.floor(m.width/m.scale)-width-8,y=m.y+math.floor(m.height/m.scale)-height-8,window="address:"..w.address})) end;print("qi-transform-placed") end end'];stdout:SplitParser{onRead:data=>{if(data.includes('qi-transform-placed'))sizeSoon.stop()}}}
- ShelfRoundedSurface{anchors.fill:parent;radius:28;color:'transparent';border.width:1;border.color:ShelfStyle.outline
+ ShelfRoundedSurface{anchors.fill:parent;radius:28;color:'transparent'
   ShelfPanelMaterial{anchors.fill:parent;cornerRadius:28}
   Flickable{id:scroll;anchors.fill:parent;anchors.margins:18;anchors.bottomMargin:72;contentHeight:formContent.implicitHeight;clip:true;boundsBehavior:Flickable.StopAtBounds
    ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
@@ -42,6 +42,8 @@ FloatingWindow {
    RowLayout{Layout.fillWidth:true
     ShelfIcon{size:24;icon:'notch/copy.svg'}
     ColumnLayout{Layout.fillWidth:true;spacing:2
+     // Native move uses the pointer grab; controls below remain interactive.
+     DragHandler{target:null;onActiveChanged:if(active){sizeSoon.stop();root.startSystemMove()}}
      Text{text:qsTr('Transform');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:17;font.weight:Font.DemiBold}
      Text{Layout.fillWidth:true;text:root.entries.length===1 ? root.entries[0].name:qsTr('%1 files').arg(root.entries.length);elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
     }

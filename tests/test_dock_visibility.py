@@ -70,4 +70,22 @@ Scope {
 }''')
             self.assertIn('DOCK_OCCLUSION_GEOMETRY_WORKSPACE_SCALE_OK',output)
 
+
+    def test_handoff_does_not_reveal_dock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ['DockOcclusion.qml','DockOcclusion.js']:
+                shutil.copyfile(ROOT/'modules/lickintosh/dock'/name,Path(directory)/name)
+            output=qml.Interface.run_qml(self,directory,'''import QtQuick
+      import Quickshell
+      Scope {
+       DockOcclusion{id:p;monitorName:'test';monitors:[{id:0,name:'test',activeWorkspace:{id:1},specialWorkspace:{id:-2}}];dockRect:Qt.rect(0,900,1000,100);clients:[{monitor:0,workspace:{id:-2},at:[0,0],size:[1000,1000]}]}
+       Timer{interval:30;running:true;onTriggered:{if(!p.settledBlocked){Qt.exit(41);return}p.monitors=[{id:0,name:'test',activeWorkspace:{id:1},specialWorkspace:{id:0}}]}}
+       Timer{interval:210;running:true;onTriggered:{if(!p.settledBlocked){Qt.exit(42);return}p.monitors=[{id:0,name:'test',activeWorkspace:{id:1},specialWorkspace:{id:-3}}];p.clients=[{monitor:0,workspace:{id:-3},at:[0,0],size:[1000,1000]}]}}
+       Timer{interval:650;running:true;onTriggered:{if(!p.settledBlocked){Qt.exit(43);return}p.clients=[]}}
+       Timer{interval:900;running:true;onTriggered:if(!p.settledBlocked)Qt.exit(44)}
+       Timer{interval:1220;running:true;onTriggered:{if(p.settledBlocked){Qt.exit(45);return}console.log('HANDOFF_STABLE_AND_CLEARANCE_RECOVERS');Qt.quit()}}
+      }''')
+            self.assertIn('HANDOFF_STABLE_AND_CLEARANCE_RECOVERS',output)
+
+
 if __name__=='__main__':unittest.main()

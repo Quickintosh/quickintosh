@@ -486,6 +486,9 @@ hl.window_rule({
 
 -- Preview pixels stay opaque; HyprGlass draws behind the translucent chrome.
 if shellActions["switcher-next"] then
+    -- Transform renders its own rounded glass material; a second native pane
+    -- would leave a mismatched outline around its transparent client corners.
+    hl.window_rule({name="quickintosh-transform",match={title="^Quickintosh Transform$"},float=true,rounding=28,border_size=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})
     hl.window_rule({name="quickintosh-floating-tray",match={title="^Quickintosh File Tray$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})

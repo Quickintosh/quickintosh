@@ -81,14 +81,14 @@ Scope {
   function state():string {
    const r=windowWatcher.item?.dockRect
    return JSON.stringify({automatic:options.hoverToReveal,visible:dock.shown,
-    obstructed:!!windowWatcher.item?.blocked,monitor:dock.screen?.name,
+    obstructed:!!windowWatcher.item?.settledBlocked,monitor:dock.screen?.name,
     applications:controller.groupedClients.map(g=>({id:g.key,name:g.displayName,windows:g.instances.length})),
     rectangle:r ? [r.x,r.y,r.width,r.height]:null,
     scale:windowWatcher.item?.shellScale || 1})
   }
  }
  property bool revealed:false
- Timer{id:revealRecovery;interval:600;repeat:true;running:root.options.hoverToReveal && root.revealed && !!windowWatcher.item?.blocked && !root.stackOpen && !root.stackPending && !root.controller.menuVisible && !root.dockDragging && !DockDrag.desktopDragging && !DockDrag.stackDragging;onTriggered:if(!cursorRecovery.running)cursorRecovery.running=true}
+ Timer{id:revealRecovery;interval:600;repeat:true;running:root.options.hoverToReveal && root.revealed && !!windowWatcher.item?.settledBlocked && !root.stackOpen && !root.stackPending && !root.controller.menuVisible && !root.dockDragging && !DockDrag.desktopDragging && !DockDrag.stackDragging;onTriggered:if(!cursorRecovery.running)cursorRecovery.running=true}
  Process{id:cursorRecovery;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text),r=windowWatcher.item?.dockRect,m=GlassTracker.monitorSnapshots.find(m=>m.name===dock.screen?.name),scale=Number(Quickshell.env('QT_SCALE_FACTOR') || 1);if(!r || !m)return;const x=m.x+r.x*scale,y=m.y+r.y*scale;if(p.x<x-8 || p.x>x+r.width*scale+8 || p.y<y-8 || p.y>y+r.height*scale+8){root.lensHovered=false;root.controller.hoverActive=false;root.hoveredIndex=-1;root.hoverLabel='';root.revealed=false}}catch(_){}}}}
 
  property int hoveredIndex:-1
@@ -237,7 +237,7 @@ Scope {
   exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
   color:'transparent'
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-  readonly property bool shown:DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.blocked)
+  readonly property bool shown:DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate

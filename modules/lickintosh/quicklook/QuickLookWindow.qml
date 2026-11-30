@@ -173,6 +173,23 @@ anchors.margins:12;spacing:10
  }
  Component{id:imagePreview
   Flickable{id:imageScroll;readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
+   WheelHandler{
+    acceptedModifiers:Qt.ControlModifier
+    target:null
+    onWheel:event=>{
+     const delta=event.angleDelta.y || event.pixelDelta.y
+     if(!delta)return
+     const oldZoom=window.zoom
+     const nextZoom=Math.max(.25,Math.min(5,oldZoom*Math.pow(1.15,delta/120)))
+     const point=Qt.point(event.x,event.y)
+     const x=(imageScroll.contentX+point.x)/oldZoom
+     const y=(imageScroll.contentY+point.y)/oldZoom
+     window.zoom=nextZoom
+     imageScroll.contentX=Math.max(0,Math.min(imageScroll.contentWidth-imageScroll.width,x*nextZoom-point.x))
+     imageScroll.contentY=Math.max(0,Math.min(imageScroll.contentHeight-imageScroll.height,y*nextZoom-point.y))
+     event.accepted=true
+    }
+   }
    Item{id:image;width:imageScroll.width*window.zoom;height:imageScroll.height*window.zoom;rotation:window.angle
     Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false}

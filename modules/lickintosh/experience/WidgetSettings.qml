@@ -21,7 +21,7 @@ Scope {
     MouseArea{anchors.fill:parent}
     ColumnLayout{
      id:column;anchors{left:parent.left;right:parent.right;top:parent.top;margins:20}spacing:14
-     Text{text:'Edit '+(WidgetRegistry.info(root.entry.type)?.title || 'Widget');font.family:'SF Pro Display';font.pixelSize:20;color:Theme.textPrimary;font.weight:Font.DemiBold}
+     Text{Layout.fillWidth:true;DragHandler{target:null;onActiveChanged:if(active)win.startSystemMove()}text:'Edit '+(WidgetRegistry.info(root.entry.type)?.title || 'Widget');font.family:'SF Pro Display';font.pixelSize:20;color:Theme.textPrimary;font.weight:Font.DemiBold}
      RowLayout{Layout.fillWidth:true
       Text{text:'Size';color:Theme.textPrimary;Layout.fillWidth:true}
       ComboBox{model:WidgetRegistry.sizesOf(root.entry.type,root.entry.variant || '');textRole:'';currentIndex:Math.max(0,model.indexOf(root.entry.size));displayText:WidgetRegistry.sizeLabels[currentText] || currentText;onActivated:i=>WidgetState.resizeWidget(WidgetState.editingZone,WidgetState.editingId,model[i])}
