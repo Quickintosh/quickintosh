@@ -354,6 +354,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-icons}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-refinement}/integrate.py $out ${./quickintosh/i18n/pt-BR.txt}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };

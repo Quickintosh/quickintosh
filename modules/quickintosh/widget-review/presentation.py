@@ -1,0 +1,69 @@
+"""Final widget presentation: separate scroll gutters, movable gallery, crisp previews."""
+from pathlib import Path
+import sys
+root=Path(sys.argv[1])
+def read(name):return (root/name).read_text()
+def write(name,value):
+ p=root/name;p.chmod(p.stat().st_mode|0o200);p.write_text(value)
+def replace(text,before,after):
+ assert text.count(before)==1,(before[:90],text.count(before))
+ return text.replace(before,after,1)
+
+p='services/WidgetRegistry.qml';s=read(p)
+s=replace(s,"galleryTypes:types.filter(t=>t.type!=='personalclock')","galleryTypes:types.filter(t=>!['personalclock','microphone','shortcuts'].includes(t.type))")
+write(p,s)
+
+p='ui/topbar/statusarea/notifcenter/NotifCenter.qml';s=read(p)
+s=replace(s,'id:notificationScroll\n                        anchors.fill: parent','id:notificationScroll\n                        anchors.fill: parent\n                        anchors.rightMargin:16')
+s=replace(s,'ScrollBar.vertical:ScrollBar{\n                            policy:', 'ScrollBar.vertical:ScrollBar{\n                            objectName:"notification-widget-scrollbar"\n                            parent:panel;x:panel.width-width;y:0;height:notificationScroll.height\n                            policy:')
+s=replace(s,'readonly property var dims: WidgetState.sizeOf(_wslot.modelData.size)','readonly property var dims: WidgetState.sizeOf(_wslot.modelData)\n                                        readonly property real widgetScale:Math.min(notificationScroll.width/WidgetState.sizeOf("m").w,notificationScroll.width/Math.max(1,_wslot.dims.w))')
+s=s.replace('WidgetState.gap*panel.width/320','WidgetState.gap*notificationScroll.width/WidgetState.sizeOf("m").w').replace('_wslot.dims.w*panel.width/320','_wslot.dims.w*_wslot.widgetScale').replace('_wslot.dims.h*panel.width/320','_wslot.dims.h*_wslot.widgetScale')
+a=s.index('width: _editLabel.implicitWidth + 28');b=s.index('                                    Text {',a)
+segment=s[a:b];segment=replace(segment,'height: 26','height: 28');segment=replace(segment,'radius: 13','radius: 14');segment=replace(segment,'color: Qt.rgba(1, 1, 1, 0.18)','color: "#40000000"\n                                    border.width:1\n                                    border.color:"#30ffffff"')
+s=s[:a]+segment+s[b:];write(p,s)
+
+p='ui/widgets/WidgetGallery.qml';s=read(p)
+s=replace(s,"id:win;visible:WidgetState.editingId==='';anchors",'''id:win;visible:WidgetState.editingId===''
+   property real galleryOffsetX:0
+   property real galleryOffsetY:0
+   property point galleryPointerStart:Qt.point(0,0)
+   property point galleryOffsetStart:Qt.point(0,0)
+   function beginGalleryMove(area,x,y){galleryPointerStart=area.mapToItem(win.contentItem,x,y);galleryOffsetStart=Qt.point(galleryOffsetX,galleryOffsetY)}
+   function moveGallery(area,x,y){
+    const point=area.mapToItem(win.contentItem,x,y),baseX=(win.width-panel.width)/2,baseY=win.height-panel.height-18
+    galleryOffsetX=Math.max(12-baseX,Math.min(win.width-panel.width-12-baseX,galleryOffsetStart.x+point.x-galleryPointerStart.x))
+    galleryOffsetY=Math.max(12-baseY,Math.min(win.height-panel.height-12-baseY,galleryOffsetStart.y+point.y-galleryPointerStart.y))
+   }
+   anchors''')
+s=replace(s,'anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:18','x:Math.max(12,Math.min(win.width-width-12,(win.width-width)/2+win.galleryOffsetX));y:Math.max(12,Math.min(win.height-height-12,win.height-height-18+win.galleryOffsetY))')
+move='''MouseArea{objectName:"widget-gallery-drag-handle";anchors.fill:parent;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor
+ onPressed:mouse=>win.beginGalleryMove(this,mouse.x,mouse.y)
+ onPositionChanged:mouse=>{if(pressed)win.moveGallery(this,mouse.x,mouse.y)}
+ onDoubleClicked:{win.galleryOffsetX=0;win.galleryOffsetY=0}}
+'''
+s=replace(s,"font.pixelSize:25;font.weight:Font.Bold;color:Theme.textPrimary;Layout.leftMargin:8}","font.pixelSize:25;font.weight:Font.Bold;color:Theme.textPrimary;Layout.leftMargin:8;"+move.replace('MouseArea{','MouseArea{id:galleryMoveLeft;',1).replace('this,','galleryMoveLeft,')+'}')
+s=replace(s,"font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true;"+move.replace('MouseArea{','MouseArea{id:galleryMoveRight;',1).replace('this,','galleryMoveRight,')+'}')
+s=replace(s,'id:list;Layout.fillWidth:true;Layout.fillHeight:true;', 'id:list;Layout.fillWidth:true;Layout.fillHeight:true;Layout.rightMargin:galleryScrollbar.implicitWidth+10;')
+s=replace(s,'model:root.filtered;ScrollBar.vertical:ScrollBar{}','model:root.filtered;ScrollBar.vertical:ScrollBar{id:galleryScrollbar;objectName:"widget-gallery-scrollbar";parent:list.parent;x:list.x+list.width+10;y:list.y;height:list.height}')
+# Existing PNG symbol; the clip removes asymmetric padding and isolated edge noise.
+s=replace(s,"Text{anchors.centerIn:parent;text:I18n.tr('+');color:'white';font.pixelSize:20}",'''Image{objectName:"widget-add-symbol";x:(parent.width-width)/2;y:(parent.height-height)/2;width:14;height:14
+ source:Quickshell.shellDir+'/assets/icons/settings-png/add.png';sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(37,36,49,48);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}''')
+write(p,s)
+
+p='ui/widgets/WidgetView.qml';s=read(p)
+s=replace(s,'import QtQuick\n','import QtQuick\nimport Quickshell\n')
+s=replace(s,'    layer.enabled:root.muted','''    readonly property bool galleryPreview:root.widgetData.id==='preview'
+    readonly property real rasterDpr:Math.max(1,QsWindow.window?.screen?.devicePixelRatio || 1)
+    layer.enabled:root.muted || root.galleryPreview
+    layer.smooth:true
+    layer.mipmap:true
+    layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.rasterDpr*(root.galleryPreview ? 2:1))),Math.max(1,Math.ceil(height*root.rasterDpr*(root.galleryPreview ? 2:1))))''')
+write(p,s)
+# A second low-resolution clock layer must not undo the gallery supersampling.
+p='ui/widgets/types/PersonalClock.qml';s=read(p)
+s=replace(s,'id:digits;anchors.fill:parent;', '''id:digits;anchors.fill:parent;renderType:Text.CurveRendering
+    layer.smooth:true
+    layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*2*Math.max(1,QsWindow.window?.screen?.devicePixelRatio || 1))),Math.max(1,Math.ceil(height*2*Math.max(1,QsWindow.window?.screen?.devicePixelRatio || 1))));''')
+write(p,s)
+for p in (root/'ui/widgets/types').glob('*.qml'):
+ s=p.read_text();s=s.replace('Text.NativeRendering','Text.CurveRendering').replace('Text.QtRendering','Text.CurveRendering');p.chmod(p.stat().st_mode|0o200);p.write_text(s)
