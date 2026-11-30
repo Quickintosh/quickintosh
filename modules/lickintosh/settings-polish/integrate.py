@@ -164,14 +164,16 @@ shutil.copyfile(Path(__file__).parent/'assets/lock-controls.png',r/'assets/setti
 shutil.copyfile(Path(__file__).parent/'SettingsNavigation.qml',r/'settingsapp/SettingsNavigation.qml')
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nSettingsNavigation SettingsNavigation.qml\n')
 p=r/'settings.qml';s=p.read_text()
-a=s.index('       Item{\n        Layout.preferredWidth:70;Layout.preferredHeight:34')
-b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
-s=s[:a]+'''       SettingsNavigation{
-        Layout.preferredWidth:66;Layout.preferredHeight:36
-        canBack:window.canBack;canForward:window.canForward
-        onBack:window.back();onForward:window.forward()
-       }
-'''+s[b:]
+# Leave the reviewed native history control intact.
+if "objectName:'settings-history'" not in s:
+ a=s.index('       Item{\n        Layout.preferredWidth:70;Layout.preferredHeight:34')
+ b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
+ s=s[:a]+'''       SettingsNavigation{
+         Layout.preferredWidth:66;Layout.preferredHeight:36
+         canBack:window.canBack;canForward:window.canForward
+         onBack:window.back();onForward:window.forward()
+        }
+ '''+s[b:]
 s=s.replace('function navigate(id,record){','''function navigate(id,record){''')
 s=s.replace("function onPagesChanged(){window.initialize()}","function onPagesChanged(){window.initialize()}")
 s=s.replace("route=next;query='';search.text='';SettingsPreferences.lastPage=next", "route=next;query='';search.text='';SettingsPreferences.lastPage=next;Qt.callLater(()=>{const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(next));if(index>=0)sidebar.positionViewAtIndex(index,ListView.Contain)})")
