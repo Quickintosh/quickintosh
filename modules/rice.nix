@@ -95,6 +95,7 @@ let
     name = "quickintosh-desktop-profile";
     runtimeInputs = [ quickLookPython pkgs.glib pkgs.gsettings-desktop-schemas ];
     text = ''
+      export GIO_EXTRA_MODULES="${pkgs.dconf.lib}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
       export XDG_DATA_DIRS="${pkgs.nautilus}/share/gsettings-schemas/${pkgs.nautilus.name}:${pkgs.nemo}/share/gsettings-schemas/${pkgs.nemo.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
       action="''${1:-enter}"
       shift || true
