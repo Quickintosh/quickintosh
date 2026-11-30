@@ -30,3 +30,10 @@ if not p.exists():
  matches=list(root.rglob('AppearanceControls.qml'));p=matches[0]
 s=p.read_text();s=re.sub(r"Text\{(?:font.family:'SF Pro Text';)?anchors.centerIn:parent;text:'\+';font.pixelSize:20;color:Theme.textPrimary\}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(37,36,49,48);fillMode:Image.PreserveAspectFit;smooth:true}",s);s=s.replace("Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(37,36,49,48);fillMode:Image.PreserveAspectFit;smooth:true;opacity:Theme.isLight ? .65:1}")
 write(p,s)
+
+# Render the large battery header from a supersampled PNG, not the 16px glyph path.
+p=root/'ui/settings/pages/BatteryPage.qml';s=p.read_text()
+needle="CFVI{anchors.centerIn:parent;icon:'notch/battery.svg';size:42;color:'#32d74b'}"
+assert needle in s
+s=s.replace(needle,"Image{objectName:'battery-status-icon';anchors.centerIn:parent;width:42;height:42;source:Quickshell.shellDir+'/assets/icons/settings-png/battery-status.png';sourceSize:Qt.size(256,256);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
+write(p,s)
