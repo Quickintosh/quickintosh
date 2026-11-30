@@ -51,3 +51,5 @@ Os números não estabelecem equivalência de todas as funcionalidades com macOS
 A biblioteca publicada nesta revisão contém **27 MP4, 38 WebP, três GIFs e a logo PNG**. Foram auditados os 26 loops focados de recurso/estado: o maior intervalo de frames idênticos consecutivos na amostra reduzida foi de **50 ms**. Não foi aplicada interpolação. Os arquivos antigos rejeitados da primeira apresentação foram retirados do site; o relatório do filme anterior permanece apenas como evidência histórica daquela revisão.
 
 O teste final inclui também reproduzir/pausar individualmente e repetir o vídeo pelo controle personalizado. Não há atributo `controls` nativo em nenhum vídeo da página. A verificação de autoplay aguarda a mudança efetiva da preferência de movimento e a presença do vídeo no viewport, evitando confundir carregamento com falha.
+
+O mesmo roteiro passou também no site publicado em GitHub Pages, nos três idiomas, em desktop/mobile, com reprodução automática em viewport, repetição e pausa individual/global. [Resultado público](showcase-public-validation.json).

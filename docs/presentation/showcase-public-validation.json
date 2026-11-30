@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "report": [
+    {
+      "lang": "pt",
+      "width": 1440,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "pt",
+      "selectors": true,
+      "search": true,
+      "autoplay": true,
+      "pause": true
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "en",
+      "selectors": true,
+      "search": true,
+      "autoplay": true,
+      "pause": true
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "overflow": false,
+      "nativeControls": false,
+      "playing": 0,
+      "images": true
+    },
+    {
+      "lang": "es",
+      "selectors": true,
+      "search": true,
+      "autoplay": true,
+      "pause": true
+    }
+  ],
+  "errors": [],
+  "site": "https://anglesofsin.github.io/quickintosh/"
+}
