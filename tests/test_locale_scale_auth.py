@@ -38,6 +38,21 @@ class Portuguese(unittest.TestCase):
             self.assertTrue(value.strip())
 
 class HostPam(unittest.TestCase):
+    def test_renamed_host_policy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/'quickintosh-system-auth').write_text('auth required pam_unix.so\n')
+            legacy=root/'lickintosh-lock'
+            legacy.write_text('# Installed before rename\nauth include quickintosh-system-auth\n')
+            self.assertEqual(auth.resolve_service('quickintosh-lock',root),'lickintosh-lock')
+            (root/'quickintosh-lock').write_text('auth required pam_unix.so\n')
+            self.assertEqual(auth.resolve_service('quickintosh-lock',root),'quickintosh-lock')
+            (root/'quickintosh-lock').unlink()
+            legacy.write_text('auth required pam_permit.so\n')
+            with self.assertRaises(RuntimeError):auth.resolve_service('quickintosh-lock',root)
+            legacy.unlink()
+            with self.assertRaises(RuntimeError):auth.resolve_service('quickintosh-lock',root)
+
     @unittest.skipIf(os.getuid()==0,'Production authenticator refuses root')
     def test_missing_policy_fails_closed(self):
         with self.assertRaises(RuntimeError):

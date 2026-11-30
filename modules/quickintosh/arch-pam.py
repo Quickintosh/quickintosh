@@ -12,11 +12,24 @@ import sys
 from pathlib import Path
 
 
+def resolve_service(service, directory=Path('/etc/pam.d')):
+    """Accept only the equivalent installed policy during the product rename."""
+    if (directory / service).is_file():
+        return service
+    if service == 'quickintosh-lock':
+        legacy = directory / 'lickintosh-lock'
+        if legacy.is_file() and (directory / 'quickintosh-system-auth').is_file():
+            rules = [line.split('#', 1)[0].strip() for line in legacy.read_text().splitlines()]
+            if [line for line in rules if line] == ['auth include quickintosh-system-auth']:
+                return 'lickintosh-lock'
+    raise RuntimeError('The Quickintosh host PAM policy is missing.')
+
+
 def authenticate(password, service='quickintosh-lock', library='/usr/lib/libpam.so.0', confdir=None):
     if os.getuid() == 0:
         raise RuntimeError('The lock authenticator must run as the desktop user.')
-    if confdir is None and not (Path('/etc/pam.d') / service).is_file():
-        raise RuntimeError('The Quickintosh host PAM policy is missing.')
+    if confdir is None:
+        service = resolve_service(service)
     username = pwd.getpwuid(os.getuid()).pw_name
     pam = C.CDLL(library)
     libc = C.CDLL(None)
