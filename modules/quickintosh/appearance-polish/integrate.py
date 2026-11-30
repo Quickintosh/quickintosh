@@ -20,6 +20,7 @@ edit('services/ShellConfig.qml','            property JsonObject appearance: Jso
                 property string iconTintMode:"auto"
                 property string iconTintColor:"#0a84ff"''')
 edit('services/ShellConfig.qml','            property JsonObject topbar: JsonObject {','''            property JsonObject topbar: JsonObject {
+                property bool trayOnArrowOnly:false
                 property bool backgroundEnabled:false
                 property string backgroundColor:"#242428"
                 property real backgroundOpacity:0.65''')

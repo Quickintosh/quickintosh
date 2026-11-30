@@ -316,6 +316,8 @@ let
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-state-sync.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}

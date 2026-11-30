@@ -4,7 +4,8 @@ import sys
 
 root=Path(sys.argv[1])
 p=root/'components/CFClippingRect.qml'
-s=p.read_text().replace('    property alias antialiasing:', '''    readonly property real rasterDpr: Math.max(1, QsWindow.window?.screen?.devicePixelRatio || 1)
+s=p.read_text().replace('    property alias antialiasing:', '''    property real rasterScale: 1
+    readonly property real rasterDpr: Math.max(1, QsWindow.window?.screen?.devicePixelRatio || 1) * rasterScale
     property alias antialiasing:''',1)
 # Nearest-neighbour sampling undoes the antialiasing of every vector icon
 # inside the offscreen clip, especially while its control animates to 1.25x.
@@ -22,3 +23,16 @@ p.write_text(s)
 p=root/'components/PlayerGlyph.qml'
 s=p.read_text().replace('    id: g','    id: g\n    smooth: true\n    antialiasing: true',1)
 p.write_text(s)
+
+# Lock-only supersampling: preserve glyph outlines through the glass mask and
+# round the password silhouette at its animated/fractional display resolution.
+p=root/'ui/lockscreen/LockSurface.qml';s=p.read_text()
+s=s.replace('    readonly property real layoutScale:', '    readonly property real lockRasterScale:2*Math.max(1,root.screen?.devicePixelRatio || 1)\n    readonly property real layoutScale:',1)
+a=s.index('            id: clockRow');b=s.index('        ShaderEffectSource {',a)
+clock=s[a:b].replace('layer.smooth: true','layer.smooth: true\n            layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.lockRasterScale)),Math.max(1,Math.ceil(height*root.lockRasterScale)))',1).replace('renderType: Text.NativeRendering','renderType: Text.CurveRendering')
+s=s[:a]+clock+s[b:]
+s=s.replace('                    id: pill\n','                    id: pill\n                    rasterScale:2\n                    antialiasing:true\n',1)
+p.write_text(s)
+p=root/'ui/lockscreen/mac/Glass.qml';s=p.read_text().replace('        radius: gg.cornerR','        antialiasing:true\n        radius: gg.cornerR',1);p.write_text(s)
+p=root/'ui/lockscreen/mac/liquidglass.frag';s=p.read_text().replace('float cov = clamp(0.5 - sd, 0.0, 1.0);','float aa = max(fwidth(sd), 0.001);\n    float cov = clamp(0.5 - sd / aa, 0.0, 1.0);');p.write_text(s)
+p=root/'ui/lockscreen/mac/contourglow.frag';s=p.read_text().replace('float inside = 1.0 - smoothstep(-0.3, 0.6, d);','float aa = max(fwidth(d), 0.001);\n    float inside = 1.0 - smoothstep(-0.5 * aa, 0.5 * aa, d);');p.write_text(s)

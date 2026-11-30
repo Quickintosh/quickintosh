@@ -161,6 +161,9 @@ ColumnLayout {
  Card{
   SettingsRow{label:'Liquid Glass';kind:'choice';choices:['Clear','Tinted'];selection:Theme.glassValue('*','tintAlpha')>.45 ? 1:0;separator:false;onPicked:index=>Theme.setGlassParam('*','tintAlpha',index===1 ? .62:.12)}
  }
+ SettingsCard{title:I18n.tr('System Tray')
+  SettingsRow{label:'Show system tray icons only on arrow click';description:'Keep the arrow visible even with few icons.';kind:'switch';checked:ShellConfig.options.topbar.trayOnArrowOnly;separator:false;onToggled:value=>ShellConfig.options.topbar.trayOnArrowOnly=value}
+ }
  TahoeButton{text:I18n.tr(root.advanced ? 'Hide advanced settings':'Advanced settings…');onClicked:root.advanced=!root.advanced}
  ColumnLayout{
   Layout.fillWidth:true;visible:root.advanced;spacing:20

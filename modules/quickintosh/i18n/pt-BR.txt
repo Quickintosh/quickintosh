@@ -1171,3 +1171,7 @@ Wallpaper colors for folders and file icons|Cores do wallpaper em pastas e arqui
 Video resolution|Resolução do vídeo
 Video frame rate|Taxa de quadros do vídeo
 Preparing optimized wallpaper…|Preparando wallpaper otimizado…
+
+Show system tray icons only on arrow click|Mostrar ícones da bandeja somente ao clicar na seta
+Keep the arrow visible even with few icons.|Manter a seta visível mesmo com poucos ícones.
+System Tray|Bandeja do sistema
