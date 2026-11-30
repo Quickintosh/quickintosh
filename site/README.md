@@ -9,7 +9,7 @@ python3 tools/presentation/build_site.py
 npm --prefix site run preview -- --port 4321
 ```
 
-Open `http://127.0.0.1:4321/quickintosh/pt.html` (also `en.html`, `es.html`).
+Open `http://127.0.0.1:4321/pt.html` (also `en.html`, `es.html`).
 `site/src` is canonical. `website` is its generated static mirror. GitHub Pages
 builds `site/dist` from the lockfile. `site/public/assets` links to the real,
 versioned native captures in `website/assets`; do not replace it with mock UI.
