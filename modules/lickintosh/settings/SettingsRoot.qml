@@ -55,15 +55,7 @@ FloatingWindow{
  Shortcut{sequence:'Alt+Left';onActivated:window.back()}
  Shortcut{sequence:'Alt+Right';onActivated:window.forward()}
  Shortcut{sequence:'Escape';enabled:!!window.query;onActivated:{search.text='';window.query=''}}
- Dialog{
-  id:pageHelp;parent:Overlay.overlay;anchors.centerIn:parent;width:Math.min(480,window.width-64);modal:true;focus:true;header:null;padding:24
-  background:Rectangle{radius:18;color:Theme.isLight ? '#f6f6f8':'#28292d';border.width:1;border.color:Theme.cardRim}
-  contentItem:ColumnLayout{spacing:18
-   Text{Layout.fillWidth:true;text:window.page?.title || 'Settings';font.pixelSize:18;font.bold:true;color:Theme.textPrimary}
-   Text{Layout.fillWidth:true;text:loader.item?.helpText || 'Use the controls on this page to customize Quickintosh.';wrapMode:Text.WordWrap;font.pixelSize:13;color:Theme.textSecondary}
-   TahoeButton{Layout.alignment:Qt.AlignRight;text:'Done';onClicked:pageHelp.close()}
-  }
- }
+
  Rectangle{
   width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:window.nativeGlass ? 'transparent' : Theme.isLight ? '#fafafa':'#1c1c1e';clip:true
   RowLayout{
