@@ -1,3 +1,4 @@
+import {mediaUrl} from '../data/media';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { photoKeys } from '../data/copy';
@@ -147,12 +148,12 @@ let origin: HTMLButtonElement | null = null;
 entries.forEach(button => button.addEventListener('click', () => {
   origin = button; const key = button.dataset.feature!;
   dialog.querySelector('h2')!.textContent = button.dataset.label!;
-  const path = `${dialog.dataset.base}/assets/${key}`;
+  const base = dialog.dataset.base!;
   if (photoKeys.has(key)) {
-    const img = new Image(); img.src = `${path}.webp`; img.alt = button.dataset.label!; media.replaceChildren(img);
+    const img = new Image(); img.src = mediaUrl(base,`${key}.webp`); img.alt = button.dataset.label!; media.replaceChildren(img);
   } else {
     const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.controls = false;
-    v.poster = `${path}.webp`; v.dataset.source = `${dialog.dataset.base}/assets/${key === 'quick-look' ? 'quick-look-demo' : key}.mp4`;
+    v.poster = mediaUrl(base,`${key}.webp`); v.dataset.source = mediaUrl(base,`${key === 'quick-look' ? 'quick-look-demo' : key}.mp4`);
     v.setAttribute('aria-label',button.dataset.label!); media.replaceChildren(v); videos.add(v); observer.observe(v);
   }
   dialog.showModal(); document.body.classList.add('dialog-open');

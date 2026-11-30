@@ -1,4 +1,5 @@
 ---
+import {mediaUrl} from '../data/media';
 import Base from '../layouts/Base.astro';
 import Film from './Film.astro';
 import FeatureDeck from './FeatureDeck.astro';
@@ -40,13 +41,13 @@ const storyKeys=['music-expanded','widget-editor','file-tray'];
  <FeatureDeck id="desktop" title={t.desktop} description={t.desktopIntro} assets={['spotlight','applications','desktop-widgets','notification-center','floating-player']} copy={t}/>
  <section id="personal" class="personal-section">
   <div class="section-intro"><h2 class="display" set:html={t.personal.replaceAll('\n','<br>')}/><p>{t.personalIntro}</p></div>
-  <div class="theme-compare" data-compare><img width="1920" height="1080" src={`${base}/assets/desktop-light.webp`} loading="lazy" alt={t.labels[14]}/><div class="theme-overlay"><img width="1920" height="1080" src={`${base}/assets/desktop-dark.webp`} loading="lazy" alt={t.labels[15]}/></div><div class="compare-line" aria-hidden="true"><span></span></div><input type="range" min="0" max="100" value="50" aria-label={`${t.labels[14]} / ${t.labels[15]}`}/><span class="compare-label light">{t.labels[14]}</span><span class="compare-label dark">{t.labels[15]}</span></div>
+  <div class="theme-compare" data-compare><img width="1920" height="1080" src={mediaUrl(base,'desktop-light.webp')} loading="lazy" alt={t.labels[14]}/><div class="theme-overlay"><img width="1920" height="1080" src={mediaUrl(base,'desktop-dark.webp')} loading="lazy" alt={t.labels[15]}/></div><div class="compare-line" aria-hidden="true"><span></span></div><input type="range" min="0" max="100" value="50" aria-label={`${t.labels[14]} / ${t.labels[15]}`}/><span class="compare-label light">{t.labels[14]}</span><span class="compare-label dark">{t.labels[15]}</span></div>
  </section>
  <FeatureDeck id="settings" title={t.labels[18]} description={t.personalIntro} assets={['settings','settings-wallpaper','settings-dock','settings-island','settings-controls']} copy={t} variant="settings-deck"/>
  <section class="feature-library" id="explore">
   <h2 class="display">{t.library}</h2>
   <div class="library-tools"><div class="category-filters" role="group" aria-label={t.features}><button type="button" data-category-filter="all" aria-pressed="true">{t.all}</button>{t.groups.map((label,i)=><button type="button" data-category-filter={i} aria-pressed="false">{label}</button>)}</div><input id="library-search" name="features" autocomplete="off" type="search" placeholder={t.search} aria-label={t.search}/></div>
-  <div class="library-grid">{featureKeys.map((key)=><button type="button" class="library-entry" data-feature={key} data-category={category(key)} data-label={featureLabel(key,t)} aria-haspopup="dialog"><img width={dimensions[key as keyof typeof dimensions]?.[0]} height={dimensions[key as keyof typeof dimensions]?.[1]} src={`${base}/assets/${key}.webp`} alt="" loading="lazy" decoding="async"/><span>{featureLabel(key,t)}</span><span class="open-mark" aria-hidden="true">+</span></button>)}</div>
+  <div class="library-grid">{featureKeys.map((key)=><button type="button" class="library-entry" data-feature={key} data-category={category(key)} data-label={featureLabel(key,t)} aria-haspopup="dialog"><img width={dimensions[key as keyof typeof dimensions]?.[0]} height={dimensions[key as keyof typeof dimensions]?.[1]} src={mediaUrl(base,`${key}.webp`)} alt="" loading="lazy" decoding="async"/><span>{featureLabel(key,t)}</span><span class="open-mark" aria-hidden="true">+</span></button>)}</div>
   <p id="no-features" role="status" hidden>{t.empty}</p>
  </section>
  <section class="closing" id="install"><img src={`${base}/assets/quickintosh.png`} width="128" height="128" alt=""/><h2 class="display" set:html={t.installTitle.replaceAll('\n','<br>')}/><p>{t.installText}</p><div class="closing-actions"><a class="button" href={`${repo}/releases`}>{t.releases}</a><a class="text-link" href={`${repo}/blob/main/docs/REPRODUCING.md`}>{t.docs}</a><a class="text-link" href={repo}>GitHub</a></div></section>
