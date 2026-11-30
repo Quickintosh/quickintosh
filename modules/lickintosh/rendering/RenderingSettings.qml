@@ -1,3 +1,4 @@
+import "../../../island-shelf"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -19,7 +20,7 @@ ColumnLayout {
   SettingsRow{label:row.label;kind:'choice';choices:['Automatic','15','30','60','90','120','144','165','240','360','Custom'];selection:row.custom || row.presets.indexOf(row.limit)<0 ? 10:row.presets.indexOf(row.limit);onPicked:index=>{row.custom=index===10;if(!row.custom)row.committed(row.presets[index])}}
   SettingsRow{visible:row.custom || row.presets.indexOf(row.limit)<0;label:'Custom FPS';kind:'field';value:String(row.limit);onEdited:text=>{const n=Number(text);if(Number.isFinite(n) && n>=0 && n<=1000)row.committed(Math.round(n))}}
  }
- TahoeButton {
+ ShelfButton {
   Layout.alignment: Qt.AlignRight
   text: '↶  Restore defaults'
   Accessible.name: 'Restore rendering and motion defaults'

@@ -134,3 +134,20 @@ for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/Legac
    s=s[:start]+block+s[end:];cursor=start+len(block)
   else:cursor=end
  write(p,s)
+
+# Keep blur reset inside the last blur card, not as a free-standing page action.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=root/relative
+ if not p.exists():continue
+ s=p.read_text();marker='    ShelfButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou")'
+ start=s.index(marker);depth=1;end=start+len('    ShelfButton{')
+ while depth:
+  if s[end]=='{':depth+=1
+  elif s[end]=='}':depth-=1
+  end+=1
+ block=s[start:end]
+ s=s[:start]+s[end:]
+ # The immediately preceding closing brace belongs to the last ContentSection.
+ close=s.rfind('}',0,start)
+ s=s[:close]+block+'\n    '+s[close:]
+ write(p,s)
