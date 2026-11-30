@@ -93,6 +93,8 @@ def main(argv):
         subprocess.run(['/usr/bin/systemctl','--user','start','quickintosh-portal-hyprland.service'],env=env,check=False)
         subprocess.run(['/usr/bin/systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
         return 0
+    if name=='lickintosh-finder' and '--gapplication-service' not in args and '--new-window' not in args:
+        args=['--new-window',*args]
     target=bundle/'runtime/bin'/name
     if name=='xdg-desktop-portal-hyprland':
         target=bundle/'runtime/libexec'/name
