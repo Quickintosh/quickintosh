@@ -250,3 +250,16 @@ for p in (r/'ui/settings/pages').glob('*.qml'):
  s=re.sub(r'TahoeButton\{text:(?:I18n.tr\()?([\"\'])Weather Settings…\1\)?;onClicked:SettingsLauncher.open\(([\"\'])weather\2\)\}', 'SettingsRow{label:I18n.tr("Weather settings");kind:"navigate";onActivated:SettingsLauncher.open("weather")}',s)
  s=s.replace('label:I18n.tr("Weather settings");description:I18n.tr("Customize your weather preferences.");kind:"button";buttonText:I18n.tr("Configure…")','label:I18n.tr("Weather settings");kind:"navigate"')
  p.write_text(s)
+
+# Reset actions use the same neutral outlined button as other Settings actions.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ marker='    Rectangle {\n        Layout.preferredWidth: Math.max(150, _resetBlurLabel.implicitWidth + 24)'
+ if marker in s:
+  start=s.index(marker);end=s.index('\n    }',s.index('onClicked: Theme.resetBlurParams()',start))+6
+  s=s[:start]+'''    TahoeButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou");highlighted:false;onClicked:Theme.resetBlurParams()
+        background:Rectangle{radius:9;color:parent.down ? Theme.fillHover:parent.hovered ? Theme.fillHover:'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#28ffffff'}
+    }'''+s[end:]
+  p.write_text(s)
