@@ -17,18 +17,20 @@ s=s.replace("TahoeField{id:search;Layout.fillWidth:true;", """TahoeField{id:sear
       """,1)
 s=s.replace("height:modelData.id==='account' ? 60:35;radius:7", "height:modelData.id==='account' ? 60:35;radius:8",1)
 s=s.replace("color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:18", "color:Theme.isLight ? '#fafafa':'#202124';radius:0",1)
-a=s.index('       RowLayout{spacing:2')
-b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
-s=s[:a]+"""       Item{
-        Layout.preferredWidth:70;Layout.preferredHeight:34
-        Rectangle{anchors.fill:parent;radius:17;color:Theme.isLight ? '#0c000000':'#0cffffff';border.width:1;border.color:Theme.isLight ? '#16000000':'#16ffffff'}
-        Rectangle{anchors.centerIn:parent;width:1;height:20;color:Theme.isLight ? '#18000000':'#18ffffff'}
-        Row{anchors.fill:parent
-         TahoeButton{text:I18n.tr('‹');width:35;height:34;background:Item{} enabled:window.canBack;onClicked:window.back()}
-         TahoeButton{text:I18n.tr('›');width:35;height:34;background:Item{} enabled:window.canForward;onClicked:window.forward()}
+# Preserve the current native history control; adapt only older source layouts.
+if '       RowLayout{spacing:2' in s:
+ a=s.index('       RowLayout{spacing:2')
+ b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
+ s=s[:a]+"""       Item{
+         Layout.preferredWidth:70;Layout.preferredHeight:34
+         Rectangle{anchors.fill:parent;radius:17;color:Theme.isLight ? '#0c000000':'#0cffffff';border.width:1;border.color:Theme.isLight ? '#16000000':'#16ffffff'}
+         Rectangle{anchors.centerIn:parent;width:1;height:20;color:Theme.isLight ? '#18000000':'#18ffffff'}
+         Row{anchors.fill:parent
+          TahoeButton{text:I18n.tr('‹');width:35;height:34;background:Item{} enabled:window.canBack;onClicked:window.back()}
+          TahoeButton{text:I18n.tr('›');width:35;height:34;background:Item{} enabled:window.canForward;onClicked:window.forward()}
+         }
         }
-       }
-"""+s[b:]
+ """+s[b:]
 s=s.replace("font.weight:modelData.id==='account' ? Font.DemiBold:Font.Normal", "font.weight:entry.selected || modelData.id==='account' ? Font.DemiBold:Font.Normal")
 p.write_text(s)
 p=root/'settingsapp/SettingsCard.qml';s=p.read_text().replace('radius:12','radius:14').replace("'#252529'","'#25272a'").replace('border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1','border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0');p.write_text(s)
