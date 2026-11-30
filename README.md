@@ -114,6 +114,7 @@ Os arquivos Hyprland existentes com o mesmo nome são substituídos por links da
 | Espaço em arquivo | Quick Look |
 | Ctrl+A na Mesa | Selecionar tudo |
 | Ctrl+scroll na Mesa | Tamanho dos itens |
+| Super+Shift+←/→/↑/↓ | Mover a janela ativa na direção da seta |
 | Super+Shift+F5 | Reiniciar a shell |
 
 A configuração completa é [modules/hyprland-lua/hyprland.lua](modules/hyprland-lua/hyprland.lua). Atalhos não compatíveis com a shell ativa não são registrados; atalhos de ações não fazem troca automática de shell.
