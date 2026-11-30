@@ -33,3 +33,5 @@ Esta entrega cobre a apresentação visual. Não constitui validação de instal
 ## Navegador
 
 Playwright/Chromium headless: inglês, português e espanhol a 1440 e 390 pixels. Sem overflow horizontal; todas as imagens decodificadas. Cinco vídeos por idioma reproduzidos com frames decodificados, resolução 1920×1080 e sem erro de mídia. Sem autoplay. Movimento reduzido desativa scroll suave. Resultado detalhado: [browser-validation.json](browser-validation.json). A auditoria final do filme principal encontrou 2.788 frames e **zero frames idênticos consecutivos** na amostra reduzida. Isso complementa, sem substituir, a medição direta do wallpaper.
+
+A captura de Appearance foi renovada após integrar os refinamentos das Settings recebidos da main. O botão de cor personalizada continuou centralizado em (13,5; 13,5), com material nativo pronto. O restante do filme registra a revisão da interface usada durante esta produção; os scripts permitem atualizá-lo após novas mudanças.

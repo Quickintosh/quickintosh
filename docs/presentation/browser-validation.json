@@ -22,21 +22,21 @@
           "src": "assets/overview.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 14,
+          "frames": 22,
           "error": null
         },
         {
           "src": "assets/island-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 20,
+          "frames": 19,
           "error": null
         },
         {
           "src": "assets/controls-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 20,
+          "frames": 19,
           "error": null
         },
         {
@@ -50,7 +50,7 @@
           "src": "assets/states-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 21,
+          "frames": 19,
           "error": null
         }
       ]
@@ -76,7 +76,7 @@
           "src": "assets/overview.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 14,
+          "frames": 22,
           "error": null
         },
         {
@@ -90,14 +90,14 @@
           "src": "assets/controls-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 19,
+          "frames": 20,
           "error": null
         },
         {
           "src": "assets/quick-look-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 21,
+          "frames": 20,
           "error": null
         },
         {
@@ -130,7 +130,7 @@
           "src": "assets/overview.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 14,
+          "frames": 21,
           "error": null
         },
         {
@@ -144,21 +144,21 @@
           "src": "assets/controls-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 20,
+          "frames": 19,
           "error": null
         },
         {
           "src": "assets/quick-look-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 20,
+          "frames": 21,
           "error": null
         },
         {
           "src": "assets/states-demo.mp4",
           "width": 1920,
           "height": 1080,
-          "frames": 20,
+          "frames": 19,
           "error": null
         }
       ]
