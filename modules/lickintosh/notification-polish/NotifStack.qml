@@ -34,7 +34,7 @@ Item{
  onExpandedChanged:if(!expanded)pendingReply=null
  Item{anchors.fill:parent;enabled:!root.expanded;opacity:root.expanded ? 0:1;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
   Repeater{model:Math.min(Math.max(0,root.items.length-1),2)
-   delegate:BoxGlass{required property int index;z:-(index+1);width:parent.width-(index+1)*12;height:topCard.height;x:(index+1)*6;y:(index+1)*7;radius:23;color:Theme.isLight ? '#28ffffff':'#24000000';rimStrength:.7}
+   delegate:BoxGlass{required property int index;z:-(index+1);width:parent.width-(index+1)*12;height:topCard.height;x:(index+1)*6;y:(index+1)*7;radius:23;color:'#24000000';rimStrength:.7}
   }
   NotifItem{id:topCard;width:parent.width;notification:root.items[0] || null;showClose:true;isStack:root.items.length>1;managedReply:true;stackItems:root.items
    onStackExpansionRequested:root.expanded=true
@@ -44,7 +44,7 @@ Item{
  }
  ColumnLayout{id:expandedBody;width:parent.width;enabled:root.expanded;spacing:8;opacity:root.expanded ? 1:0;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
   RowLayout{Layout.fillWidth:true;spacing:8;visible:root.items.length>1
-   Text{Layout.fillWidth:true;text:root.appName;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary}
+   Text{Layout.fillWidth:true;text:root.appName;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.ink(parent, false)}
    NotifControl{id:showLess;objectName:'notification-show-less';text:I18n.tr('Show less');font.pixelSize:11;implicitWidth:showLessLabel.advanceWidth+20;Accessible.name:text;onClicked:root.expanded=false;TextMetrics{id:showLessLabel;font:showLess.font;text:showLess.text}}
    NotifControl{objectName:'notification-group-clear';Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.dismissAnimated()}
   }

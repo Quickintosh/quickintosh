@@ -557,6 +557,7 @@ Scope {
 
                 Item {
                     id: ccContent
+                    readonly property bool themed: false
                     width:  root.gridImplicitWidth
                     height: root._visibleGridHeight
                     Behavior on height {

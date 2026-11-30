@@ -40,7 +40,7 @@ BoxGlass{
  height:naturalHeight
  Layout.preferredHeight:height
  radius:23
- color:Theme.isLight ? '#30ffffff':'#28000000'
+ color:Theme.isLight && Theme.themed(root) ? '#30ffffff':'#28000000'
  light:Qt.rgba(1,1,1,.18)
  rimStrength:1.0
  opacity:departure*arrival
@@ -66,23 +66,23 @@ spacing:8
   RowLayout{Layout.fillWidth:true;spacing:10
    Item{objectName:'notification-card-icon';Layout.minimumWidth:28;Layout.maximumWidth:28;Layout.preferredHeight:28;Layout.alignment:Qt.AlignVCenter
     NotifIcon{id:appIcon;anchors.fill:parent;icon:root.notification?.appIcon || '';appName:root.app;size:28}
-    Rectangle{anchors.fill:parent;radius:8;color:Theme.fillControl;visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:root.app.charAt(0).toUpperCase();color:Theme.textPrimary;font.pixelSize:15;font.weight:Font.DemiBold}}
+    Rectangle{anchors.fill:parent;radius:8;color:Theme.themed(root) ? Theme.fillControl:'#18ffffff';visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:root.app.charAt(0).toUpperCase();color:Theme.ink(root, false);font.pixelSize:15;font.weight:Font.DemiBold}}
    }
    ColumnLayout{objectName:'notification-card-text';Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2
     Item{id:titleHeader;Layout.fillWidth:true;implicitHeight:Math.max(24,titleText.implicitHeight)
      Text{id:titleText;objectName:'notification-card-title';wrapMode:root.expanded ? Text.Wrap:Text.NoWrap;maximumLineCount:root.expanded ? 6:1;anchors{left:parent.left;right:cardTrailing.left;rightMargin:6;verticalCenter:parent.verticalCenter}
-text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight;textFormat:Text.PlainText}
+text:root.summary || root.app;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.ink(root, false);elide:Text.ElideRight;textFormat:Text.PlainText}
      RowLayout{id:cardTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter}
 spacing:6
-      Text{id:timeText;objectName:'notification-card-time';text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary;opacity:root.controlsVisible ? 1:0}
+      Text{id:timeText;objectName:'notification-card-time';text:root.timeLabel;font.family:'SF Pro Text';font.pixelSize:10;color:Theme.ink(root, true);opacity:root.controlsVisible ? 1:0}
       ToolButton{objectName:'notification-details-control';visible:root.canExpand;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;padding:0;leftInset:0;rightInset:0;topInset:0;bottomInset:0;Accessible.name:I18n.tr('Show details');onClicked:{if(root.expanded)root.closeExpanded();else root.expanded=true}
     background:Rectangle{radius:10;color:parent.hovered ? '#30ffffff':'transparent'}
-    contentItem:Item{CFVI{anchors.centerIn:parent;icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.textSecondary;rotation:root.expanded ? -90:90}}
+    contentItem:Item{CFVI{anchors.centerIn:parent;icon:Quickshell.shellPath('quicklook/icons/chevron-right.svg');size:12;color:Theme.ink(root, true);rotation:root.expanded ? -90:90}}
    }
       NotifControl{objectName:'notification-clear-control';visible:root.showClose;opacity:root.controlsVisible ? 1:0;enabled:root.controlsVisible;Layout.minimumWidth:24;Layout.maximumWidth:24;Layout.minimumHeight:24;Layout.maximumHeight:24;onClicked:root.isStack ? root.stackDismissRequested():root.dismissAnimated()}
      }
     }
-    Text{id:bodyText;objectName:'notification-card-body';Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
+    Text{id:bodyText;objectName:'notification-card-body';Layout.fillWidth:true;visible:!!root.body;text:root.body;font.family:'SF Pro Text';font.pixelSize:12;color:Theme.ink(root, false);wrapMode:Text.WordWrap;maximumLineCount:root.expanded ? 12:2;elide:Text.ElideRight;textFormat:Text.PlainText}
    }
   }
   Flow{objectName:'notification-actions';Layout.fillWidth:true;spacing:6;visible:!root.replying && root.controlsVisible && (root.actions.length>0 || root.canReply)
@@ -90,7 +90,7 @@ spacing:6
    Repeater{model:root.actions;delegate:TahoeButton{required property var modelData;text:modelData.text;onClicked:modelData.invoke()}}
   }
   ColumnLayout{Layout.fillWidth:true;visible:root.replying;spacing:6
-   TextArea{id:replyInput;objectName:"notification-reply-input";Layout.fillWidth:true;Layout.preferredHeight:70;placeholderText:root.notification?.inlineReplyPlaceholder || I18n.tr('Reply');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;wrapMode:TextEdit.Wrap;selectByMouse:true;background:Rectangle{radius:12;color:Theme.isLight ? '#60ffffff':'#28000000';border.color:'#28ffffff'}
+   TextArea{id:replyInput;objectName:"notification-reply-input";Layout.fillWidth:true;Layout.preferredHeight:70;placeholderText:root.notification?.inlineReplyPlaceholder || I18n.tr('Reply');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.ink(root, false);wrapMode:TextEdit.Wrap;selectByMouse:true;background:Rectangle{radius:12;color:Theme.isLight && Theme.themed(root) ? '#60ffffff':'#28000000';border.color:'#28ffffff'}
 Keys.onEscapePressed:root.replying=false}
    RowLayout{Layout.alignment:Qt.AlignRight
     TahoeButton{text:I18n.tr('Cancel');onClicked:root.replying=false}
@@ -101,7 +101,7 @@ Keys.onEscapePressed:root.replying=false}
  }
  component Option:MenuItem{
   implicitHeight:30;leftPadding:12;rightPadding:12
-  contentItem:Text{text:parent.text;font.family:'SF Pro Text';font.pixelSize:12;color:parent.highlighted ? 'white':Theme.textPrimary;verticalAlignment:Text.AlignVCenter}
+  contentItem:Text{text:parent.text;font.family:'SF Pro Text';font.pixelSize:12;color:parent.highlighted ? 'white':Theme.ink(root, false);verticalAlignment:Text.AlignVCenter}
   background:Rectangle{radius:7;color:parent.highlighted ? '#0a84ff':'transparent'}
  }
  Menu{id:options;objectName:"notification-options-menu"
@@ -111,6 +111,6 @@ Keys.onEscapePressed:root.replying=false}
   Option{text:I18n.tr('Turn Off Notifications');onTriggered:SettingsPreferences.rule(root.app,'allowed',false)}
   MenuSeparator{}
   Option{text:I18n.tr('Notification Settings');onTriggered:SettingsLauncher.open('notifications')}
-  background:BoxGlass{radius:14;color:Theme.isLight ? '#40ffffff':'#40202026'}
+  background:BoxGlass{radius:14;color:Theme.isLight && Theme.themed(root) ? '#40ffffff':'#40202026'}
  }
 }

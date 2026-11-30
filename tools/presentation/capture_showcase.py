@@ -23,8 +23,8 @@ def record(name,actions,crop,wallpaper='blue',duration=7):
  rows.append({'name':name,'crop':crop,'wallpaper':wallpaper,'measurement':measurement});(out/'showcase-timeline.json').write_text(json.dumps(rows,indent=2));print(name,flush=True)
  subprocess.run(['nice','-n','15','ffmpeg','-hide_banner','-loglevel','error','-y','-ss','3','-i',str(file),'-frames:v','1','-threads','2',str(out/(name+'.png'))],check=True)
 # Coordinates are real compositor crops, never rebuilt interface.
-record('control-glass',[('presentation',['panel','control'],.8)], [1480,20,440,580], 'blue')
-record('control-dark',[('presentation',['panel','control'],.8)], [1480,20,440,580], 'hero')
+record('control-glass',[('presentation',['theme','light'],.5),('presentation',['panel','control'],.8)], [1480,20,440,580], 'blue')
+record('control-dark',[('presentation',['theme','dark'],.5),('presentation',['panel','control'],.8)], [1480,20,440,580], 'hero')
 record('music-expanded',[('shelf',['open','3'],.8)], [540,0,840,420])
 record('widget-editor',[('shelf',['open','0'],.8),('presentation',['editing','true'],.8)], [330,0,1260,430])
 record('widget-catalog',[('shelf',['open','8'],.8)], [400,0,1120,470])

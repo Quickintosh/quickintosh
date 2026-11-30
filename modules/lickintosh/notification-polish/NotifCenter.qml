@@ -67,6 +67,7 @@ Scope {
 
                 Item {
                     id: panel
+                    readonly property bool themed: false
                 visible: presence.present
                     width:  root.panelWidth
                     anchors.top:         parent.top
@@ -131,7 +132,7 @@ Scope {
                         ScrollBar.vertical:ScrollBar{
                             policy:ScrollBar.AsNeeded
                             width:5
-                            contentItem:Rectangle{radius:2.5;color:Theme.textSecondary;opacity:parent.active ? .55:0;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.6)}}}
+                            contentItem:Rectangle{radius:2.5;color:Theme.ink(parent, true);opacity:parent.active ? .55:0;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.6)}}}
                         }
 
                         ColumnLayout {

@@ -49,11 +49,13 @@ s=s[:a]+'''  SettingsRow{label:'Style';kind:'choice';choices:['Automatic','Defau
   SettingsRow{label:'Style intensity';kind:'slider';number:ShellConfig.options.appearance.iconTreatmentStrength;minimum:0;maximum:1;step:.05;value:Math.round(ShellConfig.options.appearance.iconTreatmentStrength*100)+'%';separator:false;onCommitted:value=>ShellConfig.options.appearance.iconTreatmentStrength=value}
 '''+s[z:];save('ui/settings/pages/AppearanceControls.qml',s)
 # Widget contrast follows independently selected light/dark icon appearance.
-p=r/'ui/widgets/WidgetPalette.qml';s=p.read_text();a=s.index('    readonly property bool light:');z=s.index('    readonly property color primary:',a);s=s[:a]+'''    readonly property bool light:root.theme==='light' || (!['light','dark'].includes(root.theme) && !AppearanceState.iconDark)
+p=r/'ui/widgets/WidgetPalette.qml';s=p.read_text();a=s.index('    readonly property bool light:');z=s.index('    readonly property color primary:',a);s=s[:a]+'''    property bool fixedGlass:false
+    readonly property bool light:root.theme==='light' || (!['light','dark'].includes(root.theme) && !AppearanceState.iconDark && !root.fixedGlass)
     readonly property bool dark:!light
     readonly property bool glass:root.theme==='glass' || root.theme==='clear'
 
 '''+s[z:];save('ui/widgets/WidgetPalette.qml',s)
+p=r/'ui/widgets/WidgetView.qml';s=p.read_text().replace('        id: palette','        id: palette\n        fixedGlass:!Theme.themed(root) && root.material==="glass"',1);save('ui/widgets/WidgetView.qml',s)
 # Screenshot controls use system accent; annotation paint colors remain user colors.
 for p in (r/'capture').glob('*.qml') if (r/'capture').exists() else []:pass
 for p in r.rglob('ToolButton.qml'):

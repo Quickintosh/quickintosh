@@ -84,13 +84,13 @@
     },
     {
       "file": "control-glass.gif",
-      "bytes": 5892765,
-      "sha256": "7eba181dcbf1381c76440ced4abe229c450c076c50df755fd8a2644762099592"
+      "bytes": 5862231,
+      "sha256": "282f79ffa6163a296229a34f4bc211482833525564560e341205908a26606764"
     },
     {
       "file": "control-glass.mp4",
-      "bytes": 351247,
-      "sha256": "b25c33a86d8720fa6e5ea49e60a0f6125a608ad083eab441beb4951d663f6aaf",
+      "bytes": 296705,
+      "sha256": "9325685e34709c11d4ea0153e58b6a97ad16ae19143a5379c2d7e91b5037f973",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -99,18 +99,18 @@
             "width": 440,
             "height": 580,
             "avg_frame_rate": "60/1",
-            "nb_frames": "515"
+            "nb_frames": "471"
           }
         ],
         "format": {
-          "duration": "8.583333"
+          "duration": "7.850000"
         }
       }
     },
     {
       "file": "control-glass.webp",
-      "bytes": 27242,
-      "sha256": "8791558adc1b19739ecca0105534fac284bc80e6cb5c3a1b974527ce4d55dcba"
+      "bytes": 27162,
+      "sha256": "6e40d30f968d834e0b5d8595aee77345e10311e09ef3be72c803bc8330f243e3"
     },
     {
       "file": "desktop-dark.mp4",
@@ -139,8 +139,8 @@
     },
     {
       "file": "desktop-light.mp4",
-      "bytes": 2394818,
-      "sha256": "908366adcfe9c5a822869e63e9a2400d34b00e4cd48475ea06886fdddca2badd",
+      "bytes": 1934954,
+      "sha256": "a16dda703fa6e843bb18c352139438230a52c65f053c2e017404fbd61ec56f0c",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -149,18 +149,18 @@
             "width": 1920,
             "height": 1080,
             "avg_frame_rate": "60/1",
-            "nb_frames": "555"
+            "nb_frames": "471"
           }
         ],
         "format": {
-          "duration": "9.250000"
+          "duration": "7.850000"
         }
       }
     },
     {
       "file": "desktop-light.webp",
-      "bytes": 87160,
-      "sha256": "8ecc7237a9e846eaa5bdba6cb48ca7e76c6476b531d6de5acd29c2305c989ecb"
+      "bytes": 95438,
+      "sha256": "7d38005adca0ddaaee9aca696e1ec1331663eb2346d308606a3f4c1f7f7ad077"
     },
     {
       "file": "desktop-widgets.webp",
