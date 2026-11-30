@@ -30,8 +30,7 @@ ColumnLayout {
  Text{visible:root.enabledByUser && root.snapshot.length===0;Layout.fillWidth:true;text:I18n.tr(root.received ? 'No animated wallpaper is playing':'Waiting for playback data…');font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
  RowLayout {
   Layout.fillWidth:true
-  ConfigSwitch{text:'Playback diagnostics';checked:root.enabledByUser;onToggled:value=>root.enabledByUser=value}
-  Item{Layout.fillWidth:true}
+  ConfigSwitch{Layout.fillWidth:true;text:'Playback diagnostics';checked:root.enabledByUser;onToggled:value=>root.enabledByUser=value}
  }
  Repeater {
   model:root.enabledByUser ? root.snapshot:[]
