@@ -110,7 +110,7 @@ for name in ['components/TahoeField.qml','components/TahoeButton.qml']:
 assets=r/'assets/settings-polish';assets.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(Path(__file__).parent/'assets/navigation.png',assets/'navigation.png')
 edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace("label:I18n.tr('Automatic Locking');kind:","iconIndex:2;label:I18n.tr('Automatic Locking');kind:"))
-edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('label:I18n.tr("Customize shelf");kind:', 'iconIndex:1;label:I18n.tr("Customize shelf");kind:'))
+edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('iconIndex:1;label:I18n.tr("Customize shelf");kind:', 'label:I18n.tr("Customize shelf");kind:'))
 edit('settingsapp/CompositorPage.qml',lambda s:s.replace("label:I18n.tr('Restore defaults');kind:","iconIndex:3;label:I18n.tr('Restore defaults');kind:"))
 
 # Composite editors need breathing room above and below their content.
@@ -164,14 +164,16 @@ shutil.copyfile(Path(__file__).parent/'assets/lock-controls.png',r/'assets/setti
 shutil.copyfile(Path(__file__).parent/'SettingsNavigation.qml',r/'settingsapp/SettingsNavigation.qml')
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nSettingsNavigation SettingsNavigation.qml\n')
 p=r/'settings.qml';s=p.read_text()
-a=s.index('       Item{\n        Layout.preferredWidth:70;Layout.preferredHeight:34')
-b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
-s=s[:a]+'''       SettingsNavigation{
-        Layout.preferredWidth:66;Layout.preferredHeight:36
-        canBack:window.canBack;canForward:window.canForward
-        onBack:window.back();onForward:window.forward()
-       }
-'''+s[b:]
+# Leave the reviewed native history control intact.
+if "objectName:'settings-history'" not in s:
+ a=s.index('       Item{\n        Layout.preferredWidth:70;Layout.preferredHeight:34')
+ b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
+ s=s[:a]+'''       SettingsNavigation{
+         Layout.preferredWidth:66;Layout.preferredHeight:36
+         canBack:window.canBack;canForward:window.canForward
+         onBack:window.back();onForward:window.forward()
+        }
+ '''+s[b:]
 s=s.replace('function navigate(id,record){','''function navigate(id,record){''')
 s=s.replace("function onPagesChanged(){window.initialize()}","function onPagesChanged(){window.initialize()}")
 s=s.replace("route=next;query='';search.text='';SettingsPreferences.lastPage=next", "route=next;query='';search.text='';SettingsPreferences.lastPage=next;Qt.callLater(()=>{const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(next));if(index>=0)sidebar.positionViewAtIndex(index,ListView.Contain)})")
@@ -231,3 +233,46 @@ for relative in ['settingsapp/CompositorPage.qml','settingsapp/NativeGlassPage.q
 # Newer main also bounds content width; retain that while using the same gaps.
 edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _col.implicitHeight + 48','contentHeight: _col.y + _col.implicitHeight + 24').replace('spacing: 20','spacing: 18'))
 edit('settingsapp/SettingsContent.qml',lambda s:s.replace('spacing:20','spacing:18'))
+
+# Normalize legacy row text insets and label treatment alongside SettingsRow.
+for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/TopBarPage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ s=re.sub(r'font\.bold:\s*true', 'font.weight:Font.Normal',s)
+ s=s.replace('font.pixelSize:12;font.weight:Font.DemiBold','font.pixelSize:13;font.weight:Font.Normal')
+ s=s.replace('color: Theme.textSecondary','color: Theme.textPrimary')
+ p.write_text(s)
+
+# Navigation actions occupy a complete row, including legacy untranslated variants.
+for p in (r/'ui/settings/pages').glob('*.qml'):
+ s=p.read_text()
+ s=re.sub(r'TahoeButton\{text:(?:I18n.tr\()?([\"\'])Weather Settings…\1\)?;onClicked:SettingsLauncher.open\(([\"\'])weather\2\)\}', 'SettingsRow{label:I18n.tr("Weather settings");kind:"navigate";onActivated:SettingsLauncher.open("weather")}',s)
+ s=s.replace('label:I18n.tr("Weather settings");description:I18n.tr("Customize your weather preferences.");kind:"button";buttonText:I18n.tr("Configure…")','label:I18n.tr("Weather settings");kind:"navigate"')
+ p.write_text(s)
+
+# Reset actions use the same neutral outlined button as other Settings actions.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ marker='    Rectangle {\n        Layout.preferredWidth: Math.max(150, _resetBlurLabel.implicitWidth + 24)'
+ if marker in s:
+  start=s.index(marker);end=s.index('\n    }',s.index('onClicked: Theme.resetBlurParams()',start))+6
+  s=s[:start]+'''    TahoeButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou");highlighted:false;onClicked:Theme.resetBlurParams()
+        background:Rectangle{radius:9;color:parent.down ? Theme.fillHover:parent.hovered ? Theme.fillHover:'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#28ffffff'}
+    }'''+s[end:]
+  p.write_text(s)
+
+# Element reset was a separate legacy accent control; normalize it as well.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ marker='        Rectangle {\n            Layout.preferredWidth: Math.max(190, _resetElementLabel.implicitWidth + 24)'
+ if marker in s:
+  start=s.index(marker);end=s.index('\n        }',s.index('onClicked: Theme.resetGlassElement(root.glassTarget)',start))+10
+  s=s[:start]+'''        TahoeButton{objectName:'reset-glass-element';Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser cet élément");highlighted:false;onClicked:Theme.resetGlassElement(root.glassTarget)
+            background:Rectangle{radius:9;color:parent.hovered ? Theme.fillHover:'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#28ffffff'}
+        }'''+s[end:]
+  p.write_text(s)

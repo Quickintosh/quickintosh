@@ -74,7 +74,7 @@ The current project targets x86_64 Linux. The planned portable release targets A
 
 Real interface captures, edited for presentation. Music: Snowfall by Scott Buckley (CC BY 4.0). Real local playback uses private MPRIS; staged Dock shortcuts do not imply bundled apps. Frame-rate measurements and capture limitations are documented.
 
-[Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+[Keyboard shortcuts](docs/presentation/SHORTCUTS.md) · [Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 ## Downloads
 

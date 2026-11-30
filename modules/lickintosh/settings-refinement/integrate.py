@@ -39,7 +39,7 @@ for folder in ['settingsapp','ui/settings']:
 
 # Merge catalogs instead of regenerating them and losing later additions.
 catalogs={lang:json.loads((root/'assets/i18n'/f'{lang}.json').read_text()) for lang in ['en','pt_BR','fr','es']}
-for line in (here.parent/'i18n/pt-BR.txt').read_text().splitlines():
+for line in (Path(sys.argv[2]) if len(sys.argv)>2 else here.parent/'i18n/pt-BR.txt').read_text().splitlines():
  if line and not line.startswith('#'):
   key,value=line.split('|',1);catalogs['pt_BR'].setdefault(key,value);catalogs['en'].setdefault(key,key)
 extra=json.loads((here/'translations.json').read_text())
@@ -88,6 +88,72 @@ def refine_header_history(s):
   s=s.replace('       Text{Layout.fillWidth:true;text:window.query',HEADER_NAV+'       Text{Layout.fillWidth:true;text:window.query',1)
  s=re.sub(r"       TahoeButton\{text:(?:I18n.tr\()?['\"]\?['\"](?:\))?;implicitWidth:28;onClicked:pageHelp.open\(\)\}\n",'',s)
  return s
-HEADER_NAV="       Item {\n        objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32\n        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.65}\n        Row{anchors.fill:parent\n         TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}\n         TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}\n        }\n       }\n"
+HEADER_NAV="       Item {\n        objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32\n        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.12}\n        Row{anchors.fill:parent\n         TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}\n         TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}\n        }\n       }\n"
 edit('settings.qml',refine_header_history)
 write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
+
+# Final-source assertions: do not let subsequent adapters restore legacy actions.
+p=root/'ui/settings/pages/RosaPage.qml'
+s=p.read_text()
+s=re.sub(r'TahoeButton\{text:I18n.tr\("Weather Settings…"\);onClicked:root.navigate\(\x27weather\x27\)\}', 'SettingsRow{objectName:"weather-settings-navigation";label:I18n.tr("Weather settings");kind:"navigate";onActivated:root.navigate("weather")}',s)
+s=s.replace('SettingsRow{label:I18n.tr("Customize shelf");', 'SettingsRow{objectName:"customize-shelf-navigation";iconIndex:-1;label:I18n.tr("Customize shelf");')
+assert 'TahoeButton{text:I18n.tr("Weather Settings…")' not in s
+assert 'iconIndex:1;label:I18n.tr("Customize shelf")' not in s
+write(p,s)
+
+# Requested final visual contract: no lock glyph or dimming, grouped indexing rows,
+# and the same pill reset treatment used by the island's ShelfButton.
+p=root/'ui/settings/pages/LockScreenPage.qml';s=p.read_text().replace('iconIndex:2;', 'iconIndex:-1;');write(p,s)
+p=root/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
+for marker in ['Réindexation incrémentale','Réindexation complète']:
+ index=s.index(marker)
+ start=s.rfind('RowLayout {',0,index)
+ if start>=0:s=s[:start]+s[start:].replace('RowLayout {','RowLayout {\n property bool suppressSeparatorAfter:true',1)
+write(p,s)
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml','settingsapp/CompositorPage.qml']:
+ p=root/relative
+ if not p.exists():continue
+ s=p.read_text()
+ if 'import qs.island_shelf' not in s:
+  # ShelfButton is registered by the existing island-shelf module.
+  s='import "'+('../' if relative.startswith('settingsapp/') else '../../../')+'island-shelf"\n'+s
+ # Keep behavior and availability, replacing only neutral reset button styling.
+ cursor=0
+ while True:
+  start=s.find('TahoeButton{',cursor)
+  if start<0:break
+  depth=1;end=start+len('TahoeButton{')
+  while end<len(s) and depth:
+   if s[end]=='{':depth+=1
+   elif s[end]=='}':depth-=1
+   end+=1
+  block=s[start:end]
+  if any(key in block for key in ['resetBlurParams','resetGlassElement','restore-compositor-defaults']):
+   block=re.sub(r'background:Rectangle\{[^{}]*\}', '',block)
+   block=block.replace('TahoeButton{','ShelfButton{',1).replace('highlighted:false;','')
+   s=s[:start]+block+s[end:];cursor=start+len(block)
+  else:cursor=end
+ write(p,s)
+
+# Keep blur reset inside the last blur card, not as a free-standing page action.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=root/relative
+ if not p.exists():continue
+ s=p.read_text();marker='    ShelfButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou")'
+ start=s.index(marker);depth=1;end=start+len('    ShelfButton{')
+ while depth:
+  if s[end]=='{':depth+=1
+  elif s[end]=='}':depth-=1
+  end+=1
+ block=s[start:end]
+ s=s[:start]+s[end:]
+ # The immediately preceding closing brace belongs to the last ContentSection.
+ section=s.rfind('ContentSection {',0,s.index('title: I18n.tr("Réglages du flou")'))
+ close=section+len('ContentSection {');depth=1
+ while depth:
+  if s[close]=='{':depth+=1
+  elif s[close]=='}':depth-=1
+  close+=1
+ close-=1
+ s=s[:close]+block+'\n    '+s[close:]
+ write(p,s)

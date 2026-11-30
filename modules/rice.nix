@@ -345,7 +345,7 @@ let
       ${pkgs.python3}/bin/python3 ${./lickintosh/notification-polish}/activity_fix.py $out ${./lickintosh/island-shelf}
       ${pkgs.python3}/bin/python3 ${./lickintosh/branding}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./lickintosh/settings-icons}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-refinement}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-refinement}/integrate.py $out ${./lickintosh/i18n/pt-BR.txt}
       ${pkgs.python3}/bin/python3 ${./lickintosh/island-reveal}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';

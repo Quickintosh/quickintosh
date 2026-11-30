@@ -74,7 +74,7 @@ El proyecto actual está orientado a Linux x86_64. La versión portátil previst
 
 Capturas reales de la interfaz, editadas para la presentación. Música: Snowfall, de Scott Buckley (CC BY 4.0). La reproducción local real usa MPRIS privado; los accesos del Dock no indican apps incluidas. Las mediciones de frames y los límites de captura están documentados.
 
-[Media](MEDIA.md) · [Validation](VALIDATION.md) · [Troubleshooting](../TROUBLESHOOTING.md)
+[Keyboard shortcuts](SHORTCUTS.md) · [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Troubleshooting](../TROUBLESHOOTING.md)
 
 ## Descargas
 
