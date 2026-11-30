@@ -199,14 +199,22 @@ Scope {
    }
    Component{
     id:gridView
-    GridView{clip:true;model:fileModel;cellWidth:width/5;cellHeight:106;cacheBuffer:106;boundsBehavior:Flickable.StopAtBounds;ScrollBar.vertical:ScrollBar{}
-     delegate:FileTile{required property var payload;required property int index;item:payload;itemIndex:index;width:GridView.view.cellWidth;height:GridView.view.cellHeight;square:true}
+    Item{
+     id:scrollFrame
+     GridView{id:files;clip:true;width:parent.width-18;height:parent.height;model:fileModel;cellWidth:width/5;cellHeight:106;cacheBuffer:106;boundsBehavior:Flickable.StopAtBounds
+      ScrollBar.vertical:ScrollBar{objectName:"stack-scrollbar";parent:scrollFrame;x:parent.width-width;y:0;width:6;height:parent.height}
+      delegate:FileTile{required property var payload;required property int index;item:payload;itemIndex:index;width:GridView.view.cellWidth;height:GridView.view.cellHeight;square:true}
+     }
     }
    }
    Component{
     id:listView
-    ListView{clip:true;model:fileModel;reuseItems:true;cacheBuffer:84;boundsBehavior:Flickable.StopAtBounds;ScrollBar.vertical:ScrollBar{}
-     delegate:FileTile{required property var payload;required property int index;item:payload;itemIndex:index;width:ListView.view.width;height:42}
+    Item{
+     id:scrollFrame
+     ListView{id:files;clip:true;width:parent.width-18;height:parent.height;model:fileModel;reuseItems:true;cacheBuffer:84;boundsBehavior:Flickable.StopAtBounds
+      ScrollBar.vertical:ScrollBar{objectName:"stack-scrollbar";parent:scrollFrame;x:parent.width-width;y:0;width:6;height:parent.height}
+      delegate:FileTile{required property var payload;required property int index;item:payload;itemIndex:index;width:ListView.view.width;height:42}
+     }
     }
    }
    Component{
