@@ -6,7 +6,7 @@ function normalize(value) {
 }
 function candidates(value) {
     var key=normalize(value),result=[key];
-    var aliases={'chromium-browser':'chromium','google-chrome-stable':'google-chrome','com.google.chrome':'google-chrome','com.github.eloston.ungoogled-chromium':'ungoogled-chromium'};
+    var aliases={'chromium-browser':'chromium','google-chrome-stable':'google-chrome','com.google.chrome':'google-chrome','com.github.eloston.ungoogled-chromium':'ungoogled-chromium','com.nvidia.geforcenow':'nvidia','geforcenow':'nvidia','geforce-now':'nvidia','nvidia-geforce-now':'nvidia'};
     if(aliases[key])result.push(aliases[key]);
     // Flatpak/reverse-DNS IDs retain the app name in their final component.
     // Generic entry points must not impersonate a system application.
