@@ -235,7 +235,7 @@ edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _c
 edit('settingsapp/SettingsContent.qml',lambda s:s.replace('spacing:20','spacing:18'))
 
 # Normalize legacy row text insets and label treatment alongside SettingsRow.
-for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/MenuBarPage.qml']:
+for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/TopBarPage.qml']:
  p=r/relative
  if not p.exists():continue
  s=p.read_text()
