@@ -4,7 +4,7 @@ Quickintosh é um fork/integrador; não reivindica autoria dos projetos abaixo.
 
 | Componente | Origem | Licença / avisos |
 | --- | --- | --- |
-| Shell e assets upstream | https://github.com/kelian-4/lickintosh | GPL-3.0-or-later para o código; veja LICENSE, THIRD_PARTY_LICENSES e avisos dos assets em upstream/quickintosh |
+| Shell vendorizada | upstream/SOURCES.json (revisão importada registrada) | GPL-3.0-or-later para o código; veja LICENSE, THIRD_PARTY_LICENSES e avisos dos assets em upstream/quickintosh |
 | Dynamic Island base | https://github.com/fedyaqq34356/rosa | GPL-3.0; licença copiada à derivação |
 | Hyprland | https://github.com/hyprwm/Hyprland | BSD-3-Clause; patches locais em modules/ |
 | Noctalia | https://github.com/noctalia-dev/noctalia | Licença do checkout fixado; não é re-licenciado aqui |

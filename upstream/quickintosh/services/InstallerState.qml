@@ -14,7 +14,7 @@ Singleton {
     readonly property string repoFromFile: repoFile.loaded ? repoFile.text().trim() : ""
     readonly property string script: Quickshell.env("QUICKINTOSH_SETUP") || ((repoFromFile !== "" ? repoFromFile : Quickshell.shellDir) + "/setup.fish")
     readonly property string repoDir: script.substring(0, script.lastIndexOf("/"))
-    readonly property string projectUrl: "https://github.com/kelian-4/lickintosh"
+    readonly property string projectUrl: "https://github.com/Quickintosh/quickintosh"
 
     property bool installed: false
     property bool busy: false

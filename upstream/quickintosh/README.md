@@ -6,9 +6,9 @@
 
 **A macOS Tahoe-inspired desktop shell for Hyprland, built with [Quickshell](https://quickshell.org).**
 
-![Last commit](https://img.shields.io/github/last-commit/kelian-4/lickintosh/dev?style=for-the-badge&labelColor=1e1e2e)
-![Stars](https://img.shields.io/github/stars/kelian-4/lickintosh?style=for-the-badge&labelColor=1e1e2e)
-![Repo size](https://img.shields.io/github/repo-size/kelian-4/lickintosh?style=for-the-badge&labelColor=1e1e2e)
+![Last commit](https://img.shields.io/github/last-commit/Quickintosh/quickintosh/main?style=for-the-badge&labelColor=1e1e2e)
+![Stars](https://img.shields.io/github/stars/Quickintosh/quickintosh?style=for-the-badge&labelColor=1e1e2e)
+![Repo size](https://img.shields.io/github/repo-size/Quickintosh/quickintosh?style=for-the-badge&labelColor=1e1e2e)
 
 [Features](#-features-) · [Installation](#-installation-) · [Keybinds](#-keybinds-) · [Configuration](#-configuration-) · [FAQ](#-faq-) · [Credits](#-credits-and-licenses-)
 
@@ -80,7 +80,7 @@
 ## • installation •
 
 ```fish
-git clone https://github.com/kelian-4/lickintosh.git quickintosh
+git clone https://github.com/Quickintosh/quickintosh.git quickintosh
 cd quickintosh
 ./setup.fish
 ```

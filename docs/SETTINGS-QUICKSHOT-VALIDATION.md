@@ -5,7 +5,7 @@ in the MIT-licensed reference shell at 48f73c94f7e54c2dce3206d3186875f52f139272.
 Quickintosh backends and pages remain in place. The account tile stays above the
 scrolling category list; Widgets has its own real preferences/gallery page.
 All 48 routes were opened in an isolated compositor without a Loader error.
-Reference: https://github.com/vladbiber/macshell
+Reference commit: 48f73c94f7e54c2dce3206d3186875f52f139272
 
 The emoji popover now has one continuous filled outline for its body and arrow.
 The former overlapping translucent rectangle and rotated square caused a dark
