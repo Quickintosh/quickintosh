@@ -1,0 +1,9 @@
+#include "theme-live.c"
+typedef struct {GtkBox parent;} NautilusTestView;
+typedef struct {GtkBoxClass parent;} NautilusTestViewClass;
+G_DEFINE_TYPE(NautilusTestView,nautilus_test_view,GTK_TYPE_BOX)
+static int calls=0;static const char *path;
+static void trash(GtkWidget *w,const char *name,GVariant *v){(void)w;(void)name;(void)v;GFile*f=g_file_new_for_path(path);GError*e=NULL;g_assert_true(g_file_trash(f,NULL,&e));g_assert_no_error(e);g_object_unref(f);calls++;}
+static void nautilus_test_view_class_init(NautilusTestViewClass*c){gtk_widget_class_install_action(GTK_WIDGET_CLASS(c),"view.move-to-trash",NULL,trash);}
+static void nautilus_test_view_init(NautilusTestView*v){(void)v;}
+int main(int argc,char**argv){(void)argc;path=argv[1];gtk_init();GtkWidget*w=gtk_window_new();GtkWidget*view=g_object_new(nautilus_test_view_get_type(),NULL);gtk_window_set_child(GTK_WINDOW(w),view);GtkWidget*entry=gtk_entry_new();GtkWidget*target=gtk_button_new_with_label("Selected file");gtk_box_append(GTK_BOX(view),entry);gtk_box_append(GTK_BOX(view),target);GtkEventController*keys=gtk_event_controller_key_new();gtk_widget_add_controller(w,keys);gtk_window_present(GTK_WINDOW(w));gtk_window_set_focus(GTK_WINDOW(w),target);g_assert_false(file_key(GTK_EVENT_CONTROLLER_KEY(keys),GDK_KEY_Delete,0,GDK_SHIFT_MASK,NULL));g_assert_cmpint(calls,==,0);gtk_window_set_focus(GTK_WINDOW(w),entry);g_assert_false(file_key(GTK_EVENT_CONTROLLER_KEY(keys),GDK_KEY_Delete,0,0,NULL));g_assert_cmpint(calls,==,0);gtk_window_set_focus(GTK_WINDOW(w),target);g_assert_true(file_key(GTK_EVENT_CONTROLLER_KEY(keys),GDK_KEY_Delete,0,0,NULL));g_assert_cmpint(calls,==,1);g_assert_false(g_file_test(path,G_FILE_TEST_EXISTS));g_print("PASS: Delete moved temporary file to isolated trash; editable controls and Shift+Delete untouched.\n");gtk_window_destroy(GTK_WINDOW(w));return 0;}

@@ -170,13 +170,13 @@ window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation .li
 
 /* Equal 32px hit targets with centered 16px chevrons and a 4px gap. */
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation {
-  padding: 2px;
+  padding: 2px 4px;
 }
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation button {
   min-width: 32px;
   min-height: 32px;
   padding: 0;
-  margin: 0 2px;
+  margin: 0;
 }
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation button image {
   min-width: 16px;

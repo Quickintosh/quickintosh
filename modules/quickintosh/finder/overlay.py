@@ -25,6 +25,13 @@ def patch_history(source, destination):
     root = tree.find(".//template[@class='NautilusHistoryControls']")
     if root is None:
         raise ValueError('The Nautilus navigation template has changed.')
+    box = root.find("property[@name='child']/object[@class='GtkBox']")
+    if box is None:
+        raise ValueError('The Nautilus navigation box has changed.')
+    spacing = box.find("property[@name='spacing']")
+    if spacing is None:
+        spacing = ET.SubElement(box, 'property', name='spacing')
+    spacing.text = '4'
     style = root.find('style')
     if style is None:
         style = ET.SubElement(root, 'style')
