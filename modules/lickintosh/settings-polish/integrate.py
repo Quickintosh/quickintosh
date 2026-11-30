@@ -110,7 +110,7 @@ for name in ['components/TahoeField.qml','components/TahoeButton.qml']:
 assets=r/'assets/settings-polish';assets.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(Path(__file__).parent/'assets/navigation.png',assets/'navigation.png')
 edit('ui/settings/pages/LockScreenPage.qml',lambda s:s.replace("label:I18n.tr('Automatic Locking');kind:","iconIndex:2;label:I18n.tr('Automatic Locking');kind:"))
-edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('label:I18n.tr("Customize shelf");kind:', 'iconIndex:1;label:I18n.tr("Customize shelf");kind:'))
+edit('ui/settings/pages/RosaPage.qml',lambda s:s.replace('iconIndex:1;label:I18n.tr("Customize shelf");kind:', 'label:I18n.tr("Customize shelf");kind:'))
 edit('settingsapp/CompositorPage.qml',lambda s:s.replace("label:I18n.tr('Restore defaults');kind:","iconIndex:3;label:I18n.tr('Restore defaults');kind:"))
 
 # Composite editors need breathing room above and below their content.
@@ -262,4 +262,17 @@ for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/Legac
   s=s[:start]+'''    TahoeButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou");highlighted:false;onClicked:Theme.resetBlurParams()
         background:Rectangle{radius:9;color:parent.down ? Theme.fillHover:parent.hovered ? Theme.fillHover:'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#28ffffff'}
     }'''+s[end:]
+  p.write_text(s)
+
+# Element reset was a separate legacy accent control; normalize it as well.
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ marker='        Rectangle {\n            Layout.preferredWidth: Math.max(190, _resetElementLabel.implicitWidth + 24)'
+ if marker in s:
+  start=s.index(marker);end=s.index('\n        }',s.index('onClicked: Theme.resetGlassElement(root.glassTarget)',start))+10
+  s=s[:start]+'''        TahoeButton{objectName:'reset-glass-element';Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser cet élément");highlighted:false;onClicked:Theme.resetGlassElement(root.glassTarget)
+            background:Rectangle{radius:9;color:parent.hovered ? Theme.fillHover:'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#28ffffff'}
+        }'''+s[end:]
   p.write_text(s)
