@@ -114,6 +114,11 @@ window.nautilus-window .nautilus-list-view {
   padding-top: 54px;
 }
 
+/* File content extends behind the floating toolbar; the scrollbar must not. */
+window.nautilus-window .content-pane scrolledwindow > scrollbar.vertical {
+  margin-top: 54px;
+}
+
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation {
   border-radius: 999px;
 }
