@@ -33,7 +33,7 @@ ContentPage {
   SettingsRow{label:'Saved conversations';kind:'button';buttonText:'Clear History…';separator:false;onActivated:clearHistory.open()}
  }
  SettingsCard{title:'Custom Instructions'
-  TextArea{Layout.fillWidth:true;Layout.preferredHeight:140;Layout.topMargin:10;Layout.bottomMargin:10;text:AiConfig.systemPrompt;placeholderText:'Instructions for your assistant';placeholderTextColor:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textPrimary;wrapMode:TextEdit.Wrap;padding:12;selectByMouse:true;background:Rectangle{radius:10;color:Theme.isLight ? '#e8e8ed':'#34343a'} onActiveFocusChanged:if(!activeFocus)AiConfig.set('systemPrompt',text)}
+  TextArea{Layout.fillWidth:true;Layout.preferredHeight:140;Layout.topMargin:10;Layout.bottomMargin:10;text:AiConfig.systemPrompt;placeholderText:'Instructions for your assistant';placeholderTextColor:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textPrimary;wrapMode:TextEdit.Wrap;padding:12;selectByMouse:true;background:Rectangle{radius:9;color:Theme.isLight ? '#ffffff':'#272727';border.width:1;border.color:parent.activeFocus ? Theme.accent:Theme.isLight ? '#20000000':'#28ffffff'} onActiveFocusChanged:if(!activeFocus)AiConfig.set('systemPrompt',text)}
  }
  Dialog{id:clearHistory;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:'Clear conversation history?';standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:AiChats.clearAllChats()}
 }

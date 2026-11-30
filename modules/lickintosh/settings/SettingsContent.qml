@@ -1,3 +1,4 @@
+import QtQuick.Dialogs as AccountDialogs
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -9,6 +10,12 @@ import qs.settingsapp
 ScrollView{
  id:root
  property string pageId:'general'
+ AccountDialogs.FileDialog{
+  id:accountPhotoPicker;title:I18n.tr('Choose Account Picture');fileMode:AccountDialogs.FileDialog.OpenFile
+  nameFilters:['Images (*.png *.jpg *.jpeg *.webp *.avif)']
+  onAccepted:SettingsPreferences.profile.avatar=decodeURIComponent(selectedFile.toString().replace(/^file:\/\//,''))
+ }
+
  property string selectedApp:''
  property string selectedPermissionApp:''
  property string serverName:''
@@ -45,7 +52,7 @@ ScrollView{
   }else if(pageId==='account'){
    result.push(card('Profile',[
     pref('Display Name','profile','displayName','field',{value:SettingsPreferences.profile.displayName || sys.fullName || '',description:'The name shown by Quickintosh.'}),
-    pref('Account Picture','profile','avatar','field',{description:'Path to your profile picture.'}),info('User Name',sys.user),info('Home Folder',sys.home)
+    button('Account Picture','Choose Photo…','account-photo'),info('User Name',sys.user),info('Home Folder',sys.home)
    ]))
    result.push(card('Sign-In & Security',[button('Login Password','Change Password…','password'),nav('users'),nav('passwords')],'Your local Linux account is used here. Apple Account and iCloud sign-in require macOS.'))
   }else if(pageId==='about'){
@@ -231,6 +238,7 @@ ScrollView{
  }
  function apply(row,value){
   const name=row.action
+  if(name==='account-photo'){accountPhotoPicker.open();return}
   if(name==='navigate'){navigate(row.target);return}
   if(name==='pref'){
    if(['start','end'].includes(row.key) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){SettingsState.error='Enter a valid time in 24-hour format.';return}
