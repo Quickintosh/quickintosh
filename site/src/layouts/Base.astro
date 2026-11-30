@@ -11,7 +11,7 @@ const share={
  en:{title:'Quickintosh — The beauty of Tahoe. The freedom of Linux.',description:'A new way to experience your desktop. Liquid Glass, Dynamic Island, widgets and fluid animations. Meet Quickintosh.'},
  es:{title:'Quickintosh — La belleza de Tahoe. La libertad de Linux.',description:'Una nueva forma de vivir tu escritorio: Liquid Glass, Dynamic Island, widgets y animaciones fluidas. Descubre Quickintosh.'}
 }[lang];
-const shareImage='https://quickintosh.github.io/assets/quickintosh-social-v1.png';
+const shareImage=`https://quickintosh.github.io${base}/assets/quickintosh-social-v1.png`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -27,8 +27,8 @@ const shareImage='https://quickintosh.github.io/assets/quickintosh-social-v1.png
   <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={share.title}/>
   <meta name="twitter:description" content={share.description}/><meta name="twitter:image" content={shareImage}/>
   <meta name="twitter:image:alt" content="Quickintosh desktop with Liquid Glass"/>
-  <link rel="icon" href={logo}/><link rel="canonical" href={`https://quickintosh.github.io/${lang}.html`}/>
-  {locales.map(locale=><link rel="alternate" hreflang={locale} href={`https://quickintosh.github.io/${locale}.html`}/>)}
+  <link rel="icon" href={logo}/><link rel="canonical" href={`https://quickintosh.github.io${base}/${lang}.html`}/>
+  {locales.map(locale=><link rel="alternate" hreflang={locale} href={`https://quickintosh.github.io${base}/${locale}.html`}/>)}
  </head>
  <body>
   <a class="skip" href="#main">{t.explore}</a>
