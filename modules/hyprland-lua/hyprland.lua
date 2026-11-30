@@ -330,9 +330,6 @@ if shellActions["switcher-next"] then
 else
     shellBind(m .. " + SHIFT + S", "screenshot-region", { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
 end
-shellBind(m .. " + O", "screen-toolkit", { description = "Capture / Quickshot" })
-shellBind(m .. " + SHIFT + O", "ocr", { description = "OCR (region selector)" })
-shellBind(m .. " + SHIFT + P", "annotate-fullscreen", { description = "Fullscreen markup/annotation" })
 
 -- PrintScreen: instant fullscreen screenshot to ~/Pictures + clipboard
 if shellActions["screenshot-fullscreen"] then

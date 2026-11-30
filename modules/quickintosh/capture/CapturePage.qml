@@ -9,7 +9,7 @@ ContentPage {
  pageTitle:'Screenshots'
  ContentSection {
   title:'Capture and annotation'
-  CFText {Layout.fillWidth:true;text:'Super+Shift+S selects a region or window. Print copies the display under the pointer. Super+Shift+P opens the full-display editor. Super+Shift+O selects text for OCR. Super+O opens Quickshot. The ⋯ menu contains OCR, colors, QR, palette, Lens, measuring, recording and webcam mirror.';color:Theme.textSecondary;wrapMode:Text.WordWrap}
+  CFText {Layout.fillWidth:true;text:'Super+Shift+S opens the capture selector. Print captures the display under the pointer. OCR, color sampling, QR, palette, Lens, measuring, recording and webcam mirror are available from the capture menu.';color:Theme.textSecondary;wrapMode:Text.WordWrap}
   ConfigSwitch {text:'Save a PNG automatically when copying';checked:ShellConfig.options.capture.autoSave;onToggled:v=>ShellConfig.options.capture.autoSave=v}
   TextField {Layout.fillWidth:true;text:ShellConfig.options.capture.directory;placeholderText:'Save directory';onEditingFinished:ShellConfig.options.capture.directory=text}
   TextField {Layout.fillWidth:true;text:ShellConfig.options.capture.filenameTemplate;placeholderText:'Screenshot_{datetime}_{w}x{h}.png';onEditingFinished:ShellConfig.options.capture.filenameTemplate=text}
