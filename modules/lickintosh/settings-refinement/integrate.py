@@ -39,7 +39,7 @@ for folder in ['settingsapp','ui/settings']:
 
 # Merge catalogs instead of regenerating them and losing later additions.
 catalogs={lang:json.loads((root/'assets/i18n'/f'{lang}.json').read_text()) for lang in ['en','pt_BR','fr','es']}
-for line in (here.parent/'i18n/pt-BR.txt').read_text().splitlines():
+for line in (Path(sys.argv[2]) if len(sys.argv)>2 else here.parent/'i18n/pt-BR.txt').read_text().splitlines():
  if line and not line.startswith('#'):
   key,value=line.split('|',1);catalogs['pt_BR'].setdefault(key,value);catalogs['en'].setdefault(key,key)
 extra=json.loads((here/'translations.json').read_text())
