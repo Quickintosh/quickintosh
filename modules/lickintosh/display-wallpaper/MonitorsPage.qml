@@ -14,7 +14,7 @@ ContentPage{
  function update(p){if(chosen)MonitorState.update(selected,p)}
  component Label:Text{font.family:'SF Pro Text';color:Theme.textPrimary;font.pixelSize:13;verticalAlignment:Text.AlignVCenter}
  component Field:TahoeField{selectByMouse:true;implicitWidth:100;color:Theme.textPrimary}
- component Line:RowLayout{Layout.fillWidth:true;Layout.leftMargin:10;Layout.rightMargin:10;spacing:14;Layout.minimumHeight:44}
+ component Line:RowLayout{Layout.fillWidth:true;Layout.leftMargin:0;Layout.rightMargin:0;spacing:14;Layout.minimumHeight:44}
  ContentSection{
   RowLayout{Layout.fillWidth:true
    Label{text:'Displays';font.pixelSize:17;font.weight:Font.DemiBold;Layout.fillWidth:true}
@@ -67,7 +67,7 @@ ContentPage{
  }
  ContentSection{
   title:'Display Profiles'
-  Line{TahoeCombo{id:profiles;openBelow:true;emptyText:I18n.tr("No saved profiles");Layout.fillWidth:true;model:Object.keys(MonitorState.profiles);displayText:count>0 ? currentText:I18n.tr('No saved profiles');background:Rectangle{radius:6;color:profiles.hovered || profiles.popup.visible ? Theme.fillHover:Theme.isLight ? '#16000000':'#18ffffff';border.width:1;border.color:Theme.isLight ? '#26000000':'#30ffffff'}}TahoeButton{text:'Load';enabled:profiles.count>0;onClicked:MonitorState.loadProfile(profiles.currentText)}TahoeButton{text:'Remove';enabled:profiles.count>0;onClicked:MonitorState.deleteProfile(profiles.currentText)}}
+  Line{TahoeCombo{id:profiles;openBelow:true;emptyText:I18n.tr("No saved profiles");Layout.fillWidth:true;model:Object.keys(MonitorState.profiles);displayText:count>0 ? currentText:I18n.tr('No saved profiles')}TahoeButton{text:'Load';enabled:profiles.count>0;onClicked:MonitorState.loadProfile(profiles.currentText)}TahoeButton{text:'Remove';enabled:profiles.count>0;onClicked:MonitorState.deleteProfile(profiles.currentText)}}
   Line{Field{id:profileName;Layout.fillWidth:true;placeholderText:'Profile name'}TahoeButton{text:'Save';enabled:profileName.text.trim()!=='';onClicked:MonitorState.saveProfile(profileName.text)}}
  }
  ContentSection{
