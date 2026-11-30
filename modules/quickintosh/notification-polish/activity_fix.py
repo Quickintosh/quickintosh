@@ -12,6 +12,7 @@ s=s.replace('win.wideKind==="notif" ? 24:surface.height/2','win.wideKind==="noti
 s=s.replace('(win.wideKind === "media" ? wideSpan.target:parent.width)', '(["media","notif"].includes(win.wideKind) ? wideSpan.target:parent.width)')
 if p.is_symlink():p.unlink()
 else:p.chmod(p.stat().st_mode|0o200)
+s=s.replace('win.wideKind==="notif" ? 16:surface.height/2','win.wideKind==="notif" ? Math.min(32,surface.height/2):surface.height/2')
 p.write_text(s)
 
 p=root/'island-shelf/qmldir';s=p.read_text()

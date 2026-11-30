@@ -30,7 +30,7 @@ Item {
  signal action(string name,string value)
  Accessible.role:Accessible.Button
  Accessible.name:activity.title || activity.kind || ''
- Rectangle{objectName:"activity-background";anchors.fill:parent;radius:root.expanded && root.notification ? 16:height/2;color:'black'}
+ Rectangle{objectName:"activity-background";anchors.fill:parent;radius:root.expanded && root.notification ? Math.min(32,height/2):height/2;color:'black'}
  Shape{id:progressRing;rotation:0;
   NumberAnimation on rotation{from:0;to:360;duration:1100;loops:Animation.Infinite;running:progressRing.visible && root.activity.fraction<0 && root.activity.status!=='completed'}
   visible:root.satellite && ['timer','download','cmd','task','print'].includes(root.activity.kind);anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
