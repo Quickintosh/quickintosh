@@ -324,7 +324,11 @@ shellBind(m .. " + SHIFT + M", "dpms-off", { description = "Turn off monitors" }
 shellBind(m .. " + SHIFT + E", "desktop-widgets", { description = "Edit desktop widgets" })
 
 -- 6. Screenshots & Recording
-shellBind(m .. " + SHIFT + S", "screenshot-region", { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
+if shellActions["switcher-next"] then
+    configurableBind(m .. " + SHIFT + S", hl.dsp.global("lickintosh:screenshot-region"), { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
+else
+    shellBind(m .. " + SHIFT + S", "screenshot-region", { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
+end
 shellBind(m .. " + O", "screen-toolkit", { description = "Capture / Quickshot" })
 shellBind(m .. " + SHIFT + O", "ocr", { description = "OCR (region selector)" })
 shellBind(m .. " + SHIFT + P", "annotate-fullscreen", { description = "Fullscreen markup/annotation" })

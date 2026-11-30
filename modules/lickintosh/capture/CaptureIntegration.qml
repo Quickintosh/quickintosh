@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
@@ -11,6 +12,12 @@ Scope {
  property bool locked:false
  signal captured()
  Binding {target:CaptureState;property:"enabled";value:root.enabled && !root.locked}
+ GlobalShortcut {
+  appid:"lickintosh"
+  name:"screenshot-region"
+  description:"Open Quickshot screenshot selection"
+  onPressed:CaptureState.open('region')
+ }
  Connections {target:LauncherState;function onRequested(){if(CaptureState.opened)CaptureState.cancel()}}
  Connections {target:CaptureState;function onScreenshotSaved(path){
    if(Rosa.IslandConfig.s('enabled') && Rosa.IslandConfig.on('shot'))Rosa.IslandBus.screenshotSaved(path)
