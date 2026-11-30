@@ -6,13 +6,27 @@ interface Props{lang:Locale;copy:PageCopy}
 const {lang,copy:t}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const logo=`${base}/assets/quickintosh.png`;
+const share={
+ pt:{title:'Quickintosh — A beleza do Tahoe. A liberdade do Linux.',description:'Um novo jeito de viver seu desktop: Liquid Glass, Dynamic Island, widgets e animações fluidas. Conheça o Quickintosh.'},
+ en:{title:'Quickintosh — The beauty of Tahoe. The freedom of Linux.',description:'A new way to experience your desktop. Liquid Glass, Dynamic Island, widgets and fluid animations. Meet Quickintosh.'},
+ es:{title:'Quickintosh — La belleza de Tahoe. La libertad de Linux.',description:'Una nueva forma de vivir tu escritorio: Liquid Glass, Dynamic Island, widgets y animaciones fluidas. Descubre Quickintosh.'}
+}[lang];
+const shareImage='https://quickintosh.github.io/assets/quickintosh-social-v1.png';
 ---
 <!doctype html>
 <html lang={lang}>
  <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{t.title}</title><meta name="description" content={t.intro}/><meta name="theme-color" content="#f5f7f6"/>
-  <meta property="og:title" content={t.title}/><meta property="og:description" content={t.intro}/><meta property="og:image" content={`https://quickintosh.github.io/assets/desktop-light.webp`}/>
+  <meta property="og:type" content="website"/><meta property="og:site_name" content="Quickintosh"/>
+  <meta property="og:title" content={share.title}/><meta property="og:description" content={share.description}/>
+  <meta property="og:url" content={Astro.url.href}/><meta property="og:locale" content={{pt:'pt_BR',en:'en_US',es:'es_ES'}[lang]}/>
+  <meta property="og:image" content={shareImage}/><meta property="og:image:secure_url" content={shareImage}/>
+  <meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="Quickintosh — The beauty of Tahoe. The freedom of Linux."/>
+  <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={share.title}/>
+  <meta name="twitter:description" content={share.description}/><meta name="twitter:image" content={shareImage}/>
+  <meta name="twitter:image:alt" content="Quickintosh desktop with Liquid Glass"/>
   <link rel="icon" href={logo}/><link rel="canonical" href={`https://quickintosh.github.io/${lang}.html`}/>
   {locales.map(locale=><link rel="alternate" hreflang={locale} href={`https://quickintosh.github.io/${locale}.html`}/>)}
  </head>
