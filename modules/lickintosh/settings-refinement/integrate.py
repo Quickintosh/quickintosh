@@ -108,7 +108,7 @@ p=root/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
 s=re.sub(r'\s*property bool suppressSeparatorAfter:true','',s)
 for key in ['incrementalMinutes','fullReindexHours']:
  index=s.index('ShellConfig.options.spotlight.indexing.'+key+' +')
- matches=list(re.finditer(r'RowLayout\s*\{',s[:index]))
+ matches=list(re.finditer(r'(?:RowLayout|SettingsFormRow)\s*\{',s[:index]))
  if matches:
   start=matches[-1].end();s=s[:start]+'\n property bool suppressSeparatorAfter:true'+s[start:]
 write(p,s)
