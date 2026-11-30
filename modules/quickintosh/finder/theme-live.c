@@ -49,11 +49,6 @@ static void windows_changed(GListModel *windows,guint position,guint removed,gui
     (void)removed;(void)unused;
     for(guint i=position;i<position+added;i++){
         GtkWindow *window=g_list_model_get_item(windows,i);
-        /* Desktop portals can override settings.ini with appmenu:close.
-         * Keep Finder's existing traffic-light layout local to this process. */
-        if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0)
-            g_object_set(gtk_widget_get_settings(GTK_WIDGET(window)),
-                         "gtk-decoration-layout","close,minimize,maximize:",NULL);
         if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusFileChooser")==0 && !g_object_get_data(G_OBJECT(window),"qi-chooser")){
             g_object_set_data(G_OBJECT(window),"qi-chooser",GINT_TO_POINTER(1));
             g_signal_connect(window,"realize",G_CALLBACK(chooser_realized),NULL);
