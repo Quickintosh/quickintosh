@@ -82,7 +82,7 @@ Item {
     }
     Text{anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:6;height:16;text:modelData.name;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideMiddle}
    }
-   Column{anchors.centerIn:parent;spacing:16;visible:grid.count===0;Image{anchors.horizontalCenter:parent.horizontalCenter;width:64;height:64;source:Quickshell.shellDir+'/assets/icons/settings-png/wallpaper.png';sourceSize:Qt.size(128,128);opacity:.55;fillMode:Image.PreserveAspectFit}Text{anchors.horizontalCenter:parent.horizontalCenter;text:WallpaperLibrary.loaded ? I18n.tr('No wallpapers found'):I18n.tr('Loading wallpapers…');font.family:'SF Pro Text';font.pixelSize:16;color:Theme.textSecondary}}
+   Column{anchors.centerIn:parent;spacing:16;visible:grid.count===0;Text{anchors.horizontalCenter:parent.horizontalCenter;text:WallpaperLibrary.loaded ? I18n.tr('No wallpapers found'):I18n.tr('Loading wallpapers…');font.family:'SF Pro Text';font.pixelSize:16;color:Theme.textSecondary}}
   }
   Text{Layout.fillWidth:true;text:root.shown.length+' wallpapers · '+(root.group==='shipped' ? 'Built-in collections':WallpaperLibrary.userDir);font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideMiddle}
  }
