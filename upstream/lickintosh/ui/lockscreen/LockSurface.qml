@@ -10,6 +10,7 @@ import qs.components.glass
 import qs.services
 import qs.ui.topbar.statusarea.notifcenter
 import "mac"
+import "mac" as Mac
 
 
 WlSessionLockSurface {
@@ -36,6 +37,9 @@ WlSessionLockSurface {
         Component.onDestruction: GlassRegistry.unregister(lockBackdrop)
     }
     readonly property bool reduceMotion: ShellConfig.options.appearance.reduceMotion
+    // MacShell/Tahoe sizes the complete login stack from a 1200 px reference.
+    // Keep the lock controls proportional on laptop and scaled displays.
+    readonly property real layoutScale: Math.max(0.6, height / 1200)
 
     color: "transparent"
 
@@ -362,14 +366,14 @@ WlSessionLockSurface {
             id: loginArea
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(parent.height * 0.072)
-            spacing: 10
+            anchors.bottomMargin: Math.round(78 * root.layoutScale)
+            spacing: 10 * root.layoutScale
 
             Item {
                 id: avatarWrap
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 70
-                height: 70
+                width: 70 * root.layoutScale
+                height: width
 
                 CFClippingRect {
                     anchors.fill: parent
@@ -385,7 +389,7 @@ WlSessionLockSurface {
                         cache: true
                         opacity: status === Image.Ready ? 1 : 0
 
-                        sourceSize: Qt.size(70 * (root.screen?.devicePixelRatio ?? 1), 70 * (root.screen?.devicePixelRatio ?? 1))
+                        sourceSize: Qt.size(width * (root.screen?.devicePixelRatio ?? 1), height * (root.screen?.devicePixelRatio ?? 1))
 
                         Behavior on opacity {
                             NumberAnimation { duration: root.reduceMotion ? 1 : 150; easing.type: Easing.OutCubic }
@@ -406,7 +410,7 @@ WlSessionLockSurface {
                             text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase()
                             color: "#ffffff"
                             font.family: "SF Pro Display"
-                            font.pixelSize: 28
+                            font.pixelSize: 28 * root.layoutScale
                             font.weight: Font.DemiBold
                             renderType: Text.NativeRendering
                         }
@@ -428,7 +432,7 @@ WlSessionLockSurface {
                 text: Quickshell.env("USER") || ""
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: "SF Pro Display"
-                font.pixelSize: 15
+                font.pixelSize: 15 * root.layoutScale
                 font.weight: Font.DemiBold
                 renderType: Text.NativeRendering
                 layer.enabled: true
@@ -445,18 +449,44 @@ WlSessionLockSurface {
             Item {
                 id: passField
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: passInput.text.length > 0 || passInput.activeFocus ? 236 : 210
-                height: 36
-                scale: passInput.activeFocus ? 1.015 : 1
-                transform: Translate { id: passShake; x: 0 }
-                Behavior on width { NumberAnimation { duration: 360; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                width: (passInput.text.length > 0 || engaged ? 236 : 210) * root.layoutScale
+                height: 36 * root.layoutScale
+                property bool engaged: false
+                property bool submitPressed: false
+                readonly property bool pressed: submitPressed || root.context.unlockInProgress || goButtonMouse.pressed
+                transform: [
+                    Translate { id: passShake; x: 0 },
+                    Scale {
+                        origin.x: passField.width / 2
+                        origin.y: passField.height / 2
+                        xScale: passField.pressed ? 1.045 : 1
+                        yScale: passField.pressed ? 0.86 : 1
+                        Behavior on xScale { NumberAnimation { duration: root.reduceMotion ? 1 : (passField.pressed ? 140 : 420); easing.type: Easing.OutQuint } }
+                        Behavior on yScale { NumberAnimation { duration: root.reduceMotion ? 1 : (passField.pressed ? 140 : 420); easing.type: Easing.OutQuint } }
+                    }
+                ]
+                Behavior on width { NumberAnimation { duration: root.reduceMotion ? 1 : 450; easing.type: Easing.OutQuint } }
+                property point hoverPoint: Qt.point(width / 2, 0)
+
+                HoverHandler {
+                    id: passHover
+                    cursorShape: Qt.IBeamCursor
+                    onPointChanged: passField.hoverPoint = Qt.point(point.position.x, point.position.y)
+                }
 
                 ListModel { id: passwordDots }
                 function syncDots() {
-                    const count = passInput.text.length
-                    while (passwordDots.count > count) passwordDots.remove(passwordDots.count - 1)
-                    while (passwordDots.count < count) passwordDots.append({})
+                    const want = passInput.text.length
+                    let alive = 0
+                    for (let i = 0; i < passwordDots.count; ++i)
+                        if (!passwordDots.get(i).dying) ++alive
+                    while (alive < want) { passwordDots.append({ dying: false }); ++alive }
+                    for (let i = passwordDots.count - 1; i >= 0 && alive > want; --i) {
+                        if (!passwordDots.get(i).dying) {
+                            passwordDots.setProperty(i, "dying", true)
+                            --alive
+                        }
+                    }
                 }
 
                 CFClippingRect {
@@ -464,44 +494,28 @@ WlSessionLockSurface {
                     anchors.fill: parent
                     radius: height / 2
 
-                    Rectangle {
+                    Glass {
                         anchors.fill: parent
-                        radius: pill.radius
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: "#36ffffff" }
-                            GradientStop { position: 0.45; color: "#25ffffff" }
-                            GradientStop { position: 1; color: "#17ffffff" }
-                        }
-                    }
-
-                    BoxGlass {
-                        anchors.fill: parent
-                        backdrop: lockBackdrop
-                        radius: pill.radius
-                        color: Qt.rgba(1, 1, 1, 0.11)
-                        light: Qt.rgba(1, 1, 1, passInput.activeFocus ? 0.48 : 0.34)
-                        rimStrength: passInput.activeFocus ? 1.25 : 0.9
-                        highlightEnabled: true
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: pill.radius
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Qt.rgba(1, 1, 1, passInput.activeFocus ? 0.52 : 0.24)
-                        Behavior on border.color { ColorAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                        src: lockBackdrop.blurSource
+                        frame: content
+                        cornerR: pill.radius
+                        thickness: 18
+                        strength: 1.0
+                        tint: 0.50
+                        rim: 0.5
+                        shadowAmt: 0.4
+                        dark: true
                     }
 
                     TextInput {
                         id: passInput
                         anchors.fill: parent
-                        anchors.leftMargin: 18
-                        anchors.rightMargin: 18
+                        anchors.leftMargin: 16 * root.layoutScale
+                        anchors.rightMargin: 34 * root.layoutScale
                         verticalAlignment: Text.AlignVCenter
                         color: "#ffffff"
                         font.family: "SF Pro Display"
-                        font.pixelSize: 16
+                        font.pixelSize: 14 * root.layoutScale
                         font.weight: Font.Medium
                         echoMode: TextInput.NoEcho
                         clip: true
@@ -519,7 +533,18 @@ WlSessionLockSurface {
 
                         property bool _syncingFromContext: false
 
+                        Keys.onPressed: event => {
+                            passField.engaged = true
+                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                                passField.submitPressed = true
+                        }
+                        Keys.onReleased: event => {
+                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                                passField.submitPressed = false
+                        }
+
                         onTextChanged: {
+                            if (text.length > 0) passField.engaged = true
                             passField.syncDots()
                             if (!_syncingFromContext)
                                 root.context.updateText(text)
@@ -536,78 +561,169 @@ WlSessionLockSurface {
                                 passInput._syncingFromContext = false
                                 passField.syncDots()
                             }
-                            function onFailed() { wiggleAnim.restart() }
+                            function onFailed() { passField.engaged = true; wiggleAnim.restart(); passGlowPulse.restart() }
+                            function onUnlocking() { passField.submitPressed = false }
                         }
 
                         Text {
                             anchors.fill: parent
-                            visible: passInput.text.length === 0
+                            opacity: passInput.text.length === 0 ? 1 : 0
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                             text: qsTr("Enter Password")
                             color: Qt.rgba(1, 1, 1, 0.68)
                             font.family: "SF Pro Display"
-                            font.pixelSize: 14
+                            font.pixelSize: 14 * root.layoutScale
                             renderType: Text.NativeRendering
                             enabled: false
+                            Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 1 : 140; easing.type: Easing.OutCubic } }
                         }
 
-                        Row {
-                            id: dotsRow
+                        Item {
+                            id: dotsViewport
                             anchors.left: parent.left
-                            anchors.leftMargin: 0
+                            anchors.leftMargin: 16 * root.layoutScale
+                            anchors.right: goButton.left
+                            anchors.rightMargin: 8 * root.layoutScale
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 5
+                            height: 12 * root.layoutScale
+                            clip: true
                             visible: passInput.text.length > 0
-
-                            Repeater {
-                                model: passwordDots
-                                delegate: Item {
-                                    required property int index
-                                    width: 9
-                                    height: 10
-                                    Rectangle {
-                                        id: passwordDot
-                                        anchors.centerIn: parent
-                                        width: 6
-                                        height: 6
-                                        radius: width / 2
-                                        color: "white"
-                                        scale: 0.25
-                                        opacity: 0
-                                        Component.onCompleted: appear.start()
-                                        NumberAnimation {
-                                            id: appear
-                                            target: passwordDot
-                                            properties: "scale,opacity"
-                                            to: 1
-                                            duration: 190
-                                            easing.type: Easing.OutBack
+                            Row {
+                                id: dotsRow
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: Math.min(0, parent.width - width)
+                                Behavior on x { NumberAnimation { duration: root.reduceMotion ? 1 : 220; easing.type: Easing.OutCubic } }
+                                Repeater {
+                                    model: passwordDots
+                                    delegate: Item {
+                                        required property int index
+                                        required property bool dying
+                                        readonly property real step: 12 * root.layoutScale
+                                        property real grow: 0
+                                        width: step * grow
+                                        height: 12 * root.layoutScale
+                                        Component.onCompleted: grow = 1
+                                        onDyingChanged: if (dying) { grow = 0; dotGone.start() }
+                                        Behavior on grow { NumberAnimation { duration: root.reduceMotion ? 1 : (dying ? 200 : 240); easing.type: Easing.OutCubic } }
+                                        Rectangle {
+                                            x: 2.5 * root.layoutScale
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 7 * root.layoutScale
+                                            height: width
+                                            radius: width / 2
+                                            color: "white"
+                                            opacity: parent.grow
+                                            scale: 0.35 + 0.65 * parent.grow
+                                        }
+                                        Timer {
+                                            id: dotGone
+                                            interval: 230
+                                            onTriggered: {
+                                                for (let i = passwordDots.count - 1; i >= 0; --i) {
+                                                    if (passwordDots.get(i).dying) { passwordDots.remove(i); break }
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
 
-                        Text {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 14
+                    }
+
+                    Item {
+                        id: goButton
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6 * root.layoutScale
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: root.context.unlockInProgress
-                            text: qsTr("Checking…")
-                            color: Qt.rgba(1, 1, 1, 0.72)
-                            font.family: "SF Pro Display"
-                            font.pixelSize: 12
-                            opacity: 0.65
-                            SequentialAnimation on opacity {
-                                running: root.context.unlockInProgress
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 0.92; duration: 420; easing.type: Easing.InOutSine }
-                                NumberAnimation { to: 0.48; duration: 420; easing.type: Easing.InOutSine }
+                        width: 24 * root.layoutScale
+                        height: width
+                        readonly property bool shown: passInput.text.length > 0 || root.context.unlockInProgress
+                        opacity: shown ? 1 : 0
+                        scale: shown ? 1 : 0.4
+                        visible: opacity > 0.01
+                        Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 1 : 200; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: root.reduceMotion ? 1 : 340; easing.type: Easing.OutQuint } }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: Qt.rgba(1, 1, 1, goButtonMouse.pressed ? 0.42 : 0.26)
+                            visible: !root.context.unlockInProgress
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                        }
+                        Canvas {
+                            anchors.fill: parent
+                            visible: !root.context.unlockInProgress
+                            onPaint: {
+                                const c = getContext("2d"); c.reset()
+                                c.strokeStyle = "white"; c.lineWidth = Math.max(1.6, width * 0.085)
+                                c.lineCap = "round"; c.lineJoin = "round"
+                                c.beginPath(); c.moveTo(width * 0.28, height * 0.5); c.lineTo(width * 0.72, height * 0.5); c.stroke()
+                                c.beginPath(); c.moveTo(width * 0.53, height * 0.31); c.lineTo(width * 0.72, height * 0.5); c.lineTo(width * 0.53, height * 0.69); c.stroke()
                             }
-                        renderType: Text.NativeRendering
+                            onWidthChanged: requestPaint()
+                        }
+                        Canvas {
+                            id: authSpinner
+                            anchors.fill: parent
+                            visible: root.context.unlockInProgress
+                            onPaint: {
+                                const c = getContext("2d"); c.reset()
+                                c.strokeStyle = "white"; c.lineWidth = Math.max(1.6, width * 0.09); c.lineCap = "round"
+                                c.beginPath(); c.arc(width / 2, height / 2, width * 0.36, 0, Math.PI * 1.4); c.stroke()
+                            }
+                            onWidthChanged: requestPaint()
+                            RotationAnimator on rotation {
+                                from: 0; to: 360; duration: 800; loops: Animation.Infinite
+                                running: root.context.unlockInProgress && !root.reduceMotion
+                            }
+                        }
+                        MouseArea {
+                            id: goButtonMouse
+                            anchors.fill: parent
+                            enabled: goButton.visible && !root.context.unlockInProgress
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.context.tryUnlock()
                         }
                     }
+                }
+
+                Item {
+                    id: passGlow
+                    anchors.fill: parent
+                    opacity: 0
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: height / 2
+                        color: "transparent"
+                        border.width: 1.5
+                        border.color: "white"
+                        opacity: passGlow.opacity * 0.9
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(1, 1, 1, 0.55)
+                            shadowBlur: 0.8
+                            shadowScale: 1.04
+                        }
+                    }
+                    SequentialAnimation on opacity {
+                        id: passGlowPulse
+                        running: false
+                        NumberAnimation { to: 1; duration: root.reduceMotion ? 1 : 280; easing.type: Easing.OutCubic }
+                        PauseAnimation { duration: 220 }
+                        NumberAnimation { to: 0; duration: root.reduceMotion ? 1 : 500; easing.type: Easing.InOutCubic }
+                    }
+                }
+
+                Mac.ContourGlow {
+                    cornerR: passField.height / 2
+                    hovered: passHover.hovered || passField.pressed
+                    boost: passField.pressed ? 1.6 : 1.0
+                    at: passField.hoverPoint
+                    glowColor: "white"
                 }
 
                 SequentialAnimation {
@@ -616,18 +732,19 @@ WlSessionLockSurface {
                     running: false
 
                     PropertyAction { target: passShake; property: "x"; value: 0 }
-                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : -8; duration: 60; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : 8; duration: 60; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : -5; duration: 60; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : 5; duration: 60; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: passShake; property: "x"; to: 0; duration: 80; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : -16 * root.layoutScale; duration: root.reduceMotion ? 1 : 55; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : 14 * root.layoutScale; duration: root.reduceMotion ? 1 : 80; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : -10 * root.layoutScale; duration: root.reduceMotion ? 1 : 75; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : 7 * root.layoutScale; duration: root.reduceMotion ? 1 : 70; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: passShake; property: "x"; to: root.reduceMotion ? 0 : -3 * root.layoutScale; duration: root.reduceMotion ? 1 : 65; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: passShake; property: "x"; to: 0; duration: root.reduceMotion ? 1 : 90; easing.type: Easing.OutQuint }
                 }
             }
 
             Text {
                 id: subtitleLabel
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: passField.width + 16
+                width: passField.width + 16 * root.layoutScale
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -641,12 +758,14 @@ WlSessionLockSurface {
                         : (root.context.fprintActive
                             ? qsTr("Scanning fingerprint…")
                             : qsTr("Touch ID or Enter Password")))
+                opacity: passField.engaged || root.context.unlockInProgress || root.context.lockMessage.length > 0 || root.context.showFailure ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                 color: root.context.showFailure
                     ? "#ffb4ab"
                     : Qt.rgba(1, 1, 1, 0.65)
                 font.family: "SF Pro Display"
                 font.weight: Font.DemiBold
-                font.pixelSize: 11
+                font.pixelSize: 12 * root.layoutScale
                 renderType: Text.NativeRendering
             }
         }
