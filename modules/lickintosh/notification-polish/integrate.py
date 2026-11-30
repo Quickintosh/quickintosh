@@ -59,7 +59,7 @@ s=s.replace('GlassBackdrop { id: ccBackdrop; element: "cc" }','GlassBackdrop { i
 a=s.index('                    BoxGlass {\n                        visible:MediaCaptureState.controlCenterActive');b=s.index('                    property real showProgress:',a)
 s=s[:a]+'''                    ControlPrivacy{
                         visible:MediaCaptureState.controlCenterActive;backdrop:ccBackdrop
-                        anchors.horizontalCenter:parent.horizontalCenter;y:-29;width:Math.min(parent.width,160);height:22
+                        anchors.horizontalCenter:parent.horizontalCenter;y:-32;width:Math.min(parent.width-16,implicitWidth);height:26
                     }
 '''+s[b:];write(p,s)
 # Move the card inside its layer surface; keep native-dialog handoff untouched.
