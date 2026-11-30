@@ -1,6 +1,7 @@
 """Verify the bundled GTK profile writes settings visible outside its Nix process."""
 from pathlib import Path
-import os,subprocess,tempfile,unittest
+import os,re,subprocess,tempfile,unittest
+from urllib.parse import urlparse,unquote
 BUNDLE=os.environ.get('QUICKINTOSH_TEST_ARCH_BUNDLE')
 @unittest.skipUnless(BUNDLE,'Set QUICKINTOSH_TEST_ARCH_BUNDLE to a compiled Arch bundle')
 class GtkProfilePersistence(unittest.TestCase):
@@ -14,4 +15,10 @@ class GtkProfilePersistence(unittest.TestCase):
    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
    self.assertIn('MacTahoe',result.stdout)
    self.assertIn('close,minimize,maximize:',result.stdout)
+   css=(home/'.config/gtk-4.0/quickintosh-live.css').read_text()
+   self.assertNotIn('@FINDER_WINDOW_ASSETS@',css)
+   artwork=re.findall(r'url\("([^"\n]*titlebutton-[^"\n]+)"\)',css)
+   self.assertGreater(len(artwork),10)
+   for url in artwork:self.assertTrue(Path(unquote(urlparse(url).path)).is_file(),url)
+
 if __name__=='__main__':unittest.main()

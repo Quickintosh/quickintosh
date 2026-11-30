@@ -43,33 +43,125 @@ window.nautilus-window .nautilus-list-view {
   background-color: @view_bg_color;
 }
 
-/* A decorative traffic light only: the GTK control remains insensitive. */
-window.nautilus-window headerbar windowcontrols button.minimize,
-window.nautilus-window headerbar windowcontrols button.minimize:disabled,
+/* Use the theme PNG artwork in focused and unfocused windows alike. */
+window.nautilus-window headerbar windowcontrols button.close {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:disabled:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.close:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-close-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-close-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
 window.nautilus-window headerbar windowcontrols button.minimize:backdrop {
   opacity: 1;
-  filter: none;
-  min-width: 16px;
-  min-height: 16px;
-  padding: 0;
-  border-width: 0;
-  border-radius: 999px;
-  background-image: radial-gradient(circle at center, #ffbd2e 0, #ffbd2e 6.5px, transparent 7px);
-  background-size: 16px 16px;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-color: transparent;
-  background-clip: border-box;
-  box-shadow: none;
-  color: transparent;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
 }
-window.nautilus-window headerbar windowcontrols button.minimize image {
-  opacity: 0;
+window.nautilus-window headerbar windowcontrols button.minimize:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
 }
-
-window.nautilus-window headerbar windowcontrols button.minimize:backdrop,
 window.nautilus-window headerbar windowcontrols button.minimize:disabled:backdrop {
-  background-image: radial-gradient(circle at center, mix(@window_bg_color, @window_fg_color, 0.24) 0, mix(@window_bg_color, @window_fg_color, 0.24) 6.5px, transparent 7px);
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:disabled {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:disabled:backdrop {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:backdrop:hover {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.maximize:active {
+  opacity: 1;
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols.quickintosh-minimize-hover button.minimize {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
+}
+window.nautilus-window headerbar windowcontrols button.minimize image { opacity: 0; }
+
+window.nautilus-window.maximized headerbar windowcontrols button.maximize {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:backdrop {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:backdrop:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.maximized headerbar windowcontrols button.maximize:active {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:backdrop {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:backdrop:hover {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-hover-dark@2.png"));
+}
+window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:active {
+  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark@2.png"));
 }
 
 /* The native toolbar floats over scrolling file content. The outer frame

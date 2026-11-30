@@ -32,6 +32,10 @@ def patch_history(source, destination):
     if spacing is None:
         spacing = ET.SubElement(box, 'property', name='spacing')
     spacing.text = '4'
+    alignment = box.find("property[@name='halign']")
+    if alignment is None:
+        alignment = ET.SubElement(box, 'property', name='halign')
+    alignment.text = 'center'
     style = root.find('style')
     if style is None:
         style = ET.SubElement(root, 'style')
