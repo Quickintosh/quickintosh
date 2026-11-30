@@ -34,6 +34,7 @@ function resolve(spec, preferences, event, presentation) {
   if(e.status==='failed')color='#ff453a';
   else if(e.status==='disconnected')color='#a1a1a6';
  }
+ if(e.kind==='download' && e.status==='completed')icon='check';
  const monochrome=!p.iconPolicyColors && !protectedKind;
  if(monochrome)color='#f5f5f7';
  const key=e.meter && presentation!=='satellite' ? 'iconPolicyMeterSize':presentation==='expanded' ? 'iconPolicyExpandedSize':presentation==='satellite' ? 'iconPolicySatelliteSize':'iconPolicyCompactSize';

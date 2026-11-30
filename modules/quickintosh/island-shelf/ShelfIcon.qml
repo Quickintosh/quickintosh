@@ -4,6 +4,9 @@ import Quickshell
 import qs.components
 Item {
  id:root
+ property real level:1
+ property bool charging:false
+ readonly property bool battery:basename==='battery-status' || basename==='battery' || basename==='battery-charging'
  property bool forceTint:false
  property string icon:''
  property real size:ShelfStyle.icon
@@ -25,7 +28,7 @@ Item {
   width:root.bounds[0]*root.opticalScale; height:root.bounds[1]*root.opticalScale
   x:(root.width-root.bounds[4]*root.opticalScale)/2-root.bounds[2]*root.opticalScale
   y:(root.height-root.bounds[5]*root.opticalScale)/2-root.bounds[3]*root.opticalScale
-  visible:root.asset!=='' && generatedImage.status!==Image.Error
+  visible:!root.battery && root.asset!=='' && generatedImage.status!==Image.Error
   source:root.asset!=='' ? Qt.resolvedUrl('icons/ai/'+root.asset+'-bounded.png'):''
   sourceSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio),Math.ceil(height*Screen.devicePixelRatio))
   fillMode:Image.PreserveAspectFit
@@ -37,8 +40,15 @@ Item {
  CFVI {
   objectName:"generated-icon-fallback"
   anchors.centerIn:parent
-  visible:root.asset==='' || generatedImage.status===Image.Error
+  visible:!root.battery && (root.asset==='' || generatedImage.status===Image.Error)
   icon:(root.asset==='' || generatedImage.status===Image.Error) ? (root.basename==='vpn' ? 'notch/shield.svg':root.basename==='battery-status' ? 'notch/battery.svg':root.icon):''
   size:root.size;color:root.color
  }
+ Item{visible:root.battery;anchors.centerIn:parent;width:root.size;height:root.size*.48
+  Rectangle{id:batteryBody;width:parent.width*.9;height:parent.height;radius:height*.2;color:'transparent';border.color:root.color;border.width:Math.max(1,root.size*.055)
+   Rectangle{anchors.left:parent.left;anchors.leftMargin:parent.height*.18;anchors.verticalCenter:parent.verticalCenter;height:parent.height*.64;width:Math.max(0,(parent.width-parent.height*.36)*Math.max(0,Math.min(1,root.level)));radius:height*.12;color:root.color}
+  }
+  Rectangle{anchors.left:batteryBody.right;anchors.leftMargin:root.size*.025;anchors.verticalCenter:parent.verticalCenter;width:root.size*.065;height:parent.height*.42;radius:width/2;color:root.color;opacity:.65}
+ }
+
 }

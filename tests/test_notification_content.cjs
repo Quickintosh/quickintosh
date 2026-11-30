@@ -20,3 +20,5 @@ assert.equal(normalize({}).title,'Notification');assert.equal(normalize({icon:'o
 
 assert.equal(normalize({title:'Weekend 👋'}).initials,'W');assert.equal(normalize({title:'📣',appName:'WhatsApp'}).initials,'W');assert.equal(normalize({title:'فريق التصميم'}).initials,'فا');
 console.log('PASS normalization: messaging avatars, explicit attachments, markup, whitespace, fallback, emoji');
+
+for(const app of ['Caua','Firefox','WebApp']){const n=normalize({appName:app,image:'file:///portrait.jpg',count:8,messages:['a','b','c','d']});assert.equal(n.avatar,'file:///portrait.jpg');assert.equal(n.image,'');assert.equal(n.count,8);assert.deepEqual(Array.from(n.messages),['b','c','d']);}

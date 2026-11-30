@@ -30,12 +30,16 @@ function normalize(notice) {
     const image = String(notice.image || '').trim();
     const role = String(notice.imageRole || '').toLowerCase();
     const explicitAttachment = notice.attachment || role === 'attachment' || role === 'image';
-    const messenger = /discord|whatsapp|telegram|signal|slack|imessage/i.test(app+' '+String(notice.icon || ''));
+    // Notification image hints commonly carry contact portraits, including
+    // web apps whose appName is the sender. Only explicit attachments expand.
+    const messenger = !/^(files|finder|screenshot|camera)$/i.test(app);
     const avatar = String(notice.avatar || (!explicitAttachment && (role === 'avatar' || messenger) ? image : '')).trim();
     return {
         title:title, label:title, subtitle:plain(notice.body), appName:app,
         initials:initials(title) || initials(app) || 'N',
         avatar:avatar, image:String(notice.attachment || (explicitAttachment ? image : avatar === image ? '' : image)).trim(),
+        count:Math.max(1,Number(notice.count) || 1),
+        messages:(notice.messages || notice.msgs || []).map(plain).filter(Boolean).slice(-3),
         canReply:notice.canReply === true, time:plain(notice.time || '')
     };
 }

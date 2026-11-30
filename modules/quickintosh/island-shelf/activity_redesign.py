@@ -89,8 +89,9 @@ Item{
  property string result:''
  property string icon:''
  property real load:0
+ property real progress:-1
  width:size;height:size
- ActivityData{id:eventData;kind:slot.kind;label:slot.result==='ok' ? qsTr('Completed'):''}
+ ActivityData{id:eventData;kind:slot.kind;fraction:slot.progress;context:({result:slot.result,progress:slot.progress});label:slot.result==='ok' ? qsTr('Completed'):''}
  ActivitySurface{anchors.fill:parent;visible:slot.kind!=='sys';presentation:'satellite';activity:eventData.value}
  Loader{anchors.fill:parent;active:slot.kind==='sys';sourceComponent:Component{LegacyActivitySlot{kind:slot.kind;tint:slot.tint;size:slot.size;live:slot.live;load:slot.load}}}
 }

@@ -10,7 +10,8 @@ Item {
     property bool replying: false
     readonly property string senderKey: String(activity.appName || '')+'\n'+String(activity.title || '')
     readonly property string title: Notice.plain(activity.title) || activity.appName || qsTr('Notification')
-    readonly property string message: Notice.plain(activity.subtitle)
+    readonly property var messages:activity.messages?.length ? activity.messages:[Notice.plain(activity.subtitle)]
+    readonly property string message:messages.filter(Boolean).slice(-3).join('\n')
     readonly property bool attachmentReady: attachment.status === Image.Ready
     readonly property real attachmentRatio: attachment.implicitHeight > 0 ? attachment.implicitWidth/attachment.implicitHeight : 1
     implicitHeight: Math.max(40, messageColumn.implicitHeight) + 24
@@ -61,7 +62,7 @@ Item {
             }
             Text {
                 id:stamp; objectName:'notification-time'; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter
-                text:root.activity.time || qsTr('now'); color:ShelfStyle.secondary
+                text:(root.activity.count>1 ? String(root.activity.count)+' · ':'')+(root.activity.time || qsTr('now')); color:ShelfStyle.secondary
                 font.family:ShelfStyle.textFamily; font.pixelSize:11
                 width:Math.min(implicitWidth,parent.width*0.3); elide:Text.ElideRight
             }
@@ -70,7 +71,7 @@ Item {
             id:mediaFrame; objectName:'notification-attachment'
             visible:root.attachmentReady
             width:visible ? Math.min(messageColumn.width,160*root.attachmentRatio):0
-            height:visible ? width/root.attachmentRatio:0
+            height:visible ? Math.min(160,width/root.attachmentRatio):0
             radius:10
             Image {
                 id:attachment; anchors.fill:parent
@@ -109,6 +110,7 @@ Item {
             }
         }
     }
+    function snapshot() {return {height:implicitHeight,avatar:portrait.source.toString(),attachment:mediaFrame.visible,attachmentHeight:mediaFrame.height,count:activity.count || 1,message:message}}
     function sendReply() {
         const text=reply.text.trim();if(!text)return
         action('reply',text);reply.text='';replying=false;action('editing','false')

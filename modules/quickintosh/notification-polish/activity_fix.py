@@ -32,3 +32,10 @@ s=s.replace('(SettingsPreferences.canPreview() ? n.body || "":"").replace(/<[^>]
 if p.is_symlink():p.unlink()
 else:p.chmod(p.stat().st_mode|0o200)
 p.write_text(s)
+
+# Keep grouped message content and count in both activity hosts.
+for rel in ['rosa/overlays/IslandBody.qml','rosa/overlays/IslandWindow.qml']:
+ p=root/rel;s=p.read_text()
+ s=s.replace('icon:body.notifIcon,canReply:', 'icon:body.notifIcon,count:body.notifCount,messages:body.notifMsgs,canReply:')
+ s=s.replace('icon:win.hub.notifIconUrl})','icon:win.hub.notifIconUrl,count:win.hub.notifCount,messages:win.hub.notifMsgs})')
+ p.chmod(p.stat().st_mode|0o200);p.write_text(s)

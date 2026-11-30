@@ -31,9 +31,11 @@ Item {
  Accessible.role:Accessible.Button
  Accessible.name:activity.title || activity.kind || ''
  Rectangle{objectName:"activity-background";anchors.fill:parent;radius:root.expanded && root.notification ? 16:height/2;color:'black'}
- Shape{visible:root.satellite && ['timer','download','cmd','task','print'].includes(root.activity.kind);anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
+ Shape{id:progressRing;rotation:0;
+  NumberAnimation on rotation{from:0;to:360;duration:1100;loops:Animation.Infinite;running:progressRing.visible && root.activity.fraction<0 && root.activity.status!=='completed'}
+  visible:root.satellite && ['timer','download','cmd','task','print'].includes(root.activity.kind);anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
   ShapePath{fillColor:'transparent';strokeColor:root.accent;strokeWidth:2;capStyle:ShapePath.RoundCap
-   PathAngleArc{centerX:root.width/2;centerY:root.height/2;radiusX:root.width/2-3;radiusY:root.height/2-3;startAngle:-90;sweepAngle:Math.max(.06,Math.min(1,root.activity.fraction || 0))*360}
+   PathAngleArc{centerX:root.width/2;centerY:root.height/2;radiusX:root.width/2-3;radiusY:root.height/2-3;startAngle:-90;sweepAngle:(root.activity.status==='completed' ? 1:root.activity.fraction<0 ? .22:Math.max(0,Math.min(1,root.activity.fraction || 0)))*360}
   }
  }
  Loader {
@@ -76,7 +78,7 @@ Item {
 
   Rectangle{objectName:'activity-meter';visible:root.meter && !root.satellite;Layout.fillWidth:true;Layout.preferredHeight:4;Layout.alignment:Qt.AlignVCenter;radius:2;color:'#323234';Rectangle{width:parent.width*Math.max(0,Math.min(1,root.activity.fraction || 0));height:4;radius:2;color:root.accent}}
   Text{objectName:'activity-value';visible:!root.satellite && !!root.activity.value && !(root.expanded && ['power','low'].includes(root.activity.kind));text:root.activity.value || '';textFormat:Text.PlainText;color:root.accent;font.family:root.expanded ? ShelfStyle.displayFamily:ShelfStyle.textFamily;font.pixelSize:root.expanded && !root.notification ? 25:12;font.weight:Font.Medium;font.features:({tnum:1})}
-  ShelfIcon{visible:['power','low'].includes(root.activity.kind);size:root.expanded ? 32:16;icon:'notch/battery-status.svg';color:root.accent.r>root.accent.g ? root.accent:'white'}
+  ShelfIcon{visible:['power','low'].includes(root.activity.kind);size:root.expanded ? 32:16;icon:'notch/battery-status.svg';level:root.activity.fraction;charging:!!root.activity.charging;color:root.accent.r>root.accent.g ? root.accent:'white'}
   ShelfIcon{visible:root.expanded && !!root.activity.complete;size:18;icon:'notch/check.svg';color:'white'}
   Rectangle{objectName:'activity-primary-action';visible:root.expanded && !!root.activity.action;Layout.preferredWidth:38;Layout.preferredHeight:38;radius:19;color:'transparent';border.color:'white';border.width:2
    Rectangle{visible:root.activity.action==='stop';anchors.centerIn:parent;width:16;height:16;radius:3;color:root.accent}

@@ -28,3 +28,4 @@ for(const kind of spec.kinds)for(const mode of ['compact','expanded','satellite'
  const value=run({kind,status}, {},mode);assert.ok(spec.icons.includes(value.icon));assert.ok(Number.isFinite(value.size));
 }
 console.log('Icon policy priorities, overrides, fallback and 450 kind/state/presentation combinations passed');
+assert.equal(run({kind:'download',status:'completed',icon:'download'},{iconPolicySmart:false,iconPolicyStatus:false},'satellite').icon,'check');
