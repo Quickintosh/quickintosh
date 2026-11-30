@@ -246,7 +246,7 @@ class ReloadLifecycleTests(unittest.TestCase):
             rice_shell.reload_shell('quickintosh');start.assert_called_once_with('quickintosh')
 
     def test_restart_does_not_stop_other_shells_or_restore_profile(self):
-        with mock.patch.object(rice_shell,'stop_shell') as stop, mock.patch.object(rice_shell,'stop_all') as all_, mock.patch.object(rice_shell,'start_shell') as start:
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell,'stop_shell') as stop, mock.patch.object(rice_shell,'stop_all') as all_, mock.patch.object(rice_shell,'start_shell') as start:
             rice_shell.restart_shell('quickintosh')
             stop.assert_called_once_with('quickintosh',leaving=False);start.assert_called_once_with('quickintosh');all_.assert_not_called()
 
@@ -261,12 +261,26 @@ class ReloadLifecycleTests(unittest.TestCase):
             run.assert_called_once_with(['quickintosh','kill'],capture=True,timeout=3)
             sleep.assert_not_called()
 
+    def test_managed_restart_is_one_service_transaction(self):
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=True), mock.patch.object(rice_shell,'wait_until_ready',return_value=True), mock.patch.object(rice_shell,'run') as run, mock.patch.object(rice_shell,'stop_shell') as stop:
+            rice_shell.restart_shell('quickintosh')
+            run.assert_called_once_with(['systemctl','--user','restart','quickintosh-session.service'],check=True,timeout=30)
+            stop.assert_not_called()
+
+    def test_toggle_round_trip_preserves_profile_and_other_apps(self):
+        with mock.patch.object(rice_shell,'is_running',side_effect=[True,False]), mock.patch.object(rice_shell,'stop_shell') as stop, mock.patch.object(rice_shell,'start_shell') as start:
+            rice_shell.toggle_shell('quickintosh')
+            rice_shell.toggle_shell('quickintosh')
+            stop.assert_called_once_with('quickintosh',leaving=False)
+            start.assert_called_once_with('quickintosh')
+
     def test_managed_start_uses_service_launcher(self):
         import subprocess
         with mock.patch.object(rice_shell,'is_ready',return_value=False),mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'managed_quickintosh',return_value=True),mock.patch.object(rice_shell,'wait_until_ready',return_value=True),mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],0,'','')) as run,mock.patch.object(rice_shell.subprocess,'Popen') as detached:
             rice_shell.start_shell('quickintosh')
             self.assertIn(mock.call(['systemctl','--user','start','quickintosh-session.service'],check=True,timeout=10),run.call_args_list)
             detached.assert_not_called()
+            self.assertNotIn(mock.call(['quickintosh-desktop-profile','enter'],check=True),run.call_args_list)
 
 if __name__ == "__main__":
     unittest.main()

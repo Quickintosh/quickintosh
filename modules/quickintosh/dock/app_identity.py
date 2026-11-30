@@ -21,7 +21,7 @@ class ProcessIdentities:
             if pid<=0:return ''
             path=self.proc/str(pid)
             stat=(path/'stat').read_text();fields=stat[stat.rfind(')')+2:].split();started=fields[19]
-            executable=str((path/'exe').resolve(strict=True))
+            executable=str((path/'exe').readlink())
             token=(pid,started,executable)
             if token in self.cache:return self.cache[token]
             # argv[0] can be Electron's process title (including flags). Only
@@ -33,7 +33,8 @@ class ProcessIdentities:
                 try:
                     import configparser
                     info=configparser.ConfigParser(interpolation=None);info.read(flatpak)
-                    key=discord_key(info.get('Application','name',fallback=''))
+                    app_id=info.get('Application','name',fallback='').strip()
+                    key=discord_key(app_id) or app_id.casefold()
                 except (OSError,configparser.Error):pass
             self.cache[token]=key
             if len(self.cache)>256:self.cache={token:key}
@@ -47,5 +48,6 @@ class ProcessIdentities:
             key=self.resolve(client.get('pid'))
             if not key:continue
             app=catalog.aliases.get(key,{})
-            result[str(client['pid'])]={'key':key,'name':NAMES[key],'icon':app.get('icon',''),'desktopId':app.get('desktopId','')}
+            if not app and key not in NAMES:continue
+            result[str(client['pid'])]={'key':key,'name':app.get('name') or NAMES.get(key,key),'icon':app.get('icon',''),'desktopId':app.get('desktopId','')}
         return result

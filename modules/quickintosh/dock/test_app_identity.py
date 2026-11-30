@@ -17,4 +17,12 @@ class Identities(unittest.TestCase):
    resolver=ProcessIdentities(root);setup(stable,1);self.assertEqual(resolver.resolve(123),'discord')
    setup(canary,2);self.assertEqual(resolver.resolve(123),'discord-canary')
    self.assertEqual(resolver.resolve(456),'')
+ def test_flatpak_identity_uses_application_id_not_electron_executable(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);p=root/'123';(p/'root').mkdir(parents=True)
+   (p/'exe').symlink_to('/app/cef/GeForceNOW')
+   (p/'stat').write_text('123 (GeForceNOW) '+' '.join(['S']+['0']*18+['10']))
+   (p/'cmdline').write_bytes(b'/app/bin/GeForceNOW\0')
+   (p/'root/.flatpak-info').write_text('[Application]\nname=com.nvidia.geforcenow\n')
+   self.assertEqual(ProcessIdentities(root).resolve(123),'com.nvidia.geforcenow')
 if __name__=='__main__':unittest.main()

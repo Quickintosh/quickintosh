@@ -19,6 +19,11 @@ class CatalogTests(unittest.TestCase):
         result=catalog.sanitize([{'key':'EditorWindow','name':'Some document title'}])
         self.assertEqual(result[0]['name'],'Installed Editor');self.assertEqual(result[0]['key'],'EditorWindow')
         self.assertEqual(result[0]['desktopId'],'org.example.Editor.desktop')
+    def test_flatpak_wrapped_launcher_registers_application_id(self):
+        self.desktop('custom-launcher','X-Flatpak=com.example.Flatpak\n')
+        entry=AppCatalog([self.root]).sanitize([{'key':'com.example.Flatpak'}])[0]
+        self.assertEqual(entry['desktopId'],'custom-launcher.desktop')
+
     def test_hidden_helpers_and_missing_executables_are_excluded(self):
         for extra in ['Hidden=true\n','NoDisplay=true\n','TryExec=/definitely/not/installed\n']:
             with self.subTest(extra=extra):

@@ -351,6 +351,12 @@ def reload_shell(name: str) -> None:
 
 
 def restart_shell(name: str) -> None:
+    if name == "quickintosh" and managed_quickintosh():
+        # One service transaction: never stop first and then fail in profile setup.
+        run(["systemctl", "--user", "restart", "quickintosh-session.service"], check=True, timeout=30)
+        if not wait_until_ready(name):
+            raise RiceError("Quickintosh service restarted but did not become ready")
+        return
     # Restart only the selected shell; this is not leaving/switching the rice.
     # Preserve standalone Settings and the desktop/theme restoration snapshot.
     if name == "quickintosh":
@@ -358,6 +364,16 @@ def restart_shell(name: str) -> None:
     else:
         stop_shell(name)
     start_shell(name)
+
+
+def toggle_shell(name: str) -> None:
+    if is_running(name):
+        if name == "quickintosh":
+            stop_shell(name, leaving=False)
+        else:
+            stop_shell(name)
+    else:
+        start_shell(name)
 
 
 def start_shell(name: str) -> None:
@@ -369,6 +385,14 @@ def start_shell(name: str) -> None:
         if wait_until_ready(name):
             return
         stop_shell(name)
+    # A managed session must restart through its existing launcher. A detached
+    # launcher from a different generation may point to stale source/plugins.
+    managed = name == "quickintosh" and managed_quickintosh()
+    if managed:
+        run(["systemctl", "--user", "start", "quickintosh-session.service"], check=True, timeout=10)
+        if wait_until_ready(name):
+            return
+        raise RiceError(f"{name} service did not become ready")
     run(["quickintosh-desktop-profile", "enter" if name == "quickintosh" else "leave"], check=True)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     commands = {
@@ -381,14 +405,6 @@ def start_shell(name: str) -> None:
         "eqsh": ["eqsh", "--no-duplicate", "--daemonize"],
     }
     command = commands[name]
-    # A managed session must restart through its existing launcher. A detached
-    # launcher from a different generation may point to stale source/plugins.
-    managed = name == "quickintosh" and managed_quickintosh()
-    if managed:
-        run(["systemctl", "--user", "start", "quickintosh-session.service"], check=True, timeout=10)
-        if wait_until_ready(name):
-            return
-        raise RiceError(f"{name} service did not become ready")
     with LOG_FILE.open("a") as log:
         log.write(f"\n[{time.strftime('%Y-%m-%dT%H:%M:%S')}] starting {name}\n")
         log.flush()
@@ -836,7 +852,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             restart_shell(selected())
         elif args.command == "toggle":
             name = selected()
-            stop_shell(name) if is_running(name) else start_shell(name)
+            toggle_shell(name)
     return 0
 
 

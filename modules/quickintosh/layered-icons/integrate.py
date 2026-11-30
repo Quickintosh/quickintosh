@@ -27,3 +27,10 @@ p=r/'ui/dock/Dock.qml';s=p.read_text().replace('return Qt.resolvedUrl("file://" 
 p=r/'services/IconResolver.qml';s=p.read_text().replace('return root.retheme(source)','return LayeredIcons.resolve(root.retheme(source),source)').replace('return root.retheme("file://" + source)','return LayeredIcons.resolve(root.retheme("file://" + source),source)');save('services/IconResolver.qml',s)
 
 p=r/'ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml';s=p.read_text();s=re.sub(r'layer.enabled:AppearanceState.tinted[^\n]*','layer.enabled:false',s);save('ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml',s)
+
+# Desktop files may provide absolute icon paths (including Flatpak overrides).
+# iconPath() resolves theme names; file paths must go through resolve().
+p=r/'services/IconResolver.qml';s=p.read_text();anchor='        if (!name) return ""'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'\n        if (name.charAt(0) === "/" || name.indexOf("file://") === 0 || name.indexOf("image://") === 0) return root.resolve(name)',1)
+save('services/IconResolver.qml',s)

@@ -72,6 +72,8 @@ def main():
         before = hypr.read_text()
         after = re.sub(r'hl\.dsp\.global\("[^":]+:(spotlight|launchpad|clipboard|screenshot-region|lock)"\)',
                        lambda match: 'hl.dsp.global("quickintosh:' + match[1] + '")', before)
+        after = after.replace('hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })',
+                              'hl.bind(m .. " + SHIFT + F5", hl.dsp.global("quickintosh:reload"), { description = "Reload active shell" })')
         after = re.sub(r'^shellBind\([^\n]*, "(?:screen-toolkit|ocr|annotate-fullscreen)",[^\n]*\)\n',
                        '', after, flags=re.MULTILINE)
         if after != before:

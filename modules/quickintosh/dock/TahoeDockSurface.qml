@@ -83,7 +83,7 @@ Scope {
    const r=windowWatcher.item?.dockRect
    return JSON.stringify({automatic:options.hoverToReveal,visible:dock.shown,
     obstructed:!!windowWatcher.item?.settledBlocked,monitor:dock.screen?.name,
-    applications:controller.groupedClients.map(g=>({id:g.key,name:g.displayName,windows:g.instances.length})),
+    applications:controller.groupedClients.map(g=>({id:g.key,name:g.displayName,icon:g.iconPath,windows:g.instances.length})),
     rectangle:r ? [r.x,r.y,r.width,r.height]:null,
     scale:windowWatcher.item?.shellScale || 1})
   }
@@ -112,7 +112,7 @@ Scope {
  property var processIdentities:({})
  property var identityClients:[]
  function identifyClients(clients){
-  identityClients=clients.filter(c=>/discord|equibop|electron/i.test(String(c.class || c.cls || '')+' '+String(c.initialClass || ''))).map(c=>({pid:c.pid}))
+  identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid}))
   send({action:'identities',clients:identityClients})
  }
  onProcessIdentitiesChanged:{controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}

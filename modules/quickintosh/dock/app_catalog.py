@@ -57,7 +57,8 @@ class AppCatalog:
                     key=desktop_id[:-8]
                     app={'key':key,'desktopId':desktop_id,'name':entry.get('Name',key),'icon':entry.get('Icon','')}
                     if identity(key)=='org.gnome.nautilus':app['name']='Finder'
-                    names=[key,entry.get('StartupWMClass',''),Path(executable).name]
+                    names=[key,entry.get('StartupWMClass',''),entry.get('X-Flatpak','')]
+                    if Path(executable).name not in {'flatpak','env','bwrap','mullvad-exclude'}:names.append(Path(executable).name)
                     channel=discord_key(Path(executable).name+' '+entry.get('Name','')+' '+key)
                     if channel:names.append(channel)
                     for name in names:
