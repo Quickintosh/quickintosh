@@ -1,0 +1,29 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const qml=fs.readFileSync('modules/quickintosh/layered-icons/LayeredIcons.qml','utf8');
+const body=qml.slice(qml.indexOf(' function resolve('),qml.indexOf(' function request('));
+function setup(appearance,native='') {
+ const jobs=[];
+ const root={origins:{},requested:{},bank:{vectors:{}},lookup:()=>native,request:job=>jobs.push(job)};
+ const scope={root,appearance,lookup:root.lookup,signature:'test',files:{},colors:{container:'#333333',ink:'#eeeeee'},
+  AppearanceState:{iconDark:true,strength:1},Qt:{callLater:callback=>callback()}};
+ vm.createContext(scope);vm.runInContext(body,scope);
+ return {scope,jobs};
+}
+for(const mode of ['light','dark','tinted','clear']) {
+ const {scope,jobs}=setup(mode);
+ scope.resolve('file:///tmp/unmapped.png','unknown-app',true);
+ assert.equal(jobs.length,1);assert.equal(jobs[0].applicationFallback,true);
+ scope.files[jobs[0].key]='/tmp/cached.png';
+ assert.equal(scope.resolve('file:///tmp/unmapped.png','unknown-app',true),'file:///tmp/cached.png');
+}
+for(const mode of ['light','dark']) {
+ const {scope,jobs}=setup(mode);
+ assert.equal(scope.resolve('file:///tmp/folder.png','folder',false),'file:///tmp/folder.png');
+ assert.equal(jobs.length,0);
+ const known=setup(mode,'/theme/authored.png');
+ assert.equal(known.scope.resolve('file:///tmp/known.png','known',true),'file:///theme/authored.png');
+ assert.equal(known.jobs.length,0);
+}
+const symbol=setup('dark');symbol.scope.resolve('file:///icons/status/network-symbolic.png','network',true);
+assert.equal(symbol.jobs.length,0);
+console.log('APPLICATION_FALLBACK_FLOW_OK');

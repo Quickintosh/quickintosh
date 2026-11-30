@@ -21,14 +21,14 @@ Singleton {
  readonly property var palette:AppearanceState.iconPalette
  readonly property string role:AppearanceState.paletteRole
  readonly property var colors:({container:ShellConfig.options.appearance.iconTintMode==='auto' ? (AppearanceState.iconDark ? (palette.surface_container_lowest || '#15151b'):(palette[role+'_container'] || '#eeeef2')):String(AppearanceState.iconHigh),ink:ShellConfig.options.appearance.iconTintMode==='auto' ? (AppearanceState.iconDark ? (palette[role] || '#eeeeef'):(palette['on_'+role+'_container'] || '#222228')):String(AppearanceState.iconLow)})
- readonly property string signature:JSON.stringify({renderer:25,appearance:appearance,dark:AppearanceState.iconDark,colors:colors,strength:AppearanceState.strength})
+ readonly property string signature:JSON.stringify({renderer:26,appearance:appearance,dark:AppearanceState.iconDark,colors:colors,strength:AppearanceState.strength})
  onSignatureChanged:{root.selectionDirty=true;pump.restart()}
  FileView{path:Quickshell.shellDir+'/layered-icons/bank.json';onLoaded:{try{root.bank=JSON.parse(text())}catch(e){root.lastError=String(e)}}}
  function normalize(name){return String(name || '').toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-')}
  function lookup(mode,source,name){
   return IconAliases.lookup(bank[mode] || ({}),source,name)
  }
- function resolve(source,name){
+ function resolve(source,name,application){
   if(!source && !name)return ''
   let path=String(source || '')
   if(path.indexOf('/icon-materials-v2/')>=0)path=root.origins[path] || path
@@ -36,14 +36,15 @@ Singleton {
   if(/(?:-symbolic\.|\/(?:status|actions|panel|mimetypes|devices)\/)/.test(path))return source
   const mode=AppearanceState.iconDark ? 'dark':'light'
   const native=lookup(mode,path,name)
-  if(appearance==='light' || appearance==='dark')return native ? 'file://'+native:source
+  if((appearance==='light' || appearance==='dark') && (native || !application))return native ? 'file://'+native:source
   const original=native ? 'file://'+native:path
   if(original.indexOf('image://icon/')!==0 && !/\.(svg|svgz|png|webp|ico|icns|xpm|jpg|jpeg|bmp|gif)$/i.test(original))return source
   const matte=lookup('clear',native || path,native ? '' : name)
-  const key=original+'|'+matte+'|'+signature
+  const fallback=!!application && !native
+  const key=original+'|'+matte+'|'+(fallback ? 'app-tile|':'')+signature
   if(files[key])return 'file://'+files[key]
   if(!root.requested[key]){
-   const job={key:key,source:original,matte:matte,geometry:(root.bank.vectors || ({}))[native] || '',appearance:appearance,dark:AppearanceState.iconDark,palette:colors,strength:AppearanceState.strength,signature:signature}
+   const job={key:key,source:original,matte:matte,applicationFallback:fallback,geometry:(root.bank.vectors || ({}))[native] || '',appearance:appearance,dark:AppearanceState.iconDark,palette:colors,strength:AppearanceState.strength,signature:signature}
    // Distinct closures prevent Qt.callLater from coalescing different icons.
    Qt.callLater(function(){root.request(job)})
   }

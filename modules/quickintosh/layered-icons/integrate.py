@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil,sys
 r=Path(sys.argv[1]);h=Path(__file__).parent
 out=r/'layered-icons';out.mkdir(exist_ok=True)
-for n in ['artwork.py','fast-renderer.py','IconAliases.js']:shutil.copyfile(h/n,out/n)
+for n in ['artwork.py','fast-renderer.py','app_tile.py','IconAliases.js']:shutil.copyfile(h/n,out/n)
 s=(h/'LayeredIcons.qml').read_text()
 for a,b in zip(['@PYTHON@','@RSVG@'],sys.argv[2:4]):s=s.replace(a,b)
 (r/'services/LayeredIcons.qml').write_text(s)
@@ -13,8 +13,8 @@ p=r/'services/qmldir';save('services/qmldir',p.read_text()+'\nsingleton LayeredI
 for name in ['tahoedock/DockTile.qml','ui/desktop/DesktopIcon.qml','ui/dock/Dock.qml','ui/topbar/statusarea/spotlight/SpotlightResults.qml']:
  p=r/name;s=p.read_text();import re
  s=re.sub(r'layer.enabled:AppearanceState.treatment>0[^\n]*','layer.enabled:false',s)
- if name=='tahoedock/DockTile.qml':s=s.replace("source:root.entry.icon || ''","source:LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name)")
- if name=='ui/dock/Dock.qml':s=s.replace('source:          iconItem.appIconPath','source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName)')
+ if name=='tahoedock/DockTile.qml':s=s.replace("source:root.entry.icon || ''","source:LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,root.entry.kind==='app')")
+ if name=='ui/dock/Dock.qml':s=s.replace('source:          iconItem.appIconPath','source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName,true)')
  save(name,s)
 p=r/'services/IconResolver.qml';s=p.read_text().replace('var value = root.retheme(Quickshell.iconPath(name, true))','var value = root.retheme(Quickshell.iconPath(name, true))');s=s.replace('return root.iconCache[key]','return LayeredIcons.resolve(root.iconCache[key],name)').replace('        return value\n','        return LayeredIcons.resolve(value,name)\n');save('services/IconResolver.qml',s)
 p=r/'ui/settings/pages/AppearanceControls.qml';s=p.read_text();s=s.replace("label:'Style intensity'","label:'Layer material intensity'");save('ui/settings/pages/AppearanceControls.qml',s)
@@ -34,3 +34,18 @@ p=r/'services/IconResolver.qml';s=p.read_text();anchor='        if (!name) retur
 assert s.count(anchor)==1
 s=s.replace(anchor,anchor+'\n        if (name.charAt(0) === "/" || name.indexOf("file://") === 0 || name.indexOf("image://") === 0) return root.resolve(name)',1)
 save('services/IconResolver.qml',s)
+
+# Application-only fallback: file previews, folders and toolbar symbols retain
+# their own geometry. Every app surface uses this shared resolution path.
+p=r/'services/IconResolver.qml';s=p.read_text()
+s=s.replace('return entry && entry.icon ? root.byName(entry.icon) : ""',
+            'return entry && entry.icon ? LayeredIcons.resolve(root.byName(entry.icon), entry.id || entry.name, true) : ""')
+save('services/IconResolver.qml',s)
+p=r/'ui/topbar/statusarea/spotlight/SpotlightResults.qml';s=p.read_text()
+s=s.replace('if (row.isApp) return IconResolver.byName(row.modelData.icon)',
+            'if (row.isApp) return IconResolver.forApp(row.modelData)')
+save('ui/topbar/statusarea/spotlight/SpotlightResults.qml',s)
+p=r/'ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml';s=p.read_text()
+s=s.replace('return IconResolver.byName(tile.modelData.icon || "image-x-generic")',
+            'return root.mode === "apps" ? IconResolver.forApp(tile.modelData) : IconResolver.byName(tile.modelData.icon || "image-x-generic")')
+save('ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml',s)

@@ -9,8 +9,9 @@ from urllib.parse import unquote,urlparse
 import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image,ImageFilter
+from app_tile import tile as application_tile
 CACHE=Path.home()/'.cache/quickintosh/icon-materials-v2';CACHE.mkdir(parents=True,exist_ok=True)
-RSVG=sys.argv[1];SIZE=192;VERSION='material-schema-7'
+RSVG=sys.argv[1];SIZE=192;VERSION='material-schema-8'
 lock=threading.Condition();output_lock=threading.Lock();queue=collections.deque();epoch=None;stopping=False;prepared=collections.OrderedDict()
 try:index=json.loads((CACHE/'index.json').read_text())
 except (ValueError,OSError):index={}
@@ -70,7 +71,9 @@ def raster(p):
  canvas=Image.new('RGBA',(SIZE,SIZE));canvas.alpha_composite(im,((SIZE-im.width)//2,(SIZE-im.height)//2));return canvas
 
 def prepare(job):
- source=path(job.get('matte') or job.get('geometry') or job['source']);stamp,data=source_material(source,job.get('matte'));file=CACHE/(stamp+'.npz')
+ source=path(job.get('matte') or job.get('geometry') or job['source']);stamp,data=source_material(source,job.get('matte'))
+ if job.get('applicationFallback'):stamp=hashlib.sha256((stamp+':app-tile-v2').encode()).hexdigest()
+ file=CACHE/(stamp+'.npz')
  if stamp in prepared:
   prepared.move_to_end(stamp);return prepared[stamp],stamp
  if file.exists():
@@ -79,7 +82,9 @@ def prepare(job):
   if len(prepared)>24:prepared.popitem(last=False)
   return fields,stamp
  if data is None:data=source.read_bytes()
- im=raster(source);a=np.asarray(im,dtype=np.float32)/255;rgb=a[:,:,:3];alpha=a[:,:,3]
+ im=raster(source)
+ if job.get('applicationFallback'):im=application_tile(im,finish=False)
+ a=np.asarray(im,dtype=np.float32)/255;rgb=a[:,:,:3];alpha=a[:,:,3]
  lum=rgb@np.array([.2126,.7152,.0722],dtype=np.float32)
  yy,xx=np.mgrid[:SIZE,:SIZE];central=(xx>SIZE*.2)&(xx<SIZE*.8)&(yy>SIZE*.2)&(yy<SIZE*.8)&(alpha>.9)
  if job.get('matte'):
@@ -160,7 +165,16 @@ def prepare(job):
 def color(s):
  s=s.lstrip('#');s=s[-6:];return np.array([int(s[i:i+2],16)/255 for i in [0,2,4]],dtype=np.float32)
 def render(job):
- begin=time.monotonic();fields,stamp=prepare(job);palette=job.get('palette',{});dark=job.get('dark',False);strength=float(job.get('strength',1))
+ begin=time.monotonic()
+ if job.get('applicationFallback') and job.get('appearance') in ('light','dark'):
+  source=path(job['source']);stamp,_=source_material(source,False)
+  digest=hashlib.sha256((stamp+':app-tile-v2:'+job['appearance']).encode()).hexdigest()
+  dest=CACHE/(digest+'.png')
+  if dest.exists():return {'path':str(dest),'cached':True,'ms':round((time.monotonic()-begin)*1000)}
+  image=application_tile(raster(source),job['appearance']=='dark')
+  temp=dest.with_suffix('.tmp');image.save(temp,format='PNG');temp.replace(dest)
+  return {'path':str(dest),'cached':False,'ms':round((time.monotonic()-begin)*1000)}
+ fields,stamp=prepare(job);palette=job.get('palette',{});dark=job.get('dark',False);strength=float(job.get('strength',1))
  settings={k:job.get(k) for k in ['appearance','dark','palette','strength']};hashkey=hashlib.sha256((stamp+json.dumps(settings,sort_keys=True)).encode()).hexdigest();dest=CACHE/(hashkey+'.png')
  if dest.exists():return {'path':str(dest),'cached':True,'ms':round((time.monotonic()-begin)*1000)}
  ink=fields['ink'][...,None];alpha=fields['alpha'];shadow=fields['shadow'][...,None];relief=fields['relief'][...,None]
