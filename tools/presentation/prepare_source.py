@@ -11,7 +11,7 @@ p,s=detach('RosaIntegration.qml');p.write_text(s.replace('    id: root','    id:
 p,s=detach('shell.qml');s=s.replace('    FloatingMusic {}','    FloatingMusic {id:presentationFloatingPlayer}');s=s.replace('import qs.services as RenderPolicy','import qs.rosa.services as PresentationIsland\nimport qs.services as RenderPolicy',1);pos=s.rfind('}')
 api='''
 IpcHandler {target:'presentation'
- function seedNotes():void{if(!NotesState.notes.length){NotesState.addNote('A little space to think\nIdeas for the next thing.');NotesState.addNote('Weekend plans\nTake the scenic route.')}}
+ function seedNotes():void{if(!NotesState.notes.length){NotesState.addNote('A little space to think\\nIdeas for the next thing.');NotesState.addNote('Weekend plans\\nTake the scenic route.')}}
  function theme(mode:string):void{ShellConfig.options.appearance.mode=mode}
  function detail(key:string):void{ShelfState.openDetail(key)}
  function editing(on:bool):void{ShelfState.editing=on}
