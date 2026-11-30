@@ -159,3 +159,9 @@ for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/Legac
  close-=1
  s=s[:close]+block+'\n    '+s[close:]
  write(p,s)
+
+# About is a first-class destination in addition to General's system links.
+p=root/'settingsapp/catalog.json';items=json.loads(p.read_text())
+for item in items:
+ if item['id']=='about':item.pop('parent',None);item['group']=7
+write(p,json.dumps(items,ensure_ascii=False,indent=2))
