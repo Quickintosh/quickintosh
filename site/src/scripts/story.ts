@@ -90,7 +90,31 @@ configureMotion();
 void document.fonts.ready.then(() => ScrollTrigger.refresh());
 window.addEventListener('load', () => ScrollTrigger.refresh(), {once:true});
 
-document.querySelector<HTMLSelectElement>('#language')?.addEventListener('change', event => {location.href = (event.target as HTMLSelectElement).value;});
+const languagePicker = document.querySelector<HTMLElement>('#language-picker');
+const languageTrigger = document.querySelector<HTMLButtonElement>('#language-trigger');
+const languageMenu = document.querySelector<HTMLElement>('#language-menu');
+function closeLanguageMenu(returnFocus = false) {
+  if (!languagePicker || !languageTrigger || !languageMenu) return;
+  languageMenu.hidden = true;
+  languageTrigger.setAttribute('aria-expanded', 'false');
+  if (returnFocus) languageTrigger.focus();
+}
+languageTrigger?.addEventListener('click', () => {
+  if (!languageMenu || !languageTrigger) return;
+  const open = languageMenu.hidden;
+  languageMenu.hidden = !open;
+  languageTrigger.setAttribute('aria-expanded', String(open));
+  if (open) languageMenu.querySelector<HTMLAnchorElement>('[aria-current="page"]')?.focus();
+});
+document.addEventListener('pointerdown', event => {
+  if (languagePicker && !languagePicker.contains(event.target as Node)) closeLanguageMenu();
+});
+languagePicker?.addEventListener('keydown', event => {
+  if ((event as KeyboardEvent).key === 'Escape') {
+    (event as KeyboardEvent).preventDefault();
+    closeLanguageMenu(true);
+  }
+});
 for (const deck of all('[data-deck]')) {
   const tabs = all<HTMLButtonElement>('[data-deck-tab]', deck);
   const panels = all<HTMLElement>('[role=tabpanel]', deck);

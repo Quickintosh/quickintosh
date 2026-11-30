@@ -34,7 +34,17 @@ const shareImage=`https://quickintosh.github.io${base}/assets/quickintosh-social
   <a class="skip" href="#main">{t.explore}</a>
   <header class="masthead"><a class="brand" href={`${base}/${lang}.html`} aria-label="Quickintosh"><img src={logo} width="30" height="30" alt=""/>Quickintosh</a>
    <nav aria-label={t.features}><a href="#island">Dynamic Island</a><a href="#explore">{t.features}</a><a href={repo}>GitHub</a></nav>
-   <div class="header-actions"><select id="language" aria-label={{pt:'Idioma',en:'Language',es:'Idioma'}[lang]}>{locales.map(locale=><option value={`${base}/${locale}.html`} selected={locale===lang}>{languageNames[locale]}</option>)}</select><a class="button compact" href="#install">{t.download}</a></div>
+   <div class="header-actions">
+    <div class="language-picker" id="language-picker">
+     <button class="language-trigger" id="language-trigger" type="button" aria-label={{pt:'Idioma',en:'Language',es:'Idioma'}[lang]} aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+      <span>{languageNames[lang]}</span><span class="language-chevron" aria-hidden="true"></span>
+     </button>
+     <div class="language-menu" id="language-menu" role="menu" hidden>
+      {locales.map(locale=><a role="menuitem" href={`${base}/${locale}.html`} aria-current={locale===lang?'page':undefined}>{languageNames[locale]}{locale===lang&&<span aria-hidden="true">✓</span>}</a>)}
+     </div>
+    </div>
+    <a class="button compact" href="#install">{t.download}</a>
+   </div>
   </header>
   <main id="main"><slot/></main>
   <footer class="site-footer"><a class="brand" href="#"><img src={logo} width="32" height="32" alt=""/>Quickintosh</a><div><p>{t.credit}</p><p>{t.independent}</p></div><div class="footer-links"><a href={`${repo}/blob/main/docs/presentation/VALIDATION.md`}>{t.docs}</a><button id="motion-preference" type="button" aria-pressed="false" data-normal={t.motion} data-reduced={t.motionOn}>{t.motion}</button></div></footer>

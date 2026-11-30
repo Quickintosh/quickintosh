@@ -21,27 +21,35 @@ s = p.read_text().replace('    property bool unlockInProgress: false', '''    re
         command: ["/usr/bin/python3", "-I",
                   Quickshell.shellPath("tools/arch-pam.py")]
         property bool received: false
-        onStarted: { received = false; write(JSON.stringify({password:root.currentText}) + "\\n") }
+        property var reply: null
+        onStarted: { received = false; reply = null; write(JSON.stringify({password:root.currentText}) + "\\n") }
         stdout: SplitParser { onRead: line => {
             try {
-                const result = JSON.parse(line)
+                nativeAuth.reply = JSON.parse(line)
                 nativeAuth.received = true
-                root.unlockInProgress = false
-                root.currentText = ""
-                if (result.success === true) {
-                    root.failCount = 0; root.lockMessage = ""; root.unlocking()
-                } else {
-                    root.authServiceError = result.kind === "service-error"
-                    root.lockMessage = root.authServiceError ? I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.") : (result.message || "")
-                    root.failCount += 1; root.showFailure = true; root.failed()
-                }
             } catch (error) { console.warn("Invalid host PAM response") }
         } }
         onExited: code => {
-            if (root.unlockInProgress && !received) {
-                root.unlockInProgress = false; root.currentText = ""; root.authServiceError = true
+            if (!root.unlockInProgress) return
+            root.unlockInProgress = false
+            root.currentText = ""
+            const result = nativeAuth.reply
+            if (!nativeAuth.received || !result || result.kind === "service-error") {
+                root.authServiceError = true
                 root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
-                root.showFailure = true; root.failed()
+                root.showFailure = true
+                root.failed()
+            } else if (result.success === true) {
+                root.failCount = 0
+                root.showFailure = false
+                root.lockMessage = ""
+                root.unlocking()
+            } else {
+                root.authServiceError = false
+                root.lockMessage = result.message || I18n.tr("Incorrect password")
+                root.failCount += 1
+                root.showFailure = true
+                root.failed()
             }
         }
     }''')

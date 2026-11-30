@@ -1,4 +1,5 @@
 About|Sobre
+En appel|Em chamada
 Accessibility|Acessibilidade
 Account|Conta
 Account Picture|Foto da conta

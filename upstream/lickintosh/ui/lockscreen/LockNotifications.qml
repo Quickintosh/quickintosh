@@ -10,10 +10,11 @@ Item {
     id: root
 
     property Item glassBackdrop: null
+    property bool suspended: false
 
     readonly property var cfg: ShellConfig.options.lockscreen
 
-    property int maxShown: 3
+    property int maxShown: 4
 
     readonly property var all: {
         const groups = NotifService.appGroupsList.concat(NotifService.systemGroupsList)
@@ -67,13 +68,13 @@ Item {
             .replace(/&amp;/g, "&")
     }
 
-    visible: root.cfg.showNotifications && root.shown.length > 0
-    implicitWidth: 360
+    visible: root.cfg.showNotifications && root.shown.length > 0 && !root.suspended
+    implicitWidth: 340
     implicitHeight: root.visible ? stack.implicitHeight : 0
 
     opacity: root.visible ? 1 : 0
     Behavior on opacity {
-        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
     }
 
     Column {
@@ -100,9 +101,25 @@ Item {
                 readonly property string body: (card.valid && root.cfg.showNotificationPreviews)
                     ? root.plain(card.modelData.body)
                     : ""
+                property bool appeared: false
+
+                Component.onCompleted: Qt.callLater(function() { card.appeared = true })
 
                 width: stack.width
                 height: Math.max(58, textCol.implicitHeight + 22)
+                opacity: card.appeared ? 1 : 0
+                transform: Translate {
+                    x: card.appeared ? 0 : 14
+                    Behavior on x {
+                        NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
+                }
+                Behavior on y {
+                    NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
+                }
 
                 CFClippingRect {
                     anchors.fill: parent
@@ -112,9 +129,9 @@ Item {
                         anchors.fill: parent
                         backdrop: root.glassBackdrop
                         radius: 16
-                        color: Qt.rgba(1, 1, 1, 0.10)
-                        light: Qt.rgba(1, 1, 1, 0.28)
-                        rimStrength: 0.7
+                        color: Qt.rgba(1, 1, 1, 0.08)
+                        light: Qt.rgba(1, 1, 1, 0.34)
+                        rimStrength: 0.62
                         highlightEnabled: true
                     }
                 }

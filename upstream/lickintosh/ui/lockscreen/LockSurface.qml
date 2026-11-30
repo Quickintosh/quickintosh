@@ -45,7 +45,7 @@ WlSessionLockSurface {
     }
 
     readonly property string timeText: Qt.formatTime(clock.date, "h:mm")
-    readonly property string dateText: Qt.formatDate(clock.date, "ddd d MMM")
+    readonly property string dateText: Qt.formatDate(clock.date, "ddd MMM d")
 
     function playUnlock() {
         if (unlockAnim.running) return
@@ -103,8 +103,12 @@ WlSessionLockSurface {
 
         Rectangle {
             anchors.fill: parent
-            color: "#000000"
-            opacity: 0.12
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.22) }
+                GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.0) }
+                GradientStop { position: 0.72; color: Qt.rgba(0, 0, 0, 0.0) }
+                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.30) }
+            }
         }
     }
 
@@ -171,13 +175,13 @@ WlSessionLockSurface {
             id: dateLabel
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: Math.round(parent.height * 0.06)
+            anchors.topMargin: Math.round(parent.height * 0.075)
             text: root.dateText
-            color: "#ffffff"
-            opacity: 0.85
+            color: "#f2ffffff"
+            opacity: 0.92
             font.family: "SF Pro Display"
-            font.pixelSize: 16
-            font.weight: Font.Medium
+            font.pixelSize: Math.round(25 * Math.max(0.6, parent.height / 1200))
+            font.weight: Font.DemiBold
             renderType: Text.NativeRendering
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -202,7 +206,9 @@ WlSessionLockSurface {
             readonly property var clockStyle: LockClockStyle.styleAt(clockCfg.clockStyle)
             readonly property int clockWeightQt: LockClockStyle.weightFor(clockCfg.clockWeight)
 
-            readonly property int baseDigitSize: Math.round(Math.min(root.width * 0.09, 92))
+            // Follow the Tahoe/MacShell lock-screen scale: the clock is a focal
+            // element and should scale with display height, not stop at 92 px.
+            readonly property int baseDigitSize: Math.round(172 * Math.max(0.6, root.height / 1200))
             readonly property int targetDigitSize: Math.round((clockCfg.clockLarge ? baseDigitSize : baseDigitSize * 0.58) * (1 - 0.46 * macPlayer.squash))
 
             property int digitSize: targetDigitSize
@@ -221,6 +227,7 @@ WlSessionLockSurface {
                 font.letterSpacing: clockRow.clockStyle.spacing
                 font.pixelSize: clockRow.digitSize
                 font.weight: clockRow.clockWeightQt
+                font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
             }
 
@@ -230,10 +237,10 @@ WlSessionLockSurface {
                 font.family: clockRow.clockStyle.family
                 font.italic: clockRow.clockStyle.italic
 
-                font.pixelSize: Math.round(clockRow.digitSize * 1.12)
+                font.pixelSize: clockRow.digitSize
                 font.weight: clockRow.clockWeightQt
+                font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
-                topPadding: -Math.round(clockRow.digitSize * 0.06)
             }
 
             Text {
@@ -244,6 +251,7 @@ WlSessionLockSurface {
                 font.letterSpacing: clockRow.clockStyle.spacing
                 font.pixelSize: clockRow.digitSize
                 font.weight: clockRow.clockWeightQt
+                font.features: { "tnum": 1 }
                 renderType: Text.NativeRendering
             }
         }
@@ -327,10 +335,12 @@ WlSessionLockSurface {
         LockNotifications {
             id: notifStack
             glassBackdrop: lockBackdrop
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: macPlayer.notifBottom - height - (visible ? 16 : 0)
-            opacity: Math.max(0, 1 - macPlayer.lyrT * 2.2)
-            enabled: opacity > 0.5
+            suspended: root.controlCenterOpen
+            width: Math.min(340 * Math.max(0.6, root.height / 1200), root.width * 0.36)
+            anchors.right: parent.right
+            anchors.rightMargin: 18 * Math.max(0.6, root.height / 1200)
+            anchors.top: statusIndicators.bottom
+            anchors.topMargin: 14 * Math.max(0.6, root.height / 1200)
         }
 
         Item {

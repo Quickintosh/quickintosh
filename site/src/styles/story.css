@@ -30,9 +30,24 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
  .activity-stage .film>video{max-height:180px}
 }
 
-/* Keep the lock-screen preview consistent with the rounded media cards. */
-.lock-photo .film{overflow:hidden;border-radius:var(--radius)}
+/* The lock-screen still fills its chapter, so clip the section itself as well as the media. */
+.lock-chapter{border-radius:var(--radius);overflow:hidden;clip-path:inset(0 round var(--radius))}
+.lock-chapter,.lock-chapter>.lock-photo,.lock-chapter .film,.lock-chapter .film>img{border-radius:var(--radius)!important}
+.lock-chapter{clip-path:inset(0 round var(--radius))!important}
+.lock-photo,.lock-photo .film{overflow:hidden;border-radius:var(--radius)}
 .lock-photo .film>img{border-radius:var(--radius);clip-path:inset(0 round var(--radius))}
-/* The lock-screen artwork is a full-bleed feature; clip both the media frame and the bitmap. */
-.lock-photo .film{border-radius:28px!important;overflow:hidden;clip-path:inset(0 round 28px)}
-.lock-photo .film>img{border-radius:28px!important;clip-path:inset(0 round 28px)!important}
+
+.language-picker{position:relative;z-index:40}
+.language-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:36px;padding:0 13px;border:1px solid #d3ded9;border-radius:20px;background:#ffffff80;color:var(--ink);font-size:12px;white-space:nowrap;transition:background .18s,border-color .18s,box-shadow .18s}
+.language-trigger:hover,.language-trigger[aria-expanded=true]{background:#fff;border-color:#aabbb3;box-shadow:0 3px 12px #15212110}
+.language-trigger:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.language-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+.language-trigger[aria-expanded=true] .language-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.language-menu{position:absolute;top:calc(100% + 8px);right:0;width:156px;padding:5px;border:1px solid #d3ded9;border-radius:13px;background:#f8faf9ed;box-shadow:0 12px 34px #15212120;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transform-origin:top right;animation:language-pop .16s ease-out}
+.language-menu[hidden]{display:none}
+.language-menu a{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 10px;border-radius:9px;color:var(--ink);font-size:12px;transition:background .15s,color .15s}
+.language-menu a:hover,.language-menu a:focus-visible{background:#e6eeeb;color:var(--sea);outline:none}
+.language-menu a[aria-current=page]{background:#e6eeeb;font-weight:650}
+@keyframes language-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.language-trigger{min-height:32px;padding:0 10px}.language-menu{width:142px}}
+@media(prefers-reduced-motion:reduce){.language-menu{animation:none}.language-trigger,.language-chevron,.language-menu a{transition:none}}

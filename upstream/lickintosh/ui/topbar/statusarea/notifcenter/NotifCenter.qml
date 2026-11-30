@@ -273,7 +273,9 @@ Scope {
                                     width: _editLabel.implicitWidth + 28
                                     height: 26
                                     radius: 13
-                                    color: Qt.rgba(1, 1, 1, 0.18)
+                                    color: "#40000000"
+                                    border.width: 1
+                                    border.color: "#30ffffff"
 
                                     Text {
                                         id: _editLabel

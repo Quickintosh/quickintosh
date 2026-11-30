@@ -18,6 +18,7 @@ Scope {
  Connections{target:DockDrag;function onStackDraggingChanged(){if(DockDrag.stackDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}function onDesktopDraggingChanged(){if(DockDrag.desktopDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}}
  required property var controller
  readonly property var options:ShellConfig.options.dockAppearance
+ readonly property bool activeCall:MediaCaptureState.callActive
  readonly property bool vertical:options.position!=='bottom'
  readonly property int size:Math.round(options.iconSize*options.iconScale)
  property real lensPointer:0
@@ -232,14 +233,14 @@ Scope {
   id:dock
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{bottom:!root.vertical;top:root.vertical;left:options.position==='left' || !root.vertical;right:options.position==='right' || !root.vertical}
-  implicitHeight:root.vertical ? screen.height : root.thickness+Math.max(72,root.actualSize*options.magnification)
-  implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification) : screen.width
+  implicitHeight:root.vertical ? screen.height : root.thickness+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 64:0)
+  implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 252:0) : screen.width
   exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
   color:'transparent'
   // Only the plate is glass. Icons and labels retain their original alpha.
   BackgroundEffect.blurRegion:Region{item:plate}
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-  readonly property bool shown:DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
+  readonly property bool shown:root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate
@@ -333,6 +334,32 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
     }
    }
 
+  }
+  Item {
+   id:callPill
+   z:900
+   width:236;height:50
+   x:root.vertical ? (options.position==='right' ? 12:plate.x+plate.width+12):(plate.x+(plate.width-width)/2)
+   y:root.vertical ? plate.y+(plate.height-height)/2:plate.y-height-10
+   opacity:root.activeCall ? 1:0
+   scale:root.activeCall ? 1:0.96
+   Behavior on opacity{NumberAnimation{duration:ShellMotion.fade();easing.type:Easing.OutCubic}}
+   Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.OutCubic}}
+   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
+   Rectangle{anchors.fill:parent;radius:height/2;color:'#66171a1d';border.width:1;border.color:'#55ffffff'}
+   Row{
+    anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10
+    Rectangle{
+     anchors.verticalCenter:parent.verticalCenter;width:30;height:30;radius:15;color:'#5e75f7'
+     Text{anchors.centerIn:parent;text:MediaCaptureState.activeCallApp.charAt(0).toUpperCase();color:'white';font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold;renderType:Text.NativeRendering}
+    }
+    Column{
+     anchors.verticalCenter:parent.verticalCenter;width:parent.width-64;spacing:2
+     Text{width:parent.width;text:I18n.tr('En appel');color:'white';font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight;renderType:Text.NativeRendering}
+     Text{width:parent.width;text:MediaCaptureState.activeCallApp;color:'#b8c0c8';font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight;renderType:Text.NativeRendering}
+    }
+    Image{anchors.verticalCenter:parent.verticalCenter;width:14;height:14;source:'file://'+Quickshell.shellDir+'/assets/icons/notch/phone-call.svg';smooth:true}
+   }
   }
  }
  TrashConfirm{opened:root.clearRecentConfirm;iconSource:IconResolver.byName('document-open-recent') || root.themeIcon('folder');heading:'Clear Recent Files?';message:'Remove the recent file history?\nYour files will stay in their folders.';confirmText:'Clear History';onCancelled:root.clearRecentConfirm=false;onConfirmed:{root.send({action:'removeRecentFiles',clear:true});root.clearRecentConfirm=false;previewsDelay.restart()}}
