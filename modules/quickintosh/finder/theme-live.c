@@ -45,31 +45,35 @@ static gboolean file_key(GtkEventControllerKey *controller,guint key,guint code,
     }
     return FALSE;
 }
-/* GTK disables minimize when the compositor does not advertise it. Keep the
- * existing disabled behavior, but let its parent provide the theme hover art. */
-static void minimize_motion(GtkEventControllerMotion *motion,double x,double y,gpointer unused) {
+/* Hyprland uses the dock's hidden workspaces instead of xdg minimize. */
+static void finder_minimize(GtkButton *button,gpointer unused) {
     (void)unused;
-    GtkWidget *controls=gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(motion));
-    GtkWidget *picked=gtk_widget_pick(controls,x,y,GTK_PICK_INSENSITIVE);
-    gboolean over=FALSE;
-    for(GtkWidget *w=picked;w && w!=controls;w=gtk_widget_get_parent(w))
-        if(gtk_widget_has_css_class(w,"minimize")){over=TRUE;break;}
-    if(over)gtk_widget_add_css_class(controls,"quickintosh-minimize-hover");
-    else gtk_widget_remove_css_class(controls,"quickintosh-minimize-hover");
+    const char *helper=g_getenv("QUICKINTOSH_FINDER_CONTROL");
+    GtkRoot *root=gtk_widget_get_root(GTK_WIDGET(button));
+    if(!helper || !GTK_IS_WINDOW(root))return;
+    char *pid=g_strdup_printf("%ld",(long)getpid());
+    const char *title=gtk_window_get_title(GTK_WINDOW(root));
+    char *args[]={(char*)helper,"minimize",pid,(char*)(title?title:""),NULL};
+    GError *error=NULL;
+    if(!g_spawn_async(NULL,args,NULL,G_SPAWN_DEFAULT,NULL,NULL,NULL,&error)){
+        g_warning("Finder minimize helper could not start");g_clear_error(&error);
+    }
+    g_free(pid);
 }
-static void minimize_leave(GtkEventControllerMotion *motion,gpointer unused) {
-    (void)unused;
-    gtk_widget_remove_css_class(gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(motion)),"quickintosh-minimize-hover");
+static void minimize_sensitive(GObject *object,GParamSpec *spec,gpointer unused) {
+    (void)spec;(void)unused;
+    if(!gtk_widget_get_sensitive(GTK_WIDGET(object)))gtk_widget_set_sensitive(GTK_WIDGET(object),TRUE);
 }
 static gboolean watch_controls(gpointer data) {
     GtkWidget *widget=GTK_WIDGET(data);
-    if(GTK_IS_WINDOW_CONTROLS(widget) && !g_object_get_data(G_OBJECT(widget),"qi-hover")){
-        GtkEventController *motion=gtk_event_controller_motion_new();
-        g_signal_connect(motion,"enter",G_CALLBACK(minimize_motion),NULL);
-        g_signal_connect(motion,"motion",G_CALLBACK(minimize_motion),NULL);
-        g_signal_connect(motion,"leave",G_CALLBACK(minimize_leave),NULL);
-        gtk_widget_add_controller(widget,motion);
-        g_object_set_data(G_OBJECT(widget),"qi-hover",GINT_TO_POINTER(1));
+    if(GTK_IS_BUTTON(widget) && gtk_widget_has_css_class(widget,"minimize") &&
+       g_getenv("QUICKINTOSH_FINDER_CONTROL") && !g_object_get_data(G_OBJECT(widget),"qi-minimize")){
+        guint clicked=g_signal_lookup("clicked",GTK_TYPE_BUTTON);
+        g_signal_handlers_block_matched(widget,G_SIGNAL_MATCH_ID,clicked,0,NULL,NULL,NULL);
+        g_signal_connect(widget,"clicked",G_CALLBACK(finder_minimize),NULL);
+        g_object_set_data(G_OBJECT(widget),"qi-minimize",GINT_TO_POINTER(1));
+        gtk_widget_set_sensitive(widget,TRUE);
+        g_signal_connect(widget,"notify::sensitive",G_CALLBACK(minimize_sensitive),NULL);
     }
     for(GtkWidget *child=gtk_widget_get_first_child(widget);child;child=gtk_widget_get_next_sibling(child))watch_controls(child);
     return G_SOURCE_REMOVE;

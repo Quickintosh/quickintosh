@@ -1,4 +1,4 @@
-"""Keep Nautilus native, while allowing file content behind its toolbar."""
+"""Keep native toolbar allocation so location banners never overlap controls."""
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -10,7 +10,7 @@ def patch_window(source, destination):
     if len(matches) != 1:
         raise ValueError('The Nautilus content toolbar template has changed; refusing an ambiguous overlay.')
     toolbar = matches[0]
-    for name, value in [('extend-content-to-top-edge', 'true'), ('top-bar-style', 'flat')]:
+    for name, value in [('extend-content-to-top-edge', 'false'), ('top-bar-style', 'flat')]:
         node = toolbar.find(f"property[@name='{name}']")
         if node is None:
             node = ET.SubElement(toolbar, 'property', name=name)

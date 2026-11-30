@@ -4,6 +4,7 @@ root=Path(sys.argv[1]);here=Path(__file__).parent
 out=root/'tahoedock';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','integrate.py'))
 out.chmod(0o755)
 p=out/'TahoeDockSurface.qml';p.chmod(0o644);p.write_text(p.read_text().replace('@PYTHON@',sys.argv[2]))
+shutil.copy(Path(sys.argv[4]),out/'finder_windows.py')
 (out/'qmldir').write_text('singleton DockIcons DockIcons.qml\nsingleton DockDrag DockDrag.qml\n'+ '\n'.join(p.stem+' '+p.name for p in out.glob('*.qml') if p.name not in ['DockIcons.qml','DockDrag.qml'])+'\n')
 icons={}
 for theme in ['MacTahoe-light','MacTahoe-dark']:

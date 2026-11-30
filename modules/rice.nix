@@ -136,6 +136,9 @@ let
     buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c -o theme-live.so $(pkg-config --cflags --libs gtk4)'';
     installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
   };
+  finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
+    exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/window_control.py} "$@"
+  '';
   finder = pkgs.writeShellApplication {
     name = "quickintosh-finder";
     runtimeInputs = [ pkgs.nautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
@@ -145,6 +148,7 @@ let
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export LD_PRELOAD="${finderThemeLive}/lib/theme-live.so''${LD_PRELOAD:+:$LD_PRELOAD}"
+      export QUICKINTOSH_FINDER_CONTROL="${finderWindowControl}/bin/quickintosh-finder-control"
       export G_RESOURCE_OVERLAYS="/org/gnome/nautilus/ui=${finderUi}''${G_RESOURCE_OVERLAYS:+:$G_RESOURCE_OVERLAYS}"
       if [[ "''${1:-}" == --gapplication-service ]]; then
         exec nautilus "$@"
@@ -267,7 +271,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/interface/responsive-panels.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
       ${pkgs.python3}/bin/python3 ${./quickintosh/interface/transient-notifications.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert ${./quickintosh/finder/window_control.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3

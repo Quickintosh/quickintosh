@@ -128,9 +128,6 @@ window.nautilus-window headerbar windowcontrols button.maximize:active {
   opacity: 1;
   background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-maximize-active-dark@2.png"));
 }
-window.nautilus-window headerbar windowcontrols.quickintosh-minimize-hover button.minimize {
-  background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-minimize-hover-dark@2.png"));
-}
 window.nautilus-window headerbar windowcontrols button.minimize image { opacity: 0; }
 
 window.nautilus-window.maximized headerbar windowcontrols button.maximize {
@@ -164,7 +161,7 @@ window.nautilus-window.fullscreen headerbar windowcontrols button.maximize:activ
   background-image: -gtk-scaled(url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark.png"), url("@FINDER_WINDOW_ASSETS@/titlebutton-restore-active-dark@2.png"));
 }
 
-/* The native toolbar floats over scrolling file content. The outer frame
+/* The native toolbar stays above scrolling file content. The outer frame
  * remains opaque; only individual controls sample the content beneath them. */
 window.nautilus-window .content-pane toolbarview > .top-bar,
 window.nautilus-window .content-pane toolbarview > .top-bar:backdrop,
@@ -201,15 +198,8 @@ window.nautilus-window .content-pane headerbar .mc-toggle-group > button {
   border-color: transparent;
   box-shadow: none;
 }
-window.nautilus-window .nautilus-grid-view gridview,
-window.nautilus-window .nautilus-list-view {
-  padding-top: 54px;
-}
-
-/* File content extends behind the floating toolbar; the scrollbar must not. */
-window.nautilus-window .content-pane scrolledwindow > scrollbar.vertical {
-  margin-top: 54px;
-}
+/* AdwToolbarView reserves the real toolbar height for file views, scrollbars
+ * and location banners (Trash, search, read-only folders). No fixed offsets. */
 
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation {
   border-radius: 999px;
@@ -280,4 +270,9 @@ window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation but
   min-height: 16px;
   margin: 0;
   padding: 0;
+}
+
+/* Optical correction for the previous-chevron artwork's left inset. */
+window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation button:first-child {
+  margin-left: -4px;
 }
