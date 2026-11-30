@@ -1,6 +1,9 @@
-# Quickintosh
+<p align="center"><img src="modules/lickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="192"></p>
+<h1 align="center">Quickintosh</h1>
+<p align="center">Um desktop Linux integrado, inspirado no macOS Tahoe.</p>
+<p align="center"><a href="website/pt.html">Português</a> · <a href="website/en.html">English</a> · <a href="website/es.html">Español</a></p>
 
-<img src="modules/lickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
+> **Distribuição portátil em desenvolvimento.** O instalador universal sem Nix ainda não foi publicado. As instruções NixOS e Arch abaixo descrevem os métodos existentes, não o novo instalador.
 
 Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, com Dynamic Island, Finder, Quick Look e Quickshot integrados.
 
@@ -164,3 +167,8 @@ The [widget review](docs/WIDGET-REVIEW.md) documents the unified Clock gallery, 
 [Runtime performance audit](docs/PERFORMANCE.md): measured optimizations, first-frame glass preparation, cache/queue limits and diagnostics.
 
 [Rendering controls](docs/RENDERING.md): native refresh rate, optional FPS limits, animation/effect quality profiles and compositor-synchronized glass.
+
+
+## Downloads
+
+Consulte as [releases publicadas](https://github.com/anglesofsin/quickintosh/releases). A existência desta página não significa que o bundle portátil já esteja disponível.
