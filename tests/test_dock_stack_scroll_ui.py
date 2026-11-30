@@ -16,6 +16,7 @@ class StackScroll(unittest.TestCase):
 import QtQuick.Controls
 import QtTest
 Item{width:560;height:320
+ ScrollBar{id:originalBar;visible:false}
  ListModel{id:fileModel}
  Loader{id:view;anchors.fill:parent;sourceComponent:gridView}
 '''+''.join(snippets)+'''
@@ -26,7 +27,7 @@ Item{width:560;height:320
   for(var mode=0;mode<choices.length;mode++){
    view.sourceComponent=choices[mode];wait(50)
    var frame=view.item;var files=frame.children[0];var bar=findChild(frame,'stack-scrollbar')
-   verify(bar!==null);verify(files.contentHeight>files.height)
+   verify(bar!==null);compare(bar.width,originalBar.implicitWidth);verify(files.contentHeight>files.height)
    verify(bar.x-files.width>=8,'Scrollbar must remain outside file cells')
    compare(bar.x+bar.width,frame.width)
    files.contentY=70;wait(20);verify(bar.position>0)
