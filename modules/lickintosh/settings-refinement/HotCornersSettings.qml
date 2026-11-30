@@ -1,3 +1,4 @@
+import "../island-shelf"
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -60,7 +61,7 @@ Item {
   }
   footer:Item {
    implicitHeight:52
-   TahoeButton{objectName:'hot-corners-done';anchors{right:parent.right;rightMargin:20;verticalCenter:parent.verticalCenter}highlighted:true;text:I18n.tr('Done');onClicked:editor.close()}
+   ShelfButton{objectName:'hot-corners-done';anchors{right:parent.right;rightMargin:20;verticalCenter:parent.verticalCenter}text:I18n.tr('Done');onClicked:editor.close()}
   }
  }
 }

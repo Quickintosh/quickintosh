@@ -79,12 +79,12 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
    TahoeButton{visible:root.display!=='';text:'Use All Displays Settings';onClicked:WallpaperSettings.inherit(root.display)}
   }
   ScrollView{id:optionsScroll;visible:root.advanced;Layout.fillWidth:true;Layout.preferredHeight:240;clip:true
-   ColumnLayout{width:optionsScroll.availableWidth;spacing:12
+   ColumnLayout{width:Math.max(0,optionsScroll.availableWidth-20);spacing:12
     RowLayout{Layout.fillWidth:true;Text{text:'Picture position';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Fill','Fit','Stretch','Center'];currentIndex:['fill','fit','stretch','center'].indexOf(root.prefs.fit);onActivated:i=>root.prefs.fit=['fill','fit','stretch','center'][i]}}
     RowLayout{Layout.fillWidth:true;Text{text:'Transition';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Instant','Fast','Smooth'];currentIndex:root.prefs.transitionMs===0 ? 0:root.prefs.transitionMs<400 ? 1:2;onActivated:i=>root.prefs.transitionMs=[0,350,700][i]}}
     ColorSetting{label:'Background Color';value:root.prefs.backgroundColor;onPicked:value=>root.prefs.backgroundColor=String(value)}
-    RowLayout{Text{text:'Dim';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{from:0;to:.8;value:root.prefs.dim;onMoved:root.prefs.dim=value}}
-    RowLayout{Text{text:'Thumbnail size';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{from:120;to:260;value:root.prefs.thumbnailSize;onMoved:root.prefs.thumbnailSize=Math.round(value)}}
+    RowLayout{Layout.fillWidth:true;Text{text:'Dim';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{Layout.preferredWidth:150;from:0;to:.8;value:root.prefs.dim;onMoved:root.prefs.dim=value}}
+    RowLayout{Layout.fillWidth:true;Text{text:'Thumbnail size';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{Layout.preferredWidth:150;from:120;to:260;value:root.prefs.thumbnailSize;onMoved:root.prefs.thumbnailSize=Math.round(value)}}
     ConfigSwitch{text:'Show filenames';checked:root.prefs.showNames;onToggled:v=>root.prefs.showNames=v}
     Text{text:'Animated wallpaper performance';color:Theme.textPrimary;font.pixelSize:14;font.weight:Font.DemiBold}
     RowLayout{Layout.fillWidth:true;Text{text:'Video resolution';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Original','720p HD','1080p Full HD','1440p QHD','2160p 4K'];currentIndex:Math.max(0,[0,720,1080,1440,2160].indexOf(root.prefs.videoHeight));onActivated:i=>root.prefs.videoHeight=[0,720,1080,1440,2160][i]}}
@@ -96,8 +96,8 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
     ConfigSwitch{text:'Pause videos when maximized';checked:root.prefs.pauseMaximized;onToggled:v=>root.prefs.pauseMaximized=v}
     ConfigSwitch{text:'Pause videos in full screen';checked:root.prefs.pauseFullscreen;onToggled:v=>root.prefs.pauseFullscreen=v}
     TahoeButton{text:'Restore playback defaults';onClicked:{root.prefs.videoHeight=0;root.prefs.videoFps=0;root.prefs.videoEnabled=true;root.prefs.videoPauseBattery=false;root.prefs.pauseFullscreen=true;root.prefs.pauseMaximized=false}}
-    RowLayout{ConfigSwitch{text:'Change wallpaper';checked:root.prefs.shuffleEnabled;onToggled:v=>root.prefs.shuffleEnabled=v}TahoeCombo{model:['15 seconds','1 minute','15 minutes','1 hour','1 day'];currentIndex:Math.max(0,[15,60,900,3600,86400].indexOf(root.prefs.shuffleSeconds));onActivated:i=>root.prefs.shuffleSeconds=[15,60,900,3600,86400][i]}}
-    RowLayout{ConfigSwitch{text:'Random order';checked:root.prefs.shuffleRandom;onToggled:v=>root.prefs.shuffleRandom=v}ConfigSwitch{text:'Favorites only';checked:root.prefs.shuffleFavorites;onToggled:v=>root.prefs.shuffleFavorites=v}}
+    RowLayout{Layout.fillWidth:true;ConfigSwitch{text:'Change wallpaper';checked:root.prefs.shuffleEnabled;onToggled:v=>root.prefs.shuffleEnabled=v}TahoeCombo{model:['15 seconds','1 minute','15 minutes','1 hour','1 day'];currentIndex:Math.max(0,[15,60,900,3600,86400].indexOf(root.prefs.shuffleSeconds));onActivated:i=>root.prefs.shuffleSeconds=[15,60,900,3600,86400][i]}}
+    RowLayout{Layout.fillWidth:true;ConfigSwitch{text:'Random order';checked:root.prefs.shuffleRandom;onToggled:v=>root.prefs.shuffleRandom=v}ConfigSwitch{text:'Favorites only';checked:root.prefs.shuffleFavorites;onToggled:v=>root.prefs.shuffleFavorites=v}}
     Repeater{model:root.prefs.folders;delegate:RowLayout{required property string modelData;Text{text:modelData;elide:Text.ElideMiddle;color:Theme.textSecondary;Layout.fillWidth:true}TahoeButton{text:'Remove';onClicked:WallpaperSettings.removeFolder(modelData)}}}
    }
   }
