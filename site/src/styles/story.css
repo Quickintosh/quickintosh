@@ -11,3 +11,19 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.deck-stage [role=tabpanel],[data-activity-scene],dialog[open]{animation:none}}
 .story-frame .film{border-radius:18px}
+/* Round the media itself as well as its frame: contained portrait/landscape
+   captures can leave space inside a differently proportioned stage. */
+.film{border-radius:var(--radius)}
+.film>img,.film>video{border-radius:var(--radius);clip-path:inset(0 round var(--radius))}
+.deck-stage .film>img,.deck-stage .film>video,
+.story-frame .film>img,.story-frame .film>video,
+.activity-stage .film>video{width:auto;height:auto;max-width:100%;max-height:100%;justify-self:center}
+.dialog-media img,.dialog-media video{width:auto;height:auto;max-width:100%;max-height:75svh;margin-inline:auto;border-radius:var(--radius);clip-path:inset(0 round var(--radius))}
+.deck-stage .film>img,.deck-stage .film>video{max-height:530px}
+.story-frame .film>img,.story-frame .film>video{max-height:400px}
+.activity-stage .film>video{max-height:290px}
+@media(max-width:700px){
+ .deck-stage .film>img,.deck-stage .film>video{max-height:330px}
+ .story-frame .film>img,.story-frame .film>video{max-height:260px}
+ .activity-stage .film>video{max-height:180px}
+}

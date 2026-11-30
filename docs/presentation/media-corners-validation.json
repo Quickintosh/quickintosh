@@ -1,0 +1,342 @@
+{
+  "passed": true,
+  "checked": 42,
+  "report": [
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 1120,
+      "height": 470,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 820,
+      "height": 500,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 820,
+      "height": 420,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 820,
+      "height": 420,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 820,
+      "height": 500,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 1235.953125,
+      "height": 447.8125,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 1235.953125,
+      "height": 421.796875,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 840,
+      "height": 420,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 380,
+      "height": 380,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 325.0625,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 0,
+      "height": 0,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 0,
+      "height": 0,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 0,
+      "height": 0,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 942.21875,
+      "height": 530,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 0,
+      "height": 0,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "22px",
+      "clip": "inset(0px round 22px)",
+      "width": 0,
+      "height": 0,
+      "parentWidth": 1236,
+      "parentHeight": 530
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 135.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.96875,
+      "height": 196.328125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.984375,
+      "height": 164.921875,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.984375,
+      "height": 164.921875,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.96875,
+      "height": 196.328125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.96875,
+      "height": 116.65625,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 321.953125,
+      "height": 109.875,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 161,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 322,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 202.390625,
+      "height": 330,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    },
+    {
+      "radius": "16px",
+      "clip": "inset(0px round 16px)",
+      "width": 322,
+      "height": 181.125,
+      "parentWidth": 322,
+      "parentHeight": 330
+    }
+  ]
+}
