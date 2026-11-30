@@ -63,7 +63,7 @@ s=s[:a]+''' function pathOf(target){const c=display ? WallpaperSettings.itemFor(
  readonly property string currentPath:root.pathOf(root.activeTarget)
  function apply(item){WallpaperSettings.apply(display,activeTarget,item)}
 '''+s[b:]
-s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font:parent.font;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
+s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;objectName:'wallpaper-display-label'}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
 s=s.replace("{key:'video',label:'Videos'}","{key:'video',label:'Videos'},{key:'favorites',label:'Favorites'}")
 s=s.replace("Math.floor(width/166)","Math.floor(width/root.prefs.thumbnailSize)")
 s=s.replace('cellHeight:128','cellHeight:root.prefs.thumbnailSize*.65+(root.prefs.showNames ? 24:8)')
