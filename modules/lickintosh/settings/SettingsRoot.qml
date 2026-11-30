@@ -113,7 +113,7 @@ FloatingWindow{
       RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13
        Item {
         objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32
-        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.65}
+        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.12}
         Row{anchors.fill:parent
          TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}
          TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}

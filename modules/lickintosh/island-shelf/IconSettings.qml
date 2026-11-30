@@ -14,7 +14,7 @@ ColumnLayout {
  readonly property color ink:settingsPage ? Theme.textPrimary:ShelfStyle.primary
  function option(key){return p[key]===undefined ? ActivityIconPolicy.spec.defaults[key]:p[key]}
  Text{text:qsTr('Activity icons');color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold}
- Rectangle{Layout.fillWidth:true;implicitHeight:rows.implicitHeight+16;radius:12;color:root.settingsPage ? Theme.card:ShelfStyle.surface
+ Rectangle{Layout.fillWidth:true;implicitHeight:rows.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):ShelfStyle.surface
   ColumnLayout{id:rows;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:0
    Repeater{model:[{key:'iconPolicySmart',title:qsTr('Automatic contextual icons')},{key:'iconPolicyStatus',title:qsTr('Prioritize completion, pause and errors')},{key:'iconPolicyDevices',title:qsTr('Match the connected device type')},{key:'iconPolicyColors',title:qsTr('Use status colors')},{key:'iconPolicyAppBadges',title:qsTr('Show notification app badges')}]
     RowLayout{required property var modelData;Layout.fillWidth:true;Layout.preferredHeight:38
@@ -35,7 +35,7 @@ ColumnLayout {
   }
  }
  Text{text:qsTr('State icons');color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold}
- Rectangle{Layout.fillWidth:true;implicitHeight:states.implicitHeight+16;radius:12;color:root.settingsPage ? Theme.card:ShelfStyle.surface
+ Rectangle{Layout.fillWidth:true;implicitHeight:states.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):ShelfStyle.surface
   ColumnLayout{id:states;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:6
    Repeater{model:ActivityIconPolicy.spec.statuses
     RowLayout{required property string modelData;Layout.fillWidth:true
@@ -50,7 +50,7 @@ ColumnLayout {
   ShelfButton{objectName:'icon-policy-customize';text:root.overridesExpanded ? qsTr('Hide event icons'):qsTr('Customize events');onClicked:root.overridesExpanded=!root.overridesExpanded}
   ShelfButton{objectName:'icon-policy-reset';text:qsTr('Restore defaults');onClicked:ActivityIconPolicy.reset()}
  }
- Rectangle{visible:root.overridesExpanded;Layout.fillWidth:true;implicitHeight:overrides.implicitHeight+16;radius:12;color:root.settingsPage ? Theme.card:ShelfStyle.surface
+ Rectangle{visible:root.overridesExpanded;Layout.fillWidth:true;implicitHeight:overrides.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):ShelfStyle.surface
   ColumnLayout{id:overrides;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:6
    Repeater{model:root.overridesExpanded ? ActivityIconPolicy.spec.kinds.filter(key=>!['record','power','low'].includes(key)):[]
     RowLayout{required property string modelData;Layout.fillWidth:true
