@@ -582,9 +582,7 @@ WlSessionLockSurface {
                         Item {
                             id: dotsViewport
                             anchors.left: parent.left
-                            anchors.leftMargin: 16 * root.layoutScale
-                            anchors.right: goButton.left
-                            anchors.rightMargin: 8 * root.layoutScale
+                            anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             height: 12 * root.layoutScale
                             clip: true
