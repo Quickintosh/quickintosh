@@ -20,7 +20,7 @@ Item {
     width:30;height:32
     enabled:modelData ? root.canForward:root.canBack
     Accessible.name:modelData ? I18n.tr('Forward'):I18n.tr('Back')
-    background:Rectangle{radius:14;color:button.down ? Theme.fillControl:button.hovered ? Theme.fillHover:'transparent';border.width:button.activeFocus ? 1:0;border.color:Theme.accent}
+    background:Rectangle{radius:14;color:button.down ? Theme.fillControl:button.hovered ? Theme.fillHover:'transparent';border.width:button.visualFocus ? 1:0;border.color:Theme.accent}
     contentItem:Item{Image{anchors.centerIn:parent;width:8;height:14;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(485,250,125,220);fillMode:Image.PreserveAspectFit;mirror:!button.modelData;smooth:true;opacity:button.enabled ? 1:.3;scale:button.down ? .86:1}}
     onClicked:modelData ? root.forward():root.back()
    }
