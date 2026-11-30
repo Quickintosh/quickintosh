@@ -73,7 +73,7 @@ def rows(s):
     s = s.replace('font.pixelSize:11;horizontalAlignment:Text.AlignRight', "font.family:'SF Pro Text';font.pixelSize:12;horizontalAlignment:Text.AlignRight")
     s = s.replace('Qt.Key_Home,Qt.Key_End]', 'Qt.Key_Home,Qt.Key_End,Qt.Key_Up,Qt.Key_Down,Qt.Key_PageUp,Qt.Key_PageDown]')
     s = s.replace("opacity:available ? 1:0.5", "opacity:available ? 1:0.5\n Accessible.name:root.label\n Accessible.description:root.description\n Accessible.role:root.kind==='navigate' ? Accessible.Link:Accessible.Grouping\n Accessible.onPressAction:if(root.available && root.kind==='navigate')root.activated()")
-    s = s.replace('MouseArea{anchors.fill:parent;enabled:root.available', "Rectangle{anchors.fill:parent;anchors.margins:0;radius:6;color:Theme.fillHover;visible:rowMouse.containsMouse && root.kind==='navigate';z:-1}\n MouseArea{id:rowMouse;anchors.fill:parent;enabled:root.available")
+    s = s.replace('MouseArea{anchors.fill:parent;enabled:root.available', "Rectangle{anchors.fill:parent;anchors.leftMargin:-4;anchors.rightMargin:-4;anchors.topMargin:-2;anchors.bottomMargin:-2;radius:7;color:Theme.fillHover;visible:rowMouse.containsMouse && root.kind==='navigate';z:-1}\n MouseArea{id:rowMouse;anchors.fill:parent;enabled:root.available")
     return s
 
 write('settingsapp/SettingsRow.qml', rows)
