@@ -8,3 +8,11 @@ s=s[:a]+'''    function searchIndex(query, limit) {
     }
 '''+s[z:]
 p.chmod(p.stat().st_mode|0o200);p.write_text(s);(p.parent/'Search.js').write_text((here/'Search.js').read_text())
+
+# Match the placeholder's 48px origin: style padding previously put the caret
+# inside its first letter. The input and placeholder must share one text origin.
+p=root/'ui/topbar/statusarea/spotlight/SpotlightWindow.qml';s=p.read_text()
+s=s.replace('id: searchField\n', 'id: searchField\n                                    leftPadding:0;rightPadding:0\n')
+s=s.replace('anchors.leftMargin:     48\n', 'anchors.leftMargin:     52\n')
+s=s.replace('anchors.leftMargin:  48\n', 'anchors.leftMargin:  48\n')
+p.write_text(s)

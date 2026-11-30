@@ -48,7 +48,7 @@ edit('components/glass/LiquidGlassBackdrop.qml','path: root.wallpaperPath','path
 p='components/glass/WallpaperSlot.qml';s=(r/p).read_text().replace('import QtQuick','import QtQuick\nimport qs.services',1).replace('fillMode: Image.PreserveAspectCrop',"fillMode: ShellConfig.options.wallpaper.fit==='fit' ? Image.PreserveAspectFit:ShellConfig.options.wallpaper.fit==='stretch' ? Image.Stretch:ShellConfig.options.wallpaper.fit==='center' ? Image.Pad:Image.PreserveAspectCrop");write(p,s)
 # Page enhancements retain the virtualized, demand-loaded gallery.
 p='ui/settings/pages/WallpaperPage.qml';s=(r/p).read_text().replace("text:I18n.tr('Wallpaper')","text:'Wallpaper'")
-s=s.replace('import QtQuick.Controls','import QtQuick.Dialogs\nimport qs.ui.settings.widgets\nimport QtQuick.Controls',1)
+s=s.replace('import QtQuick.Controls','import "../../../island-shelf"\nimport QtQuick.Dialogs\nimport qs.ui.settings.widgets\nimport QtQuick.Controls',1)
 s=s.replace(" property string query:''", """ property string query:''
  property string display:''
  property bool advanced:false
@@ -63,7 +63,7 @@ s=s[:a]+''' function pathOf(target){const c=display ? WallpaperSettings.itemFor(
  readonly property string currentPath:root.pathOf(root.activeTarget)
  function apply(item){WallpaperSettings.apply(display,activeTarget,item)}
 '''+s[b:]
-s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font:parent.font;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
+s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;objectName:'wallpaper-display-label'}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
 s=s.replace("{key:'video',label:'Videos'}","{key:'video',label:'Videos'},{key:'favorites',label:'Favorites'}")
 s=s.replace("Math.floor(width/166)","Math.floor(width/root.prefs.thumbnailSize)")
 s=s.replace('cellHeight:128','cellHeight:root.prefs.thumbnailSize*.65+(root.prefs.showNames ? 24:8)')
@@ -79,12 +79,12 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
    TahoeButton{visible:root.display!=='';text:'Use All Displays Settings';onClicked:WallpaperSettings.inherit(root.display)}
   }
   ScrollView{id:optionsScroll;visible:root.advanced;Layout.fillWidth:true;Layout.preferredHeight:240;clip:true
-   ColumnLayout{width:optionsScroll.availableWidth;spacing:12
+   ColumnLayout{width:Math.max(0,optionsScroll.availableWidth-20);spacing:12
     RowLayout{Layout.fillWidth:true;Text{text:'Picture position';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Fill','Fit','Stretch','Center'];currentIndex:['fill','fit','stretch','center'].indexOf(root.prefs.fit);onActivated:i=>root.prefs.fit=['fill','fit','stretch','center'][i]}}
     RowLayout{Layout.fillWidth:true;Text{text:'Transition';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Instant','Fast','Smooth'];currentIndex:root.prefs.transitionMs===0 ? 0:root.prefs.transitionMs<400 ? 1:2;onActivated:i=>root.prefs.transitionMs=[0,350,700][i]}}
     ColorSetting{label:'Background Color';value:root.prefs.backgroundColor;onPicked:value=>root.prefs.backgroundColor=String(value)}
-    RowLayout{Text{text:'Dim';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{from:0;to:.8;value:root.prefs.dim;onMoved:root.prefs.dim=value}}
-    RowLayout{Text{text:'Thumbnail size';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{from:120;to:260;value:root.prefs.thumbnailSize;onMoved:root.prefs.thumbnailSize=Math.round(value)}}
+    RowLayout{Layout.fillWidth:true;Text{text:'Dim';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{Layout.preferredWidth:150;from:0;to:.8;value:root.prefs.dim;onMoved:root.prefs.dim=value}}
+    RowLayout{Layout.fillWidth:true;Text{text:'Thumbnail size';color:Theme.textPrimary;Layout.fillWidth:true}TahoeSlider{Layout.preferredWidth:150;from:120;to:260;value:root.prefs.thumbnailSize;onMoved:root.prefs.thumbnailSize=Math.round(value)}}
     ConfigSwitch{text:'Show filenames';checked:root.prefs.showNames;onToggled:v=>root.prefs.showNames=v}
     Text{text:'Animated wallpaper performance';color:Theme.textPrimary;font.pixelSize:14;font.weight:Font.DemiBold}
     RowLayout{Layout.fillWidth:true;Text{text:'Video resolution';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Original','720p HD','1080p Full HD','1440p QHD','2160p 4K'];currentIndex:Math.max(0,[0,720,1080,1440,2160].indexOf(root.prefs.videoHeight));onActivated:i=>root.prefs.videoHeight=[0,720,1080,1440,2160][i]}}
@@ -95,9 +95,10 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
     ConfigSwitch{text:'Pause videos on battery';checked:root.prefs.videoPauseBattery;onToggled:v=>root.prefs.videoPauseBattery=v}
     ConfigSwitch{text:'Pause videos when maximized';checked:root.prefs.pauseMaximized;onToggled:v=>root.prefs.pauseMaximized=v}
     ConfigSwitch{text:'Pause videos in full screen';checked:root.prefs.pauseFullscreen;onToggled:v=>root.prefs.pauseFullscreen=v}
-    TahoeButton{text:'Restore playback defaults';onClicked:{root.prefs.videoHeight=0;root.prefs.videoFps=0;root.prefs.videoEnabled=true;root.prefs.videoPauseBattery=false;root.prefs.pauseFullscreen=true;root.prefs.pauseMaximized=false}}
-    RowLayout{ConfigSwitch{text:'Change wallpaper';checked:root.prefs.shuffleEnabled;onToggled:v=>root.prefs.shuffleEnabled=v}TahoeCombo{model:['15 seconds','1 minute','15 minutes','1 hour','1 day'];currentIndex:Math.max(0,[15,60,900,3600,86400].indexOf(root.prefs.shuffleSeconds));onActivated:i=>root.prefs.shuffleSeconds=[15,60,900,3600,86400][i]}}
-    RowLayout{ConfigSwitch{text:'Random order';checked:root.prefs.shuffleRandom;onToggled:v=>root.prefs.shuffleRandom=v}ConfigSwitch{text:'Favorites only';checked:root.prefs.shuffleFavorites;onToggled:v=>root.prefs.shuffleFavorites=v}}
+    RowLayout{Layout.fillWidth:true;ConfigSwitch{Layout.fillWidth:true;text:'Change wallpaper';checked:root.prefs.shuffleEnabled;onToggled:v=>root.prefs.shuffleEnabled=v}TahoeCombo{model:['15 seconds','1 minute','15 minutes','1 hour','1 day'];currentIndex:Math.max(0,[15,60,900,3600,86400].indexOf(root.prefs.shuffleSeconds));onActivated:i=>root.prefs.shuffleSeconds=[15,60,900,3600,86400][i]}}
+    ConfigSwitch{Layout.fillWidth:true;text:'Random order';checked:root.prefs.shuffleRandom;onToggled:v=>root.prefs.shuffleRandom=v}
+    ConfigSwitch{Layout.fillWidth:true;text:'Favorites only';checked:root.prefs.shuffleFavorites;onToggled:v=>root.prefs.shuffleFavorites=v}
+    ShelfButton{Layout.alignment:Qt.AlignRight;text:'Restore playback defaults';onClicked:{root.prefs.videoHeight=0;root.prefs.videoFps=0;root.prefs.videoEnabled=true;root.prefs.videoPauseBattery=false;root.prefs.pauseFullscreen=true;root.prefs.pauseMaximized=false}}
     Repeater{model:root.prefs.folders;delegate:RowLayout{required property string modelData;Text{text:modelData;elide:Text.ElideMiddle;color:Theme.textSecondary;Layout.fillWidth:true}TahoeButton{text:'Remove';onClicked:WallpaperSettings.removeFolder(modelData)}}}
    }
   }

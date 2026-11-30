@@ -105,10 +105,12 @@ write(p,s)
 # and the same pill reset treatment used by the island's ShelfButton.
 p=root/'ui/settings/pages/LockScreenPage.qml';s=p.read_text().replace('iconIndex:2;', 'iconIndex:-1;');write(p,s)
 p=root/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
-for marker in ['Réindexation incrémentale','Réindexation complète']:
- index=s.index(marker)
- start=s.rfind('RowLayout {',0,index)
- if start>=0:s=s[:start]+s[start:].replace('RowLayout {','RowLayout {\n property bool suppressSeparatorAfter:true',1)
+s=re.sub(r'\s*property bool suppressSeparatorAfter:true','',s)
+for key in ['incrementalMinutes','fullReindexHours']:
+ index=s.index('ShellConfig.options.spotlight.indexing.'+key+' +')
+ matches=list(re.finditer(r'(?:RowLayout|SettingsFormRow)\s*\{',s[:index]))
+ if matches:
+  start=matches[-1].end();s=s[:start]+'\n property bool suppressSeparatorAfter:true'+s[start:]
 write(p,s)
 for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml','settingsapp/CompositorPage.qml']:
  p=root/relative
