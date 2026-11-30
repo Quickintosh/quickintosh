@@ -16,7 +16,7 @@ for entry in catalog:
 write(p,json.dumps(catalog,ensure_ascii=False,indent=2))
 p=root/'ui/settings/pages/ControlCenterPage.qml';s=p.read_text()
 bounds=json.loads((Path(__file__).parent/'symbol-bounds.json').read_text())
-s=s.replace('id:root','id:root\n readonly property var symbolBounds:'+json.dumps(bounds),1)
+s=s.replace('id:root','id:root\n readonly property var symbolBounds:('+json.dumps(bounds)+')',1)
 s=s.replace('Item{Layout.preferredWidth:24;Layout.preferredHeight:24','Item{Layout.preferredWidth:28;Layout.preferredHeight:28')
 
 mapping={'calcWidget':'calculator','gameModeWidget':'game'}
@@ -28,5 +28,5 @@ write(p,s)
 p=root/'settingsapp/AppearanceControls.qml'
 if not p.exists():
  matches=list(root.rglob('AppearanceControls.qml'));p=matches[0]
-s=p.read_text();s=re.sub(r"Text\{(?:font.family:'SF Pro Text';)?anchors.centerIn:parent;text:'\+';font.pixelSize:20;color:Theme.textPrimary\}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(20,21,92,88);fillMode:Image.PreserveAspectFit;smooth:true}",s);s=s.replace("Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(20,21,92,88);fillMode:Image.PreserveAspectFit;smooth:true;opacity:Theme.isLight ? .65:1}")
+s=p.read_text();s=re.sub(r"Text\{(?:font.family:'SF Pro Text';)?anchors.centerIn:parent;text:'\+';font.pixelSize:20;color:Theme.textPrimary\}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(36,35,51,50);fillMode:Image.PreserveAspectFit;smooth:true}",s);s=s.replace("Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}","Image{anchors.centerIn:parent;width:14;height:14;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-add.png':'add.png');sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(36,35,51,50);fillMode:Image.PreserveAspectFit;smooth:true;opacity:Theme.isLight ? .65:1}")
 write(p,s)

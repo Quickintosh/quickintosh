@@ -12,9 +12,9 @@ ContentPage{
  readonly property bool advanced:true
  property bool identify:false
  function update(p){if(chosen)MonitorState.update(selected,p)}
- component Label:Text{color:Theme.textPrimary;font.pixelSize:13;verticalAlignment:Text.AlignVCenter}
+ component Label:Text{font.family:'SF Pro Text';color:Theme.textPrimary;font.pixelSize:13;verticalAlignment:Text.AlignVCenter}
  component Field:TahoeField{selectByMouse:true;implicitWidth:100;color:Theme.textPrimary}
- component Line:RowLayout{Layout.fillWidth:true;spacing:14;Layout.minimumHeight:44}
+ component Line:RowLayout{Layout.fillWidth:true;Layout.leftMargin:10;Layout.rightMargin:10;spacing:14;Layout.minimumHeight:44}
  ContentSection{
   RowLayout{Layout.fillWidth:true
    Label{text:'Displays';font.pixelSize:17;font.weight:Font.DemiBold;Layout.fillWidth:true}

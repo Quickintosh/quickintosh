@@ -233,3 +233,13 @@ for relative in ['settingsapp/CompositorPage.qml','settingsapp/NativeGlassPage.q
 # Newer main also bounds content width; retain that while using the same gaps.
 edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _col.implicitHeight + 48','contentHeight: _col.y + _col.implicitHeight + 24').replace('spacing: 20','spacing: 18'))
 edit('settingsapp/SettingsContent.qml',lambda s:s.replace('spacing:20','spacing:18'))
+
+# Normalize legacy row text insets and label treatment alongside SettingsRow.
+for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/MenuBarPage.qml']:
+ p=r/relative
+ if not p.exists():continue
+ s=p.read_text()
+ s=re.sub(r'font\.bold:\s*true', 'font.weight:Font.Normal',s)
+ s=s.replace('font.pixelSize:12;font.weight:Font.DemiBold','font.pixelSize:13;font.weight:Font.Normal')
+ s=s.replace('color: Theme.textSecondary','color: Theme.textPrimary')
+ p.write_text(s)
