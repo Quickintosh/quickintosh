@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile,subprocess,os,time,json,shutil
 assert os.environ['XDG_RUNTIME_DIR'].startswith('/tmp/')
-source=Path(__file__).resolve().parents[1]/'modules/lickintosh/share-picker'
+source=Path(__file__).resolve().parents[1]/'modules/quickintosh/share-picker'
 qs=os.environ['QI_TEST_QS']
 for cycle in range(3):
  with tempfile.TemporaryDirectory(prefix='qi-picker-close-') as tmp:

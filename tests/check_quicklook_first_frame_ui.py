@@ -53,9 +53,9 @@ ShellRoot{
    deadline=time.monotonic()+8
    while True:
     active=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));state=json.loads(call('state'))
-    if active.get('title','').startswith(('Lickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
+    if active.get('title','').startswith(('Quickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
     assert time.monotonic()<deadline,(active,state);time.sleep(.1)
-   layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));levels=[(level,layer['namespace']) for monitor in layers.values() for level,group in monitor['levels'].items() for layer in group];assert ('2','lickintosh:dock-stack') in levels ,levels
+   layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));levels=[(level,layer['namespace']) for monitor in layers.values() for level,group in monitor['levels'].items() for layer in group];assert ('2','quickintosh:dock-stack') in levels ,levels
    assert state['readyToPresent'] and state['emptyFrames']==0,state
    if fixture==pic and not results:
     pointerBinary=os.environ['QI_PRIVATE_POINTER']
@@ -85,7 +85,7 @@ ShellRoot{
    if fixture==pic:
     call('preview',str(pic));time.sleep(.3);call('close');time.sleep(.06);call('preview',str(pic));time.sleep(.3);reopened=json.loads(call('state'));assert reopened['visible'] and reopened['progress']>.99,reopened;call('close');time.sleep(.4)
   call('reduced','true');call('preview',str(pic));time.sleep(.3);call('close');assert not json.loads(call('state'))['visible'],'Reduced motion did not close immediately'
-  call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='lickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert not desktopExit['visible'],desktopExit;time.sleep(.5)
+  call('reduced','false');call('desktop',str(pic));time.sleep(.4);layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));assert any(layer['namespace']=='quickintosh:dock-stack' for monitor in layers.values() for layer in monitor['levels'].get('2',[])),'Downloads not above apps for desktop-origin preview';call('close');desktopExit=json.loads(call('state'));assert not desktopExit['visible'],desktopExit;time.sleep(.5)
   (out/'native-order.json').write_text(json.dumps(stats,indent=2));(out/'result.json').write_text(json.dumps(results,indent=2));print('STACK_PERSISTENCE_AND_FOCUS_OK',flush=True)
  finally:
   if profile:

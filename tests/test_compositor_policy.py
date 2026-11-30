@@ -1,6 +1,6 @@
 import importlib.util,unittest,math
 from pathlib import Path
-p=Path(__file__).resolve().parents[1]/'modules/lickintosh/compositor/options.py'
+p=Path(__file__).resolve().parents[1]/'modules/quickintosh/compositor/options.py'
 spec=importlib.util.spec_from_file_location('policy',p);policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(policy)
 class CompositorPolicy(unittest.TestCase):
  def test_four_sided_spacing_restores_as_lua_table(self):

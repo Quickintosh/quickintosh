@@ -28,7 +28,7 @@ class DesktopPolish(unittest.TestCase):
             # WidgetState's persistence belongs to this temporary directory.
             p=services/'WidgetState.qml';p.write_text(p.read_text().replace('Quickshell.env("HOME")',repr(directory)))
             (root/'.config/quickintosh/core').mkdir(parents=True)
-            (root/'.config/lickintosh/core').mkdir(parents=True)
+            (root/'.config/quickintosh/core').mkdir(parents=True)
             result=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services

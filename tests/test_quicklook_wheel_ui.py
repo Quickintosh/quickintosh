@@ -12,7 +12,7 @@ RUNNER = os.environ.get('QUICKINTOSH_TEST_QMLTESTRUNNER') or shutil.which('qmlte
 @unittest.skipUnless(RUNNER, 'qmltestrunner is required for offscreen wheel events')
 class QuickLookWheel(unittest.TestCase):
     def test_control_wheel_anchor_limits_and_plain_scroll(self):
-        source = (ROOT/'modules/lickintosh/quicklook/QuickLookWindow.qml').read_text()
+        source = (ROOT/'modules/quickintosh/quicklook/QuickLookWindow.qml').read_text()
         handler = source[source.index('   WheelHandler{'):source.index('   Item{id:image;width:imageScroll.width*window.zoom;')]
         with tempfile.TemporaryDirectory(prefix='qi-wheel-') as directory:
             root = Path(directory)

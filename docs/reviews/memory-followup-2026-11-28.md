@@ -44,7 +44,7 @@ Nenhuma aplicação foi encerrada para reduzir esse número.
 Foi testado jemalloc 5.3.1 padrão, sem parâmetros de purga, coleta forçada ou
 redução de arenas. A shell de teste usou compositor privado, HOME/config/cache
 privados, bus pessoal indisponível e a mesma fonte QML nas duas fases. A
-configuração real foi copiada para HOME/.config/lickintosh, endereço consultado
+configuração real foi copiada para HOME/.config/quickintosh, endereço consultado
 por ShellConfig. Cada fase executou duas voltas em oito painéis e oito páginas
 da ilha, totalizando 32 pares abrir/fechar por fase, seguidos de 15 s de espera.
 O compositor privado renderizava por software. O teste não substitui validação

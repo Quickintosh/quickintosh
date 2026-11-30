@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 SOURCE = os.environ.get('QI_SETTINGS_SOURCE')
-REVIEW = Path(__file__).resolve().parents[1] / 'modules/lickintosh/settings-review/review.py'
+REVIEW = Path(__file__).resolve().parents[1] / 'modules/quickintosh/settings-review/review.py'
 
 @unittest.skipUnless(SOURCE, 'set QI_SETTINGS_SOURCE to an assembled source before settings-review')
 class SettingsReview(unittest.TestCase):

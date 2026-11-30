@@ -30,16 +30,16 @@ def build_policies(directory, modules=Path('/usr/lib/security')):
         policies[target]='\n'.join(rows)+'\n'
         return target
     copy('system-auth')
-    policies['lickintosh-lock']='# Quickintosh Arch host policy\nauth include quickintosh-system-auth\n'
+    policies['quickintosh-lock']='# Quickintosh Arch host policy\nauth include quickintosh-system-auth\n'
     # Never submit an empty password to the host password stack in the
     # fingerprint retry loop (this can trigger pam_faillock).
     fingerprint=modules/'pam_fprintd.so'
-    policies['lickintosh-lock-fprint']='# Quickintosh Arch host policy\nauth required '+str(fingerprint if fingerprint.exists() else modules/'pam_deny.so')+'\n'
+    policies['quickintosh-lock-fprint']='# Quickintosh Arch host policy\nauth required '+str(fingerprint if fingerprint.exists() else modules/'pam_deny.so')+'\n'
     return policies
 
 def diagnose(directory=Path('/etc/pam.d'),library=Path('/usr/lib/libpam.so.0'),helper=Path('/usr/bin/unix_chkpwd')):
     checks={'host_python':Path('/usr/bin/python3').is_file(),'host_pam':library.is_file(),
-            'lock_policy':(directory/'lickintosh-lock').is_file(),'host_system_auth':(directory/'system-auth').is_file()}
+            'lock_policy':(directory/'quickintosh-lock').is_file(),'host_system_auth':(directory/'system-auth').is_file()}
     try:
         mode=helper.stat()
         checks['host_password_helper']=mode.st_uid==0 and bool(mode.st_mode & (stat.S_ISUID | stat.S_ISGID)) and os.access(helper,os.X_OK)

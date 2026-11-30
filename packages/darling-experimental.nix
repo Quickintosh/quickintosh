@@ -26,20 +26,20 @@ let
       ln -s Versions/Current/$framework $out/System/Library/Frameworks/$framework.framework/$framework
     done
     ln -s libswiftCore.dylib $out/usr/lib/swift/libswiftCompatibilitySpan.dylib
-    clang -target x86_64-apple-macosx11.0 -c ${../modules/lickintosh/mac-apps/swift-core-compat.S} -o compat.o
+    clang -target x86_64-apple-macosx11.0 -c ${../modules/quickintosh/mac-apps/swift-core-compat.S} -o compat.o
     ld64.lld -dylib -arch x86_64 -platform_version macos 11.0 11.0 \
       -install_name /usr/lib/swift/libswiftCoreCompat.dylib \
       -compatibility_version 1.0.0 -current_version 1.0.0 \
       -undefined dynamic_lookup -reexport_library ${swiftCore} compat.o \
       -o $out/usr/lib/swift/libswiftCoreCompat.dylib
-    cp ${../modules/lickintosh/mac-apps/mt19937-64.h} mt19937-64.h
+    cp ${../modules/quickintosh/mac-apps/mt19937-64.h} mt19937-64.h
     clang -target x86_64-apple-macosx11.0 -fno-objc-arc -fblocks \
-      -I . -c ${../modules/lickintosh/mac-apps/GameplayKit.m} -o gameplay.o
+      -I . -c ${../modules/quickintosh/mac-apps/GameplayKit.m} -o gameplay.o
     mkdir -p $out/System/Library/Frameworks/GameplayKit.framework/Versions/A
     ld64.lld -dylib -arch x86_64 -platform_version macos 11.0 11.0 \
       -install_name /System/Library/Frameworks/GameplayKit.framework/Versions/A/GameplayKit \
       -compatibility_version 1.0.0 -current_version 1.0.0 -undefined dynamic_lookup \
-      -needed_library ${../modules/lickintosh/mac-apps/Foundation-link.tbd} gameplay.o \
+      -needed_library ${../modules/quickintosh/mac-apps/Foundation-link.tbd} gameplay.o \
       -o $out/System/Library/Frameworks/GameplayKit.framework/Versions/A/GameplayKit
     ln -s A $out/System/Library/Frameworks/GameplayKit.framework/Versions/Current
     ln -s Versions/Current/GameplayKit $out/System/Library/Frameworks/GameplayKit.framework/GameplayKit
@@ -51,8 +51,8 @@ let
   };
   notices = pkgs.runCommand "darling-swift-experimental-notices" {} ''
     mkdir -p $out/share/doc/darling-experimental
-    cp ${../modules/lickintosh/mac-apps/licenses/Swift.txt} $out/share/doc/darling-experimental/Swift-LICENSE.txt
-    cp ${../modules/lickintosh/mac-apps/licenses/OpenCombine.txt} $out/share/doc/darling-experimental/OpenCombine-LICENSE.txt
+    cp ${../modules/quickintosh/mac-apps/licenses/Swift.txt} $out/share/doc/darling-experimental/Swift-LICENSE.txt
+    cp ${../modules/quickintosh/mac-apps/licenses/OpenCombine.txt} $out/share/doc/darling-experimental/OpenCombine-LICENSE.txt
     cp ${./darling-swift-payload.json} $out/share/doc/darling-experimental/payload-manifest.json
   '';
 in pkgs.symlinkJoin {

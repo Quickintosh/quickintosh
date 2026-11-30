@@ -15,7 +15,7 @@ it only copies: it never pastes into a different window. An application that
 blocks paste can still use the clipboard manually.
 
 The Apple Color Emoji font is fetched from a pinned macOS 26 conversion release.
-See modules/lickintosh/emoji/SOURCES.md for provenance and Unicode/CLDR sources.
+See modules/quickintosh/emoji/SOURCES.md for provenance and Unicode/CLDR sources.
 NixOS fontconfig prefers it for emoji. Arch's installer adds a separate reversible
 fontconfig snippet without replacing existing user font settings. Apps which ship
 their own emoji images (e.g. Discord) control those images independently; already

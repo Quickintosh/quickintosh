@@ -2,7 +2,7 @@ import importlib.util,json,runpy,sys,tempfile,unittest
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1];SOURCE=ROOT/'modules/lickintosh/emoji'
+ROOT=Path(__file__).resolve().parents[1];SOURCE=ROOT/'modules/quickintosh/emoji'
 class Emoji(unittest.TestCase):
  def test_catalog_search_sequences_and_skin_tones(self):
   data=json.loads((SOURCE/'catalog.json').read_text());items=data['items']

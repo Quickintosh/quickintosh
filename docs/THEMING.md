@@ -8,9 +8,9 @@ Os destinos incluem Kitty, GTK, Qt, Zed, Telegram, Steam, Zen/Firefox, Neovim, S
 
 No Zen, o perfil é descoberto no home da pessoa que instala. Neovim/Spicetify/OBS precisam de suas configurações de tema para consumir os arquivos gerados. Você pode adaptar os destinos no catálogo ou usar `~/.config/noctalia-legacy/user-templates.toml`.
 
-- Estado das aplicações: `~/.local/state/lickintosh/theming/status.json`
-- Log: `~/.local/state/lickintosh/theming/apply.log`
-- Ícones: bancos claros/escuros e renderizador tintado em `modules/lickintosh/layered-icons`.
-- Preferências: `~/.config/lickintosh/shell-config.json` e Settings.
+- Estado das aplicações: `~/.local/state/quickintosh/theming/status.json`
+- Log: `~/.local/state/quickintosh/theming/apply.log`
+- Ícones: bancos claros/escuros e renderizador tintado em `modules/quickintosh/layered-icons`.
+- Preferências: `~/.config/quickintosh/shell-config.json` e Settings.
 
 Não coloque API keys, perfis de navegador, conversas, contas Discord ou dados de clima pessoais nos presets versionados. A localização de clima deve ser escolhida no seu próprio Settings.

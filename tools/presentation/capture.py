@@ -18,7 +18,7 @@ assert not run(['hyprctl','configerrors']).stdout.strip(),'Compositor config err
 def call(target,*args):return run([a.qs,'-p',a.source,'ipc','call',target,*map(str,args)]).stdout
 def reset():
  clients=json.loads(run(['hyprctl','-j','clients']).stdout)
- unexpected=[c['class'] for c in clients if c['class'] not in ['org.lickintosh.Settings','org.quickshell','org.lickintosh.QuickLook']]
+ unexpected=[c['class'] for c in clients if c['class'] not in ['org.quickintosh.Settings','org.quickshell','org.quickintosh.QuickLook']]
  assert not unexpected,'Unexpected private studio windows: '+str(unexpected)
  for target,args in [('presentation',['init']),('shelf',['close']),('presentation',['panel','close']),('presentation',['clearEvent']),('presentation',['floatPlayer','false']),('presentation',['clearPreview'])]:call(target,*args)
 def wallpaper(key):

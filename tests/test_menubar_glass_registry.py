@@ -2,7 +2,7 @@
 from pathlib import Path
 import importlib.util,unittest
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('corners',ROOT/'modules/lickintosh/corners/menu-corners.py')
+spec=importlib.util.spec_from_file_location('corners',ROOT/'modules/quickintosh/corners/menu-corners.py')
 corners=importlib.util.module_from_spec(spec);spec.loader.exec_module(corners)
 class Registry(unittest.TestCase):
  def test_corner_update_does_not_enqueue_materials(self):

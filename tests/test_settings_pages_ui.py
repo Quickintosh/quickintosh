@@ -35,7 +35,7 @@ class SettingsPagesUI(unittest.TestCase):
    (root/'ReviewSettings.qml').write_text(text)
    (root/'qmldir').unlink(missing_ok=True);(root/'qmldir').write_text((source/'qmldir').read_text()+'\nReviewSettings ReviewSettings.qml\n')
    (root/'shell.qml').write_text('import QtQuick\nimport Quickshell\nShellRoot{ReviewSettings{}}\n')
-   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_CACHE_HOME=tmp+'/.cache',XDG_STATE_HOME=tmp+'/.state',XDG_RUNTIME_DIR=str(runtime),WAYLAND_DISPLAY=os.environ[REQUIRED[3]],HYPRLAND_INSTANCE_SIGNATURE=os.environ[REQUIRED[4]],DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',LICKINTOSH_PAGE='general');env.pop('DISPLAY',None)
+   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_CACHE_HOME=tmp+'/.cache',XDG_STATE_HOME=tmp+'/.state',XDG_RUNTIME_DIR=str(runtime),WAYLAND_DISPLAY=os.environ[REQUIRED[3]],HYPRLAND_INSTANCE_SIGNATURE=os.environ[REQUIRED[4]],DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',QUICKINTOSH_PAGE='general');env.pop('DISPLAY',None)
    qs=os.environ[REQUIRED[1]]
    with (root/'log').open('w') as log:p=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
    def ipc(*args):

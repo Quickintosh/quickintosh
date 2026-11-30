@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def check():
  tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0'))
  errors=[];checked=0
- required=['flake.nix','flake.lock','nix/module.nix','nix/overlay.nix','modules/rice.nix','modules/hyprland.nix','modules/hyprland-lua/hyprland.lua','upstream/SOURCES.json','upstream/lickintosh/shell.qml','scripts/setup-defaults.py','defaults/shell-config.json']
+ required=['flake.nix','flake.lock','nix/module.nix','nix/overlay.nix','modules/rice.nix','modules/hyprland.nix','modules/hyprland-lua/hyprland.lua','upstream/SOURCES.json','upstream/quickintosh/shell.qml','scripts/setup-defaults.py','defaults/shell-config.json']
  for name in required:
   if name not in tracked or not (ROOT/name).is_file():errors.append('Missing tracked source: '+name)
  for p in [ROOT/'flake.nix',*sorted((ROOT/'nix').glob('*.nix')),*sorted((ROOT/'modules').rglob('*.nix')),*sorted((ROOT/'packages').glob('*.nix'))]:

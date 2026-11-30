@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,importlib.util,json,tempfile,unittest
 import test_qml_interface as qml
-ROOT=Path(__file__).resolve().parents[1];SOURCE=ROOT/'modules/lickintosh/widget-review'
+ROOT=Path(__file__).resolve().parents[1];SOURCE=ROOT/'modules/quickintosh/widget-review'
 class ReviewAssets(unittest.TestCase):
  def test_fonts_are_pinned_and_licensed(self):
   manifest=json.loads((SOURCE/'fonts/SOURCES.json').read_text());self.assertEqual(len(manifest['fonts']),10)

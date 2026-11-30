@@ -449,14 +449,14 @@
         "type": "github"
       }
     },
-    "lickintosh-src": {
+    "quickintosh-src": {
       "flake": false,
       "locked": {
-        "path": "./upstream/lickintosh",
+        "path": "./upstream/quickintosh",
         "type": "path"
       },
       "original": {
-        "path": "./upstream/lickintosh",
+        "path": "./upstream/quickintosh",
         "type": "path"
       },
       "parent": []
@@ -664,7 +664,7 @@
         "caelestia-shell": "caelestia-shell",
         "eqsh-src": "eqsh-src",
         "hyprland-src": "hyprland-src",
-        "lickintosh-src": "lickintosh-src",
+        "quickintosh-src": "quickintosh-src",
         "nixgl": "nixgl",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-patched": "nixpkgs-patched",

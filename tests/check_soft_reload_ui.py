@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix='qi-soft-reload-') as tmp:
  IpcHandler{target:'reloadBench';function revision():string{return appRoot.reloadRevision}}
  '''+text[end:];file=root/'shell.qml';file.write_text(text)
  env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',QS_NO_RELOAD_POPUP='1');env.pop('DISPLAY',None)
- config=root/'.config/lickintosh';config.mkdir(parents=True);(config/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':'','videoPath':'','videoEnabled':False}}))
+ config=root/'.config/quickintosh';config.mkdir(parents=True);(config/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':'','videoPath':'','videoEnabled':False}}))
  log=(out/'shell.log').open('w');started=time.monotonic();app=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log,start_new_session=True)
  def call(target,method):
   assert app.poll() is None,'Shell exited'
@@ -42,8 +42,8 @@ with tempfile.TemporaryDirectory(prefix='qi-soft-reload-') as tmp:
    start=time.monotonic()
    if revision=='two':
     shortcuts=json.loads(subprocess.check_output(['hyprctl','globalshortcuts','-j'],env=env,text=True,timeout=5))
-    assert any(x['name']=='lickintosh:reload' for x in shortcuts),'Reload shortcut was not registered'
-    dispatched=subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.global("lickintosh:reload"))'],env=env,check=True,capture_output=True,text=True,timeout=5)
+    assert any(x['name']=='quickintosh:reload' for x in shortcuts),'Reload shortcut was not registered'
+    dispatched=subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.global("quickintosh:reload"))'],env=env,check=True,capture_output=True,text=True,timeout=5)
     assert dispatched.stdout.strip()=='ok',dispatched.stdout
    else:call('rice','reload')
    ready(revision)

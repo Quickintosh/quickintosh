@@ -17,8 +17,8 @@ with tempfile.TemporaryDirectory(prefix='qi-center-') as tmp:
  p=root/'ui/topbar/statusarea/notifcenter/NotifCenter.qml';text=p.read_text().replace('    id: root','    id: root\n    property var reviewWindow:null',1).replace('                id: ncWin','                id: ncWin\n                Component.onCompleted:root.reviewWindow=ncWin',1);p.unlink();p.write_text(text)
  from PIL import Image
  wall=root/'wallpaper.png';Image.new('RGB',(1920,1080),(74,110,150)).save(wall)
- (root/'.config/lickintosh').mkdir(parents=True)
- (root/'.config/lickintosh/shell-config.json').write_text(json.dumps({'wallpaper':{'path':str(wall),'videoEnabled':False,'dim':0}}))
+ (root/'.config/quickintosh').mkdir(parents=True)
+ (root/'.config/quickintosh/shell-config.json').write_text(json.dumps({'wallpaper':{'path':str(wall),'videoEnabled':False,'dim':0}}))
  (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Io

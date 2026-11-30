@@ -14,7 +14,7 @@ class MenuBarBackground(unittest.TestCase):
    for entry in source.iterdir():
     if entry.name not in ['shell.qml','qmldir']:(root/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
    (root/'qmldir').write_text((source/'qmldir').read_text()+'\nMenuBarBackground MenuBarBackground.qml\n')
-   shutil.copyfile(ROOT/'modules/lickintosh/corners/MenuBarBackground.qml',root/'MenuBarBackground.qml')
+   shutil.copyfile(ROOT/'modules/quickintosh/corners/MenuBarBackground.qml',root/'MenuBarBackground.qml')
    (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Io

@@ -17,9 +17,9 @@ property QtObject focus:QtObject{property int profileVersion:0;property bool all
     'CaptureState':'''property bool recording:false'''
    }
    for name,body in files.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}\n')
-   source=(ROOT/'modules/lickintosh/focus/FocusState.qml').read_text().replace('import Quickshell.Hyprland','').replace("Hyprland.activeToplevel?.wayland?.appId || ''","''")
+   source=(ROOT/'modules/quickintosh/focus/FocusState.qml').read_text().replace('import Quickshell.Hyprland','').replace("Hyprland.activeToplevel?.wayland?.appId || ''","''")
    (services/'FocusState.qml').write_text(source)
-   (services/'FocusPolicy.js').write_text((ROOT/'modules/lickintosh/focus/FocusPolicy.js').read_text())
+   (services/'FocusPolicy.js').write_text((ROOT/'modules/quickintosh/focus/FocusPolicy.js').read_text())
    (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+name+' '+name+'.qml\n' for name in [*files,'FocusState']))
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell

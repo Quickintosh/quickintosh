@@ -5,11 +5,11 @@ let
   find = name: builtins.head (builtins.filter (p: p.name == name || (p.pname or "") == name) config.environment.systemPackages);
   runtime = pkgs.buildEnv {
     name = "quickintosh-arch-runtime";
-    paths = [ (import ../modules/lickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/lickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh config.system.build.lickintosh
-      config.system.build.riceShell (find "lickintosh-finder") (find "lickintosh-finder.desktop")
-      (find "lickintosh-quicklook") (find "lickintosh-quicklook.desktop")
+    paths = [ (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
+      config.system.build.riceShell (find "quickintosh-finder") (find "quickintosh-finder.desktop")
+      (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
       (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "org.quickintosh.Calculator.desktop")
-      (find "lickintosh-desktop-profile") (find "rice-file-manager")
+      (find "quickintosh-desktop-profile") (find "rice-file-manager")
       (find "quickintosh-discord-install") config.system.build.noctaliaLegacy
       config.system.build.eqsh pkgs.noctalia-shell
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
@@ -37,5 +37,5 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   cp ${config.environment.etc."nixos-rice/shells.json".source} $out/config/shells.json
   cp ${../modules/rice/catalog.json} $out/config/rices.json
   cp -r ${../arch}/. $out/arch/
-  cp ${../modules/lickintosh/arch-pam.py} $out/arch/host-pam.py
+  cp ${../modules/quickintosh/arch-pam.py} $out/arch/host-pam.py
 ''

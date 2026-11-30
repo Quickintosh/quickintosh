@@ -2,7 +2,7 @@
 
 ## Change shipped
 
-`modules/lickintosh/memory-efficiency/integrate.py` is the final QML assembly pass.
+`modules/quickintosh/memory-efficiency/integrate.py` is the final QML assembly pass.
 It bounds the desktop replicas used inside glass backdrops to file cells that
 can intersect the framebuffer (with padding), and avoids building a replica
 before its backdrop first requires it. Once prepared, replicas remain prepared.

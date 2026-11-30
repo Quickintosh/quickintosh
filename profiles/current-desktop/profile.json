@@ -2,7 +2,7 @@
   "schema": 1,
   "description": "Optional sanitized visual preferences; excludes private content, wallpaper files and machine credentials.",
   "files": {
-    ".config/lickintosh/shell-config.json": {
+    ".config/quickintosh/shell-config.json": {
       "json": {
         "appearance": {
           "accentColor": "#1C7AFF",
@@ -178,7 +178,7 @@
         }
       }
     },
-    ".config/lickintosh/rosa/island.json": {
+    ".config/quickintosh/rosa/island.json": {
       "json": {
         "style": {
           "align": "center",
@@ -234,7 +234,7 @@
         }
       }
     },
-    ".config/lickintosh/rosa/config.json": {
+    ".config/quickintosh/rosa/config.json": {
       "json": {
         "barPosition": "top",
         "cornerRadius": 12,
@@ -257,7 +257,7 @@
         "widgetsEnabled": true
       }
     },
-    ".config/lickintosh/core/settings-preferences.json": {
+    ".config/quickintosh/core/settings-preferences.json": {
       "json": {
         "accessibility": {
           "increaseContrast": false,
@@ -303,7 +303,7 @@
         }
       }
     },
-    ".config/lickintosh/core/widgets.json": {
+    ".config/quickintosh/core/widgets.json": {
       "json": {
         "snapDesktopIcons": true,
         "allowCtrlFreePlacement": true,
@@ -320,7 +320,7 @@
         "widgetTint": "#5589c9"
       }
     },
-    ".config/lickintosh/core/privacy-indicators.json": {
+    ".config/quickintosh/core/privacy-indicators.json": {
       "json": {
         "categories": {
           "mic": {

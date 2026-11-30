@@ -14,7 +14,7 @@ def environment(bundle):
     env['RICE_CATALOG']=str(ROOT/'rices.json')
     env['RICE_SHELL_STATE_DIR']=str(STATE/'rice')
     env['QUICKINTOSH_BIN']=str(ROOT/'bin')
-    env['LICKINTOSH_CLI']=str(ROOT/'bin/lickintosh')
+    env['QUICKINTOSH_CLI']=str(ROOT/'bin/quickintosh')
     env['QUICKINTOSH_PLATFORM']='arch'
     env['QUICKINTOSH_ORIGINAL_LD_LIBRARY_PATH']=os.environ.get('QUICKINTOSH_ORIGINAL_LD_LIBRARY_PATH',os.environ.get('LD_LIBRARY_PATH',''))
     # GUI wrappers add their own Qt paths. Never mix Arch Qt plug-ins with Nix Qt.
@@ -49,10 +49,10 @@ def main(argv):
     bundle=Path(data['bundle']).resolve(strict=True)
     env=environment(bundle)
     name,*args=argv
-    aliases={'quickintosh':'lickintosh','quickintosh-finder':'lickintosh-finder','quickintosh-quicklook':'lickintosh-quicklook'}
+    aliases={'quickintosh':'quickintosh','quickintosh-finder':'quickintosh-finder','quickintosh-quicklook':'quickintosh-quicklook'}
     name=aliases.get(name,name)
     own_session=os.environ.get('QUICKINTOSH_SESSION')=='1'
-    gui={'lickintosh','lickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
+    gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
     inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
     if not own_session and ((name in gui and not inspect_only) or lifecycle or name=='quickintosh-session-ready'):
@@ -61,11 +61,11 @@ def main(argv):
         pam=subprocess.run(['/usr/bin/python3',str(bundle/'arch/pam_setup.py'),'--doctor'],text=True,stdout=subprocess.PIPE,check=False)
         try:pam_status=json.loads(pam.stdout)
         except ValueError:pam_status={'ready':False,'error':'Host PAM diagnosis failed'}
-        checks={k:shutil.which(k,path=env['PATH']) for k in ['Hyprland','hyprctl','lickintosh','rice-shell','playerctl','matugen','grim','wl-copy']}
+        checks={k:shutil.which(k,path=env['PATH']) for k in ['Hyprland','hyprctl','quickintosh','rice-shell','playerctl','matugen','grim','wl-copy']}
         checks['hyprland_lua']=Path(data['config']).is_file()
         checks['special_workspace_helpers']=all((ROOT/'scripts'/name).is_file() for name in ['special-toggle.sh','toggle-special-left.sh','toggle-special-right.sh','toggle-special-public.sh','toggle-special-scratchpad.sh'])
         status={'commands':checks,'bundle':str(bundle),'graphics':data.get('graphics'),
-                'pam_lock':Path('/etc/pam.d/lickintosh-lock').is_file(),'host_pam':pam_status,'session':os.environ.get('XDG_CURRENT_DESKTOP','')}
+                'pam_lock':Path('/etc/pam.d/quickintosh-lock').is_file(),'host_pam':pam_status,'session':os.environ.get('XDG_CURRENT_DESKTOP','')}
         print(json.dumps(status,indent=2));return 0 if all(checks.values()) and pam_status.get('ready') else 1
     if name=='quickintosh-auth-check':
         script=bundle/'arch/auth-check.py'
@@ -93,7 +93,7 @@ def main(argv):
         subprocess.run(['/usr/bin/systemctl','--user','start','quickintosh-portal-hyprland.service'],env=env,check=False)
         subprocess.run(['/usr/bin/systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
         return 0
-    if name=='lickintosh-finder' and '--gapplication-service' not in args and '--new-window' not in args:
+    if name=='quickintosh-finder' and '--gapplication-service' not in args and '--new-window' not in args:
         args=['--new-window',*args]
     target=bundle/'runtime/bin'/name
     if name=='xdg-desktop-portal-hyprland':
@@ -101,7 +101,7 @@ def main(argv):
         if not target.exists():target=bundle/'runtime/lib'/name
     if not target.is_file():raise RuntimeError('Command not included in this bundle: '+name)
     command=[str(target),*args]
-    graphical=name in ['lickintosh','lickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh']
+    graphical=name in ['quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh']
     graphical=graphical or name=='xdg-desktop-portal-hyprland'
     if graphical and not (args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore']):
         command=graphics_command(command,data)

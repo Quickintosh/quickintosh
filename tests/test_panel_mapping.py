@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class PanelMapping(unittest.TestCase):
  def test_preparation_unmaps_then_reopens_through_original_binding(self):
-  source=(ROOT/'modules/lickintosh/runtime-efficiency/responsiveness.py').read_text()
+  source=(ROOT/'modules/quickintosh/runtime-efficiency/responsiveness.py').read_text()
   binding=re.search(r'Binding\{target:root.win;property:"visible";[^\n]+',source)[0]
   with tempfile.TemporaryDirectory() as directory:
    output=qml.Interface.run_qml(self,directory,'''import QtQuick

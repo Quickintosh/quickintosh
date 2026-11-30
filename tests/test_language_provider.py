@@ -11,7 +11,7 @@ import time
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'modules/lickintosh/mac-apps/language-provider.py'
+SOURCE=ROOT/'modules/quickintosh/mac-apps/language-provider.py'
 spec=importlib.util.spec_from_file_location('language_provider',SOURCE)
 provider=importlib.util.module_from_spec(spec);spec.loader.exec_module(provider)
 

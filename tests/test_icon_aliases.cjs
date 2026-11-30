@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const scope={};vm.createContext(scope);
-vm.runInContext(fs.readFileSync('modules/lickintosh/layered-icons/IconAliases.js','utf8').replace('.pragma library',''),scope);
+vm.runInContext(fs.readFileSync('modules/quickintosh/layered-icons/IconAliases.js','utf8').replace('.pragma library',''),scope);
 const bank={chromium:'chromium-tahoe',anydesk:'anydesk-tahoe',steam:'steam-tahoe','org.gnome.nautilus':'finder-tahoe',settings:'settings-tahoe'};
 assert.equal(scope.lookup(bank,'file:///icons/org.chromium.Chromium.png','org.chromium.Chromium'),'chromium-tahoe');
 assert.equal(scope.lookup(bank,'image://icon/chromium-browser',''),'chromium-tahoe');

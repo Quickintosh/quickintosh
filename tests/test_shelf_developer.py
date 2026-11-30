@@ -1,7 +1,7 @@
 """Offline toolkit correctness and persistence, without a desktop clipboard."""
 import sys,json,tempfile,unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
 from developer_tools import transform
 from backend import Shelf
 
@@ -48,7 +48,7 @@ class JobSummaryTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as root:
    folder=Path(root);tool=folder/'quickintosh';log=folder/'activity.jsonl'
    tool.write_text('#!/bin/sh\nprintf "%s\\n" "$5" >> "$QA_ACTIVITY_LOG"\n');tool.chmod(0o755)
-   script=Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf/activity_runner.py'
+   script=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/activity_runner.py'
    env=dict(os.environ,PATH=str(folder)+':'+os.environ['PATH'],XDG_STATE_HOME=str(folder/'state'),QA_ACTIVITY_LOG=str(log))
    result=subprocess.run([sys.executable,str(script),'--title','Private test','--','bash','-c','sleep .1; exit 7'],env=env,capture_output=True,text=True,timeout=15)
    self.assertEqual(result.returncode,7,result.stderr)
@@ -94,7 +94,7 @@ class ApplicationCleanupTests(unittest.TestCase):
 class SelectionBridgeTests(unittest.TestCase):
  def test_transient_text_and_sensitive_clear(self):
   import os,subprocess
-  script=Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf/selection_bridge.py'
+  script=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/selection_bridge.py'
   env=dict(os.environ,CLIPBOARD_STATE='data')
   result=subprocess.run([sys.executable,str(script)],input='Olá selection',text=True,capture_output=True,env=env,check=True)
   self.assertEqual(json.loads(result.stdout),{'text':'Olá selection'})
@@ -103,7 +103,7 @@ class SelectionBridgeTests(unittest.TestCase):
   self.assertEqual(json.loads(result.stdout),{'text':''})
  def test_oversized_selection_is_ignored(self):
   import os,subprocess
-  script=Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf/selection_bridge.py'
+  script=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/selection_bridge.py'
   result=subprocess.run([sys.executable,str(script)],input='x'*65537,text=True,capture_output=True,env=dict(os.environ,CLIPBOARD_STATE='data'),check=True)
   self.assertEqual(json.loads(result.stdout),{'text':''})
 

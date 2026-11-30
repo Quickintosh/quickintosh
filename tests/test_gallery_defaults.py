@@ -14,7 +14,7 @@ class GalleryDefaults(unittest.TestCase):
     (target/(name+'.qml')).write_text(text)
     (target/'I18n.qml').write_text('pragma Singleton\nimport Quickshell\nSingleton{function tr(text){return text}function t(text){return text}}')
     (target/'qmldir').write_text('module '+module+'\nsingleton '+name+' '+name+'.qml\nsingleton I18n I18n.qml\n')
-   (root/'.config/lickintosh/rosa').mkdir(parents=True)
+   (root/'.config/quickintosh/rosa').mkdir(parents=True)
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services

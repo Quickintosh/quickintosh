@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(shutil.which('node'),'Node.js required for JS policy checks')
 class FocusPolicy(unittest.TestCase):
  def test_profile_rules_and_overnight_schedule(self):
-  source=(ROOT/'modules/lickintosh/focus/FocusPolicy.js').read_text()
+  source=(ROOT/'modules/quickintosh/focus/FocusPolicy.js').read_text()
   case=r'''
 const assert=require('assert');
 let p={appMode:'allow',apps:'Discord, Spotify',peopleMode:'allow',people:'Alice',allowCritical:true,timeSensitive:false};

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const root=require('node:path').join(__dirname,'../modules/lickintosh/island-shelf/');
+const root=require('node:path').join(__dirname,'../modules/quickintosh/island-shelf/');
 const spec=JSON.parse(fs.readFileSync(root+'icon_policy.json'));
 const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(root+'IconRules.js','utf8').replace('.pragma library',''),context);
 const run=(e,p={},mode='compact')=>context.resolve(spec,p,e,mode);

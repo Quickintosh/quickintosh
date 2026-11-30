@@ -8,8 +8,8 @@ SOURCE=os.environ.get('QUICKINTOSH_TEST_SOURCE','')
 class WidgetEdits(unittest.TestCase):
  def test_edits_merge_per_frame_and_structural_actions_preserve_them(self):
   with tempfile.TemporaryDirectory() as directory:
-   root=Path(directory);services=root/'services';services.mkdir();(root/'.config/lickintosh/core').mkdir(parents=True)
-   (root/'.config/lickintosh/core/widgets.json').write_text('{"desktop":[],"notifCenter":[]}')
+   root=Path(directory);services=root/'services';services.mkdir();(root/'.config/quickintosh/core').mkdir(parents=True)
+   (root/'.config/quickintosh/core/widgets.json').write_text('{"desktop":[],"notifCenter":[]}')
    source=(Path(SOURCE)/'services/WidgetState.qml').read_text().replace('interval: 100\n        onTriggered: widgetsFile.writeAdapter()','interval: 10000\n        onTriggered: widgetsFile.writeAdapter()')
    (services/'WidgetState.qml').write_text(source)
    stubs={'AppearanceState':"property color iconColor:'#08f'",'DesktopFiles':'property var layout:[]'}

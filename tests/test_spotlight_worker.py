@@ -9,11 +9,11 @@ class SpotlightWorker(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory)
    # This is the exact shared search implementation installed before the worker.
-   source=ROOT/'modules/lickintosh/spotlight-search/Search.js'
+   source=ROOT/'modules/quickintosh/spotlight-search/Search.js'
    if not source.is_file():
-    source=ROOT/'modules/lickintosh/runtime-efficiency/Search.js'
+    source=ROOT/'modules/quickintosh/runtime-efficiency/Search.js'
    self.assertTrue(source.is_file(),source)
-   (root/'SearchWorker.js').write_text(source.read_text()+'\n'+(ROOT/'modules/lickintosh/island-dashboard/SearchWorker.js').read_text())
+   (root/'SearchWorker.js').write_text(source.read_text()+'\n'+(ROOT/'modules/quickintosh/island-dashboard/SearchWorker.js').read_text())
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import QtQml.WorkerScript
 import Quickshell

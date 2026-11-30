@@ -17,7 +17,7 @@ não se atribui a falha a uma exceção que não foi registrada.
 ## Novo fluxo
 
 - Super+Shift+F5 usa o protocolo nativo de atalhos globais do Hyprland para
-  chamar `lickintosh:reload`. Não há shell de terminal, script Python, busca de
+  chamar `quickintosh:reload`. Não há shell de terminal, script Python, busca de
   processos ou CLI Qt no caminho normal do teclado.
 - O handler agenda `Quickshell.reload(false)` no mesmo processo. O Qt recompõe
   o grafo QML e tenta reaproveitar janelas existentes. Isso **não** é um kill,
@@ -102,7 +102,7 @@ a diferença de 221 ms entre reconstruções seja um ganho estatístico.
 O caminho do teclado elimina os processos intermediários por construção.
 
 O teste privado final do protocolo nativo também passou: registro de
-`lickintosh:reload`, recarga com alteração real de QML disparada pela API Lua,
+`quickintosh:reload`, recarga com alteração real de QML disparada pela API Lua,
 PID constante, persistência, retenção de uma das três superfícies, erro e
 recuperação. A partida ficou em 11.396 ms, e as duas recargas até confirmação em
 6.377/6.218 ms; esses totais de software não são o tempo do teclado no driver real.
@@ -131,7 +131,7 @@ recarga instantânea.
 
 A primeira tentativa de acionar o atalho no teste privado usou o dispatcher CLI
 legado e falhou (exit 7). O harness usa a API efetiva desta versão Lua do
-Hyprland: `hl.dispatch(hl.dsp.global("lickintosh:reload"))` e verifica o registro
+Hyprland: `hl.dispatch(hl.dsp.global("quickintosh:reload"))` e verifica o registro
 antes de acionar. O erro inicial não foi contado como validação do atalho.
 
 Os registros locais ficam em `~/.local/state/quickintosh/active-review/` e os

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class Batch(unittest.TestCase):
  def test_burst_retains_results_and_publishes_once(self):
-  source=(ROOT/'modules/lickintosh/live-backdrop/integrate.py').read_text()
+  source=(ROOT/'modules/quickintosh/live-backdrop/integrate.py').read_text()
   # Exercise the production function from the assembly fixture, not a copy.
   namespace={'__name__':'not_main'}
   import ast

@@ -18,7 +18,7 @@ def doctor(home, require_arch=True):
     checks = {'arch_linux': arch, 'x86_64': platform.machine() == 'x86_64',
               'nix': bool(shutil.which('nix')), 'python3': bool(shutil.which('python3')),
               'dbus_session': bool(os.environ.get('DBUS_SESSION_BUS_ADDRESS')),
-              'pam_lock': Path('/etc/pam.d/lickintosh-lock').is_file(),
+              'pam_lock': Path('/etc/pam.d/quickintosh-lock').is_file(),
               'system_portal': bool(shutil.which('xdg-desktop-portal') or Path('/usr/lib/xdg-desktop-portal').exists()),
               'pipewire_session': bool(os.environ.get('XDG_RUNTIME_DIR') and Path(os.environ['XDG_RUNTIME_DIR'],'pipewire-0').exists())}
     checks['services']={name:subprocess.run(['systemctl','is-active','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 for name in ['NetworkManager','bluetooth','upower']} if shutil.which('systemctl') else {}
@@ -81,7 +81,7 @@ class Activation:
     def _activate(self, bundle, graphics=None):
         if any(c.isspace() or c in '\'"`$;\\' for c in str(self.home)):raise ValueError('Home path contains unsupported shell characters')
         bundle=bundle.resolve(strict=True)
-        for required in ['runtime/bin/lickintosh','runtime/bin/Hyprland','hypr/hyprland.lua','scripts','config/shells.json']:
+        for required in ['runtime/bin/quickintosh','runtime/bin/Hyprland','hypr/hyprland.lua','scripts','config/shells.json']:
             if not (bundle/required).exists(): raise ValueError('Incomplete bundle: '+required)
         # Freeze a generation: updates don't mutate the previous generation.
         generation=self.root/'generations'/self.stamp
@@ -110,11 +110,11 @@ class Activation:
                 text='hl.env("LD_LIBRARY_PATH", os.getenv("QUICKINTOSH_ORIGINAL_LD_LIBRARY_PATH") or "")\n'+text
             self.put(configdir/file.relative_to(bundle/'hypr'),text)
         # Session state lives separately from any existing rice-shell installation.
-        self.put(self.root/'shells.json',(bundle/'config/shells.json').read_text().replace('"default":"noctalia"','"default":"lickintosh"'))
+        self.put(self.root/'shells.json',(bundle/'config/shells.json').read_text().replace('"default":"noctalia"','"default":"quickintosh"'))
         self.put(self.root/'rices.json',(bundle/'config/rices.json').read_text())
         self.put(self.root/'launcher.py',(REPO/'arch/launcher.py').read_text(),True)
-        commands=['quickintosh','lickintosh','quickintosh-finder','lickintosh-finder','quickintosh-quicklook','lickintosh-quicklook',
-                  'rice-shell','rice-file-manager','lickintosh-desktop-profile','quickintosh-session','quickintosh-doctor','quickintosh-auth-check',
+        commands=['quickintosh','quickintosh','quickintosh-finder','quickintosh-finder','quickintosh-quicklook','quickintosh-quicklook',
+                  'rice-shell','rice-file-manager','quickintosh-desktop-profile','quickintosh-session','quickintosh-doctor','quickintosh-auth-check',
                   'quickintosh-session-ready','quickintosh-discord-install','kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']
         script='#!/bin/sh\nexec /usr/bin/python3 '+shlex.quote(str(self.root/'launcher.py'))+' '
         for command in commands:
@@ -122,9 +122,9 @@ class Activation:
         for command in commands:
             if command in ['kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']: continue
             self.put(localbin/command,script+shlex.quote(command)+' "$@"\n',True)
-        for file in (bundle/'runtime/share/applications').glob('lickintosh-*.desktop'):
+        for file in (bundle/'runtime/share/applications').glob('quickintosh-*.desktop'):
             text=file.read_text()
-            for original,command in [('lickintosh-finder','quickintosh-finder'),('lickintosh-quicklook','quickintosh-quicklook')]:
+            for original,command in [('quickintosh-finder','quickintosh-finder'),('quickintosh-quicklook','quickintosh-quicklook')]:
                 if original in text:
                     text='\n'.join('Exec='+shlex.quote(str(localbin/command))+' %U' if line.startswith('Exec=') else line for line in text.splitlines())+'\n'
             self.put(self.home/'.local/share/applications'/file.name,text)
@@ -145,7 +145,7 @@ class Activation:
         self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
                  '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart=/usr/bin/python3 '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
         active=self.state/'rice/active-shell'
-        if not active.exists():self.put(active,'lickintosh\n')
+        if not active.exists():self.put(active,'quickintosh\n')
         self.put(self.home/'.config/xdg-desktop-portal/quickintosh-portals.conf','[preferred]\ndefault=hyprland;gtk;\norg.freedesktop.impl.portal.FileChooser=quickintosh-finder;gtk;\n')
         self.put(self.home/'.local/share/wayland-sessions/quickintosh.desktop',
                  '[Desktop Entry]\nName=Quickintosh\nComment=Isolated Quickintosh desktop\nType=Application\nDesktopNames=Quickintosh;Hyprland\nExec='+shlex.quote(str(localbin/'quickintosh-session'))+'\n')
@@ -189,7 +189,7 @@ def main(argv=None):
         subprocess.run(['sudo','install','-b','-Dm644',str(source),target],check=True)
         print('Login entry installed: '+target+'; remove with sudo rm '+target);return 0
     if not doctor(home):return 1
-    if not Path('/etc/pam.d/lickintosh-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash arch/system-setup.sh')
+    if not Path('/etc/pam.d/quickintosh-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash arch/system-setup.sh')
     generation=activation.root/'builds'/activation.stamp;generation.mkdir(parents=True)
     bundle=args.bundle
     if not bundle:

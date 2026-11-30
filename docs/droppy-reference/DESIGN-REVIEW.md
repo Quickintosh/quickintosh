@@ -3,7 +3,7 @@
 User requested that this review not be deployed or rebuilt into the host system.
 All changes in this review remain in the repository and a mutable temporary
 source overlay. The active user shell source is unchanged:
-`/nix/store/75zgrw5wc231c2mzwl156w1riy7vp2p7-lickintosh-source-reference-shelf`.
+`/nix/store/75zgrw5wc231c2mzwl156w1riy7vp2p7-quickintosh-source-reference-shelf`.
 
 Artifacts: `~/.local/state/quickintosh/reviews/droppy-design-review`.
 User-provided Droppy screenshots are the authority for the paired comparisons.

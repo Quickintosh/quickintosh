@@ -2,7 +2,7 @@
 import importlib.util,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location('displays',Path(__file__).resolve().parents[1]/'modules/lickintosh/display-wallpaper/displays.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
+spec=importlib.util.spec_from_file_location('displays',Path(__file__).resolve().parents[1]/'modules/quickintosh/display-wallpaper/displays.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
 class Displays(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.old=d.ROOT;d.ROOT=Path(self.tmp.name);self.addCleanup(setattr,d,'ROOT',self.old)

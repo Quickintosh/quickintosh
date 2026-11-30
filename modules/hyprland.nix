@@ -21,7 +21,7 @@ let
     };
 
   hypr-canvas = pkgs.callPackage ./hypr-canvas.nix {};
-  cursorLocator = pkgs.callPackage ./lickintosh/cursor/plugin.nix {};
+  cursorLocator = pkgs.callPackage ./quickintosh/cursor/plugin.nix {};
 
   hyprland-config = pkgs.stdenv.mkDerivation {
     name = "hyprland-config";
@@ -69,12 +69,12 @@ in
 {
   programs.hyprland = {
     enable = true;
-    portalPackage = import ./lickintosh/share-picker/package.nix { inherit pkgs; portal = pkgs.xdg-desktop-portal-hyprland; quickshell = (caelestia-shell.inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${pkgs.stdenv.hostPlatform.system}.default ]; };
+    portalPackage = import ./quickintosh/share-picker/package.nix { inherit pkgs; portal = pkgs.xdg-desktop-portal-hyprland; quickshell = (caelestia-shell.inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${pkgs.stdenv.hostPlatform.system}.default ]; };
     xwayland.enable = true;
   };
 
   environment.systemPackages = with pkgs; [
-    (import ./lickintosh/share-picker/cursor.nix { inherit pkgs; })
+    (import ./quickintosh/share-picker/cursor.nix { inherit pkgs; })
     jq
     bc
     python3
@@ -112,7 +112,7 @@ in
   services.upower.enable = lib.mkForce true;
 
   xdg.portal = {
-    extraPortals = [ (import ./lickintosh/finder-portal/package.nix { inherit pkgs; }) ];
+    extraPortals = [ (import ./quickintosh/finder-portal/package.nix { inherit pkgs; }) ];
     config = {
       common."org.freedesktop.impl.portal.FileChooser" = [ "quickintosh-finder" "gtk" ];
       common.default = lib.mkForce [

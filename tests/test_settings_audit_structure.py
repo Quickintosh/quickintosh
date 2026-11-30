@@ -1,8 +1,8 @@
 """Settings transforms preserve routes and actions while fixing layout ownership."""
 import importlib.util,os,re,unittest
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('audit',Path(__file__).parents[1]/'modules/lickintosh/island-shelf/settings_audit.py');audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
-BASE=Path(os.environ.get("QI_SETTINGS_BASE_SOURCE","/nix/store/3f39p07cv6iny38szjbkcy2h9j1vsrl9-lickintosh-source-reference-shelf"))
+spec=importlib.util.spec_from_file_location('audit',Path(__file__).parents[1]/'modules/quickintosh/island-shelf/settings_audit.py');audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
+BASE=Path(os.environ.get("QI_SETTINGS_BASE_SOURCE","/nix/store/3f39p07cv6iny38szjbkcy2h9j1vsrl9-quickintosh-source-reference-shelf"))
 @unittest.skipUnless(BASE.exists(),"Set QI_SETTINGS_BASE_SOURCE to the pre-audit assembled source")
 class AuditStructure(unittest.TestCase):
  def test_island_keeps_existing_actions_and_groups(self):

@@ -6,7 +6,7 @@ p=importlib.util.module_from_spec(spec);spec.loader.exec_module(p)
 class ProfileTests(unittest.TestCase):
  def test_export_omits_private_content_and_paths(self):
   with tempfile.TemporaryDirectory() as tmp:
-   home=Path(tmp);base=home/'.config/lickintosh';(base/'core').mkdir(parents=True)
+   home=Path(tmp);base=home/'.config/quickintosh';(base/'core').mkdir(parents=True)
    (base/'shell-config.json').write_text(json.dumps({'appearance':{'mode':'dark','apiKey':'PRIVATE_SENTINEL'},'wallpaper':{'path':'/home/user/PRIVATE_SENTINEL.mp4','videoFps':60},'topbar':{'logoText':'PRIVATE_SENTINEL'},'dock':{'pinnedFiles':['PRIVATE_SENTINEL']}}))
    (base/'core/settings-preferences.json').write_text(json.dumps({'profile':{'displayName':'PRIVATE_SENTINEL','autoAppearance':True},'servers':['PRIVATE_SENTINEL'],'inputOverrides':{'plugin:secretToken':'PRIVATE_SENTINEL'},'notifications':{'sounds':True,'rules':['PRIVATE_SENTINEL']}}))
    (base/'core/widgets.json').write_text(json.dumps({'desktop':[{'text':'PRIVATE_SENTINEL'}],'iconPositions':{'PRIVATE_SENTINEL':[0,0]},'iconSize':64,'snapDesktopIcons':False}))

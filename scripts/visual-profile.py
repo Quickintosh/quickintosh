@@ -14,7 +14,7 @@ DROP = {'blurApplied','blurStatus','logoSource','logoText','recentAppBlacklist',
 PREFS = {'accessibility':None, 'profile':['autoAppearance'],
          'notifications':['banners','previews','duration','sounds','sound','soundVolume'],
          'session':['autoLock','lockAfter']}
-ROOT = '.config/lickintosh/'
+ROOT = '.config/quickintosh/'
 ALLOWED = {ROOT+p for p in ['shell-config.json','rosa/island.json','rosa/config.json','core/settings-preferences.json','core/widgets.json','core/privacy-indicators.json']}
 ALLOWED |= {'.local/state/quickintosh/island-shelf/utilities.json','.config/kitty/kitty.conf','.config/kitty/current-theme.conf'}
 KITTY = {'background_opacity','dynamic_background_opacity','window_margin_width','single_window_margin_width','resize_draw_strategy','resize_debounce_time','confirm_os_window_close','font_size'}

@@ -1,6 +1,6 @@
 import importlib.util,struct,tempfile,unittest,zipfile
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('cursor_settings',Path(__file__).resolve().parents[1]/'modules/lickintosh/cursor/cursor_settings.py');cursor=importlib.util.module_from_spec(spec);spec.loader.exec_module(cursor)
+spec=importlib.util.spec_from_file_location('cursor_settings',Path(__file__).resolve().parents[1]/'modules/quickintosh/cursor/cursor_settings.py');cursor=importlib.util.module_from_spec(spec);spec.loader.exec_module(cursor)
 class CursorTint(unittest.TestCase):
  def test_recolors_fill_preserves_outline_alpha_and_frames(self):
   with tempfile.TemporaryDirectory() as folder:

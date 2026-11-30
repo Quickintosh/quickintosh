@@ -33,7 +33,7 @@ ShellRoot{
    deadline=time.monotonic()+8
    while True:
     active=json.loads(subprocess.check_output(['hyprctl','activewindow','-j'],env=env,text=True));state=json.loads(call('state'))
-    if active.get('title','').startswith(('Lickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
+    if active.get('title','').startswith(('Quickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
     assert time.monotonic()<deadline,(active,state);time.sleep(.1)
    results.append({'focusAndMediaConfirmedMs':(time.monotonic()-start)*1000,'state':state})
    subprocess.run(['grim','-l','1',str(out/'stack-and-preview.png')],env=env,check=True)

@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix='qi-island-drag-') as tmp:
  }
  '''+text[end:];(root/'shell.qml').write_text(text)
  env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_CACHE_HOME=tmp+'/.cache',XDG_STATE_HOME=tmp+'/.state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',QS_NO_RELOAD_POPUP='1');env.pop('DISPLAY',None)
- cfg=root/'.config/lickintosh';cfg.mkdir(parents=True)
+ cfg=root/'.config/quickintosh';cfg.mkdir(parents=True)
  from PIL import Image
  wall=root/'wall.png';Image.new('RGB',(1920,1080),(74,95,135)).save(wall)
  (cfg/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':str(wall),'videoPath':'','videoEnabled':False},'performance':{'measureFrames':True}}))

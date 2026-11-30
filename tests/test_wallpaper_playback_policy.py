@@ -7,7 +7,7 @@ QS=os.environ.get('QUICKINTOSH_TEST_QS') or shutil.which('qs')
 class PlaybackPolicy(unittest.TestCase):
  def test_workspace_fullscreen_maximized_and_power(self):
   with tempfile.TemporaryDirectory(prefix='qi-playback-policy-') as tmp:
-   home=Path(tmp);shutil.copy2(ROOT/'modules/lickintosh/live-backdrop/playback-policy.js',home/'policy.js')
+   home=Path(tmp);shutil.copy2(ROOT/'modules/quickintosh/live-backdrop/playback-policy.js',home/'policy.js')
    (home/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import "policy.js" as Policy

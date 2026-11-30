@@ -3,7 +3,7 @@
   config,
   lib,
   noctalia-legacy-src,
-  lickintosh-src,
+  quickintosh-src,
   rosa-src,
   eqsh-src,
   pkgs,
@@ -40,8 +40,8 @@ let
           platforms = lib.platforms.linux;
         };
       };
-  lickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
-  appleEmojiFont = import ./lickintosh/emoji/font.nix { inherit pkgs; };
+  quickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
+  appleEmojiFont = import ./quickintosh/emoji/font.nix { inherit pkgs; };
   capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
   shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.pymupdf p.rembg p.onnxruntime ]);
   quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
@@ -51,7 +51,7 @@ let
     version = "0.1.0-${builtins.substring 0 8 rosa-src.rev}";
     src = rosa-src + "/src/islandd";
     cargoLock.lockFile = rosa-src + "/src/islandd/Cargo.lock";
-    patches = [ ./lickintosh/islandd-downloads.patch ];
+    patches = [ ./quickintosh/islandd-downloads.patch ];
     nativeBuildInputs = [ pkgs.pkg-config ];
     buildInputs = [ pkgs.dbus pkgs.libpulseaudio ];
   };
@@ -61,7 +61,7 @@ let
     chmod +x $out/bin/hyprdo
     patchShebangs $out/bin
   '';
-  tahoeGtk = import ./lickintosh/tahoe-theme.nix { inherit pkgs; };
+  tahoeGtk = import ./quickintosh/tahoe-theme.nix { inherit pkgs; };
   iconMaterialPython = pkgs.python3.withPackages (p: [ p.pillow p.numpy ]);
   tahoeDesignIcons = pkgs.fetchzip {
     extension = "tar.gz";
@@ -73,26 +73,26 @@ let
     url = "https://codeload.github.com/Scrimas/MacOS-Like/tar.gz/838dfd392b24d2e5886b6618bee63f84328baa52";
     sha256 = "1k78lciq9p6zf5ybf308cjxm71vvwirysqac8wdz92ms76kb20h8";
   };
-  tahoeIconBank = pkgs.runCommand "lickintosh-native-icon-bank" {} ''
+  tahoeIconBank = pkgs.runCommand "quickintosh-native-icon-bank" {} ''
     mkdir -p $out/layered-icons
-    ${pkgs.python3}/bin/python3 ${./lickintosh/layered-icons/bank.py} $out ${tahoeDesignIcons} ${tahoeLinuxIcons} ${pkgs.librsvg}/bin/rsvg-convert ${./lickintosh/layered-icons/artwork/discord-canary.png}
+    ${pkgs.python3}/bin/python3 ${./quickintosh/layered-icons/bank.py} $out ${tahoeDesignIcons} ${tahoeLinuxIcons} ${pkgs.librsvg}/bin/rsvg-convert ${./quickintosh/layered-icons/artwork/discord-canary.png}
   '';
-  tahoeIcons = pkgs.runCommand "lickintosh-tahoe-icons" {} ''
+  tahoeIcons = pkgs.runCommand "quickintosh-tahoe-icons" {} ''
     mkdir -p $out/share/icons
-    for theme in ${lickintosh-src}/assets/icons_desktop/MacTahoe*; do
+    for theme in ${quickintosh-src}/assets/icons_desktop/MacTahoe*; do
       ln -s "$theme" "$out/share/icons/$(basename "$theme")"
     done
   '';
   desktopProfileSource = pkgs.runCommand "quickintosh-desktop-profile-source" {} ''
     mkdir -p $out/quicklook
-    cp ${./lickintosh/desktop-profile.py} $out/desktop-profile.py
-    cp ${./lickintosh/wallpaper_theme.py} $out/wallpaper_theme.py
-    cp ${./lickintosh/font_preferences.py} $out/font_preferences.py
-    cp ${./lickintosh/finder-glass.css} $out/finder-glass.css
-    cp ${./lickintosh/quicklook/mime_types.py} $out/quicklook/mime_types.py
+    cp ${./quickintosh/desktop-profile.py} $out/desktop-profile.py
+    cp ${./quickintosh/wallpaper_theme.py} $out/wallpaper_theme.py
+    cp ${./quickintosh/font_preferences.py} $out/font_preferences.py
+    cp ${./quickintosh/finder-glass.css} $out/finder-glass.css
+    cp ${./quickintosh/quicklook/mime_types.py} $out/quicklook/mime_types.py
   '';
   desktopProfile = pkgs.writeShellApplication {
-    name = "lickintosh-desktop-profile";
+    name = "quickintosh-desktop-profile";
     runtimeInputs = [ quickLookPython pkgs.glib pkgs.gsettings-desktop-schemas ];
     text = ''
       export XDG_DATA_DIRS="${pkgs.nautilus}/share/gsettings-schemas/${pkgs.nautilus.name}:${pkgs.nemo}/share/gsettings-schemas/${pkgs.nemo.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
@@ -103,43 +103,43 @@ let
     '';
   };
   quickLookOpener = pkgs.writeShellApplication {
-    name = "lickintosh-quicklook";
+    name = "quickintosh-quicklook";
     runtimeInputs = [ quickLookPython pkgs.libnotify ];
     text = ''
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
-      export LICKINTOSH_CLI="''${LICKINTOSH_CLI:-lickintosh}"
-      exec python3 ${./lickintosh/quicklook}/open.py "$@"
+      export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
+      exec python3 ${./quickintosh/quicklook}/open.py "$@"
     '';
   };
   quickLookDesktop = pkgs.makeDesktopItem {
-    name = "lickintosh-quicklook";
+    name = "quickintosh-quicklook";
     desktopName = "Quick Look";
-    genericName = "Lickintosh File Preview";
-    exec = "${quickLookOpener}/bin/lickintosh-quicklook %U";
+    genericName = "Quickintosh File Preview";
+    exec = "${quickLookOpener}/bin/quickintosh-quicklook %U";
     icon = "document-preview";
     categories = [ "Utility" "Viewer" ];
     # Associations are installed/restored by the rice profile, never globally.
     extraConfig.NoDisplay = "true";
   };
-  finderUi = pkgs.runCommand "lickintosh-finder-ui" { nativeBuildInputs = [ pkgs.glib.dev pkgs.python3 ]; } ''
+  finderUi = pkgs.runCommand "quickintosh-finder-ui" { nativeBuildInputs = [ pkgs.glib.dev pkgs.python3 ]; } ''
     mkdir -p $out
     gresource extract ${pkgs.nautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-window.ui > window-original.ui
     gresource extract ${pkgs.nautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-history-controls.ui > history-original.ui
-    python3 ${./lickintosh/finder/overlay.py} window-original.ui $out/nautilus-window.ui history-original.ui $out/nautilus-history-controls.ui
+    python3 ${./quickintosh/finder/overlay.py} window-original.ui $out/nautilus-window.ui history-original.ui $out/nautilus-history-controls.ui
   '';
   finderThemeLive = pkgs.stdenv.mkDerivation {
     pname = "quickintosh-finder-theme-live"; version = "1";
-    src = ./lickintosh/finder;
+    src = ./quickintosh/finder;
     nativeBuildInputs = [ pkgs.pkg-config ]; buildInputs = [ pkgs.gtk4 ];
     buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c -o theme-live.so $(pkg-config --cflags --libs gtk4)'';
     installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
   };
   finder = pkgs.writeShellApplication {
-    name = "lickintosh-finder";
+    name = "quickintosh-finder";
     runtimeInputs = [ pkgs.nautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
     text = ''
-      ${shelfPython}/bin/python3 ${./lickintosh/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./lickintosh/island-shelf/finder_service.py}
+      ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/finder_service.py}
       export XDG_DATA_DIRS="${tahoeGtk}/share:${tahoeIcons}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
@@ -152,10 +152,10 @@ let
     '';
   };
   finderDesktop = pkgs.makeDesktopItem {
-    name = "lickintosh-finder";
+    name = "quickintosh-finder";
     desktopName = "Finder";
-    genericName = "Lickintosh File Manager";
-    exec = "${finder}/bin/lickintosh-finder %U";
+    genericName = "Quickintosh File Manager";
+    exec = "${finder}/bin/quickintosh-finder %U";
     icon = "system-file-manager";
     mimeTypes = [ "inode/directory" ];
     categories = [ "System" "FileManager" ];
@@ -165,24 +165,24 @@ let
     name = "rice-file-manager";
     text = ''
       state_dir="''${RICE_SHELL_STATE_DIR:-$HOME/.local/state/nixos-rice}"
-      if [[ "$(cat "$state_dir/active-shell" 2>/dev/null || true)" == lickintosh ]]; then
-        exec ${finder}/bin/lickintosh-finder "$@"
+      if [[ "$(cat "$state_dir/active-shell" 2>/dev/null || true)" == quickintosh ]]; then
+        exec ${finder}/bin/quickintosh-finder "$@"
       fi
       exec ${pkgs.kdePackages.dolphin}/bin/dolphin "$@"
     '';
   };
-  quickintoshWindowGlass = pkgs.callPackage ./lickintosh/compositor/hyprglass.nix {};
+  quickintoshWindowGlass = pkgs.callPackage ./quickintosh/compositor/hyprglass.nix {};
   supportsHyprimate = lib.versions.majorMinor pkgs.hyprland.version == "0.57";
-  quickintoshHyprimate = pkgs.callPackage ./lickintosh/compositor/hyprimate.nix {};
+  quickintoshHyprimate = pkgs.callPackage ./quickintosh/compositor/hyprimate.nix {};
 
-  quickintoshGeometry = pkgs.callPackage ./lickintosh/rendering/geometry {};
-  quickintoshRendering = pkgs.callPackage ./lickintosh/rendering/native {};
-  quickintoshAnima = pkgs.callPackage ./lickintosh/live-backdrop/anima {};
-  lickintoshRoot = pkgs.stdenvNoCC.mkDerivation {
-    pname = "lickintosh-source";
-    version = "unstable-${builtins.substring 0 8 (lickintosh-src.rev or "6e8f51b8")}";
-    src = lickintosh-src;
-    patches = [ ./lickintosh/desktop-delete.patch ./lickintosh/notch-labels.patch ./lickintosh/special-workspace-glass.patch ./lickintosh/wallpaper-directory.patch ./lickintosh/dock-visibility.patch ];
+  quickintoshGeometry = pkgs.callPackage ./quickintosh/rendering/geometry {};
+  quickintoshRendering = pkgs.callPackage ./quickintosh/rendering/native {};
+  quickintoshAnima = pkgs.callPackage ./quickintosh/live-backdrop/anima {};
+  quickintoshRoot = pkgs.stdenvNoCC.mkDerivation {
+    pname = "quickintosh-source";
+    version = "unstable-${builtins.substring 0 8 (quickintosh-src.rev or "6e8f51b8")}";
+    src = quickintosh-src;
+    patches = [ ./quickintosh/desktop-delete.patch ./quickintosh/notch-labels.patch ./quickintosh/special-workspace-glass.patch ./quickintosh/wallpaper-directory.patch ./quickintosh/dock-visibility.patch ];
     nativeBuildInputs = [ pkgs.qt6.qtshadertools ];
     dontWrapQtApps = true;
     # Keep immutable icon trees shared even during unpacking; copying these
@@ -190,7 +190,7 @@ let
     unpackPhase = ''
       runHook preUnpack
       mkdir source
-      for entry in ${lickintosh-src}/*; do
+      for entry in ${quickintosh-src}/*; do
         if [ "$(basename "$entry")" = assets ]; then
           mkdir source/assets
           for asset in "$entry"/*; do
@@ -216,18 +216,18 @@ let
       mkdir -p $out/assets
       for asset in assets/*; do
         if [ "$(basename "$asset")" = icons_desktop ]; then
-          ln -s ${lickintosh-src}/assets/icons_desktop $out/assets/icons_desktop
+          ln -s ${quickintosh-src}/assets/icons_desktop $out/assets/icons_desktop
         else
           cp -r "$asset" $out/assets/
         fi
       done
       chmod -R u+w $out
-      cp ${pkgs.writeText "lickintosh-shell.qml" (builtins.replaceStrings
+      cp ${pkgs.writeText "quickintosh-shell.qml" (builtins.replaceStrings
         [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
-        [ ("    id: appRoot\n" + builtins.readFile ./lickintosh/ipc.qml)
+        [ ("    id: appRoot\n" + builtins.readFile ./quickintosh/ipc.qml)
           "model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []"
           "active: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {}" ]
-        (builtins.readFile (lickintosh-src + "/shell.qml")))} $out/shell.qml
+        (builtins.readFile (quickintosh-src + "/shell.qml")))} $out/shell.qml
       substituteInPlace $out/ui/lockscreen/LockContext.qml \
         --replace-fail 'configDirectory: Quickshell.shellDir + "/ui/lockscreen/pam.d"' 'configDirectory: "/etc/pam.d"'
       substituteInPlace $out/ui/topbar/statusarea/spotlight/SpotlightWindow.qml \
@@ -237,7 +237,7 @@ let
       substituteInPlace $out/ui/dock/Dock.qml \
         --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
       substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
-        --replace '"dolphin"' '"lickintosh-finder"' --replace '"trash:/"' '"trash:///"'
+        --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
       # The desktop configuration owns opacity, blur and window rules.
       substituteInPlace $out/services/Theme.qml \
         --replace-fail 'property bool applyToCompositor: true' 'property bool applyToCompositor: false'
@@ -249,110 +249,110 @@ let
       substituteInPlace $out/services/GameMode.qml \
         --replace-fail '["powerprofilesctl", "set", "performance"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set performance; fi"]' \
         --replace-fail '["powerprofilesctl", "set", "balanced"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set balanced; fi"]'
-      ${pkgs.python3}/bin/python3 ${./lickintosh/optimize.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/fluid-glass.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/optimize.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/fluid-glass.py} $out
       cp -r ${rosa-src}/config/quickshell/f $out/rosa
       chmod -R u+w $out/rosa
       cp ${rosa-src}/LICENSE $out/rosa/LICENSE
       cp ${rosa-src}/config/cava/config-bar $out/rosa/cava.conf
       cp -r ${rosa-src}/config/hypr/scripts $out/rosa/helpers
       chmod -R u+w $out/rosa
-      ${pkgs.python3}/bin/python3 ${./lickintosh/rosa-integrate.py} $out ${rosaIslandd}/bin/islandd ${./lickintosh/RosaIntegration.qml} ${./lickintosh/RosaPage.qml}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-options.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/voice}/integrate.py $out ${voicePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/interface}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/interface}/glass.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/capture}/integrate.py $out ${capturePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/interface/responsive-panels.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
-      ${pkgs.python3}/bin/python3 ${./lickintosh/interface/transient-notifications.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/dock}/integrate.py $out ${capturePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-idle-hide}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-cleanup.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/appearance-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/profile-sync}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/corners}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/corners}/menus-glass.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/statusbar-fix}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/visual-consistency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/tahoe-unification}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/tahoe-unification}/runtime.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/spotlight-search}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/extra-widgets}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/image-widget}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/widget-motion}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/privacy-controls}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/icon-styles}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/layered-icons}/integrate.py $out ${iconMaterialPython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
+      ${pkgs.python3}/bin/python3 ${./quickintosh/rosa-integrate.py} $out ${rosaIslandd}/bin/islandd ${./quickintosh/RosaIntegration.qml} ${./quickintosh/RosaPage.qml}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-options.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/voice}/integrate.py $out ${voicePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/interface}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/interface}/glass.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/capture}/integrate.py $out ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/responsive-panels.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
+      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/transient-notifications.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-idle-hide}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-cleanup.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/profile-sync}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/corners}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/corners}/menus-glass.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/statusbar-fix}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/visual-consistency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/runtime.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/extra-widgets}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/image-widget}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-motion}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/privacy-controls}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/layered-icons}/integrate.py $out ${iconMaterialPython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ln -s ${tahoeIconBank}/layered-icons/native $out/layered-icons/native
       ln -s ${tahoeIconBank}/layered-icons/bank.json $out/layered-icons/bank.json
-      ${pkgs.python3}/bin/python3 ${./lickintosh/performance}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/tahoe-feedback}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/voice}/incoming-ui.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/notification-sounds}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/performance}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-feedback}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/voice}/incoming-ui.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-sounds}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/icon-style.frag.qsb $out/components/icon-style.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/bar-tint.frag.qsb $out/components/bar-tint.frag
 
-      ${pkgs.python3}/bin/python3 ${./lickintosh/desktop-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/finder-menus}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/widget-ui}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/widget-stability}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-media}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/tray-colors}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/creative-widgets}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
-      ${pkgs.python3}/bin/python3 ${./lickintosh/editor-layout}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
-      ${pkgs.python3}/bin/python3 ${./lickintosh/notification-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/display-wallpaper}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/dock}/identity-integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/runtime-efficiency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/rendering}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/personalization}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/compositor}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/finder-menus}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-ui}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-stability}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-media}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/tray-colors}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/creative-widgets}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
+      ${pkgs.python3}/bin/python3 ${./quickintosh/editor-layout}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
+      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/display-wallpaper}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/identity-integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/rendering}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/personalization}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
-      ${pkgs.python3}/bin/python3 ${./lickintosh/scale-geometry.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/icon-raster-quality.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/lock-state-sync.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/locale-auth-integrate.py} $out ${./lickintosh/arch-pam.py}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/localize-ui.py} $out ${./lickintosh/english-ui.json}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-state-sync.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}
       cp -r ${../defaults} $out/quickintosh-defaults
-      ${pkgs.python3}/bin/python3 ${./lickintosh/branding.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/i18n}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-dashboard/integrate.py} $out ${./lickintosh/island-dashboard} ${./lickintosh/focus}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-tahoe}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/emoji}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/calculator}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/ardia-menus}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/interface/menu-motion.py} $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-organization}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-review}/review.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/cursor}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/dock-glass-fix}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/live-backdrop}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/desktop-files}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./lickintosh/wallpaper-theme}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-consistency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/memory-efficiency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/desktop-polish}/free-placement.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/switcher-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/macshell-menu-review}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/notification-polish}/activity_fix.py $out ${./lickintosh/island-shelf}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/branding}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-icons}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./lickintosh/settings-refinement}/integrate.py $out ${./lickintosh/i18n/pt-BR.txt}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/island-reveal}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/branding.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/emoji}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/calculator}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/ardia-menus}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/menu-motion.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-organization}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-review}/review.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/cursor}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock-glass-fix}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/live-backdrop}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/wallpaper-theme}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/memory-efficiency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-polish}/free-placement.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/switcher-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/quickintosh-menu-review}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/activity_fix.py $out ${./quickintosh/island-shelf}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/branding}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-icons}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-refinement}/integrate.py $out ${./quickintosh/i18n/pt-BR.txt}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
-  lickintoshPackage = (pkgs.writeShellApplication {
-    name = "lickintosh";
-    runtimeInputs = [ lickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+  quickintoshShellPackage = (pkgs.writeShellApplication {
+    name = "quickintosh";
+    runtimeInputs = [ quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -365,39 +365,39 @@ let
       case "''${1:-}" in
         brightness)
           shift
-          exec ${pkgs.python3}/bin/python3 ${lickintoshRoot}/tools/brightness.py "$@"
+          exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/tools/brightness.py "$@"
           ;;
         settings-restore)
-          exec ${quickLookPython}/bin/python3 ${lickintoshRoot}/settingsapp/backend.py --restore
+          exec ${quickLookPython}/bin/python3 ${quickintoshRoot}/settingsapp/backend.py --restore
           ;;
         ipc)
-          active_config="$(${pkgs.python3}/bin/python3 ${./lickintosh/icon-styles/ipc-path.py} ${lickintoshRoot})"
-          exec ${lickintoshQs}/bin/qs -p "$active_config" "$@"
+          active_config="$(${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles/ipc-path.py} ${quickintoshRoot})"
+          exec ${quickintoshQs}/bin/qs -p "$active_config" "$@"
           ;;
         list|log|--help|--version)
-          ${pkgs.python3}/bin/python3 ${lickintoshRoot}/island-shelf/ensure_ring_shortcut.py
-      exec ${lickintoshQs}/bin/qs -p ${lickintoshRoot} "$@"
+          ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/ensure_ring_shortcut.py
+      exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
           ;;
       esac
-      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${lickintoshRoot}/quickintosh-defaults ${lickintoshRoot}/assets/wallpapers/daniel-leone.jpg
-      mkdir -p "$HOME/.config/lickintosh/core" "$HOME/.config/lickintosh/rosa" "$HOME/.local/state/lickintosh/emoji"
-      ${pkgs.python3}/bin/python3 ${./lickintosh/bootstrap.py} ${lickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
+      ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (lickintosh-src + "/assets/fonts") ./lickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
-      export XDG_DATA_DIRS="${lickintoshRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
-      ${pkgs.python3}/bin/python3 ${./lickintosh/rendering/ensure-geometry.py} ${quickintoshGeometry}/lib/quickintosh-geometry.so
+      export XDG_DATA_DIRS="${quickintoshRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      ${pkgs.python3}/bin/python3 ${./quickintosh/rendering/ensure-geometry.py} ${quickintoshGeometry}/lib/quickintosh-geometry.so
       ${lib.optionalString supportsHyprimate ''
-        ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} quickintosh-capture-guard ${quickintoshGeometry}/lib/quickintosh-capture-guard.so
-        ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} quickintosh-maximize-contour ${quickintoshGeometry}/lib/quickintosh-maximize-contour.so
+        ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-capture-guard ${quickintoshGeometry}/lib/quickintosh-capture-guard.so
+        ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-maximize-contour ${quickintoshGeometry}/lib/quickintosh-maximize-contour.so
       ''}
-      ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./lickintosh/compositor/native_glass.py}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./quickintosh/compositor/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
-        ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
-        ${pkgs.python3}/bin/python3 ${./lickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
+        ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
+        ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
       ''}
 
       # Electron loads this optional menu exporter with dlopen. Keep this
@@ -406,14 +406,14 @@ let
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=Hyprland
       export XDG_SESSION_DESKTOP=Hyprland
-      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${./lickintosh/rendering/launcher-env.py})"
+      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${./quickintosh/rendering/launcher-env.py})"
       export QUICKINTOSH_RENDERER
       case "$QUICKINTOSH_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$QUICKINTOSH_RENDERER" ;; esac
-      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./lickintosh/interface-scale.py})"
+      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./quickintosh/interface-scale.py})"
       export QT_SCALE_FACTOR
-      exec ${lickintoshQs}/bin/qs -p ${lickintoshRoot} "$@"
+      exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
     '';
-  }).overrideAttrs { version = lickintoshRoot.version; };
+  }).overrideAttrs { version = quickintoshRoot.version; };
   whisperModel = pkgs.fetchurl {
     url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
     sha256 = "1zifp9gk9220vysx8a00mzf2sy05ni4l6crx95baivhlvp1mpvb0";
@@ -421,26 +421,26 @@ let
   shelfJobRunner = pkgs.writeShellApplication {
     name = "quickintosh-run";
     runtimeInputs = [ pkgs.python3 pkgs.libnotify ];
-    text = ''exec ${pkgs.python3}/bin/python3 ${lickintoshRoot}/island-shelf/activity_runner.py "$@"'';
+    text = ''exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/activity_runner.py "$@"'';
   };
   shelfMcp = pkgs.writeShellApplication {
     name = "quickintosh-mcp";
     runtimeInputs = [ pkgs.python3 ];
-    text = ''exec ${pkgs.python3}/bin/python3 ${lickintoshRoot}/island-shelf/mcp_server.py "$@"'';
+    text = ''exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/mcp_server.py "$@"'';
   };
   calculatorLauncher = pkgs.writeShellApplication {
     name = "quickintosh-calculator";
-    runtimeInputs = [ lickintoshQs pkgs.wl-clipboard pkgs.hyprland ];
+    runtimeInputs = [ quickintoshQs pkgs.wl-clipboard pkgs.hyprland ];
     text = ''
       if [ "$#" -eq 0 ]; then
-        if qs -p ${lickintoshRoot}/calculator.qml ipc call calculator open 2>/dev/null; then exit 0; fi
+        if qs -p ${quickintoshRoot}/calculator.qml ipc call calculator open 2>/dev/null; then exit 0; fi
       else
-        if qs -p ${lickintoshRoot}/calculator.qml ipc call calculator command "$1" 2>/dev/null; then exit 0; fi
+        if qs -p ${quickintoshRoot}/calculator.qml ipc call calculator command "$1" 2>/dev/null; then exit 0; fi
       fi
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (lickintosh-src + "/assets/fonts") ./lickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
-      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./lickintosh/interface-scale.py})"
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./quickintosh/interface-scale.py})"
       export QT_SCALE_FACTOR
       # Electron loads this optional menu exporter with dlopen. Keep this
       # directory restricted to libdbusmenu; never inject a full runtime here.
@@ -448,19 +448,19 @@ let
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=Hyprland
       export XDG_SESSION_DESKTOP=Hyprland
-      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${./lickintosh/rendering/launcher-env.py})"
+      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${./quickintosh/rendering/launcher-env.py})"
       case "$QUICKINTOSH_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$QUICKINTOSH_RENDERER" ;; esac
       export QUICKINTOSH_CALCULATOR_ACTION="''${1:-}"
-      exec qs -p ${lickintoshRoot}/calculator.qml --no-duplicate
+      exec qs -p ${quickintoshRoot}/calculator.qml --no-duplicate
     '';
   };
   wallpaperBenchmark = pkgs.writeShellApplication {
     name = "quickintosh-wallpaper-benchmark";
-    runtimeInputs = [ lickintoshQs pkgs.ffmpeg pkgs.hyprland ];
+    runtimeInputs = [ quickintoshQs pkgs.ffmpeg pkgs.hyprland ];
     text = ''
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia ])}:''${QT_PLUGIN_PATH:-}"
-      exec ${pkgs.python3}/bin/python3 ${./lickintosh/live-backdrop/benchmark.py} --qs ${lickintoshQs}/bin/qs --qt-root ${lickintoshRoot} --daemon ${quickintoshAnima}/bin/quickintosh-animad --cli ${quickintoshAnima}/bin/quickintosh-anima "$@"
+      exec ${pkgs.python3}/bin/python3 ${./quickintosh/live-backdrop/benchmark.py} --qs ${quickintoshQs}/bin/qs --qt-root ${quickintoshRoot} --daemon ${quickintoshAnima}/bin/quickintosh-animad --cli ${quickintoshAnima}/bin/quickintosh-anima "$@"
     '';
   };
   calculatorDesktop = pkgs.makeDesktopItem {
@@ -476,9 +476,9 @@ let
   };
   quickintoshPackage = pkgs.runCommand "quickintosh" {} ''
     mkdir -p $out/bin
-    ln -s ${lickintoshPackage}/bin/lickintosh $out/bin/quickintosh
-    ln -s ${finder}/bin/lickintosh-finder $out/bin/quickintosh-finder
-    ln -s ${quickLookOpener}/bin/lickintosh-quicklook $out/bin/quickintosh-quicklook
+    ln -s ${quickintoshShellPackage}/bin/quickintosh $out/bin/quickintosh
+    ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
+    ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
   '';
   eqshRoot = pkgs.stdenvNoCC.mkDerivation {
     pname = "eqsh-source";
@@ -494,7 +494,7 @@ let
   };
   eqshPackage = (pkgs.writeShellApplication {
     name = "eqsh";
-    runtimeInputs = [ lickintoshQs pkgs.python3 pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused pkgs.util-linux
+    runtimeInputs = [ quickintoshQs pkgs.python3 pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused pkgs.util-linux
       pkgs.pipewire pkgs.wireplumber pkgs.networkmanager pkgs.bluez pkgs.upower pkgs.playerctl
       pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp pkgs.satty pkgs.brightnessctl pkgs.ddcutil
       pkgs.hyprland pkgs.curl pkgs.jq pkgs.glib pkgs.xdg-utils pkgs.which pkgs.procps ];
@@ -503,7 +503,7 @@ let
       export QML_IMPORT_PATH="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
       export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (eqsh-src + "/eqsh/media/fonts") ]; }}
-      exec ${lickintoshQs}/bin/qs -p ${eqshRoot} "$@"
+      exec ${quickintoshQs}/bin/qs -p ${eqshRoot} "$@"
     '';
   }).overrideAttrs { version = eqshRoot.version; };
   shells = {
@@ -518,9 +518,9 @@ let
         version = noctaliaLegacyVersion;
       };
       eqsh = { label = "eqSh"; version = eqshRoot.version; };
-      lickintosh = {
+      quickintosh = {
         label = "Quickintosh";
-        version = lickintoshRoot.version;
+        version = quickintoshRoot.version;
       };
       caelestia = {
         label = "Caelestia Shell";
@@ -554,7 +554,7 @@ let
             pkgs.hyprsunset
             pkgs.noctalia-shell
             noctaliaLegacyPackage
-            lickintoshPackage
+            quickintoshShellPackage
             eqshPackage
             pkgs.procps
             pkgs.slurp
@@ -659,9 +659,8 @@ in
   # Expose the exact installed wrapper as a cheap, explicit source-update
   # target without searching through environment.systemPackages.
   system.build.noctaliaLegacy = noctaliaLegacyPackage;
-  system.build.lickintosh = lickintoshPackage;
   system.build.quickintosh = quickintoshPackage;
-  system.build.quickintoshSource = lickintoshRoot;
+  system.build.quickintoshSource = quickintoshRoot;
   system.build.quickintoshGlass = quickintoshWindowGlass;
   system.build.quickintoshGeometry = quickintoshGeometry;
   system.build.quickintoshFinderTheme = finderThemeLive;
@@ -669,7 +668,7 @@ in
   fonts.packages = [ appleEmojiFont (pkgs.runCommand "quickintosh-sf-fonts" {} ''
     mkdir -p $out/share/fonts/opentype
     for family in SFM SFPD SFPT SFPR; do
-      ln -s ${lickintosh-src}/assets/fonts/$family $out/share/fonts/opentype/$family
+      ln -s ${quickintosh-src}/assets/fonts/$family $out/share/fonts/opentype/$family
     done
   '') ];
   fonts.fontconfig.defaultFonts.emoji = lib.mkBefore [ "Apple Color Emoji" ];
@@ -680,8 +679,8 @@ in
   system.build.eqsh = eqshPackage;
   security.pam.services.eqsh-lock = { };
   system.build.riceShell = riceShell;
-  security.pam.services.lickintosh-lock = { };
-  security.pam.services.lickintosh-lock-fprint = { };
+  security.pam.services.quickintosh-lock = { };
+  security.pam.services.quickintosh-lock-fprint = { };
 
   # D-Bus activation is needed by the file manager's trash, metadata and removable-device backends.
   # These are filesystem capabilities; rice selection still owns all appearance/defaults.
@@ -703,7 +702,7 @@ in
   environment.systemPackages = [ shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
-    lickintoshPackage
+    quickintoshShellPackage
     quickintoshPackage
     eqshPackage
     caelestiaPackage

@@ -73,15 +73,15 @@ class StartupRouterTests(unittest.TestCase):
 
 class SettingsRiceRestorationTests(unittest.TestCase):
     def test_only_owned_settings_are_closed_on_leave(self):
-        processes=[(123,'quickshell','qs -p /nix/store/abc-lickintosh-source-1/settings.qml'),(124,'quickshell','qs -p /other/settings.qml')]
+        processes=[(123,'quickshell','qs -p /nix/store/abc-quickintosh-source-1/settings.qml'),(124,'quickshell','qs -p /other/settings.qml')]
         with mock.patch.object(rice_shell, "is_running", return_value=False), mock.patch.object(rice_shell, "shell_pids", return_value=[]), mock.patch.object(rice_shell, "processes", return_value=processes), mock.patch.object(rice_shell, "run"), mock.patch.object(rice_shell, "terminate_pids") as stop:
-            rice_shell.stop_shell("lickintosh")
+            rice_shell.stop_shell("quickintosh")
             stop.assert_called_once_with([123])
 
     def test_settings_restored_before_desktop_profile_on_leave(self):
         with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell, "is_running", return_value=False), mock.patch.object(rice_shell, "shell_pids", return_value=[]), mock.patch.object(rice_shell, "processes", return_value=[]), mock.patch.object(rice_shell, "run") as run:
-            rice_shell.stop_shell("lickintosh")
-            self.assertEqual([call.args[0] for call in run.call_args_list], [["lickintosh", "settings-restore"], ["lickintosh-desktop-profile", "leave"]])
+            rice_shell.stop_shell("quickintosh")
+            self.assertEqual([call.args[0] for call in run.call_args_list], [["quickintosh", "settings-restore"], ["quickintosh-desktop-profile", "leave"]])
 
 
 class ShellIsolationTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class ShellIsolationTests(unittest.TestCase):
                             self.assertEqual(runner.call_args.args[0], command)
 
     def test_unsupported_actions_do_not_start_a_shell(self):
-        with mock.patch.object(rice_shell, "selected", return_value="lickintosh"), mock.patch.object(rice_shell, "ensure_running") as ensure, mock.patch.object(rice_shell, "run") as runner:
+        with mock.patch.object(rice_shell, "selected", return_value="quickintosh"), mock.patch.object(rice_shell, "ensure_running") as ensure, mock.patch.object(rice_shell, "run") as runner:
             with self.assertRaises(rice_shell.RiceError):
                 rice_shell.action("nonexistent-action")
             ensure.assert_not_called()
@@ -113,7 +113,7 @@ class ShellIsolationTests(unittest.TestCase):
             path = Path(folder) / "lock"
             with path.open("a+") as lifecycle_lock:
                 fcntl.flock(lifecycle_lock, fcntl.LOCK_EX)
-                with mock.patch.object(rice_shell, "STATE_DIR", Path(folder)), mock.patch.object(rice_shell, "LOCK_FILE", path), mock.patch.object(rice_shell, "selected", return_value="lickintosh"), mock.patch.object(rice_shell, "run") as runner:
+                with mock.patch.object(rice_shell, "STATE_DIR", Path(folder)), mock.patch.object(rice_shell, "LOCK_FILE", path), mock.patch.object(rice_shell, "selected", return_value="quickintosh"), mock.patch.object(rice_shell, "run") as runner:
                     rice_shell.action("launcher")
                     runner.assert_not_called()
 
@@ -126,13 +126,13 @@ class ShellIsolationTests(unittest.TestCase):
     def test_failed_stop_restores_the_previously_selected_shell(self):
         with mock.patch.object(rice_shell, "selected", return_value="noctalia-legacy"), mock.patch.object(rice_shell, "stop_all", side_effect=rice_shell.RiceError("stop failed")), mock.patch.object(rice_shell, "set_selected") as select, mock.patch.object(rice_shell, "stop_shell"), mock.patch.object(rice_shell, "start_shell") as start, mock.patch.object(rice_shell, "reload_hyprland"):
             with self.assertRaises(rice_shell.RiceError):
-                rice_shell.switch_shell("lickintosh")
+                rice_shell.switch_shell("quickintosh")
             select.assert_called_once_with("noctalia-legacy")
             start.assert_called_once_with("noctalia-legacy")
 
     def test_concurrent_ipc_clients_are_not_desktop_instances(self):
         import subprocess
-        rows = [(21001, ".quickshell-wra", "/bin/quickshell -p /store/lickintosh/shell.qml list -j"),
+        rows = [(21001, ".quickshell-wra", "/bin/quickshell -p /store/quickintosh/shell.qml list -j"),
                 (21002, ".quickshell-wra", "/bin/quickshell -p /store/caelestia/shell.qml ipc show"),
                 (21003, ".quickshell-wra", "/bin/quickshell -p /store/noctalia-shell/shell.qml log"),
                 (21004, ".noctalia-wrapp", "/bin/.noctalia-wrapped msg status")]
@@ -142,33 +142,33 @@ class ShellIsolationTests(unittest.TestCase):
 
     def test_detects_old_and_new_generations_without_counting_settings(self):
         import subprocess
-        output = '[{"pid":12,"config_path":"/nix/store/old-lickintosh-source/shell.qml"},{"pid":13,"config_path":"/nix/store/new-lickintosh-source/shell.qml"},{"pid":14,"config_path":"/nix/store/old-lickintosh-source/settings.qml"}]'
+        output = '[{"pid":12,"config_path":"/nix/store/old-quickintosh-source/shell.qml"},{"pid":13,"config_path":"/nix/store/new-quickintosh-source/shell.qml"},{"pid":14,"config_path":"/nix/store/old-quickintosh-source/settings.qml"}]'
         with mock.patch.object(rice_shell, "run", return_value=subprocess.CompletedProcess([], 0, output, "")) as run:
-            self.assertEqual(rice_shell.shell_pids("lickintosh"), [12, 13])
-            run.assert_called_once_with(["lickintosh", "list", "--all", "-j"], capture=True, timeout=2)
+            self.assertEqual(rice_shell.shell_pids("quickintosh"), [12, 13])
+            run.assert_called_once_with(["quickintosh", "list", "--all", "-j"], capture=True, timeout=2)
 
     def test_legacy_inventory_avoids_wrapper_config_selection_conflict(self):
         import subprocess
         output = '[{"pid":12,"config_path":"/nix/store/noctalia/share/noctalia-shell/shell.qml"}]'
         with mock.patch.object(rice_shell, "run", return_value=subprocess.CompletedProcess([], 0, output, "")) as run:
             self.assertEqual(rice_shell.shell_pids("noctalia-legacy"), [12])
-            run.assert_called_once_with(["lickintosh", "list", "--all", "-j"], capture=True, timeout=2)
+            run.assert_called_once_with(["quickintosh", "list", "--all", "-j"], capture=True, timeout=2)
 
     def test_process_listing_filters_other_quickshell_instances(self):
         import subprocess
-        output = '[{"pid":12,"config_path":"/nix/store/noctalia/share/noctalia-shell/shell.qml"},{"pid":13,"config_path":"/nix/store/lickintosh-source/shell.qml"},{"pid":14,"config_path":"/nix/store/caelestia-shell/shell.qml"}]'
+        output = '[{"pid":12,"config_path":"/nix/store/noctalia/share/noctalia-shell/shell.qml"},{"pid":13,"config_path":"/nix/store/quickintosh-source/shell.qml"},{"pid":14,"config_path":"/nix/store/caelestia-shell/shell.qml"}]'
         with mock.patch.object(rice_shell, "run", return_value=subprocess.CompletedProcess([], 0, output, "")):
             self.assertEqual(rice_shell.shell_pids("noctalia-legacy"), [12])
-            self.assertEqual(rice_shell.shell_pids("lickintosh"), [13])
+            self.assertEqual(rice_shell.shell_pids("quickintosh"), [13])
             self.assertEqual(rice_shell.shell_pids("caelestia"), [14])
 
 class EqshIntegrationTests(unittest.TestCase):
     def test_registry_separates_eqsh_from_other_shells(self):
         import subprocess
-        output = '[{"pid":31,"config_path":"/nix/store/old-eqsh-source/shell.qml"},{"pid":32,"config_path":"/nix/store/new-eqsh-source/shell.qml"},{"pid":33,"config_path":"/nix/store/lickintosh-source/shell.qml"}]'
+        output = '[{"pid":31,"config_path":"/nix/store/old-eqsh-source/shell.qml"},{"pid":32,"config_path":"/nix/store/new-eqsh-source/shell.qml"},{"pid":33,"config_path":"/nix/store/quickintosh-source/shell.qml"}]'
         with mock.patch.object(rice_shell, "run", return_value=subprocess.CompletedProcess([], 0, output, "")):
             self.assertEqual(rice_shell.shell_pids("eqsh"), [31, 32])
-            self.assertEqual(rice_shell.shell_pids("lickintosh"), [33])
+            self.assertEqual(rice_shell.shell_pids("quickintosh"), [33])
 
     def test_eqsh_uses_its_own_ipc_status(self):
         import subprocess
@@ -176,7 +176,7 @@ class EqshIntegrationTests(unittest.TestCase):
             self.assertTrue(rice_shell.is_ready("eqsh"))
             run.assert_called_once_with(["eqsh", "ipc", "call", "rice", "status"], capture=True, timeout=2)
 
-    def test_eqsh_has_no_legacy_profiles_or_lickintosh_switcher(self):
+    def test_eqsh_has_no_legacy_profiles_or_quickintosh_switcher(self):
         capabilities = rice_shell.supported_actions("eqsh")
         self.assertTrue({"launchpad", "spotlight", "ai", "notch-active", "notch-info"} <= capabilities)
         self.assertNotIn("profiles", capabilities)
@@ -188,30 +188,30 @@ class EqshIntegrationTests(unittest.TestCase):
 class RiceShellProcessCacheTests(unittest.TestCase):
     def test_calculator_and_settings_never_validate_as_cached_shell(self):
         for name in ('calculator.qml','settings.qml'):
-            with self.subTest(name=name), mock.patch.object(Path,'read_bytes',return_value=b'qs\0-p\0/nix/store/abc-lickintosh-source-1/'+name.encode()+b'\0'):
-                with self.assertRaises(ValueError):rice_shell.lickintosh_process_stamp(123)
+            with self.subTest(name=name), mock.patch.object(Path,'read_bytes',return_value=b'qs\0-p\0/nix/store/abc-quickintosh-source-1/'+name.encode()+b'\0'):
+                with self.assertRaises(ValueError):rice_shell.quickintosh_process_stamp(123)
 
     def test_intentional_stop_disables_service_recovery_first(self):
         with mock.patch.object(rice_shell,'managed_quickintosh',return_value=True), mock.patch.object(rice_shell,'is_running',return_value=False), mock.patch.object(rice_shell,'shell_pids',return_value=[]), mock.patch.object(rice_shell,'run') as run:
-            rice_shell.stop_shell('lickintosh',leaving=False)
+            rice_shell.stop_shell('quickintosh',leaving=False)
             run.assert_called_once_with(['systemctl','--user','stop','quickintosh-session.service'],check=True,timeout=20)
 
     def test_live_process_avoids_relaunching_registry_for_each_shortcut(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(rice_shell, 'STATE_DIR', Path(folder)), \
-                mock.patch.object(rice_shell, 'lickintosh_process_stamp', return_value='start-1'), \
+                mock.patch.object(rice_shell, 'quickintosh_process_stamp', return_value='start-1'), \
                 mock.patch.object(rice_shell, 'shell_pids', return_value=[123]) as registry:
-            self.assertTrue(rice_shell.is_running('lickintosh'))
-            self.assertTrue(rice_shell.is_running('lickintosh'))
-            registry.assert_called_once_with('lickintosh')
+            self.assertTrue(rice_shell.is_running('quickintosh'))
+            self.assertTrue(rice_shell.is_running('quickintosh'))
+            registry.assert_called_once_with('quickintosh')
 
     def test_reused_pid_or_exited_shell_does_not_pass_cached_check(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(rice_shell, 'STATE_DIR', Path(folder)), \
-                mock.patch.object(rice_shell, 'lickintosh_process_stamp', return_value='start-2'), \
+                mock.patch.object(rice_shell, 'quickintosh_process_stamp', return_value='start-2'), \
                 mock.patch.object(rice_shell, 'shell_pids', return_value=[]):
-            (Path(folder) / 'lickintosh-process.json').write_text('{"pid":123,"start":"start-1"}')
-            self.assertFalse(rice_shell.is_running('lickintosh'))
+            (Path(folder) / 'quickintosh-process.json').write_text('{"pid":123,"start":"start-1"}')
+            self.assertFalse(rice_shell.is_running('quickintosh'))
 
 
 
@@ -230,41 +230,41 @@ class ReloadLifecycleTests(unittest.TestCase):
     def test_reload_uses_only_ipc_no_stop_scan_or_profile(self):
         import subprocess
         with mock.patch.object(rice_shell, 'run', return_value=subprocess.CompletedProcess([],0,'','')) as run, mock.patch.object(rice_shell,'is_running') as running, mock.patch.object(rice_shell,'start_shell') as start, mock.patch.object(rice_shell,'stop_shell') as stop:
-            rice_shell.reload_shell('lickintosh')
-            run.assert_called_once_with(['lickintosh','ipc','call','rice','reload'],capture=True,timeout=30)
+            rice_shell.reload_shell('quickintosh')
+            run.assert_called_once_with(['quickintosh','ipc','call','rice','reload'],capture=True,timeout=30)
             running.assert_not_called();start.assert_not_called();stop.assert_not_called()
 
     def test_failed_reload_preserves_running_shell(self):
         import subprocess
         with mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],1,'','unknown target')), mock.patch.object(rice_shell,'is_running',return_value=True), mock.patch.object(rice_shell,'start_shell') as start, mock.patch.object(rice_shell,'stop_shell') as stop:
-            with self.assertRaises(rice_shell.RiceError):rice_shell.reload_shell('lickintosh')
+            with self.assertRaises(rice_shell.RiceError):rice_shell.reload_shell('quickintosh')
             start.assert_not_called();stop.assert_not_called()
 
     def test_reload_starts_absent_shell(self):
         import subprocess
         with mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],1,'','not running')), mock.patch.object(rice_shell,'is_running',return_value=False), mock.patch.object(rice_shell,'start_shell') as start:
-            rice_shell.reload_shell('lickintosh');start.assert_called_once_with('lickintosh')
+            rice_shell.reload_shell('quickintosh');start.assert_called_once_with('quickintosh')
 
     def test_restart_does_not_stop_other_shells_or_restore_profile(self):
         with mock.patch.object(rice_shell,'stop_shell') as stop, mock.patch.object(rice_shell,'stop_all') as all_, mock.patch.object(rice_shell,'start_shell') as start:
-            rice_shell.restart_shell('lickintosh')
-            stop.assert_called_once_with('lickintosh',leaving=False);start.assert_called_once_with('lickintosh');all_.assert_not_called()
+            rice_shell.restart_shell('quickintosh')
+            stop.assert_called_once_with('quickintosh',leaving=False);start.assert_called_once_with('quickintosh');all_.assert_not_called()
 
     def test_restarting_does_not_close_standalone_settings_or_leave_profile(self):
         with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell,'terminate_pids') as terminate:
-            rice_shell.stop_shell('lickintosh',leaving=False)
+            rice_shell.stop_shell('quickintosh',leaving=False)
             run.assert_not_called();terminate.assert_not_called()
 
     def test_cold_restart_does_not_disable_game_mode_or_wait_for_profile_restore(self):
         with mock.patch.object(rice_shell,'managed_quickintosh',return_value=False), mock.patch.object(rice_shell,'is_running',side_effect=[True,False,False]),mock.patch.object(rice_shell,'shell_pids',return_value=[]),mock.patch.object(rice_shell,'run') as run,mock.patch.object(rice_shell.time,'sleep') as sleep:
-            rice_shell.stop_shell('lickintosh',leaving=False)
-            run.assert_called_once_with(['lickintosh','kill'],capture=True,timeout=3)
+            rice_shell.stop_shell('quickintosh',leaving=False)
+            run.assert_called_once_with(['quickintosh','kill'],capture=True,timeout=3)
             sleep.assert_not_called()
 
     def test_managed_start_uses_service_launcher(self):
         import subprocess
         with mock.patch.object(rice_shell,'is_ready',return_value=False),mock.patch.object(rice_shell,'is_running',return_value=False),mock.patch.object(rice_shell,'managed_quickintosh',return_value=True),mock.patch.object(rice_shell,'wait_until_ready',return_value=True),mock.patch.object(rice_shell,'run',return_value=subprocess.CompletedProcess([],0,'','')) as run,mock.patch.object(rice_shell.subprocess,'Popen') as detached:
-            rice_shell.start_shell('lickintosh')
+            rice_shell.start_shell('quickintosh')
             self.assertIn(mock.call(['systemctl','--user','start','quickintosh-session.service'],check=True,timeout=10),run.call_args_list)
             detached.assert_not_called()
 

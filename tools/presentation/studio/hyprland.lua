@@ -111,7 +111,7 @@ hl.animation({
 
 
 hl.window_rule({name="presentation-float",match={class=".*"},float=true,center=true})
-hl.window_rule({name="presentation-settings",match={class="^org[.]lickintosh[.]Settings$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
+hl.window_rule({name="presentation-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
 hl.window_rule({name="presentation-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
 hl.window_rule({name="presentation-quicklook",match={title=".*Quick Look.*"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
 if hl.plugin.hyprglass then hl.plugin.hyprglass.config({enabled=true,default_preset="pomme",windows={background_cache=false,live_resample=true,live_resample_fps=0},layers={enabled=true}}) end

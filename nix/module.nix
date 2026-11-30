@@ -16,9 +16,9 @@ let cfg = config.quickintosh; in {
       inherit (inputs) caelestia-shell noctalia-legacy-src rosa-src eqsh-src;
       # A path input nested in this repository can inherit the parent Git rev.
       # Normalize its source so docs/installer commits don't rebuild all assets.
-      lickintosh-src = {
-        outPath = builtins.path { path = inputs.lickintosh-src.outPath; name = "quickintosh-upstream"; };
-        rev = (builtins.fromJSON (builtins.readFile ../upstream/SOURCES.json)).lickintosh.revision;
+      quickintosh-src = {
+        outPath = builtins.path { path = inputs.quickintosh-src.outPath; name = "quickintosh-upstream"; };
+        rev = (builtins.fromJSON (builtins.readFile ../upstream/SOURCES.json)).quickintosh.revision;
       };
     }))
     ({ config, lib, pkgs, ... }: lib.mkIf config.quickintosh.enable (import ../modules/hyprland.nix { inherit config lib pkgs; inherit (inputs) caelestia-shell; }))

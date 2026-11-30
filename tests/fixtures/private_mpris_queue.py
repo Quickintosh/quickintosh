@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory(prefix='qi-review-queue-') as tmp:
   project=Path(__file__).resolve().parents[2]
   service=subprocess.Popen([sys.executable,str(project/'tests/fixtures/mpris_player.py'),str(root/'actions.jsonl')],stdout=subprocess.PIPE,stderr=errors,text=True)
   assert service.stdout.readline().strip()=='MPRIS_QA_READY'
-  sys.path.insert(0,str(project/'modules/lickintosh/island-shelf'))
+  sys.path.insert(0,str(project/'modules/quickintosh/island-shelf'))
   from backend import Shelf
   shelf=Shelf(root/'state');events=[];shelf.emit_event=events.append
   data=shelf.queue_watch(dict(player='org.mpris.MediaPlayer2.quickintoshQA',enabled=True));assert len(data['items'])==2

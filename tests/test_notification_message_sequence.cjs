@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const context={};vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../modules/lickintosh/notification-polish/MessageSequence.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../modules/quickintosh/notification-polish/MessageSequence.js'),'utf8'),context);
 assert(context.unchanged(['first','last'],['first','last']));
 assert(!context.unchanged(['first'],['first','first']));
 assert.equal(JSON.stringify(context.merge(['first','last'],'edited',true)),JSON.stringify(['first','edited']));

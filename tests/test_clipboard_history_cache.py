@@ -1,7 +1,7 @@
 import importlib.util,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-s=importlib.util.spec_from_file_location('history',Path(__file__).resolve().parents[1]/'modules/lickintosh/runtime-efficiency/clipboard_history.py');h=importlib.util.module_from_spec(s);s.loader.exec_module(h)
+s=importlib.util.spec_from_file_location('history',Path(__file__).resolve().parents[1]/'modules/quickintosh/runtime-efficiency/clipboard_history.py');h=importlib.util.module_from_spec(s);s.loader.exec_module(h)
 class History(unittest.TestCase):
  def test_hashes_are_reused_and_edits_invalidate_them(self):
   with tempfile.TemporaryDirectory() as directory:

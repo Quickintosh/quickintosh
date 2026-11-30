@@ -33,7 +33,7 @@ class ClockGeometry(unittest.TestCase):
     (services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
    (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+name+' '+name+'.qml\n' for name in ['LockClockStyle','WidgetFonts',*stubs]))
    env={'HOME':directory,'XDG_CONFIG_HOME':directory+'/.config','XDG_STATE_HOME':directory+'/.local/state','XDG_CACHE_HOME':directory+'/.cache','HYPRLAND_INSTANCE_SIGNATURE':'','DBUS_SESSION_BUS_ADDRESS':'','QSG_RHI_BACKEND':'software'}
-   wrapper=Path('/run/current-system/sw/bin/lickintosh')
+   wrapper=Path('/run/current-system/sw/bin/quickintosh')
    if wrapper.exists():
     match=re.search(r'export FONTCONFIG_FILE=([^\n]+)',wrapper.read_text())
     if match:env['FONTCONFIG_FILE']=match[1].strip('"')

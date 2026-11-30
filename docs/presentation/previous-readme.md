@@ -1,6 +1,6 @@
 # Quickintosh
 
-<img src="modules/lickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
+<img src="modules/quickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
 
 Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, com Dynamic Island, Finder, Quick Look e Quickshot integrados.
 
@@ -88,7 +88,7 @@ Os arquivos Hyprland existentes com o mesmo nome são substituídos por links da
 - Coloque wallpapers em `~/Pictures/Wallpapers`; selecione-os em Settings → Wallpaper.
 - Os padrões visuais desta rice são aplicados somente quando a configuração da shell ainda não existe. Suas alterações posteriores são preservadas.
 - Nome do usuário, foto, localização do clima, contas e chaves de IA são configurados no seu próprio PC. Não são copiados da máquina de desenvolvimento.
-- `quickintosh` é o comando público. Os diretórios `~/.config/lickintosh`, `~/.cache/lickintosh` e alguns identificadores internos são mantidos para compatibilidade com o upstream e com instalações anteriores.
+- `quickintosh` é o comando público. Os diretórios `~/.config/quickintosh`, `~/.cache/quickintosh` e alguns identificadores internos são mantidos para compatibilidade com o upstream e com instalações anteriores.
 - `quickintosh-finder` abre o gerenciador; `quickintosh-quicklook arquivo` abre a prévia.
 - Ao mudar de rice pelo `rice-shell`, o perfil restaura aparência e associações capturadas anteriormente. Sair apenas matando o processo não equivale à troca gerenciada.
 
@@ -132,18 +132,18 @@ nix flake check --no-build      # avalia a configuração NixOS de exemplo
 python3 -m unittest discover -s tests/nix-cli -p test_rice_shell.py
 ```
 
-Os testes de Quick Look, Dock, privacidade, ícones, wallpapers e voz ficam junto dos respectivos componentes em `modules/lickintosh/`. Alguns exigem Pillow, PyGObject, NumPy ou websockets; use o ambiente Python declarado na receita correspondente. Os testes Node da voz não abrem o Discord:
+Os testes de Quick Look, Dock, privacidade, ícones, wallpapers e voz ficam junto dos respectivos componentes em `modules/quickintosh/`. Alguns exigem Pillow, PyGObject, NumPy ou websockets; use o ambiente Python declarado na receita correspondente. Os testes Node da voz não abrem o Discord:
 
 ```sh
-node modules/lickintosh/voice/test-renderer.cjs
-node modules/lickintosh/voice/test-store-discovery.cjs
+node modules/quickintosh/voice/test-renderer.cjs
+node modules/quickintosh/voice/test-store-discovery.cjs
 ```
 
 Veja [arquitetura e fontes](../../docs/ARCHITECTURE.md), [temas](../../docs/THEMING.md) e [validação desta exportação](../../docs/VALIDATION.md). Builds não substituem testes visuais em cada GPU/monitor.
 
 ## Licenças
 
-Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](../../LICENSE), [THIRD_PARTY.md](../../THIRD_PARTY.md), `upstream/lickintosh/THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
+Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](../../LICENSE), [THIRD_PARTY.md](../../THIRD_PARTY.md), `upstream/quickintosh/THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
 
 Desktop widgets support Liquid Glass, solid and transparent surfaces, plus per-widget overrides. Media widgets preserve full color and accept images/GIFs/videos, folder slideshows, additional portrait/wide formats, fit modes and shapes. Music, styled text and synchronized MPRIS lyrics have dedicated editors; see [creative widgets](../../docs/CREATIVE-WIDGETS.md). Hold Control while dragging a desktop widget for free placement and intentional overlap; configure this in Settings → Widgets (also linked from Desktop & Dock). Desktop context menus use an overlay above the Dock, including secondary displays and Game Mode.
 

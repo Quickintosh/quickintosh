@@ -1,7 +1,7 @@
 import importlib.util,json,shutil,subprocess,tempfile,unittest,os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('render',ROOT/'modules/lickintosh/live-backdrop/video-render.py');render=importlib.util.module_from_spec(spec);spec.loader.exec_module(render)
+spec=importlib.util.spec_from_file_location('render',ROOT/'modules/quickintosh/live-backdrop/video-render.py');render=importlib.util.module_from_spec(spec);spec.loader.exec_module(render)
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'FFmpeg required')
 class Rendering(unittest.TestCase):
  def test_cache_resolution_fps_and_original_integrity(self):

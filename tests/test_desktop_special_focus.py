@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(shutil.which('node'),'Node required for policy test')
 class Focus(unittest.TestCase):
  def test_special_open_close_and_stale_active_window(self):
-  source=(ROOT/'modules/lickintosh/finder-menus/DesktopFocus.js').read_text()
+  source=(ROOT/'modules/quickintosh/finder-menus/DesktopFocus.js').read_text()
   cases='''
 const named={activeWorkspace:{address:'2',id:2,name:'2'},specialWorkspace:{address:'special:right',type:'special',name:'special:right'}};
 const namedApp={workspace:{address:'special:right',name:'special:right'},mapped:true};

@@ -2,7 +2,7 @@
 import importlib.util,sys,tempfile,unittest,zipfile,json
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf'
+ROOT=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'
 sys.path.insert(0,str(ROOT));spec=importlib.util.spec_from_file_location('shelf_backend',ROOT/'backend.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 class Files(unittest.TestCase):
  def setUp(self):

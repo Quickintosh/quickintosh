@@ -48,7 +48,7 @@ class DockVisibility(unittest.TestCase):
         values.append(dict(values[0],name='right dock',clients=[window(at=[1930,400])],rect=[1832,200,80,500],blocked=True))
         with tempfile.TemporaryDirectory() as directory:
             for name in ['DockOcclusion.qml','DockOcclusion.js']:
-                shutil.copyfile(ROOT/'modules/lickintosh/dock'/name,Path(directory)/name)
+                shutil.copyfile(ROOT/'modules/quickintosh/dock'/name,Path(directory)/name)
             output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 Scope {
@@ -74,7 +74,7 @@ Scope {
     def test_handoff_does_not_reveal_dock(self):
         with tempfile.TemporaryDirectory() as directory:
             for name in ['DockOcclusion.qml','DockOcclusion.js']:
-                shutil.copyfile(ROOT/'modules/lickintosh/dock'/name,Path(directory)/name)
+                shutil.copyfile(ROOT/'modules/quickintosh/dock'/name,Path(directory)/name)
             output=qml.Interface.run_qml(self,directory,'''import QtQuick
       import Quickshell
       Scope {

@@ -5,7 +5,7 @@ let
   command = pkgs.writeShellApplication {
     name = "quickintosh-mac";
     runtimeInputs = [ runtime pkgs.darling-dmg (pkgs.python3.withPackages (p: [ p.pillow ])) pkgs.zenity pkgs.xdg-utils pkgs.glib pkgs.kitty pkgs._7zz ] ++ extraRuntimes;
-    text = ''exec python3 ${../modules/lickintosh/mac-apps/manager.py} "$@"'';
+    text = ''exec python3 ${../modules/quickintosh/mac-apps/manager.py} "$@"'';
   };
   desktop = pkgs.makeDesktopItem {
     name = "quickintosh-mac-apps";

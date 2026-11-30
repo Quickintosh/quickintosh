@@ -36,7 +36,7 @@ Apple's private animation engine or every macOS-specific behavior was reproduced
 
 ## Build and deployment
 
-Owned components live under modules/lickintosh/notification-polish. integrate.py
+Owned components live under modules/quickintosh/notification-polish. integrate.py
 installs them after its upstream transformations. NotifCenter source deliberately
 keeps the later runtime-efficiency preparation anchors (2200ms warm timer/simple
 backdrop); responsiveness.py applies the retained/prewarmed runtime form. Do not

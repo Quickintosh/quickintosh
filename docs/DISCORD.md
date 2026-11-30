@@ -39,7 +39,7 @@ Para um mod já instalado no seu home:
 quickintosh-discord-install --renderer /caminho/do/seu/mod/renderer.js
 ```
 
-Use o `renderer.js` real do mod, não um arquivo inventado nem arquivos de autenticação. O comando mantém backup e evita duplicar o companion. Para arquivos imutáveis em `/nix/store`, use a opção declarativa acima ou acrescente `modules/lickintosh/voice/discord-bridge.js` ao renderer no `postInstall` da sua derivação Nix.
+Use o `renderer.js` real do mod, não um arquivo inventado nem arquivos de autenticação. O comando mantém backup e evita duplicar o companion. Para arquivos imutáveis em `/nix/store`, use a opção declarativa acima ou acrescente `modules/quickintosh/voice/discord-bridge.js` ao renderer no `postInstall` da sua derivação Nix.
 
 ## Discord gerenciado pelo Shade
 
@@ -72,7 +72,7 @@ quickintosh ipc call voice status
 
 Se aparecer apenas fallback, confirme qual executável/instalação do Discord você abriu; reinicie o cliente que recebeu o companion, habilite a integração nas Settings e confira Streamer mode. Se nada aparecer, confirme que o Discord usa PipeWire/PulseAudio da sessão e que a ilha não está desabilitada, bloqueada ou oculta em fullscreen.
 
-Mais detalhes e testes: [README técnico da voz](../modules/lickintosh/voice/README.md).
+Mais detalhes e testes: [README técnico da voz](../modules/quickintosh/voice/README.md).
 
 ## Chamadas recebidas na ilha
 
@@ -86,7 +86,7 @@ Não existe uma API universal Linux para atender chamadas em qualquer aplicativo
 
 ### Toque da shell
 
-Settings → Sound → Incoming Calls permite habilitar o toque da shell, ajustar o volume e escolher Opening (FaceTime), Reflection ou arquivo local. Opening é o padrão tradicional do FaceTime adotado por esta rice; o padrão pode variar conforme a versão/configuração do macOS. As fontes dos arquivos Apple estão em `modules/lickintosh/voice/ringtones/SOURCES.json` e conservam seus direitos originais.
+Settings → Sound → Incoming Calls permite habilitar o toque da shell, ajustar o volume e escolher Opening (FaceTime), Reflection ou arquivo local. Opening é o padrão tradicional do FaceTime adotado por esta rice; o padrão pode variar conforme a versão/configuração do macOS. As fontes dos arquivos Apple estão em `modules/quickintosh/voice/ringtones/SOURCES.json` e conservam seus direitos originais.
 
 O toque da shell para ao atender, recusar, recolher o cartão, cancelar a ligação, sair/bloquear a shell ou ativar Não Perturbe. Ele não altera as preferências de som dos aplicativos. Para evitar dois toques simultâneos, desative o toque nativo do app quando optar pelo da shell. O Não Perturbe silencia os sons emitidos pela shell; não consegue impedir todo áudio que terceiros decidam reproduzir.
 

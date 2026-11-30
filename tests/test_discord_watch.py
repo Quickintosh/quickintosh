@@ -6,7 +6,7 @@ class Watcher(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);root=home/'.local/share/test/clients';resources=root/'v1/resources';resources.mkdir(parents=True)
    archive=resources/'app.asar';archive.write_text('old')
-   source=Path(__file__).resolve().parents[1]/'modules/lickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
+   source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
    log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
    env=dict(os.environ,HOME=str(home),QI_DISCORD_WATCH_OWNER='1')
    p=subprocess.Popen([os.sys.executable,str(home/'guard.py')],env=env)

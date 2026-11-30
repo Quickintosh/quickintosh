@@ -168,12 +168,12 @@
         "name": "xdg-desktop-portal-gtk"
       },
       {
-        "key": "org.lickintosh.experienceqa",
-        "name": "org.lickintosh.ExperienceQA"
+        "key": "org.quickintosh.experienceqa",
+        "name": "org.quickintosh.ExperienceQA"
       },
       {
-        "key": "org.lickintosh.insettest",
-        "name": "org.lickintosh.InsetTest"
+        "key": "org.quickintosh.insettest",
+        "name": "org.quickintosh.InsetTest"
       },
       {
         "key": "org.codex.floatmemoryvalidation",

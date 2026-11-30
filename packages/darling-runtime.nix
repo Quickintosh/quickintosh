@@ -21,7 +21,7 @@ let
       chmod -R u+w $out
       # Privilege is provided only inside a subordinate user namespace.
       chmod u-s $out/bin/darling
-      python3 ${../modules/lickintosh/mac-apps/patch_corecrypto_exports.py} $out/libexec/darling/usr/lib/system/libcorecrypto.dylib
+      python3 ${../modules/quickintosh/mac-apps/patch_corecrypto_exports.py} $out/libexec/darling/usr/lib/system/libcorecrypto.dylib
     '';
   };
   runtime = if extension == null then release else pkgs.runCommand "darling-extended-runtime" {} ''
@@ -40,7 +40,7 @@ let
   '';
   entry = pkgs.writeShellScript "quickintosh-darling-entry" ''
     export QUICKINTOSH_SETPRIV=${pkgs.util-linux}/bin/setpriv
-    exec ${pkgs.python3}/bin/python3 ${../modules/lickintosh/mac-apps/session.py} --namespace-server
+    exec ${pkgs.python3}/bin/python3 ${../modules/quickintosh/mac-apps/session.py} --namespace-server
   '';
   fhs = pkgs.buildFHSEnv {
     name = "quickintosh-darling-fhs";
@@ -95,6 +95,6 @@ in pkgs.writeShellApplication {
         set -- shell /bin/sh -c 'export DYLD_LIBRARY_PATH="/usr/lib/swift''${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"; exec "$@"' quickintosh-swift "$@"
       fi
     ''}
-    exec python3 ${../modules/lickintosh/mac-apps/session.py} "$@"
+    exec python3 ${../modules/quickintosh/mac-apps/session.py} "$@"
   '';
 }

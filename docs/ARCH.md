@@ -83,7 +83,7 @@ O instalador:
 - registra o portal compatível como unidade de usuário, ativada pela sessão;
 - não inicia a shell, não mata seu desktop e não ativa lockscreen para testá-la.
 
-Se um arquivo gerenciado foi editado, uma atualização para e preserva o arquivo em vez de sobrescrevê-lo. Uma falha de ativação reverte as escritas daquela tentativa. Preferências pessoais da shell permanecem em `~/.config/lickintosh`; o nome é mantido por compatibilidade.
+Se um arquivo gerenciado foi editado, uma atualização para e preserva o arquivo em vez de sobrescrevê-lo. Uma falha de ativação reverte as escritas daquela tentativa. Preferências pessoais da shell permanecem em `~/.config/quickintosh`; o nome é mantido por compatibilidade.
 
 ## 3. Entrar na sessão
 
@@ -183,7 +183,7 @@ cd ~/quickintosh
 sudo rm -f "/usr/share/wayland-sessions/quickintosh-$(id -u).desktop"
 ```
 
-O uninstall restaura comandos/configurações anteriores quando os arquivos gerenciados estão intactos. Arquivos modificados depois da instalação são preservados e listados. Preferências pessoais, backups, gerações e pacotes do sistema/Nix não são apagados automaticamente. Se houve crash antes de restaurar o perfil visual, rode `~/.local/bin/lickintosh-desktop-profile leave` antes do uninstall. Não desinstale Nix se você também o usa para outros programas.
+O uninstall restaura comandos/configurações anteriores quando os arquivos gerenciados estão intactos. Arquivos modificados depois da instalação são preservados e listados. Preferências pessoais, backups, gerações e pacotes do sistema/Nix não são apagados automaticamente. Se houve crash antes de restaurar o perfil visual, rode `~/.local/bin/quickintosh-desktop-profile leave` antes do uninstall. Não desinstale Nix se você também o usa para outros programas.
 
 ## Limitações que o OpenCode deve considerar
 

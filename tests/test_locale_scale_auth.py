@@ -13,13 +13,13 @@ def load(name,path):
     spec.loader.exec_module(module)
     return module
 
-scale=load('interface_scale',ROOT/'modules/lickintosh/interface-scale.py')
-auth=load('arch_host_pam',ROOT/'modules/lickintosh/arch-pam.py')
+scale=load('interface_scale',ROOT/'modules/quickintosh/interface-scale.py')
+auth=load('arch_host_pam',ROOT/'modules/quickintosh/arch-pam.py')
 
 class InterfaceScale(unittest.TestCase):
     def test_safe_default_and_allowed_values(self):
         with tempfile.TemporaryDirectory() as home:
-            p=Path(home)/'.config/lickintosh/shell-config.json'
+            p=Path(home)/'.config/quickintosh/shell-config.json'
             self.assertEqual(scale.read_scale(home),1)
             p.parent.mkdir(parents=True)
             for value,expected in [(1.25,1.25),(.75,.75),(2,2),(0,1),(-1,1),(100,1),(True,1),('NaN',1),('$(touch /tmp/not-run)',1)]:
@@ -30,7 +30,7 @@ class InterfaceScale(unittest.TestCase):
 
 class Portuguese(unittest.TestCase):
     def test_core_labels_and_placeholders(self):
-        table=dict(line.split('|',1) for line in (ROOT/'modules/lickintosh/i18n/pt-BR.txt').read_text().splitlines() if '|' in line)
+        table=dict(line.split('|',1) for line in (ROOT/'modules/quickintosh/i18n/pt-BR.txt').read_text().splitlines() if '|' in line)
         for english in ['Settings','Language & Region','Shell Scale','Wrong Password','Control Center','Notifications','Dynamic Island','Wallpaper','Copy','Move to Trash']:
             self.assertIn(english,table)
             self.assertNotEqual(table[english],english)

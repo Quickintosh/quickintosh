@@ -4,7 +4,7 @@ import argparse,json,shutil
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--home',type=Path,required=True);p.add_argument('--theme',type=Path,required=True);p.add_argument('--ardia-icon',type=Path,required=True);a=p.parse_args()
 home=a.home.resolve();assert home.is_relative_to('/tmp') and home!=Path('/tmp'),'Private HOME required'
-root=home/'.config/lickintosh';assert not root.exists(),'Profile already exists'
+root=home/'.config/quickintosh';assert not root.exists(),'Profile already exists'
 repo=Path(__file__).resolve().parents[2];profile=Path(__file__).parent/'studio/profile';root.mkdir(parents=True)
 replacements={'@THEME@':a.theme.resolve().as_uri(),'@ARDIA_ICON@':a.ardia_icon.resolve().as_uri(),'@LOGO@':str(repo/'website/assets/quickintosh.png')}
 for source in profile.glob('*.json'):

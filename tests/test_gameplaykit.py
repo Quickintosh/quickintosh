@@ -18,7 +18,7 @@ class RandomSource(unittest.TestCase):
     def test_matches_independent_standard_engine(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            header = ROOT / 'modules/lickintosh/mac-apps/mt19937-64.h'
+            header = ROOT / 'modules/quickintosh/mac-apps/mt19937-64.h'
             source = root / 'reference.cpp'
             source.write_text('#include <random>\n#include ' + json.dumps(str(header)) + '''
 int main() {

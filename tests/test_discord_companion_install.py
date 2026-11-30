@@ -1,6 +1,6 @@
 from pathlib import Path
 import tempfile,runpy,unittest
-installer=runpy.run_path(str(Path(__file__).resolve().parents[1]/'modules/lickintosh/voice/install-clients.py'))
+installer=runpy.run_path(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/install-clients.py'))
 class CompanionInstall(unittest.TestCase):
  def test_replaces_read_only_companion_atomically_and_is_idempotent(self):
   with tempfile.TemporaryDirectory() as folder:

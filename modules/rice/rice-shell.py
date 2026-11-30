@@ -23,7 +23,7 @@ STATE_FILE = STATE_DIR / "active-shell"
 LOCK_FILE = STATE_DIR / "shell.lock"
 LOG_FILE = STATE_DIR / "shell.log"
 RECORD_PID_FILE = STATE_DIR / "wf-recorder.pid"
-VALID_SHELLS = ("noctalia", "noctalia-legacy", "caelestia", "lickintosh", "eqsh")
+VALID_SHELLS = ("noctalia", "noctalia-legacy", "caelestia", "quickintosh", "eqsh")
 
 
 class RiceError(RuntimeError):
@@ -134,9 +134,9 @@ def shell_pids(name: str) -> list[int]:
     quickshell_command = {
         "caelestia": "caelestia-shell",
         # Legacy sets QS_CONFIG_PATH, which conflicts with list --all.
-        # Lickintosh exposes the shared Quickshell instance registry unfiltered.
-        "noctalia-legacy": "lickintosh",
-        "lickintosh": "lickintosh",
+        # Quickintosh exposes the shared Quickshell instance registry unfiltered.
+        "noctalia-legacy": "quickintosh",
+        "quickintosh": "quickintosh",
         "eqsh": "eqsh",
     }.get(name)
     if quickshell_command:
@@ -150,7 +150,7 @@ def shell_pids(name: str) -> list[int]:
                         if item.get("pid") and item.get("config_path", "").endswith("/shell.qml") and (
                             (name == "noctalia-legacy" and "/share/noctalia-shell/" in item.get("config_path", ""))
                             or (name == "caelestia" and "caelestia" in item.get("config_path", ""))
-                            or (name == "lickintosh" and "lickintosh" in item.get("config_path", ""))
+                            or (name == "quickintosh" and "quickintosh" in item.get("config_path", ""))
                             or (name == "eqsh" and "eqsh-source" in item.get("config_path", ""))
                         )]
             except (json.JSONDecodeError, KeyError, TypeError, ValueError):
@@ -182,7 +182,7 @@ def shell_pids(name: str) -> list[int]:
             match = command == "caelestia-shell" or (
                 command in {"qs", "quickshell", ".quickshell-wrapped"} and "caelestia" in args
             )
-        elif name in {"lickintosh", "eqsh"}:
+        elif name in {"quickintosh", "eqsh"}:
             match = command in {"qs", "quickshell", ".quickshell-wrapped", ".quickshell-wra"} and name in args
         else:
             match = command == "noctalia-legacy" or (
@@ -195,12 +195,12 @@ def shell_pids(name: str) -> list[int]:
     return found
 
 
-def lickintosh_process_stamp(pid: int) -> str:
+def quickintosh_process_stamp(pid: int) -> str:
     """Validate an exact shell process, including protection against PID reuse."""
     process = Path('/proc') / str(int(pid))
     command = (process / 'cmdline').read_bytes().split(b'\0')
-    if not any(arg.endswith(b'/shell.qml') and (b'lickintosh' in arg or b'quickintosh' in arg) for arg in command):
-        raise ValueError('not the Lickintosh shell')
+    if not any(arg.endswith(b'/shell.qml') and (b'quickintosh' in arg or b'quickintosh' in arg) for arg in command):
+        raise ValueError('not the Quickintosh shell')
     fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
     if fields[0] in {'Z', 'X'}:
         raise ValueError('shell exited')
@@ -208,19 +208,19 @@ def lickintosh_process_stamp(pid: int) -> str:
 
 
 def is_running(name: str) -> bool:
-    if name != 'lickintosh':
+    if name != 'quickintosh':
         return bool(shell_pids(name))
-    cache = STATE_DIR / 'lickintosh-process.json'
+    cache = STATE_DIR / 'quickintosh-process.json'
     try:
         record = json.loads(cache.read_text())
-        if lickintosh_process_stamp(record['pid']) == record['start']:
+        if quickintosh_process_stamp(record['pid']) == record['start']:
             return True
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         pass
     pids = shell_pids(name)
     for pid in pids:
         try:
-            record = {'pid': pid, 'start': lickintosh_process_stamp(pid)}
+            record = {'pid': pid, 'start': quickintosh_process_stamp(pid)}
             STATE_DIR.mkdir(parents=True, exist_ok=True)
             temporary = cache.with_suffix(f'.{os.getpid()}.tmp')
             temporary.write_text(json.dumps(record))
@@ -239,7 +239,7 @@ def is_ready(name: str) -> bool:
         command = ["noctalia", "msg", "status"]
     elif name == "noctalia-legacy":
         command = ["noctalia-legacy", "ipc", "show"]
-    elif name in {"lickintosh", "eqsh"}:
+    elif name in {"quickintosh", "eqsh"}:
         command = [name, "ipc", "call", "rice", "status"]
     else:
         command = ["caelestia", "shell", "drawers", "list"]
@@ -290,7 +290,7 @@ def terminate_pids(pids: list[int]) -> None:
 
 def stop_shell(name: str, *, leaving: bool = True) -> None:
     # An intentional toggle must stop recovery, rather than racing its restart.
-    if name == "lickintosh" and managed_quickintosh():
+    if name == "quickintosh" and managed_quickintosh():
         if leaving and is_running(name):
             run([name, "ipc", "call", "rice", "prepareStop"], capture=True, timeout=2)
         run(["systemctl", "--user", "stop", "quickintosh-session.service"], check=True, timeout=20)
@@ -299,8 +299,8 @@ def stop_shell(name: str, *, leaving: bool = True) -> None:
         deadline = time.monotonic() + 7
         while time.monotonic() < deadline and is_running(name):
             time.sleep(0.1)
-    elif name in {"noctalia-legacy", "lickintosh", "eqsh"} and is_running(name):
-        if name == "lickintosh" and leaving:
+    elif name in {"noctalia-legacy", "quickintosh", "eqsh"} and is_running(name):
+        if name == "quickintosh" and leaving:
             run([name, "ipc", "call", "rice", "prepareStop"], capture=True, timeout=2)
             time.sleep(0.2)
         run([name, "kill"], capture=True, timeout=3)
@@ -312,14 +312,14 @@ def stop_shell(name: str, *, leaving: bool = True) -> None:
         terminate_pids(remaining)
     if is_running(name):
         raise RiceError(f"could not stop {name}")
-    if name == "lickintosh" and leaving:
+    if name == "quickintosh" and leaving:
         # Standalone Settings must not keep writing preferences after rice exit.
         settings = [pid for pid, _command, args in processes()
-                    if any(arg.endswith('/settings.qml') and '-lickintosh-source-' in arg for arg in args.split())]
+                    if any(arg.endswith('/settings.qml') and '-quickintosh-source-' in arg for arg in args.split())]
         if settings:
             terminate_pids(settings)
-        run(["lickintosh", "settings-restore"], check=True, timeout=15)
-        run(["lickintosh-desktop-profile", "leave"], check=True)
+        run(["quickintosh", "settings-restore"], check=True, timeout=15)
+        run(["quickintosh-desktop-profile", "leave"], check=True)
 
 
 def stop_all() -> None:
@@ -337,11 +337,11 @@ def managed_quickintosh() -> bool:
 
 
 def reload_shell(name: str) -> None:
-    if name != "lickintosh":
+    if name != "quickintosh":
         raise RiceError(f"in-process reload is not supported for {name}; use restart")
     # The IPC itself detects a live instance. Avoid registry scans, profile
     # restoration, compositor reloads and launching another Qt process.
-    result = run(["lickintosh", "ipc", "call", "rice", "reload"], capture=True, timeout=30)
+    result = run(["quickintosh", "ipc", "call", "rice", "reload"], capture=True, timeout=30)
     if result.returncode == 0:
         return
     if is_running(name):
@@ -353,7 +353,7 @@ def reload_shell(name: str) -> None:
 def restart_shell(name: str) -> None:
     # Restart only the selected shell; this is not leaving/switching the rice.
     # Preserve standalone Settings and the desktop/theme restoration snapshot.
-    if name == "lickintosh":
+    if name == "quickintosh":
         stop_shell(name, leaving=False)
     else:
         stop_shell(name)
@@ -369,7 +369,7 @@ def start_shell(name: str) -> None:
         if wait_until_ready(name):
             return
         stop_shell(name)
-    run(["lickintosh-desktop-profile", "enter" if name == "lickintosh" else "leave"], check=True)
+    run(["quickintosh-desktop-profile", "enter" if name == "quickintosh" else "leave"], check=True)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     commands = {
         "noctalia": ["noctalia", "--daemon"],
@@ -377,13 +377,13 @@ def start_shell(name: str) -> None:
         "caelestia": ["caelestia", "shell", "-d"],
         # Popen below already detaches. Keep the native preview and GUI in one
         # directly managed process instead of forking the Qt application twice.
-        "lickintosh": ["lickintosh", "--no-duplicate"],
+        "quickintosh": ["quickintosh", "--no-duplicate"],
         "eqsh": ["eqsh", "--no-duplicate", "--daemonize"],
     }
     command = commands[name]
     # A managed session must restart through its existing launcher. A detached
     # launcher from a different generation may point to stale source/plugins.
-    managed = name == "lickintosh" and managed_quickintosh()
+    managed = name == "quickintosh" and managed_quickintosh()
     if managed:
         run(["systemctl", "--user", "start", "quickintosh-session.service"], check=True, timeout=10)
         if wait_until_ready(name):
@@ -528,8 +528,8 @@ NOCTALIA_LEGACY_ACTIONS.update({
     "screen-toolkit": ["noctalia-legacy", "ipc", "call", "plugin:screen-toolkit", "toggle"],
     "annotate-fullscreen": ["noctalia-legacy", "ipc", "call", "plugin:screen-toolkit", "annotateFullscreen"],
 })
-LICKINTOSH_ACTIONS = {
-    action: ["lickintosh", "ipc", "call", "rice", method]
+QUICKINTOSH_ACTIONS = {
+    action: ["quickintosh", "ipc", "call", "rice", method]
     for action, method in {
         "launcher": "launcher", "launchpad": "launchpad", "spotlight": "spotlight", "command-runner": "command", "emoji": "emoji",
         "reload": "reload",
@@ -540,29 +540,29 @@ LICKINTOSH_ACTIONS = {
         "keep-awake": "keepAwake",
     }.items()
 }
-LICKINTOSH_ACTIONS.update({
-    "switcher-next": ["lickintosh", "ipc", "call", "switcher", "next"],
-    "switcher-prev": ["lickintosh", "ipc", "call", "switcher", "prev"],
-    "lock": ["lickintosh", "ipc", "call", "lock", "lock"],
-    "clipboard": ["lickintosh", "ipc", "call", "rice", "clipboard"],
+QUICKINTOSH_ACTIONS.update({
+    "switcher-next": ["quickintosh", "ipc", "call", "switcher", "next"],
+    "switcher-prev": ["quickintosh", "ipc", "call", "switcher", "prev"],
+    "lock": ["quickintosh", "ipc", "call", "lock", "lock"],
+    "clipboard": ["quickintosh", "ipc", "call", "rice", "clipboard"],
     "volume-up": CAELESTIA_ACTIONS["volume-up"],
     "volume-down": CAELESTIA_ACTIONS["volume-down"],
     "volume-mute": CAELESTIA_ACTIONS["volume-mute"],
-    "brightness-up": ["lickintosh", "brightness", "change", "5"],
-    "brightness-down": ["lickintosh", "brightness", "change", "-5"],
+    "brightness-up": ["quickintosh", "brightness", "change", "5"],
+    "brightness-down": ["quickintosh", "brightness", "change", "-5"],
     "dpms-off": ["hyprctl", "dispatch", "dpms", "off"],
-    "screenshot-region": ["lickintosh", "ipc", "call", "capture", "region"],
-    "screenshot-fullscreen": ["lickintosh", "ipc", "call", "capture", "fullscreen"],
-    "screen-toolkit": ["lickintosh", "ipc", "call", "capture", "hub"],
-    "annotate-fullscreen": ["lickintosh", "ipc", "call", "capture", "annotate"],
-    "ocr": ["lickintosh", "ipc", "call", "capture", "ocr"],
-    "color-picker": ["lickintosh", "ipc", "call", "capture", "colorPicker"],
-    "palette": ["lickintosh", "ipc", "call", "capture", "palette"],
-    "qr": ["lickintosh", "ipc", "call", "capture", "qr"],
-    "lens": ["lickintosh", "ipc", "call", "capture", "lens"],
-    "measure": ["lickintosh", "ipc", "call", "capture", "measure"],
-    "screen-record": ["lickintosh", "ipc", "call", "capture", "record"],
-    "screen-record-audio": ["lickintosh", "ipc", "call", "capture", "recordAudio"],
+    "screenshot-region": ["quickintosh", "ipc", "call", "capture", "region"],
+    "screenshot-fullscreen": ["quickintosh", "ipc", "call", "capture", "fullscreen"],
+    "screen-toolkit": ["quickintosh", "ipc", "call", "capture", "hub"],
+    "annotate-fullscreen": ["quickintosh", "ipc", "call", "capture", "annotate"],
+    "ocr": ["quickintosh", "ipc", "call", "capture", "ocr"],
+    "color-picker": ["quickintosh", "ipc", "call", "capture", "colorPicker"],
+    "palette": ["quickintosh", "ipc", "call", "capture", "palette"],
+    "qr": ["quickintosh", "ipc", "call", "capture", "qr"],
+    "lens": ["quickintosh", "ipc", "call", "capture", "lens"],
+    "measure": ["quickintosh", "ipc", "call", "capture", "measure"],
+    "screen-record": ["quickintosh", "ipc", "call", "capture", "record"],
+    "screen-record-audio": ["quickintosh", "ipc", "call", "capture", "recordAudio"],
 })
 EQSH_ACTIONS = {
     action: ["eqsh", "ipc", "call", *args]
@@ -580,11 +580,11 @@ EQSH_ACTIONS = {
         "notch-active": ["notch", "activateInstance"], "notch-info": ["notch", "informInstance"],
     }.items()
 }
-EQSH_ACTIONS.update({name: LICKINTOSH_ACTIONS[name] for name in (
+EQSH_ACTIONS.update({name: QUICKINTOSH_ACTIONS[name] for name in (
     "volume-up", "volume-down", "volume-mute", "brightness-up", "brightness-down", "dpms-off")})
 
 ACTION_TABLES = {"noctalia": NOCTALIA_ACTIONS, "noctalia-legacy": NOCTALIA_LEGACY_ACTIONS,
-                 "caelestia": CAELESTIA_ACTIONS, "lickintosh": LICKINTOSH_ACTIONS, "eqsh": EQSH_ACTIONS}
+                 "caelestia": CAELESTIA_ACTIONS, "quickintosh": QUICKINTOSH_ACTIONS, "eqsh": EQSH_ACTIONS}
 
 
 def supported_actions(shell: str) -> set[str]:
@@ -696,14 +696,14 @@ def action(name: str) -> None:
         # does not use.
         record_screen(name.endswith("audio"))
         return
-    if active in {"lickintosh", "noctalia", "eqsh"} and name == "keybinds":
+    if active in {"quickintosh", "noctalia", "eqsh"} and name == "keybinds":
         show_keybinds()
         return
-    if active == "lickintosh":
+    if active == "quickintosh":
         if name == "keybinds":
             show_keybinds()
             return
-        command = LICKINTOSH_ACTIONS.get(name)
+        command = QUICKINTOSH_ACTIONS.get(name)
     elif active == "caelestia":
         if name == "keybinds":
             show_keybinds()
@@ -737,7 +737,7 @@ def status() -> dict[str, Any]:
         metadata = data["shells"].get(name, {})
         shells.append(
             {
-                "name": "quickintosh" if name == "lickintosh" else name,
+                "name": "quickintosh" if name == "quickintosh" else name,
                 "label": metadata.get("label", name.title()),
                 "version": metadata.get("version", "unknown"),
                 "selected": name == active,
@@ -787,7 +787,7 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if getattr(args, "name", None) == "quickintosh" and args.command == "switch":
-        args.name = "lickintosh"  # Preserve existing state, IPC and private settings paths.
+        args.name = "quickintosh"  # Preserve existing state, IPC and private settings paths.
     STATE_DIR.mkdir(parents=True, exist_ok=True)
 
     if args.command == "capabilities":

@@ -20,7 +20,7 @@ Os scripts auxiliares em tools/presentation validam os arquivos e os links. Os c
 ```sh
 python3 tools/presentation/prepare_profile.py \
   --home /tmp/qi-recording/home \
-  --theme upstream/lickintosh/assets/icons_desktop/MacTahoe/apps/scalable \
+  --theme upstream/quickintosh/assets/icons_desktop/MacTahoe/apps/scalable \
   --ardia-icon /caminho/ardia.png
 python3 tools/presentation/prepare_source.py \
   --source /caminho/quickintosh-built-source --destination /tmp/qi-recording/source

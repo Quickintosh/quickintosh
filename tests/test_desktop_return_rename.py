@@ -5,7 +5,7 @@ ROOT=Path(__file__).parents[1]
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class Rename(unittest.TestCase):
  def test_return_and_open_are_separate(self):
-  s=(ROOT/'modules/lickintosh/desktop-files/integrate.py').read_text();a=s.index('                if(event.modifiers===Qt.NoModifier');b=s.index("\n''',1)",a);body=s[a:b].replace("DesktopFiles","files")
+  s=(ROOT/'modules/quickintosh/desktop-files/integrate.py').read_text();a=s.index('                if(event.modifiers===Qt.NoModifier');b=s.index("\n''',1)",a);body=s[a:b].replace("DesktopFiles","files")
   with tempfile.TemporaryDirectory() as tmp:
    output=qml.Interface.run_qml(self,tmp,'''import QtQuick
 import Quickshell

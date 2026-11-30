@@ -173,7 +173,7 @@ local shortcutOverrides = {}
 if shellActions["switcher-next"] then
     hl.config({misc={focus_on_activate=true}})
     local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-    local shortcuts = io.open(config .. "/lickintosh/core/shortcuts.tsv", "r")
+    local shortcuts = io.open(config .. "/quickintosh/core/shortcuts.tsv", "r")
     if shortcuts then
         for line in shortcuts:lines() do
             local label, binding = line:match("^([^%c]+)	([%w_+ :%-]+)$")
@@ -248,8 +248,8 @@ hl.bind(m .. " + E", hl.dsp.exec_cmd("rice-file-manager"), { description = "Rice
 
 -- 4. Active desktop shell (capabilities are reloaded on each explicit switch)
 if shellActions["switcher-next"] then
-    configurableBind(m .. " + P", hl.dsp.global("lickintosh:spotlight"), { description = "Spotlight" })
-    configurableBind("ALT + P", hl.dsp.global("lickintosh:launchpad"), { description = "Launchpad" })
+    configurableBind(m .. " + P", hl.dsp.global("quickintosh:spotlight"), { description = "Spotlight" })
+    configurableBind("ALT + P", hl.dsp.global("quickintosh:launchpad"), { description = "Launchpad" })
 elseif shellActions["launchpad"] then
     shellBind(m .. " + P", "launchpad", { description = "Launchpad" })
     shellBind("ALT + SPACE", "spotlight", { description = "Spotlight" })
@@ -259,7 +259,7 @@ end
 shellBind(m .. " + period", "emoji", { description = "Emoji picker" })
 shellBind(m .. " + SHIFT + Return", "command-runner", { description = "Command runner" })
 if shellActions["screenshot-fullscreen"] then
-    configurableBind(m .. " + V", hl.dsp.global("lickintosh:clipboard"), { description = "Clipboard history" })
+    configurableBind(m .. " + V", hl.dsp.global("quickintosh:clipboard"), { description = "Clipboard history" })
 else
     shellBind(m .. " + V", "clipboard", { locked = true, description = "Clipboard history" })
 end
@@ -295,7 +295,7 @@ end
 
 hl.bind(m .. " + SHIFT + backslash", opacityToggle, { description = "Toggle active window transparency" })
 if shellActions["reload"] then
-    hl.bind(m .. " + SHIFT + F5", hl.dsp.global("lickintosh:reload"), { description = "Reload active shell" })
+    hl.bind(m .. " + SHIFT + F5", hl.dsp.global("quickintosh:reload"), { description = "Reload active shell" })
 else
     hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })
 end
@@ -307,7 +307,7 @@ shellBind(m .. " + ALT + P", "profiles", { description = "Shell profiles" })
 shellBind(m .. " + ALT + U", "notch-active", { description = "Activate notch item" })
 shellBind(m .. " + ALT + N", "notch-info", { description = "Notch information" })
 
--- Lickintosh's switcher consumes ALT release itself. Use the native protocol
+-- Quickintosh's switcher consumes ALT release itself. Use the native protocol
 -- to preserve press/release events (do not wrap these in an exec command).
 if shellActions["switcher-next"] then
     hl.bind("ALT + Tab", hl.dsp.global("quickshell:switcher-next"), { description = "Next application" })
@@ -325,7 +325,7 @@ shellBind(m .. " + SHIFT + E", "desktop-widgets", { description = "Edit desktop 
 
 -- 6. Screenshots & Recording
 if shellActions["switcher-next"] then
-    configurableBind(m .. " + SHIFT + S", hl.dsp.global("lickintosh:screenshot-region"), { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
+    configurableBind(m .. " + SHIFT + S", hl.dsp.global("quickintosh:screenshot-region"), { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
 else
     shellBind(m .. " + SHIFT + S", "screenshot-region", { description = "Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)" })
 end
@@ -496,8 +496,8 @@ if shellActions["switcher-next"] then
     hl.window_rule({name="quickintosh-floating-tray",match={title="^Quickintosh File Tray$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
-    hl.window_rule({name="lickintosh-settings",match={class="^org[.]lickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
-    hl.window_rule({name="lickintosh-quick-look",match={title="^(Lickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
+    hl.window_rule({name="quickintosh-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
+    hl.window_rule({name="quickintosh-quick-look",match={title="^(Quickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
 end
 
 hl.layer_rule({
@@ -889,17 +889,17 @@ hl.layer_rule({
 
 -- Capture/pinned-image overlays manage their own animation and image geometry.
 hl.layer_rule({
-    name = "no-anim-lickintosh-capture",
-    match = { namespace = "^lickintosh:(capture|capture-flash|pinned-capture)$" },
+    name = "no-anim-quickintosh-capture",
+    match = { namespace = "^quickintosh:(capture|capture-flash|pinned-capture)$" },
     no_anim = true,
 })
 
--- Lickintosh keeps its window geometry styling separate from other rices.
+-- Quickintosh keeps its window geometry styling separate from other rices.
 do
     local file = io.open(os.getenv("HOME") .. "/.local/state/nixos-rice/active-shell", "r")
     local shell = file and file:read("*all"):match("^%s*(.-)%s*$") or ""
     if file then file:close() end
-    if shell == "lickintosh" then hl.config({ decoration = { rounding = 20 } }) end
+    if shell == "quickintosh" then hl.config({ decoration = { rounding = 20 } }) end
 end
 
 if shellActions["switcher-next"] then
@@ -925,7 +925,7 @@ end
 hl.layer_rule({name="quickintosh-emoji-picker",match={namespace="^quickintosh-emoji-picker$"},no_anim=true,blur=true,ignore_alpha=0.20})
 
 -- The transparent Quick Look click shield has no visible entrance/exit motion.
-hl.layer_rule({name="lickintosh-quicklook-modal",match={namespace="^lickintosh-quicklook-modal$"},no_anim=true})
+hl.layer_rule({name="quickintosh-quicklook-modal",match={namespace="^quickintosh-quicklook-modal$"},no_anim=true})
 
 -- Native pointer locator and persistent user customization.
 dofile(os.getenv("HOME").."/.config/hypr/cursor-locate.lua")
@@ -941,7 +941,7 @@ hl.window_rule({name="quickintosh-calculator",match={title="^Quickintosh Calcula
 -- declarations and commits them only after config.reloaded, not hyprctl eval.
 if shellActions["switcher-next"] then
     local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
-    local materialPath = state .. "/lickintosh/settings/native-glass-config.lua"
+    local materialPath = state .. "/quickintosh/settings/native-glass-config.lua"
     local materialFile = io.open(materialPath, "r")
     if materialFile then materialFile:close();dofile(materialPath) end
 end

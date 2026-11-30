@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from unittest import mock
 import subprocess
-spec=importlib.util.spec_from_file_location('picker',Path(__file__).resolve().parents[1]/'modules/lickintosh/share-picker/picker.py')
+spec=importlib.util.spec_from_file_location('picker',Path(__file__).resolve().parents[1]/'modules/quickintosh/share-picker/picker.py')
 picker=importlib.util.module_from_spec(spec);spec.loader.exec_module(picker)
 class PickerProtocol(unittest.TestCase):
  def groups(self):return picker.sources({'XDPH_OUTPUT_SHARING_LIST':'6:HDMI-1:-1920:0:1920:1080;','XDPH_WINDOW_SHARING_LIST':'42[HC>]discord[HT>]Call[HE>]0xabc[HA>]','XDPH_WORKSPACE_SHARING_LIST_V3':'9[HN>]2:é[HM>]1:6:HDMI-1[HE>]'})

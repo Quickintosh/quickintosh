@@ -9,7 +9,7 @@
     noctalia-legacy-src = { url = "git+https://github.com/noctalia-dev/noctalia.git?ref=legacy-v4"; inputs.nixpkgs.follows = "nixpkgs-patched"; };
     eqsh-src = { url = "git+https://github.com/eq-desktop/eqsh.git?submodules=1"; flake = false; };
     rosa-src = { url = "git+https://github.com/fedyaqq34356/rosa.git"; flake = false; };
-    lickintosh-src = { url = "path:./upstream/lickintosh"; flake = false; };
+    quickintosh-src = { url = "path:./upstream/quickintosh"; flake = false; };
     caelestia-shell = { url = "git+https://github.com/caelestia-dots/shell.git"; inputs.nixpkgs.follows = "nixpkgs"; };
   };
   outputs = inputs@{ self, nixpkgs, ... }: let
@@ -34,7 +34,7 @@
       darling-naturallanguage = import ./packages/darling-naturallanguage.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       default = demo.config.system.build.quickintosh;
       quickintosh = demo.config.system.build.quickintosh;
-      shell = demo.config.system.build.lickintosh;
+      shell = demo.config.system.build.quickintosh;
       shell-source = demo.config.system.build.quickintoshSource;
       glass-plugin = demo.config.system.build.quickintoshGlass;
       geometry-plugin = demo.config.system.build.quickintoshGeometry;

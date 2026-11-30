@@ -8,7 +8,7 @@ class CreativeWidgets(unittest.TestCase):
  def test_focus_policy_and_slideshow(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);services=root/'services';services.mkdir();types=root/'types';types.mkdir()
-   source=ROOT/'modules/lickintosh/creative-widgets'
+   source=ROOT/'modules/quickintosh/creative-widgets'
    (services/'CreativeMedia.qml').write_text((source/'CreativeMedia.qml').read_text())
    (types/'MediaPlaylist.qml').write_text((source/'MediaPlaylist.qml').read_text().replace('@MEDIA_PYTHON@',os.sys.executable))
    (types/'qmldir').write_text('module qs.types\nMediaPlaylist MediaPlaylist.qml\n')
@@ -49,7 +49,7 @@ Scope{
  def test_unavailable_lyrics_can_be_silent(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);services=root/'services';services.mkdir()
-   source=ROOT/'modules/lickintosh/creative-widgets'
+   source=ROOT/'modules/quickintosh/creative-widgets'
    (root/'LyricsSticker.qml').write_text((source/'LyricsSticker.qml').read_text())
    (root/'CreativeText.qml').write_text("import QtQuick\nItem{property string value:'';property var options;property color ink;property bool isSnapshot;property bool animationEnabled}")
    stubs={'MprisState':"property bool hasPlayer:false;property bool isPlaying:false;property real position:0;property real length:10;property string trackTitle:'Track';property int fastWatchers:0;function watchPosition(on){}",'LyricsState':"property var lines:[];property bool synced:false;property string status:'idle';function watch(on){}",'CreativeMedia':'property bool locked:false','Theme':"property color accent:'blue';property color textPrimary:'white'"}

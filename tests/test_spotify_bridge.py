@@ -1,6 +1,6 @@
 import unittest,tempfile,sys,time,json,threading,urllib.request,urllib.error
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).parents[1]/'modules/lickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).parents[1]/'modules/quickintosh/island-shelf'))
 from spotify_bridge import SpotifyBridge
 from install_spotify_bridge import install
 class SpotifyQueueTests(unittest.TestCase):

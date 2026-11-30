@@ -1,6 +1,6 @@
 import importlib.util,json,unittest
 from pathlib import Path
-s=importlib.util.spec_from_file_location('pw_watch',Path(__file__).resolve().parents[1]/'modules/lickintosh/runtime-efficiency/pipewire_watch.py');pw=importlib.util.module_from_spec(s);s.loader.exec_module(pw)
+s=importlib.util.spec_from_file_location('pw_watch',Path(__file__).resolve().parents[1]/'modules/quickintosh/runtime-efficiency/pipewire_watch.py');pw=importlib.util.module_from_spec(s);s.loader.exec_module(pw)
 class Monitor(unittest.TestCase):
  def test_fragmented_frames_unicode_and_multiple_messages(self):
   frames=pw.Frames();raw=(json.dumps([{'id':1,'name':'á'}],ensure_ascii=False)+json.dumps([{'id':2}])).encode();out=[]

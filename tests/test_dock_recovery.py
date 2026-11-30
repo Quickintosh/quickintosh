@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class Recovery(unittest.TestCase):
  def test_pointer_recovery_and_unobstructed_idle_gate(self):
-  source=(ROOT/'modules/lickintosh/dock/TahoeDockSurface.qml').read_text()
+  source=(ROOT/'modules/quickintosh/dock/TahoeDockSurface.qml').read_text()
   body=re.search(r'onStreamFinished:\{(try\{const p=JSON.parse\(text\),r=windowWatcher.item\?\.dockRect.*?catch\(_\)\{\})\}\}\}',source)[1].replace('GlassTracker.monitorSnapshots','tracker.monitorSnapshots')
   with tempfile.TemporaryDirectory() as directory:
    result=qml.Interface.run_qml(self,directory,'''import QtQuick

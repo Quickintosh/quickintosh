@@ -9,7 +9,7 @@ class MonitorRecovery(unittest.TestCase):
   # Read the actual integration's generated handler strings, without executing
   # the integrator against the user's installed shell.
   import ast
-  tree=ast.parse((ROOT/'modules/lickintosh/live-backdrop/integrate.py').read_text())
+  tree=ast.parse((ROOT/'modules/quickintosh/live-backdrop/integrate.py').read_text())
   texts=[node.value for node in ast.walk(tree) if isinstance(node,ast.Constant) and isinstance(node.value,str)]
   replacement=next(s for s in texts if 'onExited:if(root.monitorQueryAgain)' in s)
   exited=replacement.split('onExited:',1)[1].strip()

@@ -11,8 +11,8 @@ class VideoService(unittest.TestCase):
    subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i','color=blue:size=320x180:rate=30:duration=0.3','-c:v','libx264','-threads','1',str(path)],check=True)
    (services/'qmldir').write_text('module qs.services\nsingleton ShellConfig ShellConfig.qml\nsingleton WallpaperVideo WallpaperVideo.qml\n')
    (services/'ShellConfig.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property QtObject options:QtObject{property QtObject wallpaper:QtObject{property int videoHeight:0;property int videoFps:0}}}')
-   (services/'WallpaperVideo.qml').write_text((ROOT/'modules/lickintosh/live-backdrop/WallpaperVideo.qml').read_text().replace('@PYTHON@',sys.executable))
-   shutil.copyfile(ROOT/'modules/lickintosh/live-backdrop/video-render.py',root/'tools/wallpaper-video-render.py')
+   (services/'WallpaperVideo.qml').write_text((ROOT/'modules/quickintosh/live-backdrop/WallpaperVideo.qml').read_text().replace('@PYTHON@',sys.executable))
+   shutil.copyfile(ROOT/'modules/quickintosh/live-backdrop/video-render.py',root/'tools/wallpaper-video-render.py')
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services

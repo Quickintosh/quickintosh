@@ -33,7 +33,7 @@ Visual direction: [Instagram stickers](https://about.fb.com/news/2024/05/new-sti
 Automated checks:
 
 ```sh
-python3 -m unittest discover -s modules/lickintosh/creative-widgets -p test_media.py
+python3 -m unittest discover -s modules/quickintosh/creative-widgets -p test_media.py
 QUICKINTOSH_TEST_QS=/path/to/qs python3 -m unittest discover -s tests -p test_creative_widgets.py
 ```
 

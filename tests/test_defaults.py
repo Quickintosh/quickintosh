@@ -7,7 +7,7 @@ class Defaults(unittest.TestCase):
    env=dict(os.environ,HOME=directory)
    command=['python3',str(ROOT/'scripts/setup-defaults.py'),str(ROOT/'defaults'),'/example.jpg']
    subprocess.run(command,env=env,check=True)
-   path=Path(directory)/'.config/lickintosh/shell-config.json'
+   path=Path(directory)/'.config/quickintosh/shell-config.json'
    value=json.loads(path.read_text());self.assertEqual(value['wallpaper']['path'],'/example.jpg')
    self.assertEqual(value['capture']['directory'],'~/Desktop')
    path.write_text('{"custom":true}');subprocess.run(command,env=env,check=True)

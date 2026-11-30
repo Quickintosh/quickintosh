@@ -29,7 +29,7 @@ for phase,source in [('baseline',Path(os.environ['QI_MEMORY_BASE'])),('candidate
 }
 '''+shell[pos:];(root/'shell.qml').write_text(shell)
   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent');env.pop('DISPLAY',None)
-  config=Path(env['HOME'])/'.config/lickintosh';config.mkdir(parents=True)
+  config=Path(env['HOME'])/'.config/quickintosh';config.mkdir(parents=True)
   if os.environ.get('QI_MEMORY_CONFIG'):
    (config/'shell-config.json').write_text(Path(os.environ['QI_MEMORY_CONFIG']).read_text())
   else:(config/'shell-config.json').write_text(json.dumps({'wallpaper':{'path':'','videoPath':'','videoEnabled':False}}))

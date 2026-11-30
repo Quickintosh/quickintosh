@@ -8,7 +8,7 @@ class TrayColors(unittest.TestCase):
  def test_monochrome_and_colored_icons(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);(root/'components').mkdir();(root/'services').mkdir()
-   (root/'components/TrayIcon.qml').write_text((ROOT/'modules/lickintosh/tray-colors/TrayIcon.qml').read_text())
+   (root/'components/TrayIcon.qml').write_text((ROOT/'modules/quickintosh/tray-colors/TrayIcon.qml').read_text())
    (root/'components/qmldir').write_text('module qs.components\nTrayIcon TrayIcon.qml\n')
    (root/'services/qmldir').write_text('module qs.services\nsingleton TopBarStyle TopBarStyle.qml\n')
    (root/'services/TopBarStyle.qml').write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{property color ink:"#111111";function colorFor(screen,side){return ink}}')

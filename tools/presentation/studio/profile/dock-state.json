@@ -9,7 +9,7 @@
     },
     {
       "name": "Finder",
-      "cmd": "lickintosh-finder",
+      "cmd": "quickintosh-finder",
       "icon": "system-file-manager",
       "iconPath": "",
       "autostart": false
@@ -88,7 +88,7 @@
       "name": "Discord Canary",
       "cmd": "discord-canary",
       "icon": "discord-canary",
-      "iconPath": "file:///nix/store/9fxcz53010qz6683492l6n3bs1d4w4i1-lickintosh-native-icon-bank/layered-icons/native/dark/discord.png",
+      "iconPath": "file:///nix/store/9fxcz53010qz6683492l6n3bs1d4w4i1-quickintosh-native-icon-bank/layered-icons/native/dark/discord.png",
       "autostart": false
     }
   ],

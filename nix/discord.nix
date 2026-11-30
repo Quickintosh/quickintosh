@@ -3,7 +3,7 @@ let
   companion = pkgs.equicord.overrideAttrs (old: {
     postInstall = (old.postInstall or "") + ''
       test -f $out/desktop/renderer.js
-      cat ${../modules/lickintosh/voice/discord-bridge.js} >> $out/desktop/renderer.js
+      cat ${../modules/quickintosh/voice/discord-bridge.js} >> $out/desktop/renderer.js
     '';
   });
   clients = { stable = pkgs.discord; ptb = pkgs.discord-ptb; canary = pkgs.discord-canary; };
@@ -11,7 +11,7 @@ let
     name = "quickintosh-discord-install";
     runtimeInputs = [ pkgs.python3 pkgs.nodejs ];
     text = ''
-      exec python3 ${../scripts/discord-install.py} ${../modules/lickintosh/voice} "$@"
+      exec python3 ${../scripts/discord-install.py} ${../modules/quickintosh/voice} "$@"
     '';
   };
 in {

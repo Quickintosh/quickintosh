@@ -23,7 +23,7 @@ class Interface(unittest.TestCase):
         return result.stdout+result.stderr
 
     def test_lock_mirror_handles_early_native_notification(self):
-        source=(ROOT/'modules/lickintosh/lock-state-sync.py').read_text()
+        source=(ROOT/'modules/quickintosh/lock-state-sync.py').read_text()
         start=source.index('    function synchronizeLockState() {')
         function=source[start:source.index('    Timer {',start)]
         with tempfile.TemporaryDirectory() as directory:
@@ -50,7 +50,7 @@ Scope {
             self.assertIn('MIRROR_OK',output)
 
     def test_native_scale_and_capture_export_pixel_size(self):
-        capture=(ROOT/'modules/lickintosh/capture/CaptureWindow.qml').read_text()
+        capture=(ROOT/'modules/quickintosh/capture/CaptureWindow.qml').read_text()
         self.assertIn('factor/(win.screen?.devicePixelRatio || 1)',capture)
         for factor in (.75,1,1.5,2):
             with self.subTest(factor=factor),tempfile.TemporaryDirectory() as directory:

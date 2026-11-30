@@ -13,7 +13,7 @@ def method(conn,sender,path,iface,name,params,call):
  else:actions.append(params.unpack()[0]);call.return_value(None)
 bus.register_object('/menu',Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0],method,None,None)
 loop=GLib.MainLoop();thread=threading.Thread(target=loop.run,daemon=True);thread.start()
-p=subprocess.Popen([sys.executable,str(root/'modules/lickintosh/native-app-menu/broker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+p=subprocess.Popen([sys.executable,str(root/'modules/quickintosh/native-app-menu/broker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
 try:
  for _ in range(30):
   try:

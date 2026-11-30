@@ -10,11 +10,11 @@ Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substit
 |---|---|
 | Hyprland, atalhos, fullscreen/maximização, workspaces normais e especiais | `modules/hyprland-lua/`, `modules/hyprland.nix`, `modules/infinite-desktop/` |
 | Patches do compositor e versão compatível | `nix/overlay.nix`, `modules/hyprland-0.57-*.patch`, `flake.lock` |
-| Shell, painéis, Settings e personalização | `upstream/lickintosh/`, integradores em `modules/lickintosh/`, ordem de montagem em `modules/rice.nix` |
-| Liquid Glass e correções das transições | `modules/lickintosh/compositor/hyprglass.nix` e patches referenciados por essa receita |
-| Telemetria, proteção de foco e contorno maximizado | `modules/lickintosh/rendering/geometry/` |
-| Dynamic Island, ícones, menus, widgets e utilitários | `modules/lickintosh/island-shelf/`, `island-dashboard/`, fontes, assets e integradores relacionados |
-| Finder, Enter para renomear, portal e Quick Look | `finder/`, `finder-portal/`, `desktop-files/`, `quicklook/` sob `modules/lickintosh/` |
+| Shell, painéis, Settings e personalização | `upstream/quickintosh/`, integradores em `modules/quickintosh/`, ordem de montagem em `modules/rice.nix` |
+| Liquid Glass e correções das transições | `modules/quickintosh/compositor/hyprglass.nix` e patches referenciados por essa receita |
+| Telemetria, proteção de foco e contorno maximizado | `modules/quickintosh/rendering/geometry/` |
+| Dynamic Island, ícones, menus, widgets e utilitários | `modules/quickintosh/island-shelf/`, `island-dashboard/`, fontes, assets e integradores relacionados |
+| Finder, Enter para renomear, portal e Quick Look | `finder/`, `finder-portal/`, `desktop-files/`, `quicklook/` sob `modules/quickintosh/` |
 | Wallpaper animado, extração de quadro e cores | `live-backdrop/`, `wallpaper-theme/`, `display-wallpaper/` |
 | Perfil visual opcional da revisão | `profiles/current-desktop/profile.json` |
 | Instalação NixOS / Arch | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
@@ -30,7 +30,7 @@ Antes de reinstalar, preserve seu próprio `hardware-configuration.nix`, a flake
 
 Arquivos que exigem um backup **local separado**, quando quiser restaurá-los:
 
-- `~/.config/lickintosh/`: configurações pessoais, widgets com conteúdo, notas, alarmes e histórico da ilha.
+- `~/.config/quickintosh/`: configurações pessoais, widgets com conteúdo, notas, alarmes e histórico da ilha.
 - `~/.local/state/quickintosh/island-shelf/`: referências da bandeja, preferências e dados dos utilitários. Os arquivos originais referenciados pela bandeja precisam ser salvos separadamente.
 - `~/.config/kitty/` e personalizações adicionais de outros aplicativos.
 - Wallpapers, vídeos, fotos, avatares, arquivos do usuário e scripts próprios que não fazem parte do projeto.

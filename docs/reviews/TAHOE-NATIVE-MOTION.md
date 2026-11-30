@@ -1,4 +1,4 @@
-# Native Tahoe motion reference — measured, not inferred from MacShell
+# Native Tahoe motion reference — measured, not inferred from Quickintosh
 
 Source: https://www.youtube.com/watch?v=yPn777Z16Q0 , excerpt 80–100 s.
 The downloaded stream is 24 fps. Clip timestamps below are relative to 80 s.

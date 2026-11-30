@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch, Mock
 
-SOURCE = Path(__file__).resolve().parents[1] / 'modules/lickintosh/mac-apps/manager.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'modules/quickintosh/mac-apps/manager.py'
 spec = importlib.util.spec_from_file_location('mac_apps', SOURCE)
 manager = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(manager)

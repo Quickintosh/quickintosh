@@ -18,8 +18,8 @@ class PanelResponsiveness(unittest.TestCase):
   with tempfile.TemporaryDirectory(prefix='quickintosh-panels-') as directory:
    root=Path(directory);app=root/'app';app.mkdir();home=root/'home';(home/'Desktop').mkdir(parents=True);(home/'.config').mkdir()
    (home/'.config/user-dirs.dirs').write_text('XDG_DESKTOP_DIR="'+str(home/'Desktop')+'"\n')
-   (home/'.config/lickintosh').mkdir(parents=True)
-   (home/'.config/lickintosh/shell-config.json').write_text('{"glass":{"captureWindows":false}}')
+   (home/'.config/quickintosh').mkdir(parents=True)
+   (home/'.config/quickintosh/shell-config.json').write_text('{"glass":{"captureWindows":false}}')
    src=Path(SOURCE)
    for entry in src.iterdir():
     if entry.name!='shell.qml':(app/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())

@@ -31,7 +31,7 @@ um processo filho a menos por consulta. A saída foi equivalente, inclusive em
 erro e binário ausente, e o visual ficou idêntico. Porém os ensaios de abertura
 não comprovaram ausência de regressão com confiança suficiente. Essa mudança
 **não foi aplicada** e **não é chamada por `modules/rice.nix`**. A experiência e
-seus testes estão em `modules/lickintosh/background-efficiency/`, explicitamente
+seus testes estão em `modules/quickintosh/background-efficiency/`, explicitamente
 marcada como rejeitada para impedir ativação acidental.
 
 Também permanecem sem mudança: unificação de players, consolidação de rede,

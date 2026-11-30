@@ -1,6 +1,6 @@
 from pathlib import Path
 import importlib.util,json,unittest,tempfile,types
-spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'modules/lickintosh/compositor/native_glass.py')
+spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'modules/quickintosh/compositor/native_glass.py')
 glass=importlib.util.module_from_spec(spec);spec.loader.exec_module(glass)
 class Api:
  @staticmethod

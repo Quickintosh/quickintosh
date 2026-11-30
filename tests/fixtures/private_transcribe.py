@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory(prefix='qi-private-pulse-') as directory:
    if pulse.poll() is not None:raise RuntimeError((root/'pulse.log').read_text())
    time.sleep(.05)
   env.update(PULSE_SOURCE='qi_private.monitor',QUICKINTOSH_WHISPER_MODEL='/nix/store/6l0yf883n3nmy8lsdayp1a32625pkrdf-ggml-base.bin',PATH='/nix/store/xvwi61mvrlj81l5sib5306cwn95riv05-whisper-cpp-1.9.2/bin:'+os.environ['PATH'])
-  job=subprocess.Popen([sys.executable,str(Path(__file__).resolve().parents[2]/'modules/lickintosh/island-shelf/transcribe_backend.py')],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+  job=subprocess.Popen([sys.executable,str(Path(__file__).resolve().parents[2]/'modules/quickintosh/island-shelf/transcribe_backend.py')],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
   print('PRIVATE_SERVER_READY',flush=True)
   job.stdin.write(json.dumps(dict(action='record',language='en'))+'\n');job.stdin.flush()
   first=json.loads(job.stdout.readline());assert first==dict(type='phase',value='recording'),first

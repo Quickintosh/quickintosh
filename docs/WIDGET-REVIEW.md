@@ -32,6 +32,6 @@ Both policies start enabled and can be disabled independently in each widget. Lo
 
 ## Fonts
 
-The original SF choices remain. Ten additional **SIL Open Font License** families are bundled only with this shell: DM Sans, Sora, DM Serif Display, Space Mono, Marck Script, Anton, Oswald, Bungee, Baloo 2 and Poiret One. They offer modern, editorial, handwriting, mono, condensed, display, bubble and deco directions. They are not renamed or represented as Instagram's proprietary fonts. Each font's license, upstream commit, URL and SHA-256 are in `modules/lickintosh/widget-review/fonts/`.
+The original SF choices remain. Ten additional **SIL Open Font License** families are bundled only with this shell: DM Sans, Sora, DM Serif Display, Space Mono, Marck Script, Anton, Oswald, Bungee, Baloo 2 and Poiret One. They offer modern, editorial, handwriting, mono, condensed, display, bubble and deco directions. They are not renamed or represented as Instagram's proprietary fonts. Each font's license, upstream commit, URL and SHA-256 are in `modules/quickintosh/widget-review/fonts/`.
 
 Font selection is available in text/lyrics typography, music title styling and clock styles. Other text-bearing widgets have a font picker in Appearance. A custom installed family can also be entered. Defaults and existing font choices are preserved.

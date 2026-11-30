@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import unittest
 
-SOURCE = Path(__file__).resolve().parents[1] / 'modules/lickintosh/settings-polish/integrate.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'modules/quickintosh/settings-polish/integrate.py'
 namespace = {'re': re}
 function = next(node for node in ast.parse(SOURCE.read_text()).body if isinstance(node, ast.FunctionDef) and node.name == 'text_blocks')
 exec(compile(ast.Module(body=[function], type_ignores=[]), str(SOURCE), 'exec'), namespace)

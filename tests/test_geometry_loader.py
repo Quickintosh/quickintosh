@@ -20,7 +20,7 @@ elif args[:2]==['plugin','load']:print('ok')
 else:sys.exit(2)
 ''');binary.chmod(0o700)
    env=dict(os.environ,PATH=folder+':'+os.environ['PATH'],XDG_RUNTIME_DIR=folder,HYPRLAND_INSTANCE_SIGNATURE='private-test',QI_TEST_EVENTS=str(events))
-   result=subprocess.run(['python3',str(ROOT/'modules/lickintosh/rendering/ensure-geometry.py'),new],env=env,capture_output=True,text=True,check=True)
+   result=subprocess.run(['python3',str(ROOT/'modules/quickintosh/rendering/ensure-geometry.py'),new],env=env,capture_output=True,text=True,check=True)
    self.assertEqual(result.stderr,'')
    self.assertEqual(record.read_text(),new)
    calls=[json.loads(line) for line in events.read_text().splitlines()]

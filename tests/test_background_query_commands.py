@@ -1,6 +1,6 @@
 import importlib.util,json,os,re,subprocess,tempfile,unittest
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('queries',Path(__file__).parents[1]/'modules/lickintosh/background-efficiency/integrate.py');queries=importlib.util.module_from_spec(spec);spec.loader.exec_module(queries)
+spec=importlib.util.spec_from_file_location('queries',Path(__file__).parents[1]/'modules/quickintosh/background-efficiency/integrate.py');queries=importlib.util.module_from_spec(spec);spec.loader.exec_module(queries)
 
 class QueryCommands(unittest.TestCase):
  def setUp(self):
@@ -30,7 +30,7 @@ class QueryCommands(unittest.TestCase):
    a=self.run_query(old,'',missing=True);b=self.run_query(new,'',missing=True)
    self.assertEqual(self.normalized(old,a.stdout),self.normalized(old,b.stdout));self.assertEqual(b.stderr,'')
  def test_integrator_changes_only_the_six_command_literals(self):
-  base=Path('/home/pg/.local/state/quickintosh/active-review/qi-lickintosh-source-review/ui/topbar/statusarea/controlcenter/ControlCenter.qml')
+  base=Path('/home/pg/.local/state/quickintosh/active-review/qi-quickintosh-source-review/ui/topbar/statusarea/controlcenter/ControlCenter.qml')
   if not base.exists():self.skipTest('Assembled ControlCenter source not present')
   target=self.root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';target.parent.mkdir(parents=True);target.write_text(base.read_text());original=target.read_text();queries.apply(self.root);updated=target.read_text()
   for old,new in queries.QUERIES.items():updated=updated.replace('command: ["sh", "-c", "'+new+'"]','command: ["sh", "-c", "'+old+'"]',1)

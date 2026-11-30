@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const code=fs.readFileSync('modules/lickintosh/island-shelf/NotificationContent.js','utf8').replace('.pragma library','');
+const code=fs.readFileSync('modules/quickintosh/island-shelf/NotificationContent.js','utf8').replace('.pragma library','');
 const context={};vm.createContext(context);vm.runInContext(code,context);
 const plain=context.plain,normalize=context.normalize;
 assert.equal(plain(' \n <b>Hello</b><br>there &amp; you&#33; \n'),'Hello\nthere & you!');

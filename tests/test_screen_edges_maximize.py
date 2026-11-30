@@ -5,7 +5,7 @@ import test_qml_interface as qml
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class ScreenEdges(unittest.TestCase):
  def test_fullscreen_vs_maximize(self):
-  s=(Path(__file__).parents[1]/'modules/lickintosh/corners/ScreenEdges.qml').read_text()
+  s=(Path(__file__).parents[1]/'modules/quickintosh/corners/ScreenEdges.qml').read_text()
   fn=s[s.index(' function fullscreen('):s.index(' component Cutout:')].replace('Hyprland.monitorFor(screen)','root.monitor').replace('GlassTracker.clientsSnapshot','root.clients')
   with tempfile.TemporaryDirectory() as tmp:
    output=qml.Interface.run_qml(self,tmp,'''import QtQuick

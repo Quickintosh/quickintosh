@@ -1,6 +1,6 @@
 from pathlib import Path
 import importlib.util,os,socket,tempfile,unittest
-spec=importlib.util.spec_from_file_location('benchmark',Path(__file__).resolve().parents[1]/'modules/lickintosh/live-backdrop/benchmark.py')
+spec=importlib.util.spec_from_file_location('benchmark',Path(__file__).resolve().parents[1]/'modules/quickintosh/live-backdrop/benchmark.py')
 bench=importlib.util.module_from_spec(spec);spec.loader.exec_module(bench)
 class BenchmarkSafety(unittest.TestCase):
  def test_host_output_is_rejected(self):

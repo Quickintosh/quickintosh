@@ -41,7 +41,7 @@ p,s=detach('settings.qml');s=s.replace("  target:'settingsWindow'",'''  target:'
 for rel in ['ui','ui/dock']:
  p=root/rel;src=p.resolve();p.unlink();p.mkdir()
  for child in src.iterdir():(p/child.name).symlink_to(child.resolve(),target_is_directory=child.is_dir())
-p,s=detach('ui/dock/Dock.qml');p.write_text(s.replace('"$HOME/.config/lickintosh/dock"','Quickshell.env("HOME")+"/.config/lickintosh/dock"'))
+p,s=detach('ui/dock/Dock.qml');p.write_text(s.replace('"$HOME/.config/quickintosh/dock"','Quickshell.env("HOME")+"/.config/quickintosh/dock"'))
 print('Prepared capture-only source:',root)
 
 # Independent real wallpaper component: UI work cannot block its decoder.

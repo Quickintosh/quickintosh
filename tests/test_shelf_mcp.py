@@ -1,6 +1,6 @@
 import base64,json,sys,tempfile,unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/lickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
 from mcp_server import Server
 class McpTests(unittest.TestCase):
  def test_defaults_read_only(self):

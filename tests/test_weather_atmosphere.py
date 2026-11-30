@@ -8,7 +8,7 @@ class WeatherAtmosphere(unittest.TestCase):
  def test_saved_weather_settings_do_not_restart_removed_effects(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory)
-   (root/'WeatherAtmosphere.qml').write_text((ROOT/'modules/lickintosh/personalization/WeatherAtmosphere.qml').read_text())
+   (root/'WeatherAtmosphere.qml').write_text((ROOT/'modules/quickintosh/personalization/WeatherAtmosphere.qml').read_text())
    result=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 Scope {

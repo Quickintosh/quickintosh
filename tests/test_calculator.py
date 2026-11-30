@@ -1,6 +1,6 @@
 import importlib.util,tempfile,unittest,time
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('calculator',Path(__file__).resolve().parents[1]/'modules/lickintosh/calculator/engine.py');calc=importlib.util.module_from_spec(spec);spec.loader.exec_module(calc)
+spec=importlib.util.spec_from_file_location('calculator',Path(__file__).resolve().parents[1]/'modules/quickintosh/calculator/engine.py');calc=importlib.util.module_from_spec(spec);spec.loader.exec_module(calc)
 class Calculator(unittest.TestCase):
  def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.e=calc.Engine(self.tmp.name)
  def tearDown(self):self.tmp.cleanup()

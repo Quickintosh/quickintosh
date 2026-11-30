@@ -10,7 +10,7 @@ class Install(unittest.TestCase):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
   self.base=Path(self.temp.name);self.home=self.base/'home';self.home.mkdir();self.bundle=self.base/'bundle'
   for name in ['runtime/bin','runtime/share/applications','hypr','scripts','config']:(self.bundle/name).mkdir(parents=True)
-  for name in ['lickintosh','Hyprland']:(self.bundle/'runtime/bin'/name).write_text('#!/bin/sh\n')
+  for name in ['quickintosh','Hyprland']:(self.bundle/'runtime/bin'/name).write_text('#!/bin/sh\n')
   (self.bundle/'hypr/hyprland.lua').write_text('local rice="/run/current-system/sw/bin/rice-shell"\nlocal f=dofile(os.getenv("HOME") .. "/.config/hypr/remember-floating.lua")\nlocal s="/home/demo/scripts/test.sh"\nlocal state="/home/demo/.local/state/nixos-rice/active-shell"\n')
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
@@ -56,7 +56,7 @@ class Install(unittest.TestCase):
  def test_gui_cannot_start_inside_another_session(self):
   a=mod.Activation(self.home);a.activate(self.bundle)
   with patch.object(launcher,'STATE',a.state),patch.dict(os.environ,{'QUICKINTOSH_SESSION':'','XDG_CURRENT_DESKTOP':'OtherDesktop'}):
-   with self.assertRaises(RuntimeError):launcher.main(['lickintosh'])
+   with self.assertRaises(RuntimeError):launcher.main(['quickintosh'])
    with self.assertRaises(RuntimeError):launcher.main(['rice-shell','switch','quickintosh'])
  def test_graphics_missing_fails_explicitly(self):
   with self.assertRaises(RuntimeError):launcher.graphics_command(['test'],{'graphics':str(self.bundle)})

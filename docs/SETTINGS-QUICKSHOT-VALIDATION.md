@@ -1,7 +1,7 @@
 # Settings organization and Quickshot validation (2026-11-25)
 
 Settings navigation and compact card proportions follow the organization reviewed
-in vladbiber/macshell at 48f73c94f7e54c2dce3206d3186875f52f139272. Existing
+in the MIT-licensed reference shell at 48f73c94f7e54c2dce3206d3186875f52f139272. Existing
 Quickintosh backends and pages remain in place. The account tile stays above the
 scrolling category list; Widgets has its own real preferences/gallery page.
 All 48 routes were opened in an isolated compositor without a Loader error.

@@ -43,7 +43,7 @@ unreviewed states or missing functions remain.
 
 ## Image assets
 
-The PNGs in `modules/lickintosh/island-shelf/icons/ai/` are generated with the
+The PNGs in `modules/quickintosh/island-shelf/icons/ai/` are generated with the
 built-in image generation tool, with transparent backgrounds. Existing PNGs
 are copied intact; no procedural SVG/Canvas drawings substitute for these new
 icons. Sources/prompts are recorded in `icons/ai/provenance.json` before delivery.
