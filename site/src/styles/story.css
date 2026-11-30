@@ -29,3 +29,10 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
  .story-frame .film>img,.story-frame .film>video{max-height:260px}
  .activity-stage .film>video{max-height:180px}
 }
+
+/* Keep the lock-screen preview consistent with the rounded media cards. */
+.lock-photo .film{overflow:hidden;border-radius:var(--radius)}
+.lock-photo .film>img{border-radius:var(--radius);clip-path:inset(0 round var(--radius))}
+/* The lock-screen artwork is a full-bleed feature; clip both the media frame and the bitmap. */
+.lock-photo .film{border-radius:28px!important;overflow:hidden;clip-path:inset(0 round 28px)}
+.lock-photo .film>img{border-radius:28px!important;clip-path:inset(0 round 28px)!important}
