@@ -22,6 +22,8 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
 .deck-stage .film>img,.deck-stage .film>video{max-height:530px}
 .story-frame .film>img,.story-frame .film>video{max-height:400px}
 .activity-stage .film>video{max-height:290px}
+.theme-compare>img,.theme-overlay img{border-radius:var(--radius);clip-path:inset(0 round var(--radius))}
+.library-entry img{clip-path:inset(0 round 11px)}
 @media(max-width:700px){
  .deck-stage .film>img,.deck-stage .film>video{max-height:330px}
  .story-frame .film>img,.story-frame .film>video{max-height:260px}
