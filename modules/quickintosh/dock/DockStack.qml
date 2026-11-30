@@ -245,7 +245,7 @@ Scope {
    onStatusChanged:if(status===Image.Error && !failed)failed=true
    width:entry.square ? 60:entry.fan ? 54:30;height:width
    x:entry.square ? (parent.width-width)/2 : entry.fan ? parent.width-width:8;y:entry.square ? 3:(parent.height-height)/2
-   source:failed ? Qt.resolvedUrl(entry.item.directory ? 'fallback-folder.png':'fallback-file.png'):entry.source;autoTransform:true;sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true
+   source:failed || !entry.source ? Qt.resolvedUrl(entry.item.directory ? 'fallback-folder.png':'fallback-file.png'):entry.source;autoTransform:true;sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true
    rotation:entry.fan ? -entry.itemIndex*2.2:0
   }
   Text{

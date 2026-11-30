@@ -17,7 +17,7 @@ edit('settingsapp/SettingsRow.qml',lambda s:s.replace('anchors.leftMargin:10;anc
 edit('settingsapp/SettingsCard.qml',lambda s:s.replace('text:root.title;', 'text:I18n.tr(root.title);').replace('text:root.footer;', 'text:I18n.tr(root.footer);'))
 edit('ui/settings/pages/AppearanceControls.qml',lambda s:s.replace('implicitHeight:body.implicitHeight+28','implicitHeight:body.implicitHeight+32').replace('margins:14}spacing:12','margins:16}spacing:12').replace('text:tile.caption;', 'text:I18n.tr(tile.caption);'))
 edit('components/TahoeButton.qml',lambda s:s.replace('text:control.text;', 'text:I18n.tr(control.text);'))
-edit('components/TahoeCombo.qml',lambda s:s.replace('text:control.displayText;', 'text:I18n.tr(control.displayText);').replace('text:control.textAt(index)', 'text:I18n.tr(control.textAt(index))'))
+edit('components/TahoeCombo.qml',lambda s:s.replace('text:control.displayText;', 'text:I18n.tr(control.displayText);').replace('text:control.textAt(sourceIndex)', 'text:I18n.tr(control.textAt(sourceIndex))'))
 
 # Native action footers do not need duplicate section labels or decorative icons.
 p=root/'components/HotCornersSettings.qml'
@@ -165,3 +165,10 @@ p=root/'settingsapp/catalog.json';items=json.loads(p.read_text())
 for item in items:
  if item['id']=='about':item.pop('parent',None);item['group']=7
 write(p,json.dumps(items,ensure_ascii=False,indent=2))
+
+# The count and excluded application list are separate settings groups.
+p=root/'ui/settings/pages/DockPage.qml';s=p.read_text()
+pattern=r'(ContentSection\{title:I18n.tr\("Recent Applications"\)\s*)(ConfigSlider \{[^\n]*recentAppCount[^\n]*\})\s*Text \{[^\n]*Apps excluded from Recents[^\n]*\}'
+s,count=re.subn(pattern,lambda m:m[1]+m[2]+'\n    }\n    ContentSection{title:I18n.tr("Apps excluded from Recents")\n',s)
+assert count==1,('recent apps groups',count)
+write(p,s)

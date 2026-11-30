@@ -37,3 +37,17 @@ needle="CFVI{anchors.centerIn:parent;icon:'notch/battery.svg';size:42;color:'#32
 assert needle in s
 s=s.replace(needle,"Image{objectName:'battery-status-icon';anchors.centerIn:parent;width:42;height:42;source:Quickshell.shellDir+'/assets/icons/settings-png/battery-status.png';sourceSize:Qt.size(256,256);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
 write(p,s)
+
+# Use high-resolution PNGs for the small menu-bar controls too.
+p=root/'ui/topbar/statusarea/StatusArea.qml';s=p.read_text()
+for original,png in [('control-center.svg','controlcenter-menubar.png'),('ai.svg','assistant-menubar.png'),('search.svg','search-menubar.png')]:
+ pattern=r'VectorImage \{(?:(?!\n            \}).)*?/assets/icons/'+re.escape(original)+r'(?:(?!\n            \}).)*?\n            \}'
+ def raster(match):
+  value=match[0].replace('VectorImage {','Image {',1).replace('/assets/icons/'+original,'/assets/icons/settings-png/'+png)
+  value=value.replace('preferredRendererType: VectorImage.CurveRenderer','sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth:true; mipmap:true')
+  if original=='control-center.svg':value=value.replace('width: 14','width: 16').replace('height: 14','height: 16')
+  value=value.replace('layer.enabled: true','layer.enabled: true;layer.smooth:true;layer.textureSize:Qt.size(64,64)')
+  return value
+ s,count=re.subn(pattern,raster,s,flags=re.S)
+ assert count==1,(original,count)
+write(p,s)

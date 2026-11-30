@@ -1,0 +1,25 @@
+import QtQuick
+import QtTest
+Item {
+ width:500;height:500
+ TahoeCombo{id:c;x:150;y:100;width:180;model:['75%','90%','100%','110%','125%','150%','175%','200%'];currentIndex:2}
+ SignalSpy{id:activated;target:c;signalName:'activated'}
+ TestCase{name:'NumericCombo';when:windowShown
+ function init(){c.popup.close();c.model=['75%','90%','100%','110%','125%','150%','175%','200%'];c.currentIndex=2;activated.clear()}
+ function test_order(){compare(JSON.stringify(c.popupOrder),'[7,6,5,4,3,2,1,0]')}
+ function test_click_keeps_original_index(){
+  c.popup.open();wait(25)
+  const row=findChild(c.popup.contentItem,'choice-0');verify(row!==null)
+  mouseClick(row,row.width/2,row.height/2)
+  compare(c.currentIndex,0);compare(c.currentText,'75%');compare(activated.signalArguments[0][0],0)
+ }
+ function test_keyboard_descends_from_top(){c.forceActiveFocus();keyClick(Qt.Key_Down);compare(c.currentText,'90%');keyClick(Qt.Key_Up);compare(c.currentText,'100%')}
+ function test_popup_keyboard_keeps_value(){c.forceActiveFocus();c.popup.open();wait(20);keyClick(Qt.Key_Down);keyClick(Qt.Key_Return);compare(c.currentText,'90%')}
+ function test_value_roles(){c.textRole='label';c.valueRole='value';c.model=[{label:'75%',value:.75},{label:'100%',value:1}];compare(JSON.stringify(c.popupOrder),'[1,0]');c.choosePosition(1);compare(c.currentValue,.75);c.textRole='';c.valueRole=''}
+ function test_mixed_and_resolution(){
+  c.model=['Auto','60 Hz','144 Hz','200 Hz'];compare(JSON.stringify(c.popupOrder),'[0,3,2,1]')
+  c.model=['1280x720','1920x1080','3840x2160'];compare(JSON.stringify(c.popupOrder),'[2,1,0]')
+  c.model=['Bottom','Top','Left','Right'];compare(JSON.stringify(c.popupOrder),'[0,1,2,3]')
+ }
+ }
+}

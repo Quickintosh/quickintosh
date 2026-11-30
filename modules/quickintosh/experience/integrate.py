@@ -237,3 +237,5 @@ edit(desktop, '''                    DragHandler {
                         target: null''')
 # Other widget zones share the same configuration dialog.
 edit('shell.qml', '    id: appRoot', '    id: appRoot\n    WidgetSettings{}') if 'import qs.ui.widgets' in (root/'shell.qml').read_text() else None
+
+(root/"components/NumericChoiceOrder.js").write_text((here/"NumericChoiceOrder.js").read_text())
