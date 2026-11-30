@@ -236,6 +236,8 @@ Scope {
   implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification) : screen.width
   exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
   color:'transparent'
+  // Only the plate is glass. Icons and labels retain their original alpha.
+  BackgroundEffect.blurRegion:Region{item:plate}
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
   readonly property bool shown:DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}

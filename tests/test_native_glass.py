@@ -16,6 +16,12 @@ class GlassTests(unittest.TestCase):
   cmd=glass.commands(Api,{'native-glass:menus:blur_strength':.7})
   for ns in ['quickshell:dock','quickintosh-island-dashboard','quickintosh-quickshot-controls','quickintosh-sharing-panel','quickshell:applemenu']:self.assertIn(json.dumps(ns),cmd)
   self.assertNotIn('quickshell:desktop',cmd)
+ def test_dock_preserves_plate_region_when_customizing_or_restoring(self):
+  for values,previous in [({'native-glass:menus:blur_strength':.7},()),({'native-glass:dock:blur_strength':.8},()),({},['dock'])]:
+   command=glass.commands(Api,values,previous)
+   dock=next(part for part in command.split(';') if 'hl.plugin.hyprglass.layer("quickshell:dock"' in part)
+   self.assertIn('"mask_mode"]="region"',dock)
+   self.assertNotIn('"mask_mode"]="contour"',dock)
  def test_island_fade_keeps_transparent_native_material(self):
   cmd=glass.commands(Api,{'native-glass:menus:blur_strength':.7})
   self.assertIn('"quickintosh-island"',cmd)
