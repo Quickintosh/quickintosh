@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://quickintosh.github.io',
-  base: '/quickintosh',
+  base: '/',
   output: 'static',
   build: { format: 'file' },
   trailingSlash: 'never',
