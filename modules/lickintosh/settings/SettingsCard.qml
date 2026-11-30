@@ -15,7 +15,7 @@ ColumnLayout{
   Layout.fillWidth:true;implicitHeight:column.implicitHeight+(root.compactPreview ? 0:24);radius:12
   color:Theme.isLight ? '#f3f3f6':'#252529';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#15000000':'#20ffffff'
   Repeater{
-   model:root.separators().slice(0,-1)
+   model:root.separators().slice(0,-1).filter(item=>!item.suppressSeparatorAfter)
    delegate:Rectangle{
     required property var modelData
     x:16;y:column.y+modelData.y+modelData.height+5;width:parent.width-32;height:1

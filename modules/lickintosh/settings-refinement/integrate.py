@@ -100,3 +100,37 @@ s=s.replace('SettingsRow{label:I18n.tr("Customize shelf");', 'SettingsRow{object
 assert 'TahoeButton{text:I18n.tr("Weather Settings…")' not in s
 assert 'iconIndex:1;label:I18n.tr("Customize shelf")' not in s
 write(p,s)
+
+# Requested final visual contract: no lock glyph or dimming, grouped indexing rows,
+# and the same pill reset treatment used by the island's ShelfButton.
+p=root/'ui/settings/pages/LockScreenPage.qml';s=p.read_text().replace('iconIndex:2;', 'iconIndex:-1;');write(p,s)
+p=root/'ui/settings/pages/SpotlightPage.qml';s=p.read_text()
+for marker in ['Réindexation incrémentale','Réindexation complète']:
+ index=s.index(marker)
+ start=s.rfind('RowLayout {',0,index)
+ if start>=0:s=s[:start]+s[start:].replace('RowLayout {','RowLayout {\n property bool suppressSeparatorAfter:true',1)
+write(p,s)
+for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml','settingsapp/CompositorPage.qml']:
+ p=root/relative
+ if not p.exists():continue
+ s=p.read_text()
+ if 'import qs.island_shelf' not in s:
+  # ShelfButton is registered by the existing island-shelf module.
+  s='import "'+('../' if relative.startswith('settingsapp/') else '../../../')+'island-shelf"\n'+s
+ # Keep behavior and availability, replacing only neutral reset button styling.
+ cursor=0
+ while True:
+  start=s.find('TahoeButton{',cursor)
+  if start<0:break
+  depth=1;end=start+len('TahoeButton{')
+  while end<len(s) and depth:
+   if s[end]=='{':depth+=1
+   elif s[end]=='}':depth-=1
+   end+=1
+  block=s[start:end]
+  if any(key in block for key in ['resetBlurParams','resetGlassElement','restore-compositor-defaults']):
+   block=re.sub(r'background:Rectangle\{[^{}]*\}', '',block)
+   block=block.replace('TahoeButton{','ShelfButton{',1).replace('highlighted:false;','')
+   s=s[:start]+block+s[end:];cursor=start+len(block)
+  else:cursor=end
+ write(p,s)

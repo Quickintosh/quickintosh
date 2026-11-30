@@ -17,7 +17,7 @@ Item {
   id:editor;objectName:'hot-corners-dialog'
   parent:Overlay.overlay;anchors.centerIn:parent
   width:Math.min(700,parent.width-48);height:Math.min(650,parent.height-48)
-  modal:true;focus:true;padding:20
+  modal:true;dim:false;focus:true;padding:20
   background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#1c1c1e';border.width:1;border.color:Theme.cardRim}
   header:Item {
    implicitHeight:58
