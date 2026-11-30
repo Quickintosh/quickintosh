@@ -17,3 +17,10 @@ s=s.replace('    property bool expanded: false','    property bool expanded: fal
 s=s.replace('root.allItems.length > root.maxVisibleItems','root.allItems.length>0 && (root.revealOnArrowOnly || root.allItems.length>root.maxVisibleItems)')
 s=s.replace('        id: chevronBtn','        id: chevronBtn\n        objectName:"system-tray-chevron"')
 p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+
+# Change direction immediately; rotating through intermediate angles is distracting.
+p=root/'ui/topbar/statusarea/systemtray/SystemTray.qml';s=p.read_text()
+old='            Behavior on rotation {\n                NumberAnimation { duration: 150 }\n            }'
+assert s.count(old)==1
+s=s.replace(old,'',1).replace('            rotation: root.expanded ? 180 : 0','            objectName:"system-tray-direction"\n            rotation: root.expanded ? 180 : 0',1)
+p.write_text(s)

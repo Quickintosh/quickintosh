@@ -82,7 +82,7 @@ window.nautilus-window .content-pane headerbar:backdrop {
   box-shadow: none;
   border: none;
 }
-window.nautilus-window .content-pane headerbar button,
+window.nautilus-window .content-pane headerbar button:not(.close):not(.minimize):not(.maximize),
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation,
 window.nautilus-window .content-pane headerbar .linked,
 window.nautilus-window .content-pane headerbar .mc-toggle-group,
