@@ -5,12 +5,18 @@ import "NumericChoiceOrder.js" as NumericChoices
 ComboBox{
  id:control
  readonly property var popupOrder:{const source=model;const labels=[];for(let i=0;i<count;i++)labels.push(textAt(i));return NumericChoices.order(labels)}
- function choosePosition(position){if(position<0 || position>=popupOrder.length)return;currentIndex=popupOrder[position];activated(currentIndex);popup.close()}
+ // Temporarily override selection, then restore a caller's binding. With
+ // RestoreBinding an unbound control retains its new value rather than reverting.
+ property int requestedIndex:-1
+ property bool selecting:false
+ Binding{target:control;property:"currentIndex";value:control.requestedIndex;when:control.selecting;restoreMode:Binding.RestoreBinding}
+ function activateModelIndex(index){requestedIndex=index;selecting=true;try{activated(index)}finally{selecting=false}}
+ function choosePosition(position){if(position<0 || position>=popupOrder.length)return;activateModelIndex(popupOrder[position]);popup.close()}
  function navigate(event){
   if(event.key===Qt.Key_Up || event.key===Qt.Key_Down){
    const index=popup.visible ? optionList.currentIndex:popupOrder.indexOf(currentIndex)
    const next=Math.max(0,Math.min(count-1,index+(event.key===Qt.Key_Up ? -1:1)))
-   if(popup.visible){optionList.currentIndex=next;optionList.positionViewAtIndex(next,ListView.Contain)}else if(next>=0 && next<count){currentIndex=popupOrder[next];activated(currentIndex)}
+   if(popup.visible){optionList.currentIndex=next;optionList.positionViewAtIndex(next,ListView.Contain)}else if(next>=0 && next<count){activateModelIndex(popupOrder[next])}
    event.accepted=true
   }else if(popup.visible && (event.key===Qt.Key_Return || event.key===Qt.Key_Enter)){choosePosition(optionList.currentIndex);event.accepted=true}
  }
