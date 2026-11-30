@@ -26,11 +26,11 @@ Item {
   else{ShellConfig.options.wallpaper.videoPath='';ShellConfig.options.wallpaper.path=item.path}
  }
  ColumnLayout{
-  anchors.fill:parent;anchors.margins:24;spacing:16
+  anchors.fill:parent;anchors.margins:16;spacing:18
   RowLayout{
    Layout.fillWidth:true
    Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}
-   Button{text:'Refresh';onClicked:WallpaperLibrary.refresh()}
+   TahoeButton{text:'Refresh';onClicked:WallpaperLibrary.refresh()}
   }
   RowLayout{
    Layout.fillWidth:true;spacing:12
@@ -40,24 +40,25 @@ Item {
      required property var modelData
      Layout.fillWidth:true;Layout.preferredWidth:1;spacing:6
      Rectangle{
-      Layout.fillWidth:true;Layout.preferredHeight:66;radius:10;clip:true;color:Theme.isLight ? '#e0e0e5':'#24252c'
-      Image{anchors.fill:parent;source:root.pathOf(modelData.key) ? QuickLookState.urlFor(root.pathOf(modelData.key)):'';sourceSize:Qt.size(240,132);fillMode:Image.PreserveAspectCrop;asynchronous:true}
+      Layout.fillWidth:true;Layout.preferredHeight:Math.max(90,Math.min(130,width*.44));radius:12;clip:true;color:Theme.isLight ? '#e0e0e5':'#24252c'
+      Image{anchors.fill:parent;source:root.pathOf(modelData.key) ? QuickLookState.urlFor(root.pathOf(modelData.key)):'';sourceSize:Qt.size(560,260);fillMode:Image.PreserveAspectCrop;asynchronous:true}
       Rectangle{anchors.fill:parent;radius:10;color:'transparent';border.width:root.activeTarget===modelData.key ? 2:1;border.color:root.activeTarget===modelData.key ? Theme.accent:'#30ffffff'}
       MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:root.activeTarget=modelData.key}
      }
-     Text{Layout.alignment:Qt.AlignHCenter;text:modelData.label;font.pixelSize:11;color:root.activeTarget===modelData.key ? Theme.textPrimary:Theme.textSecondary}
+     Text{Layout.alignment:Qt.AlignHCenter;text:modelData.label;font.family:'SF Pro Text';font.pixelSize:13;color:root.activeTarget===modelData.key ? Theme.textPrimary:Theme.textSecondary}
     }
    }
   }
+  Rectangle{Layout.fillWidth:true;implicitHeight:1;color:Theme.isLight ? "#18000000":"#20ffffff"}
   RowLayout{
    Layout.fillWidth:true;spacing:8
    Repeater{model:[{key:'personal',label:'Your Photos'},{key:'shipped',label:'Collections'},{key:'video',label:'Videos'}]
-    delegate:Button{required property var modelData;text:modelData.label;checkable:true;checked:root.group===modelData.key;onClicked:{root.group=modelData.key;grid.positionViewAtBeginning()}}
+    delegate:TahoeButton{required property var modelData;text:modelData.label;checkable:true;checked:root.group===modelData.key;onClicked:{root.group=modelData.key;grid.positionViewAtBeginning()}}
    }
    Item{Layout.fillWidth:true}
-   Button{text:'Shuffle';enabled:root.shown.length>0;onClicked:root.apply(root.shown[Math.floor(Math.random()*root.shown.length)])}
+   TahoeButton{text:'Shuffle';enabled:root.shown.length>0;onClicked:root.apply(root.shown[Math.floor(Math.random()*root.shown.length)])}
   }
-  TextField{id:search;Layout.fillWidth:true;placeholderText:'Search wallpapers';selectByMouse:true;onTextChanged:filterDelay.restart()}
+  TahoeField{id:search;implicitHeight:38;Layout.fillWidth:true;placeholderText:'Search wallpapers';selectByMouse:true;onTextChanged:filterDelay.restart()}
   Timer{id:filterDelay;interval:100;onTriggered:{root.query=search.text;grid.positionViewAtBeginning()}}
   GridView{
    id:grid;Layout.fillWidth:true;Layout.fillHeight:true;clip:true
@@ -81,7 +82,7 @@ Item {
     }
     Text{anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:6;height:16;text:modelData.name;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideMiddle}
    }
-   Text{anchors.centerIn:parent;text:WallpaperLibrary.loaded ? 'No wallpapers found':'Loading wallpapers…';visible:grid.count===0;color:Theme.textSecondary}
+   Column{anchors.centerIn:parent;spacing:16;visible:grid.count===0;Image{anchors.horizontalCenter:parent.horizontalCenter;width:64;height:64;source:Quickshell.shellDir+'/assets/icons/settings-png/wallpaper.png';sourceSize:Qt.size(128,128);opacity:.55;fillMode:Image.PreserveAspectFit}Text{anchors.horizontalCenter:parent.horizontalCenter;text:WallpaperLibrary.loaded ? I18n.tr('No wallpapers found'):I18n.tr('Loading wallpapers…');font.family:'SF Pro Text';font.pixelSize:16;color:Theme.textSecondary}}
   }
   Text{Layout.fillWidth:true;text:root.shown.length+' wallpapers · '+(root.group==='shipped' ? 'Built-in collections':WallpaperLibrary.userDir);font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideMiddle}
  }
