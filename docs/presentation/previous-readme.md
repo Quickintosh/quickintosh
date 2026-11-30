@@ -8,31 +8,31 @@ Este repositório contém as fontes da shell, os assets do upstream, as modifica
 
 ## Refazer este ambiente
 
-Todas as alterações atuais estão reunidas na branch **`main`**. Para reconstruir, siga o [guia de reprodução e restauração](docs/REPRODUCING.md), incluindo o perfil visual opcional, os pacotes de diagnóstico e a distinção entre fontes versionadas e arquivos pessoais.
+Todas as alterações atuais estão reunidas na branch **`main`**. Para reconstruir, siga o [guia de reprodução e restauração](../../docs/REPRODUCING.md), incluindo o perfil visual opcional, os pacotes de diagnóstico e a distinção entre fontes versionadas e arquivos pessoais.
 Para compartilhar a revisão de 28/11, use a tag **`rice-share-2026-11-28-r1`** e aplique o perfil visual opcional conforme o guia; a tag de 27/11 é histórica.
 
 ## O que está incluído
 
 - **Menu Bar:** menus do aplicativo, troca por hover, cores automáticas/manuais, logo personalizável e cantos configuráveis.
 - **Sons de notificação:** Rebound por padrão, alternativas/arquivo próprio, volume e controle por app; Não Perturbe silencia e interrompe os toques. Configure em Settings → Sound.
-- **Dynamic Island:** notificações, música, chamadas, avatares e indicadores de fala, controles de chamada, privacidade, fullscreen e ocultação por inatividade. [Prateleira configurável](docs/ISLAND-SHELF.md) com formatos ilha/notch, bandeja de arquivos, clipboard, letras, áudio por aplicativo e player flutuante.
+- **Dynamic Island:** notificações, música, chamadas, avatares e indicadores de fala, controles de chamada, privacidade, fullscreen e ocultação por inatividade. [Prateleira configurável](../../docs/ISLAND-SHELF.md) com formatos ilha/notch, bandeja de arquivos, clipboard, letras, áudio por aplicativo e player flutuante.
 - **Dock:** ocultação automática inteligente (fica visível na mesa e só se recolhe quando uma janela ocupa sua área), magnificação, apps instalados e recentes, bloqueio de apps nos recentes, Downloads/Recentes/Lixeira em pilhas, seleção múltipla, arrastar arquivos e menus de contexto.
-- **Apps macOS (opcional):** Darling em ambiente persistente, biblioteca de `.app`, instaladores `.dmg`/`.pkg` e atalhos integrados. Compatibilidade experimental; [instalação e limites](docs/MACOS-APPS.md).
+- **Apps macOS (opcional):** Darling em ambiente persistente, biblioteca de `.app`, instaladores `.dmg`/`.pkg` e atalhos integrados. Compatibilidade experimental; [instalação e limites](../../docs/MACOS-APPS.md).
 - **Finder:** Nautilus com tema Tahoe, sidebar e controles translúcidos, previews e integração ao Quick Look.
 - **Quick Look / Quickview:** imagens, GIFs, vídeos, áudio, texto e outros formatos suportados; navegação, zoom, controles de mídia e Liquid Glass. Espaço/Esc/clique fora fecham a prévia.
 - **Quickshot:** seleção de região, captura de monitor, edição, OCR para o clipboard, color picker, paleta, QR, régua, lupa e gravação. Capturas são salvas na Mesa por padrão.
 - **Mesa e widgets:** mídia (fotos/GIFs/vídeos/pastas), música local, texto estilizado, letras sincronizadas, relógios personalizáveis, clima, estilos de fundo e edição por arrastar; tamanho dos itens configurável.
 - **Settings:** aparência, ícones claros/escuros/tintados, cores do wallpaper, Liquid Glass, som, rede, privacidade, clima compartilhado, widgets, Dock, hot corners e outras opções.
-- **Idioma e escala:** português brasileiro com busca localizada e escala própria da shell de 75% a 200%; [como configurar](docs/LANGUAGE-AND-SCALE.md).
+- **Idioma e escala:** português brasileiro com busca localizada e escala própria da shell de 75% a 200%; [como configurar](../../docs/LANGUAGE-AND-SCALE.md).
 - **Temas dos aplicativos:** templates/Matugen ao trocar wallpaper, com restauração de preferências ao sair desta rice.
 - **Hyprland:** atalhos por shell, janelas flutuantes com geometria persistida e patches do compositor necessários ao vidro e ao scrolling.
 - **Troca de shell:** Quickintosh, Noctalia C++, Noctalia Legacy, Caelestia e eqSh, com roteamento dos atalhos compatíveis.
 
-A implementação usa os recursos disponíveis no Linux; não é uma distribuição de macOS. O Finder é Nautilus tematizado, e seu efeito GTK não tem toda a refração do shader Quickshell. Chamadas com participantes/avatares exigem o companion Discord; a detecção externa fornece apenas informações básicas. Veja [limitações e diagnóstico](docs/TROUBLESHOOTING.md).
+A implementação usa os recursos disponíveis no Linux; não é uma distribuição de macOS. O Finder é Nautilus tematizado, e seu efeito GTK não tem toda a refração do shader Quickshell. Chamadas com participantes/avatares exigem o companion Discord; a detecção externa fornece apenas informações básicas. Veja [limitações e diagnóstico](../../docs/TROUBLESHOOTING.md).
 
 ## Arch Linux
 
-Há um [instalador Arch com sessão isolada e guia para OpenCode](docs/ARCH.md). Ele usa pacman para serviços do host e Nix para o bundle da rice, sem converter o Arch em NixOS. Leia o guia, o diagnóstico de GPU e as limitações antes de instalar.
+Há um [instalador Arch com sessão isolada e guia para OpenCode](../../docs/ARCH.md). Ele usa pacman para serviços do host e Nix para o bundle da rice, sem converter o Arch em NixOS. Leia o guia, o diagnóstico de GPU e as limitações antes de instalar.
 
 ## Instalação NixOS: módulo
 
@@ -45,7 +45,7 @@ Arquitetura testada: **x86_64-linux**. É necessário usar flakes. A primeira co
    git clone --branch main --single-branch git@github.com:anglesofsin/quickintosh.git ~/quickintosh
    ```
 
-3. Integre o input e o módulo à sua flake NixOS. Exemplo completo em [examples/flake.nix](examples/flake.nix). Trecho principal:
+3. Integre o input e o módulo à sua flake NixOS. Exemplo completo em [examples/flake.nix](../../examples/flake.nix). Trecho principal:
 
    ```nix
    inputs.quickintosh.url = "git+ssh://git@github.com/anglesofsin/quickintosh.git?ref=main";
@@ -116,11 +116,11 @@ Os arquivos Hyprland existentes com o mesmo nome são substituídos por links da
 | Ctrl+scroll na Mesa | Tamanho dos itens |
 | Super+Shift+F5 | Reiniciar a shell |
 
-A configuração completa é [modules/hyprland-lua/hyprland.lua](modules/hyprland-lua/hyprland.lua). Atalhos não compatíveis com a shell ativa não são registrados; atalhos de ações não fazem troca automática de shell.
+A configuração completa é [modules/hyprland-lua/hyprland.lua](../../modules/hyprland-lua/hyprland.lua). Atalhos não compatíveis com a shell ativa não são registrados; atalhos de ações não fazem troca automática de shell.
 
 ## Discord e chamadas
 
-Leia [docs/DISCORD.md](docs/DISCORD.md): instalação declarativa de Canary/PTB/Stable, Equibop, mods existentes, Shade, reinicialização inicial, privacidade e diagnóstico. O companion não precisa de token Discord e não captura áudio.
+Leia [docs/DISCORD.md](../../docs/DISCORD.md): instalação declarativa de Canary/PTB/Stable, Equibop, mods existentes, Shade, reinicialização inicial, privacidade e diagnóstico. O companion não precisa de token Discord e não captura áudio.
 
 ## Desenvolvimento e verificação
 
@@ -139,13 +139,13 @@ node modules/lickintosh/voice/test-renderer.cjs
 node modules/lickintosh/voice/test-store-discovery.cjs
 ```
 
-Veja [arquitetura e fontes](docs/ARCHITECTURE.md), [temas](docs/THEMING.md) e [validação desta exportação](docs/VALIDATION.md). Builds não substituem testes visuais em cada GPU/monitor.
+Veja [arquitetura e fontes](../../docs/ARCHITECTURE.md), [temas](../../docs/THEMING.md) e [validação desta exportação](../../docs/VALIDATION.md). Builds não substituem testes visuais em cada GPU/monitor.
 
 ## Licenças
 
-Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](LICENSE), [THIRD_PARTY.md](THIRD_PARTY.md), `upstream/lickintosh/THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
+Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](../../LICENSE), [THIRD_PARTY.md](../../THIRD_PARTY.md), `upstream/lickintosh/THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
 
-Desktop widgets support Liquid Glass, solid and transparent surfaces, plus per-widget overrides. Media widgets preserve full color and accept images/GIFs/videos, folder slideshows, additional portrait/wide formats, fit modes and shapes. Music, styled text and synchronized MPRIS lyrics have dedicated editors; see [creative widgets](docs/CREATIVE-WIDGETS.md). Hold Control while dragging a desktop widget for free placement and intentional overlap; configure this in Settings → Widgets (also linked from Desktop & Dock). Desktop context menus use an overlay above the Dock, including secondary displays and Game Mode.
+Desktop widgets support Liquid Glass, solid and transparent surfaces, plus per-widget overrides. Media widgets preserve full color and accept images/GIFs/videos, folder slideshows, additional portrait/wide formats, fit modes and shapes. Music, styled text and synchronized MPRIS lyrics have dedicated editors; see [creative widgets](../../docs/CREATIVE-WIDGETS.md). Hold Control while dragging a desktop widget for free placement and intentional overlap; configure this in Settings → Widgets (also linked from Desktop & Dock). Desktop context menus use an overlay above the Dock, including secondary displays and Game Mode.
 
 The desktop presents Finder menus (File, Edit, View, Go, Window and Help). Desktop actions use the shell file services; Finder window actions use the file manager shortcuts, with direct navigation to common folders. Voice call buttons preserve the original glyph artwork and center its visible bounds.
 
@@ -155,12 +155,12 @@ Resize handles dismiss after releasing the mouse, clicking the desktop, pressing
 
 The Personal Clock gallery offers Classic, Stacked and Minimal compositions. Select a design in the widget editor, then choose its size or resize it freely; gallery entries are no longer duplicated for every preset dimension. Existing clocks keep their explicit font, size and date settings.
 
-The [widget review](docs/WIDGET-REVIEW.md) documents the unified Clock gallery, ten additional bundled font families, optional music artwork, external-audio arbitration and per-widget calendar/world-clock/timer/task/quote options.
+The [widget review](../../docs/WIDGET-REVIEW.md) documents the unified Clock gallery, ten additional bundled font families, optional music artwork, external-audio arbitration and per-widget calendar/world-clock/timer/task/quote options.
 
-[Notification delivery and panel behavior](docs/NOTIFICATIONS.md): select island or upper-right banners in Settings, retain a single notification history, and drag widget editors by their title area.
+[Notification delivery and panel behavior](../../docs/NOTIFICATIONS.md): select island or upper-right banners in Settings, retain a single notification history, and drag widget editors by their title area.
 
-[Displays and wallpapers](docs/DISPLAYS-WALLPAPERS.md): monitor arrangement, preview with automatic rollback, display profiles, individual wallpaper selections and library controls.
+[Displays and wallpapers](../../docs/DISPLAYS-WALLPAPERS.md): monitor arrangement, preview with automatic rollback, display profiles, individual wallpaper selections and library controls.
 
-[Runtime performance audit](docs/PERFORMANCE.md): measured optimizations, first-frame glass preparation, cache/queue limits and diagnostics.
+[Runtime performance audit](../../docs/PERFORMANCE.md): measured optimizations, first-frame glass preparation, cache/queue limits and diagnostics.
 
-[Rendering controls](docs/RENDERING.md): native refresh rate, optional FPS limits, animation/effect quality profiles and compositor-synchronized glass.
+[Rendering controls](../../docs/RENDERING.md): native refresh rate, optional FPS limits, animation/effect quality profiles and compositor-synchronized glass.

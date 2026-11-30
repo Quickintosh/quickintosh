@@ -9,3 +9,7 @@ __pycache__/
 .env.*
 *.key
 secrets/
+
+# Isolated presentation QA
+.playwright-cli/
+tools/presentation/__pycache__/

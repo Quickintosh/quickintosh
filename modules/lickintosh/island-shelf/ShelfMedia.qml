@@ -88,12 +88,12 @@ Item {
     id:metadata;Layout.fillWidth:true;spacing:4
     Item{
      Layout.fillWidth:true;implicitHeight:Math.max(trackTitle.implicitHeight,18)
-     Item{id:titleViewport;objectName:"player-title-viewport";width:Math.min(titleMeasure.width,Math.max(0,parent.width-(lyricsBadge.visible ? lyricsBadge.width+7:0)));height:parent.height;anchors.verticalCenter:parent.verticalCenter;clip:true
-      TextMetrics{id:titleMeasure;font:trackTitle.font;text:trackTitle.text}
-      Text{id:trackTitle;objectName:"player-title-text";width:titleHover.containsMouse && titleMeasure.width>titleViewport.width ? titleMeasure.width:titleViewport.width;anchors.verticalCenter:parent.verticalCenter;text:root.title || qsTr('Nothing playing');textFormat:Text.PlainText;font.family:ShelfStyle.displayFamily;font.pixelSize:root.portrait ? 23:18;font.weight:Font.DemiBold;color:ShelfStyle.primary;elide:Text.ElideRight;wrapMode:Text.NoWrap
-       SequentialAnimation on x{running:titleHover.containsMouse && titleMeasure.width>titleViewport.width;loops:Animation.Infinite;alwaysRunToEnd:false
+     Item{id:titleViewport;objectName:"player-title-viewport";width:Math.min(titleMeasure.layoutWidth,Math.max(0,parent.width-(lyricsBadge.visible ? lyricsBadge.width+7:0)));height:parent.height;anchors.verticalCenter:parent.verticalCenter;clip:true
+      TextMetrics{id:titleMeasure;font:trackTitle.font;text:trackTitle.text;readonly property real layoutWidth:Math.ceil(Math.max(advanceWidth,trackTitle.implicitWidth))+1}
+      Text{id:trackTitle;objectName:"player-title-text";width:titleHover.containsMouse && titleMeasure.layoutWidth>titleViewport.width ? titleMeasure.layoutWidth:titleViewport.width;anchors.verticalCenter:parent.verticalCenter;text:root.title || qsTr('Nothing playing');textFormat:Text.PlainText;font.family:ShelfStyle.displayFamily;font.pixelSize:root.portrait ? 23:18;font.weight:Font.DemiBold;color:ShelfStyle.primary;elide:Text.ElideRight;wrapMode:Text.NoWrap
+       SequentialAnimation on x{running:titleHover.containsMouse && titleMeasure.layoutWidth>titleViewport.width;loops:Animation.Infinite;alwaysRunToEnd:false
         PauseAnimation{duration:650}
-        NumberAnimation{from:0;to:Math.min(0,titleViewport.width-titleMeasure.width);duration:Math.max(1000,(titleMeasure.width-titleViewport.width)*28);easing.type:Easing.Linear}
+        NumberAnimation{from:0;to:Math.min(0,titleViewport.width-titleMeasure.layoutWidth);duration:Math.max(1000,(titleMeasure.layoutWidth-titleViewport.width)*28);easing.type:Easing.Linear}
         PauseAnimation{duration:900}
         NumberAnimation{to:0;duration:0}
        }

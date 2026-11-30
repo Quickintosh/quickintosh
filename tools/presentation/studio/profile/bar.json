@@ -1,0 +1,118 @@
+{
+  "cfgs": {
+    "*": {
+      "style": {},
+      "zones": {
+        "center": [
+          {
+            "items": [
+              {
+                "key": 5,
+                "opts": {},
+                "type": "clock"
+              }
+            ],
+            "key": 6
+          }
+        ],
+        "left": [
+          {
+            "items": [
+              {
+                "key": 1,
+                "opts": {},
+                "type": "workspaces"
+              }
+            ],
+            "key": 2
+          },
+          {
+            "items": [
+              {
+                "key": 3,
+                "opts": {},
+                "type": "media"
+              }
+            ],
+            "key": 4
+          }
+        ],
+        "right": [
+          {
+            "items": [
+              {
+                "key": 7,
+                "opts": {},
+                "type": "outbound"
+              },
+              {
+                "key": 8,
+                "opts": {},
+                "type": "recorder"
+              },
+              {
+                "key": 9,
+                "opts": {},
+                "type": "tray"
+              },
+              {
+                "key": 10,
+                "opts": {},
+                "type": "sep"
+              },
+              {
+                "key": 11,
+                "opts": {},
+                "type": "vpn"
+              },
+              {
+                "key": 12,
+                "opts": {},
+                "type": "network"
+              },
+              {
+                "key": 13,
+                "opts": {},
+                "type": "bluetooth"
+              },
+              {
+                "key": 14,
+                "opts": {},
+                "type": "mic"
+              },
+              {
+                "key": 15,
+                "opts": {},
+                "type": "volume"
+              },
+              {
+                "key": 16,
+                "opts": {},
+                "type": "sep"
+              },
+              {
+                "key": 17,
+                "opts": {},
+                "type": "peripherals"
+              },
+              {
+                "key": 18,
+                "opts": {},
+                "type": "keyboard"
+              },
+              {
+                "key": 19,
+                "opts": {},
+                "type": "battery"
+              }
+            ],
+            "key": 20
+          }
+        ]
+      }
+    }
+  },
+  "perScreen": false,
+  "style": {},
+  "zones": {}
+}

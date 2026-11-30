@@ -24,7 +24,7 @@ Item {
  TextMetrics{id:valueMeasure;font.family:ShelfStyle.textFamily;font.pixelSize:12;font.weight:Font.Medium;text:root.activity.value || ''}
  readonly property real preferredCompactWidth:notification ? Math.min(240,Math.max(118,Math.ceil(labelMeasure.width+20+iconView.size+(compactLabel ? 12:6)))):meter ? 118:Math.max(118,Math.ceil(labelMeasure.width+valueMeasure.width+20+iconView.size+(compactLabel ? 12:6)+(activity.value ? 6:0)))
  implicitWidth:satellite ? 28:expanded ? 320:preferredCompactWidth
- implicitHeight:expanded ? notification ? notificationLoader.item ? notificationLoader.item.implicitHeight:64:64:compactHeight
+ implicitHeight:satellite ? implicitWidth:expanded ? notification ? notificationLoader.item ? notificationLoader.item.implicitHeight:64:64:compactHeight
  onActivityChanged:if(!notification)replying=false
  signal activate()
  signal action(string name,string value)
@@ -49,7 +49,7 @@ Item {
  }
  RowLayout{
   visible:!(root.expanded && root.notification)
-  anchors.fill:parent;anchors.leftMargin:root.satellite ? 5:root.expanded ? 16:10;anchors.rightMargin:root.satellite ? 5:root.expanded ? 16:10;anchors.topMargin:root.richNotification ? 16:0;anchors.bottomMargin:root.hasReply ? 42:root.richNotification ? 16:0;spacing:root.expanded ? 12:6
+  anchors.fill:parent;anchors.leftMargin:root.satellite ? Math.max(0,(root.width-root.iconView.size)/2):root.expanded ? 16:10;anchors.rightMargin:root.satellite ? Math.max(0,(root.width-root.iconView.size)/2):root.expanded ? 16:10;anchors.topMargin:root.richNotification ? 16:0;anchors.bottomMargin:root.hasReply ? 42:root.richNotification ? 16:0;spacing:root.expanded ? 12:6
   Item{
    visible:!root.meter && !['power','low'].includes(root.activity.kind) && !(root.expanded && root.activity.kind==='record')
    Layout.alignment:root.richNotification ? Qt.AlignTop:Qt.AlignVCenter;Layout.preferredWidth:root.expanded && root.notification ? 40:root.iconView.size;Layout.preferredHeight:width
@@ -57,7 +57,7 @@ Item {
    Text{visible:root.notification;anchors.centerIn:parent;text:root.activity.initials || '';color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:root.expanded ? 17:8}
    CFClippingRect{anchors.fill:parent;radius:width/2;visible:root.notification && !!root.activity.avatar;Image{anchors.fill:parent;source:!root.expanded && root.notification ? root.activity.avatar || '':'';fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(80,80);asynchronous:true}}
    Rectangle{visible:root.expanded && root.notification && root.iconView.appBadges;x:parent.width-10;y:parent.height-8;width:12;height:12;radius:3;color:'#0a84ff';Image{id:appBadgeIcon;visible:status===Image.Ready;asynchronous:true;anchors.fill:parent;source:!root.expanded ? root.activity.appIcon || '':'';sourceSize:Qt.size(24,24);fillMode:Image.PreserveAspectFit}ShelfIcon{visible:appBadgeIcon.status!==Image.Ready;anchors.centerIn:parent;size:8;icon:'notch/mail.svg';color:'white'}}
-   ShelfIcon{visible:!root.notification && root.activity.kind!=='record';anchors.centerIn:parent;size:root.iconView.size;icon:'notch/'+root.iconView.icon+'.svg';color:root.activity.kind==='vpn' && !root.iconView.monochrome ? 'white':root.accent;forceTint:root.iconView.monochrome}
+   ShelfIcon{objectName:'activity-leading-icon';visible:!root.notification && root.activity.kind!=='record';anchors.centerIn:parent;size:root.iconView.size;icon:'notch/'+root.iconView.icon+'.svg';color:root.activity.kind==='vpn' && !root.iconView.monochrome ? 'white':root.accent;forceTint:root.iconView.monochrome}
    Rectangle{visible:root.activity.kind==='record';anchors.centerIn:parent;width:root.expanded ? 12:6;height:width;radius:width/2;color:'#ff453a';anchors.verticalCenterOffset:root.expanded ? -9:0}
   }
   ShelfIcon{objectName:'activity-meter-icon';visible:root.meter;Layout.preferredWidth:root.iconView.size;Layout.preferredHeight:root.iconView.size;icon:'notch/'+root.iconView.icon+'.svg';color:root.accent;size:root.iconView.size;forceTint:root.iconView.monochrome;Layout.alignment:Qt.AlignVCenter}

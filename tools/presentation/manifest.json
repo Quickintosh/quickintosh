@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "scale": 1,
+  "capture_fps": 60,
+  "renderer": "production-patched-hyprland-and-hyprglass",
+  "wallpapers": {
+    "hero": "1772610608.mp4",
+    "color": "kETDRev9wM-Ggg2Prob4.mp4",
+    "blue": "1760340810.mp4"
+  },
+  "staging_apps": [
+    "Calendar",
+    "Notes",
+    "Photos",
+    "Calculator",
+    "Quickshot"
+  ],
+  "hidden_indicators": [
+    "privacy",
+    "srcSys"
+  ],
+  "music": {
+    "title": "Snowfall",
+    "artist": "Scott Buckley",
+    "source": "https://www.scottbuckley.com.au/library/snowfall/",
+    "license": "CC-BY-4.0"
+  },
+  "screenshots": [
+    "hero",
+    "controls",
+    "home",
+    "files",
+    "catalog",
+    "quick-look",
+    "floating-player",
+    "dark-desktop",
+    "light-desktop",
+    "finale",
+    "settings"
+  ],
+  "states": [
+    "power",
+    "timer",
+    "focus",
+    "volume",
+    "download",
+    "download-done",
+    "bt",
+    "vpn",
+    "notif",
+    "music"
+  ],
+  "notes": "Fixed composition, actual rendered UI. Clock, video frame and real playback position naturally vary. No host secrets or personal notification history.",
+  "downloads_display": "folder"
+}

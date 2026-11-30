@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "errors": [],
+  "assets": [
+    {
+      "file": "catalog.webp",
+      "bytes": 75284,
+      "sha256": "d5f01825a46fe305281aba96da5fd067464d38fdbc2feeb451f0e7629d6ac1f8"
+    },
+    {
+      "file": "controls-demo.mp4",
+      "bytes": 1002493,
+      "sha256": "8c3793405595114f7f9940c13f375be6343bc67a1b8897b4647a51ad95c3068e",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "307"
+          }
+        ],
+        "format": {
+          "duration": "5.116667"
+        }
+      }
+    },
+    {
+      "file": "controls-preview.gif",
+      "bytes": 1212876,
+      "sha256": "c712138e739b9e5a22da395293fdcd941042c3a7cb24617a80280cb7a2a3b022"
+    },
+    {
+      "file": "controls.webp",
+      "bytes": 74078,
+      "sha256": "11d5c32483c2145c869eb2348075ff19da9d14d255802ed9f24028ed73035d23"
+    },
+    {
+      "file": "dark-desktop.webp",
+      "bytes": 152784,
+      "sha256": "809bb143475ba6e14a9f1fb6c44d9863dd5185442f93a425184eccbdb3f6be54"
+    },
+    {
+      "file": "files.webp",
+      "bytes": 70294,
+      "sha256": "726ebdf03302bffca4507b6608fd3c11e3fa5d1975dbc1191072c5b4101be082"
+    },
+    {
+      "file": "finale.webp",
+      "bytes": 75056,
+      "sha256": "69ae9b54d0bb64084150eb18b96a2f3cf2e279829793d2e2031db5cfcebc8c54"
+    },
+    {
+      "file": "floating-player.webp",
+      "bytes": 205742,
+      "sha256": "95166914aa9d73277da504e48fc2d7493cc6456a053e23e7d3d6088505d285dd"
+    },
+    {
+      "file": "hero.webp",
+      "bytes": 156080,
+      "sha256": "6753d6bc87bbd385e3edc31ed770c99dcda0a081565b151791a3c331df81ca7c"
+    },
+    {
+      "file": "home.webp",
+      "bytes": 75184,
+      "sha256": "367645855979b206fdc5e2d327cbea4e53c3e756369767846103c268e5013a88"
+    },
+    {
+      "file": "island-demo.mp4",
+      "bytes": 2080152,
+      "sha256": "bbaaa9413e4a3d9bc55ed8ab86c72f4758a2b3cf7e6631543c5b9a8739916d3c",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "642"
+          }
+        ],
+        "format": {
+          "duration": "10.700000"
+        }
+      }
+    },
+    {
+      "file": "light-desktop.webp",
+      "bytes": 238348,
+      "sha256": "0bd9fe0e2bbd156cdeabdbc77eb4ede1ae46f7fb7821b29d390c954b42764a5f"
+    },
+    {
+      "file": "overview-preview.gif",
+      "bytes": 1336678,
+      "sha256": "b098c2896bbe193d823e65706c6ae32ddc4ca535379e83c30c098f5ad622497e"
+    },
+    {
+      "file": "overview.mp4",
+      "bytes": 17423046,
+      "sha256": "7b19c8aa893dc1e934aa3b4c9ff73ec379173dc8e466d3c51f2e9ce277d4fb70",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "2788"
+          }
+        ],
+        "format": {
+          "duration": "46.466667"
+        }
+      }
+    },
+    {
+      "file": "quick-look-demo.mp4",
+      "bytes": 2255166,
+      "sha256": "75bfff5213d65a0ee28ca5c35ea0cdd58e9e9a344f4cc66365d8c022627e519f",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "312"
+          }
+        ],
+        "format": {
+          "duration": "5.200000"
+        }
+      }
+    },
+    {
+      "file": "quick-look.webp",
+      "bytes": 175472,
+      "sha256": "5c964139f2cfca1a4d0cb271fa392da70e3332dbd0ebf15944420b4378c30011"
+    },
+    {
+      "file": "quickintosh.png",
+      "bytes": 983313,
+      "sha256": "70e1dcd1ea1c6708dae3c2ebea9ad40cfc5d3b8b2c9b50aaa9bf033ffa31196d"
+    },
+    {
+      "file": "settings.webp",
+      "bytes": 179492,
+      "sha256": "a71ff9001166920ee1d2a3009c7b59c2ac5e8e310ec6d51cc8aeb925a1ac7b6d"
+    },
+    {
+      "file": "states-demo.mp4",
+      "bytes": 9586751,
+      "sha256": "21b0a104dae25ac27c4aac0c5037a0b1b09c658e61cb881c2c063805bf512491",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "3036"
+          }
+        ],
+        "format": {
+          "duration": "50.600000"
+        }
+      }
+    }
+  ]
+}

@@ -121,7 +121,7 @@ ColumnLayout {
    Item{
     implicitWidth:32;implicitHeight:42
     Rectangle{anchors.centerIn:parent;width:27;height:27;radius:14;color:Theme.isLight ? '#18000000':'#20ffffff';border.width:1;border.color:Theme.textSecondary
-     Text{anchors.centerIn:parent;text:'+';font.pixelSize:20;color:Theme.textPrimary}
+     CFVI{objectName:'custom-accent-add-icon';x:(parent.width-width)/2;y:(parent.height-height)/2;icon:'notch/plus.svg';size:14;color:Theme.textPrimary}
     }
     Accessible.name:I18n.tr('Custom color');Accessible.role:Accessible.Button
     MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:accentPicker.open()}

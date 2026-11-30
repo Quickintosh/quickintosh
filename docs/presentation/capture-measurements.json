@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "compositorHz": 120,
+  "recordingFps": 60,
+  "scenes": [
+    {
+      "take": "native",
+      "scene": "hero",
+      "durationSeconds": 4.084,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.99525729191368,
+          "frameStorage": "gpu-texture",
+          "frames": 254,
+          "height": 1080,
+          "lastFrameAgoMs": 7,
+          "lastGapMs": 18,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "controls",
+      "durationSeconds": 5.113,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.01143074871404,
+          "frameStorage": "gpu-texture",
+          "frames": 316,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 17,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "home",
+      "durationSeconds": 5.46,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00547995250708,
+          "frameStorage": "gpu-texture",
+          "frames": 658,
+          "height": 1080,
+          "lastFrameAgoMs": 11,
+          "lastGapMs": 17,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "files",
+      "durationSeconds": 5.081,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.0049437646768,
+          "frameStorage": "gpu-texture",
+          "frames": 972,
+          "height": 1080,
+          "lastFrameAgoMs": 3,
+          "lastGapMs": 16,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "catalog",
+      "durationSeconds": 4.084,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60,
+          "frameStorage": "gpu-texture",
+          "frames": 1225,
+          "height": 1080,
+          "lastFrameAgoMs": 15,
+          "lastGapMs": 18,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "quick-look",
+      "durationSeconds": 5.199,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.94754589733983,
+          "frameStorage": "gpu-texture",
+          "frames": 321,
+          "height": 1080,
+          "lastFrameAgoMs": 12,
+          "lastGapMs": 16,
+          "maxGapMs": 18,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "floating-player",
+      "durationSeconds": 5.119,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.942311159185145,
+          "frameStorage": "gpu-texture",
+          "frames": 666,
+          "height": 1080,
+          "lastFrameAgoMs": 8,
+          "lastGapMs": 17,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "dark-desktop",
+      "durationSeconds": 3.081,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.01243781094527,
+          "frameStorage": "gpu-texture",
+          "frames": 194,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 16,
+          "maxGapMs": 18,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "light-desktop",
+      "durationSeconds": 4.106,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.948076469199904,
+          "frameStorage": "gpu-texture",
+          "frames": 255,
+          "height": 1080,
+          "lastFrameAgoMs": 15,
+          "lastGapMs": 17,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "native",
+      "scene": "finale",
+      "durationSeconds": 5.11,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.01143074871404,
+          "frameStorage": "gpu-texture",
+          "frames": 316,
+          "height": 1080,
+          "lastFrameAgoMs": 2,
+          "lastGapMs": 16,
+          "maxGapMs": 18,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-power",
+      "durationSeconds": 5.148,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00378572780617,
+          "frameStorage": "gpu-texture",
+          "frames": 318,
+          "height": 1080,
+          "lastFrameAgoMs": 2,
+          "lastGapMs": 16,
+          "maxGapMs": 20,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-timer",
+      "durationSeconds": 4.101,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00194495769717,
+          "frameStorage": "gpu-texture",
+          "frames": 618,
+          "height": 1080,
+          "lastFrameAgoMs": 6,
+          "lastGapMs": 16,
+          "maxGapMs": 20,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-focus",
+      "durationSeconds": 4.17,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.003909049449476,
+          "frameStorage": "gpu-texture",
+          "frames": 922,
+          "height": 1080,
+          "lastFrameAgoMs": 5,
+          "lastGapMs": 16,
+          "maxGapMs": 20,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-volume",
+      "durationSeconds": 4.094,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60,
+          "frameStorage": "gpu-texture",
+          "frames": 1222,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 17,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-download",
+      "durationSeconds": 4.094,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00157691397934,
+          "frameStorage": "gpu-texture",
+          "frames": 1523,
+          "height": 1080,
+          "lastFrameAgoMs": 8,
+          "lastGapMs": 16,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-download-done",
+      "durationSeconds": 4.105,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.0013150973172,
+          "frameStorage": "gpu-texture",
+          "frames": 1826,
+          "height": 1080,
+          "lastFrameAgoMs": 2,
+          "lastGapMs": 16,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-bt",
+      "durationSeconds": 4.093,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00056127746752,
+          "frameStorage": "gpu-texture",
+          "frames": 2139,
+          "height": 1080,
+          "lastFrameAgoMs": 6,
+          "lastGapMs": 16,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-vpn",
+      "durationSeconds": 4.11,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.99950759534185,
+          "frameStorage": "gpu-texture",
+          "frames": 2438,
+          "height": 1080,
+          "lastFrameAgoMs": 8,
+          "lastGapMs": 17,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-notif",
+      "durationSeconds": 4.2,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.99956252597502,
+          "frameStorage": "gpu-texture",
+          "frames": 2744,
+          "height": 1080,
+          "lastFrameAgoMs": 0,
+          "lastGapMs": 18,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "take": "states",
+      "scene": "state-music",
+      "durationSeconds": 4.067,
+      "wallpaper": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00039460963242,
+          "frameStorage": "gpu-texture",
+          "frames": 3042,
+          "height": 1080,
+          "lastFrameAgoMs": 15,
+          "lastGapMs": 17,
+          "maxGapMs": 24,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    }
+  ]
+}

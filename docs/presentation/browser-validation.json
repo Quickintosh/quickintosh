@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "report": [
+    {
+      "lang": "en",
+      "width": 1440,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "en",
+      "videos": [
+        {
+          "src": "assets/overview.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 14,
+          "error": null
+        },
+        {
+          "src": "assets/island-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        },
+        {
+          "src": "assets/controls-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        },
+        {
+          "src": "assets/quick-look-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        },
+        {
+          "src": "assets/states-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 21,
+          "error": null
+        }
+      ]
+    },
+    {
+      "lang": "pt",
+      "width": 1440,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "pt",
+      "videos": [
+        {
+          "src": "assets/overview.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 14,
+          "error": null
+        },
+        {
+          "src": "assets/island-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 19,
+          "error": null
+        },
+        {
+          "src": "assets/controls-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 19,
+          "error": null
+        },
+        {
+          "src": "assets/quick-look-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 21,
+          "error": null
+        },
+        {
+          "src": "assets/states-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        }
+      ]
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "overflow": false,
+      "images": true,
+      "autoplay": false
+    },
+    {
+      "lang": "es",
+      "videos": [
+        {
+          "src": "assets/overview.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 14,
+          "error": null
+        },
+        {
+          "src": "assets/island-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 19,
+          "error": null
+        },
+        {
+          "src": "assets/controls-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        },
+        {
+          "src": "assets/quick-look-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        },
+        {
+          "src": "assets/states-demo.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 20,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "reducedMotionScroll": "auto",
+  "failures": []
+}

@@ -1,14 +1,7 @@
-# Apresentação pública — trabalho em andamento
+# Apresentação visual
 
-Base trilíngue em website/, logo oficial e README com estado real de disponibilidade.
-Não há promessa de instalador portátil disponível.
+Material final: filme principal, quatro clipes, dois GIFs e onze capturas reais. Site e README em inglês, português e espanhol. Perfil sanitizado, roteiro de captura e configurações do estúdio versionados em tools/presentation.
 
-Pendências antes da avaliação da etapa 1:
-- Capturas novas em compositor privado com dados de demonstração.
-- Seleção visual de wallpapers claros, escuros e animados; confirmar direitos antes de redistribuir.
-- Vídeo principal, clipes, GIFs e medição de frames reais.
-- Revisão visual responsiva e revisão completa dos três idiomas.
-- Reescrita editorial completa da documentação e publicação Pages.
+As tomadas finais usam Hyprland/Hyprglass nativos em sessão isolada, com wallpapers favoritos, Dock ampliada para apresentação, pasta Downloads sem prévias pessoais e música real. Nenhuma tomada com terminal ou item acidental na mesa integra os assets finais.
 
-Não reutilizar vídeos de QA como apresentação final sem inspecionar privacidade, atualidade e qualidade.
-Não ativar mudanças na sessão do usuário para produzir material.
+Validações e limites estão em [VALIDATION.md](VALIDATION.md), créditos em [MEDIA.md](MEDIA.md), reprodução em [PRODUCTION.md](PRODUCTION.md). Instalador universal e atualizador são etapas separadas; não são anunciados como disponíveis.

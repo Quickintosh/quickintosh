@@ -1,0 +1,98 @@
+{
+  "pinnedApps": [
+    {
+      "name": "Launchpad",
+      "cmd": "__launchpad__",
+      "icon": "",
+      "iconPath": "",
+      "autostart": false
+    },
+    {
+      "name": "Finder",
+      "cmd": "lickintosh-finder",
+      "icon": "system-file-manager",
+      "iconPath": "",
+      "autostart": false
+    },
+    {
+      "name": "Terminal",
+      "cmd": "kitty",
+      "icon": "kitty",
+      "iconPath": "",
+      "autostart": false
+    },
+    {
+      "name": "ardia",
+      "cmd": "ardia",
+      "icon": "",
+      "iconPath": "@ARDIA_ICON@",
+      "autostart": false
+    },
+    {
+      "name": "Settings",
+      "cmd": "__settings-app__",
+      "icon": "preferences-system",
+      "iconPath": "",
+      "autostart": false
+    },
+    {
+      "name": "spotify",
+      "cmd": "spotify",
+      "icon": "spotify-client",
+      "iconPath": "@THEME@/spotify-client.svg",
+      "autostart": false
+    },
+    {
+      "name": "Calendar",
+      "cmd": "presentation-calendar",
+      "icon": "",
+      "iconPath": "@THEME@/calendar.svg",
+      "autostart": false
+    },
+    {
+      "name": "Notes",
+      "cmd": "presentation-notes",
+      "icon": "",
+      "iconPath": "@THEME@/basket.svg",
+      "autostart": false
+    },
+    {
+      "name": "Photos",
+      "cmd": "presentation-photos",
+      "icon": "",
+      "iconPath": "@THEME@/eog.svg",
+      "autostart": false
+    },
+    {
+      "name": "Calculator",
+      "cmd": "presentation-calculator",
+      "icon": "",
+      "iconPath": "@THEME@/calc.svg",
+      "autostart": false
+    },
+    {
+      "name": "Quickshot",
+      "cmd": "presentation-quickshot",
+      "icon": "",
+      "iconPath": "@THEME@/accessories-screenshot.svg",
+      "autostart": false
+    },
+    {
+      "name": "discord",
+      "cmd": "discord",
+      "icon": "discord",
+      "iconPath": "@THEME@/discord.svg",
+      "autostart": false
+    },
+    {
+      "name": "Discord Canary",
+      "cmd": "discord-canary",
+      "icon": "discord-canary",
+      "iconPath": "file:///nix/store/9fxcz53010qz6683492l6n3bs1d4w4i1-lickintosh-native-icon-bank/layered-icons/native/dark/discord.png",
+      "autostart": false
+    }
+  ],
+  "pinnedFiles": [],
+  "hiddenDestinations": {},
+  "launchpadSeeded": true
+}
