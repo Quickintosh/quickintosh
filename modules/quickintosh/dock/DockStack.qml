@@ -237,13 +237,15 @@ Scope {
   readonly property bool nativeThreshold:fileMouse.drag.active
   onNativeThresholdChanged:if(nativeThreshold){fileMouse.moved=true;root.beginDrag(entry.item,fileMouse.pressModifiers,entry.source)}
   readonly property string thumbnail:root.thumbnailMap[item.path] || item.thumbnail || ''
-  readonly property string source:thumbnail || (item.directory ? IconResolver.forFolder():IconResolver.forFile(item.name || ''))
+  readonly property string source:thumbnail || (item.image ? 'file://'+item.path.split('/').map(encodeURIComponent).join('/') : item.directory ? IconResolver.forFolder():IconResolver.forFile(item.name || ''))
   Rectangle{anchors.fill:parent;anchors.margins:2;radius:9;color:root.selection.indexOf(entry.item.path)!==-1 ? '#3dffffff':fileMouse.containsMouse ? '#16ffffff':'transparent';visible:!entry.fan}
   Rectangle{visible:entry.fan;anchors.right:icon.left;anchors.rightMargin:10;anchors.verticalCenter:parent.verticalCenter;width:Math.min(label.implicitWidth+22,parent.width-85);height:28;radius:7;color:root.selection.indexOf(entry.item.path)!==-1 ? '#ee4778aa':fileMouse.containsMouse ? '#e640404b':'#e626262e'}
   Image{
-   id:icon;width:entry.square ? 60:entry.fan ? 54:30;height:width
+   id:icon;property bool failed:false;Connections{target:entry;function onSourceChanged(){icon.failed=false}}
+   onStatusChanged:if(status===Image.Error && !failed)failed=true
+   width:entry.square ? 60:entry.fan ? 54:30;height:width
    x:entry.square ? (parent.width-width)/2 : entry.fan ? parent.width-width:8;y:entry.square ? 3:(parent.height-height)/2
-   source:entry.source;sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true
+   source:failed ? Qt.resolvedUrl(entry.item.directory ? 'fallback-folder.png':'fallback-file.png'):entry.source;autoTransform:true;sourceSize:Qt.size(128,128);fillMode:Image.PreserveAspectFit;asynchronous:true;smooth:true;mipmap:true
    rotation:entry.fan ? -entry.itemIndex*2.2:0
   }
   Text{

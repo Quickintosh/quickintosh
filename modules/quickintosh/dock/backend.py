@@ -52,14 +52,14 @@ def thumbnail_path(path,info=None):
  stat=info if info is not None else path.stat();key=hashlib.sha256((str(path)+str(stat.st_mtime_ns)+str(stat.st_size)).encode()).hexdigest()
  out=HOME/'.cache/quickintosh/dock-thumbnails';out.mkdir(parents=True,exist_ok=True)
  return out/(key+'.png')
-def make_thumbnail(path):
+def make_thumbnail(path,name_hint=None):
  global _deferred
  success=False
  try:
   target=thumbnail_path(path)
   if target.exists():success=True;return
   if path.stat().st_size>80_000_000:return
-  ext=path.suffix.lower()
+  ext=Path(name_hint or path.name).suffix.lower()
   if ext in ['.png','.jpg','.jpeg','.webp','.avif','.gif','.bmp','.tiff']:
    with Image.open(path) as image:
     image.draft('RGB',(256,256));image=ImageOps.exif_transpose(image);image.thumbnail((256,256));image.convert('RGBA').save(target)
@@ -80,17 +80,18 @@ def make_thumbnail(path):
    retry=_deferred and len(_pending)<MAX_PENDING//2
    if retry:_deferred=False
   if retry:emit('thumbnailRetry')
-def fileitem(path,info=None,generate=True):
+def fileitem(path,info=None,generate=True,name_hint=None):
  global _deferred
+ extension=Path(name_hint or path.name).suffix.lower()
  info=info if info is not None else path.stat();directory=statmod.S_ISDIR(info.st_mode)
  target=thumbnail_path(path,info) if not directory else None;exists=target is not None and target.is_file()
- if generate and target is not None and not exists and info.st_size<=80_000_000 and path.suffix.lower() in ['.png','.jpg','.jpeg','.webp','.avif','.gif','.bmp','.tiff','.pdf','.mp4','.webm','.mkv','.mov','.avi']:
+ if generate and target is not None and not exists and info.st_size<=80_000_000 and extension in ['.png','.jpg','.jpeg','.webp','.avif','.gif','.bmp','.tiff','.pdf','.mp4','.webm','.mkv','.mov','.avi']:
   key=str(path);failed=_failed.get(key)
   with _pending_lock:
    if key not in _pending and not (failed and failed[0]==str(target) and time.monotonic()-failed[1]<300):
-    if len(_pending)<MAX_PENDING:_pending.add(key);_pool.submit(make_thumbnail,path)
+    if len(_pending)<MAX_PENDING:_pending.add(key);_pool.submit(make_thumbnail,path,name_hint)
     else:_deferred=True
- return dict(path=str(path),name=path.name,directory=directory,modified=info.st_mtime,added=info.st_ctime,created=getattr(info,'st_birthtime',info.st_ctime),size=info.st_size,thumbnail=target.as_uri() if exists else '',image=path.suffix.lower() in ['.png','.jpg','.jpeg','.webp','.avif'])
+ return dict(path=str(path),name=path.name,directory=directory,modified=info.st_mtime,added=info.st_ctime,created=getattr(info,'st_birthtime',info.st_ctime),size=info.st_size,thumbnail=target.as_uri() if exists else '',image=extension in ['.png','.jpg','.jpeg','.webp','.avif'])
 
 def capture_directory():
  try:return Path(json.loads((HOME/'.config/quickintosh/shell-config.json').read_text()).get('capture',{}).get('directory','~/Desktop')).expanduser()
@@ -175,7 +176,8 @@ def trashfiles(sort='modified',limit=100):
  key={'name':lambda i:i['name'].casefold(),'kind':lambda i:(not i['directory'],Path(i['name']).suffix,i['name'].casefold()),'size':lambda i:i['size'],'added':lambda i:i['added']}.get(sort,lambda i:i['modified'])
  selected=sorted(items,key=key,reverse=sort in ['modified','size','added','created'])[:limit]
  for item in selected:
-  try:item['thumbnail']=fileitem(Path(item['path']))['thumbnail']
+  try:
+   preview=fileitem(Path(item['path']),name_hint=item['name']);item['thumbnail']=preview['thumbnail'];item['image']=preview['image']
   except OSError:pass
  return selected
 def trashcount():

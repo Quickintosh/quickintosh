@@ -131,3 +131,8 @@ s=s[:a]+"""        onReleased: function(mouse) {
             ctrlPressed=false
         }
 """+s[z:];p.write_text(s)
+
+# Package original theme artwork as PNG so missing host MIME icons never leave gaps.
+import subprocess
+for name,asset in [('file','mimes/scalable/text-x-generic.svg'),('folder','places/24/folder.svg')]:
+ subprocess.run([sys.argv[3],'-w','128','-h','128','-o',str(out/('fallback-'+name+'.png')),str(root/'assets/icons_desktop/MacTahoe'/asset)],check=True)

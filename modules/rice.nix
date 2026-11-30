@@ -266,7 +266,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/interface/responsive-panels.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
       ${pkgs.python3}/bin/python3 ${./quickintosh/interface/transient-notifications.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ${pkgs.python3}/bin/python3 ${./quickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3

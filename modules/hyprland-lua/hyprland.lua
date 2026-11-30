@@ -96,6 +96,7 @@ hl.config({
     },
     misc = {
         disable_hyprland_logo = true,
+        disable_xdg_env_checks = true,
         disable_splash_rendering = true,
         mouse_move_enables_dpms = true,
         enable_swallow = true,
@@ -341,7 +342,8 @@ else
 end
 
 -- Replay buffer
-hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("replay save"), { description = "Save replay buffer (last 60s)" })
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/gsr-control record"), { description = "GPU Screen Recorder: start/stop recording" })
+hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/gsr-control clip"), { description = "GPU Screen Recorder: save replay clip" })
 
 
 
@@ -483,6 +485,9 @@ hl.window_rule({
 
 hl.window_rule({
     name = "opacity-nautilus",
+    float = true,
+    center = true,
+    size = "1000 700",
     match = { class = "org.gnome.Nautilus" },
     -- Finder surfaces provide their own alpha; do not fade every file/icon.
     opacity = shellActions["switcher-next"] and "1.0 1.0" or "0.97 0.93",

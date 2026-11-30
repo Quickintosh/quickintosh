@@ -148,3 +148,6 @@ s = s.replace('    ColumnLayout{Layout.fillWidth:true;visible:root.advanced;', s
 if 'import Quickshell\n' not in s:
     s = s.replace('import QtQuick\n','import QtQuick\nimport Quickshell\n',1)
 p.write_text(s)
+
+# Resolve host policy names in the launcher during upgrades, including fingerprint.
+p=root/'ui/lockscreen/LockContext.qml';s=p.read_text().replace('config: "quickintosh-lock"','config: Quickshell.env("QUICKINTOSH_PAM_SERVICE") || "quickintosh-lock"').replace('config: "quickintosh-lock-fprint"','config: Quickshell.env("QUICKINTOSH_PAM_FPRINT_SERVICE") || "quickintosh-lock-fprint"');p.write_text(s)
