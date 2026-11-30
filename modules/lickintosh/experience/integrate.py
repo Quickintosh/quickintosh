@@ -27,7 +27,7 @@ for name in ['TahoeButton', 'TahoeField', 'TahoeCombo']:
     p.write_text(p.read_text()+f'\n{name} {name}.qml\n')
 for name in ['ui/settings/pages/WallpaperPage.qml','ui/widgets/WidgetGallery.qml','ui/widgets/WidgetSettings.qml']:
     p=root/name
-    text=p.read_text().replace('Button{','TahoeButton{').replace('ComboBox{','TahoeCombo{').replace('TextField{','TahoeField{')
+    text=p.read_text().replace('Button{','TahoeButton{').replace('ComboBox{','TahoeCombo{').replace('TextField{','TahoeField{').replace('TahoeTahoe','Tahoe')
     if 'import qs.components\n' not in text:text='import qs.components\n'+text
     p.write_text(text)
 p = root / 'services/qmldir'
@@ -187,7 +187,7 @@ edit('services/DesktopFiles.qml', '{ label: "Change Wallpaper…", action: "wall
 edit('services/DesktopFiles.qml', '    function handle(action, target) {',
      '    function handle(action, target) {\n        if(action==="desktop-options"){SettingsLauncher.open("DockPage");return}')
 p = root / 'ui/settings/pages/DockPage.qml'
-s = p.read_text();s = s.replace('    id: root', '    id: root\n' + (here / 'DesktopSettings.qml.inc').read_text().replace('Button{','TahoeButton{').replace('ComboBox{','TahoeCombo{').replace('TextField{','TahoeField{'), 1)
+s = p.read_text();s = s.replace('    id: root', '    id: root\n' + (here / 'DesktopSettings.qml.inc').read_text().replace('Button{','TahoeButton{').replace('ComboBox{','TahoeCombo{').replace('TextField{','TahoeField{').replace('TahoeTahoe','Tahoe'), 1)
 s='import Quickshell\n'+s
 p.write_text(s)
 
