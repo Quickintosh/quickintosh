@@ -25,6 +25,7 @@ def environment(bundle):
     env['XDG_SESSION_DESKTOP']='quickintosh'
     env['XDG_SESSION_TYPE']='wayland'
     env['QT_QPA_PLATFORM']='wayland'
+    env['QT_QPA_PLATFORMTHEME']='xdgdesktopportal'
     env['NIXOS_OZONE_WL']='1'
     env['MOZ_ENABLE_WAYLAND']='1'
     env['XCURSOR_THEME']='MacTahoe-cursors'
