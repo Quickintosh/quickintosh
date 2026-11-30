@@ -155,7 +155,20 @@ write('services/SettingsState.qml',lambda s:s.replace("function change(name,args
 def window(s):
     s=s.replace('margins:12}text:I18n.tr(SettingsState.error)', 'margins:12;rightMargin:42}text:I18n.tr(SettingsState.error)')
     anchor='text:I18n.tr(SettingsState.error);color:Theme.textPrimary;font.pixelSize:12;wrapMode:Text.WordWrap}'
-    s=s.replace(anchor,anchor+"\n      TahoeButton{anchors{right:parent.right;top:parent.top;rightMargin:8;topMargin:6}text:'×';implicitWidth:26;Accessible.name:I18n.tr('Dismiss error');onClicked:SettingsState.error=''}")
+    dismiss="""\n      ToolButton{
+       id:dismissError;width:26;height:26
+       anchors{right:parent.right;rightMargin:8;verticalCenter:parent.verticalCenter}
+       Accessible.name:I18n.tr('Dismiss error')
+       onClicked:SettingsState.error=''
+       background:Rectangle{
+        radius:13
+        color:dismissError.down ? (Theme.isLight ? '#36ff453a':'#48ff453a') : dismissError.hovered ? (Theme.isLight ? '#1aff453a':'#28ff453a') : 'transparent'
+        border.width:dismissError.hovered ? 1:0
+        border.color:Theme.isLight ? '#20c72929':'#38ff7878'
+       }
+       contentItem:Text{text:'×';font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.Medium;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+      }"""
+    s=s.replace(anchor,anchor+dismiss)
     return s
 write('settings.qml',window)
 
