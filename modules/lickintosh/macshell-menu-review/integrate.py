@@ -114,3 +114,11 @@ if 'function finishControlCenterClose()' not in s:
 # Keep compact native control details in a separately testable adapter.
 import subprocess
 subprocess.run([sys.executable,str(Path(__file__).with_name("control_details.py")),str(root)],check=True)
+
+# Match the personal Super+equal / Super+L shortcuts in the menu hints.
+p=root/'ui/topbar/menubar/applemenu/AppleMenu.qml';s=p.read_text()
+s=s.replace('shortcut: "⌃⌘L"','shortcut: "⌘L"')
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+p=root/'ui/topbar/menubar/globalmenu/data/Terminal.qml';s=p.read_text()
+s=s.replace('mods: "CTRL SHIFT", key: "plus"','mods: "CTRL", key: "plus"')
+p.chmod(p.stat().st_mode|0o200);p.write_text(s)
