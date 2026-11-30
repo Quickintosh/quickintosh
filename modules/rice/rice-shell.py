@@ -199,7 +199,7 @@ def quickintosh_process_stamp(pid: int) -> str:
     """Validate an exact shell process, including protection against PID reuse."""
     process = Path('/proc') / str(int(pid))
     command = (process / 'cmdline').read_bytes().split(b'\0')
-    if not any(arg.endswith(b'/shell.qml') and (b'quickintosh' in arg or b'quickintosh' in arg) for arg in command):
+    if not any(arg.endswith(b'/shell.qml') and b'quickintosh' in arg for arg in command):
         raise ValueError('not the Quickintosh shell')
     fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
     if fields[0] in {'Z', 'X'}:
@@ -548,9 +548,9 @@ QUICKINTOSH_ACTIONS.update({
     "volume-up": CAELESTIA_ACTIONS["volume-up"],
     "volume-down": CAELESTIA_ACTIONS["volume-down"],
     "volume-mute": CAELESTIA_ACTIONS["volume-mute"],
-    "brightness-up": ["quickintosh", "brightness", "change", "5"],
-    "brightness-down": ["quickintosh", "brightness", "change", "-5"],
-    "dpms-off": ["hyprctl", "dispatch", "dpms", "off"],
+    "brightness-up": [sys.executable, str(Path(__file__).with_name("brightness.py")), "change", "5"],
+    "brightness-down": [sys.executable, str(Path(__file__).with_name("brightness.py")), "change", "-5"],
+    "dpms-off": ["hyprctl", "dispatch", 'hl.dsp.dpms("off")'],
     "screenshot-region": ["quickintosh", "ipc", "call", "capture", "region"],
     "screenshot-fullscreen": ["quickintosh", "ipc", "call", "capture", "fullscreen"],
     "screen-toolkit": ["quickintosh", "ipc", "call", "capture", "hub"],

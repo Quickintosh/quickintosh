@@ -539,6 +539,7 @@ let
     dontBuild = true;
     installPhase = ''
       install -Dm755 rice-shell.py $out/libexec/rice-shell/rice-shell.py
+      install -Dm644 ${./quickintosh/appearance-polish/brightness.py} $out/libexec/rice-shell/brightness.py
       makeWrapper ${pkgs.python3}/bin/python3 $out/bin/rice-shell \
         --add-flags "$out/libexec/rice-shell/rice-shell.py" \
         --set-default RICE_SHELL_MANIFEST /etc/nixos-rice/shells.json \
