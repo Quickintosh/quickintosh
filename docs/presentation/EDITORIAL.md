@@ -28,3 +28,7 @@ Não usar alertas de CPU nem indicadores de privacidade sem relação com a cena
 ## Reprodução e acesso
 
 Vídeos com controles, sem áudio automático, posters e carregamento sob demanda. Manter uma imagem útil quando o vídeo não carrega. O visitante escolhe quando reproduzir. As páginas são responsivas e a navegação por teclado é verificável. GIFs são apenas pequenas prévias clicáveis no Markdown.
+
+## Revisão interativa
+
+A revisão usa também as demonstrações focadas da [página principal do Droppy](https://getdroppy.app/), [widgets](https://getdroppy.app/features/widgets), [vidro](https://getdroppy.app/features/glass) e [bloqueio](https://getdroppy.app/features/lock-screen). Abas agrupam estados e recursos próximos; loops silenciosos mostram a interface, com fotos para páginas estáticas. O visitante não precisa assistir a um filme longo para encontrar uma função. A referência orienta o fluxo editorial, sem copiar imagens, vídeos ou prometer recursos ausentes.

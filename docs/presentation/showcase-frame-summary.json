@@ -1,0 +1,158 @@
+[
+  {
+    "video": "control-glass.mp4",
+    "decodedFrames": 515,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "control-dark.mp4",
+    "decodedFrames": 498,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "music-expanded.mp4",
+    "decodedFrames": 498,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "widget-editor.mp4",
+    "decodedFrames": 552,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "widget-catalog.mp4",
+    "decodedFrames": 500,
+    "identicalReducedFrames": 1,
+    "longestIdenticalRunMs": 33.333333333333336
+  },
+  {
+    "video": "weather.mp4",
+    "decodedFrames": 525,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "focus.mp4",
+    "decodedFrames": 528,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "notes.mp4",
+    "decodedFrames": 503,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "audio.mp4",
+    "decodedFrames": 510,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "clipboard.mp4",
+    "decodedFrames": 500,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "file-tray.mp4",
+    "decodedFrames": 500,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "drop-actions.mp4",
+    "decodedFrames": 513,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "transform.mp4",
+    "decodedFrames": 534,
+    "identicalReducedFrames": 1,
+    "longestIdenticalRunMs": 33.333333333333336
+  },
+  {
+    "video": "notifications.mp4",
+    "decodedFrames": 528,
+    "identicalReducedFrames": 1,
+    "longestIdenticalRunMs": 33.333333333333336
+  },
+  {
+    "video": "desktop-light.mp4",
+    "decodedFrames": 555,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "desktop-dark.mp4",
+    "decodedFrames": 557,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "state-power.mp4",
+    "decodedFrames": 308,
+    "identicalReducedFrames": 3,
+    "longestIdenticalRunMs": 33.333333333333336
+  },
+  {
+    "video": "state-timer.mp4",
+    "decodedFrames": 246,
+    "identicalReducedFrames": 4,
+    "longestIdenticalRunMs": 50.0
+  },
+  {
+    "video": "state-focus.mp4",
+    "decodedFrames": 250,
+    "identicalReducedFrames": 11,
+    "longestIdenticalRunMs": 50.0
+  },
+  {
+    "video": "state-volume.mp4",
+    "decodedFrames": 245,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "state-download.mp4",
+    "decodedFrames": 246,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "state-download-done.mp4",
+    "decodedFrames": 246,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  },
+  {
+    "video": "state-bt.mp4",
+    "decodedFrames": 246,
+    "identicalReducedFrames": 12,
+    "longestIdenticalRunMs": 50.0
+  },
+  {
+    "video": "state-vpn.mp4",
+    "decodedFrames": 247,
+    "identicalReducedFrames": 3,
+    "longestIdenticalRunMs": 33.333333333333336
+  },
+  {
+    "video": "state-notif.mp4",
+    "decodedFrames": 253,
+    "identicalReducedFrames": 6,
+    "longestIdenticalRunMs": 50.0
+  },
+  {
+    "video": "state-music.mp4",
+    "decodedFrames": 244,
+    "identicalReducedFrames": 0,
+    "longestIdenticalRunMs": 16.666666666666668
+  }
+]

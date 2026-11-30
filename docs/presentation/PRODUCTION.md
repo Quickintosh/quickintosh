@@ -75,3 +75,24 @@ python3 tools/presentation/prepare_wallpapers.py \
 Os segmentos de wallpaper precisam ter resolução/FPS adequados antes desse remux: as tomadas finais usaram 1920×1080, 60 FPS (59,94 no wallpaper colorido). O remux não transforma uma fonte de baixa taxa em high refresh rate. O método não publica os arquivos de wallpaper e não promete loop sem seek fora do período de gravação. O setter reinicia cada tomada antes de medir e há aquecimento de dois segundos. Os relatórios finais incluem estatísticas dos frames do wallpaper por cena; não ignore um resultado ruim nem o substitua por FPS nominal.
 
 `qa_browser.js` pode ser executado por `playwright-cli run-code` com servidor local em 127.0.0.1:8765. Ele confere os três idiomas em 1440 e 390 pixels, imagens, decodificação/reprodução dos cinco vídeos e movimento reduzido. Aborts de requisições MP4 causados por navegação e recarga explícita são esperados; falhas de reprodução continuam sendo erros.
+
+## Apresentação interativa ampliada
+
+A página atual é gerada por `build_showcase.py`; o README e as três páginas Markdown por `build_readme.py`. `build_site.py` documenta a primeira apresentação e não deve substituir o site interativo atual.
+
+`capture_showcase.py` grava 16 cenas separadas; `export_showcase.py` gera loops de 60 FPS e recortes da imagem real para mostrar o recurso em tamanho legível. Não há recriação dos painéis em HTML. O mesmo exportador recorta os dez estados de `states-source.mp4`. `capture_photos.py` fotografa cinco páginas das Settings e quatro ferramentas de desktop; passe `--wallpaper /caminho/color.mp4`. Sem `--no-lock`, ele também bloqueia **apenas a sessão privada**, fotografa a tela real e deixa esse compositor bloqueado. Encerre o compositor privado depois da captura; não use credenciais do usuário nem tente desbloquear a sessão real.
+
+Antes da gravação, publique `native-glass-runtime.json` na pasta privada de state com `instance` igual ao HYPRLAND_INSTANCE_SIGNATURE privado e targets `cc`, `notifications`, `banners`, `spotlight`, `menus`, `island`, `dock`. A configuração Lua versionada registra as camadas correspondentes. Sem a configuração e o estado correspondentes, o material pode ficar ausente ou o caminho de captura QML pode ser selecionado por engano. Valide visualmente fundos claro e escuro.
+
+Prepare clipboard com `prepare_samples.py --home /tmp/qi-recording/home --logo website/assets/quickintosh.png`. Para notas, crie duas notas de demonstração na sessão privada. Para mostrar áudio, use um PipeWire privado com uma saída nula e reprodução real; não use fluxos ou dispositivos do usuário como dados de apresentação. O filtro da aba de saída deve listar nós de stream com `isSink=true`; entrada usa `isSink=false`.
+
+Execute capturas longas por serviço temporário `systemd-run --user --collect`, com ambiente explicitamente privado passado por `--env-file`. Não exporte o ambiente da sessão real para o compositor de captura. Isso permite que a gravação termine e feche corretamente o wf-recorder mesmo se o cliente do terminal encerrar. Aguarde o serviço antes de exportar, e não sobrescreva os assets enquanto os testa no navegador.
+
+```sh
+python3 tools/presentation/build_showcase.py
+python3 tools/presentation/build_readme.py
+python3 tools/presentation/audit_showcase.py
+python3 tools/presentation/validate.py
+```
+
+`qa_showcase.js` verifica idiomas, desktop/mobile, seletores, busca, ausência de controles nativos, autoplay em viewport, pausa global e respeito a movimento reduzido. Use servidor local com a mesma porta documentada acima. Os recortes e as ações ficam em código para repetir a apresentação após atualizações.

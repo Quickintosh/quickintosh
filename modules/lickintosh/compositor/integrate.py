@@ -60,6 +60,8 @@ s=s.replace('ready: !Theme.plainSurfaces && root.win', 'ready: !root.nativeOverr
 s=s.replace('property bool gateEnabled:', 'property bool gateEnabled:!root.nativeOverride && ',1)
 write(p,s)
 p='components/glass/BoxGlass.qml';s=(r/p).read_text().replace('property Item backdrop: Theme.useGlass(box) ? registered : null','property Item backdrop: Theme.useGlass(box) && !registered?.nativeOverride ? registered : null',1);write(p,s)
+# Native contour materials need nonzero alpha beneath otherwise transparent tiles.
+p='components/glass/BoxGlass.qml';s=(r/p).read_text();s=s.replace('    Loader {','    Rectangle {anchors.fill:parent;radius:Math.min(box.radius,Math.min(width,height)/2);color:"#24000000";visible:registered?.nativeOverride===true}\n    Loader {',1);write(p,s)
 p='components/glass/GlassPrewarm.qml';s=(r/p).read_text().replace('if(!RenderingState.prewarm || !item || !item.preload','if(!RenderingState.prewarm || !item || item.nativeOverride || !item.preload',1);write(p,s)
 # Give previously shared client surfaces their own addressable material scope.
 for p,old,new in [

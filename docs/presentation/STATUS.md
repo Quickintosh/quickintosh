@@ -1,7 +1,7 @@
-# Apresentação visual
+# Apresentação interativa
 
-Material final: filme principal, quatro clipes, dois GIFs e onze capturas reais. Site e README em inglês, português e espanhol. Perfil sanitizado, roteiro de captura e configurações do estúdio versionados em tools/presentation.
+Site personalizado em português, inglês e espanhol, com demonstrações silenciosas automáticas em viewport, controles próprios, seletores de recursos e estados, busca e categorias. README e documentação usam os GIFs e as capturas atuais.
 
-As tomadas finais usam Hyprland/Hyprglass nativos em sessão isolada, com wallpapers favoritos, Dock ampliada para apresentação, pasta Downloads sem prévias pessoais e música real. Nenhuma tomada com terminal ou item acidental na mesa integra os assets finais.
+A apresentação contém 16 cenas de recurso, dez estados da ilha, Quick Look e fotos de bloqueio, cinco páginas das Settings e quatro ferramentas do desktop. As capturas foram feitas em compositor nativo privado, com wallpapers favoritos, Dock ampliada, arquivos e notas de demonstração e reprodução real de música. Downloads usa o ícone da pasta, sem prévias pessoais.
 
-Validações e limites estão em [VALIDATION.md](VALIDATION.md), créditos em [MEDIA.md](MEDIA.md), reprodução em [PRODUCTION.md](PRODUCTION.md). Instalador universal e atualizador são etapas separadas; não são anunciados como disponíveis.
+Validações e limites em [VALIDATION.md](VALIDATION.md); mídia e créditos em [MEDIA.md](MEDIA.md); fontes e reprodução em [PRODUCTION.md](PRODUCTION.md). Instalador universal e atualizador continuam sendo etapas separadas.

@@ -1,83 +1,55 @@
-<p align="center"><img src="website/assets/quickintosh.png" alt="Quickintosh" width="192"></p>
+<p align="center"><img src="website/assets/quickintosh.png" width="160" alt="Quickintosh"></p>
 <h1 align="center">Quickintosh</h1>
-<p align="center">Tahoe-inspired. Built for Linux.</p>
+<p align="center">Tahoe-inspired. Linux, unmistakably yours.</p>
 
-[Português](docs/presentation/pt.md) · [English](docs/presentation/en.md) · [Español](docs/presentation/es.md) · [Website](https://anglesofsin.github.io/quickintosh/)
+[Português](docs/presentation/pt.md) · [English](docs/presentation/en.md) · [Español](docs/presentation/es.md)
 
-Quickintosh brings Dynamic Island, a glass Dock, Quick Look and a coordinated desktop experience to Linux.
+Glass that follows your wallpaper. Music that lives in the island. Files, controls and small details that make your desktop work as one.
 
-## Watch the desktop in motion
+## Explore it in action
 
-[![Watch the desktop in motion](website/assets/overview-preview.gif)](website/assets/overview.mp4)
+[![Quickintosh](website/assets/widget-editor.gif)](https://anglesofsin.github.io/quickintosh/en.html)
 
-Recorded in an isolated session using the creator’s visual settings and animated wallpaper. The Dock includes additional staging shortcuts; files use demonstration data; the player shows Snowfall by Scott Buckley.
+[Meet Quickintosh](https://anglesofsin.github.io/quickintosh/en.html)
 
-## One desktop. Your flow.
+## Small when enough. Open when needed.
 
-### Dynamic Island
+Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 
-Music, useful widgets and files, within reach.
+[![Small when enough. Open when needed.](website/assets/music-expanded.gif)](https://anglesofsin.github.io/quickintosh/en.html)
 
-### Dock & files
+## Drop a file. Keep your flow.
 
-Your apps in order, with magnification and file stacks.
+A tray to keep files nearby, a menu to choose the next action and tools to transform what you need.
 
-### Quick Look
+[![Drop a file. Keep your flow.](website/assets/file-tray.webp)](https://anglesofsin.github.io/quickintosh/en.html)
 
-Preview images and media without opening another app.
+## Your background belongs in the interface.
 
-### Control Center
+Translucent controls keep text readable while letting the wallpaper through. Captured with Quickintosh’s real compositor and native material.
 
-Quick controls that share the desktop’s glass material.
+[![Your background belongs in the interface.](website/assets/control-glass.gif)](https://anglesofsin.github.io/quickintosh/en.html)
 
-### Personalization
+## Even a pause deserves care.
 
-A visual setup that follows your wallpaper and preferences.
+The real Quickintosh lock screen, captured in an isolated session.
 
+[![Even a pause deserves care.](website/assets/lock-screen.webp)](https://anglesofsin.github.io/quickintosh/en.html)
 
-<details>
-<summary>One desktop. Your flow.</summary>
+## One desktop. Your way.
 
-![Dynamic Island](website/assets/home.webp)
+Explore themes, appearance and settings. These are actual captures with different preferences in the demonstration session.
 
-![Files at hand](website/assets/files.webp)
+[![One desktop. Your way.](website/assets/settings.webp)](https://anglesofsin.github.io/quickintosh/en.html)
 
-![Control Center](website/assets/controls.webp)
+## Installation & source
 
-![Floating player](website/assets/floating-player.webp)
-
-![Quick Look](website/assets/quick-look.webp)
-
-![Settings](website/assets/settings.webp)
-
-</details>
-
-## Short demonstrations
-
-- [Dynamic Island](website/assets/island-demo.mp4)
-- [Control Center](website/assets/controls-demo.mp4)
-- [Quick Look](website/assets/quick-look-demo.mp4)
-- [Dynamic Island · states](website/assets/states-demo.mp4)
-
-## Installation
-
-The universal portable installer without Nix is being developed. It is not available yet. Current installation methods use NixOS or the documented Arch setup with Nix.
+The universal installer is still in development. Explore the current installation methods and published releases.
 
 - [NixOS](docs/REPRODUCING.md)
 - [Arch](docs/ARCH.md)
+- [Releases](https://github.com/anglesofsin/quickintosh/releases)
 
-## Compatibility
+Real recordings. Demonstration files and system events. Music: Snowfall, Scott Buckley.
 
-The current project targets x86_64 Linux. The planned portable release targets Arch-based, Debian/Ubuntu-based and NixOS systems; this is a target, not a completed compatibility certification.
-
-## About these recordings
-
-Real interface captures, edited for presentation. Music: Snowfall by Scott Buckley (CC BY 4.0). Real local playback uses private MPRIS; staged Dock shortcuts do not imply bundled apps. Frame-rate measurements and capture limitations are documented.
-
-[Keyboard shortcuts](docs/presentation/SHORTCUTS.md) · [Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
-
-## Downloads
-
-Check published releases and their assets. Do not assume every release contains the upcoming portable bundle.
-
-[View published releases](https://github.com/anglesofsin/quickintosh/releases) · [Source & documentation](https://github.com/anglesofsin/quickintosh)
+[Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Capture sources](docs/presentation/PRODUCTION.md) · [Keyboard shortcuts](docs/presentation/SHORTCUTS.md)

@@ -35,3 +35,19 @@ Esta entrega cobre a apresentação visual. Não constitui validação de instal
 Playwright/Chromium headless: inglês, português e espanhol a 1440 e 390 pixels. Sem overflow horizontal; todas as imagens decodificadas. Cinco vídeos por idioma reproduzidos com frames decodificados, resolução 1920×1080 e sem erro de mídia. Sem autoplay. Movimento reduzido desativa scroll suave. Resultado detalhado: [browser-validation.json](browser-validation.json). A auditoria final do filme principal encontrou 2.788 frames e **zero frames idênticos consecutivos** na amostra reduzida. Isso complementa, sem substituir, a medição direta do wallpaper.
 
 A captura de Appearance foi renovada após integrar os refinamentos das Settings recebidos da main. O botão de cor personalizada continuou centralizado em (13,5; 13,5), com material nativo pronto. O restante do filme registra a revisão da interface usada durante esta produção; os scripts permitem atualizá-lo após novas mudanças.
+
+## Apresentação interativa ampliada
+
+A revisão ampliada substitui os controles nativos por controles próprios e usa loops silenciosos em viewport. Movimento reduzido e economia de dados impedem autoplay por padrão; o visitante pode iniciar a reprodução. Abas selecionam gravações/fotos reais. Busca e categorias filtram a biblioteca. Pausa global interrompe todas as demonstrações; vídeos fora da área visível ou em abas ocultas são pausados.
+
+Capturadas 16 cenas adicionais, dez estados individuais da ilha, tela de bloqueio real, cinco páginas das Settings, Spotlight, aplicativos, galeria de widgets e Central de Notificações. As cenas incluem edição de widgets, clima, foco, notas de demonstração, clipboard preenchido, áudio com reprodução real privada, bandeja, ações de arrastar e Transform.
+
+Amostras de wallpaper das 16 tomadas finais: 59,94–60,01 FPS, intervalo máximo de 33 ms, nenhuma pausa superior a 100 ms. Uma tomada anterior de fundo escuro com seek interrompido foi descartada e refeita. [Medições por cena](showcase-measurements.json). [Teste do site interativo](showcase-browser-validation.json). [Auditoria dos loops](showcase-frame-summary.json).
+
+Encontradas e corrigidas duas falhas durante a produção: blocos totalmente transparentes não forneciam máscara ao vidro nativo; o painel de áudio usava o sentido de stream invertido. As correções foram testadas na cópia isolada; não foram ativadas na sessão de produção do usuário.
+
+Os números não estabelecem equivalência de todas as funcionalidades com macOS ou Droppy, nem garantem desempenho universal. Eventos da ilha, clipboard e notas usam dados de apresentação; o site não executa essas ações no computador do visitante.
+
+A biblioteca publicada nesta revisão contém **27 MP4, 38 WebP, três GIFs e a logo PNG**. Foram auditados os 26 loops focados de recurso/estado: o maior intervalo de frames idênticos consecutivos na amostra reduzida foi de **50 ms**. Não foi aplicada interpolação. Os arquivos antigos rejeitados da primeira apresentação foram retirados do site; o relatório do filme anterior permanece apenas como evidência histórica daquela revisão.
+
+O teste final inclui também reproduzir/pausar individualmente e repetir o vídeo pelo controle personalizado. Não há atributo `controls` nativo em nenhum vídeo da página. A verificação de autoplay aguarda a mudança efetiva da preferência de movimento e a presença do vídeo no viewport, evitando confundir carregamento com falha.

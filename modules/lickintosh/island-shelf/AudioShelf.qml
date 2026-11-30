@@ -7,7 +7,7 @@ import qs.services
 Item{
  id:root
  property bool inputs:false
- readonly property var streams:Pipewire.nodes.values.filter(n=>n.isStream && n.audio && n.isSink===inputs)
+ readonly property var streams:Pipewire.nodes.values.filter(n=>n.isStream && n.audio && n.isSink!==inputs)
  PwObjectTracker{objects:root.visible ? root.streams:[]}
  ColumnLayout{anchors.fill:parent;spacing:10
   RowLayout{Layout.fillWidth:true;spacing:6

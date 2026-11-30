@@ -2,25 +2,22 @@
 
 Capturas reais de uma cópia isolada da shell, com o perfil visual do criador, seu wallpaper animado e sua organização. A Dock foi ampliada para a apresentação a pedido do criador: os cinco atalhos extras são de cenário e não indicam aplicativos incluídos no instalador.
 
-## Filme e clipes
+## Demonstrações atuais
 
-[![Assistir à apresentação](../../website/assets/overview-preview.gif)](../../website/assets/overview.mp4)
+[Explore a apresentação interativa](https://anglesofsin.github.io/quickintosh/pt.html). A página agrupa loops por função, com controles próprios, autoplay silencioso em viewport, seletores acessíveis e pausa global.
 
-| Material | Arquivo |
-|---|---|
-| Apresentação principal | [MP4, 1080p](../../website/assets/overview.mp4) |
-| Dynamic Island e arquivos | [MP4](../../website/assets/island-demo.mp4) |
-| Central de Controle | [MP4](../../website/assets/controls-demo.mp4) · [GIF](../../website/assets/controls-preview.gif) |
-| Estados da Dynamic Island | [MP4](../../website/assets/states-demo.mp4) |
-| Quick Look | [MP4](../../website/assets/quick-look-demo.mp4) |
+- Ilha: [música](../../website/assets/music-expanded.mp4), [personalização](../../website/assets/widget-editor.mp4), [catálogo](../../website/assets/widget-catalog.mp4), [clima](../../website/assets/weather.mp4), [foco](../../website/assets/focus.mp4), [notas](../../website/assets/notes.mp4), [áudio](../../website/assets/audio.mp4), [clipboard](../../website/assets/clipboard.mp4).
+- Arquivos: [bandeja](../../website/assets/file-tray.mp4), [ações de arrastar](../../website/assets/drop-actions.mp4), [Transform](../../website/assets/transform.mp4), [Quick Look](../../website/assets/quick-look-demo.mp4).
+- Vidro: [fundo claro](../../website/assets/control-glass.mp4), [fundo escuro](../../website/assets/control-dark.mp4), [notificação](../../website/assets/notifications.mp4).
+- Temas: [claro](../../website/assets/desktop-light.mp4), [escuro](../../website/assets/desktop-dark.mp4).
+- Dez estados independentes da ilha: bateria, timer, foco, volume, download em andamento/concluído, Bluetooth, VPN, mensagem e música. O seletor do site alterna os loops reais.
+- Fotos: tela de bloqueio, Appearance, Wallpapers, Desktop & Dock, Dynamic Island, Control Center, Spotlight, aplicativos, widgets da mesa, Central de Notificações e player flutuante.
 
-## Capturas
-
-[Desktop](../../website/assets/hero.webp) · [Dynamic Island](../../website/assets/home.webp) · [Arquivos](../../website/assets/files.webp) · [Controles](../../website/assets/controls.webp) · [Player flutuante](../../website/assets/floating-player.webp) · [Quick Look](../../website/assets/quick-look.webp) · [Settings](../../website/assets/settings.webp) · [Wallpaper escuro](../../website/assets/dark-desktop.webp) · [Wallpaper claro](../../website/assets/light-desktop.webp)
+[GIF de música](../../website/assets/music-expanded.gif) · [GIF de edição](../../website/assets/widget-editor.gif) · [GIF de vidro](../../website/assets/control-glass.gif). Os GIFs usam 15 FPS apenas como prévia no Markdown; os MP4 preservam 60 FPS.
 
 ## Música e material visual
 
-“Snowfall”, de Scott Buckley — disponibilizada sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Página oficial da faixa](https://www.scottbuckley.com.au/library/snowfall/) · [Scott Buckley](https://www.scottbuckley.com.au/). O filme usa um trecho editado com fade de entrada e saída. Reprodução real em mpv privado, com posição transmitida via MPRIS; a saída de áudio da sessão de demonstração é nula para não tocar no desktop do usuário. O áudio da edição vem da mesma gravação da faixa.
+“Snowfall”, de Scott Buckley — disponibilizada sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Página oficial da faixa](https://www.scottbuckley.com.au/library/snowfall/) · [Scott Buckley](https://www.scottbuckley.com.au/). As demonstrações atuais são loops silenciosos. Reprodução real em mpv privado, com posição transmitida via MPRIS; a saída de áudio da sessão de demonstração é nula para não tocar no desktop do usuário. A apresentação mostra a faixa tocando no player; não inicia áudio automaticamente no navegador.
 
 Arte do álbum: capa de Library Songs 4 exibida pelo player, obtida na [página do artista](https://scottbuckley.bandcamp.com/track/snowfall), com atribuição a Scott Buckley. Não é asset de interface do Quickintosh nem está licenciada como parte do código do projeto.
 

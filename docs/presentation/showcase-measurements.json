@@ -1,0 +1,421 @@
+{
+  "schema": 1,
+  "scenes": [
+    {
+      "scene": "music-expanded",
+      "crop": [
+        540,
+        0,
+        840,
+        420
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00937646507267,
+          "frameStorage": "gpu-texture",
+          "frames": 513,
+          "height": 1080,
+          "lastFrameAgoMs": 8,
+          "lastGapMs": 15,
+          "maxGapMs": 22,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "widget-editor",
+      "crop": [
+        330,
+        0,
+        1260,
+        430
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.008481764206955,
+          "frameStorage": "gpu-texture",
+          "frames": 567,
+          "height": 1080,
+          "lastFrameAgoMs": 13,
+          "lastGapMs": 16,
+          "maxGapMs": 26,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "widget-catalog",
+      "crop": [
+        400,
+        0,
+        1120,
+        470
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00701836472102,
+          "frameStorage": "gpu-texture",
+          "frames": 514,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 16,
+          "maxGapMs": 21,
+          "p95GapMs": 19,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "weather",
+      "crop": [
+        550,
+        0,
+        820,
+        500
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.997769599643135,
+          "frameStorage": "gpu-texture",
+          "frames": 539,
+          "height": 1080,
+          "lastFrameAgoMs": 2,
+          "lastGapMs": 17,
+          "maxGapMs": 23,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "focus",
+      "crop": [
+        550,
+        0,
+        820,
+        420
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.98666962897134,
+          "frameStorage": "gpu-texture",
+          "frames": 541,
+          "height": 1080,
+          "lastFrameAgoMs": 9,
+          "lastGapMs": 18,
+          "maxGapMs": 32,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "file-tray",
+      "crop": [
+        540,
+        0,
+        840,
+        420
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.9976517553129,
+          "frameStorage": "gpu-texture",
+          "frames": 512,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 17,
+          "maxGapMs": 20,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "transform",
+      "crop": [
+        1460,
+        330,
+        460,
+        750
+      ],
+      "wallpaper": "color",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.949677278197136,
+          "frameStorage": "gpu-texture",
+          "frames": 549,
+          "height": 1080,
+          "lastFrameAgoMs": 9,
+          "lastGapMs": 18,
+          "maxGapMs": 22,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "notifications",
+      "crop": [
+        610,
+        0,
+        700,
+        310
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60,
+          "frameStorage": "gpu-texture",
+          "frames": 541,
+          "height": 1080,
+          "lastFrameAgoMs": 10,
+          "lastGapMs": 17,
+          "maxGapMs": 22,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "notes",
+      "crop": [
+        550,
+        0,
+        820,
+        420
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.011675423234095,
+          "frameStorage": "gpu-texture",
+          "frames": 515,
+          "height": 1080,
+          "lastFrameAgoMs": 5,
+          "lastGapMs": 16,
+          "maxGapMs": 21,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "drop-actions",
+      "crop": [
+        0,
+        0,
+        380,
+        380
+      ],
+      "wallpaper": "color",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 59.94301994301994,
+          "frameStorage": "gpu-texture",
+          "frames": 527,
+          "height": 1080,
+          "lastFrameAgoMs": 16,
+          "lastGapMs": 17,
+          "maxGapMs": 33,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "clipboard",
+      "crop": [
+        270,
+        0,
+        1380,
+        500
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00234384155631,
+          "frameStorage": "gpu-texture",
+          "frames": 513,
+          "height": 1080,
+          "lastFrameAgoMs": 0,
+          "lastGapMs": 17,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "audio",
+      "crop": [
+        550,
+        0,
+        820,
+        500
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.004589261128956,
+          "frameStorage": "gpu-texture",
+          "frames": 524,
+          "height": 1080,
+          "lastFrameAgoMs": 3,
+          "lastGapMs": 16,
+          "maxGapMs": 20,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "control-glass",
+      "crop": [
+        1480,
+        20,
+        440,
+        580
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.01134429948951,
+          "frameStorage": "gpu-texture",
+          "frames": 530,
+          "height": 1080,
+          "lastFrameAgoMs": 14,
+          "lastGapMs": 16,
+          "maxGapMs": 19,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "control-dark",
+      "crop": [
+        1480,
+        20,
+        440,
+        580
+      ],
+      "wallpaper": "hero",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60,
+          "frameStorage": "gpu-texture",
+          "frames": 514,
+          "height": 1080,
+          "lastFrameAgoMs": 13,
+          "lastGapMs": 17,
+          "maxGapMs": 21,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "desktop-light",
+      "crop": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "wallpaper": "blue",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00210903722451,
+          "frameStorage": "gpu-texture",
+          "frames": 570,
+          "height": 1080,
+          "lastFrameAgoMs": 4,
+          "lastGapMs": 17,
+          "maxGapMs": 23,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "scene": "desktop-dark",
+      "crop": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "wallpaper": "hero",
+      "frames": [
+        {
+          "coalescedFrames": 0,
+          "fps": 60.00422564969364,
+          "frameStorage": "gpu-texture",
+          "frames": 569,
+          "height": 1080,
+          "lastFrameAgoMs": 9,
+          "lastGapMs": 16,
+          "maxGapMs": 22,
+          "p95GapMs": 18,
+          "pixelFormat": "NV12",
+          "stallsOver100ms": 0,
+          "width": 1920
+        }
+      ]
+    }
+  ]
+}

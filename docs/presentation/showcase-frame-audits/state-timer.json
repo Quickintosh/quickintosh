@@ -1,0 +1,24 @@
+{
+  "video": "state-timer.mp4",
+  "metadata": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 700,
+        "height": 250,
+        "avg_frame_rate": "60/1",
+        "nb_frames": "246"
+      }
+    ],
+    "format": {
+      "duration": "4.100000"
+    }
+  },
+  "decodedFrames": 246,
+  "identicalReducedFrames": 4,
+  "longestIdenticalRunFrames": 3,
+  "longestIdenticalRunMs": 50.0,
+  "runsOverFiveDuplicates": [],
+  "limitations": "Identical low-resolution decoded frames detect freezes, not all missed UI updates. Animated wallpaper may change while another element stalls. Nominal FPS alone does not prove unique rendered frames."
+}

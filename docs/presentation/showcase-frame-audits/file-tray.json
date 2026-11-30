@@ -1,0 +1,24 @@
+{
+  "video": "file-tray.mp4",
+  "metadata": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 840,
+        "height": 420,
+        "avg_frame_rate": "60/1",
+        "nb_frames": "500"
+      }
+    ],
+    "format": {
+      "duration": "8.333333"
+    }
+  },
+  "decodedFrames": 500,
+  "identicalReducedFrames": 0,
+  "longestIdenticalRunFrames": 1,
+  "longestIdenticalRunMs": 16.666666666666668,
+  "runsOverFiveDuplicates": [],
+  "limitations": "Identical low-resolution decoded frames detect freezes, not all missed UI updates. Animated wallpaper may change while another element stalls. Nominal FPS alone does not prove unique rendered frames."
+}
