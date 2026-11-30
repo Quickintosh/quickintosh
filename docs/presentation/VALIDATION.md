@@ -11,7 +11,8 @@ limite de duas reproduções simultâneas. Capturas nativas existentes preservad
 
 Relatórios atuais: [navegação](story-browser-validation.json),
 [mídia/animação](story-motion-validation.json).
-O relatório do site publicado será anexado após o deploy.
+A mesma suíte passou no [site publicado](story-public-validation.json), após
+o deploy da revisão `5e57df08`.
 Arquitetura, versões e limites em [WEBSITE.md](WEBSITE.md).
 
 Os relatórios e descrições seguintes registram versões anteriores da produção;

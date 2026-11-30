@@ -25,3 +25,15 @@ when the tab is hidden or when reduced motion is selected. At most two loops
 play simultaneously. The footer provides a global reduced-motion preference;
 OS preference is respected until explicitly overridden. Feature tabs, activity
 selectors, theme comparison, search and media dialogs support keyboard input.
+
+The browser runner saves JSON evidence and accepts `--base` for the public site:
+
+```sh
+python3 tools/presentation/run_browser_qa.py \
+  --script tools/presentation/qa_story.js \
+  --base https://anglesofsin.github.io/quickintosh/ \
+  --output /tmp/quickintosh-public-qa.json
+```
+
+Start the `qi-story` Playwright CLI session in headless mode first. The runner
+uses the installed skill wrapper, or falls back to `npx @playwright/cli`.

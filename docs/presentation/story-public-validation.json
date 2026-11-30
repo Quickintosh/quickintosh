@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "report": [
+    {
+      "lang": "pt",
+      "width": 1440,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "pt",
+      "width": 768,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "pt",
+      "width": 320,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "pt",
+      "tabs": true,
+      "keyboard": true,
+      "activities": 10,
+      "dialogs": 28,
+      "search": true,
+      "comparison": true,
+      "motion": {
+        "mode": "full",
+        "pins": 1,
+        "playing": 1
+      },
+      "chapters": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "en",
+      "tabs": true,
+      "keyboard": true,
+      "activities": 10,
+      "dialogs": 28,
+      "search": true,
+      "comparison": true,
+      "motion": {
+        "mode": "full",
+        "pins": 1,
+        "playing": 1
+      },
+      "chapters": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "es",
+      "width": 768,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "es",
+      "width": 320,
+      "overflow": false,
+      "controls": false,
+      "playing": 0,
+      "images": true,
+      "pins": 0
+    },
+    {
+      "lang": "es",
+      "tabs": true,
+      "keyboard": true,
+      "activities": 10,
+      "dialogs": 28,
+      "search": true,
+      "comparison": true,
+      "motion": {
+        "mode": "full",
+        "pins": 1,
+        "playing": 1
+      },
+      "chapters": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ]
+    }
+  ],
+  "errors": [],
+  "base_url": "https://anglesofsin.github.io/quickintosh/",
+  "executed_at": "2026-11-30T03:29:12.878411+00:00"
+}
