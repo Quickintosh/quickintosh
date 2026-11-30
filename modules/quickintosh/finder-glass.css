@@ -20,7 +20,7 @@ window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
   border: none;
   background-color: alpha(@window_bg_color, 0.38);
   background-image: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025));
-  box-shadow: 0 0 0 6px @view_bg_color, 0 32px 0 6px @view_bg_color, 0 -32px 0 6px @view_bg_color;
+  box-shadow: none;
 }
 window.nautilus-window .sidebar-pane headerbar,
 window.nautilus-window .sidebar-pane toolbarview,
@@ -238,6 +238,7 @@ window.nautilus-window .floating-bar label {
 
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation > box,
 window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation .linked {
+  margin: 0;
   backdrop-filter: none;
   background: transparent;
   border: none;
@@ -270,9 +271,4 @@ window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation but
   min-height: 16px;
   margin: 0;
   padding: 0;
-}
-
-/* Optical correction for the previous-chevron artwork's left inset. */
-window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation button:first-child {
-  margin-left: -4px;
 }

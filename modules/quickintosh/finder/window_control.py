@@ -24,12 +24,14 @@ def move(address,workspace):
 
 def minimize(pid,title):
  clients=json.loads(command('clients','-j'))
- candidates=[c for c in clients if c.get('pid')==pid and c.get('title')==title and c.get('class','').lower()=='org.gnome.nautilus']
+ own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus']
+ candidates=[c for c in own if c.get('title')==title]
  active=json.loads(command('activewindow','-j'))
- chosen=next((c for c in candidates if c['address']==active.get('address')),None)
+ chosen=next((c for c in own if c['address']==active.get('address')),None)
  if chosen is None:
-  if len(candidates)!=1:raise ValueError('Cannot identify the Finder window unambiguously')
-  chosen=candidates[0]
+  matches=candidates if candidates else own
+  if len(matches)!=1:raise ValueError('Cannot identify the Finder window unambiguously')
+  chosen=matches[0]
  address=chosen['address'];workspace=chosen['workspace'];origin=workspace['id'] if workspace['id']>0 else workspace['name']
  path=registry();path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
  with path.with_suffix('.lock').open('w') as lock:

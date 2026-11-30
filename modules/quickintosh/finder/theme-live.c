@@ -60,14 +60,33 @@ static void finder_minimize(GtkButton *button,gpointer unused) {
     }
     g_free(pid);
 }
+static void minimize_action_changed(GObject *object,GParamSpec *spec,gpointer unused) {
+    (void)spec;(void)unused;
+    if(gtk_actionable_get_action_name(GTK_ACTIONABLE(object)))
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(object),NULL);
+}
 static void minimize_sensitive(GObject *object,GParamSpec *spec,gpointer unused) {
     (void)spec;(void)unused;
     if(!gtk_widget_get_sensitive(GTK_WIDGET(object)))gtk_widget_set_sensitive(GTK_WIDGET(object),TRUE);
 }
+static gboolean watch_controls(gpointer data);
+static void controls_changed(GListModel *model,guint pos,guint removed,guint added,gpointer widget) {
+    (void)model;(void)pos;(void)removed;(void)added;watch_controls(widget);
+}
+static void controls_mapped(GtkWidget *widget,gpointer unused) {(void)unused;watch_controls(widget);}
 static gboolean watch_controls(gpointer data) {
     GtkWidget *widget=GTK_WIDGET(data);
+    if(GTK_IS_WINDOW_CONTROLS(widget) && !g_object_get_data(G_OBJECT(widget),"qi-controls-model")){
+        GListModel *children=gtk_widget_observe_children(widget);
+        g_object_set_data_full(G_OBJECT(widget),"qi-controls-model",children,g_object_unref);
+        g_signal_connect_object(children,"items-changed",G_CALLBACK(controls_changed),widget,0);
+    }
     if(GTK_IS_BUTTON(widget) && gtk_widget_has_css_class(widget,"minimize") &&
        g_getenv("QUICKINTOSH_FINDER_CONTROL") && !g_object_get_data(G_OBJECT(widget),"qi-minimize")){
+        /* The disabled window.minimize action otherwise keeps controlling
+         * activation independently of GtkWidget:sensitive. */
+        g_signal_connect(widget,"notify::action-name",G_CALLBACK(minimize_action_changed),NULL);
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(widget),NULL);
         guint clicked=g_signal_lookup("clicked",GTK_TYPE_BUTTON);
         g_signal_handlers_block_matched(widget,G_SIGNAL_MATCH_ID,clicked,0,NULL,NULL,NULL);
         g_signal_connect(widget,"clicked",G_CALLBACK(finder_minimize),NULL);
@@ -92,6 +111,7 @@ static void windows_changed(GListModel *windows,guint position,guint removed,gui
             if(gtk_widget_get_realized(GTK_WIDGET(window)))chooser_realized(GTK_WIDGET(window),NULL);
         }
         if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0 && !g_object_get_data(G_OBJECT(window),"qi-return-rename")){
+            g_signal_connect(window,"map",G_CALLBACK(controls_mapped),NULL);
             g_idle_add(controls_ready,g_object_ref(window));
             GtkEventController *keys=gtk_event_controller_key_new();
             gtk_event_controller_set_propagation_phase(keys,GTK_PHASE_CAPTURE);

@@ -18,6 +18,11 @@ class FinderWindowControl(unittest.TestCase):
     control.minimize(123,'Files');self.assertEqual(moves,[('0x123','special:hidden_orggnomenautilus')]);self.assertEqual(json.loads(path.read_text())['0x123']['workspace'],3)
     self.assertTrue(control.restore_window(self.client(workspace={'id':-9,'name':'special:hidden_orggnomenautilus'})))
     self.assertEqual(moves[-1],('0x123',3));self.assertEqual(json.loads(path.read_text()),{})
+ def test_native_title_mismatch_with_unique_owner(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'state.json';client=self.client(title='Arquivos')
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps({})]),patch.object(control,'move') as move:
+    control.minimize(123,'Files');move.assert_called_once_with('0x123','special:hidden_orggnomenautilus')
  def test_refuses_ambiguous_or_foreign_window(self):
   candidates=[self.client(),self.client('0x456')]
   with patch.object(control,'command',side_effect=[json.dumps(candidates),json.dumps({'address':'0x999'})]),patch.object(control,'move') as move:
