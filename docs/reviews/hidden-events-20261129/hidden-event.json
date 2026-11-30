@@ -1,0 +1,66 @@
+{
+  "clean": {
+    "phase": "revealing",
+    "blank": true,
+    "active": true,
+    "visible": true,
+    "opened": false,
+    "wide": true,
+    "kind": "notif",
+    "progress": 0.0008952259475218659,
+    "hidden": false,
+    "morph": 0,
+    "pillVisible": false,
+    "width": 92,
+    "height": 26
+  },
+  "expanded": {
+    "phase": "expanded",
+    "blank": false,
+    "active": true,
+    "visible": true,
+    "opened": true,
+    "wide": true,
+    "kind": "notif",
+    "progress": 1,
+    "hidden": false,
+    "morph": 0.9781411826463813,
+    "pillVisible": false,
+    "width": 316,
+    "height": 87
+  },
+  "warmCycles": [
+    {
+      "openWallMs": 838.0330159998266,
+      "maxFrameGapMs": 102,
+      "p95FrameGapMs": 32,
+      "frames": 98
+    },
+    {
+      "openWallMs": 822.4878229993919,
+      "maxFrameGapMs": 88,
+      "p95FrameGapMs": 26,
+      "frames": 98
+    },
+    {
+      "openWallMs": 850.4095140015124,
+      "maxFrameGapMs": 137,
+      "p95FrameGapMs": 26,
+      "frames": 99
+    },
+    {
+      "openWallMs": 1010.1996180019341,
+      "maxFrameGapMs": 77,
+      "p95FrameGapMs": 48,
+      "frames": 104
+    },
+    {
+      "openWallMs": 1374.8173559979477,
+      "maxFrameGapMs": 322,
+      "p95FrameGapMs": 56,
+      "frames": 99
+    }
+  ],
+  "interruptions": 12,
+  "reducedMotion": true
+}

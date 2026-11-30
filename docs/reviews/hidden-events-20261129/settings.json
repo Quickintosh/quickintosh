@@ -1,0 +1,162 @@
+{
+  "baseline": {
+    "pages": [
+      "account",
+      "wifi",
+      "bluetooth",
+      "network",
+      "vpn",
+      "general",
+      "appearance",
+      "wallpaper",
+      "displays",
+      "battery",
+      "accessibility",
+      "desktop",
+      "menubar",
+      "controlcenter",
+      "widgets",
+      "island",
+      "spotlight",
+      "capture",
+      "compositor",
+      "notifications",
+      "sound",
+      "focus",
+      "activity",
+      "lock",
+      "privacy",
+      "users",
+      "passwords",
+      "accounts",
+      "keyboard",
+      "mouse",
+      "trackpad",
+      "printers",
+      "defaults",
+      "login",
+      "ai",
+      "games",
+      "about",
+      "updates",
+      "storage",
+      "datetime",
+      "language",
+      "sharing",
+      "backups",
+      "shortcuts",
+      "app-permissions",
+      "auto-lock",
+      "weather",
+      "privacy-indicators"
+    ],
+    "cycles": [
+      {
+        "Rss": 410784,
+        "Pss": 241587,
+        "Private_Dirty": 193592,
+        "SwapPss": 0
+      },
+      {
+        "Rss": 414932,
+        "Pss": 245705,
+        "Private_Dirty": 197740,
+        "SwapPss": 0
+      },
+      {
+        "Rss": 418788,
+        "Pss": 249603,
+        "Private_Dirty": 201496,
+        "SwapPss": 0
+      }
+    ],
+    "loadErrors": [],
+    "routeCount": 144,
+    "idleCpuOneCorePercent": 0.0,
+    "ipcAndRouteWallMs": {
+      "median": 204.1974300009315,
+      "p95": 445.9510339984263,
+      "max": 1571.7573889996856
+    }
+  },
+  "candidate": {
+    "pages": [
+      "account",
+      "wifi",
+      "bluetooth",
+      "network",
+      "vpn",
+      "general",
+      "appearance",
+      "wallpaper",
+      "displays",
+      "battery",
+      "accessibility",
+      "desktop",
+      "menubar",
+      "controlcenter",
+      "widgets",
+      "island",
+      "spotlight",
+      "capture",
+      "compositor",
+      "notifications",
+      "sound",
+      "focus",
+      "activity",
+      "lock",
+      "privacy",
+      "users",
+      "passwords",
+      "accounts",
+      "keyboard",
+      "mouse",
+      "trackpad",
+      "printers",
+      "defaults",
+      "login",
+      "ai",
+      "games",
+      "about",
+      "updates",
+      "storage",
+      "datetime",
+      "language",
+      "sharing",
+      "backups",
+      "shortcuts",
+      "app-permissions",
+      "auto-lock",
+      "weather",
+      "privacy-indicators"
+    ],
+    "cycles": [
+      {
+        "Rss": 408776,
+        "Pss": 235353,
+        "Private_Dirty": 186744,
+        "SwapPss": 0
+      },
+      {
+        "Rss": 422140,
+        "Pss": 248731,
+        "Private_Dirty": 200108,
+        "SwapPss": 0
+      },
+      {
+        "Rss": 416944,
+        "Pss": 243561,
+        "Private_Dirty": 194812,
+        "SwapPss": 0
+      }
+    ],
+    "loadErrors": [],
+    "routeCount": 144,
+    "idleCpuOneCorePercent": 0.6665086348047297,
+    "ipcAndRouteWallMs": {
+      "median": 204.98745299846632,
+      "p95": 426.15813500015065,
+      "max": 1093.1829269975424
+    }
+  }
+}

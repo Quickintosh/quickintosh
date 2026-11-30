@@ -1,0 +1,186 @@
+{
+  "baseline": {
+    "idleMemoryKiB": {
+      "Rss": 788640,
+      "Pss": 568039,
+      "Private_Dirty": 491120,
+      "SwapPss": 0
+    },
+    "samplesKiB": [
+      {
+        "cycle": 1,
+        "Rss": 807024,
+        "Pss": 578964,
+        "Private_Dirty": 501252,
+        "SwapPss": 0
+      },
+      {
+        "cycle": 2,
+        "Rss": 801528,
+        "Pss": 577534,
+        "Private_Dirty": 499896,
+        "SwapPss": 0
+      },
+      {
+        "cycle": 3,
+        "Rss": 793688,
+        "Pss": 572009,
+        "Private_Dirty": 494248,
+        "SwapPss": 0
+      }
+    ],
+    "ipcRoundtripMs": {
+      "max": 536.9957129987597,
+      "median": 91.38660600001458
+    },
+    "frames": [
+      {
+        "active": false,
+        "fps": 0,
+        "id": 4,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 11,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "menus",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 10,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "widgets",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 6,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 2,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 8,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 0
+      }
+    ],
+    "panelOpenClosePairs": 48
+  },
+  "candidate": {
+    "idleMemoryKiB": {
+      "Rss": 779972,
+      "Pss": 557973,
+      "Private_Dirty": 478208,
+      "SwapPss": 0
+    },
+    "samplesKiB": [
+      {
+        "cycle": 1,
+        "Rss": 781680,
+        "Pss": 559255,
+        "Private_Dirty": 479468,
+        "SwapPss": 0
+      },
+      {
+        "cycle": 2,
+        "Rss": 773100,
+        "Pss": 552844,
+        "Private_Dirty": 473068,
+        "SwapPss": 0
+      },
+      {
+        "cycle": 3,
+        "Rss": 780816,
+        "Pss": 558840,
+        "Private_Dirty": 479052,
+        "SwapPss": 0
+      }
+    ],
+    "ipcRoundtripMs": {
+      "max": 348.2980670014513,
+      "median": 113.5892780002905
+    },
+    "frames": [
+      {
+        "active": false,
+        "fps": 0,
+        "id": 2,
+        "p95Ms": 467.288518,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 1
+      },
+      {
+        "active": true,
+        "fps": 0,
+        "id": 8,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 0
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 6,
+        "p95Ms": 452.6523,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 1
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 4,
+        "p95Ms": 450.743602,
+        "refreshHz": 60,
+        "role": "interface",
+        "samples": 1
+      },
+      {
+        "active": false,
+        "fps": 0,
+        "id": 11,
+        "p95Ms": 454.162282,
+        "refreshHz": 60,
+        "role": "menus",
+        "samples": 1
+      },
+      {
+        "active": true,
+        "fps": 0,
+        "id": 10,
+        "p95Ms": 0,
+        "refreshHz": 60,
+        "role": "widgets",
+        "samples": 0
+      }
+    ],
+    "panelOpenClosePairs": 48
+  }
+}
