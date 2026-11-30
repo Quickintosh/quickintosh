@@ -1,0 +1,14 @@
+---
+import {photoKeys} from '../data/copy';
+import dimensions from '../data/dimensions.json';
+interface Props {asset:string;label:string;class?:string;priority?:boolean;photo?:boolean}
+const {asset,label,class:className='',priority=false,photo=false}=Astro.props;
+const still=photo||photoKeys.has(asset);
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const poster=`${base}/assets/${asset}.webp`;
+const source=`${base}/assets/${asset==='quick-look'?'quick-look-demo':asset}.mp4`;
+---
+<figure class:list={['film',className]} data-film={still?undefined:''} data-asset={asset}>
+ {still ? <img width={dimensions[asset as keyof typeof dimensions]?.[0]} height={dimensions[asset as keyof typeof dimensions]?.[1]} src={poster} alt={label} loading={priority?'eager':'lazy'} decoding="async" /> : <video muted loop playsinline preload="none" poster={poster} data-source={source} aria-label={label} disablepictureinpicture disableRemotePlayback><span>{label}</span></video>}
+ <figcaption class="sr-only">{label}</figcaption>
+</figure>

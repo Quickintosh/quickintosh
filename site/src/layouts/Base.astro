@@ -1,0 +1,29 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/story.css';
+import {repo,languageNames,locales,type Locale,type PageCopy} from '../data/copy';
+interface Props{lang:Locale;copy:PageCopy}
+const {lang,copy:t}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const logo=`${base}/assets/quickintosh.png`;
+---
+<!doctype html>
+<html lang={lang}>
+ <head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{t.title}</title><meta name="description" content={t.intro}/><meta name="theme-color" content="#f5f7f6"/>
+  <meta property="og:title" content={t.title}/><meta property="og:description" content={t.intro}/><meta property="og:image" content={`https://anglesofsin.github.io/quickintosh/assets/desktop-light.webp`}/>
+  <link rel="icon" href={logo}/><link rel="canonical" href={`https://anglesofsin.github.io/quickintosh/${lang}.html`}/>
+  {locales.map(locale=><link rel="alternate" hreflang={locale} href={`https://anglesofsin.github.io/quickintosh/${locale}.html`}/>)}
+ </head>
+ <body>
+  <a class="skip" href="#main">{t.explore}</a>
+  <header class="masthead"><a class="brand" href={`${base}/${lang}.html`} aria-label="Quickintosh"><img src={logo} width="30" height="30" alt=""/>Quickintosh</a>
+   <nav aria-label={t.features}><a href="#island">Dynamic Island</a><a href="#explore">{t.features}</a><a href={repo}>GitHub</a></nav>
+   <div class="header-actions"><select id="language" aria-label={{pt:'Idioma',en:'Language',es:'Idioma'}[lang]}>{locales.map(locale=><option value={`${base}/${locale}.html`} selected={locale===lang}>{languageNames[locale]}</option>)}</select><a class="button compact" href="#install">{t.download}</a></div>
+  </header>
+  <main id="main"><slot/></main>
+  <footer class="site-footer"><a class="brand" href="#"><img src={logo} width="32" height="32" alt=""/>Quickintosh</a><div><p>{t.credit}</p><p>{t.independent}</p></div><div class="footer-links"><a href={`${repo}/blob/main/docs/presentation/VALIDATION.md`}>{t.docs}</a><button id="motion-preference" type="button" aria-pressed="false" data-normal={t.motion} data-reduced={t.motionOn}>{t.motion}</button></div></footer>
+  <script>import '../scripts/story';</script>
+ </body>
+</html>

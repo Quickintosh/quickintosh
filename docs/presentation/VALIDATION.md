@@ -1,4 +1,23 @@
-# Validação da apresentação — 29/11/2026
+# Validação da apresentação
+
+## Website atual — 30/11/2026
+
+Implementação refeita em Astro/TypeScript/GSAP. Sem controles individuais de vídeo.
+Testes em Chromium headless: português, inglês e espanhol; larguras 320, 390,
+768 e 1440 px; imagens decodificadas, sem overflow, tabs e teclado, dez estados,
+28 diálogos, pesquisa/categorias, comparação de temas e autoplay. Sequência de
+scroll reversível 0 → 1 → 2 → 0, remoção de pinning ao reduzir movimento e
+limite de duas reproduções simultâneas. Capturas nativas existentes preservadas.
+
+Relatórios atuais: [navegação](story-browser-validation.json),
+[mídia/animação](story-motion-validation.json).
+O relatório do site publicado será anexado após o deploy.
+Arquitetura, versões e limites em [WEBSITE.md](WEBSITE.md).
+
+Os relatórios e descrições seguintes registram versões anteriores da produção;
+os controles próprios mencionados no histórico foram removidos no novo site.
+
+## Histórico de produção — 29/11/2026
 
 ## Captura real
 

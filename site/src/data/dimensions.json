@@ -1,0 +1,154 @@
+{
+  "state-power": [
+    700,
+    250
+  ],
+  "notification-center": [
+    1920,
+    1080
+  ],
+  "desktop-light": [
+    1920,
+    1080
+  ],
+  "settings-island": [
+    1920,
+    1080
+  ],
+  "state-focus": [
+    700,
+    250
+  ],
+  "clipboard": [
+    1380,
+    500
+  ],
+  "widget-catalog": [
+    1120,
+    470
+  ],
+  "widget-editor": [
+    1260,
+    430
+  ],
+  "settings": [
+    1920,
+    1080
+  ],
+  "audio": [
+    820,
+    500
+  ],
+  "state-timer": [
+    700,
+    250
+  ],
+  "control-dark": [
+    440,
+    580
+  ],
+  "weather": [
+    820,
+    500
+  ],
+  "state-download-done": [
+    700,
+    250
+  ],
+  "desktop-dark": [
+    1920,
+    1080
+  ],
+  "state-download": [
+    700,
+    250
+  ],
+  "lock-screen": [
+    1920,
+    1080
+  ],
+  "state-vpn": [
+    700,
+    250
+  ],
+  "settings-dock": [
+    1920,
+    1080
+  ],
+  "control-glass": [
+    440,
+    580
+  ],
+  "focus": [
+    820,
+    420
+  ],
+  "applications": [
+    1920,
+    1080
+  ],
+  "drop-actions": [
+    380,
+    380
+  ],
+  "notifications": [
+    700,
+    310
+  ],
+  "file-tray": [
+    840,
+    420
+  ],
+  "quick-look": [
+    1920,
+    1080
+  ],
+  "notes": [
+    820,
+    420
+  ],
+  "music-expanded": [
+    840,
+    420
+  ],
+  "state-bt": [
+    700,
+    250
+  ],
+  "settings-controls": [
+    1920,
+    1080
+  ],
+  "settings-wallpaper": [
+    1920,
+    1080
+  ],
+  "spotlight": [
+    1920,
+    1080
+  ],
+  "desktop-widgets": [
+    1920,
+    1080
+  ],
+  "state-music": [
+    700,
+    250
+  ],
+  "transform": [
+    460,
+    750
+  ],
+  "state-notif": [
+    700,
+    250
+  ],
+  "floating-player": [
+    1920,
+    1080
+  ],
+  "state-volume": [
+    700,
+    250
+  ]
+}

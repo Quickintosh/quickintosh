@@ -11,7 +11,8 @@ class Links(HTMLParser):
    if key in a:
     value=a[key]
     if value and not value.startswith(('http:','https:','#','data:','mailto:')):
-     target=(self.path.parent/value.split('#')[0]).resolve()
+     clean=value.split('#')[0]
+     target=(web/clean.removeprefix('/quickintosh/')).resolve() if clean.startswith('/quickintosh/') else (self.path.parent/clean).resolve()
      if not target.exists():errors.append(f'{self.path.relative_to(ROOT)}: missing {value}')
 for p in web.glob('*.html'):
  parser=Links();parser.path=p;parser.feed(p.read_text());assert '<html lang=' in p.read_text()

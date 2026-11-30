@@ -78,7 +78,7 @@ Os segmentos de wallpaper precisam ter resolução/FPS adequados antes desse rem
 
 ## Apresentação interativa ampliada
 
-A página atual é gerada por `build_showcase.py`; o README e as três páginas Markdown por `build_readme.py`. `build_site.py` documenta a primeira apresentação e não deve substituir o site interativo atual.
+Os scripts de captura abaixo continuam sendo usados pelo site Astro. O README e as três páginas Markdown são gerados por `build_readme.py`. O site atual usa `build_site.py`, conforme a seção Astro ao final.
 
 `capture_showcase.py` grava 16 cenas separadas; `export_showcase.py` gera loops de 60 FPS e recortes da imagem real para mostrar o recurso em tamanho legível. Não há recriação dos painéis em HTML. O mesmo exportador recorta os dez estados de `states-source.mp4`. `capture_photos.py` fotografa cinco páginas das Settings e quatro ferramentas de desktop; passe `--wallpaper /caminho/color.mp4`. Sem `--no-lock`, ele também bloqueia **apenas a sessão privada**, fotografa a tela real e deixa esse compositor bloqueado. Encerre o compositor privado depois da captura; não use credenciais do usuário nem tente desbloquear a sessão real.
 
@@ -89,10 +89,26 @@ Prepare clipboard com `prepare_samples.py --home /tmp/qi-recording/home --logo w
 Execute capturas longas por serviço temporário `systemd-run --user --collect`, com ambiente explicitamente privado passado por `--env-file`. Não exporte o ambiente da sessão real para o compositor de captura. Isso permite que a gravação termine e feche corretamente o wf-recorder mesmo se o cliente do terminal encerrar. Aguarde o serviço antes de exportar, e não sobrescreva os assets enquanto os testa no navegador.
 
 ```sh
-python3 tools/presentation/build_showcase.py
+python3 tools/presentation/build_site.py
 python3 tools/presentation/build_readme.py
 python3 tools/presentation/audit_showcase.py
 python3 tools/presentation/validate.py
 ```
 
-`qa_showcase.js` verifica idiomas, desktop/mobile, seletores, busca, ausência de controles nativos, autoplay em viewport, pausa global e respeito a movimento reduzido. Use servidor local com a mesma porta documentada acima. Os recortes e as ações ficam em código para repetir a apresentação após atualizações.
+`qa_story.js` e `qa_story_motion.js` verificam a interface atual no preview Astro da porta 4321. Os recortes e as ações ficam em código para repetir a apresentação após atualizações.
+
+## Website atual: Astro
+
+A implementação canônica foi refeita do zero em `site/src`. Apenas as mídias
+nativas foram preservadas. Instale as dependências com `npm ci --prefix site`;
+execute `npm --prefix site run check`, `python3 tools/presentation/build_site.py`
+e `python3 tools/presentation/validate.py`. O primeiro build gera `site/dist`
+e atualiza o espelho estático `website`, preservando os assets originais.
+
+Sirva com `npm --prefix site run preview -- --port 4321`. As rotas são
+`/quickintosh/pt.html`, `/quickintosh/en.html` e `/quickintosh/es.html`.
+A publicação Pages usa o mesmo lockfile e build. Não edite o HTML gerado.
+O roteiro atual de testes é `tools/presentation/qa_story.js`: navegador headless,
+três idiomas, quatro larguras, tabs, teclado, dez atividades, 28 diálogos,
+pesquisa, comparação, autoplay, capítulos reversíveis e movimento reduzido.
+Os relatórios `showcase-*-validation.json` descrevem a versão anterior. O gerador antigo foi substituído por um encaminhamento para o build atual.

@@ -1,0 +1,17 @@
+---
+import Film from './Film.astro';
+import {featureLabel,type PageCopy} from '../data/copy';
+interface Props{id:string;title:string;description:string;assets:string[];copy:PageCopy;variant?:string}
+const {id,title,description,assets,copy,variant=''}=Astro.props;
+---
+<section id={id} class:list={['feature-deck',variant]} data-deck>
+ <div class="deck-heading"><h2 class="display" set:html={title.replaceAll('\n','<br>')} /><p>{description}</p></div>
+ <div class="deck-body">
+  <div class="deck-tabs" role="tablist" aria-label={title.replaceAll('\n',' ')}>
+   {assets.map((key,i)=><button role="tab" id={`${id}-tab-${i}`} aria-selected={i===0?'true':'false'} aria-controls={`${id}-view-${i}`} tabindex={i===0?0:-1} data-deck-tab={i}>{featureLabel(key,copy)}</button>)}
+  </div>
+  <div class="deck-stage">
+   {assets.map((key,i)=><div role="tabpanel" id={`${id}-view-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i!==0}><Film asset={key} label={featureLabel(key,copy)}/></div>)}
+  </div>
+ </div>
+</section>

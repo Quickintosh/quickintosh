@@ -1,0 +1,249 @@
+{
+  "passed": true,
+  "media": [
+    {
+      "label": "Cat\u00e1logo",
+      "width": 1120,
+      "height": 470,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Clima",
+      "width": 820,
+      "height": 500,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Foco",
+      "width": 820,
+      "height": 420,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Notas",
+      "width": 820,
+      "height": 420,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "\u00c1udio por app",
+      "width": 820,
+      "height": 500,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Clipboard",
+      "width": 1380,
+      "height": 500,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Personalizar widgets",
+      "width": 1260,
+      "height": 430,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Arquivos",
+      "width": 840,
+      "height": 420,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Arrastar e agir",
+      "width": 380,
+      "height": 380,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Transform",
+      "width": 460,
+      "height": 750,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Quick Look",
+      "width": 1920,
+      "height": 1080,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Bateria",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Timer",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "N\u00e3o perturbe",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Volume",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Baixando",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Download pronto",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Bluetooth",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "VPN",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "Mensagem",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "M\u00fasica",
+      "width": 700,
+      "height": 250,
+      "error": null,
+      "controls": false,
+      "muted": true
+    },
+    {
+      "label": "dialog",
+      "width": 840,
+      "height": 420,
+      "error": null,
+      "controls": false,
+      "muted": true
+    }
+  ],
+  "glass": [
+    {
+      "ready": 4,
+      "playing": true,
+      "error": null
+    },
+    {
+      "ready": 4,
+      "playing": true,
+      "error": null
+    }
+  ],
+  "widths": [
+    {
+      "width": 390,
+      "overflow": false,
+      "pins": 1,
+      "playing": 0
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "pins": 1,
+      "playing": 2
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "pins": 1,
+      "playing": 0
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "pins": 1,
+      "playing": 0
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "pins": 1,
+      "playing": 2
+    }
+  ],
+  "playback": {
+    "scrollY": 450,
+    "viewport": [
+      1440,
+      900
+    ],
+    "playing": [
+      {
+        "src": "/quickintosh/assets/desktop-light.mp4",
+        "rect": {
+          "top": 190.05511474609375,
+          "bottom": 909.5960693359375
+        }
+      }
+    ],
+    "loaded": 3
+  },
+  "frames": {
+    "samples": 120,
+    "mean": 39.352499999993796,
+    "max": 66.60000000000036,
+    "over50ms": 10
+  },
+  "errors": []
+}

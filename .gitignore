@@ -13,3 +13,11 @@ secrets/
 # Isolated presentation QA
 .playwright-cli/
 tools/presentation/__pycache__/
+
+# Quickintosh website build
+site/node_modules/
+site/dist/
+site/.astro/
+
+# Raw browser command transcripts (JSON reports are versioned)
+docs/presentation/story-*.log
