@@ -11,7 +11,7 @@ Item {
  readonly property var ids:['none','launchpad','spotlight','controlCenter','notifications','widgets','clipboard','quickNote','focus','lock','sleep']
  readonly property var labels:['—','Applications','Spotlight','Control Center','Notification Center','Edit Widgets','Clipboard','Quick Note','Focus','Lock Screen','Put Display to Sleep']
  function open(){editor.open()}
- SettingsCard{id:entry;width:parent.width;title:I18n.tr('Hot Corners');SettingsRow{objectName:'hot-corners-open';iconIndex:0;label:I18n.tr('Hot Corners');kind:'navigate';onActivated:root.open()}}
+ SettingsCard{id:entry;width:parent.width;title:I18n.tr('Hot Corners');SettingsRow{objectName:'hot-corners-open';iconIndex:-1;label:I18n.tr('Hot Corners');kind:'navigate';onActivated:root.open()}}
 
  Dialog {
   id:editor;objectName:'hot-corners-dialog'
