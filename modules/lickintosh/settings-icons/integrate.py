@@ -21,7 +21,7 @@ s=s.replace('Item{Layout.preferredWidth:24;Layout.preferredHeight:24','Item{Layo
 
 mapping={'calcWidget':'calculator','gameModeWidget':'game'}
 s=re.sub(r'(id:\s*"([^"]+)"[^\n]*?icon:\s*)"[^"]*"',lambda m:m[1]+'"settings-png/'+mapping.get(m[2],m[2])+'.png"',s)
-s=s.replace('CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}',"Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-':'')+entry.modelData.icon.split('/').pop();sourceSize:Qt.size(128,128);sourceClipRect:{const b=root.symbolBounds[entry.modelData.icon.split('/').pop()];return b ? Qt.rect(b[0],b[1],b[2],b[3]):Qt.rect(0,0,128,128)};fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
+s=s.replace('CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}',"Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-':'')+entry.modelData.icon.split('/').pop();sourceSize:Qt.size(128,128);sourceClipRect:{const b=root.symbolBounds[entry.modelData.icon.split('/').pop()];return b ? Qt.rect(b[0],b[1],b[2],b[3]):Qt.rect(0,0,128,128)}\n      fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
 s=re.sub(r"\s*Text\{[^\n]*visible:!entry.modelData.icon[^\n]*\}",'',s)
 if 'import Quickshell\n' not in s:s='import Quickshell\n'+s
 write(p,s)
