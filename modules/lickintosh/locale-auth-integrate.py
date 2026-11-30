@@ -37,8 +37,7 @@ s = p.read_text().replace('    property bool unlockInProgress: false', '''    re
             if (!nativeAuth.received || !result || result.kind === "service-error") {
                 root.authServiceError = true
                 root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
-                root.showFailure = true
-                root.failed()
+                root.showFailure = false
             } else if (result.success === true) {
                 root.failCount = 0
                 root.showFailure = false
@@ -62,12 +61,42 @@ s = s.replace('        pam.start()', '''        root.authServiceError = false
         }''')
 s = s.replace('        pam.abort()', '        nativeAuth.running = false\n        pam.abort()')
 s = s.replace('        onMessageChanged: {', '''        onError: error => {
+            if (root.nativeArchPam) return
+            root.unlockInProgress = false
             root.authServiceError = true
             root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
         }
         onMessageChanged: {''', 1)
+s = s.replace("""        onMessageChanged: {
+            if (message.length > 0) root.lockMessage = message
+        }
+
+        onResponseRequiredChanged: {""", """        // PAM conversation text is transient; only the final auth result may change UI feedback.
+        onMessageChanged: {}
+        onResponseRequiredChanged: {""", 1)
+s = s.replace("""        onCompleted: result => {
+            root.unlockInProgress = false
+
+            if (result === PamResult.Success) {
+                root.failCount = 0""", """        onCompleted: result => {
+            if (root.nativeArchPam) return
+            root.unlockInProgress = false
+
+            if (result === PamResult.Success) {
+                root.authServiceError = false
+                root.showFailure = false
+                root.failCount = 0""", 1)
+s = s.replace("""            root.failCount += 1
+            root.showFailure = true
+            root.currentText = ""
+            root.failed()""", """            root.failCount += 1
+            root.lockMessage = I18n.tr("Incorrect password")
+            root.showFailure = true
+            root.currentText = ""
+            root.failed()""", 1)
 s = s.replace('        && root.fprintAvailable', '        && !root.nativeArchPam\n        && root.fprintAvailable')
 s = s.replace('            respond(root.currentText)', '            respond(responseVisible ? root._user : root.currentText)')
+s = s.replace('        root.currentText = text\n        root.showFailure = false', '        root.currentText = text\n        root.showFailure = false\n        root.authServiceError = false\n        root.lockMessage = \"\"', 1)
 p.write_text(s)
 p = root / 'settingsapp/SettingsContent.qml'
 s = p.read_text().replace("['Automatic','English','Français','Español']", "['Automatic','English','Français','Español','Português (Brasil)']").replace("['auto','en','fr','es']", "['auto','en','fr','es','pt_BR']")
