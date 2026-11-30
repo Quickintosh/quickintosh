@@ -1,7 +1,7 @@
 export type Locale = 'pt' | 'en' | 'es';
 export const locales: Locale[] = ['pt','en','es'];
 export const languageNames = {pt:'Português',en:'English',es:'Español'};
-export const repo = 'https://github.com/anglesofsin/quickintosh';
+export const repo = 'https://github.com/Quickintosh/quickintosh.github.io';
 export const copy = {
  pt: {
   title:'Quickintosh — O cuidado do Tahoe. A liberdade do Linux.',tagline:'O cuidado do Tahoe. A liberdade do Linux.',

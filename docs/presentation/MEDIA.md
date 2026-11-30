@@ -4,7 +4,7 @@ Capturas reais de uma cópia isolada da shell, com o perfil visual do criador, s
 
 ## Demonstrações atuais
 
-[Explore a apresentação interativa](https://anglesofsin.github.io/quickintosh/pt.html). A página agrupa loops por função, com controles próprios, autoplay silencioso em viewport, seletores acessíveis e pausa global.
+[Explore a apresentação interativa](https://quickintosh.github.io/pt.html). A página agrupa loops por função, com controles próprios, autoplay silencioso em viewport, seletores acessíveis e pausa global.
 
 - Ilha: [música](../../website/assets/music-expanded.mp4), [personalização](../../website/assets/widget-editor.mp4), [catálogo](../../website/assets/widget-catalog.mp4), [clima](../../website/assets/weather.mp4), [foco](../../website/assets/focus.mp4), [notas](../../website/assets/notes.mp4), [áudio](../../website/assets/audio.mp4), [clipboard](../../website/assets/clipboard.mp4).
 - Arquivos: [bandeja](../../website/assets/file-tray.mp4), [ações de arrastar](../../website/assets/drop-actions.mp4), [Transform](../../website/assets/transform.mp4), [Quick Look](../../website/assets/quick-look-demo.mp4).

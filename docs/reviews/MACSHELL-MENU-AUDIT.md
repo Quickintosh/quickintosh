@@ -1,7 +1,7 @@
 # Quickintosh menu and identity review — 2026-11-29
 
 Reference checkout: 0-ss/MacShell a4144b3db29f9c075545524efc268e6f66e77ba5.
-Product repository: https://github.com/anglesofsin/quickintosh
+Product repository: https://github.com/Quickintosh/quickintosh.github.io
 
 ## Implemented
 

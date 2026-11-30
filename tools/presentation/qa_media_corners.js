@@ -1,5 +1,6 @@
 async page=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('http://127.0.0.1:4321/quickintosh/pt.html');
+ const base='http://127.0.0.1:4321/quickintosh/';
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'pt.html');
  const report=[];
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:1000});

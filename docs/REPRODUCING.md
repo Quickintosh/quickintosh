@@ -47,7 +47,7 @@ O caminho padrão de `say.sh` usa o eSpeak NG instalado pelo módulo. Os helpers
 
 ```sh
 git clone --branch main --single-branch \
-  https://github.com/anglesofsin/quickintosh.git ~/quickintosh
+  https://github.com/Quickintosh/quickintosh.github.io.git ~/quickintosh
 cd ~/quickintosh
 git fetch origin tag rice-share-2026-11-28-r1
 git checkout rice-share-2026-11-28-r1
@@ -77,7 +77,7 @@ Um build completo pode precisar baixar dependências e compilar o compositor, GT
 Use [examples/flake.nix](../examples/flake.nix) como referência. Mantenha os módulos do seu próprio host e importe `inputs.quickintosh.nixosModules.default`. Para usar a tag fixa no input:
 
 ```nix
-inputs.quickintosh.url = "git+https://github.com/anglesofsin/quickintosh.git?ref=rice-share-2026-11-28-r1";
+inputs.quickintosh.url = "git+https://github.com/Quickintosh/quickintosh.github.io.git?ref=rice-share-2026-11-28-r1";
 inputs.nixpkgs.follows = "quickintosh/nixpkgs";
 ```
 

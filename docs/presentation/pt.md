@@ -8,39 +8,39 @@ Vidro que acompanha o fundo. Música que vive na ilha. Arquivos, controles e peq
 
 ## Explore em ação
 
-[![Quickintosh](../../website/assets/widget-editor.gif)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![Quickintosh](../../website/assets/widget-editor.gif)](https://quickintosh.github.io/pt.html)
 
-[Conheça o Quickintosh](https://anglesofsin.github.io/quickintosh/pt.html)
+[Conheça o Quickintosh](https://quickintosh.github.io/pt.html)
 
 ## Pequena quando basta. Ampla quando precisa.
 
 Música, calendário e clima dividem o mesmo lugar. Abra um painel, troque de função ou personalize os widgets.
 
-[![Pequena quando basta. Ampla quando precisa.](../../website/assets/music-expanded.gif)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![Pequena quando basta. Ampla quando precisa.](../../website/assets/music-expanded.gif)](https://quickintosh.github.io/pt.html)
 
 ## Solte um arquivo. Continue seu fluxo.
 
 Uma bandeja para manter arquivos por perto, um menu para escolher a próxima ação e ferramentas para transformar o que você precisa.
 
-[![Solte um arquivo. Continue seu fluxo.](../../website/assets/file-tray.webp)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![Solte um arquivo. Continue seu fluxo.](../../website/assets/file-tray.webp)](https://quickintosh.github.io/pt.html)
 
 ## O fundo faz parte da interface.
 
 Controles translúcidos que preservam a leitura e deixam o wallpaper aparecer. Capturado com o compositor e o material nativo do Quickintosh.
 
-[![O fundo faz parte da interface.](../../website/assets/control-glass.gif)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![O fundo faz parte da interface.](../../website/assets/control-glass.gif)](https://quickintosh.github.io/pt.html)
 
 ## Até a pausa merece cuidado.
 
 A tela de bloqueio real do Quickintosh, fotografada em uma sessão isolada.
 
-[![Até a pausa merece cuidado.](../../website/assets/lock-screen.webp)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![Até a pausa merece cuidado.](../../website/assets/lock-screen.webp)](https://quickintosh.github.io/pt.html)
 
 ## O mesmo desktop. Do seu jeito.
 
 Explore temas, aparência e configurações. Os exemplos são capturas reais, com preferências diferentes no ambiente de demonstração.
 
-[![O mesmo desktop. Do seu jeito.](../../website/assets/settings.webp)](https://anglesofsin.github.io/quickintosh/pt.html)
+[![O mesmo desktop. Do seu jeito.](../../website/assets/settings.webp)](https://quickintosh.github.io/pt.html)
 
 ## Instalação e código
 
@@ -48,7 +48,7 @@ O instalador universal ainda está em desenvolvimento. Consulte os métodos atua
 
 - [NixOS](../REPRODUCING.md)
 - [Arch](../ARCH.md)
-- [Releases](https://github.com/anglesofsin/quickintosh/releases)
+- [Releases](https://github.com/Quickintosh/quickintosh.github.io/releases)
 
 Gravações reais. Eventos de sistema e arquivos de demonstração. Música: Snowfall, Scott Buckley.
 
