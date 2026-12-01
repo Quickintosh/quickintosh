@@ -70,6 +70,7 @@ import QtQuick.Controls
 import QtTest
 import qs.services
 Item{width:1366;height:900
+ property string capturePath:CAPTURE_PATH
  WidgetGallery{id:gallery}
  NotificationFixture{id:notifications;visible:false}
  EditWidgetsButton{id:editWidgets;visible:false}
@@ -77,12 +78,12 @@ Item{width:1366;height:900
  TestCase{name:'WidgetPresentation';when:windowShown
  function test_notification_gutter_and_button(){
   var items=[];for(var i=0;i<20;i++)items.push({id:'test-'+i,type:'clock',size:i===0 ? 'wide':'m'})
-  WidgetState.notifCenter=items;wait(50)
+  notifications.visible=true;WidgetState.notifCenter=items;wait(50)
   var scroll=findChild(notifications,'test-notification-scroll'),track=findChild(notifications,'notification-widget-scrollbar'),flow=findChild(notifications,'test-notification-flow')
-  verify(scroll.contentHeight>scroll.height);verify(track.x-scroll.width>=10)
+  verify(scroll.contentHeight>scroll.height,"content "+scroll.contentHeight+" height "+scroll.height);verify(track.x-scroll.width>=4);verify(track.x+track.width-5-scroll.width>=10)
   for(var j=0;j<flow.children.length;j++)verify(flow.children[j].x+flow.children[j].width<=scroll.width+.1)
   scroll.contentY=80;wait(20);verify(track.position>0)
-  compare(editWidgets.height,28);compare(String(editWidgets.color),'#40000000');compare(editWidgets.border.width,1)
+  compare(editWidgets.height,28);compare(String(editWidgets.color),'#40000000');compare(editWidgets.border.width,1);notifications.visible=false
  }
  function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(raster.layer.mipmap);verify(raster.galleryPreview)}
  function test_catalog(){verify(!WidgetRegistry.galleryTypes.some(t=>['microphone','shortcuts'].includes(t.type)));verify(WidgetRegistry.info('microphone')!==null)}
@@ -97,14 +98,20 @@ Item{width:1366;height:900
   var track=findChild(gallery,'widget-gallery-scrollbar');verify(track!==null)
   var list=track.parent.children.find(c=>c.contentY!==undefined && c.model!==undefined)
   verify(list!==undefined);verify(track.x-(list.x+list.width)>=9)
+  var viewport=findChild(gallery,'widget-gallery-viewport');verify(viewport!==null)
+  compare(track.parent,viewport);compare(track.y,0);compare(track.height,viewport.height)
+  verify(track.x+track.width<=viewport.width+.1);verify(viewport.clip)
+  var bottom=track.mapToItem(panel,0,track.height);verify(bottom.y<panel.height-40)
+  list.contentY=100;wait(30);compare(track.y,0);compare(track.height,viewport.height)
   var symbol=findChild(gallery,'widget-add-symbol');verify(symbol!==null)
   var face=symbol.parent.parent;mouseMove(face,face.width/2,face.height/2);wait(20)
   compare(symbol.x+symbol.width/2,symbol.parent.width/2);compare(symbol.y+symbol.height/2,symbol.parent.height/2)
   compare(symbol.sourceClipRect.width,49)
+  if(capturePath!==""){var saved=false;panel.grabToImage(function(result){saved=result.saveToFile(capturePath)});tryVerify(function(){return saved})}
   var count=WidgetState.added.length;mouseClick(face,face.width/2,face.height/2);compare(WidgetState.added.length,count+1)
  }
  }
-}''')
+}'''.replace('CAPTURE_PATH',repr(os.environ.get('QUICKINTOSH_TEST_CAPTURE',''))))
    env=dict(os.environ,HOME=directory,XDG_CONFIG_HOME=str(p/'config'),XDG_CACHE_HOME=str(p/'cache'),XDG_STATE_HOME=str(p/'state'),XDG_RUNTIME_DIR=str(p/'runtime'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software',QML_IMPORT_PATH=directory+':'+str(Path(RUNNER).parent.parent/'lib/qt-6/qml'))
    for key in ['DISPLAY','WAYLAND_DISPLAY','HYPRLAND_INSTANCE_SIGNATURE']:env.pop(key,None)
    result=subprocess.run([RUNNER,'-input',directory],env=env,capture_output=True,text=True,timeout=20)
