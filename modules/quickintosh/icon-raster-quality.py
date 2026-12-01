@@ -27,6 +27,12 @@ p.write_text(s)
 # Lock-only supersampling: preserve glyph outlines through the glass mask and
 # round the password silhouette at its animated/fractional display resolution.
 p=root/'ui/lockscreen/LockSurface.qml';s=p.read_text()
+# Sample only the lock background, including MacNowPlaying's animated artwork.
+# Never capture login controls or desktop/application contents into the lock glass.
+anchor='        id: lockBackdrop\n'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+"        frozenSource: background\n        captureWindows: false\n        showDesktopItems: false\n        showDesktopWidgets: false\n",1)
+
 s=s.replace('    readonly property real layoutScale:', '    readonly property real lockRasterScale:2*Math.max(1,root.screen?.devicePixelRatio || 1)\n    readonly property real layoutScale:',1)
 a=s.index('            id: clockRow');b=s.index('        ShaderEffectSource {',a)
 clock=s[a:b].replace('layer.smooth: true','layer.smooth: true\n            layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.lockRasterScale)),Math.max(1,Math.ceil(height*root.lockRasterScale)))',1).replace('renderType: Text.NativeRendering','renderType: Text.CurveRendering')
