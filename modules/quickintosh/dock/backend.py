@@ -185,6 +185,9 @@ def trashcount():
  except OSError:return 0
 
 def focus_window(address):
+ if isinstance(address,str) and address.startswith('finder-minimized:'):
+  from finder_windows import restore_hidden
+  address=restore_hidden(address)
  if not isinstance(address,str) or not address.startswith('0x') or any(c not in '0123456789abcdefABCDEF' for c in address[2:]):raise ValueError('Invalid window address')
  clients=json.loads(subprocess.check_output(['hyprctl','clients','-j'],text=True,timeout=3));client=next((c for c in clients if c.get('address','').lower()==address.lower()),None)
  if not client:raise ValueError('The window has closed')

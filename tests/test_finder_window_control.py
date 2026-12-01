@@ -7,6 +7,40 @@ spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'module
 class FinderWindowControl(unittest.TestCase):
  def client(self,address='0x123',title='Files',workspace=None):
   return dict(address=address,title=title,pid=123,**{'class':'org.gnome.Nautilus','workspace':workspace or {'id':3,'name':'3'}})
+ def test_remember_and_inventory_keep_the_hidden_window_in_the_dock(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'state.json';client=self.client();client['size']=[900,700]
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]):
+    control.remember(123,'Files','123-1')
+   with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill'),patch.object(control,'command',return_value='[]'):
+    clients=control.client_inventory();self.assertEqual(len(clients),1)
+    self.assertEqual(clients[0]['address'],'finder-minimized:123-1');self.assertEqual(clients[0]['size'],[900,700])
+    control.forget('123-1');self.assertEqual(control.client_inventory(),[])
+ def test_remember_does_not_capture_a_different_focused_finder(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'state.json';target=self.client();other=self.client('0x456',title='Other folder')
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([target,other]),json.dumps(other)]):control.remember(123,'Files','123-1')
+   self.assertEqual(json.loads(path.read_text())['finder-minimized:123-1']['originalAddress'],'0x123')
+ def test_restore_hidden_uses_application_action_and_original_workspace(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'state.json';record={'pid':123,'title':'Files','token':'123-1','session':control.os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'),'workspace':{'id':3,'name':'3'},'size':[900,700],'originalAddress':'0x123'}
+   path.write_text(json.dumps({'finder-minimized:123-1':record}))
+   restored=self.client(address='0x456');commands=[]
+   def command(*args):
+    commands.append(args)
+    if args[0]=='eval':return 'ok'
+    return '[]' if len(commands)==1 else json.dumps([restored])
+   with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill'),patch.object(control,'command',side_effect=command),patch.object(control.subprocess,'run') as action:
+    self.assertEqual(control.restore_hidden('finder-minimized:123-1'),'0x456')
+    self.assertEqual(action.call_args.args[0],['gapplication','action','org.gnome.Nautilus','quickintosh-window','("restore","123-1")'])
+    self.assertIn('workspace=3',commands[1][1]);self.assertEqual(json.loads(path.read_text()),{})
+ def test_hidden_inventory_rejects_old_session_and_dead_process(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/'state.json';path.write_text(json.dumps({'finder-minimized:123-1':{'session':'expired','pid':123}}))
+   with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill') as alive:
+    self.assertEqual(control.hidden_records(),{});alive.assert_not_called()
+   path.write_text(json.dumps({'finder-minimized:123-1':{'session':control.os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'),'pid':123}}))
+   with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill',side_effect=ProcessLookupError):self.assertEqual(control.hidden_records(),{})
  def test_stale_session_retries_only_an_identified_compositor(self):
   import subprocess
   with patch.dict(control.os.environ,{'QUICKINTOSH_HYPRCTL':'/pinned/hyprctl','WAYLAND_DISPLAY':'wayland-2'}):

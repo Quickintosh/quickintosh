@@ -45,57 +45,71 @@ static gboolean file_key(GtkEventControllerKey *controller,guint key,guint code,
     }
     return FALSE;
 }
-/* Hyprland uses the dock's hidden workspaces instead of xdg minimize. */
-typedef struct { GtkWindow *window; gint64 started; double opacity; } FinderMinimize;
-static void finder_minimize_done(GPid pid,gint status,gpointer data){
-    FinderMinimize *fade=data;GError *error=NULL;
-    if(!g_spawn_check_wait_status(status,&error)){
-        g_warning("Finder minimize helper failed: %s",error->message);g_clear_error(&error);
-    }
-    gtk_widget_set_opacity(GTK_WIDGET(fade->window),fade->opacity);
-    g_object_set_data(G_OBJECT(fade->window),"qi-minimizing",NULL);
-    g_spawn_close_pid(pid);g_object_unref(fade->window);g_free(fade);
-}
-static gboolean finder_minimize_tick(gpointer data) {
-    FinderMinimize *fade=data;
-    GtkWidget *window=GTK_WIDGET(fade->window);
-    double progress=MIN(1.,(g_get_monotonic_time()-fade->started)/160000.);
-    if(gtk_widget_get_visible(window) && progress<1.){
-        gtk_widget_set_opacity(window,fade->opacity*(1.-progress*progress));
-        return G_SOURCE_CONTINUE;
-    }
+/* Unmap without destroying GTK state: Hyprland/Hyprimate owns the exact close
+ * animation and its glass snapshot. No client-side opacity animation. */
+static GHashTable *hidden_windows;
+static guint hidden_serial;
+typedef struct {GtkWindow *window;char *token;} FinderMinimize;
+static void forget_hidden(const char *token){
     const char *helper=g_getenv("QUICKINTOSH_FINDER_CONTROL");
+    if(!helper)return;
+    char *args[]={(char*)helper,"forget",(char*)token,NULL};
+    g_spawn_async(NULL,args,NULL,G_SPAWN_DEFAULT,NULL,NULL,NULL,NULL);
+}
+static void hidden_action(GSimpleAction *action,GVariant *parameter,gpointer unused){
+    (void)action;(void)unused;const char *operation,*token;
+    g_variant_get(parameter,"(&s&s)",&operation,&token);
+    GtkWindow *window=hidden_windows ? g_hash_table_lookup(hidden_windows,token):NULL;
+    if(!window)return;
+    g_object_ref(window);
+    GtkApplication *app=gtk_window_get_application(window);
+    if(g_strcmp0(operation,"restore")==0)gtk_window_present(window);
+    else if(g_strcmp0(operation,"close")==0)gtk_window_destroy(window);
+    else {g_object_unref(window);return;}
+    forget_hidden(token);g_hash_table_remove(hidden_windows,token);
+    if(app)g_application_release(G_APPLICATION(app));
+    g_object_unref(window);
+}
+static void finder_minimize_done(GPid pid,gint status,gpointer data){
+    FinderMinimize *pending=data;GError *error=NULL;
+    if(g_spawn_check_wait_status(status,&error) && gtk_widget_get_visible(GTK_WIDGET(pending->window))){
+        GtkApplication *app=gtk_window_get_application(pending->window);
+        if(app)g_application_hold(G_APPLICATION(app));
+        g_hash_table_insert(hidden_windows,g_strdup(pending->token),g_object_ref(pending->window));
+        gtk_widget_set_visible(GTK_WIDGET(pending->window),FALSE);
+    }else{
+        if(error){g_warning("Finder minimize: %s",error->message);g_clear_error(&error);}
+        forget_hidden(pending->token);
+    }
+    g_object_set_data(G_OBJECT(pending->window),"qi-minimizing",NULL);
+    g_spawn_close_pid(pid);g_object_unref(pending->window);g_free(pending->token);g_free(pending);
+}
+static void finder_minimize(GtkButton *button,gpointer unused){
+    (void)unused;GtkRoot *root=gtk_widget_get_root(GTK_WIDGET(button));
+    const char *helper=g_getenv("QUICKINTOSH_FINDER_CONTROL");
+    if(!helper || !GTK_IS_WINDOW(root) || g_object_get_data(G_OBJECT(root),"qi-minimizing"))return;
+    GtkApplication *app=gtk_window_get_application(GTK_WINDOW(root));
+    if(!hidden_windows)hidden_windows=g_hash_table_new_full(g_str_hash,g_str_equal,g_free,g_object_unref);
+    if(app && !g_action_map_lookup_action(G_ACTION_MAP(app),"quickintosh-window")){
+        GSimpleAction *action=g_simple_action_new("quickintosh-window",G_VARIANT_TYPE("(ss)"));
+        g_signal_connect(action,"activate",G_CALLBACK(hidden_action),NULL);
+        g_action_map_add_action(G_ACTION_MAP(app),G_ACTION(action));g_object_unref(action);
+    }
+    FinderMinimize *pending=g_new0(FinderMinimize,1);
+    pending->window=g_object_ref(GTK_WINDOW(root));
+    pending->token=g_strdup_printf("%ld-%u",(long)getpid(),++hidden_serial);
     char *pid=g_strdup_printf("%ld",(long)getpid());
-    const char *title=gtk_window_get_title(fade->window);
-    char *args[]={(char*)helper,"minimize",pid,(char*)(title?title:""),NULL};
-    GError *error=NULL;GPid child=0;
-    /* Keep GTK responsive while the compositor processes the workspace move. */
-    if(gtk_widget_get_visible(window) && helper &&
-       g_spawn_async(NULL,args,NULL,G_SPAWN_DO_NOT_REAP_CHILD,NULL,NULL,&child,&error)){
-        FinderMinimize *pending=g_memdup2(fade,sizeof(*fade));
-        pending->window=g_object_ref(fade->window);
+    const char *title=gtk_window_get_title(GTK_WINDOW(root));
+    char *args[]={(char*)helper,"remember",pid,(char*)(title?title:""),pending->token,NULL};
+    GPid child;GError *error=NULL;
+    if(g_spawn_async(NULL,args,NULL,G_SPAWN_DO_NOT_REAP_CHILD,NULL,NULL,&child,&error)){
+        g_object_set_data(G_OBJECT(root),"qi-minimizing",GINT_TO_POINTER(1));
         g_child_watch_add(child,finder_minimize_done,pending);
     }else{
-        if(error){g_warning("Finder minimize helper failed: %s",error->message);g_clear_error(&error);}
-        gtk_widget_set_opacity(window,fade->opacity);
-        g_object_set_data(G_OBJECT(window),"qi-minimizing",NULL);
+        g_warning("Finder minimize: %s",error->message);g_clear_error(&error);
+        g_object_unref(pending->window);g_free(pending->token);g_free(pending);
     }
     g_free(pid);
-    return G_SOURCE_REMOVE;
-}
-static void finder_minimize_free(gpointer data){FinderMinimize *fade=data;g_object_unref(fade->window);g_free(fade);}
-static void finder_minimize(GtkButton *button,gpointer unused) {
-    (void)unused;
-    GtkRoot *root=gtk_widget_get_root(GTK_WIDGET(button));
-    if(!g_getenv("QUICKINTOSH_FINDER_CONTROL") || !GTK_IS_WINDOW(root) ||
-       g_object_get_data(G_OBJECT(root),"qi-minimizing"))return;
-    FinderMinimize *fade=g_new0(FinderMinimize,1);
-    fade->window=g_object_ref(GTK_WINDOW(root));fade->started=g_get_monotonic_time();
-    fade->opacity=gtk_widget_get_opacity(GTK_WIDGET(root));
-    gboolean animations=TRUE;g_object_get(gtk_widget_get_settings(GTK_WIDGET(root)),"gtk-enable-animations",&animations,NULL);
-    if(!animations)fade->started-=160000;
-    g_object_set_data(G_OBJECT(root),"qi-minimizing",GINT_TO_POINTER(1));
-    g_timeout_add_full(G_PRIORITY_DEFAULT,16,finder_minimize_tick,fade,finder_minimize_free);
 }
 static void minimize_action_changed(GObject *object,GParamSpec *spec,gpointer unused) {
     (void)spec;(void)unused;

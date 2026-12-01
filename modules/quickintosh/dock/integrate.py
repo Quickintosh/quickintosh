@@ -17,6 +17,30 @@ for theme in ['MacTahoe-light','MacTahoe-dark']:
      if p.suffix in ['.svg','.png'] and p.is_file():icons[theme+':'+p.stem]=str(p.relative_to(root))
 (out/'icons.json').write_text(json.dumps(icons))
 p=root/'ui/dock/Dock.qml';s=p.read_text();s='import qs.tahoedock\n'+s
+anchor='command: ["sh", "-c", "hyprctl clients -j 2>/dev/null"]'
+assert anchor in s
+s=s.replace(anchor,'command: ['+json.dumps(sys.argv[2])+',Quickshell.shellDir+"/tahoedock/finder_windows.py","clients"]',1)
+start=s.index('    function unhideWindows() {');end=s.index('\n    function ',start+10)
+s=s[:start]+"""    function unhideWindows() {
+        var addrs = []
+        for (const inst of dockRoot.menuInstances) {
+            if(inst.address.indexOf('finder-minimized:')===0)
+                Quickshell.execDetached([@PYTHON@,Quickshell.shellDir+'/tahoedock/finder_windows.py','restore-hidden',inst.address])
+            else addrs.push(inst.address)
+        }
+        if(addrs.length){_activeWsQuery.pendingAddresses=addrs;_activeWsQuery.running=true}
+    }
+""".replace('@PYTHON@',json.dumps(sys.argv[2]))+s[end:]
+start=s.index('    function quitWindows() {');end=s.index('\n    function ',start+10)
+s=s[:start]+"""    function quitWindows() {
+        for (const inst of dockRoot.menuInstances) {
+            if(inst.address.indexOf('finder-minimized:')===0)
+                Quickshell.execDetached([@PYTHON@,Quickshell.shellDir+'/tahoedock/finder_windows.py','close-hidden',inst.address])
+            else dockRoot.dispatchLua('hl.dsp.window.close({window='+JSON.stringify('address:'+inst.address)+'})')
+        }
+    }
+""".replace('@PYTHON@',json.dumps(sys.argv[2]))+s[end:]
+
 start=s.index('    Loader {\n        active: true\n');end=s.index('    Loader {\n        active: dockRoot.menuVisible',start)
 s=s[:start]+'    TahoeDockSurface {id:tahoeSurface;controller:dockRoot}\n\n'+s[end:]
 s=s.replace('        return cmd\n', '        return cmd === \"quickintosh-finder\" ? \"org.gnome.nautilus\" : cmd\n',1)

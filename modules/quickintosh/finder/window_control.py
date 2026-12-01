@@ -1,6 +1,6 @@
-"""Minimize a specific Finder window through the dock's hidden-workspace convention."""
+"""Keep unmapped Finder windows restorable in the dock, with legacy workspace compatibility."""
 from pathlib import Path
-import fcntl,json,os,subprocess,sys,tempfile
+import fcntl,json,os,subprocess,sys,tempfile,time,re
 
 def command(*args):
  executable=os.environ.get('QUICKINTOSH_HYPRCTL','hyprctl')
@@ -66,8 +66,77 @@ def restore_window(client):
   data.pop(address);save(path,data)
  return True
 
+def hidden_records():
+ try:data=json.loads(registry().read_text())
+ except (OSError,ValueError):return {}
+ valid={}
+ for key,record in data.items():
+  if not key.startswith('finder-minimized:') or not isinstance(record,dict):continue
+  if record.get('session')!=os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):continue
+  try:os.kill(int(record['pid']),0)
+  except (KeyError,ValueError,OSError):continue
+  valid[key]=record
+ return valid
+
+def forget(token):
+ path=registry();path.parent.mkdir(parents=True,exist_ok=True)
+ with path.with_suffix('.lock').open('w') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX)
+  data=json.loads(path.read_text()) if path.exists() else {}
+  data.pop('finder-minimized:'+token,None);save(path,data)
+
+def remember(pid,title,token):
+ if not re.fullmatch(r'[0-9]+-[0-9]+',token) or int(token.split('-')[0])!=pid:raise ValueError('Invalid Finder token')
+ clients=json.loads(command('clients','-j'));active=json.loads(command('activewindow','-j'))
+ own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus']
+ matches=[c for c in own if c.get('title')==title]
+ chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
+ if chosen is None:raise ValueError('Cannot identify Finder window')
+ path=registry();path.parent.mkdir(parents=True,exist_ok=True)
+ with path.with_suffix('.lock').open('w') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX)
+  data=json.loads(path.read_text()) if path.exists() else {}
+  data['finder-minimized:'+token]={'pid':pid,'title':title,'token':token,'session':os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'),'workspace':chosen['workspace'],'originalAddress':chosen['address'],'size':chosen.get('size',[0,0])}
+  save(path,data)
+
+def client_inventory():
+ clients=json.loads(command('clients','-j'));mapped={c.get('address') for c in clients}
+ for address,record in hidden_records().items():
+  if record['originalAddress'] in mapped:continue
+  clients.append({'address':address,'pid':record['pid'],'class':'org.gnome.nautilus','initialClass':'org.gnome.nautilus','title':record['title'],'workspace':{'id':-1,'name':'special:hidden_orggnomenautilus'},'size':record['size']})
+ return clients
+
+def close_hidden(address):
+ record=hidden_records().get(address)
+ if record is None:raise ValueError('Minimized Finder window is no longer available')
+ subprocess.run(['gapplication','action','org.gnome.Nautilus','quickintosh-window','("close",'+json.dumps(record['token'])+')'],check=True,timeout=5)
+ forget(record['token'])
+
+def restore_hidden(address):
+ records=hidden_records()
+ if address not in records:raise ValueError('Minimized Finder window is no longer available')
+ record=records[address];before={c['address'] for c in json.loads(command('clients','-j'))}
+ workspace=record['workspace'];wid=workspace.get('id',0);name=workspace.get('name','')
+ if wid>0:command('eval','hl.dispatch(hl.dsp.focus({workspace='+str(int(wid))+'}))')
+ elif name.startswith('special:'):
+  monitors=json.loads(command('monitors','-j'))
+  if not any(m.get('specialWorkspace',{}).get('name')==name for m in monitors):
+   command('eval','hl.dispatch(hl.dsp.workspace.toggle_special('+json.dumps(name.split(':',1)[1])+'))')
+ subprocess.run(['gapplication','action','org.gnome.Nautilus','quickintosh-window','("restore",'+json.dumps(record['token'])+')'],check=True,timeout=5)
+ for _ in range(40):
+  candidates=[c for c in json.loads(command('clients','-j')) if c.get('pid')==record['pid'] and c['address'] not in before and c.get('class','').lower()=='org.gnome.nautilus']
+  if len(candidates)==1:
+   forget(record['token']);return candidates[0]['address']
+  time.sleep(.05)
+ raise RuntimeError('Finder did not remap its minimized window')
+
 if __name__=='__main__':
  try:
-  if len(sys.argv)!=4 or sys.argv[1]!='minimize':raise ValueError('Expected minimize PID TITLE')
-  minimize(int(sys.argv[2]),sys.argv[3])
+  if sys.argv[1:] == ['clients']:print(json.dumps(client_inventory()))
+  elif len(sys.argv)==5 and sys.argv[1]=='remember':remember(int(sys.argv[2]),sys.argv[3],sys.argv[4])
+  elif len(sys.argv)==3 and sys.argv[1]=='forget':forget(sys.argv[2])
+  elif len(sys.argv)==3 and sys.argv[1]=='close-hidden':close_hidden(sys.argv[2])
+  elif len(sys.argv)==3 and sys.argv[1]=='restore-hidden':print(restore_hidden(sys.argv[2]))
+  elif len(sys.argv)==4 and sys.argv[1]=='minimize':minimize(int(sys.argv[2]),sys.argv[3])
+  else:raise ValueError('Unknown Finder control request')
  except Exception as error:sys.exit('Finder minimize: '+str(error))
