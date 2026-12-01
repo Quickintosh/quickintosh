@@ -10,6 +10,9 @@
   ...
 }:
 let
+  finderNautilus = pkgs.nautilus.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ];
+  });
   riceUser = config.quickintosh.user;
   riceHome = config.users.users.${riceUser}.home;
   system = pkgs.stdenv.hostPlatform.system;
@@ -96,7 +99,7 @@ let
     runtimeInputs = [ quickLookPython pkgs.glib pkgs.gsettings-desktop-schemas ];
     text = ''
       export GIO_EXTRA_MODULES="${pkgs.dconf.lib}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
-      export XDG_DATA_DIRS="${pkgs.nautilus}/share/gsettings-schemas/${pkgs.nautilus.name}:${pkgs.nemo}/share/gsettings-schemas/${pkgs.nemo.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      export XDG_DATA_DIRS="${finderNautilus}/share/gsettings-schemas/${finderNautilus.name}:${pkgs.nemo}/share/gsettings-schemas/${pkgs.nemo.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
       action="''${1:-enter}"
       shift || true
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
@@ -125,8 +128,8 @@ let
   };
   finderUi = pkgs.runCommand "quickintosh-finder-ui" { nativeBuildInputs = [ pkgs.glib.dev pkgs.python3 ]; } ''
     mkdir -p $out
-    gresource extract ${pkgs.nautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-window.ui > window-original.ui
-    gresource extract ${pkgs.nautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-history-controls.ui > history-original.ui
+    gresource extract ${finderNautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-window.ui > window-original.ui
+    gresource extract ${finderNautilus}/bin/.nautilus-wrapped /org/gnome/nautilus/ui/nautilus-history-controls.ui > history-original.ui
     python3 ${./quickintosh/finder/overlay.py} window-original.ui $out/nautilus-window.ui history-original.ui $out/nautilus-history-controls.ui
   '';
   finderThemeLive = pkgs.stdenv.mkDerivation {
@@ -141,7 +144,7 @@ let
   '';
   finder = pkgs.writeShellApplication {
     name = "quickintosh-finder";
-    runtimeInputs = [ pkgs.nautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
+    runtimeInputs = [ finderNautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
     text = ''
       ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/finder_service.py}
       export XDG_DATA_DIRS="${tahoeGtk}/share:${tahoeIcons}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
@@ -355,6 +358,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-refinement}/integrate.py $out ${./quickintosh/i18n/pt-BR.txt}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };

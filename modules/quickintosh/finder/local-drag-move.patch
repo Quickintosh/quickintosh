@@ -1,0 +1,16 @@
+--- a/src/nautilus-dnd.c
++++ b/src/nautilus-dnd.c
+@@ -223,7 +223,12 @@
+     dropped_file = nautilus_file_get (dropped);
+     same_fs = check_same_fs (target_file, dropped_file);
+     source_deletable = source_is_deletable (dropped);
+-    if (same_fs && source_deletable)
++    /* Finder-style local transfers move, including across local volumes.
++     * Remote transfers retain Nautilus' conservative copy policy.
++     * GTK still applies explicit Ctrl/Shift drag modifiers. */
++    if (source_deletable &&
++        (same_fs || (g_file_is_native (dropped) &&
++                     g_file_is_native (target_location))))
+     {
+         return GDK_ACTION_MOVE;
+     }

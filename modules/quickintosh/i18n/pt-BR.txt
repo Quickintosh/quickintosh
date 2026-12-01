@@ -1175,3 +1175,6 @@ Preparing optimized wallpaper…|Preparando wallpaper otimizado…
 Show system tray icons only on arrow click|Mostrar ícones da bandeja somente ao clicar na seta
 Keep the arrow visible even with few icons.|Manter a seta visível mesmo com poucos ícones.
 System Tray|Bandeja do sistema
+
+Hide Desktop Items|Ocultar itens da área de trabalho
+Show Desktop Items|Mostrar itens da área de trabalho
