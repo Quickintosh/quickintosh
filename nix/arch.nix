@@ -22,6 +22,19 @@ let
         bibata-cursors nerd-fonts.symbols-only liberation_ttf
         qt6.qtwayland qt6.qtsvg qt6.qtimageformats fontconfig
       ]);
+    # Every public Nautilus entry point must load the Finder control integration.
+    # The Finder wrapper itself uses its private patched Nautilus dependency.
+    postBuild = ''
+      rm $out/bin/nautilus
+      ln -s ${(find "quickintosh-finder")}/bin/quickintosh-finder $out/bin/nautilus
+      service=$out/share/dbus-1/services/org.gnome.Nautilus.service
+      rm "$service"
+      cat > "$service" <<EOF
+[D-BUS Service]
+Name=org.gnome.Nautilus
+Exec=${(find "quickintosh-finder")}/bin/quickintosh-finder --gapplication-service
+EOF
+    '';
     ignoreCollisions = true;
     pathsToLink = [ "/bin" "/share" "/lib" "/libexec" ];
   };
