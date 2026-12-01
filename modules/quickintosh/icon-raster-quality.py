@@ -37,6 +37,24 @@ s=s.replace('    readonly property real layoutScale:', '    readonly property re
 a=s.index('            id: clockRow');b=s.index('        ShaderEffectSource {',a)
 clock=s[a:b].replace('layer.smooth: true','layer.smooth: true\n            layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.lockRasterScale)),Math.max(1,Math.ceil(height*root.lockRasterScale)))',1).replace('renderType: Text.NativeRendering','renderType: Text.CurveRendering')
 s=s[:a]+clock+s[b:]
+# The visible numbers are the glass pass, not a second opaque text layer.
+anchor='            property variant maskTex: clockRow'
+assert anchor in s
+s=s.replace(anchor,'            property variant maskTex: clockMask',1)
+pos=s.index('        ShaderEffect {\n            id: clockGlass')
+s=s[:pos]+"""        ShaderEffectSource {
+            id: clockMask
+            sourceItem: clockRow
+            hideSource: clockGlass.visible
+            live: true
+            visible: false
+            textureSize: Qt.size(Math.max(1,Math.ceil(clockRow.width*root.lockRasterScale)),Math.max(1,Math.ceil(clockRow.height*root.lockRasterScale)))
+        }
+
+"""+s[pos:]
+s=s.replace('property variant backTex: lockBackdrop.blurSource','property variant backTex: lockBackdrop.glyphSource || lockBackdrop.blurSource',1)
+s=s.replace('var p = clockRow.mapToItem(null, 0, 0)','var p = clockRow.mapToItem(background, 0, 0)',1)
+
 s=s.replace('                    id: pill\n','                    id: pill\n                    rasterScale:2\n                    antialiasing:true\n',1)
 p.write_text(s)
 p=root/'ui/lockscreen/mac/Glass.qml';s=p.read_text().replace('        radius: gg.cornerR','        antialiasing:true\n        radius: gg.cornerR',1);p.write_text(s)

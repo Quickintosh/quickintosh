@@ -31,7 +31,13 @@ float coverage(vec2 uv)
 void main()
 {
     vec2 texel = 1.0 / size;
-    float a = coverage(v_TexCoord);
+    // Integrate coverage at output-pixel footprints, independent of mask DPI.
+    vec2 footprint = max(fwidth(v_TexCoord), 1.0 / vec2(textureSize(maskTex, 0)));
+    vec2 offset = footprint * 0.25;
+    float a = 0.25 * (coverage(v_TexCoord + vec2(-offset.x,-offset.y))
+                    + coverage(v_TexCoord + vec2(offset.x,-offset.y))
+                    + coverage(v_TexCoord + vec2(-offset.x,offset.y))
+                    + coverage(v_TexCoord + offset));
     if (a <= 0.003) {
         fragColor = vec4(0.0);
         return;
