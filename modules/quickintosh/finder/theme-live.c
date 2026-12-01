@@ -47,6 +47,15 @@ static gboolean file_key(GtkEventControllerKey *controller,guint key,guint code,
 }
 /* Hyprland uses the dock's hidden workspaces instead of xdg minimize. */
 typedef struct { GtkWindow *window; gint64 started; double opacity; } FinderMinimize;
+static void finder_minimize_done(GPid pid,gint status,gpointer data){
+    FinderMinimize *fade=data;GError *error=NULL;
+    if(!g_spawn_check_wait_status(status,&error)){
+        g_warning("Finder minimize helper failed: %s",error->message);g_clear_error(&error);
+    }
+    gtk_widget_set_opacity(GTK_WIDGET(fade->window),fade->opacity);
+    g_object_set_data(G_OBJECT(fade->window),"qi-minimizing",NULL);
+    g_spawn_close_pid(pid);g_object_unref(fade->window);g_free(fade);
+}
 static gboolean finder_minimize_tick(gpointer data) {
     FinderMinimize *fade=data;
     GtkWidget *window=GTK_WIDGET(fade->window);
@@ -59,15 +68,19 @@ static gboolean finder_minimize_tick(gpointer data) {
     char *pid=g_strdup_printf("%ld",(long)getpid());
     const char *title=gtk_window_get_title(fade->window);
     char *args[]={(char*)helper,"minimize",pid,(char*)(title?title:""),NULL};
-    GError *error=NULL;int status=0;
-    /* Move the faded window before restoring its opacity on the hidden workspace. */
+    GError *error=NULL;GPid child=0;
+    /* Keep GTK responsive while the compositor processes the workspace move. */
     if(gtk_widget_get_visible(window) && helper &&
-       (!g_spawn_sync(NULL,args,NULL,G_SPAWN_DEFAULT,NULL,NULL,NULL,NULL,&status,&error) ||
-        !g_spawn_check_wait_status(status,&error))){
-        g_warning("Finder minimize helper failed: %s",error ? error->message:"unknown error");g_clear_error(&error);
+       g_spawn_async(NULL,args,NULL,G_SPAWN_DO_NOT_REAP_CHILD,NULL,NULL,&child,&error)){
+        FinderMinimize *pending=g_memdup2(fade,sizeof(*fade));
+        pending->window=g_object_ref(fade->window);
+        g_child_watch_add(child,finder_minimize_done,pending);
+    }else{
+        if(error){g_warning("Finder minimize helper failed: %s",error->message);g_clear_error(&error);}
+        gtk_widget_set_opacity(window,fade->opacity);
+        g_object_set_data(G_OBJECT(window),"qi-minimizing",NULL);
     }
-    g_free(pid);gtk_widget_set_opacity(window,fade->opacity);
-    g_object_set_data(G_OBJECT(window),"qi-minimizing",NULL);
+    g_free(pid);
     return G_SOURCE_REMOVE;
 }
 static void finder_minimize_free(gpointer data){FinderMinimize *fade=data;g_object_unref(fade->window);g_free(fade);}
@@ -100,6 +113,13 @@ static void controls_changed(GListModel *model,guint pos,guint removed,guint add
 static void controls_mapped(GtkWidget *widget,gpointer unused) {(void)unused;watch_controls(widget);}
 static gboolean watch_controls(gpointer data) {
     GtkWidget *widget=GTK_WIDGET(data);
+    if(GTK_IS_LABEL(widget)){
+        for(GtkWidget *parent=gtk_widget_get_parent(widget);parent;parent=gtk_widget_get_parent(parent)){
+            if(gtk_widget_has_css_class(parent,"nautilus-pathbar")){
+                gtk_widget_set_overflow(widget,GTK_OVERFLOW_VISIBLE);break;
+            }
+        }
+    }
     if(GTK_IS_WINDOW_CONTROLS(widget) && !g_object_get_data(G_OBJECT(widget),"qi-controls-model")){
         GListModel *children=gtk_widget_observe_children(widget);
         g_object_set_data_full(G_OBJECT(widget),"qi-controls-model",children,g_object_unref);

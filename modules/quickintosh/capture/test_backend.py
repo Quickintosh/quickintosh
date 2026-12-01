@@ -105,6 +105,27 @@ class CaptureTests(unittest.TestCase):
    self.assertIsNone(worker.frame)
    self.assertEqual(emit.call_args.kwargs['action'],'fullscreen')
    self.assertEqual(Path(emit.call_args.kwargs['saved']).read_bytes(),Path(copy.call_args.args[0]).read_bytes())
+ def test_screenshot_cursor_is_optional_and_copy_does_not_save_by_default(self):
+  import json
+  for cursor in [False,True]:
+   with self.subTest(cursor=cursor),tempfile.TemporaryDirectory() as directory:
+    root=Path(directory);(root/'cache').mkdir();worker=Worker(root/'cache')
+    def read(command):
+     if command[1]=='monitors':return json.dumps([dict(name='test',width=800,height=600,scale=1,x=0,y=0,focused=True)])
+     if command[1]=='cursorpos':return json.dumps(dict(x=20,y=20))
+     raise AssertionError(command)
+    def capture(command,**kwargs):Image.new('RGB',(800,600),'blue').save(command[-1])
+    with patch('backend.output',side_effect=read),patch('backend.run',side_effect=capture) as run,patch('backend.copy_png') as copy,patch('backend.emit') as emit:
+     worker.capture(dict(mode='fullscreen',config={'directory':str(root/'saved'),'screenshotCursor':cursor}))
+    self.assertEqual('-c' in run.call_args.args[0],cursor)
+    copy.assert_called_once();self.assertEqual(emit.call_args.kwargs['saved'],'');self.assertFalse((root/'saved').exists())
+ def test_region_copy_without_autosave_leaves_no_saved_file(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);worker=Worker(root);worker.session='copied'
+   source=root/'copied.png';Image.new('RGB',(60,40),'blue').save(source)
+   with patch('backend.copy_png') as copy,patch('backend.emit') as emit:
+    worker.command(dict(action='finish',kind='copy',path=str(source),config={'directory':str(root/'saved'),'autoSave':False}))
+   copy.assert_called_once();self.assertEqual(emit.call_args.kwargs['saved'],'');self.assertFalse((root/'saved').exists())
  def test_annotated_bmp_is_encoded_as_lossless_png_in_worker(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);worker=Worker(root);worker.session='annotated'

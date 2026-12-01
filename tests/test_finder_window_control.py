@@ -7,6 +7,16 @@ spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'module
 class FinderWindowControl(unittest.TestCase):
  def client(self,address='0x123',title='Files',workspace=None):
   return dict(address=address,title=title,pid=123,**{'class':'org.gnome.Nautilus','workspace':workspace or {'id':3,'name':'3'}})
+ def test_stale_session_retries_only_an_identified_compositor(self):
+  import subprocess
+  with patch.dict(control.os.environ,{'QUICKINTOSH_HYPRCTL':'/pinned/hyprctl','WAYLAND_DISPLAY':'wayland-2'}):
+   with patch.object(control.subprocess,'check_output',side_effect=[subprocess.CalledProcessError(1,[]),json.dumps([{'instance':'fresh','wl_socket':'wayland-2'}]),'[]']) as run:
+    self.assertEqual(control.command('clients','-j'),'[]')
+    self.assertEqual(run.call_args.args[0][0],'/pinned/hyprctl')
+    self.assertEqual(run.call_args.kwargs['env']['HYPRLAND_INSTANCE_SIGNATURE'],'fresh')
+    self.assertEqual(control.os.environ['HYPRLAND_INSTANCE_SIGNATURE'],'fresh')
+   with patch.object(control.subprocess,'check_output',side_effect=[subprocess.CalledProcessError(1,[]),json.dumps([{'instance':'a','wl_socket':'wayland-1'},{'instance':'b','wl_socket':'wayland-3'}])]):
+    with self.assertRaises(RuntimeError):control.command('clients','-j')
  def test_minimize_selected_window_and_restore(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';clients=[self.client(),self.client('0x456')];moves=[]

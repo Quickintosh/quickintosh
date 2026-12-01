@@ -61,3 +61,9 @@ p=root/'ui/desktop/DesktopIcon.qml';s=p.read_text();old='''            const for
 p=root/'tahoedock/DockStack.qml';s=p.read_text();old='''  const format='application/x-quickintosh-file-action'
   const mode=drop.formats.indexOf(format)!==-1 ? drop.getDataAsString(format):''
   const operation=destination==='trash' ? 'move':destination==='recent' ? 'copy':['copy','move','link'].indexOf(mode)!==-1 ? mode:drop.proposedAction===Qt.MoveAction ? 'move':drop.proposedAction===Qt.LinkAction ? 'link':'copy' '''.rstrip();assert old in s;s=s.replace(old,"  const operation=destination==='trash' ? 'move':destination==='recent' ? 'copy':DesktopFiles.dropOperation(drop)\n  if(!operation){drop.accepted=false;return}",1);p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+
+# Reserve two label lines and an 8px gutter; ceil previously overfilled the grid.
+edit('ui/desktop/DesktopLayer.qml','readonly property real iconH: WidgetState.iconSize+WidgetState.iconSpacing+4','readonly property real iconH: Math.max(WidgetState.iconSize+WidgetState.iconSpacing+4,WidgetState.iconSize+52)')
+edit('ui/desktop/DesktopLayer.qml','Math.ceil((stage.width - stage.iconPad * 2) / stage.iconW)','Math.floor((stage.width - stage.iconPad * 2+8) / (stage.iconW+8))')
+edit('ui/desktop/DesktopLayer.qml','Math.ceil((stage.height - stage.iconPad * 2) / stage.iconH)','Math.floor((stage.height - stage.iconPad * 2+8) / (stage.iconH+8))')
+edit('ui/desktop/DesktopIcon.qml','anchors.margins: 2\n        radius: 10','anchors.margins: 4\n        radius: 10')

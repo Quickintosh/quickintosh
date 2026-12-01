@@ -1178,3 +1178,5 @@ System Tray|Bandeja do sistema
 
 Hide Desktop Items|Ocultar itens da área de trabalho
 Show Desktop Items|Mostrar itens da área de trabalho
+
+Show cursor in screenshots|Mostrar cursor nas capturas de tela

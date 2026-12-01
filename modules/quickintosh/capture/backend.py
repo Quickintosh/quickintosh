@@ -87,13 +87,16 @@ class Worker:
             if int(m.get('transform',0))%2:w,h=h,w
             return w/m.get('scale',1),h/m.get('scale',1)
         monitor=next((m for m in monitors if m['x']<=cursor['x']<m['x']+logical(m)[0] and m['y']<=cursor['y']<m['y']+logical(m)[1]),next((m for m in monitors if m.get('focused')),monitors[0]))
-        self.session=uuid.uuid4().hex;path=self.root/(self.session+'.png');run(['grim','-l','1','-o',monitor['name'],str(path)],stderr=subprocess.PIPE)
         config=request.get('config',{});mode=request.get('mode','region')
+        self.session=uuid.uuid4().hex;path=self.root/(self.session+'.png')
+        args=['grim','-l','1','-o',monitor['name']]
+        if config.get('screenshotCursor',False):args.append('-c')
+        run([*args,str(path)],stderr=subprocess.PIPE)
         if mode=='fullscreen':
             # Full-display saves already have a complete PNG. Do not decode it
             # into RGB, enumerate windows, then render/encode the same pixels.
             self.frame=None;self.meta=None
-            copy_png(path);saved=save_png(path,config,'fullscreen') if config.get('autoSave',True) else ''
+            copy_png(path);saved=save_png(path,config,'fullscreen') if config.get('autoSave',False) else ''
             emit('complete',action='fullscreen',saved=saved,flash=config.get('feedback','notification')!='off',monitor=monitor['name'])
             return
         with Image.open(path) as raw:self.frame=raw.convert('RGB')

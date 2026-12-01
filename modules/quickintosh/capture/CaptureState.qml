@@ -40,7 +40,7 @@ Singleton {
     signal error(string message)
     function send(data) {if(workerReady)worker.write(JSON.stringify(data)+"\n")}
     function filename(width,height,mode){if(frame.editSelection && frame.filename)return frame.filename;const now=new Date();return options.filenameTemplate.replace('{date}',Qt.formatDateTime(now,'yyyy-MM-dd')).replace('{time}',Qt.formatDateTime(now,'hh-mm-ss')).replace('{datetime}',Qt.formatDateTime(now,'yyyy-MM-dd_hh-mm-ss')).replace('{w}',String(Math.round(width))).replace('{h}',String(Math.round(height))).replace('{mode}',mode)}
-    function config() {return {autoSave:options.autoSave,directory:options.directory,filenameTemplate:options.filenameTemplate,feedback:options.feedback,ocrLanguages:options.ocrLanguages,recordFormat:recordFormat,recordSystemAudio:options.recordSystemAudio,recordMic:options.recordMic,recordCursor:options.recordCursor,recordMaxSeconds:options.recordMaxSeconds,videoDirectory:options.videoDirectory}}
+    function config() {return {autoSave:options.autoSave,screenshotCursor:options.screenshotCursor,directory:options.directory,filenameTemplate:options.filenameTemplate,feedback:options.feedback,ocrLanguages:options.ocrLanguages,recordFormat:recordFormat,recordSystemAudio:options.recordSystemAudio,recordMic:options.recordMic,recordCursor:options.recordCursor,recordMaxSeconds:options.recordMaxSeconds,videoDirectory:options.videoDirectory}}
     function open(kind) {
         if(!enabled)return
         if(opened){cancel();return}

@@ -273,13 +273,8 @@ window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation but
   padding: 0;
 }
 
-/* Keep breadcrumb glyphs on one stable text layer: no nested backdrop sampling. */
-window.nautilus-window .content-pane headerbar .nautilus-pathbar,
-window.nautilus-window .content-pane headerbar #NautilusPathBar {
-  backdrop-filter: none;
-}
+/* Allow anti-aliased glyph overhang inside the glass breadcrumb buttons. */
 window.nautilus-window .content-pane headerbar .nautilus-pathbar label {
-  background: transparent;
+  padding: 1px 2px;
   text-shadow: none;
-  box-shadow: none;
 }

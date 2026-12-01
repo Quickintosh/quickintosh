@@ -10,6 +10,7 @@ ContentPage {
  ContentSection {
   title:'Capture and annotation'
   CFText {Layout.fillWidth:true;text:'Super+Shift+S opens the capture selector. Print captures the display under the pointer. OCR, color sampling, QR, palette, Lens, measuring, recording and webcam mirror are available from the capture menu.';color:Theme.textSecondary;wrapMode:Text.WordWrap}
+  ConfigSwitch {text:'Show cursor in screenshots';checked:ShellConfig.options.capture.screenshotCursor;onToggled:v=>ShellConfig.options.capture.screenshotCursor=v}
   ConfigSwitch {text:'Save a PNG automatically when copying';checked:ShellConfig.options.capture.autoSave;onToggled:v=>ShellConfig.options.capture.autoSave=v}
   TextField {Layout.fillWidth:true;text:ShellConfig.options.capture.directory;placeholderText:'Save directory';onEditingFinished:ShellConfig.options.capture.directory=text}
   TextField {Layout.fillWidth:true;text:ShellConfig.options.capture.filenameTemplate;placeholderText:'Screenshot_{datetime}_{w}x{h}.png';onEditingFinished:ShellConfig.options.capture.filenameTemplate=text}

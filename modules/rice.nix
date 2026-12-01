@@ -140,6 +140,7 @@ let
     installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
   };
   finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
+    export QUICKINTOSH_HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
     exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/window_control.py} "$@"
   '';
   finder = pkgs.writeShellApplication {

@@ -3,7 +3,17 @@ from pathlib import Path
 import fcntl,json,os,subprocess,sys,tempfile
 
 def command(*args):
- return subprocess.check_output(['hyprctl',*args],text=True,timeout=5)
+ executable=os.environ.get('QUICKINTOSH_HYPRCTL','hyprctl')
+ try:return subprocess.check_output([executable,*args],text=True,timeout=5)
+ except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+  # DBus-activated windows may inherit a signature from the previous login.
+  instances=json.loads(subprocess.check_output([executable,'instances','-j'],text=True,timeout=5))
+  matches=[i for i in instances if i.get('wl_socket')==os.environ.get('WAYLAND_DISPLAY')]
+  if len(matches)!=1:matches=instances if len(instances)==1 else []
+  if len(matches)!=1:raise RuntimeError('Cannot identify the active compositor session')
+  os.environ['HYPRLAND_INSTANCE_SIGNATURE']=matches[0]['instance']
+  env=dict(os.environ)
+  return subprocess.check_output([executable,*args],env=env,text=True,timeout=5)
 
 def registry():
  return Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/finder-minimized.json'

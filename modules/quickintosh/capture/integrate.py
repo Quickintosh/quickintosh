@@ -21,7 +21,8 @@ edit('services/ShellConfig.qml','            property JsonObject topbar: JsonObj
                 property int recordMaxSeconds:120
                 property string videoDirectory:"~/Videos/Screencasts"
                 property string translateLanguage:"pt"
-                property bool autoSave:true
+                property bool autoSave:false
+                property bool screenshotCursor:false
                 property string directory:"~/Desktop"
                 property string filenameTemplate:"Screenshot_{datetime}_{w}x{h}.png"
                 property string feedback:"notification"
