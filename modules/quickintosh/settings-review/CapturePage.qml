@@ -11,6 +11,7 @@ ContentPage {
   SettingsPathRow{label:'Save location';path:root.cfg.directory;onEdited:value=>root.cfg.directory=value}
   SettingsRow{label:'File name';kind:'field';value:root.cfg.filenameTemplate;onEdited:value=>root.cfg.filenameTemplate=value}
   SettingsRow{label:'Fullscreen feedback';kind:'choice';choices:['Flash and notification','Flash only','Off'];selection:['notification','flash','off'].indexOf(root.cfg.feedback);onPicked:index=>root.cfg.feedback=['notification','flash','off'][index]}
+  SettingsRow{objectName:'screenshot-cursor-toggle';label:'Show cursor in screenshots';kind:'switch';checked:root.cfg.screenshotCursor;onToggled:value=>root.cfg.screenshotCursor=value}
   SettingsRow{label:'Show pixel magnifier';kind:'switch';checked:root.cfg.magnifier;onToggled:value=>root.cfg.magnifier=value;separator:false}
  }
  SettingsCard{title:I18n.tr('Screen Recording')
