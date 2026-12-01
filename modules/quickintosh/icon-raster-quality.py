@@ -37,10 +37,13 @@ s=s.replace('    readonly property real layoutScale:', '    readonly property re
 a=s.index('            id: clockRow');b=s.index('        ShaderEffectSource {',a)
 clock=s[a:b].replace('layer.smooth: true','layer.smooth: true\n            layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.lockRasterScale)),Math.max(1,Math.ceil(height*root.lockRasterScale)))',1).replace('renderType: Text.NativeRendering','renderType: Text.CurveRendering')
 s=s[:a]+clock+s[b:]
+# The password material samples the full background, not the animated content frame.
+s=s.replace('src: lockBackdrop.blurSource\n                        frame: content','src: lockBackdrop.blurSource\n                        frame: background\n                        protectTextContrast: true',1)
+
 # The visible numbers are the glass pass, not a second opaque text layer.
 anchor='            property variant maskTex: clockRow'
 assert anchor in s
-s=s.replace(anchor,'            property variant maskTex: clockMask',1)
+s=s.replace(anchor,'            property variant maskTex: clockMask\n            property vector2d maskSize: Qt.vector2d(Math.max(1,clockMask.textureSize.width),Math.max(1,clockMask.textureSize.height))',1)
 pos=s.index('        ShaderEffect {\n            id: clockGlass')
 s=s[:pos]+"""        ShaderEffectSource {
             id: clockMask
@@ -54,6 +57,13 @@ s=s[:pos]+"""        ShaderEffectSource {
 """+s[pos:]
 s=s.replace('property variant backTex: lockBackdrop.blurSource','property variant backTex: lockBackdrop.glyphSource || lockBackdrop.blurSource',1)
 s=s.replace('var p = clockRow.mapToItem(null, 0, 0)','var p = clockRow.mapToItem(background, 0, 0)',1)
+s=s.replace('property vector2d screenOrigin: Qt.vector2d(0, 0)','property vector2d screenOrigin: Qt.vector2d(0, 0)\n            property vector2d sceneAxisX: Qt.vector2d(clockRow.width, 0)\n            property vector2d sceneAxisY: Qt.vector2d(0, clockRow.height)',1)
+s=s.replace('var p = clockRow.mapToItem(background, 0, 0)',"""var p = clockRow.mapToItem(background, 0, 0)
+                const rx=clockRow.mapToItem(background,clockRow.width,0),ry=clockRow.mapToItem(background,0,clockRow.height)
+                const ax=Qt.vector2d(rx.x-p.x,rx.y-p.y),ay=Qt.vector2d(ry.x-p.x,ry.y-p.y)
+                if(ax.x!==sceneAxisX.x || ax.y!==sceneAxisX.y)sceneAxisX=ax
+                if(ay.x!==sceneAxisY.x || ay.y!==sceneAxisY.y)sceneAxisY=ay""",1)
+
 
 s=s.replace('                    id: pill\n','                    id: pill\n                    rasterScale:2\n                    antialiasing:true\n',1)
 p.write_text(s)

@@ -63,23 +63,24 @@ vec4 LiquidGlass() {
 	float r = 1;
 	float d = sdSuperellipse(p, u_powerFactor, r);
 
-	if (d > 0)
-		discard;
+	float pixelWidth = max(fwidth(d), 0.00001);
+	float coverage = clamp(0.5 - d / pixelWidth, 0.0, 1.0);
+	if (coverage <= 0.0) return vec4(0.0);
 
-	float dist = -d;
+	float dist = max(-d, 0.0);
 	vec2 sampleP = p * pow(f(dist), u_fPower);
 
 	vec2 targetNDC = sampleP * v_QuadNDC2ScreenNDCScale + v_MidPoint.xy;
 	vec2 coord = targetNDC * 0.5 + vec2(0.5);
 
-	if (max(coord.x, coord.y) > 1.0 || min(coord.x, coord.y) < 0.0)
-		return vec4(1.0, 0.0, 1.0, 1.0);
+	// Keep refraction at viewport edges inside the available scene texture.
+	coord = clamp(coord, vec2(0.0), vec2(1.0));
 
 	vec4 noise = vec4(vec3(rand(gl_FragCoord.xy * 1e-3) - 0.5), 0.0);
 
 	vec4 color = texture(u_Slots5, vec2(coord.x, 1.0 - coord.y)) + noise * u_noise;
 	float mul = Glow() * u_glowWeight * GlowEdge(dist) + 1 + u_glowBias;
-	return color * vec4(vec3(mul), 1.0);
+	return color * vec4(vec3(mul), 1.0) * coverage;
 }
 
 void main()

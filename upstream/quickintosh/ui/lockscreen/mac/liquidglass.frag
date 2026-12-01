@@ -35,6 +35,7 @@ layout(std140, binding = 0) uniform buf {
     float grain;        // fine noise amplitude over the whole glass
     float magnify;      // vertical lens magnification of the whole slab
     float shadowAmt;    // drop-shadow strength (1 = original, 0 = none) - appended last so older layouts stay compatible
+    float textContrast;
 };
 
 layout(binding = 1) uniform sampler2D src;
@@ -153,7 +154,9 @@ void main()
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(vec3(l), col, saturation);
     vec3 tintC = mix(vec3(1.0), vec3(0.09, 0.09, 0.10), dark);
-    col = mix(col, tintC, tintMix);
+    float sceneLuma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float readableTint = max(tintMix, textContrast * dark * 0.78 * smoothstep(0.40, 0.85, sceneLuma));
+    col = mix(col, tintC, readableTint);
     col += mix(0.055, 0.020, dark);
 
     // ── depth: soft top sheen, darker lower inner edge ──

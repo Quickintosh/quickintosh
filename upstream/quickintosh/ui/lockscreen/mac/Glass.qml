@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 
 Item {
     id: gg
@@ -12,15 +13,27 @@ Item {
     property real rim: 0.5
     property real shadowAmt: 0.5
     property bool dark: true
+    property bool protectTextContrast: false
     readonly property real pad: 10
     readonly property bool failed: fx.status === ShaderEffect.Error
 
     function framePos() {
-        var px = 0, py = 0, it = gg;
-        while (it && it !== frame) { px += it.x; py += it.y; it = it.parent; }
-        return Qt.point(px, py);
+        return gg.mapToItem(gg.frame || null, 0, 0);
     }
-    readonly property point fp: framePos()
+    property point fp: Qt.point(0,0)
+    function syncFramePos() {
+        const next=framePos();
+        if(next.x!==fp.x || next.y!==fp.y)fp=next;
+    }
+    Component.onCompleted: syncFramePos()
+    onFrameChanged: syncFramePos()
+    onWidthChanged: syncFramePos()
+    onHeightChanged: syncFramePos()
+    Connections {
+        target: gg.Window.window
+        ignoreUnknownSignals: true
+        function onAfterAnimating() { if(gg.visible)gg.syncFramePos() }
+    }
 
     Rectangle {
         visible: gg.failed || !gg.src
@@ -56,6 +69,7 @@ Item {
         property real tintMix: gg.tint * 0.55
         property real saturation: 1.25
         property real dark: gg.dark ? 1 : 0
+        property real textContrast: gg.protectTextContrast ? 1 : 0
         property real debug: 0
         property real shadowAmt: gg.shadowAmt
     }

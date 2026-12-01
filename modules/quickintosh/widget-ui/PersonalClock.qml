@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import Quickshell
 import qs.services
@@ -68,7 +69,7 @@ Item {
     useBlur:duration>0;animateWidth:false;stretch:false;scaleIn:1;scaleOut:1;layer.enabled:true
     layer.effect:MultiEffect{shadowEnabled:root.effect==='shadow';shadowColor:'#90000000';shadowBlur:.65;shadowVerticalOffset:2;autoPaddingEnabled:true}
    }
-   ShaderEffectSource{id:mask;anchors.fill:parent;sourceItem:digits;hideSource:root.glassReady || root.effect==='gradient';live:true;visible:false}
+   ShaderEffectSource{id:mask;anchors.fill:parent;textureSize:root.glassReady ? Qt.size(Math.max(1,Math.ceil(width*2*Math.max(1,Screen.devicePixelRatio))),Math.max(1,Math.ceil(height*2*Math.max(1,Screen.devicePixelRatio)))):Qt.size(0,0);sourceItem:digits;hideSource:root.glassReady || root.effect==='gradient';live:true;visible:false}
    Rectangle{
     anchors.fill:parent;visible:root.effect==='gradient'
     gradient:Gradient{GradientStop{position:0;color:root.ink}GradientStop{position:1;color:root.widgetData?.clockGradientColor || Theme.accent}}
@@ -77,9 +78,12 @@ Item {
    ShaderEffect{
     id:glyphGlass;anchors.fill:parent;visible:root.glassReady;blending:true
     property variant maskTex:mask
+    property vector2d maskSize:Qt.vector2d(Math.max(1,mask.textureSize.width),Math.max(1,mask.textureSize.height))
     property variant backTex:root.backdrop?.glyphSource || root.backdrop?.blurSource || null
     property vector2d size:Qt.vector2d(width,height)
     property vector2d screenOrigin:Qt.vector2d(0,0)
+   property vector2d sceneAxisX:Qt.vector2d(width,0)
+   property vector2d sceneAxisY:Qt.vector2d(0,height)
     property vector2d backgroundSize:root.backdrop ? Qt.vector2d(root.backdrop.screenSize.width,root.backdrop.screenSize.height):Qt.vector2d(1,1)
     property real ringRadius:Math.max(.75,Math.min(4,root.fittedSize*.025))
     property real thickness:Math.max(.5,Math.min(6,root.fittedSize*(root.widgetData?.clockGlassDepth ?? .028)))
@@ -87,7 +91,14 @@ Item {
     property real highlightWidth:Math.max(1.5,root.fittedSize*.033)
     property real saturation:1.08
     property real lift:.02
-    function syncOrigin(){const p=mapToItem(null,0,0),o=root.isSnapshot ? Qt.point(0,0):root.hostBackdrop?.windowPosition || Qt.point(0,0);const next=Qt.vector2d(p.x+o.x,p.y+o.y);if(next.x!==screenOrigin.x || next.y!==screenOrigin.y)screenOrigin=next}
+    function syncOrigin(){
+     const p=mapToItem(null,0,0),o=root.isSnapshot ? Qt.point(0,0):root.hostBackdrop?.windowPosition || Qt.point(0,0)
+     const next=Qt.vector2d(p.x+o.x,p.y+o.y),rx=mapToItem(null,width,0),ry=mapToItem(null,0,height)
+     if(next.x!==screenOrigin.x || next.y!==screenOrigin.y)screenOrigin=next
+     const ax=Qt.vector2d(rx.x-p.x,rx.y-p.y),ay=Qt.vector2d(ry.x-p.x,ry.y-p.y)
+     if(ax.x!==sceneAxisX.x || ax.y!==sceneAxisX.y)sceneAxisX=ax
+     if(ay.x!==sceneAxisY.x || ay.y!==sceneAxisY.y)sceneAxisY=ay
+    }
     Component.onCompleted:syncOrigin()
     Connections{target:glyphGlass.Window.window;ignoreUnknownSignals:true;function onAfterAnimating(){if(glyphGlass.visible)glyphGlass.syncOrigin()}}
     vertexShader:Qt.resolvedUrl(Quickshell.shellDir+'/assets/shaders/liquidglass/GlyphGlass.vert.qsb')

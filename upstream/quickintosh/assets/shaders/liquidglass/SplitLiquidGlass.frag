@@ -117,7 +117,8 @@ void main()
 {
     vec2 p = v_TexCoord * itemSize;
     float d = field(p);
-    float mask = clamp(0.5 - d, 0.0, 1.0);
+    float pixelWidth = max(fwidth(d), 0.0001);
+    float mask = clamp(0.5 - d / pixelWidth, 0.0, 1.0);
     if (mask <= 0.0) {
         fragColor = vec4(0.0);
         return;

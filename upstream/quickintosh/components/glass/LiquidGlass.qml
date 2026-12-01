@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import Quickshell
 
@@ -108,7 +109,7 @@ Item {
         layer.enabled: root.cornerRadius > 0 || root.supersample > 1
         layer.smooth: true
         layer.textureSize: root.supersample > 1
-            ? Qt.size(Math.max(1, Math.ceil(root.width * root.supersample)), Math.max(1, Math.ceil(root.height * root.supersample)))
+            ? Qt.size(Math.max(1, Math.ceil(root.width * root.supersample * Math.max(1, root.Screen.devicePixelRatio))), Math.max(1, Math.ceil(root.height * root.supersample * Math.max(1, root.Screen.devicePixelRatio))))
             : Qt.size(0, 0)
         layer.effect: root.cornerRadius > 0 ? maskEffect : null
 
