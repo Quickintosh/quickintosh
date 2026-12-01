@@ -11,7 +11,7 @@
 }:
 let
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ];
+    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ];
   });
   riceUser = config.quickintosh.user;
   riceHome = config.users.users.${riceUser}.home;

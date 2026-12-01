@@ -272,3 +272,14 @@ window.nautilus-window .content-pane headerbar .quickintosh-glass-navigation but
   margin: 0;
   padding: 0;
 }
+
+/* Keep breadcrumb glyphs on one stable text layer: no nested backdrop sampling. */
+window.nautilus-window .content-pane headerbar .nautilus-pathbar,
+window.nautilus-window .content-pane headerbar #NautilusPathBar {
+  backdrop-filter: none;
+}
+window.nautilus-window .content-pane headerbar .nautilus-pathbar label {
+  background: transparent;
+  text-shadow: none;
+  box-shadow: none;
+}

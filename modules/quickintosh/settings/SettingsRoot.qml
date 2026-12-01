@@ -73,7 +73,7 @@ FloatingWindow{
        Repeater{model:['#ff5f57','#febc2e','#28c840'];delegate:Rectangle{
         required property string modelData;required property int index;width:12;height:12;radius:6;color:modelData
         Text{anchors.centerIn:parent;text:parent.index===0 ? '×':parent.index===1 ? '−':'+';visible:lights.containsMouse;color:'#80000000';font.pixelSize:11}
-        MouseArea{id:lights;anchors.fill:parent;hoverEnabled:true;onClicked:{if(index===0)window.visible=false;else if(index===1)window.minimized=true;else window.maximized=!window.maximized}}
+        MouseArea{id:lights;anchors.fill:parent;hoverEnabled:true;onClicked:{if(index===0)window.visible=false;else if(index===1)window.visible=false;else window.maximized=!window.maximized}}
        }}
       }
      }

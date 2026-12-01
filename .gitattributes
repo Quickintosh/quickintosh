@@ -1,3 +1,4 @@
 modules/quickintosh/widget-review/fonts/*/OFL.txt -whitespace
 # Unified diffs use a single space as the prefix of empty context lines.
 modules/quickintosh/cursor/highres.patch -whitespace
+modules/quickintosh/finder/*.patch -whitespace

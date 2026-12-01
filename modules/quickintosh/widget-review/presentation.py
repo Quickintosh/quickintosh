@@ -16,6 +16,13 @@ write(p,s)
 p='ui/topbar/statusarea/notifcenter/NotifCenter.qml';s=read(p)
 s=replace(s,'id:notificationScroll\n                        anchors.fill: parent','id:notificationScroll\n                        anchors.fill: parent\n                        anchors.rightMargin:16')
 s=replace(s,'ScrollBar.vertical:ScrollBar{\n                            policy:', 'ScrollBar.vertical:ScrollBar{\n                            objectName:"notification-widget-scrollbar"\n                            parent:panel;x:panel.width-width;y:0;height:notificationScroll.height\n                            policy:')
+s=replace(s,'width:5\n                            contentItem:Rectangle{radius:2.5;color:Theme.ink(parent, true);opacity:parent.active ? .55:0;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.6)}}}',"""id:notificationBar;hoverEnabled:true;width:12;padding:0;minimumSize:0.08
+                            contentItem:Item{implicitWidth:12
+                                Rectangle{anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;width:notificationBar.hovered || notificationBar.pressed ? 8:5;height:parent.height;radius:width/2;color:Theme.ink(parent,true);opacity:notificationBar.active || notificationBar.hovered || notificationBar.pressed ? .55:0
+                                    Behavior on width{NumberAnimation{duration:ShellMotion.effects(.6)}}
+                                    Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.6)}}
+                                }
+                            }""")
 s=replace(s,'readonly property var dims: WidgetState.sizeOf(_wslot.modelData.size)','readonly property var dims: WidgetState.sizeOf(_wslot.modelData)\n                                        readonly property real widgetScale:Math.min(notificationScroll.width/WidgetState.sizeOf("m").w,notificationScroll.width/Math.max(1,_wslot.dims.w))')
 s=s.replace('WidgetState.gap*panel.width/320','WidgetState.gap*notificationScroll.width/WidgetState.sizeOf("m").w').replace('_wslot.dims.w*panel.width/320','_wslot.dims.w*_wslot.widgetScale').replace('_wslot.dims.h*panel.width/320','_wslot.dims.h*_wslot.widgetScale')
 a=s.index('width: _editLabel.implicitWidth + 28');b=s.index('                                    Text {',a)

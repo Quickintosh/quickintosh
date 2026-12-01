@@ -1,0 +1,66 @@
+--- a/src/nautilus-files-view.c
++++ b/src/nautilus-files-view.c
+@@ -1595,7 +1595,8 @@
+ }
+ 
+ static void
+-trash_or_delete_selected_files (NautilusFilesView *view)
++trash_or_delete_selected_files (NautilusFilesView *view,
++                                gboolean resolve_recent)
+ {
+     /* This might be rapidly called multiple times for the same selection
+      * when using keybindings. So we remember if the current selection
+@@ -1607,7 +1608,16 @@
+ 
+         g_autolist (NautilusFile) selection = NULL;
+         selection = nautilus_files_view_get_selection_for_file_transfer (view);
+-        g_autolist (GFile) locations = nautilus_location_list_from_file_list (selection);
++        g_autolist (GFile) locations = NULL;
++        for (GList *l = selection; l != NULL; l = l->next)
++        {
++            NautilusFile *file = l->data;
++            GFile *location = resolve_recent && nautilus_file_is_in_recent (file)
++                ? nautilus_file_get_activation_location (file)
++                : nautilus_file_get_location (file);
++            locations = g_list_prepend (locations, location);
++        }
++        locations = g_list_reverse (locations);
+ 
+         nautilus_file_operations_trash_or_delete_async (locations,
+                                                         nautilus_files_view_get_containing_window (view),
+@@ -1622,7 +1632,7 @@
+                       GVariant      *state,
+                       gpointer       user_data)
+ {
+-    trash_or_delete_selected_files (NAUTILUS_FILES_VIEW (user_data));
++    trash_or_delete_selected_files (NAUTILUS_FILES_VIEW (user_data), TRUE);
+ }
+ 
+ static void
+@@ -1632,7 +1642,7 @@
+ {
+     /* gvfs handles this with normal delete operations if the path starts
+      * with "recent://" */
+-    trash_or_delete_selected_files (NAUTILUS_FILES_VIEW (user_data));
++    trash_or_delete_selected_files (NAUTILUS_FILES_VIEW (user_data), FALSE);
+ }
+ 
+ static void
+@@ -7163,7 +7173,16 @@
+     for (l = files; l != NULL; l = l->next)
+     {
+         file = l->data;
+-        if (!nautilus_file_can_trash (file))
++        if (nautilus_file_is_in_recent (file))
++        {
++            /* Recent entries are references, not the original files. */
++            g_autoptr (GFile) original = nautilus_file_get_activation_location (file);
++            g_autoptr (GFileInfo) info = g_file_query_info (original,
++                G_FILE_ATTRIBUTE_ACCESS_CAN_TRASH, G_FILE_QUERY_INFO_NONE, NULL, NULL);
++            if (info == NULL || !g_file_info_get_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_TRASH))
++                return FALSE;
++        }
++        else if (!nautilus_file_can_trash (file))
+         {
+             return FALSE;
+         }
