@@ -493,6 +493,7 @@ let
   };
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ]);
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
+    export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"
   '';
   activityMonitorDesktop = pkgs.makeDesktopItem {

@@ -26,3 +26,20 @@ class Rows(W.QStyledItemDelegate):
    r.adjust(36,0,0,0)
   painter.setPen(option.palette.color(G.QPalette.HighlightedText if selected else G.QPalette.Text));painter.setFont(option.font)
   align=index.data(C.Qt.TextAlignmentRole) or int(C.Qt.AlignLeft|C.Qt.AlignVCenter);painter.drawText(r,align,option.fontMetrics.elidedText(str(text),C.Qt.ElideRight,r.width()));painter.restore()
+
+class TrafficButton(W.QAbstractButton):
+ """Render the existing MacTahoe title-button artwork, with local hover only."""
+ def __init__(self,kind,parent=None):
+  super().__init__(parent);self.kind=kind;self.hovered=False;self.setObjectName('traffic-'+kind);self.setAccessibleName({'close':'Close','minimize':'Minimize','maximize':'Maximize'}[kind]);self.setFixedSize(16,16);self.setFocusPolicy(C.Qt.NoFocus);self.setCursor(C.Qt.ArrowCursor);self.images={}
+  import os
+  from pathlib import Path
+  directory=Path(os.environ.get('QUICKINTOSH_TRAFFIC_ASSETS','/nonexistent'))
+  for state in ['', '-hover','-active']:
+   self.images[state]=G.QPixmap(str(directory/f'titlebutton-{kind}{state}@2.png'))
+ def enterEvent(self,event):self.hovered=True;self.update();super().enterEvent(event)
+ def leaveEvent(self,event):self.hovered=False;self.update();super().leaveEvent(event)
+ def paintEvent(self,event):
+  state='-active' if self.isDown() else '-hover' if self.hovered else '';pix=self.images[state]
+  if pix.isNull():pix=self.images['-hover' if self.hovered else '']
+  painter=G.QPainter(self);painter.setRenderHint(G.QPainter.SmoothPixmapTransform)
+  if not pix.isNull():painter.drawPixmap(self.rect(),pix)

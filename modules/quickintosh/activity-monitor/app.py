@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6 import QtCore as C,QtGui as G,QtWidgets as W,QtNetwork as N
 from backend import Sampler
 from theme import Theme
-from controls import Segments,Rows
+from controls import Segments,Rows,TrafficButton
 from dialogs import Inspector,ConfirmQuit
 TABS=['CPU','Memory','Energy','Disk','Network']
 def size(n):
@@ -67,8 +67,9 @@ class Monitor(W.QMainWindow):
   super().__init__();self.setWindowTitle('Activity Monitor');self.resize(1102,528);self.setMinimumSize(850,440);self.stats={};self.history={k:[] for k in TABS};self.busy=False;self.paused=False
   central=W.QWidget();self.setCentralWidget(central);layout=W.QVBoxLayout(central);central.setObjectName("surface");layout.setContentsMargins(0,0,0,14);layout.setSpacing(0)
   toolbar=W.QWidget();toolbar.setObjectName("toolbar");toolbar.setFixedHeight(57);bar=W.QHBoxLayout(toolbar);bar.setSpacing(8);bar.setContentsMargins(20,8,8,8)
-  for color,action in [('#ff5f57',self.close),('#febc2e',self.showMinimized),('#28c840',lambda:self.showNormal() if self.isMaximized() else self.showMaximized())]:
-   light=W.QPushButton();light.setFixedSize(14,14);light.setStyleSheet(f'background:{color};border:0;border-radius:7px;min-height:0;min-width:0;padding:0');light.clicked.connect(action);bar.addWidget(light)
+  self.trafficButtons=[]
+  for kind,action in [('close',self.close),('minimize',self.showMinimized),('maximize',lambda:self.showNormal() if self.isMaximized() else self.showMaximized())]:
+   light=TrafficButton(kind);light.clicked.connect(action);self.trafficButtons.append(light);bar.addWidget(light)
   bar.addSpacing(18);title=W.QVBoxLayout();title.setSpacing(0);label=W.QLabel('Activity Monitor');self.titleLabel=label;label.setStyleSheet('font-weight:600;font-size:14px');title.addWidget(label);self.subtitle=W.QLabel('All Processes');self.subtitle.setObjectName('subtitle');self.subtitle.setStyleSheet('font-size:11px');title.addWidget(self.subtitle);bar.addLayout(title);bar.addSpacing(24)
   self.stop=W.QPushButton('⊗');self.info=W.QPushButton('ⓘ');menuButton=W.QPushButton('⋯');self.optionsButton=menuButton
   for b in [self.stop,self.info,menuButton]:b.setFixedSize(32,32);b.setStyleSheet('font-size:19px;padding:0');bar.addWidget(b)
