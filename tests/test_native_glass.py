@@ -9,12 +9,18 @@ class Api:
   if isinstance(v,bool):return 'true' if v else 'false'
   return json.dumps(v)
 class GlassTests(unittest.TestCase):
+ def test_background_source_is_typed_and_persistent(self):
+  for xray in [False,True]:
+   values={'native-glass:windows:xray':xray}
+   self.assertEqual(glass.validate(values)['windows']['xray'],xray)
+   self.assertIn('"xray"]='+('true' if xray else 'false'),glass.commands(Api,values))
+  with self.assertRaises(ValueError):glass.validate({'native-glass:windows:xray':1})
  def test_strict_profiles(self):
   for values in [{'native-glass:anything:enabled':True},{'native-glass:windows:blur_strength':float('nan')},{'native-glass:windows:tint_color':-1},{'native-glass:windows:enabled':1}]:
    with self.assertRaises(ValueError):glass.validate(values)
  def test_customization_keeps_other_native_surfaces(self):
   cmd=glass.commands(Api,{'native-glass:menus:blur_strength':.7})
-  for ns in ['quickshell:dock','quickintosh-island-dashboard','quickintosh-quickshot-controls','quickintosh-sharing-panel','quickshell:applemenu']:self.assertIn(json.dumps(ns),cmd)
+  for ns in ['quickshell:dock','quickintosh-island-dashboard','quickintosh-quickshot-controls','quickintosh-sharing-panel','quickshell:statusmenu','quickshell:applemenu']:self.assertIn(json.dumps(ns),cmd)
   self.assertNotIn('quickshell:desktop',cmd)
  def test_dock_preserves_plate_region_when_customizing_or_restoring(self):
   for values,previous in [({'native-glass:menus:blur_strength':.7},()),({'native-glass:dock:blur_strength':.8},()),({},['dock'])]:

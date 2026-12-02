@@ -365,6 +365,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };

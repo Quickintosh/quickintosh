@@ -45,7 +45,7 @@ FIELDS=[
  ('noise_strength','Glass grain','Color',0,1,0,.01),
 ]
 SPECS={name:('int' if name=='blur_iterations' else 'number',lo,hi) for name,_,_,lo,hi,_,_ in FIELDS}
-SPECS.update(enabled=('bool',),live_resample=('bool',),preset=('choice',PRESETS),tint_color=('int',0,0xffffffff))
+SPECS.update(xray=('bool',),enabled=('bool',),live_resample=('bool',),preset=('choice',PRESETS),tint_color=('int',0,0xffffffff))
 OPTIONS={PREFIX+t['id']+':'+name:spec for t in TARGETS for name,spec in SPECS.items()}
 GLOBAL_KEYS=['plugin:hyprglass:enabled','plugin:hyprglass:layers:enabled','plugin:hyprglass:windows:background_cache','plugin:hyprglass:windows:live_resample','plugin:hyprglass:windows:live_resample_fps','plugin:hyprglass:layers:live_resample_fps','plugin:hyprglass:layers:force_live_resample']
 def validate(values):
@@ -67,7 +67,7 @@ def commands(api,values,previous=()):
  commands.append('hl.plugin.hyprglass.preset("quickintosh-island",'+api.lua({'inherits': 'pomme', 'blur_strength': 0.65, 'bevel_strength': 0.18, 'specular_strength': 0.22, 'dark': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}, 'light': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}})+')')
  # hyprglass.layer replaces the whole namespace registry at commit time. Always
  # submit the complete Quickintosh baseline and all currently customized areas.
- layers={ns:{'mask_mode':'contour','mask_threshold':.18,'live_resample':True} for ns in ['quickintosh-quickshot-controls','quickintosh-sharing-panel','quickintosh-status-popover']}
+ layers={ns:{'mask_mode':'contour','mask_threshold':.18,'live_resample':True} for ns in ['quickintosh-quickshot-controls','quickintosh-sharing-panel','quickintosh-status-popover','quickshell:statusmenu']}
  layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'contour','mask_threshold':.004,'mask_feather':.16,'live_resample':True}
  layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
  for t in TARGETS:
