@@ -29,6 +29,14 @@ ScrollView{
   refreshTimer.restart()
  }
  Timer { id: refreshTimer; interval: 950; onTriggered: root.refresh() }
+ function specialBackdrop(enabled){
+  const next=Object.assign({},SettingsPreferences.inputOverrides)
+  if(!enabled){SettingsPreferences.session.specialBackdropOpacity=Number(root.value('decoration:dim_special',.2));SettingsPreferences.session.specialBackdropBlur=!!root.value('decoration:blur:special',false)}
+  next['decoration:dim_special']=enabled ? Math.max(.01,SettingsPreferences.session.specialBackdropOpacity):0
+  next['decoration:blur:special']=enabled && SettingsPreferences.session.specialBackdropBlur
+  SettingsPreferences.inputOverrides=next
+ }
+ function resetOption(key){const next=Object.assign({},SettingsPreferences.inputOverrides);delete next[key];SettingsPreferences.inputOverrides=next;refreshTimer.restart()}
  function save(){SettingsState.change('compositor-rules',{rules:root.rules})}
  function patch(key,value){if(selected<0)return;const list=rules.slice(),entry=Object.assign({},list[selected]);entry[key]=value;list[selected]=entry;rules=list;save()}
  Component.onCompleted:refresh()
@@ -115,6 +123,13 @@ ScrollView{
    text: '↶  Restore defaults'
    Accessible.name: 'Restore window and animation defaults'
    onClicked: root.restoreDefaults()
+  }
+  SettingsCard{title:I18n.tr('Special workspaces')
+   SettingsRow{label:I18n.tr('Show special workspace background');kind:'switch';checked:Number(root.value('decoration:dim_special',0))>0 || !!root.value('decoration:blur:special',false);onToggled:enabled=>root.specialBackdrop(enabled);resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides['decoration:dim_special']!==undefined || SettingsPreferences.inputOverrides['decoration:blur:special']!==undefined;onResetRequested:{const next=Object.assign({},SettingsPreferences.inputOverrides);delete next['decoration:dim_special'];delete next['decoration:blur:special'];SettingsPreferences.inputOverrides=next;refreshTimer.restart()}}
+   SettingsRow{label:I18n.tr('Background opacity');kind:'slider';minimum:0;maximum:1;step:.01;number:Number(root.value('decoration:dim_special',0));value:Math.round(number*100)+'%';onCommitted:amount=>root.set('decoration:dim_special',amount);resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides['decoration:dim_special']!==undefined;onResetRequested:root.resetOption('decoration:dim_special')}
+   SettingsRow{label:I18n.tr('Blur special workspace background');kind:'switch';checked:!!root.value('decoration:blur:special',false);onToggled:enabled=>root.set('decoration:blur:special',enabled);resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides['decoration:blur:special']!==undefined;onResetRequested:root.resetOption('decoration:blur:special')}
+   Slider{label:I18n.tr('Background blur radius');description:I18n.tr('Shared with native window blur.');option:'decoration:blur:size';minimum:1;maximum:40;step:1;resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides[option]!==undefined;onResetRequested:root.resetOption(option)}
+   Slider{label:I18n.tr('Background blur passes');option:'decoration:blur:passes';minimum:1;maximum:8;step:1;resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides[option]!==undefined;onResetRequested:root.resetOption(option)}
   }
   SettingsCard{title:'Window appearance'
    Slider{label:'Corner radius';option:'decoration:rounding';minimum:0;maximum:50;step:1}

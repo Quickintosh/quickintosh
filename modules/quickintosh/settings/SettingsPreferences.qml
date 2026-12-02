@@ -68,6 +68,9 @@ Singleton{
     property bool enabled:false
    }
    property JsonObject session:JsonObject{
+    property string streamHideScope:"active"
+    property real specialBackdropOpacity:0.2
+    property bool specialBackdropBlur:true
     property bool autoLock:false
     property int lockAfter:600
     property string savedAppearance:''

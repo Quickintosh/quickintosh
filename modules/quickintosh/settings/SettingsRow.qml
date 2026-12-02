@@ -21,6 +21,9 @@ Item{
  property real minimum:0
  property real maximum:1
  property real step:0.01
+ property bool resetVisible:false
+ property bool resetEnabled:false
+ signal resetRequested()
  property string buttonText:'Open…'
  signal activated()
  signal toggled(bool value)
@@ -46,6 +49,7 @@ Item{
    enabled:root.available
    sourceComponent:root.kind==='switch' ? toggle:root.kind==='choice' ? choice:root.kind==='slider' ? slider:root.kind==='field' ? field:root.kind==='button' ? button:info
   }
+  TahoeButton{visible:root.resetVisible;enabled:root.resetEnabled;text:I18n.tr('Reset');Accessible.name:I18n.tr('Reset')+' '+root.label;onClicked:root.resetRequested()}
  }
  MouseArea{anchors.fill:parent;enabled:root.available && root.kind==='navigate';hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.activated()}
  Component{id:info;RowLayout{spacing:9;implicitHeight:30

@@ -208,8 +208,9 @@ ScrollView{
    result.push(card('Profile',[button('Restore Input Settings','Restore Original Settings','input-reset')],'Input overrides are active only in Quickintosh and are restored when switching to another rice.'))
   }else if(pageId==='shortcuts'){
    const shortcuts=stateData.shortcuts?.items || []
+   result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
    result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
-    row(item.name,'field',{value:item.key,action:'shortcut-save',target:item.name}))
+    row(item.name,'field',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
     .concat([button('Restore shortcuts','↶ Restore Defaults','shortcut-reset',{available:!!stateData.shortcuts?.customized})])))
    result.push(card('Hyprland',shortcuts.filter(item=>!item.editable).map(item=>info(item.name,item.key))))
   }else if(pageId==='printers'){
@@ -244,8 +245,9 @@ ScrollView{
    if(['start','end'].includes(row.key) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){SettingsState.error='Enter a valid time in 24-hour format.';return}
    SettingsPreferences[row.group][row.key]=value;return
   }
+  if(name==='stream-hide-scope'){SettingsPreferences.session.streamHideScope=value===1 ? 'all':'active';return}
   if(name==='shortcut-save'){SettingsState.change(name,{label:row.target,value:value});return}
-  if(name==='shortcut-reset'){SettingsState.change('shortcut-save',{reset:true});return}
+  if(name==='shortcut-reset'){SettingsState.change('shortcut-save',{reset:true,label:row.target || ''});return}
   if(name==='input'){SettingsPreferences.input(row.key,value);return}
   if(name==='input-reset'){SettingsPreferences.inputOverrides=({});return}
   if(name==='input-layout'){const next=Object.assign({},SettingsPreferences.inputOverrides);next['input:kb_layout']=['us','br','pt','gb','de','fr','es'][value];next['input:kb_variant']='';SettingsPreferences.inputOverrides=next;return}
@@ -347,6 +349,8 @@ ScrollView{
       label:modelData.label;description:modelData.description || '';kind:modelData.kind;value:modelData.value || '';checked:!!modelData.checked
       choices:modelData.choices || [];selection:modelData.selection || 0;number:modelData.number || 0;minimum:modelData.minimum || 0;maximum:modelData.maximum===undefined ? 1:modelData.maximum;step:modelData.step || .01
       buttonText:modelData.buttonText || 'Open…';available:modelData.available!==false;separator:index<section.modelData.rows.length-1
+      resetVisible:!!modelData.resetVisible;resetEnabled:!!modelData.resetEnabled
+      onResetRequested:root.apply({action:'shortcut-reset',target:modelData.target},null)
       onActivated:root.apply(modelData,null);onToggled:value=>root.apply(modelData,value);onPicked:index=>root.apply(modelData,index);onEdited:value=>root.apply(modelData,value);onCommitted:value=>root.apply(modelData,value)
      }
     }

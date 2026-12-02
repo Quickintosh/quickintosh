@@ -1,10 +1,14 @@
-diff --git a/src/managers/screenshare/ScreenshareFrame.cpp b/src/managers/screenshare/ScreenshareFrame.cpp
-index 67e3381cc..2913769a3 100644
 --- a/src/managers/screenshare/ScreenshareFrame.cpp
 +++ b/src/managers/screenshare/ScreenshareFrame.cpp
-@@ -0,0 +1 @@
+@@ -1,3 +1,4 @@
 +#include <algorithm>
-@@ -226,0 +228,28 @@ void CScreenshareFrame::renderMonitor(Render::CRenderContext& ctx) {
+ #include "ScreenshareManager.hpp"
+ #include "WorkspaceCaptureSource.hpp"
+ #include "../../pointer/PointerManager.hpp"
+@@ -224,6 +225,35 @@
+     ctx.m_data.noSimplify      = true;
+     g_pHyprRenderer->setViewport(0, 0, m_bufferSize.x, m_bufferSize.y);
+
 +    // Capture the actual background behind a protected window. Redraw the
 +    // active workspace using the native capture filter, never the mirror
 +    // texture, which already contains the protected surfaces.
@@ -24,7 +28,7 @@ index 67e3381cc..2913769a3 100644
 +        ctx.m_blockSurfaceFeedback = true;
 +        const auto now = Time::steadyNow();
 +        g_pHyprRenderer->startRenderPass(ctx);
-+        g_pHyprRenderer->renderWorkspace(ctx, PMONITOR->m_activeWorkspace, now, Render::eSceneMode::WORKSPACE_WITH_SHELL);
++        g_pHyprRenderer->renderAllClientsForWorkspace(ctx, PMONITOR, PMONITOR->m_activeWorkspace, now, Render::eSceneMode::MONITOR);
 +        if (m_overlayCursor) {
 +            CRegion cursorDamage{0, 0, m_bufferSize.x, m_bufferSize.y};
 +            Pointer::mgr()->renderSoftwareCursorsFor(ctx, PMONITOR, now, cursorDamage,
@@ -33,3 +37,33 @@ index 67e3381cc..2913769a3 100644
 +        return;
 +    }
 +
++
+     // render monitor texture
+     CBox       monbox = CBox{{}, PMONITOR->m_transformedSize}.translate(-m_session->m_captureBox.pos());
+
+@@ -440,7 +470,15 @@
+ }
+
+ bool CScreenshareFrame::beginCopy(SP<Render::IFramebuffer> framebuffer) {
+-    const bool             WORKSPACE = m_session->m_type == SHARE_WORKSPACE;
++    // A filtered monitor is also a private scene. Its blur cannot reuse the
++    // unfiltered monitor cache or feed its pixels back into that cache.
++    const auto output = m_session->monitor();
++    const bool FILTERED_MONITOR = m_session->m_type == SHARE_MONITOR && output &&
++        std::ranges::any_of(Desktop::windowState()->windows(), [&](const auto& window) {
++            return window && window->m_ruleApplicator->noScreenShare().valueOrDefault() &&
++                g_pHyprRenderer->shouldRenderWindow(window, output);
++        });
++    const bool WORKSPACE = m_session->m_type == SHARE_WORKSPACE || FILTERED_MONITOR;
+     Render::SRenderOptions options;
+     if (WORKSPACE) {
+         if (!m_session->m_sceneResources)
+@@ -453,6 +462,8 @@
+     }
+
+     // beginRender may replace scene damage. Preserve the client's export damage.
++    if (FILTERED_MONITOR)
++        m_damage = CRegion{0, 0, m_bufferSize.x, m_bufferSize.y};
+     CRegion damage = m_damage;
+     if (!g_pHyprRenderer->beginRender(m_session->monitor(), damage, framebuffer ? Render::RENDER_MODE_FULL_FAKE : Render::RENDER_MODE_TO_BUFFER, framebuffer ? nullptr : m_buffer,
+                                       framebuffer, !WORKSPACE, options))

@@ -275,14 +275,25 @@ EDITABLE_LUA_SHORTCUTS = {
 }
 
 
-def editable_shortcut(bind):
-    return (bind.get('dispatcher') in {'HL.Dispatcher(global)', 'HL.Dispatcher(exec_cmd)'}
-            and bind.get('description') in EDITABLE_LUA_SHORTCUTS and not bind.get('submap'))
+def shortcut_defaults():
+    path = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'hypr/quickintosh-shortcut-defaults.tsv'
+    return dict(line.split('\t', 1) for line in read(path).splitlines() if '\t' in line)
+
+
+def editable_shortcut(bind, defaults=None):
+    allowed = set(shortcut_defaults() if defaults is None else defaults) | EDITABLE_LUA_SHORTCUTS
+    return (bind.get('description') in allowed
+            and not bind.get('submap') and not bind.get('mouse') and not bind.get('release'))
 
 
 def shortcuts_info():
     binds = json.loads(run(['hyprctl', 'binds', '-j']))
     rows = []
+    defaults, overrides = shortcut_defaults(), shortcut_overrides()
+    counts = {}
+    for binding in binds:
+        name = binding.get('description')
+        counts[name] = counts.get(name, 0) + 1
     for bind in binds:
         if not bind.get('description'):
             continue
@@ -290,7 +301,8 @@ def shortcuts_info():
         mods = [name for bit, name in SHORTCUT_MODIFIERS if mask & bit]
         key = bind.get('key') or f"code:{bind.get('keycode', 0)}"
         rows.append(dict(name=bind['description'], key='+'.join(mods + [str(key)]),
-                         editable=editable_shortcut(bind)))
+                         editable=counts[bind['description']]==1 and editable_shortcut(bind, defaults), customized=bind['description'] in overrides,
+                         default=defaults.get(bind['description'],'')))
     return dict(items=sorted(rows, key=lambda row: (not row['editable'], row['name'].casefold())),
                 customized=bool(shortcut_overrides()))
 
@@ -300,11 +312,19 @@ def save_shortcut(args):
     previous = shortcut_overrides()
     desired = dict(previous)
     if args.get('reset'):
-        desired.clear()
+        label = args.get('label')
+        if label:
+            if label not in shortcut_defaults() and label not in EDITABLE_LUA_SHORTCUTS:
+                raise ValueError('Unknown shortcut.')
+            desired.pop(label, None)
+        else:
+            desired.clear()
     else:
         label = args['label']
         binds = json.loads(run(['hyprctl', 'binds', '-j']))
-        if not any(b.get('description') == label and editable_shortcut(b) for b in binds):
+        defaults = shortcut_defaults()
+        matches = [b for b in binds if b.get('description') == label]
+        if len(matches) != 1 or not editable_shortcut(matches[0], defaults):
             raise ValueError('This shortcut is managed by the Hyprland configuration.')
         parts = [part.strip() for part in str(args['value']).split('+')]
         key = parts.pop()

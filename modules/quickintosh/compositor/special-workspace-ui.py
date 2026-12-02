@@ -8,7 +8,7 @@ def edit(name,old,new):
  p.chmod(p.stat().st_mode|0o200);p.write_text(s.replace(old,new,1))
 # This host also displays Wi-Fi/Bluetooth controls. Application context menus
 # remain neutral; status controls regain their original shared glass material.
-edit('ui/topbar/statusarea/StatusSubMenuWindow.qml',"color: Theme.isLight ? '#fcfcfd':'#29292e'; border.width:1; border.color:Theme.isLight ? '#1a000000':'#21ffffff'",'color:SettingsPreferences.accessibility.reduceTransparency || !RenderingState.options.glassEnabled ? "#29292e":"#57202024";border.width:1;border.color:"#21ffffff"')
+edit('ui/topbar/statusarea/StatusSubMenuWindow.qml',"color: Theme.isLight ? '#fcfcfd':'#29292e'; border.width:1; border.color:Theme.isLight ? '#1a000000':'#21ffffff'",'color:SettingsPreferences.accessibility.reduceTransparency || !RenderingState.options.glassEnabled ? "#29292e":"#34ffffff";border.width:1;border.color:"#21ffffff"')
 for name in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/LegacyAppearancePage.qml']:
  edit(name,'import qs.services','import qs.services\nimport qs.settingsapp')
  edit(name,'    AppearanceControls{', '''    SettingsCard {

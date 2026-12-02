@@ -1,0 +1,42 @@
+from pathlib import Path
+import importlib.util,json,os,tempfile,unittest
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location('settings',ROOT/'modules/quickintosh/settings/backend.py');backend=importlib.util.module_from_spec(spec);spec.loader.exec_module(backend)
+class Shortcuts(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
+  self.env=patch.dict(os.environ,{'XDG_CONFIG_HOME':str(self.root)});self.env.start()
+  (self.root/'hypr').mkdir();(self.root/'hypr/quickintosh-shortcut-defaults.tsv').write_text('Close window\tSUPER + Q\nDefault browser\tSUPER + H\n')
+  self.binds=[dict(description='Close window',dispatcher='HL.Dispatcher(close)',modmask=64,key='Q'),dict(description='Default browser',dispatcher='HL.Dispatcher(exec_cmd)',modmask=64,key='H')]
+  self.calls=[]
+  def run(args,**kwargs):
+   self.calls.append(args)
+   if args==['hyprctl','binds','-j']:return json.dumps(self.binds)
+   return 'ok'
+  self.mock=patch.object(backend,'run',run);self.mock.start()
+ def tearDown(self):self.mock.stop();self.env.stop();self.tmp.cleanup()
+ def test_native_window_actions_are_editable(self):
+  result=backend.shortcuts_info();self.assertTrue(all(r['editable'] for r in result['items']))
+ def test_individual_reset_preserves_other_changes(self):
+  backend.save_shortcut({'label':'Close window','value':'Super+W'})
+  backend.save_shortcut({'label':'Default browser','value':'Super+B'})
+  backend.save_shortcut({'reset':True,'label':'Close window'})
+  self.assertEqual(backend.shortcut_overrides(),{'Default browser':'SUPER + B'})
+ def test_conflict_preserves_file(self):
+  with self.assertRaises(ValueError):backend.save_shortcut({'label':'Close window','value':'Super+H'})
+  self.assertFalse(backend.shortcut_path().exists())
+ def test_failed_reload_restores_previous(self):
+  backend.save_shortcut({'label':'Close window','value':'Super+W'})
+  calls=0
+  def run(args,**kw):
+   nonlocal calls
+   if args[1]=='binds':return json.dumps(self.binds)
+   calls+=1
+   if calls==1:raise RuntimeError('reload failed')
+   return 'ok'
+  with patch.object(backend,'run',run),self.assertRaises(RuntimeError):backend.save_shortcut({'reset':True,'label':'Close window'})
+  self.assertIn('Close window',backend.shortcut_overrides())
+ def test_reset_unknown_is_rejected(self):
+  with self.assertRaises(ValueError):backend.save_shortcut({'reset':True,'label':'fake'})
+if __name__=='__main__':unittest.main()

@@ -14,6 +14,7 @@ OPTIONS={
  'general:border_size':('int',0,12),'general:gaps_in':('int',0,80),'general:gaps_out':('int',0,120),
  'general:layout':('choice',['dwindle','master','scrolling']),
  'decoration:active_opacity':('number',.1,1),'decoration:inactive_opacity':('number',.1,1),'decoration:fullscreen_opacity':('number',.1,1),
+ 'decoration:dim_special':('number',0,1),'decoration:blur:special':('bool',),
  'decoration:dim_inactive':('bool',),'decoration:dim_strength':('number',0,1),
  'decoration:blur:enabled':('bool',),'decoration:blur:size':('int',1,40),'decoration:blur:passes':('int',1,8),
  'decoration:blur:new_optimizations':('bool',),'decoration:blur:ignore_opacity':('bool',),

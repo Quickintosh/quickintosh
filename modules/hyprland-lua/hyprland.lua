@@ -183,9 +183,18 @@ if shellActions["switcher-next"] then
         shortcuts:close()
     end
 end
+local nativeBind = hl._quickintoshNativeBind or hl.bind
+hl._quickintoshNativeBind = nativeBind
+local shortcutDefaults = {}
 local function configurableBind(key, dispatcher, options)
-    hl.bind(shortcutOverrides[options.description] or key, dispatcher, options)
+    options = options or {}
+    local label = options.description
+    local editable = label and not options.mouse and not options.release and not key:find("mouse:",1,true)
+        and label ~= "Action Ring" and label ~= "Action Ring release"
+    if editable then shortcutDefaults[label] = key end
+    nativeBind(editable and (shortcutOverrides[label] or key) or key, dispatcher, options)
 end
+hl.bind = configurableBind
 local function shellBind(key, action, options)
     if shellActions[action] then configurableBind(key, riceAction(action), options) end
 end
@@ -393,8 +402,8 @@ hl.bind(m .. " + D", hl.dsp.exec_cmd("/home/pg/scripts/toggle-special-right.sh")
 hl.bind(m .. " + A", hl.dsp.exec_cmd("/home/pg/scripts/toggle-special-left.sh"), { description = "Toggle left scratchpad (slide from left)" })
 hl.bind(m .. " + ALT + D", hl.dsp.window.move({ workspace = "special:right", follow = false }), { description = "Move window to right scratchpad" })
 hl.bind(m .. " + ALT + A", hl.dsp.window.move({ workspace = "special:left", follow = false }), { description = "Move window to left scratchpad" })
-hl.bind(m .. " + CTRL + H", hl.dsp.exec_cmd("/home/pg/scripts/toggle-stream-hide.sh hide"), { description = "Stream: hide active special workspace" })
-hl.bind(m .. " + CTRL + S", hl.dsp.exec_cmd("/home/pg/scripts/toggle-stream-hide.sh show"), { description = "Stream: show active special workspace" })
+hl.bind(m .. " + CTRL + H", hl.dsp.exec_cmd("/home/pg/scripts/toggle-stream-hide.sh hide"), { description = "Stream: hide special workspaces" })
+hl.bind(m .. " + CTRL + S", hl.dsp.exec_cmd("/home/pg/scripts/toggle-stream-hide.sh show"), { description = "Stream: show special workspaces" })
 shellBind(m .. " + N", "notifications", { description = "Notification center" })
 hl.bind(m .. " + CTRL + left", hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-scroll-sidemove.sh left"), { description = "Scrolling: move window to own column on the left" })
 hl.bind(m .. " + CTRL + right", hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-scroll-sidemove.sh right"), { description = "Scrolling: move window to own column on the right" })
@@ -916,7 +925,7 @@ if shellActions["switcher-next"] then
         glass.layer("quickintosh-island-dashboard", {preset="quickintosh-island",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})
         glass.layer("quickintosh-sharing-panel", { mask_mode="contour", mask_threshold=0.18 })
         glass.layer("quickintosh-status-popover", { mask_mode="contour", mask_threshold=0.18 })
-        glass.layer("quickshell:statusmenu", { mask_mode="contour", mask_threshold=0.18, live_resample=true })
+        glass.layer("quickshell:statusmenu", { preset="quickintosh-dock", mask_mode="contour", mask_threshold=0.18, live_resample=true })
         glass.preset("quickintosh-dock", {inherits="pomme",blur_strength=0.65,bevel_strength=0.18,specular_strength=0.22,dark={brightness=1.0,contrast=1.0,tint_color=0x00000000},light={brightness=1.0,contrast=1.0,tint_color=0x00000000}})
         glass.layer("quickshell:dock", { preset="quickintosh-dock", mask_mode="region", live_resample=true })
         glass.config({layers={live_resample_fps=0},windows={background_cache=false,live_resample=true,live_resample_fps=0}})
@@ -955,3 +964,14 @@ hl.window_rule({name="quickintosh-about",match={title="^About Quickintosh$"},flo
 -- Native Quickintosh process inspector.
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("quickintosh-activity-monitor"), {description="Activity Monitor"})
 hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintosh.ActivityMonitor"},float=true,center=true,focus_on_activate=true})
+
+-- Publish only default chords, never commands. Rebuilt atomically on config reload.
+if shellActions["switcher-next"] then
+    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local path = config .. "/hypr/quickintosh-shortcut-defaults.tsv"
+    local file = io.open(path .. ".tmp", "w")
+    if file then
+        for label, key in pairs(shortcutDefaults) do file:write(label .. "\t" .. key .. "\n") end
+        file:close(); os.rename(path .. ".tmp",path)
+    end
+end

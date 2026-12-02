@@ -28,6 +28,8 @@
 #include <unistd.h>
 #include <vector>
 
+#include "stream-scene.hpp"
+
 namespace {
 // This is the actual std::function dispatch boundary. The host inlines
 // captureToplevel into it, so hooking that exported member alone is ineffective.
@@ -133,6 +135,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     if (restoreFunctions.size() != 1) { hook->unhook(); throw std::runtime_error("Quickintosh focus guard: restore boundary unavailable"); }
     restoreFocusHook = HyprlandAPI::createFunctionHook(handle, restoreFunctions[0].address, reinterpret_cast<void*>(&restoreVisibleFocus));
     if (!restoreFocusHook || !restoreFocusHook->hook()) { hook->unhook(); throw std::runtime_error("Quickintosh focus guard: hook failed"); }
+    try { StreamScene::start(handle); } catch (...) { restoreFocusHook->unhook(); hook->unhook(); throw; }
     focusListener = Event::bus()->m_events.window.open.listen([](PHLWINDOW window) {
         if (!window || window->m_ruleApplicator->noFocus().valueOrDefault() ||
             window->m_ruleApplicator->static_.noInitialFocus.value_or(false)) return;
@@ -147,6 +150,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     return {"quickintosh-capture-guard", "Safe failed frames when captured windows close", "Quickintosh", "1.0.0"};
 }
 APICALL EXPORT void PLUGIN_EXIT() {
+    StreamScene::stop();
     focusListener.reset();
     if (restoreFocusHook) restoreFocusHook->unhook();
     restoreFocusHook = nullptr;

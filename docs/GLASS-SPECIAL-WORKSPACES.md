@@ -40,3 +40,34 @@ headless output, with and without the installed Hyprimate bridge. Both backdrop
 sources were captured: live windows and wallpaper-only X-ray. The status menu
 was rendered using its actual QML host and the native layer material. Hardware
 audio devices were intentionally not connected to this private session.
+
+## Filtered screen sharing, shortcuts and background controls
+
+Protected monitor exports now own a private native blur scene and redraw/export
+full damage. Reusing the unfiltered monitor's blur cache could retain a blurred
+band containing pixels from the omitted scene. Genuine workspace exports keep
+their scope; monitor exports preserve public special windows while filtering
+`no_screen_share` surfaces. The source patch fixes new compositor builds; the
+ABI-checked capture guard supplies the same routing/cache isolation to the
+running pinned compositor without logging out. `hyprctl quickintosh:stream`
+reports isolated export count and retained buffers, without window information.
+
+The isolated regression `tests/check_stream_hidden_scene_ui.py` captures a blue
+base window, a green public special window, a red protected window and a blurred
+bottom panel. It rejects protected red pixels and missing public content, then
+compares the bottom panel against an independent reference where the protected
+surface has physically left the scene. On 2026-12-02 the bottom-band mean error
+was 0.0, with one retained scene buffer, both with and without Hyprimate.
+
+Named keyboard bindings publish their original chords to
+`$XDG_CONFIG_HOME/hypr/quickintosh-shortcut-defaults.tsv` on configuration reload.
+Settings can edit native window/workspace/app/media actions as well as shell
+shortcuts. Each editable row has Reset; conflicts are rejected, and failed
+reloads roll back the file. Mouse, release-only and duplicate-name bindings
+remain managed rather than silently breaking paired gestures.
+
+Keyboard Shortcuts → Screen sharing chooses Active or All special workspaces
+for the existing hide/show commands. The helper reads that preference only when
+invoked. Windows & Effects → Special workspaces configures the background,
+dimming opacity and blur. Blur radius/passes are explicitly shared with native
+window blur; this is not presented as an independent per-workspace blur kernel.

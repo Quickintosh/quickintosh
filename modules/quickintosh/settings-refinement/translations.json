@@ -522,5 +522,71 @@
   "↶  Restore defaults": {
     "en": "Restore Defaults",
     "pt_BR": "Restaurar padrões"
+  },
+  "Screen sharing": {
+    "en": "Screen sharing",
+    "pt_BR": "Compartilhamento de tela",
+    "es": "Compartir pantalla",
+    "fr": "Screen sharing"
+  },
+  "Hide special workspaces": {
+    "en": "Hide special workspaces",
+    "pt_BR": "Ocultar workspaces especiais",
+    "es": "Ocultar espacios especiales",
+    "fr": "Hide special workspaces"
+  },
+  "Only the active workspace": {
+    "en": "Only the active workspace",
+    "pt_BR": "Somente a workspace ativa",
+    "es": "Solo el espacio activo",
+    "fr": "Only the active workspace"
+  },
+  "All special workspaces": {
+    "en": "All special workspaces",
+    "pt_BR": "Todas as workspaces especiais",
+    "es": "Todos los espacios especiales",
+    "fr": "All special workspaces"
+  },
+  "Special workspaces": {
+    "en": "Special workspaces",
+    "pt_BR": "Workspaces especiais",
+    "es": "Espacios especiales",
+    "fr": "Special workspaces"
+  },
+  "Show special workspace background": {
+    "en": "Show special workspace background",
+    "pt_BR": "Mostrar fundo da workspace especial",
+    "es": "Mostrar fondo del espacio especial",
+    "fr": "Show special workspace background"
+  },
+  "Background opacity": {
+    "en": "Background opacity",
+    "pt_BR": "Opacidade do fundo",
+    "es": "Opacidad del fondo",
+    "fr": "Background opacity"
+  },
+  "Blur special workspace background": {
+    "en": "Blur special workspace background",
+    "pt_BR": "Desfocar fundo da workspace especial",
+    "es": "Desenfocar fondo del espacio especial",
+    "fr": "Blur special workspace background"
+  },
+  "Background blur radius": {
+    "en": "Background blur radius",
+    "pt_BR": "Raio do desfoque do fundo",
+    "es": "Radio del desenfoque del fondo",
+    "fr": "Background blur radius"
+  },
+  "Background blur passes": {
+    "en": "Background blur passes",
+    "pt_BR": "Passagens de desfoque do fundo",
+    "es": "Pasadas de desenfoque del fondo",
+    "fr": "Background blur passes"
+  },
+  "Shared with native window blur.": {
+    "en": "Shared with native window blur.",
+    "pt_BR": "Compartilhado com o desfoque nativo das janelas.",
+    "es": "Compartido con el desenfoque nativo de ventanas.",
+    "fr": "Shared with native window blur."
   }
 }
