@@ -71,3 +71,28 @@ for the existing hide/show commands. The helper reads that preference only when
 invoked. Windows & Effects → Special workspaces configures the background,
 dimming opacity and blur. Blur radius/passes are explicitly shared with native
 window blur; this is not presented as an independent per-workspace blur kernel.
+
+## Transparent layer regression (2026-12-02)
+
+The visible-panel test above did not cover a mapped Dock whose client pixels
+are completely transparent. In that state, the foreign-render fallback skipped
+Hyprglass's mask and native layer blur covered the entire 148-pixel-wide surface
+band. A private cache alone could not fix that missing mask.
+
+Private layer captures now own separate layer states, sample the filtered scene
+on each exported frame, and composite through the surface alpha/protocol mask.
+They never read the live X-ray snapshot or mutate live layer samples/contours.
+Empty region masks suppress native blur instead of falling back to an unmasked
+rectangle. The live monitor material path remains unchanged.
+
+`tests/check_hidden_glass_layer_capture_ui.py` uses an opaque fullscreen checker,
+a protected special workspace and a transparent full-width Dock. It reproduces
+the old strip at both screen edges, checks the corrected export against an
+independent unfiltered reference, exercises contour/region/alpha modes, and
+checks that visible glass continues updating when the fullscreen scene changes.
+
+The final regression measured mean RGB error 43.17 in the old bottom/top strips
+and 0.0 in both corrected strips. Mask fallbacks and changing-background checks
+passed with Hyprimate loaded after Hyprglass. Hot replacement must unload the
+animation bridge first, replace Hyprglass, then restore the bridge; the test
+asserts that the native layer hook is actually active before judging pixels.
