@@ -34,6 +34,7 @@
       darling-naturallanguage = import ./packages/darling-naturallanguage.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       default = demo.config.system.build.quickintosh;
       quickintosh = demo.config.system.build.quickintosh;
+      activity-monitor = demo.config.system.build.quickintoshActivityMonitor;
       shell = demo.config.system.build.quickintosh;
       shell-source = demo.config.system.build.quickintoshSource;
       glass-plugin = demo.config.system.build.quickintoshGlass;

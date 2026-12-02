@@ -950,3 +950,7 @@ end
 
 -- A regular movable About window, never a full-screen input layer.
 hl.window_rule({name="quickintosh-about",match={title="^About Quickintosh$"},float=true,center=true,focus_on_activate=true,opacity="1.0 1.0"})
+
+-- Native Quickintosh process inspector.
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("quickintosh-activity-monitor"), {description="Activity Monitor"})
+hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintosh.ActivityMonitor"},float=true,center=true,focus_on_activate=true})

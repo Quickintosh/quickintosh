@@ -491,8 +491,24 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
+  activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ]);
+  activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
+    exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"
+  '';
+  activityMonitorDesktop = pkgs.makeDesktopItem {
+    name = "org.quickintosh.ActivityMonitor";
+    desktopName = "Activity Monitor";
+    genericName = "System Monitor";
+    exec = "${activityMonitor}/bin/quickintosh-activity-monitor";
+    icon = "utilities-system-monitor";
+    categories = [ "System" "Monitor" ];
+    keywords = [ "process" "CPU" "memory" "task manager" "monitor" ];
+    startupWMClass = "org.quickintosh.ActivityMonitor";
+  };
   quickintoshPackage = pkgs.runCommand "quickintosh" {} ''
-    mkdir -p $out/bin
+    mkdir -p $out/bin $out/share/applications
+    ln -s ${activityMonitor}/bin/quickintosh-activity-monitor $out/bin/quickintosh-activity-monitor
+    ln -s ${activityMonitorDesktop}/share/applications/* $out/share/applications/
     ln -s ${quickintoshShellPackage}/bin/quickintosh $out/bin/quickintosh
     ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
@@ -678,6 +694,7 @@ in
   # target without searching through environment.systemPackages.
   system.build.noctaliaLegacy = noctaliaLegacyPackage;
   system.build.quickintosh = quickintoshPackage;
+  system.build.quickintoshActivityMonitor = activityMonitor;
   system.build.quickintoshSource = quickintoshRoot;
   system.build.quickintoshGlass = quickintoshWindowGlass;
   system.build.quickintoshGeometry = quickintoshGeometry;
@@ -717,7 +734,7 @@ in
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ activityMonitor activityMonitorDesktop shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage
