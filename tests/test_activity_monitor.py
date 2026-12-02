@@ -29,4 +29,38 @@ class UI(unittest.TestCase):
    window.search.setText('definitely-no-process-238829');app.processEvents();self.assertEqual(window.model.rowCount(),0)
    window.search.clear();window.tabs.setCurrentIndex(0);window.model.sort(1,C.Qt.DescendingOrder);values=[r['cpu'] for r in window.model.rows];self.assertEqual(values,sorted(values,reverse=True))
   finally:window.close();app.processEvents()
+
+class ThemeSync(unittest.TestCase):
+ def test_live_theme_atomic_replace_invalid_config_and_custom_highlight(self):
+  import tempfile,json
+  from PySide6 import QtWidgets as W,QtGui as G
+  from theme import Theme
+  app=W.QApplication.instance() or W.QApplication([])
+  with tempfile.TemporaryDirectory() as temp:
+   path=Path(temp)/'shell-config.json'
+   def write(mode,accent,highlight=None):
+    data={'appearance':{'mode':mode,'accentOverride':accent,'highlightMode':'custom' if highlight else 'accent','highlightColor':highlight}}
+    tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data));tmp.replace(path)
+   write('light','#aa55ee');theme=Theme(app,path);self.assertFalse(theme.state[0]);self.assertEqual(app.palette().color(G.QPalette.Highlight).name(),'#aa55ee')
+   write('dark','#ff8800','#4488ee')
+   deadline=time.monotonic()+2
+   while not theme.state[0] and time.monotonic()<deadline:app.processEvents();time.sleep(.01)
+   self.assertTrue(theme.state[0]);self.assertEqual(app.palette().color(G.QPalette.Highlight).name(),'#4488ee')
+   path.write_text('{');theme.reload();self.assertTrue(theme.state[0])
+   write('light','#00aa88');theme.reload();self.assertFalse(theme.state[0]);self.assertEqual(app.palette().color(G.QPalette.Highlight).name(),'#00aa88')
+   theme.deleteLater();app.processEvents()
+
+class InspectorSafety(unittest.TestCase):
+ def test_cancel_keeps_process_alive_and_file_details_are_explicit(self):
+  from PySide6 import QtWidgets as W
+  from dialogs import ConfirmQuit,OpenFiles
+  app=W.QApplication.instance() or W.QApplication([])
+  child=subprocess.Popen(['sleep','30'])
+  try:
+   rows,_=Sampler().sample();row=next(r for r in rows if r['pid']==child.pid)
+   dialog=ConfirmQuit(row,None);dialog.show();app.processEvents()
+   next(b for b in dialog.findChildren(W.QPushButton) if b.text()=='Cancel').click();self.assertEqual(dialog.result(),0);self.assertIsNone(child.poll())
+   task=OpenFiles(row);result=[];task.signals.ready.connect(result.append);task.run();self.assertEqual(len(result),1);self.assertTrue(result[0])
+  finally:child.terminate();child.wait(timeout=3)
+
 if __name__=='__main__':unittest.main()
