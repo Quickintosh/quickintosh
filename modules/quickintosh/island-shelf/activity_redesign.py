@@ -6,6 +6,21 @@ def write(path,text):
  if path.is_symlink():path.unlink()
  path.write_text(text)
 
+def remove_caps_outline(text):
+ marker=text.find('property real lit: Keyboard.caps ? 1 : 0')
+ if marker<0:return text
+ start=text.rfind('Rectangle {',0,marker)
+ if start<0:raise ValueError('Caps Lock outline rectangle not found')
+ opening=text.index('{',start);depth=1;end=opening+1
+ while depth and end<len(text):
+  if text[end]=='{':depth+=1
+  elif text[end]=='}':depth-=1
+  end+=1
+ block=text[start:end]
+ if depth or 'border.color: Colors.warn' not in block:raise ValueError('Unexpected Caps Lock outline structure')
+ line=text.rfind('\n',0,start)+1
+ return text[:line]+text[end:].lstrip('\n')
+
 def integrate(root):
  root=Path(root)
  config=root/'rosa/services/IslandConfig.qml';text=config.read_text();text=text.replace('minimalGap:  { type: "int", def: 14,','minimalGap:  { type: "int", def: 6,');write(config,text)
@@ -37,7 +52,7 @@ def integrate(root):
  a=s.index('    Item {',s.index('    onFlashKindChanged:'))
  s=s[:a]+s[a:].replace('    Item {','    Item {\n        visible:!pill.newEvent',1)
  write(p,s)
- p=root/'rosa/overlays/IslandWindow.qml';s=p.read_text()
+ p=root/'rosa/overlays/IslandWindow.qml';s=remove_caps_outline(p.read_text())
  s=s.replace('    readonly property string wideKind: {','    readonly property string wideKind: {\n        if(!["clock","voice","media","sys","shot","gta","jarvis",""].includes(win.hub.kind))return win.hub.kind;',1)
  s=s.replace('target: win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth', 'target: pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth',1)
  s=s.replace('readonly property bool droppyCompact:IslandConfig.s("interactionPreset")==="droppy" && !win.wide && !win.seeking','readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking',1)

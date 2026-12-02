@@ -70,10 +70,10 @@ class Monitor(W.QMainWindow):
   for color,action in [('#ff5f57',self.close),('#febc2e',self.showMinimized),('#28c840',lambda:self.showNormal() if self.isMaximized() else self.showMaximized())]:
    light=W.QPushButton();light.setFixedSize(14,14);light.setStyleSheet(f'background:{color};border:0;border-radius:7px;min-height:0;min-width:0;padding:0');light.clicked.connect(action);bar.addWidget(light)
   bar.addSpacing(18);title=W.QVBoxLayout();title.setSpacing(0);label=W.QLabel('Activity Monitor');self.titleLabel=label;label.setStyleSheet('font-weight:600;font-size:14px');title.addWidget(label);self.subtitle=W.QLabel('All Processes');self.subtitle.setObjectName('subtitle');self.subtitle.setStyleSheet('font-size:11px');title.addWidget(self.subtitle);bar.addLayout(title);bar.addSpacing(24)
-  self.stop=W.QPushButton('⊗');self.info=W.QPushButton('ⓘ');menuButton=W.QPushButton('••• ⌄')
+  self.stop=W.QPushButton('⊗');self.info=W.QPushButton('ⓘ');menuButton=W.QPushButton('⋯');self.optionsButton=menuButton
   for b in [self.stop,self.info,menuButton]:b.setFixedSize(32,32);b.setStyleSheet('font-size:19px;padding:0');bar.addWidget(b)
   self.stop.setToolTip('Quit Process');self.info.setToolTip('Inspect Process');menuButton.setToolTip('View options');self.stop.clicked.connect(self.quit_process);self.info.clicked.connect(self.inspect)
-  menu=W.QMenu(self);menuButton.setMenu(menu)
+  menu=W.QMenu(self);menuButton.setMenu(menu);menuButton.setStyleSheet('QPushButton{font-size:21px;padding:0;min-height:0}QPushButton::menu-indicator{image:none;width:0;height:0}')
   for scope in ['All Processes','My Processes','Active Processes']:
    a=menu.addAction(scope);a.triggered.connect(lambda checked=False,s=scope:self.scope(s))
   menu.addSeparator();pause=menu.addAction('Pause Updates');pause.setCheckable(True);pause.toggled.connect(lambda v:setattr(self,'paused',v))
