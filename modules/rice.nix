@@ -325,6 +325,7 @@ let
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-clock-material.py} $out
       # Rebuild the edited sources: shipped upstream QSB blobs are otherwise stale.
       for material in GlyphGlass LiquidGlass SplitLiquidGlass; do
         qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/$material.frag.qsb $out/assets/shaders/liquidglass/$material.frag
