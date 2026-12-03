@@ -15,6 +15,13 @@ class GlassTests(unittest.TestCase):
    self.assertEqual(glass.validate(values)['windows']['xray'],xray)
    self.assertIn('"xray"]='+('true' if xray else 'false'),glass.commands(Api,values))
   with self.assertRaises(ValueError):glass.validate({'native-glass:windows:xray':1})
+ def test_status_menu_material_tracks_fade_even_with_custom_profiles(self):
+  for values in [{},{'native-glass:menus:blur_strength':.7}]:
+   cmd=glass.commands(Api,values,["menus"])
+   menu=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:statusmenu"' in c)
+   self.assertIn('"mask_mode"]="alpha"',menu)
+   self.assertIn('"mask_threshold"]=0.004',menu)
+   self.assertIn('"mask_feather"]=0.16',menu)
  def test_strict_profiles(self):
   for values in [{'native-glass:anything:enabled':True},{'native-glass:windows:blur_strength':float('nan')},{'native-glass:windows:tint_color':-1},{'native-glass:windows:enabled':1}]:
    with self.assertRaises(ValueError):glass.validate(values)

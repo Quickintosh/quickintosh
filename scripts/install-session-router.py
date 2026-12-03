@@ -30,6 +30,7 @@ def main():
     runtime.mkdir(parents=True, exist_ok=True)
     (private / 'bin').mkdir(exist_ok=True)
     for source, name in [(root / 'modules/rice/rice-shell.py', 'rice-shell.py'),
+                         (root / 'modules/rice/browser_bind.py', 'browser_bind.py'),
                          (root / 'modules/quickintosh/appearance-polish/brightness.py', 'brightness.py')]:
         shutil.copy2(source, private / name)
     manifest = json.loads(Path('/etc/nixos-rice/shells.json').read_text())
@@ -67,6 +68,9 @@ def main():
         target.unlink()
     target.write_text(wrapper)
     target.chmod(0o755)
+    sys.path.insert(0, str(root / 'modules/rice'))
+    from browser_bind import repair
+    repair(target)
     hypr = config / 'hypr/hyprland.lua'
     if hypr.is_file():
         before = hypr.read_text()

@@ -827,6 +827,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         action(args.name)
         return 0
 
+    if args.command in {"start", "restart", "toggle", "reload", "switch"}:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("browser_bind", Path(__file__).with_name("browser_bind.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        repair = module.repair
+        launcher = Path.home() / ".local/bin/rice-shell"
+        if not launcher.is_file():
+            launcher = Path("/run/current-system/sw/bin/rice-shell")
+        if repair(launcher) and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+            run(["hyprctl", "reload"], capture=True, timeout=3)
+
     with LOCK_FILE.open("a+") as lock:
         try:
             flags = fcntl.LOCK_EX | (fcntl.LOCK_NB if args.command == "reload" else 0)
