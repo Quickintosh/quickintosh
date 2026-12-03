@@ -172,7 +172,7 @@ spacing:4
                                 anchors.fill:parent;anchors.leftMargin:5;anchors.rightMargin:5;spacing:10
                                 Image{Layout.preferredWidth:30;Layout.preferredHeight:30;source:root.appIcon(modelData.app);fillMode:Image.PreserveAspectFit;asynchronous:true}
                                 ColumnLayout{Layout.fillWidth:true;spacing:5
-                                    Text{Layout.fillWidth:true;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideMiddle}
+                                    Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideMiddle}
                                     Rectangle{Layout.fillWidth:true;implicitHeight:5;radius:2.5;color:Theme.isLight ? '#10000000':'#18ffffff';Rectangle{width:parent.width*Math.min(1,appRow.modelData.seconds/Math.max(1,root.applications[0]?.seconds || 1));height:parent.height;radius:2.5;color:root.colors[root.categoryIndex(appRow.modelData.category)]}}
                                 }
                                 Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;Layout.preferredWidth:90;horizontalAlignment:Text.AlignRight}
@@ -199,7 +199,7 @@ separator:false}
                         required property var modelData;Layout.fillWidth:true;implicitHeight:modelData.title ? 64:45
                         RowLayout{anchors.fill:parent;spacing:12
                             Text{Layout.preferredWidth:105;text:Qt.formatDateTime(new Date(modelData.start*1000),root.period===0 ? 'hh:mm':'d MMM hh:mm');font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
-                            ColumnLayout{Layout.fillWidth:true;spacing:3;Text{Layout.fillWidth:true;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;elide:Text.ElideRight}Text{visible:!!modelData.title;Layout.fillWidth:true;text:modelData.title;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideRight}}
+                            ColumnLayout{Layout.fillWidth:true;spacing:3;Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;elide:Text.ElideRight}Text{visible:!!modelData.title;Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.title;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideRight}}
                             Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
                         }
                     }}
