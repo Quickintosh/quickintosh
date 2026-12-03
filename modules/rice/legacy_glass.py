@@ -17,13 +17,15 @@ def migrate(text):
         'glass.preset("quickintosh-island", {inherits="pomme",blur_strength=0.65,bevel_strength=0.18,specular_strength=0.22,dark={brightness=1.0,contrast=1.0,tint_color=0},light={brightness=1.0,contrast=1.0,tint_color=0}})\n        glass.layer("quickintosh-island-dashboard", {preset="quickintosh-island",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})')
     text=text.replace('glass.layer("quickshell:dock", { preset="quickintosh-dock", mask_mode="contour", mask_threshold=0.015, live_resample=true })',
         'glass.layer("quickshell:dock", { preset="quickintosh-dock", mask_mode="region", live_resample=true })')
-    # Only this recognized namespace is migrated; personal material settings
-    # for the dock, windows and other panels remain untouched.
-    text=re.sub(r'glass\.layer\("quickshell:statusmenu",\s*\{[^{}\n]*\}\)',
-                'glass.layer("quickshell:statusmenu", {exclude=true})',text)
-    if 'glass.layer("quickshell:statusmenu"' in text and 'glass.layer("quickshell:volumemenu"' not in text:
-        text=text.replace('glass.layer("quickshell:statusmenu", {exclude=true})', 'glass.layer("quickshell:statusmenu", {exclude=true})\n        glass.layer("quickshell:volumemenu", {preset="quickintosh-dock",mask_mode="alpha",mask_threshold=0.004,mask_feather=0.16,live_resample=true})')
-    text=text.replace('globalmenu|statusmenu|cc','globalmenu|statusmenu|volumemenu|cc')
+    # Keep volume on the namespace whose geometry is handled by the bundled
+    # native glass plugin; tray menus use an explicitly excluded namespace.
+    volume='glass.layer("quickshell:statusmenu", {preset="quickintosh-dock",mask_mode="alpha",mask_threshold=0.004,mask_feather=0.004,live_resample=true})'
+    found=bool(re.search(r'glass\.layer\("quickshell:(?:statusmenu|volumemenu)"',text))
+    text=re.sub(r'glass\.layer\("quickshell:volumemenu",\s*\{[^{}\n]*\}\)', '',text)
+    text=re.sub(r'glass\.layer\("quickshell:statusmenu",\s*\{[^{}\n]*\}\)',lambda _:volume,text)
+    if found and 'glass.layer("quickshell:statusmenu"' not in text:text+='\n'+volume+'\n'
+    if found and 'glass.layer("quickshell:traymenu"' not in text:text=text.replace(volume,volume+'\n        glass.layer("quickshell:traymenu", {exclude=true})',1)
+    text=text.replace('globalmenu|statusmenu|volumemenu|cc','globalmenu|traymenu|statusmenu|cc').replace('globalmenu|statusmenu|cc','globalmenu|traymenu|statusmenu|cc')
     return text
 
 

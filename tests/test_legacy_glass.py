@@ -43,5 +43,6 @@ hl.layer_rule({name="quickintosh-capture-chrome",match={namespace="^quickintosh-
             old=dock+'\n'+f'glass.layer("quickshell:statusmenu", {{preset="quickintosh-dock",mask_mode="{mode}",mask_threshold=0.004,live_resample=true}})'
             fixed=module.migrate(old)
             self.assertIn(dock,fixed)
-            self.assertIn('glass.layer("quickshell:statusmenu", {exclude=true})',fixed)
+            self.assertIn('glass.layer("quickshell:traymenu", {exclude=true})',fixed)
+            self.assertIn('mask_feather=0.004',fixed)
             self.assertEqual(module.migrate(fixed),fixed)

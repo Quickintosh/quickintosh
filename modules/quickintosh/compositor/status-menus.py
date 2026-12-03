@@ -12,7 +12,7 @@ edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','    id: root','''    id: ro
     Connections {target:root;function onOpenedChanged(){if(root.opened)StatusMenuState.activate(root);else StatusMenuState.release(root)}}
     Component.onDestruction:StatusMenuState.release(root)''')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','mask: Region {item:root.opened ? panel.contentItem : null}', 'mask: Region {x:0;y:32;width:panel.width;height:root.opened ? Math.max(0,panel.height-32):0}')
-edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','WlrLayershell.namespace:     "quickshell:statusmenu"','''WlrLayershell.namespace: root.glassMaterial ? "quickshell:volumemenu":"quickshell:statusmenu"
+edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','WlrLayershell.namespace:     "quickshell:statusmenu"','''WlrLayershell.namespace: root.glassMaterial ? "quickshell:statusmenu":"quickshell:traymenu"
                 BackgroundEffect.blurRegion:Region{item:root.glassEnabled ? menuContainer:null}''')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','                    color: Theme.isLight ? \'#fcfcfd\':\'#29292e\'; border.width:1; border.color:Theme.isLight ? \'#1a000000\':\'#21ffffff\'', '''                    color:root.glassEnabled ? "#05000000":Theme.isLight ? "#fcfcfd":"#29292e";border.width:1;border.color:root.glassEnabled ? "#18ffffff":Theme.isLight ? "#1a000000":"#21ffffff"''')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','                    onClicked:    root.closeRequested()', '                    acceptedButtons:Qt.LeftButton | Qt.RightButton\n                    onClicked:    root.closeRequested()')

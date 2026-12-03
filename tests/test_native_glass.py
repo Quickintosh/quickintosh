@@ -18,18 +18,20 @@ class GlassTests(unittest.TestCase):
  def test_status_menu_stays_opaque_even_with_custom_glass_profiles(self):
   for values in [{},{'native-glass:menus:blur_strength':.7}]:
    cmd=glass.commands(Api,values,["menus"])
-   menu=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:statusmenu"' in c)
+   menu=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:traymenu"' in c)
    self.assertIn('"exclude"]=true',menu)
    self.assertNotIn('quickintosh-ui-menus',menu)
-   volume=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:volumemenu"' in c)
+   volume=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:statusmenu"' in c)
    self.assertIn('"mask_mode"]="alpha"',volume)
    self.assertNotIn('"exclude"]=true',volume)
+   self.assertIn('"mask_feather"]=0.004',volume)
+   self.assertGreater(5/255, .004+.004)  # The translucent carrier must get full glass coverage.
  def test_strict_profiles(self):
   for values in [{'native-glass:anything:enabled':True},{'native-glass:windows:blur_strength':float('nan')},{'native-glass:windows:tint_color':-1},{'native-glass:windows:enabled':1}]:
    with self.assertRaises(ValueError):glass.validate(values)
  def test_customization_keeps_other_native_surfaces(self):
   cmd=glass.commands(Api,{'native-glass:menus:blur_strength':.7})
-  for ns in ['quickshell:dock','quickintosh-island-dashboard','quickintosh-quickshot-controls','quickintosh-sharing-panel','quickshell:statusmenu','quickshell:applemenu']:self.assertIn(json.dumps(ns),cmd)
+  for ns in ['quickshell:dock','quickintosh-island-dashboard','quickintosh-quickshot-controls','quickintosh-sharing-panel','quickshell:traymenu','quickshell:applemenu']:self.assertIn(json.dumps(ns),cmd)
   self.assertNotIn('quickshell:desktop',cmd)
  def test_dock_preserves_plate_region_when_customizing_or_restoring(self):
   for values,previous in [({'native-glass:menus:blur_strength':.7},()),({'native-glass:dock:blur_strength':.8},()),({},['dock'])]:

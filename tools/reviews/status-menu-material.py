@@ -10,7 +10,7 @@ assert e['HYPRLAND_INSTANCE_SIGNATURE']!=os.environ.get('HYPRLAND_INSTANCE_SIGNA
 # Mirror the production rule: QML owns the fade, with no second compositor fade.
 config=p/'hyprland.lua'
 if 'quickintosh-panel-owned-animation' not in config.read_text():
- with config.open('a') as stream:stream.write('\nhl.layer_rule({name="quickintosh-panel-owned-animation",match={namespace="^quickshell:statusmenu$"},no_anim=true})\n')
+ with config.open('a') as stream:stream.write('\nhl.layer_rule({name="quickintosh-panel-owned-animation",match={namespace="^quickshell:(statusmenu|traymenu)$"},no_anim=true})\n')
  subprocess.run(['hyprctl','reload'],env=e,capture_output=True,check=True)
 source=Path(os.environ['QUICKINTOSH_REVIEW_SOURCE']);root=p/'menu-source';root.mkdir()
 subprocess.run(['cp','-as',str(source)+'/.',str(root)],check=True)
@@ -18,6 +18,8 @@ for folder in [root,*[v for v in root.rglob('*') if v.is_dir() and not v.is_syml
 def write(name,text):
  path=root/name
  if path.exists() or path.is_symlink():path.unlink()
+ if name=='shell.qml' and os.environ.get('QUICKINTOSH_GLASS_DIAGNOSTIC')=='1':
+  text=text.replace('\n }\n QtObject {id:trayModel', '\n  Repeater{model:110;Rectangle{required property int index;x:140+index*6;y:36;width:3;height:560;color:"#101010"}}\n }\n QtObject {id:trayModel',1)
  path.write_text(text)
 name='ui/topbar/statusarea/systemtray/TrayContextMenuPanel.qml';s=(source/name).read_text();s=re.sub(r'QsMenuOpener \{\s*id: opener\s*menu: root._currentMenu\s*\}', 'QtObject {id:opener;property var entries:root._currentMenu ? root._currentMenu.children:[]}',s);s=s.replace('opener.children','opener.entries');write(name,s)
 name='ui/topbar/statusarea/StatusSubMenuWindow.qml';s=(source/name).read_text().replace('    id: root','    id: root\n    property var reviewContainer:null',1).replace('                    id: menuContainer','                    id: menuContainer\n                    Component.onCompleted:root.reviewContainer=menuContainer',1);write(name,s)

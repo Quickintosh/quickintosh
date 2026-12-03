@@ -9,7 +9,7 @@ The final behavior separates them:
 
 - **System tray:** the same opaque `#29292e` dark material as global menus,
   with the shared light-theme variant, soft shadow and existing hover/fade.
-- **Volume:** a dedicated `quickshell:volumemenu` native-glass layer, using a
+- **Volume:** the plugin-compatible `quickshell:statusmenu` native-glass layer, using a
   very faint black fill (`#05000000`) instead of a white overlay. The existing
   native refraction/blur and alpha mask remain active. Reduce Transparency and
   disabling glass retain the opaque fallback.
@@ -71,3 +71,30 @@ among two tray menus, volume, Control Center and Notification Center passed.
 The same-owner case closed the menu, and distinct owners left exactly one opened.
 Each of the five shell-managed flags also closed volume and was closed again
 when volume was opened. Test inputs never used the live desktop.
+
+
+## Native material strength regression
+
+The old alpha feather (0.16) assumed a much more opaque surface. With the new
+5/255 carrier alpha, it attenuated the glass to only a small fraction of its
+intended strength. The volume mask now uses threshold 0.004 and feather 0.004,
+so the carrier gets full glass coverage. The existing plugin recognizes
+`quickshell:statusmenu` to crop sampling and refraction geometry to the popup;
+volume now retains that namespace and opaque tray menus use `quickshell:traymenu`.
+No plugin or compositor rebuild is needed for this correction.
+
+The optional `QUICKINTOSH_GLASS_DIAGNOSTIC=1` fixture draws fine background stripes.
+These expose missing blur immediately, unlike flat color backgrounds. The review
+compares high-frequency contrast inside and outside the actual native volume
+panel, alongside the existing pointer-switching regression.
+
+![Native glass contrast control and corrected compiled interface](status-menu-material/native-volume-proof.png)
+
+In the same fine-stripe scene, the previous feather retained 95.7% of the raw
+background contrast in the panel (effectively transparent). The corrected mask
+reduced that high-frequency contrast to 0% in the measured clear panel area.
+The outside background retained its contrast, proving a local material effect.
+The control changes only the previous mask feather; the final screenshot uses
+the compiled corrected interface. Native pointer switching tests still pass.
+Recheck with [`check-volume-glass.py`](../../tools/reviews/check-volume-glass.py)
+(Pillow); this check rejects flat backgrounds as invalid evidence.
