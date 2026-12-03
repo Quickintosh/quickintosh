@@ -13,8 +13,8 @@ Item {
     signal sample(var value)
     readonly property var prefs: SettingsPreferences.activity
     readonly property bool collecting: enabled && workerReady && SettingsPreferences.ready && prefs.enabled && !prefs.paused && !locked
-    readonly property string foreground: Hyprland.activeToplevel?.wayland?.appId || ""
-    readonly property string windowTitle: prefs.recordTitles ? (Hyprland.activeToplevel?.title || "") : ""
+    readonly property string foreground: Hyprland.activeToplevel?.wayland?.appId || Hyprland.activeToplevel?.lastIpcObject?.class || ""
+    readonly property string windowTitle: prefs.recordTitles ? (Hyprland.activeToplevel?.wayland?.title || Hyprland.activeToplevel?.lastIpcObject?.title || "") : ""
     property string previousApp: ""
     property string previousTitle: ""
     property bool previousIdle: false
