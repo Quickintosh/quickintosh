@@ -59,9 +59,13 @@ edit('ui/lockscreen/LockContext.qml','    readonly property url wallpaperSource:
 
     readonly property url wallpaperSource:'''.replace('@PYTHON@',sys.executable))
 edit('ui/lockscreen/LockContext.qml',': root.toFileUrl(root.wallpaperRawPath)',': root.toFileUrl(root.wallpaperIsVideo ? ShellConfig.options.wallpaper.path : root.wallpaperRawPath)')
+# The desktop is fully covered by the native lock; retain its decoder position
+# but stop decoding invisible frames while the independent lock video plays.
+edit('services/WallpaperVideo.qml','function pauseReason(name){return Playback.pauseReason',
+     'function pauseReason(name){if(GlassTracker.sessionLocked)return "locked";return Playback.pauseReason')
 # This binding follows the native session lock, including its unlock animation.
 edit('ui/lockscreen/LockScreen.qml','captureBlocked:GlassTracker.captureBlocked,pending:root.lockPending}',
-     'captureBlocked:GlassTracker.captureBlocked,pending:root.lockPending,videoReady:lockContext.videoReady,videoPosition:lockContext.videoPosition}')
+     'captureBlocked:GlassTracker.captureBlocked,pending:root.lockPending,videoReady:lockContext.videoReady,videoPosition:lockContext.videoPosition,desktopVideoPaused:WallpaperVideo.pauseReason("")==="locked"}')
 edit('ui/lockscreen/LockScreen.qml','    WlSessionLock {','    Binding { target: lockContext; property: "videoActive"; value: root.locked }\n\n    WlSessionLock {')
 edit('ui/lockscreen/LockSurface.qml','import QtQuick.Effects','import QtQuick.Effects\nimport QtMultimedia\nimport Quickintosh.Render')
 edit('ui/lockscreen/LockSurface.qml','        Rectangle {\n            anchors.fill: parent\n            gradient: Gradient {', '''        VideoOutput {

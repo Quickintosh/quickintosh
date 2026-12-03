@@ -13,7 +13,9 @@ does not suppress a visible lock wallpaper.
 
 A bounded, single-thread FFmpeg task creates the full-screen fallback poster
 atomically. Invalid videos retain the static fallback. Video readiness does not
-become an additional gate in the native lock/authentication flow. The existing
+become an additional gate in the native lock/authentication flow. The covered
+desktop wallpaper pauses while locked and resumes from its saved playback
+position afterwards. The existing
 clock glass continues to sample the composed lock background.
 
 Validation:
