@@ -367,6 +367,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-video}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
