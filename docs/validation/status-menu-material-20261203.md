@@ -47,3 +47,27 @@ contrasting colors, making accidental transparency in the tray easy to detect.
 
 ![Tray menu after correction](status-menu-material/tray.png)
 ![Volume panel retaining native glass](status-menu-material/volume.png)
+
+## Follow-up: shadow interior and all top-bar panels
+
+The opaque-menu `RectangularShadow` fills its shape before blurring. When reused
+behind transparent volume glass, that filled interior remained visible as a dark
+layer. It is now disabled only while native glass is active; opaque menus retain
+that shadow. Native glass, the faint mask carrier and its accessibility fallback
+remain unchanged. Private compositor diagnostics confirmed active layer glass
+draws and blur passes after removing the filled shadow.
+
+The compiled shell's panel coordinator now covers Control Center, Notification
+Center, Apple menu, Spotlight and assistant, plus the existing status/tray owners.
+Root application global menus participate; cascading submenus stay with their
+parent. Input regions allow the menubar strip through, including during close,
+while preserving the existing gallery input masks.
+
+[`topbar-panel-exclusivity.py`](../../tools/reviews/topbar-panel-exclusivity.py)
+extracts the coordinator verbatim from the compiled shell and renders the actual
+Control/Notification Center components with the real status hosts. In a private
+compositor with native glass and private audio, all 25 native-pointer combinations
+among two tray menus, volume, Control Center and Notification Center passed.
+The same-owner case closed the menu, and distinct owners left exactly one opened.
+Each of the five shell-managed flags also closed volume and was closed again
+when volume was opened. Test inputs never used the live desktop.
