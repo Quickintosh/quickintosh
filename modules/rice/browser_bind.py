@@ -27,3 +27,17 @@ def repair(launcher):
     temporary.chmod(config.stat().st_mode & 0o777)
     temporary.replace(config)
     return True
+
+
+if __name__ == '__main__':
+    import subprocess
+    import sys
+    launcher = Path.home() / '.local/bin/rice-shell'
+    if not launcher.is_file():
+        launcher = Path('/run/current-system/sw/bin/rice-shell')
+    try:
+        if repair(launcher) and os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+            subprocess.run(['hyprctl', 'reload'], capture_output=True, timeout=3, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        # A read-only external configuration must not prevent shell startup.
+        print('Default-browser shortcut migration: ' + str(error), file=sys.stderr)

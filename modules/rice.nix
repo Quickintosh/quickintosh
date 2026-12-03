@@ -398,6 +398,8 @@ let
       exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
           ;;
       esac
+      # Direct systemd startup also repairs a legacy host binding after reboot.
+      ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
@@ -515,6 +517,15 @@ let
     ln -s ${quickintoshShellPackage}/bin/quickintosh $out/bin/quickintosh
     ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
+    # Keep the standalone Nix package as complete as the NixOS session.
+    for package in ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
+      for command in "$package"/bin/*; do
+        ln -s "$command" "$out/bin/$(basename "$command")"
+      done
+    done
+    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop}; do
+      ln -s "$desktop"/share/applications/* $out/share/applications/
+    done
   '';
   eqshRoot = pkgs.stdenvNoCC.mkDerivation {
     pname = "eqsh-source";

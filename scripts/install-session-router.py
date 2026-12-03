@@ -68,6 +68,25 @@ def main():
         target.unlink()
     target.write_text(wrapper)
     target.chmod(0o755)
+    # Old development launchers in ~/.local/bin take precedence over the Nix
+    # profile. Replace them with the selected, rooted package's real commands.
+    command_backups = private / 'previous-commands'
+    command_backups.mkdir(exist_ok=True)
+    for command in sorted((package / 'bin').iterdir()):
+        if not command.name.startswith('quickintosh') or not command.is_file():
+            continue
+        destination = userbin / command.name
+        if destination.is_symlink() and destination.resolve() == command.resolve():
+            continue
+        backup = command_backups / command.name
+        if destination.exists() or destination.is_symlink():
+            if not backup.exists() and not backup.is_symlink():
+                if destination.is_symlink():
+                    backup.symlink_to(os.readlink(destination))
+                else:
+                    shutil.copy2(destination, backup)
+            destination.unlink()
+        destination.symlink_to(command)
     sys.path.insert(0, str(root / 'modules/rice'))
     from browser_bind import repair
     repair(target)
