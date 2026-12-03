@@ -368,6 +368,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-video}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
@@ -498,7 +499,7 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
-  activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ]);
+  activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
     export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"

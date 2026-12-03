@@ -20,6 +20,8 @@ ScrollView{
  property string selectedPermissionApp:''
  property string serverName:''
  property string serverAddress:''
+ property bool customClockFormat:false
+ readonly property var clockFormats:['ddd d MMM HH:mm','ddd d MMM h:mm AP','HH:mm','h:mm AP']
  signal navigate(string page)
  readonly property var current:SettingsCatalog.page(pageId)
  readonly property var stateData:SettingsState.data
@@ -80,7 +82,7 @@ ScrollView{
    if(!stateData.login?.items?.length)result.push(card('Login Items',[info('Applications','No desktop autostart entries found')]))
   }else if(pageId==='datetime'){
    result.push(card('Date & Time',[info('Current Date',stateData.datetime?.date),info('Time Zone',stateData.datetime?.Timezone),info('Automatic Time',stateData.datetime?.NTP==='yes' ? 'On':'Off'),info('Clock Synchronization',stateData.datetime?.NTPSynchronized==='yes' ? 'Synchronized':'Not synchronized')],'The system clock is managed by NixOS. Display formatting is configured separately for this shell.'))
-   result.push(card('Clock Display',[row('Date & Time Format','field',{value:ShellConfig.options.topbar.clockFormat,action:'clock-format',description:'Example: ddd d MMM HH:mm'}),nav('menubar')]))
+   result.push(card('Clock Display',[choice('Date & Time Format',['Date and 24-hour time','Date and 12-hour time','24-hour time','12-hour time','Custom'],customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? 4:clockFormats.indexOf(ShellConfig.options.topbar.clockFormat),'clock-format-preset'),...(customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? [row('Custom Format','field',{value:ShellConfig.options.topbar.clockFormat,action:'clock-format',description:'Example: ddd d MMM HH:mm'})]:[]),nav('menubar')]))
   }else if(pageId==='language'){
    result.push(card('Preferred Language',[choice('Shell Language',['Automatic','English','Français','Español'],['auto','en','fr','es'].indexOf(ShellConfig.options.general.language),'language'),info('System Locale',stateData.datetime?.locale)],'The shell language is separate from the languages used by your applications.'))
   }else if(['network','vpn','sharing'].includes(pageId)){
@@ -184,11 +186,16 @@ ScrollView{
   }else if(['keyboard','mouse','trackpad'].includes(pageId)){
    if(pageId==='keyboard'){
     const layout=SettingsPreferences.inputOverrides['input:kb_layout'] || stateData.input?.values?.['input:kb_layout'] || 'us'
+    const layouts=(stateData.input?.layouts || []).slice()
+    if(!layouts.some(v=>v.id===layout))layouts.unshift({id:layout,label:layout})
+    const variants=(stateData.input?.layouts?.find(v=>v.id===layout)?.variants || [{id:'',label:'Default'}]).slice()
+    const variant=SettingsPreferences.inputOverrides['input:kb_variant'] ?? stateData.input?.values?.['input:kb_variant'] ?? ''
+    if(!variants.some(v=>v.id===variant))variants.push({id:variant,label:variant || 'Default'})
     result.push(card('Keyboard',[
      input('Key Repeat Rate','input:repeat_rate','slider',{minimum:10,maximum:100,step:1}),
      input('Delay Until Repeat','input:repeat_delay','slider',{minimum:100,maximum:1000,step:25}),
-     choice('Input Source',['English (US)','Português (Brasil)','Português','English (UK)','Deutsch','Français','Español'],['us','br','pt','gb','de','fr','es'].indexOf(layout),'input-layout'),
-     input('Input Source Variant','input:kb_variant','field'),nav('shortcuts')
+     choice('Input Source',layouts.map(v=>v.label),layouts.findIndex(v=>v.id===layout),'input-layout'),
+     choice('Input Source Variant',variants.map(v=>v.label),variants.findIndex(v=>v.id===variant),'input-variant',{available:!layout.includes(',')}),nav('shortcuts')
     ]))
    }else if(pageId==='mouse'){
     const accel=SettingsPreferences.inputOverrides['input:accel_profile'] || stateData.input?.values?.['input:accel_profile'] || 'flat'
@@ -210,7 +217,7 @@ ScrollView{
    const shortcuts=stateData.shortcuts?.items || []
    result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
    result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
-    row(item.name,'field',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
+    row(item.name,'shortcut',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
     .concat([button('Restore shortcuts','↶ Restore Defaults','shortcut-reset',{available:!!stateData.shortcuts?.customized})])))
    result.push(card('Hyprland',shortcuts.filter(item=>!item.editable).map(item=>info(item.name,item.key))))
   }else if(pageId==='printers'){
@@ -250,9 +257,11 @@ ScrollView{
   if(name==='shortcut-reset'){SettingsState.change('shortcut-save',{reset:true,label:row.target || ''});return}
   if(name==='input'){SettingsPreferences.input(row.key,value);return}
   if(name==='input-reset'){SettingsPreferences.inputOverrides=({});return}
-  if(name==='input-layout'){const next=Object.assign({},SettingsPreferences.inputOverrides);next['input:kb_layout']=['us','br','pt','gb','de','fr','es'][value];next['input:kb_variant']='';SettingsPreferences.inputOverrides=next;return}
+  if(name==='input-layout'){const next=Object.assign({},SettingsPreferences.inputOverrides);const layouts=(stateData.input?.layouts || []).slice();const current=SettingsPreferences.inputOverrides['input:kb_layout'] || stateData.input?.values?.['input:kb_layout'] || 'us';if(!layouts.some(v=>v.id===current))layouts.unshift({id:current,label:current});if(!layouts[value])return;next['input:kb_layout']=layouts[value].id;next['input:kb_variant']='';SettingsPreferences.inputOverrides=next;return}
+  if(name==='input-variant'){const layout=SettingsPreferences.inputOverrides['input:kb_layout'] || stateData.input?.values?.['input:kb_layout'] || 'us';const variants=(stateData.input?.layouts?.find(v=>v.id===layout)?.variants || [{id:'',label:'Default'}]).slice();if(variants[value])SettingsPreferences.input('input:kb_variant',variants[value].id);return}
   if(name==='input-accel'){SettingsPreferences.input('input:accel_profile',value===1 ? 'adaptive':'flat');return}
   if(name==='folder'){SettingsState.open(['quickintosh-finder',row.target]);return}
+  if(name==='clock-format-preset'){customClockFormat=value===4;if(value<4)ShellConfig.options.topbar.clockFormat=clockFormats[value];return}
   if(name==='clock-format'){ShellConfig.options.topbar.clockFormat=value;return}
   if(name==='language'){ShellConfig.options.general.language=['auto','en','fr','es'][value];return}
   if(name==='notification-app'){selectedApp=notificationApps[value];return}

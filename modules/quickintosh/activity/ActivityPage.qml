@@ -126,8 +126,7 @@ spacing:4
                                     width:Math.max(1,(chart.width-Math.max(0,root.bars.length-1)*4)/Math.max(1,root.bars.length));height:parent.height
                                     Rectangle{anchors.bottom:parent.bottom;width:parent.width;height:Math.max(modelData.seconds>0 ? 2:0,parent.height*modelData.seconds/root.maximum);radius:Math.min(4,width/3);color:Theme.accent;opacity:barHover.hovered ? 1:.85}
                                     HoverHandler{id:barHover}
-                                    ToolTip.visible:barHover.hovered
-                                    ToolTip.text:modelData.label+' · '+root.duration(modelData.seconds)
+                                    SettingsTip { visible:barHover.hovered; text:modelData.label+' · '+root.duration(modelData.seconds) }
                                     Text{anchors.top:parent.bottom;anchors.topMargin:6;anchors.horizontalCenter:parent.horizontalCenter;text:root.period===0 ? (index%6===0 ? String(index).padStart(2,'0'):''):root.period===1 ? Qt.formatDate(new Date(modelData.label+'T12:00:00'),'ddd'):(index%7===0 ? modelData.label.slice(8):'');font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary}
                                     TapHandler{enabled:root.period!==0;onTapped:{root.anchor=new Date(modelData.label+'T12:00:00');root.period=0}}
                                 }

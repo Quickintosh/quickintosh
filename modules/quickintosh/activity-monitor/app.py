@@ -153,12 +153,21 @@ class Monitor(W.QMainWindow):
   super().mousePressEvent(event)
  def closeEvent(self,event):self.timer.stop();self.thread.quit();self.thread.wait(5000);super().closeEvent(event)
 def main():
- app=W.QApplication(sys.argv);app.setApplicationName('Activity Monitor');app.setDesktopFileName('org.quickintosh.ActivityMonitor');font=G.QFont('SF Pro Text');font.setPixelSize(12);app.setFont(font);app.setStyle('Fusion');app.theme=Theme(app);
+ app=W.QApplication(sys.argv);app.setApplicationName('Activity Monitor');app.setApplicationDisplayName('Activity Monitor');app.setDesktopFileName('org.quickintosh.ActivityMonitor');font=G.QFont('SF Pro Text');font.setPixelSize(12);app.setFont(font);app.setStyle('Fusion');app.theme=Theme(app);
  server=N.QLocalServer();socket=N.QLocalSocket();socket.connectToServer('quickintosh-activity-'+str(os.getuid()))
  if '--capture' not in sys.argv and socket.waitForConnected(150):socket.write(b'open');socket.waitForBytesWritten(150);return 0
  if '--capture' not in sys.argv:
   N.QLocalServer.removeServer('quickintosh-activity-'+str(os.getuid()));server.listen('quickintosh-activity-'+str(os.getuid()))
  window=Monitor();window.show()
+ from appmenu import AppMenu
+ window.nativeMenu=AppMenu([
+  ('File',[('Inspect Process',window.inspect),('Quit Process',window.quit_process),('',None),('Close Window',window.close)]),
+  ('Edit',[('Find',window.search.setFocus),('Copy',lambda: app.clipboard().setText('\t'.join(str(window.model.data(window.model.index(window.table.currentIndex().row(),i))) for i in range(window.model.columnCount()))) if window.table.currentIndex().isValid() else None)]),
+  ('View',[(name,lambda i=i:window.tabs.setCurrentIndex(i)) for i,name in enumerate(TABS)]+[('',None),('All Processes',lambda:window.scope('All Processes')),('My Processes',lambda:window.scope('My Processes')),('Active Processes',lambda:window.scope('Active Processes')),('Pause Updates',lambda:setattr(window,'paused',not window.paused))]),
+  ('Window',[('Minimize',window.showMinimized),('Zoom',lambda:window.showNormal() if window.isMaximized() else window.showMaximized())])],window)
+ def sync_menu(*args):
+  for label in ['Inspect Process','Quit Process','Copy']:window.nativeMenu.set_enabled(label,window.table.currentIndex().isValid())
+ window.table.selectionModel().selectionChanged.connect(sync_menu);sync_menu()
  def activate():
   peer=server.nextPendingConnection()
   if peer:peer.deleteLater()

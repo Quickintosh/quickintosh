@@ -15,6 +15,8 @@ import subprocess
 import tempfile
 import sys
 import threading
+import xml.etree.ElementTree as ET
+from functools import lru_cache
 from urllib.parse import urlsplit
 
 HOME = Path.home()
@@ -215,8 +217,23 @@ def input_values(keys):
     return values
 
 
+@lru_cache(maxsize=1)
+def keyboard_layouts():
+    paths = [Path(os.environ.get('QUICKINTOSH_XKB_RULES', '/usr/share/X11/xkb/rules/evdev.xml')),
+             Path('/run/current-system/sw/share/X11/xkb/rules/evdev.xml')]
+    for path in paths:
+        try:
+            tree = ET.parse(path)
+            return [dict(id=layout.findtext('configItem/name'), label=layout.findtext('configItem/description'),
+                         variants=[dict(id='', label='Default')] + [dict(id=v.findtext('configItem/name'), label=v.findtext('configItem/description')) for v in layout.findall('variantList/variant')])
+                    for layout in tree.findall('layoutList/layout')]
+        except (OSError, ET.ParseError):
+            continue
+    return []
+
+
 def input_info():
-    return dict(values=input_values(key for key in INPUTS if key.startswith(('input:', 'cursor:'))), devices=json.loads(run(['hyprctl', 'devices', '-j'])))
+    return dict(layouts=keyboard_layouts(), values=input_values(key for key in INPUTS if key.startswith(('input:', 'cursor:'))), devices=json.loads(run(['hyprctl', 'devices', '-j'])))
 
 
 def applications():
@@ -307,6 +324,34 @@ def shortcuts_info():
                 customized=bool(shortcut_overrides()))
 
 
+def shortcut_signature(chord):
+    parts = [part.strip() for part in str(chord).split('+')]
+    key = parts.pop()
+    aliases = {name.casefold(): (bit, name.upper()) for bit, name in SHORTCUT_MODIFIERS}
+    if not re.fullmatch(r'(?:[a-zA-Z0-9_]{1,48}|code:[1-9][0-9]{0,2})', key) or any(part.casefold() not in aliases for part in parts):
+        raise ValueError('Use a shortcut such as Super+Shift+S.')
+    mods = {aliases[part.casefold()] for part in parts}
+    equivalent = {'enter':'return', 'esc':'escape', 'pageup':'prior', 'pagedown':'next', 'space':'space'}
+    return sum(bit for bit, _ in mods), equivalent.get(key.casefold(), key.casefold()), mods, key
+
+
+def check_shortcut_conflicts(label, chord, binds, restoring=None):
+    mask, key, _, _ = shortcut_signature(chord)
+    for bind in binds:
+        other = bind.get('description', '')
+        if other == label:
+            continue
+        if restoring and other in restoring:
+            other_mask, other_key, _, _ = shortcut_signature(restoring[other])
+        else:
+            other_mask = bind.get('modmask', 0)
+            existing = bind.get('key') or f"code:{bind.get('keycode', 0)}"
+            aliases = {'enter':'return','esc':'escape','pageup':'prior','pagedown':'next'}
+            other_key = aliases.get(str(existing).casefold(),str(existing).casefold())
+        if other_mask == mask and other_key == key:
+            raise ValueError('Already used by ' + (other or 'another shortcut') + '.')
+
+
 def save_shortcut(args):
     path = shortcut_path()
     previous = shortcut_overrides()
@@ -326,20 +371,16 @@ def save_shortcut(args):
         matches = [b for b in binds if b.get('description') == label]
         if len(matches) != 1 or not editable_shortcut(matches[0], defaults):
             raise ValueError('This shortcut is managed by the Hyprland configuration.')
-        parts = [part.strip() for part in str(args['value']).split('+')]
-        key = parts.pop()
-        aliases = {name.casefold(): (bit, name.upper()) for bit, name in SHORTCUT_MODIFIERS}
-        if not re.fullmatch(r'(?:[a-zA-Z0-9_]{1,48}|code:[1-9][0-9]{0,2})', key) or any(
-                part.casefold() not in aliases for part in parts):
-            raise ValueError('Use a shortcut such as Super+Shift+S.')
-        mods = {aliases[part.casefold()] for part in parts}
-        mask = sum(bit for bit, _ in mods)
-        for bind in binds:
-            existing = bind.get('key') or f"code:{bind.get('keycode', 0)}"
-            if (bind.get('modmask') == mask and existing.casefold() == key.casefold()
-                    and bind.get('description') != label):
-                raise ValueError('Already used by ' + (bind.get('description') or 'another shortcut') + '.')
+        mask, key_normalized, mods, key = shortcut_signature(args['value'])
+        check_shortcut_conflicts(label, args['value'], binds)
         desired[label] = ' + '.join([name for _, name in sorted(mods, reverse=True)] + [key])
+
+    if args.get('reset'):
+        binds = json.loads(run(['hyprctl', 'binds', '-j']))
+        defaults = shortcut_defaults()
+        restoring = {label: defaults[label] for label in previous if label not in desired and label in defaults}
+        for label, chord in restoring.items():
+            check_shortcut_conflicts(label, chord, binds, restoring)
 
     def write(entries):
         path.parent.mkdir(parents=True, exist_ok=True)
