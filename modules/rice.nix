@@ -366,6 +366,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/status-menus.py} $out ${./quickintosh/compositor/StatusMenuState.qml}
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-video}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml

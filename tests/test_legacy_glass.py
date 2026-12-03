@@ -36,3 +36,12 @@ hl.layer_rule({name="quickintosh-capture-chrome",match={namespace="^quickintosh-
             self.assertFalse(config.is_symlink())
             self.assertEqual(original.read_text(),self.legacy)
             self.assertFalse(module.repair())
+
+    def test_status_menu_migration_preserves_dock_and_remains_opaque(self):
+        dock='glass.layer("quickshell:dock", {preset="personal-dock"})'
+        for mode in ['contour','alpha']:
+            old=dock+'\n'+f'glass.layer("quickshell:statusmenu", {{preset="quickintosh-dock",mask_mode="{mode}",mask_threshold=0.004,live_resample=true}})'
+            fixed=module.migrate(old)
+            self.assertIn(dock,fixed)
+            self.assertIn('glass.layer("quickshell:statusmenu", {exclude=true})',fixed)
+            self.assertEqual(module.migrate(fixed),fixed)
