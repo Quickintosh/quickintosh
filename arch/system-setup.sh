@@ -6,7 +6,7 @@ source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
 # Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts.
 pacman -Syu --needed nix python dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
-  xdg-desktop-portal xdg-desktop-portal-gtk gvfs udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager ddcutil brightnessctl
+  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager ddcutil brightnessctl
 systemctl enable --now nix-daemon.socket
 python3 "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/pam_setup.py"
 printf '%s\n' 'Host prerequisites installed. Run arch/install.sh doctor and install as your regular user.' \

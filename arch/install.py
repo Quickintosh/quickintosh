@@ -115,7 +115,7 @@ class Activation:
         self.put(self.root/'launcher.py',(REPO/'arch/launcher.py').read_text(),True)
         commands=['quickintosh','quickintosh','quickintosh-finder','quickintosh-finder','quickintosh-quicklook','quickintosh-quicklook',
                   'rice-shell','rice-file-manager','quickintosh-desktop-profile','quickintosh-session','quickintosh-doctor','quickintosh-auth-check',
-                  'quickintosh-session-ready','quickintosh-discord-install','kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']
+                  'quickintosh-session-ready','quickintosh-cloud','quickintosh-discord-install','kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']
         script='#!/bin/sh\nexec /usr/bin/python3 '+shlex.quote(str(self.root/'launcher.py'))+' '
         for command in commands:
             self.put(privatebin/command,script+shlex.quote(command)+' "$@"\n',True)

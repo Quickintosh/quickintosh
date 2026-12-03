@@ -369,12 +369,13 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-video}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
+      ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/integrate.py $out ${pkgs.rclone}/bin/rclone ${pkgs.fuse3}/bin/fusermount3 ${quickintoshCloud}/bin/quickintosh-cloud
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ pkgs.rclone pkgs.fuse3 quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -514,8 +515,19 @@ let
     keywords = [ "process" "CPU" "memory" "task manager" "monitor" ];
     startupWMClass = "org.quickintosh.ActivityMonitor";
   };
+  quickintoshCloud = pkgs.writeShellApplication {
+    name = "quickintosh-cloud";
+    runtimeInputs = [ pkgs.rclone pkgs.fuse3 pkgs.coreutils pkgs.xdg-utils ];
+    text = ''
+      export QUICKINTOSH_CLOUD_COMMAND="$0"
+      export QUICKINTOSH_RCLONE=${pkgs.rclone}/bin/rclone
+      export QUICKINTOSH_FUSERMOUNT=${pkgs.fuse3}/bin/fusermount3
+      exec ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/cloud.py "$@"
+    '';
+  };
   quickintoshPackage = pkgs.runCommand "quickintosh" {} ''
     mkdir -p $out/bin $out/share/applications
+    ln -s ${quickintoshCloud}/bin/quickintosh-cloud $out/bin/quickintosh-cloud
     ln -s ${activityMonitor}/bin/quickintosh-activity-monitor $out/bin/quickintosh-activity-monitor
     ln -s ${activityMonitorDesktop}/share/applications/* $out/share/applications/
     ln -s ${quickintoshShellPackage}/bin/quickintosh $out/bin/quickintosh
@@ -739,6 +751,7 @@ in
 
   # D-Bus activation is needed by the file manager's trash, metadata and removable-device backends.
   # These are filesystem capabilities; rice selection still owns all appearance/defaults.
+  programs.fuse.enable = lib.mkDefault true;
   services.dbus.packages = [ pkgs.gvfs ];
   systemd.packages = [ pkgs.gvfs ];
   environment.sessionVariables.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libdbusmenu ];

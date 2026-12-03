@@ -52,4 +52,4 @@ The universal installer is still in development. Explore the current installatio
 
 Real recordings. Demonstration files and system events. Music: Snowfall, Scott Buckley.
 
-[Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Capture sources](docs/presentation/PRODUCTION.md) · [Keyboard shortcuts](docs/presentation/SHORTCUTS.md)
+[Cloud drives](docs/CLOUD-DRIVES.md) · [Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Capture sources](docs/presentation/PRODUCTION.md) · [Keyboard shortcuts](docs/presentation/SHORTCUTS.md)
