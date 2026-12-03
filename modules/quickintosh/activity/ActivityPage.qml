@@ -137,7 +137,6 @@ spacing:4
                     }
                     Flow {
                         Layout.fillWidth:true
-                        implicitHeight:childrenRect.height
                         spacing:10
                         Repeater {
                             model:root.stats.categories || []
