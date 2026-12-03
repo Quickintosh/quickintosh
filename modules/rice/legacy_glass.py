@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 def migrate(text):
+    text=text.replace('/lickintosh/settings/native-glass-config.lua', '/quickintosh/settings/native-glass-config.lua')
     old='^quickintosh-(quickshot-controls|island-dashboard|sharing-panel|status-popover)$'
     new='^quickintosh-(quickshot-controls|sharing-panel|status-popover)$'
     rule='hl.layer_rule({name="quickintosh-island-surface",match={namespace="^quickintosh-island-dashboard$"},no_anim=true,blur=true,ignore_alpha=0.004})'

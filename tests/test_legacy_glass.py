@@ -22,6 +22,12 @@ hl.layer_rule({name="quickintosh-capture-chrome",match={namespace="^quickintosh-
         self.assertIn('ignore_alpha=0.20',new)
         self.assertIn('-- preserve custom preferences',new)
         self.assertEqual(module.migrate(new),new)
+    def test_old_material_include_cannot_override_current_profiles(self):
+        old='local materialPath = state .. "/lickintosh/settings/native-glass-config.lua"'
+        migrated=module.migrate(old)
+        self.assertIn('/quickintosh/settings/native-glass-config.lua',migrated)
+        self.assertNotIn('/lickintosh/',migrated)
+        self.assertEqual(module.migrate(migrated),migrated)
     def test_managed_symlink_is_replaced_without_writing_its_target(self):
         with tempfile.TemporaryDirectory() as tmp,patch.dict('os.environ',{'XDG_CONFIG_HOME':tmp}):
             original=Path(tmp)/'immutable.lua';original.write_text(self.legacy)
