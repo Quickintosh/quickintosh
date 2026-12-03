@@ -135,9 +135,21 @@ spacing:4
                         }
                         Text{anchors.centerIn:parent;visible:!(root.stats.total>0);text:SettingsState.loading['activity-details'] ? I18n.tr('Loading…'):root.prefs.enabled ? I18n.tr('No activity in this period'):I18n.tr('Turn on App Activity to start recording');font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary}
                     }
-                    RowLayout{Layout.fillWidth:true;spacing:12
-                        Repeater{model:root.stats.categories || [];delegate:RowLayout{required property var modelData;required property int index;spacing:5;Rectangle{width:7;height:7;radius:3.5;color:root.colors[index]}Text{text:root.categoryName(modelData.id);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textPrimary}}}
-                        Item{Layout.fillWidth:true}
+                    Flow {
+                        Layout.fillWidth:true
+                        implicitHeight:childrenRect.height
+                        spacing:10
+                        Repeater {
+                            model:root.stats.categories || []
+                            delegate:Row {
+                                required property var modelData
+                                required property int index
+                                spacing:5
+                                Rectangle{width:7;height:7;radius:3.5;anchors.verticalCenter:parent.verticalCenter;color:root.colors[index]}
+                                Text{text:root.categoryName(modelData.id);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
+                                Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textPrimary}
+                            }
+                        }
                     }
                 }
             }
