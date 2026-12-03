@@ -6,6 +6,11 @@ import qs.components
 Item {
  id:preview
  property string wallpaper:''
+ readonly property string wallpaperFile:wallpaper.startsWith('file://') ? decodeURIComponent(wallpaper.slice(7)):wallpaper
+ readonly property bool video:WallpaperSettings.isVideo(wallpaperFile)
+ readonly property string poster:video ? (WallpaperLibrary.thumbnails[wallpaperFile] || ''):wallpaper
+ onWallpaperFileChanged:if(WallpaperSettings.isVideo(wallpaperFile))WallpaperLibrary.request(wallpaperFile)
+ Component.onCompleted:if(video)WallpaperLibrary.request(wallpaperFile)
  property bool largeClock:true
  property bool notifications:true
  property bool mediaPlayer:true
@@ -15,7 +20,7 @@ Item {
  implicitHeight:width*790/1608+24
  CFClippingRect {
   id:frame;anchors.centerIn:parent;width:parent.width-24;height:width*790/1608;radius:width*34/1608
-  Image{anchors.fill:parent;source:preview.wallpaper;fillMode:Image.PreserveAspectCrop;sourceSize.width:1608;smooth:true;asynchronous:true}
+  Image{anchors.fill:parent;source:preview.poster;fillMode:Image.PreserveAspectCrop;sourceSize.width:1608;smooth:true;asynchronous:true}
   Rectangle{anchors.fill:parent;color:'#18000000'}
   Item{
    width:1608;height:790;scale:frame.width/1608;transformOrigin:Item.TopLeft
@@ -33,7 +38,7 @@ Item {
     visible:preview.mediaPlayer;x:446;y:595;width:716;height:144;radius:42
     gradient:Gradient{GradientStop{position:0;color:'#a05b7277'}GradientStop{position:1;color:'#a0223034'}}
     border.width:2;border.color:'#70859599'
-    CFClippingRect{x:26;y:22;width:100;height:100;radius:20;Image{anchors.fill:parent;source:preview.wallpaper;fillMode:Image.PreserveAspectCrop;smooth:true}}
+    CFClippingRect{x:26;y:22;width:100;height:100;radius:20;Image{anchors.fill:parent;source:preview.poster;fillMode:Image.PreserveAspectCrop;smooth:true}}
     Text{x:152;y:25;text:I18n.tr('Mini player');font.family:'SF Pro Text';font.pixelSize:28;font.weight:Font.DemiBold;color:'#f4f4f4'}
     Text{x:152;y:64;text:I18n.tr('Artist — Song');font.family:'SF Pro Text';font.pixelSize:22;color:'#b8c5c8'}
     Image{x:490;y:53;width:34;height:26;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(770,280,250,165);fillMode:Image.PreserveAspectFit;smooth:true}

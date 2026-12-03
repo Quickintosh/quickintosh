@@ -54,7 +54,7 @@ s=s.replace(" property string query:''", """ property string query:''
  property bool advanced:false
  property string sorting:'name'
  readonly property var prefs:ShellConfig.options.wallpaper
- FileDialog{id:file;title:'Choose Wallpaper';nameFilters:['Images and Videos (*.jpg *.jpeg *.png *.webp *.gif *.avif *.mp4 *.webm *.mkv *.mov)'];onAccepted:{const path=decodeURIComponent(selectedFile.toString().replace(/^file:\\/\\//,''));WallpaperSettings.apply(root.display,root.activeTarget,{path:path,video:/\\.(mp4|webm|mkv|mov)$/i.test(path)})}}
+ FileDialog{id:file;title:'Choose Wallpaper';nameFilters:['Images and Videos (*.jpg *.jpeg *.png *.webp *.gif *.avif *.mp4 *.webm *.mkv *.mov *.m4v)'];onAccepted:{const path=decodeURIComponent(selectedFile.toString().replace(/^file:\\/\\//,''));WallpaperSettings.apply(root.display,root.activeTarget,{path:path,video:/\\.(mp4|webm|mkv|mov|m4v)$/i.test(path)})}}
  FolderDialog{id:folder;title:'Add Wallpaper Folder';onAccepted:WallpaperSettings.addFolder(decodeURIComponent(selectedFolder.toString().replace(/^file:\\/\\//,'')))}""")
 s=s.replace("if(group==='video')list=list.filter(item=>item.video)","if(group==='favorites')list=list.filter(item=>root.prefs.favorites.includes(item.path))\n  else if(group==='video')list=list.filter(item=>item.video)")
 s=s.replace("const q=query.toLowerCase();return q ? list.filter(item=>item.name.toLowerCase().includes(q)):list","list=list.slice().sort((a,b)=>sorting==='recent' ? Number(b.version.split(':')[0])-Number(a.version.split(':')[0]):a.name.localeCompare(b.name));const q=query.toLowerCase();return q ? list.filter(item=>item.name.toLowerCase().includes(q)):list")

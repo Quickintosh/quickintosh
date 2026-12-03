@@ -143,7 +143,7 @@ shutil.copyfile(Path(__file__).parent/'LockPreview.qml',r/'settingsapp/LockPrevi
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nLockPreview LockPreview.qml\n')
 p=r/'ui/settings/pages/LockScreenPage.qml';s=p.read_text();a=s.index('        Item {');b=s.index('\n    ContentSection {',a)
 s=s[:a]+"""        LockPreview{
-            wallpaper:root.previewPath ? Qt.url('file://'+encodeURI(root.previewPath)):''
+            wallpaper:root.previewPath ? QuickLookState.urlFor(root.previewPath):''
             largeClock:root.cfg.clockLarge;notifications:root.cfg.showNotifications;mediaPlayer:root.cfg.showMediaPlayer
             clockStyle:root.cfg.clockStyle;clockWeight:root.cfg.clockWeight
         }
