@@ -31,6 +31,7 @@ def main():
     (private / 'bin').mkdir(exist_ok=True)
     for source, name in [(root / 'modules/rice/rice-shell.py', 'rice-shell.py'),
                          (root / 'modules/rice/browser_bind.py', 'browser_bind.py'),
+                         (root / 'modules/rice/legacy_glass.py', 'legacy_glass.py'),
                          (root / 'modules/quickintosh/appearance-polish/brightness.py', 'brightness.py')]:
         shutil.copy2(source, private / name)
     manifest = json.loads(Path('/etc/nixos-rice/shells.json').read_text())
@@ -88,6 +89,8 @@ def main():
             destination.unlink()
         destination.symlink_to(command)
     sys.path.insert(0, str(root / 'modules/rice'))
+    from legacy_glass import repair as repair_glass
+    repair_glass()
     from browser_bind import repair
     repair(target)
     hypr = config / 'hypr/hyprland.lua'

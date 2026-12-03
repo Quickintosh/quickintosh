@@ -40,6 +40,27 @@ class WallpaperTests(unittest.TestCase):
             second = backend.make_thumbnail(backend.inventory(root)[0], cache)
             self.assertNotEqual(first, second)
 
+    def test_selected_file_outside_scanned_folders_gets_a_thumbnail(self):
+        import subprocess, sys, json, selectors, time
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);image=root/'external.png';Image.new('RGB',(80,60),'green').save(image)
+            worker=subprocess.Popen([sys.executable,str(Path(__file__).with_name('wallpapers.py')),'--worker',str(root/'cache')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,bufsize=0)
+            try:
+                self.assertEqual(json.loads(worker.stdout.readline())['type'],'ready')
+                worker.stdin.write((json.dumps({'action':'thumbnails','paths':[str(image)]})+'\n').encode());worker.stdin.flush()
+                events=[];deadline=time.monotonic()+8
+                selector=selectors.DefaultSelector();selector.register(worker.stdout,selectors.EVENT_READ)
+                while time.monotonic()<deadline:
+                    if not selector.select(.2):continue
+                    event=json.loads(worker.stdout.readline());events.append(event)
+                    if event['type']=='thumbnail':break
+                self.assertTrue(any(event['type']=='asset' for event in events))
+                result=next(event for event in events if event['type']=='thumbnail')
+                self.assertFalse(result.get('failed',False));self.assertTrue(result['url'].startswith('file://'))
+                self.assertTrue(image.is_file())
+            finally:
+                worker.terminate();worker.wait(timeout=5);worker.stdin.close();worker.stdout.close()
+
 
 if __name__ == '__main__':
     unittest.main()

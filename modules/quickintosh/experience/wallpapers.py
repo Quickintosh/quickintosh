@@ -99,6 +99,22 @@ def worker(cache):
                     # enqueue the entire library and contend with shell rendering.
                     with lock:
                         for path in request.get('paths', []):
+                            if path not in items:
+                                candidate = Path(path).expanduser()
+                                try:
+                                    info = candidate.stat()
+                                    if not candidate.is_file() or candidate.suffix.lower() not in IMAGES | VIDEOS:
+                                        raise ValueError('Unsupported wallpaper')
+                                    item = {'path': path, 'name': candidate.name,
+                                            'video': candidate.suffix.lower() in VIDEOS,
+                                            'version': f'{info.st_mtime_ns}:{info.st_size}'}
+                                    thumb = thumbnail_path(item, cache)
+                                    item['thumb'] = thumb.as_uri() if thumb.is_file() else ''
+                                    items[path] = item
+                                    emit({'type': 'asset', 'item': item})
+                                except (OSError, ValueError):
+                                    emit({'type': 'deferred', 'path': path})
+                                    continue
                             if path in items and path not in pending and len(pending) < 64:
                                 pending.add(path)
                                 pool.submit(finish, items[path].copy())

@@ -399,6 +399,7 @@ let
           ;;
       esac
       # Direct systemd startup also repairs a legacy host binding after reboot.
+      ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
       ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
@@ -585,6 +586,7 @@ let
     installPhase = ''
       install -Dm755 rice-shell.py $out/libexec/rice-shell/rice-shell.py
       install -Dm644 browser_bind.py $out/libexec/rice-shell/browser_bind.py
+      install -Dm644 legacy_glass.py $out/libexec/rice-shell/legacy_glass.py
       install -Dm644 ${./quickintosh/appearance-polish/brightness.py} $out/libexec/rice-shell/brightness.py
       makeWrapper ${pkgs.python3}/bin/python3 $out/bin/rice-shell \
         --add-flags "$out/libexec/rice-shell/rice-shell.py" \
