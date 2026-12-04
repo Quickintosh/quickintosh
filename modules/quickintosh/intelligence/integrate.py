@@ -3,6 +3,7 @@ import shutil,sys,json
 r=Path(sys.argv[1]);here=Path(__file__).parent;python=sys.argv[2]
 out=r/'intelligence';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','node_modules'))
 shutil.copyfile(here/'IntelligenceEdgeGlow.qml',r/'components/IntelligenceEdgeGlow.qml')
+p=r/'components/qmldir';p.write_text(p.read_text()+'\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
 p=r/'services/IntelligenceState.qml';p.write_text((here/'IntelligenceState.qml').read_text().replace('@PYTHON@',json.dumps(python)))
 p=r/'services/qmldir';p.write_text(p.read_text()+'\nsingleton IntelligenceState IntelligenceState.qml\n')
 p=r/'services/IntelligencePopupState.qml';p.write_text((here/'IntelligencePopupState.qml').read_text().replace('@PYTHON@',json.dumps(python)))

@@ -108,3 +108,18 @@ There were no production changes needed for those fixture races.
 
 The cloud-account limitations above still apply; these packaged checks do not
 substitute for configuring and exercising the owner's actual connector.
+
+### Full-shell registration regression
+
+The first session activation exposed a missing entry in `components/qmldir` for
+`IntelligenceEdgeGlow`. Separate component fixtures had registered their local
+copy, so those checks did not cover production module resolution. The previous
+working package was restored immediately. The integration now registers the type
+in the real module, and `full-shell-fixture.py` loads the entire production shell
+without removing any panels; its initial private check loaded six layers.
+
+Use `QUICKINTOSH_REVIEW_FULL_SHELL=1` for this additional regression gate. The
+fixture uses a child subreaper to clean up only its own descendants. The glow
+fixture also asserts that the type exists in the packaged component registry.
+The first activation is not counted as successful; the corrected package must
+pass this gate before reactivation.
