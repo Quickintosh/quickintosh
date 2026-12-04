@@ -99,6 +99,11 @@ def managed_clients():
 
 def install_menu(directory):
     patcher=directory/'patcher.js'
+    if not patcher.is_file():
+        try:
+            entry=json.loads((directory/'package.json').read_text()).get('main','')
+            if entry in ('main.js','index.js'):patcher=directory/entry
+        except (OSError,ValueError,TypeError):pass
     if not patcher.is_file() or not os.access(patcher,os.W_OK):return False
     companion=directory/'quickintosh-electron-menu.cjs';install_companion(BASE/'electron-menu.cjs',companion)
     marker='// quickintosh-native-menu'
@@ -124,6 +129,7 @@ def main():
         except (OSError,ValueError,TypeError):pass
     desktop=Path('/etc/equicord/desktop/renderer.js')
     if desktop.exists() and os.access(desktop,os.W_OK):
+        install_menu(desktop.parent)
         append(desktop);print('Discord mod: addon installed (client reload required)')
     else: print('Discord mod: managed by Nix; addon applied at the next system activation')
     config=Path.home()/'.config/equibop'; state=config/'state.json'
