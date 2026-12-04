@@ -45,3 +45,5 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 #result-scroll::-webkit-scrollbar-thumb:hover{background:rgba(245,246,248,.5)}
 #result-scroll::-webkit-scrollbar-button,.task-command::-webkit-scrollbar-button{display:none;width:0;height:0}
 #result-scroll::-webkit-scrollbar-corner,.task-command::-webkit-scrollbar-corner{background:transparent}
+
+#speech-section h2,#text-section h2{font-size:11px;color:#eef1f79e;font-weight:500;margin-bottom:7px}#speech-section:not([hidden])+#text-section:not([hidden]){border-top:1px solid #ffffff18;margin-top:14px;padding-top:14px}#speech-caption{margin:0}

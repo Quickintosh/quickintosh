@@ -60,10 +60,17 @@ def check():
     w.runJavaScript("document.getElementById('input').value='organize os arquivos na pasta downloads';document.getElementById('composer').requestSubmit()");stage=6;cycles=0
    elif stage==6 and len(v['starts'])==2:
     assert v['starts'][1]=='organize os arquivos na pasta downloads',v
+    w.runJavaScript("window.quickintoshMode('text').then(()=>{document.getElementById('input').value='oi';document.getElementById('composer').requestSubmit()})");stage=7;cycles=0
+   elif stage==7 and cycles>=3:
+    assert v['sessions']==1 and v['mode']=='text' and not v['error'],v
+    w.runJavaScript("window.qaChannel.send(JSON.stringify({type:'live_captioning_text',payload:{text:'Only these words were spoken.'}}))");stage=8;cycles=0
+   elif stage==8 and v['spoken']=='Only these words were spoken.':
+    assert 'Only these words' not in v['answer'],v
+    w.grab().save(str(Path(os.environ['QUICKINTOSH_REVIEW_DIR'])/'separate-captions-and-text.png'))
     print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
- w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,steers:window.qaSteers || [],systemAudioRequests:window.qaSystemAudioRequests || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
+ w.runJavaScript("JSON.stringify({mode:document.body.dataset.mode,sessions:window.qaSessions?.length,spoken:document.getElementById('speech-caption').textContent,peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,steers:window.qaSteers || [],systemAudioRequests:window.qaSystemAudioRequests || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
 timer=QTimer();timer.timeout.connect(check);timer.start(400)
 QTimer.singleShot(22000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
 app.exec()

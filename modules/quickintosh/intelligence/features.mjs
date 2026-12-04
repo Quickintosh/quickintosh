@@ -1,8 +1,9 @@
 import {randomUUID} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';import {join,resolve} from 'node:path';
-export const featureDefaults={agentEnabled:false,agentEffort:'',agentModel:'chatgpt-web/gpt-5.6-sol',backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,replySpeech:true,speakApprovals:true,microphone:true,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]};
+export const featureDefaults={responseDisplay:'both',agentEnabled:false,agentEffort:'',agentModel:'chatgpt-web/gpt-5.6-sol',backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,replySpeech:true,speakApprovals:true,microphone:true,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]};
 export function validateFeatures(input={}){
  const result={...featureDefaults};
+ if(['both','captions','text'].includes(input.responseDisplay))result.responseDisplay=input.responseDisplay;
  for(const key of ['agentEnabled','backgroundDesktop','screen','control','systemAudio','replySpeech','speakApprovals','microphone','edgeGlow','history'])if(typeof input[key]==='boolean')result[key]=input[key];
  for(const [key,min,max] of [['screenFps',0.2,5],['screenWidth',640,2560],['audioSeconds',1,30],['edgeDuration',400,6000],['edgeIntensity',0.1,1],['contextBudget',16000,120000]])if(Number.isFinite(input[key]))result[key]=Math.min(max,Math.max(min,input[key]));
  if(typeof input.workspace==='string'&&input.workspace.startsWith('/')&&!input.workspace.includes('\0'))result.workspace=resolve(input.workspace);

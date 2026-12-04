@@ -108,7 +108,11 @@
     "The runtime key needs Tunnels Read + Use": "A chave precisa de Tunnels Read + Use",
     "The tunnel was not found": "O túnel não foi encontrado",
     "The MCP tunnel could not connect": "Não foi possível conectar o túnel MCP",
-    "Enter the tunnel ID, starting with tunnel_": "Informe o ID do túnel, começando com tunnel_"
+    "Enter the tunnel ID, starting with tunnel_": "Informe o ID do túnel, começando com tunnel_",
+    "Response display": "Exibição da resposta",
+    "Speech captions and text": "Legenda da fala e texto",
+    "Speech captions only": "Somente legenda da fala",
+    "Text response only": "Somente resposta textual"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -219,6 +223,10 @@
     "The runtime key needs Tunnels Read + Use": "La clave necesita Tunnels Read + Use",
     "The tunnel was not found": "No se encontró el túnel",
     "The MCP tunnel could not connect": "No se pudo conectar el túnel MCP",
-    "Enter the tunnel ID, starting with tunnel_": "Introduce el ID del túnel, que comienza por tunnel_"
+    "Enter the tunnel ID, starting with tunnel_": "Introduce el ID del túnel, que comienza por tunnel_",
+    "Response display": "Visualización de respuesta",
+    "Speech captions and text": "Subtítulos de voz y texto",
+    "Speech captions only": "Solo subtítulos de voz",
+    "Text response only": "Solo respuesta textual"
   }
 }
