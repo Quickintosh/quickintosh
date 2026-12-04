@@ -8,7 +8,7 @@ def transform(text):
  main=visual.replace('readonly property point visualRight:', 'readonly property point mainRight:')
  edge_start=main.index('                const edge=');edge_end=main.index('                const cx=',edge_start)
  main=main[:edge_start]+'                const edge=surface.x+surface.width;\n'+main[edge_end:]
- text=text[:end]+main+'''            readonly property bool hasActivity: pill.flashing || win.wide || win.seeking || stage.dotShow || stage.headDetach || !["", "clock"].includes(win.hub.kind)
+ text=text[:end]+main+'''            readonly property bool hasActivity: win.hub.miniMedia || pill.compactMedia || pill.flashing || win.wide || win.seeking || stage.dotShow || stage.headDetach || !["", "clock"].includes(win.hub.kind)
             ShelfVisual.PrivacyPlacement {
                 id: privacyPlacement
                 active: privacy.hasActivity

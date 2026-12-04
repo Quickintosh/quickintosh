@@ -25,6 +25,9 @@ if kind=='directory':
    except OSError:category='other'
    counts[category]+=1
  result={'kind':kind,'folder':folder,**counts,'total':sum(counts.values()),'includesHidden':False}
+elif kind=='user':
+ import pwd
+ result={'kind':kind,'user':pwd.getpwuid(os.getuid()).pw_name}
 elif kind=='system':
  values={line.split(':')[0]:int(line.split()[1])*1024 for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith(('MemTotal:','MemAvailable:'))}
  result={'kind':kind,'totalBytes':values['MemTotal'],'usedBytes':values['MemTotal']-values['MemAvailable']}

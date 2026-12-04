@@ -19,3 +19,8 @@ needle='if(s&&c&&c.value===c.min+r&&Cs(l,t,n))return;'
 assert s.count(needle)==1,'Pinned upstream model assertion changed'
 replacement='''if(s&&c&&c.value===c.min+r&&(Cs(l,t,n)||l.some(text=>{const match=String(text).trim().match(/^(Instant|Medium|High|Extra High|Pro),\\s*(\\d+) of (\\d+)\\.?$/i);return match&&match[1].toLowerCase()===({low:"instant",medium:"medium",high:"high",xhigh:"extra high",max:"pro"})[n]&&Number(match[2])===c.value-c.min+1&&Number(match[3])===c.max-c.min+1})))return;'''
 s=s.replace(needle,replacement);p.write_text(s)
+# Recover a transient initial page load once, before any user prompt is attached.
+s=p.read_text();needle='let o=await this.activeComposer(e,30000,n);return Ke(n),await t?.("composer-ready")'
+assert s.count(needle)==1,'Pinned upstream initial composer call changed'
+helper='''async initialComposer(page,signal){try{return await this.activeComposer(page,15000,signal)}catch(error){if(signal?.aborted)throw error;const security=page.locator('iframe[src*="challenges.cloudflare.com"]');if(await security.count())throw error;await page.reload({waitUntil:"domcontentloaded",timeout:15000});return await this.activeComposer(page,15000,signal)}}'''
+s=s.replace('async prepareChatSurface(e,t,n){',helper+'async prepareChatSurface(e,t,n){').replace(needle,'let o=await this.initialComposer(e,n);return Ke(n),await t?.("composer-ready")');p.write_text(s)
