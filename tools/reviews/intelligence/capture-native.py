@@ -40,6 +40,10 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_LIVE_DESCRIPTOR'):
+  live=start([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'live-check.py')],'live.log')
+  live.wait(timeout=70);print('PRIVATE_LIVE_OUTPUT',r,flush=True);print((r/'live.log').read_text(),flush=True)
+  raise SystemExit(live.returncode)
  window=start([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'window-fixture.py')],'window.log')
  for _ in range(150):
   if (r/'native-ready').exists():break
@@ -48,7 +52,7 @@ hl.on('window.open',controller.open)
  assert (r/'native-ready').exists(),'Native startup timed out'
  began=time.monotonic()
  print('PRIVATE_REVIEW',r,flush=True)
- states=[(3,'account')] if e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED')=='1' else [(3,'text'),(5,'response'),(8.5,'voice'),(12,'limit')]
+ states=[(3,'account')] if e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED')=='1' else [(3,'text'),(5,'response'),(9.5,'voice'),(15,'limit')]
  for seconds,state in states:
   time.sleep(max(0,began+seconds-time.monotonic()))
   clients=json.loads(ctl('-j','clients'));assert not any(w['pid']==window.pid for w in clients),'Assistant must not be an application window'
@@ -61,10 +65,14 @@ hl.on('window.open',controller.open)
   print('LAYER_'+state,json.dumps(popup),flush=True)
   subprocess.run(['grim',str(r/f'desktop-{state}.png')],env=e,check=True,timeout=5)
  if len(states)>1:
-  # Focus another client in this private compositor: popup must dismiss itself.
-  start([e['QUICKINTOSH_TEST_PYSIDE'],'-c',"from PySide6.QtGui import QGuiApplication,QWindow;from PySide6.QtCore import QTimer;a=QGuiApplication([]);w=QWindow();w.setTitle('Focus fixture');w.resize(160,100);w.show();w.requestActivate();QTimer.singleShot(3000,a.quit);a.exec()"],'focus.log')
-  window.wait(timeout=2)
-  print('PASS outside focus dismisses popup',flush=True)
+  # Pointer-follow-focus and an application focus change must not close voice.
+  (r/'focus.qml').write_text('import QtQuick; Rectangle { color:"#345060"; width:300; height:200 }')
+  focus=start([e['QUICKINTOSH_TEST_PYSIDE'],'-c',"from PySide6.QtGui import QGuiApplication;from PySide6.QtQuick import QQuickView;from PySide6.QtCore import QUrl,QTimer;a=QGuiApplication([]);w=QQuickView();w.setTitle('Focus fixture');w.setSource(QUrl.fromLocalFile("+repr(str(r/'focus.qml'))+"));w.show();w.requestActivate();QTimer.singleShot(4000,a.quit);a.exec()"],'focus.log')
+  time.sleep(.4)
+  ctl('eval','hl.dispatch(hl.dsp.cursor.move({x=200,y=200}))')
+  time.sleep(.3);assert window.poll() is None,'Pointer/focus must not dismiss the popup'
+  print('PASS pointer motion and focus change keep popup alive',flush=True)
+  window.wait(timeout=8)
  else:window.wait(timeout=10)
  print((r/'window.log').read_text(),flush=True);assert window.returncode==0
  print('PASS native layer role, position, size, glass plugin and voice lifecycle',flush=True)

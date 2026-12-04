@@ -13,6 +13,7 @@ test('model transport preserves status and filters metadata before SDK extractio
 });
 test('usage limit is distinguished from transient rate limiting without leaking upstream text',()=>{
  assert.equal(publicFailure(429,{error:{type:'usage_limit_reached'}}).error,'usage_limit_reached');
+ assert.equal(publicFailure(429,{error:'usage_limit_reached'}).error,'usage_limit_reached');
  assert.equal(publicFailure(502,{error:{message:'The usage limit has been reached'}}).error,'usage_limit_reached');
  assert.equal(publicFailure(429,{}).error,'rate_limit');
  assert.equal(publicFailure(401,{}).error,'authentication_required');

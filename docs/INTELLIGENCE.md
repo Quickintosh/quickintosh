@@ -8,10 +8,18 @@ Signing in selects the ChatGPT provider; other configured providers remain.
 
 The existing Intelligence shortcut (Super+Alt+I by default) opens voice mode.
 Clicking Intelligence in the menu bar opens text. The surface is a fixed top-right Wayland layer popup, outside the app switcher
-and dock. It dismisses when focus moves to another application. Switch between speaking and typing without leaving it; switching
+and dock. Moving the pointer or changing focus does not close a voice request.
+Escape or repeating the same shortcut closes it; changing the shortcut mode
+switches between text and voice. Switch between speaking and typing without leaving it; switching
 to text stops microphone capture and keeps transcriptions in the conversation.
 The microphone runs only while a voice connection is active. Escape or Close
-ends the conversation's voice connection. Text responses stream into the panel.
+ends the conversation's voice connection. Text responses stream into the panel. Native glass contours have 6 px of
+transparent vertical padding so the bottom effect is not clipped. Voice uses
+a neutral translucent fill instead of a pale blue layer.
+
+A voice handshake is bounded to 18 seconds. Upstream quota/auth failures before
+the SDP answer now cancel that wait immediately; they are not silently ignored.
+Closing during startup also closes the pending backend session.
 
 Choose an account-provided conversation model in Settings. Internal review/reserve
 models are excluded; there is no native model dropdown in the assistant. Model names are

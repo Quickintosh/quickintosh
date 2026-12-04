@@ -235,25 +235,33 @@ export function createRealtimeAppServerRoutes(options: {
       });
 
       let answer: string;
+      const abortStart = () => { void session.close().catch(() => {}); };
+      request.signal.addEventListener("abort", abortStart, { once: true });
       try {
+        if (request.signal.aborted) throw new Error("Voice request cancelled.");
         answer = await session.start({
           sdp: payload.sdp,
           voice: payload.session?.voice,
           model,
           reasoningEffort: policy.reasoningEffort,
         });
-      } catch {
+      } catch (cause) {
+        request.signal.removeEventListener("abort", abortStart);
         await session.close().catch(() => {});
         unsubscribe();
+        const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+        const limited = code === "usage_limit_reached";
+        const unauthorized = code === "authentication_required";
         return json(
           {
-            error: "realtime_app_server_start_failed",
-            message: "The Realtime app-server session could not be started.",
+            error: limited ? "usage_limit_reached" : unauthorized ? "authentication_required" : "realtime_app_server_start_failed",
+            message: limited ? "Your ChatGPT usage limit has been reached." : unauthorized ? "Sign in to ChatGPT again." : "The Realtime app-server session could not be started.",
           },
-          { status: 502 },
+          { status: limited ? 429 : unauthorized ? 401 : 502 },
         );
       }
 
+      request.signal.removeEventListener("abort", abortStart);
       const expires = setTimeout(() => {
         void closeSession(liveSessionId).catch(() => {});
       }, policy.sessionTtlMs ?? DEFAULT_SESSION_TTL_MS);

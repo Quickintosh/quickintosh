@@ -32,7 +32,7 @@ class Bridge(QObject):
             except (TypeError,ValueError):callback(None)
     @Slot(int)
     def resize(self,height):
-        height=max(46,min(600,height));self.window.resize(350,height)
+        height=max(52,min(600,height));self.window.resize(350,height)
         if self.window.popup:
             from shiboken6 import getCppPointer
             self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
@@ -40,7 +40,7 @@ class Window(QQuickView):
     def __init__(self,connection,mode):
         super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
-        self.resize(350,46);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
+        self.resize(350,52);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
         self.popup=None
         library=os.environ.get('QUICKINTOSH_INTELIGENCE_POPUP')
         if library and os.environ.get('QT_QPA_PLATFORM','wayland').startswith('wayland'):
@@ -78,11 +78,8 @@ class Window(QQuickView):
                 self.closing=True;self.runJavaScript('window.quickintoshClose?.()')
                 QTimer.singleShot(1500,self.forceClose)
             return True
-        if event.type() in (QEvent.WindowDeactivate,QEvent.FocusOut) and self.isVisible() and not getattr(self,'closing',False):QTimer.singleShot(100,self.dismissIfInactive)
         return super().event(event)
     def forceClose(self):self.allowClose=True;self.close()
-    def dismissIfInactive(self):
-        if self.isVisible() and not self.isActive() and not self.closing:self.close()
 def configurePopupEnvironment():
     # Select LayerShellQt for the popup only, never WebEngine's internal windows.
     os.environ.pop('QT_WAYLAND_SHELL_INTEGRATION',None)
@@ -98,7 +95,7 @@ def main():
     window=Window(connection,args.mode)
     QLocalServer.removeServer(str(RUNTIME/'window.sock'));server=QLocalServer();server.listen(str(RUNTIME/'window.sock'))
     def focus():
-        client=server.nextPendingConnection();client.waitForReadyRead(100);mode=bytes(client.readAll()).decode();client.disconnectFromServer();window.show();window.requestActivate();window.runJavaScript('window.quickintoshMode?.('+json.dumps(mode)+')')
+        client=server.nextPendingConnection();client.waitForReadyRead(100);mode=bytes(client.readAll()).decode();client.disconnectFromServer();window.show();window.requestActivate();window.runJavaScript('window.quickintoshToggle?.('+json.dumps(mode)+')')
     server.newConnection.connect(focus)
     app.aboutToQuit.connect(lambda:QLocalServer.removeServer(str(RUNTIME/'window.sock')))
     window.show();sys.exit(app.exec())

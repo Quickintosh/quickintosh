@@ -24,7 +24,7 @@ export function publicModels(payload) {
 }
 export function publicFailure(status,payload) {
  const error=payload?.error || payload || {};
- const code=String(error.type || error.code || '');
+ const code=String(typeof error==='string' ? error:error.type || error.code || '');
  if(code==='usage_limit_reached' || code==='insufficient_quota' || /usage limit|quota.*reached/i.test(String(error.message || '')))return {error:'usage_limit_reached',message:'Your ChatGPT usage limit has been reached. Try again after your limit resets.'};
  if(status===429)return {error:'rate_limit',message:'ChatGPT is busy. Please wait a moment and try again.'};
  if(status===401 || status===403 && /auth|token|session/.test(code))return {error:'authentication_required',message:'Sign in to ChatGPT again in Settings.'};

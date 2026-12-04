@@ -464,7 +464,15 @@ export class ChatGPTRealtimeAppServerSession {
         });
       }
     } else if (method === "thread/realtime/error") {
-      this.emit({ type: "error", message: "The Realtime service reported an error." });
+      // An upstream rejection can arrive after start succeeds but before SDP.
+      // Reject the handshake now instead of silently waiting 30 seconds.
+      const message = typeof params["message"] === "string" ? params["message"] : "";
+      const code = /usage limit|quota|insufficient_quota/i.test(message) ? "usage_limit_reached"
+        : /not authorized|unauthorized|token.*(?:expired|revoked)/i.test(message) ? "authentication_required"
+        : "voice_unavailable";
+      const error = Object.assign(new Error(code === "usage_limit_reached" ? "Your ChatGPT usage limit has been reached." : "The Realtime service is unavailable."), { code });
+      this.rejectPending(error);
+      this.emit({ type: "error", message: error.message });
     } else if (method === "thread/realtime/closed") {
       void this.close().catch(() => this.emit({ type: "error", message: "Realtime cleanup failed." }));
     }

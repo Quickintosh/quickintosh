@@ -30,7 +30,7 @@ def start_voice():
  js("document.getElementById('clear').click();window.quickintoshMode('voice')")
 def voice():
  window.grab().save(str(root/'assistant-voice.png'))
- js("JSON.stringify({state:document.body.dataset.state,mode:document.body.dataset.mode,error:!document.getElementById('error').hidden,peer:window.qaPeer?.connectionState})",lambda value:check('VOICE_STATE',value,lambda d:d['state']=='listening' and d['peer']=='connected' and not d['error']))
+ js("JSON.stringify({state:document.body.dataset.state,mode:document.body.dataset.mode,error:!document.getElementById('error').hidden,peer:window.qaPeer?.connectionState,label:document.getElementById('state').textContent,inputDisplay:getComputedStyle(document.getElementById('input')).display,voiceDisplay:getComputedStyle(document.getElementById('voiceLabel')).display})",lambda value:check('VOICE_STATE',value,lambda d:d['state']=='listening' and d['peer']=='connected' and not d['error'] and d['inputDisplay']=='none' and d['voiceDisplay']!='none' and 'Talk' in d['label']))
 def stop_voice():js("window.quickintoshMode('text')")
 def limit():
  js("const oldFetch=window.fetch;window.fetch=async(input,init)=>String(input)==='/api/responses' ? Response.json({error:'usage_limit_reached'},{status:429}):oldFetch(input,init);document.getElementById('input').value='Hello';document.getElementById('composer').requestSubmit()")
@@ -45,7 +45,7 @@ def account():
 if account_only:
  QTimer.singleShot(2500,account);QTimer.singleShot(5000,close)
 else:
- QTimer.singleShot(2500,shot);QTimer.singleShot(3200,submit);QTimer.singleShot(4500,result);QTimer.singleShot(5300,start_voice);QTimer.singleShot(8000,voice);QTimer.singleShot(9000,stop_voice);QTimer.singleShot(10000,limit);QTimer.singleShot(11500,limit_shot);QTimer.singleShot(15000,close)
+ QTimer.singleShot(2500,shot);QTimer.singleShot(3200,submit);QTimer.singleShot(4500,result);QTimer.singleShot(5300,start_voice);QTimer.singleShot(8000,voice);QTimer.singleShot(11500,stop_voice);QTimer.singleShot(12500,limit);QTimer.singleShot(14500,limit_shot);QTimer.singleShot(18000,lambda:js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"));QTimer.singleShot(21000,close)
 app.exec()
 expected={'UI_ACCOUNT'} if account_only else {'UI_GEOMETRY','VOICE_STATE','LIMIT_AND_MEDIA'}
 if checks!=expected:failures.append('missing callbacks')

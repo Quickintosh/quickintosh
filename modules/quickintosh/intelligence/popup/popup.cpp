@@ -14,7 +14,7 @@ extern "C" bool quickintosh_popup_attach(void *handle)
     layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop) | LayerShellQt::Window::AnchorRight);
     layer->setMargins(QMargins(0, 43, 14, 0));
     layer->setExclusiveZone(-1);
-    layer->setDesiredSize(QSize(350, 46));
+    layer->setDesiredSize(QSize(350, 52));
     layer->setLayer(LayerShellQt::Window::LayerOverlay);
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
     layer->setActivateOnShow(true);
@@ -24,5 +24,5 @@ extern "C" bool quickintosh_popup_attach(void *handle)
 extern "C" void quickintosh_popup_resize(void *handle, int height)
 {
     if (auto *window = static_cast<QWindow *>(handle))
-        LayerShellQt::Window::get(window)->setDesiredSize(QSize(350, qBound(46, height, 600)));
+        LayerShellQt::Window::get(window)->setDesiredSize(QSize(350, qBound(52, height, 600)));
 }
