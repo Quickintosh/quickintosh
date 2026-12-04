@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22)
+project(QuickintoshInteligencePopup LANGUAGES CXX)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui)
+find_package(LayerShellQt REQUIRED)
+add_library(quickintosh-inteligence-popup SHARED popup.cpp)
+target_compile_features(quickintosh-inteligence-popup PRIVATE cxx_std_17)
+target_link_libraries(quickintosh-inteligence-popup PRIVATE Qt6::Core Qt6::Gui LayerShellQt::Interface)
+install(TARGETS quickintosh-inteligence-popup LIBRARY DESTINATION lib)

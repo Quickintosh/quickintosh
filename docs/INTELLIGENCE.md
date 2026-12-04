@@ -7,8 +7,8 @@ credentials of an existing ChatGPT browser profile or Codex installation.
 Signing in selects the ChatGPT provider; other configured providers remain.
 
 The existing Intelligence shortcut (Super+Alt+I by default) opens voice mode.
-Clicking Intelligence in the menu bar opens text. The surface is a real movable
-native window. Switch between speaking and typing without leaving it; switching
+Clicking Intelligence in the menu bar opens text. The surface is a fixed top-right Wayland layer popup, outside the app switcher
+and dock. It dismisses when focus moves to another application. Switch between speaking and typing without leaving it; switching
 to text stops microphone capture and keeps transcriptions in the conversation.
 The microphone runs only while a voice connection is active. Escape or Close
 ends the conversation's voice connection. Text responses stream into the panel.
@@ -26,7 +26,11 @@ This uses [opencoredev/login-with-chatgpt](https://github.com/opencoredev/login-
 pinned with MIT license/provenance under `modules/quickintosh/intelligence/vendor`.
 It uses the user's own subscription authentication, not an API key. A Plus
 subscription is not a general OpenAI API credential. Account entitlements,
-limits and upstream availability still apply.
+limits and upstream availability still apply. Access-token revocation triggers
+one shared refresh attempt. A rejected refresh is persisted as an expired login
+until a new sign-in succeeds. Network failures do not delete the account.
+The `supported_in_api` model flag does not exclude subscription models; it
+refers to API access, not this account transport.
 
 The SDK's voice bridge is explicitly **experimental**, using private desktop
 protocols. It runs the bundled Codex app-server in a separate temporary
@@ -72,11 +76,14 @@ The assistant now follows the actual Tahoe Siri layout: a 344 × 40 px pill at
 the top right, 14 px text, a 16 px identity icon, and a separate response card
 7 px below the bar. Voice opens from the shortcut; the menu opens typing.
 A microphone control switches modes and typing closes the active voice session.
-The label is **Inteligence**, without a product prefix.
+The label is **Inteligence**, without a product prefix. The surface now uses
+Qt Quick and LayerShellQt, with the shell’s native HyprGlass contour effect,
+rather than an ordinary WebEngine application window with a pale fill.
 
 The visual reference is the [macOS 26 Tahoe Siri walkthrough](https://mcmw.abilitynet.org.uk/how-to-use-siri-the-digital-assistant-in-macos-26-tahoe),
 including its actual voice, typing and response screenshots. This reproduces
 the measured layout, not Apple’s proprietary renderer or privileged actions.
-See [the updated comparison and test evidence](validation/inteligence-tahoe-20261204.md).
+See [the original Tahoe layout comparison](validation/inteligence-tahoe-20261204.md)
+and [the subsequent native popup/authentication correction](validation/inteligence-popup-20261204.md).
 
 See [validation and isolated screenshots](validation/activity-intelligence-20261203.md).

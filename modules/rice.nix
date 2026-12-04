@@ -390,6 +390,9 @@ let
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
+      export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
+      export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
       # IPC and registry inspection do not instantiate QML. Do not rerun config
       # migrations and font/plugin setup for every volume key or panel shortcut.
       case "''${1:-}" in
@@ -507,6 +510,7 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
+  intelligencePopup = import ./quickintosh/intelligence/popup.nix { inherit pkgs; };
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
   intelligence = pkgs.writeShellApplication {
     name = "quickintosh-intelligence";
@@ -515,6 +519,9 @@ let
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
+      export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
+      export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
       exec ${activityMonitorPython}/bin/python3 ${quickintoshRoot}/intelligence/control.py "$@"
     '';
   };

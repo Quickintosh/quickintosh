@@ -10,24 +10,35 @@ const here=dirname(fileURLToPath(import.meta.url));
 registerHooks({resolve(specifier,context,next){return specifier==='@opencoredev/loginwithchatgpt-core' ? {url:new URL('./vendor/core/src/index.ts',import.meta.url).href,shortCircuit:true}:next(specifier,context);}});
 const {createChatGPTHandler}=await import('./vendor/server/src/index.ts');
 const {ChatGPTRealtimeAppServerSession}=await import('./vendor/server/src/realtime-app-server.ts');
+const {sessionRecovery}=await import('./session-refresh.mjs');
 export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion}={}) {
  await mkdir(state,{recursive:true,mode:0o700});await mkdir(runtime,{recursive:true,mode:0o700});
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
  async function read(name,fallback=''){try{return await readFile(join(state,name),'utf8')}catch(e){if(e.code==='ENOENT')return fallback;throw e}}
  let secret=await read('secret');if(!secret){secret=randomBytes(32).toString('hex');await atomic('secret',secret)}
- let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let chatContext=[];const voiceSessions=new Set();
+ let authenticationRequired=await read('reauthentication-required')==='1';let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let chatContext=[];const voiceSessions=new Set();
  const store={
   async get(key){if(!/^[\w-]{1,200}$/.test(key))return;const text=await read('session-'+key+'.json');if(!text)return;const item=JSON.parse(text);if(item.expires<Date.now()){await this.delete(key);return}return item.value},
   async set(key,value,options){if(!/^[\w-]{1,200}$/.test(key))throw Error('Invalid session id');await atomic('session-'+key+'.json',JSON.stringify({value,expires:Date.now()+(options?.ttlMs || 30*86400000)}))},
   async delete(key){if(/^[\w-]{1,200}$/.test(key))await unlink(join(state,'session-'+key+'.json')).catch(e=>{if(e.code!=='ENOENT')throw e})}
  };
- const auth=createChatGPTHandler({secret,sessionStore:store,fetch:accountFetch(fetchImpl),clientVersion:clientVersion || installedClientVersion(),sessionTtlMs:30*86400000,
+ const version=clientVersion || installedClientVersion(),transport=accountFetch(fetchImpl);
+ const recover=sessionRecovery({store,secret,getCookie:()=>cookie,fetch:transport,clientVersion:version});
+ const auth=createChatGPTHandler({secret,sessionStore:store,fetch:transport,clientVersion:version,sessionTtlMs:30*86400000,
   responsesProxy:{allowedModels:model=>allowed.has(model),maxRequestBytes:65536},
   realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:'You are Inteligence. Respond naturally in the user’s language. The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext)})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
  });
  async function proxy(path,method='GET',body,signal){
   const headers={'cookie':cookie,'content-type':'application/json'};
-  const response=await auth.handler(new Request('http://127.0.0.1/api/chatgpt'+path,{method,headers,body:body || undefined,signal}));
+  if(authenticationRequired && ['/status','/session'].includes(path))return Response.json({status:'expired',reason:'authentication_required'});
+  if(authenticationRequired && (path==='/models' || path.startsWith('/responses') || path==='/realtime/app-server'))return Response.json({error:'authentication_required'},{status:401});
+  const send=()=>auth.handler(new Request('http://127.0.0.1/api/chatgpt'+path,{method,headers,body:body || undefined,signal}));
+  let response=await send();
+  if(response.ok && ['/login','/logout'].includes(path)){authenticationRequired=false;await atomic('reauthentication-required','0')}
+  if(response.status===401 && (path==='/models' || path.startsWith('/responses') || path==='/realtime/app-server')){
+   if(await recover())response=await send();
+   if(response.status===401){authenticationRequired=true;allowed.clear();await atomic('reauthentication-required','1')}
+  }
   const next=response.headers.get('set-cookie');if(next){cookie=next.split(';',1)[0];await atomic('session-cookie',cookie)}
   return response;
  }

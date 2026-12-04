@@ -15,7 +15,7 @@ export function publicModels(payload) {
    if(typeof model==='string')return !/(?:auto[-_]?review|reserve)/i.test(model);
    if(!model || typeof model!=='object')return false;
    if('visibility' in model && model.visibility!=='list')return false;
-   return model.supported_in_api!==false && !/(?:auto[-_]?review|reserve)/i.test(String(model.slug || model.id || ''));
+   return !/(?:auto[-_]?review|reserve)/i.test(String(model.slug || model.id || ''));
   });
   if(Array.isArray(payload))return filtered;
   const key=['models','data','items','available_models'].filter(k=>Array.isArray(payload?.[k]))[i];result[key]=filtered;

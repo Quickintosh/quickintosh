@@ -26,9 +26,10 @@ def migrate(text):
     if found and 'glass.layer("quickshell:statusmenu"' not in text:text+='\n'+volume+'\n'
     if found and 'glass.layer("quickshell:traymenu"' not in text:text=text.replace(volume,volume+'\n        glass.layer("quickshell:traymenu", {exclude=true})',1)
     text=text.replace('globalmenu|statusmenu|volumemenu|cc','globalmenu|traymenu|statusmenu|cc').replace('globalmenu|statusmenu|cc','globalmenu|traymenu|statusmenu|cc')
-    # Separate assistant pill/card have transparent space between them.
-    if 'name="quickintosh-inteligence-surface"' not in text:
-        text+='\nhl.window_rule({name="quickintosh-inteligence-surface",match={class="^org[.]quickintosh[.]Intelligence$"},float=true,border_size=0,rounding=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})\n'
+    # Upgrade the former application-window rule to a native layer popup.
+    text='\n'.join(line for line in text.split('\n') if 'name="quickintosh-inteligence-surface"' not in line)
+    if 'name="quickintosh-inteligence-popup"' not in text:
+        text+='\n'+'-- Inteligence is a fixed layer popup; contour masking preserves its two surfaces.\nhl.layer_rule({name="quickintosh-inteligence-popup",match={namespace="^quickintosh-inteligence$"},no_anim=true,blur=true,ignore_alpha=0.004})\nif hl.plugin.hyprglass then\n    local glass=hl.plugin.hyprglass\n    glass.preset("quickintosh-inteligence",{inherits="pomme",blur_strength=0.75,bevel_strength=0.12,specular_strength=0.18,dark={brightness=1.0,contrast=1.0,tint_color=0x00000000},light={brightness=1.0,contrast=1.0,tint_color=0x00000000}})\n    glass.layer("quickintosh-inteligence",{preset="quickintosh-inteligence",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})\nend\n'+'\n'
     return text
 
 

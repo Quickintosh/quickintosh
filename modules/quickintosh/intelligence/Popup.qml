@@ -1,0 +1,39 @@
+import QtQuick
+import QtWebEngine
+import QtWebChannel
+
+Item {
+    id: root
+    property url pageUrl: "about:blank"
+    function execute(script, identifier) {
+        browser.runJavaScript(script, result => {
+            if (identifier) nativeBridge.scriptResult(identifier, JSON.stringify(result) || "null")
+        })
+    }
+    QtObject {
+        id: endpoint
+        WebChannel.id: "native"
+        function close() { nativeBridge.close() }
+        function resize(height) { nativeBridge.resize(height) }
+        function openLogin(url) { nativeBridge.openLogin(url) }
+    }
+    WebChannel { id: channel; registeredObjects: [endpoint] }
+    WebEngineView {
+        id: browser
+        anchors.fill: parent
+        backgroundColor: "transparent"
+        profile: assistantProfile
+        webChannel: channel
+        url: root.pageUrl
+        settings.playbackRequiresUserGesture: false
+        settings.javascriptCanOpenWindows: false
+        onPermissionRequested: permission => {
+            if (nativeBridge.allowMicrophone(permission.origin, permission.permissionType)) permission.grant()
+            else permission.deny()
+        }
+        onNavigationRequested: request => {
+            if (!nativeBridge.allowNavigation(request.url)) request.reject()
+        }
+        onContextMenuRequested: request => { request.accepted = true }
+    }
+}

@@ -1,11 +1,12 @@
-import {createService} from '../../../modules/quickintosh/intelligence/server.mjs';
+import {pathToFileURL} from 'node:url';
+const {createService}=await import(process.env.QUICKINTOSH_REVIEW_SOURCE ? pathToFileURL(process.env.QUICKINTOSH_REVIEW_SOURCE+'/server.mjs').href:new URL('../../../modules/quickintosh/intelligence/server.mjs',import.meta.url).href);
 import {join} from 'node:path';
 const jwt='x.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,email:'demo@example.invalid','https://api.openai.com/auth':{chatgpt_account_id:'demo',chatgpt_plan_type:'plus'}})).toString('base64url')+'.x';
 const fetchImpl=async url=>{
  if(String(url).endsWith('/deviceauth/usercode'))return Response.json({device_auth_id:'demo',user_code:'TEST-CODE',interval:5});
  if(String(url).endsWith('/deviceauth/token'))return Response.json({authorization_code:'test',code_verifier:'test',code_challenge:'test'});
  if(String(url).endsWith('/oauth/token'))return Response.json({access_token:jwt,id_token:jwt,expires_in:3600});
- if(String(url).includes('/models'))return Response.json({models:['demo-model']});
+ if(String(url).includes('/models'))return process.env.QUICKINTOSH_REVIEW_AUTH_REVOKED==='1' ? Response.json({error:{code:'token_revoked'}},{status:401}):Response.json({models:[{slug:'demo-model',visibility:'list',supported_in_api:false}]});
  if(String(url).includes('/responses'))return new Response('data: {"type":"response.output_text.delta","delta":"Your workspace is ready. You can continue by voice or type your next question."}\n\ndata: {"type":"response.completed"}\n\n',{headers:{'content-type':'text/event-stream'}});
  throw Error('Blocked network');
 };

@@ -118,6 +118,11 @@ function M.install(api, options)
         end
     end
     for _, w in ipairs(api.get_windows()) do snapshot(w) end
+    -- Hyprland 0.57 emits explicit float toggles through update_state.
+    -- update_rules alone misses toggles until a later unrelated rules refresh.
+    api.on("window.update_state", function(w, changes)
+        if changes and changes.float ~= nil then controller.changed(w) end
+    end)
     api.on("window.update_rules", controller.changed)
     api.on("window.close", controller.closed)
     api.on("window.active", function(w)

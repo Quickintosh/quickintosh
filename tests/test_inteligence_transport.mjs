@@ -3,7 +3,7 @@ import {installedClientVersion,publicModels,publicFailure,accountFetch} from '..
 test('uses installed CLI version and excludes internal-only models',()=>{
  assert.match(installedClientVersion(),/^\d+\.\d+\.\d+$/);
  const raw={models:[{slug:'internal-reserve',visibility:'hide'},{slug:'codex-auto-review',visibility:'hide'},{slug:'public-model',visibility:'list',supported_in_api:true},{slug:'not-supported',visibility:'list',supported_in_api:false}]};
- assert.deepEqual(publicModels(raw).models,[raw.models[2]]);assert.equal(raw.models.length,4);
+ assert.deepEqual(publicModels(raw).models,[raw.models[2],raw.models[3]]);assert.equal(raw.models.length,4);
  assert.deepEqual(publicModels({models:['normal-model','codex-auto-review']}),{models:['normal-model']});
  assert.deepEqual(publicModels({models:[{slug:'codex-auto-review',visibility:'hide'}]}),{models:[]});
 });

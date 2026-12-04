@@ -499,9 +499,6 @@ hl.window_rule({
     opacity = shellActions["switcher-next"] and "1.0 1.0" or "0.97 0.93",
 })
 
--- Inteligence draws a pill and a separate response card, never a surrounding frame.
-hl.window_rule({name="quickintosh-inteligence-surface",match={class="^org[.]quickintosh[.]Intelligence$"},float=true,border_size=0,rounding=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})
-
 -- Preview pixels stay opaque; HyprGlass draws behind the translucent chrome.
 if shellActions["switcher-next"] then
     -- Transform renders its own rounded glass material; a second native pane
@@ -978,4 +975,12 @@ if shellActions["switcher-next"] then
         for label, key in pairs(shortcutDefaults) do file:write(label .. "\t" .. key .. "\n") end
         file:close(); os.rename(path .. ".tmp",path)
     end
+end
+
+-- Inteligence is a fixed layer popup; contour masking preserves its two surfaces.
+hl.layer_rule({name="quickintosh-inteligence-popup",match={namespace="^quickintosh-inteligence$"},no_anim=true,blur=true,ignore_alpha=0.004})
+if hl.plugin.hyprglass then
+    local glass=hl.plugin.hyprglass
+    glass.preset("quickintosh-inteligence",{inherits="pomme",blur_strength=0.75,bevel_strength=0.12,specular_strength=0.18,dark={brightness=1.0,contrast=1.0,tint_color=0x00000000},light={brightness=1.0,contrast=1.0,tint_color=0x00000000}})
+    glass.layer("quickintosh-inteligence",{preset="quickintosh-inteligence",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})
 end

@@ -12,15 +12,15 @@ new ResizeObserver(resize).observe($('surface'));
 const bridgeReady=new Promise(resolve=>new QWebChannel(qt.webChannelTransport,channel=>{native=channel.objects.native;resize();resolve()}));
 function resultVisibility(){$('result').hidden=$('account').hidden && $('error').hidden && !$('messages').children.length;resize()}
 function errorCode(error){return error?.code || 'service_unavailable'}
-function showError(error){const code=errorCode(error);$('errorTitle').textContent=code==='usage_limit_reached' ? t.limitTitle:t.errorTitle;$('errorMessage').textContent=({usage_limit_reached:t.limit,rate_limit:t.rate,authentication_required:t.auth,model_unavailable:t.model,no_models:t.noModels})[code] || t.error;$('retry').hidden=code==='usage_limit_reached';$('typeInstead').hidden=mode==='text';$('error').hidden=false;setState('idle');resultVisibility()}
+function showError(error){const code=errorCode(error);if(code==='authentication_required'){model='';$('account').hidden=false;$('signinDescription').textContent=t.auth;$('signin').disabled=false;$('error').hidden=true;setState('idle');resultVisibility();return}$('errorTitle').textContent=code==='usage_limit_reached' ? t.limitTitle:t.errorTitle;$('errorMessage').textContent=({usage_limit_reached:t.limit,rate_limit:t.rate,authentication_required:t.auth,model_unavailable:t.model,no_models:t.noModels})[code] || t.error;$('retry').hidden=code==='usage_limit_reached';$('typeInstead').hidden=mode==='text';$('error').hidden=false;setState('idle');resultVisibility()}
 function clearError(){$('error').hidden=true;resultVisibility()}
 async function api(path,body){const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let value;try{value=await response.json()}catch{value={}};if(!response.ok){const error=Error(value.message || t.error);error.code=value.error;throw error}return value}
 function setState(state){document.body.dataset.state=state;$('state').textContent=state==='thinking' ? t.thinking:state==='connecting' ? t.connecting:t.talk}
-function showMode(){document.body.dataset.mode=mode;$('voiceLabel').hidden=mode!=='voice';$('input').hidden=mode==='voice';$('input').placeholder=t.type;$('input').setAttribute('aria-label',t.type);$('switch').setAttribute('aria-label',mode==='voice'?t.type:t.talk);$('switch').title=mode==='voice'?t.type:t.talk}
+function showMode(){document.body.dataset.mode=mode;$('voiceLabel').hidden=mode!=='voice';$('input').hidden=mode==='voice';$('input').placeholder=t.type;$('input').setAttribute('aria-label',t.type);$('switch').setAttribute('aria-label',mode==='voice'?t.type:t.talk);$('switch').removeAttribute('title')}
 function renderAnswer(text){let answer=$('messages').lastElementChild;if(!answer){answer=document.createElement('p');answer.className='message assistant';$('messages').append(answer)}answer.textContent=text;resultVisibility()}
 async function stopVoice(){voiceAbort?.abort();voiceAbort=undefined;const connection=live;live=undefined;if(connection){connection.close();await connection.closeServer().catch(()=>{})}setState('idle')}
 async function setMode(next){if(closing)return;const turn=++transition;const wanted=next==='voice'?'voice':'text';if(wanted==='voice')textAbort?.abort();mode=wanted;showMode();clearError();await stopVoice();if(turn!==transition || closing)return;if(mode==='text'){if(!$('account').hidden)return;$('input').focus();return}
- if(!model || !$('account').hidden)return;
+ if(!$('account').hidden)return;if(!model){showError({code:'no_models'});return}
  voiceTurn=undefined;$('caption').textContent='';setState('connecting');const abort=new AbortController();voiceAbort=abort;
  let signalingFailure;
  try{
@@ -53,12 +53,12 @@ async function ready(){const session=await api('status');if(session.status!=='au
  $('account').hidden=true;const data=await api('models');preferences=await api('preferences');model=data.models.includes(preferences.model)?preferences.model:(data.models[0] || '');
  if(!model){showError({code:'no_models'});return true}if(preferences.model!==model)await api('preferences',{model});await setMode(mode);resultVisibility();return true;
 }
-$('input').placeholder=t.type;$('signinTitle').textContent=t.signinTitle;$('signinDescription').textContent=t.description;$('signin').textContent=t.signIn;$('clear').title=t.clear;$('clear').setAttribute('aria-label',t.clear);$('retry').textContent=t.retry;$('typeInstead').textContent=t.typeInstead;
+$('input').placeholder=t.type;$('signinTitle').textContent=t.signinTitle;$('signinDescription').textContent=t.description;$('signin').textContent=t.signIn;$('clear').setAttribute('aria-label',t.clear);$('retry').textContent=t.retry;$('typeInstead').textContent=t.typeInstead;
 $('composer').onsubmit=event=>{event.preventDefault();submit($('input').value.trim())};
 $('switch').onclick=()=>setMode(mode==='voice'?'text':'voice');$('voiceLabel').onclick=()=>setMode('text');
-$('identity').onpointerdown=event=>{if(event.button===0)native?.drag()};
+
 $('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];lastText='';$('input').value='';$('caption').textContent='';$('messages').replaceChildren();$('clear').hidden=true;await setMode(mode);resultVisibility()};
-$('retry').onclick=()=>mode==='voice'?setMode('voice'):lastText?submit(lastText):ready().catch(showError);
+$('retry').onclick=async()=>{try{if(!model)await ready();if(!model)return;if(mode==='voice')await setMode('voice');else if(lastText)await submit(lastText)}catch(error){showError(error)}};
 $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshMode=setMode;
 window.quickintoshClose=async()=>{if(closing)return;closing=true;transition++;textAbort?.abort();clearInterval(poll);await stopVoice();await api('context',{messages:[]}).catch(()=>{});native?.close()};
