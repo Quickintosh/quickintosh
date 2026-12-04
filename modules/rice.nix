@@ -374,6 +374,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/file-drag}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/app-registry}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/intelligence}/integrate.py $out ${activityMonitorPython}/bin/python3
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
@@ -390,6 +391,12 @@ let
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export QUICKINTOSH_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
+      export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
+      export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium
+      export QUICKINTOSH_DOTOOL=${pkgs.dotool}/bin/dotool
+      export QUICKINTOSH_CODEX=${pkgs.codex}/bin/codex
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
@@ -510,6 +517,8 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
+  intelligenceTunnelRuntime = import ./quickintosh/intelligence/tunnel-runtime.nix { inherit pkgs; };
+  intelligenceWebRuntime = import ./quickintosh/intelligence/upstream-runtime.nix { inherit pkgs; };
   intelligencePopup = import ./quickintosh/intelligence/popup.nix { inherit pkgs; };
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
   intelligence = pkgs.writeShellApplication {
@@ -519,6 +528,12 @@ let
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      export QUICKINTOSH_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
+      export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
+      export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium
+      export QUICKINTOSH_DOTOOL=${pkgs.dotool}/bin/dotool
+      export QUICKINTOSH_CODEX=${pkgs.codex}/bin/codex
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"

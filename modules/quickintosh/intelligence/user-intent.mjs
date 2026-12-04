@@ -1,0 +1,20 @@
+// Only call for direct user input/transcripts, never assistant/tool/document text.
+const normal=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/auto[- ]?aprovacao/g,'auto aprovacao').replace(/auto[- ]?approval/g,'auto approval').replace(/[.!?]+$/,'').trim();
+export function userIntent(text){
+ const value=normal(text).replace(/^(?:inteligence|intelligence|siri)[,:]?\s+/,''),command=value.replace(/^(?:por favor |please |por favor, )/,'').replace(/^(?:pode|poderia|can you|could you|puedes|podrias) /,'').replace(/^(?:ative|ativa|ativar|habilite|habilitar|use|usar|entre no|entra no|entrar no|mude para|muda para|coloque|coloca|defina|define|enable|activate|switch to|set|activa|activar|cambia a)\s+(?:o |el |the )?/,'');
+ if(/^(?:modo (?:de )?)?(?:controle total|acesso total|full control|full access|control total)(?: mode)?$/.test(command))return {kind:'mode',mode:'full'};
+ if(/^(?:modo (?:de )?)?(?:auto aprovacao|automatico|automatic|aprovacao automatica|auto approval|automatic approval|aprobacion automatica)(?: mode)?$/.test(command))return {kind:'mode',mode:'auto'};
+ if(/^(?:modo (?:de )?)?(?:pedir permissao|pedir aprovacao|manual|aprovacao manual|manual approval|ask permission|aprobacion manual)(?: mode)?$/.test(command))return {kind:'mode',mode:'ask'};
+ if(/^(?:pare|parar|pare de trabalhar|cancele a tarefa|cancelar tarefa|stop|stop working|cancel task|detener|deten la tarea)$/.test(value))return {kind:'stop'};
+ if(/^(?:sim|pode|permitir|permitir uma vez|pode continuar|autorizar|autorizo|allow|allow once|yes|si|permitir una vez)$/.test(value))return {kind:'approval',allow:true};
+ if(/^(?:nao|recusar|nao permita|nao autorizo|deny|decline|no|rechazar)$/.test(value))return {kind:'approval',allow:false};
+ const toggle=value.match(/^(ative|ativar|habilite|enable|activa|desative|desativar|desabilite|disable|desactiva) (?:o |a |el |la |the )?(.+)$/);
+ const keys={'observacao da tela':'screen','ver a tela':'screen','screen observation':'screen','observacion de pantalla':'screen','controle da tela':'control','controle do mouse e teclado':'control','screen control':'control','control de pantalla':'control','audio do computador':'systemAudio','audio do sistema':'systemAudio','system audio':'systemAudio','audio del sistema':'systemAudio','brilho nas bordas':'edgeGlow','screen glow':'edgeGlow','brillo en los bordes':'edgeGlow','historico':'history','history':'history','historial':'history','microfone':'microphone','microphone':'microphone','microfono':'microphone','pedidos de permissao falados':'speakApprovals','spoken approvals':'speakApprovals','permisos hablados':'speakApprovals','respostas faladas':'replySpeech','spoken responses':'replySpeech','respuestas habladas':'replySpeech','controle em segundo plano':'backgroundDesktop','background control':'backgroundDesktop','control en segundo plano':'backgroundDesktop'};
+ if(toggle && keys[toggle[2]])return {kind:'features',patch:{[keys[toggle[2]]]:!['desative','desativar','desabilite','disable','desactiva'].includes(toggle[1])}};
+ const model=value.match(/^(?:modelo(?: do projeto)?|project model|model|modelo del proyecto)\s*[:=]?\s+(.+)$/);if(model)return {kind:'model',name:model[1]};
+ const voice=value.match(/^(?:voz|voice)(?:\s+(?:para|to|a))?\s+(arbor|breeze|cove|ember|juniper|maple|sol|spruce|vale)$/);if(voice)return {kind:'voice',voice:voice[1]};
+ const folder=String(text).trim().match(/^(?:pasta do projeto|project folder|carpeta del proyecto)\s*[:=]?\s*(\/[^\0\n]+)$/i);if(folder)return {kind:'features',patch:{workspace:folder[1]}};
+ const setting=value.match(/^(intensidade do brilho|glow intensity|intensidad del brillo|duracao do brilho|glow duration|duracion del brillo|fps da tela|screen fps|fps de pantalla)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(%|ms|s)?$/);
+ if(setting){let number=Number(setting[2].replace(',','.'));if(/intens/.test(setting[1]))return {kind:'features',patch:{edgeIntensity:number/100}};if(/dur/.test(setting[1]))return {kind:'features',patch:{edgeDuration:number*(setting[3]==='ms'?1:1000)}};return {kind:'features',patch:{screenFps:number}}}
+ return null;
+}

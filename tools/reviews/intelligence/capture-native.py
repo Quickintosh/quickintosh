@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile,os,subprocess,time,json,signal
 here=Path(__file__).resolve().parent;repo=here.parents[2]
 r=Path(tempfile.mkdtemp(prefix='qp-'));(r/'runtime').mkdir(mode=0o700);(r/'home').mkdir()
-e=dict(os.environ,HYPRLAND_CMD='1',HOME=str(r/'home'),XDG_RUNTIME_DIR=str(r/'runtime'),XDG_CONFIG_HOME=str(r/'home/config'),XDG_STATE_HOME=str(r/'home/state'),XDG_CACHE_HOME=str(r/'home/cache'),XDG_DATA_HOME=str(r/'home/data'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_HEADLESS_OUTPUTS='1',QT_QPA_PLATFORM='wayland',QTWEBENGINEPROCESS_PATH=os.environ['QUICKINTOSH_TEST_WEBENGINE_PROCESS'],QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu --use-fake-device-for-media-stream --disable-features=WebRtcHideLocalIpsWithMdns',QUICKINTOSH_REVIEW_DIR=str(r),LANG='en_US.UTF-8')
+e=dict(os.environ,HYPRLAND_CMD='1',HOME=str(r/'home'),XDG_RUNTIME_DIR=str(r/'runtime'),XDG_CONFIG_HOME=str(r/'home/config'),XDG_STATE_HOME=str(r/'home/state'),XDG_CACHE_HOME=str(r/'home/cache'),XDG_DATA_HOME=str(r/'home/data'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_HEADLESS_OUTPUTS='1',QT_QPA_PLATFORM='wayland',QTWEBENGINEPROCESS_PATH=os.environ['QUICKINTOSH_TEST_WEBENGINE_PROCESS'],QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu --use-fake-device-for-media-stream --disable-features=WebRtcHideLocalIpsWithMdns',QUICKINTOSH_REVIEW_DIR=str(r),LANG=os.environ.get('QUICKINTOSH_REVIEW_LANG','en_US.UTF-8'))
 for key in ['DISPLAY','WAYLAND_DISPLAY','HYPRLAND_INSTANCE_SIGNATURE','SWAYSOCK','QT_WAYLAND_SHELL_INTEGRATION']:e.pop(key,None)
 processes=[]
 def start(argv,name,**kwargs):
@@ -40,6 +40,15 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_APPROVAL')=='1':
+  print('PRIVATE_APPROVAL_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'approval-fixture.py')],env=e,check=True,timeout=35)
+  raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_SETTINGS_ONLY')=='1':
+  print('PRIVATE_SETTINGS_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'settings-fixture.py')],env=e,check=True,timeout=25)
+  if e.get('QUICKINTOSH_REVIEW_GLOW')=='1':subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glow-fixture.py')],env=e,check=True,timeout=15)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_EXCLUSIVITY'):
   check=subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'exclusivity.py')],env=e,stdout=(r/'exclusivity.log').open('w'),stderr=subprocess.STDOUT,timeout=100)
   print('PRIVATE_EXCLUSIVITY_OUTPUT',r,flush=True);print((r/'exclusivity.log').read_text(),flush=True)
@@ -76,11 +85,12 @@ hl.on('window.open',controller.open)
   ctl('eval','hl.dispatch(hl.dsp.cursor.move({x=200,y=200}))')
   time.sleep(.3);assert window.poll() is None,'Pointer/focus must not dismiss the popup'
   print('PASS pointer motion and focus change keep popup alive',flush=True)
-  window.wait(timeout=12)
+  window.wait(timeout=35)
  else:window.wait(timeout=10)
  print((r/'window.log').read_text(),flush=True);assert window.returncode==0
  print('PASS native layer role, position, size, glass plugin and voice lifecycle',flush=True)
- if e.get('QUICKINTOSH_REVIEW_SETTINGS')=='1':subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'settings-fixture.py')],env=e,check=True,timeout=22)
+ if e.get('QUICKINTOSH_REVIEW_SETTINGS')=='1':subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'settings-fixture.py')],env=e,check=True,timeout=28)
+ if e.get('QUICKINTOSH_REVIEW_GLOW')=='1':subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glow-fixture.py')],env=e,check=True,timeout=15)
  if not e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED'):
   (r/'floating.qml').write_text('import QtQuick; Rectangle { color: "#496a88"; width:640; height:480 }')
   code="from PySide6.QtGui import QGuiApplication;from PySide6.QtQuick import QQuickView;from PySide6.QtCore import QUrl;a=QGuiApplication([]);a.setDesktopFileName('org.quickintosh.FloatingFixture');w=QQuickView();w.setTitle('Floating fixture');w.setSource(QUrl.fromLocalFile("+repr(str(r/'floating.qml'))+"));w.show();a.exec()"

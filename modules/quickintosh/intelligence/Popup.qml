@@ -15,6 +15,7 @@ Item {
     QtObject {
         id: endpoint
         WebChannel.id: "native"
+        function inputReady() { nativeBridge.inputReady() }
         function hide() { nativeBridge.hide() }
         function close() { nativeBridge.close() }
         function resize(height) { nativeBridge.resize(height) }

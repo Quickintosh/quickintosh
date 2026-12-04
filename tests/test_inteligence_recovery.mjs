@@ -4,7 +4,8 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createService} from '../modules/quickintosh/intelligence/server.mjs';
-const jwt=label=>'x.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,label,'https://api.openai.com/auth':{chatgpt_account_id:'fixture-account'}})).toString('base64url')+'.x';
+const expiry=Math.floor(Date.now()/1000)+3600;
+const jwt=label=>'x.'+Buffer.from(JSON.stringify({exp:expiry,label,'https://api.openai.com/auth':{chatgpt_account_id:'fixture-account'}})).toString('base64url')+'.x';
 for(const canRefresh of [true,false])test(canRefresh?'revoked access token refreshes once for concurrent model requests':'rejected refresh produces a persistent expired state, never an empty model success',async()=>{
  const root=await mkdtemp(join(tmpdir(),'qi-auth-recovery-'));let refreshes=0,modelCalls=0;
  const fetchImpl=async(url,init)=>{

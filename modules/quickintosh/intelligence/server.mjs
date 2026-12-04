@@ -1,9 +1,14 @@
+import {ModelCatalog} from './model-catalog.mjs';
 import http from 'node:http';
+import {spawn} from 'node:child_process';
+import {readFeatures,saveFeatures} from './features.mjs';
+import {HarnessManager} from './harness/manager.mjs';
+import {localWorker} from './local-worker.mjs';
 import {signalWebVoice} from './web-voice.mjs';
 import {installedClientVersion,accountFetch,publicFailure} from './transport.mjs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {registerHooks,stripTypeScriptTypes} from 'node:module';
-import {readFile,writeFile,mkdir,rename,unlink} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename,unlink,rm} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
@@ -21,12 +26,12 @@ export function conversationInstructions(now=new Date()) {
   'No browsing, private data access or system-action tools are available. Never promise to check, search, act later, or claim an action happened. '+
   'If a question needs unavailable live information, state that limitation immediately. Do not delegate ordinary conversation.';
 }
-export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion}={}) {
+export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion,browserPrelude='',catalogProbe}={}) {
  await mkdir(state,{recursive:true,mode:0o700});await mkdir(runtime,{recursive:true,mode:0o700});
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
  async function read(name,fallback=''){try{return await readFile(join(state,name),'utf8')}catch(e){if(e.code==='ENOENT')return fallback;throw e}}
  let secret=await read('secret');if(!secret){secret=randomBytes(32).toString('hex');await atomic('secret',secret)}
- let authenticationRequired=await read('reauthentication-required')==='1';let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let modelCacheUntil=0,modelTask;let chatContext=[];const voiceSessions=new Set();
+ let authenticationRequired=await read('reauthentication-required')==='1';let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let modelCacheUntil=0,modelTask;let chatContext=[];const voiceSessions=new Set();const audioCaptures=new Set();
  const store={
   async get(key){if(!/^[\w-]{1,200}$/.test(key))return;const text=await read('session-'+key+'.json');if(!text)return;const item=JSON.parse(text);if(item.expires<Date.now()){await this.delete(key);return}return item.value},
   async set(key,value,options){if(!/^[\w-]{1,200}$/.test(key))throw Error('Invalid session id');await atomic('session-'+key+'.json',JSON.stringify({value,expires:Date.now()+(options?.ttlMs || 30*86400000)}))},
@@ -38,6 +43,20 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
   responsesProxy:{allowedModels:model=>allowed.has(model),maxRequestBytes:65536},
   realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:conversationInstructions()+' The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext),executionInstructions:conversationInstructions()+' Complete delegated questions now, then call speak_to_user exactly once with the actual answer. If something cannot be done, explain that immediately instead of promising future work.'})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
  });
+ const history=async(action,data={})=>{
+  if(['delete','clear'].includes(action)){
+   if(harness?.status().active)throw Error('Stop the current task before deleting its history');
+   if(action==='delete' && !/^[a-f0-9-]{36}$/.test(data.id || ''))throw Error('Invalid conversation');
+  }
+  if(action==='active'){const options=await readFeatures(state),current=harness.status();data={...data,workspace:options.agentEnabled && !current.active?options.workspace:''};if(current.active && !data.select)data.select=current.job.chatId}
+  const result=await localWorker('harness/history_api.py',{action,data},{state,runtime});
+  if(action==='delete')await rm(join(state,'agent-chats',data.id),{recursive:true,force:true});
+  if(action==='clear')await rm(join(state,'agent-chats'),{recursive:true,force:true});
+  return result;
+ };
+ const getAccount=async()=>decryptJson(await read('web-account.enc'),secret);
+ const catalog=new ModelCatalog({state,getAccount,probe:catalogProbe});
+ const harness=new HarnessManager({state,runtime,getCatalog:()=>catalog.require(),cancelCatalog:()=>catalog.close(),getFeatures:()=>readFeatures(state),getAccount:async()=>decryptJson(await read('web-account.enc'),secret),seal:value=>encryptJson(value,secret),unseal:value=>decryptJson(value,secret),history});
  async function proxy(path,method='GET',body,signal){
   const headers={'cookie':cookie,'content-type':'application/json'};
   if(authenticationRequired && ['/status','/session'].includes(path))return Response.json({status:'expired',reason:'authentication_required'});
@@ -70,18 +89,52 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    const origin=req.headers.origin;if(origin && origin!=='http://'+host){res.writeHead(403);res.end('Origin rejected');return}
    const url=new URL(req.url,'http://'+host);
    const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; connect-src 'self' https://*.openai.com https://*.chatgpt.com wss://*.openai.com wss://*.chatgpt.com; media-src 'self' blob:; style-src 'self'; script-src 'self' qrc:; img-src 'self' data:; frame-ancestors 'none'"};
+   if(url.pathname==='/api/web-catalog' && ['GET','POST'].includes(req.method)){const value=await catalog.get(req.method==='POST');res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return}
+   if(url.pathname.startsWith('/api/harness/')){
+    const action=url.pathname.slice('/api/harness/'.length);let body='';for await(const part of req){body+=part;if(body.length>150000)throw Error('Too large')}const data=body?JSON.parse(body):{};let value;
+    if(action==='status'){await harness.connection();value=harness.status()}
+    else if(req.method!=='POST'){res.writeHead(405);res.end();return}
+    else if(action==='configure')value=await harness.configure(data);
+    else if(action==='start')value=await harness.start(data);
+    else if(action==='approve')value=harness.approve(data);
+    else if(action==='steer')value=await harness.steer(data);
+    else if(action==='cancel')value=await harness.cancel();
+    else if(action==='disconnect'){await harness.cancel();await unlink(join(state,'harness-connection.enc')).catch(()=>{});harness.connectionKnown=false;value={configured:false}}
+    else {res.writeHead(404);res.end();return}
+    res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return;
+   }
+   if(url.pathname==='/api/system-audio' && req.method==='GET'){
+    const features=await readFeatures(state);let visible=false;try{visible=JSON.parse(await readFile(join(runtime,'popup-state.json'),'utf8')).visible===true}catch{}
+    if(!features.systemAudio || !visible){res.writeHead(403);res.end();return}
+    const sink=await new Promise((resolve,reject)=>{const child=spawn('pactl',['get-default-sink'],{stdio:['ignore','pipe','ignore']});let output='';const timer=setTimeout(()=>{child.kill();reject(Error('Audio unavailable'))},3000);child.stdout.on('data',part=>{output+=part;if(output.length>500)child.kill()});child.on('error',reject);child.on('close',code=>{clearTimeout(timer);code===0?resolve(output.trim()):reject(Error('Audio unavailable'))})});
+    if(res.destroyed)return;
+    const audio=spawn('parec',['--device='+sink+'.monitor','--format=s16le','--latency-msec=50','--process-time-msec=25','--rate=16000','--channels=1'],{stdio:['ignore','pipe','ignore']});
+    res.writeHead(200,{...headers,'content-type':'application/octet-stream'});audio.stdout.pipe(res);const stop=()=>{audio.kill('SIGTERM');clearTimeout(limit);audioCaptures.delete(stop)};audioCaptures.add(stop);const limit=setTimeout(stop,3600000);res.on('close',stop);audio.on('error',()=>res.destroy());audio.on('close',()=>res.end());return;
+   }
+   if(url.pathname==='/api/features' || url.pathname.startsWith('/api/history/')){
+    let body='';for await(const chunk of req){body+=chunk;if(body.length>300000)throw Error('Too large')}
+    const data=body?JSON.parse(body):{};
+    let value;
+   if(url.pathname==='/api/features')value=req.method==='GET'?await readFeatures(state):req.method==='POST'?await saveFeatures(state,data):null;
+    else {const action=url.pathname.slice('/api/history/'.length);if(!['GET','POST'].includes(req.method) || !['list','messages','export','active'].includes(action) && req.method!=='POST')value=null;else value=await history(action,data)}
+    if(url.pathname==='/api/features' && req.method==='POST' && data.accessMode)await harness.setAccess(value.accessMode);
+    if(url.pathname==='/api/features' && value?.systemAudio===false)for(const stop of audioCaptures)stop();
+    if(value===null){res.writeHead(405);res.end();return}
+    res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return;
+   }
    if(url.pathname==='/api/web-account'){
-    if(req.method==='DELETE'){await unlink(join(state,'web-account.enc')).catch(e=>{if(e.code!=='ENOENT')throw e});res.writeHead(200,headers);res.end('{}');return}
+    if(req.method==='DELETE'){await harness.cancel();await catalog.clear();await unlink(join(state,'web-account.enc')).catch(e=>{if(e.code!=='ENOENT')throw e});res.writeHead(200,headers);res.end('{}');return}
     if(req.method==='POST'){
-     let body='';for await(const chunk of req){body+=chunk;if(body.length>32768)throw Error('Too large')}
+     let body='';for await(const chunk of req){body+=chunk;if(body.length>131072)throw Error('Too large')}
      const value=JSON.parse(body);if(typeof value.accessToken!=='string'||value.accessToken.length<32||value.accessToken.length>24000)throw Error('Invalid credential');
      if(value.expires && !Number.isFinite(Date.parse(value.expires)))throw Error('Invalid expiry');
      const expires=new Date(Math.min(value.expires?Date.parse(value.expires):Date.now()+86400000,Date.now()+7*86400000)).toISOString();
-     await atomic('web-account.enc',await encryptJson({accessToken:value.accessToken,expires,deviceId:randomBytes(16).toString('hex')},secret));
+     const cookies=Array.isArray(value.cookies)?value.cookies.slice(0,100).filter(cookie=>typeof cookie.name==='string'&&typeof cookie.value==='string'&&cookie.value.length<16000&&typeof cookie.domain==='string'&&['chatgpt.com','openai.com'].some(domain=>cookie.domain.replace(/^\./,'')===domain||cookie.domain.endsWith('.'+domain))).map(cookie=>({name:cookie.name,value:cookie.value,domain:cookie.domain,path:cookie.path || '/',expires:Number.isFinite(cookie.expires)?cookie.expires:-1,httpOnly:cookie.httpOnly===true,secure:cookie.secure===true,sameSite:['Strict','Lax','None'].includes(cookie.sameSite)?cookie.sameSite:'Lax'})):[];
+     await atomic('web-account.enc',await encryptJson({accessToken:value.accessToken,expires,cookies,deviceId:randomBytes(16).toString('hex')},secret));
     }else if(req.method!=='GET'){res.writeHead(405);res.end();return}
     const saved=await decryptJson(await read('web-account.enc'),secret);
     const authenticated=!!saved?.accessToken && (!saved.expires || Date.parse(saved.expires)>Date.now());
-    res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify({status:authenticated?'authenticated':'unauthenticated',transport:'chatgpt-web'}));return;
+    res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify({status:authenticated?'authenticated':'unauthenticated',transport:'chatgpt-web',browserReady:!!saved?.cookies?.length}));return;
    }
    if(url.pathname==='/api/realtime/web' && req.method==='POST'){
     const saved=await decryptJson(await read('web-account.enc'),secret);
@@ -111,11 +164,11 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
-   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
+   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/approval-form.mjs','/user-intent.mjs'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
     const type=name.endsWith('html') ? 'text/html':name.endsWith('css') ? 'text/css':'text/javascript';
-    res.writeHead(200,{...headers,'content-type':type+';charset=utf-8'});res.end(sdk ? stripTypeScriptTypes(text,{mode:'strip'}):text);return
+    res.writeHead(200,{...headers,'content-type':type+';charset=utf-8'});res.end(sdk ? stripTypeScriptTypes(text,{mode:'strip'}):name==='app.js'?browserPrelude+'\n'+text:text);return
    }
    if(!/^\/api\/(login|status|session|logout|models|responses|realtime\/app-server(?:\/[a-zA-Z0-9_/-]+)?)$/.test(url.pathname)){res.writeHead(404,headers);res.end();return}
    const parts=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>262144){res.writeHead(413,headers);res.end();return}parts.push(chunk)}
@@ -133,12 +186,12 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    if(path==='/logout'){allowed.clear();chatContext=[];voiceSessions.clear()}
    res.writeHead(response.status,{...headers,'content-type':response.headers.get('content-type') || 'application/json'});
    if(response.body)Readable.fromWeb(response.body).on('error',()=>{if(!res.destroyed)res.destroy()}).pipe(res);else res.end();
-  }catch(error){if(!res.headersSent)res.writeHead(502,{'content-type':'application/json'});if(!res.writableEnded)res.end(JSON.stringify({error:'service_error',message:'Inteligence could not connect. Please try again.'}));}
+  }catch(error){if(!res.headersSent)res.writeHead(502,{'content-type':'application/json'});if(!res.writableEnded)res.end(JSON.stringify({error:'service_error',message:req.url?.startsWith('/api/harness/')?String(error.message).slice(0,500):'Inteligence could not connect. Please try again.'}));}
  });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const descriptor={port:server.address().port,access,pid:process.pid};
  await writeFile(join(runtime,'connection.json'),JSON.stringify(descriptor),{mode:0o600});
- return {server,descriptor,store,proxy,close:async()=>{await Promise.allSettled([...voiceSessions].map(id=>proxy('/realtime/app-server/'+id,'DELETE')));voiceSessions.clear();await new Promise(r=>server.close(r));await unlink(join(runtime,'connection.json')).catch(()=>{})}};
+ return {server,descriptor,store,proxy,harness,close:async()=>{await catalog.close();for(const stop of audioCaptures)stop();await harness.close();await Promise.allSettled([...voiceSessions].map(id=>proxy('/realtime/app-server/'+id,'DELETE')));voiceSessions.clear();await new Promise(r=>server.close(r));await unlink(join(runtime,'connection.json')).catch(()=>{})}};
 }
 if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]){
  const state=join(process.env.XDG_STATE_HOME || join(process.env.HOME,'.local/state'),'quickintosh/intelligence');

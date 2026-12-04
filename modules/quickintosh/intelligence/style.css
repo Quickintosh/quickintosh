@@ -24,3 +24,15 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .message strong{font-weight:600}.message code{font-family:monospace;font-size:.93em}.message a{color:#a9cfff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.message a:hover{color:#d9eaff}
+
+#clear,#voiceLabel{display:none!important}body[data-mode="voice"] #input{display:block}
+
+#task{padding-top:10px;color:#f5f6f8}#task p{white-space:pre-wrap;overflow-wrap:anywhere}body[data-mode='text'] #switch{opacity:.65}
+
+#task .task-title{font-weight:600;margin-bottom:7px}#task .task-command{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 11px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;margin:9px 0;max-height:125px;overflow:auto}#task .task-folder{font-size:11px;color:#eef1f79e;margin:0 0 13px}#task .task-actions{display:flex;gap:7px;flex-wrap:wrap}#task .task-actions button{margin:0}#task .task-actions .task-allow{background:#4979d7;color:white}#task .task-actions .task-allow:hover{background:#5688e9}
+
+.task-form{display:grid;gap:10px;margin:10px 0}.task-form:empty{display:none}.task-form label{font-size:12px;display:grid;gap:5px}.task-form input:not([type=checkbox]),.task-form select{width:100%;border:1px solid #ffffff28;border-radius:8px;background:#ffffff0c;color:#f5f6f8;padding:7px;font:inherit}.task-form input[type=checkbox]{justify-self:start;accent-color:#4979d7}.task-form select option{background:#25252a}
+
+#switch.is-stop{background:#ffffff18;color:#f5f6f8}#switch.is-stop .microphone-icon{width:11px;height:11px;border-radius:2px;mask:none;-webkit-mask:none;background:currentColor}#switch.is-stop:hover{background:#ffffff30}
+
+.task-form input[aria-invalid=true],.task-form select[aria-invalid=true]{border-color:#ff736f;outline:1px solid #ff736f55}

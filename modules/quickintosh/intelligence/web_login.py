@@ -16,14 +16,20 @@ class Result(QObject):
 
 class Login(QMainWindow):
     def __init__(self,connection,login_url='https://chatgpt.com/'):
-        super().__init__();self.connection=connection;self.pending=False;self.closed=False
+        super().__init__();self.connection=connection;self.pending=False;self.closed=False;self.cookies={}
         self.setWindowTitle('ChatGPT · Inteligence');self.resize(940,760)
         self.profile=QWebEngineProfile(self)  # no named profile or persistent storage
         self.profile.setPersistentCookiesPolicy(QWebEngineProfile.NoPersistentCookies)
+        self.profile.cookieStore().cookieAdded.connect(self.cookie)
         self.view=QWebEngineView(self);self.view.setPage(QWebEnginePage(self.profile,self.view));self.setCentralWidget(self.view)
         self.result=Result(self);self.result.finished.connect(self.saved)
         self.view.setUrl(QUrl(login_url))
         self.timer=QTimer(self);self.timer.timeout.connect(self.check);self.timer.start(2500)
+    def cookie(self,cookie):
+        domain=cookie.domain()
+        if not any(domain.lstrip('.')==root or domain.lstrip('.').endswith('.'+root) for root in ('chatgpt.com','openai.com')):return
+        value={'name':bytes(cookie.name()).decode('utf8','replace'),'value':bytes(cookie.value()).decode('utf8','replace'),'domain':domain,'path':cookie.path() or '/','httpOnly':cookie.isHttpOnly(),'secure':cookie.isSecure(),'sameSite':'Lax','expires':-1 if cookie.isSessionCookie() else cookie.expirationDate().toSecsSinceEpoch()}
+        self.cookies[(value['name'],domain,value['path'])]=value
     def check(self):
         if self.pending or (self.view.url().host()!='chatgpt.com' or self.view.url().scheme()!='https'):return
         self.pending=True
@@ -36,7 +42,7 @@ class Login(QMainWindow):
         try:data=json.loads(value or 'null')
         except (ValueError,TypeError):data=None
         if not isinstance(data,dict) or not data.get('accessToken'):self.pending=False;return
-        self.timer.stop()
+        data['cookies']=list(self.cookies.values());self.timer.stop()
         def store():
             try:ok=request(self.connection,'/api/web-account',data).get('status')=='authenticated'
             except Exception:ok=False

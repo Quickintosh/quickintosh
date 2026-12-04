@@ -13,7 +13,7 @@ popup_source=popup_source.replace('property bool opened: false','property bool o
 # Exactly the coordinator used in production for CC, notifications, Apple,
 # Spotlight and AI. Only those panels' content is omitted from this flow test.
 compiled=source.parent/'shell.qml'
-shell=(compiled if compiled.exists() else Path('/nix/store/9hb1cwxi9qnci16ypbxrnbh8j8yf5vk7-quickintosh-source-unstable-6e8f51b8/shell.qml')).read_text();a=shell.index('    property var topBarMenuOwners:');b=shell.index('    EmojiPicker{}',a);coordinator=shell[a:b]
+shell=(compiled if compiled.exists() else Path('/nix/store/9hb1cwxi9qnci16ypbxrnbh8j8yf5vk7-quickintosh-source-unstable-6e8f51b8/shell.qml')).read_text();a=shell.index('    property var topBarMenuOwners:');b=shell.index('    EmojiPicker{}',a);coordinator=shell[a:b].replace('    IntelligenceEdgeGlow{}\n','')
 helper=''
 if not compiled.exists():
  for node in ast.parse((source/'integrate.py').read_text()).body:

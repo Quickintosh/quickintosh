@@ -30,7 +30,7 @@ def command(action,mode='text'):
     with (RUNTIME/'popup-startup.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         value=write_intent(action,mode)
-        if send_intent(value) or action=='close':return
+        if send_intent(value) or action in ['close','refresh']:return
         launch=RUNTIME/'popup-process.json'
         try:
             pid=json.loads(launch.read_text())['pid']

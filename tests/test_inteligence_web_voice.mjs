@@ -18,7 +18,7 @@ test('single-account web session is encrypted, capability/origin protected, revo
   assert.equal((await call('web-account')).status,200);assert.equal((await (await call('web-account')).json()).status,'unauthenticated');
   assert.equal((await call('realtime/web','POST',{sdp:'v=0\r\n'})).status,401);assert.equal(upstream.length,0);
   assert.equal((await fetch(base+'/api/web-account',{method:'POST',headers:{...headers,origin:'https://example.invalid'},body:JSON.stringify({accessToken:secretToken})})).status,403);
-  const logged=await (await call('web-account','POST',{accessToken:secretToken,expires:new Date(Date.now()+3600000).toISOString()})).json();assert.deepEqual(logged,{status:'authenticated',transport:'chatgpt-web'});
+  const logged=await (await call('web-account','POST',{accessToken:secretToken,expires:new Date(Date.now()+3600000).toISOString()})).json();assert.deepEqual(logged,{status:'authenticated',transport:'chatgpt-web',browserReady:false});
   const cli=await promisify(execFile)('python3',['modules/quickintosh/intelligence/control.py','web-status'],{env:{...process.env,HOME:root,XDG_RUNTIME_DIR:join(root,'runtime')}});assert.equal(JSON.parse(cli.stdout).status,'authenticated');
   assert.ok(!(await readFile(join(root,'state/web-account.enc'),'utf8')).includes(secretToken));assert.equal((await stat(join(root,'state/web-account.enc'))).mode&0o777,0o600);
   assert.equal((await call('realtime/web','POST',{sdp:'bad'})).status,400);assert.equal(upstream.length,0);

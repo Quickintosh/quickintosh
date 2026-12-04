@@ -40,12 +40,14 @@ def ensure():
         raise RuntimeError('The ChatGPT service did not become ready.')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close','web-status','web-login','web-logout']);p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close','web-catalog','web-status','web-login','web-logout','features','harness-status','harness-configure','harness-disconnect','harness-cancel','history-list','history-create','history-select','history-messages','history-update','history-delete','history-clear','history-export']);p.add_argument('--stdin',action='store_true');p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
     if args.action in ['open','close']:
         from popup_ipc import command
         command('toggle' if args.action=='open' else 'close',args.mode)
         return
     connection=ensure()
+    if args.action=='web-catalog':
+        print(json.dumps(request(connection,'/api/web-catalog',{} if args.value=='refresh' else None)));return
     if args.action=='web-login':
         import subprocess
         subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(HERE/'web_login.py')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
@@ -56,6 +58,24 @@ def main():
             req=urllib.request.Request('http://127.0.0.1:'+str(connection['port'])+'/api/web-account',headers={'Authorization':'Bearer '+connection['access']},method='DELETE')
             with urllib.request.urlopen(req,timeout=5):pass
         print(json.dumps(request(connection,'/api/web-account')));return
+    if args.action=='features' or args.action.startswith('harness-') or args.action.startswith('history-'):
+        data=json.loads(sys.stdin.readline(200000)) if args.stdin else None
+        if args.action=='features':path='/api/features'
+        elif args.action.startswith('harness-'):path='/api/harness/'+args.action.split('-',1)[1]
+        else:
+            action=args.action.split('-',1)[1];path='/api/history/'+('active' if action=='select' else action)
+            if args.value:data={'select' if action=='select' else 'id':args.value}
+            if action in ['create','clear'] and data is None:data={}
+        result=request(connection,path,data)
+        if args.action=='history-export' and not result.get('error'):
+            output=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/intelligence/exports';output.mkdir(parents=True,exist_ok=True,mode=0o700)
+            target=output/(result['chat']['id']+'.json');target.write_text(json.dumps(result,ensure_ascii=False,indent=2));target.chmod(0o600);result={'path':str(target)}
+        if args.action in ['history-select','history-create']:
+            from popup_ipc import command
+            command('refresh',args.mode)
+        print(json.dumps(result,ensure_ascii=False));return
+    if args.action=='preferences' and args.stdin:
+        print(json.dumps(request(connection,'/api/preferences',json.loads(sys.stdin.readline(4096)))));return
     result=request(connection,'/api/'+args.action,{**({'model':args.value} if args.value else {}),**({'voice':args.voice} if args.voice else {})} if args.action=='preferences' and (args.value or args.voice) else {} if args.action in ['login','logout'] else None)
     if args.action=='login' and result.get('verificationUrl'):
         import subprocess

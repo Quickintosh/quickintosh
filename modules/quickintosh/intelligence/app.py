@@ -13,6 +13,12 @@ class Bridge(QObject):
     @Slot()
     def close(self):self.window.finishDismiss()
     @Slot()
+    def inputReady(self):
+        self.window.inputReady=True
+        if self.window.queuedText:
+            text=self.window.queuedText;send=self.window.queuedSubmit;self.window.queuedText='';self.window.queuedSubmit=False
+            self.window.runJavaScript('window.quickintoshQueuedType?.('+json.dumps(text)+','+json.dumps(send)+')')
+    @Slot()
     def hide(self):self.window.hideNow()
     @Slot(str)
     def openLogin(self,url):
@@ -51,7 +57,7 @@ class Bridge(QObject):
             self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
 class Window(QQuickView):
     def __init__(self,connection,mode):
-        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None
+        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None;self.inputReady=False;self.queuedText='';self.queuedSubmit=False
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
         self.resize(350,52);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
         self.popup=None
@@ -143,6 +149,9 @@ class Window(QQuickView):
                 temp=path.with_suffix('.tmp-'+str(os.getpid()));temp.write_text(json.dumps(value));temp.chmod(0o600);temp.replace(path)
         except (OSError,ValueError):pass
         action=value.get('action');mode=value.get('mode','text')
+        if action=='refresh':
+            if self.isVisible():self.runJavaScript('window.quickintoshRefresh?.()')
+            return
         if action=='close':self.dismiss()
         elif action=='toggle':
             if self.isVisible():
@@ -152,6 +161,11 @@ class Window(QQuickView):
                 self.runJavaScript(script,lambda handled:None if handled else self.dismiss())
             else:self.reopen(mode)
     def event(self,event):
+        if event.type()==QEvent.KeyPress and not getattr(self,'inputReady',False):
+            if event.key() in (Qt.Key_Return,Qt.Key_Enter):self.queuedSubmit=True;return True
+            if event.key()==Qt.Key_Backspace:self.queuedText=self.queuedText[:-1];return True
+            if event.text() and not (event.modifiers() & (Qt.ControlModifier|Qt.AltModifier|Qt.MetaModifier)):
+                self.queuedText=(self.queuedText+event.text())[:4096];return True
         if event.type()==QEvent.Close and not getattr(self,'allowClose',False):
             event.ignore();return True
         return super().event(event)
@@ -202,5 +216,5 @@ def main():
         window.lastIntent=latest.get('id','')
         window.shownMode=latest.get('mode',args.mode)
         window.url.setQuery('mode='+window.shownMode+'&lang='+os.environ.get('LANG','en')[:2])
-    window.show();sys.exit(app.exec())
+    window.show();window.requestActivate();sys.exit(app.exec())
 if __name__=='__main__':main()

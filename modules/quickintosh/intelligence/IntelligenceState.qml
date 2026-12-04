@@ -6,35 +6,78 @@ import qs.ui.topbar.statusarea.ai
 Singleton {
  id:root
  property var session:({status:'unauthenticated'})
- property var models:[]
- property string model:''
+ property var features:({agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
+ property var catalog:({state:'idle',models:[]})
+ readonly property var currentModel:(catalog.models || []).find(model=>model.id===features.agentModel) || null
+ readonly property var currentEfforts:currentModel?.efforts || []
+ property var harness:({configured:false,active:false})
+ property int historyOffset:0
+ property bool historyArchived:false
+ property string historyQuery:''
+ property var chats:[]
+ property var messages:[]
+ property string exportedPath:''
  property string voice:'vale'
  readonly property var voices:['arbor','breeze','cove','ember','juniper','maple','sol','spruce','vale']
  readonly property var voiceLabels:['Arbor','Breeze','Cove','Ember','Juniper','Maple','Sol','Spruce','Vale']
- property string userCode:''
  property string error:''
  property bool busy:false
  property bool loginPending:false
  property double loginDeadline:0
- property string requested:''
- property string pending:''
- function run(action){if(worker.running){pending=action;return}error='';requested=action;busy=true;worker.command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py',action];worker.running=true}
- function selectVoice(value){if(worker.running || !voices.includes(value))return;requested='preferences';worker.command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py','preferences','--voice',value];worker.running=true}
+ property var tasks:[]
+ property var current:null
+ function run(action,data,value){tasks.push({action:action,data:data,value:value});if(!worker.running && !current)next()}
+ function next(){if(!tasks.length){busy=false;return}current=tasks.shift();error='';busy=true;const command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py',current.action];if(current.data!==undefined)command.push('--stdin');if(current.value!==undefined)command.push('--value',String(current.value));worker.command=command;worker.running=true}
  function refresh(){run('web-status')}
  function signIn(){loginPending=true;loginDeadline=Date.now()+300000;run('web-login')}
  function signOut(){loginPending=false;IntelligencePopupState.dismiss();run('web-logout')}
- function selectModel(value){if(worker.running)return;requested='preferences';worker.command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py','preferences','--value',value];worker.running=true}
+ function selectVoice(value){if(voices.includes(value))run('preferences',{voice:value})}
+ function updateFeatures(patch){run('features',patch)}
+ function selectAccess(mode){const patch={accessMode:mode};if(mode==='full')Object.assign(patch,{screen:true,control:true,backgroundDesktop:true});updateFeatures(patch)}
+ function refreshModels(){run('web-catalog',undefined,'refresh')}
+ function selectModel(index){const model=catalog.models[index];if(model)updateFeatures({agentModel:model.id,agentEffort:model.defaultEffort})}
+ function configureHarness(tunnel,key){run('harness-configure',{tunnelId:tunnel,key:key});run('harness-status')}
+ function refreshHistory(search){if(search!==undefined)historyOffset=0;historyQuery=search===undefined?historyQuery:search;run('history-list',{search:historyQuery,archived:historyArchived,limit:50,offset:historyOffset})}
+ function historyPage(direction){historyOffset=Math.max(0,historyOffset+direction*50);refreshHistory()}
+ function newChat(){run('history-create',{});run('history-list',{})}
+ function selectChat(id){run('history-select',undefined,id)}
+ function loadMessages(id,before){run('history-messages',{id:id,before:before});}
+ function olderMessages(id){if(messages.length)run('history-messages',{id:id,before:messages[0].created,older:true})}
+ function renameChat(id,title){run('history-update',{id:id,title:title});refreshHistory()}
+ function archiveChat(id,value){run('history-update',{id:id,archived:value});refreshHistory()}
+ function deleteChat(id){run('history-delete',{id:id});refreshHistory()}
+ function exportChat(id){run('history-export',undefined,id)}
+ function clearHistory(){run('history-clear',{});refreshHistory()}
+ function saveMcp(value){const list=features.mcp.filter(item=>item.id!==value.id);list.push(value);updateFeatures({mcp:list})}
+ function removeMcp(id){updateFeatures({mcp:features.mcp.filter(item=>item.id!==id)})}
  Process {
-  id:worker
+  id:worker;stdinEnabled:true
+  onStarted:if(root.current.data!==undefined)write(JSON.stringify(root.current.data)+'\n')
   stdout:StdioCollector{onStreamFinished:{try{
-   const data=JSON.parse(text)
+   const data=JSON.parse(text),action=root.current?.action
    if(data.error){root.error=I18n.tr(data.message || 'Unable to connect to ChatGPT. Please try again.');return}
-   if(root.requested==='web-login'){root.userCode='';root.session={status:'pending'}}
-   else if(root.requested==='models'){root.models=data.models || [];if(!root.pending)root.pending='preferences'}
-   else if(root.requested==='preferences'){root.model=data.model || root.models[0] || '';root.voice=data.voice || 'vale'}
-   else {root.session=data;if(data.status==='authenticated')root.loginPending=false;else if(root.loginPending && Date.now()<root.loginDeadline)root.session={status:'pending'};else root.loginPending=false;if(root.requested==='web-logout'){root.userCode='';root.models=[];root.model=''}if(data.status==='authenticated'){root.userCode='';AiConfig.set('provider','chatgpt');if(!root.pending)root.pending='preferences'}}
+   if(action==='web-login')root.session={status:'pending'}
+   else if(action==='web-status' || action==='web-logout'){
+    root.session=data
+    if(data.status==='authenticated'){root.loginPending=false;AiConfig.set('provider','chatgpt');root.run('preferences');root.run('features');root.run('harness-status');root.run('web-catalog');root.refreshHistory()}
+    else if(root.loginPending && Date.now()<root.loginDeadline)root.session={status:'pending'}
+    else root.loginPending=false
+   }
+   else if(action==='preferences')root.voice=data.voice || 'vale'
+   else if(action==='web-catalog')root.catalog=data
+   else if(action==='features')root.features=data
+   else if(action==='harness-status' || action==='harness-cancel')root.harness=data
+   else if(action==='history-list')root.chats=data.chats || []
+   else if(action==='history-messages')root.messages=root.current.data?.older?(data.messages || []).concat(root.messages).slice(0,500):data.messages || []
+   else if(action==='history-export')root.exportedPath=data.path || ''
   }catch(error){root.error=I18n.tr('Unable to connect to ChatGPT. Please try again.')}}}
-  onExited:{root.busy=false;if(root.pending){const action=root.pending;root.pending='';Qt.callLater(()=>root.run(action))}}
+  onExited:{root.current=null;Qt.callLater(()=>root.next())}
  }
+ FileView {
+  path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/quickintosh/intelligence/features.json'
+  watchChanges:true;onFileChanged:reload()
+  onLoaded:{try{root.features=Object.assign({},root.features,JSON.parse(text()))}catch(error){}}
+ }
+ Timer{interval:1500;repeat:true;running:root.catalog.state==='loading' && !root.busy;onTriggered:root.run('web-catalog')}
  Timer{interval:5000;repeat:true;running:root.loginPending && !root.busy;onTriggered:root.refresh()}
 }

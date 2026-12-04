@@ -1,6 +1,6 @@
 // Test-only browser peer: exercises the real SDK/WebRTC/permission lifecycle
 // with fake audio. No ChatGPT credential, upstream server or microphone is used.
-window.qaTracks=[];window.qaSessions=[];
+window.qaTracks=[];window.qaSessions=[];window.qaRelays=[];
 const media=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
 navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await media(constraints);window.qaTracks.push(...stream.getTracks());return stream};
 const originalFetch=window.fetch.bind(window);
@@ -8,7 +8,7 @@ window.fetch=async(input,options={})=>{
  const path=String(input);
  if(['/api/realtime/web','/api/realtime/app-server'].includes(path) && options.method==='POST'){
   const request=JSON.parse(options.body);window.qaSessions.push(request.session);const peer=new RTCPeerConnection();window.qaPeer=peer;
-  let channel;if(path==='/api/realtime/web'){channel=peer.createDataChannel('',{negotiated:true,id:0});window.qaChannel=channel;channel.onopen=()=>channel.send(JSON.stringify({type:'startup_telemetry',conversation_id:'review-conversation'}))}else peer.ondatachannel=event=>{window.qaChannel=event.channel};if(channel)channel.onmessage=()=>{setTimeout(()=>channel.send(JSON.stringify({type:'chat_message_delta',payload:{delta:{v:{message:{id:'review-answer',author:{role:'assistant'},content:{parts:['Your **workspace** is ready. Continue at urlhttps://github.com/Quickintosh/quickintosh. citeturn_private_test']}}}}}})),80)};
+  let channel;if(path==='/api/realtime/web'){channel=peer.createDataChannel('',{negotiated:true,id:0});window.qaChannel=channel;channel.onopen=()=>channel.send(JSON.stringify({type:'startup_telemetry',conversation_id:'review-conversation'}))}else peer.ondatachannel=event=>{window.qaChannel=event.channel};if(channel)channel.onmessage=async event=>{try{const data=typeof event.data==='string'?event.data:event.data instanceof Blob?await event.data.text():new TextDecoder().decode(event.data);const packet=JSON.parse(data),value=packet.type==='data_message'?JSON.parse(packet.data):packet;if(value.type==='relay_message')window.qaRelays.push(value.payload.message.content.parts.join(''))}catch{}setTimeout(()=>channel.send(JSON.stringify({type:'chat_message_delta',payload:{delta:{v:{message:{id:'review-answer',author:{role:'assistant'},content:{parts:['Your **workspace** is ready. Continue at urlhttps://github.com/Quickintosh/quickintosh. citeturn_private_test']}}}}}})),80)};
   await peer.setRemoteDescription({type:'offer',sdp:request.sdp});
   await peer.setLocalDescription(await peer.createAnswer());
   if(peer.iceGatheringState!=='complete')await new Promise(resolve=>{const end=()=>{if(peer.iceGatheringState==='complete'){peer.removeEventListener('icegatheringstatechange',end);resolve()}};peer.addEventListener('icegatheringstatechange',end);setTimeout(resolve,1000)});
