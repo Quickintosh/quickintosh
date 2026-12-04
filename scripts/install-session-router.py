@@ -53,7 +53,7 @@ def main():
     }
     if '/' not in args.pam_fprint_service and (Path('/etc/pam.d') / args.pam_fprint_service).is_file():
         environment['QUICKINTOSH_PAM_FPRINT_SERVICE'] = args.pam_fprint_service
-    dropin.write_text('[Service]\nExecStart=\nExecStart=' + json.dumps(str(package / 'bin/quickintosh')) +
+    dropin.write_text('[Service]\nExecStartPre=' + json.dumps(sys.executable) + ' ' + json.dumps(str(private / 'browser_bind.py')) + '\nExecStart=\nExecStart=' + json.dumps(str(package / 'bin/quickintosh')) +
                       ' --no-duplicate\n' + ''.join('Environment=' + json.dumps(k + '=' + v) + '\n' for k, v in environment.items()))
     wrapper = '#!' + shutil.which('sh') + '\nset -eu\n'
     for key, value in {**environment, 'QUICKINTOSH_BIN': str(private / 'bin')}.items():
@@ -96,10 +96,7 @@ def main():
     hypr = config / 'hypr/hyprland.lua'
     if hypr.is_file():
         before = hypr.read_text()
-        after = re.sub(r'hl\.dsp\.global\("[^":]+:(spotlight|launchpad|clipboard|screenshot-region|lock)"\)',
-                       lambda match: 'hl.dsp.global("quickintosh:' + match[1] + '")', before)
-        after = after.replace('hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })',
-                              'hl.bind(m .. " + SHIFT + F5", hl.dsp.global("quickintosh:reload"), { description = "Reload active shell" })')
+        after = before
         after = re.sub(r'^shellBind\([^\n]*, "(?:screen-toolkit|ocr|annotate-fullscreen)",[^\n]*\)\n',
                        '', after, flags=re.MULTILINE)
         if after != before:
