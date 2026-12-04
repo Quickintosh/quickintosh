@@ -7,6 +7,7 @@ sys.path.insert(0,os.environ['QUICKINTOSH_REVIEW_SOURCE'])
 from app import Window,configurePopupEnvironment
 from control import ensure
 configurePopupEnvironment();QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
+desk=Path.home()/'Desktop';desk.mkdir(exist_ok=True);(desk/'one.txt').touch();(desk/'two.png').touch();(desk/'Folder').mkdir(exist_ok=True)
 app=QApplication(sys.argv);w=Window(ensure(),'voice');w.show();stage=0;cycles=0;errors=[]
 def send(text,snapshot=False):
  event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':'old-snapshot','author':{'role':'user'},'content':{'parts':[text]}}}}}} if snapshot else {'type':'user_transcription_text','payload':{'text':text}}
@@ -30,6 +31,10 @@ def check():
     send('apague os arquivos da area de trabalho',True);stage=3;cycles=0
    elif stage==3 and cycles>=5:
     assert not v['starts'],v
+    send('quantos arquivos tem na minha area de trabalho?');stage=31;cycles=0
+   elif stage==31 and v.get('observation'):
+    assert not v['starts'] and v['observation']['files']==2 and v['observation']['directories']==1 and v['observation']['total']==3,v
+    if not any('2 files' in text or '2 arquivos' in text for text in v['relays']):return
     send('veja minha tela');stage=4;cycles=0
    elif stage==4 and v['starts']:
     assert v['starts']==['veja minha tela'],v
@@ -38,10 +43,10 @@ def check():
     w.runJavaScript("document.getElementById('input').value='organize os arquivos na pasta downloads';document.getElementById('composer').requestSubmit()");stage=6;cycles=0
    elif stage==6 and len(v['starts'])==2:
     assert v['starts'][1]=='organize os arquivos na pasta downloads',v
-    print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; direct voice and typed requests start once; Stop returns control',flush=True)
+    print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
- w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,muted:document.getElementById('audio').muted,error:!document.getElementById('error').hidden})",got)
+ w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,error:!document.getElementById('error').hidden})",got)
 timer=QTimer();timer.timeout.connect(check);timer.start(400)
 QTimer.singleShot(22000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
 app.exec()

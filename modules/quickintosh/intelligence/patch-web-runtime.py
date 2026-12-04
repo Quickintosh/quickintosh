@@ -1,0 +1,13 @@
+"""Pinned compatibility patch for ChatGPT's temporary-chat introduction only."""
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]);s=p.read_text()
+anchor='async prepareChatSurface(e,t,n){'
+assert s.count(anchor)==1,'Pinned upstream prepareChatSurface changed'
+# Handle only the identified introduction, never arbitrary confirmation dialogs.
+helper='''async dismissTemporaryChatIntro(page){if(!this.config.useTemporaryChats)return;const panel=page.getByRole("dialog").filter({hasText:/Temporary chat|Conversa temporária|Chat temporal/i});try{await panel.waitFor({state:"visible",timeout:2500})}catch{return}if(await panel.count()!==1)return;const button=panel.getByRole("button",{name:/^(Continue|Continuar)$/i,exact:true});if(await button.count()===1&&await button.isVisible()){await button.click({timeout:5000});await panel.waitFor({state:"hidden",timeout:5000})}}'''
+s=s.replace(anchor,helper+anchor)
+needle='await t?.("composer-ready"),await Gt(e)'
+assert s.count(needle)==1,'Pinned upstream composer checkpoint changed'
+s=s.replace(needle,'await t?.("composer-ready"),await this.dismissTemporaryChatIntro(e),await Gt(e)')
+p.write_text(s)

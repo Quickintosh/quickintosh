@@ -2,6 +2,7 @@
 window.qaStarts=[];window.qaStops=0;let routingJob=null;const routingFetch=window.fetch.bind(window);
 window.fetch=async(input,init={})=>{
  const path=String(input);
+ if(path==='/api/computer/observe'){const response=await routingFetch(input,init);window.qaObservation=await response.clone().json();return response}
  if(path==='/api/features' && !init.body){const value=await(await routingFetch(input,init)).json();return Response.json({...value,agentEnabled:true})}
  if(path==='/api/harness/start'){const value=JSON.parse(init.body);window.qaStarts.push(value.prompt);routingJob={id:'requested-action',chatId:value.chatId,state:'running',text:''};return Response.json({active:true,job:routingJob})}
  if(path==='/api/harness/cancel'){window.qaStops++;routingJob=null;return Response.json({active:false,job:null})}

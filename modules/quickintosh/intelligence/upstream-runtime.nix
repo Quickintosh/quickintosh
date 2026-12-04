@@ -17,12 +17,14 @@ in pkgs.stdenv.mkDerivation {
     sha256 = hashes.${platform};
   };
   sourceRoot = ".";
-  nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.makeWrapper ];
+  nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.makeWrapper pkgs.python3 ];
   buildInputs = [ pkgs.stdenv.cc.cc.lib pkgs.openssl pkgs.zlib ];
   dontBuild = true;
   installPhase = ''
     mkdir -p $out/libexec/quickintosh-web $out/bin
     cp -r app runtime LICENSE LICENSES THIRD_PARTY_NOTICES.txt manifest.json $out/libexec/quickintosh-web/
+    chmod u+w $out/libexec/quickintosh-web/app/cli.js
+    python3 ${./patch-web-runtime.py} $out/libexec/quickintosh-web/app/cli.js
     mkdir -p $out/libexec/quickintosh-web/upstream $out/libexec/quickintosh-web/integration
     tar -xzf ${sourceArchive} --strip-components=1 -C $out/libexec/quickintosh-web/upstream
     ln -s ../app/node_modules $out/libexec/quickintosh-web/upstream/node_modules

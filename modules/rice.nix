@@ -395,7 +395,8 @@ let
       export QUICKINTOSH_WEB_TUNNEL=${intelligenceWebRuntime}/bin/quickintosh-web-tunnel
       export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
       export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
-      export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium
+      export QUICKINTOSH_AGENT_CHROMIUM=${intelligenceAgentBrowser}
+      export QUICKINTOSH_PRIVATE_COMPOSITOR=${pkgs.sway-unwrapped}/bin/sway
       export QUICKINTOSH_DOTOOL=${pkgs.dotool}/bin/dotool
       export QUICKINTOSH_CODEX=${pkgs.codex}/bin/codex
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
@@ -519,6 +520,9 @@ let
     startupWMClass = "org.quickintosh.Calculator";
   };
   intelligenceTunnelRuntime = import ./quickintosh/intelligence/tunnel-runtime.nix { inherit pkgs; };
+  intelligenceAgentBrowser = pkgs.writeShellScript "quickintosh-agent-browser" ''
+    exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland "$@"
+  '';
   intelligenceWebRuntime = import ./quickintosh/intelligence/upstream-runtime.nix { inherit pkgs; };
   intelligencePopup = import ./quickintosh/intelligence/popup.nix { inherit pkgs; };
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
@@ -533,7 +537,8 @@ let
       export QUICKINTOSH_WEB_TUNNEL=${intelligenceWebRuntime}/bin/quickintosh-web-tunnel
       export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
       export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
-      export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium
+      export QUICKINTOSH_AGENT_CHROMIUM=${intelligenceAgentBrowser}
+      export QUICKINTOSH_PRIVATE_COMPOSITOR=${pkgs.sway-unwrapped}/bin/sway
       export QUICKINTOSH_DOTOOL=${pkgs.dotool}/bin/dotool
       export QUICKINTOSH_CODEX=${pkgs.codex}/bin/codex
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so

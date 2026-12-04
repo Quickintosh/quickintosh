@@ -1,3 +1,4 @@
+import {observationRequest,observationSummary} from '/observation.mjs';
 import {requestRoute} from '/request-route.mjs';
 import {userIntent} from '/user-intent.mjs';
 import {connectChatGPTRealtime} from '/sdk/realtime-browser.ts';
@@ -83,7 +84,13 @@ const tasks=taskUI({api,isCurrent:job=>job?.chatId===activeChat?.id,openLink:url
  if(features.replySpeech && !closing && model){try{agentSpeaking=true;await ensureLive(mode!=='voice');live.setInputMuted(false);live.setOutputMuted(false);speechRelay='Read this completed task result aloud in the user’s language. Do not execute or promise any further actions. Result: '+job.text.slice(0,24000);live.relayMessage(speechRelay)}catch(error){showError(error)}}
 },labels:lang==='pt'?{allow:'Permitir uma vez',deny:'Recusar',stop:'Parar',approval:'Permissão necessária',reason:'Permitir esta ação na tarefa atual?',open:'Abrir conexão…',complete:'Preencha os campos obrigatórios antes de continuar.',unsupported:'O conector solicitou um formulário incompatível. Recuse e configure-o nas Settings.',working:'Executando seu pedido…'}:lang==='es'?{allow:'Permitir una vez',deny:'Rechazar',stop:'Detener',approval:'Permiso requerido',reason:'¿Permitir esta acción en la tarea actual?',open:'Abrir conexión…',complete:'Completa los campos obligatorios antes de continuar.',unsupported:'El conector solicitó un formulario incompatible. Rechaza y configúralo en Settings.',working:'Ejecutando tu solicitud…'}:{}});
 function clearTyped(text){if($('input').value.trim()===text)$('input').value=''}
-async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
+async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
+
+async function runObservation(text,request,turnId){
+ busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);live?.stopSpeaking();
+ try{const value=await api('computer/observe',request);if(closing)return;const answer=observationSummary(value,lang);taskReplySuppressed=false;renderAnswer(answer);persistTurn('assistant',answer,crypto.randomUUID());busy=false;setState('idle');await speak(answer)}
+ catch(error){busy=false;taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false);showError(error)}
+}
 
 function receiveTranscript(role,text,messageId,directSpeech=false){
  if(!text)return;

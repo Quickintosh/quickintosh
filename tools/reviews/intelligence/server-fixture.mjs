@@ -17,4 +17,5 @@ if(!process.env.QUICKINTOSH_REVIEW_SIGNED_OUT && process.env.QUICKINTOSH_REVIEW_
  await service.proxy('/login','POST','{}');await service.proxy('/status');
  await fetch('http://127.0.0.1:'+service.descriptor.port+'/api/web-account',{method:'POST',headers:{authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'},body:JSON.stringify({accessToken:'TEST-WEB-ACCOUNT-TOKEN-NOT-REAL-0123456789',expires:new Date(Date.now()+3600000).toISOString(),cookies:[{name:'review-cookie',value:'not-a-real-session',domain:'.chatgpt.com',path:'/',expires:-1,httpOnly:true,secure:true,sameSite:'Lax'}]})});
 }
+if(process.env.QUICKINTOSH_REVIEW_ROUTING==='1')await fetch('http://127.0.0.1:'+service.descriptor.port+'/api/features',{method:'POST',headers:{authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'},body:JSON.stringify({agentEnabled:true})});
 process.once('SIGTERM',async()=>{await service.close();process.exit(0)});

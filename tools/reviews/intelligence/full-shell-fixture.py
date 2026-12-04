@@ -31,8 +31,11 @@ try:
   if 'Configuration Loaded' in text:break
   time.sleep(.1)
  assert 'Configuration Loaded' in log.read_text(),log.read_text()[-5000:]
- time.sleep(2)
- data=json.loads(subprocess.check_output(['hyprctl','-j','layers'],env=e,text=True));layers=[l for m in data.values() for group in m['levels'].values() for l in group]
+ end=time.monotonic()+8
+ while True:
+  data=json.loads(subprocess.check_output(['hyprctl','-j','layers'],env=e,text=True));layers=[l for m in data.values() for group in m['levels'].values() for l in group]
+  if len(layers)>=3 or time.monotonic()>end:break
+  time.sleep(.2)
  assert len(layers)>=3,layers
  subprocess.run(['grim',str(r/'complete-shell.png')],env=e,check=True,timeout=5)
  print('PASS complete production shell loads with real component registry and '+str(len(layers))+' layers',flush=True)
