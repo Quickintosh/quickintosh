@@ -6,7 +6,7 @@
   Text{visible:!!IntelligenceState.error;Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:IntelligenceState.error;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
  }
  SettingsCard{title:I18n.tr('Voice and typing')
-  SettingsRow{label:I18n.tr('Voice volume');kind:'slider';number:IntelligenceState.features.voiceVolume;minimum:0;maximum:100;step:5;onCommitted:value=>IntelligenceState.updateFeatures({voiceVolume:Math.round(value)})}
+  SettingsRow{label:I18n.tr('Voice volume');kind:'slider';number:IntelligenceState.features.voiceVolume;minimum:0;maximum:200;step:5;onCommitted:value=>IntelligenceState.updateFeatures({voiceVolume:Math.round(value)})}
   SettingsRow{label:I18n.tr('Response display');kind:'choice';choices:[I18n.tr('Speech captions and text'),I18n.tr('Speech captions only'),I18n.tr('Text response only')];selection:Math.max(0,['both','captions','text'].indexOf(IntelligenceState.features.responseDisplay));onPicked:index=>IntelligenceState.updateFeatures({responseDisplay:['both','captions','text'][index]})}
   SettingsRow{label:I18n.tr('Microphone when opening');kind:'switch';checked:IntelligenceState.features.microphone;onToggled:value=>IntelligenceState.updateFeatures({microphone:value})}
   SettingsRow{label:I18n.tr('Speak approval requests');kind:'switch';checked:IntelligenceState.features.speakApprovals;onToggled:value=>IntelligenceState.updateFeatures({speakApprovals:value})}

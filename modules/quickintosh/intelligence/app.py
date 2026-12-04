@@ -8,8 +8,11 @@ from PySide6.QtNetwork import QNetworkCookie,QLocalServer,QLocalSocket
 from PySide6.QtWebEngineCore import QWebEnginePermission
 from PySide6.QtWebEngineQuick import QQuickWebEngineProfile,QtWebEngineQuick
 from control import ensure,RUNTIME
+from stream_gain import StreamGain
 class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
+    @Slot(int)
+    def setVoiceVolume(self,level):self.window.streamGain.set_level(level)
     @Slot()
     def close(self):self.window.finishDismiss()
     @Slot()
@@ -77,6 +80,9 @@ class Window(QQuickView):
             if not self.popup.quickintosh_popup_attach(getCppPointer(self)[0]):raise RuntimeError('Unable to create Inteligence popup')
         else:
             screen=QGuiApplication.primaryScreen().availableGeometry();self.setPosition(screen.right()-self.width()-13,screen.top()+43)
+        self.streamGain=StreamGain(self)
+        self.visibilityChanged.connect(lambda _:self.streamGain.set_active(self.isVisible()))
+        QGuiApplication.instance().aboutToQuit.connect(self.streamGain.close)
         self.profile=QQuickWebEngineProfile(self);self.profile.setPersistentCookiesPolicy(QQuickWebEngineProfile.NoPersistentCookies)
         self.bridge=Bridge(self);self.page=self
         origin=QUrl('http://127.0.0.1:'+str(connection['port']));self.url=QUrl(origin.toString()+'/?mode='+mode+'&lang='+os.environ.get('LANG','en')[:2])

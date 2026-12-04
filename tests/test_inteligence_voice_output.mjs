@@ -10,6 +10,6 @@ test('maximum and legacy amplified settings keep native voice audible without an
  }finally{globalThis.AudioContext=old}
 });
 test('volume validation migrates old amplification levels and handles invalid input',async()=>{
- assert.equal(validateFeatures({voiceVolume:200}).voiceVolume,100);assert.equal(validateFeatures({}).voiceVolume,100);
+ assert.equal(validateFeatures({voiceVolume:200}).voiceVolume,200);assert.equal(validateFeatures({}).voiceVolume,150);
  const element={volume:0};const output=await voiceOutput(element);assert.equal(element.volume,1);output.setLevel(NaN);assert.equal(element.volume,1);output.setLevel(-3);assert.equal(element.volume,0);
 });

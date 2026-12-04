@@ -11,8 +11,11 @@ a coloured halo.
 The edge effect switch, intensity and duration control the screen effect.
 Screen overlays are input-transparent and destroyed after the configured duration.
 
-Voice uses the native WebRTC media output with a 0–100% volume control.
-An auxiliary WebAudio graph never replaces or mutes that output. Discord
+Voice uses native WebRTC media output. Up to 100%, the media element controls
+volume; above 100%, an event-driven PulseAudio-compatible stream controller
+boosts only output streams owned by the Inteligence popup. It checks process
+ancestry before changing a stream. No WebAudio graph replaces or mutes the
+native output, and the watcher stops when the popup is hidden. Discord
 menu companions and call integration share the existing debounced, event-driven
 repair installer. Running clients are never restarted by repair.
 
