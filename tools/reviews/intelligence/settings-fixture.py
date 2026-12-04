@@ -56,10 +56,10 @@ FloatingWindow {
   }else if(window.stage===2){
    if(IntelligenceState.features.agentModel!=='chatgpt-web/review-model' || IntelligenceState.currentEfforts.length!==2)throw Error('Dynamic model selection did not persist');
    if(!page.reviewSetup.visible || page.reviewSetup.standardButton(Dialog.Save).enabled)throw Error('Empty connector form must not save');
-   page.reviewSetup.reject();page.reviewMcp.item=null;page.reviewMcp.open();window.stage=3;
+   page.reviewSetup.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'project-connection.png'))+'''));page.reviewSetup.reject();page.reviewMcp.item=null;page.reviewMcp.open();window.stage=3;
   }else if(window.stage===3){
    if(!page.reviewMcp.visible || page.reviewMcp.standardButton(Dialog.Save).enabled)throw Error('Empty MCP form must not save');
-   page.reviewMcp.reject();page.reviewClear.open();window.stage=4;
+   page.reviewMcp.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'mcp-sheet.png'))+'''));page.reviewMcp.reject();page.reviewClear.open();window.stage=4;
   }else if(window.stage===4){
    if(!page.reviewClear.visible || Math.abs(page.reviewClear.x-(window.width-page.reviewClear.width)/2)>2)throw Error('Delete confirmation must be centered');
    page.reviewClear.reject();IntelligenceState.selectAccess('auto');window.stage=5;

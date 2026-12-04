@@ -55,6 +55,7 @@ Singleton {
   onStarted:if(root.current.data!==undefined)write(JSON.stringify(root.current.data)+'\n')
   stdout:StdioCollector{onStreamFinished:{try{
    const data=JSON.parse(text),action=root.current?.action
+   if(action==='web-catalog'){root.catalog=data;return}
    if(data.error){root.error=I18n.tr(data.message || 'Unable to connect to ChatGPT. Please try again.');return}
    if(action==='web-login')root.session={status:'pending'}
    else if(action==='web-status' || action==='web-logout'){

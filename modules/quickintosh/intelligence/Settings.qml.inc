@@ -1,7 +1,7 @@
  SettingsCard{title:I18n.tr('ChatGPT Account')
   SettingsRow{label:I18n.tr('ChatGPT');value:IntelligenceState.session.status==='authenticated' ? I18n.tr('Connected') : I18n.tr('Not signed in');kind:'button';buttonText:IntelligenceState.session.status==='authenticated' ? I18n.tr('Sign Out'):I18n.tr('Sign In…');onActivated:IntelligenceState.session.status==='authenticated' ? IntelligenceState.signOut():IntelligenceState.signIn()}
   SettingsRow{visible:IntelligenceState.session.status==='authenticated';label:I18n.tr('Voice');kind:'choice';choices:IntelligenceState.voiceLabels;selection:Math.max(0,IntelligenceState.voices.indexOf(IntelligenceState.voice));onPicked:index=>IntelligenceState.selectVoice(IntelligenceState.voices[index])}
-  Text{Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:I18n.tr('Connect your ChatGPT website account for voice and typed conversations. Uses ChatGPT voice limits, with no Codex fallback. This unofficial connection may require signing in again.');color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
+  Text{Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:I18n.tr('Your ChatGPT account is shared by voice, typing and project tools.');color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
   SettingsRow{visible:IntelligenceState.session.status==='pending';label:I18n.tr('Complete sign-in in the ChatGPT window');kind:'button';buttonText:I18n.tr('Sign In…');onActivated:IntelligenceState.signIn()}
   Text{visible:!!IntelligenceState.error;Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:IntelligenceState.error;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
  }
@@ -11,11 +11,10 @@
   SettingsRow{label:I18n.tr('Speak responses');kind:'switch';checked:IntelligenceState.features.replySpeech;onToggled:value=>IntelligenceState.updateFeatures({replySpeech:value})}
  }
  SettingsCard{title:I18n.tr('Project tools')
-  SettingsRow{label:I18n.tr('Enable project tools');description:I18n.tr('Use ChatGPT Web with a private local Codex harness.');kind:'switch';checked:IntelligenceState.features.agentEnabled;onToggled:value=>IntelligenceState.updateFeatures({agentEnabled:value})}
-  SettingsRow{label:I18n.tr('Project folder');value:IntelligenceState.features.workspace || I18n.tr('Not selected');kind:'button';buttonText:I18n.tr('Choose…');onActivated:intelligenceFolder.open()}
-  SettingsRow{label:I18n.tr('Project connection');value:IntelligenceState.harness.configured?I18n.tr('Connected'):I18n.tr('Not connected');kind:'button';buttonText:I18n.tr('Set Up…');onActivated:intelligenceHarnessSetup.open()}
-  SettingsRow{visible:IntelligenceState.session.status==='authenticated' && !IntelligenceState.session.browserReady;label:I18n.tr('Connect browser session for projects');kind:'button';buttonText:I18n.tr('Connect…');onActivated:IntelligenceState.signIn()}
-  SettingsRow{label:I18n.tr('Available models');value:IntelligenceState.catalog.state==='loading'?I18n.tr('Loading…'):IntelligenceState.catalog.state==='needs-login'?I18n.tr('Connect your browser session'):IntelligenceState.catalog.models.length+' '+I18n.tr('models');kind:'button';buttonText:I18n.tr('Refresh');enabled:IntelligenceState.catalog.state!=='loading';onActivated:IntelligenceState.refreshModels()}
+  SettingsRow{label:I18n.tr('Enable project tools');description:I18n.tr('Create projects and run tasks on this computer.');kind:'switch';checked:IntelligenceState.features.agentEnabled;onToggled:value=>IntelligenceState.updateFeatures({agentEnabled:value})}
+  SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Project folder');value:IntelligenceState.features.workspace || I18n.tr('Not selected');kind:'button';buttonText:I18n.tr('Choose…');onActivated:intelligenceFolder.open()}
+  SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Project connection');value:IntelligenceState.harness.configured?I18n.tr('Connected'):I18n.tr('Not connected');kind:'button';buttonText:I18n.tr('Set Up…');onActivated:intelligenceHarnessSetup.open()}
+  SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Available models');value:IntelligenceState.catalog.state==='loading'?I18n.tr('Loading…'):IntelligenceState.catalog.state==='needs-login'?I18n.tr('Connect your browser session'):IntelligenceState.catalog.models.length+' '+I18n.tr('models');kind:'button';buttonText:I18n.tr('Refresh');enabled:IntelligenceState.catalog.state!=='loading';onActivated:IntelligenceState.refreshModels()}
   SettingsRow{visible:IntelligenceState.catalog.models.length>0;label:I18n.tr('Project model');kind:'choice';choices:[I18n.tr('Choose a model')].concat(IntelligenceState.catalog.models.map(model=>model.name));selection:Math.max(0,IntelligenceState.catalog.models.findIndex(model=>model.id===IntelligenceState.features.agentModel)+1);onPicked:index=>{if(index>0)IntelligenceState.selectModel(index-1)}}
   SettingsRow{visible:IntelligenceState.currentEfforts.length>1;label:I18n.tr('Reasoning effort');kind:'choice';choices:IntelligenceState.currentEfforts.map(value=>I18n.tr(({low:'Low',medium:'Medium',high:'High',xhigh:'Extra High',max:'Maximum',ultra:'Ultra'})[value] || value));selection:Math.max(0,IntelligenceState.currentEfforts.indexOf(IntelligenceState.features.agentEffort || IntelligenceState.currentModel?.defaultEffort));onPicked:index=>IntelligenceState.updateFeatures({agentEffort:IntelligenceState.currentEfforts[index]})}
   Text{visible:!!IntelligenceState.catalog.error;Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:I18n.tr(IntelligenceState.catalog.error || '');color:Theme.textSecondary;font.pixelSize:12}
@@ -31,16 +30,16 @@
   SettingsRow{label:I18n.tr('Allow mouse and keyboard control');kind:'switch';checked:IntelligenceState.features.control;onToggled:value=>IntelligenceState.updateFeatures({control:value})}
   SettingsRow{label:I18n.tr('Allow desktop access while closed');description:I18n.tr('Only while a task is running; no idle capture.');kind:'switch';checked:IntelligenceState.features.backgroundDesktop;onToggled:value=>IntelligenceState.updateFeatures({backgroundDesktop:value})}
   SettingsRow{label:I18n.tr('Listen to computer audio');description:I18n.tr('Include system output during a visible voice call or requested audio observation.');kind:'switch';checked:IntelligenceState.features.systemAudio;onToggled:value=>IntelligenceState.updateFeatures({systemAudio:value})}
-  SettingsRow{label:I18n.tr('Screen update rate');kind:'choice';choices:['0.5 fps','1 fps','2 fps','5 fps'];selection:Math.max(0,[0.5,1,2,5].indexOf(IntelligenceState.features.screenFps));onPicked:index=>IntelligenceState.updateFeatures({screenFps:[0.5,1,2,5][index]})}
-  SettingsRow{label:I18n.tr('Screen detail');kind:'choice';choices:['1280 px','1920 px','2560 px'];selection:Math.max(0,[1280,1920,2560].indexOf(IntelligenceState.features.screenWidth));onPicked:index=>IntelligenceState.updateFeatures({screenWidth:[1280,1920,2560][index]})}
-  SettingsRow{label:I18n.tr('Audio observation length');kind:'slider';number:IntelligenceState.features.audioSeconds;minimum:1;maximum:30;step:1;onCommitted:value=>IntelligenceState.updateFeatures({audioSeconds:Math.round(value)})}
+  SettingsRow{visible:IntelligenceState.features.screen;label:I18n.tr('Screen update rate');kind:'choice';choices:['0.5 fps','1 fps','2 fps','5 fps'];selection:Math.max(0,[0.5,1,2,5].indexOf(IntelligenceState.features.screenFps));onPicked:index=>IntelligenceState.updateFeatures({screenFps:[0.5,1,2,5][index]})}
+  SettingsRow{visible:IntelligenceState.features.screen;label:I18n.tr('Screen detail');kind:'choice';choices:['1280 px','1920 px','2560 px'];selection:Math.max(0,[1280,1920,2560].indexOf(IntelligenceState.features.screenWidth));onPicked:index=>IntelligenceState.updateFeatures({screenWidth:[1280,1920,2560][index]})}
+  SettingsRow{visible:IntelligenceState.features.systemAudio;label:I18n.tr('Audio observation length');kind:'slider';number:IntelligenceState.features.audioSeconds;minimum:1;maximum:30;step:1;onCommitted:value=>IntelligenceState.updateFeatures({audioSeconds:Math.round(value)})}
  }
  SettingsCard{title:I18n.tr('Screen glow')
   SettingsRow{label:I18n.tr('Show glow when opening');kind:'switch';checked:IntelligenceState.features.edgeGlow;onToggled:value=>IntelligenceState.updateFeatures({edgeGlow:value})}
   SettingsRow{label:I18n.tr('Duration');kind:'choice';choices:['0.8 s','1.6 s','2.4 s','4 s'];selection:Math.max(0,[800,1600,2400,4000].indexOf(IntelligenceState.features.edgeDuration));onPicked:index=>IntelligenceState.updateFeatures({edgeDuration:[800,1600,2400,4000][index]})}
   SettingsRow{label:I18n.tr('Intensity');kind:'slider';number:IntelligenceState.features.edgeIntensity;minimum:0.1;maximum:1;step:0.05;onCommitted:value=>IntelligenceState.updateFeatures({edgeIntensity:value})}
  }
- SettingsCard{title:I18n.tr('MCP servers')
+ SettingsCard{visible:IntelligenceState.features.agentEnabled;title:I18n.tr('MCP servers')
   Repeater{model:IntelligenceState.features.mcp || [];delegate:SettingsRow{required property var modelData;label:modelData.name;kind:'button';buttonText:I18n.tr('Edit…');onActivated:{intelligenceMcpSetup.item=modelData;intelligenceMcpSetup.open()}}}
   SettingsRow{label:I18n.tr('Add MCP server');kind:'button';buttonText:I18n.tr('Add…');onActivated:{intelligenceMcpSetup.item=null;intelligenceMcpSetup.open()}}
  }
@@ -61,33 +60,34 @@
  }
  Timer{id:intelligenceHistorySearch;property string query:'';interval:350;onTriggered:IntelligenceState.refreshHistory(query)}
  FolderDialog{id:intelligenceFolder;title:I18n.tr('Choose a project folder');onAccepted:IntelligenceState.updateFeatures({workspace:decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//,''))})}
- Dialog{id:intelligenceClearHistory;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete all local conversations?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:IntelligenceState.clearHistory()}
- Dialog{
+ IntelligenceSheet{id:intelligenceClearHistory;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete all local conversations?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:IntelligenceState.clearHistory()}
+ IntelligenceSheet{
   id:intelligenceHarnessSetup;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(560,parent.width-48);title:I18n.tr('Connect project tools');standardButtons:Dialog.Cancel|Dialog.Save
   onOpened:standardButton(Dialog.Save).enabled=Qt.binding(()=>/^[A-Za-z0-9_-]{3,128}$/.test(intelligenceTunnel.text.trim()) && intelligenceRuntimeKey.text.trim().length>=16)
   onRejected:intelligenceRuntimeKey.text=''
   onAccepted:{IntelligenceState.configureHarness(intelligenceTunnel.text.trim(),intelligenceRuntimeKey.text.trim());intelligenceRuntimeKey.text=''}
   contentItem:ColumnLayout{spacing:12
-   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('Create an OpenAI tunnel and a runtime key with Tunnels Read + Use. Then add a ChatGPT developer connector named Codex Quickintosh for this tunnel.');color:Theme.textSecondary}
+   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('You are already signed in with your ChatGPT account. Project tools need a separate connection to this computer; no second ChatGPT login is required.');color:Theme.textSecondary}
    RowLayout{TahoeButton{text:I18n.tr('Tunnels');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/tunnels')}TahoeButton{text:I18n.tr('Runtime keys');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/api-keys')}TahoeButton{text:I18n.tr('ChatGPT connector');onClicked:Qt.openUrlExternally('https://chatgpt.com/#settings/Plugins')}}
    Label{text:I18n.tr('Tunnel ID');color:Theme.textPrimary}TahoeField{id:intelligenceTunnel;Layout.fillWidth:true;placeholderText:I18n.tr('Tunnel ID')}
    Label{text:I18n.tr('Runtime key');color:Theme.textPrimary}TahoeField{id:intelligenceRuntimeKey;Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:I18n.tr('Stored encrypted on this computer')}
-   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('The harness stays separate from your existing Codex installation. No native Codex model fallback is used.');color:Theme.textSecondary}
+   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('1. Create a tunnel. 2. Create a runtime key with Tunnels Read + Use. 3. Add a ChatGPT connector named Codex Quickintosh for this tunnel.');color:Theme.textSecondary}
   }
  }
- Dialog{
-  id:intelligenceMcpSetup;property var item:null;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(520,parent.width-48);title:I18n.tr('MCP server');standardButtons:Dialog.Cancel|Dialog.Save
-  onOpened:{intelligenceMcpName.text=item?.name || '';intelligenceMcpTarget.text=item?.command || item?.url || '';intelligenceMcpArgs.text=(item?.args || []).join('\n');intelligenceMcpEnabled.checked=item?.enabled || false;standardButton(Dialog.Save).enabled=Qt.binding(()=>!!intelligenceMcpName.text.trim() && (intelligenceMcpTarget.text.startsWith('/') || intelligenceMcpTarget.text.startsWith('https://')))}
+ IntelligenceSheet{
+  id:intelligenceMcpSetup;property var item:null;property bool localServer:false;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(520,parent.width-48);title:I18n.tr('MCP server');standardButtons:Dialog.Cancel|Dialog.Save
+  onOpened:{localServer=!!item?.command;intelligenceMcpName.text=item?.name || '';intelligenceMcpTarget.text=item?.command || item?.url || '';intelligenceMcpArgs.text=(item?.args || []).join('\n');intelligenceMcpEnabled.checked=item?.enabled || false;standardButton(Dialog.Save).enabled=Qt.binding(()=>!!intelligenceMcpName.text.trim() && (localServer ? /^\/[^\n\r]+$/.test(intelligenceMcpTarget.text.trim()):/^https:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(intelligenceMcpTarget.text.trim())))}
   onAccepted:{const value={id:item?.id || 'mcp-'+Date.now(),name:intelligenceMcpName.text.trim(),enabled:intelligenceMcpEnabled.checked};if(intelligenceMcpTarget.text.startsWith('https://'))value.url=intelligenceMcpTarget.text.trim();else{value.command=intelligenceMcpTarget.text.trim();value.args=intelligenceMcpArgs.text.split('\n').filter(text=>text.length>0)}IntelligenceState.saveMcp(value)}
   contentItem:ColumnLayout{spacing:10
    Label{text:I18n.tr('Name');color:Theme.textPrimary}TahoeField{id:intelligenceMcpName;Layout.fillWidth:true}
-   Label{text:I18n.tr('Program path or HTTPS URL');color:Theme.textPrimary}TahoeField{id:intelligenceMcpTarget;Layout.fillWidth:true;placeholderText:'/path/to/server or https://…'}
-   Label{text:I18n.tr('Arguments — one per line');color:Theme.textPrimary}TextArea{id:intelligenceMcpArgs;Layout.fillWidth:true;Layout.preferredHeight:90;wrapMode:TextEdit.Wrap;font.family:'SF Pro Text';font.pixelSize:13}
-   CheckBox{id:intelligenceMcpEnabled;text:I18n.tr('Enabled')}
+   Label{text:I18n.tr('Connection type');color:Theme.textPrimary}TahoeCombo{Layout.fillWidth:true;model:[I18n.tr('Web server'),I18n.tr('Local program')];currentIndex:intelligenceMcpSetup.localServer?1:0;onActivated:index=>{intelligenceMcpSetup.localServer=index===1;intelligenceMcpTarget.text=''}}
+   Label{text:I18n.tr(intelligenceMcpSetup.localServer?'Program path':'Server URL');color:Theme.textPrimary}TahoeField{id:intelligenceMcpTarget;Layout.fillWidth:true;placeholderText:intelligenceMcpSetup.localServer?'/path/to/server':'https://example.com/mcp'}
+   Label{visible:intelligenceMcpSetup.localServer;text:I18n.tr('Arguments — one per line');color:Theme.textPrimary}TextArea{id:intelligenceMcpArgs;visible:intelligenceMcpSetup.localServer;padding:10;color:Theme.textPrimary;selectByMouse:true;background:Rectangle{radius:9;color:Theme.isLight?'#ffffff':'#202024';border.width:1;border.color:Theme.isLight?'#d0d0d3':'#55555b'}Layout.fillWidth:true;Layout.preferredHeight:90;wrapMode:TextEdit.Wrap;font.family:'SF Pro Text';font.pixelSize:13}
+   SettingsRow{id:intelligenceMcpEnabled;Layout.fillWidth:true;label:I18n.tr('Enabled');kind:'switch';onToggled:value=>checked=value}
    TahoeButton{visible:!!intelligenceMcpSetup.item;text:I18n.tr('Remove server');onClicked:{IntelligenceState.removeMcp(intelligenceMcpSetup.item.id);intelligenceMcpSetup.close()}}
   }
  }
- Dialog{
+ IntelligenceSheet{
   id:intelligenceHistoryDetails;property var chat:null;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(680,parent.width-48);height:Math.min(620,parent.height-48);title:chat?.title || I18n.tr('Conversation');standardButtons:Dialog.Close
   contentItem:ColumnLayout{spacing:10
    RowLayout{TahoeButton{text:I18n.tr('Continue');onClicked:{IntelligenceState.selectChat(intelligenceHistoryDetails.chat.id);intelligenceHistoryDetails.close()}}TahoeButton{text:I18n.tr('Export');onClicked:IntelligenceState.exportChat(intelligenceHistoryDetails.chat.id)}TahoeButton{text:I18n.tr(intelligenceHistoryDetails.chat?.archived?'Unarchive':'Archive');onClicked:{IntelligenceState.archiveChat(intelligenceHistoryDetails.chat.id,!intelligenceHistoryDetails.chat.archived);intelligenceHistoryDetails.close()}}TahoeButton{text:I18n.tr('Delete');onClicked:intelligenceDeleteChat.open()}}
@@ -99,4 +99,21 @@
    }}
   }
  }
- Dialog{id:intelligenceDeleteChat;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete this conversation?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:{IntelligenceState.deleteChat(intelligenceHistoryDetails.chat.id);intelligenceHistoryDetails.close()}}
+ IntelligenceSheet{id:intelligenceDeleteChat;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete this conversation?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:{IntelligenceState.deleteChat(intelligenceHistoryDetails.chat.id);intelligenceHistoryDetails.close()}}
+
+ component IntelligenceSheet:Dialog {
+  id:sheet
+  padding:22;focus:true;closePolicy:Popup.CloseOnEscape
+  font.family:'SF Pro Text';font.pixelSize:13
+  palette.text:Theme.textPrimary;palette.windowText:Theme.textPrimary
+  background:Rectangle{radius:18;color:Theme.isLight?'#f5f5f7':'#29292e';border.width:1;border.color:Theme.isLight?'#d0d0d3':'#55555b'}
+  header:Text{text:sheet.title;leftPadding:22;rightPadding:22;topPadding:22;bottomPadding:4;color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:20;font.weight:Font.DemiBold;wrapMode:Text.Wrap}
+  footer:DialogButtonBox{
+   padding:22;spacing:8;standardButtons:sheet.standardButtons
+   background:Item{}
+   delegate:TahoeButton{}
+   onAccepted:sheet.accept();onRejected:sheet.reject()
+  }
+  enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:150;easing.type:Easing.OutCubic}}
+  exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:100;easing.type:Easing.OutCubic}}
+ }

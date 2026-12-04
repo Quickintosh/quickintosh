@@ -83,7 +83,18 @@
     "Choose a model": "Escolha um modelo",
     "Reasoning effort": "Nível de raciocínio",
     "Extra High": "Muito alto",
-    "Unable to refresh ChatGPT Web models. Reconnect your account or try again.": "Não foi possível atualizar os modelos do ChatGPT Web. Reconecte sua conta ou tente novamente."
+    "Unable to refresh ChatGPT Web models. Reconnect your account or try again.": "Não foi possível atualizar os modelos do ChatGPT Web. Reconecte sua conta ou tente novamente.",
+    "Your ChatGPT account is shared by voice, typing and project tools.": "Sua conta do ChatGPT é compartilhada entre voz, digitação e ferramentas de projeto.",
+    "Create projects and run tasks on this computer.": "Crie projetos e execute tarefas neste computador.",
+    "You are already signed in with your ChatGPT account. Project tools need a separate connection to this computer; no second ChatGPT login is required.": "Você já entrou na sua conta do ChatGPT. As ferramentas de projeto precisam de uma conexão com este computador; não é necessário entrar novamente.",
+    "1. Create a tunnel. 2. Create a runtime key with Tunnels Read + Use. 3. Add a ChatGPT connector named Codex Quickintosh for this tunnel.": "1. Crie um túnel. 2. Crie uma chave com Tunnels Read + Use. 3. Adicione no ChatGPT um conector chamado Codex Quickintosh para esse túnel.",
+    "Unable to refresh models. Your account remains connected. Try again shortly.": "Não foi possível atualizar os modelos. Sua conta continua conectada. Tente novamente em instantes.",
+    "ChatGPT blocked the model request (HTTP 403). Your account remains connected. Try again later.": "O ChatGPT bloqueou a consulta de modelos (HTTP 403). Sua conta continua conectada. Tente novamente mais tarde.",
+    "Connection type": "Tipo de conexão",
+    "Web server": "Servidor web",
+    "Local program": "Programa local",
+    "Program path": "Caminho do programa",
+    "Server URL": "URL do servidor"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -169,6 +180,17 @@
     "Choose a model": "Elige un modelo",
     "Reasoning effort": "Nivel de razonamiento",
     "Extra High": "Muy alto",
-    "Unable to refresh ChatGPT Web models. Reconnect your account or try again.": "No se pudieron actualizar los modelos de ChatGPT Web. Reconecta tu cuenta o inténtalo de nuevo."
+    "Unable to refresh ChatGPT Web models. Reconnect your account or try again.": "No se pudieron actualizar los modelos de ChatGPT Web. Reconecta tu cuenta o inténtalo de nuevo.",
+    "Your ChatGPT account is shared by voice, typing and project tools.": "Tu cuenta de ChatGPT se comparte entre voz, texto y herramientas de proyecto.",
+    "Create projects and run tasks on this computer.": "Crea proyectos y ejecuta tareas en este equipo.",
+    "You are already signed in with your ChatGPT account. Project tools need a separate connection to this computer; no second ChatGPT login is required.": "Ya has iniciado sesión en ChatGPT. Las herramientas de proyecto necesitan una conexión con este equipo; no hace falta iniciar sesión de nuevo.",
+    "1. Create a tunnel. 2. Create a runtime key with Tunnels Read + Use. 3. Add a ChatGPT connector named Codex Quickintosh for this tunnel.": "1. Crea un túnel. 2. Crea una clave con Tunnels Read + Use. 3. Añade en ChatGPT un conector llamado Codex Quickintosh para ese túnel.",
+    "Unable to refresh models. Your account remains connected. Try again shortly.": "No se pudieron actualizar los modelos. Tu cuenta sigue conectada. Inténtalo de nuevo en unos instantes.",
+    "ChatGPT blocked the model request (HTTP 403). Your account remains connected. Try again later.": "ChatGPT bloqueó la consulta de modelos (HTTP 403). Tu cuenta sigue conectada. Inténtalo más tarde.",
+    "Connection type": "Tipo de conexión",
+    "Web server": "Servidor web",
+    "Local program": "Programa local",
+    "Program path": "Ruta del programa",
+    "Server URL": "URL del servidor"
   }
 }
