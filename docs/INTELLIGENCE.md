@@ -105,3 +105,25 @@ Warm shortcut commands use the shell's Unix socket, not another Qt process.
 Control Center, notification/status menus and desktop context menus share
 exclusive ownership with the assistant. See
 [measurements and functional checks](validation/inteligence-efficiency-20261204.md).
+
+### Voice transport and voice selection (4 December 2026)
+
+The native popup uses the SDK's Codex app-server realtime transport. It shares
+Codex entitlement/usage limits; it is not ChatGPT website Voice. The SDK's web
+transport requires a different web-session credential, which this application
+does not collect or import. A ChatGPT OAuth login does not supply that credential.
+Official API voice integration requires separately configured API access/billing.
+
+Account Settings now exposes the existing transport's nine allowed voices.
+Preferences persist server-side, preserve model selection, and apply on the next
+voice connection. English, Portuguese and Spanish descriptions identify the actual
+transport and quota. Conversation instructions now provide a fresh local clock
+and timezone for both text and voice, prohibit empty promises of future actions,
+and explicitly identify unavailable browsing/system tools. This improves context;
+it does not establish parity with ChatGPT website tools or answer quality.
+
+Validation: 13 isolated Node test cases passed, including preference persistence,
+invalid voice rejection, clock context, transport/authentication and cancellation.
+Python syntax checks passed. Native GUI review uses private headless compositor,
+a local WebRTC peer and synthetic microphone; it does not validate a live account's
+spoken answer quality. See tools/reviews/intelligence for reproduction.

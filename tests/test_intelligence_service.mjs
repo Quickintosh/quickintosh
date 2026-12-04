@@ -71,7 +71,17 @@ test('voice signaling uses the isolated account and closes its app-server sessio
  const call=(path,method='GET',body)=>fetch('http://127.0.0.1:'+service.descriptor.port+'/api/'+path,{method,headers:{authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
  try{
   await call('login','POST',{});await call('status');await call('models');
+  await call('preferences','POST',{model:'voice-entitled-model',voice:'cove'});
+  assert.deepEqual(await (await call('preferences')).json(),{model:'voice-entitled-model',voice:'cove'});
+  await call('preferences','POST',{voice:'invalid'});assert.equal((await (await call('preferences')).json()).voice,'cove');
   const response=await call('realtime/app-server','POST',{sdp:'v=0\r\n',session:{model:'voice-entitled-model',voice:'vale'}});assert.equal(response.status,201);const data=await response.json();assert.ok(data.sessionId);assert.equal(owner.tokens.accountId,'voice-test-account');assert.deepEqual(owner.tools,[]);
   const end=await call('realtime/app-server/'+data.sessionId,'DELETE');assert.ok(end.ok);assert.equal(closed,true);
  }finally{await service.close();await rm(root,{recursive:true,force:true})}
+});
+
+test('conversation clock supplies actual local date and forbids empty promises',async()=>{
+ const {conversationInstructions}=await import('../modules/quickintosh/intelligence/server.mjs');
+ const prompt=conversationInstructions(new Date('2026-12-04T12:00:00Z'));
+ assert.match(prompt,/4 December 2026/);assert.match(prompt,/timezone:/);
+ assert.match(prompt,/No browsing/);assert.match(prompt,/Never promise/);
 });

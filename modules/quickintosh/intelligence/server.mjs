@@ -11,6 +11,14 @@ registerHooks({resolve(specifier,context,next){return specifier==='@opencoredev/
 const {createChatGPTHandler}=await import('./vendor/server/src/index.ts');
 const {ChatGPTRealtimeAppServerSession}=await import('./vendor/server/src/realtime-app-server.ts');
 const {sessionRecovery}=await import('./session-refresh.mjs');
+export function conversationInstructions(now=new Date()) {
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ return 'You are Inteligence. Respond concisely and naturally in the user’s language. '+
+  'Current local date and time: '+new Intl.DateTimeFormat('en-GB',{dateStyle:'full',timeStyle:'long',timeZone:zone}).format(now)+'; timezone: '+zone+'. '+
+  'Answer ordinary questions directly, including questions about today, using this clock context. '+
+  'No browsing, private data access or system-action tools are available. Never promise to check, search, act later, or claim an action happened. '+
+  'If a question needs unavailable live information, state that limitation immediately. Do not delegate ordinary conversation.';
+}
 export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion}={}) {
  await mkdir(state,{recursive:true,mode:0o700});await mkdir(runtime,{recursive:true,mode:0o700});
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
@@ -26,7 +34,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
  const recover=sessionRecovery({store,secret,getCookie:()=>cookie,fetch:transport,clientVersion:version});
  const auth=createChatGPTHandler({secret,sessionStore:store,fetch:transport,clientVersion:version,sessionTtlMs:30*86400000,
   responsesProxy:{allowedModels:model=>allowed.has(model),maxRequestBytes:65536},
-  realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:'You are Inteligence. Respond naturally in the user’s language. The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext)})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
+  realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:conversationInstructions()+' The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext),executionInstructions:conversationInstructions()+' Complete delegated questions now, then call speak_to_user exactly once with the actual answer. If something cannot be done, explain that immediately instead of promising future work.'})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
  });
  async function proxy(path,method='GET',body,signal){
   const headers={'cookie':cookie,'content-type':'application/json'};
@@ -92,6 +100,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    if(path.startsWith('/responses') || path.startsWith('/realtime/app-server') && req.method==='POST' && path==='/realtime/app-server'){
     if(!allowed.size)await models()
    }
+   if(path==='/responses' && req.method==='POST' && parts.length){const body=JSON.parse(Buffer.concat(parts).toString('utf8'));body.instructions=conversationInstructions();parts.splice(0,parts.length,Buffer.from(JSON.stringify(body)))}
    const response=path==='/models' && req.method==='GET' ? await models():await proxy(path,req.method,parts.length ? Buffer.concat(parts):undefined,controller.signal);
    if(!response.ok){let data;try{data=await response.json()}catch{};const failure=publicFailure(response.status,data);res.writeHead(response.status,{...headers,'content-type':'application/json'});res.end(JSON.stringify(failure));return}
    if(path==='/models' && response.ok){const data=await response.json();allowed=new Set(data.models || []);res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(data));return}
