@@ -18,7 +18,7 @@ def check():
    if not v.get('ready'):return
    cycles+=1
    if stage==0:
-    w.runJavaScript("document.getElementById('messages').innerHTML='<p class=message>'+('A complete response with enough content to scroll. '.repeat(100))+'</p>';document.getElementById('result').hidden=false")
+    w.runJavaScript("document.getElementById('messages').innerHTML='<p class=message>'+('A complete response with enough content to scroll. '.repeat(100))+'</p>';document.getElementById('text-section').hidden=false;document.getElementById('result').hidden=false")
     stage=1;cycles=0
    elif stage==1:
     heights.append(w.height())

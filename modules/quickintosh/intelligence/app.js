@@ -1,3 +1,5 @@
+import {relayEchoes} from '/relay-echo.mjs';
+import {connectWithRecovery} from '/connection-retry.mjs';
 import {microphoneInput} from '/microphone-input.mjs';
 import {popupHeightMotion} from '/popup-motion.mjs';
 import {utteranceIdentity} from '/utterance-id.mjs';
@@ -19,14 +21,15 @@ const strings={
 };
 const t=strings[lang] || strings.en;
 let startup,native,live,voiceAbort,textAbort,mode=new URLSearchParams(location.search).get('mode')==='voice' ? 'voice':'text',history=[],voiceTurn,preferences={},features={replySpeech:true,microphone:true,history:true},activeChat=null,conversation={},liveTask=null,model='',busy=false,poll,closing=false,lastText='',voiceState='idle',transition=0,resizePending=false,lastHeight=0,voiceTimer;
-const popupMotion=popupHeightMotion({apply:height=>{if(native && height!==lastHeight){lastHeight=height;native.resize(height)}},reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
-const resize=()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;const height=$('surface').offsetHeight+12;if(native)popupMotion.set(height)})};
-new ResizeObserver(resize).observe($('surface'));
+const popupMotion=popupHeightMotion({apply:height=>{if(native && height!==lastHeight){lastHeight=height;if(!$('result').hidden)$('result').style.height=Math.max(0,height-59)+'px';native.resize(height)}},reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches});
+const resize=()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;const pane=$('result-scroll');const height=$('result').hidden?52:59+Math.min(452,pane.scrollHeight+32);if(native)popupMotion.set(height)})};
+new ResizeObserver(resize).observe($('result-scroll'));
+new MutationObserver(resize).observe($('result-scroll'),{subtree:true,childList:true,characterData:true});
 let scrollIdle;const scrollPane=$('result-scroll');scrollPane.addEventListener('scroll',()=>{scrollPane.classList.add('scrolling');clearTimeout(scrollIdle);scrollIdle=setTimeout(()=>scrollPane.classList.remove('scrolling'),700)},{passive:true});
 const bridgeReady=new Promise(resolve=>new QWebChannel(qt.webChannelTransport,channel=>{native=channel.objects.native;resize();resolve()}));
 function resultVisibility(){$('result').hidden=$('account').hidden && $('error').hidden && $('text-section').hidden && $('speech-section').hidden && $('task')?.hidden!==false;resize()}
 function errorCode(error){return error?.code || (['NotAllowedError','NotFoundError','NotReadableError'].includes(error?.name)?'microphone_unavailable':'service_unavailable')}
-function showError(error){const code=errorCode(error);if(code==='authentication_required' || code==='web_authentication_required'){model='';$('account').hidden=false;$('signinDescription').textContent=t.auth;$('signin').disabled=false;$('error').hidden=true;setState('idle');resultVisibility();return}$('errorTitle').textContent=code==='usage_limit_reached' ? t.limitTitle:t.errorTitle;$('errorMessage').textContent=({usage_limit_reached:t.limit,rate_limit:t.rate,authentication_required:t.auth,model_unavailable:t.model,no_models:t.noModels,voice_timeout:t.timeout,microphone_unavailable:t.microphone})[code] || t.error;$('retry').hidden=code==='usage_limit_reached';$('typeInstead').hidden=mode==='text';$('error').hidden=false;setState('idle');resultVisibility()}
+function showError(error){if(closing || error?.name==='AbortError')return;const code=errorCode(error);if(code==='authentication_required' || code==='web_authentication_required'){model='';$('account').hidden=false;$('signinDescription').textContent=t.auth;$('signin').disabled=false;$('error').hidden=true;setState('idle');resultVisibility();return}$('errorTitle').textContent=code==='usage_limit_reached' ? t.limitTitle:t.errorTitle;$('errorMessage').textContent=({usage_limit_reached:t.limit,rate_limit:t.rate,authentication_required:t.auth,model_unavailable:t.model,no_models:t.noModels,voice_timeout:t.timeout,microphone_unavailable:t.microphone})[code] || t.error;$('retry').hidden=code==='usage_limit_reached';$('typeInstead').hidden=mode==='text';$('error').hidden=false;setState('idle');resultVisibility()}
 function clearError(){$('error').hidden=true;resultVisibility()}
 async function api(path,body){const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let value;try{value=await response.json()}catch{value={}};if(!response.ok){const error=Error(value.message || t.error);error.code=value.error;throw error}return value}
 function setState(state){if(['listening','speaking','connected','listening_intently'].includes(state)){clearTimeout(voiceTimer);voiceTimer=undefined}document.body.dataset.state=state;if(!$('input').value)$('input').placeholder=state==='connecting'?t.connecting:state==='approval'?t.approval:state==='thinking'?t.thinking:t.type;$('state').textContent=state==='thinking' ? t.thinking:state==='connecting' ? t.connecting:t.talk}
@@ -43,7 +46,7 @@ async function ensureLive(textOnly=false){
  if(live)return live;if(liveTask)return liveTask;
  const turn=transition,abort=new AbortController();voiceAbort=abort;setState('connecting');
  voiceTimer=setTimeout(()=>abort.abort(),20000);
- const task=openWebConnection(abort,turn,textOnly).then(connection=>{
+ const task=connectWithRecovery(()=>openWebConnection(abort,turn,textOnly),{signal:abort.signal,retryable:error=>!['microphone_unavailable','web_authentication_required','authentication_required','usage_limit_reached','rate_limit'].includes(errorCode(error))}).then(connection=>{
   if(abort.signal.aborted || closing || turn!==transition){connection.close();throw new DOMException('Aborted','AbortError')}
   live=connection;clearTimeout(voiceTimer);voiceTimer=undefined;return connection;
  }).catch(error=>{if(liveTask===task)liveTask=null;throw error});
@@ -73,13 +76,15 @@ async function openWebConnection(abort,turn,textOnly,onFailure=()=>{}){
 }
 let taskConversation=false,taskReplySuppressed=false,lastSpokenTaskText='',taskSpeech= speechQueue({send:sendSpeech,onTimeout:()=>{agentSpeaking=false;live?.stopSpeaking()}});
 let answerTimer,voiceIntentTimer,voiceIntentId='',voiceIntentSerial=0,saveTimer,agentSpeechTimer,agentSpeaking=false,agentVoiceText='',agentVoiceId='',speechRelay='',lastSubmitted=null;
+const relayedInputs=relayEchoes();
+function relayInput(text){relayedInputs.add(text);live.relayMessage(text,{quickintosh_origin:'quickintosh'})}
 let voiceInputIdentity;
 const savedTurns=new Map();let historyPending=Promise.resolve();
 function persistTurn(role,text,id){if(!features.history || !activeChat?.id || !text)return;const key=activeChat.id+':'+role+':'+id;savedTurns.set(key,{id:activeChat.id,role,text:cleanAnswer(text),turnId:id});clearTimeout(saveTimer);saveTimer=setTimeout(flushHistory,500)}
 function flushHistory(){clearTimeout(saveTimer);const batch=[...savedTurns.values()];savedTurns.clear();const chat=activeChat?.id,conversationId=conversation.conversationId;
  historyPending=historyPending.catch(()=>{}).then(async()=>{for(const item of batch)await api('history/append',item);if(chat && features.history && conversationId)await api('history/update',{id:chat,conversation_id:conversationId,parent_message_id:conversation.parentMessageId || ''})});return historyPending.catch(()=>{})}
 function speak(text,approval=false){return taskSpeech.enqueue(text,approval)}
-async function sendSpeech(text,approval=false){await startup;if(closing || !model || (approval?features.speakApprovals===false:features.replySpeech===false))return false;try{agentSpeaking=true;speechRelay=typeof text==='object'?text.message:'Read this message aloud in the user’s language, without adding anything or taking actions: '+text;await ensureLive(mode!=='voice');live.setInputMuted(false);live.setOutputMuted(false);live.relayMessage(speechRelay)}catch(error){showError(error)}}
+async function sendSpeech(text,approval=false){await startup;if(closing || !model || (approval?features.speakApprovals===false:features.replySpeech===false))return false;try{agentSpeaking=true;speechRelay=typeof text==='object'?text.message:'Read this message aloud in the user’s language, without adding anything or taking actions: '+text;await ensureLive(mode!=='voice');live.setInputMuted(false);live.setOutputMuted(false);relayInput(speechRelay)}catch(error){showError(error)}}
 async function handleIntent(text){const intent=userIntent(text);if(!intent)return false;
  if(intent.kind==='approval'){if(!tasks.approval)return false;await tasks.decide(intent.allow);return true}
  if(intent.kind==='stop'){if(!tasks.active)return false;await tasks.stop();busy=false;await speak(lang==='pt'?'Tarefa interrompida.':lang==='es'?'Tarea detenida.':'Task stopped.');return true}
@@ -108,6 +113,7 @@ async function runObservation(text,request,turnId){
 
 function receiveTranscript(role,text,messageId,directSpeech=false,spoken=false){
  if(!text)return;
+ if(role==='user' && relayedInputs.has(text))return;
  if(role==='user' && directSpeech)voiceInputIdentity=utteranceIdentity({id:messageId,text},voiceInputIdentity,()=>crypto.randomUUID());
  const ident=(role==='user' && directSpeech?voiceInputIdentity.id:null) || (role==='user' && lastSubmitted?.text===text?lastSubmitted.id:null) || messageId || (voiceTurn?.role===role?voiceTurn.id:null) || conversation.parentMessageId || crypto.randomUUID();
  if(role==='user'){
@@ -132,7 +138,7 @@ async function submit(text){if(!text || closing)return;await startup;if(closing)
  try{
   await ensureLive(mode!=='voice' || features.microphone===false);if(closing || turn!==transition)return;
   live.setOutputMuted(features.replySpeech===false);voiceTurn={role:'user',id:lastSubmitted.id};history.push({role:'user',content:text});history=history.slice(-12);
-  live.relayMessage(text);clearTyped(text);setState('thinking');busy=true;
+  relayInput(text);clearTyped(text);setState('thinking');busy=true;
   clearTimeout(answerTimer);answerTimer=setTimeout(()=>{busy=false;stopVoice();showError({code:'voice_timeout'})},45000);
  }catch(error){busy=false;await stopVoice();showError(error)}
 }
@@ -154,8 +160,8 @@ $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshRefresh=async()=>{await flushHistory();const [options,prefs]=await Promise.all([api('features'),api('preferences')]);const microphoneChanged=options.microphone!==features.microphone;features=options;preferences=prefs;displayResponses();if(microphoneChanged)await setMode(features.microphone?'voice':'text')};
 window.quickintoshMode=setMode;
 window.quickintoshToggle=()=>window.quickintoshClose();
-window.quickintoshClose=async()=>{if(closing)return;closing=true;popupMotion.cancel();taskSpeech.cancel();clearTimeout(agentSpeechTimer);clearTimeout(voiceIntentTimer);tasks.close();await flushHistory();const turn=++transition;native?.hide();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){history=[];conversation={};lastText='';clearAnswer();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
-window.quickintoshReopen=async next=>{closing=false;transition++;history=[];conversation={};lastText='';clearAnswer();$('caption').textContent='';$('clear').hidden=true;startup=ready().catch(showError);await startup;await tasks.resume()};
+window.quickintoshClose=async()=>{if(closing)return;closing=true;popupMotion.cancel();taskSpeech.cancel();clearTimeout(agentSpeechTimer);clearTimeout(voiceIntentTimer);tasks.close();const turn=++transition;native?.hide();await flushHistory();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){history=[];conversation={};lastText='';clearAnswer();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
+window.quickintoshReopen=async next=>{closing=false;transition++;history=[];conversation={};lastText='';clearAnswer();$('caption').textContent='';$('clear').hidden=true;const opening=transition;startup=ready().catch(error=>{if(opening===transition && !closing)showError(error)});await startup;if(opening===transition && !closing)await tasks.resume()};
 
 $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin').disabled=true;clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('signin').disabled=false}}catch(error){showError(error)}},2500);setTimeout(()=>{clearInterval(poll);$('signin').disabled=false},300000)};
 showMode();$('input').focus();setState('connecting');startup=ready().catch(showError);

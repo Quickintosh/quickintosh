@@ -15,12 +15,12 @@ body[data-mode="voice"] #composer{background:rgba(17,20,27,.18)}body[data-mode="
 body[data-mode="voice"] #switch{background:#ffffffdb;color:#647b93}
 body[data-mode="voice"] #input{display:none}#voiceLabel{min-width:0;flex:1;text-align:left;background:transparent;color:#fff;padding:0;height:34px;line-height:34px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #caption:not(:empty)+#state{display:none}
-#result{margin-top:7px;border-radius:24px;background:rgba(25,28,36,.23);border:1px solid #ffffff14;padding:15px 10px 15px 16px;overflow:hidden;color:#f5f6f8;animation:result-in 160ms cubic-bezier(.2,.8,.2,1)}
+#result{margin-top:7px;border-radius:24px;background:rgba(25,28,36,.23);border:1px solid #ffffff14;padding:15px 10px 15px 16px;overflow:hidden;color:#f5f6f8;animation:result-in 160ms ease-out}
 #messages:empty{display:none}.message{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}.message.user{display:none}.message.assistant{margin:0}
 #messages .message.assistant:not(:last-child){display:none}
 h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:13px;line-height:1.5;margin:0 0 10px}#error{color:#f5f6f8}#error p{margin:0 0 12px}
 #result button{background:#ffffff20;border-radius:8px;padding:6px 9px;font-size:12px;margin-right:6px;transition:background 120ms}#result button:hover{background:#ffffff35}output{display:block;text-align:center;font-size:21px;font-weight:600;letter-spacing:.12em;padding:12px 0}output:empty{display:none}#audio{display:none}[hidden]{display:none!important}
-@keyframes reveal{from{opacity:0;transform:scale(.98) translateY(-3px)}to{opacity:1;transform:none}}@keyframes result-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}@keyframes voice-light{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes reveal{from{opacity:0;transform:scale(.98) translateY(-3px)}to{opacity:1;transform:none}}@keyframes result-in{from{opacity:0}to{opacity:1}}@keyframes voice-light{from{background-position:0% 50%}to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .message strong{font-weight:600}.message code{font-family:monospace;font-size:.93em}.message a{color:#a9cfff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.message a:hover{color:#d9eaff}
