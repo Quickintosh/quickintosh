@@ -192,18 +192,16 @@ history controls remain optional; ordinary use does not require session cleanup.
 
 ### Verified model discovery
 
-Settings no longer embeds a hard-coded list of project models. The packaged
-`quickintosh-web-catalog` helper imports the pinned upstream
-`detectChatGptAccountCapabilities`, `availableChatGptWebModelRoutes`,
-`chatGptWebRouteEfforts` and `resolveChatGptWebContextLimits` functions. It inspects
-the signed-in account in a temporary **headless** browser, closes it afterward,
-and returns only the available web routes, display names, supported effort levels
-and context limits. It never sends a conversation to discover models and never
-reads an external Codex/browser credential store.
+Settings discovers account models through the authenticated ChatGPT website
+catalog using the assistant's own encrypted login. Offered categories and plan
+eligibility filter the pinned upstream `availableChatGptWebModelRoutes`;
+`chatGptWebRouteEfforts` and `resolveChatGptWebContextLimits` provide compatible
+efforts and context limits. Discovery uses a short-lived HTTP helper, with no
+browser, conversation or native Codex credential. Saving a login starts discovery.
 
 The catalog is single-flight and cached for the signed-in account. Refresh is
 explicitly available in Settings; an expired cache is checked once when needed.
-A failed check shows an error rather than replacing the list with guessed models,
+A failed check keeps diagnostic state rather than replacing the list with guessed models,
 Luna or native quota models. Sign-out clears the cache. The selected web model and
 reasoning effort apply to project execution; the ordinary website real-time voice
 transport continues to use ChatGPT's supported voice service. Commands such as
@@ -215,3 +213,20 @@ the runtime, SHA-256
 `e6b659810292c78f4b542cbae02814138042739686352049160c374e1c257364`.
 The native harness disables the code-mode gateway for routed web models, exposing
 the regular tool surface expected by upstream. No native model fallback is enabled.
+
+### Connecting the MCP tunnel on Linux
+
+1. Create a tunnel and a runtime key with Tunnels Read + Use in OpenAI's platform.
+2. Save their ID/key under Project connection. The bundled portable tunnel-client
+   starts immediately; wait for **MCP tunnel: Ready**. This setup connection runs
+   for up to 15 minutes, without a model browser, executor or desktop grant.
+3. Choose **Connect ChatGPT…**. In ChatGPT's connector settings, create
+   **Codex Quickintosh**, select that tunnel and choose **Authentication: None**.
+   A ChatGPT rate-limit response requires waiting; Quickintosh does not retry
+   plugin creation or bypass the remote limit.
+4. Project tasks reconnect the tunnel when needed and close it at completion.
+
+Linux uses upstream's portable `connectTunnel` / readiness / `stopTunnel`
+functions and an isolated tunnel inventory. It does not call upstream's
+`tunnel start`, which currently requires macOS launchd. Credentials stay encrypted
+at rest; the temporary runtime key file is private and removed during cleanup.

@@ -29,6 +29,7 @@ if (root/'ui').is_symlink():
         if not entry.is_symlink():entry.chmod(0o755 if entry.is_dir() else 0o644)
 text=page.read_text();last=text.rfind('}');page.write_text(text[:last]+'''property var reviewSetup:intelligenceHarnessSetup
 property var reviewMcp:intelligenceMcpSetup
+property var reviewGuide:intelligenceTunnelGuide
 property var reviewHistory:intelligenceHistoryDetails
 property var reviewClear:intelligenceClearHistory
 '''+text[last:])
@@ -59,7 +60,9 @@ FloatingWindow {
    page.reviewSetup.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'project-connection.png'))+'''));page.reviewSetup.reject();page.reviewMcp.item=null;page.reviewMcp.open();window.stage=3;
   }else if(window.stage===3){
    if(!page.reviewMcp.visible || page.reviewMcp.standardButton(Dialog.Save).enabled)throw Error('Empty MCP form must not save');
-   page.reviewMcp.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'mcp-sheet.png'))+'''));page.reviewMcp.reject();page.reviewClear.open();window.stage=4;
+   page.reviewMcp.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'mcp-sheet.png'))+'''));page.reviewMcp.reject();IntelligenceState.harness=Object.assign({},IntelligenceState.harness,{tunnel:'ready'});page.reviewGuide.open();window.stage=30;
+  }else if(window.stage===30){
+   if(!page.reviewGuide.visible)throw Error('Tunnel setup guide must open');page.reviewGuide.contentItem.parent.grabToImage(result=>result.saveToFile('''+json.dumps(str(r/'tunnel-guide.png'))+'''));page.reviewGuide.reject();page.reviewClear.open();window.stage=4;
   }else if(window.stage===4){
    if(!page.reviewClear.visible || Math.abs(page.reviewClear.x-(window.width-page.reviewClear.width)/2)>2)throw Error('Delete confirmation must be centered');
    page.reviewClear.reject();IntelligenceState.selectAccess('auto');window.stage=5;

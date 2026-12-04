@@ -392,6 +392,7 @@ let
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
       export QUICKINTOSH_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export QUICKINTOSH_WEB_TUNNEL=${intelligenceWebRuntime}/bin/quickintosh-web-tunnel
       export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
       export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
       export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium
@@ -529,6 +530,7 @@ let
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
       export QUICKINTOSH_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
+      export QUICKINTOSH_WEB_TUNNEL=${intelligenceWebRuntime}/bin/quickintosh-web-tunnel
       export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
       export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
       export QUICKINTOSH_AGENT_CHROMIUM=${pkgs.chromium}/bin/chromium

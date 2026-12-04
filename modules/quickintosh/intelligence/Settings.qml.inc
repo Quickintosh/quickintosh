@@ -13,7 +13,8 @@
  SettingsCard{title:I18n.tr('Project tools')
   SettingsRow{label:I18n.tr('Enable project tools');description:I18n.tr('Create projects and run tasks on this computer.');kind:'switch';checked:IntelligenceState.features.agentEnabled;onToggled:value=>IntelligenceState.updateFeatures({agentEnabled:value})}
   SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Project folder');value:IntelligenceState.features.workspace || I18n.tr('Not selected');kind:'button';buttonText:I18n.tr('Choose…');onActivated:intelligenceFolder.open()}
-  SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Project connection');value:IntelligenceState.harness.configured?I18n.tr('Connected'):I18n.tr('Not connected');kind:'button';buttonText:I18n.tr('Set Up…');onActivated:intelligenceHarnessSetup.open()}
+  SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Project connection');value:IntelligenceState.harness.configured?I18n.tr('Connection saved'):I18n.tr('Not connected');kind:'button';buttonText:I18n.tr('Set Up…');onActivated:intelligenceHarnessSetup.open()}
+  SettingsRow{visible:IntelligenceState.features.agentEnabled && IntelligenceState.harness.configured;label:I18n.tr('MCP tunnel');value:I18n.tr(({connecting:'Connecting…',ready:'Ready',error:'Not connected'})[IntelligenceState.harness.tunnel] || 'Not connected');kind:'button';buttonText:I18n.tr(IntelligenceState.harness.tunnel==='ready'?'Connect ChatGPT…':'Connect');enabled:IntelligenceState.harness.tunnel!=='connecting';onActivated:{intelligenceTunnelGuide.open();IntelligenceState.run('harness-connect',{})}}
   SettingsRow{visible:IntelligenceState.features.agentEnabled;label:I18n.tr('Available models');value:IntelligenceState.catalog.state==='loading'?I18n.tr('Loading…'):IntelligenceState.catalog.state==='needs-login'?I18n.tr('Connect your browser session'):IntelligenceState.catalog.models.length+' '+I18n.tr('models');kind:'button';buttonText:I18n.tr('Refresh');enabled:IntelligenceState.catalog.state!=='loading';onActivated:IntelligenceState.refreshModels()}
   SettingsRow{visible:IntelligenceState.catalog.models.length>0;label:I18n.tr('Project model');kind:'choice';choices:[I18n.tr('Choose a model')].concat(IntelligenceState.catalog.models.map(model=>model.name));selection:Math.max(0,IntelligenceState.catalog.models.findIndex(model=>model.id===IntelligenceState.features.agentModel)+1);onPicked:index=>{if(index>0)IntelligenceState.selectModel(index-1)}}
   SettingsRow{visible:IntelligenceState.currentEfforts.length>1;label:I18n.tr('Reasoning effort');kind:'choice';choices:IntelligenceState.currentEfforts.map(value=>I18n.tr(({low:'Low',medium:'Medium',high:'High',xhigh:'Extra High',max:'Maximum',ultra:'Ultra'})[value] || value));selection:Math.max(0,IntelligenceState.currentEfforts.indexOf(IntelligenceState.features.agentEffort || IntelligenceState.currentModel?.defaultEffort));onPicked:index=>IntelligenceState.updateFeatures({agentEffort:IntelligenceState.currentEfforts[index]})}
@@ -42,7 +43,7 @@
  }
  SettingsCard{title:I18n.tr('ChatGPT apps and plugins')
   Text{Layout.fillWidth:true;Layout.topMargin:8;Layout.bottomMargin:8;text:I18n.tr('Connect apps in the same ChatGPT account. Availability follows your plan and workspace policy.');wrapMode:Text.WordWrap;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
-  SettingsRow{label:I18n.tr('Manage connected apps and plugins');kind:'button';buttonText:I18n.tr('Open…');onActivated:Qt.openUrlExternally('https://chatgpt.com/#settings/Plugins')}
+  SettingsRow{label:I18n.tr('Manage connected apps and plugins');kind:'button';buttonText:I18n.tr('Open…');onActivated:Qt.openUrlExternally('https://chatgpt.com/#settings/Connectors')}
  }
  SettingsCard{title:I18n.tr('Conversation history')
   SettingsRow{label:I18n.tr('Save local conversation history');kind:'switch';checked:IntelligenceState.features.history;onToggled:value=>IntelligenceState.updateFeatures({history:value})}
@@ -60,15 +61,15 @@
  IntelligenceSheet{id:intelligenceClearHistory;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete all local conversations?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:IntelligenceState.clearHistory()}
  IntelligenceSheet{
   id:intelligenceHarnessSetup;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(560,parent.width-48);title:I18n.tr('Connect project tools');standardButtons:Dialog.Cancel|Dialog.Save
-  onOpened:standardButton(Dialog.Save).enabled=Qt.binding(()=>/^[A-Za-z0-9_-]{3,128}$/.test(intelligenceTunnel.text.trim()) && intelligenceRuntimeKey.text.trim().length>=16)
+  onOpened:standardButton(Dialog.Save).enabled=Qt.binding(()=>/^tunnel_[a-f0-9]{32}$/.test(intelligenceTunnel.text.trim()) && intelligenceRuntimeKey.text.trim().length>=16)
   onRejected:intelligenceRuntimeKey.text=''
-  onAccepted:{IntelligenceState.configureHarness(intelligenceTunnel.text.trim(),intelligenceRuntimeKey.text.trim());intelligenceRuntimeKey.text=''}
+  onAccepted:{IntelligenceState.configureHarness(intelligenceTunnel.text.trim(),intelligenceRuntimeKey.text.trim());intelligenceRuntimeKey.text='';Qt.callLater(()=>intelligenceTunnelGuide.open())}
   contentItem:ColumnLayout{spacing:12
    Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('You are already signed in with your ChatGPT account. Project tools need a separate connection to this computer; no second ChatGPT login is required.');color:Theme.textSecondary}
-   RowLayout{TahoeButton{text:I18n.tr('Tunnels');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/tunnels')}TahoeButton{text:I18n.tr('Runtime keys');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/api-keys')}TahoeButton{text:I18n.tr('ChatGPT connector');onClicked:Qt.openUrlExternally('https://chatgpt.com/#settings/Plugins')}}
+   RowLayout{TahoeButton{text:I18n.tr('Tunnels');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/tunnels')}TahoeButton{text:I18n.tr('Runtime keys');onClicked:Qt.openUrlExternally('https://platform.openai.com/settings/organization/api-keys')}}
    Label{text:I18n.tr('Tunnel ID');color:Theme.textPrimary}TahoeField{id:intelligenceTunnel;Layout.fillWidth:true;placeholderText:I18n.tr('Tunnel ID')}
    Label{text:I18n.tr('Runtime key');color:Theme.textPrimary}TahoeField{id:intelligenceRuntimeKey;Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:I18n.tr('Stored encrypted on this computer')}
-   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('1. Create a tunnel. 2. Create a runtime key with Tunnels Read + Use. 3. Add a ChatGPT connector named Codex Quickintosh for this tunnel.');color:Theme.textSecondary}
+   Label{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:I18n.tr('Create a tunnel and a runtime key with Tunnels Read + Use. Save to connect the tunnel first. Then choose Connect ChatGPT to create the connector.');color:Theme.textSecondary}
   }
  }
  IntelligenceSheet{
@@ -98,6 +99,16 @@
  }
  IntelligenceSheet{id:intelligenceDeleteChat;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;title:I18n.tr('Delete this conversation?');standardButtons:Dialog.Cancel|Dialog.Ok;onAccepted:{IntelligenceState.deleteChat(intelligenceHistoryDetails.chat.id);intelligenceHistoryDetails.close()}}
 
+ IntelligenceSheet{
+  id:intelligenceTunnelGuide;parent:Overlay.overlay;anchors.centerIn:parent;modal:true;width:Math.min(520,parent.width-48);title:I18n.tr('Connect ChatGPT');standardButtons:Dialog.Close
+  contentItem:ColumnLayout{spacing:14
+   Label{visible:IntelligenceState.harness.tunnel==='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textPrimary;text:I18n.tr('The tunnel is running. In ChatGPT, create a connector named Codex Quickintosh, choose your tunnel and set Authentication to None.')}
+   Label{visible:IntelligenceState.harness.tunnel==='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:I18n.tr('Keep this connection open while creating the connector. If ChatGPT reports a rate limit, wait before trying again.')}
+   Label{visible:IntelligenceState.harness.tunnel!=='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:IntelligenceState.harness.tunnel==='connecting'?I18n.tr('Connecting…'):I18n.tr(IntelligenceState.harness.tunnelError || 'Not connected')}
+   Label{Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:I18n.tr('The setup connection stays available for 15 minutes. Project tasks reconnect automatically.')}
+   TahoeButton{enabled:IntelligenceState.harness.tunnel!=='connecting';text:I18n.tr(IntelligenceState.harness.tunnel==='ready'?'Open ChatGPT…':'Connect');onClicked:IntelligenceState.harness.tunnel==='ready'?Qt.openUrlExternally('https://chatgpt.com/#settings/Connectors'):IntelligenceState.run('harness-connect',{})}
+  }
+ }
  component IntelligenceSheet:Dialog {
   id:sheet
   padding:22;focus:true;closePolicy:Popup.CloseOnEscape

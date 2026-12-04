@@ -94,6 +94,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
     const action=url.pathname.slice('/api/harness/'.length);let body='';for await(const part of req){body+=part;if(body.length>150000)throw Error('Too large')}const data=body?JSON.parse(body):{};let value;
     if(action==='status'){await harness.connection();value=harness.status()}
     else if(req.method!=='POST'){res.writeHead(405);res.end();return}
+    else if(action==='connect')value=await harness.connectSetup();
     else if(action==='configure')value=await harness.configure(data);
     else if(action==='start')value=await harness.start(data);
     else if(action==='approve')value=harness.approve(data);

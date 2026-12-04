@@ -94,7 +94,21 @@
     "Web server": "Servidor web",
     "Local program": "Programa local",
     "Program path": "Caminho do programa",
-    "Server URL": "URL do servidor"
+    "Server URL": "URL do servidor",
+    "Connection saved": "Conexão salva",
+    "MCP tunnel": "Túnel MCP",
+    "Ready": "Pronto",
+    "Connect ChatGPT…": "Conectar ChatGPT…",
+    "Connect ChatGPT": "Conectar ChatGPT",
+    "Create a tunnel and a runtime key with Tunnels Read + Use. Save to connect the tunnel first. Then choose Connect ChatGPT to create the connector.": "Crie um túnel e uma chave com Tunnels Read + Use. Salve para conectar o túnel primeiro. Depois escolha Conectar ChatGPT para criar o conector.",
+    "The tunnel is running. In ChatGPT, create a connector named Codex Quickintosh, choose your tunnel and set Authentication to None.": "O túnel está funcionando. No ChatGPT, crie um conector chamado Codex Quickintosh, escolha seu túnel e defina Authentication como None.",
+    "Keep this connection open while creating the connector. If ChatGPT reports a rate limit, wait before trying again.": "Mantenha esta conexão aberta enquanto cria o conector. Se o ChatGPT indicar limite de tentativas, aguarde antes de tentar novamente.",
+    "The setup connection stays available for 15 minutes. Project tasks reconnect automatically.": "A conexão de configuração fica disponível por 15 minutos. As tarefas reconectam automaticamente.",
+    "The runtime key was rejected": "A chave de runtime foi recusada",
+    "The runtime key needs Tunnels Read + Use": "A chave precisa de Tunnels Read + Use",
+    "The tunnel was not found": "O túnel não foi encontrado",
+    "The MCP tunnel could not connect": "Não foi possível conectar o túnel MCP",
+    "Enter the tunnel ID, starting with tunnel_": "Informe o ID do túnel, começando com tunnel_"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -191,6 +205,20 @@
     "Web server": "Servidor web",
     "Local program": "Programa local",
     "Program path": "Ruta del programa",
-    "Server URL": "URL del servidor"
+    "Server URL": "URL del servidor",
+    "Connection saved": "Conexión guardada",
+    "MCP tunnel": "Túnel MCP",
+    "Ready": "Listo",
+    "Connect ChatGPT…": "Conectar ChatGPT…",
+    "Connect ChatGPT": "Conectar ChatGPT",
+    "Create a tunnel and a runtime key with Tunnels Read + Use. Save to connect the tunnel first. Then choose Connect ChatGPT to create the connector.": "Crea un túnel y una clave con Tunnels Read + Use. Guarda para conectar primero el túnel. Después elige Conectar ChatGPT para crear el conector.",
+    "The tunnel is running. In ChatGPT, create a connector named Codex Quickintosh, choose your tunnel and set Authentication to None.": "El túnel está conectado. En ChatGPT, crea un conector llamado Codex Quickintosh, elige tu túnel y configura Authentication como None.",
+    "Keep this connection open while creating the connector. If ChatGPT reports a rate limit, wait before trying again.": "Mantén esta conexión abierta mientras creas el conector. Si ChatGPT indica un límite de intentos, espera antes de volver a intentarlo.",
+    "The setup connection stays available for 15 minutes. Project tasks reconnect automatically.": "La conexión de configuración permanece disponible durante 15 minutos. Las tareas se reconectan automáticamente.",
+    "The runtime key was rejected": "La clave de runtime fue rechazada",
+    "The runtime key needs Tunnels Read + Use": "La clave necesita Tunnels Read + Use",
+    "The tunnel was not found": "No se encontró el túnel",
+    "The MCP tunnel could not connect": "No se pudo conectar el túnel MCP",
+    "Enter the tunnel ID, starting with tunnel_": "Introduce el ID del túnel, que comienza por tunnel_"
   }
 }

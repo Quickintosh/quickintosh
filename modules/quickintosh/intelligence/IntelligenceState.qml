@@ -36,7 +36,7 @@ Singleton {
  function selectAccess(mode){const patch={accessMode:mode};if(mode==='full')Object.assign(patch,{screen:true,control:true,backgroundDesktop:true});updateFeatures(patch)}
  function refreshModels(){run('web-catalog',undefined,'refresh')}
  function selectModel(index){const model=catalog.models[index];if(model)updateFeatures({agentModel:model.id,agentEffort:model.defaultEffort})}
- function configureHarness(tunnel,key){run('harness-configure',{tunnelId:tunnel,key:key});run('harness-status')}
+ function configureHarness(tunnel,key){run('harness-configure',{tunnelId:tunnel,key:key});run('harness-connect',{})}
  function refreshHistory(search){if(search!==undefined)historyOffset=0;historyQuery=search===undefined?historyQuery:search;run('history-list',{search:historyQuery,archived:historyArchived,limit:50,offset:historyOffset})}
  function historyPage(direction){historyOffset=Math.max(0,historyOffset+direction*50);refreshHistory()}
  function newChat(){run('history-create',{});run('history-list',{})}
@@ -67,7 +67,7 @@ Singleton {
    else if(action==='preferences')root.voice=data.voice || 'vale'
    else if(action==='web-catalog')root.catalog=data
    else if(action==='features')root.features=data
-   else if(action==='harness-status' || action==='harness-cancel')root.harness=data
+   else if(action==='harness-status' || action==='harness-cancel' || action==='harness-connect')root.harness=data
    else if(action==='history-list')root.chats=data.chats || []
    else if(action==='history-messages')root.messages=root.current.data?.older?(data.messages || []).concat(root.messages).slice(0,500):data.messages || []
    else if(action==='history-export')root.exportedPath=data.path || ''
@@ -79,6 +79,7 @@ Singleton {
   watchChanges:true;onFileChanged:reload()
   onLoaded:{try{root.features=Object.assign({},root.features,JSON.parse(text()))}catch(error){}}
  }
+ Timer{interval:1000;repeat:true;running:root.harness.tunnel==='connecting' && !root.busy;onTriggered:root.run('harness-status')}
  Timer{interval:1500;repeat:true;running:root.catalog.state==='loading' && !root.busy;onTriggered:root.run('web-catalog')}
  Timer{interval:5000;repeat:true;running:root.loginPending && !root.busy;onTriggered:root.refresh()}
 }
