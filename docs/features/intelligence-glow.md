@@ -11,8 +11,8 @@ a coloured halo.
 The edge effect switch, intensity and duration control the screen effect.
 Screen overlays are input-transparent and destroyed after the configured duration.
 
-Voice startup does not wait for a suspended WebAudio amplification graph.
-Native media playback remains available until the graph is running. Discord
+Voice uses the native WebRTC media output with a 0–100% volume control.
+An auxiliary WebAudio graph never replaces or mutes that output. Discord
 menu companions and call integration share the existing debounced, event-driven
 repair installer. Running clients are never restarted by repair.
 

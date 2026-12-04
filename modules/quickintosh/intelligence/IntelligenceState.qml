@@ -6,7 +6,7 @@ import qs.ui.topbar.statusarea.ai
 Singleton {
  id:root
  property var session:({status:'unauthenticated'})
- property var features:({voiceVolume:150,responseDisplay:'both',agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
+ property var features:({voiceVolume:100,responseDisplay:'both',agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
  property var catalog:({state:'idle',models:[]})
  readonly property var currentModel:(catalog.models || []).find(model=>model.id===features.agentModel) || null
  readonly property var currentEfforts:currentModel?.efforts || []

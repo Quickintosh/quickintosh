@@ -1,5 +1,5 @@
 from pathlib import Path
-import sys
+import sys,shutil
 r=Path(sys.argv[1]);here=Path(__file__).parent
 
 def edit(name,old,new,count=1):
@@ -63,3 +63,9 @@ p=r/'ui/desktop/DesktopLayer.qml';s=p.read_text().replace('            id: stage
 import runpy
 runpy.run_path(str(here/'runtime_compat.py'))['update'](r)
 runpy.run_path(str(here/'focus_tracking.py'))['fix'](r)
+# Do not expose the desktop through regular windows underneath a special one.
+for filename in ['DesktopInputMask.qml','DesktopInputGeometry.js']:
+ shutil.copyfile(here/filename,r/'ui/desktop'/filename)
+p=r/'ui/desktop/qmldir';s=p.read_text();s+='\nDesktopInputMask DesktopInputMask.qml\n';p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+for filename,anchor in [('DesktopLayer.qml','        id: win'),('DesktopMenuLayer.qml','   id:win')]:
+ p=r/'ui/desktop'/filename;s=p.read_text();assert anchor in s;s=s.replace(anchor,anchor+'\n        mask: DesktopInputMask {output:win.screen}',1);p.chmod(p.stat().st_mode|0o200);p.write_text(s)

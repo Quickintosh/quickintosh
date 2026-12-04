@@ -41,6 +41,10 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_DESKTOP_INPUT')=='1':
+  print('PRIVATE_DESKTOP_INPUT_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'desktop-input-fixture.py')],env=e,check=True,timeout=30)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_GLASS_LIVE')=='1':
   print('PRIVATE_GLASS_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glass-live-fixture.py')],env=e,check=True,timeout=30)

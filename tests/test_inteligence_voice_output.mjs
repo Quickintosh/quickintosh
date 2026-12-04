@@ -1,3 +1,15 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {voiceOutput} from '../modules/quickintosh/intelligence/voice-output.mjs';
-test('voice setup never waits for autoplay and leaves native playback working without a stream',async()=>{const old=globalThis.AudioContext;let created=0;globalThis.AudioContext=class{constructor(){created++}resume(){return new Promise(()=>{})}};const listeners=new Map(),element={volume:.3,addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};try{const output=await voiceOutput(element,150);assert.equal(created,0);assert.equal(element.volume,1);output.setLevel(50);assert.equal(element.volume,.5);output.close();assert.equal(listeners.size,0)}finally{globalThis.AudioContext=old}});
-test('a suspended WebAudio graph cannot block setup or silence native playback',async()=>{const old=globalThis.AudioContext;const node={connect(){return this},disconnect(){}};let closed=false;globalThis.AudioContext=class{state='suspended';createMediaStreamSource(){return node}createGain(){return {...node,gain:{value:0}}}createDynamicsCompressor(){return {...node,...Object.fromEntries(['threshold','knee','ratio','attack','release'].map(k=>[k,{value:0}]))}}resume(){return new Promise(()=>{})}close(){closed=true;return Promise.resolve()}};const element={srcObject:{},volume:0,addEventListener(){},removeEventListener(){}};try{const output=await voiceOutput(element,150);assert.equal(element.volume,1);output.setLevel(50);assert.equal(element.volume,.5);output.close();assert.equal(closed,true)}finally{globalThis.AudioContext=old}});
+import {validateFeatures} from '../modules/quickintosh/intelligence/features.mjs';
+test('maximum and legacy amplified settings keep native voice audible without an audio graph',async()=>{
+ const old=globalThis.AudioContext;globalThis.AudioContext=class{constructor(){throw Error('No auxiliary audio graph is allowed')}};
+ try{
+  const element={srcObject:{},volume:0,muted:false};const output=await voiceOutput(element,200);assert.equal(element.volume,1);
+  for(const [level,expected] of [[0,0],[5,.05],[50,.5],[100,1],[150,1],[200,1],[100,1]]){output.setLevel(level);assert.equal(element.volume,expected)}
+  element.srcObject={};output.setLevel(100);assert.equal(element.volume,1);assert.equal(element.muted,false);
+  element.muted=true;output.setLevel(100);assert.equal(element.muted,true);output.close();output.setLevel(0);assert.equal(element.volume,1);
+ }finally{globalThis.AudioContext=old}
+});
+test('volume validation migrates old amplification levels and handles invalid input',async()=>{
+ assert.equal(validateFeatures({voiceVolume:200}).voiceVolume,100);assert.equal(validateFeatures({}).voiceVolume,100);
+ const element={volume:0};const output=await voiceOutput(element);assert.equal(element.volume,1);output.setLevel(NaN);assert.equal(element.volume,1);output.setLevel(-3);assert.equal(element.volume,0);
+});
