@@ -1,0 +1,48 @@
+{
+  "kind": "after",
+  "cold_ready_ms": 2067.34,
+  "open_start": {
+    "pss_mib": 274.2,
+    "cpu_seconds": 1.7200000000000002,
+    "processes": 5,
+    "frames": 2,
+    "gpu_engine_ns": 461393
+  },
+  "open_end": {
+    "pss_mib": 285.69,
+    "cpu_seconds": 2.0500000000000003,
+    "processes": 5,
+    "frames": 13,
+    "gpu_engine_ns": 3162243
+  },
+  "voice_connected": true,
+  "close_visible_ms": 1.96,
+  "hidden_start": {
+    "pss_mib": 337.84,
+    "cpu_seconds": 3.77,
+    "processes": 6,
+    "frames": 140,
+    "gpu_engine_ns": 26703761
+  },
+  "hidden_cpu_reference": 3.87,
+  "hidden_cpu_seconds_excluding_profiler": 0.02,
+  "hidden_end": {
+    "pss_mib": 337.87,
+    "cpu_seconds": 3.9,
+    "processes": 6,
+    "frames": 140,
+    "gpu_engine_ns": 26926358
+  },
+  "suspended": true,
+  "warm_frame_ms": 3.97,
+  "warm_ready_ms": 46.98,
+  "warm_same_process": true,
+  "elapsed_ms": 12270.3,
+  "exit_metrics": {
+    "pss_mib": 338.01,
+    "cpu_seconds": 4.1,
+    "processes": 6,
+    "frames": 145,
+    "gpu_engine_ns": 27578157
+  }
+}

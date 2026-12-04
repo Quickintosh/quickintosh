@@ -95,3 +95,13 @@ See [the original Tahoe layout comparison](validation/inteligence-tahoe-20261204
 and [the subsequent native popup/authentication correction](validation/inteligence-popup-20261204.md).
 
 See [validation and isolated screenshots](validation/activity-intelligence-20261203.md).
+
+## Popup resource lifecycle
+
+The popup hides immediately on dismiss, then cleans up audio/network resources.
+Its off-the-record WebEngine page is frozen while hidden and reused for up to
+20 seconds; afterwards its process exits. No engine is preloaded at login.
+Warm shortcut commands use the shell's Unix socket, not another Qt process.
+Control Center, notification/status menus and desktop context menus share
+exclusive ownership with the assistant. See
+[measurements and functional checks](validation/inteligence-efficiency-20261204.md).

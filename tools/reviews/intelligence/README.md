@@ -37,3 +37,18 @@ verify dismissal. Set `QUICKINTOSH_REVIEW_AUTH_REVOKED=1` for the expired-token
 login case. Set `QUICKINTOSH_REVIEW_SOURCE` to the packaged intelligence
 directory to test shipped sources rather than the checkout. Voice uses a real
 local WebRTC peer and synthetic audio, never a real user microphone or account.
+
+## Timing, resources and exclusive panels
+
+`benchmark.py OLD_INTELLIGENCE_DIRECTORY` compares the real shipped view with
+the checkout under private headless Sway. It uses GPU rendering, a local WebRTC
+peer with synthetic audio, and an explicit one-second delayed voice cleanup.
+Reports include cold/content-ready times, visual-close time, retained-process
+reopen times, process-tree PSS, CPU and available DRM-engine counters. The private
+idle timeout is shortened to four seconds to verify process retirement.
+
+Set `QUICKINTOSH_REVIEW_EXCLUSIVITY=1` and `QUICKINTOSH_TEST_QS` when running
+`capture-native.py` to exercise the production shell coordinator and real native
+popup. It tests both directions of panel/menu ownership, direct socket reuse,
+repeated toggles and cancellation while cold startup is pending. Panel contents
+are omitted; the coordinator/helper come from the selected production source.

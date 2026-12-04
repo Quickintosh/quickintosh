@@ -13,11 +13,11 @@ Singleton {
  property bool busy:false
  property string requested:''
  property string pending:''
- function run(action){if(worker.running){pending=action;return}error='';requested=action;busy=true;worker.command=[@PYTHON@,Quickshell.shellDir+'/intelligence/control.py',action];worker.running=true}
+ function run(action){if(worker.running){pending=action;return}error='';requested=action;busy=true;worker.command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py',action];worker.running=true}
  function refresh(){run('status')}
  function signIn(){run('login')}
  function signOut(){run('logout')}
- function selectModel(value){if(worker.running)return;requested='preferences';worker.command=[@PYTHON@,Quickshell.shellDir+'/intelligence/control.py','preferences','--value',value];worker.running=true}
+ function selectModel(value){if(worker.running)return;requested='preferences';worker.command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py','preferences','--value',value];worker.running=true}
  Process {
   id:worker
   stdout:StdioCollector{onStreamFinished:{try{

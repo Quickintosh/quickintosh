@@ -63,7 +63,8 @@ $('retry').onclick=async()=>{try{if(!model)await ready();if(!model)return;if(mod
 $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshMode=setMode;
 window.quickintoshToggle=next=>{if(next===mode)window.quickintoshClose();else setMode(next)};
-window.quickintoshClose=async()=>{if(closing)return;closing=true;transition++;textAbort?.abort();clearInterval(poll);await stopVoice();await api('context',{messages:[]}).catch(()=>{});native?.close()};
+window.quickintoshClose=async()=>{if(closing)return;closing=true;const turn=++transition;native?.hide();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;await api('context',{messages:[]}).catch(()=>{});if(turn===transition && closing){history=[];lastText='';$('messages').replaceChildren();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
+window.quickintoshReopen=async next=>{closing=false;transition++;history=[];lastText='';$('messages').replaceChildren();$('caption').textContent='';$('clear').hidden=true;if(model){try{preferences=await api('preferences');model=preferences.model || model;await setMode(next)}catch(error){showError(error)}}else{mode=next;showMode();ready().catch(showError)}};
 document.onkeydown=event=>{if(event.key==='Escape')window.quickintoshClose()};
 $('signin').onclick=async()=>{try{const data=await api('login',{});$('code').textContent=data.userCode;$('signinDescription').textContent=t.enterCode;$('signin').disabled=true;await bridgeReady;native.openLogin(data.verificationUrl);clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('code').textContent=''}}catch(error){showError(error)}},Math.max(2,data.interval || 5)*1000)}catch(error){$('signin').disabled=false;showError(error)}};
 showMode();setState(mode==='voice'?'connecting':'idle');ready().catch(showError);

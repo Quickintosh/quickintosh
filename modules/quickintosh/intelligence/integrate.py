@@ -4,6 +4,8 @@ r=Path(sys.argv[1]);here=Path(__file__).parent;python=sys.argv[2]
 out=r/'intelligence';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','node_modules'))
 p=r/'services/IntelligenceState.qml';p.write_text((here/'IntelligenceState.qml').read_text().replace('@PYTHON@',json.dumps(python)))
 p=r/'services/qmldir';p.write_text(p.read_text()+'\nsingleton IntelligenceState IntelligenceState.qml\n')
+p=r/'services/IntelligencePopupState.qml';p.write_text((here/'IntelligencePopupState.qml').read_text().replace('@PYTHON@',json.dumps(python)))
+p=r/'services/qmldir';p.write_text(p.read_text()+'\nsingleton IntelligencePopupState IntelligencePopupState.qml\n')
 p=r/'ui/settings/pages/AiSettingsPage.qml';s=p.read_text();a=" readonly property var providers:['anthropic','openai','google','ollama']";assert a in s
 s=s.replace(a," readonly property var providers:['chatgpt','anthropic','openai','google','ollama']\n Component.onCompleted:IntelligenceState.refresh()\n"+(here/'Settings.qml.inc').read_text())
 s=s.replace("choices:['Anthropic (Claude)','OpenAI','Google (Gemini)','Ollama']","choices:['ChatGPT','Anthropic (Claude)','OpenAI','Google (Gemini)','Ollama']")
@@ -35,10 +37,9 @@ s=s.replace(a,"onToggleAI:{if(AiConfig.provider==='chatgpt'){appRoot.aiOpened=fa
 # A native assistant surface participates in the same popup exclusivity flow.
 helper='''
     function openAccountAssistant(mode) {
-        if(StatusMenuState.activeMenu)StatusMenuState.activeMenu.closeRequested()
         appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false
         EmojiState.close()
-        Quickshell.execDetached([@PYTHON@,Quickshell.shellDir+'/intelligence/control.py','open','--mode',mode])
+        IntelligencePopupState.present(mode)
     }
 '''.replace('@PYTHON@',json.dumps(python))
 s=s.replace('    property bool aiOpened:',helper+'    property bool aiOpened:',1)
@@ -46,6 +47,8 @@ for mode in ['voice','text']:
  old="appRoot.aiOpened=false;Quickshell.execDetached(["+json.dumps(python)+",Quickshell.shellDir+'/intelligence/control.py','open','--mode','"+mode+"'])"
  assert old in s
  s=s.replace(old,"appRoot.openAccountAssistant('"+mode+"')")
+s=s.replace('onCaptured: {','onCaptured: {IntelligencePopupState.dismiss();',1)
+s=s.replace('onSettingsOpening: {','onSettingsOpening: {IntelligencePopupState.dismiss();',1)
 p.chmod(0o644);p.write_text(s)
 strings={'pt_BR':{'ChatGPT Account':'Conta do ChatGPT','Not signed in':'Sessão não iniciada','Sign Out':'Terminar sessão','Sign In…':'Iniciar sessão…','Enter this code in your browser':'Digite este código no navegador','Voice uses an experimental ChatGPT connection. Availability and usage limits depend on your account.':'A voz usa uma conexão experimental com o ChatGPT. A disponibilidade e os limites dependem da sua conta.','Unable to connect to ChatGPT. Please try again.':'Não foi possível conectar ao ChatGPT. Tente novamente.'},'es':{'ChatGPT Account':'Cuenta de ChatGPT','Not signed in':'Sesión no iniciada','Sign Out':'Cerrar sesión','Sign In…':'Iniciar sesión…','Enter this code in your browser':'Introduce este código en el navegador','Voice uses an experimental ChatGPT connection. Availability and usage limits depend on your account.':'La voz usa una conexión experimental con ChatGPT. La disponibilidad y los límites dependen de tu cuenta.','Unable to connect to ChatGPT. Please try again.':'No se pudo conectar a ChatGPT. Inténtalo de nuevo.'}}
 strings['pt_BR'].update({'Sign in to ChatGPT again in Settings.':'Entre novamente no ChatGPT nas Settings.','Your ChatGPT usage limit has been reached. Try again after your limit resets.':'Você atingiu o limite de uso do ChatGPT. Tente novamente quando seu limite for renovado.','Inteligence could not connect. Please try again.':'Inteligence não conseguiu conectar. Tente novamente.'})

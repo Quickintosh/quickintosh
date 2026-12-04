@@ -47,6 +47,8 @@ test('device login, account model discovery, response streaming and restart keep
  try{
   await call('login',{});const status=await (await call('status')).json();assert.equal(status.status,'authenticated');assert.equal(status.user.plan,'plus');assert.equal('tokens' in status,false);
   const models=await (await call('models')).json();assert.deepEqual(models.models,['entitled-test-model']);
+  await Promise.all([call('models'),call('models'),call('models')]);
+  assert.equal(upstream.filter(url=>url.includes('/models')).length,1,'Repeated opens must not refetch account models');
   const denied=await call('responses',{model:'invented-model',input:'Hello'});assert.equal(denied.status,403);
   const response=await call('responses',{model:models.models[0],input:'Hello',stream:true});assert.equal(response.status,200);assert.ok((await response.text()).includes('Test response'));
   for(const file of await readdir(join(root,'state'))){const data=await readFile(join(root,'state',file),'utf8');assert.ok(!data.includes('NOT-A-REAL-REFRESH'));assert.ok(!data.includes(jwt))}

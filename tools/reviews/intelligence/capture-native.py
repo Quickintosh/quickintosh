@@ -40,6 +40,10 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_EXCLUSIVITY'):
+  check=subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'exclusivity.py')],env=e,stdout=(r/'exclusivity.log').open('w'),stderr=subprocess.STDOUT,timeout=100)
+  print('PRIVATE_EXCLUSIVITY_OUTPUT',r,flush=True);print((r/'exclusivity.log').read_text(),flush=True)
+  raise SystemExit(check.returncode)
  if e.get('QUICKINTOSH_LIVE_DESCRIPTOR'):
   live=start([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'live-check.py')],'live.log')
   live.wait(timeout=70);print('PRIVATE_LIVE_OUTPUT',r,flush=True);print((r/'live.log').read_text(),flush=True)

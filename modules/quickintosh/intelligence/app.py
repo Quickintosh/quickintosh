@@ -1,7 +1,7 @@
 """Fixed Wayland layer popup with a private off-the-record WebRTC view."""
 import argparse,json,os,sys,ctypes
 from pathlib import Path
-from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer,QEvent,QMetaObject,Q_ARG
+from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer,QEvent,QMetaObject,Q_ARG,QFileSystemWatcher
 from PySide6.QtGui import QColor,QGuiApplication
 from PySide6.QtQuick import QQuickView
 from PySide6.QtNetwork import QNetworkCookie,QLocalServer,QLocalSocket
@@ -11,7 +11,9 @@ from control import ensure,RUNTIME
 class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
     @Slot()
-    def close(self):self.window.allowClose=True;self.window.close()
+    def close(self):self.window.finishDismiss()
+    @Slot()
+    def hide(self):self.window.hideNow()
     @Slot(str)
     def openLogin(self,url):
         from urllib.parse import urlparse
@@ -38,7 +40,7 @@ class Bridge(QObject):
             self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
 class Window(QQuickView):
     def __init__(self,connection,mode):
-        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False
+        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
         self.resize(350,52);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
         self.popup=None
@@ -61,6 +63,15 @@ class Window(QQuickView):
         if self.status()==QQuickView.Error:raise RuntimeError('Unable to load Inteligence surface: '+'; '.join(error.toString() for error in self.errors()))
         cookie=QNetworkCookie(b'quickintosh_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/')
         self.profile.cookieStore().cookieAdded.connect(self.loaded_cookie);self.profile.cookieStore().setCookie(cookie,origin)
+        self.idleTimer=QTimer(self);self.idleTimer.setSingleShot(True);self.idleTimer.timeout.connect(self.retire)
+        self.cleanupTimer=QTimer(self);self.cleanupTimer.setSingleShot(True);self.cleanupTimer.timeout.connect(self.forceRetire)
+        self.visibilityChanged.connect(lambda _:self.publishState())
+        self.destroyed.connect(lambda:self.publishState(False))
+        self.intentWatcher=QFileSystemWatcher(self)
+        RUNTIME.mkdir(mode=0o700,parents=True,exist_ok=True)
+        self.intentWatcher.addPath(str(RUNTIME))
+        self.intentWatcher.directoryChanged.connect(self.readIntent)
+
         QTimer.singleShot(100,self.load)
     def load(self):
         if not self.loaded:self.loaded=True;self.rootObject().setProperty('pageUrl',self.url)
@@ -71,13 +82,67 @@ class Window(QQuickView):
         if callback:self.serial+=1;identifier=str(self.serial);self.callbacks[identifier]=callback
         QMetaObject.invokeMethod(self.rootObject(),'execute',Qt.DirectConnection,Q_ARG('QVariant',script),Q_ARG('QVariant',identifier))
     def grab(self):return self.grabWindow()
+    def publishState(self,visible=None):
+        value={'visible':self.isVisible() if visible is None else visible,'pid':os.getpid()}
+        path=RUNTIME/'popup-state.json';temp=path.with_suffix('.tmp-'+str(os.getpid()))
+        try:temp.write_text(json.dumps(value));temp.chmod(0o600);temp.replace(path)
+        except OSError:pass
+    def hideNow(self):
+        self.hide();self.closing=True;self.rootObject().setProperty('dismissed',True)
+        if not self.cleanupTimer.isActive():self.cleanupTimer.start(4000)
+    def dismiss(self):
+        if not self.isVisible() and self.closing:return
+        self.hideNow()
+        self.runJavaScript('window.quickintoshClose?.()')
+    def finishDismiss(self):
+        self.cleanupTimer.stop()
+        if self.isVisible():return  # An old cleanup must never hide a reopen.
+        self.closing=False;self.rootObject().setProperty('suspended',True)
+        retention=20000
+        if os.environ.get('QUICKINTOSH_REVIEW_DIR'):retention=int(os.environ.get('QUICKINTOSH_REVIEW_IDLE_MS','0'))
+        self.idleTimer.start(retention)
+    def forceRetire(self):
+        # A stuck cleanup must not leave a hidden microphone/renderer behind.
+        if not self.isVisible():
+            self.allowClose=True;self.close();QGuiApplication.exit(0)
+    def retire(self):
+        self.readIntent()
+        if not self.isVisible():
+            self.allowClose=True;self.close();QGuiApplication.exit(0)
+    def reopen(self,mode):
+        self.idleTimer.stop();self.cleanupTimer.stop();self.closing=False;self.shownMode=mode
+        self.rootObject().setProperty('dismissed',False);self.rootObject().setProperty('suspended',False)
+        self.show();self.requestActivate()
+        self.runJavaScript('window.quickintoshReopen?.('+json.dumps(mode)+')')
+    def readIntent(self,*args):
+        try:value=json.loads((RUNTIME/'popup-intent.json').read_text())
+        except (OSError,ValueError):return
+        self.applyIntent(value)
+    def applyIntent(self,value):
+        identifier=value.get('id')
+        if not identifier or identifier==self.lastIntent:return
+        self.lastIntent=identifier
+        # Quickshell sends warm commands directly without spawning Python.
+        # Keep the watched intent synchronized so an older disk command cannot
+        # replay when visibility publishes another runtime file.
+        try:
+            path=RUNTIME/'popup-intent.json'
+            current=json.loads(path.read_text()) if path.exists() else {}
+            if current.get('id')!=identifier:
+                temp=path.with_suffix('.tmp-'+str(os.getpid()));temp.write_text(json.dumps(value));temp.chmod(0o600);temp.replace(path)
+        except (OSError,ValueError):pass
+        action=value.get('action');mode=value.get('mode','text')
+        if action=='close':self.dismiss()
+        elif action=='toggle':
+            if self.isVisible():
+                # The microphone button can change modes without a native
+                # reopen. Let the actual frontend mode decide toggle/switch.
+                script='(()=>{if(window.quickintoshToggle){window.quickintoshToggle('+json.dumps(mode)+');return true}return false})()'
+                self.runJavaScript(script,lambda handled:None if handled else self.dismiss())
+            else:self.reopen(mode)
     def event(self,event):
         if event.type()==QEvent.Close and not getattr(self,'allowClose',False):
-            event.ignore()
-            if not self.closing:
-                self.closing=True;self.runJavaScript('window.quickintoshClose?.()')
-                QTimer.singleShot(1500,self.forceClose)
-            return True
+            event.ignore();self.dismiss();return True
         return super().event(event)
     def forceClose(self):self.allowClose=True;self.close()
 def configurePopupEnvironment():
@@ -87,16 +152,44 @@ def configurePopupEnvironment():
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
     QGuiApplication.setAttribute(Qt.AA_ShareOpenGLContexts);configurePopupEnvironment()
-    app=QGuiApplication(sys.argv);app.setDesktopFileName('org.quickintosh.Intelligence');app.setApplicationName('Inteligence')
+    app=QGuiApplication(sys.argv);app.setDesktopFileName('org.quickintosh.Intelligence');app.setApplicationName('Inteligence');app.setQuitOnLastWindowClosed(False)
     if '--no-sandbox' in os.environ.get('QTWEBENGINE_CHROMIUM_FLAGS',''):raise RuntimeError('Chromium sandbox must remain enabled')
-    connection=ensure()
-    socket=QLocalSocket();socket.connectToServer(str(RUNTIME/'window.sock'))
-    if socket.waitForConnected(100):socket.write(args.mode.encode());socket.waitForBytesWritten(100);return
-    window=Window(connection,args.mode)
+    # Check the cheap local socket before touching the account service.
+    from popup_ipc import send_intent
+    try:intent=json.loads((RUNTIME/'popup-intent.json').read_text())
+    except (OSError,ValueError):intent=None
+    if intent and send_intent(intent):return
+    if intent and intent.get('action')=='close':return
+    connection=ensure();window=Window(connection,args.mode)
     QLocalServer.removeServer(str(RUNTIME/'window.sock'));server=QLocalServer();server.listen(str(RUNTIME/'window.sock'))
-    def focus():
-        client=server.nextPendingConnection();client.waitForReadyRead(100);mode=bytes(client.readAll()).decode();client.disconnectFromServer();window.show();window.requestActivate();window.runJavaScript('window.quickintoshToggle?.('+json.dumps(mode)+')')
-    server.newConnection.connect(focus)
+    def incoming():
+        client=server.nextPendingConnection();buffer=bytearray()
+        def consume():
+            buffer.extend(bytes(client.readAll()))
+            if len(buffer)>4096:client.disconnectFromServer();return
+            while b'\n' in buffer:
+                line,rest=bytes(buffer).split(b'\n',1);buffer[:]=rest
+                try:window.applyIntent(json.loads(line))
+                except (ValueError,TypeError):pass
+        client.readyRead.connect(consume)
+        client.disconnected.connect(client.deleteLater)
+        if client.bytesAvailable():consume()
+    server.newConnection.connect(incoming)
     app.aboutToQuit.connect(lambda:QLocalServer.removeServer(str(RUNTIME/'window.sock')))
+    def exiting():
+        window.publishState(False)
+        process=RUNTIME/'popup-process.json'
+        try:
+            if json.loads(process.read_text()).get('pid')==os.getpid():process.unlink()
+        except (OSError,ValueError):pass
+    app.aboutToQuit.connect(exiting)
+    # A close intent may arrive during Qt/WebEngine imports or service startup.
+    try:latest=json.loads((RUNTIME/'popup-intent.json').read_text())
+    except (OSError,ValueError):latest=None
+    if latest and latest.get('action')=='close':return
+    if latest:
+        window.lastIntent=latest.get('id','')
+        window.shownMode=latest.get('mode',args.mode)
+        window.url.setQuery('mode='+window.shownMode+'&lang='+os.environ.get('LANG','en')[:2])
     window.show();sys.exit(app.exec())
 if __name__=='__main__':main()

@@ -522,7 +522,7 @@ let
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
-      exec ${activityMonitorPython}/bin/python3 ${quickintoshRoot}/intelligence/control.py "$@"
+      exec ${activityMonitorPython}/bin/python3 -S ${quickintoshRoot}/intelligence/control.py "$@"
     '';
   };
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''

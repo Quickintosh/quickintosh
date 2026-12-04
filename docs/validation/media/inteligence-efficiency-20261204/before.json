@@ -1,0 +1,28 @@
+{
+  "kind": "before",
+  "cold_ready_ms": 1425.91,
+  "open_start": {
+    "pss_mib": 274.05,
+    "cpu_seconds": 1.6899999999999995,
+    "processes": 5,
+    "frames": 2,
+    "gpu_engine_ns": 679912
+  },
+  "open_end": {
+    "pss_mib": 285.01,
+    "cpu_seconds": 2.02,
+    "processes": 5,
+    "frames": 12,
+    "gpu_engine_ns": 2419106
+  },
+  "voice_connected": true,
+  "close_visible_ms": 1015.51,
+  "elapsed_ms": 6419.2,
+  "exit_metrics": {
+    "pss_mib": 337.79,
+    "cpu_seconds": 4.07,
+    "processes": 6,
+    "frames": 211,
+    "gpu_engine_ns": 37771600
+  }
+}

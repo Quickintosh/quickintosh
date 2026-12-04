@@ -16,7 +16,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
  async function read(name,fallback=''){try{return await readFile(join(state,name),'utf8')}catch(e){if(e.code==='ENOENT')return fallback;throw e}}
  let secret=await read('secret');if(!secret){secret=randomBytes(32).toString('hex');await atomic('secret',secret)}
- let authenticationRequired=await read('reauthentication-required')==='1';let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let chatContext=[];const voiceSessions=new Set();
+ let authenticationRequired=await read('reauthentication-required')==='1';let cookie=await read('session-cookie');const access=randomBytes(32).toString('hex');let allowed=new Set();let modelCacheUntil=0,modelTask;let chatContext=[];const voiceSessions=new Set();
  const store={
   async get(key){if(!/^[\w-]{1,200}$/.test(key))return;const text=await read('session-'+key+'.json');if(!text)return;const item=JSON.parse(text);if(item.expires<Date.now()){await this.delete(key);return}return item.value},
   async set(key,value,options){if(!/^[\w-]{1,200}$/.test(key))throw Error('Invalid session id');await atomic('session-'+key+'.json',JSON.stringify({value,expires:Date.now()+(options?.ttlMs || 30*86400000)}))},
@@ -34,13 +34,23 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
   if(authenticationRequired && (path==='/models' || path.startsWith('/responses') || path==='/realtime/app-server'))return Response.json({error:'authentication_required'},{status:401});
   const send=()=>auth.handler(new Request('http://127.0.0.1/api/chatgpt'+path,{method,headers,body:body || undefined,signal}));
   let response=await send();
-  if(response.ok && ['/login','/logout'].includes(path)){authenticationRequired=false;await atomic('reauthentication-required','0')}
+  if(response.ok && ['/login','/logout'].includes(path)){authenticationRequired=false;allowed.clear();modelCacheUntil=0;await atomic('reauthentication-required','0')}
   if(response.status===401 && (path==='/models' || path.startsWith('/responses') || path==='/realtime/app-server')){
    if(await recover())response=await send();
    if(response.status===401){authenticationRequired=true;allowed.clear();await atomic('reauthentication-required','1')}
   }
   const next=response.headers.get('set-cookie');if(next){cookie=next.split(';',1)[0];await atomic('session-cookie',cookie)}
   return response;
+ }
+ async function models(){
+  if(allowed.size && Date.now()<modelCacheUntil)return Response.json({models:[...allowed]});
+  if(modelTask)return (await modelTask).clone();
+  modelTask=(async()=>{
+   const response=await proxy('/models');
+   if(response.ok){const data=await response.clone().json();allowed=new Set(data.models || []);modelCacheUntil=Date.now()+60000}
+   return response;
+  })();
+  try{return (await modelTask).clone()}finally{modelTask=undefined}
  }
  function authorized(req){const candidate=req.headers.authorization?.replace(/^Bearer /,'') || (req.headers.cookie || '').split(';').map(s=>s.trim()).find(s=>s.startsWith('quickintosh_access='))?.slice('quickintosh_access='.length) || '';const a=Buffer.from(candidate),b=Buffer.from(access);return a.length===b.length && timingSafeEqual(a,b)}
  const server=http.createServer(async(req,res)=>{
@@ -80,9 +90,9 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort()});
    const path=url.pathname.slice(4)+url.search;
    if(path.startsWith('/responses') || path.startsWith('/realtime/app-server') && req.method==='POST' && path==='/realtime/app-server'){
-    if(!allowed.size){const models=await proxy('/models');if(models.ok)allowed=new Set((await models.json()).models || [])}
+    if(!allowed.size)await models()
    }
-   const response=await proxy(path,req.method,parts.length ? Buffer.concat(parts):undefined,controller.signal);
+   const response=path==='/models' && req.method==='GET' ? await models():await proxy(path,req.method,parts.length ? Buffer.concat(parts):undefined,controller.signal);
    if(!response.ok){let data;try{data=await response.json()}catch{};const failure=publicFailure(response.status,data);res.writeHead(response.status,{...headers,'content-type':'application/json'});res.end(JSON.stringify(failure));return}
    if(path==='/models' && response.ok){const data=await response.json();allowed=new Set(data.models || []);res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(data));return}
    if(path==='/realtime/app-server' && req.method==='POST' && response.ok){const data=await response.clone().json();if(data.sessionId)voiceSessions.add(data.sessionId)}

@@ -4,6 +4,8 @@ import QtWebChannel
 
 Item {
     id: root
+    property bool suspended: false
+    property bool dismissed: false
     property url pageUrl: "about:blank"
     function execute(script, identifier) {
         browser.runJavaScript(script, result => {
@@ -13,6 +15,7 @@ Item {
     QtObject {
         id: endpoint
         WebChannel.id: "native"
+        function hide() { nativeBridge.hide() }
         function close() { nativeBridge.close() }
         function resize(height) { nativeBridge.resize(height) }
         function openLogin(url) { nativeBridge.openLogin(url) }
@@ -21,6 +24,7 @@ Item {
     WebEngineView {
         id: browser
         anchors.fill: parent
+        lifecycleState: root.suspended ? WebEngineView.Frozen : WebEngineView.Active
         backgroundColor: "transparent"
         profile: assistantProfile
         webChannel: channel
@@ -33,6 +37,10 @@ Item {
         }
         onNavigationRequested: request => {
             if (!nativeBridge.allowNavigation(request.url)) request.reject()
+        }
+        onLoadingChanged: info => {
+            if (info.status===WebEngineView.LoadSucceededStatus && root.dismissed)
+                browser.runJavaScript('window.quickintoshClose?.()')
         }
         onContextMenuRequested: request => { request.accepted = true }
     }
