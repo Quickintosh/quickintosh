@@ -1,3 +1,4 @@
+import {musicResultMessage} from '/music-result.mjs';
 import {voiceOutput} from '/voice-output.mjs';
 import {watchVoiceNetwork} from '/voice-network.mjs';
 import {relayEchoes} from '/relay-echo.mjs';
@@ -138,7 +139,9 @@ function receiveTranscript(role,text,messageId,directSpeech=false,spoken=false){
  if(voiceTurn?.role===role && voiceTurn.id===ident)history[history.length-1].content=text;else{voiceTurn={role,id:ident};history.push({role,content:text});history=history.slice(-12)}
  $('clear').hidden=false;
 }
-async function submit(text){if(!text || closing)return;await startup;if(closing)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='task'){await api('harness/steer',{text});void replyWhileWorking(text).catch(showError);persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy && !tasks.active)return;lastText=text;if(requestRoute(text,{enabled:features.agentEnabled})==='task'){await runProject(text);return}taskConversation=true;taskReplySuppressed=false;lastSubmitted={text,id:crypto.randomUUID()};persistTurn('user',text,lastSubmitted.id);clearError();busy=true;clearAnswer();setState('thinking');
+async function submit(text){if(!text || closing)return;await startup;if(closing)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='task'){await api('harness/steer',{text});void replyWhileWorking(text).catch(showError);persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy && !tasks.active)return;lastText=text;if(requestRoute(text,{enabled:features.agentEnabled})==='task'){await runProject(text);return}return converse(text);
+}
+async function converse(text,historyText=text){taskSpeech.cancel();live?.stopSpeaking();agentSpeaking=false;speechRelay='';taskConversation=true;taskReplySuppressed=false;lastSubmitted={text,id:crypto.randomUUID()};persistTurn('user',historyText,lastSubmitted.id);clearError();busy=true;clearAnswer();setState('thinking');
  const turn=transition;
  try{
   await ensureLive(mode!=='voice' || features.microphone===false);if(closing || turn!==transition)return;
@@ -172,4 +175,4 @@ $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin'
 showMode();$('input').focus();setState('connecting');startup=ready().catch(showError);
 window.quickintoshQueuedType=(text,send)=>{ $('input').value=text;$('input').focus();if(send)startup.then(()=>submit(text)) };bridgeReady.then(()=>native.inputReady());
 
-window.quickintoshMusic=async track=>{await startup;if(closing)return;const title=String(track.title || '').slice(0,300),artist=String(track.artist || '').slice(0,300);const answer=lang==='pt'?`Hmm, parece que a música que você está querendo descobrir é ${title}${artist?' de '+artist:''}.`:lang==='es'?`Hmm, parece que la canción que quieres descubrir es ${title}${artist?' de '+artist:''}.`:`Hmm, it sounds like the song you want to identify is ${title}${artist?' by '+artist:''}.`;const id=crypto.randomUUID();persistTurn('user',lang==='pt'?'Que música está tocando?':lang==='es'?'¿Qué canción está sonando?':'What song is playing?',id);persistTurn('assistant',answer,id);renderAnswer(answer);await flushHistory();void speak(answer).catch(showError)};
+window.quickintoshMusic=async track=>{await startup;if(track.pending===true)return;if(closing || !model)return;const result=musicResultMessage(track,lang);await converse(result.message,result.history)};

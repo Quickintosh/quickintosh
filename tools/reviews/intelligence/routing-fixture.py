@@ -71,6 +71,8 @@ def check():
     w.runJavaScript("window.quickintoshMusic({title:'Fixture Song',artist:'Fixture Artist',url:'https://www.shazam.com/track/1'})");stage=9;cycles=0
    elif stage==9 and 'Fixture Song' in v['answer']:
     assert len(v['starts'])==2,v
+    music_messages=[message for message in v['relays'] if 'The user used Music Finder' in message]
+    assert music_messages and 'Read this message aloud' not in music_messages[-1],v
     print('PASS music result joins current conversation without starting another executor; opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()

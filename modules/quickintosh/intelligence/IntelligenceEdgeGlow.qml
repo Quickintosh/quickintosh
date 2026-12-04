@@ -42,7 +42,7 @@ Scope {
         property real progress:0
         property real intensity:IntelligenceState.features.edgeIntensity || .7
         fragmentShader:Qt.resolvedUrl('../intelligence/edge-glow.frag.qsb')
-        UniformAnimator{target:glow;uniform:'progress';from:0;to:1;duration:root.duration;running:true}
+        NumberAnimation on progress{from:0;to:1;duration:root.duration;running:root.playing}
        }
       }
      }

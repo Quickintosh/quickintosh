@@ -15,3 +15,10 @@ Voice startup does not wait for a suspended WebAudio amplification graph.
 Native media playback remains available until the graph is running. Discord
 menu companions and call integration share the existing debounced, event-driven
 repair installer. Running clients are never restarted by repair.
+
+The glow uses a normal QML property animation rather than `UniformAnimator`.
+A crash report on Qt 6.11.2 showed `QQuickUniformAnimatorJob` updating a shader
+uniform during render-thread teardown after the temporary glow was opened.
+Property animation avoids that render-thread animator lifecycle while retaining
+the shader and timing. The isolated stress fixture retriggers it 60 times and
+checks that all four input-transparent layers are removed afterwards.

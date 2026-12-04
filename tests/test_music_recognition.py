@@ -15,5 +15,17 @@ class MusicRecognition(unittest.TestCase):
    root=Path(d);sink=root/'pactl';sink.write_text('#!'+sys.executable+'\nprint("fixture-output")\n');sink.chmod(0o755)
    source=root/'parec';source.write_text('#!'+sys.executable+'\nimport sys\nassert "--device=fixture-output.monitor" in sys.argv\nsys.stdout.buffer.write(b"\\0"*384000)\n');source.chmod(0o755)
    with patch.dict(os.environ,{'PATH':d+os.pathsep+os.environ['PATH']}):music.capture(root/'sample.wav')
-   with wave.open(str(root/'sample.wav')) as audio:self.assertEqual(audio.getnframes(),192000);self.assertEqual(audio.getframerate(),16000);self.assertEqual(audio.getnchannels(),1)
+   with wave.open(str(root/'sample.wav')) as audio:self.assertEqual(audio.getnframes(),64000);self.assertEqual(audio.getframerate(),16000);self.assertEqual(audio.getnchannels(),1)
+ def test_fast_match_does_not_capture_again(self):
+  import asyncio
+  from unittest.mock import patch,AsyncMock
+  with patch.object(music,'capture') as capture,patch.object(music,'recognize',new=AsyncMock(return_value={'title':'Song'})):
+   self.assertEqual(asyncio.run(music.recognize_progressively(Path('/tmp/fixture.wav'))),{'title':'Song'})
+   self.assertEqual(capture.call_args_list[0].args[1],4);self.assertEqual(capture.call_count,1)
+ def test_no_match_retries_with_longer_sample_once(self):
+  import asyncio
+  from unittest.mock import patch,AsyncMock
+  with patch.object(music,'capture') as capture,patch.object(music,'recognize',new=AsyncMock(side_effect=[None,{'title':'Song'}])):
+   self.assertEqual(asyncio.run(music.recognize_progressively(Path('/tmp/fixture.wav'))),{'title':'Song'})
+   self.assertEqual([call.args[1] for call in capture.call_args_list],[4,8])
 if __name__=='__main__':unittest.main()

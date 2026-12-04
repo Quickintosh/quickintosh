@@ -8,13 +8,23 @@ assert (own/'edge-glow.frag.qsb').is_file(),'Production glow shader is missing'
 shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
 (root/'components/qmldir').write_text('module qs.components\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
 (root/'services/qmldir').write_text('module qs.services\nsingleton IntelligenceState IntelligenceState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\n')
+stress=os.environ.get('QUICKINTOSH_REVIEW_GLOW_STRESS')=='1'
 (root/'services/IntelligenceState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var features:({edgeGlow:true,edgeDuration:1600,edgeIntensity:.8})}')
 (root/'services/IntelligencePopupState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool opened:false}')
+if stress:
+ p=root/'services/IntelligenceState.qml';p.write_text(p.read_text().replace('edgeDuration:1600','edgeDuration:90'))
 (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import qs.services
 import qs.components
 ShellRoot{IntelligenceEdgeGlow{} Timer{interval:800;running:true;onTriggered:IntelligencePopupState.opened=true}}
+''')
+if stress:
+ (root/'shell.qml').write_text('''import QtQuick
+import Quickshell
+import qs.services
+import qs.components
+ShellRoot{IntelligenceEdgeGlow{} Timer{interval:130;running:true;repeat:true;property int cycles:0;onTriggered:{IntelligencePopupState.opened=false;Qt.callLater(()=>IntelligencePopupState.opened=true);if(++cycles>=60){stop();console.log('GLOW_STRESS_DONE',cycles)}}}}
 ''')
 e=dict(os.environ);qs=e['QUICKINTOSH_TEST_QS'];log=r/'glow-review.log'
 p=subprocess.Popen([qs,'-p',str(root),'--no-duplicate'],env=e,stdout=log.open('w'),stderr=subprocess.STDOUT)
@@ -27,10 +37,15 @@ try:
   if len(layers())==4:break
   time.sleep(.05)
  assert len(layers())==4,log.read_text()
+ if stress:
+  end=time.monotonic()+14
+  while time.monotonic()<end and 'GLOW_STRESS_DONE 60' not in log.read_text():
+   assert p.poll() is None,log.read_text();time.sleep(.05)
+  assert 'GLOW_STRESS_DONE 60' in log.read_text(),log.read_text()
  time.sleep(.3);subprocess.run(['grim',str(r/'inteligence-edge-glow.png')],env=e,check=True)
  end=time.monotonic()+6
  while layers() and time.monotonic()<end:time.sleep(.05)
  assert layers()==[],layers()
  assert 'Error' not in log.read_text(),log.read_text()
- print('PASS glow: four bounded noninteractive strips; all layers destroyed after animation',flush=True)
+ print('PASS glow: four bounded noninteractive strips; all layers destroyed after animation'+('; 60 retriggers survived' if stress else ''),flush=True)
 finally:p.terminate();p.wait(timeout=5)
