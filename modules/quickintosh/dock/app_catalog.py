@@ -1,5 +1,8 @@
 """Resolve window identities only against installed, visible desktop applications."""
 import configparser
+import json
+import re
+import tempfile
 import os
 from pathlib import Path
 import shlex
@@ -21,7 +24,8 @@ class AppCatalog:
         defaults += [home/'.nix-profile/share', Path('/run/current-system/sw/share'),
                      home/'.local/share/flatpak/exports/share', Path('/var/lib/flatpak/exports/share')]
         self.roots=list(dict.fromkeys(Path(p)/'applications' for p in (roots if roots is not None else defaults)))
-        self.aliases={};self.signature=None;self.updated=-100;self.entry_cache={}
+        self.system_catalog=roots is None
+        self.aliases={};self.signature=None;self.updated=-100;self.entry_cache={};self.steam_cache={}
 
     def refresh(self):
         signature=[]
@@ -56,6 +60,9 @@ class AppCatalog:
                     if not shutil.which(check):continue
                     key=desktop_id[:-8]
                     app={'key':key,'desktopId':desktop_id,'name':entry.get('Name',key),'icon':entry.get('Icon','')}
+                    launch=' '.join(command)
+                    ids=re.findall(r'(?:steam://(?:rungameid|run)/|(?:^|\s)-applaunch\s+)(\d+)',launch)
+                    app['_launch_aliases']=['steam_app_'+appid for appid in ids]
                     if identity(key)=='org.gnome.nautilus':app['name']='Finder'
                     names=[key,entry.get('StartupWMClass',''),entry.get('X-Flatpak','')]
                     if Path(executable).name not in {'flatpak','env','bwrap','mullvad-exclude'}:names.append(Path(executable).name)
@@ -67,7 +74,70 @@ class AppCatalog:
                         if channel and channel!='discord' and identity(name)=='discord':continue
                         if name:aliases.setdefault(identity(name),app)
                 except (OSError,ValueError,configparser.Error):continue
+        self._steam(aliases)
+        if self.system_catalog:
+            own={'org.quickshell':('Quickintosh','preferences-system'),'org.quickintosh.settings':('Settings','preferences-system'),'org.quickintosh.activitymonitor':('Activity Monitor','utilities-system-monitor'),'org.quickintosh.calculator':('Calculator','accessories-calculator'),'org.quickintosh.quicklook':('Quick Look','document-preview'),'org.quickintosh.intelligence':('Intelligence','preferences-system')}
+            for key,(name,icon) in own.items():aliases.setdefault(key,{'key':key,'desktopId':key+'.desktop','name':name,'icon':icon})
+            for key in ['org.quickintosh.quicklook','org.quickintosh.intelligence']:
+                aliases[key]['utility']=True
+            for app in aliases.values():
+                icon=app.get('icon','')
+                if icon.startswith('steam_icon_'):
+                    for size in ['256x256','128x128','64x64','48x48','32x32','16x16']:
+                        path=Path.home()/'.local/share/icons/hicolor'/size/'apps'/(icon+'.png')
+                        if path.is_file():app['icon']=str(path);break
         self.aliases=aliases;self.entry_cache=entry_cache
+        if self.system_catalog:self._publish()
+
+    def _steam(self, aliases):
+        # Steam window classes are protocol identities, never display names.
+        for app in list(aliases.values()):
+            for value in app.pop('_launch_aliases',[]):aliases.setdefault(value,app)
+        if not self.system_catalog:return
+        home=Path.home();bases=[home/'.local/share/Steam',home/'.steam/steam',home/'.var/app/com.valvesoftware.Steam/data/Steam']
+        for base in list(bases):
+            try:
+                for value in re.findall(r'"path"\s+"([^"\n]+)"',(base/'steamapps/libraryfolders.vdf').read_text()):bases.append(Path(value.replace('\\\\','\\')))
+            except OSError:pass
+        for base in dict.fromkeys(bases):
+            for path in (base/'steamapps').glob('appmanifest_*.acf'):
+                try:
+                    info=path.stat();token=(str(path),info.st_mtime_ns,info.st_size)
+                    fields=self.steam_cache.get(token)
+                    if fields is None:fields=dict(re.findall(r'"(appid|name)"\s+"([^"\n]+)"',path.read_text()));self.steam_cache[token]=fields
+                    appid=fields.get('appid','')
+                    if not appid.isdigit() or not fields.get('name'):continue
+                    key='steam_app_'+appid
+                    if key in aliases:continue
+                    icons=[]
+                    for steam in dict.fromkeys(bases):
+                        cache=steam/'appcache/librarycache'
+                        icons.extend(cache/(appid+'_icon.'+ext) for ext in ['jpg','png','ico']);icons.extend((cache/appid).glob('*icon*'))
+                    app={'key':key,'desktopId':key+'.desktop','name':fields['name'],'icon':str(next((i for i in icons if i.is_file()),'')) or 'steam_icon_'+appid}
+                    aliases[key]=app
+                except (OSError,ValueError):continue
+
+    def resolve(self, *values):
+        self.refresh()
+        for value in values:
+            app=self.aliases.get(identity(value))
+            if app:return app
+        return {}
+
+    def _publish(self):
+        # Shared by the shell and separate Settings process. No credentials.
+        state=Path(os.environ.get('XDG_STATE_HOME',Path.home()/'.local/state'))/'quickintosh'
+        try:
+            state.mkdir(parents=True,exist_ok=True)
+            path=state/'app-identities.json'
+            payload=json.dumps(self.aliases,ensure_ascii=False,sort_keys=True)
+            if path.exists() and path.read_text()==payload:return
+            fd,temp=tempfile.mkstemp(prefix='.identities-',dir=state)
+            try:
+                with os.fdopen(fd,'w') as stream:stream.write(payload)
+                os.replace(temp,path)
+            finally:Path(temp).unlink(missing_ok=True)
+        except OSError:pass
 
     def sanitize(self, rows):
         self.refresh();result=[];seen=set()

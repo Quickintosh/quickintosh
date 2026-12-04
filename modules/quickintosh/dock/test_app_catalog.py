@@ -19,6 +19,17 @@ class CatalogTests(unittest.TestCase):
         result=catalog.sanitize([{'key':'EditorWindow','name':'Some document title'}])
         self.assertEqual(result[0]['name'],'Installed Editor');self.assertEqual(result[0]['key'],'EditorWindow')
         self.assertEqual(result[0]['desktopId'],'org.example.Editor.desktop')
+    def test_steam_protocol_and_applaunch_use_installed_metadata(self):
+        for command in ['/bin/sh steam://rungameid/12345','/bin/sh -applaunch 67890']:
+            appid='12345' if '12345' in command else '67890'
+            path=self.desktop('Game'+appid,'Icon=steam_icon_'+appid+'\n')
+            path.write_text(path.read_text().replace('Exec=/bin/sh','Exec='+command).replace('Installed Editor','A Real Game'))
+            catalog=AppCatalog([self.root]);app=catalog.resolve('steam_app_'+appid)
+            self.assertEqual(app['name'],'A Real Game');self.assertEqual(app['icon'],'steam_icon_'+appid)
+            self.assertEqual(catalog.sanitize([{'key':'steam_app_'+appid}])[0]['desktopId'],'Game'+appid+'.desktop')
+            # A cached refresh must retain protocol aliases.
+            catalog.updated=-100;self.assertEqual(catalog.resolve('steam_app_'+appid)['name'],'A Real Game')
+
     def test_flatpak_wrapped_launcher_registers_application_id(self):
         self.desktop('custom-launcher','X-Flatpak=com.example.Flatpak\n')
         entry=AppCatalog([self.root]).sanitize([{'key':'com.example.Flatpak'}])[0]

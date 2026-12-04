@@ -46,8 +46,8 @@ class ProcessIdentities:
         for client in clients if isinstance(clients,list) else []:
             if not isinstance(client,dict):continue
             key=self.resolve(client.get('pid'))
-            if not key:continue
-            app=catalog.aliases.get(key,{})
+            app=catalog.resolve(key,client.get('class'),client.get('initialClass'),client.get('cls'))
+            if not key and app:key=app['key']
             if not app and key not in NAMES:continue
             result[str(client['pid'])]={'key':key,'name':app.get('name') or NAMES.get(key,key),'icon':app.get('icon',''),'desktopId':app.get('desktopId','')}
         return result

@@ -23,14 +23,23 @@ ScrollView {
     readonly property var prefs: SettingsPreferences.activity
     readonly property string dateKey: Qt.formatDate(anchor,"yyyy-MM-dd")
     readonly property int dayCount: [1,7,30][period]
-    readonly property var report: SettingsState.data['activity-details'] || ({})
+    property var reports:({})
+    readonly property string reportKey:dateKey+':'+dayCount+':'+selectedApp
+    readonly property var report:reports[reportKey] || ({})
+    function acceptReport(){
+        const value=SettingsState.data['activity-details']
+        if(!value || value.date!==dateKey || value.selectedApp!==selectedApp || value.days?.length!==dayCount)return
+        const next=Object.assign({},reports);next[reportKey]=value
+        const keys=Object.keys(next);if(keys.length>12)delete next[keys[0]]
+        reports=next
+    }
     readonly property var stats: report.date===dateKey && report.selectedApp===selectedApp && report.days?.length===dayCount ? report:({})
-    readonly property var applications: (stats.apps || []).filter(item=>!search || item.app.toLowerCase().includes(search.toLowerCase()))
+    readonly property var applications: (stats.apps || []).filter(item=>!search || (item.name || appName(item.app)).toLowerCase().includes(search.toLowerCase()))
     readonly property var bars:period===0 ? (stats.hours || []).map((value,index)=>({label:String(index).padStart(2,'0')+':00',seconds:value})): (stats.days || []).map(day=>({label:day.date,seconds:day.seconds}))
     readonly property real maximum: Math.max(1,...bars.map(item=>item.seconds))
     readonly property var colors:['#0a84ff','#bf5af2','#ff9f0a','#8e8e93']
     function duration(value){const seconds=Math.max(0,Math.round(value || 0)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours ? hours+' '+I18n.tr('hr')+' '+minutes+' '+I18n.tr('min'):minutes ? minutes+' '+I18n.tr('min'):seconds+' '+I18n.tr('sec')}
-    function appName(id){return DesktopEntries.heuristicLookup(id)?.name || id}
+    function appName(id){return AppRegistry.name(id)}
     function appIcon(id){return DockIcons.forAppId(id) || Quickshell.shellDir+'/assets/icons/settings/launchpad.svg'}
     function categoryName(key){return I18n.tr(({work:'Work',communication:'Communication',entertainment:'Entertainment',other:'Other'})[key] || 'Other')}
     function categoryIndex(key){return Math.max(0,['work','communication','entertainment','other'].indexOf(key))}
@@ -40,9 +49,10 @@ ScrollView {
     function privacyChanged(){privacyDelay.restart()}
     onPeriodChanged:{appLimit=15;load()}
     onDateKeyChanged:load()
-    Component.onCompleted:load()
+    Component.onCompleted:{acceptReport();load()}
     Connections {
         target:SettingsState
+        function onDataChanged(){root.acceptReport()}
         function onReadyChanged(){if(SettingsState.ready)root.load()}
         function onLoadingChanged(){if(root.pendingRefresh && !SettingsState.loading['activity-details'])Qt.callLater(root.load)}
         function onCompleted(name,result){
@@ -168,9 +178,9 @@ spacing:4
                             Rectangle{anchors.fill:parent;radius:7;color:appMouse.containsMouse ? Theme.fillHover:'transparent'}
                             RowLayout {
                                 anchors.fill:parent;anchors.leftMargin:5;anchors.rightMargin:5;spacing:10
-                                Image{Layout.preferredWidth:30;Layout.preferredHeight:30;source:root.appIcon(modelData.app);fillMode:Image.PreserveAspectFit;asynchronous:true}
+                                Image{property bool failed:false;readonly property string candidate:modelData.icon ? DockIcons.byName(modelData.icon):root.appIcon(modelData.app);onCandidateChanged:failed=false;onStatusChanged:if(status===Image.Error && !failed)failed=true;Layout.preferredWidth:30;Layout.preferredHeight:30;source:failed ? Quickshell.shellDir+'/assets/icons/settings/launchpad.svg':candidate;fillMode:Image.PreserveAspectFit;asynchronous:true}
                                 ColumnLayout{Layout.fillWidth:true;spacing:5
-                                    Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideMiddle}
+                                    Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.name || root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideMiddle}
                                     Rectangle{Layout.fillWidth:true;implicitHeight:5;radius:2.5;color:Theme.isLight ? '#10000000':'#18ffffff';Rectangle{width:parent.width*Math.min(1,appRow.modelData.seconds/Math.max(1,root.applications[0]?.seconds || 1));height:parent.height;radius:2.5;color:root.colors[root.categoryIndex(appRow.modelData.category)]}}
                                 }
                                 Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;Layout.preferredWidth:90;horizontalAlignment:Text.AlignRight}
@@ -197,7 +207,7 @@ separator:false}
                         required property var modelData;Layout.fillWidth:true;implicitHeight:modelData.title ? 64:45
                         RowLayout{anchors.fill:parent;spacing:12
                             Text{Layout.preferredWidth:105;text:Qt.formatDateTime(new Date(modelData.start*1000),root.period===0 ? 'hh:mm':'d MMM hh:mm');font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
-                            ColumnLayout{Layout.fillWidth:true;spacing:3;Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;elide:Text.ElideRight}Text{visible:!!modelData.title;Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.title;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideRight}}
+                            ColumnLayout{Layout.fillWidth:true;spacing:3;Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.name || root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textPrimary;elide:Text.ElideRight}Text{visible:!!modelData.title;Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.title;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideRight}}
                             Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
                         }
                     }}

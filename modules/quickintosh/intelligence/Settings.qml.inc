@@ -1,0 +1,7 @@
+ SettingsCard{title:I18n.tr('ChatGPT Account')
+  SettingsRow{label:I18n.tr('ChatGPT');value:IntelligenceState.session.user?.email || I18n.tr('Not signed in');kind:'button';buttonText:IntelligenceState.session.status==='authenticated' ? I18n.tr('Sign Out'):I18n.tr('Sign In…');onActivated:IntelligenceState.session.status==='authenticated' ? IntelligenceState.signOut():IntelligenceState.signIn()}
+  Text{visible:!!IntelligenceState.userCode;Layout.fillWidth:true;text:I18n.tr('Enter this code in your browser')+' · '+IntelligenceState.userCode;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;Layout.topMargin:12;Layout.bottomMargin:12}
+  SettingsRow{visible:IntelligenceState.session.status==='authenticated';label:I18n.tr('Model');kind:'choice';choices:IntelligenceState.models;selection:Math.max(0,IntelligenceState.models.indexOf(IntelligenceState.model));onPicked:index=>IntelligenceState.selectModel(IntelligenceState.models[index])}
+  Text{Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:I18n.tr('Voice uses an experimental ChatGPT connection. Availability and usage limits depend on your account.');color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
+  Text{visible:!!IntelligenceState.error;Layout.fillWidth:true;Layout.bottomMargin:12;wrapMode:Text.WordWrap;text:IntelligenceState.error;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}
+ }

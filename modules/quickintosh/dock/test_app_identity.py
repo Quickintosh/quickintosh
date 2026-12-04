@@ -8,6 +8,13 @@ class Identities(unittest.TestCase):
   for value,key in [('.Discord-wrapped','discord'),('.DiscordCanary-wrapped','discord-canary'),('discord-ptb','discord-ptb'),('com.discordapp.DiscordCanary','discord-canary'),('equibop','equibop')]:
    self.assertEqual(discord_key(value),key)
   self.assertEqual(discord_key('notdiscord'),'')
+ def test_generic_window_uses_catalog_even_after_process_disappears(self):
+  from app_catalog import AppCatalog
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);(root/'applications').mkdir()
+   (root/'applications/editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Real Editor\nExec=/bin/sh\nStartupWMClass=EditorWindow\nIcon=editor-icon\n')
+   result=ProcessIdentities(root/'missing-proc').identify([{'pid':123,'class':'EditorWindow'}],AppCatalog([root]))
+   self.assertEqual(result['123']['name'],'Real Editor');self.assertEqual(result['123']['icon'],'editor-icon')
  def test_process_cache_handles_pid_reuse(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);p=root/'123';p.mkdir();stable=root/'Discord';stable.touch();canary=root/'DiscordCanary';canary.touch()

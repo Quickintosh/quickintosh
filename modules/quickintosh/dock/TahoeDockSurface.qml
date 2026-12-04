@@ -112,7 +112,7 @@ Scope {
  property var processIdentities:({})
  property var identityClients:[]
  function identifyClients(clients){
-  identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid}))
+  identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid,class:c.class || c.cls,initialClass:c.initialClass}))
   send({action:'identities',clients:identityClients})
  }
  onProcessIdentitiesChanged:{controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}

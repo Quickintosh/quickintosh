@@ -372,12 +372,14 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
       ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/integrate.py $out ${pkgs.rclone}/bin/rclone ${pkgs.fuse3}/bin/fusermount3 ${quickintoshCloud}/bin/quickintosh-cloud
       ${pkgs.python3}/bin/python3 ${./quickintosh/file-drag}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/app-registry}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/intelligence}/integrate.py $out ${activityMonitorPython}/bin/python3
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ pkgs.rclone pkgs.fuse3 quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -385,6 +387,9 @@ let
       pkgs.power-profiles-daemon pkgs.hyprsunset pkgs.procps pkgs.coreutils
       pkgs.util-linux pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused ];
     text = ''
+      export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
+      export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
+      export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
       # IPC and registry inspection do not instantiate QML. Do not rerun config
       # migrations and font/plugin setup for every volume key or panel shortcut.
       case "''${1:-}" in
@@ -503,6 +508,16 @@ let
     startupWMClass = "org.quickintosh.Calculator";
   };
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
+  intelligence = pkgs.writeShellApplication {
+    name = "quickintosh-intelligence";
+    runtimeInputs = [ pkgs.nodejs_24 pkgs.codex pkgs.xdg-utils ];
+    text = ''
+      export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
+      export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
+      export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
+      exec ${activityMonitorPython}/bin/python3 ${quickintoshRoot}/intelligence/control.py "$@"
+    '';
+  };
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
     export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"
@@ -536,7 +551,7 @@ let
     ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
     # Keep the standalone Nix package as complete as the NixOS session.
-    for package in ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
+    for package in ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
       for command in "$package"/bin/*; do
         ln -s "$command" "$out/bin/$(basename "$command")"
       done
@@ -769,7 +784,7 @@ in
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ activityMonitor activityMonitorDesktop shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage
