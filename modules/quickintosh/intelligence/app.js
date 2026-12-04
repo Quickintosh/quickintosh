@@ -85,7 +85,7 @@ const tasks=taskUI({api,isCurrent:job=>job?.chatId===activeChat?.id,openLink:url
  if(features.replySpeech && !closing && model){try{agentSpeaking=true;await ensureLive(mode!=='voice');live.setInputMuted(false);live.setOutputMuted(false);speechRelay='Read this completed task result aloud in the user’s language. Do not execute or promise any further actions. Result: '+job.text.slice(0,24000);live.relayMessage(speechRelay)}catch(error){showError(error)}}
 },labels:lang==='pt'?{allow:'Permitir uma vez',deny:'Recusar',stop:'Parar',approval:'Permissão necessária',reason:'Permitir esta ação na tarefa atual?',open:'Abrir conexão…',complete:'Preencha os campos obrigatórios antes de continuar.',unsupported:'O conector solicitou um formulário incompatível. Recuse e configure-o nas Settings.',working:'Executando seu pedido…'}:lang==='es'?{allow:'Permitir una vez',deny:'Rechazar',stop:'Detener',approval:'Permiso requerido',reason:'¿Permitir esta acción en la tarea actual?',open:'Abrir conexión…',complete:'Completa los campos obligatorios antes de continuar.',unsupported:'El conector solicitó un formulario incompatible. Rechaza y configúralo en Settings.',working:'Ejecutando tu solicitud…'}:{}});
 function clearTyped(text){if($('input').value.trim()===text)$('input').value=''}
-async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
+async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;taskReplySuppressed=true;live?.setOutputMuted(true);live?.stopSpeaking();const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
 
 async function runObservation(text,request,turnId){
  busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);live?.stopSpeaking();
@@ -100,14 +100,14 @@ function receiveTranscript(role,text,messageId,directSpeech=false){
   if(speechRelay && (text===speechRelay || speechRelay.startsWith(text)))return;
   const intent=directSpeech?userIntent(text):null;
   if(intent){live?.stopSpeaking();live?.setOutputMuted(true);clearTimeout(voiceIntentTimer);const serial=++voiceIntentSerial;voiceIntentTimer=setTimeout(async()=>{if(closing || serial!==voiceIntentSerial || voiceIntentId===ident+':'+text)return;voiceIntentId=ident+':'+text;try{await handleIntent(text)}catch(error){showError(error)}},1100);return}
-  clearTimeout(voiceIntentTimer);speechRelay='';agentSpeaking=false;if(directSpeech && requestRoute(text,{enabled:features.agentEnabled})==='conversation'){taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false)}
+  clearTimeout(voiceIntentTimer);speechRelay='';agentSpeaking=false;if(directSpeech && !tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='conversation'){taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false)}
  }
- if(directSpeech && role==='user' && requestRoute(text,{enabled:features.agentEnabled})==='task'){
-  live?.setOutputMuted(true);live?.stopSpeaking();agentVoiceText=text;clearTimeout(agentSpeechTimer);
+ if(directSpeech && role==='user' && (tasks.active || requestRoute(text,{enabled:features.agentEnabled})==='task')){
+  taskReplySuppressed=true;clearAnswer();live?.setOutputMuted(true);live?.stopSpeaking();agentVoiceText=text;clearTimeout(agentSpeechTimer);
   if(ident!==agentVoiceId)agentSpeechTimer=setTimeout(()=>{agentVoiceId=ident;if(tasks.active){api('harness/steer',{text:agentVoiceText}).catch(showError)}else runProject(agentVoiceText,ident)},1200);
  }
- if(role==='assistant' && tasks.approval)return;
- if(taskReplySuppressed && role==='assistant' && !agentSpeaking)return;
+ if(role==='assistant' && tasks.approval && !agentSpeaking)return;
+ if((taskReplySuppressed || tasks.active) && role==='assistant' && !agentSpeaking)return;
  if(!(role==='assistant' && agentSpeaking))persistTurn(role,text,ident);
  if(role==='user')$('caption').textContent=text;else{renderAnswer(text);busy=false;clearTimeout(answerTimer)}
  if(voiceTurn?.role===role && voiceTurn.id===ident)history[history.length-1].content=text;else{voiceTurn={role,id:ident};history.push({role,content:text});history=history.slice(-12)}

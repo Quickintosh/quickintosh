@@ -42,6 +42,10 @@ def check():
     send('veja minha tela');stage=4;cycles=0
    elif stage==4 and v['starts']:
     assert v['starts']==['veja minha tela'],v
+    event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':'parallel-voice','author':{'role':'assistant'},'content':{'parts':['Missing turn_token — fabricated voice answer']}}}}}}
+    w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')');stage=40;cycles=0
+   elif stage==40 and cycles>=2:
+    assert 'Missing turn_token' not in v['answer'] and v['muted'],v
     w.runJavaScript("document.getElementById('switch').click()");stage=5;cycles=0
    elif stage==5 and v['stops']:
     w.runJavaScript("document.getElementById('input').value='organize os arquivos na pasta downloads';document.getElementById('composer').requestSubmit()");stage=6;cycles=0
@@ -50,7 +54,7 @@ def check():
     print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
- w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,error:!document.getElementById('error').hidden})",got)
+ w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
 timer=QTimer();timer.timeout.connect(check);timer.start(400)
 QTimer.singleShot(22000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
 app.exec()
