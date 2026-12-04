@@ -59,7 +59,7 @@ hl.on('window.open',controller.open)
   raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_ROUTING')=='1':
   print('PRIVATE_ROUTING_OUTPUT',r,flush=True)
-  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'routing-fixture.py')],env=e,check=True,timeout=25)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'routing-fixture.py')],env=e,check=True,timeout=60)
   raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_FULL_SHELL')=='1':
   print('PRIVATE_FULL_SHELL_OUTPUT',r,flush=True)

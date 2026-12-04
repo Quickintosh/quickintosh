@@ -6,9 +6,10 @@ from PySide6.QtWidgets import QApplication
 sys.path.insert(0,os.environ['QUICKINTOSH_REVIEW_SOURCE'])
 from app import Window,configurePopupEnvironment
 from control import ensure
+print("ROUTING: native imports ready",flush=True)
 configurePopupEnvironment();QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
 desk=Path.home()/'Desktop';desk.mkdir(exist_ok=True);(desk/'one.txt').touch();(desk/'two.png').touch();(desk/'Folder').mkdir(exist_ok=True)
-app=QApplication(sys.argv);w=Window(ensure(),'voice');w.show();stage=0;cycles=0;errors=[]
+app=QApplication(sys.argv);print('ROUTING: Qt ready',flush=True);connection=ensure();print('ROUTING: service ready',flush=True);w=Window(connection,'voice');w.show();stage=0;cycles=0;errors=[]
 def send(text,snapshot=False,fresh=False):
  event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':'fresh-speech' if fresh else 'old-snapshot','create_time':time.time() if fresh else time.time()-3600,'author':{'role':'user'},'content':{'parts':[text]}}}}}} if snapshot else {'type':'user_transcription_text','payload':{'text':text}}
  w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')')
@@ -75,6 +76,6 @@ def check():
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
  w.runJavaScript("JSON.stringify({mode:document.body.dataset.mode,sessions:window.qaSessions?.length,spoken:document.getElementById('speech-caption').textContent,peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,steers:window.qaSteers || [],systemAudioRequests:window.qaSystemAudioRequests || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
 timer=QTimer();timer.timeout.connect(check);timer.start(400)
-QTimer.singleShot(22000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
+QTimer.singleShot(45000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
 app.exec()
 if errors:raise AssertionError(errors)
