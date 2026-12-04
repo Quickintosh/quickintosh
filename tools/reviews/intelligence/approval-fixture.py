@@ -49,7 +49,7 @@ def check():
  w.runJavaScript("fetch('/api/features').then(r=>r.json()).then(v=>window.qaAccess=v.accessMode)")
  w.runJavaScript("JSON.stringify({tracks:window.qaTracks?.length || 0,account:!document.getElementById('account').hidden,stop:document.getElementById('switch').classList.contains('is-stop'),access:window.qaAccess,peer:window.qaChannel?.readyState,spoken:window.qaRelays?.some(t=>t.includes('Permissão necessária')),visible:document.getElementById('task')&&!document.getElementById('task').hidden,buttons:[...document.querySelectorAll('#task button')].filter(b=>!b.hidden).map(b=>b.textContent),decision:window.qaApproval,action:window.qaApprovalAction})",got)
 def voice(text,identifier):
- event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':identifier,'author':{'role':'user'},'content':{'parts':[text]}}}}}}
+ event={'type':'user_transcription_text','payload':{'text':text,'id':identifier}}
  w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')')
 def capture():
  layers=json.loads(subprocess.check_output(['hyprctl','-j','layers'],text=True));entry=next(l for m in layers.values() for g in m['levels'].values() for l in g if l.get('namespace')=='quickintosh-inteligence')

@@ -1,3 +1,4 @@
+import {requestRoute} from '/request-route.mjs';
 import {userIntent} from '/user-intent.mjs';
 import {connectChatGPTRealtime} from '/sdk/realtime-browser.ts';
 import {createAudioInput} from '/audio-input.js';
@@ -49,17 +50,18 @@ async function setMode(next){
  }
 }
 async function openWebConnection(abort,turn,textOnly,onFailure=()=>{}){
- let captions={},signalingFailure,established=false;$('audio').muted=features.replySpeech===false || features.agentEnabled===true;
+ let captions={},signalingFailure,established=false;$('audio').muted=features.replySpeech===false;
  const input=await createAudioInput({microphone:!textOnly,systemAudio:features.systemAudio===true,signal:abort.signal,isSpeaking:()=>voiceState==='speaking'});
  const peer=undefined;
  try{const connection=await connectChatGPTRealtime({endpoint:'/api/realtime/web',session:{voice:preferences.voice || 'vale',language:lang,...conversation},signal:abort.signal,audioElement:$('audio'),peerConnection:peer,mediaStream:input.stream,addVideoTransceiver:false,bargeIn:!textOnly,
  fetch:async(input,options)=>{const response=await fetch(input,options);if(!response.ok){let value={};try{value=await response.clone().json()}catch{};const error=Error(t.error);error.code=value.error;signalingFailure=error;onFailure(error);throw error}return response},
  onStateChange:state=>{if(turn===transition && !abort.signal.aborted){voiceState=state;setState(tasks.active?(tasks.approval?'approval':'thinking'):state);if(['listening','idle'].includes(state) && !tasks.active){busy=false;clearTimeout(answerTimer)}}},
- onTranscript:value=>{if(!abort.signal.aborted && turn===transition)receiveTranscript(value.kind==='user_transcript'?'user':'assistant',value.text)},
+ onTranscript:value=>{if(!abort.signal.aborted && turn===transition)receiveTranscript(value.kind==='user_transcript'?'user':'assistant',value.text,undefined,value.kind==='user_transcript')},
  onEvent:event=>{if(abort.signal.aborted || turn!==transition)return;const payload=event.payload || event;if(['startup_telemetry','conversation_update'].includes(event.type)){if(typeof payload.conversation_id==='string')conversation.conversationId=payload.conversation_id;if(typeof payload.parent_message_id==='string')conversation.parentMessageId=payload.parent_message_id;}const next=captionDelta(captions,event);if(next!==captions){captions=next;if(next.id)conversation.parentMessageId=next.id;receiveTranscript(next.role,next.text,next.id)}if(['goodbye','close_ready'].includes(event.type)){stopVoice();showError({code:'voice_unavailable'})}},
  onError:error=>{if(established && !abort.signal.aborted && turn===transition){stopVoice().finally(()=>{if(turn===transition && !closing)showError(signalingFailure || error)})}}
  });established=true;const originalClose=connection.close;connection.close=()=>{originalClose();input.close()};return connection;}catch(error){input.close();throw signalingFailure || error}
 }
+let taskReplySuppressed=false;
 let answerTimer,voiceIntentTimer,voiceIntentId='',voiceIntentSerial=0,saveTimer,agentSpeechTimer,agentSpeaking=false,agentVoiceText='',agentVoiceId='',speechRelay='',lastSubmitted=null;
 const savedTurns=new Map();let historyPending=Promise.resolve();
 function persistTurn(role,text,id){if(!features.history || !activeChat?.id || !text)return;const key=activeChat.id+':'+role+':'+id;savedTurns.set(key,{id:activeChat.id,role,text:cleanAnswer(text),turnId:id});clearTimeout(saveTimer);saveTimer=setTimeout(flushHistory,500)}
@@ -76,34 +78,34 @@ async function handleIntent(text){const intent=userIntent(text);if(!intent)retur
  return false;
 }
 function updateTaskButton(){const active=!!tasks.active;$('switch').classList.toggle('is-stop',active);$('switch').setAttribute('aria-label',active?(lang==='pt'?'Parar tarefa':lang==='es'?'Detener tarea':'Stop task'):(mode==='voice'?t.type:t.talk));document.body.dataset.working=String(active)}
-const tasks=taskUI({api,isCurrent:job=>job?.chatId===activeChat?.id,openLink:url=>native?.openLink(url),root:$('result'),render:renderAnswer,onApproval:approval=>{const detail=approval.command?approval.command:approval.reason || (lang==='pt'?'Esta ação precisa da sua permissão.':'This action needs your permission.');speak((lang==='pt'?'Permissão necessária. ':lang==='es'?'Permiso requerido. ':'Approval required. ')+detail+(lang==='pt'?'. Posso continuar?':lang==='es'?'. ¿Puedo continuar?':'. May I continue?'),true)},onState:state=>{setState(state);updateTaskButton();if(state==='idle')live?.setInputMuted(false);resultVisibility()},onError:error=>{busy=false;showError(error);$('errorMessage').textContent=error.message || t.error},onComplete:async job=>{
+const tasks=taskUI({api,isCurrent:job=>job?.chatId===activeChat?.id,openLink:url=>native?.openLink(url),root:$('result'),render:renderAnswer,onApproval:approval=>{const detail=approval.command?approval.command:approval.reason || (lang==='pt'?'Esta ação precisa da sua permissão.':'This action needs your permission.');speak((lang==='pt'?'Permissão necessária. ':lang==='es'?'Permiso requerido. ':'Approval required. ')+detail+(lang==='pt'?'. Posso continuar?':lang==='es'?'. ¿Puedo continuar?':'. May I continue?'),true)},onState:state=>{setState(state);updateTaskButton();if(state==='idle'){busy=false;taskReplySuppressed=false;live?.setInputMuted(false);live?.setOutputMuted(features.replySpeech===false)}resultVisibility()},onError:error=>{busy=false;showError(error);$('errorMessage').textContent=error.message || t.error},onComplete:async job=>{
  busy=false;activeChat.threadId=job.threadId;renderAnswer(job.text);setState('idle');
  if(features.replySpeech && !closing && model){try{agentSpeaking=true;await ensureLive(mode!=='voice');live.setInputMuted(false);live.setOutputMuted(false);speechRelay='Read this completed task result aloud in the user’s language. Do not execute or promise any further actions. Result: '+job.text.slice(0,24000);live.relayMessage(speechRelay)}catch(error){showError(error)}}
-},labels:lang==='pt'?{allow:'Permitir uma vez',deny:'Recusar',stop:'Parar',approval:'Permissão necessária',reason:'Permitir esta ação na tarefa atual?',open:'Abrir conexão…',complete:'Preencha os campos obrigatórios antes de continuar.',unsupported:'O conector solicitou um formulário incompatível. Recuse e configure-o nas Settings.',working:'Trabalhando no projeto…'}:lang==='es'?{allow:'Permitir una vez',deny:'Rechazar',stop:'Detener',approval:'Permiso requerido',reason:'¿Permitir esta acción en la tarea actual?',open:'Abrir conexión…',complete:'Completa los campos obligatorios antes de continuar.',unsupported:'El conector solicitó un formulario incompatible. Rechaza y configúralo en Settings.',working:'Trabajando en el proyecto…'}:{}});
+},labels:lang==='pt'?{allow:'Permitir uma vez',deny:'Recusar',stop:'Parar',approval:'Permissão necessária',reason:'Permitir esta ação na tarefa atual?',open:'Abrir conexão…',complete:'Preencha os campos obrigatórios antes de continuar.',unsupported:'O conector solicitou um formulário incompatível. Recuse e configure-o nas Settings.',working:'Executando seu pedido…'}:lang==='es'?{allow:'Permitir una vez',deny:'Rechazar',stop:'Detener',approval:'Permiso requerido',reason:'¿Permitir esta acción en la tarea actual?',open:'Abrir conexión…',complete:'Completa los campos obligatorios antes de continuar.',unsupported:'El conector solicitó un formulario incompatible. Rechaza y configúralo en Settings.',working:'Ejecutando tu solicitud…'}:{}});
 function clearTyped(text){if($('input').value.trim()===text)$('input').value=''}
-async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
+async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
 
-function receiveTranscript(role,text,messageId){
+function receiveTranscript(role,text,messageId,directSpeech=false){
  if(!text)return;
  const ident=(role==='user' && lastSubmitted?.text===text?lastSubmitted.id:null) || messageId || (voiceTurn?.role===role?voiceTurn.id:null) || conversation.parentMessageId || crypto.randomUUID();
  if(role==='user'){
   if(speechRelay && (text===speechRelay || speechRelay.startsWith(text)))return;
-  const intent=userIntent(text);
+  const intent=directSpeech?userIntent(text):null;
   if(intent){live?.stopSpeaking();live?.setOutputMuted(true);clearTimeout(voiceIntentTimer);const serial=++voiceIntentSerial;voiceIntentTimer=setTimeout(async()=>{if(closing || serial!==voiceIntentSerial || voiceIntentId===ident+':'+text)return;voiceIntentId=ident+':'+text;try{await handleIntent(text)}catch(error){showError(error)}},1100);return}
-  clearTimeout(voiceIntentTimer);speechRelay='';agentSpeaking=false;
+  clearTimeout(voiceIntentTimer);speechRelay='';agentSpeaking=false;if(directSpeech && requestRoute(text,{enabled:features.agentEnabled})==='conversation'){taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false)}
  }
- if(features.agentEnabled && role==='user'){
+ if(directSpeech && role==='user' && requestRoute(text,{enabled:features.agentEnabled})==='task'){
   live?.setOutputMuted(true);live?.stopSpeaking();agentVoiceText=text;clearTimeout(agentSpeechTimer);
   if(ident!==agentVoiceId)agentSpeechTimer=setTimeout(()=>{agentVoiceId=ident;if(tasks.active){api('harness/steer',{text:agentVoiceText}).catch(showError)}else runProject(agentVoiceText,ident)},1200);
  }
  if(role==='assistant' && tasks.approval)return;
- if(features.agentEnabled && role==='assistant' && !agentSpeaking)return;
- if(!(features.agentEnabled && role==='assistant' && agentSpeaking))persistTurn(role,text,ident);
+ if(taskReplySuppressed && role==='assistant' && !agentSpeaking)return;
+ if(!(role==='assistant' && agentSpeaking))persistTurn(role,text,ident);
  if(role==='user')$('caption').textContent=text;else{renderAnswer(text);busy=false;clearTimeout(answerTimer)}
  if(voiceTurn?.role===role && voiceTurn.id===ident)history[history.length-1].content=text;else{voiceTurn={role,id:ident};history.push({role,content:text});history=history.slice(-12)}
  $('clear').hidden=false;
 }
-async function submit(text){if(!text || closing)return;await startup;if(closing)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active){await api('harness/steer',{text});persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy)return;lastText=text;if(features.agentEnabled){await runProject(text);return}lastSubmitted={text,id:crypto.randomUUID()};persistTurn('user',text,lastSubmitted.id);clearError();busy=true;clearAnswer();setState('thinking');
+async function submit(text){if(!text || closing)return;await startup;if(closing)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='task'){await api('harness/steer',{text});persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy && !tasks.active)return;lastText=text;if(requestRoute(text,{enabled:features.agentEnabled})==='task'){await runProject(text);return}taskReplySuppressed=false;lastSubmitted={text,id:crypto.randomUUID()};persistTurn('user',text,lastSubmitted.id);clearError();busy=true;clearAnswer();setState('thinking');
  const turn=transition;
  try{
   await ensureLive(mode!=='voice' || features.microphone===false);if(closing || turn!==transition)return;

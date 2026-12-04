@@ -40,6 +40,10 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_ROUTING')=='1':
+  print('PRIVATE_ROUTING_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'routing-fixture.py')],env=e,check=True,timeout=25)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_FULL_SHELL')=='1':
   print('PRIVATE_FULL_SHELL_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'full-shell-fixture.py')],env=e,check=True,timeout=28)

@@ -1,0 +1,10 @@
+// Private fixture: hold tool requests locally, never execute them or use an account.
+window.qaStarts=[];window.qaStops=0;let routingJob=null;const routingFetch=window.fetch.bind(window);
+window.fetch=async(input,init={})=>{
+ const path=String(input);
+ if(path==='/api/features' && !init.body){const value=await(await routingFetch(input,init)).json();return Response.json({...value,agentEnabled:true})}
+ if(path==='/api/harness/start'){const value=JSON.parse(init.body);window.qaStarts.push(value.prompt);routingJob={id:'requested-action',chatId:value.chatId,state:'running',text:''};return Response.json({active:true,job:routingJob})}
+ if(path==='/api/harness/cancel'){window.qaStops++;routingJob=null;return Response.json({active:false,job:null})}
+ if(path==='/api/harness/status')return Response.json({active:!!routingJob,configured:true,job:routingJob || {id:'old-capacity-error',state:'failed',text:'',error:'Selected model is at capacity'}});
+ return routingFetch(input,init);
+};
