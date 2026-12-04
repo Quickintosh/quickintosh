@@ -371,6 +371,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
       ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/integrate.py $out ${pkgs.rclone}/bin/rclone ${pkgs.fuse3}/bin/fusermount3 ${quickintoshCloud}/bin/quickintosh-cloud
+      ${pkgs.python3}/bin/python3 ${./quickintosh/file-drag}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };
