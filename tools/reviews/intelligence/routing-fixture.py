@@ -21,7 +21,7 @@ def check():
    if v.get('peer')!='open':return
    cycles+=1
    if stage==0:
-    assert not v['error'] and not v['muted'] and not v['starts'],v
+    assert not v['error'] and not v['muted'] and not v['starts'] and not v['systemAudioRequests'],v
     w.runJavaScript("document.getElementById('input').value='eai blz?';document.getElementById('composer').requestSubmit()")
     stage=1;cycles=0
    elif stage==1 and v['relays']:
@@ -46,6 +46,12 @@ def check():
     w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')');stage=40;cycles=0
    elif stage==40 and cycles>=2:
     assert 'Missing turn_token' not in v['answer'] and v['muted'],v
+    send('oi tudo bem?');stage=42;cycles=0
+   elif stage==42 and cycles>=4:
+    assert len(v['starts'])==1 and not v['muted'],v
+    send('Você ainda está trabalhando nisso?');stage=43;cycles=0
+   elif stage==43 and v['steers']:
+    assert len(v['starts'])==1 and any('User message:' in text for text in v['relays']),v
     w.runJavaScript('window.qaProgress=true');stage=41;cycles=0
    elif stage==41 and any('Confirmed tool result available' in text for text in v['relays']):
     assert len(v['starts'])==1,v
@@ -57,7 +63,7 @@ def check():
     print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
- w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
+ w.runJavaScript("JSON.stringify({peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,steers:window.qaSteers || [],systemAudioRequests:window.qaSystemAudioRequests || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)
 timer=QTimer();timer.timeout.connect(check);timer.start(400)
 QTimer.singleShot(22000,lambda:(errors.append('routing timed out at '+str(stage)),app.quit()))
 app.exec()
