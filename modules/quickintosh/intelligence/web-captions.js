@@ -8,7 +8,7 @@ export function captionDelta(previous={},event={}){
   let role=message.author?.role;
   if(!['user','assistant'].includes(role)){const part=parts.find(p=>p?.content_type==='audio_transcription');role=part?.direction==='in'?'user':part?.direction==='out'?'assistant':''}
   if(!role)return previous;
-  return {role,id:String(message.id || ''),text:parts.map(p=>typeof p==='string'?p:p?.text || p?.transcript || p?.content || '').filter(p=>typeof p==='string').join('\n').slice(0,32000)};
+  return {role,id:String(message.id || ''),createdAt:message.create_time,text:parts.map(p=>typeof p==='string'?p:p?.text || p?.transcript || p?.content || '').filter(p=>typeof p==='string').join('\n').slice(0,32000)};
  }
  if(!Array.isArray(delta.v)||!previous.role)return previous;
  let text=previous.text || '';

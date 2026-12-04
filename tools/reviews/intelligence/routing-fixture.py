@@ -31,7 +31,10 @@ def check():
     send('apague os arquivos da area de trabalho',True);stage=3;cycles=0
    elif stage==3 and cycles>=5:
     assert not v['starts'],v
-    send('quantos arquivos tem na minha area de trabalho?',True,True);stage=31;cycles=0
+    send('Consegue',True,True);stage=32;cycles=0
+   elif stage==32 and cycles>=1:
+    event={'type':'chat_message_delta','payload':{'delta':{'v':[{'p':'/message/content/parts/0','o':'append','v':' contar quantos itens tem na minha área de trabalho agora'}]}}}
+    w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')');stage=31;cycles=0
    elif stage==31 and v.get('observation'):
     assert not v['starts'] and v['observation']['files']==2 and v['observation']['directories']==1 and v['observation']['total']==3,v
     if not any('2 files' in text or '2 arquivos' in text for text in v['relays']):return
