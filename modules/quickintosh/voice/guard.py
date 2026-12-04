@@ -14,6 +14,7 @@ def targets():
     # Persisted managed roots also catch updates while Discord is closed.
     roots.update(p for p in (Path.home()/'.local/share').glob('*/clients') if p.is_dir())
     dirs=set(roots)
+    if (Path.home()/'.config').is_dir():dirs.add(Path.home()/'.config')
     for root in roots:
         for version in root.iterdir():
             if version.is_dir():
@@ -22,12 +23,26 @@ def targets():
     for p in (Path.home()/'.config').glob('*/sessionData'):
         if (p/'equicord.asar').exists():dirs.add(p)
     if Path('/etc/equicord/desktop').is_dir():dirs.add(Path('/etc/equicord/desktop'))
+    for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
+        root=Path.home()/'.config'/base
+        if root.is_dir():dirs.add(root)
+        for relative in ('dist','desktop','Equicord','Equicord/desktop','Vencord','Vencord/dist'):
+            if (root/relative).is_dir():dirs.add(root/relative)
+        try:
+            import json
+            state=json.loads((root/'state.json').read_text())
+            for key in ('equicordDir','vencordDir'):
+                custom=Path(state.get(key,''))
+                if custom.is_absolute() and custom.is_relative_to(Path.home()):
+                    for relative in ('','desktop','equibop','vesktop'):
+                        if (custom/relative).is_dir():dirs.add(custom/relative)
+        except (OSError,ValueError,TypeError):pass
     return dirs
 
 def signature(dirs):
     rows=[]
     for directory in dirs:
-        for name in ('app.asar','equicord.asar','renderer.js'):
+        for name in ('app.asar','equicord.asar','renderer.js','patcher.js','main.js','index.js','package.json','state.json'):
             p=directory/name
             try:
                 st=p.stat();rows.append((str(p),st.st_ino,st.st_size,st.st_mtime_ns))
@@ -56,7 +71,7 @@ def main():
                     wd,mask,cookie,length=struct.unpack_from('iIII',data,offset);offset+=16
                     name=data[offset:offset+length].split(b'\0',1)[0];offset+=length
                     if mask&0x8000:watches.pop(wd,None)
-                    if mask&0x40000000 or name in (b'app.asar',b'equicord.asar',b'renderer.js'):
+                    if mask&0x40000000 or name in (b'app.asar',b'equicord.asar',b'renderer.js',b'patcher.js',b'main.js',b'index.js',b'package.json',b'state.json'):
                         deadline=time.monotonic()+3;retries=0
                 # New version directories need watches before update completes.
                 for p in targets()-set(watches.values()):

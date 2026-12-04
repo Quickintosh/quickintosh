@@ -60,7 +60,7 @@ else:
    try:d=json.loads(value)
    except (ValueError,TypeError):return
    if n!=stage['value']:return
-   if n==0 and d['state']=='listening':shot();submit();stage.update(value=1,since=clock())
+   if n==0 and d['state'] in ('idle','listening') and not d['error']:shot();submit();stage.update(value=1,since=clock())
    elif n==1 and 'Your workspace is ready' in d['answer']:result();start_voice();stage.update(value=2,since=clock())
    elif n==2 and d['state']=='listening' and clock()-stage['since']>.4:voice();limit();stage.update(value=3,since=clock())
    elif n==3 and d['error']:limit_shot();persistence();stage['value']=4;QTimer.singleShot(max(1200,int((27-(clock()-began))*1000)),close)

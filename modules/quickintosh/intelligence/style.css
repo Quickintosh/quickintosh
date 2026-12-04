@@ -47,3 +47,10 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 #result-scroll::-webkit-scrollbar-corner,.task-command::-webkit-scrollbar-corner{background:transparent}
 
 #speech-section h2,#text-section h2{font-size:11px;color:#eef1f79e;font-weight:500;margin-bottom:7px}#speech-section:not([hidden])+#text-section:not([hidden]){border-top:1px solid #ffffff18;margin-top:14px;padding-top:14px}#speech-caption{margin:0}
+
+/* Animated pastel rim inspired by revo-shell's Siri bubble; no background wash. */
+@property --intelligence-hue { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes intelligence-halo { to { --intelligence-hue: 360deg; } }
+body[data-edge-glow="true"] #composer,body[data-edge-glow="true"] #result{position:relative;isolation:isolate;box-shadow:0 0 5px #b4b6ff38,0 0 2px #f4a5df55}
+body[data-edge-glow="true"] #composer::after,body[data-edge-glow="true"] #result::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--intelligence-hue),#f4a5df,#b4b6ff,#9edfff,#f4c9ac,#f4a5df);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:var(--intelligence-glow-opacity,.7);animation:intelligence-halo 6s linear infinite}
+@media(prefers-reduced-motion:reduce){body[data-edge-glow="true"] #composer::after,body[data-edge-glow="true"] #result::after{animation:none}}

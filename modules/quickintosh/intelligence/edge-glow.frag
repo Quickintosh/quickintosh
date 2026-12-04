@@ -20,9 +20,11 @@ void main(){
  float radius=30.0;vec2 q=abs(point-canvasSize*.5)-(canvasSize*.5-vec2(radius));
  float distance=length(max(q,vec2(0)))+min(max(q.x,q.y),0.0)-radius;
  float inside=-distance;if(inside<0.0){fragColor=vec4(0);return;}
- float edge=exp(-inside*.42),bloom=exp(-inside*.073);
- float envelope=smoothstep(0.0,.10,progress)*(1.0-smoothstep(.62,1.0,progress));
+ float phase=progress*6.2831853;
  float angle=atan((point.y-canvasSize.y*.5)/canvasSize.y,(point.x-canvasSize.x*.5)/canvasSize.x)/6.2831853;
+ float wave=.55+.25*sin(angle*18.84956-phase*1.4)+.20*sin(angle*31.41593+phase*.7);
+ float edge=exp(-inside*.42),bloom=exp(-inside/(9.0+18.0*wave));
+ float envelope=smoothstep(0.0,.10,progress)*(1.0-smoothstep(.62,1.0,progress));
  vec3 color=palette(angle+progress*.26+.72);color=mix(color,vec3(1.0),edge*.70);
  float alpha=min(1.0,(edge*.85+bloom*.48)*envelope*intensity)*qt_Opacity;
  fragColor=vec4(color*alpha,alpha);
