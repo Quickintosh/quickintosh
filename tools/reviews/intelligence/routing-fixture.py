@@ -46,6 +46,9 @@ def check():
     w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')');stage=40;cycles=0
    elif stage==40 and cycles>=2:
     assert 'Missing turn_token' not in v['answer'] and v['muted'],v
+    w.runJavaScript('window.qaProgress=true');stage=41;cycles=0
+   elif stage==41 and any('Confirmed tool result available' in text for text in v['relays']):
+    assert len(v['starts'])==1,v
     w.runJavaScript("document.getElementById('switch').click()");stage=5;cycles=0
    elif stage==5 and v['stops']:
     w.runJavaScript("document.getElementById('input').value='organize os arquivos na pasta downloads';document.getElementById('composer').requestSubmit()");stage=6;cycles=0
