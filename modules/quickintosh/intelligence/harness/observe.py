@@ -25,6 +25,10 @@ if kind=='directory':
    except OSError:category='other'
    counts[category]+=1
  result={'kind':kind,'folder':folder,**counts,'total':sum(counts.values()),'includesHidden':False}
+elif kind=='storage':
+ import shutil
+ usage=shutil.disk_usage(Path.home())
+ result={'kind':kind,'availableBytes':usage.free,'totalBytes':usage.total}
 elif kind=='user':
  import pwd
  result={'kind':kind,'user':pwd.getpwuid(os.getuid()).pw_name}
