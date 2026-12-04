@@ -1,3 +1,4 @@
+import {utteranceIdentity} from '/utterance-id.mjs';
 import {speechQueue} from '/speech-queue.mjs';
 import {liveUserMessage} from '/live-input.mjs';
 import {observationRequest,observationSummary} from '/observation.mjs';
@@ -66,6 +67,7 @@ async function openWebConnection(abort,turn,textOnly,onFailure=()=>{}){
 }
 let taskReplySuppressed=false,lastSpokenTaskText='',taskSpeech= speechQueue({send:sendSpeech,onTimeout:()=>{agentSpeaking=false;live?.stopSpeaking()}});
 let answerTimer,voiceIntentTimer,voiceIntentId='',voiceIntentSerial=0,saveTimer,agentSpeechTimer,agentSpeaking=false,agentVoiceText='',agentVoiceId='',speechRelay='',lastSubmitted=null;
+let voiceInputIdentity;
 const savedTurns=new Map();let historyPending=Promise.resolve();
 function persistTurn(role,text,id){if(!features.history || !activeChat?.id || !text)return;const key=activeChat.id+':'+role+':'+id;savedTurns.set(key,{id:activeChat.id,role,text:cleanAnswer(text),turnId:id});clearTimeout(saveTimer);saveTimer=setTimeout(flushHistory,500)}
 function flushHistory(){clearTimeout(saveTimer);const batch=[...savedTurns.values()];savedTurns.clear();const chat=activeChat?.id,conversationId=conversation.conversationId;
@@ -87,17 +89,20 @@ const tasks=taskUI({api,isCurrent:job=>job?.chatId===activeChat?.id,openLink:url
  if(features.replySpeech && !closing && model && job.text!==lastSpokenTaskText){lastSpokenTaskText=job.text;await speak(job.text.slice(0,24000))}
 },labels:lang==='pt'?{allow:'Permitir uma vez',deny:'Recusar',stop:'Parar',approval:'Permissão necessária',reason:'Permitir esta ação na tarefa atual?',open:'Abrir conexão…',complete:'Preencha os campos obrigatórios antes de continuar.',unsupported:'O conector solicitou um formulário incompatível. Recuse e configure-o nas Settings.',working:'Executando seu pedido…',phases:{connecting:'Iniciando conexão…',tunnel:'Conectando túnel…',preparing:'Preparando ferramentas…',waiting:'Aguardando o ChatGPT…',executing:'Executando ações…',observing:'Consultando a tela…',answering:'Respondendo…'}}:lang==='es'?{allow:'Permitir una vez',deny:'Rechazar',stop:'Detener',approval:'Permiso requerido',reason:'¿Permitir esta acción en la tarea actual?',open:'Abrir conexión…',complete:'Completa los campos obligatorios antes de continuar.',unsupported:'El conector solicitó un formulario incompatible. Rechaza y configúralo en Settings.',working:'Ejecutando tu solicitud…',phases:{connecting:'Iniciando conexión…',tunnel:'Conectando túnel…',preparing:'Preparando herramientas…',waiting:'Esperando a ChatGPT…',executing:'Ejecutando acciones…',observing:'Observando la pantalla…',answering:'Respondiendo…'}}:{phases:{connecting:'Starting connection…',tunnel:'Connecting tunnel…',preparing:'Preparing tools…',waiting:'Waiting for ChatGPT…',executing:'Running actions…',observing:'Observing your screen…',answering:'Responding…'}}});
 function clearTyped(text){if($('input').value.trim()===text)$('input').value=''}
-async function runProject(text,turnId=crypto.randomUUID()){if(busy || closing)return;taskSpeech.cancel();lastSpokenTaskText='';taskReplySuppressed=true;live?.setOutputMuted(true);live?.stopSpeaking();const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
+let projectStarting=false;
+async function runProject(text,turnId=crypto.randomUUID()){if(projectStarting || tasks.active || closing)return;projectStarting=true;try{return await dispatchProject(text,turnId)}finally{projectStarting=false}}
+async function dispatchProject(text,turnId){if(closing)return;taskSpeech.cancel();lastSpokenTaskText='';taskReplySuppressed=true;live?.setOutputMuted(true);live?.stopSpeaking();const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text})}catch(error){busy=false;showError(error);$('errorMessage').textContent=error.message || t.error}}
 
 async function runObservation(text,request,turnId){
  busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);live?.stopSpeaking();
- try{const value=await api('computer/observe',request);if(closing)return;const answer=observationSummary(value,lang);taskReplySuppressed=false;renderAnswer(answer);persistTurn('assistant',answer,crypto.randomUUID());busy=false;setState('idle');await speak(answer)}
+ try{const value=await api('computer/observe',request);if(closing)return;const answer=observationSummary(value,lang);taskReplySuppressed=false;renderAnswer(answer);persistTurn('assistant',answer,crypto.randomUUID());busy=false;setState('idle');void speak(answer).catch(showError)}
  catch(error){busy=false;taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false);showError(error)}
 }
 
 function receiveTranscript(role,text,messageId,directSpeech=false){
  if(!text)return;
- const ident=(role==='user' && lastSubmitted?.text===text?lastSubmitted.id:null) || messageId || (voiceTurn?.role===role?voiceTurn.id:null) || conversation.parentMessageId || crypto.randomUUID();
+ if(role==='user' && directSpeech)voiceInputIdentity=utteranceIdentity({id:messageId,text},voiceInputIdentity,()=>crypto.randomUUID());
+ const ident=(role==='user' && directSpeech?voiceInputIdentity.id:null) || (role==='user' && lastSubmitted?.text===text?lastSubmitted.id:null) || messageId || (voiceTurn?.role===role?voiceTurn.id:null) || conversation.parentMessageId || crypto.randomUUID();
  if(role==='user'){
   if(speechRelay && (text===speechRelay || speechRelay.startsWith(text)))return;
   const intent=directSpeech?userIntent(text):null;
@@ -105,7 +110,7 @@ function receiveTranscript(role,text,messageId,directSpeech=false){
   clearTimeout(voiceIntentTimer);speechRelay='';agentSpeaking=false;if(directSpeech && !tasks.active && !agentSpeechTimer && requestRoute(text,{enabled:features.agentEnabled})==='conversation'){taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false)}
  }
  if(directSpeech && role==='user' && (tasks.active || requestRoute(text,{enabled:features.agentEnabled})==='task')){
-  taskReplySuppressed=true;clearAnswer();live?.setOutputMuted(true);live?.stopSpeaking();agentVoiceText=text;clearTimeout(agentSpeechTimer);
+  taskReplySuppressed=true;clearAnswer();live?.setOutputMuted(true);agentVoiceText=text;clearTimeout(agentSpeechTimer);
   if(ident!==agentVoiceId)agentSpeechTimer=setTimeout(()=>{agentSpeechTimer=undefined;agentVoiceId=ident;if(tasks.active){api('harness/steer',{text:agentVoiceText}).catch(showError)}else runProject(agentVoiceText,ident)},1200);
  }
  if(role==='assistant' && tasks.approval && !agentSpeaking)return;
