@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {signalWebVoice} from './web-voice.mjs';
 import {installedClientVersion,accountFetch,publicFailure} from './transport.mjs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {registerHooks,stripTypeScriptTypes} from 'node:module';
@@ -10,6 +11,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 registerHooks({resolve(specifier,context,next){return specifier==='@opencoredev/loginwithchatgpt-core' ? {url:new URL('./vendor/core/src/index.ts',import.meta.url).href,shortCircuit:true}:next(specifier,context);}});
 const {createChatGPTHandler}=await import('./vendor/server/src/index.ts');
 const {ChatGPTRealtimeAppServerSession}=await import('./vendor/server/src/realtime-app-server.ts');
+const {encryptJson,decryptJson}=await import('./vendor/server/src/crypto.ts');
 const {sessionRecovery}=await import('./session-refresh.mjs');
 export function conversationInstructions(now=new Date()) {
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -68,6 +70,28 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    const origin=req.headers.origin;if(origin && origin!=='http://'+host){res.writeHead(403);res.end('Origin rejected');return}
    const url=new URL(req.url,'http://'+host);
    const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; connect-src 'self' https://*.openai.com https://*.chatgpt.com wss://*.openai.com wss://*.chatgpt.com; media-src 'self' blob:; style-src 'self'; script-src 'self' qrc:; img-src 'self' data:; frame-ancestors 'none'"};
+   if(url.pathname==='/api/web-account'){
+    if(req.method==='DELETE'){await unlink(join(state,'web-account.enc')).catch(e=>{if(e.code!=='ENOENT')throw e});res.writeHead(200,headers);res.end('{}');return}
+    if(req.method==='POST'){
+     let body='';for await(const chunk of req){body+=chunk;if(body.length>32768)throw Error('Too large')}
+     const value=JSON.parse(body);if(typeof value.accessToken!=='string'||value.accessToken.length<32||value.accessToken.length>24000)throw Error('Invalid credential');
+     if(value.expires && !Number.isFinite(Date.parse(value.expires)))throw Error('Invalid expiry');
+     const expires=new Date(Math.min(value.expires?Date.parse(value.expires):Date.now()+86400000,Date.now()+7*86400000)).toISOString();
+     await atomic('web-account.enc',await encryptJson({accessToken:value.accessToken,expires,deviceId:randomBytes(16).toString('hex')},secret));
+    }else if(req.method!=='GET'){res.writeHead(405);res.end();return}
+    const saved=await decryptJson(await read('web-account.enc'),secret);
+    const authenticated=!!saved?.accessToken && (!saved.expires || Date.parse(saved.expires)>Date.now());
+    res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify({status:authenticated?'authenticated':'unauthenticated',transport:'chatgpt-web'}));return;
+   }
+   if(url.pathname==='/api/realtime/web' && req.method==='POST'){
+    const saved=await decryptJson(await read('web-account.enc'),secret);
+    if(!saved?.accessToken || saved.expires && Date.parse(saved.expires)<=Date.now()){res.writeHead(401,{...headers,'content-type':'application/json'});res.end(JSON.stringify({error:'web_authentication_required'}));return}
+    let body='';for await(const chunk of req){body+=chunk;if(body.length>150000)throw Error('Too large')}
+    const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort()});
+    const value=JSON.parse(body);const response=await signalWebVoice({token:saved.accessToken,deviceId:saved.deviceId,sdp:value.sdp,session:value.session,fetchImpl:fetchImpl || fetch,signal:controller.signal});
+    if(response.status===401)await unlink(join(state,'web-account.enc')).catch(()=>{});
+    res.writeHead(response.status,{...headers,'content-type':response.headers.get('content-type')});res.end(await response.text());return;
+   }
    if(url.pathname==='/api/context' && req.method==='POST'){
     let body='';for await(const chunk of req){body+=chunk;if(body.length>65536)throw Error('Too large')}
     const value=JSON.parse(body);
@@ -87,7 +111,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
-   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
+   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
     const type=name.endsWith('html') ? 'text/html':name.endsWith('css') ? 'text/css':'text/javascript';

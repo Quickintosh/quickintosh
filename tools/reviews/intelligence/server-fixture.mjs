@@ -11,5 +11,9 @@ const fetchImpl=async url=>{
  throw Error('Blocked network');
 };
 const service=await createService({state:join(process.env.HOME,'state'),runtime:join(process.env.XDG_RUNTIME_DIR,'quickintosh-intelligence'),fetchImpl,sessionFactory:()=>{throw Error('Voice transport intentionally unavailable in offline UI test')}});
-if(!process.env.QUICKINTOSH_REVIEW_SIGNED_OUT){await service.proxy('/login','POST','{}');await service.proxy('/status')}
+if(!process.env.QUICKINTOSH_REVIEW_SIGNED_OUT && process.env.QUICKINTOSH_REVIEW_AUTH_REVOKED!=='1'){
+ // Retain the synthetic legacy login for before/after benchmark baselines only.
+ await service.proxy('/login','POST','{}');await service.proxy('/status');
+ await fetch('http://127.0.0.1:'+service.descriptor.port+'/api/web-account',{method:'POST',headers:{authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'},body:JSON.stringify({accessToken:'TEST-WEB-ACCOUNT-TOKEN-NOT-REAL-0123456789',expires:new Date(Date.now()+3600000).toISOString()})});
+}
 process.once('SIGTERM',async()=>{await service.close();process.exit(0)});

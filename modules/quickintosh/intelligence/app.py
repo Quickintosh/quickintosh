@@ -20,6 +20,10 @@ class Bridge(QObject):
         import subprocess
         parsed=urlparse(url)
         if parsed.scheme=='https' and parsed.hostname=='auth.openai.com':subprocess.Popen(['xdg-open',url],start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    @Slot()
+    def openWebLogin(self):
+        import subprocess
+        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('web_login.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
     @Slot(QUrl,result=bool)
     def allowNavigation(self,url):
         return url.toString()=='about:blank' or url.host()=='127.0.0.1' and url.port()==self.window.url.port()

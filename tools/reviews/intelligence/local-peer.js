@@ -1,18 +1,18 @@
 // Test-only browser peer: exercises the real SDK/WebRTC/permission lifecycle
 // with fake audio. No ChatGPT credential, upstream server or microphone is used.
-window.qaTracks=[];
+window.qaTracks=[];window.qaSessions=[];
 const media=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
 navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await media(constraints);window.qaTracks.push(...stream.getTracks());return stream};
 const originalFetch=window.fetch.bind(window);
 window.fetch=async(input,options={})=>{
  const path=String(input);
- if(path==='/api/realtime/app-server' && options.method==='POST'){
-  const request=JSON.parse(options.body),peer=new RTCPeerConnection();window.qaPeer=peer;
-  peer.ondatachannel=event=>{window.qaChannel=event.channel};
+ if(['/api/realtime/web','/api/realtime/app-server'].includes(path) && options.method==='POST'){
+  const request=JSON.parse(options.body);window.qaSessions.push(request.session);const peer=new RTCPeerConnection();window.qaPeer=peer;
+  let channel;if(path==='/api/realtime/web'){channel=peer.createDataChannel('',{negotiated:true,id:0});window.qaChannel=channel;channel.onopen=()=>channel.send(JSON.stringify({type:'startup_telemetry',conversation_id:'review-conversation'}))}else peer.ondatachannel=event=>{window.qaChannel=event.channel};if(channel)channel.onmessage=()=>{setTimeout(()=>channel.send(JSON.stringify({type:'chat_message_delta',payload:{delta:{v:{message:{id:'review-answer',author:{role:'assistant'},content:{parts:['Your workspace is ready. You can continue by voice or type your next question.']}}}}}})),80)};
   await peer.setRemoteDescription({type:'offer',sdp:request.sdp});
   await peer.setLocalDescription(await peer.createAnswer());
   if(peer.iceGatheringState!=='complete')await new Promise(resolve=>{const end=()=>{if(peer.iceGatheringState==='complete'){peer.removeEventListener('icegatheringstatechange',end);resolve()}};peer.addEventListener('icegatheringstatechange',end);setTimeout(resolve,1000)});
-  return Response.json({sessionId:'private-local-peer',sdp:peer.localDescription.sdp},{status:201});
+  return path==='/api/realtime/web'?new Response(peer.localDescription.sdp,{headers:{'content-type':'application/sdp'}}):Response.json({sessionId:'private-local-peer',sdp:peer.localDescription.sdp},{status:201});
  }
  if(path.includes('/realtime/app-server/private-local-peer/events')){
   const stream=new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode('{"type":"session.started"}\n'));options.signal?.addEventListener('abort',()=>{try{controller.close()}catch{}},{once:true})}});

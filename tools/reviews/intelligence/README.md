@@ -52,3 +52,26 @@ Set `QUICKINTOSH_REVIEW_EXCLUSIVITY=1` and `QUICKINTOSH_TEST_QS` when running
 popup. It tests both directions of panel/menu ownership, direct socket reuse,
 repeated toggles and cancellation while cold startup is pending. Panel contents
 are omitted; the coordinator/helper come from the selected production source.
+
+## ChatGPT web voice
+
+The active popup now uses `/api/realtime/web`; the local peer negotiates channel
+0 exactly like the website protocol. It sends real `chat_message_delta` events
+back over WebRTC after a typed `relay_message`. The fixture account is synthetic;
+no Codex model lookup is involved in this UI path. Test flags disable mDNS host
+obfuscation only inside the private compositor so two local peers can connect
+without the user's D-Bus/network discovery services.
+
+Run `check-web-login.py` with the matching PySide interpreter, a separate HOME,
+XDG_RUNTIME_DIR, nonexistent D-Bus and `QT_QPA_PLATFORM=offscreen`. It tests the
+real independent/off-record login browser without visiting a website or using
+an account. Real account login remains an explicit manual validation step.
+
+For the real packaged Settings page, additionally set
+`QUICKINTOSH_REVIEW_SETTINGS=1` and `QUICKINTOSH_REVIEW_PACKAGE` to the package
+whose `bin/quickintosh` supplies the matching Qt import paths. The test renders
+`AiSettingsPage`, checks the nine-voice row and persists Cove through the actual
+controller/service. `QUICKINTOSH_REVIEW_SOURCE` must point to that package's
+`intelligence` directory. `QUICKINTOSH_REVIEW_CONTROL_SOURCE` is an optional
+checkout override for debugging the controller before rebuilding; omit it for
+final package verification.

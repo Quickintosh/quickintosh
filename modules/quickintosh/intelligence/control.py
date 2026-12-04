@@ -40,12 +40,22 @@ def ensure():
         raise RuntimeError('The ChatGPT service did not become ready.')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close']);p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close','web-status','web-login','web-logout']);p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
     if args.action in ['open','close']:
         from popup_ipc import command
         command('toggle' if args.action=='open' else 'close',args.mode)
         return
     connection=ensure()
+    if args.action=='web-login':
+        import subprocess
+        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(HERE/'web_login.py')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+        print(json.dumps({'status':'pending'}));return
+    if args.action in ['web-status','web-logout']:
+        if args.action=='web-logout':
+            import urllib.request
+            req=urllib.request.Request('http://127.0.0.1:'+str(connection['port'])+'/api/web-account',headers={'Authorization':'Bearer '+connection['access']},method='DELETE')
+            with urllib.request.urlopen(req,timeout=5):pass
+        print(json.dumps(request(connection,'/api/web-account')));return
     result=request(connection,'/api/'+args.action,{**({'model':args.value} if args.value else {}),**({'voice':args.voice} if args.voice else {})} if args.action=='preferences' and (args.value or args.voice) else {} if args.action in ['login','logout'] else None)
     if args.action=='login' and result.get('verificationUrl'):
         import subprocess

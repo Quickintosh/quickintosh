@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile,os,subprocess,time,json,signal
 here=Path(__file__).resolve().parent;repo=here.parents[2]
 r=Path(tempfile.mkdtemp(prefix='qp-'));(r/'runtime').mkdir(mode=0o700);(r/'home').mkdir()
-e=dict(os.environ,HYPRLAND_CMD='1',HOME=str(r/'home'),XDG_RUNTIME_DIR=str(r/'runtime'),XDG_CONFIG_HOME=str(r/'home/config'),XDG_STATE_HOME=str(r/'home/state'),XDG_CACHE_HOME=str(r/'home/cache'),XDG_DATA_HOME=str(r/'home/data'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_HEADLESS_OUTPUTS='1',QT_QPA_PLATFORM='wayland',QTWEBENGINEPROCESS_PATH=os.environ['QUICKINTOSH_TEST_WEBENGINE_PROCESS'],QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu --use-fake-device-for-media-stream',QUICKINTOSH_REVIEW_DIR=str(r),LANG='en_US.UTF-8')
+e=dict(os.environ,HYPRLAND_CMD='1',HOME=str(r/'home'),XDG_RUNTIME_DIR=str(r/'runtime'),XDG_CONFIG_HOME=str(r/'home/config'),XDG_STATE_HOME=str(r/'home/state'),XDG_CACHE_HOME=str(r/'home/cache'),XDG_DATA_HOME=str(r/'home/data'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_HEADLESS_OUTPUTS='1',QT_QPA_PLATFORM='wayland',QTWEBENGINEPROCESS_PATH=os.environ['QUICKINTOSH_TEST_WEBENGINE_PROCESS'],QTWEBENGINE_CHROMIUM_FLAGS='--disable-gpu --use-fake-device-for-media-stream --disable-features=WebRtcHideLocalIpsWithMdns',QUICKINTOSH_REVIEW_DIR=str(r),LANG='en_US.UTF-8')
 for key in ['DISPLAY','WAYLAND_DISPLAY','HYPRLAND_INSTANCE_SIGNATURE','SWAYSOCK','QT_WAYLAND_SHELL_INTEGRATION']:e.pop(key,None)
 processes=[]
 def start(argv,name,**kwargs):
@@ -56,7 +56,7 @@ hl.on('window.open',controller.open)
  assert (r/'native-ready').exists(),'Native startup timed out'
  began=time.monotonic()
  print('PRIVATE_REVIEW',r,flush=True)
- states=[(3,'account')] if e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED')=='1' else [(3,'text'),(5,'response'),(9.5,'voice'),(15,'limit')]
+ states=[(3,'account')] if e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED')=='1' else [(3,'text'),(7.5,'response'),(13,'voice'),(20,'limit')]
  for seconds,state in states:
   time.sleep(max(0,began+seconds-time.monotonic()))
   clients=json.loads(ctl('-j','clients'));assert not any(w['pid']==window.pid for w in clients),'Assistant must not be an application window'
@@ -76,10 +76,11 @@ hl.on('window.open',controller.open)
   ctl('eval','hl.dispatch(hl.dsp.cursor.move({x=200,y=200}))')
   time.sleep(.3);assert window.poll() is None,'Pointer/focus must not dismiss the popup'
   print('PASS pointer motion and focus change keep popup alive',flush=True)
-  window.wait(timeout=8)
+  window.wait(timeout=12)
  else:window.wait(timeout=10)
  print((r/'window.log').read_text(),flush=True);assert window.returncode==0
  print('PASS native layer role, position, size, glass plugin and voice lifecycle',flush=True)
+ if e.get('QUICKINTOSH_REVIEW_SETTINGS')=='1':subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'settings-fixture.py')],env=e,check=True,timeout=22)
  if not e.get('QUICKINTOSH_REVIEW_AUTH_REVOKED'):
   (r/'floating.qml').write_text('import QtQuick; Rectangle { color: "#496a88"; width:640; height:480 }')
   code="from PySide6.QtGui import QGuiApplication;from PySide6.QtQuick import QQuickView;from PySide6.QtCore import QUrl;a=QGuiApplication([]);a.setDesktopFileName('org.quickintosh.FloatingFixture');w=QQuickView();w.setTitle('Floating fixture');w.setSource(QUrl.fromLocalFile("+repr(str(r/'floating.qml'))+"));w.show();a.exec()"
