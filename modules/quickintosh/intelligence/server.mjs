@@ -169,7 +169,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
-   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
+   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/popup-motion.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
     const type=name.endsWith('html') ? 'text/html':name.endsWith('css') ? 'text/css':'text/javascript';

@@ -15,7 +15,7 @@ body[data-mode="voice"] #composer{background:rgba(17,20,27,.18)}body[data-mode="
 body[data-mode="voice"] #switch{background:#ffffffdb;color:#647b93}
 body[data-mode="voice"] #input{display:none}#voiceLabel{min-width:0;flex:1;text-align:left;background:transparent;color:#fff;padding:0;height:34px;line-height:34px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #caption:not(:empty)+#state{display:none}
-#result{margin-top:7px;border-radius:24px;background:rgba(25,28,36,.23);border:1px solid #ffffff14;padding:15px 16px;max-height:450px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;color:#f5f6f8;animation:result-in 160ms cubic-bezier(.2,.8,.2,1)}
+#result{margin-top:7px;border-radius:24px;background:rgba(25,28,36,.23);border:1px solid #ffffff14;padding:15px 10px 15px 16px;overflow:hidden;color:#f5f6f8;animation:result-in 160ms cubic-bezier(.2,.8,.2,1)}
 #messages:empty{display:none}.message{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}.message.user{display:none}.message.assistant{margin:0}
 #messages .message.assistant:not(:last-child){display:none}
 h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:13px;line-height:1.5;margin:0 0 10px}#error{color:#f5f6f8}#error p{margin:0 0 12px}
@@ -36,3 +36,12 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 #switch.is-stop{background:#ffffff18;color:#f5f6f8}#switch.is-stop .microphone-icon{width:11px;height:11px;border-radius:2px;mask:none;-webkit-mask:none;background:currentColor}#switch.is-stop:hover{background:#ffffff30}
 
 .task-form input[aria-invalid=true],.task-form select[aria-invalid=true]{border-color:#ff736f;outline:1px solid #ff736f55}
+
+#result-scroll{padding:0 6px 0 0;max-height:420px;overflow:auto;overscroll-behavior:contain;scrollbar-width:auto}
+#result-scroll::-webkit-scrollbar,.task-command::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+#result-scroll::-webkit-scrollbar-track{background:transparent;margin:3px 0}
+#result-scroll::-webkit-scrollbar-thumb,.task-command::-webkit-scrollbar-thumb{border-radius:999px;background:transparent}
+#result-scroll:hover::-webkit-scrollbar-thumb,#result-scroll:focus-within::-webkit-scrollbar-thumb,#result-scroll.scrolling::-webkit-scrollbar-thumb,.task-command:hover::-webkit-scrollbar-thumb{background:rgba(245,246,248,.32)}
+#result-scroll::-webkit-scrollbar-thumb:hover{background:rgba(245,246,248,.5)}
+#result-scroll::-webkit-scrollbar-button,.task-command::-webkit-scrollbar-button{display:none;width:0;height:0}
+#result-scroll::-webkit-scrollbar-corner,.task-command::-webkit-scrollbar-corner{background:transparent}

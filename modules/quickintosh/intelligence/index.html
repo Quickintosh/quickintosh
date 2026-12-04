@@ -9,11 +9,11 @@
   <button id="clear" class="icon-button" type="button" hidden></button>
   <button id="switch" class="icon-button" type="button"><span class="microphone-icon" aria-hidden="true"></span></button>
  </form>
- <section id="result" hidden>
+ <section id="result" hidden><div id="result-scroll">
   <section id="account" hidden><h1 id="signinTitle"></h1><p id="signinDescription"></p><button id="signin" type="button"></button><output id="code"></output></section>
   <section id="messages" role="log" aria-live="polite"></section>
   <section id="error" role="alert" hidden><h2 id="errorTitle"></h2><p id="errorMessage"></p><button id="retry" type="button"></button><button id="typeInstead" type="button"></button></section>
- </section>
+ </div></section>
  <audio id="audio" autoplay></audio>
 </main>
 </body></html>

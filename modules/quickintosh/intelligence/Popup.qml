@@ -20,6 +20,7 @@ Item {
         function close() { nativeBridge.close() }
         function resize(height) { nativeBridge.resize(height) }
         function openLink(url) { nativeBridge.openLink(url) }
+        function openVerification() { nativeBridge.openVerification() }
         function openWebLogin() { nativeBridge.openWebLogin() }
         function openLogin(url) { nativeBridge.openLogin(url) }
     }
