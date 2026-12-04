@@ -11,11 +11,12 @@ def start(argv,name,**kwargs):
 try:
  (r/'sway.conf').write_text('output * mode 1920x1080\noutput * bg #329dc9 solid_color\nseat seat0 fallback true\nxwayland disable\ndefault_border none\nfor_window [app_id=".*"] fullscreen enable\n')
  sway=start([e['QUICKINTOSH_TEST_SWAY'],'-c',str(r/'sway.conf')],'sway.log')
- for _ in range(60):
+ for _ in range(200):
   sockets=[p for p in (r/'runtime').glob('wayland-*') if not p.name.endswith('.lock')]
   if sockets:break
   if sway.poll() is not None:raise RuntimeError('Private Sway failed')
   time.sleep(.1)
+ if not sockets:raise RuntimeError('Private compositor did not expose its socket: '+(r/'sway.log').read_text()[-1500:])
  e['WAYLAND_DISPLAY']=sockets[0].name;e['AQ_DRM_DEVICES']='/dev/dri/renderD128';e['AQ_NO_KMS_REQUIRE']='1'
  subprocess.run(['cc','-shared','-fPIC','-O2',str(repo/'tools/presentation/studio/parent-compat.c'),'-ldl','-o',str(r/'parent.so')],check=True)
  e['LD_PRELOAD']=str(r/'parent.so')
@@ -28,7 +29,7 @@ local controller=memory.install(hl,{profile=function() return 'test' end,load=fu
 hl.on('window.open',controller.open)
 ''')
  hypr=start([e['QUICKINTOSH_TEST_HYPRLAND'],'--config',str(r/'hyprland.lua')],'hypr.log')
- for _ in range(100):
+ for _ in range(200):
   signatures=[p for p in (r/'runtime/hypr').glob('*') if (p/'.socket.sock').exists()]
   if signatures:break
   if hypr.poll() is not None:raise RuntimeError('Private Hyprland failed: '+(r/'hypr.log').read_text()[-1000:])
@@ -40,6 +41,14 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_GLASS_LIVE')=='1':
+  print('PRIVATE_GLASS_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glass-live-fixture.py')],env=e,check=True,timeout=30)
+  raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_GLOW_ONLY')=='1':
+  print('PRIVATE_GLOW_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glow-fixture.py')],env=e,check=True,timeout=20)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_MOTION')=='1':
   print('PRIVATE_MOTION_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'motion-fixture.py')],env=e,check=True,timeout=25)

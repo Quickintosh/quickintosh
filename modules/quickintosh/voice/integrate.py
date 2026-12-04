@@ -119,7 +119,7 @@ s=s[:start]+part+s[end:];s=s.replace('(stage.leftOn ? stage.gapPx+stage.dotSize 
 edit('overlays/IslandWindow.qml','            scale: privacy.on ? 1 : 0\n            visible: scale > 0.01','            scale: privacy.on ? 1 : 0\n            visible: scale > 0.01 && !win.wide && !win.seeking && Math.abs(morph.value) < 0.02 && Math.abs(seek.value) < 0.02')
 
 # Keep the update repair worker outside the client and preserve its logs.
-for name in ['guard.py','install-clients.py','main-hook.cjs','discord-bridge.js']:(base/name).write_text((source/name).read_text())
+for name in ['guard.py','install-clients.py','main-hook.cjs','discord-bridge.js','electron-menu.cjs']:(base/name).write_text((source/name).read_text())
 p=base/'services/VoiceCalls.qml';s=p.read_text();s=s.replace('    Process {\n        id: process','    Process{running:root.enabled;command:["'+sys.argv[2]+'",Quickshell.shellDir+"/rosa/guard.py"]}\n    Process {\n        id: process');p.write_text(s)
 
 # Incoming metadata interrupts media until dismissed; hover cannot immediately reopen it.

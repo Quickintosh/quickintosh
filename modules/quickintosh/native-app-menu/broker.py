@@ -1,5 +1,6 @@
 """Session appmenu registrar. Only menu metadata/actions; no message contents."""
-import json,sys
+import json,sys,os,socket
+from pathlib import Path
 from gi.repository import Gio,GLib
 NAME='com.canonical.AppMenu.Registrar';PATH='/com/canonical/AppMenu/Registrar';IFACE=NAME
 XML='''<node><interface name="com.canonical.AppMenu.Registrar">
@@ -33,11 +34,57 @@ def item(layout,owner):
 
 class Registrar:
  def __init__(self):
-  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.entries={};self.pid=0;self.last=None;self.serial=0;self.pending=0
+  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.electron={};self.entries={};self.pid=0;self.last=None;self.serial=0;self.pending=0
+  self.start_electron()
   self.bus.register_object(PATH,Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0],self.method,None,None)
   Gio.bus_own_name_on_connection(self.bus,NAME,Gio.BusNameOwnerFlags.NONE,None,None)
   self.bus.signal_subscribe(None,'com.canonical.dbusmenu',None,None,None,Gio.DBusSignalFlags.NONE,self.changed)
   self.bus.signal_subscribe('org.freedesktop.DBus','org.freedesktop.DBus','NameOwnerChanged',None,None,Gio.DBusSignalFlags.NONE,self.owner_changed)
+ def start_electron(self):
+  runtime=Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())));path=runtime/'quickintosh-appmenu.sock'
+  self.menu_socket=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
+  if path.exists():
+   probe=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
+   try:probe.connect(str(path));probe.close();return
+   except OSError:path.unlink(missing_ok=True)
+  self.menu_socket.bind(str(path));path.chmod(0o600);self.menu_socket.listen(16);self.menu_socket.setblocking(False)
+  GLib.io_add_watch(self.menu_socket.fileno(),GLib.IO_IN,self.accept_electron)
+ def accept_electron(self,source,condition):
+  import struct
+  client,_=self.menu_socket.accept();pid,uid,gid=struct.unpack('3i',client.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+  if uid!=os.getuid():client.close();return True
+  entry={'socket':client,'menus':[],'buffer':b''};self.electron[pid]=entry
+  def incoming(fd,flags):
+   try:
+    data=client.recv(131072)
+    if not data:raise OSError('closed')
+    entry['buffer']+=data
+    if len(entry['buffer'])>131072:raise OSError('Too large')
+    while b'\n' in entry['buffer']:
+     line,entry['buffer']=entry['buffer'].split(b'\n',1);packet=json.loads(line);menus=packet.get('menus',[])
+     if not isinstance(menus,list) or len(menus)>64:raise ValueError('Invalid menus')
+     def validate(nodes,depth=0):
+      if depth>8 or len(nodes)>512:raise ValueError('Invalid menu depth')
+      for node in nodes:
+       if not isinstance(node,dict):raise ValueError('Invalid item')
+       node['nativeOwner']='electron:'+str(pid)
+       if 'submenu' in node:validate(node['submenu'],depth+1)
+     validate(menus);entry['menus']=menus;self.refresh()
+    return True
+   except (OSError,ValueError,TypeError):
+    if self.electron.get(pid) is entry:self.electron.pop(pid,None)
+    client.close();self.refresh();return False
+  GLib.io_add_watch(client.fileno(),GLib.IO_IN|GLib.IO_HUP,incoming);return True
+ def focus_owners(self):
+  owners=[];pid=self.pid
+  for _ in range(12):
+   if pid<=1 or pid in owners:break
+   owners.append(pid)
+   try:
+    stat=Path('/proc',str(pid),'stat').read_text();pid=int(stat[stat.rfind(')')+2:].split()[1])
+   except (OSError,ValueError,IndexError):break
+  return owners
+ def selected_electron(self):return next(((pid,self.electron[pid]) for pid in self.focus_owners() if pid in self.electron),None)
  def emit(self,menus):
   data={'pid':self.pid,'menus':menus};text=json.dumps(data,ensure_ascii=False)
   if text!=self.last:self.last=text;print(text,flush=True)
@@ -63,13 +110,15 @@ class Registrar:
  def changed(self,bus,sender,path,interface,signal,parameters):
   entry=self.selected()
   if signal in ('LayoutUpdated','ItemsPropertiesUpdated') and entry and entry[:2]==(sender,path):self.refresh()
- def selected(self):return next((v for v in reversed(list(self.entries.values())) if v[2]==self.pid),None)
+ def selected(self):return next((v for pid in self.focus_owners() for v in reversed(list(self.entries.values())) if v[2]==pid),None)
  def refresh(self):
   # Coalesce property/layout bursts without polling or fetching on unrelated bus traffic.
   if not self.pending:self.pending=GLib.idle_add(self.fetch)
  def fetch(self):
   self.pending=0
-  self.serial+=1;serial=self.serial;entry=self.selected()
+  self.serial+=1;serial=self.serial;electron=self.selected_electron()
+  if electron:self.emit(electron[1]['menus']);return
+  entry=self.selected()
   if not entry:self.emit([]);return
   sender,path,pid=entry
   def done(bus,result):
@@ -83,6 +132,9 @@ class Registrar:
   self.bus.call(sender,path,'com.canonical.dbusmenu','GetLayout',GLib.Variant('(iias)',(0,-1,[])),None,Gio.DBusCallFlags.NONE,2000,None,done)
  def command(self,data):
   if 'focus' in data:self.pid=int(data['focus'] or 0);self.refresh();return
+  electron=self.selected_electron()
+  if electron and data.get('owner')=='electron:'+str(electron[0]):
+   electron[1]['socket'].sendall((json.dumps({'action':data.get('action'),'id':str(data.get('id',''))})+'\n').encode());return
   entry=self.selected()
   if not entry or data.get('owner')!=entry[0]:return
   ident=int(data.get('id',0));sender,path,pid=entry

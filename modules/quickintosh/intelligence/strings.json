@@ -113,7 +113,8 @@
     "Speech captions and text": "Legenda da fala e texto",
     "Speech captions only": "Somente legenda da fala",
     "Text response only": "Somente resposta textual",
-    "Recognize music": "Reconhecer música"
+    "Recognize music": "Reconhecer música",
+    "Voice volume": "Volume da voz"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -229,6 +230,7 @@
     "Speech captions and text": "Subtítulos de voz y texto",
     "Speech captions only": "Solo subtítulos de voz",
     "Text response only": "Solo respuesta textual",
-    "Recognize music": "Reconocer música"
+    "Recognize music": "Reconocer música",
+    "Voice volume": "Volumen de voz"
   }
 }

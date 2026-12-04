@@ -1,6 +1,6 @@
 --- a/src/GlassLayerSurface.cpp
 +++ b/src/GlassLayerSurface.cpp
-@@ -347,7 +347,14 @@
+@@ -347,7 +347,15 @@
                               layerSurface->alpha()[Desktop::View::LS_ALPHA_FADE]->isBeingAnimated() ||
                               WorkspaceAnimation::anyWorkspaceAnimating(monitor);
      const auto& config    = g_pGlobalState->config;
@@ -11,7 +11,8 @@
 +                            // scene-generation change. Reuse only between real
 +                            // monitor frames, never across frames being drawn.
 +                            ((layerSurface->m_namespace == "quickshell:dock" ||
-+                              layerSurface->m_namespace == "quickintosh-island-dashboard") &&
++                              layerSurface->m_namespace == "quickintosh-island-dashboard" ||
++                              layerSurface->m_namespace == "quickintosh-inteligence") &&
 +                             liveResampleEnabled());
  
      // A region resize/move is otherwise invisible here (a layer's own commit

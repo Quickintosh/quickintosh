@@ -89,6 +89,11 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    const origin=req.headers.origin;if(origin && origin!=='http://'+host){res.writeHead(403);res.end('Origin rejected');return}
    const url=new URL(req.url,'http://'+host);
    const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; connect-src 'self' https://*.openai.com https://*.chatgpt.com wss://*.openai.com wss://*.chatgpt.com; media-src 'self' blob:; style-src 'self'; script-src 'self' qrc:; img-src 'self' data:; frame-ancestors 'none'"};
+   if(url.pathname==='/api/voice-diagnostics' && req.method==='POST'){
+    let body='';for await(const part of req){body+=part;if(body.length>2048)throw Error('Too large')}
+    const input=JSON.parse(body),value={at:Date.now()};for(const key of ['sentBytes','receivedBytes','roundTripMs','elapsedMs','connectedMs'])if(Number.isFinite(input[key]) && input[key]>=0)value[key]=input[key];
+    let samples=[];try{samples=JSON.parse(await readFile(join(runtime,'voice-network.json'),'utf8'))}catch{}samples.push(value);await writeFile(join(runtime,'voice-network.json'),JSON.stringify(samples.slice(-30)),{mode:0o600});res.writeHead(200,headers);res.end('{}');return;
+   }
    if(url.pathname==='/api/web-catalog' && ['GET','POST'].includes(req.method)){const value=await catalog.get(req.method==='POST');res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return}
    if(url.pathname==='/api/computer/observe' && req.method==='POST'){let body='';for await(const part of req){body+=part;if(body.length>2048)throw Error('Observation too large')}const value=await localWorker('harness/observe.py',JSON.parse(body),{state,runtime});res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return}
    if(url.pathname==='/api/harness/verification-frame' && req.method==='GET'){const frame=await harness.verificationFrame();res.writeHead(200,{...headers,'content-type':'image/png'});res.end(frame);return;}
@@ -169,7 +174,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
-   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/popup-motion.mjs','/microphone-input.mjs','/relay-echo.mjs','/connection-retry.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
+   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/popup-motion.mjs','/microphone-input.mjs','/relay-echo.mjs','/connection-retry.mjs','/voice-output.mjs','/voice-network.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
     const type=name.endsWith('html') ? 'text/html':name.endsWith('css') ? 'text/css':'text/javascript';

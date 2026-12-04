@@ -67,7 +67,7 @@ def managed_clients():
     if not resources: return
     addon=Path.home()/'.local/share/quickintosh/discord-voice'
     addon.mkdir(parents=True,exist_ok=True)
-    for name in ('main-hook.cjs','discord-bridge.js'): install_companion(BASE/name,addon/name)
+    for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'): install_companion(BASE/name,addon/name)
     modules=Path.home()/'Shade/ShadeSelfbot/node_modules/.pnpm'
     asar=next(modules.glob('@electron+asar*/node_modules/@electron/asar/lib/asar.js'),None)
     if asar is None: raise RuntimeError('Electron ASAR packager is unavailable for the Shade companion')
@@ -97,8 +97,31 @@ def managed_clients():
             replacement=archive.with_suffix('.voice.tmp');shutil.copy2(output,replacement);replacement.replace(archive)
         print('Shade managed client: companion installed, original bootstrap retained (restart required)')
 
+def install_menu(directory):
+    patcher=directory/'patcher.js'
+    if not patcher.is_file() or not os.access(patcher,os.W_OK):return False
+    companion=directory/'quickintosh-electron-menu.cjs';install_companion(BASE/'electron-menu.cjs',companion)
+    marker='// quickintosh-native-menu'
+    text=patcher.read_text()
+    if marker not in text:
+        backup(patcher);patcher.write_text(text+'\n'+marker+'\n;require("./quickintosh-electron-menu.cjs")(require("electron"));\n')
+    return True
+
 def main():
     managed_clients()
+    for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
+        directory=Path.home()/'.config'/base
+        for relative in ('','dist','desktop','Equicord','Equicord/desktop','Vencord','Vencord/dist'):
+            install_menu(directory/relative)
+        state=directory/'state.json'
+        try:
+            settings=json.loads(state.read_text())
+            for key in ('vencordDir','equicordDir'):
+                if settings.get(key):
+                    custom=Path(settings[key]).expanduser()
+                    if custom.is_relative_to(Path.home()):
+                        for relative in ('','desktop','equibop','vesktop'):install_menu(custom/relative)
+        except (OSError,ValueError,TypeError):pass
     desktop=Path('/etc/equicord/desktop/renderer.js')
     if desktop.exists() and os.access(desktop,os.W_OK):
         append(desktop);print('Discord mod: addon installed (client reload required)')
@@ -113,6 +136,7 @@ def main():
     elif not (dest/'renderer.js').exists():
         unpack(config/'sessionData/equicord.asar',dest)
     append(dest/'renderer.js')
+    install_menu(dest)
     if data.get('equicordDir')!=str(dest.parent):
         backup(state);data['equicordDir']=str(dest.parent)
         temp=state.with_suffix('.voice.tmp');temp.write_text(json.dumps(data,indent=2));temp.replace(state)

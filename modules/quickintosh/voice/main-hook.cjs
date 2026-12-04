@@ -1,3 +1,4 @@
+try{require('./electron-menu.cjs')(require('electron'))}catch{}
 /* Local metadata companion; no client credentials or messages are accessed. */
 const {app,webContents} = require('electron');
 const fs=require('node:fs'),path=require('node:path');
