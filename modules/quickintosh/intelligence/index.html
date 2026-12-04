@@ -1,5 +1,19 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quickintosh Intelligence</title><link rel="stylesheet" href="/style.css"><script src="qrc:///qtwebchannel/qwebchannel.js" defer></script><script src="/app.js" type="module"></script></head><body>
-<main id="surface"><header id="handle"><img src="/siri.png" alt=""><strong>Quickintosh Intelligence</strong><button id="close" aria-label="Close">×</button></header>
-<section id="account" hidden><h2 id="signinTitle"></h2><p id="signinDescription"></p><button id="signin"></button><output id="code"></output></section>
-<section id="conversation"><div id="voice" hidden><div id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="state" role="status" aria-live="polite"></p><p id="caption"></p></div><div id="messages" role="log" aria-live="polite"></div><form id="composer"><textarea id="input" rows="1" maxlength="12000"></textarea><button id="send" type="submit"></button></form><footer><button id="switch"></button><select id="models" aria-label="Model"></select><button id="clear"></button></footer></section>
-<p id="error" role="alert" hidden></p><audio id="audio" autoplay></audio></main></body></html>
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inteligence</title><link rel="stylesheet" href="/style.css"><script src="qrc:///qtwebchannel/qwebchannel.js" defer></script><script src="/app.js" type="module"></script></head>
+<body data-mode="text" data-state="idle">
+<main id="surface" aria-label="Inteligence">
+ <form id="composer" autocomplete="off">
+  <button id="identity" type="button" aria-label="Inteligence"><img src="/siri.png" alt="" draggable="false"></button>
+  <input id="input" type="text" maxlength="12000" spellcheck="true" aria-label="Type to Inteligence">
+  <button id="voiceLabel" type="button" hidden><span id="caption"></span><span id="state" role="status" aria-live="polite"></span></button>
+  <button id="clear" class="icon-button" type="button" hidden><span class="conversation-icon" aria-hidden="true"></span></button>
+  <button id="switch" class="icon-button" type="button"><span class="microphone-icon" aria-hidden="true"></span></button>
+ </form>
+ <section id="result" hidden>
+  <section id="account" hidden><h1 id="signinTitle"></h1><p id="signinDescription"></p><button id="signin" type="button"></button><output id="code"></output></section>
+  <section id="messages" role="log" aria-live="polite"></section>
+  <section id="error" role="alert" hidden><h2 id="errorTitle"></h2><p id="errorMessage"></p><button id="retry" type="button"></button><button id="typeInstead" type="button"></button></section>
+ </section>
+ <audio id="audio" autoplay></audio>
+</main>
+</body></html>

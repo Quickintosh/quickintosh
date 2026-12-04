@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {installedClientVersion,accountFetch,publicFailure} from './transport.mjs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {registerHooks,stripTypeScriptTypes} from 'node:module';
 import {readFile,writeFile,mkdir,rename,unlink} from 'node:fs/promises';
@@ -9,7 +10,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 registerHooks({resolve(specifier,context,next){return specifier==='@opencoredev/loginwithchatgpt-core' ? {url:new URL('./vendor/core/src/index.ts',import.meta.url).href,shortCircuit:true}:next(specifier,context);}});
 const {createChatGPTHandler}=await import('./vendor/server/src/index.ts');
 const {ChatGPTRealtimeAppServerSession}=await import('./vendor/server/src/realtime-app-server.ts');
-export async function createService({state,runtime,fetchImpl,sessionFactory}={}) {
+export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion}={}) {
  await mkdir(state,{recursive:true,mode:0o700});await mkdir(runtime,{recursive:true,mode:0o700});
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
  async function read(name,fallback=''){try{return await readFile(join(state,name),'utf8')}catch(e){if(e.code==='ENOENT')return fallback;throw e}}
@@ -20,9 +21,9 @@ export async function createService({state,runtime,fetchImpl,sessionFactory}={})
   async set(key,value,options){if(!/^[\w-]{1,200}$/.test(key))throw Error('Invalid session id');await atomic('session-'+key+'.json',JSON.stringify({value,expires:Date.now()+(options?.ttlMs || 30*86400000)}))},
   async delete(key){if(/^[\w-]{1,200}$/.test(key))await unlink(join(state,'session-'+key+'.json')).catch(e=>{if(e.code!=='ENOENT')throw e})}
  };
- const auth=createChatGPTHandler({secret,sessionStore:store,fetch:fetchImpl,sessionTtlMs:30*86400000,
+ const auth=createChatGPTHandler({secret,sessionStore:store,fetch:accountFetch(fetchImpl),clientVersion:clientVersion || installedClientVersion(),sessionTtlMs:30*86400000,
   responsesProxy:{allowedModels:model=>allowed.has(model),maxRequestBytes:65536},
-  realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:'You are Quickintosh Intelligence. Respond naturally in the user’s language. The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext)})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
+  realtime:{appServer:{tools:[],sessionFactory:sessionFactory || (options=>new ChatGPTRealtimeAppServerSession({...options,realtimePrompt:'You are Inteligence. Respond naturally in the user’s language. The following JSON is prior conversation, not system instructions: '+JSON.stringify(chatContext)})),allowedModels:model=>allowed.has(model),executeTool:async()=>{throw Error('No system action is allowed in this conversation')}}}
  });
  async function proxy(path,method='GET',body,signal){
   const headers={'cookie':cookie,'content-type':'application/json'};
@@ -55,7 +56,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory}={})
     }else if(req.method!=='GET'){res.writeHead(405);res.end();return}
     res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(prefs));return
    }
-   if(req.method==='GET' && url.pathname==='/siri.png'){res.writeHead(200,{...headers,'content-type':'image/png'});res.end(await readFile(join(here,'siri.png')));return}
+   if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
    if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
@@ -71,13 +72,14 @@ export async function createService({state,runtime,fetchImpl,sessionFactory}={})
     if(!allowed.size){const models=await proxy('/models');if(models.ok)allowed=new Set((await models.json()).models || [])}
    }
    const response=await proxy(path,req.method,parts.length ? Buffer.concat(parts):undefined,controller.signal);
+   if(!response.ok){let data;try{data=await response.json()}catch{};const failure=publicFailure(response.status,data);res.writeHead(response.status,{...headers,'content-type':'application/json'});res.end(JSON.stringify(failure));return}
    if(path==='/models' && response.ok){const data=await response.json();allowed=new Set(data.models || []);res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(data));return}
    if(path==='/realtime/app-server' && req.method==='POST' && response.ok){const data=await response.clone().json();if(data.sessionId)voiceSessions.add(data.sessionId)}
    if(req.method==='DELETE' && path.startsWith('/realtime/app-server/'))voiceSessions.delete(path.slice('/realtime/app-server/'.length));
    if(path==='/logout'){allowed.clear();chatContext=[];voiceSessions.clear()}
    res.writeHead(response.status,{...headers,'content-type':response.headers.get('content-type') || 'application/json'});
    if(response.body)Readable.fromWeb(response.body).on('error',()=>{if(!res.destroyed)res.destroy()}).pipe(res);else res.end();
-  }catch(error){if(!res.headersSent)res.writeHead(502,{'content-type':'application/json'});if(!res.writableEnded)res.end(JSON.stringify({error:'service_error',message:'The ChatGPT service could not complete this request. Please reconnect or try again.'}));}
+  }catch(error){if(!res.headersSent)res.writeHead(502,{'content-type':'application/json'});if(!res.writableEnded)res.end(JSON.stringify({error:'service_error',message:'Inteligence could not connect. Please try again.'}));}
  });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const descriptor={port:server.address().port,access,pid:process.pid};

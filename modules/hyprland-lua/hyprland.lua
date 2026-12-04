@@ -499,6 +499,9 @@ hl.window_rule({
     opacity = shellActions["switcher-next"] and "1.0 1.0" or "0.97 0.93",
 })
 
+-- Inteligence draws a pill and a separate response card, never a surrounding frame.
+hl.window_rule({name="quickintosh-inteligence-surface",match={class="^org[.]quickintosh[.]Intelligence$"},float=true,border_size=0,rounding=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})
+
 -- Preview pixels stay opaque; HyprGlass draws behind the translucent chrome.
 if shellActions["switcher-next"] then
     -- Transform renders its own rounded glass material; a second native pane

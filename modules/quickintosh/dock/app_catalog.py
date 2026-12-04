@@ -76,7 +76,7 @@ class AppCatalog:
                 except (OSError,ValueError,configparser.Error):continue
         self._steam(aliases)
         if self.system_catalog:
-            own={'org.quickshell':('Quickintosh','preferences-system'),'org.quickintosh.settings':('Settings','preferences-system'),'org.quickintosh.activitymonitor':('Activity Monitor','utilities-system-monitor'),'org.quickintosh.calculator':('Calculator','accessories-calculator'),'org.quickintosh.quicklook':('Quick Look','document-preview'),'org.quickintosh.intelligence':('Intelligence','preferences-system')}
+            own={'org.quickshell':('Quickintosh','preferences-system'),'org.quickintosh.settings':('Settings','preferences-system'),'org.quickintosh.activitymonitor':('Activity Monitor','utilities-system-monitor'),'org.quickintosh.calculator':('Calculator','accessories-calculator'),'org.quickintosh.quicklook':('Quick Look','document-preview'),'org.quickintosh.intelligence':('Inteligence','preferences-system')}
             for key,(name,icon) in own.items():aliases.setdefault(key,{'key':key,'desktopId':key+'.desktop','name':name,'icon':icon})
             for key in ['org.quickintosh.quicklook','org.quickintosh.intelligence']:
                 aliases[key]['utility']=True

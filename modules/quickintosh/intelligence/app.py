@@ -1,7 +1,7 @@
 """Native movable voice/text assistant, with a private off-the-record WebRTC view."""
 import argparse,json,os,sys
 from pathlib import Path
-from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer
+from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer,QProcess
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication,QMainWindow
 from PySide6.QtNetwork import QNetworkCookie,QLocalServer,QLocalSocket
@@ -23,13 +23,16 @@ class Bridge(QObject):
     def drag(self):
         if self.window.windowHandle():self.window.windowHandle().startSystemMove()
     @Slot(int)
-    def resize(self,height):self.window.setFixedSize(420,max(100,min(650,height)))
+    def resize(self,height):self.window.setFixedSize(350,max(46,min(600,height)))
 class Window(QMainWindow):
     def __init__(self,connection,mode):
         super().__init__();self.allowClose=False;self.closing=False
-        self.setWindowTitle('Quickintosh Intelligence');self.setWindowFlags(Qt.Tool|Qt.FramelessWindowHint);self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setFixedSize(420,180)
-        screen=QApplication.primaryScreen().availableGeometry();self.move(screen.right()-440,screen.top()+42)
+        self.setWindowTitle('Inteligence');self.setWindowFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedSize(350,46)
+        self.placementAttempts=0
+        self.placement=QProcess(self)
+        self.placement.finished.connect(self.positioned)
+        screen=QApplication.primaryScreen().availableGeometry();full=QApplication.primaryScreen().geometry();self.move(screen.right()-self.width()-13,max(screen.top()+11,full.top()+43))
         self.view=QWebEngineView(self);self.profile=QWebEngineProfile(self)
         self.page=QWebEnginePage(self.profile,self.view);self.page.setBackgroundColor(QColor('transparent'));self.view.setPage(self.page);self.setCentralWidget(self.view)
         self.view.setStyleSheet('background:transparent;border:0')
@@ -45,6 +48,16 @@ class Window(QMainWindow):
         self.profile.cookieStore().cookieAdded.connect(self.loaded_cookie)
         QTimer.singleShot(80,lambda:self.view.load(self.url) if not self.view.url().isValid() else None)
         self.page.navigationRequested.connect(self.navigation)
+    def showEvent(self,event):
+        super().showEvent(event)
+        if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and self.placementAttempts==0:QTimer.singleShot(25,self.place)
+    def place(self):
+        if self.placement.state()!=QProcess.NotRunning or not self.isVisible():return
+        self.placementAttempts+=1
+        code='for _,w in ipairs(hl.get_windows()) do if w.pid=='+str(os.getpid())+' then if not w.floating then hl.dispatch(hl.dsp.window.float({action="enable",window="address:"..w.address})) end;local m=w.monitor;if m then hl.dispatch(hl.dsp.window.move({x=m.x+math.floor(m.width/m.scale)-350-14,y=m.y+43,window="address:"..w.address}));print("inteligence-placed") end end end'
+        self.placement.start('hyprctl',['eval',code])
+    def positioned(self,*args):
+        if b'inteligence-placed' not in bytes(self.placement.readAllStandardOutput()) and self.placementAttempts<6:QTimer.singleShot(50,self.place)
     def loaded_cookie(self,cookie):
         if bytes(cookie.name())==b'quickintosh_access' and not self.view.url().isValid():self.view.load(self.url)
     def permission(self,origin,feature):
@@ -62,7 +75,7 @@ class Window(QMainWindow):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
-    app=QApplication(sys.argv);app.setDesktopFileName('org.quickintosh.Intelligence');app.setApplicationName('Quickintosh Intelligence')
+    app=QApplication(sys.argv);app.setDesktopFileName('org.quickintosh.Intelligence');app.setApplicationName('Inteligence')
     if '--no-sandbox' in os.environ.get('QTWEBENGINE_CHROMIUM_FLAGS',''):raise RuntimeError('Chromium sandbox must remain enabled')
     connection=ensure();window=Window(connection,args.mode)
     # One surface: a second shortcut focuses it rather than capturing twice.

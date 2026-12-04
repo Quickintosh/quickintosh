@@ -1,4 +1,4 @@
-# Quickintosh Intelligence
+# Inteligence
 
 Open **Settings → Intelligence & Assistant → ChatGPT Account → Sign In**.
 The system browser opens OpenAI's device sign-in page. Enter the code displayed
@@ -13,7 +13,8 @@ to text stops microphone capture and keeps transcriptions in the conversation.
 The microphone runs only while a voice connection is active. Escape or Close
 ends the conversation's voice connection. Text responses stream into the panel.
 
-Choose an account-provided model in Settings or in the panel. Model names are
+Choose an account-provided conversation model in Settings. Internal review/reserve
+models are excluded; there is no native model dropdown in the assistant. Model names are
 discovered from the signed-in account instead of assuming a paid-plan model.
 Sign Out removes the saved login session and closes its server-side voice call.
 The local provider preference is watched across Settings and the main shell,
@@ -67,8 +68,15 @@ State: `$XDG_STATE_HOME/quickintosh/intelligence` (default
 The voice-versus-typing interaction follows Apple's
 [Mac Employee Starter Guide for macOS Tahoe](https://www.apple.com/business/enterprise/docs/resources/Mac_Employee_Starter_Guide.pdf),
 page 13, and [Siri guidance](https://support.apple.com/en-gb/guide/mac-help/mchl0f933212/mac).
-The interface uses a compact dark panel, restrained typography, rounded input,
-response cards and an interruptible voice/text switch. Pixel identity with
-Apple's proprietary Siri renderer is not asserted.
+The assistant now follows the actual Tahoe Siri layout: a 344 × 40 px pill at
+the top right, 14 px text, a 16 px identity icon, and a separate response card
+7 px below the bar. Voice opens from the shortcut; the menu opens typing.
+A microphone control switches modes and typing closes the active voice session.
+The label is **Inteligence**, without a product prefix.
+
+The visual reference is the [macOS 26 Tahoe Siri walkthrough](https://mcmw.abilitynet.org.uk/how-to-use-siri-the-digital-assistant-in-macos-26-tahoe),
+including its actual voice, typing and response screenshots. This reproduces
+the measured layout, not Apple’s proprietary renderer or privileged actions.
+See [the updated comparison and test evidence](validation/inteligence-tahoe-20261204.md).
 
 See [validation and isolated screenshots](validation/activity-intelligence-20261203.md).

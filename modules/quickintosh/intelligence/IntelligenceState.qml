@@ -26,7 +26,7 @@ Singleton {
    if(root.requested==='login'){root.userCode=data.userCode;root.session={status:'pending'}}
    else if(root.requested==='models'){root.models=data.models || [];root.pending='preferences'}
    else if(root.requested==='preferences')root.model=data.model || root.models[0] || ''
-   else {root.session=data;if(root.requested==='logout'){root.userCode='';root.models=[];root.model=''}if(data.status==='authenticated'){root.userCode='';AiConfig.set('provider','chatgpt');root.pending=root.models.length ? 'preferences':'models'}}
+   else {root.session=data;if(root.requested==='logout'){root.userCode='';root.models=[];root.model=''}if(data.status==='authenticated'){root.userCode='';AiConfig.set('provider','chatgpt');root.pending='models'}}
   }catch(error){root.error=I18n.tr('Unable to connect to ChatGPT. Please try again.')}}}
   onExited:{root.busy=false;if(root.pending){const action=root.pending;root.pending='';Qt.callLater(()=>root.run(action))}}
  }

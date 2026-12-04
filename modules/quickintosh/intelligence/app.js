@@ -1,57 +1,67 @@
 import {connectChatGPTRealtimeAppServer} from '/sdk/realtime-app-server-browser.ts';
 const $=id=>document.getElementById(id),lang=new URLSearchParams(location.search).get('lang') || 'en';
-const translations={pt:{signIn:'Iniciar sessão com ChatGPT',intro:'Use sua conta do ChatGPT neste computador.',type:'Digitar para Intelligence',speak:'Falar com Intelligence',placeholder:'Pergunte alguma coisa…',send:'Enviar',clear:'Nova conversa',connecting:'Conectando…',listening:'Estou ouvindo…',thinking:'Pensando…',speaking:'Falando…',closed:'Microfone desligado',error:'Não foi possível conectar. Tente novamente ou use texto.',signinTitle:'Conectar ao ChatGPT',description:'Conecte sua conta nas Settings ou inicie sessão aqui. O acesso por voz é experimental.'},es:{signIn:'Iniciar sesión con ChatGPT',intro:'Usa tu cuenta de ChatGPT en este equipo.',type:'Escribir a Intelligence',speak:'Hablar con Intelligence',placeholder:'Pregunta lo que quieras…',send:'Enviar',clear:'Nueva conversación',connecting:'Conectando…',listening:'Te escucho…',thinking:'Pensando…',speaking:'Hablando…',closed:'Micrófono apagado',error:'No se pudo conectar. Inténtalo de nuevo o usa texto.',signinTitle:'Conectar con ChatGPT',description:'Conecta tu cuenta en Settings o inicia sesión aquí. La voz es experimental.'},en:{signIn:'Sign in with ChatGPT',intro:'Use your ChatGPT account on this computer.',type:'Type to Intelligence',speak:'Speak to Intelligence',placeholder:'Ask anything…',send:'Send',clear:'New conversation',connecting:'Connecting…',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking…',closed:'Microphone off',error:'Unable to connect. Try again or use text.',signinTitle:'Connect to ChatGPT',description:'Connect your account in Settings or sign in here. Voice access is experimental.'}};
-const t=translations[lang] || translations.en;
-$('signin').textContent=t.signIn;$('signinTitle').textContent=t.signinTitle;$('signinDescription').textContent=t.description;$('input').placeholder=t.placeholder;$('send').textContent=t.send;$('clear').textContent=t.clear;$('switch').textContent=t.speak;
-let native,live,connectionPending,voiceAbort,textAbort,preferences={},voiceTurn,mode='text',wantedMode=new URLSearchParams(location.search).get('mode') || 'voice',history=[],busy=false,loginPoll,closing=false;
-let resizePending=false,lastHeight=0;const resize=()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;const height=$('surface').offsetHeight+6;if(native && height!==lastHeight){lastHeight=height;native.resize(height)}})};
-new ResizeObserver(resize).observe($('surface'));new QWebChannel(qt.webChannelTransport,channel=>{native=channel.objects.native;resize()});
-const api=async(path,body)=>{const r=await fetch('/api/'+path,{method:body===undefined ? 'GET':'POST',headers:body===undefined ? {}:{'content-type':'application/json'},body:body===undefined ? undefined:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.message || data.error || t.error);return data};
-function error(message){$('error').textContent=message;$('error').hidden=!message;resize()}
-function message(role,text){const node=document.createElement('div');node.className='message '+role;node.textContent=text;$('messages').append(node);while($('messages').children.length>24)$('messages').firstElementChild.remove();$('messages').scrollTop=$('messages').scrollHeight;resize();return node}
-function state(value){$('state').textContent=t[value] || (value.startsWith('listening') ? t.listening:t.connecting);document.body.dataset.listening=String(['listening','listening_intently','speaking'].includes(value))}
-async function stopVoice(){voiceAbort?.abort();voiceAbort=undefined;const current=live;live=undefined;if(current){current.close();await current.closeServer().catch(()=>{})}document.body.dataset.listening='false'}
-async function setMode(next){
- if(closing)return;if(next==='voice')textAbort?.abort();mode=next==='voice' ? 'voice':'text';error('');$('voice').hidden=mode!=='voice';$('messages').hidden=mode==='voice';$('composer').hidden=mode==='voice';$('switch').textContent=mode==='voice' ? t.type:t.speak;
- await stopVoice();
- if(mode==='text'){$('input').focus();return}
- voiceTurn=undefined;$('caption').textContent='';state('connecting');const abort=new AbortController();voiceAbort=abort;
- try{
-  const model=$('models').value;if(!model)throw Error(t.error);
-  await api('context',{messages:history.slice(-12).map(m=>({role:m.role,content:m.content.slice(-16000)}))});if(abort.signal.aborted)return;
-  connectionPending=connectChatGPTRealtimeAppServer({session:{model,voice:preferences.voice || 'vale'},signal:abort.signal,audioElement:$('audio'),onBridgeEvent:event=>{if(event.type==='session.closed'){stopVoice();state('closed')}},onStateChange:state,onTranscript:transcript=>{if(abort.signal.aborted)return;$('caption').textContent=transcript.text;
-   const role=transcript.kind==='user_transcript' ? 'user':'assistant';
-   if(voiceTurn?.role===role){voiceTurn.node.textContent=transcript.text;history[history.length-1].content=transcript.text}
-   else{voiceTurn={role,node:message(role,transcript.text)};history.push({role,content:transcript.text});history=history.slice(-12)}
-   resize()},onError:()=>{if(!abort.signal.aborted)error(t.error)}});
-  const connection=await connectionPending;connectionPending=undefined;
-  if(abort.signal.aborted || mode!=='voice'){connection.close();await connection.closeServer();return}live=connection;
- }catch(e){connectionPending=undefined;if(!abort.signal.aborted){state('closed');error(t.error)}}
-}
-window.quickintoshMode=setMode;
-window.quickintoshClose=async()=>{if(closing)return;closing=true;textAbort?.abort();clearInterval(loginPoll);await stopVoice();await api('context',{messages:[]}).catch(()=>{});native?.close()};
-$('close').onclick=window.quickintoshClose;$('handle').onpointerdown=e=>{if(e.target.closest('button'))return;native?.drag()};
-$('switch').onclick=()=>setMode(mode==='voice' ? 'text':'voice');
-$('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];$('messages').replaceChildren();$('caption').textContent='';await setMode(mode)};
-$('models').onchange=async()=>{await api('preferences',{model:$('models').value});if(mode==='voice')setMode('voice')};
-$('input').onkeydown=e=>{if(e.key==='Enter' && !e.shiftKey){e.preventDefault();$('composer').requestSubmit()}};
-document.onkeydown=e=>{if(e.key==='Escape')window.quickintoshClose()};
-$('composer').onsubmit=async event=>{
- event.preventDefault();const text=$('input').value.trim();if(!text || busy)return;busy=true;$('send').disabled=true;textAbort=new AbortController();error('');$('input').value='';history.push({role:'user',content:text});message('user',text);const output=message('assistant','…');let answer='';
- try{
-  const response=await fetch('/api/responses',{signal:textAbort.signal,method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:$('models').value,input:history.slice(-12),stream:true,store:false,instructions:'You are Quickintosh Intelligence. Answer concisely in the user’s language. Do not claim to have accessed files or performed system actions.'})});
-  if(!response.ok)throw Error(t.error);
-  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
-  while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let end;while((end=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,end).replace(/\r$/,'');buffer=buffer.slice(end+1);if(!line.startsWith('data:'))continue;const json=line.slice(5).trim();if(!json || json==='[DONE]')continue;let data;try{data=JSON.parse(json)}catch{continue}if(data.type==='response.output_text.delta'){answer+=data.delta || '';output.textContent=answer;resize()}if(data.type==='error' || data.type==='response.failed')throw Error(t.error)}}
-  if(!answer)throw Error(t.error);history.push({role:'assistant',content:answer});history=history.slice(-12);
- }catch(e){output.remove();if(history.at(-1)?.content===text)history.pop();if(e.name!=='AbortError')error(t.error)}finally{busy=false;$('send').disabled=false;$('input').focus()}
+const strings={
+ en:{type:'Type to Inteligence',talk:'Talk to Inteligence',connecting:'Connecting…',thinking:'Thinking…',error:'Inteligence could not connect. Please try again.',limit:'Your ChatGPT usage limit has been reached. Try again after your limit resets.',rate:'ChatGPT is busy. Please wait a moment and try again.',auth:'Sign in to ChatGPT again in Settings.',model:'This model is not available for your account. Choose another in Settings.',noModels:'No conversation model is available for your account.',errorTitle:'Unable to complete your request',limitTitle:'ChatGPT limit reached',retry:'Try Again',typeInstead:'Type Instead',signinTitle:'Sign in to ChatGPT',description:'Connect your account in Settings or continue in your browser.',signIn:'Sign In…',clear:'New request',enterCode:'Enter this code in your browser'},
+ pt:{type:'Digite para Inteligence',talk:'Fale com Inteligence',connecting:'Conectando…',thinking:'Pensando…',error:'Inteligence não conseguiu conectar. Tente novamente.',limit:'Você atingiu o limite de uso do ChatGPT. Tente novamente quando seu limite for renovado.',rate:'O ChatGPT está ocupado. Aguarde um momento e tente novamente.',auth:'Entre novamente no ChatGPT nas Settings.',model:'Este modelo não está disponível para sua conta. Escolha outro nas Settings.',noModels:'Nenhum modelo de conversa está disponível para sua conta.',errorTitle:'Não foi possível concluir o pedido',limitTitle:'Limite do ChatGPT atingido',retry:'Tentar novamente',typeInstead:'Digitar',signinTitle:'Entrar no ChatGPT',description:'Conecte sua conta nas Settings ou continue pelo navegador.',signIn:'Iniciar sessão…',clear:'Novo pedido',enterCode:'Digite este código no navegador'},
+ es:{type:'Escribe a Inteligence',talk:'Habla con Inteligence',connecting:'Conectando…',thinking:'Pensando…',error:'Inteligence no pudo conectar. Inténtalo de nuevo.',limit:'Has alcanzado el límite de ChatGPT. Inténtalo cuando se restablezca tu límite.',rate:'ChatGPT está ocupado. Espera un momento e inténtalo de nuevo.',auth:'Inicia sesión otra vez en ChatGPT en Settings.',model:'Este modelo no está disponible para tu cuenta. Elige otro en Settings.',noModels:'No hay modelos de conversación disponibles para tu cuenta.',errorTitle:'No se pudo completar tu solicitud',limitTitle:'Límite de ChatGPT alcanzado',retry:'Reintentar',typeInstead:'Escribir',signinTitle:'Conectar con ChatGPT',description:'Conecta tu cuenta en Settings o continúa en el navegador.',signIn:'Iniciar sesión…',clear:'Nueva solicitud',enterCode:'Introduce este código en el navegador'}
 };
-async function ready(){const session=await api('status');if(session.status!=='authenticated'){ $('account').hidden=false;$('conversation').hidden=true;resize();return false}
- $('account').hidden=true;$('conversation').hidden=false;const data=await api('models');$('models').replaceChildren(...data.models.map(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;return option}));preferences=await api('preferences');if(data.models.includes(preferences.model))$('models').value=preferences.model;await setMode(wantedMode);return true}
-$('signin').onclick=async()=>{try{const data=await api('login',{});$('code').textContent=data.userCode;$('signin').disabled=true;
- // The system browser handles identity; the embedded view never receives credentials.
- native?.openLogin(data.verificationUrl);
- loginPoll=setInterval(async()=>{try{if(await ready()){clearInterval(loginPoll);$('code').textContent=''}}catch(e){error(t.error)}},Math.max(2,data.interval || 5)*1000)
- }catch(e){error(t.error);$('signin').disabled=false}};
-if(wantedMode==='voice'){mode='voice';$('voice').hidden=false;$('composer').hidden=true;$('messages').hidden=true;$('switch').textContent=t.type;state('connecting')}
-ready().catch(()=>error(t.error));
+const t=strings[lang] || strings.en;
+let native,live,voiceAbort,textAbort,mode=new URLSearchParams(location.search).get('mode')==='voice' ? 'voice':'text',history=[],voiceTurn,preferences={},model='',busy=false,poll,closing=false,lastText='',transition=0,resizePending=false,lastHeight=0;
+const resize=()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;const height=$('surface').offsetHeight+6;if(native && height!==lastHeight){lastHeight=height;native.resize(height)}})};
+new ResizeObserver(resize).observe($('surface'));
+const bridgeReady=new Promise(resolve=>new QWebChannel(qt.webChannelTransport,channel=>{native=channel.objects.native;resize();resolve()}));
+function resultVisibility(){$('result').hidden=$('account').hidden && $('error').hidden && !$('messages').children.length;resize()}
+function errorCode(error){return error?.code || 'service_unavailable'}
+function showError(error){const code=errorCode(error);$('errorTitle').textContent=code==='usage_limit_reached' ? t.limitTitle:t.errorTitle;$('errorMessage').textContent=({usage_limit_reached:t.limit,rate_limit:t.rate,authentication_required:t.auth,model_unavailable:t.model,no_models:t.noModels})[code] || t.error;$('retry').hidden=code==='usage_limit_reached';$('typeInstead').hidden=mode==='text';$('error').hidden=false;setState('idle');resultVisibility()}
+function clearError(){$('error').hidden=true;resultVisibility()}
+async function api(path,body){const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let value;try{value=await response.json()}catch{value={}};if(!response.ok){const error=Error(value.message || t.error);error.code=value.error;throw error}return value}
+function setState(state){document.body.dataset.state=state;$('state').textContent=state==='thinking' ? t.thinking:state==='connecting' ? t.connecting:t.talk}
+function showMode(){document.body.dataset.mode=mode;$('voiceLabel').hidden=mode!=='voice';$('input').hidden=mode==='voice';$('input').placeholder=t.type;$('input').setAttribute('aria-label',t.type);$('switch').setAttribute('aria-label',mode==='voice'?t.type:t.talk);$('switch').title=mode==='voice'?t.type:t.talk}
+function renderAnswer(text){let answer=$('messages').lastElementChild;if(!answer){answer=document.createElement('p');answer.className='message assistant';$('messages').append(answer)}answer.textContent=text;resultVisibility()}
+async function stopVoice(){voiceAbort?.abort();voiceAbort=undefined;const connection=live;live=undefined;if(connection){connection.close();await connection.closeServer().catch(()=>{})}setState('idle')}
+async function setMode(next){if(closing)return;const turn=++transition;const wanted=next==='voice'?'voice':'text';if(wanted==='voice')textAbort?.abort();mode=wanted;showMode();clearError();await stopVoice();if(turn!==transition || closing)return;if(mode==='text'){if(!$('account').hidden)return;$('input').focus();return}
+ if(!model || !$('account').hidden)return;
+ voiceTurn=undefined;$('caption').textContent='';setState('connecting');const abort=new AbortController();voiceAbort=abort;
+ let signalingFailure;
+ try{
+  await api('context',{messages:history.slice(-12).map(m=>({role:m.role,content:m.content.slice(-16000)}))});if(abort.signal.aborted)return;
+  const connection=await connectChatGPTRealtimeAppServer({endpoint:'/api/realtime/app-server',session:{model,voice:preferences.voice || 'vale'},signal:abort.signal,audioElement:$('audio'),fetch:async(input,options)=>{const response=await fetch(input,options);if(!response.ok){try{const value=await response.clone().json();signalingFailure={code:value.error}}catch{}}return response},onStateChange:state=>{if(turn===transition && !abort.signal.aborted)setState(state)},onTranscript:transcript=>{
+   if(abort.signal.aborted)return;const role=transcript.kind==='user_transcript'?'user':'assistant';
+   if(role==='user')$('caption').textContent=transcript.text;else renderAnswer(transcript.text);
+   if(voiceTurn?.role===role)history[history.length-1].content=transcript.text;else{voiceTurn={role};history.push({role,content:transcript.text});history=history.slice(-12)}
+   $('clear').hidden=false;
+  },onBridgeEvent:event=>{if(event.type==='session.closed' && !abort.signal.aborted){stopVoice();showError({code:'voice_unavailable'})}},onError:error=>{if(!abort.signal.aborted)showError(signalingFailure || error)}});
+  if(abort.signal.aborted || mode!=='voice' || turn!==transition){connection.close();await connection.closeServer();return}live=connection;
+ }catch(error){if(!abort.signal.aborted && turn===transition){await stopVoice();showError(signalingFailure || error)}}
+}
+async function submit(text){if(busy || !text || closing)return;lastText=text;clearError();busy=true;const abort=new AbortController();textAbort=abort;$('messages').replaceChildren();$('clear').hidden=true;setState('thinking');history.push({role:'user',content:text});let answer='';
+ try{
+  if(!model){const failure=Error(t.noModels);failure.code='no_models';throw failure}
+  const response=await fetch('/api/responses',{signal:abort.signal,method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input:history.slice(-12),stream:true,store:false,instructions:'You are Inteligence, a concise desktop assistant. Answer in the user’s language. Do not claim to have performed an action or accessed files.'})});
+  if(!response.ok){let value;try{value=await response.json()}catch{}const failure=Error(value?.message || t.error);failure.code=value?.error;throw failure}
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+  while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});if(buffer.length>262144)throw Error(t.error);let end;
+   while((end=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,end).trim();buffer=buffer.slice(end+1);if(!line.startsWith('data:'))continue;const json=line.slice(5).trim();if(!json || json==='[DONE]')continue;let event;try{event=JSON.parse(json)}catch{continue}
+    if(event.type==='response.output_text.delta'){answer+=event.delta || '';renderAnswer(answer)}
+    if(event.type==='error' || event.type==='response.failed'){const failure=Error(t.error);failure.code=event.code || event.response?.error?.type || event.response?.error?.code;throw failure}
+   }
+  }
+  if(!answer)throw Error(t.error);history.push({role:'assistant',content:answer});history=history.slice(-12);$('input').value='';$('clear').hidden=false;
+ }catch(error){if(history.at(-1)?.role==='user' && history.at(-1)?.content===text)history.pop();if(error.name!=='AbortError'){if(!answer)$('messages').replaceChildren();showError(error)}}finally{busy=false;setState('idle');if(mode==='text' && !closing)$('input').focus();resultVisibility()}
+}
+async function ready(){const session=await api('status');if(session.status!=='authenticated'){$('account').hidden=false;resultVisibility();return false}
+ $('account').hidden=true;const data=await api('models');preferences=await api('preferences');model=data.models.includes(preferences.model)?preferences.model:(data.models[0] || '');
+ if(!model){showError({code:'no_models'});return true}if(preferences.model!==model)await api('preferences',{model});await setMode(mode);resultVisibility();return true;
+}
+$('input').placeholder=t.type;$('signinTitle').textContent=t.signinTitle;$('signinDescription').textContent=t.description;$('signin').textContent=t.signIn;$('clear').title=t.clear;$('clear').setAttribute('aria-label',t.clear);$('retry').textContent=t.retry;$('typeInstead').textContent=t.typeInstead;
+$('composer').onsubmit=event=>{event.preventDefault();submit($('input').value.trim())};
+$('switch').onclick=()=>setMode(mode==='voice'?'text':'voice');$('voiceLabel').onclick=()=>setMode('text');
+$('identity').onpointerdown=event=>{if(event.button===0)native?.drag()};
+$('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];lastText='';$('input').value='';$('caption').textContent='';$('messages').replaceChildren();$('clear').hidden=true;await setMode(mode);resultVisibility()};
+$('retry').onclick=()=>mode==='voice'?setMode('voice'):lastText?submit(lastText):ready().catch(showError);
+$('typeInstead').onclick=()=>setMode('text');
+window.quickintoshMode=setMode;
+window.quickintoshClose=async()=>{if(closing)return;closing=true;transition++;textAbort?.abort();clearInterval(poll);await stopVoice();await api('context',{messages:[]}).catch(()=>{});native?.close()};
+document.onkeydown=event=>{if(event.key==='Escape')window.quickintoshClose()};
+$('signin').onclick=async()=>{try{const data=await api('login',{});$('code').textContent=data.userCode;$('signinDescription').textContent=t.enterCode;$('signin').disabled=true;await bridgeReady;native.openLogin(data.verificationUrl);clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('code').textContent=''}}catch(error){showError(error)}},Math.max(2,data.interval || 5)*1000)}catch(error){$('signin').disabled=false;showError(error)}};
+showMode();setState(mode==='voice'?'connecting':'idle');ready().catch(showError);

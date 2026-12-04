@@ -26,6 +26,9 @@ def migrate(text):
     if found and 'glass.layer("quickshell:statusmenu"' not in text:text+='\n'+volume+'\n'
     if found and 'glass.layer("quickshell:traymenu"' not in text:text=text.replace(volume,volume+'\n        glass.layer("quickshell:traymenu", {exclude=true})',1)
     text=text.replace('globalmenu|statusmenu|volumemenu|cc','globalmenu|traymenu|statusmenu|cc').replace('globalmenu|statusmenu|cc','globalmenu|traymenu|statusmenu|cc')
+    # Separate assistant pill/card have transparent space between them.
+    if 'name="quickintosh-inteligence-surface"' not in text:
+        text+='\nhl.window_rule({name="quickintosh-inteligence-surface",match={class="^org[.]quickintosh[.]Intelligence$"},float=true,border_size=0,rounding=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})\n'
     return text
 
 
