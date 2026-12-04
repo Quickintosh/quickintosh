@@ -6,7 +6,7 @@ import {HarnessManager} from './harness/manager.mjs';
 import {localWorker} from './local-worker.mjs';
 import {signalWebVoice} from './web-voice.mjs';
 import {installedClientVersion,accountFetch,publicFailure} from './transport.mjs';
-import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 import {registerHooks,stripTypeScriptTypes} from 'node:module';
 import {readFile,writeFile,mkdir,rename,unlink,rm} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
@@ -27,6 +27,9 @@ export function conversationInstructions(now=new Date()) {
   'If a question needs unavailable live information, state that limitation immediately. Do not delegate ordinary conversation.';
 }
 export async function createService({state,runtime,fetchImpl,sessionFactory,clientVersion,browserPrelude='',catalogProbe}={}) {
+ const revisionHash=createHash('sha256').update(here+'\0');
+ for(const name of ['server.mjs','app.js','style.css','voice-output.mjs','microphone-input.mjs','control.py'])revisionHash.update(await readFile(join(here,name)));
+ const revision=revisionHash.digest('hex');
  await mkdir(state,{recursive:true,mode:0o700});await mkdir(runtime,{recursive:true,mode:0o700});
  async function atomic(name,data){const path=join(state,name),temp=path+'.tmp-'+randomBytes(8).toString('hex');try{await writeFile(temp,data,{mode:0o600});await rename(temp,path)}finally{await unlink(temp).catch(()=>{})}}
  async function read(name,fallback=''){try{return await readFile(join(state,name),'utf8')}catch(e){if(e.code==='ENOENT')return fallback;throw e}}
@@ -173,7 +176,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
     res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(prefs));return
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
-   if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
+   if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid,revision}));return}
    if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/popup-motion.mjs','/microphone-input.mjs','/relay-echo.mjs','/connection-retry.mjs','/voice-output.mjs','/voice-network.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
