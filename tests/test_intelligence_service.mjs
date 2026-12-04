@@ -85,3 +85,9 @@ test('conversation clock supplies actual local date and forbids empty promises',
  assert.match(prompt,/4 December 2026/);assert.match(prompt,/timezone:/);
  assert.match(prompt,/No browsing/);assert.match(prompt,/Never promise/);
 });
+test('saving the shared ChatGPT login starts model discovery without Refresh',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'qi-auto-catalog-'));let calls=0;
+ const service=await createService({state:join(root,'state'),runtime:join(root,'runtime'),catalogProbe:async()=>{calls++;return {version:'6.2.1',capabilities:{solAvailable:true,proAvailable:false,extraHighAvailable:false},models:[{id:'chatgpt-web/account-model',name:'Account model',efforts:['medium'],defaultEffort:'medium',contextWindow:90000,autoCompactTokenLimit:80000}]}}});
+ const base='http://127.0.0.1:'+service.descriptor.port,headers={authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'};
+ try{const result=await fetch(base+'/api/web-account',{method:'POST',headers,body:JSON.stringify({accessToken:'TEST-ACCOUNT-TOKEN-01234567890123456789'})});assert.equal(result.status,200);for(let i=0;i<50&&calls===0;i++)await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);let catalog;for(let i=0;i<50;i++){catalog=await(await fetch(base+'/api/web-catalog',{headers})).json();if(catalog.state==='ready')break;await new Promise(r=>setTimeout(r,10))}assert.equal(catalog.state,'ready');assert.equal(catalog.models[0].id,'chatgpt-web/account-model');assert.equal(calls,1)}finally{await service.close();await rm(root,{recursive:true,force:true})}
+});

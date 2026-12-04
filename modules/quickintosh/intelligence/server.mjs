@@ -131,6 +131,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
      const expires=new Date(Math.min(value.expires?Date.parse(value.expires):Date.now()+86400000,Date.now()+7*86400000)).toISOString();
      const cookies=Array.isArray(value.cookies)?value.cookies.slice(0,100).filter(cookie=>typeof cookie.name==='string'&&typeof cookie.value==='string'&&cookie.value.length<16000&&typeof cookie.domain==='string'&&['chatgpt.com','openai.com'].some(domain=>cookie.domain.replace(/^\./,'')===domain||cookie.domain.endsWith('.'+domain))).map(cookie=>({name:cookie.name,value:cookie.value,domain:cookie.domain,path:cookie.path || '/',expires:Number.isFinite(cookie.expires)?cookie.expires:-1,httpOnly:cookie.httpOnly===true,secure:cookie.secure===true,sameSite:['Strict','Lax','None'].includes(cookie.sameSite)?cookie.sameSite:'Lax'})):[];
      await atomic('web-account.enc',await encryptJson({accessToken:value.accessToken,expires,cookies,deviceId:randomBytes(16).toString('hex')},secret));
+     void catalog.get(true).catch(()=>{});
     }else if(req.method!=='GET'){res.writeHead(405);res.end();return}
     const saved=await decryptJson(await read('web-account.enc'),secret);
     const authenticated=!!saved?.accessToken && (!saved.expires || Date.parse(saved.expires)>Date.now());

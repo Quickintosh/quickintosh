@@ -26,6 +26,7 @@ in pkgs.stdenv.mkDerivation {
     mkdir -p $out/libexec/quickintosh-web/upstream $out/libexec/quickintosh-web/integration
     tar -xzf ${sourceArchive} --strip-components=1 -C $out/libexec/quickintosh-web/upstream
     ln -s ../app/node_modules $out/libexec/quickintosh-web/upstream/node_modules
+    cp ${./catalog-account.mjs} $out/libexec/quickintosh-web/integration/catalog-account.mjs
     cp ${./catalog-probe.ts} $out/libexec/quickintosh-web/integration/catalog-probe.ts
     makeWrapper $out/libexec/quickintosh-web/runtime/bun $out/bin/quickintosh-web-catalog \
       --add-flags "$out/libexec/quickintosh-web/integration/catalog-probe.ts" \
