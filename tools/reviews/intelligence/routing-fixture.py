@@ -15,6 +15,7 @@ def send(text,snapshot=False,fresh=False):
 def check():
  def got(raw):
   global stage,cycles
+  if raw is None:return  # QML/WebEngine has not finished creating the document.
   try:
    v=json.loads(raw)
    if v.get('peer')!='open':return

@@ -2,6 +2,7 @@
 export function bridgeFailure(error){
  const text=String(error?.message || '');
  if(/composer is unavailable|model controls are unavailable/i.test(text))return 'The ChatGPT browser could not load its conversation editor. Voice remains available; try the action again.';
+ if(/could not be selected and verified/i.test(text))return 'The ChatGPT browser could not verify the selected model. No command was executed.';
  if(/browser security check/i.test(text))return 'ChatGPT requires verification in the project browser. Voice remains available.';
  if(/connector.*(?:not found|unavailable|missing)|(?:not found|missing).*connector/i.test(text))return 'The ChatGPT project connector is unavailable. Check the connector in Settings.';
  return null;

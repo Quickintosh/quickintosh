@@ -11,3 +11,11 @@ needle='await t?.("composer-ready"),await Gt(e)'
 assert s.count(needle)==1,'Pinned upstream composer checkpoint changed'
 s=s.replace(needle,'await t?.("composer-ready"),await this.dismissTemporaryChatIntro(e),await Gt(e)')
 p.write_text(s)
+# December picker splits family (checked radio row) from an effort-only live region.
+# Keep exact checked-family and numeric-effort checks; accept the new announcement
+# only when its ordinal/count match the actual slider bounds.
+s=p.read_text()
+needle='if(s&&c&&c.value===c.min+r&&Cs(l,t,n))return;'
+assert s.count(needle)==1,'Pinned upstream model assertion changed'
+replacement='''if(s&&c&&c.value===c.min+r&&(Cs(l,t,n)||l.some(text=>{const match=String(text).trim().match(/^(Instant|Medium|High|Extra High|Pro),\\s*(\\d+) of (\\d+)\\.?$/i);return match&&match[1].toLowerCase()===({low:"instant",medium:"medium",high:"high",xhigh:"extra high",max:"pro"})[n]&&Number(match[2])===c.value-c.min+1&&Number(match[3])===c.max-c.min+1})))return;'''
+s=s.replace(needle,replacement);p.write_text(s)
