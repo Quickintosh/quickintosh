@@ -292,8 +292,11 @@ async function decodeMessageData(data: unknown): Promise<unknown> {
 }
 
 function waitForIceGathering(peer: RTCPeerConnection, timeoutMs: number, signal?: AbortSignal): Promise<void> {
-  if (peer.iceGatheringState === "complete") return Promise.resolve();
-  return waitForEvent(peer, "icegatheringstatechange", timeoutMs, signal, () => peer.iceGatheringState === "complete");
+  // The server supplies public candidates in its answer. Do not wait for
+  // every local interface after a usable offer candidate is already present.
+  const ready = () => peer.iceGatheringState === "complete" || /(?:^|\r?\n)a=candidate:/.test(peer.localDescription?.sdp ?? "");
+  if (ready()) return Promise.resolve();
+  return waitForEvent(peer, "icecandidate", timeoutMs, signal, ready);
 }
 
 function waitForDataChannel(channel: RTCDataChannel, timeoutMs: number, signal?: AbortSignal): Promise<void> {

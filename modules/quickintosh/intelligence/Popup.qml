@@ -18,6 +18,7 @@ Item {
         function hide() { nativeBridge.hide() }
         function close() { nativeBridge.close() }
         function resize(height) { nativeBridge.resize(height) }
+        function openLink(url) { nativeBridge.openLink(url) }
         function openWebLogin() { nativeBridge.openWebLogin() }
         function openLogin(url) { nativeBridge.openLogin(url) }
     }

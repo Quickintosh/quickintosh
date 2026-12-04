@@ -49,8 +49,10 @@ idle timeout is shortened to four seconds to verify process retirement.
 
 Set `QUICKINTOSH_REVIEW_EXCLUSIVITY=1` and `QUICKINTOSH_TEST_QS` when running
 `capture-native.py` to exercise the production shell coordinator and real native
-popup. It tests both directions of panel/menu ownership, direct socket reuse,
-repeated toggles and cancellation while cold startup is pending. Panel contents
+popup. It tests coexistence with panels, tray and context menus, direct socket reuse,
+explicit toggles and panel opening while cold startup is pending. The flag and
+script name are historical: the assistant intentionally no longer claims popup
+exclusivity. Panel contents
 are omitted; the coordinator/helper come from the selected production source.
 
 ## ChatGPT web voice

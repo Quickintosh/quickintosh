@@ -1,5 +1,6 @@
 import {connectChatGPTRealtime} from '/sdk/realtime-browser.ts';
 import {captionDelta} from '/web-captions.js';
+import {renderAnswerInto} from '/answer-renderer.js';
 const $=id=>document.getElementById(id),lang=new URLSearchParams(location.search).get('lang') || 'en';
 const strings={
  en:{type:'Type to Inteligence',talk:'Talk to Inteligence',connecting:'Connecting…',thinking:'Thinking…',error:'Inteligence could not connect. Please try again.',limit:'Your ChatGPT usage limit has been reached. Try again after your limit resets.',rate:'ChatGPT is busy. Please wait a moment and try again.',auth:'Sign in to ChatGPT again in Settings.',model:'This model is not available for your account. Choose another in Settings.',noModels:'No conversation model is available for your account.',timeout:'Voice did not connect. You can type your request or try again.',microphone:'The microphone is unavailable. Check your input device and microphone permission.',errorTitle:'Unable to complete your request',limitTitle:'ChatGPT limit reached',retry:'Try Again',typeInstead:'Type Instead',signinTitle:'Sign in to ChatGPT',description:'Connect your account in Settings or continue in your browser.',signIn:'Sign In…',clear:'New request',enterCode:'Enter this code in your browser'},
@@ -18,7 +19,9 @@ function clearError(){$('error').hidden=true;resultVisibility()}
 async function api(path,body){const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let value;try{value=await response.json()}catch{value={}};if(!response.ok){const error=Error(value.message || t.error);error.code=value.error;throw error}return value}
 function setState(state){if(['listening','speaking','connected','listening_intently'].includes(state)){clearTimeout(voiceTimer);voiceTimer=undefined}document.body.dataset.state=state;$('state').textContent=state==='thinking' ? t.thinking:state==='connecting' ? t.connecting:t.talk}
 function showMode(){document.body.dataset.mode=mode;$('voiceLabel').hidden=mode!=='voice';$('input').hidden=mode==='voice';$('input').placeholder=t.type;$('input').setAttribute('aria-label',t.type);$('switch').setAttribute('aria-label',mode==='voice'?t.type:t.talk);$('switch').removeAttribute('title')}
-function renderAnswer(text){let answer=$('messages').lastElementChild;if(!answer){answer=document.createElement('p');answer.className='message assistant';$('messages').append(answer)}answer.textContent=text;resultVisibility()}
+let answerFrame=0,pendingAnswer='';
+function renderAnswer(text){pendingAnswer=text;if(answerFrame)return;answerFrame=requestAnimationFrame(()=>{answerFrame=0;if(closing)return;let answer=$('messages').lastElementChild;if(!answer){answer=document.createElement('p');answer.className='message assistant';$('messages').append(answer)}renderAnswerInto(answer,pendingAnswer,url=>native?.openLink(url));resultVisibility()})}
+
 async function stopVoice(){clearTimeout(answerTimer);busy=false;clearTimeout(voiceTimer);voiceTimer=undefined;voiceAbort?.abort();voiceAbort=undefined;const connection=live;live=undefined;if(connection){connection.close()}setState('idle')}
 async function setMode(next){if(closing)return;const turn=++transition;const wanted=next==='voice'?'voice':'text';if(wanted==='voice')textAbort?.abort();mode=wanted;showMode();clearError();await stopVoice();if(turn!==transition || closing)return;if(mode==='text'){if(!$('account').hidden)return;$('input').focus();return}
  if(!$('account').hidden)return;
@@ -58,7 +61,7 @@ async function submit(text){if(busy || !text || closing)return;lastText=text;cle
   clearTimeout(answerTimer);answerTimer=setTimeout(()=>{busy=false;stopVoice();showError({code:'voice_timeout'})},45000);
  }catch(error){busy=false;await stopVoice();showError(error)}
 }
-async function ready(){const session=await api('web-account');preferences=await api('preferences');if(session.status!=='authenticated'){$('account').hidden=false;resultVisibility();return false}
+async function ready(){const [session,prefs]=await Promise.all([api('web-account'),api('preferences')]);preferences=prefs;if(session.status!=='authenticated'){$('account').hidden=false;resultVisibility();return false}
  $('account').hidden=true;model='chatgpt-web';await setMode(mode);resultVisibility();return true;
 }
 $('input').placeholder=t.type;$('signinTitle').textContent=t.signinTitle;$('signinDescription').textContent=t.description;$('signin').textContent=t.signIn;$('clear').setAttribute('aria-label',t.clear);$('retry').textContent=t.retry;$('typeInstead').textContent=t.typeInstead;
@@ -69,9 +72,9 @@ $('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];con
 $('retry').onclick=async()=>{try{if(!model)await ready();if(!model)return;if(mode==='voice')await setMode('voice');else if(lastText)await submit(lastText)}catch(error){showError(error)}};
 $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshMode=setMode;
-window.quickintoshToggle=next=>{if(next===mode)window.quickintoshClose();else setMode(next)};
+window.quickintoshToggle=()=>window.quickintoshClose();
 window.quickintoshClose=async()=>{if(closing)return;closing=true;const turn=++transition;native?.hide();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){history=[];conversation={};lastText='';$('messages').replaceChildren();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
 window.quickintoshReopen=async next=>{closing=false;transition++;history=[];conversation={};lastText='';$('messages').replaceChildren();$('caption').textContent='';$('clear').hidden=true;if(model){try{preferences=await api('preferences');await setMode(next)}catch(error){showError(error)}}else{mode=next;showMode();ready().catch(showError)}};
-document.onkeydown=event=>{if(event.key==='Escape')window.quickintoshClose()};
+
 $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin').disabled=true;clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('signin').disabled=false}}catch(error){showError(error)}},2500);setTimeout(()=>{clearInterval(poll);$('signin').disabled=false},300000)};
 showMode();setState(mode==='voice'?'connecting':'idle');ready().catch(showError);

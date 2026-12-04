@@ -20,6 +20,13 @@ class Bridge(QObject):
         import subprocess
         parsed=urlparse(url)
         if parsed.scheme=='https' and parsed.hostname=='auth.openai.com':subprocess.Popen(['xdg-open',url],start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    @Slot(str)
+    def openLink(self,url):
+        from urllib.parse import urlparse
+        import subprocess
+        parsed=urlparse(url)
+        if parsed.scheme in ('https','http') and parsed.hostname:
+            subprocess.Popen(['xdg-open',url],start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     @Slot()
     def openWebLogin(self):
         import subprocess
@@ -146,7 +153,7 @@ class Window(QQuickView):
             else:self.reopen(mode)
     def event(self,event):
         if event.type()==QEvent.Close and not getattr(self,'allowClose',False):
-            event.ignore();self.dismiss();return True
+            event.ignore();return True
         return super().event(event)
     def forceClose(self):self.allowClose=True;self.close()
 def configurePopupEnvironment():

@@ -26,7 +26,7 @@ def submit():
  js("document.getElementById('input').value='Help me organize my workspace';document.getElementById('composer').requestSubmit()")
 def result():
  window.grab().save(str(root/'assistant-response.png'))
- js("JSON.stringify({answer:document.getElementById('messages').textContent,tracks:window.qaTracks?.length || 0})",lambda value:check('TEXT_RELAY',value,lambda d:'Your workspace is ready' in d['answer'] and d['tracks']==0))
+ js("JSON.stringify({answer:document.getElementById('messages').textContent,bold:document.querySelector('#messages strong')?.textContent,links:document.querySelectorAll('#messages a').length,tracks:window.qaTracks?.length || 0})",lambda value:check('TEXT_RELAY',value,lambda d:'Your workspace is ready' in d['answer'] and d['tracks']==0 and d['bold']=='workspace' and d['links']==1 and 'turn_private_test' not in d['answer'] and '\ue200' not in d['answer']))
 def start_voice():
  js("window.quickintoshMode('voice')")
 def voice():
@@ -38,6 +38,9 @@ def limit():
 def limit_shot():
  window.grab().save(str(root/'assistant-limit.png'))
  js("JSON.stringify({limit:document.getElementById('errorMessage').textContent,retry:!document.getElementById('retry').hidden,microphones:window.qaTracks?.map(t=>t.readyState)})",lambda value:check('LIMIT_AND_MEDIA',value,lambda d:bool(d['limit']) and not d['retry'] and d['microphones'] and all(t=='ended' for t in d['microphones'])))
+def persistence():
+ window.close()
+ check('EXPLICIT_CLOSE_ONLY',json.dumps({'visible':window.isVisible()}),lambda d:d['visible'])
 def close():window.allowClose=True;window.close();app.quit()
 account_only=os.environ.get('QUICKINTOSH_REVIEW_AUTH_REVOKED')=='1'
 def account():
@@ -46,8 +49,8 @@ def account():
 if account_only:
  QTimer.singleShot(2500,account);QTimer.singleShot(5000,close)
 else:
- QTimer.singleShot(2500,shot);QTimer.singleShot(3200,submit);QTimer.singleShot(7000,result);QTimer.singleShot(8000,start_voice);QTimer.singleShot(12000,voice);QTimer.singleShot(15000,stop_voice);QTimer.singleShot(16000,limit);QTimer.singleShot(19500,limit_shot);QTimer.singleShot(23000,lambda:js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"));QTimer.singleShot(26000,close)
+ QTimer.singleShot(2500,shot);QTimer.singleShot(3200,submit);QTimer.singleShot(7000,result);QTimer.singleShot(8000,start_voice);QTimer.singleShot(12000,voice);QTimer.singleShot(15000,stop_voice);QTimer.singleShot(16000,limit);QTimer.singleShot(19500,limit_shot);QTimer.singleShot(23000,lambda:js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"));QTimer.singleShot(24000,persistence);QTimer.singleShot(26000,close)
 app.exec()
-expected={'UI_ACCOUNT'} if account_only else {'UI_GEOMETRY','TEXT_RELAY','VOICE_STATE','LIMIT_AND_MEDIA'}
+expected={'UI_ACCOUNT'} if account_only else {'UI_GEOMETRY','TEXT_RELAY','VOICE_STATE','LIMIT_AND_MEDIA','EXPLICIT_CLOSE_ONLY'}
 if checks!=expected:failures.append('missing callbacks')
 if failures:raise SystemExit("UI checks failed: "+", ".join(failures))

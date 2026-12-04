@@ -9,8 +9,11 @@ Codex device login; an existing Codex login is not converted into a web session.
 Quickintosh never reads another browser's profile, cookies or saved passwords.
 
 The default shortcut (Super+Alt+I) opens voice; the menu-bar item opens text.
-The fixed top-right glass popup stays outside the dock and app switcher. Escape
-or repeating its shortcut dismisses it. Changing to text ends microphone capture.
+The fixed top-right glass popup stays outside the dock and app switcher. Only
+repeating the Intelligence shortcut or pressing its menu-bar toggle dismisses it.
+Opening Control Center, notifications, menus or Settings, moving focus and Escape
+do not dismiss it. Either toggle closes it regardless of the current input mode.
+Changing to text inside the popup ends microphone capture.
 Typed messages use the same web voice DataChannel (`relay_message`) with audio
 output muted and no microphone request, rather than the Codex Responses API.
 The website chooses its model; the former Codex model selector is removed.
@@ -68,3 +71,17 @@ These tests do not establish that an actual account can complete web sign-in,
 that the upstream service accepts its token, or that speech quality matches the
 website. The account owner must complete the new login and validate a real voice
 conversation. Never substitute a mock response as evidence of Plus availability.
+
+## Response rendering and startup
+
+Website citation control markers and private reference IDs are removed before
+rendering. Bold text, inline code and HTTP(S) links use safe DOM nodes; generated
+HTML remains literal text. Updates are coalesced to one render per animation
+frame. Link activation opens the system browser without dismissing the assistant.
+
+Account status and preferences load in parallel. SDP exchange starts when a
+usable local ICE candidate exists rather than waiting for all local interfaces.
+No-candidate waits and cancellation remain bounded. This removes avoidable local
+waiting; a cold WebEngine launch and the remote service still take real time.
+There is no continuously connected hidden voice session. The existing 20-second
+engine retention/freeze window is unchanged.

@@ -9,15 +9,9 @@ Singleton {
     property var socketRequest: null
     property int serial: 0
     property var channel: null
-    property var owner: ({closeRequested: () => root.dismiss()})
-    function present(mode) {
-        MenuCoordinator.close()
-        StatusMenuState.activate(owner)
-        run('open',mode)
-    }
+    function present(mode) { run('open',mode) }
     function dismiss() {
-        StatusMenuState.release(owner)
-        // Also cancels a cold start that has not mapped a surface yet.
+        // Explicit shortcut/button dismissal also cancels a cold start.
         run('close','text')
     }
     function run(action,mode) {
@@ -64,12 +58,6 @@ Singleton {
             }
         }
     }
-    Connections {
-        target: MenuCoordinator
-        function onOpening() {
-            if (root.opened || StatusMenuState.activeMenu===root.owner) root.dismiss()
-        }
-    }
     FileView {
         id: state
         path: (Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/quickintosh-'+Quickshell.env('UID'))+'/quickintosh-intelligence/popup-state.json'
@@ -79,13 +67,7 @@ Singleton {
             try {
                 const data=JSON.parse(text())
                 root.opened=!!data.visible
-                if (root.opened) {
-                    // Do not steal ownership back from a panel that opened
-                    // while the native process was still mapping.
-                    if (StatusMenuState.activeMenu && StatusMenuState.activeMenu!==root.owner) root.dismiss()
-                    else StatusMenuState.activate(root.owner)
-                } else StatusMenuState.release(root.owner)
-            } catch (_) {root.opened=false;StatusMenuState.release(root.owner)}
+            } catch (_) {root.opened=false}
         }
     }
     Component.onDestruction: dismiss()

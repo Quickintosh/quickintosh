@@ -22,3 +22,5 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 #result button{background:#ffffff20;border-radius:8px;padding:6px 9px;font-size:12px;margin-right:6px;transition:background 120ms}#result button:hover{background:#ffffff35}output{display:block;text-align:center;font-size:21px;font-weight:600;letter-spacing:.12em;padding:12px 0}output:empty{display:none}#audio{display:none}[hidden]{display:none!important}
 @keyframes reveal{from{opacity:0;transform:scale(.98) translateY(-3px)}to{opacity:1;transform:none}}@keyframes result-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}@keyframes voice-light{from{background-position:0% 50%}to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.message strong{font-weight:600}.message code{font-family:monospace;font-size:.93em}.message a{color:#a9cfff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.message a:hover{color:#d9eaff}
