@@ -1,5 +1,5 @@
 """Real native frontend and fake WebRTC, wholly inside the private compositor."""
-import os,sys,json
+import os,sys,json,time
 from pathlib import Path
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import QApplication
@@ -9,8 +9,8 @@ from control import ensure
 configurePopupEnvironment();QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
 desk=Path.home()/'Desktop';desk.mkdir(exist_ok=True);(desk/'one.txt').touch();(desk/'two.png').touch();(desk/'Folder').mkdir(exist_ok=True)
 app=QApplication(sys.argv);w=Window(ensure(),'voice');w.show();stage=0;cycles=0;errors=[]
-def send(text,snapshot=False):
- event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':'old-snapshot','author':{'role':'user'},'content':{'parts':[text]}}}}}} if snapshot else {'type':'user_transcription_text','payload':{'text':text}}
+def send(text,snapshot=False,fresh=False):
+ event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':'fresh-speech' if fresh else 'old-snapshot','create_time':time.time() if fresh else time.time()-3600,'author':{'role':'user'},'content':{'parts':[text]}}}}}} if snapshot else {'type':'user_transcription_text','payload':{'text':text}}
  w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')')
 def check():
  def got(raw):
@@ -31,7 +31,7 @@ def check():
     send('apague os arquivos da area de trabalho',True);stage=3;cycles=0
    elif stage==3 and cycles>=5:
     assert not v['starts'],v
-    send('quantos arquivos tem na minha area de trabalho?');stage=31;cycles=0
+    send('quantos arquivos tem na minha area de trabalho?',True,True);stage=31;cycles=0
    elif stage==31 and v.get('observation'):
     assert not v['starts'] and v['observation']['files']==2 and v['observation']['directories']==1 and v['observation']['total']==3,v
     if not any('2 files' in text or '2 arquivos' in text for text in v['relays']):return
