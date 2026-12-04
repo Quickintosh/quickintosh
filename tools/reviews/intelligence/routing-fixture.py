@@ -67,7 +67,10 @@ def check():
    elif stage==8 and v['spoken']=='Only these words were spoken.':
     assert 'Only these words' not in v['answer'],v
     w.grab().save(str(Path(os.environ['QUICKINTOSH_REVIEW_DIR'])/'separate-captions-and-text.png'))
-    print('PASS opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
+    w.runJavaScript("window.quickintoshMusic({title:'Fixture Song',artist:'Fixture Artist',url:'https://www.shazam.com/track/1'})");stage=9;cycles=0
+   elif stage==9 and 'Fixture Song' in v['answer']:
+    assert len(v['starts'])==2,v
+    print('PASS music result joins current conversation without starting another executor; opening and typed/voice greetings stay realtime with tools enabled; historical action cannot execute; spoken desktop count matches real private files without an executor; direct voice and typed requests start once; Stop returns control',flush=True)
     timer.stop();w.forceClose();QTimer.singleShot(100,app.quit)
   except Exception as e:errors.append(str(e));timer.stop();w.forceClose();app.quit()
  w.runJavaScript("JSON.stringify({mode:document.body.dataset.mode,sessions:window.qaSessions?.length,spoken:document.getElementById('speech-caption').textContent,peer:window.qaChannel?.readyState,relays:window.qaRelays || [],starts:window.qaStarts || [],stops:window.qaStops || 0,steers:window.qaSteers || [],systemAudioRequests:window.qaSystemAudioRequests || 0,observation:window.qaObservation,muted:document.getElementById('audio').muted,answer:document.getElementById('messages').textContent,error:!document.getElementById('error').hidden})",got)

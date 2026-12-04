@@ -3,9 +3,9 @@ from pathlib import Path
 import os,json,socket,uuid,fcntl,subprocess,sys
 RUNTIME=Path(os.environ.get('XDG_RUNTIME_DIR','/tmp/quickintosh-'+str(os.getuid())))/'quickintosh-intelligence'
 
-def write_intent(action,mode='text'):
+def write_intent(action,mode='text',extra=None):
     RUNTIME.mkdir(mode=0o700,parents=True,exist_ok=True)
-    value={'id':uuid.uuid4().hex,'action':action,'mode':mode}
+    value={'id':uuid.uuid4().hex,'action':action,'mode':mode,**(extra or {})}
     path=RUNTIME/'popup-intent.json';temp=path.with_name(path.name+'.'+value['id'])
     temp.write_text(json.dumps(value));temp.chmod(0o600);temp.replace(path)
     return value
@@ -25,11 +25,11 @@ def process_alive(pid):
         return str(Path(__file__).with_name('app.py')).encode() in process.joinpath('cmdline').read_bytes().split(b'\0')
     except (OSError,ValueError,IndexError):return False
 
-def command(action,mode='text'):
+def command(action,mode='text',extra=None):
     RUNTIME.mkdir(mode=0o700,parents=True,exist_ok=True)
     with (RUNTIME/'popup-startup.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        value=write_intent(action,mode)
+        value=write_intent(action,mode,extra)
         if send_intent(value) or action in ['close','refresh']:return
         launch=RUNTIME/'popup-process.json'
         try:

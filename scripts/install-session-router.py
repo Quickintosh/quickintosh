@@ -97,6 +97,8 @@ def main():
     if hypr.is_file():
         before = hypr.read_text()
         after = before
+        if 'description = "Recognize music"' not in after:
+            after += '\nhl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("quickintosh-recognize-music"), { description = "Recognize music" })\n'
         after = re.sub(r'^shellBind\([^\n]*, "(?:screen-toolkit|ocr|annotate-fullscreen)",[^\n]*\)\n',
                        '', after, flags=re.MULTILINE)
         if after != before:

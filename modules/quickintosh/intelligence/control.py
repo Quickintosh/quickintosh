@@ -40,7 +40,12 @@ def ensure():
         raise RuntimeError('The ChatGPT service did not become ready.')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close','web-catalog','web-status','web-login','web-logout','features','harness-status','harness-configure','harness-connect','harness-disconnect','harness-cancel','history-list','history-create','history-select','history-messages','history-update','history-delete','history-clear','history-export']);p.add_argument('--stdin',action='store_true');p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['status','login','logout','models','preferences','open','close','music','web-catalog','web-status','web-login','web-logout','features','harness-status','harness-configure','harness-connect','harness-disconnect','harness-cancel','history-list','history-create','history-select','history-messages','history-update','history-delete','history-clear','history-export']);p.add_argument('--stdin',action='store_true');p.add_argument('--value');p.add_argument('--voice');p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
+    if args.action=='music':
+        from popup_ipc import command
+        data=json.load(sys.stdin)
+        command('music','voice',{'track':data})
+        return
     if args.action in ['open','close']:
         from popup_ipc import command
         command('toggle' if args.action=='open' else 'close',args.mode)

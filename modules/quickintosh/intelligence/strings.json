@@ -112,7 +112,8 @@
     "Response display": "Exibição da resposta",
     "Speech captions and text": "Legenda da fala e texto",
     "Speech captions only": "Somente legenda da fala",
-    "Text response only": "Somente resposta textual"
+    "Text response only": "Somente resposta textual",
+    "Recognize music": "Reconhecer música"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -227,6 +228,7 @@
     "Response display": "Visualización de respuesta",
     "Speech captions and text": "Subtítulos de voz y texto",
     "Speech captions only": "Solo subtítulos de voz",
-    "Text response only": "Solo respuesta textual"
+    "Text response only": "Solo respuesta textual",
+    "Recognize music": "Reconocer música"
   }
 }

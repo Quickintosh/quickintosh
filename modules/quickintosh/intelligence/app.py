@@ -15,6 +15,9 @@ class Bridge(QObject):
     @Slot()
     def inputReady(self):
         self.window.inputReady=True
+        if self.window.queuedMusic:
+            track=self.window.queuedMusic;self.window.queuedMusic=None
+            self.window.runJavaScript('window.quickintoshMusic?.('+json.dumps(track)+')')
         if self.window.queuedText:
             text=self.window.queuedText;send=self.window.queuedSubmit;self.window.queuedText='';self.window.queuedSubmit=False
             self.window.runJavaScript('window.quickintoshQueuedType?.('+json.dumps(text)+','+json.dumps(send)+')')
@@ -61,7 +64,7 @@ class Bridge(QObject):
             self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
 class Window(QQuickView):
     def __init__(self,connection,mode):
-        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None;self.inputReady=False;self.queuedText='';self.queuedSubmit=False
+        super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None;self.inputReady=False;self.queuedText='';self.queuedSubmit=False;self.queuedMusic=None
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
         self.resize(350,52);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
         self.popup=None
@@ -156,6 +159,13 @@ class Window(QQuickView):
         if action=='refresh':
             if self.isVisible():self.runJavaScript('window.quickintoshRefresh?.()')
             return
+        if action=='music':
+            track=value.get('track')
+            if not isinstance(track,dict) or not isinstance(track.get('title'),str):return
+            if not self.isVisible():self.reopen('voice')
+            if self.inputReady:self.runJavaScript('window.quickintoshMusic?.('+json.dumps(track)+')')
+            else:self.queuedMusic=track
+            return
         if action=='close':self.dismiss()
         elif action=='toggle':
             if self.isVisible():
@@ -216,6 +226,7 @@ def main():
     try:latest=json.loads((RUNTIME/'popup-intent.json').read_text())
     except (OSError,ValueError):latest=None
     if latest and latest.get('action')=='close':return
+    if latest and latest.get('action')=='music':window.queuedMusic=latest.get('track')
     if latest:
         window.lastIntent=latest.get('id','')
         window.shownMode=latest.get('mode',args.mode)

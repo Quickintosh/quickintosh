@@ -310,6 +310,7 @@ else
     hl.bind(m .. " + SHIFT + F5", hl.dsp.exec_cmd(rice .. " restart"), { description = "Restart active shell" })
 end
 
+hl.bind(m .. " + ALT + M", hl.dsp.exec_cmd("quickintosh-recognize-music"), { description = "Recognize music" })
 shellBind(m .. " + ALT + I", "ai", { description = "Shell AI assistant" })
 shellBind(m .. " + ALT + G", "game-mode", { description = "Toggle shell game mode" })
 shellBind(m .. " + ALT + K", "keep-awake", { description = "Toggle keep awake" })

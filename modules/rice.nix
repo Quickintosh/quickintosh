@@ -547,6 +547,14 @@ let
       exec ${activityMonitorPython}/bin/python3 -S ${quickintoshRoot}/intelligence/control.py "$@"
     '';
   };
+  musicRecognitionPython = import ./quickintosh/intelligence/shazamio.nix { inherit pkgs; };
+  musicRecognition = pkgs.writeShellApplication {
+    name = "quickintosh-recognize-music";
+    runtimeInputs = [ intelligence pkgs.pulseaudio pkgs.libnotify pkgs.xdg-utils ];
+    text = ''
+      exec ${musicRecognitionPython}/bin/python3 ${quickintoshRoot}/intelligence/recognize_music.py "$@"
+    '';
+  };
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
     export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"
@@ -580,7 +588,7 @@ let
     ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
     # Keep the standalone Nix package as complete as the NixOS session.
-    for package in ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
+    for package in ${musicRecognition} ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
       for command in "$package"/bin/*; do
         ln -s "$command" "$out/bin/$(basename "$command")"
       done
@@ -813,7 +821,7 @@ in
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage
