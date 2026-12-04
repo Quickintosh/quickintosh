@@ -32,6 +32,7 @@ in pkgs.stdenv.mkDerivation {
     makeWrapper $out/libexec/quickintosh-web/runtime/bun $out/bin/quickintosh-web-tunnel \
       --add-flags "$out/libexec/quickintosh-web/integration/tunnel-control.ts" \
       --set QUICKINTOSH_WEB_SOURCE "$out/libexec/quickintosh-web/upstream"
+    cp ${./manual-verification.mjs} $out/libexec/quickintosh-web/integration/manual-verification.mjs
     cp ${./catalog-account.mjs} $out/libexec/quickintosh-web/integration/catalog-account.mjs
     cp ${./catalog-probe.ts} $out/libexec/quickintosh-web/integration/catalog-probe.ts
     makeWrapper $out/libexec/quickintosh-web/runtime/bun $out/bin/quickintosh-web-catalog \
@@ -39,6 +40,7 @@ in pkgs.stdenv.mkDerivation {
       --set QUICKINTOSH_WEB_SOURCE "$out/libexec/quickintosh-web/upstream"
     makeWrapper $out/libexec/quickintosh-web/runtime/bun $out/bin/quickintosh-web-runtime \
       --add-flags "$out/libexec/quickintosh-web/app/cli.js" \
+      --set QUICKINTOSH_WEB_VERIFICATION_HELPER "$out/libexec/quickintosh-web/integration/manual-verification.mjs" \
       --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.chromium pkgs.codex pkgs.dotool pkgs.pulseaudio pkgs.grim pkgs.ffmpeg ]}
   '';
   meta = { license = pkgs.lib.licenses.mit; platforms = [ "x86_64-linux" "aarch64-linux" ]; };

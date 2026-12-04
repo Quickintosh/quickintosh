@@ -1,6 +1,6 @@
 import {pathToFileURL} from 'node:url';
 const {createService}=await import(process.env.QUICKINTOSH_REVIEW_SOURCE ? pathToFileURL(process.env.QUICKINTOSH_REVIEW_SOURCE+'/server.mjs').href:new URL('../../../modules/quickintosh/intelligence/server.mjs',import.meta.url).href);
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 const jwt='x.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,email:'demo@example.invalid','https://api.openai.com/auth':{chatgpt_account_id:'demo',chatgpt_plan_type:'plus'}})).toString('base64url')+'.x';
 const fetchImpl=async url=>{
@@ -19,3 +19,5 @@ if(!process.env.QUICKINTOSH_REVIEW_SIGNED_OUT && process.env.QUICKINTOSH_REVIEW_
 }
 if(process.env.QUICKINTOSH_REVIEW_ROUTING==='1')await fetch('http://127.0.0.1:'+service.descriptor.port+'/api/features',{method:'POST',headers:{authorization:'Bearer '+service.descriptor.access,'content-type':'application/json'},body:JSON.stringify({agentEnabled:true})});
 process.once('SIGTERM',async()=>{await service.close();process.exit(0)});
+
+if(process.env.QUICKINTOSH_REVIEW_VERIFICATION==='1'){const home=join(process.env.QUICKINTOSH_REVIEW_DIR,'verification-runtime');await mkdir(home,{recursive:true});await writeFile(join(home,'verification.json'),JSON.stringify({active:true}));service.harness.workHome=home;service.harness.job={id:'verification-fixture',state:'running',phase:'waiting',text:'',updates:[]};}

@@ -34,6 +34,10 @@ class Bridge(QObject):
         if parsed.scheme in ('https','http') and parsed.hostname:
             subprocess.Popen(['xdg-open',url],start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     @Slot()
+    def openVerification(self):
+        import subprocess
+        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('verification.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+    @Slot()
     def openWebLogin(self):
         import subprocess
         subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('web_login.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)

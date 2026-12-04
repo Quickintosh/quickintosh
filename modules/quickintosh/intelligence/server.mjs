@@ -91,6 +91,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; connect-src 'self' https://*.openai.com https://*.chatgpt.com wss://*.openai.com wss://*.chatgpt.com; media-src 'self' blob:; style-src 'self'; script-src 'self' qrc:; img-src 'self' data:; frame-ancestors 'none'"};
    if(url.pathname==='/api/web-catalog' && ['GET','POST'].includes(req.method)){const value=await catalog.get(req.method==='POST');res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return}
    if(url.pathname==='/api/computer/observe' && req.method==='POST'){let body='';for await(const part of req){body+=part;if(body.length>2048)throw Error('Observation too large')}const value=await localWorker('harness/observe.py',JSON.parse(body),{state,runtime});res.writeHead(200,{...headers,'content-type':'application/json'});res.end(JSON.stringify(value));return}
+   if(url.pathname==='/api/harness/verification-frame' && req.method==='GET'){const frame=await harness.verificationFrame();res.writeHead(200,{...headers,'content-type':'image/png'});res.end(frame);return;}
    if(url.pathname.startsWith('/api/harness/')){
     const action=url.pathname.slice('/api/harness/'.length);let body='';for await(const part of req){body+=part;if(body.length>150000)throw Error('Too large')}const data=body?JSON.parse(body):{};let value;
     if(action==='status'){await harness.connection();value=harness.status()}
@@ -98,6 +99,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
     else if(action==='connect')value=await harness.connectSetup();
     else if(action==='configure')value=await harness.configure(data);
     else if(action==='start')value=await harness.start(data);
+    else if(action==='verification-input')value=await harness.verificationInput(data);
     else if(action==='approve')value=harness.approve(data);
     else if(action==='steer')value=await harness.steer(data);
     else if(action==='cancel')value=await harness.cancel();
@@ -167,7 +169,7 @@ export async function createService({state,runtime,fetchImpl,sessionFactory,clie
    }
    if(req.method==='GET' && ['/siri.png','/microphone.png','/conversation.svg'].includes(url.pathname)){res.writeHead(200,{...headers,'content-type':url.pathname.endsWith('.svg') ? 'image/svg+xml':'image/png'});res.end(await readFile(join(here,url.pathname.slice(1))));return}
    if(req.method==='GET' && url.pathname==='/health'){res.writeHead(200,headers);res.end(JSON.stringify({ready:true,pid:process.pid}));return}
-   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
+   if(req.method==='GET' && (url.pathname==='/' || ['/app.js','/style.css','/web-captions.js','/answer-renderer.js','/audio-input.js','/task-ui.js','/speech-queue.mjs','/approval-form.mjs','/user-intent.mjs','/request-route.mjs','/observation.mjs','/live-input.mjs','/utterance-id.mjs','/verification.html','/verification.js','/verification.css'].includes(url.pathname) || /^\/sdk\/[a-z0-9-]+\.ts$/.test(url.pathname))){
     const name=url.pathname==='/' ? 'index.html':url.pathname.slice(1);
     const sdk=name.startsWith('sdk/');const text=await readFile(join(here,sdk ? 'vendor/core/src/'+name.slice(4):name),'utf8');
     const type=name.endsWith('html') ? 'text/html':name.endsWith('css') ? 'text/css':'text/javascript';
