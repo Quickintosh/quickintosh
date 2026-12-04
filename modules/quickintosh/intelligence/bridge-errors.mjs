@@ -1,6 +1,7 @@
 // Inspect structured bridge errors only; assistant/tool text is never authority.
 export function bridgeFailure(error){
  const text=String(error?.message || '');
+ if(/waiting for plugin permission/i.test(text))return 'ChatGPT is waiting for your plugin permission. Open the Quickintosh plugin in ChatGPT and review its Permissions before retrying.';
  if(/composer is unavailable|model controls are unavailable/i.test(text))return 'The ChatGPT browser could not load its conversation editor. Voice remains available; try the action again.';
  if(/could not be selected and verified/i.test(text))return 'The ChatGPT browser could not verify the selected model. No command was executed.';
  if(/browser security check/i.test(text))return 'ChatGPT requires verification in the project browser. Voice remains available.';

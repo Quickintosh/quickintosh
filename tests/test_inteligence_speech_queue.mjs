@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {speechQueue} from '../modules/quickintosh/intelligence/speech-queue.mjs';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+test('speech waits for full playback before sending the next result',async()=>{const sent=[];const q=speechQueue({send:async text=>sent.push(text),timeout:1000});const a=q.enqueue('beginning to end'),b=q.enqueue('next message');await tick();assert.deepEqual(sent,['beginning to end']);q.state('listening');await tick();assert.equal(sent.length,1);q.state('speaking');q.state('listening');await a;await tick();assert.equal(sent.length,2);q.state('speaking');q.state('idle');await b});
+test('closing cancels queued results instead of replaying them',async()=>{const sent=[];const q=speechQueue({send:async text=>sent.push(text),timeout:1000});const a=q.enqueue('first'),b=q.enqueue('old');await tick();q.cancel();await Promise.all([a,b]);assert.deepEqual(sent,['first'])});
+test('disabled speech does not hold the queue open',async()=>{const q=speechQueue({send:async()=>false,timeout:1000});await q.enqueue('disabled')});
