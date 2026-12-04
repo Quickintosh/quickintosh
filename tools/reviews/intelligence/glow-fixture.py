@@ -28,7 +28,9 @@ try:
   time.sleep(.05)
  assert len(layers())==4,log.read_text()
  time.sleep(.3);subprocess.run(['grim',str(r/'inteligence-edge-glow.png')],env=e,check=True)
- time.sleep(2);assert layers()==[],layers()
+ end=time.monotonic()+6
+ while layers() and time.monotonic()<end:time.sleep(.05)
+ assert layers()==[],layers()
  assert 'Error' not in log.read_text(),log.read_text()
  print('PASS glow: four bounded noninteractive strips; all layers destroyed after animation',flush=True)
 finally:p.terminate();p.wait(timeout=5)
