@@ -22,6 +22,8 @@ function showMode(){document.body.dataset.mode=mode;$('voiceLabel').hidden=mode!
 let answerFrame=0,pendingAnswer='';
 function renderAnswer(text){pendingAnswer=text;if(answerFrame)return;answerFrame=requestAnimationFrame(()=>{answerFrame=0;if(closing)return;let answer=$('messages').lastElementChild;if(!answer){answer=document.createElement('p');answer.className='message assistant';$('messages').append(answer)}renderAnswerInto(answer,pendingAnswer,url=>native?.openLink(url));resultVisibility()})}
 
+function clearAnswer(){if(answerFrame)cancelAnimationFrame(answerFrame);answerFrame=0;pendingAnswer='';$('messages').replaceChildren()}
+
 async function stopVoice(){clearTimeout(answerTimer);busy=false;clearTimeout(voiceTimer);voiceTimer=undefined;voiceAbort?.abort();voiceAbort=undefined;const connection=live;live=undefined;if(connection){connection.close()}setState('idle')}
 async function setMode(next){if(closing)return;const turn=++transition;const wanted=next==='voice'?'voice':'text';if(wanted==='voice')textAbort?.abort();mode=wanted;showMode();clearError();await stopVoice();if(turn!==transition || closing)return;if(mode==='text'){if(!$('account').hidden)return;$('input').focus();return}
  if(!$('account').hidden)return;
@@ -52,7 +54,7 @@ function receiveTranscript(role,text){
  if(voiceTurn?.role===role)history[history.length-1].content=text;else{voiceTurn={role};history.push({role,content:text});history=history.slice(-12)}
  $('clear').hidden=false;
 }
-async function submit(text){if(busy || !text || closing)return;lastText=text;clearError();busy=true;$('messages').replaceChildren();setState('thinking');
+async function submit(text){if(busy || !text || closing)return;lastText=text;clearError();busy=true;clearAnswer();setState('thinking');
  const turn=transition;
  try{
   if(!live){const abort=new AbortController();voiceAbort=abort;voiceTimer=setTimeout(()=>abort.abort(),20000);live=await openWebConnection(abort,turn,true);if(abort.signal.aborted || closing || turn!==transition){live?.close();live=undefined;return}}
@@ -68,13 +70,13 @@ $('input').placeholder=t.type;$('signinTitle').textContent=t.signinTitle;$('sign
 $('composer').onsubmit=event=>{event.preventDefault();submit($('input').value.trim())};
 $('switch').onclick=()=>setMode(mode==='voice'?'text':'voice');$('voiceLabel').onclick=()=>setMode('text');
 
-$('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];conversation={};lastText='';$('input').value='';$('caption').textContent='';$('messages').replaceChildren();$('clear').hidden=true;await setMode(mode);resultVisibility()};
+$('clear').onclick=async()=>{textAbort?.abort();await stopVoice();history=[];conversation={};lastText='';$('input').value='';$('caption').textContent='';clearAnswer();$('clear').hidden=true;await setMode(mode);resultVisibility()};
 $('retry').onclick=async()=>{try{if(!model)await ready();if(!model)return;if(mode==='voice')await setMode('voice');else if(lastText)await submit(lastText)}catch(error){showError(error)}};
 $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshMode=setMode;
 window.quickintoshToggle=()=>window.quickintoshClose();
-window.quickintoshClose=async()=>{if(closing)return;closing=true;const turn=++transition;native?.hide();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){history=[];conversation={};lastText='';$('messages').replaceChildren();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
-window.quickintoshReopen=async next=>{closing=false;transition++;history=[];conversation={};lastText='';$('messages').replaceChildren();$('caption').textContent='';$('clear').hidden=true;if(model){try{preferences=await api('preferences');await setMode(next)}catch(error){showError(error)}}else{mode=next;showMode();ready().catch(showError)}};
+window.quickintoshClose=async()=>{if(closing)return;closing=true;const turn=++transition;native?.hide();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){history=[];conversation={};lastText='';clearAnswer();$('input').value='';$('caption').textContent='';$('clear').hidden=true;clearError();native?.close()}};
+window.quickintoshReopen=async next=>{closing=false;transition++;history=[];conversation={};lastText='';clearAnswer();$('caption').textContent='';$('clear').hidden=true;if(model){try{preferences=await api('preferences');await setMode(next)}catch(error){showError(error)}}else{mode=next;showMode();ready().catch(showError)}};
 
 $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin').disabled=true;clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('signin').disabled=false}}catch(error){showError(error)}},2500);setTimeout(()=>{clearInterval(poll);$('signin').disabled=false},300000)};
 showMode();setState(mode==='voice'?'connecting':'idle');ready().catch(showError);
