@@ -30,7 +30,7 @@ Singleton {
  function next(){if(!tasks.length){busy=false;return}current=tasks.shift();error='';busy=true;const command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py',current.action];if(current.data!==undefined)command.push('--stdin');if(current.value!==undefined)command.push('--value',String(current.value));worker.command=command;worker.running=true}
  function refresh(){run('web-status')}
  function signIn(){loginPending=true;loginDeadline=Date.now()+300000;run('web-login')}
- function signOut(){loginPending=false;IntelligencePopupState.dismiss();run('web-logout')}
+ function signOut(){loginPending=false;catalog={state:'needs-login',models:[]};IntelligencePopupState.dismiss();run('web-logout')}
  function selectVoice(value){if(voices.includes(value))run('preferences',{voice:value})}
  function updateFeatures(patch){run('features',patch)}
  function selectAccess(mode){const patch={accessMode:mode};if(mode==='full')Object.assign(patch,{screen:true,control:true,backgroundDesktop:true});updateFeatures(patch)}
@@ -58,10 +58,10 @@ Singleton {
    if(data.error){root.error=I18n.tr(data.message || 'Unable to connect to ChatGPT. Please try again.');return}
    if(action==='web-login')root.session={status:'pending'}
    else if(action==='web-status' || action==='web-logout'){
-    root.session=data
-    if(data.status==='authenticated'){root.loginPending=false;AiConfig.set('provider','chatgpt');root.run('preferences');root.run('features');root.run('harness-status');root.run('web-catalog');root.refreshHistory()}
+    root.session=data;root.run('harness-status')
+    if(data.status==='authenticated'){root.loginPending=false;AiConfig.set('provider','chatgpt');root.run('preferences');root.run('features');root.run('web-catalog');root.refreshHistory()}
     else if(root.loginPending && Date.now()<root.loginDeadline)root.session={status:'pending'}
-    else root.loginPending=false
+    else {root.loginPending=false;root.catalog={state:'needs-login',models:[]}}
    }
    else if(action==='preferences')root.voice=data.voice || 'vale'
    else if(action==='web-catalog')root.catalog=data

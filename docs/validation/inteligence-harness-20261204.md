@@ -35,7 +35,7 @@ production popup**, rather than a mockup drawn as an image.
 ## Evidence
 
 `node --test tests/test_inteligence_*.mjs tests/test_intelligence_service.mjs`
-passes 38 tests. Python discovery for `test_inteligence_*.py` passes 8 tests.
+passes 39 tests. Python discovery for `test_inteligence_*.py` passes 8 tests.
 
 `tools/reviews/intelligence/native-harness.mjs` runs the **actual installed Codex
 app-server** with a loopback synthetic Responses model. It executes a real command
@@ -123,3 +123,8 @@ fixture uses a child subreaper to clean up only its own descendants. The glow
 fixture also asserts that the type exists in the packaged component registry.
 The first activation is not counted as successful; the corrected package must
 pass this gate before reactivation.
+
+The final control review also covers a signed-out/expired-login popup: Stop stays
+available, and no microphone track opens without an authenticated voice session.
+A hidden task's completed result is restored on reopening, its square Stop button
+returns to microphone mode, and completion speech is not replayed unnecessarily.

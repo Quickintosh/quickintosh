@@ -14,6 +14,13 @@ def check():
   except (TypeError,ValueError):return
   lastdata=data
   if stage!=laststage:print('APPROVAL_STAGE',stage,data,flush=True);laststage=stage
+  if os.environ.get('QUICKINTOSH_REVIEW_AUTH_STOP')=='1':
+   if stage==0 and data['visible'] and data.get('account') and data.get('stop'):
+    stage=11;w.runJavaScript("document.getElementById('switch').click()")
+   elif stage==11 and data.get('action')=='stop' and not data['visible']:
+    if data.get('tracks',0)!=0:raise AssertionError('Signed-out popup must not open a microphone')
+    print('PASS Stop remains available without a ChatGPT login',flush=True);stage=12;QTimer.singleShot(100,finish)
+   return
   if stage==0 and data['visible'] and data['buttons']==['Permitir uma vez','Recusar','Parar']:
    stage=1
    QTimer.singleShot(500,capture)
@@ -40,7 +47,7 @@ def check():
   elif stage==11 and data.get('action')=='stop' and not data['visible']:
    print('PASS native approval: Allow, Decline, Stop, spoken prompt, voice acceptance, typed full-control mode, voice manual mode, microphone-to-stop button',flush=True);stage=12;QTimer.singleShot(100,finish)
  w.runJavaScript("fetch('/api/features').then(r=>r.json()).then(v=>window.qaAccess=v.accessMode)")
- w.runJavaScript("JSON.stringify({access:window.qaAccess,peer:window.qaChannel?.readyState,spoken:window.qaRelays?.some(t=>t.includes('Permissão necessária')),visible:document.getElementById('task')&&!document.getElementById('task').hidden,buttons:[...document.querySelectorAll('#task button')].filter(b=>!b.hidden).map(b=>b.textContent),decision:window.qaApproval,action:window.qaApprovalAction})",got)
+ w.runJavaScript("JSON.stringify({tracks:window.qaTracks?.length || 0,account:!document.getElementById('account').hidden,stop:document.getElementById('switch').classList.contains('is-stop'),access:window.qaAccess,peer:window.qaChannel?.readyState,spoken:window.qaRelays?.some(t=>t.includes('Permissão necessária')),visible:document.getElementById('task')&&!document.getElementById('task').hidden,buttons:[...document.querySelectorAll('#task button')].filter(b=>!b.hidden).map(b=>b.textContent),decision:window.qaApproval,action:window.qaApprovalAction})",got)
 def voice(text,identifier):
  event={'type':'chat_message_delta','payload':{'delta':{'v':{'message':{'id':identifier,'author':{'role':'user'},'content':{'parts':[text]}}}}}}
  w.runJavaScript('window.qaChannel.send('+json.dumps(json.dumps(event))+')')
