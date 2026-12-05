@@ -58,13 +58,34 @@ s=s.replace(' id:root',''' id:root
  property bool nativeDockGlassAvailable:false
  property int nativeProbeAttempts:0
  Timer{id:dockNativeRetry;interval:1500;onTriggered:if(!dockNativeProbe.running)dockNativeProbe.running=true}
- Connections{target:Hyprland;function onRawEvent(event){if(['workspace','workspacev2','activespecial','activespecialv2','configreloaded'].includes(event.name)){if(!root.nativeDockGlassAvailable){root.nativeProbeAttempts=0;dockNativeRetry.restart()}}}}
+ Connections{target:Hyprland;function onRawEvent(event){if(['workspace','workspacev2','activespecial','activespecialv2','configreloaded'].includes(event.name)){root.nativeProbeAttempts=0;dockNativeRetry.restart()}}}
 
  readonly property bool nativeDockGlass:nativeDockGlassAvailable && !Theme.plainSurfaces
- Process{id:dockNativeProbe;running:true;onExited:{if(!root.nativeDockGlassAvailable && ++root.nativeProbeAttempts<10)dockNativeRetry.restart()}\n command:['hyprctl','-j','hyprglass','status'];stdout:StdioCollector{onStreamFinished:{try{const status=JSON.parse(text);root.nativeDockGlassAvailable=status.versionCheck==='match' && status.features?.layers?.active===true}catch(_){root.nativeDockGlassAvailable=false}}}}
+ Process{id:dockNativeProbe;running:true;onExited:{if(!root.nativeDockGlassAvailable && ++root.nativeProbeAttempts<10)dockNativeRetry.restart()}\n command:['hyprctl','-j','hyprglass','status'];stdout:StdioCollector{onStreamFinished:{try{const status=JSON.parse(text);root.nativeDockGlassAvailable=status.active===true && status.shaders==='ready' && status.versionCheck==='match' && status.features?.layers?.active===true}catch(_){root.nativeDockGlassAvailable=false}}}}
 ''',1)
 s=s.replace('obstructed:!!windowWatcher.item?.blocked', 'nativeGlass:root.nativeDockGlass,nativeAvailable:root.nativeDockGlassAvailable,obstructed:!!windowWatcher.item?.blocked')
 s=s.replace('instantReveal:true;ready:!Theme.plainSurfaces && dockGlassPresence.present;', 'instantReveal:true;ready:!root.nativeDockGlass && !Theme.plainSurfaces && dockGlassPresence.present;',1)
 s=s.replace('TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}', 'TahoeGlass{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}',1)
 s=s.replace("Theme.surfaceFor('dock') : '#10ffffff'", "Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff'",1)
+p.write_text(s)
+
+# Region geometry must follow the rendered slide, not only the plate's layout.
+# Re-publish after remapping/showing and compositor configuration changes.
+p=root/'tahoedock/TahoeDockSurface.qml';s=p.read_text()
+anchor='  BackgroundEffect.blurRegion:Region{item:plate}'
+assert anchor in s
+s=s.replace(anchor,"""  BackgroundEffect.blurRegion:dockBlurRegion
+  Region{
+   id:dockBlurRegion
+   x:Math.round(plate.x+dockSlide.x)
+   y:Math.round(plate.y+dockSlide.y)
+   width:plate.visible ? Math.ceil(plate.width):0
+   height:plate.visible ? Math.ceil(plate.height):0
+  }
+  function republishGlassRegion(){dock.BackgroundEffect.blurRegion=null;Qt.callLater(()=>{dock.BackgroundEffect.blurRegion=dockBlurRegion})}
+  onVisibleChanged:if(visible){republishGlassRegion();root.nativeProbeAttempts=0;dockNativeRetry.restart()}
+  onScreenChanged:{republishGlassRegion();root.nativeProbeAttempts=0;dockNativeRetry.restart()}
+  Connections{target:dockGlassPresence;function onPresentChanged(){if(dockGlassPresence.present)dock.republishGlassRegion()}}
+  Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')dock.republishGlassRegion()}}
+""",1)
 p.write_text(s)
