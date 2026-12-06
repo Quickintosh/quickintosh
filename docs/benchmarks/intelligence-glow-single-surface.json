@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-06T03:38:15.524913+00:00",
+  "environment": "Private Sway with nested Hyprland, real Qt/WebEngine popup, 1920x1080 at 60Hz, synthetic local voice peer",
+  "definition": "Milliseconds from show/reopen to first native frameSwapped; excludes process startup and ChatGPT connection latency. Eight openings per version; first show reported separately.",
+  "baseline": "6bd3fd7c",
+  "surface_count": {
+    "before": 4,
+    "after": 1
+  },
+  "timing": {
+    "before": {
+      "samples_ms": [
+        56.713,
+        9.529,
+        6.29,
+        10.123,
+        9.919,
+        4.888,
+        4.845,
+        12.734
+      ],
+      "cold_frame_ms": 56.713,
+      "warm_median_ms": 9.529,
+      "warm_max_ms": 12.734
+    },
+    "after": {
+      "samples_ms": [
+        41.955,
+        7.24,
+        7.101,
+        5.416,
+        4.27,
+        8.243,
+        8.573,
+        5.708
+      ],
+      "cold_frame_ms": 41.955,
+      "warm_median_ms": 7.101,
+      "warm_max_ms": 8.573
+    }
+  },
+  "visual_phase": 0.3,
+  "visual_comparison": {
+    "different_bytes": 0,
+    "total_bytes": 8294400,
+    "max_channel_difference": 0
+  }
+}

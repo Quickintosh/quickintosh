@@ -41,6 +41,14 @@ hl.on('window.open',controller.open)
  assert 'hyprglass' in ctl('plugin','list')
  start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
+ if e.get('QUICKINTOSH_REVIEW_GLOW_VISUAL')=='1':
+  print('PRIVATE_GLOW_VISUAL_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glow-visual-compare.py')],env=e,check=True,timeout=25)
+  raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_GLOW_POPUP_BENCHMARK')=='1':
+  print('PRIVATE_POPUP_GLOW_BENCHMARK_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'glow-popup-benchmark.py')],env=e,check=True,timeout=75)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_DOCK_REGION')=='1':
   print('PRIVATE_DOCK_REGION_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'dock-region-fixture.py')],env=e,check=True,timeout=40)

@@ -4,6 +4,7 @@ from pathlib import Path
 r=Path(os.environ['QUICKINTOSH_REVIEW_DIR']);own=Path(os.environ['QUICKINTOSH_REVIEW_SOURCE']);root=r/'glow-review';(root/'services').mkdir(parents=True);(root/'components').mkdir();(root/'intelligence').mkdir()
 if (own.parent/'components/qmldir').exists():assert 'IntelligenceEdgeGlow IntelligenceEdgeGlow.qml' in (own.parent/'components/qmldir').read_text(),'Glow is not registered in the production module'
 shutil.copyfile(own/'IntelligenceEdgeGlow.qml',root/'components/IntelligenceEdgeGlow.qml')
+expectedLayers=1 if 'id:overlay' in (own/'IntelligenceEdgeGlow.qml').read_text() else 4
 assert (own/'edge-glow.frag.qsb').is_file(),'Production glow shader is missing'
 shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
 (root/'components/qmldir').write_text('module qs.components\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
@@ -28,7 +29,8 @@ if stress:
 import Quickshell
 import qs.services
 import qs.components
-ShellRoot{IntelligenceEdgeGlow{} Timer{interval:130;running:true;repeat:true;property int cycles:0;onTriggered:{IntelligencePopupState.opened=false;Qt.callLater(()=>IntelligencePopupState.opened=true);if(++cycles>=60){stop();console.log('GLOW_STRESS_DONE',cycles)}}}}
+import Quickshell.Wayland
+ShellRoot{PanelWindow{implicitWidth:1;implicitHeight:1;color:'transparent';mask:Region{} WlrLayershell.keyboardFocus:WlrKeyboardFocus.None;FrameAnimation{running:true}}IntelligenceEdgeGlow{} Timer{interval:130;running:true;repeat:true;property int cycles:0;onTriggered:{IntelligencePopupState.opened=false;Qt.callLater(()=>IntelligencePopupState.opened=true);if(++cycles>=60){stop();console.log('GLOW_STRESS_DONE',cycles)}}}}
 ''')
 if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
  (root/'shell.qml').write_text('import QtQuick\nimport Quickshell\nimport qs.services\nimport qs.components\nShellRoot{IntelligenceEdgeGlow{}}')
@@ -45,11 +47,11 @@ try:
  end=time.monotonic()+12
  while time.monotonic()<end:
   if p.poll() is not None:raise AssertionError(log.read_text())
-  if len(layers())==4:break
+  if len(layers())==expectedLayers:break
   time.sleep(.05)
  if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
   assert (r/'runtime/quickintosh-intelligence/popup-state.json').is_file()
- assert len(layers())==4,log.read_text()
+ assert len(layers())==expectedLayers,log.read_text()
  if stress:
   end=time.monotonic()+14
   while time.monotonic()<end and 'GLOW_STRESS_DONE 60' not in log.read_text():
@@ -60,5 +62,5 @@ try:
  while layers() and time.monotonic()<end:time.sleep(.05)
  assert layers()==[],layers()
  assert 'Error' not in log.read_text(),log.read_text()
- print('PASS glow: four bounded noninteractive strips; all layers destroyed after animation'+('; 60 retriggers survived' if stress else ''),flush=True)
+ print('PASS glow: four shader strips, noninteractive overlay; layers destroyed after animation'+('; 60 retriggers survived' if stress else ''),flush=True)
 finally:p.terminate();p.wait(timeout=5)
