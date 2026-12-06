@@ -18,11 +18,10 @@ def run(pid):
   tag='quickintosh_voice_'+str(pid);virtual=tag+'_mic';sink=tag+'_output';mix=tag+'_mix'
   load('module-null-sink','sink_name='+sink,'sink_properties=device.description=Inteligence_Voice')
   load('module-null-sink','sink_name='+mix,'sink_properties=device.description=Inteligence_Microphone_Mix')
-  load('module-remap-source','master='+mix+'.monitor','source_name='+virtual,'source_properties=device.description=Inteligence_+_Microphone')
+  load('module-remap-source','master='+mix+'.monitor','source_name='+virtual,'source_properties="device.description=Inteligence_+_Microphone device.class=filter priority.session=0 node.virtual=true"')
   for source,destination in [(previous,mix),(sink+'.monitor',mix),(sink+'.monitor',output)]:
    load('module-loopback','source='+source,'sink='+destination,'latency_msec=20','source_dont_move=true','sink_dont_move=true')
   source_id=index('sources',previous);virtual_id=index('sources',virtual);sink_id=index('sinks',sink)
-  pactl('set-default-source',virtual)
   def reconcile():
    for row in rows('sink-inputs'):
     if owned_stream(row,pid) and row['sink']!=sink_id:
@@ -35,9 +34,9 @@ def run(pid):
      # Loopbacks belong to this helper's modules and must never be rerouted.
      if str(row.get('owner_module')) in modules:continue
      moved.setdefault(row['index'],row['source']);pactl('move-source-output',row['index'],virtual)
-  reconcile()
   events=subprocess.Popen(['pactl','subscribe'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   os.set_blocking(events.stdout.fileno(),False);selector=selectors.DefaultSelector();selector.register(events.stdout,selectors.EVENT_READ)
+  reconcile()
   pending=0;buffer=b''
   while os.getppid()!=1:
    for key,_ in selector.select(timeout=max(0,pending-time.monotonic()) if pending else 2):
@@ -51,9 +50,13 @@ def run(pid):
   def safe(*args):
    try:return pactl(*args)
    except (OSError,subprocess.SubprocessError):return None
-  if virtual and safe('get-default-source')==virtual:safe('set-default-source',previous)
-  for kind,records in [('source-output',moved),('sink-input',playback)]:
-   for stream,destination in records.items():safe('move-'+kind,stream,destination)
+  for kind,records,listing,target in [('source-output',moved,'source-outputs','source'),('sink-input',playback,'sink-inputs','sink')]:
+   if not records:continue
+   try:current={row['index']:row[target] for row in json.loads(safe('--format=json','list',listing) or '[]')}
+   except (ValueError,TypeError):current={}
+   expected=virtual_id if target=='source' else sink_id
+   for stream,destination in records.items():
+    if current.get(stream)==expected:safe('move-'+kind,stream,destination)
   for module in reversed(modules):safe('unload-module',module)
 
 if __name__=='__main__':
