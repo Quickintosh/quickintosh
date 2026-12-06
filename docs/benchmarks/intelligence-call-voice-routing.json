@@ -54,5 +54,14 @@
       "manual_call_selection_preserved": true,
       "modules_cleaned_up": true
     }
-  ]
+  ],
+  "stability": {
+    "backend": "PipeWire 1.6.8 with isolated WirePlumber",
+    "duration_seconds": 20,
+    "capture_reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "router_survived": true,
+    "loopback_target_ms": 60,
+    "node_rate_hz": 48000
+  }
 }

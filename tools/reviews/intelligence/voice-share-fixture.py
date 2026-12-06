@@ -76,6 +76,27 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
    assert values['880']<max(20,values[str(mic)]*.1),(label,values)
   new_call,_=capture('org.fixture.NewCall','processed_microphone');until(lambda:source_of('org.fixture.NewCall').startswith(tag+'_mic'))
   assert ctl('get-default-source')=='microphone'
+  # Sustain continuous audio while calls repeatedly connect/disconnect.
+  if '--stress' in sys.argv:
+   import concurrent.futures
+   def churn():
+    for cycle in range(40):
+     temporary=start(['parec','--raw','--device=processed_microphone'],env=dict(env,PULSE_PROP='application.id=org.fixture.Reconnect'),stdout=subprocess.DEVNULL)
+     time.sleep(.03);temporary.terminate();temporary.wait(timeout=3)
+   with concurrent.futures.ThreadPoolExecutor() as executor:
+    changing=executor.submit(churn)
+    position=raw_pcm.stat().st_size
+    pcm=b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*660*i/16000))) for i in range(1600))
+    for cycle in range(200):
+     voice.stdin.write(pcm);voice.stdin.flush();time.sleep(.1)
+     assert share.poll() is None,'Router stopped during WebRTC reconnects'
+    changing.result(timeout=8)
+   time.sleep(.5);raw=raw_pcm.read_bytes()[position:];values=struct.unpack('<'+'h'*(len(raw)//2),raw[:len(raw)//2*2])
+   rms=[math.sqrt(sum(v*v for v in values[i:i+1600])/1600) for i in range(0,len(values)-1600,1600)]
+   active=[i for i,v in enumerate(rms) if v>100]
+   assert active,'No sustained voice received'
+   gaps=sum(v<100 for v in rms[active[0]:active[-1]+1]);assert gaps<=2,('100ms audio gaps',gaps,rms)
+   print('PASS 20-second continuous call capture with 40 reconnects; interior 100ms gaps:',gaps)
   # Preserve a manual per-call input change made while the interceptor is active.
   call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.RawCall')
   ctl('move-source-output',call['index'],'processed_microphone')

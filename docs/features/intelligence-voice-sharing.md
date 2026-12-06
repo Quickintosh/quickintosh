@@ -30,3 +30,8 @@ private PulseAudio and PipeWire servers. It also verifies the assistant micropho
 does not receive its own output, foreign playback is excluded, new calls work,
 manual input changes survive and every created module is removed on disable.
 See [recorded measurements](../benchmarks/intelligence-call-voice-routing.json).
+
+Stability: the mix uses 48 kHz nodes and a 60 ms loopback target. A capture
+removed between enumeration and routing is ignored without destroying the graph.
+Run the private PipeWire fixture with `--pipewire --stress` to check 20 seconds
+of continuous received audio during 40 capture reconnects, counting 100 ms gaps.

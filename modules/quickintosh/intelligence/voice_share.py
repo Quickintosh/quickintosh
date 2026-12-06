@@ -14,24 +14,29 @@ def run(pid):
  def index(kind,name):return next(row['index'] for row in rows(kind) if row['name']==name)
  def loop(source,sink):
   props='"application.id='+ROUTER_ID+' media.role=filter"'
-  return load('module-loopback','source='+source,'sink='+sink,'latency_msec=20','source_dont_move=true','sink_dont_move=true','source_output_properties='+props,'sink_input_properties='+props)
+  return load('module-loopback','source='+source,'sink='+sink,'latency_msec=60','rate=48000','source_dont_move=true','sink_dont_move=true','source_output_properties='+props,'sink_input_properties='+props)
  try:
   output=pactl('get-default-sink');tag='quickintosh_voice_'+str(pid);sink=tag+'_output'
-  load('module-null-sink','sink_name='+sink,'sink_properties=device.description=Inteligence_Voice')
+  load('module-null-sink','sink_name='+sink,'rate=48000','sink_properties=device.description=Inteligence_Voice')
   sink_id=index('sinks',sink);loop(sink+'.monitor',output)
   def mix_for(source):
    source_id=source['index']
    if source_id not in mixes:
     mix=tag+'_mix_'+str(source_id);virtual=tag+'_mic_'+str(source_id)
-    load('module-null-sink','sink_name='+mix,'sink_properties=device.description=Inteligence_Microphone_Mix')
-    load('module-remap-source','master='+mix+'.monitor','source_name='+virtual,'source_properties="device.description=Inteligence_+_Microphone device.class=filter priority.session=0 node.virtual=true"')
+    load('module-null-sink','sink_name='+mix,'rate=48000','sink_properties=device.description=Inteligence_Microphone_Mix')
+    load('module-remap-source','master='+mix+'.monitor','source_name='+virtual,'rate=48000','source_properties="device.description=Inteligence_+_Microphone device.class=filter priority.session=0 node.virtual=true"')
     loop(source['name'],mix);loop(sink+'.monitor',mix)
     mixes[source_id]={'name':virtual,'index':index('sources',virtual)}
    return mixes[source_id]
+  def move(kind,stream,destination):
+   # Streams routinely disappear between listing and moving (WebRTC reconnects).
+   # A vanished stream must not tear down every active call's audio graph.
+   try:pactl('move-'+kind,stream,destination);return True
+   except subprocess.CalledProcessError:return False
   def reconcile():
    for row in rows('sink-inputs'):
     if owned_stream(row,pid) and row['sink']!=sink_id:
-     playback.setdefault(row['index'],row['sink']);pactl('move-sink-input',row['index'],sink)
+     if move('sink-input',row['index'],sink):playback.setdefault(row['index'],row['sink'])
    sources={row['index']:row for row in rows('sources')}
    for row in rows('source-outputs'):
     props=row.get('properties') or {};source=sources.get(row['source'])
@@ -44,8 +49,7 @@ def run(pid):
     if props.get('node.virtual') in [True,'true'] or source['name'].startswith(tag) or source['name'].endswith('.monitor'):continue
     if row.get('client') is None:continue
     mix=mix_for(source)
-    moved[row['index']]={'original':row['source'],'interceptor':mix['index']}
-    pactl('move-source-output',row['index'],mix['name'])
+    if move('source-output',row['index'],mix['name']):moved[row['index']]={'original':row['source'],'interceptor':mix['index']}
   events=subprocess.Popen(['pactl','subscribe'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   os.set_blocking(events.stdout.fileno(),False);selector=selectors.DefaultSelector();selector.register(events.stdout,selectors.EVENT_READ)
   reconcile();pending=0;buffer=b''
