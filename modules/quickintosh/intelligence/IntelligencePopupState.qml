@@ -5,6 +5,13 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool opened: false
+    property bool stateReady: false
+    readonly property string statePath:(Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/quickintosh-'+Quickshell.env('UID'))+'/quickintosh-intelligence/popup-state.json'
+    Process {
+        running:true
+        command:[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/popup_state_init.py',root.statePath]
+        onExited:root.stateReady=true
+    }
     property string pending: ""
     property var socketRequest: null
     property int serial: 0
@@ -60,7 +67,7 @@ Singleton {
     }
     FileView {
         id: state
-        path: (Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/quickintosh-'+Quickshell.env('UID'))+'/quickintosh-intelligence/popup-state.json'
+        path:root.stateReady ? root.statePath:''
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

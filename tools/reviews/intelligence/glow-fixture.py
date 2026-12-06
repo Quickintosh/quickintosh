@@ -10,7 +10,11 @@ shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
 (root/'services/qmldir').write_text('module qs.services\nsingleton IntelligenceState IntelligenceState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\n')
 stress=os.environ.get('QUICKINTOSH_REVIEW_GLOW_STRESS')=='1'
 (root/'services/IntelligenceState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var features:({edgeGlow:true,edgeDuration:1600,edgeIntensity:.8})}')
-(root/'services/IntelligencePopupState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool opened:false}')
+if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
+ text=(own/'IntelligencePopupState.qml').read_text().replace('@PYTHON@',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE']))
+ (root/'services/IntelligencePopupState.qml').write_text(text)
+ shutil.copyfile(own/'popup_state_init.py',root/'intelligence/popup_state_init.py')
+else:(root/'services/IntelligencePopupState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool opened:false}')
 if stress:
  p=root/'services/IntelligenceState.qml';p.write_text(p.read_text().replace('edgeDuration:1600','edgeDuration:90'))
 (root/'shell.qml').write_text('''import QtQuick
@@ -26,16 +30,25 @@ import qs.services
 import qs.components
 ShellRoot{IntelligenceEdgeGlow{} Timer{interval:130;running:true;repeat:true;property int cycles:0;onTriggered:{IntelligencePopupState.opened=false;Qt.callLater(()=>IntelligencePopupState.opened=true);if(++cycles>=60){stop();console.log('GLOW_STRESS_DONE',cycles)}}}}
 ''')
+if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
+ (root/'shell.qml').write_text('import QtQuick\nimport Quickshell\nimport qs.services\nimport qs.components\nShellRoot{IntelligenceEdgeGlow{}}')
 e=dict(os.environ);qs=e['QUICKINTOSH_TEST_QS'];log=r/'glow-review.log'
 p=subprocess.Popen([qs,'-p',str(root),'--no-duplicate'],env=e,stdout=log.open('w'),stderr=subprocess.STDOUT)
 def layers():
  data=json.loads(subprocess.check_output(['hyprctl','-j','layers'],env=e,text=True));return [l for m in data.values() for group in m['levels'].values() for l in group if l.get('namespace')=='quickintosh-inteligence-glow']
 try:
+ if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
+  state=r/'runtime/quickintosh-intelligence/popup-state.json';end=time.monotonic()+8
+  while not state.exists() and time.monotonic()<end:time.sleep(.05)
+  assert state.exists(),log.read_text()
+  time.sleep(.3);temp=state.with_suffix('.tmp');temp.write_text(json.dumps({'visible':True,'pid':1}));temp.replace(state)
  end=time.monotonic()+12
  while time.monotonic()<end:
   if p.poll() is not None:raise AssertionError(log.read_text())
   if len(layers())==4:break
   time.sleep(.05)
+ if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
+  assert (r/'runtime/quickintosh-intelligence/popup-state.json').is_file()
  assert len(layers())==4,log.read_text()
  if stress:
   end=time.monotonic()+14
