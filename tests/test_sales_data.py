@@ -62,6 +62,50 @@ class SalesTest(unittest.TestCase):
   self.client.save({'sales':{'providers':['lemon']}});now=self.today.isoformat()
   self.provider([{'data':[{'id':'one','attributes':{'created_at':now,'currency':'usd','total':1200,'tax':200,'status':'partial_refund','refunded_amount':300,'refunded_at':None,'first_order_item':{'product_name':'Editor'}}},{'id':'test','attributes':{'created_at':now,'currency':'usd','total':9999,'status':'paid','test_mode':True}}],'meta':{'page':{'lastPage':1}}}])
   result=sales.query(self.client);self.assertTrue(result['partial']);self.assertEqual(result['rows'][0]['value'],'12');self.assertIn('Refund timing unavailable',result['note']);self.assertEqual(len(result['orders']),1)
+ def test_dodo_payment_and_refund_contract(self):
+  self.client.save({'sales':{'providers':['dodo']}});stamp=self.today.isoformat()
+  self.provider([{'items':[{'payment_id':'p1','created_at':stamp,'currency':'USD','total_amount':1500}]},{'items':[{'refund_id':'r1','created_at':stamp,'status':'succeeded','currency':'USD','amount':400},{'refund_id':'missing','created_at':stamp,'status':'succeeded','currency':None,'amount':None}]}])
+  result=sales.query(self.client);self.assertEqual(result['rows'][0]['value'],'11');self.assertTrue(result['partial'])
+  self.assertIn('page_number=0',self.calls[0][0]);self.assertIn('created_at_gte=',self.calls[0][0]);self.assertIn('/refunds?',self.calls[1][0])
+  self.assertEqual(self.calls[0][1]['Authorization'],'Bearer key')
+ def test_paddle_documented_paging_filters_and_capture_timestamp(self):
+  self.client.save({'sales':{'providers':['paddle']}});stamp=self.today.isoformat();old=(self.today-timedelta(days=8)).isoformat()
+  sale={'id':'t1','status':'completed','currency_code':'USD','created_at':old,'payments':[{'status':'captured','captured_at':stamp}],'details':{'totals':{'total':'1200','tax':'200','fee':'50'}}}
+  refund=lambda identifier,created:{'id':identifier,'created_at':created,'status':'approved','action':'refund','currency_code':'USD','totals':{'total':'300','tax':'50','retained_fee':'0'}}
+  # ID ordering is not creation-time ordering: an old row must not stop pagination.
+  self.provider([{'data':[sale],'meta':{'pagination':{'has_more':False}}},{'data':[refund('old',old)],'meta':{'pagination':{'has_more':True}}},{'data':[refund('new',stamp)],'meta':{'pagination':{'has_more':False}}}])
+  result=sales.query(self.client);self.assertEqual(result['rows'][0]['value'],'9')
+  from urllib.parse import urlparse,parse_qs
+  query=parse_qs(urlparse(self.calls[0][0]).query);self.assertEqual(query['per_page'],['30']);self.assertIn('updated_at[GTE]',query)
+  query=parse_qs(urlparse(self.calls[1][0]).query);self.assertEqual(query['order_by'],['id[DESC]']);self.assertEqual(query['per_page'],['50'])
+  self.assertIn('after=old',self.calls[2][0])
+ def test_paddle_missing_capture_is_not_invented(self):
+  self.client.save({'sales':{'providers':['paddle']}})
+  self.provider([{'data':[{'id':'unknown','status':'completed','payments':[]}],'meta':{}},{'data':[],'meta':{}}])
+  result=sales.query(self.client);self.assertTrue(result['partial']);self.assertEqual(result['orders'],[])
+ def test_gumroad_canonical_usd_and_missing_refund_timing(self):
+  self.client.save({'sales':{'providers':['gumroad'],'excludeFees':True}});stamp=self.today.isoformat()
+  self.provider([{'success':True,'sales':[{'id':'one','created_at':stamp,'price':1000,'gumroad_fee':100,'currency':'jpy','product_name':'Test product'},{'id':'refund','partially_refunded':True}],'next_page_key':'next'},{'success':True,'sales':[]}])
+  result=sales.query(self.client);self.assertEqual(result['rows'][0]['title'],'USD');self.assertEqual(result['rows'][0]['value'],'9');self.assertTrue(result['partial']);self.assertIn('page_key=next',self.calls[1][0]);self.assertNotIn('key',self.calls[0][0])
+ def test_shopify_captures_refunds_cursor_and_safe_query(self):
+  self.client.save({'sales':{'providers':['shopify'],'shop':'fixture.myshopify.com'}});stamp=self.today.isoformat();calls=[]
+  def payment(identifier,kind,value):return {'id':identifier,'kind':kind,'status':'SUCCESS','processedAt':stamp,'amountSet':{'shopMoney':{'amount':value,'currencyCode':'USD'}}}
+  responses=[{'data':{'orders':{'nodes':[{'name':'#100','transactions':[payment('p','CAPTURE','12.00'),payment('r','REFUND','3.00'),payment('a','AUTHORIZATION','12.00')],'transactionsCount':{'count':3,'precision':'EXACT'}}],'pageInfo':{'hasNextPage':True,'endCursor':'next'}}}},{'data':{'orders':{'nodes':[],'pageInfo':{'hasNextPage':False}}}}]
+  self.client.shopify_query=lambda *args:(calls.append(args),responses.pop(0))[1]
+  result=sales.query(self.client);self.assertEqual(result['rows'][0]['value'],'9.00');self.assertFalse(result['partial']);self.assertEqual(calls[1][3]['after'],'next');self.assertNotIn('mutation',calls[0][2]);self.assertNotIn('customer',calls[0][2])
+ def test_shopify_graphql_rejects_errors_and_partial_transaction_list(self):
+  self.client.save({'sales':{'providers':['shopify'],'shop':'fixture.myshopify.com'}})
+  self.client.shopify_query=lambda *a:{'data':{'orders':{'nodes':[{'transactions':[],'transactionsCount':{'count':101,'precision':'EXACT'}}],'pageInfo':{}}}}
+  self.assertTrue(sales.query(self.client)['partial'])
+  self.client.shopify_query=lambda *a:{'errors':[{'message':'private upstream detail'}]}
+  with self.assertRaisesRegex(ValueError,'No sales provider'):sales.query(self.client)
+ def test_shopify_domain_and_read_only_request(self):
+  for domain in ['evil.test','test.myshopify.com/../','test.myshopify.com@evil.test','http://test.myshopify.com']:
+   with self.assertRaises(ValueError):self.client.handle({'tool':'sales','action':'configure','providers':['shopify'],'shop':domain})
+  with self.assertRaises(ValueError):self.client.shopify_query('test.myshopify.com','private','mutation {}',{})
+  calls=[];self.client.request_json=lambda *a:calls.append(a)
+  self.client.shopify_query('test.myshopify.com','private',sales.SHOPIFY_QUERY,{'after':None,'search':'updated_at:>=2026'})
+  self.assertEqual(calls[0][0],'https://test.myshopify.com/admin/api/2026-10/graphql.json');self.assertEqual(calls[0][1]['X-Shopify-Access-Token'],'private')
  def test_sales_configuration_provider_keys_and_validations(self):
   secrets={};self.client.secret=lambda name,value=None,remove=False:secrets.setdefault(name,value) if value is not None else secrets.get(name,'')
   self.client.handle({'tool':'sales','action':'configure','providers':['stripe','polar'],'credentialProvider':'polar','credential':'polar-private','currency':'USD','goal':'50','excludeFees':True})

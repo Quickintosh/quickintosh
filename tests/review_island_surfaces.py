@@ -55,6 +55,8 @@ ShellRoot{
  function page(index:int):void{dashboard.selectPage(index)}
  function toolState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t ? {tool:t.tool,width:t.width,height:t.height,error:t.error,result:t.result,configuring:t.configuring}: {})}
  function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
+ function salesConfigurationValues():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t.configurationValues())}
+ function salesMonitorToggle():void{const toggle=named(dashboard.contentItem,'sales-monitor-toggle');pointer.mouseClick(toggle,toggle.width/2,toggle.height/2,Qt.LeftButton)}
  function configureTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('configuration')}
  function editLicenseFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t && t.tool==='keys')t.editLicense(t.result.rows[0])}
  function pinTaskFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('pinTask',{id:t.result.rows[0].id})}
@@ -121,6 +123,9 @@ ShellRoot{
                             subprocess.run(['grim',str(args.output/'tool-sales-sharing-hidden.png')],env=env,check=True,timeout=15)
                             ipc('sharingFixture','false');time.sleep(.1);assert not json.loads(ipc('salesPrivacyState'))['hidden']
                             ipc('configureTool');time.sleep(.4);assert json.loads(ipc('toolState'))['configuring']
+                            values=json.loads(ipc('salesConfigurationValues'));assert values['providers']==['stripe'],values
+                            before=values['monitor'];ipc('salesMonitorToggle');time.sleep(.1)
+                            values=json.loads(ipc('salesConfigurationValues'));assert values['monitor'] is not before,values
                             subprocess.run(['grim',str(args.output/'tool-sales-configure.png')],env=env,check=True,timeout=15)
                         elif key=='stocks':
                             ipc('stockAlertFixture');time.sleep(.5)

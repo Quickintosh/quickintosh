@@ -102,6 +102,118 @@ def lemon(client,key,since,until):
     return result,partial,warnings
 
 
+def dodo(client,key,since,until):
+    headers={'Authorization':'Bearer '+key};result=[];partial=False;warnings=['Dodo list endpoints do not expose processing fees or tax; those amounts are retained.']
+    for endpoint in ['payments','refunds']:
+        for page in range(10):
+            params={'created_at_gte':since.isoformat(),'created_at_lte':until.isoformat(),'page_size':100,'page_number':page,'status':'succeeded'}
+            data=client.get('https://live.dodopayments.com/'+endpoint+'?'+urlencode(params),headers);items=data.get('items')
+            if not isinstance(items,list):raise ValueError('Invalid Dodo response.')
+            for item in items:
+                if item.get('status','succeeded')!='succeeded':continue
+                if endpoint=='payments':
+                    result.append(transaction(item['payment_id'],item['created_at'],item['currency'],item['total_amount'],0,None,'dodo','Payment'))
+                elif item.get('amount') is not None and item.get('currency'):
+                    result.append(transaction('refund-'+item['refund_id'],item['created_at'],item['currency'],-item['amount'],0,None,'dodo','Refund'))
+                else:partial=True
+            if len(items)<100:break
+        else:partial=True
+    return result,partial,warnings
+
+
+def paddle(client,key,since,until):
+    headers={'Authorization':'Bearer '+key,'Paddle-Version':'1'};result=[];partial=False;warnings=['Paddle approved refunds use adjustment creation timestamps.']
+    for endpoint in ['transactions','adjustments']:
+        cursor=''
+        for page in range(10):
+            params={'per_page':30 if endpoint=='transactions' else 50,'order_by':'updated_at[DESC]' if endpoint=='transactions' else 'id[DESC]','status':'completed' if endpoint=='transactions' else 'approved'}
+            if endpoint=='transactions':params['updated_at[GTE]']=since.isoformat()
+            else:params['action']='refund'
+            if cursor:params['after']=cursor
+            data=client.get('https://api.paddle.com/'+endpoint+'?'+urlencode(params),headers);items=data.get('data')
+            if not isinstance(items,list):raise ValueError('Invalid Paddle response.')
+            for item in items:
+                if endpoint=='transactions':
+                    if item.get('status')!='completed':continue
+                    captures=[date(payment['captured_at']) for payment in item.get('payments',[]) if payment.get('status')=='captured' and payment.get('captured_at')]
+                    if not captures:partial=True;continue
+                    stamp=max(captures);totals=(item.get('details') or {}).get('totals') or {}
+                    if since<=stamp<until:result.append(transaction(item['id'],stamp.timestamp(),item['currency_code'],totals['total'],totals.get('fee') or 0,totals.get('tax'),'paddle','Order'))
+                else:
+                    stamp=date(item['created_at'])
+                    if not since<=stamp<until or item.get('action')!='refund' or item.get('status')!='approved':continue
+                    totals=item.get('totals') or {};currency=item.get('currency_code');tax=totals.get('tax');retained=totals.get('retained_fee') or 0
+                    result.append(transaction('refund-'+item['id'],stamp.timestamp(),currency,-abs(Decimal(str(totals['total']))),retained,None if tax is None else -abs(Decimal(str(tax))),'paddle','Refund'))
+            pagination=(data.get('meta') or {}).get('pagination') or {}
+            if not pagination.get('has_more'):break
+            if not items or not items[-1].get('id'):raise ValueError('Incomplete Paddle pagination.')
+            cursor=items[-1]['id']
+        else:partial=True
+    return result,partial,warnings
+
+
+
+def gumroad(client,key,since,until):
+    result=[];partial=False;cursor='';warnings=['Gumroad uses canonical USD accounting amounts. Refund dates are not exposed by the sales endpoint; refunded or disputed sales are excluded and flagged.']
+    for page in range(10):
+        params={'after':since.date().isoformat(),'before':(until+timedelta(days=1)).date().isoformat()}
+        if cursor:params['page_key']=cursor
+        data=client.get('https://api.gumroad.com/v2/sales?'+urlencode(params),{'Authorization':'Bearer '+key})
+        if data.get('success') is not True or not isinstance(data.get('sales'),list):raise ValueError('Invalid Gumroad sales.')
+        for item in data['sales']:
+            if item.get('test') or item.get('test_mode'):continue
+            if item.get('refunded') or item.get('partially_refunded') or item.get('chargedback'):
+                partial=True;continue
+            # `price` and `gumroad_fee` are USD cents, even when the product's
+            # displayed `currency` or buyer_presentment currency is different.
+            tax=item.get('tax_cents');gross=Decimal(str(item['price']))
+            if tax is not None and item.get('tax_included_in_price') is False:gross+=Decimal(str(tax))
+            result.append(transaction(item['id'],item['created_at'],'USD',gross,item.get('gumroad_fee') or 0,tax,'gumroad',str(item.get('product_name') or 'Sale')))
+        cursor=data.get('next_page_key') or ''
+        if not cursor:break
+    else:partial=True
+    return result,partial,warnings
+
+
+SHOPIFY_QUERY="""query ShelfSales($after: String, $search: String!) {
+ orders(first: 50, after: $after, query: $search, sortKey: UPDATED_AT, reverse: true) {
+  pageInfo { hasNextPage endCursor }
+  nodes { id name test transactions(first: 100) {
+   id kind status test processedAt amountSet { shopMoney { amount currencyCode } }
+  } transactionsCount { count precision } }
+ }
+}"""
+
+def shopify(client,key,since,until):
+    result=[];partial=False;cursor=None;shop=client.load().get('sales',{}).get('shop','')
+    # Transactions retain capture/refund time even when an older order changes.
+    # No customer names, addresses, emails or order mutations are requested.
+    for page in range(10):
+        data=client.shopify_query(shop,key,SHOPIFY_QUERY,{'after':cursor,'search':"updated_at:>='"+since.isoformat()+"'"})
+        if data.get('errors'):raise ValueError('Shopify orders could not be read. Check read_orders access.')
+        orders=(data.get('data') or {}).get('orders')
+        if not isinstance(orders,dict) or not isinstance(orders.get('nodes'),list):raise ValueError('Invalid Shopify orders.')
+        for order in orders['nodes']:
+            if order.get('test'):continue
+            payments=order.get('transactions',[]);count=order.get('transactionsCount') or {}
+            if count.get('precision')!='EXACT' or count.get('count',len(payments))>len(payments):partial=True
+            for payment in payments:
+                if payment.get('test') or payment.get('status')!='SUCCESS' or payment.get('kind') not in ('SALE','CAPTURE','REFUND'):continue
+                if not payment.get('processedAt'):partial=True;continue
+                stamp=date(payment['processedAt'])
+                if not since<=stamp<until:continue
+                money=payment['amountSet']['shopMoney'];value=Decimal(str(money['amount']))
+                if payment['kind']=='REFUND':value=-abs(value)
+                result.append(transaction(payment['id'],stamp.timestamp(),money['currencyCode'],value,0,None,'shopify','Refund' if value<0 else str(order.get('name') or 'Order'),minor=False))
+        pagination=orders.get('pageInfo') or {}
+        if not pagination.get('hasNextPage'):break
+        next_cursor=pagination.get('endCursor')
+        if not next_cursor or next_cursor==cursor:raise ValueError('Incomplete Shopify pagination.')
+        cursor=next_cursor
+    else:partial=True
+    return result,partial,['Shopify payment totals include tax and fees; this read-only receipt does not allocate order tax or processing fees across partial captures. Older orders require read_all_orders access.']
+
+
 def query(client):
     client.root.mkdir(parents=True,exist_ok=True,mode=0o700)
     fd=os.open(client.root/'.sales.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
@@ -114,7 +226,7 @@ def _query(client):
     config=client.load().get('sales',{});providers=config.get('providers',['stripe']);now=datetime.now(timezone.utc);today=now.replace(hour=0,minute=0,second=0,microsecond=0);yesterday=today-timedelta(days=1)
     rows=[];warnings=[];partial=False;transactions=[];successful=[]
     for provider in providers:
-        if provider not in ('stripe','polar','lemon'):raise ValueError('Unknown sales provider.')
+        if provider not in ('stripe','polar','lemon','dodo','paddle','gumroad','shopify'):raise ValueError('Unknown sales provider.')
         try:
             key=client.require_key('sales' if provider=='stripe' else 'sales-'+provider)
             events,incomplete,notes=globals()[provider](client,key,yesterday,now);transactions.extend(events);partial|=incomplete;warnings.extend(notes);successful.append(provider)

@@ -71,10 +71,16 @@ class DashboardTools:
         if value is not None and r.returncode:raise ValueError('The login keyring did not save the credential.')
         return r.stdout.strip() if value is None and not remove else ''
     def get(self, url, headers=None):
+        return self.request_json(url,headers)
+    def shopify_query(self,shop,key,query,variables):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,61}\.myshopify\.com',shop):raise ValueError('Use your myshopify.com store domain.')
+        if not query.startswith('query ShelfSales('):raise ValueError('Only the shelf sales query is supported.')
+        return self.request_json('https://'+shop+'/admin/api/2026-10/graphql.json',{'X-Shopify-Access-Token':key,'Content-Type':'application/json'},{'query':query,'variables':variables})
+    def request_json(self, url, headers=None, payload=None):
         # Only adapters construct URLs; no arbitrary URL fetch action is exposed.
         remaining=self.deadline-time.monotonic()
         if remaining<=0:raise ValueError('Provider refresh time limit reached.')
-        request=Request(url,headers=dict({'User-Agent':'Quickintosh-Shelf/1.0','Accept':'application/json'},**(headers or {})))
+        request=Request(url,data=None if payload is None else json.dumps(payload).encode(),headers=dict({'User-Agent':'Quickintosh-Shelf/1.0','Accept':'application/json'},**(headers or {})))
         try:
             with urlopen(request,timeout=min(12,remaining)) as response:
                 raw=response.read(2_000_001)
@@ -116,8 +122,10 @@ class DashboardTools:
             if crypto_key:fields['cryptoKey']=True
         if tool=='sales':
             providers=event.get('providers',previous.get('providers',['stripe']))
-            if not isinstance(providers,list) or not providers or any(p not in ('stripe','polar','lemon') for p in providers):raise ValueError('Choose a supported sales provider.')
+            if not isinstance(providers,list) or not providers or any(p not in ('stripe','polar','lemon','dodo','paddle','gumroad','shopify') for p in providers):raise ValueError('Choose a supported sales provider.')
             fields['providers']=list(dict.fromkeys(providers))
+            fields['shop']=str(event.get('shop',previous.get('shop',''))).strip().lower()
+            if ('shopify' in providers or fields['shop']) and not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,61}\.myshopify\.com',fields['shop']):raise ValueError('Use your myshopify.com store domain.')
             for name in ['excludeFees','excludeTax','hideAmounts','hideWhileSharing','convertCurrency','monitor']:fields[name]=bool(event.get(name,previous.get(name,name=='hideWhileSharing')))
             fields['currency']=str(event.get('currency',previous.get('currency','USD'))).upper().strip()
             if not re.fullmatch('[A-Z]{3}',fields['currency']):raise ValueError('Choose a three-letter goal currency.')
@@ -127,7 +135,7 @@ class DashboardTools:
             if not number.is_finite() or number<0 or number>Decimal('1000000000000'):raise ValueError('Enter a valid goal.')
             fields['goal']=str(number)
             credential_provider=event.get('credentialProvider','stripe')
-            if credential_provider not in ('stripe','polar','lemon'):raise ValueError('Choose the provider for this credential.')
+            if credential_provider not in ('stripe','polar','lemon','dodo','paddle','gumroad','shopify'):raise ValueError('Choose the provider for this credential.')
         interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
         if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
         fields['refreshSeconds']=interval

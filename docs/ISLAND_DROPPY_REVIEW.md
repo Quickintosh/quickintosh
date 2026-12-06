@@ -60,7 +60,7 @@ accounts are created and no private credentials are embedded in the build.
   activity owner. Symbol choices and credentials stay local.
   Provider references: https://docs.coingecko.com/reference/coins-markets and
   https://github.com/ranaroussi/yfinance/blob/main/yfinance/scrapers/history.py.
-- Sales: read-only Stripe, Polar and Lemon Squeezy adapters; dated refunds,
+- Sales: read-only Stripe, Polar, Lemon Squeezy, Dodo, Paddle, Gumroad and Shopify adapters; dated refunds,
   known fee/tax options, UTC day-versus-yesterday charts, per-provider breakdown,
   order list, daily goal and optional public reference-rate conversion. Unsupported
   conversion pairs remain separate and are explicitly flagged. Missing refund
@@ -69,12 +69,26 @@ accounts are created and no private credentials are embedded in the build.
   Amounts and series can be hidden locally or automatically during screen sharing.
   Sources: https://github.com/stripe/openapi, https://api.polar.sh/openapi.json,
   https://docs.lemonsqueezy.com/api/orders/the-order-object, and
-  https://api.frankfurter.dev/v2/openapi.json.
+  https://api.frankfurter.dev/v2/openapi.json,
+  https://github.com/PaddleHQ/paddle-openapi,
+  https://docs.dodopayments.com/api-reference/payments/get-payments,
+  https://github.com/antiwork/gumroad/blob/main/app/models/purchase.rb,
+  https://shopify.dev/docs/api/admin-graphql/2026-10/objects/OrderTransaction.
+  Paddle uses captured payment timestamps and approved refunds; its cursor pages
+  use the documented limits and ID ordering for adjustments. Dodo refund records
+  with absent amount/currency are explicitly partial. Gumroad's price and fee
+  fields are canonical USD cents, independent of display currency; refunded or
+  disputed rows are excluded and flagged because refund time is unavailable.
+  Shopify uses a fixed read-only GraphQL query with read_orders access, a validated
+  myshopify.com domain and Secret Service token. It counts successful sales,
+  captures and refunds, excluding authorization/test transactions, and flags
+  truncated transaction lists. Fees/tax are retained when allocation is unknown.
+  No real provider-account authentication was exercised in these offline tests.
 
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual reviews, git statistics and
 richer AI receipt presentation, expanded interaction reviews, an optional Twelve Data adapter and additional
-sales providers (Paddle, Dodo, Gumroad, Shopify), with their independent API contracts. Proprietary macOS integrations
+sales-provider account validation, which requires configured read-only credentials. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 
 ## Validation
