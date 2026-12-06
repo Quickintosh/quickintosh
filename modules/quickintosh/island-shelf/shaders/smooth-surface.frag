@@ -18,11 +18,12 @@ void main(){
  r=clamp(r,0.,min(halfSize.x,halfSize.y));
  vec2 q=abs(p)-halfSize+r;
  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;
- float aa=max(fwidth(d),1.);
+ float aa=max(fwidth(d),0.0001);
  float coverage=clamp(.5-d/aa,0.,1.);
  float inner=clamp(.5-(d+borderWidth)/aa,0.,1.);
  float band=borderWidth>0. ? clamp(1.-inner/max(coverage,.0001),0.,1.):0.;
  vec4 content=texture(contentTexture,qt_TexCoord0);
  vec4 base=content+backgroundColor*(1.-content.a);
- fragColor=(base*(1.-borderColor.a*band)+borderColor*band)*coverage*qt_Opacity;
+ vec4 result=(base*(1.-borderColor.a*band)+borderColor*band)*coverage*qt_Opacity;
+ fragColor=vec4(clamp(result.rgb,vec3(0.),vec3(result.a)),result.a);
 }

@@ -7,7 +7,7 @@ shutil.copytree(source,root/'island-shelf',ignore=shutil.ignore_patterns('test_*
 for p in (root/'island-shelf').rglob('*'):p.chmod(0o755 if p.is_dir() else 0o644)
 p=root/'island-shelf/ShelfState.qml';(root/'services/ShelfState.qml').write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\n')
-(root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
+(root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
 base=root/'rosa'
 p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'interactionPreset':dict(type='pick',def_='droppy',values=['droppy','classic','custom']),
@@ -27,7 +27,7 @@ p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'shelfLyricsBlank':dict(type='bool',def_=True),
 }
 for i,key in enumerate(['media','calendar','weather','none'],1):
- spec['shelfSlot'+str(i)]=dict(type='pick',def_=key,values=['none','media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications'])
+ spec['shelfSlot'+str(i)]=dict(type='pick',def_=key,values=['none','media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications','keys','openrouter','aiStats','plane','stocks','sales'])
  spec['shelfWeight'+str(i)]=dict(type='int',def_=1,min=1,max=3)
 lines=[]
 for key,value in spec.items():

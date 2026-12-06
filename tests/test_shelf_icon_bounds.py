@@ -1,15 +1,22 @@
-"""All generated bitmap artwork stays inside its logical icon box."""
+"""PNG catalog bounds, coverage and supplied laptop silhouette."""
 from pathlib import Path
 import ast,re,json,unittest
 from PIL import Image
 ROOT=Path(__file__).parents[1]/'modules/quickintosh/island-shelf'
 class IconBounds(unittest.TestCase):
- def test_every_generated_asset_has_bounded_bitmap(self):
-  text=(ROOT/'ShelfIcon.qml').read_text();mapping=ast.literal_eval(re.search(r'generated:\((\{.*?\})\)',text)[1]);bounds=json.loads(re.search(r'opticalBounds:(\{.*\})',text)[1])
+ def test_every_mapping_has_bounded_bitmap(self):
+  text=(ROOT/'ShelfIcon.qml').read_text();mapping=ast.literal_eval(re.search(r'generated:\((\{.*?\})\)',text)[1])
+  self.assertNotIn('CFVI',text);self.assertNotIn('Rectangle',text)
   for asset in set(mapping.values()):
-   with self.subTest(asset=asset):
-    im=Image.open(ROOT/'icons/ai'/(asset+'-bounded.png'));im.load();im.close();box=bounds[asset]
-    self.assertEqual(list(im.size),box[:2]);self.assertEqual(box[2:4],[0,0]);self.assertEqual(box[:2],box[4:6])
- def test_supplied_laptop_retains_translucent_screen(self):
-  source=Image.open(ROOT/'icons/ai/laptop-user-bounded.png');im=source.convert('RGBA');source.close();self.assertGreater(min(im.getpixel((im.width//2,im.height//3))[:3]),230);self.assertLess(im.getpixel((im.width//2,im.height//3))[3],128)
+   with self.subTest(asset=asset),Image.open(ROOT/'icons/review'/(asset+'.png')) as im:
+    self.assertEqual(im.size,(512,512));self.assertEqual(im.mode,'RGBA');box=im.getchannel('A').getbbox();self.assertIsNotNone(box)
+    self.assertGreaterEqual(min(box[:2]),65);self.assertLessEqual(max(box[2:]),447)
+    self.assertLessEqual(abs((box[0]+box[2])/2-256),1);self.assertLessEqual(abs((box[1]+box[3])/2-256),1)
+ def test_user_laptop_has_opaque_screen(self):
+  with Image.open(ROOT/'icons/review/laptop-reference.png') as im:
+   self.assertGreater(im.getpixel((256,230))[3],250)
+ def test_all_activity_icons_are_registered_pngs(self):
+  mapping=json.loads((ROOT/'icons/review/aliases.json').read_text())
+  for name in json.loads((ROOT/'icon_policy.json').read_text())['icons']:
+   self.assertIn(name,mapping)
 if __name__=='__main__':unittest.main()

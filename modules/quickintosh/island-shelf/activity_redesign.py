@@ -26,7 +26,7 @@ def integrate(root):
  config=root/'rosa/services/IslandConfig.qml';text=config.read_text();text=text.replace('minimalGap:  { type: "int", def: 14,','minimalGap:  { type: "int", def: 6,');write(config,text)
  spec=json.loads((root/'island-shelf/icon_policy.json').read_text())
  generated=ast.literal_eval(re.search(r'generated:\((\{.*?\})\)',(root/'island-shelf/ShelfIcon.qml').read_text(),re.S)[1])
- missing=[icon for icon in spec['icons'] if not ((root/'island-shelf/icons/ai'/(generated[icon]+'-bounded.png')).is_file() if icon in generated else (root/'assets/icons/notch'/(icon+'.svg')).is_file())]
+ missing=[icon for icon in spec['icons'] if icon not in generated or not (root/'island-shelf/icons/review'/(generated[icon]+'.png')).is_file()]
  if missing:raise ValueError('Missing activity icon assets: '+', '.join(missing))
  policy=root/'island-shelf/ActivityIconPolicy.qml';policy.chmod(0o644);policy.write_text(policy.read_text().replace('@ICON_SPEC@',json.dumps(spec)))
  p=root/'island-shelf/qmldir'

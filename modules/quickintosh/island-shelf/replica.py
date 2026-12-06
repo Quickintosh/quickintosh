@@ -51,11 +51,19 @@ def integrate(root):
     s=s.replace('13:(["calendar",','14:540,13:(["calendar",')
     s=s.replace('13:(detailWidget===','14:540,13:(detailWidget===')
     s=s.replace('({1:336,4:300','({14:300,1:336,4:300')
-    s=s.replace('6:820','6:720').replace('6:280','6:250').replace('4:300','4:460')
+    s=s.replace('6:820','6:720').replace('6:280','6:260').replace('4:300','4:460')
     s=s.replace('Rectangle{anchors.fill:parent;radius:52;visible:IslandConfig.s("shelfMaterial")','Rectangle{anchors.fill:parent;radius:panel.attachedNotch ? 0:52;visible:IslandConfig.s("shelfMaterial")',1)
+    s=s.replace('CFVI { anchors.centerIn: parent; visible:!!control.symbol; size:17; icon: control.symbol ? Quickshell.shellPath("quicklook/icons/"+control.symbol+".svg") : "";', 'ShelfIcon { anchors.centerIn: parent; visible:!!control.symbol; size:17; icon: control.symbol;')
+    # Dark-mode text needs a material scrim over light content, while the
+    # native compositor still refracts and blurs the live background.
+    s=s.replace('\"#18202024\"', '\"#b8202024\"')
+    # Read-only Linux equivalents use the same full detail surface as utilities.
+    s=s.replace('"selection","jobs"].includes(panel.detailWidget)', '"selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget)')
+    s=s.replace('"selection","queue","jobs"].includes(panel.detailWidget)', '"selection","queue","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget)')
+    s=s.replace('"selection","queue","jobs"].includes(detailWidget)', '"selection","queue","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget)')
     s=s.replace('    readonly property int bodyHeight:', '    readonly property int audioBodyHeight:Math.min(340,78+Math.max(1,Pipewire.nodes.values.filter(n=>n.isStream && n.audio).length)*46)\n    readonly property int bodyHeight:',1)
     s=s.replace('10:300','10:panel.audioBodyHeight')
-    s=s.replace('    readonly property int bodyHeight:', '    readonly property int detailBodyHeight:Math.min(output.height-80,({iconSettings:520,navigation:520,batteries:260,translate:260,ring:430,jobs:320,queue:360,developer:320,vault:360,terminal:320,teleprompter:330,transcribe:300,breather:240})[detailWidget] || IslandConfig.s("shelfHeight"))\n    readonly property int bodyHeight:',1)
+    s=s.replace('    readonly property int bodyHeight:', '    readonly property int detailBodyHeight:Math.min(output.height-80,({keys:440,openrouter:380,aiStats:320,plane:440,stocks:440,sales:380,iconSettings:520,navigation:520,batteries:260,translate:260,ring:430,jobs:320,queue:360,developer:320,vault:360,terminal:320,teleprompter:330,transcribe:300,breather:240})[detailWidget] || IslandConfig.s("shelfHeight"))\n    readonly property int bodyHeight:',1)
     s=s.replace('({14:460,1:336','({13:panel.detailBodyHeight,14:460,1:336')
     s=s.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Shapes\nimport Quickshell.Services.Pipewire\n',1)
     s=s.replace('margins.top: Math.max(0, capsuleTop)','margins.top: panel.attachedNotch ? 0:Math.max(0,capsuleTop)',1)

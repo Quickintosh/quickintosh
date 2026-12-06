@@ -23,6 +23,12 @@ Item {
   {key:'settings',title:qsTr('Settings'),icon:'settings',command:['quickintosh','ipc','call','rice','settings']}]
  readonly property var visibleWidgets:ShelfState.orderWidgets(widgets.concat(launchers)).filter(w=>(!favoritesOnly || ShelfState.editing || favoriteKeys.includes(w.key)) && (!search || w.title.toLocaleLowerCase().includes(search.toLocaleLowerCase())))
  readonly property var widgets:[
+  {key:"keys",title:qsTr("License Keys"),icon:"key",page:13},
+  {key:"openrouter",title:qsTr("OpenRouter Usage"),icon:"cloud",page:13},
+  {key:"aiStats",title:qsTr("Local AI Stats"),icon:"cpu",page:13},
+  {key:"plane",title:qsTr("Plane Tasks"),icon:"check-circle",page:13},
+  {key:"stocks",title:qsTr("Watchlist"),icon:"chart",page:13},
+  {key:"sales",title:qsTr("Sales \u00b7 Stripe"),icon:"basket",page:13},
   {key:"batteries",title:qsTr("Batteries"),icon:"battery",widget:"batteries"},
   {key:"translate",title:qsTr("Quick Translate"),icon:"type",widget:"translate"},
   {key:'jobs',title:qsTr('Tasks & Agents'),icon:'cpu',page:13},
@@ -50,7 +56,7 @@ Item {
   {key:'awake',title:qsTr('Stay Awake'),icon:'coffee',page:12},
   {key:'storage',title:qsTr('Storage'),icon:'hard-drive',page:14},
   {key:'activities',title:qsTr('Live Activities'),icon:'zap',page:11}]
- readonly property var homeKeys:['media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications']
+ readonly property var homeKeys:['media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications',"keys","openrouter","aiStats","plane","stocks","sales"]
  function widget(key){return widgets.find(w=>w.key===key) || {title:qsTr('Add widget'),icon:'plus'}}
  function choose(item){ShelfState.useWidget(item.key);if(item.command){ShelfState.closeRequested();Quickshell.execDetached(item.command);return}if(ShelfState.editing)IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),item.key);else if(item.page===13)openWidget(item.key);else openPage(item.page)}
  function swap(direction){const other=selectedSlot+direction;if(other<0 || other>3)return;const a=IslandConfig.s('shelfSlot'+(selectedSlot+1));IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),IslandConfig.s('shelfSlot'+(other+1)));IslandConfig.setStyle('shelfSlot'+(other+1),a);selectedSlot=other}

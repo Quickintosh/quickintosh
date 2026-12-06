@@ -1,0 +1,297 @@
+"""Read-only Linux shelf adapters. Secrets live in Secret Service, never JSON.
+The worker accepts one JSON request on stdin and returns one UI response.
+No trading, payments, task mutation, uploads or account creation are performed.
+"""
+from pathlib import Path
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+import json, os, re, shutil, subprocess, sys, time, tempfile, fcntl
+from urllib.parse import urlencode, urlparse, quote
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+class SameOriginRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old=urlparse(req.full_url);new=urlparse(newurl)
+        if (old.scheme,old.hostname,old.port)!=(new.scheme,new.hostname,new.port):
+            raise ValueError('Cross-origin provider redirects are not allowed.')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+def urlopen(request,timeout):
+    return build_opener(SameOriginRedirect()).open(request,timeout=timeout)
+
+TOOLS={'keys','openrouter','aiStats','plane','stocks','sales'}
+
+def mapping(value):
+    if not isinstance(value,dict):raise ValueError('Invalid provider response.')
+    return value
+
+class DashboardTools:
+    def __init__(self, root=None):
+        self.root=Path(root or Path.home()/'.local/state/quickintosh/dashboard-tools')
+        self.path=self.root/'preferences.json'
+    def load(self):
+        try:
+            value=json.loads(self.path.read_text());return value if isinstance(value,dict) else {}
+        except (OSError,ValueError):return {}
+    def save(self, data):
+        self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
+        descriptor,name=tempfile.mkstemp(prefix='.preferences-',dir=self.root)
+        tmp=Path(name)
+        try:
+            with os.fdopen(descriptor,'w') as file:json.dump(data,file)
+            tmp.replace(self.path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    def mutate(self,operation):
+        self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
+        fd=os.open(self.root/'.preferences.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,'r+') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX);data=self.load();result=operation(data);self.save(data);return result
+    def plane_local(self,event):
+        action=event.get('action');identifier=str(event.get('id',''))
+        if action=='pinTask' and not re.fullmatch('[A-Za-z0-9_-]{1,128}',identifier):raise ValueError('Choose a task.')
+        def update(data):
+            state=mapping(data.get('planeState',{}))
+            if action=='pinTask':
+                pinned=set(state.get('pinned',[]));pinned.discard(identifier) if identifier in pinned else pinned.add(identifier);state['pinned']=sorted(pinned);result={'pinnedIds':state['pinned']}
+            else:state['unread']=[];result={'readTaskIds':[]}
+            data['planeState']=state;return result
+        return self.mutate(update)
+    def secret(self, tool, value=None, remove=False):
+        binary=shutil.which('secret-tool')
+        if not binary:raise ValueError('Secret Service is unavailable. Install libsecret and unlock your login keyring.')
+        args=[binary]
+        if remove:args+=['clear']
+        elif value is None:args+=['lookup']
+        else:args+=['store','--label=Quickintosh shelf '+tool]
+        args+=['application','quickintosh-shelf','item',tool]
+        try:r=subprocess.run(args,input=value,text=True,capture_output=True,timeout=10)
+        except subprocess.TimeoutExpired:raise ValueError('Unlock your login keyring before saving credentials.') from None
+        if value is not None and r.returncode:raise ValueError('The login keyring did not save the credential.')
+        return r.stdout.strip() if value is None and not remove else ''
+    def get(self, url, headers=None):
+        # Only adapters construct URLs; no arbitrary URL fetch action is exposed.
+        request=Request(url,headers=dict({'User-Agent':'Quickintosh-Shelf/1.0','Accept':'application/json'},**(headers or {})))
+        try:
+            with urlopen(request,timeout=12) as response:
+                raw=response.read(2_000_001)
+                if len(raw)>2_000_000:raise ValueError('Provider response is too large.')
+                return json.loads(raw)
+        except Exception:
+            # Do not echo URLs, provider bodies or exception strings: some
+            # providers require their API key in the query string.
+            raise ValueError('Provider request failed. Check the connection, API key and permissions.') from None
+    @staticmethod
+    def base_url(value):
+        value=str(value).strip().rstrip('/');parsed=urlparse(value)
+        local=parsed.hostname in ('localhost','127.0.0.1','::1')
+        if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or (parsed.scheme!='https' and not(local and parsed.scheme=='http')):
+            raise ValueError('Use an HTTPS provider address, or HTTP on localhost.')
+        return value
+    def configure(self, tool, event):
+        data=self.load();previous=mapping(data.get(tool,{}))
+        fields={}
+        if tool=='plane':
+            fields['base']=self.base_url(event.get('base','https://api.plane.so'))
+            fields['workspace']=str(event.get('workspace','')).strip()
+            fields['project']=str(event.get('project','')).strip()
+            for key in ['workspace','project']:
+                if key=='project' and not fields[key]:continue
+                if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',fields[key]):raise ValueError('Enter a valid workspace and project ID.')
+        if tool=='stocks':
+            symbols=[s.strip().upper() for s in str(event.get('symbols','IBM')).split(',') if s.strip()]
+            if not 1<=len(symbols)<=5 or any(not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Enter one to five ticker symbols separated by commas.')
+            fields['symbols']=symbols
+        interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
+        if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
+        fields['refreshSeconds']=interval
+        credential=str(event.get('credential','')).strip()
+        if credential:self.secret(tool,credential)
+        data[tool]=dict(previous,**fields)
+        if tool=='plane' and any(previous.get(k)!=fields.get(k) for k in ['base','workspace','project']):data.pop('planeState',None)
+        self.save(data)
+        return {'message':'Configuration saved.'}
+    def configuration(self, tool):
+        config=mapping(self.load().get(tool,{}))
+        return {'configuration':config,'keyringAvailable':bool(shutil.which('secret-tool'))}
+    def require_key(self, tool):
+        key=self.secret(tool)
+        if not key:raise ValueError('Configure this connection before refreshing.')
+        return key
+    def openrouter(self,event=None):
+        event=event or {};headers={'Authorization':'Bearer '+self.require_key('openrouter')}
+        payload=mapping(mapping(self.get('https://openrouter.ai/api/v1/key',headers)).get('data',{}))
+        scopes=[];partial=False;account=False
+        if payload.get('is_management_key') or payload.get('is_provisioning_key'):
+            credits=mapping(mapping(self.get('https://openrouter.ai/api/v1/credits',headers)).get('data',{}))
+            keys=[]
+            for page in range(5):
+                response=mapping(self.get('https://openrouter.ai/api/v1/keys?'+urlencode({'include_disabled':'true','include_expired':'true','offset':len(keys)}),headers))
+                batch=response.get('data')
+                if not isinstance(batch,list) or any(not isinstance(k,dict) for k in batch):raise ValueError('Invalid key list.')
+                keys.extend(batch)
+                if len(batch)<100:break
+            else:partial=True
+            scopes=[{'id':'account','title':'All keys'}]+[{'id':str(k['hash']),'title':str(k.get('name') or k.get('label') or 'API key')} for k in keys if k.get('hash')]
+            selected=event.get('scope','account')
+            if selected!='account':
+                payload=next((k for k in keys if k.get('hash')==selected),None)
+                if payload is None:raise ValueError('Choose an available API key.')
+            else:
+                account=True;payload={'label':'Account credits','usage':credits.get('total_usage',0),'limit':credits.get('total_credits')}
+                for period in ['daily','weekly','monthly']:
+                    payload['usage_'+period]=sum(k.get('usage_'+period,0) for k in keys if isinstance(k.get('usage_'+period),(int,float)))
+        usage=payload.get('usage',0);limit=payload.get('limit');rows=[]
+        for field,label in [('usage','Used'),('usage_daily','Today'),('usage_weekly','This week'),('usage_monthly','This month')]:
+            if isinstance(payload.get(field),(int,float)):rows.append({'title':label,'value':'USD %.4f'%payload[field]})
+        progress=None
+        if isinstance(limit,(int,float)) and isinstance(usage,(int,float)):
+            remaining=payload.get('limit_remaining',max(0,limit-usage))
+            if not isinstance(remaining,(int,float)):remaining=max(0,limit-usage)
+            rows.insert(0,{'title':'Available credits' if account else 'Remaining limit','value':'USD %.4f'%remaining})
+            if limit>0:progress=max(0,min(1,usage/limit))
+        return {'title':'OpenRouter Usage','rows':rows,'scopes':scopes,'progress':progress,'label':str(payload.get('name') or payload.get('label','OpenRouter')),'note':'Read-only usage; this key is sent only to openrouter.ai. '+('Per-key period totals are partial (first 500 keys).' if partial else '')}
+    def plane(self):
+        config=mapping(self.load().get('plane',{}))
+        if not config.get('workspace'):raise ValueError('Configure your Plane workspace.')
+        base=self.base_url(config.get('base','https://api.plane.so'));headers={'X-API-Key':self.require_key('plane')}
+        me=mapping(self.get(base+'/api/v1/users/me/',headers));identifier=me.get('id')
+        if not identifier:raise ValueError('Plane did not identify the account.')
+        workspace=base+'/api/v1/workspaces/'+quote(config['workspace'],safe='')
+        if config.get('project'):projects=[{'id':config['project'],'name':config['project']}]
+        else:
+            data=self.get(workspace+'/projects/?per_page=100',headers)
+            projects=data.get('results',[]) if isinstance(data,dict) else data
+            if not isinstance(projects,list):raise ValueError('Invalid project list.')
+        items=[];partial=len(projects)>20
+        for project in projects[:20]:
+            project=mapping(project)
+            if not project.get('id'):continue
+            url=workspace+'/projects/'+quote(str(project['id']),safe='')+'/issues/?'+urlencode({'assignees':identifier,'per_page':100})
+            data=self.get(url,headers);tasks=data.get('results',[]) if isinstance(data,dict) else data
+            if not isinstance(tasks,list):raise ValueError('Plane returned an invalid task list.')
+            if isinstance(data,dict) and data.get('next_page_results'):partial=True
+            for task in tasks:
+                task=mapping(task);task=dict(task,project_name=project.get('name',''),project_id=project['id']);items.append(task)
+        items.sort(key=lambda i:str(i.get('updated_at','')),reverse=True)
+        rows=[]
+        for item in items:
+            state=(item.get('state_detail') if isinstance(item.get('state_detail'),dict) else {}).get('name','')
+            rows.append({'id':str(item.get('id','')),'title':str(item.get('name','Untitled task')),'value':str(state),'detail':str(item.get('project_name',''))+' · '+str(item.get('priority','')),'description':str(item.get('description_stripped',''))[:12000],'dueDate':str(item.get('target_date') or ''),'project':str(item.get('project_name',''))})
+        def record(data):
+            state=mapping(data.get('planeState',{}));ids={r['id'] for r in rows if r['id']};seen=set(state.get('seen',[]));unread=set(state.get('unread',[])) & ids
+            new=ids-seen if state.get('initialized') and not partial and not state.get('partial') else set();unread.update(new)
+            pinned=set(state.get('pinned',[]));data['planeState']=dict(state,initialized=True,partial=partial,seen=sorted(seen|ids if partial else ids),unread=sorted(unread))
+            return pinned,sorted(unread),sorted(new)
+        pinned,unread,new=self.mutate(record)
+        for row in rows:row['pinned']=row['id'] in pinned
+        return {'title':'Plane Tasks','rows':rows,'states':sorted({r['value'] for r in rows if r['value']}),'newTasks':unread,'notifyTasks':new,'note':'Assigned to your account, newest first. '+('Results are partial (20 projects / first 100 tasks per project).' if partial else 'Read-only; descriptions are plain text and never load remote content.')}
+    def stocks(self):
+        key=self.require_key('stocks');symbols=mapping(self.load().get('stocks',{})).get('symbols',['IBM']);rows=[]
+        if not isinstance(symbols,list) or not 1<=len(symbols)<=5 or any(not isinstance(s,str) or not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Invalid ticker configuration.')
+        for symbol in symbols:
+            payload=self.get('https://www.alphavantage.co/query?'+urlencode({'function':'GLOBAL_QUOTE','symbol':symbol,'apikey':key}))
+            data=mapping(payload).get('Global Quote')
+            if not isinstance(data,dict) or not data.get('05. price'):raise ValueError('Quote unavailable or provider rate limit reached. Try again later.')
+            rows.append({'title':symbol,'value':str(data['05. price']),'detail':str(data.get('10. change percent',''))+' · '+str(data.get('07. latest trading day',''))})
+        return {'title':'Watchlist','rows':rows,'note':'Provider quotes may be delayed. Prices use each instrument’s native currency; no trading actions are available.'}
+    def sales(self):
+        headers={'Authorization':'Bearer '+self.require_key('sales')};start=int(datetime.now(timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0).timestamp());total={};cursor='';more=False
+        for page in range(10):
+            query={'created[gte]':start,'limit':100}
+            if cursor:query['starting_after']=cursor
+            result=mapping(self.get('https://api.stripe.com/v1/balance_transactions?'+urlencode(query),headers))
+            if not isinstance(result.get('data'),list):raise ValueError('Stripe returned an invalid summary.')
+            for item in result['data']:
+                if not isinstance(item,dict):raise ValueError('Invalid transaction.')
+                if item.get('type') not in ('charge','payment','refund','payment_refund'):continue
+                currency=str(item.get('currency','')).upper();amount=item.get('amount')
+                if isinstance(amount,int):total[currency]=total.get(currency,0)+amount
+            more=bool(result.get('has_more'))
+            if not more:break
+            if not result['data']:raise ValueError('Stripe pagination was incomplete.')
+            cursor=str(result['data'][-1]['id'])
+        zero={'BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'}
+        rows=[{'title':currency,'value':str(amount) if currency in zero else '%.2f'%(amount/100)} for currency,amount in sorted(total.items())]
+        return {'title':'Sales today · Stripe','rows':rows,'note':'UTC day; charges minus refunds, grouped by currency. '+('Partial result: more than 1,000 transactions.' if more else 'Read-only; payouts and fees are not counted as sales.')}
+    def ai_stats(self,event=None):
+        import runpy
+        scanner=runpy.run_path(str(Path(__file__).with_name('ai_usage.py')))['scan']
+        return scanner(scope=(event or {}).get('scope','all'))
+    def licenses(self, event):
+        data=self.load();items=data.get('keys',[]);action=event.get('action')
+        if not isinstance(items,list) or any(not isinstance(i,dict) or not re.fullmatch('[a-f0-9]{32}',str(i.get('id',''))) or not isinstance(i.get('name'),str) for i in items):raise ValueError('Invalid license index.')
+        if action=='saveLicense':
+            name=str(event.get('name','')).strip();identifier=str(event.get('id') or __import__('uuid').uuid4().hex)
+            if not name or len(name)>120 or not re.fullmatch('[a-f0-9]{32}',identifier):raise ValueError('Enter a license name.')
+            value=str(event.get('credential','')).strip()
+            existing=next((i for i in items if i.get('id')==identifier),None)
+            if not value and not existing:raise ValueError('Enter the product key.')
+            metadata={}
+            for key,limit in [('vendor',200),('email',320),('notes',3000),('url',2000)]:
+                text=str(event.get(key,(existing or {}).get(key,''))).strip()
+                if len(text)>limit:raise ValueError('License details are too long.')
+                metadata[key]=text
+            if metadata['url']:
+                parsed=urlparse(metadata['url'])
+                if parsed.scheme not in ('https','http') or not parsed.hostname or parsed.username or parsed.password:raise ValueError('Use a valid product/download URL.')
+            currency=str(event.get('currency',(existing or {}).get('currency','USD'))).upper().strip()
+            if not re.fullmatch('[A-Z]{3}',currency):raise ValueError('Use a three-letter currency code.')
+            metadata['currency']=currency
+            for key in ['paid','retail']:
+                text=str(event.get(key,(existing or {}).get(key,''))).strip()
+                if text:
+                    try:number=Decimal(text)
+                    except InvalidOperation:raise ValueError('Enter a valid price.') from None
+                    if not number.is_finite() or number<0 or number>Decimal('1000000000000'):raise ValueError('Enter a valid price.')
+                    text=format(number.quantize(Decimal('.01')),'f')
+                metadata[key]=text
+            if value:self.secret('license-'+identifier,value)
+            items=[i for i in items if i.get('id')!=identifier]+[dict(id=identifier,name=name,**metadata)];data['keys']=items;self.save(data)
+        elif action in ('revealLicense','copyLicense','deleteLicense'):
+            identifier=event.get('id');item=next((i for i in items if i.get('id')==identifier),None)
+            if not item:raise ValueError('Choose a saved license.')
+            if action=='revealLicense':return {'secret':self.secret('license-'+identifier),'id':identifier}
+            if action=='copyLicense':
+                binary=shutil.which('wl-copy')
+                if not binary:raise ValueError('Wayland clipboard is unavailable.')
+                result=subprocess.run([binary,'--paste-once'],input=self.secret('license-'+identifier),text=True,capture_output=True,timeout=5)
+                if result.returncode:raise ValueError('Unable to copy this license.')
+                return {'message':'Copied for one paste.'}
+            self.secret('license-'+identifier,remove=True);data['keys']=[i for i in items if i.get('id')!=identifier];self.save(data);items=data['keys']
+        totals={}
+        for item in items:
+            currency=item.get('currency','USD');group=totals.setdefault(currency,{'paid':Decimal(0),'retail':Decimal(0)})
+            for key in ['paid','retail']:
+                if item.get(key):
+                    try:group[key]+=Decimal(item[key])
+                    except InvalidOperation:pass
+        summary=' · '.join(currency+' paid '+format(value['paid'],'.2f')+' / retail '+format(value['retail'],'.2f') for currency,value in sorted(totals.items()) if value['paid'] or value['retail'])
+        return {'title':'License Keys','rows':[dict(i,title=i['name'],value='••••••••',detail=i.get('vendor','')) for i in items],'summary':summary,'note':'Keys stay in the login keyring. Names, purchase details and links stay in your local preferences only.'}
+    def handle(self,event):
+        event=mapping(event)
+        tool=event.get('tool');action=event.get('action','query')
+        if tool not in TOOLS:raise ValueError('Unknown shelf tool.')
+        if tool=='plane' and action in ('pinTask','readTasks'):return self.plane_local(event)
+        if tool=='aiStats' and action not in ('query',):raise ValueError('Local statistics have no credentials.')
+        if action=='configuration':return self.configuration(tool)
+        if tool=='keys':
+            if action not in ('query','saveLicense','revealLicense','copyLicense','deleteLicense'):raise ValueError('Unknown license action.')
+            return self.licenses(event)
+        if action=='configure':return self.configure(tool,event)
+        if action!='query':raise ValueError('Unknown shelf action.')
+        result=self.openrouter(event) if tool=='openrouter' else self.ai_stats(event) if tool=='aiStats' else getattr(self,tool)()
+        config=mapping(self.load().get(tool,{}));interval=config.get('refreshSeconds',0)
+        result['refreshSeconds']=interval if interval in (0,60,300,900) else 0
+        return result
+
+def main():
+    try:
+        raw=sys.stdin.readline(131073)
+        if len(raw)>131072:raise ValueError('Request is too large.')
+        print(json.dumps(DashboardTools().handle(json.loads(raw))))
+    except (ValueError,OSError,KeyError,TypeError,AttributeError,subprocess.SubprocessError):
+        # Public, non-sensitive wording only; credentials never appear in logs.
+        print(json.dumps({'error':'Unable to complete this request. Check the configuration, provider availability and unlocked login keyring.'}))
+
+if __name__=='__main__':main()

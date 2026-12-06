@@ -1,0 +1,434 @@
+[
+  {
+    "feature": "lock-screen",
+    "url": "https://getdroppy.app/features/lock-screen",
+    "status": "outside-confirmed-scope",
+    "notes": "Separate shell/compositor interface; preserve current behavior."
+  },
+  {
+    "feature": "notch-shelf",
+    "url": "https://getdroppy.app/features/notch-shelf",
+    "status": "existing-review",
+    "implementation": "IslandDashboard.qml"
+  },
+  {
+    "feature": "widgets",
+    "url": "https://getdroppy.app/features/widgets",
+    "status": "existing-review",
+    "implementation": "ShelfHome.qml"
+  },
+  {
+    "feature": "customize",
+    "url": "https://getdroppy.app/features/customize",
+    "status": "existing-review",
+    "implementation": "HomeEditor.qml"
+  },
+  {
+    "feature": "glass",
+    "url": "https://getdroppy.app/features/glass",
+    "status": "existing-review",
+    "implementation": "ShelfRoundedSurface.qml"
+  },
+  {
+    "feature": "playing-next",
+    "url": "https://getdroppy.app/features/playing-next",
+    "status": "existing-review",
+    "implementation": "QueueShelf.qml"
+  },
+  {
+    "feature": "command-center",
+    "url": "https://getdroppy.app/features/command-center",
+    "status": "existing-review",
+    "implementation": "WidgetLibrary.qml"
+  },
+  {
+    "feature": "file-tray",
+    "url": "https://getdroppy.app/features/file-tray",
+    "status": "existing-review",
+    "implementation": "FileTray.qml"
+  },
+  {
+    "feature": "transform",
+    "url": "https://getdroppy.app/features/transform",
+    "status": "existing-review",
+    "implementation": "TransformWindow.qml"
+  },
+  {
+    "feature": "huds",
+    "url": "https://getdroppy.app/features/huds",
+    "status": "existing-review",
+    "implementation": "ActivitySurface.qml"
+  },
+  {
+    "feature": "clipboard",
+    "url": "https://getdroppy.app/features/clipboard",
+    "status": "existing-review",
+    "implementation": "ClipboardShelf.qml"
+  },
+  {
+    "feature": "now-playing",
+    "url": "https://getdroppy.app/features/now-playing",
+    "status": "existing-review",
+    "implementation": "ShelfMedia.qml"
+  },
+  {
+    "feature": "live-activities",
+    "url": "https://getdroppy.app/features/live-activities",
+    "status": "existing-review",
+    "implementation": "ActivitiesShelf.qml"
+  },
+  {
+    "feature": "dynamic-island",
+    "url": "https://getdroppy.app/features/dynamic-island",
+    "status": "existing-review",
+    "implementation": "IslandWindow.qml"
+  },
+  {
+    "feature": "floating-player",
+    "url": "https://getdroppy.app/features/floating-player",
+    "status": "existing-review",
+    "implementation": "FloatingMusic.qml"
+  },
+  {
+    "feature": "agents",
+    "url": "https://getdroppy.app/features/agents",
+    "status": "existing-review",
+    "implementation": "JobHistory.qml"
+  },
+  {
+    "feature": "cleaner",
+    "url": "https://getdroppy.app/features/cleaner",
+    "status": "existing-review",
+    "implementation": "StorageShelf.qml"
+  },
+  {
+    "feature": "lyrics",
+    "url": "https://getdroppy.app/features/lyrics",
+    "status": "existing-review",
+    "implementation": "LyricsShelf.qml"
+  },
+  {
+    "feature": "audio-control",
+    "url": "https://getdroppy.app/features/audio-control",
+    "status": "existing-review",
+    "implementation": "AudioShelf.qml"
+  },
+  {
+    "feature": "droppy-cloud",
+    "url": "https://getdroppy.app/features/droppy-cloud",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Proprietary Droppy upload service/account is not a public Linux API. LocalSend/KDE Connect and configured cloud drives remain available; no upload performed."
+  },
+  {
+    "feature": "notifications",
+    "url": "https://getdroppy.app/features/notifications",
+    "status": "existing-review",
+    "implementation": "NotificationShelf.qml"
+  },
+  {
+    "feature": "calendar",
+    "url": "https://getdroppy.app/features/calendar",
+    "status": "existing-review",
+    "implementation": "ShelfCalendar.qml"
+  },
+  {
+    "feature": "meetings",
+    "url": "https://getdroppy.app/features/meetings",
+    "status": "existing-review",
+    "implementation": "voice/VoiceCalls (Discord + PipeWire)"
+  },
+  {
+    "feature": "dropclip",
+    "url": "https://getdroppy.app/features/dropclip",
+    "status": "existing-review",
+    "implementation": "SelectionActions.qml"
+  },
+  {
+    "feature": "notes",
+    "url": "https://getdroppy.app/features/notes",
+    "status": "existing-review",
+    "implementation": "ShelfNotes.qml"
+  },
+  {
+    "feature": "ring",
+    "url": "https://getdroppy.app/features/ring",
+    "status": "existing-review",
+    "implementation": "ActionRing.qml"
+  },
+  {
+    "feature": "high-alert",
+    "url": "https://getdroppy.app/features/high-alert",
+    "status": "existing-review",
+    "implementation": "StayAwakeShelf.qml"
+  },
+  {
+    "feature": "ocr",
+    "url": "https://getdroppy.app/features/ocr",
+    "status": "existing-review",
+    "implementation": "capture/CaptureWindow.qml"
+  },
+  {
+    "feature": "keywipe",
+    "url": "https://getdroppy.app/features/keywipe",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Requires system-wide input interception; a partial panel would not safely block compositor shortcuts, so no fake cleaning lock is exposed."
+  },
+  {
+    "feature": "keys",
+    "url": "https://getdroppy.app/features/keys",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Expanded-state visual and interaction review after metadata and copy actions."
+  },
+  {
+    "feature": "magnify",
+    "url": "https://getdroppy.app/features/magnify",
+    "status": "existing-review",
+    "implementation": "capture/CaptureWindow.qml"
+  },
+  {
+    "feature": "calculator",
+    "url": "https://getdroppy.app/features/calculator",
+    "status": "existing-review",
+    "implementation": "calculator/"
+  },
+  {
+    "feature": "openrouter-usage",
+    "url": "https://getdroppy.app/features/openrouter-usage",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Expanded-state visual review of account/key chooser, balance bar and refresh settings."
+  },
+  {
+    "feature": "ai-stats",
+    "url": "https://getdroppy.app/features/ai-stats",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Git history counters and richer receipt/rewards presentation; time ranges and local event/word counters implemented."
+  },
+  {
+    "feature": "thunderstorm",
+    "url": "https://getdroppy.app/features/thunderstorm",
+    "status": "existing-review",
+    "implementation": "spotlight/"
+  },
+  {
+    "feature": "plane-tasks",
+    "url": "https://getdroppy.app/features/plane-tasks",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Expanded-state interaction review for pins, details, unread indicators and new-assignment activity."
+  },
+  {
+    "feature": "fringe",
+    "url": "https://getdroppy.app/features/fringe",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Requires a macOS-specific trackpad driver; no corresponding driver is installed or altered."
+  },
+  {
+    "feature": "pixpaw",
+    "url": "https://getdroppy.app/features/pixpaw",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Separate macOS desktop-pet app, outside island/tool surface adaptation."
+  },
+  {
+    "feature": "element-capture",
+    "url": "https://getdroppy.app/features/element-capture",
+    "status": "existing-review",
+    "implementation": "capture/"
+  },
+  {
+    "feature": "batteries",
+    "url": "https://getdroppy.app/features/batteries",
+    "status": "existing-review",
+    "implementation": "BatteriesShelf.qml"
+  },
+  {
+    "feature": "breather",
+    "url": "https://getdroppy.app/features/breather",
+    "status": "existing-review",
+    "implementation": "BreatherShelf.qml"
+  },
+  {
+    "feature": "stocks",
+    "url": "https://getdroppy.app/features/stocks",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Crypto, intraday charts and alerts."
+  },
+  {
+    "feature": "quick-translate",
+    "url": "https://getdroppy.app/features/quick-translate",
+    "status": "existing-review",
+    "implementation": "TranslateShelf.qml"
+  },
+  {
+    "feature": "sales",
+    "url": "https://getdroppy.app/features/sales",
+    "status": "foundation-implemented-parity-in-progress",
+    "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
+    "remaining": "Additional providers, charts, currency preferences and sales activity."
+  },
+  {
+    "feature": "pomodoro",
+    "url": "https://getdroppy.app/features/pomodoro",
+    "status": "existing-review",
+    "implementation": "ShelfFocus.qml"
+  },
+  {
+    "feature": "dockdoor",
+    "url": "https://getdroppy.app/features/dockdoor",
+    "status": "outside-confirmed-scope",
+    "notes": "Separate shell/compositor interface; preserve current behavior."
+  },
+  {
+    "feature": "devly",
+    "url": "https://getdroppy.app/features/devly",
+    "status": "existing-review",
+    "implementation": "DeveloperTools.qml"
+  },
+  {
+    "feature": "things3",
+    "url": "https://getdroppy.app/features/things3",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Things 3 is macOS-only; local calendar/tasks remain available."
+  },
+  {
+    "feature": "weather",
+    "url": "https://getdroppy.app/features/weather",
+    "status": "existing-review",
+    "implementation": "ShelfForecast.qml"
+  },
+  {
+    "feature": "xcode-builds",
+    "url": "https://getdroppy.app/features/xcode-builds",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Xcode is macOS-only; local build/agent activity runner is the Linux equivalent."
+  },
+  {
+    "feature": "cleanmymac",
+    "url": "https://getdroppy.app/features/cleanmymac",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "CleanMyMac is macOS-only; user app inventory/removal is available in Storage."
+  },
+  {
+    "feature": "mcp",
+    "url": "https://getdroppy.app/features/mcp",
+    "status": "existing-review",
+    "implementation": "mcp_server.py"
+  },
+  {
+    "feature": "teleprompter",
+    "url": "https://getdroppy.app/features/teleprompter",
+    "status": "existing-review",
+    "implementation": "Teleprompter.qml"
+  },
+  {
+    "feature": "mac-duo",
+    "url": "https://getdroppy.app/features/mac-duo",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "macOS audio-device aggregation API is unavailable; PipeWire per-app output/input controls remain available."
+  },
+  {
+    "feature": "system-stats",
+    "url": "https://getdroppy.app/features/system-stats",
+    "status": "existing-review",
+    "implementation": "ShelfStats.qml"
+  },
+  {
+    "feature": "emoji-picker",
+    "url": "https://getdroppy.app/features/emoji-picker",
+    "status": "existing-review",
+    "implementation": "emoji/"
+  },
+  {
+    "feature": "kaset",
+    "url": "https://getdroppy.app/features/kaset",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Kaset is macOS-only; YouTube Music can use Linux MPRIS/browser integrations."
+  },
+  {
+    "feature": "obsidian",
+    "url": "https://getdroppy.app/features/obsidian",
+    "status": "existing-review",
+    "implementation": "VaultShelf.qml"
+  },
+  {
+    "feature": "localsend",
+    "url": "https://getdroppy.app/features/localsend",
+    "status": "existing-review",
+    "implementation": "NearbyShare.qml"
+  },
+  {
+    "feature": "mechey",
+    "url": "https://getdroppy.app/features/mechey",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Mac keyboard utility; existing system keyboard configuration remains unchanged."
+  },
+  {
+    "feature": "thaw",
+    "url": "https://getdroppy.app/features/thaw",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Vendor-specific menu-bar manager; Quickintosh tray visibility settings provide the Linux equivalent."
+  },
+  {
+    "feature": "liquidmouse",
+    "url": "https://getdroppy.app/features/liquidmouse",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Requires a macOS-specific input driver; Linux pointer configuration remains unchanged."
+  },
+  {
+    "feature": "camera",
+    "url": "https://getdroppy.app/features/camera",
+    "status": "existing-review",
+    "implementation": "ShelfCamera.qml"
+  },
+  {
+    "feature": "apple-music",
+    "url": "https://getdroppy.app/features/apple-music",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "No native Apple Music desktop API on Linux; MPRIS-capable players and browser media remain supported."
+  },
+  {
+    "feature": "termi-notch",
+    "url": "https://getdroppy.app/features/termi-notch",
+    "status": "existing-review",
+    "implementation": "TerminalShelf.qml"
+  },
+  {
+    "feature": "window-snap",
+    "url": "https://getdroppy.app/features/window-snap",
+    "status": "outside-confirmed-scope",
+    "notes": "Separate shell/compositor interface; preserve current behavior."
+  },
+  {
+    "feature": "voice-transcribe",
+    "url": "https://getdroppy.app/features/voice-transcribe",
+    "status": "existing-review",
+    "implementation": "TranscribeShelf.qml"
+  },
+  {
+    "feature": "spotify",
+    "url": "https://getdroppy.app/features/spotify",
+    "status": "existing-review",
+    "implementation": "spotify_bridge.py"
+  },
+  {
+    "feature": "finder-services",
+    "url": "https://getdroppy.app/features/finder-services",
+    "status": "existing-review",
+    "implementation": "install_finder_services.py"
+  },
+  {
+    "feature": "alfred-workflow",
+    "url": "https://getdroppy.app/features/alfred-workflow",
+    "status": "platform-equivalent-or-unavailable",
+    "notes": "Alfred is macOS-only; local shelf IPC and MCP accept files and commands."
+  },
+  {
+    "feature": "ai-background-removal",
+    "url": "https://getdroppy.app/features/ai-background-removal",
+    "status": "existing-review",
+    "implementation": "TransformWindow.qml"
+  }
+]

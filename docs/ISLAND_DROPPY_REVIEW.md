@@ -1,0 +1,78 @@
+# Island / Droppy adaptation
+
+Scope: the island and tools launched by it. Existing Discord voice integration,
+privacy controls and shell functions remain. Lockscreen and global Control Center
+are outside this review. The feature inventory is in
+[island-droppy-feature-matrix.json](island-droppy-feature-matrix.json).
+
+References: [feature catalog](https://getdroppy.app/features),
+[glass](https://getdroppy.app/features/glass),
+[file tray](https://getdroppy.app/features/file-tray),
+[widgets](https://getdroppy.app/features/widgets). Dynamic material deliberately
+fades from black at the top to transparent at the bottom. Black and Liquid Glass
+remain separate material choices.
+
+## Implemented foundations
+
+- Native dashboard mask and startup registration agree on alpha coverage with a
+  narrow feather, rather than deriving another broad contour from the gradient.
+- Rounded-surface texture dimensions and source viewport follow the current
+  geometry and device pixel ratio. Fragment RGB stays premultiplied by alpha.
+- Rebuild the shader in the pinned bundle. Use GLSL profiles compatible with Qt's
+  default vertex shader; a GLSL 440 fragment paired with that default vertex can
+  link unsuccessfully and make the whole panel invisible on Mesa.
+- Toolbar glyphs use cleaned PNG assets, including the supplied laptop bitmap.
+  Existing bitmap alpha is cleaned and resized; no glyph geometry is drawn by
+  code. The laptop's screen opacity is normalized to prevent backdrop bleed.
+- File tray keeps ZIP/folder actions when a selection exists, while the empty
+  toolbar follows the reference's selection/basket/trash arrangement.
+- Toolbar and navigation sizes follow the reference at logical display scale.
+  Reference file-tray body is approximately 1050×380; local body is 720×260.
+  Their width ratio is 1.458 and height ratio 1.462. Content inset 22 corresponds
+  to approximately 32 reference pixels. This is a measured layout adaptation,
+  not a claim that every screenshot is pixel-identical.
+
+## Linux adapters
+
+`dashboard_tools.py` is a bounded JSON worker. API credentials and product keys
+live in Secret Service, not the preferences file, command line or provider error
+logs. API adapters perform reads only. Provider configuration is explicit; no
+accounts are created and no private credentials are embedded in the build.
+
+- Keys: save/edit/reveal/delete in the login keyring; explicit one-paste clipboard
+  copy, local purchase metadata and grouped paid/retail summaries. Blank-key edits
+  keep the existing secret. Reveal clears on hide/lock and after 15 seconds.
+- OpenRouter: current `/key` endpoint, regular-key limits, management-key account
+  credits, per-key chooser, usage bar and optional refresh while visible. API
+  contract verified against https://openrouter.ai/openapi.json.
+- AI Stats: local Codex/Claude token counters, cumulative-event deduplication,
+  all-time/today/week/month receipts, local word counts and event activity time,
+  bounded scanning, no transcript transmission.
+- Plane: configured workspace, optional single project or up to 20 projects,
+  assigned tasks newest first, status/search/pinned views, plain-text details and
+  first-assignment baseline tracking. New assignments publish local shelf activity;
+  a normal initial load does not generate notification noise.
+- Watchlist: configured Alpha Vantage quotes with provider rate-limit handling.
+- Sales: read-only Stripe charges minus refunds for the UTC day, currency groups
+  and bounded pagination. No currencies are silently combined.
+
+These are working foundations, not yet full parity with every Droppy extension.
+Remaining parity work includes expanded-state visual reviews, git statistics and
+richer AI receipt presentation, expanded interaction reviews, chart/crypto/alert
+watchlists and additional sales providers/charts. Proprietary macOS integrations
+and Droppy-hosted services have explicit equivalents or limitations in the matrix.
+
+## Validation
+
+- Offline adapter contracts cover secret separation, license round trips, key
+  preservation, URL validation, account-assigned tasks, quotes, usage, refunds,
+  pagination, malformed payloads and local usage deduplication.
+- Bitmap tests check registered assets, transparent optical gutters, centering and
+  laptop screen coverage.
+- `tests/review_island_surfaces.py` captures real QML in an explicitly private,
+  matching Hyprland compositor and fails on QML errors, binding loops or shader
+  pipeline/link failures. It records geometry and adapter states with synthetic
+  data and a separate HOME/runtime. Never run it against the user's compositor.
+- A successful bundle build alone does not prove visual or provider-account
+  behavior. Provider calls require the user's configured account and have not
+  been exercised against their credentials.

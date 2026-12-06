@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 // One analytic alpha contour for the background, border and all child content.
 // The coverage mask stays at device resolution; no full-panel supersampling.
 Item {
@@ -20,7 +21,12 @@ Item {
  Item{id:container;anchors.fill:root
   Item{id:content;anchors.fill:parent;anchors.margins:root.contentInsideBorder ? root.border.width:0}
  }
- ShaderEffectSource{id:texture;sourceItem:container;hideSource:true;smooth:true;live:true}
+ // An explicit source viewport keeps a resized panel from sampling the
+ // previous frame's height or child overhang during the island morph.
+ ShaderEffectSource{id:texture;sourceItem:container;hideSource:true;smooth:true;live:true
+  sourceRect:Qt.rect(0,0,root.width,root.height)
+  textureSize:Qt.size(Math.max(1,Math.ceil(root.width*Math.max(1,root.Window.window?.screen?.devicePixelRatio || 1))),Math.max(1,Math.ceil(root.height*Math.max(1,root.Window.window?.screen?.devicePixelRatio || 1))))
+ }
  ShaderEffect {
   anchors.fill:root
   property var contentTexture:texture
