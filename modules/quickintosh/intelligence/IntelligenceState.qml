@@ -6,7 +6,10 @@ import qs.ui.topbar.statusarea.ai
 Singleton {
  id:root
  property var session:({status:'unauthenticated'})
- property var features:({voiceVolume:150,shareVoice:false,responseDisplay:'both',agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
+ property var features:({voiceVolume:150,shareVoice:false,microphoneDevice:'',responseDisplay:'both',agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
+ property var microphoneDevices:[]
+ Process{id:microphoneList;command:['pactl','--format=json','list','sources'];stdout:StdioCollector{onStreamFinished:{try{root.microphoneDevices=JSON.parse(text).filter(item=>!item.name.endsWith('.monitor') && !item.name.startsWith('quickintosh_voice_')).map(item=>({name:item.name,label:item.description || item.name}))}catch(e){root.microphoneDevices=[]}}}}
+ function refreshMicrophones(){if(!microphoneList.running)microphoneList.running=true}
  property var catalog:({state:'idle',models:[]})
  readonly property var currentModel:(catalog.models || []).find(model=>model.id===features.agentModel) || null
  readonly property var currentEfforts:currentModel?.efforts || []
@@ -28,7 +31,7 @@ Singleton {
  property var current:null
  function run(action,data,value){tasks.push({action:action,data:data,value:value});if(!worker.running && !current)next()}
  function next(){if(!tasks.length){busy=false;return}current=tasks.shift();error='';busy=true;const command=[@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py',current.action];if(current.data!==undefined)command.push('--stdin');if(current.value!==undefined)command.push('--value',String(current.value));worker.command=command;worker.running=true}
- function refresh(){run('web-status')}
+ function refresh(){refreshMicrophones();run('web-status')}
  function signIn(){loginPending=true;loginDeadline=Date.now()+300000;run('web-login')}
  function signOut(){loginPending=false;catalog={state:'needs-login',models:[]};IntelligencePopupState.dismiss();run('web-logout')}
  function selectVoice(value){if(voices.includes(value))run('preferences',{voice:value})}

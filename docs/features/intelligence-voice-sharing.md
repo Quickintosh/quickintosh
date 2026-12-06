@@ -1,37 +1,32 @@
 # Voice in calls
 
 Settings → Inteligence → Voice and typing → **Share voice in calls** is off by default.
-When enabled and Inteligence is opened, an internal interceptor combines its playback
-with the actual input selected by each application (including processed microphones),
-then routes existing and newly created microphone
-capture streams through that mix. **The default input device is never changed.**
-Each input has its own mix; a call using a processed input is not switched to the
-physical microphone. Calls keep their microphone selection; the assistant itself remains on the physical
-input to avoid feedback. Other application playback is excluded. Local assistant
-playback remains audible. This routes audio streams rather than replacing the
-physical microphone or writing any global device preference.
+**Microphone** selects the assistant's recording input; **System default** follows
+the user's default microphone. Changing it never changes a call's input or the
+system default. Device lists exclude sink monitors and temporary sharing devices.
 
-Turning the option off or exiting the popup process restores intercepted streams
-that are still using the mix, and unloads only modules created by the helper. A
-manual stream/device change made in the meantime is preserved. The setting persists;
-virtual nodes are runtime-only. PulseAudio and PipeWire's PulseAudio compatibility
-service provide the routing. No privileged audio configuration is written.
+On PipeWire, sharing adds passive audio links from the assistant's output monitor
+to existing application capture ports. The original microphone links remain in
+place, including DSP inputs such as EasyEffects. No microphone capture stream is
+moved to another device. This avoids fighting an application's/session manager's
+restored input target. Assistant recording ports and filter nodes are excluded.
+Only links tagged with this helper's owner ID are removed during cleanup.
+Assistant playback is isolated in a 48 kHz sink and looped to the local output;
+other playback is excluded. Helper modules use a 60 ms loopback target.
 
-Routing runs in a separate event-driven process, with no helper process when disabled.
-An unavailable microphone or unsupported server causes cleanup.
+On native PulseAudio, a per-input mix remains available as a compatibility fallback.
+It preserves the actual input selected by each application and restores intercepted
+streams on disable, provided they were not manually moved elsewhere.
 
-`tools/reviews/intelligence/voice-share-fixture.py` starts a private PulseAudio server
-and checks existing/new calls, assistant microphone isolation, foreign playback
-exclusion, real PCM delivery, repeated enable/disable, preservation of the default
-input, manual changes and cleanup. It never connects to the user's live audio server.
+Sharing creates no permanent audio configuration, never changes default devices,
+and has no helper process when disabled. The helper watches audio events rather
+than repeatedly rebuilding the graph. Settings persist; links/modules do not.
 
-Validation measures PCM received by both raw-input and processed-input calls on
-private PulseAudio and PipeWire servers. It also verifies the assistant microphone
-does not receive its own output, foreign playback is excluded, new calls work,
-manual input changes survive and every created module is removed on disable.
-See [recorded measurements](../benchmarks/intelligence-call-voice-routing.json).
+The private audio fixture exercises both backends and measures PCM received by
+raw-input and processed-input application captures. PipeWire checks that original
+microphone links remain connected, and `--stress` runs continuous audio for 20 s
+while 40 captures connect/disconnect. The native stream-gain fixture checks selected
+microphones apply only to the assistant, without repeated routing loops.
 
-Stability: the mix uses 48 kHz nodes and a 60 ms loopback target. A capture
-removed between enumeration and routing is ignored without destroying the graph.
-Run the private PipeWire fixture with `--pipewire --stress` to check 20 seconds
-of continuous received audio during 40 capture reconnects, counting 100 ms gaps.
+These tests cover local routing, not remote Discord recipient audio processing.
+See [measurements](../benchmarks/intelligence-call-voice-routing.json).

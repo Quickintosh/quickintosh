@@ -11,6 +11,8 @@ from control import ensure,RUNTIME
 from stream_gain import StreamGain
 class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
+    @Slot(str)
+    def setMicrophone(self,name):self.window.streamGain.set_microphone(name)
     @Slot(bool)
     def setVoiceShare(self,enabled):
         window=self.window;process=window.voiceShare;window.voiceShareWanted=bool(enabled)

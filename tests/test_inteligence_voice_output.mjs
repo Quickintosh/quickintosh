@@ -15,3 +15,5 @@ test('volume validation migrates old amplification levels and handles invalid in
 });
 
 test('call voice sharing defaults off and requires a boolean opt-in',()=>{assert.equal(validateFeatures({}).shareVoice,false);assert.equal(validateFeatures({shareVoice:true}).shareVoice,true);assert.equal(validateFeatures({shareVoice:'true'}).shareVoice,false)});
+
+test('microphone selection accepts device names without control characters',()=>{assert.equal(validateFeatures({}).microphoneDevice,'');assert.equal(validateFeatures({microphoneDevice:'easyeffects_source'}).microphoneDevice,'easyeffects_source');assert.equal(validateFeatures({microphoneDevice:'bad\nname'}).microphoneDevice,'')});

@@ -3,7 +3,7 @@ PipeWire hardware discovery is disabled; no connection to the user's audio serve
 """
 import json,os,subprocess,tempfile,time,sys,math,struct,threading
 from pathlib import Path
-repo=Path(__file__).resolve().parents[3];backend='pipewire' if '--pipewire' in sys.argv else 'pulseaudio'
+repo=Path(__file__).resolve().parents[3];backend='pipewire' if '--pipewire' in sys.argv else 'pulseaudio';direct=backend=='pipewire'
 with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
  root=Path(folder);runtime=root/'runtime';runtime.mkdir(mode=0o700);config=root/'config';config.mkdir()
  env=dict(os.environ,HOME=folder,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=str(config),XDG_CONFIG_DIRS='/nonexistent',PIPEWIRE_RUNTIME_DIR=str(runtime),DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',XDG_STATE_HOME=str(root/'state'),PIPEWIRE_REMOTE='pipewire-0',PULSE_SERVER='unix:'+str(runtime/'pulse/native'))
@@ -56,9 +56,20 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
   router=os.environ.get('QUICKINTOSH_VOICE_ROUTER',str(repo/'modules/quickintosh/intelligence/voice_share.py'))
   share=start([sys.executable,router,str(os.getpid())],stdout=subprocess.DEVNULL)
   tag='quickintosh_voice_'+str(os.getpid())
-  until(lambda:source_of('org.fixture.RawCall').startswith(tag+'_mic') and source_of('org.fixture.ProcessedCall').startswith(tag+'_mic'))
+  if direct:
+   until(lambda:any(r['name']==tag+'_output' for r in rows('sinks')));time.sleep(1)
+   assert source_of('org.fixture.RawCall')=='microphone' and source_of('org.fixture.ProcessedCall')=='processed_microphone'
+  else:until(lambda:source_of('org.fixture.RawCall').startswith(tag+'_mic') and source_of('org.fixture.ProcessedCall').startswith(tag+'_mic'))
   assert source_of('org.fixture.RawCall')!=source_of('org.fixture.ProcessedCall')
   assert ctl('get-default-source')=='microphone';assert source_of('org.quickintosh.Intelligence')=='microphone'
+  if direct:
+   graph=json.loads(subprocess.check_output(['pw-dump'],env=env,text=True))
+   nodes={row['id']:row.get('info',{}).get('props',{}).get('node.name') for row in graph if row.get('type')=='PipeWire:Interface:Node'}
+   call_nodes={int(row.get('properties',{}).get('object.id',-1)) for row in rows('source-outputs') if row.get('properties',{}).get('application.id') in ['org.fixture.RawCall','org.fixture.ProcessedCall']}
+   for node in call_nodes:
+    incoming=[row.get('info',{}).get('output-node-id') for row in graph if row.get('type')=='PipeWire:Interface:Link' and row.get('info',{}).get('input-node-id')==node]
+    assert any(nodes.get(origin) in ['microphone','processed_microphone'] for origin in incoming),'Original microphone links were removed'
+    assert any(nodes.get(origin)==tag+'_output' for origin in incoming),'Voice link missing'
   # Measure samples received by the calls themselves, not a separate mix monitor.
   def feed(p,hz):
    pcm=b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/16000))) for i in range(16000))
@@ -74,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
    if label!='assistant_microphone':assert values['660']>30,(label,values)
    assert values[str(other)]<max(20,values[str(mic)]*.1),(label,values)
    assert values['880']<max(20,values[str(mic)]*.1),(label,values)
-  new_call,_=capture('org.fixture.NewCall','processed_microphone');until(lambda:source_of('org.fixture.NewCall').startswith(tag+'_mic'))
+  new_call,_=capture('org.fixture.NewCall','processed_microphone');until(lambda:source_of('org.fixture.NewCall')=='processed_microphone' if direct else source_of('org.fixture.NewCall').startswith(tag+'_mic'))
   assert ctl('get-default-source')=='microphone'
   # Sustain continuous audio while calls repeatedly connect/disconnect.
   if '--stress' in sys.argv:
@@ -100,7 +111,7 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
   # Preserve a manual per-call input change made while the interceptor is active.
   call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.RawCall')
   ctl('move-source-output',call['index'],'processed_microphone')
-  until(lambda:source_of('org.fixture.RawCall')=='processed_microphone')
+  if not direct:until(lambda:source_of('org.fixture.RawCall')=='processed_microphone')
   share.terminate();assert share.wait(timeout=8)==0;share=None
   until(lambda:len(rows('modules'))==original_modules)
   until(lambda:source_of('org.fixture.RawCall')=='processed_microphone' and source_of('org.fixture.ProcessedCall')=='processed_microphone')

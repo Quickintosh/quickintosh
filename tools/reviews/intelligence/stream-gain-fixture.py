@@ -30,6 +30,22 @@ with tempfile.TemporaryDirectory(prefix='qi-private-gain-') as folder:
   else:raise AssertionError(rows)
   foreign=next(row for row in rows if row.get('properties',{}).get('application.id')=='org.foreign.Player')
   assert all(value['value']==65536 for value in foreign['volume'].values()),foreign
+  subprocess.check_output(['pactl','load-module','module-remap-source','master=fixture.monitor','source_name=chosen_mic'],env=env)
+  for identity in [module.APP_ID,'org.foreign.Caller']:
+   streams.append(subprocess.Popen(['parec','--raw','--device=fixture.monitor'],env=dict(env,PULSE_PROP='application.id='+identity),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+  gain.set_microphone('chosen_mic');deadline=time.monotonic()+5
+  while time.monotonic()<deadline:
+   app.processEvents();time.sleep(.02)
+   sources=json.loads(subprocess.check_output(['pactl','--format=json','list','sources'],env=env,text=True))
+   chosen=next(row['index'] for row in sources if row['name']=='chosen_mic')
+   recording=json.loads(subprocess.check_output(['pactl','--format=json','list','source-outputs'],env=env,text=True))
+   owned=next((row for row in recording if row.get('properties',{}).get('application.id')==module.APP_ID),None)
+   if owned and owned['source']==chosen:break
+  else:raise AssertionError('Selected microphone not applied')
+  foreign=next(row for row in recording if row.get('properties',{}).get('application.id')=='org.foreign.Caller')
+  assert foreign['source']!=chosen,'Foreign microphone capture was changed'
+  for _ in range(30):app.processEvents();time.sleep(.01)
+  assert not gain.writers,'Microphone selection caused a repeated routing loop'
   gain.close()
   for _ in range(20):app.processEvents();time.sleep(.01)
   assert not gain.active and not gain.timer.isActive()

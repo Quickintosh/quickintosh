@@ -530,7 +530,7 @@ let
   activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
   intelligence = pkgs.writeShellApplication {
     name = "quickintosh-intelligence";
-    runtimeInputs = [ pkgs.nodejs_24 pkgs.codex pkgs.xdg-utils pkgs.pulseaudio ];
+    runtimeInputs = [ pkgs.nodejs_24 pkgs.codex pkgs.xdg-utils pkgs.pulseaudio pkgs.pipewire ];
     text = ''
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node

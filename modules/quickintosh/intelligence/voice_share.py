@@ -1,5 +1,5 @@
 """Opt-in per-capture microphone interceptor; never changes default devices."""
-import json,os,selectors,signal,subprocess,sys,time
+import json,os,selectors,signal,subprocess,sys,time,shutil
 from stream_gain import owned_stream
 ROUTER_ID='org.quickintosh.Intelligence.AudioRouter'
 
@@ -7,7 +7,8 @@ def pactl(*args):
  return subprocess.check_output(['pactl',*map(str,args)],text=True,stderr=subprocess.DEVNULL,timeout=3).strip()
 
 def run(pid):
- modules=[];moved={};playback={};events=None;mixes={}
+ modules=[];moved={};playback={};events=None;mixes={};direct_links=set()
+ direct=shutil.which('pw-link') and shutil.which('pw-dump') and 'PipeWire' in pactl('info')
  def load(name,*args):
   module=pactl('load-module',name,*args);modules.append(module);return module
  def rows(kind):return json.loads(pactl('--format=json','list',kind))
@@ -33,11 +34,28 @@ def run(pid):
    # A vanished stream must not tear down every active call's audio graph.
    try:pactl('move-'+kind,stream,destination);return True
    except subprocess.CalledProcessError:return False
+  def link_calls(captures):
+   graph=json.loads(subprocess.check_output(['pw-dump'],text=True,timeout=3))
+   ports=[row for row in graph if row.get('type')=='PipeWire:Interface:Port']
+   output_nodes={row['id'] for row in graph if row.get('type')=='PipeWire:Interface:Node' and (row.get('info',{}).get('props') or {}).get('node.name')==sink}
+   outputs=[row for row in ports if int(row.get('info',{}).get('props',{}).get('node.id',-1)) in output_nodes and row.get('info',{}).get('direction')=='output']
+   nodes={int(row.get('properties',{}).get('object.id',-1)) for row in captures}
+   inputs=[row for row in ports if int(row.get('info',{}).get('props',{}).get('node.id',-1)) in nodes and row.get('info',{}).get('direction')=='input']
+   existing={(row.get('info',{}).get('output-port-id'),row.get('info',{}).get('input-port-id')) for row in graph if row.get('type')=='PipeWire:Interface:Link'}
+   for target in inputs:
+    channel=target.get('info',{}).get('props',{}).get('audio.channel')
+    matching=[row for row in outputs if row.get('info',{}).get('props',{}).get('audio.channel')==channel] or outputs
+    for source in matching:
+     pair=(source['id'],target['id'])
+     if pair in existing:continue
+     result=subprocess.run(['pw-link','-P','-p',json.dumps({'quickintosh.voice.owner':str(pid)}),str(pair[0]),str(pair[1])],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+     if result.returncode==0:direct_links.add(pair)
   def reconcile():
    for row in rows('sink-inputs'):
     if owned_stream(row,pid) and row['sink']!=sink_id:
      if move('sink-input',row['index'],sink):playback.setdefault(row['index'],row['sink'])
    sources={row['index']:row for row in rows('sources')}
+   captures=[]
    for row in rows('source-outputs'):
     props=row.get('properties') or {};source=sources.get(row['source'])
     if not source:continue
@@ -48,8 +66,10 @@ def run(pid):
     if not str(props.get('application.process.id','')).isdigit():continue
     if props.get('node.virtual') in [True,'true'] or source['name'].startswith(tag) or source['name'].endswith('.monitor'):continue
     if row.get('client') is None:continue
+    if direct:captures.append(row);continue
     mix=mix_for(source)
     if move('source-output',row['index'],mix['name']):moved[row['index']]={'original':row['source'],'interceptor':mix['index']}
+   if direct:link_calls(captures)
   events=subprocess.Popen(['pactl','subscribe'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
   os.set_blocking(events.stdout.fileno(),False);selector=selectors.DefaultSelector();selector.register(events.stdout,selectors.EVENT_READ)
   reconcile();pending=0;buffer=b''
@@ -65,6 +85,13 @@ def run(pid):
   def safe(*args):
    try:return pactl(*args)
    except (OSError,subprocess.SubprocessError):return None
+  if direct:
+   try:
+    graph=json.loads(subprocess.check_output(['pw-dump'],text=True,timeout=3))
+    for link in graph:
+     if link.get('type')=='PipeWire:Interface:Link' and str(link.get('info',{}).get('props',{}).get('quickintosh.voice.owner'))==str(pid):
+      subprocess.run(['pw-link','-d',str(link['id'])],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+   except (OSError,subprocess.SubprocessError,ValueError):pass
   for kind,records,listing,target in [('source-output',moved,'source-outputs','source'),('sink-input',playback,'sink-inputs','sink')]:
    if not records:continue
    try:current={row['index']:row[target] for row in json.loads(safe('--format=json','list',listing) or '[]')}

@@ -63,5 +63,38 @@
     "router_survived": true,
     "loopback_target_ms": 60,
     "node_rate_hz": 48000
+  },
+  "pipewire_direct_links": {
+    "reason": "Observed real Discord capture repeatedly returning to easyeffects_source after move-source-output interception. Direct links preserve the original device routing.",
+    "pcm_measurements": {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1296.0,
+          "440": 0.02,
+          "660": 1256.7,
+          "880": 0.01
+        },
+        "processed_call": {
+          "220": 0.02,
+          "440": 1225.79,
+          "660": 1207.94,
+          "880": 0.01
+        },
+        "assistant_microphone": {
+          "220": 1184.93,
+          "440": 0.01,
+          "660": 0.04,
+          "880": 0.01
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    },
+    "stress_seconds": 20,
+    "reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "original_microphone_links_verified": true
   }
 }

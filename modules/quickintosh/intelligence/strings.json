@@ -116,7 +116,9 @@
     "Recognize music": "Reconhecer música",
     "Voice volume": "Volume da voz",
     "Share voice in calls": "Compartilhar voz nas chamadas",
-    "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mistura a voz do Inteligence nas chamadas usando seu microfone, sem alterar a entrada padrão."
+    "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mistura a voz do Inteligence nas chamadas usando seu microfone, sem alterar a entrada padrão.",
+    "Microphone": "Microfone",
+    "System default": "Padrão do sistema"
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -235,6 +237,8 @@
     "Recognize music": "Reconocer música",
     "Voice volume": "Volumen de voz",
     "Share voice in calls": "Compartir voz en llamadas",
-    "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mezcla la voz de Inteligence en las llamadas usando tu micrófono, sin cambiar la entrada predeterminada."
+    "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mezcla la voz de Inteligence en las llamadas usando tu micrófono, sin cambiar la entrada predeterminada.",
+    "Microphone": "Micrófono",
+    "System default": "Predeterminado del sistema"
   }
 }
