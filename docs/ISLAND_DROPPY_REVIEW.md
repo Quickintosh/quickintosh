@@ -157,6 +157,11 @@ scrollbar, resolves each PNG icon through the event policy, and opens the
 corresponding stocks, sales, AI receipt or break tool. An overflowing 24-row
 fixture checks rail clearance, thumb expansion and the actual open action.
 
+The island's Activity Icon settings now has a hover-expanding scrollbar and
+16 px content reserve. A real wheel/pointer review reaches Restore defaults,
+expands event overrides, and reaches the end of the 1634 px form in a 476 px
+viewport with 6 px clearance beside the expanded thumb.
+
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual and interaction reviews,
 sales-provider account validation, which requires configured read-only credentials. Surviving AI code attribution is unavailable from co-author trailers;

@@ -54,7 +54,8 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:planeWidget;DashboardToolShelf{tool:"plane"}}
  Component{id:stocksWidget;DashboardToolShelf{tool:"stocks"}}
  Component{id:salesWidget;DashboardToolShelf{tool:"sales"}}
- Component{id:iconSettingsWidget;Flickable{clip:true;contentHeight:form.implicitHeight;IconSettings{id:form;width:parent.width}}}
+ Component{id:iconSettingsWidget;Flickable{objectName:'icon-settings-scroll';clip:true;contentHeight:form.implicitHeight;boundsBehavior:Flickable.StopAtBounds;ScrollBar.vertical:ShelfScrollBar{}
+ IconSettings{id:form;width:Math.max(0,parent.width-16)}}}
  Component{id:navigationWidget;NavigationSettings{}}
  Component{id:batteriesWidget;BatteriesShelf{}}
  Component{id:translateWidget;TranslateShelf{}}

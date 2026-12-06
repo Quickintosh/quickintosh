@@ -71,6 +71,9 @@ ShellRoot{
  function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
  function sharedScrollHover(on:bool):void{const bar=visibleNamed(dashboard.contentItem,'shelf-scrollbar');pointer.mouseMove(bar,on ? bar.width/2:-30,on ? bar.height/2:-30)}
  function sharedScrollState():string{const bar=visibleNamed(dashboard.contentItem,'shelf-scrollbar'),thumb=named(bar,'shelf-scroll-thumb'),view=bar.parent;const right=Math.floor((view.width-.01)/view.cellWidth)*view.cellWidth;return JSON.stringify({width:thumb.width,barWidth:bar.width,viewWidth:view.width,contentRight:right,gap:thumb.mapToItem(view,0,0).x-right})}
+ function iconSettingsScrollState():string{const view=visibleNamed(dashboard.contentItem,'icon-settings-scroll'),form=named(view,'activity-icon-settings'),bar=named(view,'shelf-scrollbar'),thumb=named(bar,'shelf-scroll-thumb'),reset=named(form,'icon-policy-reset');const r=reset.mapToItem(view,0,0);return JSON.stringify({y:view.contentY,height:view.height,contentHeight:view.contentHeight,gap:thumb.mapToItem(view,0,0).x-form.width,thumb:thumb.width,resetBottom:r.y+reset.height,expanded:form.overridesExpanded})}
+ function iconSettingsWheel():void{const view=visibleNamed(dashboard.contentItem,'icon-settings-scroll');pointer.mouseWheel(view,view.width/2,view.height/2,0,-3600)}
+ function iconSettingsCustomize():void{const button=named(dashboard.contentItem,'icon-policy-customize');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  function aiFillConfiguration():void{named(dashboard.contentItem,'ai-input-rate').text='2';named(dashboard.contentItem,'ai-output-rate').text='4';named(dashboard.contentItem,'ai-monthly-price').text='20'}
  function saveToolConfiguration():void{const scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view');scroll.contentItem.contentY=Math.max(0,scroll.contentItem.contentHeight-scroll.contentItem.height);Qt.callLater(()=>{const button=named(dashboard.contentItem,'tool-config-save');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)})}
  function openrouterLayout():string{const card=visibleNamed(dashboard.contentItem,'shelf-openrouter-card');const columns=['today','week','month'].map(key=>named(card,'openrouter-period-'+key));const scope=named(card,'openrouter-scope');return JSON.stringify({width:card.width,columns:columns.map(item=>({x:item.mapToItem(card,0,0).x,width:item.width})),scopeRight:scope.mapToItem(card,scope.width,0).x})}
@@ -233,6 +236,15 @@ ShellRoot{
                         box=json.loads(ipc('state'));assert box['w']>100 and box['h']>50 and box['navBottom']<=box['windowHeight']+1,box
                         filename='detail-'+key+'.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
                         records.append(dict(tool=key,file=filename,geometry=box))
+                        if key=='iconSettings' and args.phase=='after':
+                            metric=json.loads(ipc('iconSettingsScrollState'));assert metric['contentHeight']>metric['height'],metric
+                            ipc('sharedScrollHover','true');time.sleep(.25);metric=json.loads(ipc('iconSettingsScrollState'));assert metric['thumb']>7 and metric['gap']>=4,metric
+                            ipc('iconSettingsWheel');time.sleep(.5);metric=json.loads(ipc('iconSettingsScrollState'));assert metric['y']>0 and metric['resetBottom']<=metric['height']+.5,metric
+                            subprocess.run(['grim',str(args.output/'detail-iconSettings-scrolled.png')],env=env,check=True,timeout=15)
+                            ipc('iconSettingsCustomize');time.sleep(.3);expanded=json.loads(ipc('iconSettingsScrollState'));assert expanded['expanded'] and expanded['contentHeight']>metric['contentHeight'],expanded
+                            ipc('iconSettingsWheel');time.sleep(.5);metric=json.loads(ipc('iconSettingsScrollState'));assert metric['y']>=metric['contentHeight']-metric['height']-1,metric
+                            subprocess.run(['grim',str(args.output/'detail-iconSettings-events-bottom.png')],env=env,check=True,timeout=15)
+                            (args.output/'icon-settings-scroll.json').write_text(json.dumps(metric,indent=2)+'\n')
                         if key=='breather' and args.phase=='after':
                             assert not json.loads(ipc('breakBounds')),json.loads(ipc('breakBounds'))
                             ipc('breakConfigure');time.sleep(.2);assert not json.loads(ipc('breakBounds')),json.loads(ipc('breakBounds'))
