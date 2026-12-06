@@ -53,7 +53,12 @@ ShellRoot{
  function page(index:int):void{dashboard.selectPage(index)}
  function toolState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t ? {tool:t.tool,width:t.width,height:t.height,error:t.error,result:t.result,configuring:t.configuring}: {})}
  function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
- function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',detail:t.tool==='keys' ? '':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'}}}
+ function configureTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('configuration')}
+ function editLicenseFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t && t.tool==='keys')t.editLicense(t.result.rows[0])}
+ function pinTaskFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('pinTask',{id:t.result.rows[0].id})}
+ function taskDetailsFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.selectedTask=t.result.rows[0]}
+ function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}}}
+
  function detail(key:string):void{dashboard.detailWidget=key;dashboard.selectPage(13)}
  function material(mode:string):void{IslandConfig.setStyle('shelfMaterial',mode)}
  function shape(mode:string):void{IslandConfig.setStyle('surfaceMode',mode)}
@@ -90,10 +95,26 @@ ShellRoot{
                         ipc('queryTool');time.sleep(.6)
                         state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
                         box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
+                        if key=='aiStats':assert not state.get('error') and isinstance(state.get('result',{}).get('receipt'),dict),state
                         filename=f'tool-{key}.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
                         records.append(dict(file=filename,geometry=json.loads(ipc('state')),state=state))
                         ipc('populateTool');time.sleep(.15)
                         subprocess.run(['grim',str(args.output/f'tool-{key}-populated.png')],env=env,check=True,timeout=15)
+                        if key=='keys':
+                            ipc('editLicenseFixture');time.sleep(.2)
+                            subprocess.run(['grim',str(args.output/'tool-keys-edit.png')],env=env,check=True,timeout=15)
+                        elif key=='plane':
+                            ipc('pinTaskFixture');time.sleep(.4)
+                            state=json.loads(ipc('toolState'));assert state['result']['rows'][0]['pinned'],state
+                            ipc('taskDetailsFixture');time.sleep(.15)
+                            subprocess.run(['grim',str(args.output/'tool-plane-details.png')],env=env,check=True,timeout=15)
+                            ipc('configureTool');time.sleep(.4)
+                            assert json.loads(ipc('toolState'))['configuring']
+                            subprocess.run(['grim',str(args.output/'tool-plane-configure.png')],env=env,check=True,timeout=15)
+                        elif key not in ('aiStats',):
+                            ipc('configureTool');time.sleep(.4)
+                            state=json.loads(ipc('toolState'));assert state.get('configuring'),state
+                            subprocess.run(['grim',str(args.output/f'tool-{key}-configure.png')],env=env,check=True,timeout=15)
                 (args.output/'geometry.json').write_text(json.dumps(records,indent=2)+'\n')
                 assert not any(e in logfile.read_text() for e in ['Failed to load configuration','Binding loop detected','Failed to link shader','Failed to build graphics pipeline','TypeError:','ReferenceError:','Unable to assign [undefined]']),logfile.read_text()[-5000:]
                 print('PASS captures:',len(records),'phase:',args.phase)

@@ -29,6 +29,24 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(self.tool.handle({'tool':'keys','action':'revealLicense','id':item['id']})['secret'],'private-product-key')
         self.assertEqual(self.tool.handle({'tool':'keys','action':'deleteLicense','id':item['id']})['rows'],[])
         self.assertEqual(self.secrets,{})
+    def test_license_metadata_edit_preserves_existing_product_key(self):
+        result=self.tool.handle({'tool':'keys','action':'saveLicense','name':'Editor','credential':'private-license','vendor':'Example','email':'buyer@example.test','url':'https://example.test/download','currency':'USD','paid':'25','retail':'50'})
+        item=result['rows'][0];identifier=item['id']
+        self.assertEqual(item['paid'],'25.00');self.assertEqual(item['retail'],'50.00')
+        self.assertIn('USD paid 25.00 / retail 50.00',result['summary'])
+        result=self.tool.handle({'tool':'keys','action':'saveLicense','id':identifier,'name':'Editor Pro','credential':'','notes':'Purchase receipt is stored locally.'})
+        self.assertEqual(result['rows'][0]['title'],'Editor Pro');self.assertEqual(result['rows'][0]['vendor'],'Example')
+        self.assertEqual(self.secrets['license-'+identifier],'private-license')
+        self.assertNotIn('private-license',self.tool.path.read_text())
+    def test_license_prices_and_links_are_validated_before_secret_write(self):
+        for extra in [{'paid':'NaN'},{'paid':'-1'},{'retail':'Infinity'},{'url':'javascript:alert(1)'},{'currency':'BAD-CURRENCY'}]:
+            with self.subTest(extra=extra),self.assertRaises(ValueError):self.tool.handle(dict(tool='keys',action='saveLicense',name='Editor',credential='never-saved',**extra))
+        self.assertEqual(self.secrets,{})
+    def test_refresh_interval_is_validated(self):
+        with self.assertRaises(ValueError):self.tool.configure('openrouter',{'refreshSeconds':-1,'credential':'never-saved'})
+        self.assertEqual(self.secrets,{})
+        self.tool.configure('openrouter',{'refreshSeconds':300,'credential':'saved'})
+        self.assertEqual(self.tool.configuration('openrouter')['configuration']['refreshSeconds'],300)
     def test_unknown_or_corrupt_license_cannot_read_keyring(self):
         self.tool.save({'keys':[{'id':'../../secret','name':'Bad'}]})
         with self.assertRaises(ValueError):self.tool.handle({'tool':'keys','action':'revealLicense','id':'../../secret'})
@@ -47,10 +65,40 @@ class ToolsTest(unittest.TestCase):
         self.provider([{'id':'me-1'},{'results':[{'name':'Task','state_detail':{'name':'Todo'}}]}])
         r=self.tool.handle({'tool':'plane'});self.assertEqual(r['rows'][0]['value'],'Todo')
         self.assertIn('assignees=me-1',self.calls[1][0]);self.assertEqual(self.calls[0][1],{'X-API-Key':'plane-secret'})
+    def test_plane_baseline_new_assignment_pins_and_acknowledgement(self):
+        self.tool.configure('plane',{'base':'https://api.plane.so','workspace':'team','project':'project-1','credential':'key'})
+        def query(tasks):
+            self.provider([{'id':'me'},{'results':tasks}]);return self.tool.handle({'tool':'plane'})
+        first=query([{'id':'old','name':'Existing','state_detail':{'name':'Todo'}}])
+        self.assertEqual(first['notifyTasks'],[])
+        self.assertEqual(self.tool.handle({'tool':'plane','action':'pinTask','id':'old'})['pinnedIds'],['old'])
+        second=query([{'id':'old','name':'Existing'},{'id':'new','name':'New assignment'}])
+        self.assertEqual(second['notifyTasks'],['new']);self.assertEqual(second['newTasks'],['new'])
+        self.assertTrue(next(r for r in second['rows'] if r['id']=='old')['pinned'])
+        third=query([{'id':'old','name':'Existing'},{'id':'new','name':'New assignment'}])
+        self.assertEqual(third['notifyTasks'],[]);self.assertEqual(third['newTasks'],['new'])
+        self.tool.handle({'tool':'plane','action':'readTasks'})
+        self.assertEqual(self.tool.load()['planeState']['unread'],[])
+    def test_plane_workspace_query_collects_projects(self):
+        self.tool.configure('plane',{'base':'https://api.plane.so','workspace':'team','project':'','credential':'key'})
+        self.provider([{'id':'me'},{'results':[{'id':'p1','name':'First'},{'id':'p2','name':'Second'}]},{'results':[{'id':'one','name':'Task one'}]},{'results':[{'id':'two','name':'Task two'}]}])
+        result=self.tool.handle({'tool':'plane'});self.assertEqual({r['project'] for r in result['rows']},{'First','Second'})
+        self.assertEqual(len(self.calls),4)
     def test_openrouter_usage_remaining(self):
         self.secrets['openrouter']='key';self.provider([{'data':{'usage':12,'limit':10,'usage_daily':2}}])
         rows=self.tool.handle({'tool':'openrouter'})['rows'];self.assertIn({'title':'Remaining limit','value':'USD 0.0000'},rows)
         self.assertEqual(self.calls[0][1]['Authorization'],'Bearer key')
+        self.assertEqual(self.calls[0][0],'https://openrouter.ai/api/v1/key')
+    def test_openrouter_management_key_account_and_selected_key(self):
+        self.secrets['openrouter']='management-key'
+        responses=[{'data':{'is_management_key':True}},{'data':{'total_credits':100,'total_usage':25}},{'data':[{'hash':'key-id','name':'Studio','usage':10,'usage_daily':2,'usage_weekly':5,'usage_monthly':10,'limit':20}]}]
+        self.provider(list(responses));result=self.tool.handle({'tool':'openrouter'})
+        self.assertEqual(result['scopes'],[{'id':'account','title':'All keys'},{'id':'key-id','title':'Studio'}])
+        self.assertEqual(result['rows'][0],{'title':'Available credits','value':'USD 75.0000'})
+        self.assertEqual(result['progress'],.25)
+        self.provider(list(responses));result=self.tool.handle({'tool':'openrouter','scope':'key-id'})
+        self.assertEqual(result['label'],'Studio');self.assertEqual(result['progress'],.5)
+        self.assertIn({'title':'Remaining limit','value':'USD 10.0000'},result['rows'])
     def test_stock_quote_and_rate_limit(self):
         self.secrets['stocks']='key';self.provider([{'Global Quote':{'05. price':'123.45','07. latest trading day':'2026-12-01'}}])
         self.assertEqual(self.tool.handle({'tool':'stocks'})['rows'][0]['value'],'123.45')
@@ -84,7 +132,7 @@ class ToolsTest(unittest.TestCase):
         event={'message':{'id':'same','usage':{'input_tokens':3,'output_tokens':2}}}
         (claude/'session.jsonl').write_text(json.dumps(event)+'\n'+json.dumps(event))
         with patch.object(mod.Path,'home',return_value=home):rows=self.tool.ai_stats()['rows']
-        self.assertEqual([row['value'] for row in rows],['2','23','12'])
+        self.assertEqual([row['value'] for row in rows[:3]],['2','23','12'])
     def test_nonobject_request_and_unknown_actions(self):
         for event in [[],{'tool':'unknown'},{'tool':'stocks','action':'buy'},{'tool':'aiStats','action':'configure','credential':'secret'}]:
             with self.subTest(event=event),self.assertRaises(ValueError):self.tool.handle(event)

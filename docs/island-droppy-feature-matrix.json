@@ -178,7 +178,7 @@
     "url": "https://getdroppy.app/features/keys",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Rich license metadata and management UI."
+    "remaining": "Expanded-state visual and interaction review after metadata and copy actions."
   },
   {
     "feature": "magnify",
@@ -197,14 +197,14 @@
     "url": "https://getdroppy.app/features/openrouter-usage",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Management-key account and per-key breakdown."
+    "remaining": "Expanded-state visual review of account/key chooser, balance bar and refresh settings."
   },
   {
     "feature": "ai-stats",
     "url": "https://getdroppy.app/features/ai-stats",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Receipts, date ranges and git statistics."
+    "remaining": "Git history counters and richer receipt/rewards presentation; time ranges and local event/word counters implemented."
   },
   {
     "feature": "thunderstorm",
@@ -217,7 +217,7 @@
     "url": "https://getdroppy.app/features/plane-tasks",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Pins, details and newly assigned notifications."
+    "remaining": "Expanded-state interaction review for pins, details, unread indicators and new-assignment activity."
   },
   {
     "feature": "fringe",

@@ -39,20 +39,26 @@ live in Secret Service, not the preferences file, command line or provider error
 logs. API adapters perform reads only. Provider configuration is explicit; no
 accounts are created and no private credentials are embedded in the build.
 
-- Keys: save/reveal/delete in the login keyring; explicit one-paste clipboard copy;
-  reveal clears on hide/lock and after 15 seconds.
-- OpenRouter: regular-key limit and daily/weekly/monthly usage.
+- Keys: save/edit/reveal/delete in the login keyring; explicit one-paste clipboard
+  copy, local purchase metadata and grouped paid/retail summaries. Blank-key edits
+  keep the existing secret. Reveal clears on hide/lock and after 15 seconds.
+- OpenRouter: current `/key` endpoint, regular-key limits, management-key account
+  credits, per-key chooser, usage bar and optional refresh while visible. API
+  contract verified against https://openrouter.ai/openapi.json.
 - AI Stats: local Codex/Claude token counters, cumulative-event deduplication,
+  all-time/today/week/month receipts, local word counts and event activity time,
   bounded scanning, no transcript transmission.
 - Plane: configured workspace, optional single project or up to 20 projects,
-  assigned tasks newest first, plain-text metadata and search.
+  assigned tasks newest first, status/search/pinned views, plain-text details and
+  first-assignment baseline tracking. New assignments publish local shelf activity;
+  a normal initial load does not generate notification noise.
 - Watchlist: configured Alpha Vantage quotes with provider rate-limit handling.
 - Sales: read-only Stripe charges minus refunds for the UTC day, currency groups
   and bounded pagination. No currencies are silently combined.
 
 These are working foundations, not yet full parity with every Droppy extension.
-Remaining parity work includes richer key metadata, OpenRouter management-key
-breakdowns, AI receipts, Plane pins/details/notifications, chart/crypto/alert
+Remaining parity work includes expanded-state visual reviews, git statistics and
+richer AI receipt presentation, expanded interaction reviews, chart/crypto/alert
 watchlists and additional sales providers/charts. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 

@@ -4,7 +4,8 @@ No trading, payments, task mutation, uploads or account creation are performed.
 """
 from pathlib import Path
 from datetime import datetime, timezone
-import json, os, re, shutil, subprocess, sys, time, tempfile
+from decimal import Decimal, InvalidOperation
+import json, os, re, shutil, subprocess, sys, time, tempfile, fcntl
 from urllib.parse import urlencode, urlparse, quote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -41,6 +42,21 @@ class DashboardTools:
             tmp.replace(self.path)
         finally:
             tmp.unlink(missing_ok=True)
+    def mutate(self,operation):
+        self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
+        fd=os.open(self.root/'.preferences.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,'r+') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX);data=self.load();result=operation(data);self.save(data);return result
+    def plane_local(self,event):
+        action=event.get('action');identifier=str(event.get('id',''))
+        if action=='pinTask' and not re.fullmatch('[A-Za-z0-9_-]{1,128}',identifier):raise ValueError('Choose a task.')
+        def update(data):
+            state=mapping(data.get('planeState',{}))
+            if action=='pinTask':
+                pinned=set(state.get('pinned',[]));pinned.discard(identifier) if identifier in pinned else pinned.add(identifier);state['pinned']=sorted(pinned);result={'pinnedIds':state['pinned']}
+            else:state['unread']=[];result={'readTaskIds':[]}
+            data['planeState']=state;return result
+        return self.mutate(update)
     def secret(self, tool, value=None, remove=False):
         binary=shutil.which('secret-tool')
         if not binary:raise ValueError('Secret Service is unavailable. Install libsecret and unlock your login keyring.')
@@ -86,9 +102,14 @@ class DashboardTools:
             symbols=[s.strip().upper() for s in str(event.get('symbols','IBM')).split(',') if s.strip()]
             if not 1<=len(symbols)<=5 or any(not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Enter one to five ticker symbols separated by commas.')
             fields['symbols']=symbols
+        interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
+        if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
+        fields['refreshSeconds']=interval
         credential=str(event.get('credential','')).strip()
         if credential:self.secret(tool,credential)
-        data[tool]=dict(previous,**fields);self.save(data)
+        data[tool]=dict(previous,**fields)
+        if tool=='plane' and any(previous.get(k)!=fields.get(k) for k in ['base','workspace','project']):data.pop('planeState',None)
+        self.save(data)
         return {'message':'Configuration saved.'}
     def configuration(self, tool):
         config=mapping(self.load().get(tool,{}))
@@ -97,16 +118,39 @@ class DashboardTools:
         key=self.secret(tool)
         if not key:raise ValueError('Configure this connection before refreshing.')
         return key
-    def openrouter(self):
-        headers={'Authorization':'Bearer '+self.require_key('openrouter')}
-        payload=mapping(self.get('https://openrouter.ai/api/v1/auth/key',headers)).get('data',{})
-        if not isinstance(payload,dict):raise ValueError('Invalid usage response.')
-        usage=payload.get('usage',0);limit=payload.get('limit')
-        rows=[{'title':'Key','value':str(payload.get('label','OpenRouter'))}]
+    def openrouter(self,event=None):
+        event=event or {};headers={'Authorization':'Bearer '+self.require_key('openrouter')}
+        payload=mapping(mapping(self.get('https://openrouter.ai/api/v1/key',headers)).get('data',{}))
+        scopes=[];partial=False;account=False
+        if payload.get('is_management_key') or payload.get('is_provisioning_key'):
+            credits=mapping(mapping(self.get('https://openrouter.ai/api/v1/credits',headers)).get('data',{}))
+            keys=[]
+            for page in range(5):
+                response=mapping(self.get('https://openrouter.ai/api/v1/keys?'+urlencode({'include_disabled':'true','include_expired':'true','offset':len(keys)}),headers))
+                batch=response.get('data')
+                if not isinstance(batch,list) or any(not isinstance(k,dict) for k in batch):raise ValueError('Invalid key list.')
+                keys.extend(batch)
+                if len(batch)<100:break
+            else:partial=True
+            scopes=[{'id':'account','title':'All keys'}]+[{'id':str(k['hash']),'title':str(k.get('name') or k.get('label') or 'API key')} for k in keys if k.get('hash')]
+            selected=event.get('scope','account')
+            if selected!='account':
+                payload=next((k for k in keys if k.get('hash')==selected),None)
+                if payload is None:raise ValueError('Choose an available API key.')
+            else:
+                account=True;payload={'label':'Account credits','usage':credits.get('total_usage',0),'limit':credits.get('total_credits')}
+                for period in ['daily','weekly','monthly']:
+                    payload['usage_'+period]=sum(k.get('usage_'+period,0) for k in keys if isinstance(k.get('usage_'+period),(int,float)))
+        usage=payload.get('usage',0);limit=payload.get('limit');rows=[]
         for field,label in [('usage','Used'),('usage_daily','Today'),('usage_weekly','This week'),('usage_monthly','This month')]:
             if isinstance(payload.get(field),(int,float)):rows.append({'title':label,'value':'USD %.4f'%payload[field]})
-        if isinstance(limit,(int,float)) and isinstance(usage,(int,float)):rows.append({'title':'Remaining limit','value':'USD %.4f'%max(0,limit-usage)})
-        return {'title':'OpenRouter Usage','rows':rows,'note':'Read-only key usage. Your key is sent only to openrouter.ai.'}
+        progress=None
+        if isinstance(limit,(int,float)) and isinstance(usage,(int,float)):
+            remaining=payload.get('limit_remaining',max(0,limit-usage))
+            if not isinstance(remaining,(int,float)):remaining=max(0,limit-usage)
+            rows.insert(0,{'title':'Available credits' if account else 'Remaining limit','value':'USD %.4f'%remaining})
+            if limit>0:progress=max(0,min(1,usage/limit))
+        return {'title':'OpenRouter Usage','rows':rows,'scopes':scopes,'progress':progress,'label':str(payload.get('name') or payload.get('label','OpenRouter')),'note':'Read-only usage; this key is sent only to openrouter.ai. '+('Per-key period totals are partial (first 500 keys).' if partial else '')}
     def plane(self):
         config=mapping(self.load().get('plane',{}))
         if not config.get('workspace'):raise ValueError('Configure your Plane workspace.')
@@ -133,8 +177,15 @@ class DashboardTools:
         rows=[]
         for item in items:
             state=(item.get('state_detail') if isinstance(item.get('state_detail'),dict) else {}).get('name','')
-            rows.append({'id':str(item.get('id','')),'title':str(item.get('name','Untitled task')),'value':str(state),'detail':str(item.get('project_name',''))+' · '+str(item.get('priority','')),'description':str(item.get('description_stripped',''))[:12000]})
-        return {'title':'Plane Tasks','rows':rows,'note':'Assigned to your account, newest first. '+('Results are partial (20 projects / first 100 tasks per project).' if partial else 'Read-only; descriptions are plain text and never load remote content.')}
+            rows.append({'id':str(item.get('id','')),'title':str(item.get('name','Untitled task')),'value':str(state),'detail':str(item.get('project_name',''))+' · '+str(item.get('priority','')),'description':str(item.get('description_stripped',''))[:12000],'dueDate':str(item.get('target_date') or ''),'project':str(item.get('project_name',''))})
+        def record(data):
+            state=mapping(data.get('planeState',{}));ids={r['id'] for r in rows if r['id']};seen=set(state.get('seen',[]));unread=set(state.get('unread',[])) & ids
+            new=ids-seen if state.get('initialized') and not partial and not state.get('partial') else set();unread.update(new)
+            pinned=set(state.get('pinned',[]));data['planeState']=dict(state,initialized=True,partial=partial,seen=sorted(seen|ids if partial else ids),unread=sorted(unread))
+            return pinned,sorted(unread),sorted(new)
+        pinned,unread,new=self.mutate(record)
+        for row in rows:row['pinned']=row['id'] in pinned
+        return {'title':'Plane Tasks','rows':rows,'states':sorted({r['value'] for r in rows if r['value']}),'newTasks':unread,'notifyTasks':new,'note':'Assigned to your account, newest first. '+('Results are partial (20 projects / first 100 tasks per project).' if partial else 'Read-only; descriptions are plain text and never load remote content.')}
     def stocks(self):
         key=self.require_key('stocks');symbols=mapping(self.load().get('stocks',{})).get('symbols',['IBM']);rows=[]
         if not isinstance(symbols,list) or not 1<=len(symbols)<=5 or any(not isinstance(s,str) or not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Invalid ticker configuration.')
@@ -163,32 +214,10 @@ class DashboardTools:
         zero={'BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'}
         rows=[{'title':currency,'value':str(amount) if currency in zero else '%.2f'%(amount/100)} for currency,amount in sorted(total.items())]
         return {'title':'Sales today · Stripe','rows':rows,'note':'UTC day; charges minus refunds, grouped by currency. '+('Partial result: more than 1,000 transactions.' if more else 'Read-only; payouts and fees are not counted as sales.')}
-    def ai_stats(self):
-        rows=[];sessions=0;input_tokens=0;output_tokens=0;partial=False;deadline=time.monotonic()+3
-        roots=[(Path.home()/'.codex/sessions','codex'),(Path.home()/'.claude/projects','claude')]
-        for root,kind in roots:
-            for path in root.rglob('*.jsonl') if root.exists() else []:
-                if time.monotonic()>deadline:partial=True;break
-                if path.is_symlink() or path.stat().st_size>20_000_000:continue
-                sessions+=1;maximum_in=maximum_out=0;seen=set()
-                try:
-                    with path.open() as file:
-                        for line in file:
-                            if time.monotonic()>deadline:partial=True;break
-                            if len(line)>2_000_000:continue
-                            try:event=json.loads(line)
-                            except ValueError:continue
-                            if not isinstance(event,dict):continue
-                            if kind=='codex':
-                                payload=event.get('payload') or {};usage=(payload.get('info') or {}).get('total_token_usage') or {}
-                                if payload.get('type')=='token_count':maximum_in=max(maximum_in,int(usage.get('input_tokens',0)));maximum_out=max(maximum_out,int(usage.get('output_tokens',0)))
-                            else:
-                                message=event.get('message') or {};usage=message.get('usage') or {};identifier=message.get('id')
-                                if identifier and identifier not in seen:
-                                    seen.add(identifier);maximum_in+=int(usage.get('input_tokens',0));maximum_out+=int(usage.get('output_tokens',0))
-                except (OSError,ValueError,TypeError,AttributeError):continue
-                input_tokens+=maximum_in;output_tokens+=maximum_out
-        return {'title':'Local AI Stats','rows':[{'title':'Sessions scanned','value':str(sessions)},{'title':'Input tokens','value':str(input_tokens)},{'title':'Output tokens','value':str(output_tokens)}],'note':'Local Codex and Claude usage counters only; conversations are not saved or transmitted. '+('Scan time limit reached; totals are partial.' if partial else 'No estimated pricing or code-attribution claims.')}
+    def ai_stats(self,event=None):
+        import runpy
+        scanner=runpy.run_path(str(Path(__file__).with_name('ai_usage.py')))['scan']
+        return scanner(scope=(event or {}).get('scope','all'))
     def licenses(self, event):
         data=self.load();items=data.get('keys',[]);action=event.get('action')
         if not isinstance(items,list) or any(not isinstance(i,dict) or not re.fullmatch('[a-f0-9]{32}',str(i.get('id',''))) or not isinstance(i.get('name'),str) for i in items):raise ValueError('Invalid license index.')
@@ -196,9 +225,29 @@ class DashboardTools:
             name=str(event.get('name','')).strip();identifier=str(event.get('id') or __import__('uuid').uuid4().hex)
             if not name or len(name)>120 or not re.fullmatch('[a-f0-9]{32}',identifier):raise ValueError('Enter a license name.')
             value=str(event.get('credential','')).strip()
-            if not value:raise ValueError('Enter the product key.')
-            self.secret('license-'+identifier,value)
-            items=[i for i in items if i.get('id')!=identifier]+[{'id':identifier,'name':name}];data['keys']=items;self.save(data)
+            existing=next((i for i in items if i.get('id')==identifier),None)
+            if not value and not existing:raise ValueError('Enter the product key.')
+            metadata={}
+            for key,limit in [('vendor',200),('email',320),('notes',3000),('url',2000)]:
+                text=str(event.get(key,(existing or {}).get(key,''))).strip()
+                if len(text)>limit:raise ValueError('License details are too long.')
+                metadata[key]=text
+            if metadata['url']:
+                parsed=urlparse(metadata['url'])
+                if parsed.scheme not in ('https','http') or not parsed.hostname or parsed.username or parsed.password:raise ValueError('Use a valid product/download URL.')
+            currency=str(event.get('currency',(existing or {}).get('currency','USD'))).upper().strip()
+            if not re.fullmatch('[A-Z]{3}',currency):raise ValueError('Use a three-letter currency code.')
+            metadata['currency']=currency
+            for key in ['paid','retail']:
+                text=str(event.get(key,(existing or {}).get(key,''))).strip()
+                if text:
+                    try:number=Decimal(text)
+                    except InvalidOperation:raise ValueError('Enter a valid price.') from None
+                    if not number.is_finite() or number<0 or number>Decimal('1000000000000'):raise ValueError('Enter a valid price.')
+                    text=format(number.quantize(Decimal('.01')),'f')
+                metadata[key]=text
+            if value:self.secret('license-'+identifier,value)
+            items=[i for i in items if i.get('id')!=identifier]+[dict(id=identifier,name=name,**metadata)];data['keys']=items;self.save(data)
         elif action in ('revealLicense','copyLicense','deleteLicense'):
             identifier=event.get('id');item=next((i for i in items if i.get('id')==identifier),None)
             if not item:raise ValueError('Choose a saved license.')
@@ -210,17 +259,31 @@ class DashboardTools:
                 if result.returncode:raise ValueError('Unable to copy this license.')
                 return {'message':'Copied for one paste.'}
             self.secret('license-'+identifier,remove=True);data['keys']=[i for i in items if i.get('id')!=identifier];self.save(data);items=data['keys']
-        return {'title':'License Keys','rows':[{'id':i['id'],'title':i['name'],'value':'••••••••'} for i in items],'note':'Product keys are stored in your login keyring; this file keeps only names and identifiers.'}
+        totals={}
+        for item in items:
+            currency=item.get('currency','USD');group=totals.setdefault(currency,{'paid':Decimal(0),'retail':Decimal(0)})
+            for key in ['paid','retail']:
+                if item.get(key):
+                    try:group[key]+=Decimal(item[key])
+                    except InvalidOperation:pass
+        summary=' · '.join(currency+' paid '+format(value['paid'],'.2f')+' / retail '+format(value['retail'],'.2f') for currency,value in sorted(totals.items()) if value['paid'] or value['retail'])
+        return {'title':'License Keys','rows':[dict(i,title=i['name'],value='••••••••',detail=i.get('vendor','')) for i in items],'summary':summary,'note':'Keys stay in the login keyring. Names, purchase details and links stay in your local preferences only.'}
     def handle(self,event):
         event=mapping(event)
         tool=event.get('tool');action=event.get('action','query')
         if tool not in TOOLS:raise ValueError('Unknown shelf tool.')
+        if tool=='plane' and action in ('pinTask','readTasks'):return self.plane_local(event)
         if tool=='aiStats' and action not in ('query',):raise ValueError('Local statistics have no credentials.')
         if action=='configuration':return self.configuration(tool)
-        if tool=='keys':return self.licenses(event)
+        if tool=='keys':
+            if action not in ('query','saveLicense','revealLicense','copyLicense','deleteLicense'):raise ValueError('Unknown license action.')
+            return self.licenses(event)
         if action=='configure':return self.configure(tool,event)
         if action!='query':raise ValueError('Unknown shelf action.')
-        return getattr(self,'ai_stats' if tool=='aiStats' else tool)()
+        result=self.openrouter(event) if tool=='openrouter' else self.ai_stats(event) if tool=='aiStats' else getattr(self,tool)()
+        config=mapping(self.load().get(tool,{}));interval=config.get('refreshSeconds',0)
+        result['refreshSeconds']=interval if interval in (0,60,300,900) else 0
+        return result
 
 def main():
     try:
