@@ -4,6 +4,7 @@ const spec=JSON.parse(fs.readFileSync(root+'icon_policy.json'));
 const context={};vm.createContext(context);vm.runInContext(fs.readFileSync(root+'IconRules.js','utf8').replace('.pragma library',''),context);
 const run=(e,p={},mode='compact')=>context.resolve(spec,p,e,mode);
 assert.equal(run({kind:'download',status:'completed'}).icon,'check');
+assert.equal(run({kind:'breather'}).icon,'coffee');
 assert.equal(run({kind:'task',status:'failed',fraction:1}).icon,'x');
 assert.equal(run({kind:'timer',status:'paused'}).icon,'pause');
 assert.equal(run({kind:'task',icon:'terminal',status:'failed'},{iconPolicySmart:false}).icon,'terminal');
@@ -27,5 +28,5 @@ assert.equal(run({kind:'task'},{iconPolicyExpandedSize:NaN},'expanded').size,28)
 for(const kind of spec.kinds)for(const mode of ['compact','expanded','satellite'])for(const status of ['active','completed','failed','paused','disconnected']){
  const value=run({kind,status}, {},mode);assert.ok(spec.icons.includes(value.icon));assert.ok(Number.isFinite(value.size));
 }
-console.log('Icon policy priorities, overrides, fallback and 450 kind/state/presentation combinations passed');
+console.log('Icon policy priorities, overrides, fallback and '+(spec.kinds.length*3*5)+' kind/state/presentation combinations passed');
 assert.equal(run({kind:'download',status:'completed',icon:'download'},{iconPolicySmart:false,iconPolicyStatus:false},'satellite').icon,'check');

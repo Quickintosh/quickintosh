@@ -6,6 +6,34 @@ shutil.copytree(source,root/'island-shelf',ignore=shutil.ignore_patterns('test_*
 (root/'island-shelf').chmod(0o755)
 for p in (root/'island-shelf').rglob('*'):p.chmod(0o755 if p.is_dir() else 0o644)
 p=root/'island-shelf/ShelfState.qml';(root/'services/ShelfState.qml').write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
+keep=root/'services/KeepAwake.qml'
+if keep.is_symlink():keep.unlink()
+keep.write_text((source/'KeepAwake.qml.in').read_text().replace('@PYTHON@',sys.argv[2]))
+config=root/'services/ShellConfig.qml';text=config.read_text()
+if 'property double keepAwakeUntil:' not in text:
+ if text.count('property bool keepAwake: false')!=1:raise ValueError('Keep Awake session anchor changed')
+ text=text.replace('property bool keepAwake: false','property bool keepAwake: false\n                property double keepAwakeUntil: 0',1)
+ if config.is_symlink():config.unlink()
+ config.write_text(text)
+desktop=root/'ui/desktop/DesktopLayer.qml';text=desktop.read_text()
+if 'KeepAwake.claimOwner(' not in text:
+ if text.count('    id: root')!=1:raise ValueError('Desktop idle owner anchor changed')
+ text=text.replace('    id: root','    id: root\n    Component.onCompleted:KeepAwake.claimOwner(root)\n    Component.onDestruction:KeepAwake.releaseOwner(root)',1)
+ if desktop.is_symlink():desktop.unlink()
+ desktop.write_text(text)
+# Game mode normally unloads the desktop. Retain only its mapped idle owner
+# while Stay Awake is requested; keep desktop painting/input suppressed in games.
+text=desktop.read_text()
+text=text.replace('        GlassBackdrop {','        GlassBackdrop {\n            visible:!GameMode.enabled',1)
+text=text.replace('            id: stage','            id: stage\n            visible:!GameMode.enabled',1)
+text=text.replace('WlrLayershell.layer:','WlrLayershell.layer:GameMode.enabled ? WlrLayer.Bottom:',1)
+text=text.replace('WlrLayershell.keyboardFocus:','WlrLayershell.keyboardFocus:GameMode.enabled ? WlrKeyboardFocus.None:',1)
+desktop.write_text(text)
+main=root/'shell.qml';text=main.read_text();anchor='active: appRoot.interfaceShown && !GameMode.enabled; DesktopLayer {}'
+if text.count(anchor)!=1:raise ValueError('Main desktop lifecycle anchor changed')
+text=text.replace(anchor,'active: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {}',1)
+if main.is_symlink():main.unlink()
+main.write_text(text)
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\n')
 (root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['ShelfScrollBar','OpenRouterCard','AiOptions','AiReceipt','SalesOptions','SalesReport','StockCards','DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
 base=root/'rosa'

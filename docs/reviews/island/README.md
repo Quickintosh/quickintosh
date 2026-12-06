@@ -110,3 +110,36 @@ text. The real private Wayland pointer test maps the header's actual coordinates
 and checks movement from both its label and blank area. The initial placement
 still stops its retries when the user takes control. Media source selection also
 uses the shared PNG check indicator instead of a text tick.
+
+### Shared Stay Awake owner and activity rail
+
+Both Stay Awake views retain the same 500 × 216 px body. The old island timer
+was separate from the native Control Center state and offered only four presets.
+The new control shares the native owner, retains the presets and adds indefinite
+and custom 1–480 minute modes. Timed sessions restore their original deadline
+rather than becoming indefinite on restart. A view process can change the shared
+preference but cannot acquire another logind FD.
+
+| Before | After |
+| --- | --- |
+| ![Separate timed island control](awake-before.png) | ![Shared duration and indefinite control](awake-after.png) |
+
+The private compiled test exercises real buttons, invalid custom input,
+deadline persistence, restart and expiry, two-way control from a second process,
+exactly one FD acquisition, an actual Wayland idle monitor behind a full-screen
+surface and normal release. The logind service is an isolated mock returning a
+real Unix descriptor; physical system suspend is not invoked. Manual sleep and
+locking remain available because the inhibitor requests idle prevention only.
+The compiled test also toggles actual game mode using the production desktop
+loader condition, verifies that an overlapping owner cannot release another
+hold, and checks stop/re-enable while game mode remains active. Normal game mode
+still unloads the desktop when Stay Awake is off. When it is on, desktop painting
+and keyboard capture stay disabled while the mapped idle surface is retained.
+The public Stay Awake poster shows a collapsed music island, so it is not used
+to claim pixel parity for the expanded controls.
+
+The 24-row Live Activities fixture measures a 6 px content gap with the thumb
+expanded to 8 px. Idle width remains 4 px and the row width never changes. It
+checks the chart and coffee PNGs and clicks Open to reach the matching tool.
+The complete icon-policy test now counts its cases from the schema: 510
+kind/state/presentation combinations, including the registered Breather event.

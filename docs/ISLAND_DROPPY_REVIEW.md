@@ -124,6 +124,29 @@ shell restarts in a private, atomic local file. The feature stays opt-in.
 Done click, reminder activity and detail action on a private compositor. It
 simulates capture state; it does not claim physical camera/microphone coverage.
 
+Stay Awake now uses the existing native `KeepAwake` owner instead of an
+independent island timer. Presets, a custom 1–480 minute duration and indefinite
+mode share the native Control Center state. Timed sessions persist their original
+deadline and expire normally after a shell restart. The existing desktop Wayland
+inhibitor prevents display idle, while `awake_inhibit.py` holds a logind **idle**
+inhibitor descriptor without spawning a child sleeper. Explicit user sleep and
+locking remain available. A system-bus failure is reported without pretending
+that system inhibition succeeded. Only the main desktop instance acquires the
+FD; settings/tool views synchronize the same preferences without acquiring
+another hold. Ownership tokens tolerate overlapping layer lifetimes. Game mode
+retains the mapped idle surface only when Stay Awake is requested, with desktop
+painting and keyboard capture suppressed. The native controls keep their original
+`enabled`/`toggle` API.
+Tests use an isolated D-Bus logind fixture returning a real Unix FD and an actual
+Wayland idle monitor, including an occluding full-screen surface, stop/release,
+deadline restoration/expiry and cross-process view synchronization. No host
+logind inhibitor or user idle settings are changed by those fixtures.
+
+The Live Activities list now reserves 16 px beside the shared hover-expanding
+scrollbar, resolves each PNG icon through the event policy, and opens the
+corresponding stocks, sales, AI receipt or break tool. An overflowing 24-row
+fixture checks rail clearance, thumb expansion and the actual open action.
+
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual and interaction reviews,
 sales-provider account validation, which requires configured read-only credentials. Surviving AI code attribution is unavailable from co-author trailers;

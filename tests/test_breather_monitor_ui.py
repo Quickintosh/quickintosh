@@ -37,7 +37,7 @@ ShellRoot{
  ActivityData{id:activity;kind:'breather';context:ShelfState.primaryActivity || ({})}
  Connections{target:ShelfState;function onDetailRequested(key){root.requestedDetail=key}}
  IpcHandler{target:'breakQA'
-  function state():string{return JSON.stringify({ready:ShelfState.ready,report:ShelfState.breakState,activities:ShelfState.activities,detail:root.requestedDetail,icon:activity.value.icon,action:activity.value.action,prefs:ShelfState.utilityPreferences})}
+  function state():string{return JSON.stringify({ready:ShelfState.ready,report:ShelfState.breakState,activities:ShelfState.activities,detail:root.requestedDetail,icon:activity.value.icon,resolvedIcon:ActivityIconPolicy.resolve(activity.value,'compact').icon,action:activity.value.action,prefs:ShelfState.utilityPreferences})}
   function enable():void{ShelfState.send({action:'utilityPreferences',values:{breaksEnabled:true,eyesMinutes:5,stretchMinutes:5,waterMinutes:5}})}
   function advance(seconds:int):void{ShelfState.send({action:'breather',qaAdvance:seconds,capturing:ShelfState.breakCapture,locked:IslandBus.locked})}
   function capture(on:bool):void{MediaCaptureState.detected=on ? [{kind:'mic',app:'Private fixture'}]:[]}
@@ -64,7 +64,7 @@ ShellRoot{
    wait(lambda s:s.get('ready'));ipc('enable');wait(lambda s:s.get('prefs',{}).get('breaksEnabled') and not s.get('report',{}).get('blocked',True))
    for _ in range(21):ipc('advance','15')
    state=wait(lambda s:s.get('report',{}).get('pending')=='eyes' and any(a['id']=='break-reminder' for a in s.get('activities',[])))
-   assert state['icon']=='coffee' and state['action']=='open',state
+   assert state['icon']=='coffee' and state['resolvedIcon']=='coffee' and state['action']=='open',state
    ipc('done');time.sleep(.15);assert json.loads(ipc('state'))['report']['counts']['eyes']==0
    ipc('advance','20');wait(lambda s:s.get('report',{}).get('eyeSeconds')==0)
    ipc('done');wait(lambda s:s.get('report',{}).get('counts',{}).get('eyes')==1)

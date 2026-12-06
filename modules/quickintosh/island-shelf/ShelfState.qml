@@ -23,12 +23,10 @@ Singleton {
  Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
 
  readonly property string pythonExecutable:'@PYTHON@'
- property double awakeUntil:0
- property string awakeError:''
- property int nextAwakeMinutes:0
- function startAwake(){const minutes=nextAwakeMinutes;nextAwakeMinutes=0;awakeUntil=minutes>0 ? Date.now()+minutes*60000:0;if(minutes>0){awake.command=['systemd-inhibit','--what=idle','--mode=block','--who=Quickintosh','--why=User requested Stay Awake','sleep',String(minutes*60)];awake.running=true}}
- function keepAwake(minutes){awakeError='';nextAwakeMinutes=minutes;if(awake.running)awake.running=false;else startAwake()}
- Process{id:awake;onExited:code=>{if(root.nextAwakeMinutes>0){Qt.callLater(root.startAwake);return}root.awakeUntil=0;if(code!==0 && code!==15)root.awakeError=qsTr('Idle inhibition is unavailable on this system')}}
+ readonly property double awakeUntil:Native.KeepAwake.until
+ readonly property bool awakeActive:Native.KeepAwake.enabled
+ readonly property string awakeError:Native.KeepAwake.error
+ function keepAwake(minutes){Native.KeepAwake.start(minutes)}
  property string selectionText:''
  property string selectionError:''
  property point selectionPosition:Qt.point(0,0)

@@ -158,8 +158,11 @@
   {
     "feature": "high-alert",
     "url": "https://getdroppy.app/features/high-alert",
-    "status": "existing-review",
-    "implementation": "StayAwakeShelf.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "StayAwakeShelf.qml / native KeepAwake service / awake_inhibit.py",
+    "verification": "Compiled real control clicks, custom range validation, shared Control Center toggle API, same deadline across process restart and expiry; private GIO/logind FD round trip; actual Wayland idle monitor including fullscreen occlusion, release, cross-process view control and single FD owner.",
+    "notes": "15/30/60/120 minute presets, custom 1–480 minute sessions and indefinite mode; one persisted native owner; existing desktop idle inhibition plus a logind idle FD, without spawning a sleeper. Opening views does not acquire extra holds. Manual lock/sleep remains available; system-bus failure is explicitly degraded. Game-mode desktop unloading preserves the inhibitor while requested, suppresses desktop painting/input, and retains normal unloading when off.",
+    "remaining": "Public poster is compact-only; full expanded-state reference comparison remains conditional on a usable reference. Physical system suspend was not invoked in these isolated tests."
   },
   {
     "feature": "ocr",
