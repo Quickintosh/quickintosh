@@ -110,6 +110,20 @@ accounts are created and no private credentials are embedded in the build.
   truncated transaction lists. Fees/tax are retained when allocation is unknown.
   No real provider-account authentication was exercised in these offline tests.
 
+Break reminders now have an independent local scheduler, three numerical daily
+rings, adjustable intervals/goals, seven-day progress and a Monday summary.
+The streak requires half of each daily goal and allows one grace day per calendar
+week. Calls and raw microphone/camera capture defer reminders until two minutes
+after capture ends. Locked time, quiet mode and suspension gaps do not advance
+reminders. An idle episode can count one eye rest and stretch, never hydration;
+water requires an explicit acknowledgement. The eye reminder enforces a real
+20-second countdown before Done. A one-hour pause and daily counts survive
+shell restarts in a private, atomic local file. The feature stays opt-in.
+`tests/test_breather.py` covers synthetic-time behavior and
+`tests/test_breather_monitor_ui.py` exercises the compiled QML/worker, actual
+Done click, reminder activity and detail action on a private compositor. It
+simulates capture state; it does not claim physical camera/microphone coverage.
+
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual and interaction reviews,
 sales-provider account validation, which requires configured read-only credentials. Surviving AI code attribution is unavailable from co-author trailers;

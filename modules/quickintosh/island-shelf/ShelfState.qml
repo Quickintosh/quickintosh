@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
+import qs.services as Native
 import qs.rosa.services
 import qs.components.glass
 import "../island-shelf/ActivityPriority.js" as ActivityPriority
@@ -86,17 +88,26 @@ Singleton {
  property string transformOperation:'compress'
  property var vaultInfo:({})
  signal vaultNote(string name,string text,string modified)
- property var breakDue:({})
- Timer{interval:15000;repeat:true;running:root.utilityPreferences.breaksEnabled===true && !IslandBus.locked;onTriggered:{
-  const now=Date.now(),next=Object.assign({},root.breakDue)
-  if(VoiceCalls.active || NotifService.dndEnabled){root.breakDue=({});return}
-  const labels={eyes:qsTr('Look away from the screen for 20 seconds'),stretch:qsTr('Time for a gentle stretch'),water:qsTr('Time for a glass of water')}
-  for(const key of ['eyes','stretch','water']){
-   if(!next[key])next[key]=now+(root.utilityPreferences[key+'Minutes'] || ({eyes:20,stretch:60,water:90})[key])*60000
-   if(now>=next[key]){Quickshell.execDetached(['notify-send','--app-name=Quickintosh','--expire-time=10000',qsTr('Take a break'),labels[key]]);next[key]=now+(root.utilityPreferences[key+'Minutes'] || 60)*60000}
-  }
-  root.breakDue=next
- }}
+ property var breakState:({counts:{},goals:{},remaining:{},pending:''})
+ property string shownBreak:''
+ readonly property bool breakCapture:VoiceCalls.active || Native.MediaCaptureState.detected.some(entry=>['mic','camera'].includes(entry.kind))
+ function updateBreaks(operation,kind){if(!root.ready)return;root.send({action:'breather',operation:operation || 'tick',kind:kind || '',locked:IslandBus.locked,capturing:root.breakCapture,idle:breakIdle.isIdle,quiet:Dnd.active})}
+ IdleMonitor{id:breakIdle;enabled:root.utilityPreferences.breaksEnabled===true;timeout:20;respectInhibitors:false;onIsIdleChanged:root.updateBreaks()}
+ readonly property bool breakQuiet:Dnd.active
+ onBreakQuietChanged:root.updateBreaks()
+ onBreakCaptureChanged:root.updateBreaks()
+ Timer{interval:1000;repeat:true;running:root.ready && root.breakState.pending==='eyes';onTriggered:root.updateBreaks()}
+ Timer{interval:15000;repeat:true;running:root.ready && root.utilityPreferences.breaksEnabled===true && root.breakState.pending!=='eyes';onTriggered:root.updateBreaks()}
+ function consumeBreaks(value){
+  root.breakState=value
+  const next=value.pending || ''
+  if(!next){if(root.shownBreak)root.send({action:'activity',activity:{id:'break-reminder',remove:true}});root.shownBreak='';return}
+  if(root.shownBreak===next)return
+  root.shownBreak=next
+  const titles={eyes:qsTr('Rest your eyes'),stretch:qsTr('Time for a stretch'),water:qsTr('A glass of water')}
+  const descriptions={eyes:qsTr('Look twenty feet away for twenty seconds.'),stretch:qsTr('Stand up and move gently.'),water:qsTr('Keep water nearby and take a sip.')}
+  root.send({action:'activity',activity:{id:'break-reminder',kind:'breather',title:titles[next],subtitle:descriptions[next],value:qsTr('Take a break'),color:'#64d2ff',ttl:90}})
+ }
  readonly property var widgetPriority:['media','weather','calendar','focus','notes','files','clipboard','audio','notifications','performance','queue','camera','storage','awake','calculator','emoji','spotlight','applications','transcribe','terminal','vault','developer','breather','teleprompter','ring','selection','jobs','activities','settings',"keys","openrouter","aiStats","plane","stocks","sales"]
  function orderWidgets(items){const recent=utilityPreferences.widgetRecent || [];return items.slice().sort((a,b)=>{const x=recent.indexOf(a.key),y=recent.indexOf(b.key);if(x>=0 || y>=0)return x<0 ? 1:y<0 ? -1:x-y;return widgetPriority.indexOf(a.key)-widgetPriority.indexOf(b.key)})}
  function useWidget(key){const recent=[key].concat((utilityPreferences.widgetRecent || []).filter(k=>k!==key)).slice(0,40);utilityPreferences=Object.assign({},utilityPreferences,{widgetRecent:recent});send({action:'utilityPreferences',values:{widgetRecent:recent}})}
@@ -221,7 +232,7 @@ Singleton {
  property bool ready:false
  property var pending:[]
  property int openPage:0
- Connections{target:IslandBus;function onLockedChanged(){if(IslandBus.locked){root.clearSelection();root.playerOpen=false;root.ringRequested=false;root.ringOpen=false;root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
+ Connections{target:IslandBus;function onLockedChanged(){root.updateBreaks();if(IslandBus.locked){root.clearSelection();root.playerOpen=false;root.ringRequested=false;root.ringOpen=false;root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
  signal jobHistory(var data)
  signal developerResult(string text,string error)
  signal closeRequested()
@@ -239,7 +250,8 @@ Singleton {
    else if(e.type==='renamed'){root.items=e.items;root.transformPaths=root.transformPaths.map(p=>{const i=e.before.indexOf(p);return i>=0 ? e.after[i]:p})}
    else if(e.type==='vault')root.vaultInfo=e
    else if(e.type==='vaultNote')root.vaultNote(e.name,e.text,e.modified)
-   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;if(!e.values.selectionActionsEnabled)root.clearSelection()}
+   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;if(!e.values.selectionActionsEnabled)root.clearSelection();root.updateBreaks()}
+   else if(e.type==='breather')root.consumeBreaks(e)
    else if(e.type==='developerResult')root.developerResult(e.text,e.error)
    else if(e.type==='activities')root.activities=e.items
    else if(e.type==='storage')root.storageInfo=e

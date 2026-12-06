@@ -82,3 +82,31 @@ with its thumb expanding 4→8px and preserving 8px of content clearance. The wh
 and dark backdrop deliberately stresses glass coverage; it is not a replacement
 for the user's wallpaper or theme. These checks do not establish full pixel parity
 for the remaining feature surfaces.
+
+### Breather and native Transform audit
+
+The original break tool exposed only intervals. The new view puts three daily
+progress series, the next break, a seven-day strip and the streak on one surface.
+Interval and daily-goal choices sit behind the settings button. Populated numbers
+below are synthetic fixtures, never imported from the user's history. Both full
+views are 620 px wide; the former interval form was 240 px high and the new
+summary/settings surface is 340 px high. Visible text bounds are checked in both
+states, with 22 px content margins and no navigation overflow.
+
+| Before | After (synthetic progress) |
+| --- | --- |
+| ![Old interval controls](breather-before.png) | ![Daily progress and next break](breather-after.png) |
+
+![Separate interval and goal settings](breather-settings.png)
+
+This is a Linux adaptation of the public Breather reference, with original PNG
+glyphs and live numerical charts; vendor screenshots are not shipped here.
+The compiled private test clicks Done after the twenty-second eye countdown,
+verifies call deferral, pause/resume, daily persistence and the activity's open
+action. Physical microphone/camera devices and multi-day use remain conditional.
+
+The Transform title now starts a native move on mouse press above the title
+text. The real private Wayland pointer test maps the header's actual coordinates
+and checks movement from both its label and blank area. The initial placement
+still stops its retries when the user takes control. Media source selection also
+uses the shared PNG check indicator instead of a text tick.

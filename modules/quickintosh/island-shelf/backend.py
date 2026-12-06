@@ -15,6 +15,8 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
         self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
         self.file=self.root/'tray.json'
         self.activities={}
+        from breather import Breather
+        self.breather=Breather(self.root)
         try:self.items=json.loads(self.file.read_text())
         except (OSError,ValueError):self.items=[]
         self.items=[x for x in self.items if isinstance(x,dict) and isinstance(x.get('path'),str)][:256]
@@ -94,7 +96,11 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
         return sorted(rows,key=lambda x:(not x.get('pinned',False),-x.get('added',0)))
     def handle(self,event):
         action=event.get('action','list');values=event.get('paths',[])
-        if action=='jobHistory':
+        if action=='breather':
+            try:preferences=json.loads((self.root/'utilities.json').read_text())
+            except (OSError,ValueError):preferences={}
+            return self.breather.handle(event,preferences)
+        elif action=='jobHistory':
             file=self.root/'job-history.jsonl';rows=[]
             if file.exists() and file.stat().st_size<1024*1024:
                 for line in file.read_text().splitlines()[-200:]:
@@ -132,6 +138,8 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
             if 'breaksEnabled' in values:state['breaksEnabled']=values['breaksEnabled'] is True
             for key in ('eyesMinutes','stretchMinutes','waterMinutes'):
                 if key in values:state[key]=max(5,min(240,int(values[key])))
+            for key in ('eyesGoal','stretchGoal','waterGoal'):
+                if key in values:state[key]=max(1,min(20,int(values[key])))
             if values:
                 fd,tmp=tempfile.mkstemp(dir=self.root,prefix='.utilities-')
                 try:
@@ -209,7 +217,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
                     if not math.isfinite(progress):raise ValueError('Activity progress must be finite')
                     progress=max(0,min(1,progress))
                 kind=item.get('kind','task')
-                if kind not in ('task','download','share','cloud','launch','stocks','sales','aiStats'):kind='task'
+                if kind not in ('task','download','share','cloud','launch','stocks','sales','aiStats','breather'):kind='task'
                 status=item.get('status','')
                 if status not in ('active','completed','failed','paused','disconnected'):status=''
                 self.activities[key]=dict(id=key,kind=kind,status=status,title=title,subtitle=str(item.get('subtitle',''))[:240],progress=progress,value=str(item.get('value',''))[:60],color=str(item.get('color','')) if re.fullmatch(r'#[0-9a-fA-F]{6}',str(item.get('color',''))) else '',expires=time.time()+ttl)

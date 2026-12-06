@@ -47,7 +47,7 @@ Item {
   ShelfMenuItem{symbol:'notch/layout.svg';text:qsTr('Customize Home');onTriggered:{ShelfState.reveal(0);ShelfState.editing=true}}
   ShelfMenu{id:sourcesMenu;title:qsTr('Source')
    Instantiator{model:MprisState.players
-    delegate:ShelfMenuItem{required property var modelData;symbol:'notch/music.svg';text:(MprisState.activePlayer===modelData ? '✓ ':'')+(modelData.identity || qsTr('Media player'));onTriggered:MprisState.selectPlayer(modelData)}
+    delegate:ShelfMenuItem{required property var modelData;symbol:'notch/music.svg';checkable:true;checked:MprisState.activePlayer===modelData;text:modelData.identity || qsTr('Media player');onTriggered:MprisState.selectPlayer(modelData)}
     onObjectAdded:(index,object)=>sourcesMenu.insertItem(index,object)
     onObjectRemoved:(index,object)=>sourcesMenu.removeItem(object)
    }

@@ -43,7 +43,7 @@ FloatingWindow {
     ShelfIcon{size:24;icon:'notch/copy.svg'}
     ColumnLayout{Layout.fillWidth:true;spacing:2
      // Native move uses the pointer grab; controls below remain interactive.
-     DragHandler{target:null;onActiveChanged:if(active){sizeSoon.stop();root.startSystemMove()}}
+     MouseArea{z:1;anchors.fill:parent;preventStealing:true;acceptedButtons:Qt.LeftButton;onPressed:{sizeSoon.stop();root.startSystemMove()}}
      Text{text:qsTr('Transform');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:17;font.weight:Font.DemiBold}
      Text{Layout.fillWidth:true;text:root.entries.length===1 ? root.entries[0].name:qsTr('%1 files').arg(root.entries.length);elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
     }
