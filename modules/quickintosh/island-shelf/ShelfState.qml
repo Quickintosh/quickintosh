@@ -164,6 +164,43 @@ Singleton {
   onExited:{if(root.marketConfigPending){root.marketConfigPending=false;Qt.callLater(root.reloadMarketMonitoring)}else if(root.marketQueryAfterConfig){root.marketQueryAfterConfig=false;marketStart.restart()}}
  }
 
+ property bool salesMonitoring:false
+ property int salesPollSeconds:300
+ property string salesJobAction:'configuration'
+ property bool salesConfigPending:false
+ property bool salesQueryAfterConfig:false
+ property var salesData:({})
+ readonly property bool salesScreenSharing:(MediaCaptureState.detected || []).some(entry=>entry.kind==='screen')
+ signal salesUpdated(var data)
+ function consumeSalesData(data){
+  salesMonitoring=data.monitoring===true;salesData=data;salesUpdated(data)
+  const hidden=IslandBus.locked || data.hideAmounts===true || (data.hideWhileSharing!==false && salesScreenSharing)
+  if(hidden){send({action:'activity',activity:{id:'sales-ticker',remove:true}});return}
+  for(const activity of data.activities || [])send({action:'activity',activity:activity})
+ }
+ onSalesScreenSharingChanged:{
+  if(salesScreenSharing && salesData.hideWhileSharing!==false){
+   for(const activity of activities.filter(a=>a.id==='sales-ticker' || String(a.id).startsWith('sale-event-')))send({action:'activity',activity:{id:activity.id,remove:true}})
+  }else if(!salesScreenSharing && salesMonitoring)Qt.callLater(root.pollSales)
+ }
+ function reloadSalesMonitoring(){
+  if(salesWorker.running){salesConfigPending=true;return}
+  salesJobAction='configuration';salesWorker.running=true
+ }
+ function pollSales(){if(salesMonitoring && !IslandBus.locked && !salesWorker.running){salesJobAction='query';salesWorker.running=true}}
+ Timer{id:salesStart;interval:3500;onTriggered:root.pollSales()}
+ Timer{interval:1;running:true;onTriggered:root.reloadSalesMonitoring()}
+ Timer{interval:root.salesPollSeconds*1000;repeat:true;running:root.salesMonitoring && !IslandBus.locked;onTriggered:root.pollSales()}
+ Process{
+  id:salesWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
+  onStarted:write(JSON.stringify({tool:'sales',action:root.salesJobAction})+'\n')
+  stdout:StdioCollector{onStreamFinished:{try{
+   const data=JSON.parse(text)
+   if(data.configuration!==undefined){root.salesMonitoring=data.monitoring===true;root.salesPollSeconds=Math.max(60,data.configuration.refreshSeconds || 300);root.salesQueryAfterConfig=root.salesMonitoring;if(!root.salesMonitoring)root.send({action:'activity',activity:{id:'sales-ticker',remove:true}})}
+   else if(!data.error)root.consumeSalesData(data)
+  }catch(_){}}}
+  onExited:{if(root.salesConfigPending){root.salesConfigPending=false;Qt.callLater(root.reloadSalesMonitoring)}else if(root.salesQueryAfterConfig){root.salesQueryAfterConfig=false;salesStart.restart()}}
+ }
  property double now:Date.now()
  property bool noticeError:false
  property string notice:''

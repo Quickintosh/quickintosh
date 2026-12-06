@@ -60,13 +60,21 @@ accounts are created and no private credentials are embedded in the build.
   activity owner. Symbol choices and credentials stay local.
   Provider references: https://docs.coingecko.com/reference/coins-markets and
   https://github.com/ranaroussi/yfinance/blob/main/yfinance/scrapers/history.py.
-- Sales: read-only Stripe charges minus refunds for the UTC day, currency groups
-  and bounded pagination. No currencies are silently combined.
+- Sales: read-only Stripe, Polar and Lemon Squeezy adapters; dated refunds,
+  known fee/tax options, UTC day-versus-yesterday charts, per-provider breakdown,
+  order list, daily goal and optional public reference-rate conversion. Unsupported
+  conversion pairs remain separate and are explicitly flagged. Missing refund
+  timing or fee/tax fields are never fabricated.
+  Opt-in background monitoring publishes new-sale activity and a daily ticker.
+  Amounts and series can be hidden locally or automatically during screen sharing.
+  Sources: https://github.com/stripe/openapi, https://api.polar.sh/openapi.json,
+  https://docs.lemonsqueezy.com/api/orders/the-order-object, and
+  https://api.frankfurter.dev/v2/openapi.json.
 
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual reviews, git statistics and
 richer AI receipt presentation, expanded interaction reviews, an optional Twelve Data adapter and additional
-sales providers/charts. Proprietary macOS integrations
+sales providers (Paddle, Dodo, Gumroad, Shopify), with their independent API contracts. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 
 ## Validation

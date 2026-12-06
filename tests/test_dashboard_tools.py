@@ -1,5 +1,6 @@
 """Offline adapter contracts; no provider accounts, keyring or network required."""
 import importlib.util
+from decimal import Decimal
 import json
 from pathlib import Path
 import tempfile
@@ -108,9 +109,9 @@ class ToolsTest(unittest.TestCase):
         result=self.tool.handle({'tool':'stocks'});self.assertTrue(result['rows'][0]['stale']);self.assertIn('rate limited',result['rows'][0]['error'])
     def test_stripe_refunds_currencies_and_pagination(self):
         self.secrets['sales']='key';self.provider([
-            {'data':[{'id':'one','type':'charge','currency':'usd','amount':1000}],'has_more':True},
-            {'data':[{'id':'two','type':'refund','currency':'usd','amount':-250},{'type':'charge','currency':'jpy','amount':100},{'type':'payout','currency':'usd','amount':-1000}],'has_more':False}])
-        rows=self.tool.handle({'tool':'sales'})['rows'];self.assertEqual(rows,[{'title':'JPY','value':'100'},{'title':'USD','value':'7.50'}])
+            {'data':[{'id':'one','created':int(mod.datetime.now(mod.timezone.utc).timestamp()),'type':'charge','currency':'usd','amount':1000}],'has_more':True},
+            {'data':[{'id':'two','created':int(mod.datetime.now(mod.timezone.utc).timestamp()),'type':'refund','currency':'usd','amount':-250},{'id':'yen','created':int(mod.datetime.now(mod.timezone.utc).timestamp()),'type':'charge','currency':'jpy','amount':100},{'type':'payout','currency':'usd','amount':-1000}],'has_more':False}])
+        rows=self.tool.handle({'tool':'sales'})['rows'];self.assertEqual([(row['title'],Decimal(row['value'])) for row in rows],[('JPY',Decimal('100')),('USD',Decimal('7.50'))])
         self.assertIn('starting_after=one',self.calls[1][0])
     def test_redirect_cannot_forward_credentials_to_another_origin(self):
         request=mod.Request('https://api.provider.example/account',headers={'Authorization':'Bearer secret'})

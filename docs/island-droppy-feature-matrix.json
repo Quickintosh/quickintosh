@@ -267,7 +267,7 @@
     "url": "https://getdroppy.app/features/sales",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Additional providers, charts, currency preferences and sales activity."
+    "remaining": "Paddle, Dodo, Gumroad and Shopify adapters, final compact/expanded comparisons. Stripe/Polar/Lemon refunds, known fees/tax, charts, goals, reference-rate conversion, sharing privacy and background monitor implemented."
   },
   {
     "feature": "pomodoro",

@@ -29,6 +29,7 @@ class DashboardTools:
     def __init__(self, root=None):
         self.root=Path(root or Path.home()/'.local/state/quickintosh/dashboard-tools')
         self.path=self.root/'preferences.json'
+        self.deadline=time.monotonic()+45
     def load(self):
         try:
             value=json.loads(self.path.read_text());return value if isinstance(value,dict) else {}
@@ -71,9 +72,11 @@ class DashboardTools:
         return r.stdout.strip() if value is None and not remove else ''
     def get(self, url, headers=None):
         # Only adapters construct URLs; no arbitrary URL fetch action is exposed.
+        remaining=self.deadline-time.monotonic()
+        if remaining<=0:raise ValueError('Provider refresh time limit reached.')
         request=Request(url,headers=dict({'User-Agent':'Quickintosh-Shelf/1.0','Accept':'application/json'},**(headers or {})))
         try:
-            with urlopen(request,timeout=12) as response:
+            with urlopen(request,timeout=min(12,remaining)) as response:
                 raw=response.read(2_000_001)
                 if len(raw)>2_000_000:raise ValueError('Provider response is too large.')
                 return json.loads(raw)
@@ -111,20 +114,35 @@ class DashboardTools:
             if str(event.get('credential','')).strip():fields['alphaKey']=True
             crypto_key=str(event.get('cryptoCredential','')).strip()
             if crypto_key:fields['cryptoKey']=True
+        if tool=='sales':
+            providers=event.get('providers',previous.get('providers',['stripe']))
+            if not isinstance(providers,list) or not providers or any(p not in ('stripe','polar','lemon') for p in providers):raise ValueError('Choose a supported sales provider.')
+            fields['providers']=list(dict.fromkeys(providers))
+            for name in ['excludeFees','excludeTax','hideAmounts','hideWhileSharing','convertCurrency','monitor']:fields[name]=bool(event.get(name,previous.get(name,name=='hideWhileSharing')))
+            fields['currency']=str(event.get('currency',previous.get('currency','USD'))).upper().strip()
+            if not re.fullmatch('[A-Z]{3}',fields['currency']):raise ValueError('Choose a three-letter goal currency.')
+            goal=str(event.get('goal',previous.get('goal','0'))).strip() or '0'
+            try:number=Decimal(goal)
+            except InvalidOperation:raise ValueError('Enter a valid goal.') from None
+            if not number.is_finite() or number<0 or number>Decimal('1000000000000'):raise ValueError('Enter a valid goal.')
+            fields['goal']=str(number)
+            credential_provider=event.get('credentialProvider','stripe')
+            if credential_provider not in ('stripe','polar','lemon'):raise ValueError('Choose the provider for this credential.')
         interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
         if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
         fields['refreshSeconds']=interval
         credential=str(event.get('credential','')).strip()
-        if credential:self.secret(tool,credential)
+        if credential:self.secret('sales-'+credential_provider if tool=='sales' and credential_provider!='stripe' else tool,credential)
         if tool=='stocks' and crypto_key:self.secret('stocks-crypto',crypto_key)
         data[tool]=dict(previous,**fields)
         if tool=='plane' and any(previous.get(k)!=fields.get(k) for k in ['base','workspace','project']):data.pop('planeState',None)
+        if tool=='sales' and previous.get('providers',['stripe'])!=fields['providers']:data.pop('salesState',None)
         if tool=='stocks' and (credential or crypto_key or any(previous.get(k)!=fields.get(k) for k in ['provider','intraday'])):data.pop('stockCache',None)
         self.save(data)
         return {'message':'Configuration saved.'}
     def configuration(self, tool):
         config=mapping(self.load().get(tool,{}))
-        return {'configuration':config,'keyringAvailable':bool(shutil.which('secret-tool')),'monitoring':bool(tool=='stocks' and config.get('monitor') and (config.get('ticker') or any(not a.get('fired') for a in config.get('alerts',[]))))}
+        return {'configuration':config,'keyringAvailable':bool(shutil.which('secret-tool')),'monitoring':bool(config.get('monitor') and (tool=='sales' or tool=='stocks' and (config.get('ticker') or any(not a.get('fired') for a in config.get('alerts',[])))))}
     def require_key(self, tool):
         key=self.secret(tool)
         if not key:raise ValueError('Configure this connection before refreshing.')
@@ -201,24 +219,8 @@ class DashboardTools:
         import runpy
         return runpy.run_path(str(Path(__file__).with_name('market_data.py')))['query'](self)
     def sales(self):
-        headers={'Authorization':'Bearer '+self.require_key('sales')};start=int(datetime.now(timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0).timestamp());total={};cursor='';more=False
-        for page in range(10):
-            query={'created[gte]':start,'limit':100}
-            if cursor:query['starting_after']=cursor
-            result=mapping(self.get('https://api.stripe.com/v1/balance_transactions?'+urlencode(query),headers))
-            if not isinstance(result.get('data'),list):raise ValueError('Stripe returned an invalid summary.')
-            for item in result['data']:
-                if not isinstance(item,dict):raise ValueError('Invalid transaction.')
-                if item.get('type') not in ('charge','payment','refund','payment_refund'):continue
-                currency=str(item.get('currency','')).upper();amount=item.get('amount')
-                if isinstance(amount,int):total[currency]=total.get(currency,0)+amount
-            more=bool(result.get('has_more'))
-            if not more:break
-            if not result['data']:raise ValueError('Stripe pagination was incomplete.')
-            cursor=str(result['data'][-1]['id'])
-        zero={'BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'}
-        rows=[{'title':currency,'value':str(amount) if currency in zero else '%.2f'%(amount/100)} for currency,amount in sorted(total.items())]
-        return {'title':'Sales today · Stripe','rows':rows,'note':'UTC day; charges minus refunds, grouped by currency. '+('Partial result: more than 1,000 transactions.' if more else 'Read-only; payouts and fees are not counted as sales.')}
+        import runpy
+        return runpy.run_path(str(Path(__file__).with_name('sales_data.py')))['query'](self)
     def ai_stats(self,event=None):
         import runpy
         scanner=runpy.run_path(str(Path(__file__).with_name('ai_usage.py')))['scan']

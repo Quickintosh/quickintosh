@@ -62,11 +62,14 @@ ShellRoot{
  function stockAlertFixture():void{named(dashboard.contentItem,'stock-alert-threshold').text='150';const button=named(dashboard.contentItem,'stock-alert-add');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  function scrollFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.result=Object.assign({},t.result,{alerts:Array.from({length:14},(_,i)=>({id:String(i).padStart(32,'0'),symbol:'IBM',mode:'above',threshold:150+i,fired:false}))})}
  function scrollHover(on:bool):void{const bar=named(dashboard.contentItem,'dashboard-tool-scrollbar');pointer.mouseMove(bar,on ? bar.width/2:-30,on ? bar.height/2:-30)}
+ function sharingFixture(on:bool):void{MediaCaptureState.detected=on ? [{kind:'screen',app:'Private fixture'}]:[]}
+ function salesPrivacyState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify({hidden:t.salesHidden,display:t.salesRow(t.result.rows[0]).value})}
  function stockProviderPopup(open:bool):void{const choice=named(dashboard.contentItem,'stock-provider');if(open)pointer.mouseClick(choice,choice.width/2,choice.height/2,Qt.LeftButton);else choice.popup.close()}
  function providerPopupState():string{const choice=named(dashboard.contentItem,'stock-provider');return JSON.stringify({visible:choice.popup.visible,menuCount:ShelfState.menuCount,png:!!named(choice.popup.contentItem,'choice-selected-png')})}
  function scrollState():string{const bar=named(dashboard.contentItem,'dashboard-tool-scrollbar'),thumb=named(dashboard.contentItem,'dashboard-tool-scroll-thumb'),scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view'),form=named(dashboard.contentItem,'dashboard-tool-form');return JSON.stringify({width:thumb.width,gap:thumb.mapToItem(scroll,0,0).x-form.mapToItem(scroll,form.width,0).x,barWidth:bar.width})}
  function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}if(t && t.tool==='stocks'){t.result={title:'Stocks & Crypto',rows:[{id:'IBM',title:'IBM',name:'Reference company',value:'USD 123.45',change:2.1,chart:[0,10,20,50,40,70,90,80],rangeLabel:'Intraday',provider:'Synthetic fixture',marketOpen:true,marketStateKnown:true},{id:'^NSEI',title:'^NSEI',displaySymbol:'NIFTY 50',name:'Reference index',value:'22,250.30',change:-1.63,chart:[90,80,85,60,55,40,20,0],marketOpen:false,marketStateKnown:true,rangeLabel:'Intraday',provider:'Synthetic fixture'},{id:'CRYPTO:BITCOIN',title:'BTC',name:'Reference coin',value:'USD 50000.00',change:1.25,chart:[10,20,15,25,40,70,100],marketOpen:true,marketStateKnown:true,rangeLabel:'24 hours',provider:'Synthetic fixture'}],alerts:[],note:'Synthetic display fixture; no account connected.'}}}}
 
+ function salesFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.result={title:'Sales today',hideWhileSharing:true,rows:[{title:'USD',value:'175.50',detail:'Yesterday at this time: 120.00 · +46.3%'}],providers:[{title:'Stripe',value:'USD 100.00'},{title:'Polar',value:'USD 75.50'}],orders:[{id:'fixture-1',title:'Reference product',value:'USD 50.00',detail:'Stripe · 12:30 UTC'}],goal:{currency:'USD',amount:'175.50',target:'250.00',progress:.702},charts:[{currency:'USD',today:Array.from({length:25},(_,i)=>Math.min(i,12)*14.625),yesterday:Array.from({length:25},(_,i)=>i*10),elapsedHours:12}],note:'Synthetic sales fixture; no provider account connected.'}}
  function detail(key:string):void{dashboard.detailWidget=key;dashboard.selectPage(13)}
  function material(mode:string):void{IslandConfig.setStyle('shelfMaterial',mode)}
  function shape(mode:string):void{IslandConfig.setStyle('surfaceMode',mode)}
@@ -108,10 +111,17 @@ ShellRoot{
                         filename=f'tool-{key}.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
                         records.append(dict(file=filename,geometry=json.loads(ipc('state')),state=state))
                         ipc('populateTool');time.sleep(.15)
+                        if key=='sales':ipc('salesFixture');time.sleep(.15)
                         subprocess.run(['grim',str(args.output/f'tool-{key}-populated.png')],env=env,check=True,timeout=15)
                         if key=='keys':
                             ipc('editLicenseFixture');time.sleep(.2)
                             subprocess.run(['grim',str(args.output/'tool-keys-edit.png')],env=env,check=True,timeout=15)
+                        elif key=='sales':
+                            ipc('sharingFixture','true');time.sleep(.2);privacy=json.loads(ipc('salesPrivacyState'));assert privacy['hidden'] and privacy['display']=='••••',privacy
+                            subprocess.run(['grim',str(args.output/'tool-sales-sharing-hidden.png')],env=env,check=True,timeout=15)
+                            ipc('sharingFixture','false');time.sleep(.1);assert not json.loads(ipc('salesPrivacyState'))['hidden']
+                            ipc('configureTool');time.sleep(.4);assert json.loads(ipc('toolState'))['configuring']
+                            subprocess.run(['grim',str(args.output/'tool-sales-configure.png')],env=env,check=True,timeout=15)
                         elif key=='stocks':
                             ipc('stockAlertFixture');time.sleep(.5)
                             state=json.loads(ipc('toolState'));assert len(state['result'].get('alerts',[]))==1,state
