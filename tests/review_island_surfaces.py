@@ -1,0 +1,103 @@
+"""Capture real island pages in an already isolated, matching Hyprland session.
+No host display, accounts or input are used. Fixture data are synthetic.
+"""
+from pathlib import Path
+import argparse, json, os, re, signal, subprocess, tempfile, time
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--environment',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--source',type=Path)
+    parser.add_argument('--phase',choices=['before','after'],required=True)
+    parser.add_argument('--pages',default='0,6,7,8,3,9,10,11,12,14,1,2,4')
+    parser.add_argument('--materials',default='dynamic,glass,black')
+    parser.add_argument('--no-tools',action='store_true')
+    args=parser.parse_args();env=json.loads(args.environment.read_text())
+    assert not Path(env['XDG_RUNTIME_DIR']).resolve().is_relative_to('/run/user')
+    source=args.source or Path(env['QUICKINTOSH_TEST_SOURCE']);qs=env['QUICKINTOSH_TEST_QS']
+    args.output.mkdir(parents=True,exist_ok=True)
+    def ctl(*items):return subprocess.check_output(['hyprctl',*items],env=env,text=True,timeout=10)
+    plugins=json.loads(ctl('plugins','list','-j'))
+    if not any(p['name']=='hyprglass' for p in plugins):ctl('plugin','load',env['QUICKINTOSH_TEST_GLASS_PLUGIN'])
+    mask='contour' if args.phase=='before' else 'alpha';feather=.16 if args.phase=='before' else .004
+    material='''hl.plugin.hyprglass.config({enabled=true,layers={enabled=true,force_live_resample=false}});hl.plugin.hyprglass.preset('quickintosh-island',{inherits='pomme',blur_strength=.65,bevel_strength=.18,specular_strength=.22,dark={brightness=1,contrast=1,tint_color=0},light={brightness=1,contrast=1,tint_color=0}});hl.plugin.hyprglass.layer('quickintosh-island-dashboard',{preset='quickintosh-island',mask_mode='%s',mask_threshold=.004,mask_feather=%s,live_resample=true})'''%(mask,feather)
+    config=Path(env['QUICKINTOSH_TEST_CONFIG'])
+    marker='-- island-review-material-start'
+    config.write_text(config.read_text().split(marker)[0]+'\n'+marker+'\n'+material+'\n')
+    ctl('reload');assert not ctl('configerrors').strip()
+    with tempfile.TemporaryDirectory(prefix='qi-island-capture-') as td:
+        root=Path(td)
+        for entry in source.iterdir():
+            if entry.name!='shell.qml':(root/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
+        for relative in ['rosa','rosa/overlays']:
+            p=root/relative;original=p.resolve();p.unlink();p.mkdir()
+            for entry in original.iterdir():(p/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
+        dashboard=root/'rosa/overlays/IslandDashboard.qml';text=dashboard.read_text();dashboard.unlink()
+        dashboard.write_text(text.replace('    id: panel','    id: panel\n    readonly property var reviewGeometry:({x:(output.width-width)/2+body.x,y:margins.top+body.y,w:body.width,h:body.height,navY:navigation.y,navHeight:navigation.height,page:page})',1))
+        (root/'shell.qml').write_text('''import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.services
+import qs.rosa.services
+import qs.rosa.overlays
+ShellRoot{
+ function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=named(child,name);if(found)return found}return null}
+ PanelWindow{anchors{left:true;right:true;top:true;bottom:true}exclusionMode:ExclusionMode.Ignore;color:'#133844';WlrLayershell.layer:WlrLayer.Background;WlrLayershell.namespace:'qa-island-backdrop'
+  Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#f0f0f0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}
+ }
+ IslandDashboard{id:dashboard;output:Quickshell.screens[0];visible:true;expanded:true;entered:true}
+ IpcHandler{target:'islandReview';function state():string{return JSON.stringify(dashboard.reviewGeometry)}
+ function page(index:int):void{dashboard.selectPage(index)}
+ function toolState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t ? {tool:t.tool,width:t.width,height:t.height,error:t.error,result:t.result,configuring:t.configuring}: {})}
+ function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
+ function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',detail:t.tool==='keys' ? '':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'}}}
+ function detail(key:string):void{dashboard.detailWidget=key;dashboard.selectPage(13)}
+ function material(mode:string):void{IslandConfig.setStyle('shelfMaterial',mode)}
+ function shape(mode:string):void{IslandConfig.setStyle('surfaceMode',mode)}
+ function populate():void{ShelfState.items=[{name:'Reference document.txt',path:'/tmp/reference-document.txt',size:120}];ShelfState.activities=[{id:'qa-download',kind:'download',title:'Download',progress:.6,expires:Date.now()/1000+600}]}
+ }
+}''')
+        env=dict(env,HOME=td,XDG_CONFIG_HOME=td+'/config',XDG_STATE_HOME=td+'/state',XDG_CACHE_HOME=td+'/cache',XDG_DATA_HOME=td+'/data',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
+        env.pop('LD_PRELOAD',None)
+        logfile=args.output/'render.log'
+        with logfile.open('w') as log:
+            p=subprocess.Popen([qs,'-p',td],env=env,stdout=log,stderr=log,start_new_session=True)
+            def ipc(*items):return subprocess.check_output([qs,'-p',td,'ipc','call','islandReview',*items],env=env,text=True,stderr=subprocess.DEVNULL,timeout=5)
+            try:
+                deadline=time.monotonic()+30
+                while True:
+                    if p.poll() is not None:raise RuntimeError(logfile.read_text()[-5000:])
+                    try:json.loads(ipc('state'));break
+                    except (ValueError,subprocess.SubprocessError):
+                        if time.monotonic()>deadline:raise RuntimeError(logfile.read_text()[-5000:])
+                        time.sleep(.15)
+                records=[]
+                for mode in args.materials.split(','):
+                    ipc('material',mode);ipc('shape','island')
+                    for page in map(int,args.pages.split(',')):
+                        ipc('page',str(page));time.sleep(.7)
+                        box=json.loads(ipc('state'));assert box['w']>100 and box['h']>50,box
+                        filename=f'{mode}-page-{page}.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
+                        records.append(dict(material=mode,file=filename,geometry=box))
+                if args.phase=='after' and not args.no_tools:
+                    for key in ['keys','openrouter','aiStats','plane','stocks','sales']:
+                        ipc('detail',key);time.sleep(.5)
+                        state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
+                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
+                        ipc('queryTool');time.sleep(.6)
+                        state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
+                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
+                        filename=f'tool-{key}.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
+                        records.append(dict(file=filename,geometry=json.loads(ipc('state')),state=state))
+                        ipc('populateTool');time.sleep(.15)
+                        subprocess.run(['grim',str(args.output/f'tool-{key}-populated.png')],env=env,check=True,timeout=15)
+                (args.output/'geometry.json').write_text(json.dumps(records,indent=2)+'\n')
+                assert not any(e in logfile.read_text() for e in ['Failed to load configuration','Binding loop detected','Failed to link shader','Failed to build graphics pipeline','TypeError:','ReferenceError:','Unable to assign [undefined]']),logfile.read_text()[-5000:]
+                print('PASS captures:',len(records),'phase:',args.phase)
+            finally:
+                if p.poll() is None:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5)
+
+if __name__=='__main__':main()

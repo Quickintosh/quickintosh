@@ -1,6 +1,8 @@
 """Exercise the real compact/dashboard handoff on a private Wayland display."""
 from pathlib import Path
 import os,json,tempfile,subprocess,time,signal,unittest
+REVIEW_ROOT=Path(os.environ.get('QUICKINTOSH_REVIEW_DIR',tempfile.mkdtemp(prefix='qi-morph-review-')))
+REVIEW_ROOT.mkdir(parents=True,exist_ok=True)
 REQUIRED=['QUICKINTOSH_TEST_SOURCE','QUICKINTOSH_TEST_QS','QUICKINTOSH_TEST_PRIVATE_RUNTIME','QUICKINTOSH_TEST_PRIVATE_WAYLAND','QUICKINTOSH_TEST_PRIVATE_HYPRLAND']
 @unittest.skipUnless(all(os.environ.get(k) for k in REQUIRED),'Built shell and private compositor required')
 class IslandMorphUI(unittest.TestCase):
@@ -55,7 +57,7 @@ ShellRoot{
     ipc('rightClick');wait(lambda s:s.get('cover') and s.get('requested'))
     time.sleep(.6);self.assertTrue(json.loads(ipc('state'))['requested'],'Right click shelf disappeared')
     ipc('rightClick');wait(lambda s:not s.get('cover') and not s.get('requested'))
-    review=Path('/home/pg/.local/state/quickintosh/reviews/settings-tahoe-audit/transitions');review.mkdir(exist_ok=True)
+    review=Path(f'{REVIEW_ROOT}/settings-tahoe-audit/transitions');review.mkdir(parents=True,exist_ok=True)
     for index,(on,delay) in enumerate([(True,.06),(True,.3),(False,.03),(False,.16),(False,.4)]):
      ipc('expandIsland',str(on).lower());time.sleep(delay);subprocess.run(['grim','-l','1',str(review/f'frame-{index}.png')],env=env,check=True,timeout=15)
     for _ in range(20):
@@ -70,10 +72,10 @@ ShellRoot{
     for frame in range(6):
      state=json.loads(ipc('state'));self.assertAlmostEqual(state['bodyWidth'],state['mediaTargetWidth'],delta=1);self.assertAlmostEqual(state['bodyHeight'],state['mediaTargetHeight'],delta=1)
      self.assertEqual(state['outerStroke'],0);self.assertFalse(state['trailVisible']);self.assertEqual(state['keyboardFocus'],0)
-     opening=Path('/home/pg/.local/state/quickintosh/reviews/player-final-polish');opening.mkdir(parents=True,exist_ok=True)
+     opening=Path(f'{REVIEW_ROOT}/player-final-polish');opening.mkdir(parents=True,exist_ok=True)
      subprocess.run(['grim','-l','1',str(opening/f'media-opening-{frame}.png')],env=env,check=True,timeout=15)
      time.sleep(.025)
-    ipc('surfaceMode','notch');time.sleep(.3);state=json.loads(ipc('state'));self.assertTrue(state['attachedNotch']);self.assertEqual(state['clipTopLeft'],0);self.assertEqual(state['plateTopLeft'],0);subprocess.run(['grim','-l','1','/home/pg/.local/state/quickintosh/reviews/smooth-corners/notch-player.png'],env=env,check=True,timeout=15);ipc('surfaceMode','island')
+    ipc('surfaceMode','notch');time.sleep(.3);state=json.loads(ipc('state'));self.assertTrue(state['attachedNotch']);self.assertEqual(state['clipTopLeft'],0);self.assertEqual(state['plateTopLeft'],0);subprocess.run(['grim','-l','1',f'{REVIEW_ROOT}/smooth-corners/notch-player.png'],env=env,check=True,timeout=15);ipc('surfaceMode','island')
     ipc('bigMedia','true');time.sleep(.15);self.assertEqual(json.loads(ipc('state'))['keyboardFocus'],0);ipc('bigMedia','false')
     ipc('activity','media','false');wait(lambda s:not s.get('opened'))
     for kind in ['media','voice','timer']:
@@ -86,7 +88,7 @@ ShellRoot{
     ipc('dashboardEnabled','true')
     ipc('clearEvent');ipc('shotReview');wait(lambda s:s.get('kind')=='shot' and s.get('opened') and s.get('morph',0)>.9)
     shotState=json.loads(ipc('state'));self.assertFalse(shotState['pillVisible']);self.assertEqual(shotState['compactLabel'],'')
-    shotReview=Path('/home/pg/.local/state/quickintosh/reviews/media-polish');shotReview.mkdir(exist_ok=True,parents=True)
+    shotReview=Path(f'{REVIEW_ROOT}/media-polish');shotReview.mkdir(exist_ok=True,parents=True)
     subprocess.run(['grim','-l','1',str(shotReview/'screenshot-expanded.png')],env=env,check=True,timeout=15)
     ipc('clearEvent');wait(lambda s:s.get('kind')!='shot' and not s.get('opened'))
     if os.environ.get('QI_MEDIA_GALLERY')=='1':

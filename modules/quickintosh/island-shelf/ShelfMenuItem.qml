@@ -18,6 +18,6 @@ MenuItem {
   rightPadding:12
  }
  ShelfIcon{visible:!!entry.effectiveSymbol;x:8;anchors.verticalCenter:parent.verticalCenter;size:17;icon:entry.effectiveSymbol;color:entry.highlighted ? "white":Theme.textPrimary}
- arrow:Item{visible:!!entry.subMenu;x:entry.width-width-8;y:(entry.height-height)/2;implicitWidth:12;implicitHeight:12;Text{anchors.centerIn:parent;text:"›";color:entry.highlighted ? "white":Theme.textSecondary;font.family:ShelfStyle.textFamily;font.pixelSize:20}}
+ arrow:Item{visible:!!entry.subMenu;x:entry.width-width-8;y:(entry.height-height)/2;implicitWidth:12;implicitHeight:12;ShelfIcon{anchors.centerIn:parent;icon:"chevron";size:11;color:entry.highlighted ? "white":Theme.textSecondary}}
  background:Rectangle {radius:7;color:entry.highlighted ? '#0a84ff':'transparent'}
 }

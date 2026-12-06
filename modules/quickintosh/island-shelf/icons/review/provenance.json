@@ -1,0 +1,621 @@
+{
+  "archive": {
+    "sourceSha256": "3a2fa603f786b4a15e26b8063df7e2b77a20da58ee6fab45dbee90d1e775be8d",
+    "sha256": "164ebb9e5858cc1f57a7ff8e59eb465a8957bfd961e84f9eb29ca684cd66fc72",
+    "alphaBounds": [
+      72,
+      108,
+      440,
+      403
+    ],
+    "components": 2
+  },
+  "folder-plus": {
+    "sourceSha256": "85924ba0ff46bbef8c9c6fcbe1336ff521b07b1db533a32d3b4001001ce4a981",
+    "sha256": "4dc10f11c631cec4ea6a7ef99f1997305e3560ea6b66f41f8803995c7d6bd6b9",
+    "alphaBounds": [
+      72,
+      110,
+      440,
+      401
+    ],
+    "components": 2
+  },
+  "check-circle": {
+    "sourceSha256": "8405fbb22396d0d78d6b8863ef263927eb1b0b58292942cb8ed4258dedf12991",
+    "sha256": "46c0bcb28de4b8c2f5ddc1f1b875c5eff54a7060ad3936f9fdf31e25c9c1cf24",
+    "alphaBounds": [
+      76,
+      72,
+      435,
+      440
+    ],
+    "components": 2
+  },
+  "basket": {
+    "sourceSha256": "d84506c6c843238155c2065f8af4222a8a12f696412c09f6ed2b44d6ad77c207",
+    "sha256": "452d5d125646a4b1c885c6edcb235021fac477ef791834a179b6b313cda3a527",
+    "alphaBounds": [
+      72,
+      88,
+      440,
+      423
+    ],
+    "components": 4
+  },
+  "trash": {
+    "sourceSha256": "177292ce5bb4d9ddeb87cc2fabfacedf68e1a69816e6e47cbd4095ae8c30d25e",
+    "sha256": "6925e61d34248c7916191ccb48b5d0396c9edbb7122a6c573da79faec0036481",
+    "alphaBounds": [
+      86,
+      72,
+      425,
+      440
+    ],
+    "components": 3
+  },
+  "home": {
+    "sourceSha256": "38cf29a0af24d82247afeb6b479fd6fcd9232faded20831ba8b1b5e88fdf02e5",
+    "sha256": "9e10231f717bb212fb9c980e8231f585ba2fce9e6bdffdc82af436fe33c2069d",
+    "alphaBounds": [
+      72,
+      90,
+      440,
+      421
+    ],
+    "components": 1
+  },
+  "tray": {
+    "sourceSha256": "675e7cc5751cb840f78cb9712d4e95f8da2813ce6989d874c8dfa6b10ce4a2f4",
+    "sha256": "21b8c0bf546059e7cefe80014d94550af4818c1cc482462c30b49174dbbd46b0",
+    "alphaBounds": [
+      72,
+      117,
+      440,
+      395
+    ],
+    "components": 1
+  },
+  "grid": {
+    "sourceSha256": "acfe9aa45f9e884d6d4f7baf57eac19af9560ab0bf019c3e3f2b94e2ee401caa",
+    "sha256": "6db673d937938321a3cc5da149c4cf4602c3a7aa40abb8a891ca418279caeddd",
+    "alphaBounds": [
+      72,
+      82,
+      440,
+      429
+    ],
+    "components": 4
+  },
+  "volume": {
+    "sourceSha256": "096796e5f9d67b12af41fb6002135e9aa368e99a85059969301f8fd371f504fb",
+    "sha256": "d23c29e37d7d2f7be0d156be860810493644d16f8d3b9184acbb26164205de49",
+    "alphaBounds": [
+      72,
+      104,
+      440,
+      408
+    ],
+    "components": 3
+  },
+  "microphone": {
+    "sourceSha256": "a0c12f5a91e499903f482d9fc9794e620389478ef9d1100c736361800ba1b572",
+    "sha256": "0dd9bea52a07ef7267b8c3b82a2d3d628385a5bc6afbd0647ef2d9bcd17eaedd",
+    "alphaBounds": [
+      131,
+      72,
+      380,
+      440
+    ],
+    "components": 2
+  },
+  "clock": {
+    "sourceSha256": "419c1b18d73af00efcc832c95ff4d6dd8c60aaf7837a752233117d303cf5ffc7",
+    "sha256": "5f9971d7b565eb3930ae6fc6240174ead24c6bd4522fa1eb63b9009ff35be63e",
+    "alphaBounds": [
+      75,
+      72,
+      436,
+      440
+    ],
+    "components": 2
+  },
+  "settings": {
+    "sourceSha256": "1da4557926535b6c8b3a535bad170af8e5b6407ed79071c7f9507249acea44d2",
+    "sha256": "5d2f5afdf083229b28a770120dd1af6c6d52e5173e7f1d961235599898b54199",
+    "alphaBounds": [
+      72,
+      72,
+      440,
+      439
+    ],
+    "components": 1
+  },
+  "plus": {
+    "sourceSha256": "2965a9f1272735818e0367ea323bea0c918f7bfd259ff461b3552216addaaa3a",
+    "sha256": "07bc3643e078d8924bc942bc24866f0ea79cabbcd5d7c2703045b77a0045aecb",
+    "alphaBounds": [
+      72,
+      72,
+      440,
+      440
+    ],
+    "components": 1
+  },
+  "search": {
+    "sourceSha256": "83f465b9c2b92b2308bd7ce909fc0c51afeb7fd24476c3a105925a54004a4478",
+    "sha256": "6528b4f0f4eb0dec4787a2e64b63503054866a3af44d78fbcd4fc11f08c472f0",
+    "alphaBounds": [
+      77,
+      72,
+      435,
+      440
+    ],
+    "components": 1
+  },
+  "play": {
+    "sourceSha256": "f876d5411ae9d98cdc082981dd3a282194719daedeb32060c13b93fada438f4d",
+    "sha256": "21b19fa47be3367a04e0e651b217cb5f17b5a88a5e03968b45d124cdd1f9c1f9",
+    "alphaBounds": [
+      92,
+      72,
+      420,
+      440
+    ],
+    "components": 1
+  },
+  "pause": {
+    "sourceSha256": "35e00f098211007ce1f5ddb8edafc2d56e7a2de51ed65cb09dd5de4ef0316bee",
+    "sha256": "a85fea4b25d4c25858c5c34a1da2a646defd764044404df5a050b00f8ced07bb",
+    "alphaBounds": [
+      107,
+      72,
+      404,
+      440
+    ],
+    "components": 2
+  },
+  "backward": {
+    "sourceSha256": "63146a2daa874adb873a1a30c942f0e53f155c2050a54772107e98affb4c9258",
+    "sha256": "10ca28664c8602988be91ea8d3bedda318a6e3267d2ae846e7d038aab38c51bb",
+    "alphaBounds": [
+      72,
+      147,
+      440,
+      365
+    ],
+    "components": 2
+  },
+  "forward": {
+    "sourceSha256": "cf709011ebb07fb633ddd9546658dfa2fd3e0fba345d92a2eac7568294cfc47b",
+    "sha256": "9b71d57796f1752b62ee6754d9deaa01c0d8e302fadd4856e351313b072a39f8",
+    "alphaBounds": [
+      72,
+      152,
+      440,
+      359
+    ],
+    "components": 2
+  },
+  "music": {
+    "sourceSha256": "a83f8db0bfde8a032e1fd08458371f143ad7d418dfcd4ba700baa4d749f09cf0",
+    "sha256": "23445615711712906ddcc40f4396826b240c72ea1945d782e54f4c7fa9d137c3",
+    "alphaBounds": [
+      72,
+      72,
+      439,
+      440
+    ],
+    "components": 1
+  },
+  "calendar": {
+    "sourceSha256": "8dfd55dffc83ad9771c568f1f529ece1f71ede1086a1fc0a5b6bbad9ef812380",
+    "sha256": "e641e2396ec9ea4b10bfed2ba2ccd8b29ef5c529afa3bd30814536a222e6b96c",
+    "alphaBounds": [
+      72,
+      75,
+      440,
+      437
+    ],
+    "components": 4
+  },
+  "clipboard": {
+    "sourceSha256": "543579ee9107f2e67ed5d3722ecdd6eeb25033c1ca7d6525a4aaaf57eb59ce69",
+    "sha256": "b778bf841211bd7babec6ecdb354fb94208394898b2e66b71760c3020cbbc59b",
+    "alphaBounds": [
+      106,
+      72,
+      406,
+      440
+    ],
+    "components": 1
+  },
+  "bell": {
+    "sourceSha256": "7e1d2805ef7a4bf0394f866f7ef4f2391a3dd7ce5d063100046597e4abef95f3",
+    "sha256": "71f8422e190b0a84dbf505fb19a4d27867df52141aed187d694ed3df8dc98ec6",
+    "alphaBounds": [
+      89,
+      72,
+      423,
+      440
+    ],
+    "components": 2
+  },
+  "camera": {
+    "sourceSha256": "520a234892fe7bd5a95af90e7e86632276b4d60ac0471e7a7bf68f9654a8f86c",
+    "sha256": "9d8fc461ac48b92e22ebd7abb6b8348df36275463c4197840370c5d4ecc834e3",
+    "alphaBounds": [
+      72,
+      107,
+      440,
+      405
+    ],
+    "components": 2
+  },
+  "close": {
+    "sourceSha256": "3e86c93cb34ccdf992f01480648777cc54021de6dbe63ef31f7e1eff986fbfeb",
+    "sha256": "b54113d56f638cfc78d6073d875571a03a167539d02fca782cef6e932c7a8480",
+    "alphaBounds": [
+      72,
+      74,
+      440,
+      438
+    ],
+    "components": 1
+  },
+  "phone": {
+    "sourceSha256": "d280197ced36bba281aa78fae23b165d906e35e15b3f1e3d05bc2858d27cbe77",
+    "sha256": "75e6db47d8e96d264c7560d7c09eaf38ece4feeb832d361c95ef8addf8b8346b",
+    "alphaBounds": [
+      149,
+      72,
+      363,
+      440
+    ],
+    "components": 2
+  },
+  "headphones": {
+    "sourceSha256": "2d128cd98bc6acd7e8137c786e993262db9c44c6864567dea90cde3269a39413",
+    "sha256": "bb488c6b6ffcf1d2797bcead0e2355e4de923415aa73a0c3d58543991ec4784e",
+    "alphaBounds": [
+      72,
+      78,
+      440,
+      433
+    ],
+    "components": 1
+  },
+  "refresh": {
+    "sourceSha256": "98bd7634bc392bc648d7bcb373d33ba993db0b5a8fd577ccfd3f536129d09dbe",
+    "sha256": "30a7b3d3ff453ad513f0cd17bbdca61c3b9846c95b6121d4219b127c8eb8bd5d",
+    "alphaBounds": [
+      72,
+      81,
+      440,
+      431
+    ],
+    "components": 1
+  },
+  "text": {
+    "sourceSha256": "54d97e7debf879e7a550145572a600a165ac176c3076906c1f8a2eafcc3f7810",
+    "sha256": "630b8c7c6e123befab1f25a03e08e3d5c55d411e589ac5b001f59865b8101fe2",
+    "alphaBounds": [
+      72,
+      76,
+      440,
+      436
+    ],
+    "components": 1
+  },
+  "copy": {
+    "sourceSha256": "4f0725d932a40959e2db0829b0111f02904e5051da8359400cab20aaea1049ef",
+    "sha256": "0f7169fb935f0a0079653616228ca3f6f1df3bf860b481db6413dd7856c44955",
+    "alphaBounds": [
+      93,
+      72,
+      419,
+      440
+    ],
+    "components": 1
+  },
+  "document": {
+    "sourceSha256": "21db644ea0f91237f05748af5efb753309aeb37a4d52c6fcf10eeaab92cceee2",
+    "sha256": "b5d62ceaff7cf1d1c86e077ebfc097cdd23af35056b70703b25ab3d3d6cd07a9",
+    "alphaBounds": [
+      107,
+      72,
+      404,
+      440
+    ],
+    "components": 4
+  },
+  "folder": {
+    "sourceSha256": "2ecef9c0d4c54b5517563a7ac9cb3120b9f202c70b5570e0222053061b84bdde",
+    "sha256": "fdbf5f12686e1b526474e4b52d24227aee14f0c99d60a3ae1c8ff0c27e00f6c3",
+    "alphaBounds": [
+      72,
+      109,
+      440,
+      403
+    ],
+    "components": 1
+  },
+  "link": {
+    "sourceSha256": "66a3ecf13a69ae43387c2f8a14ed74c0e0c2a990c6a7fda14c838a641c782a21",
+    "sha256": "1663afce841018ff3983be6a4a8b51f3beda9ae9566b47c1fd20e3addbc8b63e",
+    "alphaBounds": [
+      73,
+      72,
+      438,
+      440
+    ],
+    "components": 2
+  },
+  "coffee": {
+    "sourceSha256": "7d481d8c5abdadb140b420a50cc17a673acf69abdde1c1169bc60def498e5871",
+    "sha256": "ad1428cfa14631cfda07db4cf7be14a557d7d7f0f924cf507087fb41c828f310",
+    "alphaBounds": [
+      87,
+      72,
+      425,
+      440
+    ],
+    "components": 2
+  },
+  "cpu": {
+    "sourceSha256": "1e6a0e839526473e346607ed899c713329fb0651af790bc4b7881b48dc1703ef",
+    "sha256": "b1b2f69aa96699cbadad5d8718805690c9a94a6fe26bcf8330285e9266440c3a",
+    "alphaBounds": [
+      72,
+      78,
+      440,
+      434
+    ],
+    "components": 1
+  },
+  "bolt": {
+    "sourceSha256": "b915f8111c9838c06be6f29e91d5e2613ff5edcd8dc63e388bcbf28403a62971",
+    "sha256": "104d47a2252f62c3aa24090ee271e36bb6a84cbc56d5c0ea284225685c4680ed",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "battery": {
+    "sourceSha256": "5acdd7f6ef9f5157daea7a66cccfed19cff95eeafad7ad27e216f651fef2e960",
+    "sha256": "19d47b80e9f98a9802e639e41e7b5382aff125ade04a5094c1bc1c53773e6242",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "chart": {
+    "sourceSha256": "507b556c7e847b9d8ce6d0337fa730a4c07be784517f0b7e4a163fd3eaf36f85",
+    "sha256": "3a480c270ab2b942de54abfeccc3c91101f7c2ec7b3b53b9f9b7e3fe7865cfb1",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "cloud": {
+    "sourceSha256": "0c703383e5ba383a552bd0be407e8bea9d9a1678014027259d4ad7df2503a960",
+    "sha256": "e07df08ce6aa9bd891ecc59c24a052571ebe6645996d7eb3ff4d90de3114484d",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "key": {
+    "sourceSha256": "6110240446951e4b78ccb05c45052ed2036655b3d2808abb00940eb27b134070",
+    "sha256": "73816606dd272cbfbd624bb5beeecbc7a055c9f19ae05bddb240666683992ac2",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "sun": {
+    "sourceSha256": "87439121c63480be003f39a9fdaf965641bc11d87230b1d7deb1cad4e1ff9ff0",
+    "sha256": "b9ade447110eee420e3ca9e00312a644a54bfc28ce4086902b4478b4f98feacf",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "send": {
+    "sourceSha256": "0b868179918ebf4b47088a371fa769c2d6fb58ec888e6e3ccd3da10dd312ba8d",
+    "sha256": "a311165533277f5c448b095d1fe9be58f5a12d241360d0e3b131be8757c011a8",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "droplet": {
+    "sourceSha256": "c246e3260526f2c5cdc5fa85e50ffa774d879b3c260474dc8deab613fb8ca435",
+    "sha256": "abe779c2ee29031f0abb4e254304d55b9009a3dc2c863a379d78f3ff92490a9e",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "image": {
+    "sourceSha256": "78a7df22ca1a3f8345d38e40fa7c785eedab9d89a437fdc75c7282fccf2b595a",
+    "sha256": "cba4812d13f0dfcfc1d670be895912ebddd29f70182fe6d05050fcec7ab46484",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "edit": {
+    "sourceSha256": "91ff5d8e0014369dc53e4c83f7c234e3a3fd84aa742aae8c6504392ea41d250e",
+    "sha256": "6053af7ef565ee43daef151d3c66cc046ca54624960fd93a58555c6d8f55bb1d",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "minus": {
+    "sourceSha256": "0cbfca245891ef1328eacb2e7f27c9a13bed3aaa7f2ec57004f0d69ee3e8b27f",
+    "sha256": "f76306f000e171a909025acfb1cf07756a404744af375a55352cd6885d5302a2",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "drive": {
+    "sourceSha256": "7aa0e29ce43947be48a453cc3ea5123f4f06cca785cf3790710ddaab13d398c7",
+    "sha256": "f67274a7433fb7f3f63776017dc0f4d548a54bd2e4ec74190f2788ee991e42a1",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "more": {
+    "sourceSha256": "7c04c23d6bb47275d064e0b23ac5d87d049a7dea702ecafc0338b06158821d9c",
+    "sha256": "30960bdd1947374cf328c04d5d0bd7d3511a4a6486c3df6c5912fabb1a18611e",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "camera-off": {
+    "sourceSha256": "f46be6bc54795d4906a2c1e09cbf81664bcbeae2d17dfe22e5832e3e8dce0487",
+    "sha256": "0e6b203d583cf6f5ede880252d08ad5a25a52207c530e410126f109cc0ba47bb",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "upload": {
+    "sourceSha256": "0564deb581a2b628ad571cc2fa295019b37c14bec7c2f49c7cf904f505b6e092",
+    "sha256": "a5d83a4117dded2b2b95d4f730807839c4ef6fa1a869b79e7ba6cc03717a5d5a",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "layout": {
+    "sourceSha256": "c0801a2c4f29efcaa4895736f30848bc17b57bd4a6e5829fbeacd07eef68cf38",
+    "sha256": "b2c118e06aa5da229edcd4b6bc67eb79b157edee480cc7af1fa24c0a76514d1b",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "video": {
+    "sourceSha256": "92070af7a9f93c65fe1cca5b49795947177ef6862c4da64b4b24d4fa00a7bbf1",
+    "sha256": "e09e4694fd76491f67f1d4f3f3f5916784d895dd30cef4c7a4f28a0c4e8c1c8d",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "eye": {
+    "sourceSha256": "165343eddf34be65a25592ecc1870ae0b4aa81608d014e81bb18b0e9a627a473",
+    "sha256": "48f175116c4fb7d3a2e07b9cd4fe45b7968558fa274daa4c801f914528e2fe93",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "layers": {
+    "sourceSha256": "b512b518a20a9d4968273427d8caa7d083d87b94a212f04e83a8b5acbb58360e",
+    "sha256": "59db8ec824676d212eeb8d25229eaf37de2ac093d5b3097f59973bd2655b22b8",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "server": {
+    "sourceSha256": "bc9d04c7cfe4f53c7ebb7b205d031f31c62e22f463a6407fea4118440ae8aad3",
+    "sha256": "d71500b171d8256e223b1c2ba0734f5e36b97103fb3fc9b710b7b4f0bd598574",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "command": {
+    "sourceSha256": "4750d3d115e8b832e69267231b6622bd314cbe76aaf414ac74a0a305d4677fd4",
+    "sha256": "28854e4dfb82c6034e5d0f3f57e267d7f155193d8be3cf34a33ef597bbdf50ff",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "shield": {
+    "sourceSha256": "6f30de8c85ec5be503427e5df28cab7012344bb98865802ab2e65e873c2dbebb",
+    "sha256": "f1e17a8628b08ee01cac23111d7c2ff706883eed9e96f8301d6f3448cca0081c",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "arrow": {
+    "sourceSha256": "d6bf0ba80fc2cdf023870a445f3eb322584085c592a7109b2e4961368271a6cf",
+    "sha256": "7ca5705a5b665e70057d1c7e6fbd479ac848ef789a6e6bb7c7c505bc15929d5d",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "moon": {
+    "sourceSha256": "cd9ef6128b0337b7d91beef66243c56c36970765eef4463b30b28d8abb33068e",
+    "sha256": "a639ea57376252e60b37ccfe6bd276fd85eea53d3e5163dd53b0782ac149bf32",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "mic-off": {
+    "sourceSha256": "b648593ab42388b53d8b73e47e9c46a30083cf3240b39b97ce036dd99bccbf94",
+    "sha256": "441163d1b0762a905d956629ac14d6c1981e3ebd150993442167ca08b5b9eae9",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "chevron": {
+    "sourceSha256": "a71b9b891f98d49ee67bfc08a2a1bf1ed3d889ad0459e0d2d0e198b1ddebcbb9",
+    "sha256": "6f9169cfd0a79b7136e06e6d4427dbf3b2001ad34e1f75436de755257da18f65",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "list": {
+    "sourceSha256": "b7cd27bed92fe3f3c0e7bd0900d1d51d9d7d84f37aed6b827f7256e038953d6f",
+    "sha256": "499646a23477d81aae6767e1fabf04b5c60805175040ed7f42d65ea3edadb67d",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "sparkles": {
+    "sourceSha256": "da13d635ef6bb19eec00478a25181c7ed863ae0e116071e4a582acedf0843591",
+    "sha256": "7ade40711939f709293bd08801ae27c8dd1bb7dbd76f6d5d0fcec0d257a2d673",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "watch": {
+    "sourceSha256": "fe66da74b53776e716b95ff54d41d7eb96ffb3d1fc52b60e0edb048e9e9bc660",
+    "sha256": "227af8769effef84801af0c73bb361299630f415d7085246bd6890b03386ae07",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "download": {
+    "sourceSha256": "a2519f84591e7ff12d26d064dc7ae29e524878cbfdd0ed3183f65e9619c61d18",
+    "sha256": "ed747762df77e437eaec0df9318776b364ecb07960bb6aa4f9164a4c39faf514",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "navigation": {
+    "sourceSha256": "93bc4a676305180912ec58235a5f743c2ee13563e8bd13cc4dbe9e040966014c",
+    "sha256": "767d59329ae4c60ab60c20930dc060c4cdb6769fa3ee48ad00e2610581d7aa3a",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "check": {
+    "sourceSha256": "065d79c344e4f39b2a287b122ffff0f8d177b669514baf3df95a869acabcb7e0",
+    "sha256": "0b08020bf69e0f4e763cc9ec168329aa142ee69c03af615efbf8c66cf22a7e56",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "sliders": {
+    "sourceSha256": "48b849ba77c85715d6ae3ef09b06f1fab10344089e72bbae08c14e89acf403f8",
+    "sha256": "524ae877a4cfe317694f15b9ccdba5c489c99a4d7dc0875f2736df588dcf3257",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "volume-off": {
+    "sourceSha256": "0b18b827f075b462b00d3d5759f09e323e97e83ba4bdbaf1543d94ad46133852",
+    "sha256": "da09aaba7a898ea81fe4d339d8e54955205a4f51702c395be0462d8285f734ce",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "bluetooth": {
+    "sourceSha256": "41c0eae022b0190390510df248f5c23df23ef5f52d6ff6d0f1c9d1114006fc25",
+    "sha256": "849ddd592bf035bede4a1d7396fa95a38bc84f2828d3c35ccfcb4e89a94d57cd",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "paperclip": {
+    "sourceSha256": "b8869d0a016c288f7f99d41022c48fc3f93b7338ff564a90d4cf888e154f92f9",
+    "sha256": "f230400a5b6e0bdb40343df4ee26270310c48cae86534ca755f7a39f56052d70",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "circle": {
+    "sourceSha256": "6249f7186f1540eddf86fc9c0393b3915a295fc2b103060f117c0e0d5ff11cc7",
+    "sha256": "3adb8a95a3e11513450d3b50bc315743267f4e0758028e645454a24afb7ce2e4",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "heart": {
+    "sourceSha256": "d3b64cd0a927b11814097d688b398a853664f754fb80ab48460a1873c7ffe706",
+    "sha256": "0cfe07b7c11dfd35acffc0b9834ffbf9cf5986f935528ec0c6115b3b4de07f44",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "alert": {
+    "sourceSha256": "66802be556d4cd83625a3b1aeb1f12d10ed67a83a6e9c06039f0120997466caf",
+    "sha256": "0e6147aea52f8cfea0d2aa97e00ba41dca413af64a64b3e791aef0711413c94b",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "pin": {
+    "sourceSha256": "50ce283a1b2b240280eb74e85045232d80de14c271df479c4c69f8f1090f6be6",
+    "sha256": "05285bdd498febcc4ede9ca131076c01ce8e4d34f2f91e85a41c2df70a6a99ef",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "wifi": {
+    "sourceSha256": "e05555977efb19819bc076e773728ff8f807f1e402ea1ff98364bcdeb086596d",
+    "sha256": "febcc204e657e9522c7b58ebe4d4f8e7f1cffd1f9d66563f0b10a224e52a2a41",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "mail": {
+    "sourceSha256": "84ba84cccc18ba87d4028c303eb794d34ee5df5896caf23320c655b45711d7da",
+    "sha256": "9dffae73ebfabcbe097e38b443632a1e756012a35649e89855fa2e83d21160e0",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "external": {
+    "sourceSha256": "afdad53369d94461e67b787ee26def87ffec968bf49adff0a60d8c6509d973fd",
+    "sha256": "de4d7705c726dbf5f46ad4dd6caf3dbdaab1583b96725b8084fb7c30f29a44ae",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "terminal": {
+    "sourceSha256": "607784907e0b6086d1aabb9beda6ce5fa517a5fe864763cc6cfc40d974f9f5c2",
+    "sha256": "382ba659e5b9062295762b956f2c9b2f1aee3c11085a4fe905de7dd11bfe4497",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "target": {
+    "sourceSha256": "6d82d746ee4491681ba0c9d76acc33ac67c24706abeb210c5bea2860b01eb57f",
+    "sha256": "2e66e1a10a0f1ea6938036b9f3d3bfd04573555ac217ae110691b18f6f5734da",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "lock": {
+    "sourceSha256": "786a977a7934464d1a7d4c536049b0978d296cbab421a9f3077a777cb2ea5e66",
+    "sha256": "d73c6626509a131d8d80d01a3ce7d727ad5ad10930c16184638ff9c437796f20",
+    "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
+  },
+  "laptop-reference": {
+    "sha256": "4ba72d847166c5353b3509b7b919e60440a10fdde7ae3e3170eb29f911cd058c",
+    "source": "user supplied laptop silhouette, resized, existing alpha opacity normalized to prevent background bleed"
+  },
+  "battery-fill": {
+    "sourceSha256": "c839caf612874af6c2374ea53ffdba2113a94add4cf290cdf4e06dafae0daaaa",
+    "sha256": "9b06a1e1575a72b5a5d9166adaeb12e0904f94bd9ef6d6049066bcf6d8480299",
+    "alphaBounds": [
+      72,
+      188,
+      440,
+      323
+    ],
+    "components": 1
+  }
+}

@@ -340,6 +340,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/emoji}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/calculator}/integrate.py $out ${quickLookPython}/bin/python3
@@ -382,7 +383,7 @@ let
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs

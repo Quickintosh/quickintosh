@@ -36,12 +36,12 @@ Item {
 
  ColumnLayout{anchors.fill:parent;spacing:12
   RowLayout{Layout.fillWidth:true;spacing:8
-   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/package.svg';iconSize:19;accessibleLabel:qsTr('Create ZIP');enabled:root.selected.length>0;onClicked:root.act('archive')}
-   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/folder-plus.svg';iconSize:19;accessibleLabel:qsTr('Copy selection into a new folder');enabled:root.selected.length>0;onClicked:root.act('folder')}
-   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/check-circle.svg';iconSize:19;selected:root.selectionMode;accessibleLabel:qsTr('Select multiple files');onClicked:root.selectionMode=!root.selectionMode}
+   ShelfButton{implicitWidth:36;implicitHeight:36;visible:root.selected.length>0;icon:'notch/package.svg';iconSize:20;accessibleLabel:qsTr('Create ZIP');enabled:root.selected.length>0;onClicked:root.act('archive')}
+   ShelfButton{implicitWidth:36;implicitHeight:36;visible:root.selected.length>0;icon:'notch/folder-plus.svg';iconSize:20;accessibleLabel:qsTr('Copy selection into a new folder');enabled:root.selected.length>0;onClicked:root.act('folder')}
+   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/check-circle.svg';iconSize:20;selected:root.selectionMode;accessibleLabel:qsTr('Select multiple files');onClicked:root.selectionMode=!root.selectionMode}
    Item{Layout.fillWidth:true}
-   ShelfButton{visible:!root.floating;implicitWidth:36;implicitHeight:36;icon:'notch/shopping-basket.svg';iconSize:19;accessibleLabel:qsTr('Floating file tray');onClicked:ShelfState.trayOpen=true}
-   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/trash-2.svg';iconSize:19;accessibleLabel:root.selected.length ? qsTr('Remove selection from tray'):qsTr('Clear unpinned files');onClicked:root.selected.length ? root.act('remove'):ShelfState.send({action:'clear'})}
+   ShelfButton{visible:!root.floating;implicitWidth:36;implicitHeight:36;icon:'notch/shopping-basket.svg';iconSize:20;accessibleLabel:qsTr('Floating file tray');onClicked:ShelfState.trayOpen=true}
+   ShelfButton{implicitWidth:36;implicitHeight:36;icon:'notch/trash-2.svg';iconSize:20;accessibleLabel:root.selected.length ? qsTr('Remove selection from tray'):qsTr('Clear unpinned files');onClicked:root.selected.length ? root.act('remove'):ShelfState.send({action:'clear'})}
    Item{visible:root.floating;Layout.preferredWidth:30}
   }
   GridView{
