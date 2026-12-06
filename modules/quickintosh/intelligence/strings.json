@@ -21,7 +21,7 @@
     "Allow screen observation": "Permitir observar a tela",
     "Only during a requested task while Inteligence is visible.": "Somente durante uma tarefa solicitada, enquanto Inteligence estiver visível.",
     "Allow mouse and keyboard control": "Permitir controlar mouse e teclado",
-    "Listen to computer audio": "Ouvir o áudio do computador",
+    "Listen to computer audio": "Ouvir áudio do computador",
     "Include system output during a visible voice call or requested audio observation.": "Inclui o áudio do sistema na conversa visível ou em uma observação solicitada.",
     "Screen update rate": "Frequência de captura da tela",
     "Screen detail": "Detalhe da tela",
@@ -118,7 +118,8 @@
     "Share voice in calls": "Compartilhar voz nas chamadas",
     "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mistura a voz do Inteligence nas chamadas usando seu microfone, sem alterar a entrada padrão.",
     "Microphone": "Microfone",
-    "System default": "Padrão do sistema"
+    "System default": "Padrão do sistema",
+    "Send application audio to Inteligence while listening, excluding its own voice.": "Envia o áudio dos aplicativos ao Inteligence enquanto escuta, excluindo a própria voz."
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -142,7 +143,7 @@
     "Allow screen observation": "Permitir observar la pantalla",
     "Only during a requested task while Inteligence is visible.": "Solo durante una tarea solicitada, mientras Inteligence esté visible.",
     "Allow mouse and keyboard control": "Permitir controlar ratón y teclado",
-    "Listen to computer audio": "Escuchar el audio del ordenador",
+    "Listen to computer audio": "Escuchar audio del ordenador",
     "Include system output during a visible voice call or requested audio observation.": "Incluye el audio del sistema en la conversación visible o en una observación solicitada.",
     "Screen update rate": "Frecuencia de captura de pantalla",
     "Screen detail": "Detalle de pantalla",
@@ -239,6 +240,7 @@
     "Share voice in calls": "Compartir voz en llamadas",
     "Mix Inteligence voice into calls using your microphone, without changing the default input.": "Mezcla la voz de Inteligence en las llamadas usando tu micrófono, sin cambiar la entrada predeterminada.",
     "Microphone": "Micrófono",
-    "System default": "Predeterminado del sistema"
+    "System default": "Predeterminado del sistema",
+    "Send application audio to Inteligence while listening, excluding its own voice.": "Envía el audio de las aplicaciones a Inteligence mientras escucha, excluyendo su propia voz."
   }
 }

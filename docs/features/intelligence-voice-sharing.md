@@ -30,3 +30,20 @@ microphones apply only to the assistant, without repeated routing loops.
 
 These tests cover local routing, not remote Discord recipient audio processing.
 See [measurements](../benchmarks/intelligence-call-voice-routing.json).
+
+## Computer listening
+
+**Listen to computer audio** is off by default, directly below call sharing. On
+PipeWire it links external application playback ports to the assistant capture
+ports, keeping its microphone connected. Assistant playback and internal filter
+nodes are excluded to prevent self-feedback. The two switches are independent.
+Capture processing (echo cancellation, noise suppression, automatic gain) is
+turned off while computer listening is enabled so it does not suppress the added
+audio, and restored when disabled. Changes apply to the live microphone track.
+
+PipeWire sharing now also preserves native local playback: it connects the
+assistant playback ports directly to call captures and creates no local output
+loopback/null sink. Mono fallback selects one channel per playback node rather
+than summing correlated stereo channels twice. This removes the additional clock
+and resampling path from headphone playback; upstream voice/network artifacts
+are not something local routing can guarantee to eliminate.

@@ -13,11 +13,13 @@ class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
     @Slot(str)
     def setMicrophone(self,name):self.window.streamGain.set_microphone(name)
-    @Slot(bool)
-    def setVoiceShare(self,enabled):
-        window=self.window;process=window.voiceShare;window.voiceShareWanted=bool(enabled)
-        if enabled and process.state()==QProcess.NotRunning:process.start()
-        elif not enabled and process.state()!=QProcess.NotRunning:window.voiceShareStopping=True;process.terminate()
+    @Slot(bool,bool)
+    def setAudioRouting(self,share,listen):
+        window=self.window;process=window.voiceShare;options=(bool(share),bool(listen))
+        if options==window.voiceRoutingOptions:return
+        window.voiceRoutingOptions=options;window.voiceShareWanted=any(options)
+        if process.state()!=QProcess.NotRunning:window.voiceShareStopping=True;process.terminate()
+        elif window.voiceShareWanted:window.startVoiceRouting()
     @Slot(int)
     def setVoiceVolume(self,level):self.window.streamGain.set_level(level)
     @Slot()
@@ -76,7 +78,10 @@ class Window(QQuickView):
     def voiceShareFinished(self,*_):
         restart=self.voiceShareStopping and self.voiceShareWanted
         self.voiceShareStopping=False
-        if restart:self.voiceShare.start()
+        if restart:self.startVoiceRouting()
+    def startVoiceRouting(self):
+        share,listen=self.voiceRoutingOptions
+        self.voiceShare.setArguments([str(Path(__file__).with_name('voice_share.py')),str(os.getpid())]+([] if share else ['--no-share'])+(['--listen'] if listen else []));self.voiceShare.start()
     def stopVoiceShare(self):
         self.voiceShareWanted=False
         self.voiceShare.terminate()
@@ -96,7 +101,7 @@ class Window(QQuickView):
             if not self.popup.quickintosh_popup_attach(getCppPointer(self)[0]):raise RuntimeError('Unable to create Inteligence popup')
         else:
             screen=QGuiApplication.primaryScreen().availableGeometry();self.setPosition(screen.right()-self.width()-13,screen.top()+43)
-        self.voiceShareWanted=False;self.voiceShareStopping=False
+        self.voiceShareWanted=False;self.voiceShareStopping=False;self.voiceRoutingOptions=(False,False)
         self.voiceShare=QProcess(self);self.voiceShare.setProgram(sys.executable);self.voiceShare.setArguments([str(Path(__file__).with_name('voice_share.py')),str(os.getpid())])
         self.voiceShare.finished.connect(self.voiceShareFinished)
         QGuiApplication.instance().aboutToQuit.connect(self.stopVoiceShare)

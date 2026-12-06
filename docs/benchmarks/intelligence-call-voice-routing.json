@@ -96,5 +96,39 @@
     "reconnects": 40,
     "interior_100ms_gaps": 0,
     "original_microphone_links_verified": true
+  },
+  "computer_listening": {
+    "default": false,
+    "self_voice_excluded": true,
+    "native_playback_preserved": true,
+    "stress_seconds": 20,
+    "reconnects": 40,
+    "interior_100ms_gaps": 0,
+    "pcm": {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1352.34,
+          "440": 0.03,
+          "660": 1309.7,
+          "880": 0.03
+        },
+        "processed_call": {
+          "220": 0.06,
+          "440": 1269.57,
+          "660": 1256.77,
+          "880": 0.05
+        },
+        "assistant_microphone": {
+          "220": 2475.91,
+          "440": 1225.81,
+          "660": 0.15,
+          "880": 1196.31
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    }
   }
 }
