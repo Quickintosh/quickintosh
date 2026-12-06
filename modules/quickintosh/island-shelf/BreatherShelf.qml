@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import QtQuick.Shapes
 import qs.services
 Item {
  id:root;objectName:'shelf-breather'
  readonly property var prefs:ShelfState.utilityPreferences
  readonly property var report:ShelfState.breakState
  property bool configuring:false
+ property bool compact:false
  readonly property bool paused:report.pausedUntil*1000>Date.now()
  readonly property var kinds:[{key:'eyes',title:qsTr('Eyes'),icon:'eye',color:'#64d2ff',minutes:20,goal:6},{key:'stretch',title:qsTr('Stretch'),icon:'coffee',color:'#bf5af2',minutes:60,goal:3},{key:'water',title:qsTr('Water'),icon:'droplet',color:'#0a84ff',minutes:90,goal:6}]
  readonly property string nextKey:report.pending || kinds.slice().sort((a,b)=>(report.remaining?.[a.key] || 0)-(report.remaining?.[b.key] || 0))[0].key
@@ -16,6 +16,8 @@ Item {
  readonly property int dailyGoal:kinds.reduce((n,k)=>n+(report.goals?.[k.key] || k.goal),0)
  function setPreference(key,value){const values={};values[key]=value;ShelfState.send({action:'utilityPreferences',values:values})}
  Component.onCompleted:ShelfState.updateBreaks()
+ Loader {anchors.fill:parent;sourceComponent:root.compact ? compactView:fullView}
+ Component {id:fullView
  ColumnLayout {
   anchors.fill:parent;spacing:16
   RowLayout {Layout.fillWidth:true;spacing:10
@@ -28,25 +30,9 @@ Item {
    ShelfButton {objectName:'break-toggle';icon:root.paused ? 'play':'pause';accessibleLabel:root.paused ? qsTr('Resume'):qsTr('Pause for an hour');enabled:root.prefs.breaksEnabled===true;flat:true;onClicked:ShelfState.updateBreaks(root.paused ? 'resume':'pause')}
    ShelfButton {objectName:'break-settings';icon:root.configuring ? 'close':'sliders';accessibleLabel:qsTr('Break settings');flat:true;onClicked:root.configuring=!root.configuring}
   }
-  ColumnLayout {Layout.fillWidth:true;Layout.fillHeight:true;visible:!root.configuring;spacing:18
+  ColumnLayout {Layout.fillWidth:true;Layout.fillHeight:true;visible:!root.configuring;spacing:10
    RowLayout {Layout.fillWidth:true;Layout.fillHeight:true;spacing:20
-    Item {Layout.preferredWidth:128;Layout.preferredHeight:128
-     // Three numerical progress series; every actual glyph uses a PNG.
-     Repeater {model:root.kinds
-      delegate:Shape {id:ring;required property int index;required property var modelData;anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
-       readonly property color seriesColor:modelData.color
-       readonly property real radius:59-index*12
-       readonly property real progress:Math.min(1,(root.report.counts?.[modelData.key] || 0)/(root.report.goals?.[modelData.key] || modelData.goal))
-       ShapePath {strokeWidth:8;strokeColor:Qt.rgba(ring.seriesColor.r,ring.seriesColor.g,ring.seriesColor.b,.18);fillColor:'transparent';capStyle:ShapePath.RoundCap
-        PathAngleArc {centerX:64;centerY:64;radiusX:ring.radius;radiusY:ring.radius;startAngle:-90;sweepAngle:360}
-       }
-       ShapePath {strokeWidth:8;strokeColor:ring.modelData.color;fillColor:'transparent';capStyle:ShapePath.RoundCap
-        PathAngleArc {centerX:64;centerY:64;radiusX:ring.radius;radiusY:ring.radius;startAngle:-90;sweepAngle:ring.progress*360}
-       }
-      }
-     }
-     Text {anchors.centerIn:parent;text:root.completed;color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:28;font.weight:Font.DemiBold}
-    }
+    BreatherRings {Layout.preferredWidth:root.report.pending ? 96:128;Layout.preferredHeight:root.report.pending ? 96:128;kinds:root.kinds;counts:root.report.counts || ({});goals:root.report.goals || ({});completed:root.completed}
     ColumnLayout {Layout.fillWidth:true;spacing:7
      Text {text:root.report.pending ? qsTr('A moment for yourself'):qsTr('Next break');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.Medium}
      Text {Layout.fillWidth:true;text:root.prefs.breaksEnabled!==true ? qsTr('Reminders are off'):root.paused ? qsTr('Paused for an hour'):root.report.blocked ? qsTr('Waiting for quiet time'):root.report.pending ? root.nextKind.title:qsTr('%1 in %2 min').arg(root.nextKind.title).arg(Math.ceil((root.report.remaining?.[root.nextKey] || 0)/60));wrapMode:Text.Wrap;color:root.nextKind.color;font.family:ShelfStyle.displayFamily;font.pixelSize:20;font.weight:Font.DemiBold}
@@ -97,6 +83,34 @@ Item {
    }
    Text {Layout.fillWidth:true;text:qsTr('Reminders wait during calls and screen lock, then resume two minutes after capture ends. Time away counts for eyes and stretching, never water.');wrapMode:Text.Wrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12}
    Item {Layout.fillHeight:true}
+  }
+ } }
+ Component {id:compactView
+  ColumnLayout {
+   id:compactLayout;objectName:'break-compact';anchors.fill:parent;spacing:8
+   readonly property real ringSize:Math.max(44,Math.min(root.width<200 ? 58:78,root.height-68))
+   RowLayout {Layout.fillWidth:true;Layout.preferredHeight:24;spacing:6
+    Text {Layout.fillWidth:true;Layout.minimumWidth:0;text:root.width<200 ? qsTr('Breaks'):qsTr('Breather');elide:Text.ElideRight;color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold}
+    ShelfButton {objectName:'break-compact-pause';implicitWidth:24;implicitHeight:24;iconSize:14;flat:true;icon:root.paused ? 'play':'pause';enabled:root.prefs.breaksEnabled===true;accessibleLabel:root.paused ? qsTr('Resume reminders'):qsTr('Pause reminders for an hour');onClicked:ShelfState.updateBreaks(root.paused ? 'resume':'pause')}
+    ShelfButton {objectName:'break-compact-details';implicitWidth:24;implicitHeight:24;iconSize:14;flat:true;icon:'external';accessibleLabel:qsTr('Open break details');onClicked:ShelfState.openDetail('breather')}
+   }
+   RowLayout {Layout.fillWidth:true;Layout.fillHeight:true;spacing:10
+    BreatherRings {Layout.preferredWidth:compactLayout.ringSize;Layout.preferredHeight:compactLayout.ringSize;kinds:root.kinds;counts:root.report.counts || ({});goals:root.report.goals || ({});completed:root.completed}
+    ColumnLayout {Layout.fillWidth:true;Layout.minimumWidth:0;spacing:4
+     Text {Layout.fillWidth:true;text:root.prefs.breaksEnabled!==true ? qsTr('Off'):root.paused ? qsTr('Paused'):root.report.blocked ? qsTr('Waiting'):root.nextKind.title;wrapMode:Text.Wrap;color:root.nextKind.color;font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.DemiBold}
+     Text {Layout.fillWidth:true;text:root.prefs.breaksEnabled!==true ? qsTr('Daily breaks'):root.report.pending==='eyes' && root.report.eyeSeconds>0 ? qsTr('%1 s').arg(root.report.eyeSeconds):root.report.pending ? qsTr('Ready'):root.paused || root.report.blocked ? qsTr('Reminders paused'):qsTr('%1 min').arg(Math.ceil((root.report.remaining?.[root.nextKey] || 0)/60));wrapMode:Text.Wrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
+     Text {Layout.fillWidth:true;visible:root.width>=220;text:qsTr('%1-day streak').arg(root.report.streak || 0);elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
+    }
+   }
+   RowLayout {Layout.fillWidth:true;Layout.preferredHeight:28;spacing:8
+    ShelfButton {objectName:'break-compact-action';Layout.preferredWidth:root.width<200 ? 74:104;implicitHeight:28
+     text:root.prefs.breaksEnabled!==true ? qsTr('Turn on'):root.paused ? qsTr('Resume'):root.report.blocked ? qsTr('Open'):root.report.pending==='eyes' && root.report.eyeSeconds>0 ? qsTr('%1 s').arg(root.report.eyeSeconds):root.report.pending ? qsTr('Done'):root.width<200 ? qsTr('Break'):qsTr('Break now')
+     accessibleLabel:root.report.pending ? qsTr('Complete %1 break').arg(root.nextKind.title):text
+     enabled:root.report.pending!=='eyes' || root.report.eyeSeconds===0
+     onClicked:{if(root.prefs.breaksEnabled!==true)root.setPreference('breaksEnabled',true);else if(root.paused)ShelfState.updateBreaks('resume');else if(root.report.blocked)ShelfState.openDetail('breather');else ShelfState.updateBreaks(root.report.pending ? 'done':'start',root.nextKey)}
+    }
+    Text {Layout.fillWidth:true;Layout.minimumWidth:0;text:root.width<220 ? root.completed+'/'+root.dailyGoal:qsTr('%1 of %2 today').arg(root.completed).arg(root.dailyGoal);elide:Text.ElideRight;horizontalAlignment:Text.AlignRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11;Accessible.name:qsTr('%1 of %2 breaks today').arg(root.completed).arg(root.dailyGoal)}
+   }
   }
  }
 }

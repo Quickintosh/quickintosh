@@ -9,6 +9,7 @@ import qs.rosa.services
 import qs.ui.topbar.notch.dashboard
 Flickable {
  id:root;clip:true;contentWidth:Math.max(width,slots.filter(x=>x!=="none").length*220);contentHeight:height;boundsBehavior:Flickable.StopAtBounds
+ property bool detailView:false
  signal openPage(int page)
  property var slots:[IslandConfig.s('shelfSlot1'),IslandConfig.s('shelfSlot2'),IslandConfig.s('shelfSlot3'),IslandConfig.s('shelfSlot4')]
  RowLayout {
@@ -61,7 +62,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:ringWidget;RingSettings{}}
  Component{id:transcribeWidget;TranscribeShelf{}}
  Component{id:terminalWidget;TerminalShelf{}}
- Component{id:breatherWidget;BreatherShelf{}}
+ Component{id:breatherWidget;BreatherShelf{compact:!root.detailView}}
  Component{id:vaultWidget;VaultShelf{}}
  Component{id:developerWidget;DeveloperTools{}}
  Component{id:teleprompterWidget;Teleprompter{}}

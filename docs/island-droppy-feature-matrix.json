@@ -256,7 +256,7 @@
     "url": "https://getdroppy.app/features/breather",
     "status": "implemented-offline-verified",
     "implementation": "BreatherShelf.qml / ShelfState.qml / breather.py",
-    "verification": "12 synthetic-clock contracts; compiled worker and real Done click, microphone defer, pause/resume, persistent daily counts and detail action; rendered overview/settings with text bounds checks.",
+    "verification": "12 synthetic-clock contracts; compiled worker and real Done click, microphone defer, pause/resume, persistent daily counts and detail action; rendered overview/settings with text bounds checks. Compiled Home catalogue click, reorder, resize, cancel and restart restore; narrow 125 px compact card and simultaneous Monday summary/countdown bounds verified.",
     "notes": "Independent eye/stretch/water intervals and goals, nested daily rings, seven-day history, weekly summary, half-goal streak with one grace day per calendar week, explicit twenty-second eye rest, one-hour pause. Opt-in; raw microphone/camera use and Discord calls defer reminders for two minutes; lock, quiet mode and suspend do not accrue active time. Idle credits eyes/stretch once per idle episode; water always requires acknowledgement.",
     "remaining": "Real microphone/camera hardware and multi-day desktop use were not exercised by the private synthetic fixtures. Full island parity audit remains in progress."
   },

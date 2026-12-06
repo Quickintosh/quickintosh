@@ -124,6 +124,14 @@ shell restarts in a private, atomic local file. The feature stays opt-in.
 Done click, reminder activity and detail action on a private compositor. It
 simulates capture state; it does not claim physical camera/microphone coverage.
 
+The Home catalogue now includes Break Reminders. Its compact view shares the
+same scheduler and counts with the full detail view, supports the existing
+reorder/resize controls, and retains layout and progress across restarts. All
+four slot selectors contain unique options. The private compiled Home test
+checks real catalogue clicks, drag, resize, cancel, compact pause/Done, settings,
+a narrow 125 px card and a simultaneous Monday summary/eye countdown without
+text crossing the tool bounds. Captures wait for layout animations to settle.
+
 Stay Awake now uses the existing native `KeepAwake` owner instead of an
 independent island timer. Presets, a custom 1–480 minute duration and indefinite
 mode share the native Control Center state. Timed sessions persist their original

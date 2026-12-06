@@ -6,7 +6,6 @@ def integrate(root):
     root=Path(root)
     p=root/'rosa/services/IslandConfig.qml';s=p.read_text()
     if p.is_symlink():p.unlink()
-    s=s.replace('"performance", "files"','"performance", "files", "clipboard", "audio", "awake", "storage", "camera", "notifications"').replace('"performance","files"','"performance","files","clipboard","audio","awake","storage","camera","notifications"')
     if 'trayShakeEnabled:' not in s:s=s.replace('readonly property var spec: ({','readonly property var spec: ({trayShakeEnabled:{type:"bool",def:true},',1)
     p.write_text(s)
     p=root/'rosa/overlays/IslandWindow.qml';s=p.read_text()
@@ -29,7 +28,6 @@ def integrate(root):
     # The visible catalogue is also available inline, preserving Home while editing.
     s=s.replace('Component{id:media;ShelfMedia{}}','Component{id:media;ShelfMedia{onOpenLyrics:panel.selectPage(9);onOpenSources:panel.selectPage(10)}}')
     s=s.replace('Component {id:overview;ShelfHome{onOpenPage:page=>panel.selectPage(page)}}','Component {id:overview;HomeEditor{onOpenPage:page=>panel.selectPage(page)}}')
-    s=s.replace('Component{id:widgetDetail;ShelfHome{slots:[panel.detailWidget];onOpenPage:page=>panel.selectPage(page)}}','Component{id:widgetDetail;ShelfHome{slots:[panel.detailWidget];onOpenPage:page=>panel.selectPage(page)}}')
     s=s.replace('ShelfButton{implicitWidth:44;implicitHeight:36;icon:"notch/grid.svg";', 'ShelfButton{implicitWidth:44;implicitHeight:36;icon:"notch/grid.svg";')
     s=s.replace('visible:ShelfState.editing && panel.page!==8;', 'visible:ShelfState.editing && panel.page!==8 && panel.page!==0;')
     s=s.replace('index>13','index>14').replace('model:14','model:15')

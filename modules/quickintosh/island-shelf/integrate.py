@@ -35,7 +35,7 @@ text=text.replace(anchor,'active: appRoot.interfaceShown && (!GameMode.enabled |
 if main.is_symlink():main.unlink()
 main.write_text(text)
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\n')
-(root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['ShelfScrollBar','OpenRouterCard','AiOptions','AiReceipt','SalesOptions','SalesReport','StockCards','DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
+(root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['ShelfScrollBar','OpenRouterCard','AiOptions','AiReceipt','SalesOptions','SalesReport','StockCards','BreatherRings','DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
 base=root/'rosa'
 p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'interactionPreset':dict(type='pick',def_='droppy',values=['droppy','classic','custom']),
@@ -55,7 +55,7 @@ p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'shelfLyricsBlank':dict(type='bool',def_=True),
 }
 for i,key in enumerate(['media','calendar','weather','none'],1):
- spec['shelfSlot'+str(i)]=dict(type='pick',def_=key,values=['none','media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications','keys','openrouter','aiStats','plane','stocks','sales'])
+ spec['shelfSlot'+str(i)]=dict(type='pick',def_=key,values=['none','media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','storage','camera','notifications','keys','openrouter','aiStats','plane','stocks','sales','breather'])
  spec['shelfWeight'+str(i)]=dict(type='int',def_=1,min=1,max=3)
 lines=[]
 for key,value in spec.items():
@@ -66,6 +66,7 @@ p.write_text(s)
 labels={'interactionPreset':'Interaction preset','shelfAdaptiveWidth':'Fit width to Home widgets','shelfWidgetCards':'Widget cards','floatingPlayerSize':'Floating player size','surfaceMode':'Display shape','externalSurfaceMode':'External display shape','shelfMaterial':'Expanded shelf material','shelfExpandedTabs':'Show expanded navigation tabs','shelfAnimationMs':'Shelf animation duration (ms)','shelfWidth':'Expanded shelf width','shelfHeight':'Expanded shelf height','shelfOpenOnHover':'Open shelf on hover','shelfHoverDelay':'Hover delay (ms)','shelfCollapseDelay':'Collapse delay (ms)','shelfLyricsBlank':'Keep lyrics blank when unavailable'}
 for i in range(1,5):labels['shelfSlot'+str(i)]=f'Shelf widget {i}';labels['shelfWeight'+str(i)]=f'Widget {i} width'
 p=base/'lang/en.json';d=json.loads(p.read_text());d['isle.sec.shelf']='Shelf behavior and motion';d.update({'isle.o.'+k:v for k,v in labels.items()});d.update({'isle.v.'+x:x.title() for x in ['droppy','classic','custom','island','notch','calendar','notes','performance','files','none','black','glass','dynamic','weather','focus','media']});p.write_text(json.dumps(d,ensure_ascii=False,indent=2))
+d.update({'isle.v.'+key:value for key,value in {'breather':'Break Reminders','keys':'License Keys','openrouter':'OpenRouter Usage','aiStats':'Local AI Stats','plane':'Plane Tasks','stocks':'Watchlist','sales':'Sales','clipboard':'Clipboard','audio':'Audio','awake':'Stay Awake','storage':'Storage','camera':'Camera','notifications':'Notifications'}.items()});(base/'lang/en.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))
 p=base/'overlays/IslandDashboard.qml';s=p.read_text().replace('import qs.services','import "../../island-shelf"\nimport qs.services',1)
 s=s.replace('implicitWidth: Math.min(output.width - 32, 1120)','implicitWidth: Math.min(output.width - 32, panel.page===13 ? 380:panel.page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):IslandConfig.s("shelfWidth"))')
 s=s.replace('        Layout.maximumWidth: parent ? parent.width : implicitWidth','')
@@ -93,7 +94,7 @@ a=s.index('    Component {\n        id: overview');b=s.index('    Component { id
 s=s[:a]+'''    Component {id:overview;ShelfHome{onOpenPage:page=>panel.selectPage(page)}}
     Component {id:tray;FileTray{}}
     Component {id:clipboard;ClipboardShelf{}}
-    Component {id:library;WidgetLibrary{onOpenPage:page=>panel.selectPage(page);onOpenWidget:key=>{panel.detailWidget=key;panel.selectPage(13)}}}\n    Component{id:widgetDetail;ShelfHome{slots:[panel.detailWidget];onOpenPage:page=>panel.selectPage(page)}}
+    Component {id:library;WidgetLibrary{onOpenPage:page=>panel.selectPage(page);onOpenWidget:key=>{panel.detailWidget=key;panel.selectPage(13)}}}\n    Component{id:widgetDetail;ShelfHome{detailView:true;slots:[panel.detailWidget];onOpenPage:page=>panel.selectPage(page)}}
     Component {id:lyrics;LyricsShelf{}}
     Component {id:audioApps;AudioShelf{}}
     Component {id:awake;StayAwakeShelf{}}
