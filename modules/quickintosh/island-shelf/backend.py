@@ -209,7 +209,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
                     if not math.isfinite(progress):raise ValueError('Activity progress must be finite')
                     progress=max(0,min(1,progress))
                 kind=item.get('kind','task')
-                if kind not in ('task','download','share','cloud','launch','stocks','sales'):kind='task'
+                if kind not in ('task','download','share','cloud','launch','stocks','sales','aiStats'):kind='task'
                 status=item.get('status','')
                 if status not in ('active','completed','failed','paused','disconnected'):status=''
                 self.activities[key]=dict(id=key,kind=kind,status=status,title=title,subtitle=str(item.get('subtitle',''))[:240],progress=progress,value=str(item.get('value',''))[:60],color=str(item.get('color','')) if re.fullmatch(r'#[0-9a-fA-F]{6}',str(item.get('color',''))) else '',expires=time.time()+ttl)

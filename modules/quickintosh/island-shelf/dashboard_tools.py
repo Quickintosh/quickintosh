@@ -120,6 +120,23 @@ class DashboardTools:
             if str(event.get('credential','')).strip():fields['alphaKey']=True
             crypto_key=str(event.get('cryptoCredential','')).strip()
             if crypto_key:fields['cryptoKey']=True
+            twelve_key=str(event.get('twelveCredential','')).strip()
+            if twelve_key:fields['twelveKey']=True
+        if tool=='aiStats':
+            fields['currency']=str(event.get('currency',previous.get('currency','USD'))).strip().upper()
+            if not re.fullmatch('[A-Z]{3}',fields['currency']):raise ValueError('Use a three-letter currency.')
+            for name in ['inputRate','outputRate','monthlyPlan']:
+                value=str(event.get(name,previous.get(name,''))).strip()
+                if value:
+                    try:number=Decimal(value)
+                    except InvalidOperation:raise ValueError('Use a valid optional price.') from None
+                    if not number.is_finite() or not 0<=number<=Decimal('1000000000000'):raise ValueError('Use a valid optional price.')
+                    value=str(number)
+                fields[name]=value
+            fields['notifyReceipt']=bool(event.get('notifyReceipt',previous.get('notifyReceipt',False)))
+            fields['receiptTime']=str(event.get('receiptTime',previous.get('receiptTime','21:00')))
+            if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',fields['receiptTime']):raise ValueError('Use local 24-hour time, HH:MM.')
+            if str(event.get('credential','')).strip():raise ValueError('Local AI statistics do not use credentials.')
         if tool=='sales':
             providers=event.get('providers',previous.get('providers',['stripe']))
             if not isinstance(providers,list) or not providers or any(p not in ('stripe','polar','lemon','dodo','paddle','gumroad','shopify') for p in providers):raise ValueError('Choose a supported sales provider.')
@@ -137,16 +154,18 @@ class DashboardTools:
             credential_provider=event.get('credentialProvider','stripe')
             if credential_provider not in ('stripe','polar','lemon','dodo','paddle','gumroad','shopify'):raise ValueError('Choose the provider for this credential.')
         interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
-        if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
+        if not isinstance(interval,int) or interval not in ((0,3600,21600,43200,86400) if tool=='aiStats' else (0,60,300,900)):raise ValueError('Choose an available refresh interval.')
         fields['refreshSeconds']=interval
         credential=str(event.get('credential','')).strip()
         if credential:self.secret('sales-'+credential_provider if tool=='sales' and credential_provider!='stripe' else tool,credential)
         if tool=='stocks' and crypto_key:self.secret('stocks-crypto',crypto_key)
-        data[tool]=dict(previous,**fields)
-        if tool=='plane' and any(previous.get(k)!=fields.get(k) for k in ['base','workspace','project']):data.pop('planeState',None)
-        if tool=='sales' and previous.get('providers',['stripe'])!=fields['providers']:data.pop('salesState',None)
-        if tool=='stocks' and (credential or crypto_key or any(previous.get(k)!=fields.get(k) for k in ['provider','intraday'])):data.pop('stockCache',None)
-        self.save(data)
+        if tool=='stocks' and twelve_key:self.secret('stocks-twelve',twelve_key)
+        def store(current):
+            latest=mapping(current.get(tool,{}));current[tool]=dict(latest,**fields)
+            if tool=='plane' and any(latest.get(k)!=fields.get(k) for k in ['base','workspace','project']):current.pop('planeState',None)
+            if tool=='sales' and latest.get('providers',['stripe'])!=fields['providers']:current.pop('salesState',None)
+            if tool=='stocks' and (credential or crypto_key or twelve_key or any(latest.get(k)!=fields.get(k) for k in ['provider','intraday'])):current.pop('stockCache',None)
+        self.mutate(store)
         return {'message':'Configuration saved.'}
     def configuration(self, tool):
         config=mapping(self.load().get(tool,{}))
@@ -232,7 +251,25 @@ class DashboardTools:
     def ai_stats(self,event=None):
         import runpy
         scanner=runpy.run_path(str(Path(__file__).with_name('ai_usage.py')))['scan']
-        return scanner(scope=(event or {}).get('scope','all'))
+        result=scanner(scope=(event or {}).get('scope','all'));config=mapping(self.load().get('aiStats',{}));receipt=result['receipt']
+        if config.get('inputRate') and config.get('outputRate'):
+            estimate=(Decimal(receipt['inputTokens'])*Decimal(config['inputRate'])+Decimal(receipt['outputTokens'])*Decimal(config['outputRate']))/Decimal(1000000)
+            result['rows'].append({'title':'Token estimate at your rates','value':config.get('currency','USD')+' '+format(estimate,'.2f')})
+            result['note']+=' Estimate uses your blended input/output rates; cache tiers, tools, subscription limits and provider invoices are not reconstructed.'
+        if config.get('monthlyPlan'):
+            result['rows'].append({'title':'Your monthly plan price','value':config.get('currency','USD')+' '+format(Decimal(config['monthlyPlan']),'.2f')})
+        return result
+    def due_receipt(self):
+        data=self.load();config=mapping(data.get('aiStats',{}));now=datetime.now().astimezone();day=now.date().isoformat()
+        if not config.get('notifyReceipt') or now.strftime('%H:%M')<config.get('receiptTime','21:00') or data.get('aiReceiptDay')==day:return {'receiptReady':False}
+        result=self.ai_stats({'scope':'today'});receipt=result['receipt'];active=receipt['activeSeconds']
+        def claim(current):
+            latest=current.get('aiStats',{})
+            if current.get('aiReceiptDay')==day or not latest.get('notifyReceipt') or now.strftime('%H:%M')<latest.get('receiptTime','21:00'):return False
+            current['aiReceiptDay']=day;return True
+        if not self.mutate(claim):return {'receiptReady':False}
+        return {'receiptReady':True,'activity':{'id':'ai-daily-receipt','kind':'aiStats','title':'Your daily AI receipt','value':'%dh %02dm'%(int(active//3600),int(active%3600//60)),'subtitle':str(receipt['outputTokens'])+' output tokens · '+day,'ttl':12}}
+
     def licenses(self, event):
         data=self.load();items=data.get('keys',[]);action=event.get('action')
         if not isinstance(items,list) or any(not isinstance(i,dict) or not re.fullmatch('[a-f0-9]{32}',str(i.get('id',''))) or not isinstance(i.get('name'),str) for i in items):raise ValueError('Invalid license index.')
@@ -291,7 +328,8 @@ class DashboardTools:
             import runpy
             return runpy.run_path(str(Path(__file__).with_name('market_data.py')))['local_action'](self,event)
         if tool=='plane' and action in ('pinTask','readTasks'):return self.plane_local(event)
-        if tool=='aiStats' and action not in ('query',):raise ValueError('Local statistics have no credentials.')
+        if tool=='aiStats' and action=='dueReceipt':return self.due_receipt()
+        if tool=='aiStats' and action not in ('query','configuration','configure'):raise ValueError('Unknown local statistics action.')
         if action=='configuration':return self.configuration(tool)
         if tool=='keys':
             if action not in ('query','saveLicense','revealLicense','copyLicense','deleteLicense'):raise ValueError('Unknown license action.')
@@ -300,7 +338,7 @@ class DashboardTools:
         if action!='query':raise ValueError('Unknown shelf action.')
         result=self.openrouter(event) if tool=='openrouter' else self.ai_stats(event) if tool=='aiStats' else getattr(self,tool)()
         config=mapping(self.load().get(tool,{}));interval=config.get('refreshSeconds',0)
-        result['refreshSeconds']=interval if interval in (0,60,300,900) else 0
+        result['refreshSeconds']=interval if interval in ((0,3600,21600,43200,86400) if tool=='aiStats' else (0,60,300,900)) else 0
         return result
 
 def main():

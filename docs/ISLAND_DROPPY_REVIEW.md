@@ -51,9 +51,17 @@ accounts are created and no private credentials are embedded in the build.
 - AI Stats: local Codex/Claude token counters, cumulative-event deduplication,
   all-time/today/week/month receipts, local word counts and event activity time,
   bounded scanning, no transcript transmission. Daily receipt selection preserves
-  a 60-day date index. Local Silver/Gold/Platinum milestones carry observed
-  achievement dates and progress. Git metadata counts only repositories named
+  the available local date index. Local Silver/Gold/Platinum milestones carry observed
+  achievement dates and progress. The receipt follows the reference
+  typography, compact leaders, date strip and original PNG rewards barcode.
+  Prompt/tool-call counts deduplicate event IDs; the model label is taken only
+  from recorded model metadata. Tool arguments and message text are not returned. Git metadata counts only repositories named
   in local AI sessions, within the home directory, with a separate bounded scan.
+  Optional user-entered blended token rates give an explicitly labeled estimate,
+  beside the entered monthly plan price; no price table or invoice is invented.
+  Refresh choices are manual or 1/6/12/24 hours while the tool is visible. An
+  opt-in local-time daily card uses persisted one-shot delivery through the island
+  worker, pauses while locked, and opens the actual receipt when selected.
   AI co-author trailers count assisted commits; no commit message, author email,
   repository path or source text is returned in the receipt.
 - Plane: configured workspace, optional single project or up to 20 projects,
@@ -61,7 +69,11 @@ accounts are created and no private credentials are embedded in the build.
   first-assignment baseline tracking. New assignments publish local shelf activity;
   a normal initial load does not generate notification noise.
 - Watchlist: Yahoo stocks/indices, CoinGecko coins and optional Alpha Vantage
-  quotes, real normalized chart series, timestamp/range labels and stale caching.
+  quotes, optional Twelve Data fallback after a Yahoo error, real normalized chart
+  series, timestamp/range labels and stale caching. The fallback is off until its
+  key is explicitly saved in Secret Service; it does not reuse other credentials.
+  Twelve Data quote and UTC time-series contracts were checked using only its
+  public demo endpoint, never a user account.
   Provider failures back off for five minutes; concurrent refreshes share a lock.
   One-shot crossing alerts and an opt-in ticker use a singleton monitor even when
   the widget is closed, pause while locked and publish through the existing shelf
@@ -95,9 +107,7 @@ accounts are created and no private credentials are embedded in the build.
 
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual and interaction reviews,
-AI receipt scheduling and user-supplied cost estimates, an optional Twelve Data
-adapter and sales-provider account validation, which requires configured read-only
-credentials. Surviving AI code attribution is unavailable from co-author trailers;
+sales-provider account validation, which requires configured read-only credentials. Surviving AI code attribution is unavailable from co-author trailers;
 the receipt does not pretend that git authorship proves ownership of source lines. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 

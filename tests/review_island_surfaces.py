@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--pages',default='0,6,7,8,3,9,10,11,12,14,1,2,4')
     parser.add_argument('--materials',default='dynamic,glass,black')
     parser.add_argument('--no-tools',action='store_true')
+    parser.add_argument('--extra-tools',action='store_true')
     args=parser.parse_args();env=json.loads(args.environment.read_text())
     assert not Path(env['XDG_RUNTIME_DIR']).resolve().is_relative_to('/run/user')
     source=args.source or Path(env['QUICKINTOSH_TEST_SOURCE']);qs=env['QUICKINTOSH_TEST_QS']
@@ -55,10 +56,14 @@ ShellRoot{
  function page(index:int):void{dashboard.selectPage(index)}
  function toolState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t ? {tool:t.tool,width:t.width,height:t.height,error:t.error,result:t.result,configuring:t.configuring}: {})}
  function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
+ function aiFillConfiguration():void{named(dashboard.contentItem,'ai-input-rate').text='2';named(dashboard.contentItem,'ai-output-rate').text='4';named(dashboard.contentItem,'ai-monthly-price').text='20'}
+ function saveToolConfiguration():void{const scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view');scroll.contentItem.contentY=Math.max(0,scroll.contentItem.contentHeight-scroll.contentItem.height);Qt.callLater(()=>{const button=named(dashboard.contentItem,'tool-config-save');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)})}
+ function aiBarcode():void{const scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view');scroll.contentItem.contentY=Math.max(0,scroll.contentItem.contentHeight-scroll.contentItem.height);Qt.callLater(()=>{const button=named(dashboard.contentItem,'ai-rewards-barcode');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)})}
+ function aiChooseDay():void{function find(item){if(item.accessibleLabel==='2026-12-01')return item;for(const child of item.children || []){const value=find(child);if(value)return value}return null}const button=find(named(dashboard.contentItem,'ai-receipt'));pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  function aiRewards():void{const tab=named(dashboard.contentItem,'ai-rewards-tab');pointer.mouseClick(tab,tab.width/2,tab.height/2,Qt.LeftButton)}
  function aiReceiptState():string{const r=named(dashboard.contentItem,'ai-receipt');return JSON.stringify({rewards:r.rewards,rows:r.report.rows.length})}
- function aiFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.selectedScope='today';t.result={title:'Local AI Stats',scope:'today',availableDays:['2026-12-01','2026-12-02'],rows:[{title:'Active event time',value:'3h 20m'},{title:'Input tokens',value:'250000'},{title:'Output tokens',value:'100000'},{title:'Your words',value:'1250'},{title:'Assistant words',value:'10000'},{title:'AI co-authored commits',value:'5'}],rewards:[{title:'Time together',tier:'Silver',earnedOn:'2026-12-01',progress:1},{title:'Conversation',tier:'Gold',earnedOn:'2026-12-02',progress:1},{title:'Tokens',tier:'Platinum',earnedOn:'',progress:.1}],note:'Synthetic local receipt. No conversation text is retained.'}}
- function salesConfigurationValues():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t.configurationValues())}
+ function aiFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.selectedScope='today';t.result={title:'Local AI Stats',scope:'today',receipt:{inputTokens:250000,outputTokens:100000,activeSeconds:12000},availableDays:['2026-12-01','2026-12-02'],rows:[{title:'Active event time',value:'3h 20m'},{title:'Input tokens',value:'250000'},{title:'Output tokens',value:'100000'},{title:'Your words',value:'1250'},{title:'Assistant words',value:'10000'},{title:'AI co-authored commits',value:'5'},{title:'Sessions scanned',value:'18'},{title:'Longest activity streak',value:'7 days'},{title:'Local git commits',value:'12'},{title:'Prompts',value:'64'},{title:'Tool calls',value:'1200'},{title:'First to last prompt',value:'09:12 – 18:02'},{title:'Most used recorded model',value:'codex-test'},{title:'Busiest local hour',value:'14:00'},{title:'Busiest day',value:'2026-12-02'},{title:'Token estimate at your rates',value:'USD 4.00'},{title:'Your monthly plan price',value:'USD 20.00'}],rewards:[{title:'Time together',tier:'Silver',earnedOn:'2026-12-01',progress:1},{title:'Conversation',tier:'Gold',earnedOn:'2026-12-02',progress:1},{title:'Tokens',tier:'Platinum',earnedOn:'',progress:.1}],note:'Synthetic local receipt. No conversation text is retained.'}}
+ function toolConfigurationValues():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t.configurationValues())}
  function salesMonitorToggle():void{const toggle=named(dashboard.contentItem,'sales-monitor-toggle');pointer.mouseClick(toggle,toggle.width/2,toggle.height/2,Qt.LeftButton)}
  function configureTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('configuration')}
  function editLicenseFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t && t.tool==='keys')t.editLicense(t.result.rows[0])}
@@ -129,9 +134,9 @@ ShellRoot{
                             subprocess.run(['grim',str(args.output/'tool-sales-sharing-hidden.png')],env=env,check=True,timeout=15)
                             ipc('sharingFixture','false');time.sleep(.1);assert not json.loads(ipc('salesPrivacyState'))['hidden']
                             ipc('configureTool');time.sleep(.4);assert json.loads(ipc('toolState'))['configuring']
-                            values=json.loads(ipc('salesConfigurationValues'));assert values['providers']==['stripe'],values
+                            values=json.loads(ipc('toolConfigurationValues'));assert values['providers']==['stripe'],values
                             before=values['monitor'];ipc('salesMonitorToggle');time.sleep(.1)
-                            values=json.loads(ipc('salesConfigurationValues'));assert values['monitor'] is not before,values
+                            values=json.loads(ipc('toolConfigurationValues'));assert values['monitor'] is not before,values
                             subprocess.run(['grim',str(args.output/'tool-sales-configure.png')],env=env,check=True,timeout=15)
                         elif key=='stocks':
                             ipc('stockAlertFixture');time.sleep(.5)
@@ -156,12 +161,37 @@ ShellRoot{
                             subprocess.run(['grim',str(args.output/'tool-plane-configure.png')],env=env,check=True,timeout=15)
                         elif key=='aiStats':
                             box=json.loads(ipc('state'));assert box['h']>=600 and box['navBottom']<=box['windowHeight']+1,box
+                            ipc('aiChooseDay');deadline=time.monotonic()+8
+                            while json.loads(ipc('toolState'))['result'].get('scope')!='2026-12-01':
+                                assert time.monotonic()<deadline,json.loads(ipc('toolState'))
+                                time.sleep(.1)
+                            ipc('aiFixture');time.sleep(.15)
                             ipc('aiRewards');time.sleep(.2);assert json.loads(ipc('aiReceiptState'))['rewards']
+                            ipc('aiBarcode');time.sleep(.2);assert not json.loads(ipc('aiReceiptState'))['rewards']
+                            ipc('aiBarcode');time.sleep(.2);assert json.loads(ipc('aiReceiptState'))['rewards']
                             subprocess.run(['grim',str(args.output/'tool-aiStats-rewards.png')],env=env,check=True,timeout=15)
+                            ipc('configureTool');time.sleep(.4);assert json.loads(ipc('toolState'))['configuring']
+                            ipc('aiFillConfiguration');time.sleep(.1)
+                            values=json.loads(ipc('toolConfigurationValues'));assert values['inputRate']=='2' and values['outputRate']=='4' and values['monthlyPlan']=='20',values
+                            subprocess.run(['grim',str(args.output/'tool-aiStats-configure.png')],env=env,check=True,timeout=15)
+                            ipc('saveToolConfiguration');deadline=time.monotonic()+8
+                            while True:
+                                state=json.loads(ipc('toolState'))
+                                if not state['configuring'] and any(row['title']=='Token estimate at your rates' for row in state['result'].get('rows',[])):break
+                                assert time.monotonic()<deadline,state
+                                time.sleep(.1)
+
                         elif key not in ('aiStats',):
                             ipc('configureTool');time.sleep(.4)
                             state=json.loads(ipc('toolState'));assert state.get('configuring'),state
                             subprocess.run(['grim',str(args.output/f'tool-{key}-configure.png')],env=env,check=True,timeout=15)
+                if args.extra_tools:
+                    ipc('material','glass')
+                    for key in ['iconSettings','navigation','batteries','translate','calendar','developer','teleprompter','vault','breather','terminal','transcribe','ring','selection','jobs','queue']:
+                        ipc('detail',key);time.sleep(.5)
+                        box=json.loads(ipc('state'));assert box['w']>100 and box['h']>50 and box['navBottom']<=box['windowHeight']+1,box
+                        filename='detail-'+key+'.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
+                        records.append(dict(tool=key,file=filename,geometry=box))
                 (args.output/'geometry.json').write_text(json.dumps(records,indent=2)+'\n')
                 assert not any(e in logfile.read_text() for e in ['Failed to load configuration','Binding loop detected','Failed to link shader','Failed to build graphics pipeline','TypeError:','ReferenceError:','Unable to assign [undefined]']),logfile.read_text()[-5000:]
                 print('PASS captures:',len(records),'phase:',args.phase)

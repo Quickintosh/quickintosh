@@ -201,6 +201,20 @@ Singleton {
   }catch(_){}}}
   onExited:{if(root.salesConfigPending){root.salesConfigPending=false;Qt.callLater(root.reloadSalesMonitoring)}else if(root.salesQueryAfterConfig){root.salesQueryAfterConfig=false;salesStart.restart()}}
  }
+ readonly property bool aiReceiptBusy:aiReceiptWorker.running
+ property bool aiReceiptEnabled:false
+ property string aiReceiptAction:'configuration'
+ property bool aiReceiptReloadPending:false
+ property string aiReceiptError:''
+ function reloadAiReceipts(){if(aiReceiptWorker.running){aiReceiptReloadPending=true;return}aiReceiptAction='configuration';aiReceiptWorker.running=true}
+ function pollAiReceipt(){if(aiReceiptEnabled && !IslandBus.locked && !aiReceiptWorker.running){aiReceiptAction='dueReceipt';aiReceiptWorker.running=true}}
+ Timer{interval:1;running:true;onTriggered:root.reloadAiReceipts()}
+ Timer{interval:60000;repeat:true;running:root.aiReceiptEnabled && !IslandBus.locked;onTriggered:root.pollAiReceipt()}
+ Process{id:aiReceiptWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
+  onStarted:write(JSON.stringify({tool:'aiStats',action:root.aiReceiptAction})+'\n')
+  stdout:StdioCollector{onStreamFinished:{try{const data=JSON.parse(text);root.aiReceiptError=data.error || '';if(data.configuration!==undefined)root.aiReceiptEnabled=data.configuration.notifyReceipt===true;else if(data.receiptReady && data.activity && !IslandBus.locked)root.send({action:'activity',activity:data.activity})}catch(_){root.aiReceiptError=qsTr('The daily receipt returned an invalid response.')}}}
+  onExited:if(root.aiReceiptReloadPending){root.aiReceiptReloadPending=false;Qt.callLater(root.reloadAiReceipts)}
+ }
  property double now:Date.now()
  property bool noticeError:false
  property string notice:''

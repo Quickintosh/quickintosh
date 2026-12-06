@@ -35,6 +35,18 @@ class MarketTest(unittest.TestCase):
   self.client.save({'stocks':{'symbols':['IBM'],'provider':'alpha','intraday':False}})
   self.response([{'Global Quote':{'05. price':'20','10. change percent':'1%'}}]);row=market.query(self.client)['rows'][0]
   self.assertEqual(row['chart'],[]);self.assertEqual(row['change'],1)
+ def test_opt_in_twelve_fallback_and_real_chronological_series(self):
+  self.client.save({'stocks':{'symbols':['IBM'],'twelveKey':True}})
+  self.response([ValueError('Yahoo limited'),{'symbol':'IBM','currency':'USD','close':'120.00','percent_change':'2.5','timestamp':1700000000,'is_market_open':True},{'status':'ok','values':[{'datetime':'2026-12-01 15:10:00','close':'120'},{'datetime':'2026-12-01 15:05:00','close':'110'},{'datetime':'2026-12-01 15:00:00','close':'100'}]}])
+  row=market.query(self.client)['rows'][0];self.assertEqual(row['provider'],'Twelve Data');self.assertEqual(row['chart'],[0,50,100]);self.assertEqual(row['value'],'USD 120.00');self.assertTrue(row['marketOpen']);self.assertIn('timezone=UTC',self.calls[2][0])
+ def test_twelve_missing_series_does_not_discard_valid_quote(self):
+  self.client.save({'stocks':{'twelveKey':True}});self.response([ValueError('Yahoo limited'),{'close':'120','is_market_open':False},ValueError('series limited')])
+  row=market.query(self.client)['rows'][0];self.assertEqual(row['chart'],[]);self.assertFalse(row['marketOpen']);self.assertFalse(row['stale'])
+ def test_twelve_key_stays_in_keyring_and_invalidates_old_cache(self):
+  secrets={};self.client.secret=lambda name,value=None,remove=False:secrets.setdefault(name,value) if value is not None else secrets.get(name,'')
+  self.client.save({'stockCache':{'IBM':{'quote':{'price':1}}}})
+  self.client.handle({'tool':'stocks','action':'configure','symbols':'IBM','twelveCredential':'private-twelve'})
+  state=self.client.load();self.assertEqual(secrets,{'stocks-twelve':'private-twelve'});self.assertTrue(state['stocks']['twelveKey']);self.assertNotIn('stockCache',state);self.assertNotIn('private-twelve',self.client.path.read_text())
  def test_fresh_cache_avoids_another_request(self):
   self.response([self.yahoo()]);market.query(self.client);self.client.get=lambda *a,**k:self.fail('Fresh cache should not fetch')
   self.assertEqual(market.query(self.client)['rows'][0]['price'],110)

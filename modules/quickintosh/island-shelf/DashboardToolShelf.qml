@@ -28,15 +28,16 @@ Item {
  property var selectedTask:null
  property string selectedScope:'account'
  property int refreshSeconds:0
+ readonly property var refreshIntervals:tool==='aiStats' ? [86400,43200,21600,3600,0]:[900,300,60,0]
  readonly property var shownRows:(result.rows || []).filter(row=>(tool!=='plane' || ((!pinnedOnly && !compact) || row.pinned) && (!stateFilter || row.value===stateFilter)) && (!search || String(row.title+' '+(row.detail || '')).toLocaleLowerCase().includes(search.toLocaleLowerCase())))
  property string revealedId:''
  property string revealedValue:''
  readonly property var titles:({keys:qsTr('License Keys'),openrouter:qsTr('OpenRouter Usage'),aiStats:qsTr('Local AI Stats'),plane:qsTr('Plane Tasks'),stocks:qsTr('Watchlist'),sales:qsTr('Sales')})
  function stockChanged(data){result=Object.assign({},result,{alerts:data.alerts || []});ShelfState.reloadMarketMonitoring()}
- function clearSecret(){cryptoSecret.text='';revealedId='';revealedValue='';secret.text='';expiry.stop()}
+ function clearSecret(){cryptoSecret.text='';twelveSecret.text='';revealedId='';revealedValue='';secret.text='';expiry.stop()}
  function resetLicenseForm(){editingLicense='';licenseName.text='';secret.text='';vendor.text='';purchaseEmail.text='';productUrl.text='';paid.text='';retail.text='';currency.text='USD';licenseNotes.text='';licenseDetails=false}
  function editLicense(row){editingLicense=row.id;licenseName.text=row.title || '';secret.text='';vendor.text=row.vendor || '';purchaseEmail.text=row.email || '';productUrl.text=row.url || '';paid.text=row.paid || '';retail.text=row.retail || '';currency.text=row.currency || 'USD';licenseNotes.text=row.notes || '';licenseDetails=true}
- function configurationValues(){return Object.assign({},tool==='sales' ? salesOptions.values:tool==='stocks' ? {symbols:symbols.text,provider:stockProvider.currentIndex ? 'alpha':'yahoo',intraday:stockIntraday.checked,monitor:stockMonitor.checked,ticker:stockTicker.currentIndex>0 ? stockTicker.model[stockTicker.currentIndex]:'',cryptoCredential:cryptoSecret.text}:{base:base.text,workspace:workspace.text,project:project.text},{refreshSeconds:[900,300,60,0][refreshChoice.currentIndex],credential:secret.text})}
+ function configurationValues(){return Object.assign({},tool==='sales' ? salesOptions.values:tool==='aiStats' ? aiOptions.values:tool==='stocks' ? {symbols:symbols.text,provider:stockProvider.currentIndex ? 'alpha':'yahoo',intraday:stockIntraday.checked,monitor:stockMonitor.checked,ticker:stockTicker.currentIndex>0 ? stockTicker.model[stockTicker.currentIndex]:'',cryptoCredential:cryptoSecret.text,twelveCredential:twelveSecret.text}:{base:base.text,workspace:workspace.text,project:project.text},{refreshSeconds:root.refreshIntervals[refreshChoice.currentIndex],credential:secret.text})}
  function run(action,extra){
   if(job.running)return
   error='';lastAction=action;request=JSON.stringify(Object.assign({action:action,tool:tool,scope:selectedScope},extra || {}));job.running=true
@@ -57,23 +58,23 @@ Item {
    try{
     const data=JSON.parse(text)
     if(data.error){root.error=data.error;return}
-    if(data.configuration!==undefined){root.configuration=data.configuration;root.configuring=true;base.text=data.configuration.base || 'https://api.plane.so';workspace.text=data.configuration.workspace || '';project.text=data.configuration.project || '';symbols.text=(data.configuration.symbols || ['IBM']).join(', ');refreshChoice.currentIndex=Math.max(0,[900,300,60,0].indexOf(data.configuration.refreshSeconds || 0));stockProvider.currentIndex=data.configuration.provider==='alpha' ? 1:0;stockIntraday.checked=data.configuration.intraday!==false;stockMonitor.checked=data.configuration.monitor===true;stockTicker.currentIndex=Math.max(0,stockTicker.model.indexOf(data.configuration.ticker || ''))}
+    if(data.configuration!==undefined){root.configuration=data.configuration;root.configuring=true;base.text=data.configuration.base || 'https://api.plane.so';workspace.text=data.configuration.workspace || '';project.text=data.configuration.project || '';symbols.text=(data.configuration.symbols || ['IBM']).join(', ');refreshChoice.currentIndex=Math.max(0,root.refreshIntervals.indexOf(data.configuration.refreshSeconds || 0));stockProvider.currentIndex=data.configuration.provider==='alpha' ? 1:0;stockIntraday.checked=data.configuration.intraday!==false;stockMonitor.checked=data.configuration.monitor===true;stockTicker.currentIndex=Math.max(0,stockTicker.model.indexOf(data.configuration.ticker || ''))}
     else if(data.secret!==undefined){if(root.visible && !IslandBus.locked){root.revealedId=data.id;root.revealedValue=data.secret;expiry.restart()}}
     else if(root.tool==='stocks' && data.alerts!==undefined && !data.rows){root.stockChanged(data)}
     else if(data.pinnedIds!==undefined){root.result=Object.assign({},root.result,{rows:(root.result.rows || []).map(row=>Object.assign({},row,{pinned:data.pinnedIds.includes(row.id)}))})}
     else if(data.readTaskIds!==undefined){root.result=Object.assign({},root.result,{newTasks:[]})}
-    else if(data.message){root.configuring=false;root.error='';root.refreshAfterExit=true;if(root.tool==='stocks')ShelfState.reloadMarketMonitoring();if(root.tool==='sales')ShelfState.reloadSalesMonitoring()}
+    else if(data.message){root.configuring=false;root.error='';root.refreshAfterExit=true;if(root.tool==='stocks')ShelfState.reloadMarketMonitoring();if(root.tool==='sales')ShelfState.reloadSalesMonitoring();if(root.tool==='aiStats')ShelfState.reloadAiReceipts()}
     else {root.result=data;root.refreshSeconds=data.refreshSeconds || 0;if(root.lastAction==='saveLicense')root.resetLicenseForm();if(root.tool==='stocks')ShelfState.consumeMarketData(data);if(root.tool==='sales')ShelfState.consumeSalesData(data);if(root.tool==='plane' && (data.notifyTasks || []).length && root.visible && !IslandBus.locked)ShelfState.send({action:'activity',activity:{id:'plane-assignment',kind:'task',title:qsTr('New assigned tasks'),subtitle:qsTr('%1 new tasks').arg(data.notifyTasks.length),ttl:8}})}
    }catch(_){root.error=qsTr('The tool returned an invalid response.')}
   }}
-  onExited:code=>{secret.text='';cryptoSecret.text='';if(!root.visible || IslandBus.locked)root.clearSecret();if(code!==0)root.error=qsTr('The tool could not finish.');if(root.refreshAfterExit){root.refreshAfterExit=false;Qt.callLater(()=>root.run('query'))}}
+  onExited:code=>{secret.text='';cryptoSecret.text='';twelveSecret.text='';if(!root.visible || IslandBus.locked)root.clearSecret();if(code!==0)root.error=qsTr('The tool could not finish.');if(root.refreshAfterExit){root.refreshAfterExit=false;Qt.callLater(()=>root.run('query'))}}
  }
  ColumnLayout{
   anchors.fill:parent;spacing:ShelfStyle.gap
   RowLayout{Layout.fillWidth:true
    Text{Layout.fillWidth:true;text:root.titles[root.tool] || '';color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:ShelfStyle.title;font.weight:Font.DemiBold;elide:Text.ElideRight}
    BusyIndicator{visible:job.running;running:visible;Layout.preferredWidth:20;Layout.preferredHeight:20}
-   ShelfButton{visible:!root.compact && !['aiStats','keys'].includes(root.tool);flat:true;icon:'notch/settings.svg';accessibleLabel:qsTr('Configure connection');enabled:!job.running;onClicked:root.run('configuration')}
+   ShelfButton{visible:!root.compact && root.tool!=='keys';flat:true;icon:'notch/settings.svg';accessibleLabel:qsTr('Configure connection');enabled:!job.running;onClicked:root.run('configuration')}
    ShelfButton{visible:root.compact;flat:true;icon:'external';accessibleLabel:qsTr('Open tool');onClicked:ShelfState.openDetail(root.tool)}
    ShelfButton{flat:true;icon:'notch/refresh-cw.svg';accessibleLabel:qsTr('Refresh');enabled:!job.running;onClicked:root.run('query')}
   }
@@ -85,7 +86,7 @@ Item {
    Item{Layout.fillWidth:true}
    ShelfChoice{Layout.preferredWidth:180;model:[qsTr('All statuses')].concat(root.result.states || []);currentIndex:Math.max(0,(root.result.states || []).indexOf(root.stateFilter)+1);onActivated:index=>root.stateFilter=index ? root.result.states[index-1]:''}
   }
-  RowLayout{visible:!root.compact && root.tool==='aiStats';Layout.fillWidth:true
+  RowLayout{visible:!root.compact && root.tool==='aiStats' && !root.configuring;Layout.fillWidth:true
    ShelfChoice{Layout.fillWidth:true;model:[qsTr('All time'),qsTr('Today'),qsTr('This week'),qsTr('This month')];currentIndex:Math.max(0,['all','today','week','month'].indexOf(root.selectedScope));onActivated:index=>{root.selectedScope=['all','today','week','month'][index];root.run('query')}}
   }
   RowLayout{visible:!root.compact && root.tool==='openrouter' && !root.configuring;Layout.fillWidth:true
@@ -112,7 +113,7 @@ Item {
    }
    ColumnLayout{objectName:'dashboard-tool-form';width:scroll.availableWidth;spacing:10
     ColumnLayout{visible:root.configuring;Layout.fillWidth:true;spacing:8
-     Text{text:qsTr('Credentials stay in your login keyring.');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;Layout.fillWidth:true;wrapMode:Text.WordWrap}
+     Text{visible:root.tool!=='aiStats';text:qsTr('Credentials stay in your login keyring.');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;Layout.fillWidth:true;wrapMode:Text.WordWrap}
      TextField{id:base;visible:root.tool==='plane';Layout.fillWidth:true;placeholderText:qsTr('Plane HTTPS address');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
      TextField{id:workspace;visible:root.tool==='plane';Layout.fillWidth:true;placeholderText:qsTr('Workspace slug');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
      TextField{id:project;visible:root.tool==='plane';Layout.fillWidth:true;placeholderText:qsTr('Project ID (empty for all projects)');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
@@ -137,19 +138,21 @@ Item {
       Switch{id:stockMonitor}
      }
      Text{Layout.fillWidth:true;text:qsTr('Monitoring runs while unlocked, even with this panel closed. Manual refresh uses a five-minute monitoring interval. Alpha Vantage intraday data may require a paid entitlement. Continuous stock tickers use Yahoo market-session metadata; crypto tickers are always available.');wrapMode:Text.WordWrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption}
+     TextField{id:twelveSecret;Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:qsTr('Twelve Data key (optional Yahoo fallback)');color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
      TextField{id:cryptoSecret;Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:qsTr('CoinGecko demo key (optional)');color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
     }
+    AiOptions{id:aiOptions;visible:root.configuring && root.tool==='aiStats';Layout.fillWidth:true;configuration:root.configuration}
     SalesOptions{id:salesOptions;visible:root.configuring && root.tool==='sales';Layout.fillWidth:true;configuration:root.configuration}
     RowLayout{visible:root.configuring;Layout.fillWidth:true
      Text{text:qsTr('Refresh while open');Layout.fillWidth:true;color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body}
-     ShelfChoice{id:refreshChoice;Layout.preferredWidth:160;model:[qsTr('15 minutes'),qsTr('5 minutes'),qsTr('1 minute'),qsTr('Manual')];currentIndex:3}
+     ShelfChoice{id:refreshChoice;Layout.preferredWidth:160;model:root.tool==='aiStats' ? [qsTr('24 hours'),qsTr('12 hours'),qsTr('6 hours'),qsTr('1 hour'),qsTr('Manual')]:[qsTr('15 minutes'),qsTr('5 minutes'),qsTr('1 minute'),qsTr('Manual')];currentIndex:3}
     }
     TextField{id:licenseName;visible:!root.compact && root.tool==='keys';Layout.fillWidth:true;placeholderText:qsTr('License name');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
-    TextField{id:secret;visible:root.configuring || (!root.compact && root.tool==='keys');Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:root.tool==='keys' ? (root.editingLicense ? qsTr('Leave empty to keep current key'):qsTr('Product key')):root.tool==='stocks' ? qsTr('Alpha Vantage key (optional with Yahoo)'):qsTr('API key (leave empty to keep current)');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
+    TextField{id:secret;visible:(root.configuring && root.tool!=='aiStats') || (!root.compact && root.tool==='keys');Layout.fillWidth:true;echoMode:TextInput.Password;placeholderText:root.tool==='keys' ? (root.editingLicense ? qsTr('Leave empty to keep current key'):qsTr('Product key')):root.tool==='stocks' ? qsTr('Alpha Vantage key (optional with Yahoo)'):qsTr('API key (leave empty to keep current)');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;placeholderTextColor:ShelfStyle.secondary;background:Rectangle{color:'#2b2b30';radius:8}leftPadding:10;rightPadding:10;Accessible.name:placeholderText}
     RowLayout{visible:root.configuring || (!root.compact && root.tool==='keys');Layout.fillWidth:true
      Item{Layout.fillWidth:true}
      ShelfButton{text:qsTr('Cancel');visible:root.configuring;onClicked:{root.configuring=false;root.clearSecret()}}
-     ShelfButton{text:qsTr('Save');enabled:!job.running && (root.tool!=='keys' || (!!licenseName.text.trim() && (!!secret.text || !!root.editingLicense)));onClicked:{if(root.tool==='keys')root.run('saveLicense',{id:root.editingLicense,name:licenseName.text,credential:secret.text,vendor:vendor.text,email:purchaseEmail.text,url:productUrl.text,paid:paid.text,retail:retail.text,currency:currency.text,notes:licenseNotes.text});else root.run('configure',root.configurationValues())}}
+     ShelfButton{objectName:'tool-config-save';text:qsTr('Save');enabled:!job.running && (root.tool!=='keys' || (!!licenseName.text.trim() && (!!secret.text || !!root.editingLicense)));onClicked:{if(root.tool==='keys')root.run('saveLicense',{id:root.editingLicense,name:licenseName.text,credential:secret.text,vendor:vendor.text,email:purchaseEmail.text,url:productUrl.text,paid:paid.text,retail:retail.text,currency:currency.text,notes:licenseNotes.text});else root.run('configure',root.configurationValues())}}
     }
     ShelfButton{visible:!root.compact && root.tool==='keys';text:root.licenseDetails ? qsTr('Hide purchase details'):qsTr('Purchase details');onClicked:root.licenseDetails=!root.licenseDetails}
     ColumnLayout{visible:!root.compact && root.tool==='keys' && root.licenseDetails;Layout.fillWidth:true;spacing:8
@@ -175,7 +178,7 @@ Item {
      }
     }
     Text{visible:!!root.result.summary;text:root.result.summary || '';color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText}
-    AiReceipt{visible:root.tool==='aiStats' && !root.compact;Layout.fillWidth:true;report:root.result;onDaySelected:day=>{root.selectedScope=day;root.run('query')}}
+    AiReceipt{visible:root.tool==='aiStats' && !root.compact && !root.configuring;Layout.fillWidth:true;report:root.result;onDaySelected:day=>{root.selectedScope=day;root.run('query')}}
     Repeater{model:root.configuring || root.tool==='stocks' || (root.tool==='aiStats' && !root.compact) ? []:root.tool==='sales' ? root.shownRows.map(row=>root.salesRow(row)):root.shownRows
      delegate:Rectangle{
       id:entry;required property var modelData;Layout.fillWidth:true;implicitHeight:root.tool==='stocks' ? (modelData.chart || []).length>1 ? 126:76:['keys','plane'].includes(root.tool) && !root.compact ? 96:modelData.detail ? 64:48;radius:ShelfStyle.smallRadius;color:ShelfStyle.surface

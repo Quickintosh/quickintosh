@@ -204,10 +204,11 @@
   {
     "feature": "ai-stats",
     "url": "https://getdroppy.app/features/ai-stats",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
     "remaining": "Git history counters and richer receipt/rewards presentation; time ranges and local event/word counters implemented.",
-    "notes": "Daily receipts, dated local milestones and bounded git co-author counts implemented. Scheduling and optional user-supplied cost estimates remain under review; surviving AI line attribution is not fabricated."
+    "notes": "Local receipts, schedule, user-entered estimates, counts and dated milestones. Surviving AI line attribution is not fabricated.",
+    "verification": "Compiled QML controls, real local monitor workers with synthetic inputs, offline provider/session contracts; user-account and hardware interactions are not implied."
   },
   {
     "feature": "thunderstorm",
@@ -256,9 +257,11 @@
   {
     "feature": "stocks",
     "url": "https://getdroppy.app/features/stocks",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Optional Twelve Data adapter and final compact/expanded visual comparisons; Yahoo/CoinGecko/Alpha charts, one-shot alerts, stale caching and background ticker monitoring implemented."
+    "remaining": "Optional Twelve Data adapter and final compact/expanded visual comparisons; Yahoo/CoinGecko/Alpha charts, one-shot alerts, stale caching and background ticker monitoring implemented.",
+    "verification": "Compiled QML controls, real local monitor workers with synthetic inputs, offline provider/session contracts; user-account and hardware interactions are not implied.",
+    "notes": "Yahoo/Alpha Vantage/CoinGecko, opt-in Twelve Data fallback, real series, one-shot price crossings and unlocked background ticker."
   },
   {
     "feature": "quick-translate",

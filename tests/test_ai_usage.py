@@ -48,6 +48,14 @@ class UsageTest(unittest.TestCase):
  def test_rewards_have_dated_evidence_and_bounded_progress(self):
   stamps=module.milestones({'2026-12-01':dict(activeSeconds=4000,assistantWords=1200,output=15000)})
   silver=[s for s in stamps if s['tier']=='Silver'];self.assertTrue(all(s['earnedOn']=='2026-12-01' for s in silver));self.assertTrue(all(0<=s['progress']<=1 for s in stamps));self.assertTrue(all(not s['earnedOn'] for s in stamps if s['tier']=='Platinum'))
+ def test_prompts_tool_calls_and_model_come_from_metadata(self):
+  now=datetime.now().astimezone().isoformat()
+  events=[{'timestamp':now,'type':'turn_context','payload':{'model':'codex-test'}},{'timestamp':now,'type':'event_msg','payload':{'type':'user_message','id':'prompt','message':'private request'}},{'timestamp':now,'type':'event_msg','payload':{'type':'user_message','id':'prompt','message':'private request'}},{'timestamp':now,'type':'response_item','payload':{'type':'function_call','call_id':'tool-1','arguments':'private command'}},{'timestamp':now,'type':'response_item','payload':{'type':'function_call','call_id':'tool-1','arguments':'private command'}},{'timestamp':now,'payload':{'type':'token_count','info':{'total_token_usage':{'input_tokens':20,'output_tokens':10}}}}]
+  self.write('codex',events);result=module.scan(self.home);rows={r['title']:r['value'] for r in result['rows']}
+  self.assertEqual(rows['Prompts'],'1');self.assertEqual(rows['Tool calls'],'1');self.assertEqual(rows['Most used recorded model'],'codex-test');self.assertNotIn('private command',json.dumps(result));self.assertNotIn('private request',json.dumps(result))
+ def test_claude_tool_blocks_deduplicate_partial_messages(self):
+  now=datetime.now().astimezone().isoformat();event={'timestamp':now,'message':{'id':'assistant-1','role':'assistant','model':'claude-test','content':[{'type':'tool_use','id':'call-1','input':{'secret':'not returned'}}],'usage':{'input_tokens':10,'output_tokens':5}}}
+  self.write('claude',[event,event]);rows={r['title']:r['value'] for r in module.scan(self.home)['rows']};self.assertEqual(rows['Tool calls'],'1');self.assertEqual(rows['Most used recorded model'],'claude-test')
  def test_time_limit_reports_partial(self):
   self.write('codex',[{}]);self.assertTrue(module.scan(self.home,seconds=0)['receipt']['partial'])
  def test_undated_usage_is_excluded_from_today(self):

@@ -57,6 +57,22 @@ def alpha(client,symbol,config):
     return result
 
 
+def twelve(client,symbol,config):
+    key=client.require_key('stocks-twelve');params={'symbol':symbol,'apikey':key};base='https://api.twelvedata.com/'
+    data=client.get(base+'quote?'+urlencode(params));price=numeric(data.get('close'))
+    if price is None or data.get('status')=='error':raise ValueError('Twelve Data quote unavailable.')
+    stamp=data.get('timestamp');as_of=datetime.fromtimestamp(stamp,timezone.utc).isoformat() if isinstance(stamp,(int,float)) else str(data.get('datetime') or '')
+    market=data.get('is_market_open')
+    result=dict(price=price,currency=str(data.get('currency') or ''),change=numeric(data.get('percent_change')),chart=[],rangeLabel='Recent 5-minute bars',asOf=as_of,provider='Twelve Data',marketOpen=market is True,marketStateKnown=isinstance(market,bool),displaySymbol=str(data.get('symbol') or symbol),name=str(data.get('name') or ''))
+    if config.get('intraday',True):
+        try:
+            response=client.get(base+'time_series?'+urlencode(dict(params,interval='5min',outputsize=78,timezone='UTC')))
+            values=response.get('values')
+            if isinstance(values,list):result['chart']=series([value.get('close') for value in sorted((v for v in values if isinstance(v,dict)),key=lambda v:str(v.get('datetime','')))])
+        except (ValueError,KeyError,TypeError,AttributeError):pass
+    return result
+
+
 def crypto(client,symbol,config):
     identifier=symbol[7:].lower();headers={}
     if config.get('cryptoKey'):headers['x-cg-demo-api-key']=client.secret('stocks-crypto')
@@ -122,8 +138,13 @@ def _query(client):
                 else:
                     try:result=yahoo(client,symbol)
                     except (ValueError,KeyError,TypeError,IndexError,AttributeError):
-                        if not config.get('alphaKey'):raise
-                        result=alpha(client,symbol,config)
+                        if config.get('twelveKey'):
+                            try:result=twelve(client,symbol,config)
+                            except (ValueError,KeyError,TypeError,IndexError,AttributeError):
+                                if not config.get('alphaKey'):raise
+                                result=alpha(client,symbol,config)
+                        elif config.get('alphaKey'):result=alpha(client,symbol,config)
+                        else:raise
                 updates[symbol]={'quote':result,'fetchedAt':now,'retryAfter':0}
             except (ValueError,KeyError,TypeError,IndexError,AttributeError,OverflowError):
                 result=dict(old.get('quote') or {});stale=bool(result);error='Quote unavailable or rate limited. Retry after five minutes.';updates[symbol]=dict(old,retryAfter=now+300)

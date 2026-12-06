@@ -9,7 +9,7 @@ def integrate(root):
     a=s.index('    implicitWidth:');b=s.index('\n',a)
     s=s[:a]+'    implicitWidth: Math.min(output.width-32,Math.max(1000,IslandConfig.s("shelfWidth")))'+s[b:]
     a=s.index('    implicitHeight:');b=s.index('\n',a)
-    s=s[:a]+'    implicitHeight: Math.min(output.height-Math.max(0,margins.top),Math.max(780,IslandConfig.s("shelfHeight")+180))'+s[b:]
+    s=s[:a]+'    implicitHeight: Math.min(output.height-Math.max(0,margins.top),Math.max(900,IslandConfig.s("shelfHeight")+180))'+s[b:]
     s=s.replace('    property bool expanded: false','''    property bool expanded: false
     property bool geometryExpanded:false
     readonly property real targetWidth:Math.min(width,page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):pageWidth)

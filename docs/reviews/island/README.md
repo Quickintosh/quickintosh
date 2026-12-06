@@ -56,3 +56,15 @@ Rewards and verified its state. A separate display-bound assertion prevents tall
 receipts and their navigation from being clipped by a smaller Wayland buffer.
 All 45 captured page/material/detail states loaded without QML/shader failures;
 the actual island owner also passed 20 morph handoffs without an uncovered frame.
+
+![Local receipt options](ai-receipt-options.png)
+
+The receipt now uses the reference's compact monospaced rows, aligned values,
+calendar strip and an independently generated PNG barcode. Actual QtTest clicks
+verified date selection, both reward controls and saving optional cost inputs.
+A compiled-worker test verified daily delivery, opening the real receipt from the
+activity, persisted duplicate suppression and disabling the schedule. Prices are
+entered by the user and labeled estimates; no provider bill or surviving AI lines
+is guessed. The 24 expanded-state captures include fifteen additional
+tool views; they prove QML loading and panel bounds, not all hardware/service
+interactions or pixel identity with a different platform.
