@@ -114,7 +114,9 @@
     "Speech captions only": "Somente legenda da fala",
     "Text response only": "Somente resposta textual",
     "Recognize music": "Reconhecer música",
-    "Voice volume": "Volume da voz"
+    "Voice volume": "Volume da voz",
+    "Share voice in calls": "Compartilhar voz nas chamadas",
+    "Mix Inteligence voice with your microphone. Calls can also select Inteligence + Microphone as their input.": "Mistura a voz do Inteligence com seu microfone. Nas chamadas, também é possível selecionar Inteligence + Microphone como entrada."
   },
   "es": {
     "Voice and typing": "Voz y escritura",
@@ -231,6 +233,8 @@
     "Speech captions only": "Solo subtítulos de voz",
     "Text response only": "Solo respuesta textual",
     "Recognize music": "Reconocer música",
-    "Voice volume": "Volumen de voz"
+    "Voice volume": "Volumen de voz",
+    "Share voice in calls": "Compartir voz en llamadas",
+    "Mix Inteligence voice with your microphone. Calls can also select Inteligence + Microphone as their input.": "Mezcla la voz de Inteligence con tu micrófono. En las llamadas también puedes seleccionar Inteligence + Microphone como entrada."
   }
 }

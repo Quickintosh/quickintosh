@@ -46,10 +46,11 @@ FloatingWindow {
  id:window;implicitWidth:760;implicitHeight:460;color:'#202022';visible:true
  AiSettingsPage{id:page;anchors.fill:parent}
  property int stage:0
- function find(item){if(item.label===I18n.tr('Voice'))return item;for(const child of item.children || []){const result=find(child);if(result)return result}if(item.contentItem){const result=find(item.contentItem);if(result)return result}return null}
+ function find(item,label='Voice'){if(item.label===I18n.tr(label))return item;for(const child of item.children || []){const result=find(child,label);if(result)return result}if(item.contentItem){const result=find(item.contentItem,label);if(result)return result}return null}
  Timer{interval:1000;repeat:true;running:true;onTriggered:{
   if(window.stage===0 && I18n.ready && I18n.lang==='''+json.dumps(review_language)+''' && IntelligenceState.session.status==='authenticated' && IntelligenceState.catalog.state==='ready' && !IntelligenceState.busy){
    const row=window.find(page);if(!row || row.choices.length!==9)throw Error('Voice row unavailable');
+   const share=window.find(page,'Share voice in calls');if(!share || share.checked)throw Error('Call voice sharing must start disabled');
    console.log('WEB_SETTINGS_READY',I18n.lang,IntelligenceState.session.status,row.choices.length);
    IntelligenceState.selectVoice('cove');IntelligenceState.selectModel(0);window.stage=1;
   }else if(window.stage===1 && !IntelligenceState.busy && IntelligenceState.voice==='cove' && IntelligenceState.features.agentModel==='chatgpt-web/review-model'){

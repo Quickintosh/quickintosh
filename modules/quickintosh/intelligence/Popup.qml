@@ -15,6 +15,7 @@ Item {
     QtObject {
         id: endpoint
         WebChannel.id: "native"
+        function setVoiceShare(enabled) { nativeBridge.setVoiceShare(enabled) }
         function setVoiceVolume(level) { nativeBridge.setVoiceVolume(level) }
         function inputReady() { nativeBridge.inputReady() }
         function hide() { nativeBridge.hide() }

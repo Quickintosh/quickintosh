@@ -13,3 +13,5 @@ test('volume validation migrates old amplification levels and handles invalid in
  assert.equal(validateFeatures({voiceVolume:200}).voiceVolume,200);assert.equal(validateFeatures({}).voiceVolume,150);
  const element={volume:0};const output=await voiceOutput(element);assert.equal(element.volume,1);output.setLevel(NaN);assert.equal(element.volume,1);output.setLevel(-3);assert.equal(element.volume,0);
 });
+
+test('call voice sharing defaults off and requires a boolean opt-in',()=>{assert.equal(validateFeatures({}).shareVoice,false);assert.equal(validateFeatures({shareVoice:true}).shareVoice,true);assert.equal(validateFeatures({shareVoice:'true'}).shareVoice,false)});

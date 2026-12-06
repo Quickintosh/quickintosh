@@ -1,7 +1,7 @@
 """Fixed Wayland layer popup with a private off-the-record WebRTC view."""
 import argparse,json,os,sys,ctypes
 from pathlib import Path
-from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer,QEvent,QMetaObject,Q_ARG,QFileSystemWatcher
+from PySide6.QtCore import Qt,QUrl,QObject,Slot,QTimer,QEvent,QMetaObject,Q_ARG,QFileSystemWatcher,QProcess
 from PySide6.QtGui import QColor,QGuiApplication
 from PySide6.QtQuick import QQuickView
 from PySide6.QtNetwork import QNetworkCookie,QLocalServer,QLocalSocket
@@ -11,6 +11,11 @@ from control import ensure,RUNTIME
 from stream_gain import StreamGain
 class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
+    @Slot(bool)
+    def setVoiceShare(self,enabled):
+        window=self.window;process=window.voiceShare;window.voiceShareWanted=bool(enabled)
+        if enabled and process.state()==QProcess.NotRunning:process.start()
+        elif not enabled and process.state()!=QProcess.NotRunning:window.voiceShareStopping=True;process.terminate()
     @Slot(int)
     def setVoiceVolume(self,level):self.window.streamGain.set_level(level)
     @Slot()
@@ -66,6 +71,15 @@ class Bridge(QObject):
             from shiboken6 import getCppPointer
             self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
 class Window(QQuickView):
+    def voiceShareFinished(self,*_):
+        restart=self.voiceShareStopping and self.voiceShareWanted
+        self.voiceShareStopping=False
+        if restart:self.voiceShare.start()
+    def stopVoiceShare(self):
+        self.voiceShareWanted=False
+        self.voiceShare.terminate()
+        if not self.voiceShare.waitForFinished(4000):self.voiceShare.kill()
+
     def __init__(self,connection,mode):
         super().__init__();self.allowClose=False;self.closing=False;self.callbacks={};self.serial=0;self.loaded=False;self.lastIntent="";self.shownMode=mode;self.pendingReopen=None;self.inputReady=False;self.queuedText='';self.queuedSubmit=False;self.queuedMusic=None
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
@@ -80,6 +94,10 @@ class Window(QQuickView):
             if not self.popup.quickintosh_popup_attach(getCppPointer(self)[0]):raise RuntimeError('Unable to create Inteligence popup')
         else:
             screen=QGuiApplication.primaryScreen().availableGeometry();self.setPosition(screen.right()-self.width()-13,screen.top()+43)
+        self.voiceShareWanted=False;self.voiceShareStopping=False
+        self.voiceShare=QProcess(self);self.voiceShare.setProgram(sys.executable);self.voiceShare.setArguments([str(Path(__file__).with_name('voice_share.py')),str(os.getpid())])
+        self.voiceShare.finished.connect(self.voiceShareFinished)
+        QGuiApplication.instance().aboutToQuit.connect(self.stopVoiceShare)
         self.streamGain=StreamGain(self)
         self.visibilityChanged.connect(lambda _:self.streamGain.set_active(self.isVisible()))
         QGuiApplication.instance().aboutToQuit.connect(self.streamGain.close)
