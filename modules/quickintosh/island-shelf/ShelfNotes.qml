@@ -27,7 +27,7 @@ Item{
     }
     MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.selectedId=modelData.id;editor.text=modelData.text;editor.forceActiveFocus()}}
    }
-   Text{visible:list.count===0;anchors.centerIn:parent;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
+   Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
   }
   ScrollView{visible:root.editing;Layout.fillWidth:true;Layout.fillHeight:true
    TextArea{id:editor;wrapMode:TextEdit.Wrap;color:ShelfStyle.primary;selectionColor:'#66888888';font.family:ShelfStyle.textFamily;font.pixelSize:14;placeholderText:qsTr('Write a note…');background:Rectangle{radius:16;color:ShelfStyle.surface}}

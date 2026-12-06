@@ -130,7 +130,9 @@ reorder/resize controls, and retains layout and progress across restarts. All
 four slot selectors contain unique options. The private compiled Home test
 checks real catalogue clicks, drag, resize, cancel, compact pause/Done, settings,
 a narrow 125 px card and a simultaneous Monday summary/eye countdown without
-text crossing the tool bounds. Captures wait for layout animations to settle.
+text crossing the tool bounds. Captures wait for layout animations to settle. Overflowing Home rows reserve
+14 px for a horizontal hover-expanding 4–8 px scrollbar; the empty Notes text
+wraps within its card. Tests also exercise actual wheel input and scrollbar hover.
 
 Stay Awake now uses the existing native `KeepAwake` owner instead of an
 independent island timer. Presets, a custom 1–480 minute duration and indefinite

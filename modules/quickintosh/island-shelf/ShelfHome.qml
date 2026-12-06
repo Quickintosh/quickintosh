@@ -8,12 +8,14 @@ import qs.components
 import qs.rosa.services
 import qs.ui.topbar.notch.dashboard
 Flickable {
- id:root;clip:true;contentWidth:Math.max(width,slots.filter(x=>x!=="none").length*220);contentHeight:height;boundsBehavior:Flickable.StopAtBounds
+ id:root;objectName:"shelf-home";clip:true;contentWidth:Math.max(width,slots.filter(x=>x!=="none").length*220);contentHeight:height;boundsBehavior:Flickable.StopAtBounds
  property bool detailView:false
  signal openPage(int page)
  property var slots:[IslandConfig.s('shelfSlot1'),IslandConfig.s('shelfSlot2'),IslandConfig.s('shelfSlot3'),IslandConfig.s('shelfSlot4')]
+ readonly property real scrollReserve:contentWidth>width ? 14:0
+ ScrollBar.horizontal:ShelfScrollBar{objectName:'home-horizontal-scroll';anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom}
  RowLayout {
-  width:root.contentWidth;height:root.height;spacing:24
+  width:root.contentWidth;height:root.height-root.scrollReserve;spacing:24
   Repeater {
    model:root.slots
    delegate:ClippingRectangle {

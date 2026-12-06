@@ -39,12 +39,12 @@ ShellRoot {
   Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#dfedf0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}
  }
  IslandDashboard{id:panel;output:Quickshell.screens[0];visible:true;expanded:true;entered:true}
- function named(item,name){if(item.visible===false)return null;if(item.objectName===name)return item;for(const child of item.children || []){const value=named(child,name);if(value)return value}return null}
+ function named(item,name){if(!item)return null;if(item.visible===false)return null;if(item.objectName===name)return item;for(const child of item.children || []){const value=named(child,name);if(value)return value}return null}
  function findResize(item){if(item.cursorShape===Qt.SizeHorCursor && item.pressed!==undefined)return item;for(const child of item.children || []){const value=findResize(child);if(value)return value}return null}
  function clickItem(item){pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
  function bounds(item){const bad=[];function visit(child){if(child.visible===false)return;const p=child.mapToItem(item,0,0);if(child.text!==undefined && String(child.text) && (p.x<-.5 || p.y<-.5 || p.x+child.width>item.width+.5 || p.y+child.height>item.height+.5))bad.push({text:child.text,x:p.x,y:p.y,w:child.width,h:child.height});for(const next of child.children || [])visit(next)}visit(item);return bad}
  IpcHandler{target:'homeBreakQA'
-  function state():string{const b=named(panel.contentItem,'shelf-breather'),editor=named(panel.contentItem,'shelf-home-editor');return JSON.stringify({ready:ShelfState.ready,page:panel.page,editing:ShelfState.editing,slots:[1,2,3,4].map(i=>IslandConfig.s('shelfSlot'+i)),weights:[1,2,3,4].map(i=>IslandConfig.s('shelfWeight'+i)),enums:[1,2,3,4].map(i=>IslandConfig.spec['shelfSlot'+i].values),catalog:editor ? editor.catalog:[],break:b ? {compact:b.compact,configuring:b.configuring,width:b.width,height:b.height,bad:bounds(b),action:named(b,'break-compact-action')?.text || '',actionEnabled:named(b,'break-compact-action')?.enabled}:null,prefs:ShelfState.utilityPreferences,report:ShelfState.breakState,geometry:panel.qaGeometry})}
+  function state():string{const b=named(panel.contentItem,'shelf-breather'),editor=named(panel.contentItem,'shelf-home-editor'),home=named(panel.contentItem,'shelf-home'),bar=named(home,'home-horizontal-scroll'),thumb=named(bar,'shelf-scroll-thumb'),empty=named(home,'notes-empty');return JSON.stringify({home:home ? {x:home.contentX,width:home.width,contentWidth:home.contentWidth,reserve:home.scrollReserve,bar:bar ? {size:bar.size,y:bar.y,height:bar.height,thumbHeight:thumb.height}:null,notes:empty ? {width:empty.width,height:empty.height,textWidth:empty.paintedWidth}:null}:null,ready:ShelfState.ready,page:panel.page,editing:ShelfState.editing,slots:[1,2,3,4].map(i=>IslandConfig.s('shelfSlot'+i)),weights:[1,2,3,4].map(i=>IslandConfig.s('shelfWeight'+i)),enums:[1,2,3,4].map(i=>IslandConfig.spec['shelfSlot'+i].values),catalog:editor ? editor.catalog:[],break:b ? {compact:b.compact,configuring:b.configuring,width:b.width,height:b.height,bad:bounds(b),action:named(b,'break-compact-action')?.text || '',actionEnabled:named(b,'break-compact-action')?.enabled}:null,prefs:ShelfState.utilityPreferences,report:ShelfState.breakState,geometry:panel.qaGeometry})}
   function prepare():void{IslandConfig.setStyle('shelfWidth',1140);IslandConfig.setStyle('shelfHeight',216);IslandConfig.setStyle('shelfAdaptiveWidth',true);IslandConfig.setStyle('shelfWidgetCards',false);['notes','calendar','focus','none'].forEach((key,i)=>{IslandConfig.setStyle('shelfSlot'+(i+1),key);IslandConfig.setStyle('shelfWeight'+(i+1),1)});panel.selectPage(0)}
   function edit():void{ShelfState.beginEditing()}
   function click(name:string):void{clickItem(named(panel.contentItem,name))}
@@ -52,6 +52,8 @@ ShellRoot {
   function reorder(from:int,to:int):void{const handle=named(panel.contentItem,'reorder-'+from),target=named(panel.contentItem,'home-slot-'+to),p=target.mapToItem(handle,target.width/2,20);pointer.mousePress(handle,handle.width/2,handle.height/2,Qt.LeftButton);pointer.mouseMove(handle,handle.width/2+20,handle.height/2,60);pointer.mouseMove(handle,p.x,p.y,100);pointer.mouseRelease(handle,p.x,p.y,Qt.LeftButton)}
   function resize(index:int):void{const handle=findResize(named(panel.contentItem,'home-slot-'+index)),p=handle.mapToItem(panel.contentItem,handle.width/2,handle.height/2);pointer.mousePress(handle,handle.width/2,handle.height/2,Qt.LeftButton);pointer.mouseMove(panel.contentItem,p.x+115,p.y,100);pointer.mouseRelease(panel.contentItem,p.x+115,p.y,Qt.LeftButton)}
   function layoutCase(narrow:bool):void{IslandConfig.setStyle('shelfWidth',narrow ? 850:1140);IslandConfig.setStyle('shelfHeight',narrow ? 200:216);IslandConfig.setStyle('shelfWidgetCards',narrow);[1,2,3,4].forEach(i=>IslandConfig.setStyle('shelfWeight'+i,narrow && IslandConfig.s('shelfSlot'+i)!=='breather' ? 3:1))}
+  function scrollHome():void{const home=named(panel.contentItem,'shelf-home');pointer.mouseWheel(home,home.width/2,home.height/2,-500,0)}
+  function hoverHomeScroll(on:bool):void{const home=named(panel.contentItem,'shelf-home'),bar=named(home,'home-horizontal-scroll');pointer.mouseMove(on ? bar:home,on ? bar.width*bar.size/2:home.width/2,on ? bar.height/2:10,80)}
   function home():void{panel.selectPage(0)}
   function advance(seconds:int):void{ShelfState.send({action:'breather',qaAdvance:seconds})}
  }
@@ -93,6 +95,11 @@ ShellRoot {
    saved_slots=state['slots'];saved_weights=state['weights']
    ipc('edit');wait(lambda s:s['editing']);ipc('choose');wait(lambda s:'breather' not in s['slots']);ipc('click','home-cancel');state=wait(lambda s:not s['editing'] and s['slots']==saved_slots);assert state['weights']==saved_weights,state
    ipc('layoutCase','true');state=wait(lambda s:s['break'] and s['break']['width']<220);capture('home-narrow-cards',state)
+   state=json.loads(ipc('state'));assert state['home']['reserve']==14 and state['home']['bar']['size']<1,state
+   assert state['home']['notes']['textWidth']<=state['home']['notes']['width']+.5,state
+   ipc('hoverHomeScroll','true');state=wait(lambda s:s['home']['bar']['thumbHeight']>7.5)
+   ipc('hoverHomeScroll','false');wait(lambda s:s['home']['bar']['thumbHeight']<4.5)
+   ipc('scrollHome');wait(lambda s:s['home']['x']>0)
    ipc('layoutCase','false');state=wait(lambda s:s['break'] and s['break']['width']>=220);capture('home-normal',state)
    ipc('click','break-compact-action');wait(lambda s:s['prefs'].get('breaksEnabled') is True)
    ipc('click','break-compact-action');state=wait(lambda s:s['report'].get('pending')=='eyes');assert state['break']['actionEnabled'] is False,state
