@@ -100,9 +100,10 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
   # Preserve a manual per-call input change made while the interceptor is active.
   call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.RawCall')
   ctl('move-source-output',call['index'],'processed_microphone')
+  until(lambda:source_of('org.fixture.RawCall')=='processed_microphone')
   share.terminate();assert share.wait(timeout=8)==0;share=None
   until(lambda:len(rows('modules'))==original_modules)
-  assert source_of('org.fixture.RawCall')=='processed_microphone';assert source_of('org.fixture.ProcessedCall')=='processed_microphone'
+  until(lambda:source_of('org.fixture.RawCall')=='processed_microphone' and source_of('org.fixture.ProcessedCall')=='processed_microphone')
   assert source_of('org.fixture.NewCall')=='processed_microphone';assert ctl('get-default-source')=='microphone'
   assert not any(r['name'].startswith(tag) for r in rows('sources')+rows('sinks'))
   print(json.dumps({'backend':backend,'measured_pcm_amplitudes':measurements,'default_input_preserved':True,'manual_call_selection_preserved':True,'modules_cleaned_up':True}))
