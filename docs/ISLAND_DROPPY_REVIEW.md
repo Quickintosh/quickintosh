@@ -21,6 +21,9 @@ remain separate material choices.
 - Rebuild the shader in the pinned bundle. Use GLSL profiles compatible with Qt's
   default vertex shader; a GLSL 440 fragment paired with that default vertex can
   link unsuccessfully and make the whole panel invisible on Mesa.
+- Shared tool scrollbars reserve content clearance, expand 4→8px on interaction
+  and hide their track when idle. The remaining text-based favorite marker was
+  replaced with PNG artwork.
 - Toolbar glyphs use cleaned PNG assets, including the supplied laptop bitmap.
   Existing bitmap alpha is cleaned and resized; no glyph geometry is drawn by
   code. The laptop's screen opacity is normalized to prevent backdrop bleed.
@@ -47,7 +50,9 @@ accounts are created and no private credentials are embedded in the build.
   keep the existing secret. Reveal clears on hide/lock and after 15 seconds.
 - OpenRouter: current `/key` endpoint, regular-key limits, management-key account
   credits, per-key chooser, usage bar and optional refresh while visible. API
-  contract verified against https://openrouter.ai/openapi.json.
+  contract verified against https://openrouter.ai/openapi.json. The balance card
+  follows the reference grouping: remaining, used/limit, usage bar, period columns,
+  last refresh and credits action. Missing data is not displayed as zero.
 - AI Stats: local Codex/Claude token counters, cumulative-event deduplication,
   all-time/today/week/month receipts, local word counts and event activity time,
   bounded scanning, no transcript transmission. Daily receipt selection preserves

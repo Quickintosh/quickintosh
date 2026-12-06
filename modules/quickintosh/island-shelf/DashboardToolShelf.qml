@@ -79,7 +79,7 @@ Item {
    ShelfButton{flat:true;icon:'notch/refresh-cw.svg';accessibleLabel:qsTr('Refresh');enabled:!job.running;onClicked:root.run('query')}
   }
   Text{visible:!!root.error;text:root.error;color:'#ffb4aa';font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;wrapMode:Text.WordWrap;Layout.fillWidth:true}
-  TextField{visible:root.tool!=='aiStats' && !root.configuring && (root.result.rows || []).length>4;Layout.fillWidth:true;placeholderText:qsTr('Search');onTextEdited:root.search=text;color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
+  TextField{visible:!['aiStats','openrouter'].includes(root.tool) && !root.configuring && (root.result.rows || []).length>4;Layout.fillWidth:true;placeholderText:qsTr('Search');onTextEdited:root.search=text;color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
   RowLayout{visible:!root.compact && root.tool==='plane' && !root.configuring;Layout.fillWidth:true
    ShelfButton{text:qsTr('All')+((root.result.newTasks || []).length ? ' ('+root.result.newTasks.length+')':'');selected:!root.pinnedOnly;onClicked:{root.pinnedOnly=false;root.run('readTasks')}}
    ShelfButton{text:qsTr('Pinned');selected:root.pinnedOnly;onClicked:root.pinnedOnly=true}
@@ -88,15 +88,6 @@ Item {
   }
   RowLayout{visible:!root.compact && root.tool==='aiStats' && !root.configuring;Layout.fillWidth:true
    ShelfChoice{Layout.fillWidth:true;model:[qsTr('All time'),qsTr('Today'),qsTr('This week'),qsTr('This month')];currentIndex:Math.max(0,['all','today','week','month'].indexOf(root.selectedScope));onActivated:index=>{root.selectedScope=['all','today','week','month'][index];root.run('query')}}
-  }
-  RowLayout{visible:!root.compact && root.tool==='openrouter' && !root.configuring;Layout.fillWidth:true
-   ShelfChoice{visible:(root.result.scopes || []).length>0;Layout.fillWidth:true;model:(root.result.scopes || []).map(s=>s.title);currentIndex:Math.max(0,(root.result.scopes || []).findIndex(s=>s.id===root.selectedScope));onActivated:index=>{root.selectedScope=root.result.scopes[index].id;root.run('query')}}
-   Item{visible:!(root.result.scopes || []).length;Layout.fillWidth:true}
-   ShelfButton{text:qsTr('Add credits…');onClicked:Qt.openUrlExternally('https://openrouter.ai/settings/credits')}
-  }
-  ProgressBar{id:usageBar;visible:!root.configuring && root.tool==='openrouter' && root.result.progress!==null && root.result.progress!==undefined;Layout.fillWidth:true;value:root.result.progress || 0;from:0;to:1
-   background:Rectangle{implicitHeight:4;radius:2;color:ShelfStyle.surfaceHover}
-   contentItem:Item{implicitHeight:4;Rectangle{width:parent.width*usageBar.visualPosition;height:parent.height;radius:2;color:'#0a84ff'}}
   }
   StockCards{visible:root.tool==='stocks' && !root.configuring && (root.result.rows || []).length>0;Layout.fillWidth:true;Layout.fillHeight:root.compact;Layout.preferredHeight:root.compact ? Math.max(110,root.height-44):152;Layout.maximumHeight:root.compact ? Infinity:152;quotes:root.shownRows}
   Text{visible:root.tool==='stocks' && root.compact && !(root.result.rows || []).length && !job.running;Layout.fillWidth:true;Layout.fillHeight:true;text:qsTr('Refresh to load the watchlist.');verticalAlignment:Text.AlignVCenter;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body}
@@ -178,8 +169,9 @@ Item {
      }
     }
     Text{visible:!!root.result.summary;text:root.result.summary || '';color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText}
+    OpenRouterCard{visible:root.tool==='openrouter' && !root.configuring && !!root.result.title;Layout.fillWidth:true;report:root.result;compact:root.compact;selectedScope:root.selectedScope;onScopeSelected:scope=>{root.selectedScope=scope;root.run('query')};onAddCredits:Qt.openUrlExternally('https://openrouter.ai/settings/credits')}
     AiReceipt{visible:root.tool==='aiStats' && !root.compact && !root.configuring;Layout.fillWidth:true;report:root.result;onDaySelected:day=>{root.selectedScope=day;root.run('query')}}
-    Repeater{model:root.configuring || root.tool==='stocks' || (root.tool==='aiStats' && !root.compact) ? []:root.tool==='sales' ? root.shownRows.map(row=>root.salesRow(row)):root.shownRows
+    Repeater{model:root.configuring || ['stocks','openrouter'].includes(root.tool) || (root.tool==='aiStats' && !root.compact) ? []:root.tool==='sales' ? root.shownRows.map(row=>root.salesRow(row)):root.shownRows
      delegate:Rectangle{
       id:entry;required property var modelData;Layout.fillWidth:true;implicitHeight:root.tool==='stocks' ? (modelData.chart || []).length>1 ? 126:76:['keys','plane'].includes(root.tool) && !root.compact ? 96:modelData.detail ? 64:48;radius:ShelfStyle.smallRadius;color:ShelfStyle.surface
       ColumnLayout{anchors.fill:parent;anchors.margins:12;spacing:3

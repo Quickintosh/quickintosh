@@ -5,7 +5,7 @@ No trading, payments, task mutation, uploads or account creation are performed.
 from pathlib import Path
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-import json, os, re, shutil, subprocess, sys, time, tempfile, fcntl
+import json, os, re, shutil, subprocess, sys, time, tempfile, fcntl, math
 from urllib.parse import urlencode, urlparse, quote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -197,16 +197,19 @@ class DashboardTools:
                 account=True;payload={'label':'Account credits','usage':credits.get('total_usage',0),'limit':credits.get('total_credits')}
                 for period in ['daily','weekly','monthly']:
                     payload['usage_'+period]=sum(k.get('usage_'+period,0) for k in keys if isinstance(k.get('usage_'+period),(int,float)))
-        usage=payload.get('usage',0);limit=payload.get('limit');rows=[]
+        usage=payload.get('usage',0);limit=payload.get('limit');rows=[];remaining=None
+        valid=lambda value:isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
+        if not valid(usage):raise ValueError('Invalid usage amount.')
+        if limit is not None and not valid(limit):raise ValueError('Invalid spending limit.')
         for field,label in [('usage','Used'),('usage_daily','Today'),('usage_weekly','This week'),('usage_monthly','This month')]:
-            if isinstance(payload.get(field),(int,float)):rows.append({'title':label,'value':'USD %.4f'%payload[field]})
+            if valid(payload.get(field)):rows.append({'title':label,'value':'USD %.4f'%payload[field]})
         progress=None
-        if isinstance(limit,(int,float)) and isinstance(usage,(int,float)):
+        if valid(limit) and valid(usage):
             remaining=payload.get('limit_remaining',max(0,limit-usage))
-            if not isinstance(remaining,(int,float)):remaining=max(0,limit-usage)
+            if not valid(remaining):remaining=max(0,limit-usage)
             rows.insert(0,{'title':'Available credits' if account else 'Remaining limit','value':'USD %.4f'%remaining})
             if limit>0:progress=max(0,min(1,usage/limit))
-        return {'title':'OpenRouter Usage','rows':rows,'scopes':scopes,'progress':progress,'label':str(payload.get('name') or payload.get('label','OpenRouter')),'note':'Read-only usage; this key is sent only to openrouter.ai. '+('Per-key period totals are partial (first 500 keys).' if partial else '')}
+        return {'title':'OpenRouter Usage','rows':rows,'scopes':scopes,'progress':progress,'balance':remaining,'used':usage,'limit':limit,'periods':{period:payload.get(field) if valid(payload.get(field)) else None for period,field in [('today','usage_daily'),('week','usage_weekly'),('month','usage_monthly')]},'updatedAt':datetime.now(timezone.utc).isoformat(),'label':str(payload.get('name') or payload.get('label','OpenRouter')),'note':'Read-only usage; this key is sent only to openrouter.ai. '+('Per-key period totals are partial (first 500 keys).' if partial else '')}
     def plane(self):
         config=mapping(self.load().get('plane',{}))
         if not config.get('workspace'):raise ValueError('Configure your Plane workspace.')

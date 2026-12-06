@@ -46,9 +46,9 @@ Item {
   }
   GridView{
    id:files;Layout.fillWidth:true;Layout.fillHeight:true;clip:true
-   cellWidth:Math.floor(width/Math.max(1,Math.floor(width/156)));cellHeight:162
+   cellWidth:Math.floor(Math.max(0,width-16)/Math.max(1,Math.floor(width/156)));cellHeight:162
    model:ShelfState.items;boundsBehavior:Flickable.StopAtBounds;reuseItems:true
-   ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
+   ScrollBar.vertical:ShelfScrollBar{}
    delegate:Item{
     id:tile;required property var modelData;required property int index
     width:files.cellWidth;height:files.cellHeight

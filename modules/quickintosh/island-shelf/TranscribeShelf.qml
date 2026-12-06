@@ -32,7 +32,7 @@ Item{
    ShelfButton{flat:true;text:qsTr('Audio file');enabled:!job.running;onClicked:audio.open()}
    ShelfButton{text:root.phase==='recording' ? qsTr('Stop & transcribe'):job.running ? qsTr('Cancel'):qsTr('Record');selected:true;icon:'notch/mic.svg';onClicked:{if(root.phase==='recording'){job.write('stop\n');root.phase='processing'}else if(job.running)job.running=false;else root.begin({action:'record'})}}
   }
-  ScrollView{clip:true;Layout.fillWidth:true;Layout.fillHeight:true
+  ScrollView{clip:true;rightPadding:16;contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{} Layout.fillWidth:true;Layout.fillHeight:true
    ShelfTextArea{text:root.transcript;readOnly:true;selectByMouse:true;wrapMode:TextEdit.Wrap;color:'white';placeholderText:root.phase==='recording' ? qsTr('Listening… up to 60 seconds'):root.phase==='processing' ? qsTr('Transcribing on this computer…'):qsTr('Record your voice or choose an audio file. Audio stays on this computer.');font.family:ShelfStyle.textFamily;font.pixelSize:14;}
   }
   RowLayout{Layout.fillWidth:true

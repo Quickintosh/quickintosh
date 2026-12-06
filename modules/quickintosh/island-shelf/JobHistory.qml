@@ -15,8 +15,8 @@ Item{
   }
   Text{Layout.fillWidth:true;text:qsTr('%1 completed · %2 failed · %3 minutes').arg(history.completed).arg(history.failed).arg(Math.round(history.seconds/60));color:'#aaaab3';font.family:ShelfStyle.textFamily;font.pixelSize:12}
   ListView{id:list;reuseItems:true;Layout.fillWidth:true;Layout.fillHeight:true;spacing:6;clip:true;model:root.history.items
-   ScrollBar.vertical:ScrollBar{}
-   delegate:Rectangle{required property var modelData;width:list.width;height:44;radius:12;color:'#13ffffff'
+   ScrollBar.vertical:ShelfScrollBar{}
+   delegate:Rectangle{required property var modelData;width:Math.max(0,list.width-16);height:44;radius:12;color:'#13ffffff'
     RowLayout{anchors.fill:parent;anchors.margins:10
      ShelfIcon{size:16;icon:modelData.code===0 ? 'notch/check.svg':'notch/x.svg';color:modelData.code===0 ? '#63d58b':'#ff827b'}
      Text{Layout.fillWidth:true;text:modelData.title;textFormat:Text.PlainText;elide:Text.ElideRight;color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:12}

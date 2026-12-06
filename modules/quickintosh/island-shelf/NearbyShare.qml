@@ -23,8 +23,8 @@ Item {
    Text{Layout.fillWidth:true;text:qsTr('Nearby devices');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.Medium}
    ShelfButton{implicitWidth:28;implicitHeight:28;iconSize:17;flat:false;icon:'notch/refresh-cw.svg';accessibleLabel:qsTr('Refresh');enabled:!root.loading;onClicked:root.refresh()}
   }
-  ListView{Layout.fillWidth:true;Layout.fillHeight:true;spacing:6;clip:true;model:root.devices;ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
-   delegate:ItemDelegate{required property var modelData;width:ListView.view.width;height:54;text:modelData.name;leftPadding:16;rightPadding:10
+  ListView{Layout.fillWidth:true;Layout.fillHeight:true;spacing:6;clip:true;model:root.devices;ScrollBar.vertical:ShelfScrollBar{}
+   delegate:ItemDelegate{required property var modelData;width:Math.max(0,ListView.view.width-16);height:54;text:modelData.name;leftPadding:16;rightPadding:10
     contentItem:RowLayout{spacing:12
      ShelfIcon{Layout.preferredWidth:26;Layout.preferredHeight:26;icon:'notch/smartphone.svg';size:24;color:'#64b7b4'}
      ColumnLayout{Layout.fillWidth:true;spacing:2

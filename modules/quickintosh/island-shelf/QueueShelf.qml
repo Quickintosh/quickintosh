@@ -37,8 +37,8 @@ Item{
    ShelfButton{visible:root.queue.editable===true;flat:true;icon:'notch/plus.svg';accessibleLabel:qsTr('Add media');onClicked:audio.open()}
   }
   ListView{id:list;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:6;model:root.nextItems
-   ScrollBar.vertical:ScrollBar{}
-   delegate:Rectangle{required property var modelData;width:list.width;height:62;radius:12;color:rowHover.containsMouse ? '#16ffffff':'transparent'
+   ScrollBar.vertical:ShelfScrollBar{}
+   delegate:Rectangle{required property var modelData;width:Math.max(0,list.width-16);height:62;radius:12;color:rowHover.containsMouse ? '#16ffffff':'transparent'
     MouseArea{id:rowHover;hoverEnabled:true;anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:ShelfState.send({action:'queueAction',player:root.player,operation:'jump',id:parent.modelData.id})}
     RowLayout{anchors.fill:parent;anchors.margins:7;spacing:10
      ClippingRectangle{Layout.preferredWidth:44;Layout.preferredHeight:44;radius:8;color:'#242429';Image{anchors.fill:parent;source:modelData.art;sourceSize:Qt.size(76,76);fillMode:Image.PreserveAspectCrop;asynchronous:true}ShelfIcon{anchors.centerIn:parent;visible:!modelData.art;size:21;icon:'notch/music.svg'}}

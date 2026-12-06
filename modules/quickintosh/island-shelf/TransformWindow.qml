@@ -37,8 +37,8 @@ FloatingWindow {
  ShelfRoundedSurface{anchors.fill:parent;radius:28;color:'transparent'
   ShelfPanelMaterial{anchors.fill:parent;cornerRadius:28}
   Flickable{id:scroll;anchors.fill:parent;anchors.margins:18;anchors.bottomMargin:72;contentHeight:formContent.implicitHeight;clip:true;boundsBehavior:Flickable.StopAtBounds
-   ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
-   ColumnLayout{id:formContent;width:scroll.width;spacing:16
+   ScrollBar.vertical:ShelfScrollBar{}
+   ColumnLayout{id:formContent;width:Math.max(0,scroll.width-16);spacing:16
    RowLayout{Layout.fillWidth:true
     ShelfIcon{size:24;icon:'notch/copy.svg'}
     ColumnLayout{Layout.fillWidth:true;spacing:2

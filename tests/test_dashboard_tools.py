@@ -100,6 +100,15 @@ class ToolsTest(unittest.TestCase):
         self.provider(list(responses));result=self.tool.handle({'tool':'openrouter','scope':'key-id'})
         self.assertEqual(result['label'],'Studio');self.assertEqual(result['progress'],.5)
         self.assertIn({'title':'Remaining limit','value':'USD 10.0000'},result['rows'])
+    def test_openrouter_card_fields_and_missing_periods(self):
+        self.secrets['openrouter']='key';self.provider([{'data':{'usage':25,'limit':100,'usage_daily':2,'usage_weekly':9,'usage_monthly':25}}])
+        result=self.tool.handle({'tool':'openrouter'});self.assertEqual((result['balance'],result['used'],result['limit']),(75,25,100));self.assertEqual(result['periods'],{'today':2,'week':9,'month':25});self.assertTrue(result['updatedAt'])
+        self.provider([{'data':{'usage':3}}]);result=self.tool.handle({'tool':'openrouter'});self.assertIsNone(result['balance']);self.assertIsNone(result['limit']);self.assertIsNone(result['periods']['month'])
+    def test_openrouter_rejects_nonfinite_primary_amounts(self):
+        self.secrets['openrouter']='key'
+        for data in [{'usage':float('nan')},{'usage':float('inf')},{'usage':1,'limit':float('inf')}]:
+            self.provider([{'data':data}])
+            with self.subTest(data=data),self.assertRaises(ValueError):self.tool.handle({'tool':'openrouter'})
     def test_stock_quote_and_rate_limit(self):
         self.tool.save({'stocks':{'symbols':['IBM'],'provider':'alpha','intraday':False}})
         self.secrets['stocks']='key';self.provider([{'Global Quote':{'05. price':'123.45','07. latest trading day':'2026-12-01'}}])

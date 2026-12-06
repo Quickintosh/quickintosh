@@ -42,8 +42,8 @@ Item{
    ShelfButton{text:root.appList ? qsTr('Hide'):qsTr('Manage…');onClicked:{root.appList=!root.appList;if(root.appList)ShelfState.send({action:'applications'})}}
   }
   ListView{id:apps;visible:root.appList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:4;model:ShelfState.installedApps
-   ScrollBar.vertical:ScrollBar{}
-   delegate:Rectangle{required property var modelData;width:apps.width;height:44;radius:12;color:'#10ffffff'
+   ScrollBar.vertical:ShelfScrollBar{}
+   delegate:Rectangle{required property var modelData;width:Math.max(0,apps.width-16);height:44;radius:12;color:'#10ffffff'
     RowLayout{anchors.fill:parent;anchors.margins:8;spacing:10
      Image{Layout.preferredWidth:24;Layout.preferredHeight:24;source:IconResolver.forAppId(modelData.icon || modelData.id);sourceSize:Qt.size(48,48);asynchronous:true}
      Text{Layout.fillWidth:true;text:modelData.name;elide:Text.ElideRight;color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:12}

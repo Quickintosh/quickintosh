@@ -68,3 +68,17 @@ entered by the user and labeled estimates; no provider bill or surviving AI line
 is guessed. The 24 expanded-state captures include fifteen additional
 tool views; they prove QML loading and panel bounds, not all hardware/service
 interactions or pixel identity with a different platform.
+
+![OpenRouter balance and period columns](openrouter-card.png)
+
+![Shared scrollbar at its expanded hover width](shared-scroll-hover.png)
+
+These are immutable compiled-source captures without QML overlays. The OpenRouter
+card places the balance above a usage bar and three aligned period columns;
+geometry checks measured column starts at 0, 191 and 381 and the chooser's right
+edge exactly at the card's 560px content edge. Unknown periods remain unavailable,
+and nonfinite primary amounts are rejected. The shared rail measured 10px wide,
+with its thumb expanding 4→8px and preserving 8px of content clearance. The white
+and dark backdrop deliberately stresses glass coverage; it is not a replacement
+for the user's wallpaper or theme. These checks do not establish full pixel parity
+for the remaining feature surfaces.

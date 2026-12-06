@@ -10,11 +10,14 @@ def main():
     parser.add_argument('--environment',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--source',type=Path)
+    parser.add_argument('--overlay-shelf',type=Path,action='append',default=[])
     parser.add_argument('--phase',choices=['before','after'],required=True)
     parser.add_argument('--pages',default='0,6,7,8,3,9,10,11,12,14,1,2,4')
     parser.add_argument('--materials',default='dynamic,glass,black')
     parser.add_argument('--no-tools',action='store_true')
     parser.add_argument('--extra-tools',action='store_true')
+    parser.add_argument('--check-shared-scroll',action='store_true')
+    parser.add_argument('--tools',default='keys,openrouter,aiStats,plane,stocks,sales')
     args=parser.parse_args();env=json.loads(args.environment.read_text())
     assert not Path(env['XDG_RUNTIME_DIR']).resolve().is_relative_to('/run/user')
     source=args.source or Path(env['QUICKINTOSH_TEST_SOURCE']);qs=env['QUICKINTOSH_TEST_QS']
@@ -35,6 +38,14 @@ def main():
         for relative in ['rosa','rosa/overlays']:
             p=root/relative;original=p.resolve();p.unlink();p.mkdir()
             for entry in original.iterdir():(p/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
+        if args.overlay_shelf:
+            directory=root/'island-shelf';original=directory.resolve();directory.unlink();directory.mkdir()
+            for entry in original.iterdir():(directory/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
+            for overlay in args.overlay_shelf:
+                assert overlay.suffix=='.qml',overlay
+                target=directory/overlay.name
+                if target.is_symlink():target.unlink()
+                target.write_bytes(overlay.read_bytes())
         dashboard=root/'rosa/overlays/IslandDashboard.qml';text=dashboard.read_text();dashboard.unlink()
         dashboard.write_text(text.replace('    id: panel','    id: panel\n    readonly property var reviewGeometry:({x:(output.width-width)/2+body.x,y:margins.top+body.y,w:body.width,h:body.height,navY:navigation.y,navHeight:navigation.height,windowHeight:height,navBottom:navigation.y+navigation.height,page:page})',1))
         (root/'shell.qml').write_text('''import QtQuick
@@ -47,6 +58,7 @@ import qs.rosa.services
 import qs.rosa.overlays
 ShellRoot{
  TestCase{id:pointer;when:false;name:'PrivateDashboardPointer'}
+ function visibleNamed(item,name){if(item.visible===false)return null;if(item.objectName===name)return item;for(const child of item.children || []){const found=visibleNamed(child,name);if(found)return found}return null}
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=named(child,name);if(found)return found}return null}
  PanelWindow{anchors{left:true;right:true;top:true;bottom:true}exclusionMode:ExclusionMode.Ignore;color:'#133844';WlrLayershell.layer:WlrLayer.Background;WlrLayershell.namespace:'qa-island-backdrop'
   Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#f0f0f0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}
@@ -56,8 +68,11 @@ ShellRoot{
  function page(index:int):void{dashboard.selectPage(index)}
  function toolState():string{const t=named(dashboard.contentItem,'shelf-dashboard-tool');return JSON.stringify(t ? {tool:t.tool,width:t.width,height:t.height,error:t.error,result:t.result,configuring:t.configuring}: {})}
  function queryTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('query')}
+ function sharedScrollHover(on:bool):void{const bar=visibleNamed(dashboard.contentItem,'shelf-scrollbar');pointer.mouseMove(bar,on ? bar.width/2:-30,on ? bar.height/2:-30)}
+ function sharedScrollState():string{const bar=visibleNamed(dashboard.contentItem,'shelf-scrollbar'),thumb=named(bar,'shelf-scroll-thumb'),view=bar.parent;const right=Math.floor((view.width-.01)/view.cellWidth)*view.cellWidth;return JSON.stringify({width:thumb.width,barWidth:bar.width,viewWidth:view.width,contentRight:right,gap:thumb.mapToItem(view,0,0).x-right})}
  function aiFillConfiguration():void{named(dashboard.contentItem,'ai-input-rate').text='2';named(dashboard.contentItem,'ai-output-rate').text='4';named(dashboard.contentItem,'ai-monthly-price').text='20'}
  function saveToolConfiguration():void{const scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view');scroll.contentItem.contentY=Math.max(0,scroll.contentItem.contentHeight-scroll.contentItem.height);Qt.callLater(()=>{const button=named(dashboard.contentItem,'tool-config-save');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)})}
+ function openrouterLayout():string{const card=visibleNamed(dashboard.contentItem,'shelf-openrouter-card');const columns=['today','week','month'].map(key=>named(card,'openrouter-period-'+key));const scope=named(card,'openrouter-scope');return JSON.stringify({width:card.width,columns:columns.map(item=>({x:item.mapToItem(card,0,0).x,width:item.width})),scopeRight:scope.mapToItem(card,scope.width,0).x})}
  function aiBarcode():void{const scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view');scroll.contentItem.contentY=Math.max(0,scroll.contentItem.contentHeight-scroll.contentItem.height);Qt.callLater(()=>{const button=named(dashboard.contentItem,'ai-rewards-barcode');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)})}
  function aiChooseDay():void{function find(item){if(item.accessibleLabel==='2026-12-01')return item;for(const child of item.children || []){const value=find(child);if(value)return value}return null}const button=find(named(dashboard.contentItem,'ai-receipt'));pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  function aiRewards():void{const tab=named(dashboard.contentItem,'ai-rewards-tab');pointer.mouseClick(tab,tab.width/2,tab.height/2,Qt.LeftButton)}
@@ -77,7 +92,7 @@ ShellRoot{
  function stockProviderPopup(open:bool):void{const choice=named(dashboard.contentItem,'stock-provider');if(open)pointer.mouseClick(choice,choice.width/2,choice.height/2,Qt.LeftButton);else choice.popup.close()}
  function providerPopupState():string{const choice=named(dashboard.contentItem,'stock-provider');return JSON.stringify({visible:choice.popup.visible,menuCount:ShelfState.menuCount,png:!!named(choice.popup.contentItem,'choice-selected-png')})}
  function scrollState():string{const bar=named(dashboard.contentItem,'dashboard-tool-scrollbar'),thumb=named(dashboard.contentItem,'dashboard-tool-scroll-thumb'),scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view'),form=named(dashboard.contentItem,'dashboard-tool-form');return JSON.stringify({width:thumb.width,gap:thumb.mapToItem(scroll,0,0).x-form.mapToItem(scroll,form.width,0).x,barWidth:bar.width})}
- function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}if(t && t.tool==='stocks'){t.result={title:'Stocks & Crypto',rows:[{id:'IBM',title:'IBM',name:'Reference company',value:'USD 123.45',change:2.1,chart:[0,10,20,50,40,70,90,80],rangeLabel:'Intraday',provider:'Synthetic fixture',marketOpen:true,marketStateKnown:true},{id:'^NSEI',title:'^NSEI',displaySymbol:'NIFTY 50',name:'Reference index',value:'22,250.30',change:-1.63,chart:[90,80,85,60,55,40,20,0],marketOpen:false,marketStateKnown:true,rangeLabel:'Intraday',provider:'Synthetic fixture'},{id:'CRYPTO:BITCOIN',title:'BTC',name:'Reference coin',value:'USD 50000.00',change:1.25,chart:[10,20,15,25,40,70,100],marketOpen:true,marketStateKnown:true,rangeLabel:'24 hours',provider:'Synthetic fixture'}],alerts:[],note:'Synthetic display fixture; no account connected.'}}}}
+ function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',balance:75,used:25,limit:100,periods:{today:2,week:9.27,month:25},updatedAt:'2026-12-06T09:41:00Z',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}if(t && t.tool==='stocks'){t.result={title:'Stocks & Crypto',rows:[{id:'IBM',title:'IBM',name:'Reference company',value:'USD 123.45',change:2.1,chart:[0,10,20,50,40,70,90,80],rangeLabel:'Intraday',provider:'Synthetic fixture',marketOpen:true,marketStateKnown:true},{id:'^NSEI',title:'^NSEI',displaySymbol:'NIFTY 50',name:'Reference index',value:'22,250.30',change:-1.63,chart:[90,80,85,60,55,40,20,0],marketOpen:false,marketStateKnown:true,rangeLabel:'Intraday',provider:'Synthetic fixture'},{id:'CRYPTO:BITCOIN',title:'BTC',name:'Reference coin',value:'USD 50000.00',change:1.25,chart:[10,20,15,25,40,70,100],marketOpen:true,marketStateKnown:true,rangeLabel:'24 hours',provider:'Synthetic fixture'}],alerts:[],note:'Synthetic display fixture; no account connected.'}}}}
 
  function salesFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.result={title:'Sales today',hideWhileSharing:true,rows:[{title:'USD',value:'175.50',detail:'Yesterday at this time: 120.00 · +46.3%'}],providers:[{title:'Stripe',value:'USD 100.00'},{title:'Polar',value:'USD 75.50'}],orders:[{id:'fixture-1',title:'Reference product',value:'USD 50.00',detail:'Stripe · 12:30 UTC'}],goal:{currency:'USD',amount:'175.50',target:'250.00',progress:.702},charts:[{currency:'USD',today:Array.from({length:25},(_,i)=>Math.min(i,12)*14.625),yesterday:Array.from({length:25},(_,i)=>i*10),elapsedHours:12}],note:'Synthetic sales fixture; no provider account connected.'}}
  function detail(key:string):void{dashboard.detailWidget=key;dashboard.selectPage(13)}
@@ -112,7 +127,7 @@ ShellRoot{
                         records.append(dict(material=mode,file=filename,geometry=box))
                 if args.phase=='after' and not args.no_tools:
                     ipc('material','glass')
-                    for key in ['keys','openrouter','aiStats','plane','stocks','sales']:
+                    for key in args.tools.split(','):
                         ipc('detail',key);time.sleep(.5)
                         state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
                         box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
@@ -126,6 +141,11 @@ ShellRoot{
                         if key=='sales':ipc('salesFixture')
                         if key=='aiStats':ipc('aiFixture');time.sleep(.15)
                         subprocess.run(['grim',str(args.output/f'tool-{key}-populated.png')],env=env,check=True,timeout=15)
+                        if key=='openrouter':
+                            layout=json.loads(ipc('openrouterLayout'));columns=layout['columns'];d1=columns[1]['x']-columns[0]['x'];d2=columns[2]['x']-columns[1]['x']
+                            assert d1>100 and abs(d1-d2)<2,layout
+                            assert abs(layout['scopeRight']-layout['width'])<2,layout
+                            (args.output/'openrouter-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
                         if key=='keys':
                             ipc('editLicenseFixture');time.sleep(.2)
                             subprocess.run(['grim',str(args.output/'tool-keys-edit.png')],env=env,check=True,timeout=15)
@@ -185,6 +205,12 @@ ShellRoot{
                             ipc('configureTool');time.sleep(.4)
                             state=json.loads(ipc('toolState'));assert state.get('configuring'),state
                             subprocess.run(['grim',str(args.output/f'tool-{key}-configure.png')],env=env,check=True,timeout=15)
+                if args.check_shared_scroll:
+                    ipc('page','8');time.sleep(.4);ipc('sharedScrollHover','true');time.sleep(.2)
+                    shared=json.loads(ipc('sharedScrollState'));assert shared['width']>7 and shared['gap']>=4,shared
+                    subprocess.run(['grim',str(args.output/'shared-scroll-hover.png')],env=env,check=True,timeout=15)
+                    ipc('sharedScrollHover','false');time.sleep(.2);assert json.loads(ipc('sharedScrollState'))['width']<5
+                    (args.output/'shared-scroll-geometry.json').write_text(json.dumps(shared,indent=2)+'\n')
                 if args.extra_tools:
                     ipc('material','glass')
                     for key in ['iconSettings','navigation','batteries','translate','calendar','developer','teleprompter','vault','breather','terminal','transcribe','ring','selection','jobs','queue']:

@@ -17,8 +17,8 @@ Item{
    ShelfButton{implicitWidth:30;implicitHeight:30;icon:'notch/rotate-ccw.svg';accessibleLabel:qsTr('Reset application volumes');enabled:root.streams.length>0;onClicked:root.streams.forEach(n=>{n.audio.volume=1;n.audio.muted=false})}
   }
   ListView{id:list;Layout.fillWidth:true;Layout.fillHeight:true;spacing:6;clip:true;model:root.streams
-   ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
-   delegate:Item{id:row;required property var modelData;width:list.width;height:40
+   ScrollBar.vertical:ShelfScrollBar{}
+   delegate:Item{id:row;required property var modelData;width:Math.max(0,list.width-16);height:40
     Slider{id:volume;anchors.fill:parent;padding:0;from:0;to:2;value:row.modelData.audio.volume;onMoved:row.modelData.audio.volume=value;Accessible.name:qsTr('%1 volume').arg(row.modelData.description || row.modelData.name)
      property bool held:false
      onPressedChanged:{if(held!==pressed){held=pressed;ShelfState.interaction(held)}}
