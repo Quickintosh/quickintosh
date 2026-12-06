@@ -28,6 +28,26 @@ class UsageTest(unittest.TestCase):
   now=datetime.now(timezone.utc)
   self.write('codex',[{'type':'event_msg','timestamp':(now+timedelta(minutes=i)).isoformat(),'payload':{'type':'user_message','message':'hello'}} for i in [0,2,30]])
   result=module.scan(self.home);self.assertEqual(result['receipt']['activeSeconds'],120)
+ def test_daily_scope_is_exact_and_date_strip_remains_available(self):
+  now=datetime.now().astimezone();yesterday=now-timedelta(days=1)
+  self.write('codex',[{'timestamp':moment.isoformat(),'type':'event_msg','payload':{'type':'user_message','message':'private words'}} for moment in [yesterday,now]])
+  result=module.scan(self.home,scope=yesterday.date().isoformat());self.assertEqual(result['receipt']['userWords'],2);self.assertEqual(len(result['days']),1);self.assertEqual(len(result['availableDays']),2);self.assertNotIn('private words',json.dumps(result))
+ def test_git_coauthor_metadata_counts_only_local_session_repositories(self):
+  import subprocess
+  repo=self.home/'project';repo.mkdir()
+  def git(*args):return subprocess.run(['git','-C',str(repo),*args],check=True,capture_output=True,text=True)
+  git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.test')
+  git('commit','--allow-empty','-m','First commit')
+  git('commit','--allow-empty','-m','Assisted commit\n\nCo-authored-by: Claude <fixture-ai@example.test>')
+  stamp=datetime.now().astimezone().isoformat()
+  self.write('codex',[{'type':'session_meta','timestamp':stamp,'payload':{'cwd':str(repo)}}])
+  result=module.scan(self.home);self.assertEqual(result['git']['commits'],2);self.assertEqual(result['git']['aiCoauthoredCommits'],1);self.assertEqual(result['git']['repositories'],1)
+  serialized=json.dumps(result);self.assertNotIn('fixture-ai@example.test',serialized);self.assertNotIn('Assisted commit',serialized);self.assertNotIn(str(repo),serialized)
+ def test_outside_home_git_candidate_is_not_read(self):
+  result=module.git_counts(self.home,{'/etc','/tmp'});self.assertEqual(result['repositories'],0)
+ def test_rewards_have_dated_evidence_and_bounded_progress(self):
+  stamps=module.milestones({'2026-12-01':dict(activeSeconds=4000,assistantWords=1200,output=15000)})
+  silver=[s for s in stamps if s['tier']=='Silver'];self.assertTrue(all(s['earnedOn']=='2026-12-01' for s in silver));self.assertTrue(all(0<=s['progress']<=1 for s in stamps));self.assertTrue(all(not s['earnedOn'] for s in stamps if s['tier']=='Platinum'))
  def test_time_limit_reports_partial(self):
   self.write('codex',[{}]);self.assertTrue(module.scan(self.home,seconds=0)['receipt']['partial'])
  def test_undated_usage_is_excluded_from_today(self):

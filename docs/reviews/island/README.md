@@ -41,5 +41,18 @@ new-sale activity takes precedence over the total, screen sharing removes revenu
 activity, stopping sharing restores the total, and disabling monitoring removes it.
 Offline contracts cover refunds, fees/tax, decimal currency units, pagination,
 duplicate IDs, provider failure, first-load notification suppression and optional
-dated reference-rate conversion. Stripe, Polar and Lemon Squeezy are implemented;
-remaining provider adapters are tracked in the feature matrix.
+dated reference-rate conversion. All seven read-only sales adapters are implemented (Stripe, Polar, Lemon Squeezy,
+Dodo, Paddle, Gumroad and Shopify). Their documented limitations and verification
+status are tracked in the feature matrix.
+
+![Daily local AI receipt](ai-receipt.png)
+
+![Dated local milestones](ai-rewards.png)
+
+Both images contain synthetic counts. Offline tests created a temporary git
+repository to verify co-author detection, date filtering and removal of messages,
+paths and author emails from the returned result. The compiled QML test clicked
+Rewards and verified its state. A separate display-bound assertion prevents tall
+receipts and their navigation from being clipped by a smaller Wayland buffer.
+All 45 captured page/material/detail states loaded without QML/shader failures;
+the actual island owner also passed 20 morph handoffs without an uncovered frame.

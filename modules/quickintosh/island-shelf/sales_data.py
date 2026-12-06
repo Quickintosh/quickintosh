@@ -143,7 +143,7 @@ def paddle(client,key,since,until):
                     stamp=date(item['created_at'])
                     if not since<=stamp<until or item.get('action')!='refund' or item.get('status')!='approved':continue
                     totals=item.get('totals') or {};currency=item.get('currency_code');tax=totals.get('tax');retained=totals.get('retained_fee') or 0
-                    result.append(transaction('refund-'+item['id'],stamp.timestamp(),currency,-abs(Decimal(str(totals['total']))),retained,None if tax is None else -abs(Decimal(str(tax))),'paddle','Refund'))
+                    result.append(transaction('refund-'+item['id'],stamp.timestamp(),currency,-abs(amount(totals['total'],currency,False)),retained,None if tax is None else -abs(amount(tax,currency,False)),'paddle','Refund'))
             pagination=(data.get('meta') or {}).get('pagination') or {}
             if not pagination.get('has_more'):break
             if not items or not items[-1].get('id'):raise ValueError('Incomplete Paddle pagination.')
@@ -166,8 +166,8 @@ def gumroad(client,key,since,until):
                 partial=True;continue
             # `price` and `gumroad_fee` are USD cents, even when the product's
             # displayed `currency` or buyer_presentment currency is different.
-            tax=item.get('tax_cents');gross=Decimal(str(item['price']))
-            if tax is not None and item.get('tax_included_in_price') is False:gross+=Decimal(str(tax))
+            tax=item.get('tax_cents');gross=amount(item['price'],'USD',False)
+            if tax is not None and item.get('tax_included_in_price') is False:gross+=amount(tax,'USD',False)
             result.append(transaction(item['id'],item['created_at'],'USD',gross,item.get('gumroad_fee') or 0,tax,'gumroad',str(item.get('product_name') or 'Sale')))
         cursor=data.get('next_page_key') or ''
         if not cursor:break
@@ -202,7 +202,7 @@ def shopify(client,key,since,until):
                 if not payment.get('processedAt'):partial=True;continue
                 stamp=date(payment['processedAt'])
                 if not since<=stamp<until:continue
-                money=payment['amountSet']['shopMoney'];value=Decimal(str(money['amount']))
+                money=payment['amountSet']['shopMoney'];value=amount(money['amount'],money['currencyCode'],False)
                 if payment['kind']=='REFUND':value=-abs(value)
                 result.append(transaction(payment['id'],stamp.timestamp(),money['currencyCode'],value,0,None,'shopify','Refund' if value<0 else str(order.get('name') or 'Order'),minor=False))
         pagination=orders.get('pageInfo') or {}

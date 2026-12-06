@@ -78,7 +78,7 @@ Item {
    ShelfButton{flat:true;icon:'notch/refresh-cw.svg';accessibleLabel:qsTr('Refresh');enabled:!job.running;onClicked:root.run('query')}
   }
   Text{visible:!!root.error;text:root.error;color:'#ffb4aa';font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;wrapMode:Text.WordWrap;Layout.fillWidth:true}
-  TextField{visible:!root.configuring && (root.result.rows || []).length>4;Layout.fillWidth:true;placeholderText:qsTr('Search');onTextEdited:root.search=text;color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
+  TextField{visible:root.tool!=='aiStats' && !root.configuring && (root.result.rows || []).length>4;Layout.fillWidth:true;placeholderText:qsTr('Search');onTextEdited:root.search=text;color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;background:Rectangle{radius:8;color:'#2b2b30'}}
   RowLayout{visible:!root.compact && root.tool==='plane' && !root.configuring;Layout.fillWidth:true
    ShelfButton{text:qsTr('All')+((root.result.newTasks || []).length ? ' ('+root.result.newTasks.length+')':'');selected:!root.pinnedOnly;onClicked:{root.pinnedOnly=false;root.run('readTasks')}}
    ShelfButton{text:qsTr('Pinned');selected:root.pinnedOnly;onClicked:root.pinnedOnly=true}
@@ -175,7 +175,8 @@ Item {
      }
     }
     Text{visible:!!root.result.summary;text:root.result.summary || '';color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;Layout.fillWidth:true;wrapMode:Text.WordWrap;textFormat:Text.PlainText}
-    Repeater{model:root.configuring || root.tool==='stocks' ? []:root.tool==='sales' ? root.shownRows.map(row=>root.salesRow(row)):root.shownRows
+    AiReceipt{visible:root.tool==='aiStats' && !root.compact;Layout.fillWidth:true;report:root.result;onDaySelected:day=>{root.selectedScope=day;root.run('query')}}
+    Repeater{model:root.configuring || root.tool==='stocks' || (root.tool==='aiStats' && !root.compact) ? []:root.tool==='sales' ? root.shownRows.map(row=>root.salesRow(row)):root.shownRows
      delegate:Rectangle{
       id:entry;required property var modelData;Layout.fillWidth:true;implicitHeight:root.tool==='stocks' ? (modelData.chart || []).length>1 ? 126:76:['keys','plane'].includes(root.tool) && !root.compact ? 96:modelData.detail ? 64:48;radius:ShelfStyle.smallRadius;color:ShelfStyle.surface
       ColumnLayout{anchors.fill:parent;anchors.margins:12;spacing:3

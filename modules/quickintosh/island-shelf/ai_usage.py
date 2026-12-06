@@ -4,6 +4,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import hashlib
 import json
+import os
+import re
+import subprocess
 import time
 
 
@@ -18,12 +21,62 @@ def number(value):
     return max(0,value) if isinstance(value,int) and not isinstance(value,bool) else 0
 
 
+def git_counts(home,candidates,start=None,selected_day=None,seconds=2):
+    """Read only commit metadata for repositories named in local AI sessions.
+    Co-author trailers establish assisted commits, never surviving AI attribution.
+    Paths, commit messages, author names and source contents are not returned.
+    """
+    result=dict(repositories=0,commits=0,aiCoauthoredCommits=0,partial=False)
+    deadline=time.monotonic()+seconds;seen=set()
+    for candidate in sorted(candidates)[:20]:
+        try:
+            path=Path(candidate).resolve()
+            if not path.is_relative_to(home.resolve()) or not path.is_dir():continue
+            remaining=deadline-time.monotonic()
+            if remaining<=0:result['partial']=True;break
+            env=dict(os.environ,GIT_NO_REPLACE_OBJECTS='1',GIT_OPTIONAL_LOCKS='0',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_GLOBAL='/dev/null',GIT_CONFIG_SYSTEM='/dev/null')
+            command=['git','--no-pager','-C',str(path),'-c','core.hooksPath=/dev/null','-c','core.fsmonitor=false']
+            top=subprocess.run(command+['rev-parse','--show-toplevel'],capture_output=True,text=True,timeout=min(1,remaining),env=env)
+            if top.returncode:continue
+            root=Path(top.stdout.strip()).resolve()
+            if root in seen or not root.is_relative_to(home.resolve()):continue
+            seen.add(root);result['repositories']+=1
+            remaining=deadline-time.monotonic()
+            if remaining<=0:result['partial']=True;break
+            log=subprocess.run(command+['log','--no-show-signature','--max-count=2000','--format=%aI%x00%(trailers:key=Co-authored-by)%x1e'],capture_output=True,text=True,timeout=min(1,remaining),env=env)
+            if log.returncode or len(log.stdout)>2_000_000:result['partial']=True;continue
+            entries=[entry for entry in log.stdout.split('\x1e') if '\x00' in entry]
+            if len(entries)>=2000:result['partial']=True
+            for entry in entries:
+                stamp,body=entry.strip().split('\x00',1);moment=timestamp(stamp)
+                if not moment or (start and moment.date()<start) or (selected_day and moment.date()!=selected_day):continue
+                result['commits']+=1
+                if any(re.match(r'(?i)^co-authored-by:\s*.*(?:claude|codex|copilot|cursor|aider|openai|anthropic)',line) for line in body.splitlines()):result['aiCoauthoredCommits']+=1
+        except (OSError,ValueError,UnicodeError,subprocess.SubprocessError):result['partial']=True
+    if len(candidates)>20:result['partial']=True
+    return result
+
+
+def milestones(days):
+    """Deterministic local stamps derived from counts, not synthetic rewards."""
+    earned=[]
+    for title,metric,levels in [('Time together','activeSeconds',[3600,10800,21600]),('Conversation','assistantWords',[1000,10000,50000]),('Tokens','output',[10000,100000,1000000])]:
+        for tier,threshold in zip(['Silver','Gold','Platinum'],levels):
+            dates=[day for day,value in days.items() if value[metric]>=threshold]
+            earned.append(dict(title=title,tier=tier,threshold=threshold,earnedOn=min(dates) if dates else '',progress=min(1,max([value[metric]/threshold for value in days.values()] or [0]))))
+    return earned
+
+
 def scan(home=None,scope='all',seconds=3):
     home=Path(home or Path.home());now=datetime.now().astimezone();deadline=time.monotonic()+seconds
-    scope=scope if scope in ('all','today','week','month') else 'all'
+    selected_day=None
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(scope)):
+        try:selected_day=datetime.strptime(scope,'%Y-%m-%d').date()
+        except ValueError:scope='all'
+    elif scope not in ('all','today','week','month'):scope='all'
     start={'today':now.date(),'week':(now-timedelta(days=now.weekday())).date(),'month':now.date().replace(day=1)}.get(scope)
     days=defaultdict(lambda:dict(input=0,output=0,userWords=0,assistantWords=0,events=0,activeSeconds=0))
-    hours=defaultdict(int);sessions=0;input_total=output_total=0;partial=False;longest=0;undated=0;files=0
+    available_days=set();repositories=set();hours=defaultdict(int);sessions=0;input_total=output_total=0;partial=False;longest=0;undated=0;files=0
     for root,kind in [(home/'.codex/sessions','codex'),(home/'.claude/projects','claude')]:
         for path in root.rglob('*.jsonl') if root.exists() else []:
             if time.monotonic()>deadline or files>=1000:partial=True;break
@@ -39,7 +92,10 @@ def scan(home=None,scope='all',seconds=3):
                         except ValueError:continue
                         if not isinstance(event,dict):continue
                         moment=timestamp(event.get('timestamp'));date=moment.date() if moment else None
-                        included=not start or (date is not None and date>=start)
+                        if date:available_days.add(date.isoformat())
+                        included=(date==selected_day) if selected_day else (not start or (date is not None and date>=start))
+                        candidate=event.get('cwd') or (event.get('payload',{}).get('cwd') if isinstance(event.get('payload'),dict) else None)
+                        if isinstance(candidate,str) and len(repositories)<21:repositories.add(candidate)
                         if moment:
                             if first is None:first=moment
                             if included:
@@ -82,16 +138,25 @@ def scan(home=None,scope='all',seconds=3):
                 if session_undated:undated+=1
                 if first and last:longest=max(longest,max(0,(last-first).total_seconds()))
             except (OSError,ValueError,TypeError,OverflowError):partial=True;continue
+    git=git_counts(home,repositories,start,selected_day)
+    stamps=milestones(days)
+    streak=longest_streak=0;previous_day=None
+    for day in sorted(days):
+        current=datetime.strptime(day,'%Y-%m-%d').date()
+        streak=streak+1 if previous_day and current-previous_day==timedelta(days=1) else 1
+        longest_streak=max(longest_streak,streak);previous_day=current
     active=sum(d['activeSeconds'] for d in days.values());user_words=sum(d['userWords'] for d in days.values());assistant_words=sum(d['assistantWords'] for d in days.values())
     rows=[{'title':'Sessions scanned','value':str(sessions)},{'title':'Input tokens','value':str(input_total)},{'title':'Output tokens','value':str(output_total)},
           {'title':'Active event time','value':'%dh %02dm'%(int(active//3600),int(active%3600//60))},
           {'title':'Your words','value':str(user_words)},{'title':'Assistant words','value':str(assistant_words)}]
+    rows.extend([{'title':'Longest activity streak','value':str(longest_streak)+' days'},{'title':'Local git commits','value':str(git['commits'])},{'title':'AI co-authored commits','value':str(git['aiCoauthoredCommits'])}])
     if hours:rows.append({'title':'Busiest local hour','value':'%02d:00'%max(hours,key=hours.get)})
     if days:rows.append({'title':'Busiest day','value':max(days,key=lambda day:days[day]['events'])})
     if longest and scope=='all':rows.append({'title':'Longest observed session span','value':'%.1f h'%(longest/3600)})
     note='Local counters only; no conversation text is saved or transmitted. Active time sums gaps of up to five minutes between events. '
     if undated:note+='Undated usage is included only in all-time totals. '
     if partial:note+='Scan limit reached; this receipt is partial. '
-    note+='Costs and AI code attribution are not inferred from token counts.'
+    if git['partial']:note+='Git scan is partial. '
+    note+='Costs and surviving AI code are not inferred. Git counts only repositories named in local sessions and AI co-author trailers, not ownership of individual lines.'
     return {'title':'Local AI Stats','scope':scope,'rows':rows,'days':[dict(date=date,**value) for date,value in sorted(days.items())],
-            'receipt':{'activeSeconds':round(active),'inputTokens':input_total,'outputTokens':output_total,'userWords':user_words,'assistantWords':assistant_words,'sessions':sessions,'partial':partial},'note':note}
+            'availableDays':sorted(available_days)[-60:],'git':git,'rewards':stamps,'receipt':{'activeSeconds':round(active),'inputTokens':input_total,'outputTokens':output_total,'userWords':user_words,'assistantWords':assistant_words,'sessions':sessions,'partial':partial},'note':note}

@@ -26,6 +26,9 @@ remain separate material choices.
   code. The laptop's screen opacity is normalized to prevent backdrop bleed.
 - File tray keeps ZIP/folder actions when a selection exists, while the empty
   toolbar follows the reference's selection/basket/trash arrangement.
+- The fixed Wayland buffer includes tall receipts and the navigation footer.
+  Detail heights are clamped to the display with room for the footer; a 592-pixel
+  buffer otherwise cuts off larger panels even when the internal layout is valid.
 - Toolbar and navigation sizes follow the reference at logical display scale.
   Reference file-tray body is approximately 1050×380; local body is 720×260.
   Their width ratio is 1.458 and height ratio 1.462. Content inset 22 corresponds
@@ -47,7 +50,12 @@ accounts are created and no private credentials are embedded in the build.
   contract verified against https://openrouter.ai/openapi.json.
 - AI Stats: local Codex/Claude token counters, cumulative-event deduplication,
   all-time/today/week/month receipts, local word counts and event activity time,
-  bounded scanning, no transcript transmission.
+  bounded scanning, no transcript transmission. Daily receipt selection preserves
+  a 60-day date index. Local Silver/Gold/Platinum milestones carry observed
+  achievement dates and progress. Git metadata counts only repositories named
+  in local AI sessions, within the home directory, with a separate bounded scan.
+  AI co-author trailers count assisted commits; no commit message, author email,
+  repository path or source text is returned in the receipt.
 - Plane: configured workspace, optional single project or up to 20 projects,
   assigned tasks newest first, status/search/pinned views, plain-text details and
   first-assignment baseline tracking. New assignments publish local shelf activity;
@@ -86,9 +94,11 @@ accounts are created and no private credentials are embedded in the build.
   No real provider-account authentication was exercised in these offline tests.
 
 These are working foundations, not yet full parity with every Droppy extension.
-Remaining parity work includes expanded-state visual reviews, git statistics and
-richer AI receipt presentation, expanded interaction reviews, an optional Twelve Data adapter and additional
-sales-provider account validation, which requires configured read-only credentials. Proprietary macOS integrations
+Remaining parity work includes expanded-state visual and interaction reviews,
+AI receipt scheduling and user-supplied cost estimates, an optional Twelve Data
+adapter and sales-provider account validation, which requires configured read-only
+credentials. Surviving AI code attribution is unavailable from co-author trailers;
+the receipt does not pretend that git authorship proves ownership of source lines. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 
 ## Validation

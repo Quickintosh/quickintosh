@@ -3,6 +3,7 @@ from pathlib import Path
 import os,json,tempfile,subprocess,time,signal,unittest
 REVIEW_ROOT=Path(os.environ.get('QUICKINTOSH_REVIEW_DIR',tempfile.mkdtemp(prefix='qi-morph-review-')))
 REVIEW_ROOT.mkdir(parents=True,exist_ok=True)
+(REVIEW_ROOT/'smooth-corners').mkdir(parents=True,exist_ok=True)
 REQUIRED=['QUICKINTOSH_TEST_SOURCE','QUICKINTOSH_TEST_QS','QUICKINTOSH_TEST_PRIVATE_RUNTIME','QUICKINTOSH_TEST_PRIVATE_WAYLAND','QUICKINTOSH_TEST_PRIVATE_HYPRLAND']
 @unittest.skipUnless(all(os.environ.get(k) for k in REQUIRED),'Built shell and private compositor required')
 class IslandMorphUI(unittest.TestCase):

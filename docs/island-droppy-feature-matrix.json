@@ -176,9 +176,10 @@
   {
     "feature": "keys",
     "url": "https://getdroppy.app/features/keys",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Expanded-state visual and interaction review after metadata and copy actions."
+    "remaining": "Expanded-state visual and interaction review after metadata and copy actions.",
+    "verification": "Compiled QML controls and synthetic provider contracts; real user credentials were not used."
   },
   {
     "feature": "magnify",
@@ -195,16 +196,18 @@
   {
     "feature": "openrouter-usage",
     "url": "https://getdroppy.app/features/openrouter-usage",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Expanded-state visual review of account/key chooser, balance bar and refresh settings."
+    "remaining": "Expanded-state visual review of account/key chooser, balance bar and refresh settings.",
+    "verification": "Compiled QML controls and synthetic provider contracts; real user credentials were not used."
   },
   {
     "feature": "ai-stats",
     "url": "https://getdroppy.app/features/ai-stats",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Git history counters and richer receipt/rewards presentation; time ranges and local event/word counters implemented."
+    "remaining": "Git history counters and richer receipt/rewards presentation; time ranges and local event/word counters implemented.",
+    "notes": "Daily receipts, dated local milestones and bounded git co-author counts implemented. Scheduling and optional user-supplied cost estimates remain under review; surviving AI line attribution is not fabricated."
   },
   {
     "feature": "thunderstorm",
@@ -215,9 +218,10 @@
   {
     "feature": "plane-tasks",
     "url": "https://getdroppy.app/features/plane-tasks",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Expanded-state interaction review for pins, details, unread indicators and new-assignment activity."
+    "remaining": "Expanded-state interaction review for pins, details, unread indicators and new-assignment activity.",
+    "verification": "Compiled QML controls and synthetic provider contracts; real user credentials were not used."
   },
   {
     "feature": "fringe",
@@ -265,9 +269,10 @@
   {
     "feature": "sales",
     "url": "https://getdroppy.app/features/sales",
-    "status": "foundation-implemented-parity-in-progress",
+    "status": "implemented-offline-verified",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Paddle, Dodo, Gumroad and Shopify adapters, final compact/expanded comparisons. Stripe/Polar/Lemon refunds, known fees/tax, charts, goals, reference-rate conversion, sharing privacy and background monitor implemented."
+    "remaining": "Paddle, Dodo, Gumroad and Shopify adapters, final compact/expanded comparisons. Stripe/Polar/Lemon refunds, known fees/tax, charts, goals, reference-rate conversion, sharing privacy and background monitor implemented.",
+    "verification": "Compiled QML controls and synthetic provider contracts; real user credentials were not used."
   },
   {
     "feature": "pomodoro",
