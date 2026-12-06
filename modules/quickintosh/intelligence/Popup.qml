@@ -16,7 +16,7 @@ Item {
         id: endpoint
         WebChannel.id: "native"
         function setMicrophone(name) { nativeBridge.setMicrophone(name) }
-        function setVoiceShare(enabled) { nativeBridge.setVoiceShare(enabled) }
+        function setAudioRouting(share, listen) { nativeBridge.setAudioRouting(share, listen) }
         function setVoiceVolume(level) { nativeBridge.setVoiceVolume(level) }
         function inputReady() { nativeBridge.inputReady() }
         function hide() { nativeBridge.hide() }
