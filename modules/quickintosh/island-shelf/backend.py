@@ -1,6 +1,6 @@
 """Private reference tray. File drops never move or delete the originals."""
 import itertools
-import json,math,mimetypes,os,subprocess,sys,tempfile,time,zipfile
+import json,math,mimetypes,os,re,subprocess,sys,tempfile,time,zipfile
 from pathlib import Path
 from urllib.parse import unquote,urlparse
 
@@ -209,10 +209,10 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
                     if not math.isfinite(progress):raise ValueError('Activity progress must be finite')
                     progress=max(0,min(1,progress))
                 kind=item.get('kind','task')
-                if kind not in ('task','download','share','cloud','launch'):kind='task'
+                if kind not in ('task','download','share','cloud','launch','stocks','sales'):kind='task'
                 status=item.get('status','')
                 if status not in ('active','completed','failed','paused','disconnected'):status=''
-                self.activities[key]=dict(id=key,kind=kind,status=status,title=title,subtitle=str(item.get('subtitle',''))[:240],progress=progress,expires=time.time()+ttl)
+                self.activities[key]=dict(id=key,kind=kind,status=status,title=title,subtitle=str(item.get('subtitle',''))[:240],progress=progress,value=str(item.get('value',''))[:60],color=str(item.get('color','')) if re.fullmatch(r'#[0-9a-fA-F]{6}',str(item.get('color',''))) else '',expires=time.time()+ttl)
                 if len(self.activities)>32:self.activities.pop(next(iter(self.activities)))
             self.activities={k:v for k,v in self.activities.items() if v['expires']>time.time()}
             return dict(type='activities',items=list(self.activities.values()))

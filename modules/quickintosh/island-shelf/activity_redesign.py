@@ -32,7 +32,7 @@ def integrate(root):
  p=root/'island-shelf/qmldir'
  p.write_text(p.read_text()+'\nActivityNotification ActivityNotification.qml\nActivitySurface ActivitySurface.qml\nActivityData ActivityData.qml\nsingleton ActivityIconPolicy ActivityIconPolicy.qml\nIconSettings IconSettings.qml\n')
  p=root/'rosa/overlays/Island.qml';s=p.read_text().replace('    id: root','''    id: root
-    readonly property var shelfActivity:ShelfState.activities.length ? ShelfState.activities[0]:null
+    readonly property var shelfActivity:ShelfState.primaryActivity
     property int activityTrayCount:ShelfState.items.length
     Connections{target:ShelfState;function onItemsChanged(){const count=ShelfState.items.length;if(count>root.activityTrayCount && !VoiceCalls.active)root.flash("tray","",String(count),-1,true);root.activityTrayCount=count}}
 ''',1);s=s.replace('        if (root.restingClock)','        if(root.shelfActivity)return root.shelfActivity.kind || \"task\";\n        if (root.restingClock)',1);write(p,s)

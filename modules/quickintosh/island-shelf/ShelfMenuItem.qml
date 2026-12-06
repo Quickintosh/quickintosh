@@ -15,8 +15,9 @@ MenuItem {
   color:entry.highlighted ? '#ffffff':entry.enabled ? Theme.textPrimary:Theme.textSecondary
   verticalAlignment:Text.AlignVCenter
   leftPadding:entry.effectiveSymbol ? 32:8
-  rightPadding:12
+  rightPadding:entry.checkable || entry.subMenu ? 32:12
  }
+ indicator:ShelfIcon{visible:entry.checkable && entry.checked;icon:'check';size:12;x:entry.width-width-8;anchors.verticalCenter:parent.verticalCenter;color:entry.highlighted ? 'white':Theme.textPrimary}
  ShelfIcon{visible:!!entry.effectiveSymbol;x:8;anchors.verticalCenter:parent.verticalCenter;size:17;icon:entry.effectiveSymbol;color:entry.highlighted ? "white":Theme.textPrimary}
  arrow:Item{visible:!!entry.subMenu;x:entry.width-width-8;y:(entry.height-height)/2;implicitWidth:12;implicitHeight:12;ShelfIcon{anchors.centerIn:parent;icon:"chevron";size:11;color:entry.highlighted ? "white":Theme.textSecondary}}
  background:Rectangle {radius:7;color:entry.highlighted ? '#0a84ff':'transparent'}

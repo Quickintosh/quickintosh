@@ -99,21 +99,32 @@ class DashboardTools:
                 if key=='project' and not fields[key]:continue
                 if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',fields[key]):raise ValueError('Enter a valid workspace and project ID.')
         if tool=='stocks':
-            symbols=[s.strip().upper() for s in str(event.get('symbols','IBM')).split(',') if s.strip()]
-            if not 1<=len(symbols)<=5 or any(not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Enter one to five ticker symbols separated by commas.')
-            fields['symbols']=symbols
+            import runpy
+            helpers=runpy.run_path(str(Path(__file__).with_name('market_data.py')))
+            fields['symbols']=helpers['symbols'](event.get('symbols',','.join(previous.get('symbols',['IBM']))))
+            provider=event.get('provider',previous.get('provider','yahoo'))
+            if provider not in ('yahoo','alpha'):raise ValueError('Choose a quote provider.')
+            fields['provider']=provider;fields['intraday']=bool(event.get('intraday',previous.get('intraday',True)))
+            ticker=str(event.get('ticker',previous.get('ticker',''))).upper()
+            if ticker and ticker not in fields['symbols']:raise ValueError('Choose a watchlist symbol for the ticker.')
+            fields['ticker']=ticker;fields['monitor']=bool(event.get('monitor',previous.get('monitor',False)))
+            if str(event.get('credential','')).strip():fields['alphaKey']=True
+            crypto_key=str(event.get('cryptoCredential','')).strip()
+            if crypto_key:fields['cryptoKey']=True
         interval=event.get('refreshSeconds',previous.get('refreshSeconds',0))
         if not isinstance(interval,int) or interval not in (0,60,300,900):raise ValueError('Choose an available refresh interval.')
         fields['refreshSeconds']=interval
         credential=str(event.get('credential','')).strip()
         if credential:self.secret(tool,credential)
+        if tool=='stocks' and crypto_key:self.secret('stocks-crypto',crypto_key)
         data[tool]=dict(previous,**fields)
         if tool=='plane' and any(previous.get(k)!=fields.get(k) for k in ['base','workspace','project']):data.pop('planeState',None)
+        if tool=='stocks' and (credential or crypto_key or any(previous.get(k)!=fields.get(k) for k in ['provider','intraday'])):data.pop('stockCache',None)
         self.save(data)
         return {'message':'Configuration saved.'}
     def configuration(self, tool):
         config=mapping(self.load().get(tool,{}))
-        return {'configuration':config,'keyringAvailable':bool(shutil.which('secret-tool'))}
+        return {'configuration':config,'keyringAvailable':bool(shutil.which('secret-tool')),'monitoring':bool(tool=='stocks' and config.get('monitor') and (config.get('ticker') or any(not a.get('fired') for a in config.get('alerts',[]))))}
     def require_key(self, tool):
         key=self.secret(tool)
         if not key:raise ValueError('Configure this connection before refreshing.')
@@ -187,14 +198,8 @@ class DashboardTools:
         for row in rows:row['pinned']=row['id'] in pinned
         return {'title':'Plane Tasks','rows':rows,'states':sorted({r['value'] for r in rows if r['value']}),'newTasks':unread,'notifyTasks':new,'note':'Assigned to your account, newest first. '+('Results are partial (20 projects / first 100 tasks per project).' if partial else 'Read-only; descriptions are plain text and never load remote content.')}
     def stocks(self):
-        key=self.require_key('stocks');symbols=mapping(self.load().get('stocks',{})).get('symbols',['IBM']);rows=[]
-        if not isinstance(symbols,list) or not 1<=len(symbols)<=5 or any(not isinstance(s,str) or not re.fullmatch(r'[A-Z0-9.:-]{1,25}',s) for s in symbols):raise ValueError('Invalid ticker configuration.')
-        for symbol in symbols:
-            payload=self.get('https://www.alphavantage.co/query?'+urlencode({'function':'GLOBAL_QUOTE','symbol':symbol,'apikey':key}))
-            data=mapping(payload).get('Global Quote')
-            if not isinstance(data,dict) or not data.get('05. price'):raise ValueError('Quote unavailable or provider rate limit reached. Try again later.')
-            rows.append({'title':symbol,'value':str(data['05. price']),'detail':str(data.get('10. change percent',''))+' · '+str(data.get('07. latest trading day',''))})
-        return {'title':'Watchlist','rows':rows,'note':'Provider quotes may be delayed. Prices use each instrument’s native currency; no trading actions are available.'}
+        import runpy
+        return runpy.run_path(str(Path(__file__).with_name('market_data.py')))['query'](self)
     def sales(self):
         headers={'Authorization':'Bearer '+self.require_key('sales')};start=int(datetime.now(timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0).timestamp());total={};cursor='';more=False
         for page in range(10):
@@ -272,6 +277,9 @@ class DashboardTools:
         event=mapping(event)
         tool=event.get('tool');action=event.get('action','query')
         if tool not in TOOLS:raise ValueError('Unknown shelf tool.')
+        if tool=='stocks' and action in ('saveAlert','deleteAlert','rearmAlert'):
+            import runpy
+            return runpy.run_path(str(Path(__file__).with_name('market_data.py')))['local_action'](self,event)
         if tool=='plane' and action in ('pinTask','readTasks'):return self.plane_local(event)
         if tool=='aiStats' and action not in ('query',):raise ValueError('Local statistics have no credentials.')
         if action=='configuration':return self.configuration(tool)

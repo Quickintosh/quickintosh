@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs.rosa.services
 import qs.components.glass
+import "../island-shelf/ActivityPriority.js" as ActivityPriority
 Singleton {
  id:root
  // Interactive Island work wins over speculative preparation of hidden panels.
@@ -131,6 +132,38 @@ Singleton {
  property var items:[]
  property var clips:[]
  property var activities:[]
+ readonly property var primaryActivity:ActivityPriority.choose(activities)
+ property bool marketMonitoring:false
+ property int marketPollSeconds:300
+ property string marketJobAction:'configuration'
+ property bool marketConfigPending:false
+ property bool marketQueryAfterConfig:false
+ property var marketData:({})
+ signal marketUpdated(var data)
+ function consumeMarketData(data){
+  marketMonitoring=data.monitoring===true;marketData=data;marketUpdated(data)
+  if(IslandBus.locked)return
+  for(const activity of data.activities || [])send({action:'activity',activity:activity})
+ }
+ function reloadMarketMonitoring(){
+  if(marketWorker.running){marketConfigPending=true;return}
+  marketJobAction='configuration';marketWorker.running=true
+ }
+ function pollMarket(){if(marketMonitoring && !IslandBus.locked && !marketWorker.running){marketJobAction='query';marketWorker.running=true}}
+ Timer{id:marketStart;interval:3000;onTriggered:root.pollMarket()}
+ Timer{interval:1;running:true;onTriggered:root.reloadMarketMonitoring()}
+ Timer{interval:root.marketPollSeconds*1000;repeat:true;running:root.marketMonitoring && !IslandBus.locked;onTriggered:root.pollMarket()}
+ Process{
+  id:marketWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
+  onStarted:write(JSON.stringify({tool:'stocks',action:root.marketJobAction})+'\n')
+  stdout:StdioCollector{onStreamFinished:{try{
+   const data=JSON.parse(text)
+   if(data.configuration!==undefined){root.marketMonitoring=data.monitoring===true;root.marketPollSeconds=Math.max(60,data.configuration.refreshSeconds || 300);root.marketQueryAfterConfig=root.marketMonitoring;if(!root.marketMonitoring)root.send({action:'activity',activity:{id:'stock-ticker',remove:true}})}
+   else if(!data.error){root.marketMonitoring=data.monitoring===true;root.consumeMarketData(data)}
+  }catch(_){}}}
+  onExited:{if(root.marketConfigPending){root.marketConfigPending=false;Qt.callLater(root.reloadMarketMonitoring)}else if(root.marketQueryAfterConfig){root.marketQueryAfterConfig=false;marketStart.restart()}}
+ }
+
  property double now:Date.now()
  property bool noticeError:false
  property string notice:''

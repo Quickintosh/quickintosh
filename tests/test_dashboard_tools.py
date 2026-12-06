@@ -100,10 +100,12 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(result['label'],'Studio');self.assertEqual(result['progress'],.5)
         self.assertIn({'title':'Remaining limit','value':'USD 10.0000'},result['rows'])
     def test_stock_quote_and_rate_limit(self):
+        self.tool.save({'stocks':{'symbols':['IBM'],'provider':'alpha','intraday':False}})
         self.secrets['stocks']='key';self.provider([{'Global Quote':{'05. price':'123.45','07. latest trading day':'2026-12-01'}}])
         self.assertEqual(self.tool.handle({'tool':'stocks'})['rows'][0]['value'],'123.45')
+        state=self.tool.load();state['stockCache']['IBM']['fetchedAt']=0;self.tool.save(state)
         self.provider([{'Information':'Limit reached'}])
-        with self.assertRaises(ValueError):self.tool.handle({'tool':'stocks'})
+        result=self.tool.handle({'tool':'stocks'});self.assertTrue(result['rows'][0]['stale']);self.assertIn('rate limited',result['rows'][0]['error'])
     def test_stripe_refunds_currencies_and_pagination(self):
         self.secrets['sales']='key';self.provider([
             {'data':[{'id':'one','type':'charge','currency':'usd','amount':1000}],'has_more':True},

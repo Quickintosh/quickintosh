@@ -617,5 +617,16 @@
       323
     ],
     "components": 1
+  },
+  "stop": {
+    "sourceSha256": "f1993cc466450f3c07cd929851f31afac7a08f0f10016b05a78d8575f76ede97",
+    "sha256": "117bf382f0b506db22f325a6bf1db0906fb4f8a06ffb88667740a344f75f7eee",
+    "alphaBounds": [
+      72,
+      79,
+      440,
+      433
+    ],
+    "components": 1
   }
 }

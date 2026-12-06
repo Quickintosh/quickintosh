@@ -81,8 +81,8 @@ Item {
   ShelfIcon{visible:['power','low'].includes(root.activity.kind);size:root.expanded ? 32:16;icon:'notch/battery-status.svg';level:root.activity.fraction;charging:!!root.activity.charging;color:root.accent.r>root.accent.g ? root.accent:'white'}
   ShelfIcon{visible:root.expanded && !!root.activity.complete;size:18;icon:'notch/check.svg';color:'white'}
   Rectangle{objectName:'activity-primary-action';visible:root.expanded && !!root.activity.action;Layout.preferredWidth:38;Layout.preferredHeight:38;radius:19;color:'transparent';border.color:'white';border.width:2
-   Rectangle{visible:root.activity.action==='stop';anchors.centerIn:parent;width:16;height:16;radius:3;color:root.accent}
-   ShelfIcon{visible:root.activity.action!=='stop';anchors.centerIn:parent;size:17;icon:'notch/'+(root.activity.action==='pause' ? 'pause':root.activity.action==='dismiss' ? 'x':'check')+'.svg';color:root.accent}
+   ShelfIcon{visible:root.activity.action==='stop';anchors.centerIn:parent;size:16;icon:'stop';color:root.accent}
+   ShelfIcon{visible:root.activity.action!=='stop';anchors.centerIn:parent;size:17;icon:'notch/'+(root.activity.action==='pause' ? 'pause':root.activity.action==='dismiss' ? 'x':root.activity.action==='open' ? 'external':'check')+'.svg';color:root.accent}
    MouseArea{anchors.fill:parent;onClicked:root.action(root.activity.action,'')}
   }
  }

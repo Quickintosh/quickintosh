@@ -254,7 +254,7 @@
     "url": "https://getdroppy.app/features/stocks",
     "status": "foundation-implemented-parity-in-progress",
     "implementation": "DashboardToolShelf.qml / dashboard_tools.py",
-    "remaining": "Crypto, intraday charts and alerts."
+    "remaining": "Optional Twelve Data adapter and final compact/expanded visual comparisons; Yahoo/CoinGecko/Alpha charts, one-shot alerts, stale caching and background ticker monitoring implemented."
   },
   {
     "feature": "quick-translate",

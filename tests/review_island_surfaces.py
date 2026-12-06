@@ -40,10 +40,12 @@ def main():
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import QtTest
 import qs.services
 import qs.rosa.services
 import qs.rosa.overlays
 ShellRoot{
+ TestCase{id:pointer;when:false;name:'PrivateDashboardPointer'}
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=named(child,name);if(found)return found}return null}
  PanelWindow{anchors{left:true;right:true;top:true;bottom:true}exclusionMode:ExclusionMode.Ignore;color:'#133844';WlrLayershell.layer:WlrLayer.Background;WlrLayershell.namespace:'qa-island-backdrop'
   Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#f0f0f0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}
@@ -57,7 +59,13 @@ ShellRoot{
  function editLicenseFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t && t.tool==='keys')t.editLicense(t.result.rows[0])}
  function pinTaskFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.run('pinTask',{id:t.result.rows[0].id})}
  function taskDetailsFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t)t.selectedTask=t.result.rows[0]}
- function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}}}
+ function stockAlertFixture():void{named(dashboard.contentItem,'stock-alert-threshold').text='150';const button=named(dashboard.contentItem,'stock-alert-add');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+ function scrollFixture():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');t.result=Object.assign({},t.result,{alerts:Array.from({length:14},(_,i)=>({id:String(i).padStart(32,'0'),symbol:'IBM',mode:'above',threshold:150+i,fired:false}))})}
+ function scrollHover(on:bool):void{const bar=named(dashboard.contentItem,'dashboard-tool-scrollbar');pointer.mouseMove(bar,on ? bar.width/2:-30,on ? bar.height/2:-30)}
+ function stockProviderPopup(open:bool):void{const choice=named(dashboard.contentItem,'stock-provider');if(open)pointer.mouseClick(choice,choice.width/2,choice.height/2,Qt.LeftButton);else choice.popup.close()}
+ function providerPopupState():string{const choice=named(dashboard.contentItem,'stock-provider');return JSON.stringify({visible:choice.popup.visible,menuCount:ShelfState.menuCount,png:!!named(choice.popup.contentItem,'choice-selected-png')})}
+ function scrollState():string{const bar=named(dashboard.contentItem,'dashboard-tool-scrollbar'),thumb=named(dashboard.contentItem,'dashboard-tool-scroll-thumb'),scroll=named(dashboard.contentItem,'dashboard-tool-scroll-view'),form=named(dashboard.contentItem,'dashboard-tool-form');return JSON.stringify({width:thumb.width,gap:thumb.mapToItem(scroll,0,0).x-form.mapToItem(scroll,form.width,0).x,barWidth:bar.width})}
+ function populateTool():void{const t=named(dashboard.contentItem,'shelf-dashboard-tool');if(t){t.error='';t.result={title:t.titles[t.tool],rows:[{id:'00000000000000000000000000000000',title:t.tool==='keys' ? 'Reference editor license':'Reference item',value:t.tool==='keys' ? '••••••••':'123.45',vendor:'Reference vendor',email:'buyer@example.test',url:'https://example.test/product',paid:'25.00',retail:'50.00',currency:'USD',detail:t.tool==='keys' ? 'Reference vendor':'Synthetic display fixture'}],note:'Synthetic display fixture; no account connected.'};if(t.tool==='openrouter'){t.result={title:'OpenRouter Usage',scopes:[{id:'account',title:'All keys'},{id:'reference-key',title:'Studio'}],progress:.25,rows:[{title:'Available credits',value:'USD 75.0000'},{title:'Today',value:'USD 2.0000'}],note:'Synthetic display fixture; no account connected.'}}if(t && t.tool==='stocks'){t.result={title:'Stocks & Crypto',rows:[{id:'IBM',title:'IBM',name:'Reference company',value:'USD 123.45',change:2.1,chart:[0,10,20,50,40,70,90,80],rangeLabel:'Intraday',provider:'Synthetic fixture',marketOpen:true,marketStateKnown:true},{id:'^NSEI',title:'^NSEI',displaySymbol:'NIFTY 50',name:'Reference index',value:'22,250.30',change:-1.63,chart:[90,80,85,60,55,40,20,0],marketOpen:false,marketStateKnown:true,rangeLabel:'Intraday',provider:'Synthetic fixture'},{id:'CRYPTO:BITCOIN',title:'BTC',name:'Reference coin',value:'USD 50000.00',change:1.25,chart:[10,20,15,25,40,70,100],marketOpen:true,marketStateKnown:true,rangeLabel:'24 hours',provider:'Synthetic fixture'}],alerts:[],note:'Synthetic display fixture; no account connected.'}}}}
 
  function detail(key:string):void{dashboard.detailWidget=key;dashboard.selectPage(13)}
  function material(mode:string):void{IslandConfig.setStyle('shelfMaterial',mode)}
@@ -66,6 +74,7 @@ ShellRoot{
  }
 }''')
         env=dict(env,HOME=td,XDG_CONFIG_HOME=td+'/config',XDG_STATE_HOME=td+'/state',XDG_CACHE_HOME=td+'/cache',XDG_DATA_HOME=td+'/data',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
+        prefs=root/'.local/state/quickintosh/dashboard-tools/preferences.json';prefs.parent.mkdir(parents=True,exist_ok=True);prefs.write_text(json.dumps({'stocks':{'symbols':['IBM'],'provider':'alpha','intraday':False}}))
         env.pop('LD_PRELOAD',None)
         logfile=args.output/'render.log'
         with logfile.open('w') as log:
@@ -103,6 +112,19 @@ ShellRoot{
                         if key=='keys':
                             ipc('editLicenseFixture');time.sleep(.2)
                             subprocess.run(['grim',str(args.output/'tool-keys-edit.png')],env=env,check=True,timeout=15)
+                        elif key=='stocks':
+                            ipc('stockAlertFixture');time.sleep(.5)
+                            state=json.loads(ipc('toolState'));assert len(state['result'].get('alerts',[]))==1,state
+                            subprocess.run(['grim',str(args.output/'tool-stocks-alert.png')],env=env,check=True,timeout=15)
+                            ipc('scrollFixture');time.sleep(.2);ipc('scrollHover','true');time.sleep(.2)
+                            scrollbar=json.loads(ipc('scrollState'));assert scrollbar['width']>7 and scrollbar['gap']>=4,scrollbar
+                            ipc('scrollHover','false');time.sleep(.2);assert json.loads(ipc('scrollState'))['width']<5
+                            ipc('configureTool');time.sleep(.4);assert json.loads(ipc('toolState'))['configuring']
+                            subprocess.run(['grim',str(args.output/'tool-stocks-configure.png')],env=env,check=True,timeout=15)
+                            ipc('stockProviderPopup','true');time.sleep(.25)
+                            popup=json.loads(ipc('providerPopupState'));assert popup['visible'] and popup['png'] and popup['menuCount']>0,popup
+                            subprocess.run(['grim',str(args.output/'tool-stocks-provider-popup.png')],env=env,check=True,timeout=15)
+                            ipc('stockProviderPopup','false');time.sleep(.1);assert json.loads(ipc('providerPopupState'))['menuCount']==0
                         elif key=='plane':
                             ipc('pinTaskFixture');time.sleep(.4)
                             state=json.loads(ipc('toolState'));assert state['result']['rows'][0]['pinned'],state

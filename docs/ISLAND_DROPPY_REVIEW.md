@@ -52,14 +52,21 @@ accounts are created and no private credentials are embedded in the build.
   assigned tasks newest first, status/search/pinned views, plain-text details and
   first-assignment baseline tracking. New assignments publish local shelf activity;
   a normal initial load does not generate notification noise.
-- Watchlist: configured Alpha Vantage quotes with provider rate-limit handling.
+- Watchlist: Yahoo stocks/indices, CoinGecko coins and optional Alpha Vantage
+  quotes, real normalized chart series, timestamp/range labels and stale caching.
+  Provider failures back off for five minutes; concurrent refreshes share a lock.
+  One-shot crossing alerts and an opt-in ticker use a singleton monitor even when
+  the widget is closed, pause while locked and publish through the existing shelf
+  activity owner. Symbol choices and credentials stay local.
+  Provider references: https://docs.coingecko.com/reference/coins-markets and
+  https://github.com/ranaroussi/yfinance/blob/main/yfinance/scrapers/history.py.
 - Sales: read-only Stripe charges minus refunds for the UTC day, currency groups
   and bounded pagination. No currencies are silently combined.
 
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual reviews, git statistics and
-richer AI receipt presentation, expanded interaction reviews, chart/crypto/alert
-watchlists and additional sales providers/charts. Proprietary macOS integrations
+richer AI receipt presentation, expanded interaction reviews, an optional Twelve Data adapter and additional
+sales providers/charts. Proprietary macOS integrations
 and Droppy-hosted services have explicit equivalents or limitations in the matrix.
 
 ## Validation

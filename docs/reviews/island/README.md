@@ -20,3 +20,13 @@ use offline contract tests; their real account credentials were not used.
 
 The full goal remains in progress. See [the review status](../../ISLAND_DROPPY_REVIEW.md)
 for remaining feature and presentation work.
+
+![Stock and index cards with a local alert](stocks-alerts.png)
+
+This populated watchlist is synthetic. The compiled monitor test separately
+verified the real background worker, shelf IPC, alert precedence over the ticker,
+restoring the ticker after an alert, and removing it when monitoring is disabled.
+The interactive review clicked Add Alert and opened the provider menu, confirmed
+its PNG checkmark and popup ownership, and measured the scrollbar clearance and
+hover expansion. Public Yahoo requests returned a rate limit during research;
+provider contract tests use deterministic payloads and never bypass that limit.
