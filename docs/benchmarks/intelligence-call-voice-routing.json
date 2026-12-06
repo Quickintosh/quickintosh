@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06T15:38:51.380137+00:00",
+  "method": "Private audio servers; PCM measured from actual application capture streams. Frequencies: physical microphone 220Hz, processed microphone 440Hz, assistant 660Hz, foreign playback 880Hz. Not a remote Discord recipient test.",
+  "results": [
+    {
+      "backend": "pulseaudio",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 4005.74,
+          "440": 17.85,
+          "660": 4802.68,
+          "880": 23.35
+        },
+        "processed_call": {
+          "220": 32.93,
+          "440": 3674.8,
+          "660": 4726.69,
+          "880": 5.98
+        },
+        "assistant_microphone": {
+          "220": 4186.15,
+          "440": 1.82,
+          "660": 2.26,
+          "880": 1.92
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    },
+    {
+      "backend": "pipewire",
+      "measured_pcm_amplitudes": {
+        "raw_call": {
+          "220": 1276.06,
+          "440": 0.01,
+          "660": 1244.14,
+          "880": 0.01
+        },
+        "processed_call": {
+          "220": 0.03,
+          "440": 1213.82,
+          "660": 1196.33,
+          "880": 0.02
+        },
+        "assistant_microphone": {
+          "220": 1168.24,
+          "440": 0.01,
+          "660": 0.04,
+          "880": 0.01
+        }
+      },
+      "default_input_preserved": true,
+      "manual_call_selection_preserved": true,
+      "modules_cleaned_up": true
+    }
+  ]
+}

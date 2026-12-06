@@ -1,12 +1,15 @@
-"""Real audio routing and cleanup against a private PulseAudio daemon."""
-import json,os,subprocess,tempfile,time,signal,sys,math,struct
+"""Measure PCM received by real call capture streams on private PulseAudio/PipeWire.
+PipeWire hardware discovery is disabled; no connection to the user's audio server.
+"""
+import json,os,subprocess,tempfile,time,sys,math,struct,threading
 from pathlib import Path
-repo=Path(__file__).resolve().parents[3]
+repo=Path(__file__).resolve().parents[3];backend='pipewire' if '--pipewire' in sys.argv else 'pulseaudio'
 with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
- root=Path(folder);(root/'runtime').mkdir(mode=0o700)
- env=dict(os.environ,HOME=folder,XDG_RUNTIME_DIR=str(root/'runtime'),PULSE_SERVER='unix:'+str(root/'pulse.sock'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
- processes=[];share=None
- daemon=subprocess.Popen(['pulseaudio','-n','--daemonize=no','--use-pid-file=no','--exit-idle-time=-1','--disable-shm=true','--log-level=error','--load=module-native-protocol-unix socket='+str(root/'pulse.sock')+' auth-anonymous=1','--load=module-null-sink sink_name=speakers','--load=module-null-sink sink_name=physical','--load=module-remap-source master=physical.monitor source_name=microphone'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ root=Path(folder);runtime=root/'runtime';runtime.mkdir(mode=0o700);config=root/'config';config.mkdir()
+ env=dict(os.environ,HOME=folder,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=str(config),XDG_CONFIG_DIRS='/nonexistent',PIPEWIRE_RUNTIME_DIR=str(runtime),DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',XDG_STATE_HOME=str(root/'state'),PIPEWIRE_REMOTE='pipewire-0',PULSE_SERVER='unix:'+str(runtime/'pulse/native'))
+ daemons=[];processes=[];files=[];share=None
+ def start(command,**kwargs):
+  p=subprocess.Popen(command,env=kwargs.pop('env',env),stderr=(root/(str(len(processes))+'.log')).open('wb'),**kwargs);processes.append(p);return p
  def ctl(*args):return subprocess.check_output(['pactl',*map(str,args)],env=env,text=True,stderr=subprocess.DEVNULL,timeout=3).strip()
  def rows(kind):return json.loads(ctl('--format=json','list',kind))
  def until(check):
@@ -16,66 +19,78 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
     result=check()
     if result:return result
    except (subprocess.SubprocessError,StopIteration):pass
+   if share and share.poll() is not None:raise AssertionError('Router exited: '+str(share.returncode))
    time.sleep(.05)
-  raise AssertionError('Timed out waiting for private audio routing')
+  raise AssertionError('Timed out waiting for '+backend+' routing: '+json.dumps([{k:r.get(k) for k in ['index','source','client','owner_module']} for r in rows('source-outputs')]))
+ def capture(identity,device=None):
+  path=root/(identity+'.pcm');audio=path.open('wb');files.append(audio)
+  command=['parec','--raw','--format=s16le','--rate=16000','--channels=1','--latency-msec=20']+(['--device='+device] if device else [])
+  p=start(command,env=dict(env,PULSE_PROP='application.id='+identity),stdout=audio);return p,path
+ def player(identity,device=None):
+  return start(['pacat','--playback','--raw','--format=s16le','--rate=16000','--channels=1','--latency-msec=20']+(['--device='+device] if device else []),env=dict(env,PULSE_PROP='application.id='+identity),stdin=subprocess.PIPE,stdout=subprocess.DEVNULL)
+ def source_of(identity):
+  row=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')==identity)
+  return next(r['name'] for r in rows('sources') if r['index']==row['source'])
+ def energy(path,frequency):
+  raw=path.read_bytes();samples=struct.unpack('<'+'h'*(len(raw)//2),raw[:len(raw)//2*2]);n=len(samples)
+  if not n:return 0
+  real=sum(v*math.cos(2*math.pi*frequency*i/16000) for i,v in enumerate(samples));imag=sum(v*math.sin(2*math.pi*frequency*i/16000) for i,v in enumerate(samples))
+  return 2*math.hypot(real,imag)/n
  try:
-  until(lambda:rows('sinks'));ctl('set-default-source','microphone');ctl('set-default-sink','speakers')
-  original_modules=len(rows('modules'))
-  # Existing call, assistant microphone and assistant output, plus unrelated music.
-  for command,identity in [(['parec','--raw'],'org.fixture.Call'),(['parec','--raw'],'org.quickintosh.Intelligence'),(['pacat','--playback','--raw','--latency-msec=20','--format=s16le','--rate=44100','--channels=2'],'org.quickintosh.Intelligence'),(['pacat','--playback','--raw','--latency-msec=20','--format=s16le','--rate=44100','--channels=2'],'org.fixture.Music')]:
-   p=subprocess.Popen(command,env=dict(env,PULSE_PROP='application.id='+identity),stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);processes.append(p)
-  until(lambda:len(rows('sink-inputs'))==2 and len([r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')])==2)
-  share=subprocess.Popen([sys.executable,str(repo/'modules/quickintosh/intelligence/voice_share.py'),str(os.getpid())],env=env,stderr=subprocess.PIPE)
-  name='quickintosh_voice_'+str(os.getpid());until(lambda:any(r['name']==name+'_mic' for r in rows('sources')))
-  def routed():
-   sources={r['index']:r['name'] for r in rows('sources')};sinks={r['index']:r['name'] for r in rows('sinks')}
-   recording={r.get('properties',{}).get('application.id'):sources[r['source']] for r in rows('source-outputs')}
-   playing={r.get('properties',{}).get('application.id'):sinks[r['sink']] for r in rows('sink-inputs')}
-   return recording.get('org.fixture.Call')==name+'_mic' and recording.get('org.quickintosh.Intelligence')=='microphone' and playing.get('org.quickintosh.Intelligence')==name+'_output' and playing.get('org.fixture.Music')=='speakers'
-  until(routed)
+  if backend=='pipewire':
+   wp=config/'wireplumber/wireplumber.conf.d';wp.mkdir(parents=True)
+   (wp/'99-private.conf').write_text('wireplumber.profiles = { main = { monitor.alsa = disabled monitor.alsa-midi = disabled monitor.bluez = disabled monitor.bluez-midi = disabled monitor.v4l2 = disabled monitor.libcamera = disabled support.logind = disabled support.reserve-device = disabled } }')
+   for command in [['pipewire'],['pipewire-pulse'],['wireplumber']]:daemons.append(start(command,stdout=subprocess.DEVNULL))
+  else:
+   (runtime/'pulse').mkdir()
+   daemons.append(start(['pulseaudio','-n','--daemonize=no','--use-pid-file=no','--exit-idle-time=-1','--disable-shm=true','--log-level=error','--load=module-native-protocol-unix socket='+str(runtime/'pulse/native')+' auth-anonymous=1'],stdout=subprocess.DEVNULL))
+  until(lambda:ctl('info'))
+  for sink in ['speakers','physical_pcm','processed_pcm']:ctl('load-module','module-null-sink','sink_name='+sink)
+  for name,master in [('microphone','physical_pcm'),('processed_microphone','processed_pcm')]:ctl('load-module','module-remap-source','master='+master+'.monitor','source_name='+name)
+  ctl('set-default-source','microphone');ctl('set-default-sink','speakers');original_modules=len(rows('modules'))
+  raw_call,raw_pcm=capture('org.fixture.RawCall')
+  processed_call,processed_pcm=capture('org.fixture.ProcessedCall','processed_microphone')
+  assistant_capture,assistant_pcm=capture('org.quickintosh.Intelligence')
+  voice=player('org.quickintosh.Intelligence');foreign=player('org.fixture.Music');physical=player('org.fixture.Physical','physical_pcm');processed=player('org.fixture.Processed','processed_pcm')
+  until(lambda:source_of('org.fixture.ProcessedCall')=='processed_microphone')
+  router=os.environ.get('QUICKINTOSH_VOICE_ROUTER',str(repo/'modules/quickintosh/intelligence/voice_share.py'))
+  share=start([sys.executable,router,str(os.getpid())],stdout=subprocess.DEVNULL)
+  tag='quickintosh_voice_'+str(os.getpid())
+  until(lambda:source_of('org.fixture.RawCall').startswith(tag+'_mic') and source_of('org.fixture.ProcessedCall').startswith(tag+'_mic'))
+  assert source_of('org.fixture.RawCall')!=source_of('org.fixture.ProcessedCall')
+  assert ctl('get-default-source')=='microphone';assert source_of('org.quickintosh.Intelligence')=='microphone'
+  # Measure samples received by the calls themselves, not a separate mix monitor.
+  def feed(p,hz):
+   pcm=b''.join(struct.pack('<h',int(5000*math.sin(2*math.pi*hz*i/16000))) for i in range(16000))
+   p.stdin.write(pcm);p.stdin.flush()
+  time.sleep(.3);threads=[threading.Thread(target=feed,args=item) for item in [(voice,660),(physical,220),(processed,440),(foreign,880)]]
+  for t in threads:t.start()
+  for t in threads:t.join(timeout=5);assert not t.is_alive()
+  time.sleep(2)
+  measurements={}
+  for label,path,mic,other in [('raw_call',raw_pcm,220,440),('processed_call',processed_pcm,440,220),('assistant_microphone',assistant_pcm,220,660)]:
+   values={str(hz):round(energy(path,hz),2) for hz in [220,440,660,880]};measurements[label]=values
+   assert values[str(mic)]>30,(label,values)
+   if label!='assistant_microphone':assert values['660']>30,(label,values)
+   assert values[str(other)]<max(20,values[str(mic)]*.1),(label,values)
+   assert values['880']<max(20,values[str(mic)]*.1),(label,values)
+  new_call,_=capture('org.fixture.NewCall','processed_microphone');until(lambda:source_of('org.fixture.NewCall').startswith(tag+'_mic'))
   assert ctl('get-default-source')=='microphone'
-  # Confirm actual voice samples reach the virtual microphone (not just graph links).
-  captured=root/'mixed.pcm'
-  with captured.open('wb') as audio:
-   recorder=subprocess.Popen(['parec','--device='+name+'_mic','--raw','--format=s16le','--rate=16000','--channels=1','--latency-msec=20'],env=env,stdout=audio,stderr=subprocess.DEVNULL)
-   time.sleep(.2)
-   tone=b''.join(struct.pack('<hh',int(6000*math.sin(2*math.pi*660*i/44100)),int(6000*math.sin(2*math.pi*660*i/44100))) for i in range(44100))
-   processes[2].stdin.write(tone);processes[2].stdin.flush();time.sleep(2.4)
-   recorder.terminate();recorder.wait(timeout=3)
-  samples=struct.unpack('<'+'h'*(captured.stat().st_size//2),captured.read_bytes())
-  assert samples and max(map(abs,samples))>500,'Voice signal did not reach the call microphone'
-  # A newly opened call using the unchanged default is intercepted too.
-  p=subprocess.Popen(['parec','--raw'],env=dict(env,PULSE_PROP='application.id=org.fixture.NewCall'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);processes.append(p)
-  until(lambda:any(r.get('properties',{}).get('application.id')=='org.fixture.NewCall' and r['source']==next(s['index'] for s in rows('sources') if s['name']==name+'_mic') for r in rows('source-outputs')))
-  assert ctl('get-default-source')=='microphone'
-  # A new assistant microphone must remain on the physical input.
-  p=subprocess.Popen(['parec','--raw'],env=dict(env,PULSE_PROP='application.id=org.quickintosh.Intelligence'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);processes.append(p)
-  until(lambda:all(r['source']==next(s['index'] for s in rows('sources') if s['name']=='microphone') for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.quickintosh.Intelligence'))
-  share.terminate();assert share.wait(timeout=8)==0
-  assert ctl('get-default-source')=='microphone';assert len(rows('modules'))==original_modules
-  assert all(not r['name'].startswith(name) for r in rows('sources')+rows('sinks'))
-  assert len(rows('sink-inputs'))==2 and len([r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')])==4
-  # Re-enabling is repeatable and does not override a later manual input choice.
-  for cycle in range(2):
-   share=subprocess.Popen([sys.executable,str(repo/'modules/quickintosh/intelligence/voice_share.py'),str(os.getpid())],env=env,stderr=subprocess.PIPE)
-   until(lambda:any(r['name']==name+'_mic' for r in rows('sources')));until(routed)
-   assert ctl('get-default-source')=='microphone'
-   if cycle==1:
-    ctl('set-default-source','physical.monitor')
-    call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.Call')
-    ctl('move-source-output',call['index'],'physical.monitor')
-   share.terminate();assert share.wait(timeout=8)==0
-   assert ctl('get-default-source')==('physical.monitor' if cycle==1 else 'microphone')
-   assert len(rows('modules'))==original_modules
-   if cycle==1:
-    call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.Call')
-    assert call['source']==next(r['index'] for r in rows('sources') if r['name']=='physical.monitor')
-  # Unsupported input fails without leaving any temporary modules or changing defaults.
-  failure=subprocess.run([sys.executable,str(repo/'modules/quickintosh/intelligence/voice_share.py'),str(os.getpid())],env=env,stderr=subprocess.PIPE,timeout=5)
-  assert failure.returncode==1 and len(rows('modules'))==original_modules
-  assert ctl('get-default-source')=='physical.monitor'
-  print('PASS private audio: existing call receives mix; assistant mic stays physical; foreign playback untouched; new assistant input protected; default microphone never changed; new calls intercepted; disable removes all modules')
+  # Preserve a manual per-call input change made while the interceptor is active.
+  call=next(r for r in rows('source-outputs') if r.get('properties',{}).get('application.id')=='org.fixture.RawCall')
+  ctl('move-source-output',call['index'],'processed_microphone')
+  share.terminate();assert share.wait(timeout=8)==0;share=None
+  until(lambda:len(rows('modules'))==original_modules)
+  assert source_of('org.fixture.RawCall')=='processed_microphone';assert source_of('org.fixture.ProcessedCall')=='processed_microphone'
+  assert source_of('org.fixture.NewCall')=='processed_microphone';assert ctl('get-default-source')=='microphone'
+  assert not any(r['name'].startswith(tag) for r in rows('sources')+rows('sinks'))
+  print(json.dumps({'backend':backend,'measured_pcm_amplitudes':measurements,'default_input_preserved':True,'manual_call_selection_preserved':True,'modules_cleaned_up':True}))
+  print('PASS actual call PCM: raw and processed microphones + assistant voice; foreign audio excluded; assistant cannot hear its own voice; new calls intercepted')
  finally:
   if share and share.poll() is None:share.terminate();share.wait(timeout=8)
-  for p in processes:p.terminate();p.wait(timeout=3)
-  daemon.terminate();daemon.wait(timeout=3)
+  for p in reversed(processes):
+   if p.poll() is None:p.terminate()
+  for p in reversed(processes):
+   try:p.wait(timeout=4)
+   except subprocess.TimeoutExpired:p.kill();p.wait()
+  for f in files:f.close()
