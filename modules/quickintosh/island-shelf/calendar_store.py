@@ -1,4 +1,4 @@
-"""Transactional local calendars and tasks; no account credentials or network calls."""
+"""Local calendar storage and optional synchronization through configured vdirsyncer pairs."""
 from pathlib import Path
 from datetime import date,datetime,timedelta
 import configparser,json,os,re,sqlite3,subprocess,sys,uuid
@@ -19,7 +19,9 @@ def clock(value):
 
 def calendar_sync_pairs():
  config_dir=Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')
- path=Path(os.environ.get('VDIRSYNCER_CONFIG') or config_dir/'vdirsyncer/config')
+ legacy=Path.home()/'.vdirsyncer/config'
+ default_path=legacy if legacy.exists() else config_dir/'vdirsyncer/config'
+ path=Path(os.environ.get('VDIRSYNCER_CONFIG') or default_path)
  config=configparser.ConfigParser(interpolation=None)
  try:
   if not config.read(path):return []
