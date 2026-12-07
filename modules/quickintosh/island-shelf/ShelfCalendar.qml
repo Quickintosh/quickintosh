@@ -36,7 +36,17 @@ Item {
  Timer{interval:30000;repeat:true;running:root.visible;onTriggered:root.refresh()}
 
  readonly property bool monthView:width>440 && !editing && !listMode
- readonly property var upcoming:localEntries.filter(item=>detailView ? item.kind==='task' ? item.day<=isoDay && !item.completed || item.day===isoDay:item.day<=isoDay && item.end_day>=isoDay:item.day===Qt.formatDate(today,'yyyy-MM-dd') && !item.completed).map(item=>Object.assign({},item,{displayTime:item.all_day ? qsTr('All day'):item.kind==='task' ? item.day:item.time+'–'+item.end_time})).concat(Qt.formatDate(selectedDay,'yyyy-MM-dd')===Qt.formatDate(today,'yyyy-MM-dd') && CalendarState.available ? CalendarState.events.map(item=>Object.assign({},item,{external:true})):[])
+ readonly property string agendaDay: detailView ? isoDay : Qt.formatDate(today,'yyyy-MM-dd')
+ function belongsToAgenda(item) {
+  if (item.kind === 'task')
+   return (!item.completed && item.day <= agendaDay) || (detailView && item.day === agendaDay)
+  return item.day <= agendaDay && item.end_day >= agendaDay
+ }
+ readonly property var upcoming: localEntries.filter(item => belongsToAgenda(item))
+  .map(item => Object.assign({}, item, {
+   displayTime: item.all_day ? qsTr('All day') : item.kind === 'task' ? item.day : item.time+'–'+item.end_time
+  })).concat(agendaDay === Qt.formatDate(today,'yyyy-MM-dd') && CalendarState.available
+   ? CalendarState.events.map(item => Object.assign({},item,{external:true})) : [])
  function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
  Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.today=new Date()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10
