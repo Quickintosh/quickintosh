@@ -16,7 +16,7 @@ class VaultOperations:
         folder=Path(settings['path']) if settings.get('path') else None
         if folder is None:return dict(type='vault',path='',notes=[],text='',name='')
         if not folder.is_dir():raise ValueError('The selected vault is unavailable')
-        if action in ('vaultRead','vaultSave'):
+        if action in ('vaultRead','vaultSave','vaultPoll'):
             name=str(event.get('name',''))
             if not name or Path(name).is_absolute() or '..' in Path(name).parts or not name.endswith('.md'):raise ValueError('Choose a Markdown note inside the vault')
             path=folder/name
@@ -33,8 +33,10 @@ class VaultOperations:
                     with os.fdopen(fd,'w') as stream:stream.write(text)
                     Path(tmp).replace(path)
                 finally:Path(tmp).unlink(missing_ok=True)
+            if action=='vaultPoll' and str(path.stat().st_mtime_ns)==str(event.get('modified')):
+                return dict(type='vaultUnchanged')
             if path.stat().st_size>512*1024:raise ValueError('Open this large note in Obsidian')
-            return dict(type='vaultNote',name=name,text=path.read_text(),modified=str(path.stat().st_mtime_ns))
+            return dict(type='vaultUpdate' if action=='vaultPoll' else 'vaultNote',name=name,text=path.read_text(),modified=str(path.stat().st_mtime_ns))
         notes=[];visited=0
         # Do not follow symlinks or enter hidden metadata/plugin folders.
         for parent,dirs,files in os.walk(folder,followlinks=False):

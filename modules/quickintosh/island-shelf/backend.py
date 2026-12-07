@@ -111,7 +111,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
             return dict(type='jobHistory',items=list(reversed(rows)),seconds=sum(max(0,item['seconds']) for item in rows),completed=sum(item['code']==0 for item in rows),failed=sum(item['code']!=0 for item in rows))
         elif action=='queueWatch':return self.queue_watch(event)
         elif action=='queueAction':return self.queue_action(event)
-        elif action in ('vaultSelect','vaultList','vaultRead','vaultSave'):return self.vault(event)
+        elif action in ('vaultSelect','vaultList','vaultRead','vaultSave','vaultPoll'):return self.vault(event)
         elif action=='utilityPreferences':
             path=self.root/'utilities.json'
             try:state=json.loads(path.read_text())

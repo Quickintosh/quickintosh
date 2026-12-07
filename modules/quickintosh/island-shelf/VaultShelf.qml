@@ -14,7 +14,10 @@ Item{
  Component.onDestruction:if(held)ShelfState.interaction(false)
  function open(name){if(dirty)return;loading=true;ShelfState.send({action:'vaultRead',name:name})}
  Component.onCompleted:ShelfState.send({action:'vaultList'})
- Connections{target:ShelfState;function onVaultNote(name,text,modified){root.note=name;root.modified=modified;editor.text=text;root.dirty=false;root.loading=false}}
+ Connections{target:ShelfState;function onVaultNote(name,text,modified){root.note=name;root.modified=modified;editor.text=text;root.dirty=false;root.loading=false}
+  function onVaultUpdate(name,text,modified){if(root.dirty || root.loading || root.note!==name)return;root.modified=modified;editor.text=text;root.dirty=false}
+ }
+ Timer{interval:2000;repeat:true;running:root.visible && !!root.note && !root.dirty && !root.loading && ShelfState.ready;onTriggered:ShelfState.send({action:'vaultPoll',name:root.note,modified:root.modified})}
  FolderDialog{id:folder;title:qsTr('Choose your Obsidian vault');onAccepted:ShelfState.send({action:'vaultSelect',path:String(selectedFolder)})}
  ColumnLayout{anchors.fill:parent;spacing:8
   RowLayout{Layout.fillWidth:true

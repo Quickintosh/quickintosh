@@ -124,6 +124,7 @@ Singleton {
  property string transformOperation:'compress'
  property var vaultInfo:({})
  signal vaultNote(string name,string text,string modified)
+ signal vaultUpdate(string name,string text,string modified)
  property var breakState:({counts:{},goals:{},remaining:{},pending:''})
  property string shownBreak:''
  readonly property bool breakCapture:VoiceCalls.active || Native.MediaCaptureState.detected.some(entry=>['mic','camera'].includes(entry.kind))
@@ -286,6 +287,7 @@ Singleton {
    else if(e.type==='renamed'){root.items=e.items;root.transformPaths=root.transformPaths.map(p=>{const i=e.before.indexOf(p);return i>=0 ? e.after[i]:p})}
    else if(e.type==='vault')root.vaultInfo=e
    else if(e.type==='vaultNote')root.vaultNote(e.name,e.text,e.modified)
+   else if(e.type==='vaultUpdate')root.vaultUpdate(e.name,e.text,e.modified)
    else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;if(!e.values.selectionActionsEnabled)root.clearSelection();root.updateBreaks()}
    else if(e.type==='breather')root.consumeBreaks(e)
    else if(e.type==='developerResult')root.developerResult(e.text,e.error)

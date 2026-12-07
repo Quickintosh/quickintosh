@@ -167,4 +167,16 @@ class VaultTests(unittest.TestCase):
    (Path(vault)/'escape.md').symlink_to('/etc/passwd')
    with self.assertRaises(ValueError):shelf.handle({'action':'vaultRead','name':'escape.md'})
 
+class VaultPollTests(unittest.TestCase):
+ def test_poll_returns_changed_note_without_rewriting_file(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);vault=root/'vault';vault.mkdir();note=vault/'sample.md';note.write_text('Original')
+   shelf=Shelf(root/'state');shelf.handle(dict(action='vaultSelect',path=str(vault)))
+   original=shelf.handle(dict(action='vaultRead',name='sample.md'))
+   self.assertEqual(shelf.handle(dict(action='vaultPoll',name='sample.md',modified=original['modified']))['type'],'vaultUnchanged')
+   note.write_text('Edited externally')
+   updated=shelf.handle(dict(action='vaultPoll',name='sample.md',modified=original['modified']))
+   self.assertEqual((updated['type'],updated['text']),('vaultUpdate','Edited externally'))
+   self.assertEqual(note.read_text(),'Edited externally')
+
 if __name__=='__main__':unittest.main()
