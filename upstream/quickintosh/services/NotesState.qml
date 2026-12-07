@@ -38,6 +38,14 @@ Singleton {
         return id
     }
 
+    function updateNoteView(id, view) {
+        var list = root.notes.slice()
+        var index = list.findIndex(function(note) { return note.id === id })
+        if (index < 0 || JSON.stringify(list[index].view || {}) === JSON.stringify(view)) return
+        list[index] = Object.assign({}, list[index], { view: view })
+        root.notes = list
+    }
+
     function removeNote(id) {
         root.notes = root.notes.filter(function(n) { return n.id !== id })
     }

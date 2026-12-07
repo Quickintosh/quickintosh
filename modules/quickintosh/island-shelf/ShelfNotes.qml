@@ -13,12 +13,14 @@ Item{
  property bool held:false
  function syncHold(){if(held!==editing){held=editing;ShelfState.interaction(held)}}
  onEditingChanged:syncHold()
- Component.onDestruction:{saveDraft();if(held)ShelfState.interaction(false)}
+ Component.onDestruction:{saveDraft();saveView();if(held)ShelfState.interaction(false)}
+ function saveView(){if(selectedId && editing)NotesState.updateNoteView(selectedId,{cursor:editor.cursorPosition,scrollY:Math.max(0,editorScroll.contentItem.contentY)})}
+ Timer{id:restoreView;interval:40;onTriggered:{if(!root.selected)return;const view=root.selected.view || {};editor.cursorPosition=Math.max(0,Math.min(editor.length,Number(view.cursor)||0));editorScroll.contentItem.contentY=Math.max(0,Math.min(Math.max(0,editorScroll.contentItem.contentHeight-editorScroll.contentItem.height),Number(view.scrollY)||0))}}
  function saveDraft(){if(!editing)return;if(!selectedId){if(!editor.text.trim())return;selectedId=NotesState.addNote(editor.text)}else if(selected && selected.text!==editor.text)NotesState.updateNote(selectedId,editor.text)}
  Timer{id:autoSave;interval:300;onTriggered:root.saveDraft()}
- onVisibleChanged:if(!visible)saveDraft()
- function save(){saveDraft();autoSave.stop();composing=false;selectedId=''}
- function cancel(){autoSave.stop();if(composing && selectedId)NotesState.removeNote(selectedId);else if(selected)NotesState.updateNote(selectedId,originalText);composing=false;selectedId=''}
+ onVisibleChanged:if(!visible){saveDraft();saveView()}
+ function save(){saveDraft();saveView();autoSave.stop();composing=false;selectedId=''}
+ function cancel(){saveView();autoSave.stop();if(composing && selectedId)NotesState.removeNote(selectedId);else if(selected)NotesState.updateNote(selectedId,originalText);composing=false;selectedId=''}
 
  ColumnLayout{anchors.fill:parent;spacing:9
   RowLayout{Layout.fillWidth:true
@@ -32,11 +34,11 @@ Item{
      Text{Layout.fillWidth:true;text:modelData.text.split('\n')[0];textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;font.weight:Font.DemiBold}
      Text{Layout.fillWidth:true;text:modelData.text.split('\n').slice(1).join(' ') || qsTr('Open note');textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:10}
     }
-    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.originalText=modelData.text;root.selectedId=modelData.id;editor.text=modelData.text;editor.forceActiveFocus()}}
+    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.originalText=modelData.text;root.selectedId=modelData.id;editor.text=modelData.text;editor.forceActiveFocus();restoreView.restart()}}
    }
    Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
   }
-  ScrollView{visible:root.editing;contentWidth:availableWidth;rightPadding:16;clip:true;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{}Layout.fillWidth:true;Layout.fillHeight:true
+  ScrollView{id:editorScroll;visible:root.editing;contentWidth:availableWidth;rightPadding:16;clip:true;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{}Layout.fillWidth:true;Layout.fillHeight:true
    TextArea{id:editor;onTextChanged:if(root.editing)autoSave.restart();wrapMode:TextEdit.Wrap;color:ShelfStyle.primary;selectionColor:'#66888888';font.family:ShelfStyle.textFamily;font.pixelSize:14;placeholderText:qsTr('Write a note…');background:Rectangle{radius:16;color:ShelfStyle.surface}}
   }
   RowLayout{visible:root.editing;Layout.fillWidth:true
