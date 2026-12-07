@@ -45,8 +45,8 @@ Item {
  readonly property var upcoming: localEntries.filter(item => belongsToAgenda(item))
   .map(item => Object.assign({}, item, {
    displayTime: item.all_day ? qsTr('All day') : item.kind === 'task' ? item.day : item.time+'–'+item.end_time
-  })).concat(agendaDay === Qt.formatDate(today,'yyyy-MM-dd') && CalendarState.available
-   ? CalendarState.events.map(item => Object.assign({},item,{external:true})) : [])
+  })).concat(CalendarState.available
+   ? CalendarState.events.filter(item => item.day === agendaDay).map(item => Object.assign({},item,{external:true,displayTime:item.allDay ? qsTr('All day') : item.time})) : [])
  function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
  Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.today=new Date()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10

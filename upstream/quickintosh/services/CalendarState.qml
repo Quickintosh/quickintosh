@@ -12,6 +12,7 @@ Singleton {
 
     property bool available: false
     property var events: []
+    property date queryStart: new Date()
 
     Process {
         id: _detect
@@ -26,29 +27,39 @@ Singleton {
     }
 
     function refresh() {
-        if (!root.available) return
+        if (!root.available || _listProc.running) return
+        root.queryStart = new Date()
         _listProc.running = true
     }
 
     Process {
         id: _listProc
-        command: ["khal", "list", "today", "3d"]
+        command: ["khal", "list", "--json", "title", "--json", "start-time", "--json", "end-time", "today", "3d"]
         stdout: StdioCollector {
             onStreamFinished: root._parse(text)
         }
     }
 
     function _parse(text) {
-        var lines = text.split("\n")
-        var result = []
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim()
-            if (line.length === 0) continue
-
-            var m = line.match(/^(\d{1,2}:\d{2}(?:-\d{1,2}:\d{2})?)\s+(.+)$/)
-            if (m) result.push({ time: m[1], title: m[2] })
+        const result = []
+        const lines = text.trim().split("\n").filter(line => line.trim())
+        try {
+            for (let i = 0; i < lines.length; ++i) {
+                const day = new Date(root.queryStart)
+                day.setDate(day.getDate() + i)
+                for (const event of JSON.parse(lines[i])) {
+                    const start = event["start-time"] || ""
+                    const end = event["end-time"] || ""
+                    result.push({day: Qt.formatDate(day, "yyyy-MM-dd"), title: event.title,
+                                 time: end && start ? start + "–" + end : start,
+                                 allDay: !start})
+                }
+            }
+        } catch (error) {
+            console.warn("Could not read calendar output:", error.message)
+            return
         }
-        root.events = result.slice(0, 6)
+        root.events = result
     }
 
     Timer {
