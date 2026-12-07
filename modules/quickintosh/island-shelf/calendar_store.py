@@ -25,16 +25,47 @@ def calendar_sync_pairs():
  config=configparser.ConfigParser(interpolation=None)
  try:
   if not config.read(path):return []
-  pairs=[]
+  pairs={}
   for section in config.sections():
    if not section.startswith('pair '):continue
    name=section[5:]
    if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*',name):continue
    storages=[json.loads(config.get(section,key)) for key in ('a','b')]
    types={json.loads(config.get('storage '+storage,'type')) for storage in storages}
-   if types=={'filesystem','caldav'}:pairs.append(name)
+   if types=={'filesystem','caldav'}:
+    local=next('storage '+key for key in storages if json.loads(config.get('storage '+key,'type'))=='filesystem')
+    directory=Path(os.path.expandvars(json.loads(config.get(local,'path')))).expanduser()
+    pairs[name]=directory
   return pairs
  except (OSError,ValueError,TypeError,configparser.Error):return []
+
+def synced_tasks(pairs):
+ if not pairs:return []
+ from icalendar import Calendar
+ tasks=[]
+ seen=set()
+ for directory in set(pairs.values()):
+  for pattern in ('*.ics','*/*.ics'):
+   for path in directory.glob(pattern):
+    if path in seen:continue
+    seen.add(path)
+    try:
+     if path.stat().st_size>2_000_000:continue
+     data=path.read_bytes()
+     if b'BEGIN:VTODO' not in data.upper():continue
+     for todo in Calendar.from_ical(data).walk('VTODO'):
+      due=todo.get('DUE') or todo.get('DTSTART')
+      when=due.dt if due else date.today()
+      if isinstance(when,datetime):when=when.astimezone().date()
+      if not isinstance(when,date):continue
+      status=str(todo.get('STATUS','')).upper()
+      if status=='CANCELLED':continue
+      priority=int(todo.get('PRIORITY',0))
+      tasks.append(dict(kind='task',external=True,title=str(todo.get('SUMMARY','')),
+                        day=when.isoformat(),completed=status=='COMPLETED',
+                        priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5)))
+    except (OSError,ValueError,TypeError):continue
+ return tasks
 
 class CalendarStore:
  def __init__(self,root=None):
@@ -109,7 +140,8 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
   # Fixed bounds keep a malformed imported collection from blocking the shell.
   rows=[dict(row) for row in self.db.execute('SELECT e.*,l.name AS list_name,l.color FROM entries e JOIN lists l ON l.id=e.list_id WHERE l.visible=1 ORDER BY day,completed,priority DESC,time,title LIMIT 2000')]
   for row in rows:row.update(all_day=bool(row['all_day']),completed=bool(row['completed']))
-  return dict(entries=rows,lists=lists,canSync=bool(calendar_sync_pairs()))
+  pairs=calendar_sync_pairs()
+  return dict(entries=rows+synced_tasks(pairs),lists=lists,canSync=bool(pairs))
 
 def main():
  store=CalendarStore()

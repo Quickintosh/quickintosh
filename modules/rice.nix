@@ -46,7 +46,7 @@ let
   quickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
   appleEmojiFont = import ./quickintosh/emoji/font.nix { inherit pkgs; };
   capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
-  shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.pymupdf p.rembg p.onnxruntime ]);
+  shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
   quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
   voicePython = pkgs.python3.withPackages (p: [ p.websockets ]);
   rosaIslandd = pkgs.rustPlatform.buildRustPackage {

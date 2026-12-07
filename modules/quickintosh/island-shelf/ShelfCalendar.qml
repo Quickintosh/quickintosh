@@ -77,7 +77,7 @@ Item {
      Text{Layout.fillWidth:true;text:(modelData.priority>0 ? ['','! ','!! ','!!! '][modelData.priority]:'')+(modelData.title || '');textFormat:Text.PlainText;elide:Text.ElideRight;color:parent.parent.labelColor;font.family:ShelfStyle.textFamily;font.pixelSize:root.detailView ? 15:18;font.weight:Font.DemiBold}
      Text{Layout.fillWidth:true;text:modelData.displayTime || modelData.time || '';textFormat:Text.PlainText;elide:Text.ElideRight;color:parent.parent.labelColor;opacity:.8;font.family:ShelfStyle.textFamily;font.pixelSize:16}
     }
-    ShelfButton{visible:modelData.kind==='task';anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;implicitWidth:28;implicitHeight:28;flat:true;icon:modelData.completed ? 'check-circle':'circle';accessibleLabel:qsTr('Toggle task completion');enabled:!worker.running;onClicked:root.mutate({operation:'complete',id:modelData.id,revision:modelData.revision,completed:!modelData.completed})}
+    ShelfButton{visible:modelData.kind==='task' && !modelData.external;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;implicitWidth:28;implicitHeight:28;flat:true;icon:modelData.completed ? 'check-circle':'circle';accessibleLabel:qsTr('Toggle task completion');enabled:!worker.running;onClicked:root.mutate({operation:'complete',id:modelData.id,revision:modelData.revision,completed:!modelData.completed})}
    }
    Text{anchors.centerIn:parent;width:parent.width;visible:!root.upcoming.length;text:qsTr('Nothing planned today');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:Text.WordWrap}
   }
