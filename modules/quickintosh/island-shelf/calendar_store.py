@@ -24,7 +24,7 @@ def calendar_sync_pairs():
  path=Path(os.environ.get('VDIRSYNCER_CONFIG') or default_path)
  config=configparser.ConfigParser(interpolation=None)
  try:
-  if not config.read(path):return []
+  if not config.read(path):return {}
   pairs={}
   for section in config.sections():
    if not section.startswith('pair '):continue
@@ -37,13 +37,26 @@ def calendar_sync_pairs():
     directory=Path(os.path.expandvars(json.loads(config.get(local,'path')))).expanduser()
     pairs[name]=directory
   return pairs
- except (OSError,ValueError,TypeError,configparser.Error):return []
+ except (OSError,ValueError,TypeError,configparser.Error):return {}
+
+def synced_task_lists(pairs):
+ lists={}
+ for name,directory in pairs.items():
+  if not directory.is_dir():continue
+  children=[child for child in directory.iterdir() if child.is_dir() and not child.name.startswith('.')]
+  directories=children if children and not any(directory.glob('*.ics')) else [directory]
+  for folder in directories:
+   identifier='caldav-list:'+hashlib.sha256(str(folder.resolve()).encode()).hexdigest()
+   lists[identifier]=dict(id=identifier,name=name if folder==directory else name+' · '+folder.name,
+                          color='#5dadff',external=True,visible=True,directory=folder)
+ return lists
 
 def synced_tasks(pairs, include_sources=False):
  if not pairs:return []
  from icalendar import Calendar
  tasks=[]
  seen=set()
+ remote_lists=synced_task_lists(pairs)
  for directory in set(pairs.values()):
   for pattern in ('*.ics','*/*.ics'):
    for path in directory.glob(pattern):
@@ -62,7 +75,10 @@ def synced_tasks(pairs, include_sources=False):
       if status=='CANCELLED':continue
       priority=int(todo.get('PRIORITY',0))
       identifier='caldav:'+hashlib.sha256((str(path.resolve())+'\0'+str(todo.get('UID',''))).encode()).hexdigest()
-      row=dict(id=identifier,revision=hashlib.sha256(data).hexdigest(),kind='task',external=True,title=str(todo.get('SUMMARY','')),
+      list_id='caldav-list:'+hashlib.sha256(str(path.parent.resolve()).encode()).hexdigest()
+      agenda=remote_lists.get(list_id)
+      if agenda is None:continue
+      row=dict(list_id=list_id,list_name=agenda['name'],id=identifier,revision=hashlib.sha256(data).hexdigest(),kind='task',external=True,title=str(todo.get('SUMMARY','')),
                         day=when.isoformat(),notes=str(todo.get('DESCRIPTION','')),completed=status=='COMPLETED',
                         priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5))
       if include_sources:row.update(path=path,uid=str(todo.get('UID','')))
@@ -198,12 +214,21 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     except (OSError,subprocess.SubprocessError):
      raise ValueError('Calendar sync failed. Check the connection and vdirsyncer configuration.')
    elif action!='query':raise ValueError('Unknown calendar operation')
+  pairs=calendar_sync_pairs()
+  remote_lists=synced_task_lists(pairs)
+  with self.db:
+   for agenda in remote_lists.values():
+    self.db.execute('INSERT INTO lists(id,name,color) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name',
+                    (agenda['id'],agenda['name'],agenda['color']))
   lists=[dict(row) for row in self.db.execute('SELECT * FROM lists ORDER BY name COLLATE NOCASE,id')]
   # Fixed bounds keep a malformed imported collection from blocking the shell.
   rows=[dict(row) for row in self.db.execute('SELECT e.*,l.name AS list_name,l.color FROM entries e JOIN lists l ON l.id=e.list_id WHERE l.visible=1 ORDER BY day,completed,priority DESC,time,title LIMIT 2000')]
   for row in rows:row.update(all_day=bool(row['all_day']),completed=bool(row['completed']))
-  pairs=calendar_sync_pairs()
-  return dict(entries=rows+synced_tasks(pairs),lists=lists,canSync=bool(pairs))
+  for agenda in lists:
+   agenda['external']=agenda['id'] in remote_lists
+  visibility={agenda['id']:agenda['visible'] for agenda in lists}
+  remote_rows=[task for task in synced_tasks(pairs) if visibility.get(task['list_id'])]
+  return dict(entries=rows+remote_rows,lists=lists,canSync=bool(pairs))
 
 def main():
  store=CalendarStore()
