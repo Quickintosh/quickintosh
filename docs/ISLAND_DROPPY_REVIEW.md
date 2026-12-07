@@ -162,6 +162,22 @@ The island's Activity Icon settings now has a hover-expanding scrollbar and
 expands event overrides, and reaches the end of the 1634 px form in a 476 px
 viewport with 6 px clearance beside the expanded thumb.
 
+Media artwork now follows actual decoder readiness instead of testing whether
+an artwork URL is nonempty. The small/portrait player covers, queue thumbnails,
+compact island and media orb retain a PNG music fallback when a file is missing
+or decoding/loading fails. A private HTTP fixture holds the image request to
+verify the loading state, then releases a real PNG and verifies the fallback
+hides. Empty/error/ready states, the native compact/orb assets, real queue GoTo
+click, floating player sizes and queue/lyrics/output navigation are exercised by
+`tests/test_media_polish_ui.py` against the built source. All media are synthetic;
+no real Spotify session or user audio devices are used.
+The Linux queue deliberately uses the player's MPRIS TrackList capabilities:
+GoTo plays a selected track immediately; AddTrack/RemoveTrack require edit
+capability. The [TrackList specification](https://specifications.freedesktop.org/mpris-spec/latest/Track_List_Interface.html)
+does not expose a generic MoveTrack method, so this is not presented as Droppy's
+Apple Music queue reordering. The Spotify bridge likewise does not invent an
+unsupported reorder operation.
+
 These are working foundations, not yet full parity with every Droppy extension.
 Remaining parity work includes expanded-state visual and interaction reviews,
 sales-provider account validation, which requires configured read-only credentials. Surviving AI code attribution is unavailable from co-author trailers;

@@ -33,7 +33,9 @@
     "feature": "playing-next",
     "url": "https://getdroppy.app/features/playing-next",
     "status": "existing-review",
-    "implementation": "QueueShelf.qml"
+    "implementation": "QueueShelf.qml",
+    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked.",
+    "limitations": "MPRIS TrackList has GoTo/AddTrack/RemoveTrack, not generic reordering. Selecting a song plays it now; unsupported queue editing is hidden. Apple Music/Kaset APIs are unavailable on Linux."
   },
   {
     "feature": "command-center",
@@ -69,7 +71,8 @@
     "feature": "now-playing",
     "url": "https://getdroppy.app/features/now-playing",
     "status": "existing-review",
-    "implementation": "ShelfMedia.qml"
+    "implementation": "ShelfMedia.qml",
+    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked."
   },
   {
     "feature": "live-activities",
@@ -87,7 +90,8 @@
     "feature": "floating-player",
     "url": "https://getdroppy.app/features/floating-player",
     "status": "existing-review",
-    "implementation": "FloatingMusic.qml"
+    "implementation": "FloatingMusic.qml",
+    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked."
   },
   {
     "feature": "agents",

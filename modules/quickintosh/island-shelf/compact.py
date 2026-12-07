@@ -91,6 +91,8 @@ def integrate(root):
     text = text.replace('|| pill.flashing || pill.crabOn', '|| pill.flashing || pill.crabOn || pill.persistentIndicator',1)
     text = text.replace('Math.max(clockEm.width, pill.eventW)', 'Math.max(pill.hideClock ? 0 : clockEm.width, pill.eventW)')
     text = text.replace('                Text {\n                    anchors.centerIn:parent;visible:Media.art===""\n                    text:"\U000f0388";color:pill.mediaTint;font.family:Fonts.glyph\n                    font.pixelSize:Math.max(8,parent.width*.6)\n                }', '                ShelfIcon {\n                    anchors.centerIn:parent;visible:Media.art===""\n                    icon:"notch/music.svg";color:pill.mediaTint\n                    size:Math.max(8,parent.width*.6)\n                }')
+    text = text.replace('                Image {\n                    anchors.fill:parent\n                    visible:Media.art!==""', '                Image {\n                    id:miniCoverArt;objectName:"compact-media-art"\n                    anchors.fill:parent\n                    visible:Media.art!==""',1)
+    text = text.replace('                ShelfIcon {\n                    anchors.centerIn:parent;visible:Media.art===""', '                ShelfIcon {\n                    objectName:"compact-media-fallback"\n                    anchors.centerIn:parent;visible:miniCoverArt.status!==Image.Ready',1)
     anchor = '    readonly property real coreW:'
     start = text.index(anchor)
     end = text.index('\n', start)
@@ -129,11 +131,13 @@ def integrate(root):
     slot.write_text(text)
     orb = root / 'rosa/overlays/IslandOrb.qml'
     text = orb.read_text().replace('import QtQuick\n', 'import QtQuick\nimport "../../island-shelf"\n',1)
+    text = text.replace('        Image {\n            anchors.fill: parent', '        Image {\n            id:orbCoverArt;objectName:"orb-media-art"\n            anchors.fill: parent',1)
     start = text.index('        Text {')
     end = text.index('\n        }', start)+len('\n        }')
     text = text[:start]+"""        ShelfIcon {
             anchors.centerIn:parent
-            visible:Media.art===""
+            objectName:"orb-media-fallback"
+            visible:orbCoverArt.status!==Image.Ready
             icon:"notch/music.svg"
             color:orb.tint
             size:Math.max(8,parent.width*.7)

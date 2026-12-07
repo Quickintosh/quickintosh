@@ -41,7 +41,7 @@ Item{
    delegate:Rectangle{required property var modelData;width:Math.max(0,list.width-16);height:62;radius:12;color:rowHover.containsMouse ? '#16ffffff':'transparent'
     MouseArea{id:rowHover;hoverEnabled:true;anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:ShelfState.send({action:'queueAction',player:root.player,operation:'jump',id:parent.modelData.id})}
     RowLayout{anchors.fill:parent;anchors.margins:7;spacing:10
-     ClippingRectangle{Layout.preferredWidth:44;Layout.preferredHeight:44;radius:8;color:'#242429';Image{anchors.fill:parent;source:modelData.art;sourceSize:Qt.size(76,76);fillMode:Image.PreserveAspectCrop;asynchronous:true}ShelfIcon{anchors.centerIn:parent;visible:!modelData.art;size:21;icon:'notch/music.svg'}}
+     ClippingRectangle{Layout.preferredWidth:44;Layout.preferredHeight:44;radius:8;color:'#242429';Image{id:queueArtwork;objectName:'queue-artwork';anchors.fill:parent;source:modelData.art;sourceSize:Qt.size(76,76);fillMode:Image.PreserveAspectCrop;asynchronous:true}ShelfIcon{objectName:'queue-artwork-fallback';anchors.centerIn:parent;visible:queueArtwork.status!==Image.Ready;size:21;icon:'notch/music.svg'}}
      ColumnLayout{Layout.fillWidth:true;spacing:2
       Text{Layout.fillWidth:true;text:modelData.title;textFormat:Text.PlainText;elide:Text.ElideRight;color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:16;font.weight:Font.DemiBold}
       Text{Layout.fillWidth:true;text:modelData.artist;textFormat:Text.PlainText;elide:Text.ElideRight;color:'#9999a3';font.family:ShelfStyle.textFamily;font.pixelSize:14}

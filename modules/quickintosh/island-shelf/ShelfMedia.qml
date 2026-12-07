@@ -70,9 +70,9 @@ Item {
    Layout.preferredHeight:Layout.preferredWidth
    visible:root.portrait && root.largeArtwork
    radius:20;color:'#151517'
-   Image{anchors.fill:parent;source:root.artwork;visible:!motionArt.visible;sourceSize:Qt.size(700,700);fillMode:Image.PreserveAspectCrop;asynchronous:true;mipmap:true}
+   Image{id:coverArt;objectName:'media-cover-art';anchors.fill:parent;source:root.artwork;visible:!motionArt.visible;sourceSize:Qt.size(700,700);fillMode:Image.PreserveAspectCrop;asynchronous:true;mipmap:true}
    AnimatedImage{id:motionArt;anchors.fill:parent;source:/\.(gif|webp|apng)(?:[?#]|$)/i.test(root.artwork) ? root.artwork:'';visible:source!=='' && status===Image.Ready;playing:root.visible && root.playing;fillMode:Image.PreserveAspectCrop;asynchronous:true;cache:true;mipmap:true}
-   ShelfIcon{anchors.centerIn:parent;visible:!root.artwork;size:48;icon:'notch/music.svg';color:ShelfStyle.secondary}
+   ShelfIcon{objectName:'media-cover-fallback';anchors.centerIn:parent;visible:coverArt.status!==Image.Ready && !motionArt.visible;size:48;icon:'notch/music.svg';color:ShelfStyle.secondary}
   }
   RowLayout {
    Layout.fillWidth:true;Layout.maximumHeight:root.portrait ? Infinity:smallCover.width;spacing:14
@@ -81,8 +81,8 @@ Item {
     Layout.preferredWidth:root.queueSelected ? 60:root.height<170 ? 44:68
     Layout.preferredHeight:width
     visible:!root.portrait || !root.largeArtwork;radius:14;color:'#151517'
-    Image{anchors.fill:parent;source:root.artwork;sourceSize:Qt.size(160,160);fillMode:Image.PreserveAspectCrop;asynchronous:true;mipmap:true}
-    ShelfIcon{anchors.centerIn:parent;visible:!root.artwork;size:25;icon:'notch/music.svg';color:ShelfStyle.secondary}
+    Image{id:smallCoverArt;objectName:'media-small-art';anchors.fill:parent;source:root.artwork;sourceSize:Qt.size(160,160);fillMode:Image.PreserveAspectCrop;asynchronous:true;mipmap:true}
+    ShelfIcon{objectName:'media-small-fallback';anchors.centerIn:parent;visible:smallCoverArt.status!==Image.Ready;size:25;icon:'notch/music.svg';color:ShelfStyle.secondary}
    }
    ColumnLayout {
     id:metadata;Layout.fillWidth:true;spacing:4
