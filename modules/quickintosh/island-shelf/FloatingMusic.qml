@@ -12,6 +12,7 @@ FloatingWindow {
  readonly property bool mini:mode==='mini'
  implicitWidth:mini ? 320:360
  implicitHeight:mini ? 244:content==='queue' ? 620:content==='lyrics' ? 600:mode==='expanded' ? 660:554
+ ShelfArtworkTint{id:playerTint;objectName:'floating-art-tint';source:MprisState.artUrl}
  minimumSize:Qt.size(300,230)
  onModeChanged:resizeSoon.restart()
  onContentChanged:resizeSoon.restart()
@@ -19,7 +20,7 @@ FloatingWindow {
  Timer{id:resizeSoon;interval:60;onTriggered:if(root.visible)Quickshell.execDetached(['hyprctl','eval','for _,w in ipairs(hl.get_windows()) do if w.title=="Quickintosh Floating Player" then if not w.floating then hl.dispatch(hl.dsp.window.float({action="enable",window="address:"..w.address})) end;hl.dispatch(hl.dsp.window.resize({x='+root.implicitWidth+',y='+root.implicitHeight+',window="address:"..w.address})) end end'])}
  ShelfRoundedSurface{anchors.fill:parent;radius:28;antialiasing:true;color:'#ee0b0b0d'
   ShelfPanelMaterial{anchors.fill:parent;cornerRadius:28}
-  Rectangle{anchors.fill:parent;gradient:Gradient{GradientStop{position:0;color:'#ff09090b'}GradientStop{position:.4;color:'#f009090b'}GradientStop{position:1;color:'#1009090b'}}}
+  Rectangle{anchors.fill:parent;gradient:Gradient{GradientStop{position:0;color:'#ff09090b'}GradientStop{position:.4;color:'#f009090b'}GradientStop{position:1;color:playerTint.surfaceColor;Behavior on color{ColorAnimation{duration:320}}}}}
   ColumnLayout{anchors.fill:parent;anchors.margins:18;spacing:12
    RowLayout{Layout.fillWidth:true;spacing:6
     Item{Layout.fillWidth:true;implicitHeight:24;MouseArea{anchors.fill:parent;onPressed:root.startSystemMove()}}

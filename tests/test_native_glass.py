@@ -74,7 +74,19 @@ class GlassTests(unittest.TestCase):
    self.assertFalse(any('eval' in call for call in calls))
    glass.apply(api,dict(values));self.assertEqual(calls.count(['hyprctl','reload']),1)
    glass.apply(api,{'native-glass:menubar:blur_strength':3});self.assertEqual(calls.count(['hyprctl','reload']),2)
-   glass.apply(api,{},restore=True);self.assertFalse(include.exists());self.assertEqual(calls.count(['hyprctl','reload']),3)
+   glass.apply(api,{},restore=True);self.assertTrue(include.exists());self.assertNotIn('quickintosh-ui-menubar',include.read_text());self.assertIn('\"mask_mode\"]=\"alpha\"',include.read_text());self.assertFalse((Path(tmp)/'native-glass-runtime.json').exists());self.assertEqual(calls.count(['hyprctl','reload']),3)
+ def test_empty_preferences_commit_baseline_once_and_keep_it_on_restore(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   calls=[]
+   api=types.SimpleNamespace(STATE=Path(tmp)/'fresh',os=types.SimpleNamespace(environ={'HYPRLAND_INSTANCE_SIGNATURE':'qa'}),lua=Api.lua,write_json=lambda path,value:path.write_text(json.dumps(value)))
+   def run(args):calls.append(args);return 'ok' if args[1]=='reload' else ''
+   api.run=run
+   glass.apply(api,{})
+   include=Path(tmp)/'fresh/native-glass-config.lua';content=include.read_text()
+   island=next(line for line in content.split(';') if 'layer("quickintosh-island-dashboard"' in line)
+   self.assertIn('"mask_mode"]="alpha"',island);self.assertIn('"mask_threshold"]=0.004',island);self.assertIn('"mask_feather"]=0.004',island)
+   glass.apply(api,{});glass.apply(api,{},restore=True)
+   self.assertEqual(calls.count(['hyprctl','reload']),1);self.assertEqual(include.read_text(),content)
  def test_failed_reload_restores_previous_profile_file(self):
   with tempfile.TemporaryDirectory() as tmp:
    include=Path(tmp)/'native-glass-config.lua';include.write_text('-- previous valid include')

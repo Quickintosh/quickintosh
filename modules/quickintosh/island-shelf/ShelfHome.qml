@@ -8,14 +8,12 @@ import qs.components
 import qs.rosa.services
 import qs.ui.topbar.notch.dashboard
 Flickable {
- id:root;objectName:"shelf-home";clip:true;contentWidth:Math.max(width,slots.filter(x=>x!=="none").length*220);contentHeight:height;boundsBehavior:Flickable.StopAtBounds
+ id:root;objectName:"shelf-home";clip:true;contentWidth:width;contentHeight:height;boundsBehavior:Flickable.StopAtBounds
  property bool detailView:false
  signal openPage(int page)
  property var slots:[IslandConfig.s('shelfSlot1'),IslandConfig.s('shelfSlot2'),IslandConfig.s('shelfSlot3'),IslandConfig.s('shelfSlot4')]
- readonly property real scrollReserve:contentWidth>width ? 14:0
- ScrollBar.horizontal:ShelfScrollBar{objectName:'home-horizontal-scroll';anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom}
  RowLayout {
-  width:root.contentWidth;height:root.height-root.scrollReserve;spacing:24
+  width:root.contentWidth;height:root.height;spacing:24
   Repeater {
    model:root.slots
    delegate:ClippingRectangle {
@@ -24,7 +22,7 @@ Flickable {
     visible:modelData!=='none'
     Layout.fillWidth:true;Layout.fillHeight:true
     Layout.horizontalStretchFactor:IslandConfig.s('shelfWeight'+(index+1))*(modelData==='media' ? 105:modelData==='weather' ? 95:100)
-    Layout.minimumWidth:140
+    Layout.minimumWidth:Math.min(140,Math.max(0,(root.width-Math.max(0,root.slots.filter(key=>key!=="none").length-1)*24)/Math.max(1,root.slots.filter(key=>key!=="none").length)))
     Rectangle{anchors.fill:parent;radius:20;color:IslandConfig.s('shelfWidgetCards') ? '#151518':'transparent';border.color:IslandConfig.s('shelfWidgetCards') ? '#25252b':'transparent'}
     Rectangle{anchors.fill:parent;radius:18;color:'transparent';border.width:1;border.color:'#303034';visible:ShelfState.editing}
     Loader {anchors.fill:parent;anchors.margins:IslandConfig.s('shelfWidgetCards') ? 14:0;anchors.topMargin:ShelfState.editing ? 22:IslandConfig.s('shelfWidgetCards') ? 14:0;sourceComponent:({iconSettings:iconSettingsWidget,navigation:navigationWidget,batteries:batteriesWidget,translate:translateWidget,media:music,calendar:calendar,weather:weather,focus:focusComponent,notes:notes,performance:stats,files:files,clipboard:clipboardWidget,audio:audioWidget,awake:awakeWidget,storage:storageWidget,camera:cameraWidget,jobs:jobsWidget,queue:queueWidget,selection:selectionWidget,ring:ringWidget,transcribe:transcribeWidget,terminal:terminalWidget,breather:breatherWidget,vault:vaultWidget,developer:developerWidget,teleprompter:teleprompterWidget,keys:keysWidget,openrouter:openrouterWidget,aiStats:aiStatsWidget,plane:planeWidget,stocks:stocksWidget,sales:salesWidget,notifications:notificationsWidget})[slot.modelData] || music}

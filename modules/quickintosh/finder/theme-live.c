@@ -120,6 +120,50 @@ static void minimize_sensitive(GObject *object,GParamSpec *spec,gpointer unused)
     (void)spec;(void)unused;
     if(!gtk_widget_get_sensitive(GTK_WIDGET(object)))gtk_widget_set_sensitive(GTK_WIDGET(object),TRUE);
 }
+/* A single completion row must not inherit the vertical scrollbar's minimum
+ * height. Keep the native model, selection and keyboard controller unchanged. */
+static void completion_policy(GtkTreeView *view) {
+    GtkWidget *scroll=gtk_widget_get_ancestor(GTK_WIDGET(view),GTK_TYPE_SCROLLED_WINDOW);
+    GtkTreeModel *model=gtk_tree_view_get_model(view);
+    if(!scroll)return;
+    int count=model ? gtk_tree_model_iter_n_children(model,NULL):0;
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll),GTK_POLICY_NEVER,
+        count<=1 ? GTK_POLICY_NEVER:GTK_POLICY_AUTOMATIC);
+}
+static void completion_inserted(GtkTreeModel *model,GtkTreePath *path,GtkTreeIter *iter,gpointer view) {
+    (void)model;(void)path;(void)iter;completion_policy(GTK_TREE_VIEW(view));
+}
+static void completion_deleted(GtkTreeModel *model,GtkTreePath *path,gpointer view) {
+    (void)model;(void)path;completion_policy(GTK_TREE_VIEW(view));
+}
+static void completion_model(GObject *object,GParamSpec *spec,gpointer unused) {
+    (void)spec;(void)unused;GtkTreeView *view=GTK_TREE_VIEW(object);
+    GtkTreeModel *model=gtk_tree_view_get_model(view);
+    GtkTreeModel *previous=g_object_get_data(object,"qi-completion-model");
+    if(model!=previous){
+        if(previous)g_signal_handlers_disconnect_by_data(previous,view);
+        g_object_set_data_full(object,"qi-completion-model",model ? g_object_ref(model):NULL,model ? g_object_unref:NULL);
+        if(model){
+            g_signal_connect_object(model,"row-inserted",G_CALLBACK(completion_inserted),view,0);
+            g_signal_connect_object(model,"row-deleted",G_CALLBACK(completion_deleted),view,0);
+        }
+    }
+    completion_policy(view);
+}
+static void watch_completion(GtkWidget *widget) {
+    if(!GTK_IS_TREE_VIEW(widget))return;
+    GtkWidget *popup=gtk_widget_get_ancestor(widget,GTK_TYPE_POPOVER);
+    if(!popup || !gtk_widget_has_css_class(popup,"entry-completion"))return;
+    if(!g_object_get_data(G_OBJECT(widget),"qi-completion-watch")){
+        g_object_set_data(G_OBJECT(widget),"qi-completion-watch",GINT_TO_POINTER(1));
+        g_signal_connect(widget,"notify::model",G_CALLBACK(completion_model),NULL);
+    }
+    completion_model(G_OBJECT(widget),NULL,NULL);
+}
+static void completion_mapped(GtkWidget *widget,gpointer unused) {
+    (void)unused;watch_completion(widget);
+    for(GtkWidget *child=gtk_widget_get_first_child(widget);child;child=gtk_widget_get_next_sibling(child))completion_mapped(child,NULL);
+}
 static gboolean watch_controls(gpointer data);
 static void controls_changed(GListModel *model,guint pos,guint removed,guint added,gpointer widget) {
     (void)model;(void)pos;(void)removed;(void)added;watch_controls(widget);
@@ -127,6 +171,7 @@ static void controls_changed(GListModel *model,guint pos,guint removed,guint add
 static void controls_mapped(GtkWidget *widget,gpointer unused) {(void)unused;watch_controls(widget);}
 static gboolean watch_controls(gpointer data) {
     GtkWidget *widget=GTK_WIDGET(data);
+    watch_completion(widget);
     if(GTK_IS_LABEL(widget)){
         for(GtkWidget *parent=gtk_widget_get_parent(widget);parent;parent=gtk_widget_get_parent(parent)){
             if(gtk_widget_has_css_class(parent,"nautilus-pathbar")){
@@ -163,6 +208,7 @@ static void windows_changed(GListModel *windows,guint position,guint removed,gui
         if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusFileChooser")==0 && !g_object_get_data(G_OBJECT(window),"qi-chooser")){
             g_object_set_data(G_OBJECT(window),"qi-chooser",GINT_TO_POINTER(1));
             g_signal_connect(window,"realize",G_CALLBACK(chooser_realized),NULL);
+            g_signal_connect(window,"map",G_CALLBACK(completion_mapped),NULL);
             /* GTK may restore its app id during map; set the chooser id in
              * that same mapping turn, before the compositor presents it. */
             g_signal_connect(window,"map",G_CALLBACK(chooser_realized),NULL);

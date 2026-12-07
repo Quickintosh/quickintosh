@@ -62,7 +62,6 @@ def validate(values):
 
 def commands(api,values,previous=()):
  profiles=validate(values)
- if not profiles and not previous:return ''
  commands=['hl.plugin.hyprglass.preset("quickintosh-dock",'+api.lua({'inherits':'pomme','blur_strength':.65,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')']
  commands.append('hl.plugin.hyprglass.preset("quickintosh-island",'+api.lua({'inherits': 'pomme', 'blur_strength': 0.65, 'bevel_strength': 0.18, 'specular_strength': 0.22, 'dark': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}, 'light': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}})+')')
  # hyprglass.layer replaces the whole namespace registry at commit time. Always
@@ -94,13 +93,16 @@ def commands(api,values,previous=()):
 def apply(api,values,restore=False):
  # preset()/layer() enqueue declarations; only config.reloaded commits them.
  # A complete generated include is evaluated during the real config reload.
+ api.STATE.mkdir(parents=True,exist_ok=True)
  path=api.STATE/'native-glass-runtime.json'
  include=api.STATE/'native-glass-config.lua'
  instance=api.os.environ.get('HYPRLAND_INSTANCE_SIGNATURE','')
  canonical={k:values[k] for k in sorted(values)} if not restore else {}
  profiles=validate(canonical)
- command=commands(api,canonical) if profiles else ''
- desired=('-- Generated native material profiles. Do not edit.\n'+command+'\n') if command else None
+ # Keep the baseline registered inside a real reload even without overrides.
+ # Startup eval queues declarations but cannot commit over a legacy session mask.
+ command=commands(api,canonical)
+ desired='-- Generated native material profiles. Do not edit.\n'+command+'\n'
  previous=include.read_text() if include.exists() else None
  if desired!=previous:
   errors_before=api.run(['hyprctl','configerrors']).strip()

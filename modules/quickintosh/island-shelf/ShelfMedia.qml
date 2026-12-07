@@ -3,7 +3,6 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import qs.rosa.reusables as RosaVisual
 import qs.services
 Item {
  id:root
@@ -20,8 +19,8 @@ Item {
  property bool portrait:false
  property bool largeArtwork:portrait
  property bool showUtilityButtons:true
+ ShelfArtworkTint{id:albumTint;source:root.artwork}
  readonly property bool playing:sample ? sample.playing!==false:MprisState.isPlaying
- RosaVisual.ArtTint{id:albumTint;source:root.artwork;fallback:"#a8a5ff"}
  property bool showPopout:true
  property var demo:({})
  readonly property var sample:demo && demo.media ? demo.media:null

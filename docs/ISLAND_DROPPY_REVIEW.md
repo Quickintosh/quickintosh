@@ -26,7 +26,8 @@ remain separate material choices.
   replaced with PNG artwork.
 - Toolbar glyphs use cleaned PNG assets, including the supplied laptop bitmap.
   Existing bitmap alpha is cleaned and resized; no glyph geometry is drawn by
-  code. The laptop's screen opacity is normalized to prevent backdrop bleed.
+  code. The supplied laptop keeps its partly translucent screen (about 42% alpha),
+  solid white frame and base, and a fully transparent exterior.
 - File tray keeps ZIP/folder actions when a selection exists, while the empty
   toolbar follows the reference's selection/basket/trash arrangement.
 - The fixed Wayland buffer includes tall receipts and the navigation footer.
@@ -130,9 +131,10 @@ reorder/resize controls, and retains layout and progress across restarts. All
 four slot selectors contain unique options. The private compiled Home test
 checks real catalogue clicks, drag, resize, cancel, compact pause/Done, settings,
 a narrow 125 px card and a simultaneous Monday summary/eye countdown without
-text crossing the tool bounds. Captures wait for layout animations to settle. Overflowing Home rows reserve
-14 px for a horizontal hover-expanding 4–8 px scrollbar; the empty Notes text
-wraps within its card. Tests also exercise actual wheel input and scrollbar hover.
+text crossing the tool bounds. Captures wait for layout animations to settle.
+Home slots adapt to the available row width without horizontal overflow or a
+horizontal scrollbar. The empty Notes text wraps within its card; removing the
+old scrollbar reserve also restores clearance below media controls.
 
 Stay Awake now uses the existing native `KeepAwake` owner instead of an
 independent island timer. Presets, a custom 1–480 minute duration and indefinite
@@ -198,3 +200,31 @@ and Droppy-hosted services have explicit equivalents or limitations in the matri
 - A successful bundle build alone does not prove visual or provider-account
   behavior. Provider calls require the user's configured account and have not
   been exercised against their credentials.
+
+## Additional screenshot corrections
+
+The final compiled bundle is exercised in the private compositor, separately
+from the user's desktop:
+
+- Real MPRIS red, blue, missing and empty artwork changes update both the floating
+  player and island queue. Artwork sampling does not paint a miniature cover on
+  the panel. Gradients retain at least 4.5:1 contrast for white text over a white
+  underlay; artwork decoding still uses the existing PNG fallback.
+- The output selector is a complete antialiased 30 px circle with radius 15 px,
+  inset 18 px from the floating window. Pixel spans and input/output switching
+  are checked in the rendered interface.
+- Native materials are now persisted and committed by an actual compositor
+  configuration reload even when preferences contain no custom overrides. A
+  queued startup declaration alone previously left the legacy contour mask
+  active. The baseline uses alpha coverage with a narrow feather and survives
+  reload; restoring defaults keeps that baseline.
+- The laptop PNG's translucent screen and solid frame are checked independently
+  of its transparent exterior. Only existing bitmap alpha was cleaned.
+- Finder's path field and Cancel button share one rounded focus group. A native
+  completion model with one suggestion no longer inherits the scrollbar's
+  minimum height. Compiled GTK tests exercise 1/4/1 row changes; an actual
+  isolated Finder test accepts a suggestion and opens its folder by keyboard.
+
+These checks cover synthetic media and temporary folders. They do not imply
+validation against private provider accounts or every item still marked
+`existing-review` in the feature inventory.

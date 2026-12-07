@@ -43,7 +43,23 @@ def patch_history(source, destination):
     tree.write(destination, encoding='utf-8', xml_declaration=True)
 
 
+def patch_toolbar(source, destination):
+    tree = ET.parse(source)
+    matches = [box for box in tree.findall(".//object[@class='GtkBox']")
+               if box.find("child/object[@class='NautilusLocationEntry']") is not None]
+    if len(matches) != 1:
+        raise ValueError('The Nautilus location entry group has changed.')
+    style = matches[0].find('style')
+    if style is None:
+        style = ET.SubElement(matches[0], 'style')
+    ET.SubElement(style, 'class', name='quickintosh-location')
+    tree.write(destination, encoding='utf-8', xml_declaration=True)
+
+
 if __name__ == '__main__':
     patch_window(sys.argv[1], sys.argv[2])
     if len(sys.argv) > 3:
         patch_history(sys.argv[3], sys.argv[4])
+
+    if len(sys.argv) > 5:
+        patch_toolbar(sys.argv[5], sys.argv[6])

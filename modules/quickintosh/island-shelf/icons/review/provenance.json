@@ -604,8 +604,17 @@
     "normalization": "existing alpha threshold, component cleanup and Lanczos resize; no glyph geometry drawn"
   },
   "laptop-reference": {
-    "sha256": "4ba72d847166c5353b3509b7b919e60440a10fdde7ae3e3170eb29f911cd058c",
-    "source": "user supplied laptop silhouette, resized, existing alpha opacity normalized to prevent background bleed"
+    "source": "../ai/laptop-user-bounded.png",
+    "sourceSha256": "ce1ed8b449bebe99ebd7093f503ac36690933ecc2d6f35fae5601ce902241b13",
+    "sha256": "6edd621aa0aa0ea73fd03345c56b0dc8677aa777e3260dc39e2c169c80da6223",
+    "alphaBounds": [
+      72,
+      143,
+      440,
+      369
+    ],
+    "components": 1,
+    "processing": "Median alpha noise cleanup; exterior flood fill bounded by the existing opaque frame; original enclosed translucent screen retained; normalized 368px optical box on 512px transparent canvas. No glyph drawn."
   },
   "battery-fill": {
     "sourceSha256": "c839caf612874af6c2374ea53ffdba2113a94add4cf290cdf4e06dafae0daaaa",

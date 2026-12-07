@@ -14,8 +14,13 @@ props={ROOT:{'CanQuit':('b',False),'Fullscreen':('b',False),'CanSetFullscreen':(
 methods={ROOT:'<method name="Raise"/><method name="Quit"/>',PLAYER:''.join('<method name="'+n+'"/>' for n in ['Next','Previous','PlayPause','Stop','Play','Pause'])+'<method name="Seek"><arg type="x" direction="in"/></method><method name="SetPosition"><arg type="o" direction="in"/><arg type="x" direction="in"/></method><method name="OpenUri"><arg type="s" direction="in"/></method><signal name="Seeked"><arg type="x"/></signal>'}
 track_one='/org/mpris/MediaPlayer2/track/test';track_two='/org/mpris/MediaPlayer2/track/second'
 second=dict(metadata);second['mpris:trackid']=GLib.Variant('o',track_two);second['xesam:title']=GLib.Variant('s','Future Nostalgia')
+if 'QA_MEDIA_ART_SECOND' in os.environ:second['mpris:artUrl']=GLib.Variant('s',os.environ['QA_MEDIA_ART_SECOND'])
 track_metadata={track_one:metadata,track_two:second}
 props[TRACKS]={'Tracks':('ao',[track_one,track_two]),'CanEditTracks':('b',True)}
+# Optional color-analysis cases are owned by the private test; normal fixtures stay two tracks.
+if 'QA_MEDIA_ART_MISSING' in os.environ:
+ for suffix,url in [('missing',os.environ['QA_MEDIA_ART_MISSING']),('empty','')]:
+  track='/org/mpris/MediaPlayer2/track/'+suffix;item=dict(metadata);item['mpris:trackid']=GLib.Variant('o',track);item['mpris:artUrl']=GLib.Variant('s',url);track_metadata[track]=item;props[TRACKS]['Tracks'][1].append(track)
 methods[TRACKS]='<method name="GetTracksMetadata"><arg type="ao" direction="in"/><arg type="aa{sv}" direction="out"/></method><method name="GoTo"><arg type="o" direction="in"/></method><method name="RemoveTrack"><arg type="o" direction="in"/></method><method name="AddTrack"><arg type="s" direction="in"/><arg type="o" direction="in"/><arg type="b" direction="in"/></method><signal name="TrackRemoved"><arg type="o"/></signal><signal name="TrackAdded"><arg type="a{sv}"/><arg type="o"/></signal>'
 xml='<node>'+''.join('<interface name="'+iface+'">'+methods[iface]+''.join('<property name="'+name+'" type="'+value[0]+'" access="'+('readwrite' if name in ['Volume','LoopStatus','Shuffle','Rate','Fullscreen'] else 'read')+'"/>' for name,value in fields.items())+'</interface>' for iface,fields in props.items())+'</node>'
 connection=Gio.DBusConnection.new_for_address_sync(address,Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT|Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,None,None)

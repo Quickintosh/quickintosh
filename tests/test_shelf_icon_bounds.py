@@ -12,9 +12,11 @@ class IconBounds(unittest.TestCase):
     self.assertEqual(im.size,(512,512));self.assertEqual(im.mode,'RGBA');box=im.getchannel('A').getbbox();self.assertIsNotNone(box)
     self.assertGreaterEqual(min(box[:2]),65);self.assertLessEqual(max(box[2:]),447)
     self.assertLessEqual(abs((box[0]+box[2])/2-256),1);self.assertLessEqual(abs((box[1]+box[3])/2-256),1)
- def test_user_laptop_has_opaque_screen(self):
+ def test_user_laptop_preserves_translucent_screen_and_solid_frame(self):
   with Image.open(ROOT/'icons/review/laptop-reference.png') as im:
-   self.assertGreater(im.getpixel((256,230))[3],250)
+   self.assertGreater(im.getpixel((256,230))[3],60);self.assertLess(im.getpixel((256,230))[3],160)
+   box=im.getchannel('A').getbbox();self.assertGreater(im.getpixel((256,box[1]+5))[3],240);self.assertGreater(im.getpixel((256,box[3]-5))[3],240)
+   self.assertEqual(im.getpixel((0,0))[3],0)
  def test_all_activity_icons_are_registered_pngs(self):
   mapping=json.loads((ROOT/'icons/review/aliases.json').read_text())
   for name in json.loads((ROOT/'icon_policy.json').read_text())['icons']:
