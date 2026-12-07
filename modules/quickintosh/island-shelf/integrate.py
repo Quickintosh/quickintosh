@@ -21,6 +21,8 @@ if 'KeepAwake.claimOwner(' not in text:
  text=text.replace('    id: root','    id: root\n    Component.onCompleted:KeepAwake.claimOwner(root)\n    Component.onDestruction:KeepAwake.releaseOwner(root)',1)
  if desktop.is_symlink():desktop.unlink()
  desktop.write_text(text)
+text=desktop.read_text().replace('Component.onCompleted:KeepAwake.claimOwner(root)','Component.onCompleted:{KeepAwake.claimOwner(root);ShelfState.claimStatistics(root)}').replace('Component.onDestruction:KeepAwake.releaseOwner(root)','Component.onDestruction:{KeepAwake.releaseOwner(root);ShelfState.releaseStatistics(root)}')
+desktop.write_text(text)
 # Game mode normally unloads the desktop. Retain only its mapped idle owner
 # while Stay Awake is requested; keep desktop painting/input suppressed in games.
 text=desktop.read_text()

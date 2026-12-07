@@ -111,5 +111,6 @@ Item {
   }
   ShelfMenuSeparator{}
   ShelfMenuItem{objectName:'stat-show-all';text:qsTr('Show all statistics');checkable:true;checked:root.showAll;onTriggered:ShelfState.send({action:'utilityPreferences',values:{statsAll:!root.showAll}})}
+  ShelfMenuItem{objectName:'stat-alerts';text:qsTr('Sustained usage alerts');checkable:true;checked:ShelfState.utilityPreferences.statsAlerts===true;onTriggered:ShelfState.send({action:'utilityPreferences',values:{statsAlerts:ShelfState.utilityPreferences.statsAlerts!==true}})}
  }
 }

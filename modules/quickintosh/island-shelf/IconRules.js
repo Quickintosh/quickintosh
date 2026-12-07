@@ -5,7 +5,7 @@ function resolve(spec, preferences, event, presentation) {
  for(const key in spec.defaults)if(typeof spec.defaults[key]==='boolean' && typeof p[key]!=='boolean')p[key]=spec.defaults[key];
  if(!p.iconPolicyOverrides || typeof p.iconPolicyOverrides!=='object' || Array.isArray(p.iconPolicyOverrides))p.iconPolicyOverrides={};
  const valid=name=>spec.icons.indexOf(name)>=0;
- const base={breather:'coffee',aiStats:'cpu',stocks:'chart',sales:'basket',osd:'volume-2',power:'battery-status',low:'battery-status',timer:'clock',alarm:'bell',record:'video',vpn:'vpn',net:'wifi',bt:'bluetooth',peri:'battery',notif:'bell',cmd:'terminal',cmdfail:'x',task:'terminal',taskfail:'x',download:'download',share:'link',cloud:'cloud',tray:'inbox',done:'check',fail:'x',focus:'moon',route:'headphones',print:'file-text',clip:'clipboard',keys:'command',desk:'laptop',remind:'bell',weather:'cloud',launch:'grid'};
+ const base={systemStats:'cpu',breather:'coffee',aiStats:'cpu',stocks:'chart',sales:'basket',osd:'volume-2',power:'battery-status',low:'battery-status',timer:'clock',alarm:'bell',record:'video',vpn:'vpn',net:'wifi',bt:'bluetooth',peri:'battery',notif:'bell',cmd:'terminal',cmdfail:'x',task:'terminal',taskfail:'x',download:'download',share:'link',cloud:'cloud',tray:'inbox',done:'check',fail:'x',focus:'moon',route:'headphones',print:'file-text',clip:'clipboard',keys:'command',desk:'laptop',remind:'bell',weather:'cloud',launch:'grid'};
  let icon=valid(e.icon) ? e.icon:base[e.kind] || 'bell', color=/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(String(e.color || '')) ? String(e.color):'#f5f5f7';
  const protectedKind=['record','power','low'].indexOf(e.kind)>=0;
  if(e.kind==='power' || e.kind==='low')icon='battery-status';

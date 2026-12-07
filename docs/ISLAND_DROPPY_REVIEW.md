@@ -306,3 +306,22 @@ The private compiled UI test clicks both metric submenus and the all-statistics
 option, checks mirrored rings, verifies each metric, scrolls to the last card,
 simulates GPU source loss and verifies watcher release. Closed-shelf sustained
 usage alerts and a menu-bar readout remain separate pending parity work.
+
+## Sustained resource alerts
+
+Resource alerts are explicitly opt-in through the statistics menu. The desktop
+claims the monitor once; settings and detached tools cannot start background
+sampling merely by loading the singleton. Enabling the monitor holds one native
+resource watcher; releasing the desktop or disabling alerts releases it.
+
+CPU, RAM and GPU alert at 90%, disk space at 95%, and CPU temperature at 90°C,
+after two continuous minutes. Each episode produces one short island activity.
+Recovery five points below the threshold rearms it. Missing sensors, a sampling
+gap over six seconds, clock reversal, locking, Do Not Disturb or game mode break
+the continuity instead of triggering a stale warning. Normal samples never
+produce periodic notifications. The existing PNG CPU glyph supplies the alert.
+
+The deterministic clock test covers duration, deduplication, hysteresis, sensor
+loss and sleep gaps. The private UI test accelerates only the clock and sample
+schedule; it runs the compiled owner, backend and actual closed island activity
+without opening the statistics view or loading the host CPU artificially.

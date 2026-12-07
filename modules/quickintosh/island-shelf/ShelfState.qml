@@ -8,6 +8,7 @@ import qs.services as Native
 import qs.rosa.services
 import qs.components.glass
 import "../island-shelf/ActivityPriority.js" as ActivityPriority
+import "../island-shelf/StatsAlerts.js" as StatsAlerts
 Singleton {
  id:root
  // Interactive Island work wins over speculative preparation of hidden panels.
@@ -23,6 +24,28 @@ Singleton {
  Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
 
  readonly property string pythonExecutable:'@PYTHON@'
+ property var statisticsOwners:({})
+ property var statisticsAlertState:({})
+ property bool statisticsWatchHeld:false
+ property var statisticsGpu:({available:false,percent:null})
+ readonly property bool statisticsMonitoring:Object.keys(statisticsOwners).length>0 && utilityPreferences.statsAlerts===true && !IslandBus.locked && !Native.GameMode.enabled && !Dnd.active
+ function claimStatistics(owner){const next=Object.assign({},statisticsOwners);next[String(owner)]=true;statisticsOwners=next}
+ function releaseStatistics(owner){const next=Object.assign({},statisticsOwners);delete next[String(owner)];statisticsOwners=next}
+ function syncStatistics(){
+  if(statisticsWatchHeld!==statisticsMonitoring){statisticsWatchHeld=statisticsMonitoring;Native.ResourcesState.watch(statisticsWatchHeld)}
+  statisticsAlertState={}
+ }
+ onStatisticsMonitoringChanged:syncStatistics()
+ function statisticsTick(){
+  const resources=Native.ResourcesState
+  const result=StatsAlerts.step(statisticsAlertState,{cpu:resources.cpuHistory.length ? resources.cpuPercent:null,memory:resources.memoryTotalGb>0 ? resources.memoryPercent:null,gpu:statisticsGpu.available ? statisticsGpu.percent:null,disk:resources.storageTotalGb>0 ? resources.storagePercent:null,temperature:resources.cpuTempAvailable ? resources.cpuTempC:null},Date.now(),statisticsMonitoring)
+  statisticsAlertState=result.state
+  const titles={cpu:qsTr('CPU is busy'),memory:qsTr('Memory usage is high'),gpu:qsTr('GPU is busy'),disk:qsTr('Disk is nearly full'),temperature:qsTr('CPU temperature is high')}
+  for(const event of result.events)send({action:'activity',activity:{id:'stats-alert-'+event.key,kind:'systemStats',title:titles[event.key],subtitle:qsTr('Above %1 for two minutes').arg(event.threshold+(event.key==='temperature' ? '°C':'%')),value:Math.round(event.value)+(event.key==='temperature' ? '°C':'%'),color:'#9d9aff',ttl:15}})
+ }
+ Timer{interval:2000;repeat:true;running:root.statisticsMonitoring;onTriggered:{root.statisticsTick();if(!statisticsProbe.running)statisticsProbe.running=true}}
+ Process{id:statisticsProbe;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/gpu_stats.py')];stdout:StdioCollector{onStreamFinished:{try{root.statisticsGpu=JSON.parse(text)}catch(_){root.statisticsGpu={available:false,percent:null}}}}}
+
  readonly property bool lowBatteryMaterial:IslandConfig.s('shelfLowBatteryBlack') && Power.low && !Power.plugged
  readonly property double awakeUntil:Native.KeepAwake.until
  readonly property bool awakeActive:Native.KeepAwake.enabled
