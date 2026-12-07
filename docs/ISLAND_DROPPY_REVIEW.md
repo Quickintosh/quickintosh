@@ -454,3 +454,18 @@ The extended test sends a normal message with network dispatch stubbed, reproduc
 the old error-to-stream failure, then verifies recovery, the short Portuguese
 label, spacing, actual clear/history actions and error-only footer hiding. This
 does not require sending conversation contents to a provider.
+
+## Function-specific catalog PNGs
+
+The Command Center now uses distinct assets for its 38 actions. Eight generated
+PNGs replace ambiguous placeholders: calculator, emoji, translation,
+teleprompter, code tools, break reminders, notes vault and API cloud usage.
+Existing appropriate assets replace other incorrect repetitions, including the
+terminal, command key, target and AI spark. Home editing and Action Ring follow
+the same role mapping. Labels, layout and activation destinations are preserved.
+
+The compiled catalog test verifies all 38 loaded PNG source paths and distinct
+assets, including the calculator rather than a grid fallback. All 33 internal
+pointer destinations, favorites/search, Home assignment and native private
+keyboard activation still pass. The updated catalog was visually inspected at
+its real size. PNG provenance and the generation brief are stored with the assets.

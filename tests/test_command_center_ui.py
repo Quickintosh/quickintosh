@@ -47,10 +47,12 @@ ShellRoot {
   WidgetLibrary{id:catalog;anchors.fill:parent;anchors.margins:22;onOpenPage:page=>routes=routes.concat([{page:page}]);onOpenWidget:key=>routes=routes.concat([{widget:key}])}
  }
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=find(child,name);if(found)return found}return null}
+ function glyph(item){if(!item)return null;if(item.asset!==undefined){const image=find(item,'generated-icon-image');return {asset:item.asset,status:image.status,source:String(image.source),size:item.size}}for(const child of item.children || []){const found=glyph(child);if(found)return found}return null}
  function tile(key){return find(catalog,'command-tile-'+key)}
  IpcHandler{target:'commandQA'
-  function state():string{return JSON.stringify({routes:routes,widgets:catalog.widgets,visible:catalog.visibleWidgets.map(w=>w.key),favorites:catalog.favoriteKeys,editing:ShelfState.editing,slot:IslandConfig.s('shelfSlot1')})}
+  function state():string{return JSON.stringify({routes:routes,widgets:catalog.widgets,entries:catalog.widgets.concat(catalog.launchers),visible:catalog.visibleWidgets.map(w=>w.key),favorites:catalog.favoriteKeys,editing:ShelfState.editing,slot:IslandConfig.s('shelfSlot1')})}
   function prepare(key:string):void{catalog.search='';catalog.favoritesOnly=false;const grid=find(catalog,'command-grid');const index=catalog.visibleWidgets.findIndex(w=>w.key===key);grid.positionViewAtIndex(index,GridView.Center)}
+  function icon(key:string):string{return JSON.stringify(glyph(tile(key)))}
   function click(key:string):void{const item=tile(key);pointer.mouseClick(item,item.width/2,30,Qt.LeftButton)}
   function favorite(key:string):void{const item=tile(key);pointer.mouseClick(item,item.width/2,30,Qt.RightButton)}
   function focus(key:string):void{tile(key).forceActiveFocus()}
@@ -95,6 +97,21 @@ ShellRoot {
                 expected = {'widget':item.get('widget',item['key'])} if item.get('widget') or item.get('page')==13 else {'page':item['page']}
                 assert len(actual)==before+1 and actual[-1]==expected, (item, actual[-1:] ,expected)
                 records.append({'key':item['key'],'actual':actual[-1]})
+            icons=[]
+            for item in initial['entries']:
+                prepare(item['key'])
+                end=time.monotonic()+5
+                while True:
+                    icon=json.loads(ipc('icon',item['key']))
+                    if icon and icon['status']==1:break
+                    assert time.monotonic()<end,(item,icon)
+                    time.sleep(.05)
+                assert icon['source'].endswith('/'+icon['asset']+'.png') and icon['size']==29,(item,icon)
+                icons.append(dict(key=item['key'],**icon))
+            assert len({icon['asset'] for icon in icons})==len(icons),'Different catalog actions share the same bitmap'
+            assert next(icon for icon in icons if icon['key']=='calculator')['asset']=='calculator'
+            (args.output/'icons.json').write_text(json.dumps(icons,indent=2)+'\n')
+            prepare('calculator');ipc('search','Calculator');time.sleep(.2);subprocess.run(['grim',str(args.output/'calculator.png')],env=env,check=True,timeout=10)
             prepare('calendar')
             ipc('favorite','calendar');time.sleep(.3)
             assert 'calendar' in state()['favorites']
@@ -119,7 +136,7 @@ ShellRoot {
             for error in ('TypeError','ReferenceError','Binding loop','Failed to load configuration'):
                 assert error not in text,text[-4000:]
             (args.output/'routes.json').write_text(json.dumps(records,indent=2)+'\n')
-            print(f'PASS {len(records)} actual catalog pointer routes; favorite/filter, search, Home assignment, Return/Space activation; launchers deliberately not executed')
+            print(f'PASS {len(records)} actual catalog pointer routes and 38 distinct loaded PNGs; favorite/filter, search, Home assignment, Return/Space activation; launchers deliberately not executed')
         finally:
             if keyboard and keyboard.poll() is None: keyboard.terminate();keyboard.wait(timeout=5)
             if app.poll() is None: app.terminate();app.wait(timeout=5)

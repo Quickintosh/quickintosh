@@ -13,10 +13,13 @@ It does not replace the feature matrix or narrow the original scope.
 4. Correct Home customization: usable top drag handles for reordering, horizontal
    wheel navigation through the options, and cancel/done circles aligned with
    the other option circles. Verify real dragging, scrolling, save and cancel.
-5. Continue the complete feature/reference audit and final button/state checks
+5. Correct the reported calendar lower-edge clipping: the rounded lower edge
+   must not flatten at an invisible crop line. Verify full-panel pixels and
+   preserve glass, using the supplied lower-edge screenshots as evidence.
+6. Continue the complete feature/reference audit and final button/state checks
    recorded in `island-droppy-feature-matrix.json`; no partial test establishes
    parity for an entire feature.
-6. Complete the queued Finder image-viewer Ctrl+wheel request: cursor-anchored
+7. Complete the queued Finder image-viewer Ctrl+wheel request: cursor-anchored
    image zoom, synchronized percent/+/- controls, normal scrolling without Ctrl,
    scrollbars for overflow, preserved layout and honest input-device test limits.
 

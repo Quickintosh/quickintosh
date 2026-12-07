@@ -88,10 +88,10 @@ Singleton {
   {key:'clipboard',title:qsTr('Clipboard'),icon:'clipboard',page:7},
   {key:'media',title:qsTr('Now Playing'),icon:'music',page:3},
   {key:'transcribe',title:qsTr('Voice Transcription'),icon:'mic',widget:'transcribe'},
-  {key:'calculator',title:qsTr('Calculator'),icon:'grid',command:'quickintosh-calculator'},
-  {key:'emoji',title:qsTr('Emoji Picker'),icon:'type',ipc:'emoji'},
+  {key:'calculator',title:qsTr('Calculator'),icon:'calculator',command:'quickintosh-calculator'},
+  {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',ipc:'emoji'},
   {key:'settings',title:qsTr('Settings'),icon:'settings',ipc:'settings'},
-  {key:'terminal',title:qsTr('Terminal'),icon:'type',widget:'terminal'},
+  {key:'terminal',title:qsTr('Terminal'),icon:'terminal',widget:'terminal'},
   {key:'focus',title:qsTr('Focus'),icon:'clock',widget:'focus'},
   {key:'notes',title:qsTr('Notes'),icon:'edit-3',widget:'notes'},
   {key:'weather',title:qsTr('Weather'),icon:'cloud',page:1},
@@ -103,10 +103,10 @@ Singleton {
   {key:'camera',title:qsTr('Camera'),icon:'camera',page:5},
   {key:'queue',title:qsTr('Playing Next'),icon:'list',widget:'queue'},
   {key:'selection',title:qsTr('Selection Actions'),icon:'copy',widget:'selection'},
-  {key:'developer',title:qsTr('Developer Tools'),icon:'clipboard',widget:'developer'},
-  {key:'teleprompter',title:qsTr('Teleprompter'),icon:'type',widget:'teleprompter'},
-  {key:'vault',title:qsTr('Obsidian Vault'),icon:'edit-3',widget:'vault'},
-  {key:'breather',title:qsTr('Break Reminders'),icon:'coffee',widget:'breather'}]
+  {key:'developer',title:qsTr('Developer Tools'),icon:'developer-code',widget:'developer'},
+  {key:'teleprompter',title:qsTr('Teleprompter'),icon:'teleprompter-display',widget:'teleprompter'},
+  {key:'vault',title:qsTr('Obsidian Vault'),icon:'notes-vault',widget:'vault'},
+  {key:'breather',title:qsTr('Break Reminders'),icon:'breather-wind',widget:'breather'}]
  readonly property var ringKeys:{const saved=utilityPreferences.ringActions || [];return ringCatalogue.map((a,i)=>saved[i] || a.key)}
  signal detailRequested(string key)
  function openDetail(key){detailRequested(key);reveal(13)}

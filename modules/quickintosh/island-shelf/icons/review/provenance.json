@@ -650,5 +650,101 @@
     ],
     "components": 1,
     "processing": "Generated uppercase serif L; alpha threshold230, median11 and morphological opening9 remove alpha noise; existing glyph normalized to368px optical bounds on512px transparent canvas. No glyph drawn by code."
+  },
+  "calculator": {
+    "sourceSha256": "8f2e7475cf889a5bf12d38a2a7ca0be545075c18031b73628a2254fdcbb1af44",
+    "sha256": "2d2d5d346e4d0ac088618af6bd96dad44062f950646c2ae25209bff3242168c4",
+    "alphaBounds": [
+      115,
+      72,
+      396,
+      440
+    ],
+    "components": 10,
+    "generator": "image_gen"
+  },
+  "emoji-face": {
+    "sourceSha256": "5a4219c278211523bf39ff9837c590873618fbe3aee0d88a7ecc91a629a88c9f",
+    "sha256": "caa9329e3ad0254c265e0ef6ed9d410cc45b00071242ae6c9cda9d49a4f2701a",
+    "alphaBounds": [
+      76,
+      72,
+      436,
+      440
+    ],
+    "components": 4,
+    "generator": "image_gen"
+  },
+  "translate-language": {
+    "sourceSha256": "885a752166da6bac923c1295105fc58fed5c37f163a89cc4dbdaa0c72480821d",
+    "sha256": "692cb1585e4ab9bd80dd811dd2eb2f29ff6807e0fdad1a33dae6731303313ded",
+    "alphaBounds": [
+      72,
+      106,
+      440,
+      406
+    ],
+    "components": 2,
+    "generator": "image_gen"
+  },
+  "teleprompter-display": {
+    "sourceSha256": "660360275381c2ccbf5fb1c093947d91f9675cfea7377d501be732623b35dd61",
+    "sha256": "c3da8288df579e4a7be196b2a63a298f788eca789a41268eae46ce6c15a223c7",
+    "alphaBounds": [
+      72,
+      100,
+      440,
+      411
+    ],
+    "components": 5,
+    "generator": "image_gen"
+  },
+  "developer-code": {
+    "sourceSha256": "ded6b2551f0644d67c3765f8af50f09ff75588766f95a229bd2009bf1c98c7b6",
+    "sha256": "acb02270ee26512ac39544ba456d8c9e419c4b73651de2c8d682af0650041d77",
+    "alphaBounds": [
+      72,
+      134,
+      440,
+      378
+    ],
+    "components": 3,
+    "generator": "image_gen"
+  },
+  "breather-wind": {
+    "sourceSha256": "d3d71da62b03e654a5f13db6290821313828b0930dc5e3e5bf8c7af894ed7fb8",
+    "sha256": "3a5ef888a98415ec91d98d901dcfe3cb09d409d1ef6564850154f41c2c7c8591",
+    "alphaBounds": [
+      72,
+      97,
+      440,
+      415
+    ],
+    "components": 3,
+    "generator": "image_gen"
+  },
+  "notes-vault": {
+    "sourceSha256": "e6374991a838ac4a352957a7f1bf04feaba99a6b9184cce41caa3823338e01ae",
+    "sha256": "7e060b1485307c9c2391c66c83b61c3eb1f059fa2f139e1a161d21720a5b456c",
+    "alphaBounds": [
+      101,
+      72,
+      410,
+      440
+    ],
+    "components": 2,
+    "generator": "image_gen"
+  },
+  "api-cloud-usage": {
+    "sourceSha256": "2dd36a2b2cbb99955c52103d6bb47c49811adee22eeb42560d3687feaff2c4bb",
+    "sha256": "da83637e8d699c706e7692dfb2e9942ca05f82c0123e3bf279eb0fa9358bdc9b",
+    "alphaBounds": [
+      72,
+      116,
+      440,
+      395
+    ],
+    "components": 4,
+    "generator": "image_gen"
   }
 }
