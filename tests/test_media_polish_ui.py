@@ -68,6 +68,7 @@ ShellRoot{
   function marquee():void{loader.item.demo={media:{title:'A very long track title that must scroll smoothly and expose the complete title on hover',artist:'Test Artist',length:203,progress:.3,playing:true}};Qt.callLater(()=>{function find(i){if(i.objectName==='player-title-viewport')return i;for(const c of i.children || []){const r=find(c);if(r)return r}return null}const target=find(loader.item);pointer.mouseMove(target,target.width/2,target.height/2)})}
   function marqueeState():string{function find(i){if(i.objectName==='player-title-text')return i;for(const c of i.children || []){const r=find(c);if(r)return r}return null}const text=find(loader.item);return JSON.stringify({x:text.x,width:text.width,viewport:text.parent.width})}
   function jumpQueue():void{function find(item){if(item.visible===false)return null;if(item.text==='Future Nostalgia')return item;for(const child of item.children || []){const result=find(child);if(result)return result}return null}const title=find(loader.item);if(!title)throw new Error('Missing next-track title');pointer.mouseClick(title,title.width/2,title.height/2,Qt.LeftButton)}
+  function skip(which:string):void{function find(item){if(!item || item.visible===false)return null;if(item.objectName===which)return item;for(const child of item.children || []){const result=find(child);if(result)return result}return null}const button=find(loader.item);if(!button)throw new Error('Missing skip control '+which);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function pause():void{MprisState.togglePlaying()}
   function floating(mode:string,content:string):void{IslandConfig.setStyle('floatingPlayerSize',mode);floatingPlayer.content=content;ShelfState.playerOpen=true;win.visible=false}
  }
@@ -105,6 +106,12 @@ ShellRoot{
     for prefix in ['compact-media','orb-media']:
      self.assertEqual(native_by_name[prefix+'-art']['status'],3,native);self.assertEqual(native_by_name[prefix+'-fallback']['asset'],'music',native);self.assertTrue(native_by_name[prefix+'-fallback']['pngReady'],native)
     (out/'native-artwork-state.json').write_text(json.dumps(native,indent=2)+'\n')
+    for button,method in [('player-next-track','Next'),('player-previous-track','Previous')]:
+     def action_count():return sum(json.loads(line)['method']==method for line in (root/'actions').read_text().splitlines())
+     before=action_count();ipc('skip',button);deadline=time.monotonic()+5
+     while action_count()!=before+1:
+      self.assertLess(time.monotonic(),deadline);time.sleep(.05)
+     time.sleep(.5);self.assertEqual(action_count(),before+1)
     ipc('marquee');time.sleep(1.4);marquee=json.loads(ipc('marqueeState'));self.assertLess(marquee['x'],0);self.assertGreater(marquee['width'],marquee['viewport']);capture('title-marquee')
     for name,size in [('calendar',(620,260)),('batteries',(560,300)),('empty',(560,250)),('icons',(400,220)),('focus',(380,220)),('queue',(380,570))]:
      ipc('page',name);wait(lambda s:s['loaded']);resize(*size)

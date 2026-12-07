@@ -134,11 +134,13 @@ Item {
     model:[{icon:'backward',label:qsTr('Previous track'),enabled:MprisState.canGoPrevious},{icon:root.playing ? 'pause':'play',label:MprisState.isPlaying ? qsTr('Pause'):qsTr('Play'),enabled:MprisState.canTogglePlaying},{icon:'forward',label:qsTr('Next track'),enabled:MprisState.canGoNext}]
     delegate:Item {
      required property var modelData;required property int index
+     objectName:index===0 ? 'player-previous-track':index===2 ? 'player-next-track':'player-toggle-playing'
      Layout.preferredWidth:48;Layout.fillHeight:true;enabled:modelData.enabled && !root.sample;opacity:enabled ? 1:.35;activeFocusOnTab:true
-     function activate(){if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else MprisState.next()}
+     function activate(){if(!enabled)return;if(index!==1)skip.trigger();if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else MprisState.next()}
      Keys.onReturnPressed:activate();Keys.onSpacePressed:activate()
      Accessible.role:Accessible.Button;Accessible.name:modelData.label;Accessible.onPressAction:activate()
-     ShelfIcon{anchors.centerIn:parent;size:index===1 ? (root.portrait ? 40:30):(root.portrait ? 36:30);icon:modelData.icon+'.png'}
+     ShelfIcon{visible:index===1;anchors.centerIn:parent;size:root.portrait ? 40:30;icon:modelData.icon+'.png'}
+     SkipGlyph{id:skip;visible:index!==1;anchors.centerIn:parent;size:root.portrait ? 36:30;direction:index===0 ? -1:1}
      Rectangle{anchors.fill:parent;radius:12;color:mouse.pressed ? '#18ffffff':'transparent';border.width:parent.activeFocus ? 1:0;border.color:'#70ffffff'}
      MouseArea{id:mouse;anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:parent.activate()}
     }

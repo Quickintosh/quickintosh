@@ -469,3 +469,26 @@ assets, including the calculator rather than a grid fallback. All 33 internal
 pointer destinations, favorites/search, Home assignment and native private
 keyboard activation still pass. The updated catalog was visually inspected at
 its real size. PNG provenance and the generation brief are stored with the assets.
+
+## Previous/next track activation motion
+
+The official Now Playing video was examined at its native 60 fps, including
+54 consecutive frames around the next-track click. The observed symbol sends
+one triangle outward while a replacement enters, then settles back to the pair
+in approximately 400 ms. The recording's circular click annotation is not an
+application control and is not reproduced.
+
+`SkipGlyph` animates three raster triangle copies with directional travel,
+opacity and scale. The fragment is an exact crop of the existing generated
+forward PNG, not a programmed glyph. Idle rendering retains the existing
+previous/next assets. Both media controls share the component, including the
+floating player. `ShellMotion` preserves reduced-motion preferences; playback
+availability and MPRIS actions are unchanged.
+
+The private UI test records every rendered frame, checks finite reset and
+reduced motion; the observed active interval is approximately 363 ms at the
+capture cadence. Captures are composited with their alpha preserved for review.
+The real private MPRIS fixture verifies one Next and one Previous call from their
+actual buttons, without duplicate dispatch. The existing media, artwork, queue
+and floating-player regression passes. This is a reference-informed motion
+adaptation; it does not claim identical pixels between different raster glyphs.

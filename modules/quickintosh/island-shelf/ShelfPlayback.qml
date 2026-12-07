@@ -21,8 +21,9 @@ RowLayout {
    Accessible.role:Accessible.Button
    Accessible.name:modelData.label
    Accessible.onPressAction:activate()
-   function activate(){if(!modelData.available)return;if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else if(index===2)MprisState.next();else ShelfState.playerOpen=true}
-   ShelfIcon{anchors.centerIn:parent;size:index===1 ? 36:index===3 ? 28:38;icon:modelData.name+'.png'}
+   function activate(){if(!modelData.available)return;if(index===0 || index===2)skip.trigger();if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else if(index===2)MprisState.next();else ShelfState.playerOpen=true}
+   ShelfIcon{visible:index===1 || index===3;anchors.centerIn:parent;size:index===1 ? 36:28;icon:modelData.name+'.png'}
+   SkipGlyph{id:skip;visible:index===0 || index===2;anchors.centerIn:parent;size:38;direction:index===0 ? -1:1}
    MouseArea{anchors.fill:parent;enabled:parent.modelData.available;cursorShape:Qt.PointingHandCursor;onClicked:parent.activate()}
    Rectangle{anchors.fill:parent;radius:10;color:'transparent';border.width:parent.activeFocus ? 1:0;border.color:'#80ffffff'}
   }
