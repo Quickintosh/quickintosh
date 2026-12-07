@@ -65,9 +65,11 @@ def synced_tasks(pairs, include_sources=False):
     try:
      if path.stat().st_size>2_000_000:continue
      data=path.read_bytes()
-     if b'BEGIN:VTODO' not in data.upper():continue
-     for todo in Calendar.from_ical(data).walk('VTODO'):
-      due=todo.get('DUE') or todo.get('DTSTART')
+     if b'BEGIN:VTODO' not in data.upper() and b'BEGIN:VEVENT' not in data.upper():continue
+     for todo in Calendar.from_ical(data).walk():
+      if todo.name not in ('VTODO','VEVENT'):continue
+      if todo.name=='VEVENT' and ('RRULE' in todo or 'RECURRENCE-ID' in todo):continue
+      due=(todo.get('DTSTART') if todo.name=='VEVENT' else todo.get('DUE')) or todo.get('DTSTART')
       when=due.dt if due else date.today()
       if isinstance(when,datetime):when=when.astimezone().date()
       if not isinstance(when,date):continue
@@ -81,6 +83,19 @@ def synced_tasks(pairs, include_sources=False):
       row=dict(list_id=list_id,list_name=agenda['name'],id=identifier,revision=hashlib.sha256(data).hexdigest(),kind='task',external=True,title=str(todo.get('SUMMARY','')),
                         day=when.isoformat(),notes=str(todo.get('DESCRIPTION','')),completed=status=='COMPLETED',
                         priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5))
+      row['uid']=str(todo.get('UID',''))
+      if todo.name=='VEVENT':
+       start=todo.decoded('DTSTART')
+       end=todo.decoded('DTEND',start+timedelta(days=1) if not isinstance(start,datetime) else start)
+       if isinstance(start,datetime):
+        start=start.astimezone()
+        end=end.astimezone() if isinstance(end,datetime) else datetime.combine(end,datetime.min.time()).astimezone()
+       display_end=end-timedelta(days=1) if not isinstance(start,datetime) else end
+       row.update(kind='event',day=start.date().isoformat() if isinstance(start,datetime) else start.isoformat(),
+                  end_day=display_end.date().isoformat() if isinstance(display_end,datetime) else display_end.isoformat(),
+                  time=start.strftime('%H:%M') if isinstance(start,datetime) else '00:00',
+                  end_time=end.strftime('%H:%M') if isinstance(end,datetime) else '00:00',
+                  all_day=not isinstance(start,datetime))
       if include_sources:row.update(path=path,uid=str(todo.get('UID','')))
       tasks.append(row)
     except (OSError,ValueError,TypeError):continue
@@ -261,8 +276,9 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
   for agenda in lists:
    agenda['external']=agenda['id'] in remote_lists
   visibility={agenda['id']:agenda['visible'] for agenda in lists}
-  remote_rows=[task for task in synced_tasks(pairs) if visibility.get(task['list_id'])]
-  return dict(entries=rows+remote_rows,lists=lists,canSync=bool(pairs))
+  remote_items=synced_tasks(pairs)
+  remote_rows=[task for task in remote_items if visibility.get(task['list_id'])]
+  return dict(entries=rows+remote_rows,lists=lists,canSync=bool(pairs),managedEventUids=[item['uid'] for item in remote_items if item['kind']=='event'])
 
 def main():
  store=CalendarStore()

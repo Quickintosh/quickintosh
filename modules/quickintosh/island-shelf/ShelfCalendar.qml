@@ -20,6 +20,7 @@ Item {
  property var lists:[]
  property string error:''
  property var request:({operation:'query'})
+ property var managedEventUids:[]
  property bool canSync:false
  property bool editing:false
  property var edited:({})
@@ -31,7 +32,7 @@ Item {
  function begin(item){if(!detailView){ShelfState.openDetail('calendar');return}edited=item || {};editing=true;listMode=false}
  Process{id:worker;stdinEnabled:true;command:[ShelfState.pythonExecutable,Quickshell.shellPath('island-shelf/calendar_store.py')]
   onStarted:write(JSON.stringify(root.request)+'\n')
-  stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.canSync=result.canSync;if(root.request.operation==='sync')CalendarState.refresh();root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
+  stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.managedEventUids=result.managedEventUids || [];root.canSync=result.canSync;if(root.request.operation==='sync')CalendarState.refresh();root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
  }
  Component.onCompleted:{refresh();if(detailView)requestDetailHeight(preferredDetailHeight)}
  Timer{interval:30000;repeat:true;running:root.visible;onTriggered:root.refresh()}
@@ -47,7 +48,7 @@ Item {
   .map(item => Object.assign({}, item, {
    displayTime: item.all_day ? qsTr('All day') : item.kind === 'task' ? item.day : item.time+'–'+item.end_time
   })).concat(CalendarState.available
-   ? CalendarState.events.filter(item => item.day === agendaDay).map(item => Object.assign({},item,{external:true,displayTime:item.allDay ? qsTr('All day') : item.time})) : [])
+   ? CalendarState.events.filter(item => item.day === agendaDay && !root.managedEventUids.includes(item.uid)).map(item => Object.assign({},item,{external:true,displayTime:item.allDay ? qsTr('All day') : item.time})) : [])
  function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
  Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.today=new Date()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10

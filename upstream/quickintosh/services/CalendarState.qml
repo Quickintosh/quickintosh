@@ -34,7 +34,7 @@ Singleton {
 
     Process {
         id: _listProc
-        command: ["khal", "list", "--json", "title", "--json", "start-time", "--json", "end-time", "today", "3d"]
+        command: ["khal", "list", "--json", "uid", "--json", "title", "--json", "start-time", "--json", "end-time", "today", "3d"]
         stdout: StdioCollector {
             onStreamFinished: root._parse(text)
         }
@@ -50,7 +50,7 @@ Singleton {
                 for (const event of JSON.parse(lines[i])) {
                     const start = event["start-time"] || ""
                     const end = event["end-time"] || ""
-                    result.push({day: Qt.formatDate(day, "yyyy-MM-dd"), title: event.title,
+                    result.push({day: Qt.formatDate(day, "yyyy-MM-dd"), title: event.title, uid: event.uid,
                                  time: end && start ? start + "–" + end : start,
                                  allDay: !start})
                 }
