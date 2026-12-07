@@ -31,20 +31,20 @@ Scope {
   MouseArea{anchors.fill:parent;enabled:EmojiState.opened;onClicked:EmojiState.close()}
   Item {
    id:card
-   width:Math.min(384,win.width-24);height:Math.min(552,Math.max(180,(above ? EmojiState.pointer.y:win.height-EmojiState.pointer.y)-24))
-   x:Math.max(12,Math.min(win.width-width-12,EmojiState.pointer.x-45))
+   width:Math.min(384,win.width-24);height:EmojiState.centered ? Math.min(552,win.height-24) : Math.min(552,Math.max(180,(above ? EmojiState.pointer.y:win.height-EmojiState.pointer.y)-24))
+   x:EmojiState.centered ? (win.width-width)/2 : Math.max(12,Math.min(win.width-width-12,EmojiState.pointer.x-45))
    readonly property bool above:EmojiState.pointer.y>win.height/2
-   y:Math.max(14,Math.min(win.height-height-14,above ? EmojiState.pointer.y-height-14:EmojiState.pointer.y+14))
+   y:EmojiState.centered ? (win.height-height)/2 : Math.max(14,Math.min(win.height-height-14,above ? EmojiState.pointer.y-height-14:EmojiState.pointer.y+14))
    scale:.96+.04*win.progress
-   transformOrigin:above ? Item.BottomLeft:Item.TopLeft
+   transformOrigin:EmojiState.centered ? Item.Center : above ? Item.BottomLeft:Item.TopLeft
    readonly property color fill:Theme.plainSurfaces ? '#292b2e':'#b8202427'
    // One filled outline: an alpha-blended triangle over the body creates a
    // dark diamond and a visible seam. Keep the arrow in the same path instead.
    readonly property real arrowX:Math.max(24,Math.min(width-24,EmojiState.pointer.x-x))
    readonly property string outline:{
     const w=width,h=height,r=18,t=arrowX
-    const top=above ? '' : ' H'+(t-9)+' L'+t+' -10 L'+(t+9)+' 0'
-    const bottom=above ? ' H'+(t+9)+' L'+t+' '+(h+10)+' L'+(t-9)+' '+h:''
+    const top=EmojiState.centered || above ? '' : ' H'+(t-9)+' L'+t+' -10 L'+(t+9)+' 0'
+    const bottom=!EmojiState.centered && above ? ' H'+(t+9)+' L'+t+' '+(h+10)+' L'+(t-9)+' '+h:''
     return 'M18 0'+top+' H'+(w-r)+' Q'+w+' 0 '+w+' 18 V'+(h-r)+' Q'+w+' '+h+' '+(w-r)+' '+h+bottom+' H18 Q0 '+h+' 0 '+(h-r)+' V18 Q0 0 18 0 Z'
    }
    Shape {
@@ -57,11 +57,13 @@ Scope {
     anchors.fill:parent;anchors.margins:12;spacing:8
     RowLayout {
      Layout.fillWidth:true;Layout.preferredHeight:24
+     Item{Layout.fillWidth:true;visible:EmojiState.centered}
      Button{implicitWidth:24;implicitHeight:24;Accessible.name:I18n.tr('Close');onClicked:EmojiState.close()
-      contentItem:Text{text:'×';font.pixelSize:22;color:'#c6cbcc';horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+      padding:4
+      contentItem:Image{source:Quickshell.shellDir+'/island-shelf/icons/review/close.png';fillMode:Image.PreserveAspectFit;mipmap:true}
       background:Rectangle{radius:12;color:'#20ffffff'}
      }
-     Item{Layout.fillWidth:true}
+     Item{Layout.fillWidth:true;visible:!EmojiState.centered}
     }
     RowLayout {
      Layout.fillWidth:true;spacing:7

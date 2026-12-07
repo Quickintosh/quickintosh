@@ -17,7 +17,7 @@ Item {
  function favorite(key){const next=favoriteKeys.slice();const index=next.indexOf(key);if(index<0)next.push(key);else next.splice(index,1);ShelfState.send({action:'utilityPreferences',values:{commandFavorites:next}})}
  readonly property var launchers:[
   {key:'calculator',title:qsTr('Calculator'),icon:'calculator',command:['quickintosh-calculator']},
-  {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',command:['quickintosh','ipc','call','rice','emoji']},
+  {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',command:['quickintosh','ipc','call','emoji','openFromIsland']},
   {key:'spotlight',title:qsTr('Spotlight'),icon:'search',command:['quickintosh','ipc','call','rice','spotlight']},
   {key:'applications',title:qsTr('Applications'),icon:'applications-a',command:['quickintosh','ipc','call','rice','launchpad']},
   {key:'settings',title:qsTr('Settings'),icon:'settings',command:['quickintosh','ipc','call','rice','settings']}]
