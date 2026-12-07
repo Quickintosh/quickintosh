@@ -32,8 +32,10 @@ Singleton {
     function addNote(text) {
         if (!text || text.trim() === "") return
         var list = root.notes.slice()
-        list.unshift({ id: "note_" + Date.now(), text: text, createdAt: Date.now() })
+        var id = "note_" + Date.now() + "_" + Math.random().toString(36).slice(2)
+        list.unshift({ id: id, text: text, createdAt: Date.now(), updatedAt: Date.now() })
         root.notes = list
+        return id
     }
 
     function removeNote(id) {
@@ -44,7 +46,8 @@ Singleton {
         var list = root.notes.slice()
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === id) {
-                list[i] = Object.assign({}, list[i], { text: text })
+                list[i] = Object.assign({}, list[i], { text: text, updatedAt: Date.now() })
+                list.sort(function(a,b) { return (b.updatedAt || b.createdAt || 0)-(a.updatedAt || a.createdAt || 0) })
                 root.notes = list
                 return
             }
