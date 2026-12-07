@@ -15,6 +15,7 @@ def main():
     target=folder/name;target.unlink();target.write_bytes((a.overlay/name).read_bytes())
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
+import "island-shelf" as Shelf
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -22,6 +23,11 @@ import qs.services
 import qs.rosa.services
 import qs.rosa.overlays
 ShellRoot {
+ Shelf.ShelfCalendar {
+  id:compactAgenda
+  today:new Date(2026,11,8)
+  visible:false
+ }
  TestCase{id:pointer;when:false;name:'CalendarPointer'}
  PanelWindow{anchors{left:true;right:true;top:true;bottom:true}WlrLayershell.layer:WlrLayer.Background;color:'#102030';mask:Region{}
  exclusionMode:ExclusionMode.Ignore
@@ -34,6 +40,12 @@ ShellRoot {
  function click(item){pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
  IpcHandler{target:'calendarQA'
   function state():string{const item=calendar();if(!item)return '{}';const highlight=find(item,child=>child.objectName==='calendar-day-highlight' && child.parent.selected),previous=find(named('calendar-previous-month'),child=>child.objectName==='generated-icon-image');const field=named('calendar-quick-task'),p=field.mapToItem(item,0,0);let clips=[],parent=field.parent;while(parent){if(parent.clip){const q=field.mapToItem(parent,0,0);clips.push({name:parent.objectName,x:q.x,y:q.y,width:parent.width,height:parent.height,remaining:parent.height-q.y-field.height})}parent=parent.parent}return JSON.stringify({glassEnabled:RenderingState.glassEnabled,lowBatteryMaterial:ShelfState.lowBatteryMaterial,material:IslandConfig.s('shelfMaterial'),field:{x:p.x,y:p.y,width:field.width,height:field.height,background:{x:field.background.x,y:field.background.y,width:field.background.width,height:field.background.height,radius:field.background.radius},clips:clips},highlight:highlight ? {width:highlight.width,height:highlight.height,radius:highlight.radius}:null,previousRotation:previous?.rotation,gridHeight:named('calendar-month-grid').height,dayHeight:highlight?.parent.height,detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,month:Qt.formatDate(item.monthDate,'yyyy-MM'),listMode:item.listMode,quick:named('calendar-quick-task').text,visible:item.upcoming,height:item.height})}
+  function compactDates():string {
+   const event={title:'Ongoing',kind:'event',day:'2026-12-07',end_day:'2026-12-09'}
+   const task={title:'Overdue',kind:'task',day:'2026-12-06',completed:false}
+   compactAgenda.localEntries=[event,task,Object.assign({},event,{title:'Finished',end_day:'2026-12-07'}),Object.assign({},task,{title:'Completed',completed:true})]
+   return JSON.stringify(compactAgenda.upcoming.filter(item=>!item.external).map(item=>item.title))
+  }
   function edgeCase(material:string,six:bool):void{IslandConfig.setStyle('shelfMaterial',material);calendar().monthDate=new Date(2026,six ? 2:0,1);calendar().selectedDay=calendar().monthDate}
   function fieldPixels(path:string):void{const field=named('calendar-quick-task');field.grabToImage(result=>result.saveToFile(path+'-field.png'));calendar().grabToImage(result=>result.saveToFile(path+'-calendar.png'));panel.contentItem.grabToImage(result=>result.saveToFile(path+'-window.png'))}
   function click(name:string):void{const item=named(name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
@@ -64,6 +76,7 @@ ShellRoot {
      field=records[name]['field'];assert all(c['remaining']>=-.1 and c['x']>=-.1 and c['x']+field['width']<=c['width']+.1 for c in field['clips']),field
     subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
    state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;assert state['gridHeight']<=208 and state['dayHeight']==28,state;capture('initial');ipc('fieldPixels',str(a.output/'initial'));time.sleep(.2);(a.output/'initial-geometry.json').write_text(json.dumps(state,indent=2))
+   assert json.loads(ipc('compactDates'))==['Ongoing','Overdue']
    if a.edges_only:
     for material in ['black','glass','dynamic']:
      for six in [False,True]:
