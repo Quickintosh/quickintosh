@@ -152,8 +152,11 @@
   {
     "feature": "notes",
     "url": "https://getdroppy.app/features/notes",
-    "status": "existing-review",
-    "implementation": "ShelfNotes.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "ShelfNotes.qml",
+    "notes": "Native live Markdown editor: heading and list prefixes, typed task lists, bold/italic shortcuts, editable tables, 300 ms autosave, last-edit sorting, Cancel rollback, and per-note cursor/scroll persistence. Fresh documents reset insertion styles and release previous owned documents. Existing notes retain their data schema.",
+    "verification": "Built-in markdown_editor CTest uses an actual Qt Quick TextEdit; exact compiled private UI exercised typed headings/lists/checklists, Ctrl+B, table picker and persisted Markdown, plus legacy notes, autosave, empty edits, rollback, immediate save and reopen position.",
+    "remaining": "Full multi-widget visual parity audit remains in progress. Apple Notes sync is not available through a public Linux API; notes remain local."
   },
   {
     "feature": "ring",
@@ -167,7 +170,7 @@
     "status": "implemented-offline-verified",
     "implementation": "StayAwakeShelf.qml / native KeepAwake service / awake_inhibit.py",
     "verification": "Compiled real control clicks, custom range validation, shared Control Center toggle API, same deadline across process restart and expiry; private GIO/logind FD round trip; actual Wayland idle monitor including fullscreen occlusion, release, cross-process view control and single FD owner.",
-    "notes": "15/30/60/120 minute presets, custom 1\u2013480 minute sessions and indefinite mode; one persisted native owner; existing desktop idle inhibition plus a logind idle FD, without spawning a sleeper. Opening views does not acquire extra holds. Manual lock/sleep remains available; system-bus failure is explicitly degraded. Game-mode desktop unloading preserves the inhibitor while requested, suppresses desktop painting/input, and retains normal unloading when off.",
+    "notes": "15/30/60/120 minute presets, custom 1–480 minute sessions and indefinite mode; one persisted native owner; existing desktop idle inhibition plus a logind idle FD, without spawning a sleeper. Opening views does not acquire extra holds. Manual lock/sleep remains available; system-bus failure is explicitly degraded. Game-mode desktop unloading preserves the inhibitor while requested, suppresses desktop painting/input, and retains normal unloading when off.",
     "remaining": "Public poster is compact-only; full expanded-state reference comparison remains conditional on a usable reference. Physical system suspend was not invoked in these isolated tests."
   },
   {

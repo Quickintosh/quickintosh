@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import qs.services
+import Quickintosh.Render
 Item{
  id:root
  objectName:'shelf-notes'
@@ -10,6 +11,7 @@ Item{
  property string originalText:''
  readonly property var selected:NotesState.notes.find(n=>n.id===selectedId) || null
  readonly property bool editing:composing || selected!==null
+ MarkdownEditor{id:formatting;editor:editor;onEdited:autoSave.restart()}
  property bool held:false
  function syncHold(){if(held!==editing){held=editing;ShelfState.interaction(held)}}
  onEditingChanged:syncHold()
@@ -25,7 +27,7 @@ Item{
  ColumnLayout{anchors.fill:parent;spacing:9
   RowLayout{Layout.fillWidth:true
    Text{Layout.fillWidth:true;text:qsTr('Notes');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.title;font.weight:Font.DemiBold;color:ShelfStyle.primary}
-   ShelfButton{flat:true;icon:root.editing ? 'notch/check.svg':'notch/edit-3.svg';accessibleLabel:root.editing ? qsTr('Save note'):qsTr('New note');onClicked:{if(root.editing)root.save();else{root.originalText='';root.composing=true;editor.text='';editor.forceActiveFocus()}}}
+   ShelfButton{flat:true;icon:root.editing ? 'notch/check.svg':'notch/edit-3.svg';accessibleLabel:root.editing ? qsTr('Save note'):qsTr('New note');onClicked:{if(root.editing)root.save();else{root.originalText='';root.composing=true;formatting.resetDocument();editor.forceActiveFocus()}}}
   }
   ListView{id:list;
    ScrollBar.vertical:ShelfScrollBar{}visible:!root.editing;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;model:NotesState.notes;spacing:6
@@ -38,8 +40,9 @@ Item{
    }
    Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
   }
+  ShelfChoice{visible:root.editing;Layout.preferredWidth:170;model:[qsTr('Format'),qsTr('Text'),qsTr('Heading 1'),qsTr('Heading 2'),qsTr('Heading 3'),qsTr('Bold'),qsTr('Italic'),qsTr('Bulleted list'),qsTr('Numbered list'),qsTr('Checklist'),qsTr('Table')];onActivated:index=>{if(index)formatting.format(['','heading0','heading1','heading2','heading3','bold','italic','bullet','number','check','table'][index]);currentIndex=0;editor.forceActiveFocus()}}
   ScrollView{id:editorScroll;visible:root.editing;contentWidth:availableWidth;rightPadding:16;clip:true;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{}Layout.fillWidth:true;Layout.fillHeight:true
-   TextArea{id:editor;onTextChanged:if(root.editing)autoSave.restart();wrapMode:TextEdit.Wrap;color:ShelfStyle.primary;selectionColor:'#66888888';font.family:ShelfStyle.textFamily;font.pixelSize:14;placeholderText:qsTr('Write a note…');background:Rectangle{radius:16;color:ShelfStyle.surface}}
+   TextArea{id:editor;textFormat:TextEdit.MarkdownText;onTextEdited:if(root.editing)autoSave.restart();wrapMode:TextEdit.Wrap;color:ShelfStyle.primary;selectionColor:'#66888888';font.family:ShelfStyle.textFamily;font.pixelSize:14;placeholderText:qsTr('Write a note…');background:Rectangle{radius:16;color:ShelfStyle.surface}}
   }
   RowLayout{visible:root.editing;Layout.fillWidth:true
    ShelfButton{flat:true;text:qsTr('Cancel');onClicked:root.cancel()}
