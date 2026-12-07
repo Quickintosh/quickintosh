@@ -111,6 +111,7 @@ Item {
   }
   ShelfMenuSeparator{}
   ShelfMenuItem{objectName:'stat-show-all';text:qsTr('Show all statistics');checkable:true;checked:root.showAll;onTriggered:ShelfState.send({action:'utilityPreferences',values:{statsAll:!root.showAll}})}
+  ShelfMenuItem{objectName:'stat-menubar';text:qsTr('Show in menu bar');checkable:true;checked:ShelfState.utilityPreferences.statsMenubar===true;onTriggered:ShelfState.send({action:'utilityPreferences',values:{statsMenubar:ShelfState.utilityPreferences.statsMenubar!==true}})}
   ShelfMenuItem{objectName:'stat-alerts';text:qsTr('Sustained usage alerts');checkable:true;checked:ShelfState.utilityPreferences.statsAlerts===true;onTriggered:ShelfState.send({action:'utilityPreferences',values:{statsAlerts:ShelfState.utilityPreferences.statsAlerts!==true}})}
  }
 }

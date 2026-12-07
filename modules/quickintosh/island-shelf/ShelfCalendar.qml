@@ -9,6 +9,10 @@ Item {
  id:root
  objectName:'shelf-calendar'
  property bool detailView:false
+ signal requestDetailHeight(int height)
+ readonly property int monthRows:Math.ceil((((new Date(monthDate.getFullYear(),monthDate.getMonth(),1).getDay()+6)%7)+new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate())/7)
+ readonly property int preferredDetailHeight:detailView ? editing ? 540:listMode ? 320:120+Math.max(165,16+monthRows*32):0
+ onPreferredDetailHeightChanged:if(detailView)requestDetailHeight(preferredDetailHeight)
  property date today:new Date()
  property date selectedDay:new Date()
  property date monthDate:new Date()
@@ -28,12 +32,12 @@ Item {
   onStarted:write(JSON.stringify(root.request)+'\n')
   stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
  }
- Component.onCompleted:refresh()
+ Component.onCompleted:{refresh();if(detailView)requestDetailHeight(preferredDetailHeight)}
  Timer{interval:30000;repeat:true;running:root.visible;onTriggered:root.refresh()}
 
  readonly property bool monthView:width>440 && !editing && !listMode
  readonly property var upcoming:localEntries.filter(item=>detailView ? item.kind==='task' ? item.day<=isoDay && !item.completed || item.day===isoDay:item.day<=isoDay && item.end_day>=isoDay:item.day===Qt.formatDate(today,'yyyy-MM-dd') && !item.completed).map(item=>Object.assign({},item,{displayTime:item.all_day ? qsTr('All day'):item.kind==='task' ? item.day:item.time+'–'+item.end_time})).concat(Qt.formatDate(selectedDay,'yyyy-MM-dd')===Qt.formatDate(today,'yyyy-MM-dd') && CalendarState.available ? CalendarState.events.map(item=>Object.assign({},item,{external:true})):[])
- function week(){const d=new Date(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
+ function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
  Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.today=new Date()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10
   RowLayout{Layout.fillWidth:true;spacing:5
@@ -66,10 +70,10 @@ Item {
    }
    Text{anchors.centerIn:parent;width:parent.width;visible:!root.upcoming.length;text:qsTr('Nothing planned today');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:Text.WordWrap}
   }
-  GridLayout{visible:root.monthView;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom;width:calendarBody.monthWidth;columns:7;columnSpacing:8;rowSpacing:3
-   Repeater{model:['M','T','W','T','F','S','S'];delegate:Text{required property string modelData;Layout.fillWidth:true;text:modelData;horizontalAlignment:Text.AlignHCenter;color:'#86868d';font.family:ShelfStyle.textFamily;font.pixelSize:10}}
-   Repeater{model:42
-    delegate:Item{required property int index;readonly property int number:index-((new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),1).getDay()+6)%7)+1;objectName:'calendar-day-'+number;readonly property bool valid:number>0 && number<=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()+1,0).getDate();Layout.fillWidth:true;Layout.fillHeight:true;implicitHeight:22;readonly property bool selected:valid && number===root.selectedDay.getDate() && root.monthDate.getMonth()===root.selectedDay.getMonth() && root.monthDate.getFullYear()===root.selectedDay.getFullYear()
+  GridLayout{objectName:'calendar-month-grid';visible:root.monthView;anchors.right:parent.right;anchors.top:parent.top;width:calendarBody.monthWidth;height:implicitHeight;columns:7;columnSpacing:6;rowSpacing:4
+   Repeater{model:['M','T','W','T','F','S','S'];delegate:Text{required property string modelData;Layout.fillWidth:true;Layout.minimumHeight:16;Layout.preferredHeight:16;Layout.maximumHeight:16;text:modelData;horizontalAlignment:Text.AlignHCenter;color:'#86868d';font.family:ShelfStyle.textFamily;font.pixelSize:10}}
+   Repeater{model:root.monthRows*7
+    delegate:Item{required property int index;readonly property int number:index-((new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),1).getDay()+6)%7)+1;objectName:'calendar-day-'+number;readonly property bool valid:number>0 && number<=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()+1,0).getDate();Layout.fillWidth:true;Layout.minimumHeight:28;Layout.preferredHeight:28;Layout.maximumHeight:28;implicitHeight:28;readonly property bool selected:valid && number===root.selectedDay.getDate() && root.monthDate.getMonth()===root.selectedDay.getMonth() && root.monthDate.getFullYear()===root.selectedDay.getFullYear()
      Rectangle{objectName:'calendar-day-highlight';anchors.centerIn:parent;width:Math.min(parent.width,parent.height,26);height:width;radius:width/2;antialiasing:true;color:parent.selected ? '#ff5d69':'transparent'}
      TapHandler{enabled:root.detailView && parent.valid;onTapped:root.selectedDay=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),parent.number)}
      Text{anchors.centerIn:parent;text:parent.valid ? parent.number:'';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'white'}

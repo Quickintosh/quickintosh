@@ -25,6 +25,11 @@ Singleton {
 
  readonly property string pythonExecutable:'@PYTHON@'
  property var statisticsOwners:({})
+ property var statisticsReadouts:({})
+ readonly property bool statisticsReadoutMonitoring:Object.keys(statisticsReadouts).length>0 && !IslandBus.locked && !Native.GameMode.enabled
+ readonly property bool statisticsSampling:statisticsMonitoring || statisticsReadoutMonitoring
+ readonly property bool statisticsNeedsGpu:statisticsMonitoring || Object.values(statisticsReadouts).some(value=>value===true)
+ function watchStatisticsReadout(owner,on,needsGpu){const next=Object.assign({},statisticsReadouts);if(on)next[String(owner)]=needsGpu===true;else delete next[String(owner)];statisticsReadouts=next}
  property var statisticsAlertState:({})
  property bool statisticsWatchHeld:false
  property var statisticsGpu:({available:false,percent:null})
@@ -32,10 +37,10 @@ Singleton {
  function claimStatistics(owner){const next=Object.assign({},statisticsOwners);next[String(owner)]=true;statisticsOwners=next}
  function releaseStatistics(owner){const next=Object.assign({},statisticsOwners);delete next[String(owner)];statisticsOwners=next}
  function syncStatistics(){
-  if(statisticsWatchHeld!==statisticsMonitoring){statisticsWatchHeld=statisticsMonitoring;Native.ResourcesState.watch(statisticsWatchHeld)}
-  statisticsAlertState={}
+  if(statisticsWatchHeld!==statisticsSampling){statisticsWatchHeld=statisticsSampling;Native.ResourcesState.watch(statisticsWatchHeld)}
  }
- onStatisticsMonitoringChanged:syncStatistics()
+ onStatisticsMonitoringChanged:{statisticsAlertState={};syncStatistics()}
+ onStatisticsSamplingChanged:syncStatistics()
  function statisticsTick(){
   const resources=Native.ResourcesState
   const result=StatsAlerts.step(statisticsAlertState,{cpu:resources.cpuHistory.length ? resources.cpuPercent:null,memory:resources.memoryTotalGb>0 ? resources.memoryPercent:null,gpu:statisticsGpu.available ? statisticsGpu.percent:null,disk:resources.storageTotalGb>0 ? resources.storagePercent:null,temperature:resources.cpuTempAvailable ? resources.cpuTempC:null},Date.now(),statisticsMonitoring)
@@ -43,7 +48,7 @@ Singleton {
   const titles={cpu:qsTr('CPU is busy'),memory:qsTr('Memory usage is high'),gpu:qsTr('GPU is busy'),disk:qsTr('Disk is nearly full'),temperature:qsTr('CPU temperature is high')}
   for(const event of result.events)send({action:'activity',activity:{id:'stats-alert-'+event.key,kind:'systemStats',title:titles[event.key],subtitle:qsTr('Above %1 for two minutes').arg(event.threshold+(event.key==='temperature' ? '°C':'%')),value:Math.round(event.value)+(event.key==='temperature' ? '°C':'%'),color:'#9d9aff',ttl:15}})
  }
- Timer{interval:2000;repeat:true;running:root.statisticsMonitoring;onTriggered:{root.statisticsTick();if(!statisticsProbe.running)statisticsProbe.running=true}}
+ Timer{interval:2000;repeat:true;running:root.statisticsSampling;onTriggered:{if(root.statisticsMonitoring)root.statisticsTick();if(root.statisticsNeedsGpu && !statisticsProbe.running)statisticsProbe.running=true}}
  Process{id:statisticsProbe;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/gpu_stats.py')];stdout:StdioCollector{onStreamFinished:{try{root.statisticsGpu=JSON.parse(text)}catch(_){root.statisticsGpu={available:false,percent:null}}}}}
 
  // Desktop ownership is shared across outputs, so monitoring has one process.

@@ -11,6 +11,7 @@ Flickable {
  id:root;objectName:"shelf-home";clip:true;contentWidth:width;contentHeight:height;boundsBehavior:Flickable.StopAtBounds
  property bool detailView:false
  signal openPage(int page)
+ signal detailHeightRequested(int height)
  property var slots:[IslandConfig.s('shelfSlot1'),IslandConfig.s('shelfSlot2'),IslandConfig.s('shelfSlot3'),IslandConfig.s('shelfSlot4')]
  RowLayout {
   width:root.contentWidth;height:root.height;spacing:24
@@ -68,7 +69,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:developerWidget;DeveloperTools{}}
  Component{id:teleprompterWidget;Teleprompter{}}
  Component{id:music;ShelfMedia{onOpenLyrics:root.openPage(9);onOpenSources:root.openPage(10)}}
- Component{id:calendar;ShelfCalendar{detailView:root.detailView}}
+ Component{id:calendar;ShelfCalendar{detailView:root.detailView;onRequestDetailHeight:height=>root.detailHeightRequested(height)}}
  Component{id:focusComponent;ShelfFocus{}}
  Component{id:notes;ShelfNotes{}}
  Component{id:stats;ShelfStats{}}

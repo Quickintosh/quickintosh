@@ -14,6 +14,7 @@ def main():
   # Existing onCompleted shares the native setup rather than defining a second handler.
   s=s.replace('                Component.onCompleted:root.qaWindow=this\n','').replace('                Component.onCompleted: {','                Component.onCompleted: {\n                    root.qaWindow=win',1)
   s=s.replace('id: inputArea','id: inputArea;objectName:"ai-input-review"',1);item.write_text(s)
+  text=item.read_text();text=text.replace('                function dispatchCall(', '                function qaOriginalDispatchCall(',1);text=text.replace('                function maybeGenerateTitle() {','                function qaOriginalGenerateTitle() {',1);text=text.replace('                function sendMessage(txt) {','                function maybeGenerateTitle(){}\n                function dispatchCall(messages){win.loading=true}\n                function sendMessage(txt) {',1);item.write_text(text)
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
 import Quickshell
@@ -29,6 +30,8 @@ ShellRoot{
   function language():void{ShellConfig.options.general.language='pt_BR'}
   function action(name:string):void{const item=find(ai.qaWindow.contentItem,name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
   function error(message:string):void{ai.qaWindow.appendError(message)}
+  function message(text:string):void{ai.qaWindow.sendMessage(text)}
+  function stream():void{ai.qaWindow.streamAborted=false;ai.qaWindow.appendStreamChunk('Normal streamed response');ai.qaWindow.finalizeStream()}
   function recover():void{ai.qaWindow.appendReply('Recovered private review response')}
   function type():void{const input=find(ai.qaWindow.contentItem,'ai-input-review');input.forceActiveFocus()}
  }
@@ -49,6 +52,8 @@ ShellRoot{
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
    wait(lambda s:s['inputVisible']);ipc('language');wait(lambda s:s['lang']=='pt_BR' and s['translated']);records={}
+   ipc('message','Private normal message');state=wait(lambda s:not s['error'] and s['footerVisible'] and s['count']>0);records['normal-message']=state;time.sleep(.3);subprocess.run(['grim',str(a.output/'normal-message.png')],env=e,check=True,timeout=10)
+   ipc('error','Temporary private stream error');wait(lambda s:s['error'] and not s['footerVisible']);ipc('stream');records['stream-recovery']=wait(lambda s:not s['error'] and s['footerVisible']);time.sleep(.3);subprocess.run(['grim',str(a.output/'stream-recovery.png')],env=e,check=True,timeout=10)
    for name,message in [('recording-error','pw-record failed (code 1) : /tmp/private-fixture.wav.'),('missing-key','API key anthropic manquante — /key set anthropic')]:
     ipc('error',message);state=wait(lambda s:s['error'] and not s['footerVisible'] and s['footerHeight']==0);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
     ipc('recover');records[name+'-recovered']=wait(lambda s:not s['error'] and s['footerVisible'] and s['footerHeight']>0);time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
@@ -58,7 +63,7 @@ ShellRoot{
    ipc('action','ai-recents-action');wait(lambda s:not s['recentsOpen']);ipc('action','ai-clear-action');wait(lambda s:s['count']==0 and not s['footerVisible']);records['cleared']=json.loads(ipc('state'))
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
-   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery; Portuguese Limpar/Recentes padding and actual clear/history clicks')
+   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery; normal sent message and streamed recovery restore footer; Portuguese Limpar/Recentes padding and actual clear/history clicks')
   finally:
    if app.poll() is None:app.terminate();app.wait(timeout=5)
    if keyboard.poll() is None:keyboard.terminate();keyboard.wait(timeout=5)

@@ -14,7 +14,7 @@ def main():
    folder=root/relative;original=folder.resolve();folder.unlink();folder.mkdir()
    for item in original.iterdir():(folder/item.name).symlink_to(item,target_is_directory=item.is_dir())
   item=root/'rosa/overlays/Island.qml';text=item.read_text();item.unlink();item.write_text(text.replace('    id: root','    id: root\n    property var qaWindow:null',1).replace('        IslandWindow {','        IslandWindow {\n            Component.onCompleted:root.qaWindow=this',1))
-  item=directory/'ShelfState.qml';s=item.read_text();item.unlink();s=s.replace(' id:root',' id:root\n property double qaNow:0',1).replace('},Date.now(),statisticsMonitoring)','},root.qaNow,statisticsMonitoring)').replace('Timer{interval:2000;repeat:true;running:root.statisticsMonitoring;', 'Timer{interval:200000;repeat:true;running:root.statisticsMonitoring;');item.write_text(s)
+  item=directory/'ShelfState.qml';s=item.read_text();item.unlink();s=s.replace(' id:root',' id:root\n property double qaNow:0',1).replace('},Date.now(),statisticsMonitoring)','},root.qaNow,statisticsMonitoring)').replace('Timer{interval:2000;repeat:true;running:root.statisticsSampling;', 'Timer{interval:200000;repeat:true;running:root.statisticsSampling;');item.write_text(s)
   item=directory/'ResourcesState.qml';s=item.read_text();item.unlink();item.write_text(s.replace('running: root.watchers>0 && !GameMode.enabled','running: false'))
   (root/'shell.qml').write_text('''import QtQuick
 import Quickshell

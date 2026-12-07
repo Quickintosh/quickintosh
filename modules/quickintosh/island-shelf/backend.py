@@ -137,6 +137,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
                 if key in values:
                     if values[key] not in ('cpu','memory','gpu','disk','battery','network','temperature'):raise ValueError('Unknown system statistic')
                     state[key]=values[key]
+            if 'statsMenubar' in values:state['statsMenubar']=values['statsMenubar'] is True
             if 'statsAll' in values:state['statsAll']=values['statsAll'] is True
             from battery_alerts import settings as battery_settings
             state.update(battery_settings(values))

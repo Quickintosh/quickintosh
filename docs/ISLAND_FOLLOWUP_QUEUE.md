@@ -1,0 +1,25 @@
+# Approved Dynamic Island follow-ups
+
+This list preserves the user's additions to the original Droppy adaptation.
+It does not replace the feature matrix or narrow the original scope.
+
+1. Finish and apply the in-progress menu-bar readout, compact calendar layout
+   and normal-stream AI clear-action recovery, with compiled UI checks.
+2. Replace incorrect/repeated Command Center icons with distinct, function-
+   appropriate PNGs. A calculator must read as a calculator. Keep the same
+   visual weight, optical size and alignment across the catalog and Home editor.
+3. Add post-activation previous/next track motion, based on frame-by-frame
+   inspection of the site's real videos. Preserve playback actions and Discord.
+4. Correct Home customization: usable top drag handles for reordering, horizontal
+   wheel navigation through the options, and cancel/done circles aligned with
+   the other option circles. Verify real dragging, scrolling, save and cancel.
+5. Continue the complete feature/reference audit and final button/state checks
+   recorded in `island-droppy-feature-matrix.json`; no partial test establishes
+   parity for an entire feature.
+6. Complete the queued Finder image-viewer Ctrl+wheel request: cursor-anchored
+   image zoom, synchronized percent/+/- controls, normal scrolling without Ctrl,
+   scrollbars for overflow, preserved layout and honest input-device test limits.
+
+All changes require review, a main-branch commit, push, compilation where
+applicable and isolated visual/interaction evidence. Icons must be PNG assets;
+code may load, position and configure them, but must not draw glyphs.

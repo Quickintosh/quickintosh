@@ -13,6 +13,13 @@ def patch(path):
  for anchor in ['                function sendMessage(txt) {','                function appendReply(content) {']:
   if s.count(anchor)!=1:raise ValueError('AI recovery anchor changed')
   s=s.replace(anchor,anchor+'\n                    root.errorState=false',1)
+ # Streamed replies bypass appendReply; they must restore normal actions too.
+ anchor='                    win.streamBuffer += chunk'
+ if s.count(anchor)!=1:raise ValueError('AI stream chunk anchor changed')
+ s=s.replace(anchor,"                    if(chunk)root.errorState=false\n"+anchor,1)
+ anchor='                    var finalContent = win.streamBuffer'
+ if s.count(anchor)!=2:raise ValueError('AI stream completion anchors changed')
+ s=s.replace(anchor,anchor+"\n                    if(finalContent)root.errorState=false")
  s=s.replace('conversationModel.clear()', 'root.errorState=false; conversationModel.clear()')
  for name in ['errEntry','errEntry2']:
   s=s.replace('conversationModel.append('+name+')','root.errorState=true; win.recentsOpen=false; conversationModel.append('+name+')')

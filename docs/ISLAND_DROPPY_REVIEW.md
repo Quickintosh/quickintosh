@@ -423,3 +423,34 @@ polls and recovery, pauses in quiet mode, releases ownership and verifies saved
 settings plus worker delivery acknowledgements across processes. The earlier
 low-battery material/cache test also passes. Screenshots were inspected for the
 settings and rendered alert. Physical Bluetooth and phone hardware were not used.
+
+## Compact calendar overview and status-area readout
+
+The calendar month grid now uses 28 px day rows and only the five or six weeks
+required by the selected month. Its overview requests its natural detail height
+instead of stretching through a fixed 540 px panel. Editing still gets the full
+form height; list management retains its own height. The week number follows the
+selected day. Compiled event/task/list/capture/navigation checks pass, and the
+rendered empty overview was inspected against the reported stretched layout.
+
+System Stats now offers an optional **Show in menu bar** action. The compact
+readout follows the selected pair of metrics, uses tabular figures and reserved
+value widths, and opens the statistics page by pointer or keyboard. Its readings
+share a single resource owner across outputs, consolidate sampling with alerts,
+and stop when the readouts disappear. GPU polling is only requested when needed.
+Missing data remains unavailable rather than being displayed as a zero.
+
+The compiled real StatusArea test exercises the actual options menu and clicks,
+checks unchanged 76 px width from 9% to 100%, unavailable GPU, two readouts with
+one sampler, hidden-window release, Return activation and persisted preferences.
+Existing metric selectors/history and closed-island alert regression tests pass.
+
+## Normal streamed replies restore the AI actions
+
+A private reproduction found that a normal streamed reply after a previous error
+left `errorState` set, hiding **Limpar** even though normal text was displayed.
+Nonempty stream chunks and successful final content now clear that stale state.
+The extended test sends a normal message with network dispatch stubbed, reproduces
+the old error-to-stream failure, then verifies recovery, the short Portuguese
+label, spacing, actual clear/history actions and error-only footer hiding. This
+does not require sending conversation contents to a provider.
