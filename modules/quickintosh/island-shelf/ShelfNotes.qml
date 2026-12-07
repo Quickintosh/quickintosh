@@ -40,7 +40,7 @@ Item{
    }
    Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
   }
-  ShelfChoice{visible:root.editing;Layout.preferredWidth:170;model:[qsTr('Format'),qsTr('Text'),qsTr('Heading 1'),qsTr('Heading 2'),qsTr('Heading 3'),qsTr('Bold'),qsTr('Italic'),qsTr('Bulleted list'),qsTr('Numbered list'),qsTr('Checklist'),qsTr('Table')];onActivated:index=>{if(index)formatting.format(['','heading0','heading1','heading2','heading3','bold','italic','bullet','number','check','table'][index]);currentIndex=0;editor.forceActiveFocus()}}
+  ShelfMarkdownFormat{visible:root.editing;Layout.preferredWidth:170;formatter:formatting}
   ScrollView{id:editorScroll;visible:root.editing;contentWidth:availableWidth;rightPadding:16;clip:true;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{}Layout.fillWidth:true;Layout.fillHeight:true
    TextArea{id:editor;textFormat:TextEdit.MarkdownText;onTextEdited:if(root.editing)autoSave.restart();wrapMode:TextEdit.Wrap;color:ShelfStyle.primary;selectionColor:'#66888888';font.family:ShelfStyle.textFamily;font.pixelSize:14;placeholderText:qsTr('Write a note…');background:Rectangle{radius:16;color:ShelfStyle.surface}}
   }
