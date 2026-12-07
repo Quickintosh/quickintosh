@@ -40,7 +40,12 @@ code may load, position and configure them, but must not draw glyphs.
    transition. Preserve actions and validate normal/edit/expanded/scroll states.
    Queued after the current work, as requested.
 
-10. Fix Quick Translate runtime dependency and add source-language selection
+10. Implemented and verified: Quick Translate runtime dependency and add source-language selection
     alongside target language; validate real process/error/recovery behavior.
     Measure the supplied laptop icon inside its circular media button and
     correct its optical centering (kjMDp9/1r9WDz/QKNSaV references inspected).
+
+11. Improve the spinning photo/artwork quality in the compact island (BkCosG
+    reference inspected): check decoded source resolution, texture filtering,
+    rotation/scaling and device pixel ratio; compare still/moving captures.
+    Preserve artwork identity and animation; queued after current work.

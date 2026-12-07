@@ -532,3 +532,28 @@ Developer Tools, Teleprompter and Quick Translate have the same before/after
 result across three materials. A real printf command runs in the private HOME
 and its output appears in the output area. Terminal before/after captures
 were visually inspected; no additional styling workaround was required.
+
+## Translation runtime, language selection and optical alignment
+
+The shell launcher now includes the pinned Translate Shell dependency instead
+of relying on a host-installed `trans`. Source language can be Automatic or
+one of ten languages; target has ten explicit choices. Original text and
+translation remain visible side by side in the expanded panel. Language/input
+changes invalidate stale results. Clear, copy, cancel and provider errors
+preserve the existing worker and stdin-only transport.
+
+The compiled UI test opens and clicks both real language popups and runs the
+actual Python worker against a local process fixture, including error/recovery,
+cancellation with child cleanup and clear. A final UI request replaces only
+the fixture executable with the bundled translator: public test text
+“Good morning” returns “Bom dia” through the actual Google provider. No user
+conversation or account data is used. This confirms the current network path,
+not a guarantee of future third-party service availability.
+
+The supplied laptop PNG has an alpha centroid 6.263 source pixels below its
+canvas center because of the heavier base. A proportional vertical placement
+offset balances that same PNG without changing its drawing, size or button.
+The old compiled glyph fails the measured center check; the new one passes at
+Qt scales 1/1.5/2, along with circular silhouette/clip checks in idle, hover,
+pressed and keyboard-focus states. Fractional raster phase permits half a
+logical pixel of coverage variation. The captures were visually reviewed.

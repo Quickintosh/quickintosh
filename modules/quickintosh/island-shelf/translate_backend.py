@@ -6,8 +6,9 @@ def translate(event):
  if not isinstance(text,str) or not text.strip() or len(text)>10000:raise ValueError('Enter between 1 and 10,000 characters')
  if not all(isinstance(code,str) and re.fullmatch(r'(auto|[a-z]{2,3}(-[A-Za-z]{2,4})?)',code) for code in (source,target)):raise ValueError('Invalid language')
  if target=='auto':raise ValueError('Choose a target language')
- if not shutil.which('trans'):raise ValueError('Translate Shell is not installed')
- process=subprocess.Popen(['trans','-no-init','-brief','-no-ansi','-engine','google','-source',source,'-target',target,'-input','/dev/stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True)
+ executable=shutil.which('trans')
+ if not executable:raise ValueError('Translate Shell is not installed')
+ process=subprocess.Popen([executable,'-no-init','-brief','-no-ansi','-engine','google','-source',source,'-target',target,'-input','/dev/stdin'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True)
  try:
   output,_=process.communicate(text,timeout=25)
   output=output.strip()

@@ -30,11 +30,13 @@ ShellRoot{
  function findFocus(item){if(item.accessibleLabel!==undefined && ((targetName==='focus' && ['Start timer','Pause timer'].includes(item.accessibleLabel)) || (targetName==='reset' && item.accessibleLabel==='Reset timer')))return item;for(const child of item.children || []){const hit=findFocus(child);if(hit)return hit}return null}
  function findMedia(item){if(item.qaLayout!==undefined)return item;for(const child of item.children || []){const hit=findMedia(child);if(hit)return hit}return null}
 
+ function glyph(item){if(item.asset==='laptop-reference')return item;for(const child of item.children || []){const hit=glyph(child);if(hit)return hit}return null}
  function findOwner(item){let current=item.parent;while(current && current.objectName!=='shelf-focus')current=current.parent;return current}
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const hit=find(child,name);if(hit)return hit}return null}
  IpcHandler{target:'circleQA'
   function prepare():void{IslandConfig.setStyle('shelfSlot3','focus')}
   function state():string{const target=resolveButton(),point=target.mapToItem(window.contentItem,0,0),owner=targetName==='focus' || targetName==='reset' ? findOwner(target):media,local=target.mapToItem(owner,0,0);const button=target;return JSON.stringify({width:button.width,height:button.height,radius:button.radius,aa:button.antialiasing,x:point.x,y:point.y,localY:local.y,mediaHeight:owner.height,windowWidth:window.width,windowHeight:window.height})}
+  function glyphPixels(path:string):void{const icon=glyph(resolveButton());if(icon)icon.grabToImage(result=>result.saveToFile(path))}
   function interaction(mode:string):void{const target=resolveButton();const button=target;if(mode==='idle')pointer.mouseMove(window.contentItem,1,1);else if(mode==='hover')pointer.mouseMove(button,button.width/2,button.height/2);else if(mode==='pressed')pointer.mousePress(button,button.width/2,button.height/2,Qt.LeftButton);else if(mode==='focus')button.forceActiveFocus(Qt.TabFocusReason)}
  }
 }'''.replace('@TARGET@',a.target))
@@ -55,6 +57,9 @@ ShellRoot{
     layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=e,text=True));layer=next(item for monitor in layers.values() for entries in monitor['levels'].values() for item in entries if item.get('namespace')=='quickintosh-island-dashboard');factor=layer['w']/state['windowWidth'];x=round(layer['x']+state['x']*factor);y=round(layer['y']+state['y']*factor);size=round(state['width']*factor);padding=max(4,round(4*factor));x-=padding;y-=padding;size+=2*padding
     for mode in ['idle','hover','focus','pressed']:
      ipc('interaction',mode);time.sleep(.15);shot=output/(mode+'.png');subprocess.run(['grim',str(shot)],env=e,check=True,timeout=10);Image.open(shot).crop((x,y,x+size,y+size)).save(output/(mode+'-button.png'))
+    # grabToImage pixel coverage can be phased by half a logical pixel.
+    if a.target=='output':
+     ipc('glyphPixels',str(output/'output-glyph.png'));time.sleep(.15);glyph=Image.open(output/'output-glyph.png').convert('RGBA');alpha=glyph.getchannel('A');data=list(alpha.get_flattened_data());mass=sum(data);center=[sum((i%glyph.width+.5)*v for i,v in enumerate(data))/mass,sum((i//glyph.width+.5)*v for i,v in enumerate(data))/mass];(output/'glyph-center.json').write_text(json.dumps(dict(center=center,expected=[glyph.width/2,glyph.height/2])));assert abs(center[0]-glyph.width/2)<=.55*float(scale) and abs(center[1]-glyph.height/2)<=.55*float(scale),(scale,center,glyph.size)
     before=Image.open(output/'idle-button.png').convert('RGB');after=Image.open(output/'hover-button.png').convert('RGB');difference=ImageChops.difference(before,after);mask=difference.convert('L').point(lambda value:255 if value>4 else 0);
     if a.target=='focus':
      mask=after.point(lambda value:value).convert('RGB');mask=Image.frombytes('L',after.size,bytes(255 if abs(r-89)<6 and abs(g-58)<6 and abs(b-10)<6 else 0 for r,g,b in after.get_flattened_data()))
