@@ -377,8 +377,11 @@
   {
     "feature": "obsidian",
     "url": "https://getdroppy.app/features/obsidian",
-    "status": "existing-review",
-    "implementation": "VaultShelf.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "VaultShelf.qml",
+    "notes": "Explicitly selected local vault or subfolder; shared native Markdown editor with Notes, source editing for Obsidian wiki links, embeds, comments, front matter and other unsupported constructs. Atomic saves with external-edit conflict detection; visible clean notes poll external edits. Available as a Home widget with compact list/editor and Back navigation alongside other widgets.",
+    "verification": "Private real Markdown files: 80-note list, long-note wheel/width, actual keyboard edits, Save/Discard, external updates, dirty-draft and late-poll protection, heading/table edits, exact source preservation. Actual Home catalog pointer pin and all four validated slot enums, compact workflow and independent full-width workflow. No user vault accessed.",
+    "remaining": "Actual native folder chooser selection and arbitrary Obsidian plugin syntax have not been exhaustively tested. Droppy exact visual parity audit remains in progress."
   },
   {
     "feature": "localsend",
