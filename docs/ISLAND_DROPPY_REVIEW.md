@@ -492,3 +492,33 @@ The real private MPRIS fixture verifies one Next and one Previous call from thei
 actual buttons, without duplicate dispatch. The existing media, artwork, queue
 and floating-player regression passes. This is a reference-informed motion
 adaptation; it does not claim identical pixels between different raster glyphs.
+
+## Home editor interaction and calendar clipping
+
+The cancel/done circle centers were 13 px below the catalog circles. Their
+38 px controls now sit 4 px below the top of the 46 px option cells, giving all
+three the same center. The horizontal catalog has an explicit viewport height,
+a shared transient scrollbar and wheel handling for either axis, including
+pixel deltas. Top drag handles keep their pointer grab, use the cursor hotspot
+and highlight eligible destinations. Save/cancel slot and weight snapshots
+are preserved.
+
+The extended compiled Home test uses a native virtual pointer confined to the
+private compositor. It drags in both directions, scrolls with vertical and
+horizontal wheel events, measures the circle centers, checks resize/cancel and
+verifies saved slots/weights after restarting the private shell. Physical
+mouse/touchpad hardware was not exercised. A frozen test clock had caused the
+pause deadline to be in the past by the time this regression ran; the fixture
+now starts at the actual test time.
+
+The calendar's quick-capture field crossed its ancestor clip by 2 px. Page
+loader dimensions subtracted the outer padding but omitted the panel's 1 px
+border on each side. Destination-size layout now subtracts both borders;
+the panel size and glass material stay intact. Before/after captures show the
+rounded lower field corners rather than the previous flat cutoff. The same
+calculation serves all loaded pages, so other flush-edge controls get the fix.
+
+Compiled calendar checks cover five/six-row months at Qt scales 1, 1.5 and 2,
+black/glass/dynamic materials with low-battery fallback disabled in the fixture,
+and every clipping ancestor's field bounds. Existing event/task CRUD, list
+visibility, quick capture, error recovery and month/day navigation pass.

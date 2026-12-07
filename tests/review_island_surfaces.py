@@ -48,7 +48,7 @@ def main():
                 if target.is_symlink():target.unlink()
                 target.write_bytes(overlay.read_bytes())
         dashboard=root/'rosa/overlays/IslandDashboard.qml';text=dashboard.read_text();dashboard.unlink()
-        dashboard.write_text(text.replace('    id: panel','    id: panel\n    readonly property var reviewGeometry:({x:(output.width-width)/2+body.x,y:margins.top+body.y,w:body.width,h:body.height,navY:navigation.y,navHeight:navigation.height,windowHeight:height,navBottom:navigation.y+navigation.height,page:page})',1))
+        dashboard.write_text(text.replace('    id: panel','    id: panel\n    readonly property var reviewGeometry:({x:(output.width-width)/2+body.x,y:margins.top+body.y,w:body.width,h:body.height,border:body.border.width,navY:navigation.y,navHeight:navigation.height,windowHeight:height,navBottom:navigation.y+navigation.height,page:page})',1))
         (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -141,10 +141,10 @@ ShellRoot{
                     for key in args.tools.split(','):
                         ipc('detail',key);time.sleep(.5)
                         state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
-                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
+                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44-2*box['border']))<1,(state,box)
                         ipc('queryTool');time.sleep(.6)
                         state=json.loads(ipc('toolState'));assert state.get('tool')==key,state
-                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44))<1,(state,box)
+                        box=json.loads(ipc('state'));assert abs(state['width']-(box['w']-44-2*box['border']))<1,(state,box)
                         if key=='aiStats':assert not state.get('error') and isinstance(state.get('result',{}).get('receipt'),dict),state
                         filename=f'tool-{key}.png';subprocess.run(['grim',str(args.output/filename)],env=env,check=True,timeout=15)
                         records.append(dict(file=filename,geometry=json.loads(ipc('state')),state=state))

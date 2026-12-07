@@ -19,7 +19,14 @@ Item {
  ColumnLayout{anchors.fill:parent;spacing:14
   ShelfHome{Layout.fillWidth:true;Layout.fillHeight:true;onOpenPage:page=>root.openPage(page)}
   RowLayout{visible:ShelfState.editing;Layout.fillWidth:true;spacing:8
-   Flickable{id:catalogViewport;objectName:'home-catalog-scroll';Layout.fillWidth:true;Layout.preferredHeight:72;contentWidth:catalogRow.implicitWidth;clip:true;boundsBehavior:Flickable.StopAtBounds
+   Flickable{id:catalogViewport;objectName:'home-catalog-scroll';Layout.fillWidth:true;Layout.preferredHeight:72;contentWidth:catalogRow.implicitWidth;contentHeight:height;clip:true;boundsBehavior:Flickable.StopAtBounds
+    ScrollBar.horizontal:ShelfScrollBar{}
+    WheelHandler{target:null;acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad;onWheel:event=>{
+     const pixel=Math.abs(event.pixelDelta.x)>Math.abs(event.pixelDelta.y) ? event.pixelDelta.x:event.pixelDelta.y
+     const angle=Math.abs(event.angleDelta.x)>Math.abs(event.angleDelta.y) ? event.angleDelta.x:event.angleDelta.y
+     const delta=pixel || angle*.6
+     if(catalogViewport.contentWidth>catalogViewport.width && delta){catalogViewport.contentX=Math.max(0,Math.min(catalogViewport.contentWidth-catalogViewport.width,catalogViewport.contentX-delta));event.accepted=true}else event.accepted=false
+    }}
     RowLayout{id:catalogRow;spacing:6
      Repeater{model:root.catalog
       delegate:ColumnLayout{required property var modelData;spacing:5
@@ -32,8 +39,8 @@ Item {
      }
     }
    }
-   ShelfButton{objectName:'home-cancel';implicitWidth:38;implicitHeight:38;icon:'notch/x.svg';accessibleLabel:qsTr('Cancel customization');onClicked:{root.savedSlots.forEach((key,i)=>IslandConfig.setStyle('shelfSlot'+(i+1),key));root.savedWeights.forEach((value,i)=>IslandConfig.setStyle('shelfWeight'+(i+1),value));ShelfState.editing=false}}
-   ShelfButton{objectName:'home-done';implicitWidth:38;implicitHeight:38;icon:'notch/check.svg';selected:true;selectedColor:'#0a84ff';accessibleLabel:qsTr('Finish customization');onClicked:ShelfState.editing=false}
+   ShelfButton{objectName:'home-cancel';Layout.alignment:Qt.AlignTop;Layout.topMargin:4;implicitWidth:38;implicitHeight:38;icon:'notch/x.svg';accessibleLabel:qsTr('Cancel customization');onClicked:{root.savedSlots.forEach((key,i)=>IslandConfig.setStyle('shelfSlot'+(i+1),key));root.savedWeights.forEach((value,i)=>IslandConfig.setStyle('shelfWeight'+(i+1),value));ShelfState.editing=false}}
+   ShelfButton{objectName:'home-done';Layout.alignment:Qt.AlignTop;Layout.topMargin:4;implicitWidth:38;implicitHeight:38;icon:'notch/check.svg';selected:true;selectedColor:'#0a84ff';accessibleLabel:qsTr('Finish customization');onClicked:ShelfState.editing=false}
   }
  }
  ShelfButton{id:optionsButton;objectName:'home-options';color:'transparent';border.width:0;visible:!ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:26;implicitHeight:26;opacity:.65;icon:'notch/more-horizontal.svg';accessibleLabel:qsTr('Home options');onClicked:menu.toggleAt(optionsButton,optionsButton.width-menu.width,optionsButton.height+4)}

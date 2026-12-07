@@ -10,10 +10,10 @@ It does not replace the feature matrix or narrow the original scope.
    visual weight, optical size and alignment across the catalog and Home editor.
 3. Add post-activation previous/next track motion, based on frame-by-frame
    inspection of the site's real videos. Preserve playback actions and Discord.
-4. Correct Home customization: usable top drag handles for reordering, horizontal
+4. Implemented and privately verified: Home customization — usable top drag handles for reordering, horizontal
    wheel navigation through the options, and cancel/done circles aligned with
    the other option circles. Verify real dragging, scrolling, save and cancel.
-5. Correct the reported calendar lower-edge clipping: the rounded lower edge
+5. Implemented and privately verified: calendar lower-edge clipping — the rounded lower edge
    must not flatten at an invisible crop line. Verify full-panel pixels and
    preserve glass, using the supplied lower-edge screenshots as evidence.
 6. Continue the complete feature/reference audit and final button/state checks

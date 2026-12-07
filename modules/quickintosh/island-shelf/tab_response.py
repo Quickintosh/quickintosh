@@ -33,8 +33,8 @@ def integrate(root):
                         delegate:Loader {
                             required property int index
                             // Layout at the destination size, never the intermediate morph size.
-                            width:Math.max(1,panel.pageBodyWidth(index)-44)
-                            height:Math.max(1,panel.pageBodyHeight(index)-44-(IslandConfig.s("shelfExpandedTabs") ? tabs.implicitHeight+12:0))
+                            width:Math.max(1,panel.pageBodyWidth(index)-44-2*body.border.width)
+                            height:Math.max(1,panel.pageBodyHeight(index)-44-2*body.border.width-(IslandConfig.s("shelfExpandedTabs") ? tabs.implicitHeight+12:0))
                             x:(parent.width-width)/2
                             active:!!panel.visitedPages[index]
                             visible:panel.page===index

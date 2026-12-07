@@ -19,6 +19,11 @@ int main(void){
  char line[128];while(fgets(line,sizeof line,stdin)){
   double x,y;if(sscanf(line,"move %lf %lf",&x,&y)==2)zwlr_virtual_pointer_v1_motion(p,now(),wl_fixed_from_double(x),wl_fixed_from_double(y));
   else if(sscanf(line,"at %lf %lf",&x,&y)==2)zwlr_virtual_pointer_v1_motion_absolute(p,now(),(uint32_t)x,(uint32_t)y,1920,1080);
+  else if(sscanf(line,"wheel %lf %lf",&x,&y)==2){
+   zwlr_virtual_pointer_v1_axis_source(p,WL_POINTER_AXIS_SOURCE_WHEEL);
+   if(x)zwlr_virtual_pointer_v1_axis(p,now(),WL_POINTER_AXIS_HORIZONTAL_SCROLL,wl_fixed_from_double(x));
+   if(y)zwlr_virtual_pointer_v1_axis(p,now(),WL_POINTER_AXIS_VERTICAL_SCROLL,wl_fixed_from_double(y));
+  }
   else if(!strncmp(line,"rightdown",9))zwlr_virtual_pointer_v1_button(p,now(),0x111,WL_POINTER_BUTTON_STATE_PRESSED);
   else if(!strncmp(line,"rightup",7))zwlr_virtual_pointer_v1_button(p,now(),0x111,WL_POINTER_BUTTON_STATE_RELEASED);
   else if(!strncmp(line,"down",4))zwlr_virtual_pointer_v1_button(p,now(),0x110,WL_POINTER_BUTTON_STATE_PRESSED);

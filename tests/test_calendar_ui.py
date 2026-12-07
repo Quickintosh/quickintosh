@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,json,os,sqlite3,subprocess,tempfile,time
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--overlay',type=Path);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);e=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(e['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp')
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--overlay',type=Path);p.add_argument('--scale',default='1');p.add_argument('--edges-only',action='store_true');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);e=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(e['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp')
  with tempfile.TemporaryDirectory(prefix='qi-review-calendar-') as tmp:
   root=Path(tmp)
   for item in a.source.iterdir():
@@ -17,19 +17,25 @@ def main():
 import QtTest
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.services
 import qs.rosa.services
 import qs.rosa.overlays
 ShellRoot {
  TestCase{id:pointer;when:false;name:'CalendarPointer'}
+ PanelWindow{anchors{left:true;right:true;top:true;bottom:true}WlrLayershell.layer:WlrLayer.Background;color:'#102030';mask:Region{}
+ exclusionMode:ExclusionMode.Ignore
+ Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#dfedf0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}}
  IslandDashboard{id:panel;output:Quickshell.screens[0];visible:true;expanded:true;entered:true}
- Component.onCompleted:{panel.detailWidget='calendar';panel.selectPage(13)}
+ Component.onCompleted:{IslandConfig.setStyle('shelfLowBatteryBlack',false);ShellConfig.options.performance.glassEnabled=true;panel.detailWidget='calendar';panel.selectPage(13)}
  function find(item,test){if(!item)return null;if(test(item))return item;for(const child of item.children || []){const found=find(child,test);if(found)return found}return null}
  function named(name){return find(calendar(),item=>item.objectName===name)}
  function calendar(){return find(panel.contentItem,item=>item.objectName==='shelf-calendar' && item.detailView)}
  function click(item){pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
  IpcHandler{target:'calendarQA'
-  function state():string{const item=calendar();if(!item)return '{}';const highlight=find(item,child=>child.objectName==='calendar-day-highlight' && child.parent.selected),previous=find(named('calendar-previous-month'),child=>child.objectName==='generated-icon-image');return JSON.stringify({highlight:highlight ? {width:highlight.width,height:highlight.height,radius:highlight.radius}:null,previousRotation:previous?.rotation,gridHeight:named('calendar-month-grid').height,dayHeight:highlight?.parent.height,detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,month:Qt.formatDate(item.monthDate,'yyyy-MM'),listMode:item.listMode,quick:named('calendar-quick-task').text,visible:item.upcoming,height:item.height})}
+  function state():string{const item=calendar();if(!item)return '{}';const highlight=find(item,child=>child.objectName==='calendar-day-highlight' && child.parent.selected),previous=find(named('calendar-previous-month'),child=>child.objectName==='generated-icon-image');const field=named('calendar-quick-task'),p=field.mapToItem(item,0,0);let clips=[],parent=field.parent;while(parent){if(parent.clip){const q=field.mapToItem(parent,0,0);clips.push({name:parent.objectName,x:q.x,y:q.y,width:parent.width,height:parent.height,remaining:parent.height-q.y-field.height})}parent=parent.parent}return JSON.stringify({glassEnabled:RenderingState.glassEnabled,lowBatteryMaterial:ShelfState.lowBatteryMaterial,material:IslandConfig.s('shelfMaterial'),field:{x:p.x,y:p.y,width:field.width,height:field.height,background:{x:field.background.x,y:field.background.y,width:field.background.width,height:field.background.height,radius:field.background.radius},clips:clips},highlight:highlight ? {width:highlight.width,height:highlight.height,radius:highlight.radius}:null,previousRotation:previous?.rotation,gridHeight:named('calendar-month-grid').height,dayHeight:highlight?.parent.height,detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,month:Qt.formatDate(item.monthDate,'yyyy-MM'),listMode:item.listMode,quick:named('calendar-quick-task').text,visible:item.upcoming,height:item.height})}
+  function edgeCase(material:string,six:bool):void{IslandConfig.setStyle('shelfMaterial',material);calendar().monthDate=new Date(2026,six ? 2:0,1);calendar().selectedDay=calendar().monthDate}
+  function fieldPixels(path:string):void{const field=named('calendar-quick-task');field.grabToImage(result=>result.saveToFile(path+'-field.png'));calendar().grabToImage(result=>result.saveToFile(path+'-calendar.png'));panel.contentItem.grabToImage(result=>result.saveToFile(path+'-window.png'))}
   function click(name:string):void{const item=named(name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
   function fields(title:string,kind:int):void{named('calendar-title').text=title;named('calendar-kind').currentIndex=kind;named('calendar-notes').text='Temporary private calendar review'}
   function editFirst():void{const item=find(calendar(),child=>child.modelData?.id===calendar().localEntries[0]?.id && child.labelColor!==undefined);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
@@ -37,7 +43,7 @@ ShellRoot {
   function completeTask():void{const button=find(calendar(),child=>child.accessibleLabel==='Toggle task completion' && child.visible);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  }
 }''')
-  e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',XDG_CACHE_HOME=tmp+'/cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent');e.pop('DISPLAY',None)
+  e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',XDG_CACHE_HOME=tmp+'/cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_SCALE_FACTOR=a.scale);e.pop('DISPLAY',None)
   with (a.output/'qml.log').open('w') as log:app=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=e,stdout=log,stderr=log)
   records={}
   try:
@@ -52,8 +58,17 @@ ShellRoot {
      except (KeyError,ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
-   def capture(name):time.sleep(.4);records[name]=json.loads(ipc('state'));subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;assert state['gridHeight']<=208 and state['dayHeight']==28,state;capture('initial')
+   def capture(name):
+    time.sleep(.4);records[name]=json.loads(ipc('state'));
+    if not records[name]['editing'] and not records[name]['listMode']:
+     field=records[name]['field'];assert all(c['remaining']>=-.1 and c['x']>=-.1 and c['x']+field['width']<=c['width']+.1 for c in field['clips']),field
+    subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
+   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;assert state['gridHeight']<=208 and state['dayHeight']==28,state;capture('initial');ipc('fieldPixels',str(a.output/'initial'));time.sleep(.2);(a.output/'initial-geometry.json').write_text(json.dumps(state,indent=2))
+   if a.edges_only:
+    for material in ['black','glass','dynamic']:
+     for six in [False,True]:
+      ipc('edgeCase',material,str(six).lower());time.sleep(.5);state=wait(lambda s:s['material']==material);assert state['glassEnabled'] and not state['lowBatteryMaterial'],state;capture(material+('-six-weeks' if six else '-five-weeks'));ipc('fieldPixels',str(a.output/(material+('-six-weeks' if six else '-five-weeks'))))
+    time.sleep(.3);assert not any(term in (a.output/'qml.log').read_text() for term in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']),(a.output/'qml.log').read_text()[-4000:];(a.output/'states.json').write_text(json.dumps(records,indent=2));print('PASS calendar edge containment, five/six week months, three materials, Qt scale '+a.scale);return
    ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Design sync','0');capture('event-form');ipc('click','calendar-save');state=wait(lambda s:len(s['entries'])==1 and not s['editing']);assert state['entries'][0]['title']=='Design sync';capture('event-created')
    ipc('editFirst');wait(lambda s:s['editing']);ipc('fields','Design review','0');ipc('click','calendar-save');wait(lambda s:s['entries'][0]['title']=='Design review' and not s['editing']);capture('event-edited')
    ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Read documentation','1');ipc('click','calendar-save');wait(lambda s:len(s['entries'])==2 and not s['editing']);ipc('completeTask');wait(lambda s:any(item['kind']=='task' and item['completed'] for item in s['entries']));capture('task-completed')
