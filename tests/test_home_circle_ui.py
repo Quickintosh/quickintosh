@@ -68,11 +68,16 @@ ShellRoot{
     top=[sum(mask.getpixel((col,row))>0 for col in range(size)) for row in range(size)]
     diameter=box[2]-box[0]
     assert top[box[1]]<=diameter*.5 and top[box[3]-1]<=diameter*.5,(scale,box,top)
-    # Fractional device scale can offset raster coverage by one physical row.
-    # Fit that phase, then compare the outer quarter where clipping is visible.
+    # Fractional device scale also produces fractional pixel coverage at the
+    # top/bottom tangents. Fit subpixel phase rather than rounding it to a row;
+    # otherwise a correct circle at 150% can fail at its narrow first two rows.
+    def coverage(position):
+     lower=math.floor(position);fraction=position-lower
+     if lower<0 or lower+1>=size:return None
+     return top[lower]*(1-fraction)+top[lower+1]*fraction
     errors=[]
-    for shift in [-1,0,1]:
-     pairs=[abs(top[box[1]+i]-top[box[3]-1-i+shift]) for i in range(1,max(2,diameter//5)) if 0<=box[3]-1-i+shift<size]
+    for shift in [i/4 for i in range(-4,5)]:
+     pairs=[abs(top[box[1]+i]-value) for i in range(1,max(2,diameter//5)) if (value:=coverage(box[3]-1-i+shift)) is not None]
      errors.append(max(pairs))
     assert min(errors)<=max(4,round(factor*3)),(scale,box,errors,top)
     (output/'geometry.json').write_text(json.dumps(dict(state,physicalFactor=factor,hoverBounds=box),indent=2)+'\n')
