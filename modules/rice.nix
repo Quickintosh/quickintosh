@@ -387,7 +387,7 @@ let
     name = "quickintosh";
     runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
-      pkgs.playerctl pkgs.khal pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
+      pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
       pkgs.pipewire pkgs.wireplumber pkgs.networkmanager pkgs.bluez pkgs.upower
       pkgs.power-profiles-daemon pkgs.hyprsunset pkgs.procps pkgs.coreutils

@@ -1,7 +1,7 @@
 """Transactional local calendars and tasks; no account credentials or network calls."""
 from pathlib import Path
 from datetime import date,datetime,timedelta
-import json,os,re,sqlite3,sys,uuid
+import configparser,json,os,re,sqlite3,subprocess,sys,uuid
 
 def text(value,limit,required=False):
  if not isinstance(value,str):raise ValueError('Expected text')
@@ -16,6 +16,23 @@ def day(value):
 def clock(value):
  if not isinstance(value,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',value):raise ValueError('Use a valid time in HH:MM format')
  return value
+
+def calendar_sync_pairs():
+ config_dir=Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')
+ path=Path(os.environ.get('VDIRSYNCER_CONFIG') or config_dir/'vdirsyncer/config')
+ config=configparser.ConfigParser(interpolation=None)
+ try:
+  if not config.read(path):return []
+  pairs=[]
+  for section in config.sections():
+   if not section.startswith('pair '):continue
+   name=section[5:]
+   if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*',name):continue
+   storages=[json.loads(config.get(section,key)) for key in ('a','b')]
+   types={json.loads(config.get('storage '+storage,'type')) for storage in storages}
+   if types=={'filesystem','caldav'}:pairs.append(name)
+  return pairs
+ except (OSError,ValueError,TypeError,configparser.Error):return []
 
 class CalendarStore:
  def __init__(self,root=None):
@@ -78,12 +95,19 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; refresh before trying again')
    elif action=='capture':
     parsed=self.natural(event.get('text',''));result=self.handle(dict(parsed,operation='save',kind='task',priority=event.get('priority',0)));result['capturedDay']=parsed['day'];return result
+   elif action=='sync':
+    pairs=calendar_sync_pairs()
+    if not pairs:raise ValueError('No filesystem and CalDAV calendar pair configured')
+    try:
+     subprocess.run(['vdirsyncer','sync',*pairs],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90,check=True)
+    except (OSError,subprocess.SubprocessError):
+     raise ValueError('Calendar sync failed. Check the connection and vdirsyncer configuration.')
    elif action!='query':raise ValueError('Unknown calendar operation')
   lists=[dict(row) for row in self.db.execute('SELECT * FROM lists ORDER BY name COLLATE NOCASE,id')]
   # Fixed bounds keep a malformed imported collection from blocking the shell.
   rows=[dict(row) for row in self.db.execute('SELECT e.*,l.name AS list_name,l.color FROM entries e JOIN lists l ON l.id=e.list_id WHERE l.visible=1 ORDER BY day,completed,priority DESC,time,title LIMIT 2000')]
   for row in rows:row.update(all_day=bool(row['all_day']),completed=bool(row['completed']))
-  return dict(entries=rows,lists=lists)
+  return dict(entries=rows,lists=lists,canSync=bool(calendar_sync_pairs()))
 
 def main():
  store=CalendarStore()

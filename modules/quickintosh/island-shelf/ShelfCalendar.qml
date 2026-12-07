@@ -20,6 +20,7 @@ Item {
  property var lists:[]
  property string error:''
  property var request:({operation:'query'})
+ property bool canSync:false
  property bool editing:false
  property var edited:({})
  property bool listMode:false
@@ -30,7 +31,7 @@ Item {
  function begin(item){if(!detailView){ShelfState.openDetail('calendar');return}edited=item || {};editing=true;listMode=false}
  Process{id:worker;stdinEnabled:true;command:[ShelfState.pythonExecutable,Quickshell.shellPath('island-shelf/calendar_store.py')]
   onStarted:write(JSON.stringify(root.request)+'\n')
-  stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
+  stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.canSync=result.canSync;if(root.request.operation==='sync')CalendarState.refresh();root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
  }
  Component.onCompleted:{refresh();if(detailView)requestDetailHeight(preferredDetailHeight)}
  Timer{interval:30000;repeat:true;running:root.visible;onTriggered:root.refresh()}
@@ -98,7 +99,7 @@ Item {
  }
  CalendarEditor{anchors.fill:parent;visible:root.editing;item:root.edited;date:root.isoDay;lists:root.lists;busy:worker.running;error:root.error;onSave:value=>root.mutate(value);onRemove:value=>root.mutate(value);onCancel:root.editing=false}
  ColumnLayout{anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;visible:root.listMode;spacing:12
-  RowLayout{Layout.fillWidth:true;Text{Layout.fillWidth:true;text:qsTr('Calendars and lists');color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:18}ShelfButton{objectName:'calendar-lists-close';icon:'x';flat:true;accessibleLabel:qsTr('Close lists');onClicked:root.listMode=false}}
+  RowLayout{Layout.fillWidth:true;Text{Layout.fillWidth:true;text:qsTr('Calendars and lists');color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:18}ShelfButton{visible:root.canSync;text:worker.running && root.request.operation==='sync' ? qsTr('Syncing…'):qsTr('Sync calendars');enabled:!worker.running;onClicked:root.mutate({operation:'sync'})}ShelfButton{objectName:'calendar-lists-close';icon:'x';flat:true;accessibleLabel:qsTr('Close lists');onClicked:root.listMode=false}}
   ListView{Layout.fillWidth:true;Layout.fillHeight:true;clip:true;model:root.lists;spacing:6;ScrollBar.vertical:ShelfScrollBar{}
    delegate:RowLayout{required property var modelData;width:Math.max(0,parent.width-16);height:38
     ShelfButton{objectName:'calendar-list-toggle-'+modelData.name;implicitWidth:30;implicitHeight:30;icon:modelData.visible ? 'check-circle':'circle';accessibleLabel:qsTr('Toggle calendar visibility');enabled:!worker.running;onClicked:root.mutate({operation:'visibility',id:modelData.id,visible:!modelData.visible})}
