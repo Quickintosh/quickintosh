@@ -1,5 +1,5 @@
 """Explicit command runner, bounded output/runtime and cancellation of owned jobs."""
-import json,os,selectors,signal,subprocess,sys,time
+import codecs,json,os,selectors,signal,subprocess,sys,time
 
 def run(event,emit):
     command=event.get('command','')
@@ -11,16 +11,20 @@ def run(event,emit):
             except ProcessLookupError:pass
     previous=signal.signal(signal.SIGTERM,lambda *_:(stop(),sys.exit(143)))
     selector=selectors.DefaultSelector();selector.register(process.stdout,selectors.EVENT_READ)
-    started=time.monotonic();size=0
+    started=time.monotonic();size=0;decoder=codecs.getincrementaldecoder('utf-8')(errors='replace')
     try:
         while selector.get_map():
             if time.monotonic()-started>60:stop();emit(dict(type='output',text='\nCommand stopped after 60 seconds. Open Terminal for longer jobs.\n'));break
             for key,_ in selector.select(.1):
                 chunk=os.read(key.fileobj.fileno(),8192)
-                if not chunk:selector.unregister(key.fileobj);continue
+                if not chunk:
+                    tail=decoder.decode(b'',final=True)
+                    if tail:emit(dict(type='output',text=tail))
+                    selector.unregister(key.fileobj);continue
                 size+=len(chunk)
                 if size>256*1024:stop();emit(dict(type='output',text='\nOutput limit reached.\n'));break
-                emit(dict(type='output',text=chunk.decode(errors='replace')))
+                text=decoder.decode(chunk)
+                if text:emit(dict(type='output',text=text))
         code=process.wait(timeout=3)
         emit(dict(type='exit',code=code))
         return code

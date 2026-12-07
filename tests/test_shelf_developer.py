@@ -126,6 +126,20 @@ class RingShortcutTests(unittest.TestCase):
   self.assertIn('release=true',calls[-1][-1]);self.assertIn('actionRing show',calls[-1][-1])
 
 class TerminalTests(unittest.TestCase):
+ def test_utf8_split_across_output_chunks(self):
+  import shlex
+  from terminal_backend import run
+  code="import os,time;os.write(1,b'\\xc3');time.sleep(.15);os.write(1,b'\\xa9');time.sleep(.15);os.write(1,b'\\xf0\\x9f');time.sleep(.15);os.write(1,b'\\x8e\\xb5')"
+  events=[]
+  result=run({'command':shlex.join([sys.executable,'-c',code])},events.append)
+  self.assertEqual(result,0)
+  self.assertEqual(''.join(event.get('text','') for event in events),'é🎵')
+ def test_incomplete_utf8_is_flushed_on_exit(self):
+  import shlex
+  from terminal_backend import run
+  events=[]
+  run({'command':shlex.join([sys.executable,'-c',"import os;os.write(1,b'\\xc3')"])},events.append)
+  self.assertEqual(''.join(event.get('text','') for event in events),'�')
  def test_explicit_command_and_exit(self):
   from terminal_backend import run
   events=[];code=run({'command':'printf QUICK_TERMINAL_OK; exit 7'},events.append)
