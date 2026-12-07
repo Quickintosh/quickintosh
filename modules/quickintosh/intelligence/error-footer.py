@@ -36,9 +36,7 @@ def patch(path):
                         height:visible ? implicitHeight:0''',1)
  s=s.replace('visible: win.recentsOpen','visible: win.recentsOpen && !root.errorState')
  # Size semantic actions from their translated labels rather than English widths.
- s=s.replace('width: 68\n                            height: 28', 'objectName:"ai-clear-action"\n                            width: Math.max(80, clearActionText.implicitWidth+28)\n                            height: 28',1)
  s=s.replace('width: 78\n                            height: 28', 'objectName:"ai-recents-action"\n                            width: Math.max(80, recentsActionText.implicitWidth+28)\n                            height: 28',1)
- s=s.replace('Text { anchors.centerIn: parent; text: I18n.tr("Clear");', 'Text { id:clearActionText; anchors.centerIn: parent; text: I18n.tr("Clear conversation");',1)
  s=s.replace('Text { anchors.centerIn: parent; text: I18n.tr("Récents");', 'Text { id:recentsActionText; anchors.centerIn: parent; text: I18n.tr("Récents");',1)
  Path(path).write_text(s)
 if __name__=='__main__':patch(sys.argv[1])

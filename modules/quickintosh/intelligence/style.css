@@ -25,7 +25,7 @@ h1,h2{font-size:14px;font-weight:600;line-height:1.4;margin:0 0 6px}p{font-size:
 
 .message strong{font-weight:600}.message code{font-family:monospace;font-size:.93em}.message a{color:#a9cfff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.message a:hover{color:#d9eaff}
 
-#clear,#voiceLabel{display:none!important}body[data-mode="voice"] #input{display:block}
+#voiceLabel{display:none!important}body[data-mode="voice"] #input{display:block}
 
 #task{padding-top:10px;color:#f5f6f8}#task p{white-space:pre-wrap;overflow-wrap:anywhere}body[data-mode='text'] #switch{opacity:.65}
 

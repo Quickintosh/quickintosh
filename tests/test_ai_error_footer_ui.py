@@ -57,13 +57,13 @@ ShellRoot{
    for name,message in [('recording-error','pw-record failed (code 1) : /tmp/private-fixture.wav.'),('missing-key','API key anthropic manquante — /key set anthropic')]:
     ipc('error',message);state=wait(lambda s:s['error'] and not s['footerVisible'] and s['footerHeight']==0);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
     ipc('recover');records[name+'-recovered']=wait(lambda s:not s['error'] and s['footerVisible'] and s['footerHeight']>0);time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
-   state=json.loads(ipc('state'));assert state['clear']['text']=='Limpar' and state['recents']['text']=='Recentes',state
-   for action in ['clear','recents']:assert state[action]['width']-state[action]['labelWidth']>=27,state
+   state=json.loads(ipc('state'));assert state['clear'] is None and state['recents']['text']=='Recentes',state
+   assert state['recents']['width']-state['recents']['labelWidth']>=27,state
    ipc('action','ai-recents-action');wait(lambda s:s['recentsOpen']);subprocess.run(['grim',str(a.output/'recents-open.png')],env=e,check=True,timeout=10)
-   ipc('action','ai-recents-action');wait(lambda s:not s['recentsOpen']);ipc('action','ai-clear-action');wait(lambda s:s['count']==0 and not s['footerVisible']);records['cleared']=json.loads(ipc('state'))
+   ipc('action','ai-recents-action');records['recents-closed']=wait(lambda s:not s['recentsOpen'])
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
-   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery; normal sent message and streamed recovery restore footer; Portuguese Limpar/Recentes padding and actual clear/history clicks')
+   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery; normal sent message and streamed recovery restore footer; clear action removed; Portuguese Recentes padding and actual history clicks')
   finally:
    if app.poll() is None:app.terminate();app.wait(timeout=5)
    if keyboard.poll() is None:keyboard.terminate();keyboard.wait(timeout=5)

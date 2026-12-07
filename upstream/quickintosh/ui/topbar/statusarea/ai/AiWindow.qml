@@ -847,32 +847,6 @@ Scope {
                         visible: conversationModel.count > 0
 
                         BoxGlass {
-                            width: 68
-                            height: 28
-                            radius: 14
-                            color: Qt.rgba(1, 1, 1, cMa.containsMouse ? 0.14 : 0.07)
-                            light: Qt.rgba(1, 1, 1, 0.30)
-                            lightDir: Qt.vector2d(0.0, -1.0)
-                            rimStrength: 0.5
-
-                            Text { anchors.centerIn: parent; text: "Clear"; color: "#FFFFFF"; font.pixelSize: 12; renderType: Text.NativeRendering }
-
-                            MouseArea {
-                                id: cMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    win.abortActiveStream()
-                                    conversationModel.clear()
-                                    root.sessionMessages = []
-                                    root.sessionModel    = []
-                                    root.currentChatId   = ""
-                                }
-                            }
-                        }
-
-                        BoxGlass {
                             width: 78
                             height: 28
                             radius: 14
