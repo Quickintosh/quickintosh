@@ -114,7 +114,6 @@ Scope {
                 }
 
                 property bool   slashMenuOpen: false
-                property bool   recentsOpen:   false
                 property var    slashFiltered: []
                 property int    slashSelected: 0
 
@@ -841,134 +840,7 @@ Scope {
                         }
                     }
 
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: 8
-                        visible: conversationModel.count > 0
 
-                        BoxGlass {
-                            width: 78
-                            height: 28
-                            radius: 14
-                            color: Qt.rgba(1, 1, 1, win.recentsOpen ? 0.16 : (rMa.containsMouse ? 0.14 : 0.07))
-                            light: Qt.rgba(1, 1, 1, 0.30)
-                            lightDir: Qt.vector2d(0.0, -1.0)
-                            rimStrength: 0.5
-
-                            Text { anchors.centerIn: parent; text: "Récents"; color: "#FFFFFF"; font.pixelSize: 12; renderType: Text.NativeRendering }
-
-                            MouseArea {
-                                id: rMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: win.recentsOpen = !win.recentsOpen
-                            }
-                        }
-                    }
-
-                    BoxGlass {
-                        width: parent.width
-                        visible: win.recentsOpen
-                        height: visible ? Math.min(recentsCol.implicitHeight + 20, 260) : 0
-                        radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.05)
-                        light: Qt.rgba(1, 1, 1, 0.20)
-                        lightDir: Qt.vector2d(0.0, -1.0)
-                        rimStrength: 0.5
-                        clip: true
-                        Behavior on height { NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve } }
-
-                        Flickable {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            contentHeight: recentsCol.implicitHeight
-                            clip: true
-
-                            Column {
-                                id: recentsCol
-                                width: parent.width
-                                spacing: 6
-
-                                Text {
-                                    visible: AiChats.chats.length === 0
-                                    text: I18n.tr("Aucune conversation sauvegardée pour l'instant.")
-                                    color: Theme.ink(parent, false)
-                                    font.pixelSize: 12
-                                    wrapMode: Text.Wrap
-                                    width: parent.width
-                                    renderType: Text.NativeRendering
-                                }
-
-                                Repeater {
-                                    model: AiChats.chats
-                                    delegate: BoxGlass {
-                                        required property var modelData
-                                        width: recentsCol.width
-                                        height: 44
-                                        radius: 12
-                                        color: Qt.rgba(1, 1, 1, itemMa.containsMouse ? 0.12 : 0.05)
-                                        light: Qt.rgba(1, 1, 1, 0.22)
-                                        lightDir: Qt.vector2d(0.0, -1.0)
-                                        rimStrength: 0.5
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 10
-                                            anchors.rightMargin: 8
-                                            spacing: 8
-
-                                            Column {
-                                                Layout.fillWidth: true
-                                                spacing: 1
-                                                Text {
-                                                    text: modelData.title
-                                                    color: Theme.ink(parent, false)
-                                                    font.pixelSize: 12
-                                                    elide: Text.ElideRight
-                                                    width: parent.width
-                                                    renderType: Text.NativeRendering
-                                                }
-                                                Text {
-                                                    text: new Date(modelData.updatedAt).toLocaleDateString() + " — " + modelData.messageCount + " messages"
-                                                    color: "#AAAAAA"
-                                                    font.pixelSize: 10
-                                                    renderType: Text.NativeRendering
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                width: 22; height: 22; radius: 11
-                                                color: Qt.rgba(1,1,1, delMa.containsMouse ? 0.20 : 0.10)
-                                                Text { anchors.centerIn: parent; text: "×"; color: "#FF8888"; font.pixelSize: 14; renderType: Text.NativeRendering }
-                                                MouseArea {
-                                                    id: delMa
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: AiChats.deleteChat(modelData.id)
-                                                }
-                                            }
-                                        }
-
-                                        MouseArea {
-                                            id: itemMa
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            z: -1
-                                            onClicked: {
-                                                win.recentsOpen = false
-                                                win.handleSlashCommand("/chat load " + modelData.id)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Item { width: 1; height: conversationModel.count > 0 ? 6 : 0 }
                         }
                     }
                 }
