@@ -4,14 +4,21 @@
 #include <QTextList>
 #include <QQmlEngine>
 #include <QQmlComponent>
+#include <QQuickWindow>
 #include <memory>
+#include <cstdio>
 
 static void require(bool condition, const char* message) {
-    if (!condition) qFatal("%s", message);
+    if (!condition) {
+        std::fprintf(stderr, "%s\n", message);
+        qFatal("%s", message);
+    }
 }
 
 int main(int argc, char** argv) {
     QGuiApplication app(argc, argv);
+    QQuickWindow window;
+    window.resize(400, 200);
     QQmlEngine engine;
     QQmlComponent component(&engine);
     component.setData("import QtQuick\nTextEdit { textFormat: TextEdit.MarkdownText; font.pixelSize: 14 }", QUrl());
@@ -19,6 +26,10 @@ int main(int argc, char** argv) {
     std::unique_ptr<QObject> owner(component.create());
     auto* editor = qobject_cast<QQuickItem*>(owner.get());
     require(editor, "Could not create real text editor");
+    editor->setParentItem(window.contentItem());
+    window.show();
+    editor->forceActiveFocus();
+    app.processEvents();
     auto document = [&]() { return editor->property("textDocument").value<QQuickTextDocument*>()->textDocument(); };
     auto select = [&](int first, int last) {
         require(QMetaObject::invokeMethod(editor, "select", Q_ARG(int, first), Q_ARG(int, last)), "Could not select editor text");
@@ -30,6 +41,8 @@ int main(int argc, char** argv) {
     select(0, 4);
     formatting.format("bold");
     require(document()->toMarkdown().contains("**Body**"), "Bold was not serialized");
+    require(editor->property("selectionStart").toInt() == 0 && editor->property("selectionEnd").toInt() == 4,
+            "Formatting unexpectedly collapsed the selection");
     formatting.format("italic");
     QTextCursor cursor(document());
     cursor.setPosition(1);
@@ -46,6 +59,25 @@ int main(int argc, char** argv) {
     QTextCursor fresh(document());
     require(!fresh.charFormat().fontItalic() && fresh.charFormat().fontWeight() < QFont::DemiBold,
             "New note inherited prior formatting");
+
+    select(0, 0);
+    formatting.format("bold");
+    formatting.format("italic");
+    QKeyEvent typing(QEvent::KeyPress, Qt::Key_T, Qt::NoModifier, "Typing");
+    QCoreApplication::sendEvent(&window, &typing);
+    auto markdown = document()->toMarkdown();
+    require(markdown.contains("Typing"), "Typing event did not reach the editor");
+    require(markdown.contains("***Typing***"), "Formatting before typing did not affect inserted text");
+    document()->undo();
+    require(document()->isEmpty(), "Formatting required an extra undo before removing typed text");
+    formatting.resetDocument();
+    select(0, 0);
+    formatting.format("bold");
+    QInputMethodEvent input;
+    input.setCommitString(QString::fromUtf8("é漢"));
+    QCoreApplication::sendEvent(&window, &input);
+    require(document()->toMarkdown().contains(QString::fromUtf8("**é漢**")), "IME commit lost the chosen typing style");
+    formatting.resetDocument();
 
     document()->setPlainText("[ ]");
     select(0, 0);

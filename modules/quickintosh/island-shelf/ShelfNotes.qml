@@ -36,7 +36,7 @@ Item{
      Text{Layout.fillWidth:true;text:modelData.text.split('\n')[0];textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;font.weight:Font.DemiBold}
      Text{Layout.fillWidth:true;text:modelData.text.split('\n').slice(1).join(' ') || qsTr('Open note');textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:10}
     }
-    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.originalText=modelData.text;root.selectedId=modelData.id;editor.text=modelData.text;editor.forceActiveFocus();restoreView.restart()}}
+    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.originalText=modelData.text;root.selectedId=modelData.id;formatting.clearTypingStyle();editor.text=modelData.text;editor.forceActiveFocus();restoreView.restart()}}
    }
    Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
   }
