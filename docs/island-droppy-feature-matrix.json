@@ -66,8 +66,11 @@
   {
     "feature": "clipboard",
     "url": "https://getdroppy.app/features/clipboard",
-    "status": "existing-review",
-    "implementation": "ClipboardShelf.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "ClipboardShelf.qml",
+    "notes": "Existing local clipboard history, independent pins/favorites, up to eight named tags per entry, text/type/tag search and optional supplied source labels. Pinned and favorite items are prioritized before the 80-item display bound; contextual metadata actions do not duplicate clipboard bodies. Shared hover scrollbar preserves content clearance.",
+    "verification": "Eight isolated history metadata tests plus the joint 178-test backend regression. Exact compiled private UI: context Favorite/Edit tags/Remove, actual keyboard tag/search input, Favorites/tag filters and real on-disk metadata removal; private screenshot reviewed.",
+    "remaining": "Source application is searchable only when explicitly available in metadata; the Wayland clipboard API used here does not provide a reliable owning-app identity. No live user clipboard or password-manager capture was exercised by these isolated fixtures; existing recorder behavior is preserved. Full visual parity audit remains in progress."
   },
   {
     "feature": "now-playing",

@@ -203,10 +203,24 @@ class FileOperations(MediaOperations):
         meta=self.root/'clipboard-meta.json'
         try:data=json.loads(meta.read_text())
         except (OSError,ValueError):data={}
-        if event['action']=='pinClip':
-            d=data.get(str(path),{});d['pinned']=not d.get('pinned',False);data[str(path)]=d
+        if not isinstance(data,dict):data={}
+        if event['action'] in ('pinClip','favoriteClip','tagClip'):
+            if not path.is_file():raise ValueError('Clipboard entry is no longer available')
+            d=data.get(str(path),{});d=d if isinstance(d,dict) else {}
+            if event['action']=='tagClip':
+                tags=event.get('tags',[])
+                if not isinstance(tags,list) or len(tags)>8 or any(not isinstance(tag,str) or len(tag.strip())>32 or any(ord(c)<32 for c in tag) for tag in tags):raise ValueError('Use up to eight tags of at most 32 characters')
+                d['tags']=list(dict.fromkeys(tag.strip() for tag in tags if tag.strip()))
+            else:
+                key='pinned' if event['action']=='pinClip' else 'favorite'
+                d[key]=not d.get(key,False)
+            data[str(path)]=d
         elif event['action']=='removeClip':path.unlink(missing_ok=True);data.pop(str(path),None)
-        meta.write_text(json.dumps(data))
+        fd,tmp=tempfile.mkstemp(dir=self.root,prefix='.clipboard-meta-')
+        try:
+            with os.fdopen(fd,'w') as stream:json.dump(data,stream,ensure_ascii=False)
+            Path(tmp).replace(meta)
+        finally:Path(tmp).unlink(missing_ok=True)
         return dict(type='clipboard',items=self.clipboard())
     def storage(self):
         s=shutil.disk_usage(Path.home());cache=self.root/'previews';size=sum(p.stat().st_size for p in cache.glob('*.png') if p.is_file() and not p.is_symlink()) if cache.exists() else 0

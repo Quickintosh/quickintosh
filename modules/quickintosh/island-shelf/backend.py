@@ -82,19 +82,29 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
     def clipboard(self):
         folder=Path.home()/'.cache/quickshell/spotlight_clip';rows=[]
         if not folder.exists():return rows
-        for p in sorted(folder.iterdir(),key=lambda p:p.stat().st_mtime,reverse=True):
-            if p.suffix not in ('.txt','.png') or p.is_symlink() or not p.is_file():continue
-            text=p.read_text(errors='replace')[:4096] if p.suffix=='.txt' else ''
-            rows.append(dict(path=str(p),name=text[:120].replace('\n',' ') if text else p.name,text=text,image=p.as_uri() if p.suffix=='.png' else '',kind='image' if p.suffix=='.png' else 'text'))
-            if len(rows)>=80:break
         try:meta=json.loads((self.root/'clipboard-meta.json').read_text())
         except (OSError,ValueError):meta={}
-        for item in rows:
-            item.update(meta.get(item['path'],{}));item['added']=Path(item['path']).stat().st_mtime
+        if not isinstance(meta,dict):meta={}
+        candidates=[]
+        for p in folder.iterdir():
+            if p.suffix not in ('.txt','.png') or p.is_symlink() or not p.is_file():continue
+            entry=meta.get(str(p),{});entry=entry if isinstance(entry,dict) else {}
+            try:candidates.append((not entry.get('pinned',False),not entry.get('favorite',False),-p.stat().st_mtime,p))
+            except OSError:continue
+        for _,_,_,p in sorted(candidates)[:80]:
+            text=''
+            try:
+                if p.suffix=='.txt':
+                    with p.open('r',errors='replace') as stream:text=stream.read(4096)
+                added=p.stat().st_mtime
+            except OSError:continue
+            rows.append(dict(path=str(p),name=text[:120].replace('\n',' ') if text else p.name,text=text,image=p.as_uri() if p.suffix=='.png' else '',kind='image' if p.suffix=='.png' else 'text'))
+            item=rows[-1];entry=meta.get(item['path'],{});entry=entry if isinstance(entry,dict) else {};tags=entry.get('tags',[])
+            item.update(pinned=entry.get('pinned') is True,favorite=entry.get('favorite') is True,tags=[tag[:32] for tag in tags if isinstance(tag,str)][:8] if isinstance(tags,list) else [],sourceApp=str(entry.get('sourceApp',''))[:120]);item['added']=added
             text=item.get('text','').strip()
             if text.startswith(('http://','https://')):item['kind']='link'
             elif len(text)==7 and text.startswith('#') and all(c in '0123456789abcdefABCDEF' for c in text[1:]):item['kind']='color'
-        return sorted(rows,key=lambda x:(not x.get('pinned',False),-x.get('added',0)))
+        return rows
     def handle(self,event):
         action=event.get('action','list');values=event.get('paths',[])
         if action=='breather':
@@ -179,7 +189,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
         elif action=='folder':self.folder_copy(values,event)
         elif action=='transform':self.transform(event)
         elif action in ('presets','savePreset','removePreset'):return self.presets(event)
-        elif action in ('pinClip','removeClip'):return self.clip_action(event)
+        elif action in ('pinClip','favoriteClip','tagClip','removeClip'):return self.clip_action(event)
         elif action=='applications':return self.applications(event)
         elif action=='applicationData':return self.application_data(event)
         elif action=='uninstall':return self.uninstall(event)
