@@ -522,3 +522,13 @@ Compiled calendar checks cover five/six-row months at Qt scales 1, 1.5 and 2,
 black/glass/dynamic materials with low-battery fallback disabled in the fixture,
 and every clipping ancestor's field bounds. Existing event/task CRUD, list
 visibility, quick capture, error recovery and month/day navigation pass.
+
+## Quick Terminal and related form edges
+
+The reported Terminal cut is the same page-border mismatch fixed above.
+A dedicated actual-tool test reproduces the previous -1 px left overhang of
+both Terminal fields and verifies 0 px overhang in the compiled replacement.
+Developer Tools, Teleprompter and Quick Translate have the same before/after
+result across three materials. A real printf command runs in the private HOME
+and its output appears in the output area. Terminal before/after captures
+were visually inspected; no additional styling workaround was required.

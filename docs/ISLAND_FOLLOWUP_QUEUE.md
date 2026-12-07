@@ -26,3 +26,21 @@ It does not replace the feature matrix or narrow the original scope.
 All changes require review, a main-branch commit, push, compilation where
 applicable and isolated visual/interaction evidence. Icons must be PNG assets;
 code may load, position and configure them, but must not draw glyphs.
+
+8. Verified fixed by the shared border calculation: Quick Terminal edge clipping (`voC6Kc` reference): measure
+   the command input and output panel against every clipping ancestor; repair
+   the cut leading/rounded corners while preserving glass, then inspect other
+   tool forms for the same defect. Queued after the current completed slice.
+
+9. Additional Home/Weather editing polish (egiuKE/cWDzGR/57C5RK/6TNDFr/
+   wt9McW/9Wpcz8 references): put Weather's transparent ellipsis above its
+   content card rather than inside it; keep all widget content inside its edit
+   frame, including expanded states, with no Weather cap above the frame.
+   Replace the hard catalog clipping edge while scrolling with a soft blur
+   transition. Preserve actions and validate normal/edit/expanded/scroll states.
+   Queued after the current work, as requested.
+
+10. Fix Quick Translate runtime dependency and add source-language selection
+    alongside target language; validate real process/error/recovery behavior.
+    Measure the supplied laptop icon inside its circular media button and
+    correct its optical centering (kjMDp9/1r9WDz/QKNSaV references inspected).
