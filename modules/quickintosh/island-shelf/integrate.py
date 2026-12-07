@@ -43,6 +43,7 @@ p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'surfaceMode':dict(type='pick',def_='island',values=['island','notch']),
  'externalSurfaceMode':dict(type='pick',def_='island',values=['island','notch']),
  'shelfMaterial':dict(type='pick',def_='dynamic',values=['black','glass','dynamic']),
+ 'shelfLowBatteryBlack':dict(type='bool',def_=True),
  'shelfWidgetCards':dict(type='bool',def_=False),
  'shelfExpandedTabs':dict(type='bool',def_=False),
  'shelfAnimationMs':dict(type='int',def_=220,min=0,max=600),
@@ -63,7 +64,7 @@ for key,value in spec.items():
 s=s.replace('        enabled:     {', '        '+('\n        '.join(lines))+'\n        enabled:     {',1)
 s=s.replace('readonly property var groups: [','readonly property var groups: [\n        {key:"shelf",names:'+json.dumps(list(spec))+'},',1)
 p.write_text(s)
-labels={'interactionPreset':'Interaction preset','shelfAdaptiveWidth':'Fit width to Home widgets','shelfWidgetCards':'Widget cards','floatingPlayerSize':'Floating player size','surfaceMode':'Display shape','externalSurfaceMode':'External display shape','shelfMaterial':'Expanded shelf material','shelfExpandedTabs':'Show expanded navigation tabs','shelfAnimationMs':'Shelf animation duration (ms)','shelfWidth':'Expanded shelf width','shelfHeight':'Expanded shelf height','shelfOpenOnHover':'Open shelf on hover','shelfHoverDelay':'Hover delay (ms)','shelfCollapseDelay':'Collapse delay (ms)','shelfLyricsBlank':'Keep lyrics blank when unavailable'}
+labels={'interactionPreset':'Interaction preset','shelfAdaptiveWidth':'Fit width to Home widgets','shelfWidgetCards':'Widget cards','floatingPlayerSize':'Floating player size','surfaceMode':'Display shape','externalSurfaceMode':'External display shape','shelfMaterial':'Expanded shelf material','shelfLowBatteryBlack':'Use black shelf material on low battery','shelfExpandedTabs':'Show expanded navigation tabs','shelfAnimationMs':'Shelf animation duration (ms)','shelfWidth':'Expanded shelf width','shelfHeight':'Expanded shelf height','shelfOpenOnHover':'Open shelf on hover','shelfHoverDelay':'Hover delay (ms)','shelfCollapseDelay':'Collapse delay (ms)','shelfLyricsBlank':'Keep lyrics blank when unavailable'}
 for i in range(1,5):labels['shelfSlot'+str(i)]=f'Shelf widget {i}';labels['shelfWeight'+str(i)]=f'Widget {i} width'
 p=base/'lang/en.json';d=json.loads(p.read_text());d['isle.sec.shelf']='Shelf behavior and motion';d.update({'isle.o.'+k:v for k,v in labels.items()});d.update({'isle.v.'+x:x.title() for x in ['droppy','classic','custom','island','notch','calendar','notes','performance','files','none','black','glass','dynamic','weather','focus','media']});p.write_text(json.dumps(d,ensure_ascii=False,indent=2))
 d.update({'isle.v.'+key:value for key,value in {'breather':'Break Reminders','keys':'License Keys','openrouter':'OpenRouter Usage','aiStats':'Local AI Stats','plane':'Plane Tasks','stocks':'Watchlist','sales':'Sales','clipboard':'Clipboard','audio':'Audio','awake':'Stay Awake','storage':'Storage','camera':'Camera','notifications':'Notifications'}.items()});(base/'lang/en.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))
@@ -109,8 +110,8 @@ a=s.index('    Component {\n        id: forecast');b=s.index('    Component {\n 
 s=s[:a]+'    Component{id:forecast;ShelfForecast{}}\n\n'+s[b:]
 a=s.index('    Component {\n        id: cameraFull');s=s[:a]+'    Component{id:cameraFull;ShelfCamera{}}\n}\n'
 s=s.replace('Component { id: performance; PerformancePage {} }','Component{id:performance;ShelfStats{}}')
-s=s.replace('color: "#ff000000"', 'color: IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#18202024"')
-s=s.replace('        HoverHandler { id: dashboardHover;', '        Rectangle{anchors.fill:parent;radius:52;visible:IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled;gradient:Gradient{GradientStop{position:0;color:"#ff000000"}GradientStop{position:.48;color:"#ee000000"}GradientStop{position:1;color:"#00000000"}}}\n        HoverHandler { id: dashboardHover;')
+s=s.replace('color: "#ff000000"', 'color: IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#18202024"')
+s=s.replace('        HoverHandler { id: dashboardHover;', '        Rectangle{anchors.fill:parent;radius:52;visible:IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled && !ShelfState.lowBatteryMaterial;gradient:Gradient{GradientStop{position:0;color:"#ff000000"}GradientStop{position:.48;color:"#ee000000"}GradientStop{position:1;color:"#00000000"}}}\n        HoverHandler { id: dashboardHover;')
 s=s.replace('radius: Math.min(30, height / 2)', 'radius: Math.min(52, height / 2)')
 s=s.replace('border.color: "#32ffffff"','border.color: "#12ffffff"')
 s=s.replace('                Layout.preferredHeight: tabs.implicitHeight', '                visible:IslandConfig.s("shelfExpandedTabs")\n                Layout.preferredHeight: visible ? tabs.implicitHeight:0')

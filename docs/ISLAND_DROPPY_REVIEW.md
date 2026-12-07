@@ -257,3 +257,23 @@ removed alpha noise and normalized the existing raster glyph; it did not draw
 the letter. Idle/hover/press/release captures verify shared navigation colors,
 activation, and decoded `icons/review/lyrics.png`; Home options additionally
 checks keyboard focus and opening the menu.
+
+## Battery material and cached devices
+
+The optional **Use black shelf material on low battery** setting defaults on.
+It uses the existing UPower laptop owner and its 15% low threshold, only while
+unplugged. It temporarily overrides the shelf and floating file tray background;
+it does not change the selected material or power profile. Charging, recovery
+above 15%, a desktop without a laptop battery, or disabling the option restores
+the selected finish. This implements the low-battery behavior described in the
+[Dynamic Glass reference](https://getdroppy.app/features/glass).
+
+The battery inventory already retained disconnected devices for 24 hours, but
+the view accidentally filtered them out before applying its dimmed state. The
+filter now retains valid cached rows so that state is reachable, as described
+in the [Batteries reference](https://getdroppy.app/features/batteries).
+
+The compiled private UPower test covers low charge, recovery, charging, disabling
+the override and no laptop battery. It checks the actual background alpha as
+well as the selected setting, and renders both connected and dimmed cached
+devices. Physical battery discharge was not performed.

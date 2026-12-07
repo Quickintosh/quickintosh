@@ -23,6 +23,7 @@ Singleton {
  Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
 
  readonly property string pythonExecutable:'@PYTHON@'
+ readonly property bool lowBatteryMaterial:IslandConfig.s('shelfLowBatteryBlack') && Power.low && !Power.plugged
  readonly property double awakeUntil:Native.KeepAwake.until
  readonly property bool awakeActive:Native.KeepAwake.enabled
  readonly property string awakeError:Native.KeepAwake.error
