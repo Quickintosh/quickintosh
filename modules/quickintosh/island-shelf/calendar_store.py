@@ -68,6 +68,7 @@ def synced_tasks(pairs, include_sources=False):
      if b'BEGIN:VTODO' not in data.upper() and b'BEGIN:VEVENT' not in data.upper():continue
      for todo in Calendar.from_ical(data).walk():
       if todo.name not in ('VTODO','VEVENT'):continue
+      if todo.name=='VEVENT' and 'DTSTART' not in todo:continue
       if todo.name=='VEVENT' and ('RRULE' in todo or 'RECURRENCE-ID' in todo):continue
       due=(todo.get('DTSTART') if todo.name=='VEVENT' else todo.get('DUE')) or todo.get('DTSTART')
       when=due.dt if due else date.today()
