@@ -1,6 +1,8 @@
 from pathlib import Path
 import shutil,sys,json
 r=Path(sys.argv[1]);here=Path(__file__).parent;python=sys.argv[2]
+import runpy
+runpy.run_path(str(here/'error-footer.py'))['patch'](r/'ui/topbar/statusarea/ai/AiWindow.qml')
 out=r/'intelligence';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','node_modules'))
 shutil.copyfile(here/'IntelligenceEdgeGlow.qml',r/'components/IntelligenceEdgeGlow.qml')
 p=r/'components/qmldir';p.write_text(p.read_text()+'\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')

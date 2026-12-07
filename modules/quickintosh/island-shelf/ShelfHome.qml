@@ -68,7 +68,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:developerWidget;DeveloperTools{}}
  Component{id:teleprompterWidget;Teleprompter{}}
  Component{id:music;ShelfMedia{onOpenLyrics:root.openPage(9);onOpenSources:root.openPage(10)}}
- Component{id:calendar;ShelfCalendar{}}
+ Component{id:calendar;ShelfCalendar{detailView:root.detailView}}
  Component{id:focusComponent;ShelfFocus{}}
  Component{id:notes;ShelfNotes{}}
  Component{id:stats;ShelfStats{}}

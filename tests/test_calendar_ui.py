@@ -1,0 +1,61 @@
+"""Exercise compiled event/task forms and SQLite changes in a private calendar."""
+from pathlib import Path
+import argparse,json,os,sqlite3,subprocess,tempfile,time
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);e=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(e['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp')
+ with tempfile.TemporaryDirectory(prefix='qi-review-calendar-') as tmp:
+  root=Path(tmp)
+  for item in a.source.iterdir():
+   if item.name!='shell.qml':(root/item.name).symlink_to(item,target_is_directory=item.is_dir())
+  (root/'shell.qml').write_text('''import QtQuick
+import QtTest
+import Quickshell
+import Quickshell.Io
+import qs.services
+import qs.rosa.services
+import qs.rosa.overlays
+ShellRoot {
+ TestCase{id:pointer;when:false;name:'CalendarPointer'}
+ IslandDashboard{id:panel;output:Quickshell.screens[0];visible:true;expanded:true;entered:true}
+ Component.onCompleted:{panel.detailWidget='calendar';panel.selectPage(13)}
+ function find(item,test){if(!item)return null;if(test(item))return item;for(const child of item.children || []){const found=find(child,test);if(found)return found}return null}
+ function named(name){return find(calendar(),item=>item.objectName===name)}
+ function calendar(){return find(panel.contentItem,item=>item.objectName==='shelf-calendar' && item.detailView)}
+ function click(item){pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
+ IpcHandler{target:'calendarQA'
+  function state():string{const item=calendar();if(!item)return '{}';return JSON.stringify({detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,visible:item.upcoming,height:item.height})}
+  function click(name:string):void{const item=named(name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
+  function fields(title:string,kind:int):void{named('calendar-title').text=title;named('calendar-kind').currentIndex=kind;named('calendar-notes').text='Temporary private calendar review'}
+  function editFirst():void{const item=find(calendar(),child=>child.modelData?.id===calendar().localEntries[0]?.id && child.labelColor!==undefined);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
+  function completeTask():void{const button=find(calendar(),child=>child.accessibleLabel==='Toggle task completion' && child.visible);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+ }
+}''')
+  e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',XDG_CACHE_HOME=tmp+'/cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent');e.pop('DISPLAY',None)
+  with (a.output/'qml.log').open('w') as log:app=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=e,stdout=log,stderr=log)
+  records={}
+  try:
+   def ipc(*args):return subprocess.check_output([e['QUICKINTOSH_TEST_QS'],'-p',tmp,'ipc','call','calendarQA',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5)
+   def wait(predicate):
+    end=time.monotonic()+20;last={}
+    while time.monotonic()<end:
+     assert app.poll() is None,(a.output/'qml.log').read_text()[-4000:]
+     try:
+      last=json.loads(ipc('state'))
+      if last and predicate(last):return last
+     except (KeyError,ValueError,subprocess.SubprocessError):pass
+     time.sleep(.1)
+    raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
+   def capture(name):time.sleep(.4);records[name]=json.loads(ipc('state'));subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
+   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert state['height']>=400,state;capture('initial')
+   ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Design sync','0');capture('event-form');ipc('click','calendar-save');state=wait(lambda s:len(s['entries'])==1 and not s['editing']);assert state['entries'][0]['title']=='Design sync';capture('event-created')
+   ipc('editFirst');wait(lambda s:s['editing']);ipc('fields','Design review','0');ipc('click','calendar-save');wait(lambda s:s['entries'][0]['title']=='Design review' and not s['editing']);capture('event-edited')
+   ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Read documentation','1');ipc('click','calendar-save');wait(lambda s:len(s['entries'])==2 and not s['editing']);ipc('completeTask');wait(lambda s:any(item['kind']=='task' and item['completed'] for item in s['entries']));capture('task-completed')
+   ipc('editFirst');wait(lambda s:s['editing']);ipc('click','calendar-delete');time.sleep(.15);assert len(json.loads(ipc('state'))['entries'])==2;ipc('click','calendar-delete');wait(lambda s:len(s['entries'])==1 and not s['editing']);capture('event-deleted')
+   database=Path(tmp)/'.local/state/quickintosh/island-shelf/calendar.sqlite';connection=sqlite3.connect(database);assert connection.execute('SELECT title,completed FROM entries').fetchall()==[('Read documentation',1)];connection.close()
+   text=(a.output/'qml.log').read_text()
+   for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
+   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS real calendar event create/edit/confirmed-delete, task completion and SQLite persistence, compiled detail form')
+  finally:
+   if app.poll() is None:app.terminate();app.wait(timeout=5)
+if __name__=='__main__':main()

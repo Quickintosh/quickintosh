@@ -143,7 +143,7 @@ Item {
     }
    }
    Item{Layout.fillWidth:true}
-   ShelfButton{objectName:'player-output-button';visible:root.showUtilityButtons;flat:true;implicitWidth:44;implicitHeight:40;Layout.rightMargin:6;icon:'laptop.png';iconSize:32;foreground:'#eeeeef';accessibleLabel:qsTr('Floating player');onClicked:root.openOutput()}
+   ShelfButton{objectName:'player-output-button';visible:root.showUtilityButtons;flat:true;implicitWidth:40;implicitHeight:40;Layout.minimumWidth:40;Layout.maximumWidth:40;Layout.minimumHeight:40;Layout.maximumHeight:40;radius:Math.min(width,height)/2;Layout.rightMargin:6;icon:'laptop.png';iconSize:32;foreground:'#eeeeef';accessibleLabel:qsTr('Floating player');onClicked:root.openOutput()}
   }
   RowLayout {
    visible:root.hasVolume && (root.portrait || root.height>=210);Layout.fillWidth:true;spacing:10

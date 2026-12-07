@@ -1,0 +1,92 @@
+"""Transactional local calendars and tasks; no account credentials or network calls."""
+from pathlib import Path
+from datetime import date,datetime,timedelta
+import json,os,re,sqlite3,sys,uuid
+
+def text(value,limit,required=False):
+ if not isinstance(value,str):raise ValueError('Expected text')
+ value=value.strip()
+ if len(value)>limit or (required and not value) or '\x00' in value:raise ValueError('Text is empty or too long')
+ return value
+
+def day(value):
+ try:return date.fromisoformat(value).isoformat()
+ except (TypeError,ValueError):raise ValueError('Use a valid date in YYYY-MM-DD format')
+
+def clock(value):
+ if not isinstance(value,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',value):raise ValueError('Use a valid time in HH:MM format')
+ return value
+
+class CalendarStore:
+ def __init__(self,root=None):
+  self.root=Path(root or Path.home()/'.local/state/quickintosh/island-shelf');self.root.mkdir(mode=0o700,parents=True,exist_ok=True)
+  self.db=sqlite3.connect(self.root/'calendar.sqlite',timeout=3);self.db.row_factory=sqlite3.Row
+  self.db.execute('PRAGMA foreign_keys=ON');self.db.executescript('''CREATE TABLE IF NOT EXISTS lists(id TEXT PRIMARY KEY,name TEXT NOT NULL,color TEXT NOT NULL,visible INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY,list_id TEXT NOT NULL REFERENCES lists(id),kind TEXT NOT NULL,title TEXT NOT NULL,day TEXT NOT NULL,time TEXT NOT NULL,end_day TEXT NOT NULL,end_time TEXT NOT NULL,all_day INTEGER NOT NULL,completed INTEGER NOT NULL DEFAULT 0,priority INTEGER NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',revision INTEGER NOT NULL DEFAULT 1);
+CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
+  self.db.execute("INSERT OR IGNORE INTO lists(id,name,color) VALUES('personal','Personal','#5dadff')");self.db.commit()
+ def close(self):self.db.close()
+ def natural(self,value,today=None):
+  title=text(value,500,True);base=today or date.today();chosen=base
+  match=re.search(r'(?i)\b(today|tomorrow|hoje|amanhã|amanha)\b',title)
+  if match:
+   chosen=base+timedelta(days=1 if match[1].lower() in ('tomorrow','amanhã','amanha') else 0);title=(title[:match.start()]+title[match.end():]).strip()
+  match=re.search(r'\b\d{4}-\d{2}-\d{2}\b',title)
+  if match:chosen=date.fromisoformat(day(match[0]));title=(title[:match.start()]+title[match.end():]).strip()
+  list_id='personal';mention=re.search(r'@([^@\s]+)',title)
+  if mention:
+   row=self.db.execute('SELECT id FROM lists WHERE lower(name)=lower(?)',(mention[1],)).fetchone()
+   if not row:raise ValueError('Choose an existing list after @')
+   list_id=row['id'];title=(title[:mention.start()]+title[mention.end():]).strip()
+  return dict(title=text(title,500,True),day=chosen.isoformat(),listId=list_id)
+ def handle(self,event):
+  action=event.get('operation','query')
+  with self.db:
+   if action=='saveList':
+    name=text(event.get('name',''),80,True);color=event.get('color','#5dadff')
+    if not isinstance(color,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',color):raise ValueError('Use a six-digit list color')
+    identifier=event.get('id') or str(uuid.uuid4());existing=self.db.execute('SELECT id FROM lists WHERE id=?',(identifier,)).fetchone()
+    if existing:self.db.execute('UPDATE lists SET name=?,color=? WHERE id=?',(name,color,identifier))
+    else:self.db.execute('INSERT INTO lists(id,name,color) VALUES(?,?,?)',(identifier,name,color))
+   elif action=='visibility':
+    cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
+    if cursor.rowcount!=1:raise ValueError('List no longer exists')
+   elif action=='save':
+    kind=event.get('kind','event')
+    if kind not in ('event','task'):raise ValueError('Unknown calendar item')
+    title=text(event.get('title',''),500,True);start=day(event.get('day'));end=day(event.get('endDay') or start);start_time=clock(event.get('time','09:00'));end_time=clock(event.get('endTime','10:00'));all_day=event.get('allDay') is True
+    if kind=='event' and ((end<start) or (not all_day and end==start and end_time<=start_time)):raise ValueError('End must be after start')
+    priority=event.get('priority',0)
+    if type(priority) is not int or priority not in (0,1,2,3):raise ValueError('Choose a valid priority')
+    list_id=text(event.get('listId','personal'),80,True)
+    if not self.db.execute('SELECT id FROM lists WHERE id=?',(list_id,)).fetchone():raise ValueError('Choose an existing calendar')
+    identifier=event.get('id') or str(uuid.uuid4());notes=text(event.get('notes',''),10000);values=(list_id,kind,title,start,start_time,end,end_time,int(all_day),priority,notes)
+    if event.get('id'):
+     cursor=self.db.execute('UPDATE entries SET list_id=?,kind=?,title=?,day=?,time=?,end_day=?,end_time=?,all_day=?,priority=?,notes=?,revision=revision+1 WHERE id=? AND revision=?',values+(identifier,event.get('revision')))
+     if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
+    else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
+   elif action in ('delete','complete'):
+    identifier=text(event.get('id',''),80,True);revision=event.get('revision')
+    if action=='delete':cursor=self.db.execute('DELETE FROM entries WHERE id=? AND revision=?',(identifier,revision))
+    else:cursor=self.db.execute("UPDATE entries SET completed=?,revision=revision+1 WHERE id=? AND revision=? AND kind='task'",(int(event.get('completed') is True),identifier,revision))
+    if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; refresh before trying again')
+   elif action=='capture':
+    parsed=self.natural(event.get('text',''));return self.handle(dict(parsed,operation='save',kind='task',priority=event.get('priority',0)))
+   elif action!='query':raise ValueError('Unknown calendar operation')
+  lists=[dict(row) for row in self.db.execute('SELECT * FROM lists ORDER BY name COLLATE NOCASE,id')]
+  # Fixed bounds keep a malformed imported collection from blocking the shell.
+  rows=[dict(row) for row in self.db.execute('SELECT e.*,l.name AS list_name,l.color FROM entries e JOIN lists l ON l.id=e.list_id WHERE l.visible=1 ORDER BY day,completed,priority DESC,time,title LIMIT 2000')]
+  for row in rows:row.update(all_day=bool(row['all_day']),completed=bool(row['completed']))
+  return dict(entries=rows,lists=lists)
+
+def main():
+ store=CalendarStore()
+ try:
+  raw=sys.stdin.readline(131073)
+  if len(raw)>131072:raise ValueError('Calendar request is too large')
+  event=json.loads(raw)
+  if not isinstance(event,dict):raise ValueError('Expected a calendar request')
+  print(json.dumps(store.handle(event),ensure_ascii=False))
+ except (ValueError,TypeError,sqlite3.Error) as exc:print(json.dumps(dict(error=str(exc)[:240]),ensure_ascii=False))
+ finally:store.close()
+if __name__=='__main__':main()

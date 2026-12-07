@@ -325,3 +325,33 @@ The deterministic clock test covers duration, deduplication, hysteresis, sensor
 loss and sleep gaps. The private UI test accelerates only the clock and sample
 schedule; it runs the compiled owner, backend and actual closed island activity
 without opening the statistics view or loading the host CPU artificially.
+
+## Local calendar editing
+
+The calendar now stores local events and tasks in a transactional SQLite
+calendar, alongside the existing read-only `khal` agenda when configured. Its
+detail view can create/edit events, handle all-day or multiday dates, add notes,
+complete/reopen tasks, assign priority, create lists and toggle list visibility.
+Deletion requires a second confirmation. Revisions prevent a stale window from
+overwriting or deleting an item changed elsewhere. The compact card opens the
+detail view; month/day navigation selects the visible agenda.
+
+The backend also recognizes explicit ISO dates and today/tomorrow in English or
+Portuguese, with `@list` selection, for task capture. No natural-language claim
+is made for unsupported expressions. External Google/Apple accounts and remote
+CalDAV synchronization have not been connected by this local editing slice.
+
+Ten offline tests cover CRUD, restart persistence, stale revisions, date/time
+validation, task completion, list visibility, Unicode and parameterized SQL.
+The compiled UI test creates and edits an event through the form, completes a
+task, confirms deletion and checks the actual SQLite rows.
+
+The output button's old 44×40 dimensions and 16 px radius produced a flattened
+rounded box inside a 40 px transport row. It now reserves a 40×40 square with a
+20 px radius, keeping its PNG glyph centered within the row.
+
+The legacy AI panel records an explicit error state. Optional clear/history
+actions disappear with zero footer height during errors; error messages and
+the input remain. A normal response or a new conversation restores the actions.
+This is independent of whether the error originated from recording, credentials
+or an invalid command.
