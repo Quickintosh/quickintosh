@@ -637,5 +637,18 @@
       433
     ],
     "components": 1
+  },
+  "lyrics": {
+    "source": "imagegen/exec-af4872ae-b9e4-4328-b0aa-050250f60da9.png",
+    "sourceSha256": "414c301cd3cb7a3c801b4f5f06e09dc51241ef900ddf14104040b78f03f026c8",
+    "sha256": "564985ab67702d5a668266dd5f29c213e78d73ea897a9f58e0d5201cc763789a",
+    "alphaBounds": [
+      99,
+      72,
+      413,
+      440
+    ],
+    "components": 1,
+    "processing": "Generated uppercase serif L; alpha threshold230, median11 and morphological opening9 remove alpha noise; existing glyph normalized to368px optical bounds on512px transparent canvas. No glyph drawn by code."
   }
 }

@@ -49,7 +49,7 @@ Item {
   {key:'performance',title:qsTr('System Stats'),icon:'cpu',page:2},
   {key:'files',title:qsTr('Files'),icon:'inbox',page:6},
   {key:'clipboard',title:qsTr('Clipboard'),icon:'clipboard',page:7},
-  {key:'lyrics',title:qsTr('Lyrics'),icon:'type',page:9},
+  {key:'lyrics',title:qsTr('Lyrics'),icon:'lyrics',page:9},
   {key:'audio',title:qsTr('Audio Control'),icon:'volume-2',page:10},
   {key:'notifications',title:qsTr('Notifications'),icon:'bell',page:4},
   {key:'camera',title:qsTr('Camera'),icon:'camera',page:5},

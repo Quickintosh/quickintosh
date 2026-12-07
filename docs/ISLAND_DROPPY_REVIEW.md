@@ -228,3 +228,32 @@ from the user's desktop:
 These checks cover synthetic media and temporary folders. They do not imply
 validation against private provider accounts or every item still marked
 `existing-review` in the feature inventory.
+
+## Home toolbar and audio follow-up
+
+The Home options glyph retains its 26 px hit area and position, but its background
+and border are transparent in idle, hover, pressed and keyboard-focus states.
+The menu still opens. Navigation uses one shared primary/secondary foreground
+rule for active/inactive Home, tray, Widgets and favorite buttons; the previous
+replacement template had lost the earlier color rule. Lyrics now uses a generated
+white serif **L** PNG rather than the generic text **T** glyph, without changing
+text-tool icons. The original generated asset is identified in bitmap provenance.
+
+`test_audio_streams_ui.py` launches an entirely separate PipeWire graph with a null
+output endpoint and silent synthetic input and a policy-only WirePlumber instance. Actual UI clicks
+change native stream volume, mute and reset; input/output lists remain separate,
+removed streams disappear, and re-created applications recover their volume from
+WirePlumber. Its default `node.stream.restore-props` supplies persistence; the
+shell does not maintain a competing per-application volume database. No physical
+audio devices, host sound server or private media are used by this test.
+
+The final compiled captures are [Lyrics L](reviews/island/lyrics-l.png),
+[Home selected](reviews/island/navigation-home-tones.png) and
+[Widgets selected](reviews/island/navigation-widgets-tones.png). The icon was
+generated with the built-in image tool using this brief: “one white bold serif
+uppercase L, matching the supplied T reference, no outline/shadow/background or
+label, optically centered on a transparent square.” Deterministic processing
+removed alpha noise and normalized the existing raster glyph; it did not draw
+the letter. Idle/hover/press/release captures verify shared navigation colors,
+activation, and decoded `icons/review/lyrics.png`; Home options additionally
+checks keyboard focus and opening the menu.

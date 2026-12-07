@@ -47,7 +47,7 @@ FloatingWindow {
     AudioShelf{Layout.fillWidth:true;Layout.fillHeight:true}
    }
    RowLayout{visible:root.content==='player';Layout.fillWidth:true;spacing:12
-    ShelfButton{objectName:'floating-lyrics-button';flat:true;icon:'notch/type.svg';accessibleLabel:qsTr('Lyrics');onClicked:root.content='lyrics'}
+    ShelfButton{objectName:'floating-lyrics-button';flat:true;icon:'notch/lyrics.png';accessibleLabel:qsTr('Lyrics');onClicked:root.content='lyrics'}
     Item{Layout.fillWidth:true}
     Text{Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;text:MprisState.identity;elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
     Item{Layout.fillWidth:true}

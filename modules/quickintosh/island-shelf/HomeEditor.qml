@@ -36,7 +36,7 @@ Item {
    ShelfButton{objectName:'home-done';implicitWidth:38;implicitHeight:38;icon:'notch/check.svg';selected:true;selectedColor:'#0a84ff';accessibleLabel:qsTr('Finish customization');onClicked:ShelfState.editing=false}
   }
  }
- ShelfButton{id:optionsButton;objectName:'home-options';visible:!ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:26;implicitHeight:26;opacity:.65;icon:'notch/more-horizontal.svg';accessibleLabel:qsTr('Home options');onClicked:menu.toggleAt(optionsButton,optionsButton.width-menu.width,optionsButton.height+4)}
+ ShelfButton{id:optionsButton;objectName:'home-options';color:'transparent';border.width:0;visible:!ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:26;implicitHeight:26;opacity:.65;icon:'notch/more-horizontal.svg';accessibleLabel:qsTr('Home options');onClicked:menu.toggleAt(optionsButton,optionsButton.width-menu.width,optionsButton.height+4)}
  ShelfMenu{id:menu;prewarm:true
   ShelfMenuItem{symbol:'notch/layout.svg';text:qsTr('Customize Home');onTriggered:ShelfState.editing=true}
   ShelfMenu{id:sourcesMenu;title:qsTr('Source')
