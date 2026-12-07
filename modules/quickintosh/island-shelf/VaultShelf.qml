@@ -23,13 +23,14 @@ Item{
    ShelfButton{visible:root.note!=='';text:qsTr('Save');selected:true;enabled:root.dirty;onClicked:ShelfState.send({action:'vaultSave',name:root.note,text:editor.text,modified:root.modified})}
   }
   RowLayout{Layout.fillWidth:true;Layout.fillHeight:true;spacing:12
-   ListView{id:notes;Layout.preferredWidth:170;Layout.fillHeight:true;clip:true;spacing:4;model:ShelfState.vaultInfo.notes || []
-    delegate:ItemDelegate{required property var modelData;width:notes.width;height:34;enabled:!root.dirty;onClicked:root.open(modelData.name)
+   ListView{id:notes;Layout.preferredWidth:170;
+    ScrollBar.vertical:ShelfScrollBar{}Layout.fillHeight:true;clip:true;spacing:4;model:ShelfState.vaultInfo.notes || []
+    delegate:ItemDelegate{required property var modelData;width:Math.max(0,notes.width-16);height:34;enabled:!root.dirty;onClicked:root.open(modelData.name)
      contentItem:Text{text:parent.modelData.name.replace(/\.md$/,'');elide:Text.ElideMiddle;color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:12;verticalAlignment:Text.AlignVCenter}
      background:Rectangle{radius:9;color:root.note===parent.modelData.name ? '#307aff':'#15ffffff'}
     }
    }
-   ScrollView{clip:true;Layout.fillWidth:true;Layout.fillHeight:true
+   ScrollView{clip:true;contentWidth:availableWidth;rightPadding:16;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{} Layout.fillWidth:true;Layout.fillHeight:true
     ShelfTextArea{id:editor;enabled:root.note!=='';wrapMode:TextEdit.Wrap;selectByMouse:true;placeholderText:ShelfState.vaultInfo.path ? qsTr('Choose a note'):qsTr('Choose a vault. Files remain in your existing Markdown folder.');color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:14; onTextChanged:if(root.note)root.dirty=true}
    }
   }
