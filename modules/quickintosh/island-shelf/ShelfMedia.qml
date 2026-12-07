@@ -115,7 +115,7 @@ Item {
    Layout.fillWidth:true;Layout.maximumHeight:20;spacing:10
    Text{text:root.timeText(root.position);font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.Medium;font.features:({tnum:1});color:'#b5b5bb'}
    Slider {
-    id:seek;Layout.fillWidth:true;implicitHeight:20;from:0;to:Math.max(1,root.duration);value:root.position;enabled:!root.sample && MprisState.canSeek
+    id:seek;Layout.fillWidth:true;Layout.minimumWidth:0;implicitHeight:20;from:0;to:Math.max(1,root.duration);value:root.position;enabled:!root.sample && MprisState.canSeek
     Accessible.name:qsTr('Playback position')
     property bool holding:false
     onPressedChanged:{if(holding!==pressed){holding=pressed;ShelfState.interaction(holding)}}
@@ -135,7 +135,7 @@ Item {
     delegate:Item {
      required property var modelData;required property int index
      objectName:index===0 ? 'player-previous-track':index===2 ? 'player-next-track':'player-toggle-playing'
-     Layout.preferredWidth:48;Layout.fillHeight:true;enabled:modelData.enabled && !root.sample;opacity:enabled ? 1:.35;activeFocusOnTab:true
+     Layout.preferredWidth:!root.portrait && !root.queueSelected && root.width<260 ? 36:48;Layout.fillHeight:true;enabled:modelData.enabled && !root.sample;opacity:enabled ? 1:.35;activeFocusOnTab:true
      function activate(){if(!enabled)return;if(index!==1)skip.trigger();if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else MprisState.next()}
      Keys.onReturnPressed:activate();Keys.onSpacePressed:activate()
      Accessible.role:Accessible.Button;Accessible.name:modelData.label;Accessible.onPressAction:activate()

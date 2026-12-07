@@ -16,10 +16,20 @@ Item {
  function choose(key){ShelfState.useWidget(key);const slots=[1,2,3,4].map(i=>IslandConfig.s('shelfSlot'+i));const existing=slots.indexOf(key);if(existing>=0)IslandConfig.setStyle('shelfSlot'+(existing+1),'none');else {const empty=slots.indexOf('none');IslandConfig.setStyle('shelfSlot'+(empty>=0 ? empty+1:4),key)}}
  Component.onCompleted:if(ShelfState.editing)snapshot()
  Connections{target:ShelfState;function onEditingChanged(){if(ShelfState.editing)root.snapshot()}}
- ColumnLayout{anchors.fill:parent;spacing:14
+ ColumnLayout{anchors.fill:parent;spacing:ShelfState.editing ? 14:2
+  Item{id:homeToolbar;objectName:'home-toolbar';visible:!ShelfState.editing;Layout.fillWidth:true;Layout.preferredHeight:26}
   ShelfHome{Layout.fillWidth:true;Layout.fillHeight:true;onOpenPage:page=>root.openPage(page)}
   RowLayout{visible:ShelfState.editing;Layout.fillWidth:true;spacing:8
    Flickable{id:catalogViewport;objectName:'home-catalog-scroll';Layout.fillWidth:true;Layout.preferredHeight:72;contentWidth:catalogRow.implicitWidth;contentHeight:height;clip:true;boundsBehavior:Flickable.StopAtBounds
+    layer.enabled:visible && contentWidth>width
+    layer.smooth:true
+    layer.effect:ShaderEffect{
+     property var source
+     property vector2d surfaceSize:Qt.vector2d(catalogViewport.width,catalogViewport.height)
+     property real fadeLeft:catalogViewport.contentX>.5 ? 1:0
+     property real fadeRight:catalogViewport.contentX<catalogViewport.contentWidth-catalogViewport.width-.5 ? 1:0
+     fragmentShader:Qt.resolvedUrl('shaders/scroll-edge.frag.qsb')
+    }
     ScrollBar.horizontal:ShelfScrollBar{}
     WheelHandler{target:null;acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad;onWheel:event=>{
      const pixel=Math.abs(event.pixelDelta.x)>Math.abs(event.pixelDelta.y) ? event.pixelDelta.x:event.pixelDelta.y
@@ -43,7 +53,7 @@ Item {
    ShelfButton{objectName:'home-done';Layout.alignment:Qt.AlignTop;Layout.topMargin:4;implicitWidth:38;implicitHeight:38;icon:'notch/check.svg';selected:true;selectedColor:'#0a84ff';accessibleLabel:qsTr('Finish customization');onClicked:ShelfState.editing=false}
   }
  }
- ShelfButton{id:optionsButton;objectName:'home-options';color:'transparent';border.width:0;visible:!ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:26;implicitHeight:26;opacity:.65;icon:'notch/more-horizontal.svg';accessibleLabel:qsTr('Home options');onClicked:menu.toggleAt(optionsButton,optionsButton.width-menu.width,optionsButton.height+4)}
+ ShelfButton{id:optionsButton;parent:homeToolbar;objectName:'home-options';color:'transparent';border.width:0;visible:!ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:26;implicitHeight:26;opacity:.65;icon:'notch/more-horizontal.svg';accessibleLabel:qsTr('Home options');onClicked:menu.toggleAt(optionsButton,optionsButton.width-menu.width,optionsButton.height+4)}
  ShelfMenu{id:menu;prewarm:true
   ShelfMenuItem{symbol:'notch/layout.svg';text:qsTr('Customize Home');onTriggered:ShelfState.editing=true}
   ShelfMenu{id:sourcesMenu;title:qsTr('Source')

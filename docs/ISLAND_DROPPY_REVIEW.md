@@ -580,3 +580,34 @@ Physical mouse/touchpad hardware was not tested. A Wayland virtual-keyboard
 modifier attempt was unreliable in the isolated compositor and is not counted
 as a passing input test; the distinct-device checks above use actual Qt events.
 The full viewer screenshots, zoom anchoring and scrollbar state were inspected.
+
+## Contained Home cards and soft catalog edges
+
+Home options now occupy a separate transparent toolbar above the widgets,
+instead of overlapping Weather. The toolbar preserves its 26 px click target
+and stays transparent in idle, hover, press and keyboard focus. Editing has
+12 px side/bottom insets and a 28 px handle row. Weather uses the existing
+outer edit/card frame instead of painting an additional cap inside it. Home
+height includes the toolbar/edit insets, retaining useful widget content space.
+
+Actual populated forecast fixtures exposed hourly temperature clipping in
+short cards; responsive margins, type and spacing now fit all four hours. The
+same test exposed the media seek bar's implicit minimum width pushing the
+remaining-time label outside a narrow card. It can now shrink, and narrow
+transport cells use 36 px while retaining the same actions and glyphs. Missing
+cloud-family aliases resolve to the existing cloud PNG instead of a document
+fallback. These aliases do not invent new weather-condition artwork.
+
+The scrolling catalog uses a nine-sample shader over its 24 px side regions:
+blur and alpha fade increase only toward an overflowing edge; the center is
+unchanged. It is not a blur of the entire toolbar. Tests compare the rendered
+parent including the final effect (grabbing the layer item itself returns the
+unprocessed source in Qt), verify low outer alpha, blur spill beyond the hard
+source silhouette and near-identical center pixels. PNGs are composited with
+alpha preserved for visual inspection.
+
+The final compiled test passes 16 combinations of edit/normal, framed/plain,
+narrow/wide and available/unavailable forecast, plus the transparent options
+states and pixel checks. Existing native-pointer reorder, wheel, resize,
+save/cancel/restart checks pass, as does the real private MPRIS/media/floating/
+queue/artwork regression. No user player or call is used.

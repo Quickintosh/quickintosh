@@ -23,8 +23,8 @@ def integrate(root):
     p=root/'rosa/overlays/IslandDashboard.qml';s=p.read_text()
     s=s.replace('    property bool entered: false','    signal surfacePresented()\n    property int surfaceFrames:0\n    onVisibleChanged:if(!visible)surfaceFrames=0\n    FrameAnimation{running:panel.visible && panel.expanded && panel.surfaceFrames<2;onTriggered:{panel.surfaceFrames++;if(panel.surfaceFrames===2)panel.surfacePresented()}}\n    property bool entered: false',1)
     s=s.replace('TapHandler{acceptedButtons:Qt.RightButton;onTapped:panel.dismissed()}','MouseArea{anchors.fill:parent;acceptedButtons:Qt.RightButton;onClicked:panel.dismissed()}')
-    s=s.replace('panel.page===8 ?','panel.page===0 && ShelfState.editing ? IslandConfig.s("shelfHeight")+100:panel.page===8 ?',1)
-    s=s.replace('return index===8 ?','return index===0 && ShelfState.editing ? IslandConfig.s("shelfHeight")+100:index===8 ?',1)
+    s=s.replace('panel.page===8 ?','panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ?',1)
+    s=s.replace('return index===8 ?','return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ?',1)
     # The visible catalogue is also available inline, preserving Home while editing.
     s=s.replace('Component{id:media;ShelfMedia{}}','Component{id:media;ShelfMedia{onOpenLyrics:panel.selectPage(9);onOpenSources:panel.selectPage(10)}}')
     s=s.replace('Component {id:overview;ShelfHome{onOpenPage:page=>panel.selectPage(page)}}','Component {id:overview;HomeEditor{onOpenPage:page=>panel.selectPage(page)}}')

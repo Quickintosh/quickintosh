@@ -342,6 +342,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/scroll-edge.frag.qsb $out/island-shelf/shaders/scroll-edge.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/emoji}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/calculator}/integrate.py $out ${quickLookPython}/bin/python3

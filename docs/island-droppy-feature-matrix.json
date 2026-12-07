@@ -15,13 +15,15 @@
     "feature": "widgets",
     "url": "https://getdroppy.app/features/widgets",
     "status": "existing-review",
-    "implementation": "ShelfHome.qml"
+    "implementation": "ShelfHome.qml",
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
   },
   {
     "feature": "customize",
     "url": "https://getdroppy.app/features/customize",
     "status": "existing-review",
-    "implementation": "HomeEditor.qml"
+    "implementation": "HomeEditor.qml",
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
   },
   {
     "feature": "glass",
@@ -318,7 +320,8 @@
     "feature": "weather",
     "url": "https://getdroppy.app/features/weather",
     "status": "existing-review",
-    "implementation": "ShelfForecast.qml"
+    "implementation": "ShelfForecast.qml",
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
   },
   {
     "feature": "xcode-builds",

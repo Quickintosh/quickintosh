@@ -137,5 +137,9 @@
   "widgets": "grid",
   "wifi": "wifi",
   "x": "close",
-  "zap": "bolt"
+  "zap": "bolt",
+  "cloud-sun": "cloud",
+  "clouds": "cloud",
+  "cloud-drizzle": "cloud",
+  "cloud-lightning": "cloud"
 }

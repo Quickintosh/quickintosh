@@ -32,7 +32,7 @@ code may load, position and configure them, but must not draw glyphs.
    the cut leading/rounded corners while preserving glass, then inspect other
    tool forms for the same defect. Queued after the current completed slice.
 
-9. Additional Home/Weather editing polish (egiuKE/cWDzGR/57C5RK/6TNDFr/
+9. Implemented and privately verified: additional Home/Weather editing polish (egiuKE/cWDzGR/57C5RK/6TNDFr/
    wt9McW/9Wpcz8 references): put Weather's transparent ellipsis above its
    content card rather than inside it; keep all widget content inside its edit
    frame, including expanded states, with no Weather cap above the frame.
