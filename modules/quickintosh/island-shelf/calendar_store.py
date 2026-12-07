@@ -85,7 +85,12 @@ def update_synced_task(event):
   matches=[todo for todo in calendar.walk('VTODO') if str(todo.get('UID',''))==row['uid']]
   if len(matches)!=1:raise ValueError('This task requires editing in its calendar application.')
   todo=matches[0]
-  if event.get('operation')=='save':
+  if event.get('operation')=='delete':
+   calendar.subcomponents.remove(todo)
+   if not any(component.name in ('VEVENT','VTODO','VJOURNAL') for component in calendar.subcomponents):
+    path.unlink()
+    return
+  elif event.get('operation')=='save':
    title=text(event.get('title',''),500,True)
    notes=text(event.get('notes',''),10000)
    due=date.fromisoformat(day(event.get('day')))
@@ -175,6 +180,8 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
      if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
     else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
    elif action=='complete' and str(event.get('id','')).startswith('caldav:'):
+    update_synced_task(event)
+   elif action=='delete' and str(event.get('id','')).startswith('caldav:'):
     update_synced_task(event)
    elif action in ('delete','complete'):
     identifier=text(event.get('id',''),80,True);revision=event.get('revision')

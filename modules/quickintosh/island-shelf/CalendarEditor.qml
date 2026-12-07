@@ -31,7 +31,7 @@ Item {
   TextArea{id:notes;objectName:'calendar-notes';Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:45;placeholderText:qsTr('Notes');color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:TextEdit.Wrap;background:Rectangle{radius:8;color:'#12ffffff';border.color:ShelfStyle.outline}}
   Text{visible:!!root.error;text:root.error;color:'#ffb4aa';Layout.fillWidth:true;wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:12}
   RowLayout{Layout.fillWidth:true;spacing:8
-   ShelfButton{visible:!!root.item.id && !root.item.external;objectName:'calendar-delete';text:root.confirming ? qsTr('Confirm delete'):qsTr('Delete');foreground:root.confirming ? '#ffb4aa':ShelfStyle.primary;enabled:!root.busy;onClicked:{if(root.confirming)root.remove({operation:'delete',id:root.item.id,revision:root.item.revision});else root.confirming=true}}
+   ShelfButton{visible:!!root.item.id;objectName:'calendar-delete';text:root.confirming ? qsTr('Confirm delete'):qsTr('Delete');foreground:root.confirming ? '#ffb4aa':ShelfStyle.primary;enabled:!root.busy;onClicked:{if(root.confirming)root.remove({operation:'delete',id:root.item.id,revision:root.item.revision});else root.confirming=true}}
    Item{Layout.fillWidth:true}
    ShelfButton{text:qsTr('Cancel');onClicked:root.cancel()}
    ShelfButton{objectName:'calendar-save';text:qsTr('Save');enabled:!!title.text.trim() && !root.busy;onClicked:root.save(root.payload())}
