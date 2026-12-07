@@ -18,9 +18,9 @@ Item {
  ColumnLayout{anchors.fill:parent;spacing:10
   Text{text:root.item.id ? qsTr('Edit calendar item'):qsTr('New calendar item');color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:18;font.weight:Font.DemiBold}
   GridLayout{Layout.fillWidth:true;columns:2;columnSpacing:12;rowSpacing:10
-   Label{text:qsTr('Type');color:ShelfStyle.secondary}ShelfChoice{id:kind;objectName:'calendar-kind';Layout.fillWidth:true;model:[qsTr('Event'),qsTr('Task')]}
+   Label{text:qsTr('Type');color:ShelfStyle.secondary}ShelfChoice{id:kind;enabled:!root.item.external;objectName:'calendar-kind';Layout.fillWidth:true;model:[qsTr('Event'),qsTr('Task')]}
    Label{text:qsTr('Title');color:ShelfStyle.secondary}Field{id:title;objectName:'calendar-title';placeholderText:qsTr('Title')}
-   Label{text:qsTr('Calendar');color:ShelfStyle.secondary}ShelfChoice{id:list;objectName:'calendar-list';Layout.fillWidth:true;model:root.lists.map(x=>x.name)}
+   Label{text:qsTr('Calendar');color:ShelfStyle.secondary}ShelfChoice{id:list;enabled:!root.item.external;objectName:'calendar-list';Layout.fillWidth:true;model:root.lists.map(x=>x.name)}
    Label{text:qsTr('Date');color:ShelfStyle.secondary}Field{id:dateField;objectName:'calendar-date';placeholderText:'YYYY-MM-DD'}
    Label{visible:kind.currentIndex===0;text:qsTr('All day');color:ShelfStyle.secondary}Switch{id:allDay;visible:kind.currentIndex===0;Accessible.name:qsTr('All day')}
    Label{visible:kind.currentIndex===0 && !allDay.checked;text:qsTr('Starts at');color:ShelfStyle.secondary}Field{id:timeField;objectName:'calendar-time';visible:kind.currentIndex===0 && !allDay.checked;placeholderText:'09:00'}
@@ -31,7 +31,7 @@ Item {
   TextArea{id:notes;objectName:'calendar-notes';Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:45;placeholderText:qsTr('Notes');color:ShelfStyle.primary;placeholderTextColor:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:TextEdit.Wrap;background:Rectangle{radius:8;color:'#12ffffff';border.color:ShelfStyle.outline}}
   Text{visible:!!root.error;text:root.error;color:'#ffb4aa';Layout.fillWidth:true;wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:12}
   RowLayout{Layout.fillWidth:true;spacing:8
-   ShelfButton{visible:!!root.item.id;objectName:'calendar-delete';text:root.confirming ? qsTr('Confirm delete'):qsTr('Delete');foreground:root.confirming ? '#ffb4aa':ShelfStyle.primary;enabled:!root.busy;onClicked:{if(root.confirming)root.remove({operation:'delete',id:root.item.id,revision:root.item.revision});else root.confirming=true}}
+   ShelfButton{visible:!!root.item.id && !root.item.external;objectName:'calendar-delete';text:root.confirming ? qsTr('Confirm delete'):qsTr('Delete');foreground:root.confirming ? '#ffb4aa':ShelfStyle.primary;enabled:!root.busy;onClicked:{if(root.confirming)root.remove({operation:'delete',id:root.item.id,revision:root.item.revision});else root.confirming=true}}
    Item{Layout.fillWidth:true}
    ShelfButton{text:qsTr('Cancel');onClicked:root.cancel()}
    ShelfButton{objectName:'calendar-save';text:qsTr('Save');enabled:!!title.text.trim() && !root.busy;onClicked:root.save(root.payload())}

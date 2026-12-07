@@ -63,14 +63,14 @@ def synced_tasks(pairs, include_sources=False):
       priority=int(todo.get('PRIORITY',0))
       identifier='caldav:'+hashlib.sha256((str(path.resolve())+'\0'+str(todo.get('UID',''))).encode()).hexdigest()
       row=dict(id=identifier,revision=hashlib.sha256(data).hexdigest(),kind='task',external=True,title=str(todo.get('SUMMARY','')),
-                        day=when.isoformat(),completed=status=='COMPLETED',
+                        day=when.isoformat(),notes=str(todo.get('DESCRIPTION','')),completed=status=='COMPLETED',
                         priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5))
       if include_sources:row.update(path=path,uid=str(todo.get('UID','')))
       tasks.append(row)
     except (OSError,ValueError,TypeError):continue
  return tasks
 
-def complete_synced_task(event):
+def update_synced_task(event):
  from icalendar import Calendar
  rows=synced_tasks(calendar_sync_pairs(),include_sources=True)
  row=next((item for item in rows if item['id']==event.get('id')),None)
@@ -85,12 +85,27 @@ def complete_synced_task(event):
   matches=[todo for todo in calendar.walk('VTODO') if str(todo.get('UID',''))==row['uid']]
   if len(matches)!=1:raise ValueError('This task requires editing in its calendar application.')
   todo=matches[0]
-  todo['STATUS']='COMPLETED' if event.get('completed') is True else 'NEEDS-ACTION'
-  todo['PERCENT-COMPLETE']=100 if event.get('completed') is True else 0
-  todo.pop('COMPLETED',None)
-  if event.get('completed') is True:
-   from datetime import timezone
-   todo.add('COMPLETED',datetime.now(timezone.utc))
+  if event.get('operation')=='save':
+   title=text(event.get('title',''),500,True)
+   notes=text(event.get('notes',''),10000)
+   due=date.fromisoformat(day(event.get('day')))
+   priority=event.get('priority',0)
+   if type(priority) is not int or priority not in (0,1,2,3):raise ValueError('Choose a valid priority')
+   todo['SUMMARY']=title
+   todo['DESCRIPTION']=notes
+   todo['PRIORITY']=[0,9,5,1][priority]
+   previous=todo.get('DUE')
+   if previous and isinstance(previous.dt,datetime):
+    due=previous.dt.replace(year=due.year,month=due.month,day=due.day)
+   todo.pop('DUE',None)
+   todo.add('DUE',due)
+  else:
+   todo['STATUS']='COMPLETED' if event.get('completed') is True else 'NEEDS-ACTION'
+   todo['PERCENT-COMPLETE']=100 if event.get('completed') is True else 0
+   todo.pop('COMPLETED',None)
+   if event.get('completed') is True:
+    from datetime import timezone
+    todo.add('COMPLETED',datetime.now(timezone.utc))
   temporary=None
   try:
    with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.quickintosh-',delete=False) as stream:
@@ -143,6 +158,8 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
    elif action=='visibility':
     cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
     if cursor.rowcount!=1:raise ValueError('List no longer exists')
+   elif action=='save' and str(event.get('id','')).startswith('caldav:'):
+    update_synced_task(event)
    elif action=='save':
     kind=event.get('kind','event')
     if kind not in ('event','task'):raise ValueError('Unknown calendar item')
@@ -158,7 +175,7 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
      if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
     else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
    elif action=='complete' and str(event.get('id','')).startswith('caldav:'):
-    complete_synced_task(event)
+    update_synced_task(event)
    elif action in ('delete','complete'):
     identifier=text(event.get('id',''),80,True);revision=event.get('revision')
     if action=='delete':cursor=self.db.execute('DELETE FROM entries WHERE id=? AND revision=?',(identifier,revision))
