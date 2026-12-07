@@ -146,9 +146,9 @@ anchors.margins:12;clip:true
 anchors.margins:12;spacing:10
     Text{textFormat:Text.PlainText;Layout.fillWidth:true;text:QuickLookState.saving ? 'Saving copy…':QuickLookState.notice || (window.info.mime ? window.info.mime+' · '+window.sizeText(window.info.size || 0):'');color:window.secondary;elide:Text.ElideMiddle;font.family:'SF Pro Text';font.pixelSize:11}
     Action{label:'Save rotation';wide:true;visible:window.raster && window.angle%360!==0;tip:'Save a rotated copy';onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'rotate',path:window.kind==='pdf' ? window.info.preview:window.info.path,degrees:window.angle})}}
-    Action{label:'−';visible:window.raster;tip:'Zoom out';onTriggered:window.zoom=Math.max(.25,window.zoom-.25)}
-    Text{textFormat:Text.PlainText;visible:window.raster;text:Math.round(window.zoom*100)+'%';color:window.foreground;font.pixelSize:11}
-    Action{label:'+';visible:window.raster;tip:'Zoom in';onTriggered:window.zoom=Math.min(5,window.zoom+.25)}
+    Action{objectName:'quicklook-zoom-out';label:'−';visible:window.raster;tip:'Zoom out';onTriggered:window.zoom=Math.max(.25,window.zoom-.25)}
+    Text{objectName:'quicklook-zoom-label';textFormat:Text.PlainText;visible:window.raster;text:Math.round(window.zoom*100)+'%';color:window.foreground;font.pixelSize:11}
+    Action{objectName:'quicklook-zoom-in';label:'+';visible:window.raster;tip:'Zoom in';onTriggered:window.zoom=Math.min(5,window.zoom+.25)}
     Action{label:'‹';visible:window.kind==='pdf';enabled:(window.info.page || 1)>1;tip:'Previous page';onTriggered:QuickLookState.inspect(window.info.page-1)}
     Text{textFormat:Text.PlainText;visible:window.kind==='pdf';text:(window.info.page || 1)+' / '+(window.info.pages || 1);color:window.foreground;font.pixelSize:11}
     Action{label:'›';visible:window.kind==='pdf';enabled:window.info.page<window.info.pages;tip:'Next page';onTriggered:QuickLookState.inspect(window.info.page+1)}
@@ -172,9 +172,10 @@ anchors.margins:12;spacing:10
   }
  }
  Component{id:imagePreview
-  Flickable{id:imageScroll;readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
+  Flickable{id:imageScroll;objectName:'quicklook-image-scroll';readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
    WheelHandler{
     acceptedModifiers:Qt.ControlModifier
+    acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
     target:null
     onWheel:event=>{
      const delta=event.angleDelta.y || event.pixelDelta.y
@@ -200,8 +201,8 @@ anchors.margins:12;spacing:10
      DragHandler{id:imageDrag;target:null;acceptedModifiers:Qt.AltModifier}
     }
    }
-   ScrollBar.vertical:ScrollBar{}
-ScrollBar.horizontal:ScrollBar{}
+   ScrollBar.vertical:ScrollBar{objectName:'quicklook-image-vertical-scroll'}
+ScrollBar.horizontal:ScrollBar{objectName:'quicklook-image-horizontal-scroll'}
   }
  }
  Connections{target:video.videoSink;function onVideoFrameChanged(){if(window.kind==='video' && video.videoSink.videoSize.width>0 && video.videoSink.videoSize.height>0)window.videoReadyUrl=String(window.info.url || '')}}

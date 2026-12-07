@@ -557,3 +557,26 @@ The old compiled glyph fails the measured center check; the new one passes at
 Qt scales 1/1.5/2, along with circular silhouette/clip checks in idle, hover,
 pressed and keyboard-focus states. Fractional raster phase permits half a
 logical pixel of coverage variation. The captures were visually reviewed.
+
+## Image viewer Ctrl+wheel
+
+Quick Look's existing cursor-anchored image zoom now explicitly accepts both
+mouse and touchpad devices. The footer still uses the same zoom property;
+window layout, font sizes, image controls and ordinary scrolling are unchanged.
+The input/image coordinate calculation remains bounded to 25–500 percent.
+
+A new test loads the actual compiled floating viewer, clicks its +/- controls,
+checks the percentage and cursor anchor, scrolls without Ctrl and drags both
+real scrollbar thumbs after image overflow. Window/font dimensions stay fixed.
+A test-only Qt plugin also sends distinct Mouse and TouchPad wheel events
+(including touchpad pixel deltas and Begin/Update/End phases) to the real
+QQuickWindow, exercising its normal event delivery and production handlers.
+It does not set the viewer zoom or call a substitute handler. Its sender refuses
+non-private runtimes. Build it with `tests/build_wheel_input_helper.py` against
+the viewer's matching Qt base/declarative directories; pass its output import
+root using `test_quicklook_zoom_window_ui.py --qt-input`.
+
+Physical mouse/touchpad hardware was not tested. A Wayland virtual-keyboard
+modifier attempt was unreliable in the isolated compositor and is not counted
+as a passing input test; the distinct-device checks above use actual Qt events.
+The full viewer screenshots, zoom anchoring and scrollbar state were inspected.
