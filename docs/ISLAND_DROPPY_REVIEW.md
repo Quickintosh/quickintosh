@@ -277,3 +277,32 @@ The compiled private UPower test covers low charge, recovery, charging, disablin
 the override and no laptop battery. It checks the actual background alpha as
 well as the selected setting, and renders both connected and dimmed cached
 devices. Physical battery discharge was not performed.
+
+## System statistics selection and sources
+
+The paired view keeps the CPU ring on the left and RAM ring on the right, as
+in the reference video. Its options menu can select CPU, RAM, GPU, disk space,
+battery, network or temperature independently for either side. Selecting the
+other side's metric swaps the pair. **Show all statistics** exposes all seven in
+a grid with a shared scrollbar and reserved content clearance. Selections persist
+in the existing utility preferences.
+
+CPU, RAM, disk, network, temperature and battery reuse the existing native
+resource/UPower owners. The GPU probe reads valid DRM `gpu_busy_percent` sensors;
+if absent, it can use installed `nvidia-smi` with an 800 ms deadline. Multiple
+adapters report the busiest valid reading. Unsupported sensors render an em dash
+and “Unavailable”, with no fabricated zero or graph. NVIDIA execution is tested
+with a controlled CLI fixture, not physical NVIDIA hardware.
+
+Network values use bytes per second and an explicitly labeled upload rate. The
+network graph scales to its observed history peak; its ring expresses the same
+relative scale, not a claimed percentage of link capacity. Other ring values are
+percentage readings, except temperature, which shows its real Celsius value.
+Extra histories sample while visible even when a value is unchanged. The view
+releases its resource watcher when hidden.
+
+Six offline tests cover GPU validation/fallback/deadline and preference storage.
+The private compiled UI test clicks both metric submenus and the all-statistics
+option, checks mirrored rings, verifies each metric, scrolls to the last card,
+simulates GPU source loss and verifies watcher release. Closed-shelf sustained
+usage alerts and a menu-bar readout remain separate pending parity work.

@@ -133,6 +133,11 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
             if 'navigationFavorites' in values:
                 if not isinstance(values['navigationFavorites'],list):raise ValueError('Favorites must be a list')
                 state['navigationFavorites']=[key[:256] for key in values['navigationFavorites'][:4] if isinstance(key,str)]
+            for key in ('statsLeft','statsRight'):
+                if key in values:
+                    if values[key] not in ('cpu','memory','gpu','disk','battery','network','temperature'):raise ValueError('Unknown system statistic')
+                    state[key]=values[key]
+            if 'statsAll' in values:state['statsAll']=values['statsAll'] is True
             if 'commandColumns' in values:state['commandColumns']=max(4,min(7,int(values['commandColumns'])))
             if 'commandFavorites' in values:state['commandFavorites']=[str(key)[:64] for key in values['commandFavorites'][:64] if isinstance(key,str)]
             if 'breaksEnabled' in values:state['breaksEnabled']=values['breaksEnabled'] is True
