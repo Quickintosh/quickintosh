@@ -45,7 +45,7 @@ code may load, position and configure them, but must not draw glyphs.
     Measure the supplied laptop icon inside its circular media button and
     correct its optical centering (kjMDp9/1r9WDz/QKNSaV references inspected).
 
-11. Improve the spinning photo/artwork quality in the compact island (BkCosG
+11. Implemented and privately verified: spinning photo/artwork quality in the compact island (BkCosG
     reference inspected): check decoded source resolution, texture filtering,
     rotation/scaling and device pixel ratio; compare still/moving captures.
     Preserve artwork identity and animation; queued after current work.

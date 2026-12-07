@@ -611,3 +611,28 @@ narrow/wide and available/unavailable forecast, plus the transparent options
 states and pixel checks. Existing native-pointer reorder, wheel, resize,
 save/cancel/restart checks pass, as does the real private MPRIS/media/floating/
 queue/artwork regression. No user player or call is used.
+
+## Compact rotating artwork
+
+The small record previously rotated a stencil-clipped container, including its
+circle mask. Fixed-angle captures showed angle-dependent border coverage. The
+same photo now rotates under a stationary analytic `ShelfRoundedSurface`
+contour. Decode dimensions follow device scale at four source pixels per
+logical pixel, with a 96 px minimum; the orb also gets scale-aware decode,
+smoothing and mipmaps. Artwork identity, speed (14 seconds), play/pause and
+reduced-motion behavior remain unchanged.
+
+| Before | After | Evidence |
+| --- | --- | --- |
+| Rotating stencil and image | Stationary alpha contour; rotating image | Five identical angle poses at three Qt scales |
+| 96 px source at every scale | 96/132/176 px in this 22 px fixture | Actual loaded source dimensions |
+| Maximum mean alpha variation 3.08%/2.53%/1.85% | 0.47%/0.55%/0.51% | Full RGBA pixel differences relative to angle zero |
+
+The private MPRIS fixture supplies an owned color-pattern image. Twelve moving
+captures prove actual pixel changes (a render-thread `RotationAnimator` does
+not report its current angle through the QML property). Two-frame comparisons
+also prove paused and reduced-motion images stay still. Before/after contact
+sheets were composited on the same background and visually inspected; this
+repairs texture/mask handling, not missing detail in a low-resolution upstream
+album image. The actual MPRIS, floating/queue, missing/loading artwork and skip
+button regression passes. No user player or media account is used.

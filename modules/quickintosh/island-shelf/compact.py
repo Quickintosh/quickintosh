@@ -93,6 +93,21 @@ def integrate(root):
     text = text.replace('                Text {\n                    anchors.centerIn:parent;visible:Media.art===""\n                    text:"\U000f0388";color:pill.mediaTint;font.family:Fonts.glyph\n                    font.pixelSize:Math.max(8,parent.width*.6)\n                }', '                ShelfIcon {\n                    anchors.centerIn:parent;visible:Media.art===""\n                    icon:"notch/music.svg";color:pill.mediaTint\n                    size:Math.max(8,parent.width*.6)\n                }')
     text = text.replace('                Image {\n                    anchors.fill:parent\n                    visible:Media.art!==""', '                Image {\n                    id:miniCoverArt;objectName:"compact-media-art"\n                    anchors.fill:parent\n                    visible:Media.art!==""',1)
     text = text.replace('                ShelfIcon {\n                    anchors.centerIn:parent;visible:Media.art===""', '                ShelfIcon {\n                    objectName:"compact-media-fallback"\n                    anchors.centerIn:parent;visible:miniCoverArt.status!==Image.Ready',1)
+    # Rotate the bitmap under a stationary analytic contour. Rotating the
+    # stencil itself changes its pixel coverage and makes tiny circles wobble.
+    record_start = text.index('            ClippingRectangle {\n                id: record')
+    record_end = text.index('\n        IslandBars {', record_start)
+    record = text[record_start:record_end]
+    animation_start = record.index('                RotationAnimator on rotation {')
+    animation_end = record.index('\n                Image {', animation_start)
+    animation = record[animation_start:animation_end]
+    record = record[:animation_start]+record[animation_end:]
+    record = record.replace('            ClippingRectangle {', '            ShelfRoundedSurface {',1)
+    record = record.replace('                id: record', '                id: record;objectName:"compact-record-mask";antialiasing:true',1)
+    record = record.replace('sourceSize:Qt.size(96,96)', 'sourceSize:Qt.size(Math.max(96,Math.ceil(width*Screen.devicePixelRatio*4)),Math.max(96,Math.ceil(height*Screen.devicePixelRatio*4)))',1)
+    anchor = '                    id:miniCoverArt;objectName:"compact-media-art"'
+    record = record.replace(anchor,anchor+'\n'+animation,1)
+    text = text[:record_start]+record+text[record_end:]
     anchor = '    readonly property real coreW:'
     start = text.index(anchor)
     end = text.index('\n', start)
@@ -132,6 +147,7 @@ def integrate(root):
     orb = root / 'rosa/overlays/IslandOrb.qml'
     text = orb.read_text().replace('import QtQuick\n', 'import QtQuick\nimport "../../island-shelf"\n',1)
     text = text.replace('        Image {\n            anchors.fill: parent', '        Image {\n            id:orbCoverArt;objectName:"orb-media-art"\n            anchors.fill: parent',1)
+    text = text.replace('sourceSize.width: 48', 'smooth:true;mipmap:true\n            sourceSize:Qt.size(Math.max(48,Math.ceil(width*Screen.devicePixelRatio*4)),Math.max(48,Math.ceil(height*Screen.devicePixelRatio*4)))',1)
     start = text.index('        Text {')
     end = text.index('\n        }', start)+len('\n        }')
     text = text[:start]+"""        ShelfIcon {
