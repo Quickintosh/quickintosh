@@ -9,18 +9,20 @@ import qs.rosa.services
 Item{
  id:root;objectName:'shelf-transcribe'
  property string phase:'idle'
- readonly property var languages:['auto','pt','en','es','fr','de','it','ja','ko','zh','ru']
+ readonly property var languages:['auto','pt','en','es','fr','de','it','ja','ko','zh','ru','ar','hi','nl','pl','tr','uk','sv','da','fi','el','he']
  readonly property string language:ShelfState.utilityPreferences.voiceLanguage || 'auto'
  property string transcript:''
  property string error:''
  property var request:({})
  property bool held:false
- function begin(event){if(job.running)return;request=Object.assign({},event,{language:language});error='';transcript='';phase='starting';job.running=true}
- onVisibleChanged:if(!visible && phase==='recording')job.running=false
- Connections{target:IslandBus;function onLockedChanged(){if(IslandBus.locked)job.running=false}}
+ function begin(event){if(job.running || startJob.running || !visible || IslandBus.locked)return;request=Object.assign({},event,{language:language});error='';transcript='';phase='starting';startJob.restart()}
+ function cancelCapture(){startJob.stop();job.running=false;if(phase==='starting' || phase==='recording')phase='idle'}
+ Timer{id:startJob;interval:0;onTriggered:{if(root.visible && !IslandBus.locked)job.running=true;else root.phase='idle'}}
+ onVisibleChanged:if(!visible && ['starting','recording'].includes(phase))cancelCapture()
+ Connections{target:IslandBus;function onLockedChanged(){if(IslandBus.locked)root.cancelCapture()}}
  Process{id:job;command:[ShelfState.pythonExecutable,Quickshell.shellPath('island-shelf/transcribe_backend.py')];stdinEnabled:true
-  onStarted:write(JSON.stringify(root.request)+'\n')
-  stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);if(e.type==='phase')root.phase=e.value;else if(e.type==='transcript'){root.transcript=e.text;root.phase='done'}else if(e.type==='error'){root.error=e.text;root.phase='error'}}catch(_){}}}
+  onStarted:{if(root.request.action==='record' && (!root.visible || IslandBus.locked)){root.cancelCapture();return}write(JSON.stringify(root.request)+'\n')}
+  stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);if(e.type==='phase'){if(e.value==='recording' && (!root.visible || IslandBus.locked)){root.cancelCapture();return}root.phase=e.value}else if(e.type==='transcript'){root.transcript=e.text;root.phase='done'}else if(e.type==='error'){root.error=e.text;root.phase='error'}}catch(_){}}}
   onRunningChanged:{if(root.held!==running){root.held=running;ShelfState.interaction(running)}if(!running && ['starting','recording','processing'].includes(root.phase))root.phase='idle'}
  }
  Component.onDestruction:if(held)ShelfState.interaction(false)
@@ -28,7 +30,7 @@ Item{
  ColumnLayout{anchors.fill:parent;spacing:10
   RowLayout{Layout.fillWidth:true
    Text{Layout.fillWidth:true;text:qsTr('Voice Transcription');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:18;font.weight:Font.DemiBold}
-   ShelfChoice{Layout.preferredWidth:105;model:[qsTr('Automatic'),'Português','English','Español','Français','Deutsch','Italiano','日本語','한국어','中文','Русский'];currentIndex:Math.max(0,root.languages.indexOf(root.language));enabled:!job.running;onActivated:ShelfState.send({action:'utilityPreferences',values:{voiceLanguage:root.languages[currentIndex]}})}
+   ShelfChoice{Layout.preferredWidth:105;model:[qsTr('Automatic'),'Português','English','Español','Français','Deutsch','Italiano','日本語','한국어','中文','Русский','العربية','हिन्दी','Nederlands','Polski','Türkçe','Українська','Svenska','Dansk','Suomi','Ελληνικά','עברית'];currentIndex:Math.max(0,root.languages.indexOf(root.language));enabled:!job.running;onActivated:ShelfState.send({action:'utilityPreferences',values:{voiceLanguage:root.languages[currentIndex]}})}
    ShelfButton{flat:true;text:qsTr('Audio file');enabled:!job.running;onClicked:audio.open()}
    ShelfButton{text:root.phase==='recording' ? qsTr('Stop & transcribe'):job.running ? qsTr('Cancel'):qsTr('Record');selected:true;icon:'notch/mic.svg';onClicked:{if(root.phase==='recording'){job.write('stop\n');root.phase='processing'}else if(job.running)job.running=false;else root.begin({action:'record'})}}
   }

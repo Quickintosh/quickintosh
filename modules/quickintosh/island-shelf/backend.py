@@ -8,6 +8,7 @@ from file_ops import FileOperations
 from app_ops import AppOperations
 from vault_ops import VaultOperations
 from media_queue import MediaQueue
+from transcribe_backend import LANGUAGES as TRANSCRIBE_LANGUAGES
 
 class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
     def __init__(self,root=None):
@@ -120,7 +121,7 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
             from icon_preferences import sanitize
             state.update(sanitize(values))
             if 'teleprompterText' in values:state['teleprompterText']=str(values['teleprompterText'])[:100000]
-            if values.get('voiceLanguage') in ('auto','pt','en','es','fr','de','it','ja','ko','zh','ru'):state['voiceLanguage']=values['voiceLanguage']
+            if values.get('voiceLanguage') in TRANSCRIBE_LANGUAGES:state['voiceLanguage']=values['voiceLanguage']
             if 'teleprompterWpm' in values:state['teleprompterWpm']=max(60,min(300,float(values['teleprompterWpm'])))
             if 'teleprompterFontSize' in values:state['teleprompterFontSize']=max(14,min(48,float(values['teleprompterFontSize'])))
             if 'teleprompterMirrored' in values:state['teleprompterMirrored']=values['teleprompterMirrored'] is True

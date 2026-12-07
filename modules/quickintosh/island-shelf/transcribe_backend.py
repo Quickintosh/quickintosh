@@ -2,23 +2,34 @@
 import json,os,selectors,shutil,signal,subprocess,sys,tempfile,time
 from pathlib import Path
 
+LANGUAGES=('auto','pt','en','es','fr','de','it','ja','ko','zh','ru','ar','hi','nl','pl','tr','uk','sv','da','fi','el','he')
+
 class Transcriber:
     def __init__(self,emit):self.emit=emit;self.process=None
-    def cancel(self,*_):
+    def stop(self):
         if self.process and self.process.poll() is None:
             try:os.killpg(self.process.pid,signal.SIGKILL)
             except ProcessLookupError:pass
+            self.process.wait(timeout=3)
+        if self.process:
+            for stream in (self.process.stdin,self.process.stdout,self.process.stderr):
+                if stream and not stream.closed:stream.close()
+    def cancel(self,*_):
+        self.stop()
         raise SystemExit(143)
     def command(self,args,timeout):
         self.process=subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,start_new_session=True)
         try:_,error=self.process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:self.cancel()
+        except subprocess.TimeoutExpired:
+            self.stop()
+            raise ValueError('Audio processing exceeded the time limit')
         if self.process.returncode:raise ValueError(error.decode(errors='replace')[-700:] or 'Audio processing failed')
     def run(self,event):
+        if not isinstance(event,dict):raise ValueError('Choose Record or an audio file')
         binary=shutil.which('whisper-cli');model=Path(os.environ.get('QUICKINTOSH_WHISPER_MODEL',str(Path.home()/'.local/share/quickintosh/models/ggml-base.bin')))
         if not binary or not model.is_file():raise ValueError('The local speech model is unavailable')
         language=event.get('language','auto')
-        if language not in ('auto','pt','en','es','fr','de','it','ja','ko','zh','ru'):raise ValueError('Choose a supported transcription language')
+        if language not in LANGUAGES:raise ValueError('Choose a supported transcription language')
         with tempfile.TemporaryDirectory(prefix='quickintosh-transcribe-') as folder:
             wav=Path(folder)/'audio.wav';output=Path(folder)/'transcript'
             if event.get('action')=='record':
@@ -29,7 +40,9 @@ class Transcriber:
                 try:
                     while self.process.poll() is None:
                         if selector.select(.1):
-                            if sys.stdin.readline().strip()=='stop':self.process.stdin.write(b'q\n');self.process.stdin.flush();break
+                            line=sys.stdin.readline()
+                            if not line:raise ValueError('Recording cancelled')
+                            if line.strip()=='stop':self.process.stdin.write(b'q\n');self.process.stdin.flush();break
                         if time.monotonic()-started>63:break
                     _,error=self.process.communicate(timeout=5)
                 finally:selector.close()
@@ -52,5 +65,6 @@ def main():
     try:
         os.nice(5);event=json.loads(sys.stdin.readline(16385));worker.run(event)
     except (ValueError,OSError,subprocess.SubprocessError) as error:emit(dict(type='error',text=str(error)));return 1
+    finally:worker.stop()
     return 0
 if __name__=='__main__':raise SystemExit(main())

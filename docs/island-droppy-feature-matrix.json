@@ -431,8 +431,11 @@
   {
     "feature": "voice-transcribe",
     "url": "https://getdroppy.app/features/voice-transcribe",
-    "status": "existing-review",
-    "implementation": "TranscribeShelf.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "TranscribeShelf.qml",
+    "notes": "Local Whisper transcription, Record/Stop and local audio-file workflows, automatic language plus 21 selectable languages persisted through the same backend whitelist. Hidden/locked startup is cancelled before capture; cancellation, stdin EOF and timeouts reap owned processing jobs and temporary recordings.",
+    "verification": "Six offline lifecycle/preferences tests; real isolated PulseAudio null-monitor capture, Stop protocol and local Whisper inference; compiled private UI language persistence and file workflow, pointer Record/Stop, hide cancellation and immediate startup-hide regression.",
+    "remaining": "Real microphone hardware and speech recognition accuracy in all 21 languages were not tested. Droppy proprietary runtime is replaced by local Whisper."
   },
   {
     "feature": "spotify",
