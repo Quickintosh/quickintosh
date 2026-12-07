@@ -355,3 +355,24 @@ actions disappear with zero footer height during errors; error messages and
 the input remain. A normal response or a new conversation restores the actions.
 This is independent of whether the error originated from recording, credentials
 or an invalid command.
+
+## Hover-mask follow-up inside the complete Home shelf
+
+Testing only an isolated media card missed a real clipping condition: its final
+transport row ended flush with Home's clipped content. The output button's
+hover lost its final two raster rows. The media and Pomodoro layouts now keep
+4 logical pixels of internal clearance below the transport row. Square icon-only
+buttons use half their actual dimension as the radius, including 36 px timer
+controls and 40 px queue controls. Text buttons and rectangular navigation
+controls retain their existing shape.
+
+The full Home test covers output, queue, start/pause focus and reset at Qt scales
+1, 1.5 and 2, recording hover, focus and pressed states. Pixel masks check complete
+vertical coverage and symmetric curvature with device-raster phase accounted
+for. It also checks the actual button and clipped-parent geometry.
+
+The legacy AI footer keeps its working clear/history actions. Their widths
+follow translated text plus 28 px padding, and the Portuguese clear action is
+**Limpar**, avoiding both the old mistranslation and the longer label. No claim
+is made that macOS defines a universal layout for third-party AI chat footers.
+The existing rounded glass style and error-state hiding remain.

@@ -60,6 +60,7 @@ Item {
  }
  ColumnLayout {
   anchors.fill:parent
+  anchors.bottomMargin:4
   spacing:root.portrait ? 16:root.height<170 ? 4:8
   ClippingRectangle {
    id:cover

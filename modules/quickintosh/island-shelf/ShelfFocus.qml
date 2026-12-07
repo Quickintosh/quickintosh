@@ -9,7 +9,7 @@ Item{
  readonly property color accent:focusPhase ? '#ffad22':'#8ce5c5'
  function choosePhase(work){PomodoroState.pause();PomodoroState.phase=work ? 'work':'break';PomodoroState.remainingAtPauseMs=PomodoroState._phaseDurationMs(PomodoroState.phase)}
  function time(ms){const total=Math.ceil(ms/1000);return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
- ColumnLayout{anchors.fill:parent;spacing:8
+ ColumnLayout{anchors.fill:parent;anchors.bottomMargin:4;spacing:8
   RowLayout{Layout.fillWidth:true
    ShelfButton{text:qsTr('Focus');selected:root.focusPhase;selectedColor:'#593a0a';foreground:root.focusPhase ? root.accent:'#a1a1a6';onClicked:root.choosePhase(true)}
    ShelfButton{text:qsTr('Break');selected:!root.focusPhase;selectedColor:'#234339';foreground:!root.focusPhase ? root.accent:'#a1a1a6';onClicked:root.choosePhase(false)}

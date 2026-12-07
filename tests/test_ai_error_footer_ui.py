@@ -19,12 +19,15 @@ import QtTest
 import Quickshell
 import Quickshell.Io
 import 'legacy-ai'
+import qs.services
 ShellRoot{
  TestCase{id:pointer;when:false;name:'AiFooterPointer'}
  AiWindow{id:ai;opened:true}
  function find(item,name){if(!item)return null;if(item.objectName===name)return item;for(const child of item.children || []){const hit=find(child,name);if(hit)return hit}return null}
  IpcHandler{target:'aiFooterQA'
-  function state():string{const win=ai.qaWindow;if(!win)return '{}';const footer=find(win.contentItem,'ai-optional-footer'),input=find(win.contentItem,'ai-input-review');return JSON.stringify({error:ai.errorState,footerVisible:footer.visible,footerHeight:footer.height,inputVisible:input.visible,inputEnabled:input.enabled,inputText:input.text,windowHeight:win.height})}
+  function state():string{const win=ai.qaWindow;if(!win)return '{}';const footer=find(win.contentItem,'ai-optional-footer'),input=find(win.contentItem,'ai-input-review');function actionState(name){const action=find(win.contentItem,name);return action ? {width:action.width,text:action.children.find(child=>child.text!==undefined)?.text,labelWidth:action.children.find(child=>child.text!==undefined)?.implicitWidth}:null}return JSON.stringify({lang:I18n.lang,translated:I18n.ready,clear:actionState('ai-clear-action'),recents:actionState('ai-recents-action'),recentsOpen:win.recentsOpen,count:ai.sessionModel.length,error:ai.errorState,footerVisible:footer.visible,footerHeight:footer.height,inputVisible:input.visible,inputEnabled:input.enabled,inputText:input.text,windowHeight:win.height})}
+  function language():void{ShellConfig.options.general.language='pt_BR'}
+  function action(name:string):void{const item=find(ai.qaWindow.contentItem,name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
   function error(message:string):void{ai.qaWindow.appendError(message)}
   function recover():void{ai.qaWindow.appendReply('Recovered private review response')}
   function type():void{const input=find(ai.qaWindow.contentItem,'ai-input-review');input.forceActiveFocus()}
@@ -45,13 +48,17 @@ ShellRoot{
      except (ValueError,KeyError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
-   wait(lambda s:s['inputVisible']);records={}
+   wait(lambda s:s['inputVisible']);ipc('language');wait(lambda s:s['lang']=='pt_BR' and s['translated']);records={}
    for name,message in [('recording-error','pw-record failed (code 1) : /tmp/private-fixture.wav.'),('missing-key','API key anthropic manquante — /key set anthropic')]:
     ipc('error',message);state=wait(lambda s:s['error'] and not s['footerVisible'] and s['footerHeight']==0);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
     ipc('recover');records[name+'-recovered']=wait(lambda s:not s['error'] and s['footerVisible'] and s['footerHeight']>0);time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
+   state=json.loads(ipc('state'));assert state['clear']['text']=='Limpar' and state['recents']['text']=='Recentes',state
+   for action in ['clear','recents']:assert state[action]['width']-state[action]['labelWidth']>=27,state
+   ipc('action','ai-recents-action');wait(lambda s:s['recentsOpen']);subprocess.run(['grim',str(a.output/'recents-open.png')],env=e,check=True,timeout=10)
+   ipc('action','ai-recents-action');wait(lambda s:not s['recentsOpen']);ipc('action','ai-clear-action');wait(lambda s:s['count']==0 and not s['footerVisible']);records['cleared']=json.loads(ipc('state'))
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
-   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery')
+   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS recording/key errors hide optional footer with zero height, usable typed input, normal footer restored after recovery; Portuguese Limpar/Recentes padding and actual clear/history clicks')
   finally:
    if app.poll() is None:app.terminate();app.wait(timeout=5)
    if keyboard.poll() is None:keyboard.terminate();keyboard.wait(timeout=5)

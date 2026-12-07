@@ -14,7 +14,7 @@ Rectangle {
  property bool selected:false
  property bool flat:false
  signal clicked()
- implicitWidth:Math.max(badge>0 ? 48:32,label.implicitWidth+(icon && text ? 48:24));implicitHeight:32;radius:Math.min(16,width/2,height/2);antialiasing:true
+ implicitWidth:Math.max(badge>0 ? 48:32,label.implicitWidth+(icon && text ? 48:24));implicitHeight:32;radius:icon && !text && badge<=0 && Math.abs(width-height)<.5 ? Math.min(width,height)/2:Math.min(16,width/2,height/2);antialiasing:true
  color:selected ? selectedColor:mouse.pressed ? '#40ffffff':mouse.containsMouse ? ShelfStyle.surfaceHover:flat ? 'transparent':ShelfStyle.surface
  opacity:enabled ? 1:.35
  activeFocusOnTab:true
