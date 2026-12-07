@@ -376,3 +376,18 @@ follow translated text plus 28 px padding, and the Portuguese clear action is
 **Limpar**, avoiding both the old mistranslation and the longer label. No claim
 is made that macOS defines a universal layout for third-party AI chat footers.
 The existing rounded glass style and error-state hiding remain.
+
+## Command Center action audit
+
+The Batteries and Quick Translate tiles declared a widget destination but the
+catalog activation handler only inspected page numbers. Clicking them therefore
+passed an undefined page instead of opening their detail. The handler now sends
+widget destinations through the detail signal and ignores undefined page routes.
+
+Catalog tiles also support Tab focus, Return and Space activation, with a visible
+focus border. Existing PNG glyphs, labels, pointer feedback and layout remain.
+The private UI test clicks all 33 non-launcher tiles and checks the exact emitted
+destination. It also checks right-click favorites, favorites/search filtering,
+Home assignment and actual private keyboard activation. The five external app
+launchers are not executed by that test, and this destination audit does not
+claim to verify every function inside the opened tools or remote accounts.

@@ -58,7 +58,7 @@ Item {
   {key:'activities',title:qsTr('Live Activities'),icon:'zap',page:11}]
  readonly property var homeKeys:['media','calendar','weather','focus','notes','performance','files','clipboard','audio','awake','breather','storage','camera','notifications',"keys","openrouter","aiStats","plane","stocks","sales"]
  function widget(key){return widgets.find(w=>w.key===key) || {title:qsTr('Add widget'),icon:'plus'}}
- function choose(item){ShelfState.useWidget(item.key);if(item.command){ShelfState.closeRequested();Quickshell.execDetached(item.command);return}if(ShelfState.editing)IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),item.key);else if(item.page===13)openWidget(item.key);else openPage(item.page)}
+ function choose(item){ShelfState.useWidget(item.key);if(item.command){ShelfState.closeRequested();Quickshell.execDetached(item.command);return}if(ShelfState.editing)IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),item.key);else if(item.widget || item.page===13)openWidget(item.widget || item.key);else if(Number.isInteger(item.page))openPage(item.page)}
  function swap(direction){const other=selectedSlot+direction;if(other<0 || other>3)return;const a=IslandConfig.s('shelfSlot'+(selectedSlot+1));IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),IslandConfig.s('shelfSlot'+(other+1)));IslandConfig.setStyle('shelfSlot'+(other+1),a);selectedSlot=other}
  ColumnLayout{anchors.fill:parent;spacing:16
   RowLayout{Layout.fillWidth:true
@@ -71,11 +71,14 @@ Item {
    ShelfButton{flat:true;text:qsTr('Favorites');selected:root.favoritesOnly;onClicked:root.favoritesOnly=!root.favoritesOnly}
    ShelfChoice{Layout.preferredWidth:124;model:[qsTr('Compact'),qsTr('Comfortable'),qsTr('Spacious')];currentIndex:root.columns===7 ? 0:root.columns===5 ? 1:2;onActivated:ShelfState.send({action:'utilityPreferences',values:{commandColumns:[7,5,4][currentIndex]}})}
   }
-  GridView{id:grid;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;boundsBehavior:Flickable.StopAtBounds;reuseItems:true;cellWidth:Math.floor(Math.max(0,width-16)/Math.max(1,Math.min(root.columns,Math.floor(width/126))));cellHeight:100
+  GridView{id:grid;objectName:'command-grid';Layout.fillWidth:true;Layout.fillHeight:true;clip:true;boundsBehavior:Flickable.StopAtBounds;reuseItems:true;cellWidth:Math.floor(Math.max(0,width-16)/Math.max(1,Math.min(root.columns,Math.floor(width/126))));cellHeight:100
    model:root.visibleWidgets
    ScrollBar.vertical:ShelfScrollBar{}
-   delegate:Item{required property var modelData;width:grid.cellWidth;height:grid.cellHeight
-    Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54;radius:17;color:tileMouse.pressed ? '#42ffffff':tileMouse.containsMouse ? '#24ffffff':'#0dffffff';border.width:1;border.color:'#1cffffff'
+   delegate:Item{required property var modelData;objectName:'command-tile-'+modelData.key;width:grid.cellWidth;height:grid.cellHeight;activeFocusOnTab:true
+    Keys.onSpacePressed:root.choose(modelData)
+    Keys.onReturnPressed:root.choose(modelData)
+    Keys.onEnterPressed:root.choose(modelData)
+    Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54;radius:17;color:tileMouse.pressed ? '#42ffffff':tileMouse.containsMouse ? '#24ffffff':'#0dffffff';border.width:parent.activeFocus ? 2:1;border.color:parent.activeFocus ? '#8fffffff':'#1cffffff'
      ShelfIcon{anchors.centerIn:parent;size:29;Layout.preferredWidth:29;Layout.preferredHeight:29;icon:'notch/'+modelData.icon+'.svg';color:'white'}
     }
     Text{anchors.left:parent.left;anchors.right:parent.right;y:68;text:modelData.title;horizontalAlignment:Text.AlignHCenter;font.family:ShelfStyle.textFamily;font.pixelSize:12;color:'#d7d7dc';elide:Text.ElideRight}
