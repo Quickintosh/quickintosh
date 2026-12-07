@@ -72,7 +72,7 @@ Item {
    delegate:Rectangle{required property var modelData;required property int index;width:Math.max(0,events.width-12);height:49;radius:7;color:['#66102d49','#663b2909','#66241b49'][index%3]
     readonly property color labelColor:modelData.color || ['#5dadff','#ffc16a','#b49bff'][index%3]
     opacity:modelData.completed ? .5:1
-    TapHandler{onTapped:if(!modelData.external || modelData.kind==='task')root.begin(modelData)}
+    TapHandler{onTapped:if(!modelData.external || !!modelData.id)root.begin(modelData)}
     Rectangle{anchors.left:parent.left;anchors.top:parent.top;anchors.bottom:parent.bottom;anchors.margins:4;width:3;radius:2;color:['#168fff','#ffb23e','#9a79ff'][index%3]}
     ColumnLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:modelData.kind==='task' ? 34:8;anchors.topMargin:4;anchors.bottomMargin:4;spacing:1
      Text{Layout.fillWidth:true;text:(modelData.priority>0 ? ['','! ','!! ','!!! '][modelData.priority]:'')+(modelData.title || '');textFormat:Text.PlainText;elide:Text.ElideRight;color:parent.parent.labelColor;font.family:ShelfStyle.textFamily;font.pixelSize:root.detailView ? 15:18;font.weight:Font.DemiBold}

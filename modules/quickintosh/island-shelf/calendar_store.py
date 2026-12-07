@@ -39,7 +39,7 @@ def calendar_sync_pairs():
   return pairs
  except (OSError,ValueError,TypeError,configparser.Error):return {}
 
-def synced_task_lists(pairs):
+def synced_calendar_lists(pairs):
  lists={}
  for name,directory in pairs.items():
   if not directory.is_dir():continue
@@ -51,12 +51,12 @@ def synced_task_lists(pairs):
                           color='#5dadff',external=True,visible=True,directory=folder)
  return lists
 
-def synced_tasks(pairs, include_sources=False):
+def synced_items(pairs, include_sources=False):
  if not pairs:return []
  from icalendar import Calendar
  tasks=[]
  seen=set()
- remote_lists=synced_task_lists(pairs)
+ remote_lists=synced_calendar_lists(pairs)
  for directory in set(pairs.values()):
   for pattern in ('*.ics','*/*.ics'):
    for path in directory.glob(pattern):
@@ -102,11 +102,25 @@ def synced_tasks(pairs, include_sources=False):
     except (OSError,ValueError,TypeError):continue
  return tasks
 
-def create_synced_task(event):
- from icalendar import Calendar,Todo
+def set_event_dates(component,event):
+ start_day=date.fromisoformat(day(event.get('day')))
+ end_day=date.fromisoformat(day(event.get('endDay') or event.get('day')))
+ if end_day<start_day:raise ValueError('End must be after start')
+ if event.get('allDay') is True:
+  start,end=start_day,end_day+timedelta(days=1)
+ else:
+  start=datetime.combine(start_day,datetime.strptime(clock(event.get('time','09:00')),'%H:%M').time()).astimezone()
+  end=datetime.combine(end_day,datetime.strptime(clock(event.get('endTime','10:00')),'%H:%M').time()).astimezone()
+  if end<=start:raise ValueError('End must be after start')
+ for key in ('DTSTART','DTEND','DURATION'):component.pop(key,None)
+ component.add('DTSTART',start)
+ component.add('DTEND',end)
+
+def create_synced_item(event):
+ from icalendar import Calendar,Todo,Event
  from datetime import timezone
- if event.get('kind')!='task':raise ValueError('Choose a task for this calendar.')
- agenda=synced_task_lists(calendar_sync_pairs()).get(event.get('listId'))
+ if event.get('kind') not in ('task','event'):raise ValueError('Choose an event or task.')
+ agenda=synced_calendar_lists(calendar_sync_pairs()).get(event.get('listId'))
  if agenda is None:raise ValueError('Calendar no longer exists. Refresh the calendar.')
  title=text(event.get('title',''),500,True)
  notes=text(event.get('notes',''),10000)
@@ -116,12 +130,16 @@ def create_synced_task(event):
  calendar=Calendar()
  calendar.add('PRODID','-//Quickintosh//Calendar//EN')
  calendar.add('VERSION','2.0')
- todo=Todo()
+ todo=Event() if event.get('kind')=='event' else Todo()
  identifier=str(uuid.uuid4())
  for key,value in [('UID',identifier),('DTSTAMP',datetime.now(timezone.utc)),
                    ('SUMMARY',title),('DESCRIPTION',notes),('DUE',due),
                    ('PRIORITY',[0,9,5,1][priority]),('STATUS','NEEDS-ACTION')]:
   todo.add(key,value)
+ if event.get('kind')=='event':
+  todo.pop('DUE',None)
+  todo.pop('STATUS',None)
+  set_event_dates(todo,event)
  calendar.add_component(todo)
  temporary=None
  try:
@@ -134,9 +152,9 @@ def create_synced_task(event):
  finally:
   if temporary and temporary.exists():temporary.unlink()
 
-def update_synced_task(event):
+def update_synced_item(event):
  from icalendar import Calendar
- rows=synced_tasks(calendar_sync_pairs(),include_sources=True)
+ rows=synced_items(calendar_sync_pairs(),include_sources=True)
  row=next((item for item in rows if item['id']==event.get('id')),None)
  if row is None:raise ValueError('Task no longer exists. Refresh the calendar.')
  path=row['path']
@@ -146,7 +164,7 @@ def update_synced_task(event):
   if hashlib.sha256(data).hexdigest()!=event.get('revision'):
    raise ValueError('This task changed elsewhere. Refresh before trying again.')
   calendar=Calendar.from_ical(data)
-  matches=[todo for todo in calendar.walk('VTODO') if str(todo.get('UID',''))==row['uid']]
+  matches=[todo for todo in calendar.walk('VEVENT' if row['kind']=='event' else 'VTODO') if str(todo.get('UID',''))==row['uid']]
   if len(matches)!=1:raise ValueError('This task requires editing in its calendar application.')
   todo=matches[0]
   if event.get('operation')=='delete':
@@ -163,12 +181,16 @@ def update_synced_task(event):
    todo['SUMMARY']=title
    todo['DESCRIPTION']=notes
    todo['PRIORITY']=[0,9,5,1][priority]
-   previous=todo.get('DUE')
-   if previous and isinstance(previous.dt,datetime):
-    due=previous.dt.replace(year=due.year,month=due.month,day=due.day)
-   todo.pop('DUE',None)
-   todo.add('DUE',due)
+   if row['kind']=='event':
+    set_event_dates(todo,event)
+   else:
+    previous=todo.get('DUE')
+    if previous and isinstance(previous.dt,datetime):
+     due=previous.dt.replace(year=due.year,month=due.month,day=due.day)
+    todo.pop('DUE',None)
+    todo.add('DUE',due)
   else:
+   if row['kind']!='task':raise ValueError('Only tasks can be completed')
    todo['STATUS']='COMPLETED' if event.get('completed') is True else 'NEEDS-ACTION'
    todo['PERCENT-COMPLETE']=100 if event.get('completed') is True else 0
    todo.pop('COMPLETED',None)
@@ -228,9 +250,9 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
     if cursor.rowcount!=1:raise ValueError('List no longer exists')
    elif action=='save' and not event.get('id') and str(event.get('listId','')).startswith('caldav-list:'):
-    create_synced_task(event)
+    create_synced_item(event)
    elif action=='save' and str(event.get('id','')).startswith('caldav:'):
-    update_synced_task(event)
+    update_synced_item(event)
    elif action=='save':
     kind=event.get('kind','event')
     if kind not in ('event','task'):raise ValueError('Unknown calendar item')
@@ -246,9 +268,9 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
      if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
     else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
    elif action=='complete' and str(event.get('id','')).startswith('caldav:'):
-    update_synced_task(event)
+    update_synced_item(event)
    elif action=='delete' and str(event.get('id','')).startswith('caldav:'):
-    update_synced_task(event)
+    update_synced_item(event)
    elif action in ('delete','complete'):
     identifier=text(event.get('id',''),80,True);revision=event.get('revision')
     if action=='delete':cursor=self.db.execute('DELETE FROM entries WHERE id=? AND revision=?',(identifier,revision))
@@ -265,7 +287,7 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
      raise ValueError('Calendar sync failed. Check the connection and vdirsyncer configuration.')
    elif action!='query':raise ValueError('Unknown calendar operation')
   pairs=calendar_sync_pairs()
-  remote_lists=synced_task_lists(pairs)
+  remote_lists=synced_calendar_lists(pairs)
   with self.db:
    for agenda in remote_lists.values():
     self.db.execute('INSERT INTO lists(id,name,color) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name',
@@ -277,7 +299,7 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
   for agenda in lists:
    agenda['external']=agenda['id'] in remote_lists
   visibility={agenda['id']:agenda['visible'] for agenda in lists}
-  remote_items=synced_tasks(pairs)
+  remote_items=synced_items(pairs)
   remote_rows=[task for task in remote_items if visibility.get(task['list_id'])]
   return dict(entries=rows+remote_rows,lists=lists,canSync=bool(pairs),managedEventUids=[item['uid'] for item in remote_items if item['kind']=='event'])
 
