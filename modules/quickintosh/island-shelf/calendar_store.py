@@ -86,6 +86,38 @@ def synced_tasks(pairs, include_sources=False):
     except (OSError,ValueError,TypeError):continue
  return tasks
 
+def create_synced_task(event):
+ from icalendar import Calendar,Todo
+ from datetime import timezone
+ if event.get('kind')!='task':raise ValueError('Choose a task for this calendar.')
+ agenda=synced_task_lists(calendar_sync_pairs()).get(event.get('listId'))
+ if agenda is None:raise ValueError('Calendar no longer exists. Refresh the calendar.')
+ title=text(event.get('title',''),500,True)
+ notes=text(event.get('notes',''),10000)
+ due=date.fromisoformat(day(event.get('day')))
+ priority=event.get('priority',0)
+ if type(priority) is not int or priority not in (0,1,2,3):raise ValueError('Choose a valid priority')
+ calendar=Calendar()
+ calendar.add('PRODID','-//Quickintosh//Calendar//EN')
+ calendar.add('VERSION','2.0')
+ todo=Todo()
+ identifier=str(uuid.uuid4())
+ for key,value in [('UID',identifier),('DTSTAMP',datetime.now(timezone.utc)),
+                   ('SUMMARY',title),('DESCRIPTION',notes),('DUE',due),
+                   ('PRIORITY',[0,9,5,1][priority]),('STATUS','NEEDS-ACTION')]:
+  todo.add(key,value)
+ calendar.add_component(todo)
+ temporary=None
+ try:
+  with tempfile.NamedTemporaryFile(dir=agenda['directory'],prefix='.quickintosh-',delete=False) as stream:
+   temporary=Path(stream.name)
+   stream.write(calendar.to_ical())
+   stream.flush()
+   os.fsync(stream.fileno())
+  os.link(temporary,agenda['directory']/(identifier+'.ics'))
+ finally:
+  if temporary and temporary.exists():temporary.unlink()
+
 def update_synced_task(event):
  from icalendar import Calendar
  rows=synced_tasks(calendar_sync_pairs(),include_sources=True)
@@ -179,6 +211,8 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
    elif action=='visibility':
     cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
     if cursor.rowcount!=1:raise ValueError('List no longer exists')
+   elif action=='save' and not event.get('id') and str(event.get('listId','')).startswith('caldav-list:'):
+    create_synced_task(event)
    elif action=='save' and str(event.get('id','')).startswith('caldav:'):
     update_synced_task(event)
    elif action=='save':

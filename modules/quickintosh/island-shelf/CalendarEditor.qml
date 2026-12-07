@@ -6,7 +6,7 @@ Item {
  property var item:({})
  property string date:''
  property var lists:[]
- readonly property var selectableLists: item.external ? lists : lists.filter(agenda=>!agenda.external)
+ readonly property var selectableLists: item.external ? lists : lists.filter(agenda=>!agenda.external || (!item.id && kind.currentIndex===1))
  property bool busy:false
  property string error:''
  property bool confirming:false
