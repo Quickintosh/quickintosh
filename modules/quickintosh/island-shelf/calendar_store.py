@@ -28,16 +28,22 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
  def close(self):self.db.close()
  def natural(self,value,today=None):
   title=text(value,500,True);base=today or date.today();chosen=base
+  list_id='personal'
+  mention=re.search(r'(?<!\S)@(?=\S)',title)
+  if mention:
+   names=self.db.execute('SELECT id,name FROM lists ORDER BY length(name) DESC,id')
+   for row in names:
+    matched=re.match(re.escape(row['name'])+r'(?=\s|$)',title[mention.end():],re.IGNORECASE)
+    if matched:
+     list_id=row['id']
+     title=(title[:mention.start()]+title[mention.end()+matched.end():]).strip()
+     break
+   else:raise ValueError('Choose an existing list after @')
   match=re.search(r'(?i)\b(today|tomorrow|hoje|amanhã|amanha)\b',title)
   if match:
    chosen=base+timedelta(days=1 if match[1].lower() in ('tomorrow','amanhã','amanha') else 0);title=(title[:match.start()]+title[match.end():]).strip()
   match=re.search(r'\b\d{4}-\d{2}-\d{2}\b',title)
   if match:chosen=date.fromisoformat(day(match[0]));title=(title[:match.start()]+title[match.end():]).strip()
-  list_id='personal';mention=re.search(r'@([^@\s]+)',title)
-  if mention:
-   row=self.db.execute('SELECT id FROM lists WHERE lower(name)=lower(?)',(mention[1],)).fetchone()
-   if not row:raise ValueError('Choose an existing list after @')
-   list_id=row['id'];title=(title[:mention.start()]+title[mention.end():]).strip()
   return dict(title=text(title,500,True),day=chosen.isoformat(),listId=list_id)
  def handle(self,event):
   action=event.get('operation','query')

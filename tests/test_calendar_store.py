@@ -40,6 +40,12 @@ class CalendarTests(unittest.TestCase):
    parsed=self.store.natural(phrase,date(2026,12,31));self.assertEqual(parsed['day'],'2027-01-01');self.assertNotIn('@',parsed['title']);self.assertNotEqual(parsed['listId'],'personal')
   self.assertEqual(self.store.natural('Read 2027-02-01',date(2026,12,31))['day'],'2027-02-01')
   with self.assertRaises(ValueError):self.store.natural('Read @missing')
+ def test_capture_matches_full_list_name_and_preserves_email(self):
+  for name in ['Revisão','Revisão Hoje']:
+   self.store.handle(dict(operation='saveList',name=name))
+  result=self.store.handle(dict(operation='capture',text='Enviar para ana@example.com amanhã @REVISÃO HOJE'))
+  entry=result['entries'][0]
+  self.assertEqual((entry['title'],entry['list_name']),('Enviar para ana@example.com','Revisão Hoje'))
  def test_capture_persists_real_task(self):
   result=self.store.handle(dict(operation='capture',text='Ler hoje',priority=2));self.assertEqual(result['capturedDay'],date.today().isoformat());self.assertEqual(result['entries'][0]['kind'],'task');self.assertEqual(result['entries'][0]['day'],date.today().isoformat())
 if __name__=='__main__':unittest.main()
