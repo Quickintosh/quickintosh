@@ -55,6 +55,7 @@ ShellRoot {
   function icon(key:string):string{return JSON.stringify(glyph(tile(key)))}
   function click(key:string):void{const item=tile(key);pointer.mouseClick(item,item.width/2,30,Qt.LeftButton)}
   function favorite(key:string):void{const item=tile(key);pointer.mouseClick(item,item.width/2,30,Qt.RightButton)}
+  function favoriteGeometry(key:string):string{const item=tile(key),badge=find(item,'command-icon-badge'),heart=find(item,'command-favorite-badge');return JSON.stringify({visible:heart.visible,right:heart.x+heart.width,bottom:heart.y+heart.height,badgeRight:badge.x+badge.width,badgeBottom:badge.y+badge.height})}
   function focus(key:string):void{tile(key).forceActiveFocus()}
   function search(value:string):void{catalog.search=value}
   function favorites():void{catalog.favoritesOnly=true}
@@ -117,7 +118,10 @@ ShellRoot {
             prepare('calendar')
             ipc('favorite','calendar');time.sleep(.3)
             assert 'calendar' in state()['favorites']
+            favorite_geometry=json.loads(ipc('favoriteGeometry','calendar'))
+            assert favorite_geometry['visible'] and abs(favorite_geometry['right']-favorite_geometry['badgeRight']-2)<.5 and abs(favorite_geometry['bottom']-favorite_geometry['badgeBottom']-2)<.5,favorite_geometry
             ipc('favorites');assert state()['visible']==['calendar'],state()
+            subprocess.run(['grim',str(args.output/'calendar-favorite.png')],env=env,check=True,timeout=10)
             prepare('lyrics');ipc('search','lyrics');assert state()['visible']==['lyrics']
             prepare('calendar');ipc('edit','true');ipc('click','calendar')
             assert state()['slot']=='calendar' and len(state()['routes'])==len(records)

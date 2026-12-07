@@ -25,6 +25,7 @@ ShellRoot{
  IpcHandler{target:'navQA'
   function state():string{const buttons=['home','tray','widgets'].map(key=>named('navigation-'+key));if(buttons.some(b=>!b))return '{}';return JSON.stringify({page:panel.page,buttons:buttons.map(b=>({key:b.objectName,selected:b.selected,color:[b.foreground.r,b.foreground.g,b.foreground.b],width:b.width,height:b.height,x:b.mapToItem(panel.contentItem,0,0).x,y:b.mapToItem(panel.contentItem,0,0).y}))})}
   function interaction(mode:string):void{const button=named('navigation-widgets');if(mode==='hover')pointer.mouseMove(button,button.width/2,button.height/2);else if(mode==='press')pointer.mousePress(button,button.width/2,button.height/2,Qt.LeftButton);else if(mode==='release')pointer.mouseRelease(button,button.width/2,button.height/2,Qt.LeftButton)}
+  function selectedImage(index:int,path:string):void{const button=named(['navigation-home','navigation-tray','navigation-widgets'][index]);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton);pointer.mouseMove(panel.contentItem,1,1);button.grabToImage(result=>result.saveToFile(path))}
   function filterLyrics():bool{const library=find(panel.contentItem,item=>item.visibleWidgets!==undefined && item.homeKeys!==undefined);if(!library)return false;library.search='Lyrics';return true}
   function glyph():string{const icon=find(panel.contentItem,item=>item.basename==='lyrics' && item.visible);if(!icon)return '{}';const art=find(icon,item=>item.objectName==='generated-icon-image'),point=icon.mapToItem(panel.contentItem,0,0);return JSON.stringify({asset:icon.asset,source:String(art.source),ready:art.status===Image.Ready,x:point.x,y:point.y,width:icon.width,height:icon.height})}
  }
@@ -52,6 +53,21 @@ ShellRoot{
     path=a.output/(mode+'.png');subprocess.run(['grim',str(path)],env=e,check=True,timeout=10)
     layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=e,text=True));layer=next(v for monitor in layers.values() for entries in monitor['levels'].values() for v in entries if v.get('namespace')=='quickintosh-island-dashboard');buttons=state['buttons'];x=round(layer['x']+buttons[0]['x']-6);y=round(layer['y']+buttons[0]['y']-4);Image.open(path).crop((x,y,x+126,y+40)).save(a.output/('navigation-'+mode+'.png'))
    assert records['release']['page']==8,records
+   luminance=[]
+   for index in range(3):
+    image_path=a.output/('selected-'+str(index)+'.png');ipc('selectedImage',str(index),str(image_path))
+    end=time.monotonic()+5
+    while not image_path.exists():assert time.monotonic()<end;time.sleep(.05)
+    image=Image.open(image_path).convert('RGBA');image=Image.alpha_composite(Image.new('RGBA',image.size,(27,27,32,255)),image).convert('RGB')
+    background=sum(image.getpixel((2,image.height//2)))/3
+    levels=[sum(image.getpixel((x,y)))/3-background for y in range(image.height//2-9,image.height//2+9) for x in range(image.width//2-9,image.width//2+9)]
+    levels=[value for value in levels if value>8];assert levels,index
+    luminance.append(sum(levels)/len(levels))
+   baseline=sum(luminance[:2])/2
+   assert abs(luminance[2]-baseline)/baseline<.16,luminance
+   (a.output/'selected-luminance.json').write_text(json.dumps(luminance))
+   # Return to Widgets before verifying its Lyrics asset.
+   ipc('interaction','press');ipc('interaction','release')
    end=time.monotonic()+10
    while ipc('filterLyrics').strip()!='true':assert time.monotonic()<end;time.sleep(.1)
    while True:

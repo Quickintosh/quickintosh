@@ -78,12 +78,12 @@ Item {
     Keys.onSpacePressed:root.choose(modelData)
     Keys.onReturnPressed:root.choose(modelData)
     Keys.onEnterPressed:root.choose(modelData)
-    Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54;radius:17;color:tileMouse.pressed ? '#42ffffff':tileMouse.containsMouse ? '#24ffffff':'#0dffffff';border.width:parent.activeFocus ? 2:1;border.color:parent.activeFocus ? '#8fffffff':'#1cffffff'
+    Rectangle{id:tileBadge;objectName:'command-icon-badge';anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54;radius:17;color:tileMouse.pressed ? '#42ffffff':tileMouse.containsMouse ? '#24ffffff':'#0dffffff';border.width:parent.activeFocus ? 2:1;border.color:parent.activeFocus ? '#8fffffff':'#1cffffff'
      ShelfIcon{anchors.centerIn:parent;size:29;Layout.preferredWidth:29;Layout.preferredHeight:29;icon:'notch/'+modelData.icon+'.svg';color:'white'}
     }
     Text{anchors.left:parent.left;anchors.right:parent.right;y:68;text:modelData.title;horizontalAlignment:Text.AlignHCenter;font.family:ShelfStyle.textFamily;font.pixelSize:12;color:'#d7d7dc';elide:Text.ElideRight}
     MouseArea{id:tileMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;acceptedButtons:Qt.LeftButton | Qt.RightButton;onClicked:mouse=>{if(mouse.button===Qt.RightButton)root.favorite(modelData.key);else root.choose(modelData)}}
-    ShelfIcon{visible:root.favoriteKeys.includes(modelData.key);anchors.right:parent.right;anchors.rightMargin:12;y:4;icon:'heart';color:'#ffd166';size:11}
+    ShelfIcon{objectName:'command-favorite-badge';visible:root.favoriteKeys.includes(modelData.key);anchors.right:tileBadge.right;anchors.bottom:tileBadge.bottom;anchors.rightMargin:-2;anchors.bottomMargin:-2;icon:'heart';color:'#ffd166';size:11}
     Accessible.role:Accessible.Button;Accessible.name:modelData.title;Accessible.onPressAction:root.choose(modelData)
    }
   }

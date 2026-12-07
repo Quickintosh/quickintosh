@@ -17,7 +17,7 @@ def integrate(root):
                 RowLayout{id:navigationRow;anchors.centerIn:parent;spacing:6
                     ShelfButton{objectName:'navigation-home';implicitWidth:34;implicitHeight:32;flat:true;iconSize:17;foreground:selected ? ShelfStyle.primary:ShelfStyle.secondary;icon:'notch/home.svg';accessibleLabel:qsTr('Home');selected:![6,8].includes(panel.page);onClicked:panel.selectPage(0)}
                     ShelfButton{objectName:'navigation-tray';visible:!ShelfNavigation.trayOnlyWithFiles || ShelfState.items.length>0;implicitWidth:badge>0 ? Math.max(34,15+String(badge).length*6+10):34;implicitHeight:32;flat:true;iconSize:17;foreground:selected ? ShelfStyle.primary:ShelfStyle.secondary;icon:'notch/inbox.svg';accessibleLabel:qsTr('File tray');badge:ShelfState.items.length;selected:panel.page===6;onClicked:panel.selectPage(6)}
-                    ShelfButton{objectName:'navigation-widgets';visible:ShelfNavigation.widgetsShown;implicitWidth:34;implicitHeight:32;flat:true;iconSize:17;foreground:selected ? ShelfStyle.primary:ShelfStyle.secondary;icon:'notch/grid.svg';accessibleLabel:qsTr('Widgets');selected:panel.page===8;onClicked:panel.selectPage(8)}
+                    ShelfButton{objectName:'navigation-widgets';iconOpacity:.55;visible:ShelfNavigation.widgetsShown;implicitWidth:34;implicitHeight:32;flat:true;iconSize:17;foreground:selected ? ShelfStyle.primary:ShelfStyle.secondary;icon:'notch/grid.svg';accessibleLabel:qsTr('Widgets');selected:panel.page===8;onClicked:panel.selectPage(8)}
                 }
             }
             Rectangle{visible:ShelfNavigation.favorites.length>0;implicitWidth:favoriteRow.implicitWidth+12;implicitHeight:40;radius:20;color:'#b51b1b20';border.width:1;border.color:'#20ffffff'
