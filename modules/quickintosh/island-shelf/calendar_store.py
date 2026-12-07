@@ -1,7 +1,7 @@
 """Local calendar storage and optional synchronization through configured vdirsyncer pairs."""
 from pathlib import Path
 from datetime import date,datetime,timedelta
-import configparser,json,os,re,sqlite3,subprocess,sys,uuid
+import configparser,fcntl,hashlib,json,os,re,sqlite3,subprocess,sys,tempfile,uuid
 
 def text(value,limit,required=False):
  if not isinstance(value,str):raise ValueError('Expected text')
@@ -39,7 +39,7 @@ def calendar_sync_pairs():
   return pairs
  except (OSError,ValueError,TypeError,configparser.Error):return []
 
-def synced_tasks(pairs):
+def synced_tasks(pairs, include_sources=False):
  if not pairs:return []
  from icalendar import Calendar
  tasks=[]
@@ -61,11 +61,47 @@ def synced_tasks(pairs):
       status=str(todo.get('STATUS','')).upper()
       if status=='CANCELLED':continue
       priority=int(todo.get('PRIORITY',0))
-      tasks.append(dict(kind='task',external=True,title=str(todo.get('SUMMARY','')),
+      identifier='caldav:'+hashlib.sha256((str(path.resolve())+'\0'+str(todo.get('UID',''))).encode()).hexdigest()
+      row=dict(id=identifier,revision=hashlib.sha256(data).hexdigest(),kind='task',external=True,title=str(todo.get('SUMMARY','')),
                         day=when.isoformat(),completed=status=='COMPLETED',
-                        priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5)))
+                        priority=3 if 1<=priority<=4 else 2 if priority==5 else int(priority>5))
+      if include_sources:row.update(path=path,uid=str(todo.get('UID','')))
+      tasks.append(row)
     except (OSError,ValueError,TypeError):continue
  return tasks
+
+def complete_synced_task(event):
+ from icalendar import Calendar
+ rows=synced_tasks(calendar_sync_pairs(),include_sources=True)
+ row=next((item for item in rows if item['id']==event.get('id')),None)
+ if row is None:raise ValueError('Task no longer exists. Refresh the calendar.')
+ path=row['path']
+ with path.with_suffix(path.suffix+'.quickintosh-lock').open('a') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX)
+  data=path.read_bytes()
+  if hashlib.sha256(data).hexdigest()!=event.get('revision'):
+   raise ValueError('This task changed elsewhere. Refresh before trying again.')
+  calendar=Calendar.from_ical(data)
+  matches=[todo for todo in calendar.walk('VTODO') if str(todo.get('UID',''))==row['uid']]
+  if len(matches)!=1:raise ValueError('This task requires editing in its calendar application.')
+  todo=matches[0]
+  todo['STATUS']='COMPLETED' if event.get('completed') is True else 'NEEDS-ACTION'
+  todo['PERCENT-COMPLETE']=100 if event.get('completed') is True else 0
+  todo.pop('COMPLETED',None)
+  if event.get('completed') is True:
+   from datetime import timezone
+   todo.add('COMPLETED',datetime.now(timezone.utc))
+  temporary=None
+  try:
+   with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.quickintosh-',delete=False) as stream:
+    temporary=Path(stream.name)
+    stream.write(calendar.to_ical())
+    stream.flush()
+    os.fsync(stream.fileno())
+   os.chmod(temporary,path.stat().st_mode & 0o777)
+   os.replace(temporary,path)
+  finally:
+   if temporary and temporary.exists():temporary.unlink()
 
 class CalendarStore:
  def __init__(self,root=None):
@@ -121,6 +157,8 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
      cursor=self.db.execute('UPDATE entries SET list_id=?,kind=?,title=?,day=?,time=?,end_day=?,end_time=?,all_day=?,priority=?,notes=?,revision=revision+1 WHERE id=? AND revision=?',values+(identifier,event.get('revision')))
      if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
     else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
+   elif action=='complete' and str(event.get('id','')).startswith('caldav:'):
+    complete_synced_task(event)
    elif action in ('delete','complete'):
     identifier=text(event.get('id',''),80,True);revision=event.get('revision')
     if action=='delete':cursor=self.db.execute('DELETE FROM entries WHERE id=? AND revision=?',(identifier,revision))
