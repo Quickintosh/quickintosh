@@ -398,3 +398,28 @@ destination. It also checks right-click favorites, favorites/search filtering,
 Home assignment and actual private keyboard activation. The five external app
 launchers are not executed by that test, and this destination audit does not
 claim to verify every function inside the opened tools or remote accounts.
+
+
+## Per-device low battery alerts
+
+Batteries now has opt-in alerts with 5–50% threshold presets and independent
+switches for each device. Laptop warnings are excluded by default because the
+shell already owns native power warnings. The desktop ownership set runs a
+single 30-second monitor across outputs, without requiring an open battery view.
+Quiet mode, lock and game mode suspend monitoring.
+
+An alert appears once below the chosen threshold, stays latched while the device
+is low (including across worker restarts), and rearms after recovery by five
+percentage points. Charging or disconnected devices do not alert. The worker
+commits its episode state only after the shell acknowledges delivery, so entering
+quiet mode during a query cannot silently consume a pending alert. Existing
+UPower/KDE Connect data and the 24-hour dimmed cache remain in use. No Apple-only
+broadcast capability or physical-device coverage is implied.
+
+Eight offline contracts verify episode/state/preset validation. The compiled
+private UPower test clicks settings, changes the threshold, toggles a device,
+observes the actual battery PNG/title/value in the closed island, checks repeated
+polls and recovery, pauses in quiet mode, releases ownership and verifies saved
+settings plus worker delivery acknowledgements across processes. The earlier
+low-battery material/cache test also passes. Screenshots were inspected for the
+settings and rendered alert. Physical Bluetooth and phone hardware were not used.

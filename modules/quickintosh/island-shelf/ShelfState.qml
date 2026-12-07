@@ -46,6 +46,15 @@ Singleton {
  Timer{interval:2000;repeat:true;running:root.statisticsMonitoring;onTriggered:{root.statisticsTick();if(!statisticsProbe.running)statisticsProbe.running=true}}
  Process{id:statisticsProbe;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/gpu_stats.py')];stdout:StdioCollector{onStreamFinished:{try{root.statisticsGpu=JSON.parse(text)}catch(_){root.statisticsGpu={available:false,percent:null}}}}}
 
+ // Desktop ownership is shared across outputs, so monitoring has one process.
+ readonly property bool batteryMonitoring:Object.keys(statisticsOwners).length>0 && utilityPreferences.batteryAlerts===true && !IslandBus.locked && !Native.GameMode.enabled && !Dnd.active
+ function pollBatteries(){if(batteryMonitoring && !batteryProbe.running)batteryProbe.running=true}
+ onBatteryMonitoringChanged:pollBatteries()
+ Timer{interval:30000;repeat:true;running:root.batteryMonitoring;onTriggered:root.pollBatteries()}
+ Process{id:batteryProbe;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/battery_backend.py'),'--monitor']
+  stdout:SplitParser{onRead:line=>{try{const result=JSON.parse(line);if(!root.batteryMonitoring){batteryProbe.write('reject\n');return}for(const event of result.alerts || [])root.send({action:'activity',activity:{id:event.id,kind:'deviceBattery',title:qsTr('%1 battery is low').arg(event.name),subtitle:qsTr('Below %1%').arg(event.threshold),value:event.percent+'%',color:'#ff9f0a',ttl:15}});batteryProbe.write('accept\n')}catch(_){batteryProbe.write('reject\n')}}}
+ }
+
  readonly property bool lowBatteryMaterial:IslandConfig.s('shelfLowBatteryBlack') && Power.low && !Power.plugged
  readonly property double awakeUntil:Native.KeepAwake.until
  readonly property bool awakeActive:Native.KeepAwake.enabled

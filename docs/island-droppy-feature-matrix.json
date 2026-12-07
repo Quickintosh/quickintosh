@@ -165,7 +165,7 @@
     "status": "implemented-offline-verified",
     "implementation": "StayAwakeShelf.qml / native KeepAwake service / awake_inhibit.py",
     "verification": "Compiled real control clicks, custom range validation, shared Control Center toggle API, same deadline across process restart and expiry; private GIO/logind FD round trip; actual Wayland idle monitor including fullscreen occlusion, release, cross-process view control and single FD owner.",
-    "notes": "15/30/60/120 minute presets, custom 1–480 minute sessions and indefinite mode; one persisted native owner; existing desktop idle inhibition plus a logind idle FD, without spawning a sleeper. Opening views does not acquire extra holds. Manual lock/sleep remains available; system-bus failure is explicitly degraded. Game-mode desktop unloading preserves the inhibitor while requested, suppresses desktop painting/input, and retains normal unloading when off.",
+    "notes": "15/30/60/120 minute presets, custom 1\u2013480 minute sessions and indefinite mode; one persisted native owner; existing desktop idle inhibition plus a logind idle FD, without spawning a sleeper. Opening views does not acquire extra holds. Manual lock/sleep remains available; system-bus failure is explicitly degraded. Game-mode desktop unloading preserves the inhibitor while requested, suppresses desktop painting/input, and retains normal unloading when off.",
     "remaining": "Public poster is compact-only; full expanded-state reference comparison remains conditional on a usable reference. Physical system suspend was not invoked in these isolated tests."
   },
   {
@@ -252,8 +252,11 @@
   {
     "feature": "batteries",
     "url": "https://getdroppy.app/features/batteries",
-    "status": "existing-review",
-    "implementation": "BatteriesShelf.qml"
+    "status": "implemented-offline-verified",
+    "implementation": "BatteriesShelf.qml",
+    "verification": "Compiled private UPower service and actual settings clicks: opt-in, per-device switches, chosen threshold, one shared desktop monitor, real closed-island PNG activity, deduplication/recovery, quiet mode, owner release, saved preferences and rejected/accepted delivery across worker restarts. Eight episode/preference contracts; existing low-battery material/cache UI regression passed.",
+    "notes": "UPower and paired KDE Connect devices; stale devices stay dimmed for 24 hours. Monitoring is opt-in, laptop alerts are excluded by default to avoid duplicate native warnings. One episode until recovery by five points; charging/disconnected devices do not alert.",
+    "remaining": "Physical Bluetooth/phone hardware and a full expanded-state comparison against the reference have not been exercised; no claim of private Apple broadcast support."
   },
   {
     "feature": "breather",

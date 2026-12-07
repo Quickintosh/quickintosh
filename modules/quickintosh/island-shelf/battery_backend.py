@@ -49,7 +49,7 @@ def merge(previous,current,now):
    result.append(dict(item,connected=False,charging=False))
  return result[:40]
 
-def snapshot():
+def snapshot(monitor=False):
  result=inventory();directory=Path.home()/'.local/state/quickintosh/island-shelf';directory.mkdir(parents=True,exist_ok=True,mode=0o700);file=directory/'battery-cache.json'
  try:previous=json.loads(file.read_text())
  except (ValueError,OSError):previous=[]
@@ -60,5 +60,26 @@ def snapshot():
   with os.fdopen(fd,'w') as stream:json.dump(result['devices'],stream)
   Path(tmp).replace(file)
  finally:Path(tmp).unlink(missing_ok=True)
+ if monitor:
+  from battery_alerts import step
+  def load(name,default):
+   try:return json.loads((directory/name).read_text())
+   except (ValueError,OSError):return default
+  state,events=step(load('battery-alerts.json',{}),result['devices'],load('utilities.json',{}))
+  result['alerts']=events
+  result['_alertState']=state
  return result
-if __name__=='__main__':print(json.dumps(snapshot()))
+def commit_alert_state(directory,state):
+ fd,tmp=tempfile.mkstemp(dir=directory,prefix='.battery-alerts-')
+ try:
+  with os.fdopen(fd,'w') as stream:json.dump(state,stream)
+  Path(tmp).replace(directory/'battery-alerts.json')
+ finally:Path(tmp).unlink(missing_ok=True)
+
+if __name__=='__main__':
+ import sys,select
+ monitor='--monitor' in sys.argv[1:];result=snapshot(monitor);state=result.pop('_alertState',None)
+ print(json.dumps(result),flush=True)
+ # Do not consume an alert if the shell became locked/quiet during inventory.
+ if monitor and select.select([sys.stdin],[],[],3)[0] and sys.stdin.readline(16).strip()=='accept':
+  commit_alert_state(Path.home()/'.local/state/quickintosh/island-shelf',state)

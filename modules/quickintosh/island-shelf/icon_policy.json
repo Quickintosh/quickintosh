@@ -75,7 +75,8 @@
     "sales",
     "aiStats",
     "breather",
-    "systemStats"
+    "systemStats",
+    "deviceBattery"
   ],
   "defaults": {
     "iconPolicySmart": true,
