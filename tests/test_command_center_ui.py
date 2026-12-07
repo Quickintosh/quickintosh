@@ -112,6 +112,8 @@ ShellRoot {
             assert next(icon for icon in icons if icon['key']=='calculator')['asset']=='calculator'
             (args.output/'icons.json').write_text(json.dumps(icons,indent=2)+'\n')
             prepare('calculator');ipc('search','Calculator');time.sleep(.2);subprocess.run(['grim',str(args.output/'calculator.png')],env=env,check=True,timeout=10)
+            prepare('applications');ipc('search','Applications');time.sleep(.2);subprocess.run(['grim',str(args.output/'applications.png')],env=env,check=True,timeout=10)
+            assert json.loads(ipc('icon','applications'))['asset']=='applications-a'
             prepare('calendar')
             ipc('favorite','calendar');time.sleep(.3)
             assert 'calendar' in state()['favorites']

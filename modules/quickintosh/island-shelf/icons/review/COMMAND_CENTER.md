@@ -32,3 +32,9 @@ Compiled private UI verification checks every PNG's loaded state and actual
 source at 29 px, all 33 internal routing actions, favorites/search, Home
 assignment and Return/Space activation. External application launchers were not
 executed by that test. Real-size catalog and calculator captures were inspected.
+
+Applications follow-up: `applications-a.png` was generated with built-in
+image_gen as one monochrome white, rounded three-stick App Store-style A,
+centered on transparency, no badge/background/shadow/text. It replaces only the
+Applications catalog glyph. Source/output hashes and alpha normalization are
+in provenance.json; the user's reference establishes its intended silhouette.

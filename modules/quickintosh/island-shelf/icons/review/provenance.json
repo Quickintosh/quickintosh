@@ -746,5 +746,27 @@
     ],
     "components": 4,
     "generator": "image_gen"
+  },
+  "applications-a": {
+    "sourceSha256": "704401bd004984d0884ecee3b2e695e73fd35cf68bb604d1429175c0a03f1207",
+    "sha256": "8f87fa03be6d164d38914bee6481a03420ab8bcfe3d238f13f9376c872124af9",
+    "sourceBounds": [
+      195,
+      260,
+      1058,
+      1010
+    ],
+    "alphaBounds": [
+      72,
+      96,
+      440,
+      416
+    ],
+    "components": 1,
+    "largestAreas": [
+      252398
+    ],
+    "processing": "Generated white rounded three-stick A silhouette; alpha threshold128 removed low-alpha background noise; normalized original alpha to368px optical box on512px canvas. No glyph drawn by code.",
+    "generator": "Built-in image_gen"
   }
 }

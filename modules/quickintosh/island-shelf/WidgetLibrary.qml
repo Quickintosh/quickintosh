@@ -19,7 +19,7 @@ Item {
   {key:'calculator',title:qsTr('Calculator'),icon:'calculator',command:['quickintosh-calculator']},
   {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',command:['quickintosh','ipc','call','rice','emoji']},
   {key:'spotlight',title:qsTr('Spotlight'),icon:'search',command:['quickintosh','ipc','call','rice','spotlight']},
-  {key:'applications',title:qsTr('Applications'),icon:'grid',command:['quickintosh','ipc','call','rice','launchpad']},
+  {key:'applications',title:qsTr('Applications'),icon:'applications-a',command:['quickintosh','ipc','call','rice','launchpad']},
   {key:'settings',title:qsTr('Settings'),icon:'settings',command:['quickintosh','ipc','call','rice','settings']}]
  readonly property var visibleWidgets:ShelfState.orderWidgets(widgets.concat(launchers)).filter(w=>(!favoritesOnly || ShelfState.editing || favoriteKeys.includes(w.key)) && (!search || w.title.toLocaleLowerCase().includes(search.toLocaleLowerCase())))
  readonly property var widgets:[
