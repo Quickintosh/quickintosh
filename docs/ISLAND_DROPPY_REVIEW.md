@@ -336,15 +336,22 @@ Deletion requires a second confirmation. Revisions prevent a stale window from
 overwriting or deleting an item changed elsewhere. The compact card opens the
 detail view; month/day navigation selects the visible agenda.
 
-The backend also recognizes explicit ISO dates and today/tomorrow in English or
-Portuguese, with `@list` selection, for task capture. No natural-language claim
+The detail view now exposes quick task capture, accepting explicit ISO dates
+and today/tomorrow in English or Portuguese, with `@list` selection. A successful
+capture selects its date and clears the input; rejected captures retain the text
+and show an error outside the input. The field stays disabled during submission
+to prevent duplicate requests. No natural-language claim
 is made for unsupported expressions. External Google/Apple accounts and remote
 CalDAV synchronization have not been connected by this local editing slice.
 
 Ten offline tests cover CRUD, restart persistence, stale revisions, date/time
 validation, task completion, list visibility, Unicode and parameterized SQL.
 The compiled UI test creates and edits an event through the form, completes a
-task, confirms deletion and checks the actual SQLite rows.
+task, confirms deletion and checks the actual SQLite rows. It also creates a
+list, hides and restores its tasks, exercises capture/error/recovery, and clicks
+month/day navigation. Calendar day highlights remain square circles inside
+variable-height cells; the previous-month button rotates its existing PNG to
+point left. The test checks both the geometry and PNG orientation.
 
 The output button's old 44×40 dimensions and 16 px radius produced a flattened
 rounded box inside a 40 px transport row. It now reserves a 40×40 square with a

@@ -41,5 +41,5 @@ class CalendarTests(unittest.TestCase):
   self.assertEqual(self.store.natural('Read 2027-02-01',date(2026,12,31))['day'],'2027-02-01')
   with self.assertRaises(ValueError):self.store.natural('Read @missing')
  def test_capture_persists_real_task(self):
-  result=self.store.handle(dict(operation='capture',text='Ler hoje',priority=2));self.assertEqual(result['entries'][0]['kind'],'task');self.assertEqual(result['entries'][0]['day'],date.today().isoformat())
+  result=self.store.handle(dict(operation='capture',text='Ler hoje',priority=2));self.assertEqual(result['capturedDay'],date.today().isoformat());self.assertEqual(result['entries'][0]['kind'],'task');self.assertEqual(result['entries'][0]['day'],date.today().isoformat())
 if __name__=='__main__':unittest.main()

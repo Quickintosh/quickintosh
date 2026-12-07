@@ -3,11 +3,16 @@ from pathlib import Path
 import argparse,json,os,sqlite3,subprocess,tempfile,time
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);e=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(e['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp')
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--overlay',type=Path);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);e=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(e['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp')
  with tempfile.TemporaryDirectory(prefix='qi-review-calendar-') as tmp:
   root=Path(tmp)
   for item in a.source.iterdir():
    if item.name!='shell.qml':(root/item.name).symlink_to(item,target_is_directory=item.is_dir())
+  if a.overlay:
+   folder=root/'island-shelf';original=folder.resolve();folder.unlink();folder.mkdir()
+   for item in original.iterdir():(folder/item.name).symlink_to(item)
+   for name in ['ShelfCalendar.qml','calendar_store.py','ShelfIcon.qml']:
+    target=folder/name;target.unlink();target.write_bytes((a.overlay/name).read_bytes())
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
 import Quickshell
@@ -24,10 +29,11 @@ ShellRoot {
  function calendar(){return find(panel.contentItem,item=>item.objectName==='shelf-calendar' && item.detailView)}
  function click(item){pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
  IpcHandler{target:'calendarQA'
-  function state():string{const item=calendar();if(!item)return '{}';return JSON.stringify({detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,visible:item.upcoming,height:item.height})}
+  function state():string{const item=calendar();if(!item)return '{}';const highlight=find(item,child=>child.objectName==='calendar-day-highlight' && child.parent.selected),previous=find(named('calendar-previous-month'),child=>child.objectName==='generated-icon-image');return JSON.stringify({highlight:highlight ? {width:highlight.width,height:highlight.height,radius:highlight.radius}:null,previousRotation:previous?.rotation,detail:item.detailView,editing:item.editing,error:item.error,entries:item.localEntries,lists:item.lists,day:item.isoDay,month:Qt.formatDate(item.monthDate,'yyyy-MM'),listMode:item.listMode,quick:named('calendar-quick-task').text,visible:item.upcoming,height:item.height})}
   function click(name:string):void{const item=named(name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
   function fields(title:string,kind:int):void{named('calendar-title').text=title;named('calendar-kind').currentIndex=kind;named('calendar-notes').text='Temporary private calendar review'}
   function editFirst():void{const item=find(calendar(),child=>child.modelData?.id===calendar().localEntries[0]?.id && child.labelColor!==undefined);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
+  function input(name:string,value:string):void{named(name).text=value}
   function completeTask():void{const button=find(calendar(),child=>child.accessibleLabel==='Toggle task completion' && child.visible);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  }
 }''')
@@ -47,15 +53,22 @@ ShellRoot {
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
    def capture(name):time.sleep(.4);records[name]=json.loads(ipc('state'));subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert state['height']>=400,state;capture('initial')
+   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert state['height']>=400,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;capture('initial')
    ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Design sync','0');capture('event-form');ipc('click','calendar-save');state=wait(lambda s:len(s['entries'])==1 and not s['editing']);assert state['entries'][0]['title']=='Design sync';capture('event-created')
    ipc('editFirst');wait(lambda s:s['editing']);ipc('fields','Design review','0');ipc('click','calendar-save');wait(lambda s:s['entries'][0]['title']=='Design review' and not s['editing']);capture('event-edited')
    ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Read documentation','1');ipc('click','calendar-save');wait(lambda s:len(s['entries'])==2 and not s['editing']);ipc('completeTask');wait(lambda s:any(item['kind']=='task' and item['completed'] for item in s['entries']));capture('task-completed')
    ipc('editFirst');wait(lambda s:s['editing']);ipc('click','calendar-delete');time.sleep(.15);assert len(json.loads(ipc('state'))['entries'])==2;ipc('click','calendar-delete');wait(lambda s:len(s['entries'])==1 and not s['editing']);capture('event-deleted')
    database=Path(tmp)/'.local/state/quickintosh/island-shelf/calendar.sqlite';connection=sqlite3.connect(database);assert connection.execute('SELECT title,completed FROM entries').fetchall()==[('Read documentation',1)];connection.close()
+   ipc('click','calendar-lists');wait(lambda s:s['listMode']);ipc('input','calendar-list-name','Work');ipc('click','calendar-list-add');wait(lambda s:len(s['lists'])==2);capture('lists-created')
+   ipc('click','calendar-lists-close');wait(lambda s:not s['listMode']);ipc('input','calendar-quick-task','Read tomorrow @Work');ipc('click','calendar-capture');state=wait(lambda s:len(s['entries'])==2 and not s['quick']);task=next(x for x in state['entries'] if x['title']=='Read');assert task['list_name']=='Work' and state['day']==task['day'];capture('quick-task-created')
+   ipc('click','calendar-lists');wait(lambda s:s['listMode']);ipc('click','calendar-list-toggle-Work');wait(lambda s:len(s['entries'])==1 and not next(x for x in s['lists'] if x['name']=='Work')['visible']);capture('list-hidden');ipc('click','calendar-list-toggle-Work');wait(lambda s:len(s['entries'])==2);ipc('click','calendar-lists-close');wait(lambda s:not s['listMode'])
+   ipc('input','calendar-quick-task','Read @missing');ipc('click','calendar-capture');state=wait(lambda s:bool(s['error']));assert state['quick']=='Read @missing' and len(state['entries'])==2;capture('quick-task-error')
+   ipc('input','calendar-quick-task','Ler hoje @Personal');ipc('click','calendar-capture');state=wait(lambda s:not s['error'] and len(s['entries'])==3 and not s['quick']);assert any(x['title']=='Ler' and x['day']==state['day'] for x in state['entries']);capture('quick-task-recovered')
+   original=state['month'];ipc('click','calendar-next-month');wait(lambda s:s['month']!=original);ipc('click','calendar-previous-month');wait(lambda s:s['month']==original);ipc('click','calendar-day-1');wait(lambda s:s['day']==original+'-01');capture('selected-day')
+   connection=sqlite3.connect(database);assert connection.execute('SELECT COUNT(*) FROM entries').fetchone()[0]==3;connection.close()
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
-   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS real calendar event create/edit/confirmed-delete, task completion and SQLite persistence, compiled detail form')
+   (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS real calendar event create/edit/confirmed-delete, task completion and SQLite persistence; actual list creation/visibility, quick capture/error recovery and month/day navigation')
   finally:
    if app.poll() is None:app.terminate();app.wait(timeout=5)
 if __name__=='__main__':main()

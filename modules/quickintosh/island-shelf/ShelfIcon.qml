@@ -19,6 +19,7 @@ Item {
  // The transparent gutter is outside the logical box; visible pixels stay inside it.
  Image {
   id:artwork;objectName:'generated-icon-image'
+  rotation:root.basename==='chevron-left' ? 180:0
   anchors.centerIn:parent;width:root.size*512/368;height:width
   source:Qt.resolvedUrl('icons/review/'+root.asset+'.png')
   sourceSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio),Math.ceil(height*Screen.devicePixelRatio))

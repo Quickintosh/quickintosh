@@ -71,7 +71,7 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     else:cursor=self.db.execute("UPDATE entries SET completed=?,revision=revision+1 WHERE id=? AND revision=? AND kind='task'",(int(event.get('completed') is True),identifier,revision))
     if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; refresh before trying again')
    elif action=='capture':
-    parsed=self.natural(event.get('text',''));return self.handle(dict(parsed,operation='save',kind='task',priority=event.get('priority',0)))
+    parsed=self.natural(event.get('text',''));result=self.handle(dict(parsed,operation='save',kind='task',priority=event.get('priority',0)));result['capturedDay']=parsed['day'];return result
    elif action!='query':raise ValueError('Unknown calendar operation')
   lists=[dict(row) for row in self.db.execute('SELECT * FROM lists ORDER BY name COLLATE NOCASE,id')]
   # Fixed bounds keep a malformed imported collection from blocking the shell.
