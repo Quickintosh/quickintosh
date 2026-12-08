@@ -13,13 +13,14 @@ Item {
    Text{Layout.fillWidth:true;text:qsTr('Notifications');font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold;color:'white'}
    ShelfButton{flat:true;icon:NotifService.dndEnabled ? 'notch/moon.svg':'notch/bell.svg';selected:NotifService.dndEnabled;accessibleLabel:qsTr('Do Not Disturb');onClicked:NotifService.dndEnabled=!NotifService.dndEnabled}
   }
-  ListView{id:list;Layout.fillWidth:true;Layout.fillHeight:true;spacing:12;clip:true;model:root.notices;boundsBehavior:Flickable.StopAtBounds
+  ListView{id:list;objectName:'shelf-notification-list';Layout.fillWidth:true;Layout.fillHeight:true;spacing:12;clip:true;model:root.notices;boundsBehavior:Flickable.StopAtBounds
+   ScrollBar.vertical:ShelfScrollBar{}
    delegate:Rectangle {
-    id:card;required property var modelData
+    id:card;objectName:'shelf-notification-card';required property var modelData
     property string sent:''
     property bool replyHeld:false
     readonly property bool canReply:!!modelData?.hasInlineReply
-    width:list.width;height:content.implicitHeight+28;radius:22;color:root.notices.length===1 ? 'transparent':ShelfStyle.surface
+    width:Math.max(0,list.width-16);height:content.implicitHeight+28;radius:22;color:root.notices.length===1 ? 'transparent':ShelfStyle.surface
     function send(){const text=field.text.trim();if(!canReply || !text)return;modelData.sendInlineReply(text);sent=text;field.text=''}
     Component.onDestruction:if(replyHeld)ShelfState.interaction(false)
     ColumnLayout{id:content;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:14;spacing:10

@@ -636,3 +636,28 @@ sheets were composited on the same background and visually inspected; this
 repairs texture/mask handling, not missing detail in a low-resolution upstream
 album image. The actual MPRIS, floating/queue, missing/loading artwork and skip
 button regression passes. No user player or media account is used.
+
+
+## Notification and lyric scrolling audit
+
+The island notification and lyric lists now use the same scrollbar as the other
+tools. Their content reserves 16 px, leaving 6 px before the 10 px rail. The thumb
+expands from 4 to 8 px on interaction; an empty list has no visible thumb, even
+under the pointer. Long artist labels are bounded to 40% of the lyric header.
+
+The private notification review sends twelve real freedesktop notifications to
+the actual service. Qt pointer/keyboard input exercises the thumb, reply field,
+actions, dismiss and Do Not Disturb. The private sender receives the real
+NotificationReplied and ActionInvoked signals. No host notifications or account
+are involved. Captures wait for the last rendered fade frame before checking
+that the empty rail disappears.
+
+The lyric review supplies local LRC to the original parser and uses a real
+private MPRIS player. Eighty wrapped lines retain clearance; clicking the
+20-second line sends SetPosition with 20000000 microseconds. Provider lookup is
+isolated from this test, and physical mouse/touchpad hardware is not claimed.
+
+The file-operation audit also runs actual local U2Netp inference on an owned
+synthetic image: output alpha spans 0–255, dimensions remain 192×192 and the
+original hash is unchanged. This verifies the installed model/CPU workflow;
+it does not rate segmentation quality for arbitrary photographs.

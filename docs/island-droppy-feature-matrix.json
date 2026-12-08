@@ -55,7 +55,8 @@
     "feature": "transform",
     "url": "https://getdroppy.app/features/transform",
     "status": "existing-review",
-    "implementation": "TransformWindow.qml"
+    "implementation": "TransformWindow.qml",
+    "verification": "Seventeen temporary-file backend tests pass, including real image resize/format/target size, PDF merge/rotate/extract/render, real FFmpeg video size/FPS, presets, rename collision handling and original-file preservation. Real local U2Netp inference is checked separately. Earlier floating-window drag/glass and tool-form rendering reviews remain applicable."
   },
   {
     "feature": "huds",
@@ -114,7 +115,8 @@
     "feature": "lyrics",
     "url": "https://getdroppy.app/features/lyrics",
     "status": "existing-review",
-    "implementation": "LyricsShelf.qml"
+    "implementation": "LyricsShelf.qml",
+    "verification": "Actual private MPRIS service, original LRC parser with eighty wrapped timestamped rows, six-pixel scrollbar clearance, shared 4→8 px hover, native thumb drag and empty-state rail. A real Qt pointer click on the 20-second line produces MPRIS SetPosition at 20000000 microseconds. Remote lyric provider is replaced by a local LRC fixture in this UI test; no user player/account is used."
   },
   {
     "feature": "audio-control",
@@ -132,7 +134,8 @@
     "feature": "notifications",
     "url": "https://getdroppy.app/features/notifications",
     "status": "existing-review",
-    "implementation": "NotificationShelf.qml"
+    "implementation": "NotificationShelf.qml",
+    "verification": "Actual private freedesktop notification service: twelve notices, six-pixel scrollbar/card clearance, shared 4→8 px hover thumb, native thumb drag, Return reply and real NotificationReplied/ActionInvoked D-Bus signals, dismiss, Do Not Disturb and empty-state behavior. Notification sender must advertise inline reply/actions; no user Discord account is accessed."
   },
   {
     "feature": "calendar",
@@ -467,6 +470,7 @@
     "feature": "ai-background-removal",
     "url": "https://getdroppy.app/features/ai-background-removal",
     "status": "existing-review",
-    "implementation": "TransformWindow.qml"
+    "implementation": "TransformWindow.qml",
+    "verification": "Real bundled backend and installed U2Netp ONNX model on CPU process an owned synthetic 192×192 image. Output alpha spans 0–255, dimensions are preserved and original SHA256 is unchanged. This proves local inference availability, not segmentation accuracy for arbitrary photographs."
   }
 ]
