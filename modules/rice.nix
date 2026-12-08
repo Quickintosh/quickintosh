@@ -333,7 +333,7 @@ let
       cp ${./quickintosh/island-dashboard/assets/rain.webp} $out/assets/weather-backgrounds/rain.webp
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
-      for weather in cloud rain snow stars sun; do
+      for weather in cloud rain snow stars sun droplets; do
         qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/weather/weather_$weather.frag.qsb $out/assets/shaders/weather/weather_$weather.frag
       done
       ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out

@@ -45,25 +45,13 @@ Item {
             anchors.fill:parent
             radius:root.cornerRadius
             color:'transparent'
-            // Move only the existing droplet artwork; the sky palette stays put.
-            // Reuse the v4 clock: no additional timer or particle simulation.
-            readonly property real tileHeight:Math.max(height,width*2/3)
-            readonly property real travel:root.shaderTime*1.2-(tileHeight-height)/2
-            readonly property real tilePhase:Math.floor(travel/tileHeight)
-            readonly property real offset:travel-tilePhase*tileHeight
-            Repeater {
-                model:3
-                Image {
-                    required property int index
-                    width:rainBackdrop.width;height:rainBackdrop.tileHeight
-                    y:rainBackdrop.offset-height+index*height
-                    mirrorVertically:Math.abs(rainBackdrop.tilePhase-index+1)%2===1
-                    visible:root.shaderKind==='rain' && effectLoader.active && effectLoader.item?.status!==ShaderEffect.Error
-                    source:visible ? Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-backgrounds/rain.webp'):''
-                    sourceSize:Qt.size(Math.min(root.width*2,1024),Math.min(root.height*2,768))
-                    fillMode:Image.PreserveAspectCrop
-                    opacity:.36
-                }
+            Image {
+                anchors.fill:parent
+                visible:root.shaderKind==='rain' && effectLoader.active && effectLoader.item?.status!==ShaderEffect.Error
+                source:visible ? Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-backgrounds/rain.webp'):''
+                sourceSize:Qt.size(Math.min(root.width*2,1024),Math.min(root.height*2,768))
+                fillMode:Image.PreserveAspectCrop
+                opacity:.36
             }
         }
     }
@@ -71,7 +59,34 @@ Item {
         id: rainTexture
         anchors.fill: parent
         active: effectLoader.active && root.shaderKind === 'rain'
-        sourceComponent: ShaderEffectSource { visible: false; sourceItem:root.rainSourceItem || sky; hideSource:effectLoader.item?.status!==ShaderEffect.Error; live:root.animating }
+        sourceComponent: ShaderEffectSource { visible: false; sourceItem:root.rainSourceItem || sky; hideSource:effectLoader.item?.status!==ShaderEffect.Error; live:root.animating; smooth:true }
+    }
+    Loader {
+        id:rainParticles
+        active:effectLoader.active && root.shaderKind==='rain'
+        sourceComponent:RainParticles { objectName:'weather-independent-drops';seed:root.seed }
+    }
+    ShaderEffectSource {
+        id:particleTexture;visible:false;sourceItem:rainParticles.item;hideSource:true
+        textureSize:Qt.size(120,1);live:root.animating && root.shaderKind==='rain';smooth:false
+    }
+    ShaderEffectSource {
+        id:dropBackdrop;visible:false
+        sourceItem:rainParticles.active ? sky:null;hideSource:false;live:rainParticles.active
+    }
+    Loader {
+        anchors.fill:parent;z:1
+        active:rainParticles.active
+        sourceComponent:ShaderEffect {
+            objectName:'weather-independent-drop-shader'
+            property var source:dropBackdrop
+            property var particles:particleTexture
+            property int particleCount:rainParticles.item?.count || 0
+            property real itemWidth:width
+            property real itemHeight:height
+            property real cornerRadius:Math.min(root.cornerRadius,width/2,height/2)
+            fragmentShader:Qt.resolvedUrl(Quickshell.shellDir+'/assets/shaders/weather/weather_droplets.frag.qsb')
+        }
     }
     Loader {
         id: effectLoader
@@ -97,7 +112,10 @@ Item {
         interval: 50
         repeat: true
         running: effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
-        onTriggered: root.shaderTime += .5 * Math.max(0, Math.min(3, root.speed))
+        onTriggered: {
+            const speed=Math.max(0,Math.min(3,root.speed));root.shaderTime+=.5*speed
+            if(rainParticles.item)rainParticles.item.advance(interval/1000*speed)
+        }
     }
     Rectangle {
         anchors.fill: parent

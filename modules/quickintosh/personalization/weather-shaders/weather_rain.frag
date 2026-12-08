@@ -61,15 +61,19 @@ void main() {
     float normalScale = 0.5;
     vec2 e = normalScale / vec2(ubuf.itemWidth, ubuf.itemHeight);
     vec2 eAspect = vec2(e.x * aspect, e.y);
-    float cx = noise(6.0 * (uvAspect + eAspect), iTime) * smoothstep(0.0, 0.2, sin((uv.x + e.x) * 3.141592) * sin(uv.y * 3.141592));
-    float cy = noise(6.0 * (uvAspect + eAspect.yx), iTime) * smoothstep(0.0, 0.2, sin(uv.x * 3.141592) * sin((uv.y + e.y) * 3.141592));
+    float cx = noise(6.0 * (uvAspect + vec2(eAspect.x, 0.0)), iTime) * smoothstep(0.0, 0.2, sin((uv.x + e.x) * 3.141592) * sin(uv.y * 3.141592));
+    float cy = noise(6.0 * (uvAspect + vec2(0.0, e.y)), iTime) * smoothstep(0.0, 0.2, sin(uv.x * 3.141592) * sin((uv.y + e.y) * 3.141592));
     vec2 n = vec2(cx - f, cy - f);
 
     // Scale distortion back to texture space (undo aspect correction for X)
     vec2 distortion = vec2(n.x / aspect, n.y);
+    // Keep v4's ripple field, but prevent its sharp slopes from tearing glyphs.
+    vec2 pixels = distortion * vec2(ubuf.itemWidth, ubuf.itemHeight);
+    pixels /= 1.0 + length(pixels) / 0.35;
+    distortion = pixels / vec2(ubuf.itemWidth, ubuf.itemHeight);
 
     // Sample source with distortion
-    vec4 col = texture(source, uv + distortion);
+    vec4 col = texture(source, clamp(uv + distortion, vec2(0.0), vec2(1.0)));
 
     // Apply rounded corner mask
     vec2 pixelPos = qt_TexCoord0 * vec2(ubuf.itemWidth, ubuf.itemHeight);
@@ -79,6 +83,6 @@ void main() {
     float cornerMask = 1.0 - smoothstep(-1.0, 0.0, dist);
 
     // Output with premultiplied alpha
-    float finalAlpha = col.a * ubuf.qt_Opacity * cornerMask;
-    fragColor = vec4(col.rgb * finalAlpha, finalAlpha);
+    // ShaderEffectSource already supplies premultiplied pixels.
+    fragColor = col * (ubuf.qt_Opacity * cornerMask);
 }

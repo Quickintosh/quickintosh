@@ -11,7 +11,8 @@
     },
     {
       "path": "weather_rain.frag",
-      "sha256": "2d8c286270fd0712c27151e28b9e9503972938cd0721f9b8b11e408cc93ed26e"
+      "sha256": "e7c8bb105a309f36d03defc527de976ec451f9e7cfb214009b3461279cab6bd2",
+      "upstreamSha256": "2d8c286270fd0712c27151e28b9e9503972938cd0721f9b8b11e408cc93ed26e"
     },
     {
       "path": "weather_snow.frag",
@@ -26,6 +27,13 @@
       "sha256": "dd19ef455d66a64787daec30fac7287ec1fcc1af21d6506928c93d5688324fd5"
     }
   ],
-  "modifications": "Shader sources preserved verbatim; Qt composition, palette, lifecycle and intensity adaptation are in WeatherAtmosphere.qml.",
-  "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de"
+  "modifications": "Rain: corrected derivative axes, bilinear source sampling and smooth displacement bound of 0.35 logical pixels; retain premultiplied alpha without darkening glyph edges. Other v4 shader sources preserved verbatim. Independent bead motion and analytic lens overlay are authored in Quickintosh, not imported from current Noctalia; original backdrop is static and preserved.",
+  "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de",
+  "localFiles": [
+    {
+      "path": "weather_droplets.frag",
+      "sha256": "07e6f8196dca556d7da0cd37236826f54d503cc0116796bc4fabf2785e670d1e",
+      "origin": "Quickintosh analytic spherical lens overlay"
+    }
+  ]
 }
