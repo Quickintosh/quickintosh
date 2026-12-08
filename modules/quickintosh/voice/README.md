@@ -37,7 +37,10 @@ Discord companion. The PipeWire monitor is event driven, with no audio polling.
 
 The broker runs only while the enhanced island is enabled and unlocked. Linux
 parent-death signals clean up both broker and PipeWire monitor if the shell exits.
-Avatars are cached, bounded to 80 px; pulse animation is disabled by default.
+Avatars are cached as 128 px PNGs; pulse animation is disabled by default.
+The photo preserves its aspect ratio inside a centered circular crop. The mask
+and photo layer render at twice the physical display resolution to keep the
+edge smooth at fractional scales, without larger downloads or a frame timer.
 
 Validation:
 

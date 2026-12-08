@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import qs.rosa.services
 Item {
@@ -7,19 +8,35 @@ Item {
     property string name: ""
     property bool speaking: false
     property bool indicator: false
+    // Render the alpha edge above display resolution, including fractional DPI.
+    readonly property real rasterScale: Math.max(2, Screen.devicePixelRatio * 2)
     Rectangle {
-        anchors.fill:parent; radius:width/2; color:"#5865f2"
+        id: portrait
+        anchors.centerIn:parent; width:Math.min(root.width,root.height); height:width
+        radius:width/2; color:"#5865f2"; antialiasing:true
         Text { anchors.centerIn:parent; text:root.name.slice(0,1).toUpperCase(); color:"white"; font.pixelSize:parent.width*0.46; textFormat:Text.PlainText }
         Image {
             anchors.fill:parent; source:IslandConfig.s("voiceAvatars") ? root.image : ""
-            sourceSize.width:80; sourceSize.height:80; asynchronous:true; cache:true
-            layer.enabled:source!==""; layer.effect:MultiEffect { maskEnabled:true; maskSource:mask }
+            sourceSize:Qt.size(128,128); fillMode:Image.PreserveAspectCrop
+            asynchronous:true; cache:true; smooth:true; mipmap:true
+            layer.enabled:source!==""
+            layer.textureSize:Qt.size(Math.ceil(width*root.rasterScale),Math.ceil(height*root.rasterScale))
+            layer.smooth:true
+            layer.effect:MultiEffect { maskEnabled:true; maskSource:maskTexture }
         }
-        Rectangle { id:mask; anchors.fill:parent; radius:width/2; visible:false; layer.enabled:true }
+        Rectangle {
+            id:mask; anchors.fill:parent; radius:width/2; color:"white"
+            antialiasing:true
+        }
+        ShaderEffectSource {
+            id:maskTexture; sourceItem:mask; hideSource:true; visible:false
+            live:true; smooth:true
+            textureSize:Qt.size(Math.ceil(portrait.width*root.rasterScale),Math.ceil(portrait.height*root.rasterScale))
+        }
     }
     Rectangle {
         id:ring
-        anchors.fill:parent; anchors.margins:-2; radius:width/2; color:"transparent"
+        anchors.fill:portrait; anchors.margins:-2; radius:width/2; color:"transparent"; antialiasing:true
         SequentialAnimation on opacity {
             running:root.speaking && root.visible && IslandConfig.s("voicePulse")
             loops:Animation.Infinite
@@ -31,7 +48,7 @@ Item {
     }
     Rectangle {
         visible:root.indicator; width:Math.max(6,root.width*0.24); height:width; radius:width/2
-        anchors.right:parent.right; anchors.bottom:parent.bottom
+        anchors.right:portrait.right; anchors.bottom:portrait.bottom; antialiasing:true
         color:root.speaking ? "#23a55a" : "#747f8d"; border.width:1; border.color:"#14151c"
     }
 }
