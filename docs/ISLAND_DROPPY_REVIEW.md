@@ -922,3 +922,34 @@ key and restart of both catalog and worker with persisted preferences. The final
 screenshot shows the two pinned entries first and was inspected. Home assignment
 and Return/Space activation regressions pass. External launchers are deliberately
 not executed by this test.
+
+### Inert editor previews and suspended card drag
+
+Home's shared content Loader is disabled during customization. Its editor-only
+hover shield prevents MouseArea hover feedback, while the inherited Item input
+gate removes keyboard focus and blocks descendant input without overwriting
+individual capability bindings. Existing preview menus close on entry. The
+catalog and sibling editor controls remain enabled, and live player/data watches
+continue. Disabled controls retain their existing disabled visual treatment.
+
+An existing-card drag captures one image, retains a dim source placeholder and
+moves a single inert, rounded proxy above the slots. A dark backing keeps the
+captured transparent content legible above another card. Destination borders
+remain visible; the proxy is clamped inside the actual window and uses a short
+fade on release, with scale/fade disabled by reduced-motion preference. Cleanup
+precedes the drop because replacing the slot model destroys the drag delegate.
+The old persistent 3x22 bottom-right resize marker is removed. Resizing remains
+available through the unpainted 12px right edge and its resize cursor. The calendar
+list delegate also tolerates its parent disappearing during replacement.
+
+The final immutable bundle passes a real private MPRIS input test: play/pause
+works outside editing; existing menus and focus clear on entry; pointer, hover,
+wheel and synthetic native Space input cannot dispatch preview media actions;
+playback continues. Drag/drop, cancel restoration and exiting during an active
+drag release the snapshot and interaction hold. It passes at 100% and 150%; the
+150% run also checks reduced-motion scale. Captured raised/inert states were
+inspected. The existing full Home workflow passes catalog add, bidirectional
+reorder, invisible-edge resize, cancel, both catalog wheel axes, narrow/card
+layouts and restart persistence. All sixteen containment/material/edit/width
+states pass too. No physical touch device, accessibility action, extended frame
+rate benchmark or exhaustive input action for every card type is claimed.

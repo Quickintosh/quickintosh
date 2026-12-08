@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
@@ -9,6 +10,33 @@ import qs.rosa.services
 import qs.ui.topbar.notch.dashboard
 Flickable {
  id:root;objectName:"shelf-home";clip:true;contentWidth:width;contentHeight:height;boundsBehavior:Flickable.StopAtBounds
+ // A single captured card follows the editor drag; no duplicate live widget.
+ property var dragSnapshot:null
+ property int draggedSlot:-1
+ property int dragGeneration:0
+ property bool dragHeld:false
+ property bool lifted:false
+ function startCardDrag(slot,handle,point){
+  dragSnapshot=null;dragGeneration++;const generation=dragGeneration;draggedSlot=slot.index;dragHeld=true;ShelfState.interaction(true);lifted=false
+  const origin=slot.mapToItem(dragPicture.parent,0,0);dragPicture.x=origin.x;dragPicture.y=origin.y;dragPicture.width=slot.width;dragPicture.height=slot.height
+  slot.grabToImage(result=>{if(root.dragHeld && root.dragGeneration===generation)root.dragSnapshot=result})
+ }
+ function moveCardDrag(slot,handle,event){
+  if(!dragHeld || draggedSlot!==slot.index)return
+  const p=handle.mapToItem(dragPicture.parent,event.x,event.y),anchor=handle.mapToItem(slot,handle.width/2,handle.height/2)
+  dragPicture.x=Math.max(6,Math.min(dragPicture.parent.width-dragPicture.width-6,p.x-anchor.x));dragPicture.y=Math.max(6,Math.min(dragPicture.parent.height-dragPicture.height-6,p.y-anchor.y));lifted=handle.drag.active
+ }
+ function finishCardDrag(){
+  if(dragHeld){dragHeld=false;ShelfState.interaction(false)}
+  lifted=false;draggedSlot=-1;dragGeneration++;snapshotRelease.restart()
+ }
+ onVisibleChanged:if(!visible)finishCardDrag()
+ Connections{target:ShelfState;function onEditingChanged(){if(!ShelfState.editing)root.finishCardDrag()}}
+ Timer{id:snapshotRelease;interval:SettingsPreferences.accessibility.reduceMotion ? 1:130;onTriggered:if(!root.dragHeld)root.dragSnapshot=null}
+ ClippingRectangle{id:dragPicture;objectName:'home-drag-picture';parent:root.Window.window?.contentItem || root;z:200;color:'#151518';radius:20;visible:opacity>0;opacity:root.lifted && !!root.dragSnapshot ? 1:0;scale:SettingsPreferences.accessibility.reduceMotion ? 1:1.02;antialiasing:true
+  Image{anchors.fill:parent;source:root.dragSnapshot?.url || '';smooth:true;mipmap:true}
+  Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:100}}
+ }
  property bool detailView:false
  signal openPage(int page)
  signal detailHeightRequested(int height)
@@ -19,6 +47,7 @@ Flickable {
    model:root.slots
    delegate:ClippingRectangle {
     id:slot;objectName:'home-slot-'+index;required property string modelData;required property int index
+    opacity:root.lifted && root.draggedSlot===index && !!root.dragSnapshot ? .22:1
     radius:IslandConfig.s('shelfWidgetCards') ? 20:0;color:'transparent';antialiasing:true
     visible:modelData!=='none'
     Layout.fillWidth:true;Layout.fillHeight:true
@@ -26,8 +55,19 @@ Flickable {
     Layout.minimumWidth:Math.min(140,Math.max(0,(root.width-Math.max(0,root.slots.filter(key=>key!=="none").length-1)*24)/Math.max(1,root.slots.filter(key=>key!=="none").length)))
     Rectangle{anchors.fill:parent;radius:20;color:IslandConfig.s('shelfWidgetCards') ? '#151518':'transparent';border.color:IslandConfig.s('shelfWidgetCards') ? '#25252b':'transparent'}
     Rectangle{anchors.fill:parent;radius:18;color:'transparent';border.width:1;border.color:slotDrop.containsDrag ? '#9fffffff':'#303034';visible:ShelfState.editing}
-    Loader {objectName:'home-widget-content';anchors.fill:parent;anchors.margins:ShelfState.editing ? 12:IslandConfig.s('shelfWidgetCards') ? 14:0;anchors.topMargin:ShelfState.editing ? 28:IslandConfig.s('shelfWidgetCards') ? 14:0;sourceComponent:({iconSettings:iconSettingsWidget,navigation:navigationWidget,batteries:batteriesWidget,translate:translateWidget,media:music,calendar:calendar,weather:weather,focus:focusComponent,notes:notes,performance:stats,files:files,clipboard:clipboardWidget,audio:audioWidget,awake:awakeWidget,storage:storageWidget,camera:cameraWidget,jobs:jobsWidget,queue:queueWidget,selection:selectionWidget,ring:ringWidget,transcribe:transcribeWidget,terminal:terminalWidget,breather:breatherWidget,vault:vaultWidget,developer:developerWidget,teleprompter:teleprompterWidget,keys:keysWidget,openrouter:openrouterWidget,aiStats:aiStatsWidget,plane:planeWidget,stocks:stocksWidget,sales:salesWidget,notifications:notificationsWidget})[slot.modelData] || music}
-    DropArea{id:slotDrop;anchors.fill:parent;keys:['application/x-quickintosh-shelf-slot','application/x-quickintosh-widget'];onDropped:drop=>{
+    Loader {id:preview;objectName:'home-widget-content';enabled:!ShelfState.editing;
+     function closePreviewPopups(){
+      const seen=new Set();function visit(item){if(!item || seen.has(item))return;seen.add(item);if(item.closePolicy!==undefined && typeof item.close==='function')item.close();for(const child of item.children || [])visit(child);for(const child of item.data || [])visit(child)}
+      visit(preview.item)
+      const focused=root.Window.window?.activeFocusItem;for(let node=focused;node;node=node.parent){if(node===preview){root.forceActiveFocus(Qt.OtherFocusReason);break}}
+     }
+     onLoaded:if(ShelfState.editing)closePreviewPopups()
+     Connections{target:ShelfState;function onEditingChanged(){if(ShelfState.editing)preview.closePreviewPopups()}}
+     anchors.fill:parent;anchors.margins:ShelfState.editing ? 12:IslandConfig.s('shelfWidgetCards') ? 14:0;anchors.topMargin:ShelfState.editing ? 28:IslandConfig.s('shelfWidgetCards') ? 14:0;sourceComponent:({iconSettings:iconSettingsWidget,navigation:navigationWidget,batteries:batteriesWidget,translate:translateWidget,media:music,calendar:calendar,weather:weather,focus:focusComponent,notes:notes,performance:stats,files:files,clipboard:clipboardWidget,audio:audioWidget,awake:awakeWidget,storage:storageWidget,camera:cameraWidget,jobs:jobsWidget,queue:queueWidget,selection:selectionWidget,ring:ringWidget,transcribe:transcribeWidget,terminal:terminalWidget,breather:breatherWidget,vault:vaultWidget,developer:developerWidget,teleprompter:teleprompterWidget,keys:keysWidget,openrouter:openrouterWidget,aiStats:aiStatsWidget,plane:planeWidget,stocks:stocksWidget,sales:salesWidget,notifications:notificationsWidget})[slot.modelData] || music}
+    // Disabled previews also need a hover surface: MouseArea's own enabled
+    // property is distinct from its inherited Item input state.
+    MouseArea{objectName:'home-preview-shield';visible:ShelfState.editing;anchors.fill:preview;z:15;hoverEnabled:true;acceptedButtons:Qt.AllButtons;preventStealing:true;cursorShape:Qt.ArrowCursor;onWheel:event=>event.accepted=true}
+    DropArea{id:slotDrop;enabled:ShelfState.editing;anchors.fill:parent;keys:['application/x-quickintosh-shelf-slot','application/x-quickintosh-widget'];onDropped:drop=>{
      const key=drop.source?.widgetKey || drop.getDataAsString('application/x-quickintosh-widget');if(key){IslandConfig.setStyle('shelfSlot'+(slot.index+1),key);drop.acceptProposedAction();return}
      const from=drop.source?.slotIndex!==undefined ? drop.source.slotIndex:Number(drop.getDataAsString('application/x-quickintosh-shelf-slot'));const to=slot.index
      if(Number.isInteger(from) && from>=0 && from<4 && from!==to){const old=IslandConfig.s('shelfSlot'+(to+1));IslandConfig.setStyle('shelfSlot'+(to+1),IslandConfig.s('shelfSlot'+(from+1)));IslandConfig.setStyle('shelfSlot'+(from+1),old)}drop.acceptProposedAction()
@@ -35,12 +75,12 @@ Flickable {
     ShelfButton{visible:ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:24;implicitHeight:24;icon:'notch/minus.svg';anchors.topMargin:4;anchors.rightMargin:4;z:22;onClicked:IslandConfig.setStyle('shelfSlot'+(slot.index+1),'none')}
     Rectangle{visible:ShelfState.editing;anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.top;anchors.topMargin:2;width:42;height:14;radius:7;color:'transparent';z:20
      Rectangle{anchors.centerIn:parent;width:24;height:3;radius:1.5;color:reorderMouse.containsMouse || reorderMouse.pressed ? '#b3ffffff':'#38ffffff'}
-     MouseArea{id:reorderMouse;objectName:'reorder-'+slot.index;anchors.fill:parent;hoverEnabled:true;preventStealing:true;drag.target:reorderProxy;onPressed:{reorderProxy.x=width/2;reorderProxy.y=height/2;ShelfState.interaction(true)}onReleased:{reorderProxy.Drag.drop();ShelfState.interaction(false)}onCanceled:{reorderProxy.Drag.cancel();ShelfState.interaction(false)}cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor}
+     MouseArea{id:reorderMouse;objectName:'reorder-'+slot.index;anchors.fill:parent;hoverEnabled:true;preventStealing:true;drag.target:reorderProxy;onPressed:event=>{reorderProxy.x=width/2;reorderProxy.y=height/2;root.startCardDrag(slot,reorderMouse,event)}onPositionChanged:event=>root.moveCardDrag(slot,reorderMouse,event);onReleased:{root.finishCardDrag();reorderProxy.Drag.drop()}onCanceled:if(typeof root!=='undefined'){root.finishCardDrag();reorderProxy.Drag.cancel()}cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor}
      Item{id:reorderProxy;property int slotIndex:slot.index;width:1;height:1;Drag.source:reorderProxy;Drag.keys:['application/x-quickintosh-shelf-slot'];Drag.active:reorderMouse.drag.active;Drag.dragType:Drag.Internal;Drag.supportedActions:Qt.MoveAction;Drag.proposedAction:Qt.MoveAction;Drag.mimeData:({'application/x-quickintosh-shelf-slot':String(slot.index)});Drag.onDragFinished:{x=0;y=0}}
     }
-    Rectangle{visible:ShelfState.editing;anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.rightMargin:3;anchors.bottomMargin:10;width:3;height:22;radius:1.5;color:resizeMouse.containsMouse || resizeMouse.pressed ? '#b3ffffff':'#38ffffff';z:20
+    Item{objectName:'home-resize-handle';visible:ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;anchors.topMargin:36;anchors.bottom:parent.bottom;width:12;z:20
      property real startX:0;property int original:1
-     MouseArea{id:resizeMouse;anchors.fill:parent;anchors.margins:-8;hoverEnabled:true;cursorShape:Qt.SizeHorCursor;onPressed:e=>{parent.startX=mapToGlobal(e.x,e.y).x;parent.original=IslandConfig.s('shelfWeight'+(slot.index+1))}
+     MouseArea{id:resizeMouse;objectName:'resize-'+slot.index;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.SizeHorCursor;onPressed:e=>{parent.startX=mapToGlobal(e.x,e.y).x;parent.original=IslandConfig.s('shelfWeight'+(slot.index+1))}
 onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).x-parent.startX)/100);IslandConfig.setStyle('shelfWeight'+(slot.index+1),Math.max(1,Math.min(3,parent.original+change)))}}}
     }
     Rectangle {visible:slot.index>0 && !IslandConfig.s('shelfWidgetCards');anchors.left:parent.left;anchors.leftMargin:-12;width:1;height:parent.height;color:'#242426'}
@@ -90,5 +130,5 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  function syncWatch(){if(held!==watching){held=watching;MprisState.watchPosition(held)}}
  onWatchingChanged:syncWatch()
  Component.onCompleted:syncWatch()
- Component.onDestruction:if(held)MprisState.watchPosition(false)
+ Component.onDestruction:{if(held)MprisState.watchPosition(false);if(dragHeld)ShelfState.interaction(false)}
 }

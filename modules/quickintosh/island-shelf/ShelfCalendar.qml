@@ -102,7 +102,7 @@ Item {
  ColumnLayout{anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;visible:root.listMode;spacing:12
   RowLayout{Layout.fillWidth:true;Text{Layout.fillWidth:true;text:qsTr('Calendars and lists');color:ShelfStyle.primary;font.family:ShelfStyle.displayFamily;font.pixelSize:18}ShelfButton{visible:root.canSync;text:worker.running && root.request.operation==='sync' ? qsTr('Syncing…'):qsTr('Sync calendars');enabled:!worker.running;onClicked:root.mutate({operation:'sync'})}ShelfButton{objectName:'calendar-lists-close';icon:'x';flat:true;accessibleLabel:qsTr('Close lists');onClicked:root.listMode=false}}
   ListView{Layout.fillWidth:true;Layout.fillHeight:true;clip:true;model:root.lists;spacing:6;ScrollBar.vertical:ShelfScrollBar{}
-   delegate:RowLayout{required property var modelData;width:Math.max(0,parent.width-16);height:38
+   delegate:RowLayout{required property var modelData;width:Math.max(0,(parent?.width || 0)-16);height:38
     ShelfButton{objectName:'calendar-list-toggle-'+modelData.name;implicitWidth:30;implicitHeight:30;icon:modelData.visible ? 'check-circle':'circle';accessibleLabel:qsTr('Toggle calendar visibility');enabled:!worker.running;onClicked:root.mutate({operation:'visibility',id:modelData.id,visible:!modelData.visible})}
     Text{Layout.fillWidth:true;text:modelData.name;color:modelData.color;font.family:ShelfStyle.textFamily;font.pixelSize:14}
    }
