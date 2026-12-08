@@ -132,6 +132,38 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result['failed'], [str(folder)])
         self.assertTrue(folder.exists())
 
+    def test_schedule_disabled_by_default_and_requires_review(self):
+        self.assertFalse(self.cleaner.cleanup_tick()['enabled'])
+        self.assertFalse((self.cleaner.root/'cleanup-schedule.json').exists())
+        with self.assertRaises(ValueError):
+            self.cleaner.cleanup_schedule(dict(enabled=True))
+        self.item()
+        review=self.cleaner.cleanup_review({})
+        result=self.cleaner.cleanup_schedule(dict(self.request(review,[self.cache/'app']),enabled=True))
+        self.assertTrue(result['enabled'])
+        self.assertGreater(result['next'],time.time()+6*86400)
+        self.assertEqual(Cleaner(self.home).cleanup_schedule({})['paths'],result['paths'])
+        self.assertFalse(self.cleaner.cleanup_schedule(dict(enabled=False))['enabled'])
+
+    @unittest.skipUnless(shutil.which('gio'), 'GIO required')
+    def test_schedule_only_approved_unchanged_old_locations(self):
+        old=self.item('old');recent=self.item('recent');replaced=self.item('replaced')
+        review=self.cleaner.cleanup_review({})
+        schedule=self.cleaner.cleanup_schedule(dict(self.request(review,[old,recent,replaced]),enabled=True))
+        future=schedule['next']+1
+        # The recent tree remains in active use at the due date.
+        os.utime(recent/'data',(future,future))
+        saved=self.cache/'saved';replaced.rename(saved);replaced.mkdir();(replaced/'private').write_text('retain')
+        newcomer=self.item('unreviewed')
+        result=self.cleaner.cleanup_tick(now=future)
+        self.assertEqual(result['last']['moved'],[str(old)])
+        self.assertEqual(set(result['last']['skipped']),{str(recent),str(replaced)})
+        self.assertTrue(newcomer.exists());self.assertTrue(recent.exists());self.assertTrue(replaced.exists())
+        self.assertEqual((self.home/'.local/share/Trash/files/old/data').read_text(),'rebuildable')
+        with patch.object(module.subprocess,'run') as run:
+            self.cleaner.cleanup_tick(now=future+60)
+            run.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

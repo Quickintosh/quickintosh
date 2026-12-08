@@ -102,6 +102,8 @@ Item{
    }
    Text{Layout.fillWidth:true;visible:(ShelfState.cleanupReview.skipped || 0)>0;text:qsTr('Some linked or large folders were skipped.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
    Text{Layout.fillWidth:true;visible:ShelfState.cleanupError!=='';text:ShelfState.cleanupError;wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'#ff9f0a'}
+   Text{Layout.fillWidth:true;text:qsTr('Weekly cleanup applies only to selected locations unused for seven days. New or replaced locations require review.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
+   ShelfButton{objectName:'cleanup-schedule';Layout.fillWidth:true;text:ShelfState.cleanupSchedule.enabled ? qsTr('Disable weekly cleanup'):qsTr('Enable weekly cleanup for selection');enabled:!ShelfState.cleanupBusy && (ShelfState.cleanupSchedule.enabled || root.cleanupSelection.length>0);onClicked:ShelfState.scheduleCleanup(!ShelfState.cleanupSchedule.enabled,root.cleanupSelection)}
    RowLayout{Layout.fillWidth:true
     ShelfButton{text:qsTr('Refresh');enabled:!ShelfState.cleanupBusy;onClicked:{root.cleanupMessage='';ShelfState.reviewCleanup()}}
     Item{Layout.fillWidth:true}

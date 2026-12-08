@@ -746,3 +746,18 @@ source with a real backend worker and pointer click on Move to Trash; the
 recoverable output contents were checked and both review/result screenshots
 were inspected. The private fixture adds only a popup-observation alias. No user
 cache was cleaned during these tests.
+
+
+### Optional weekly cleanup
+
+The review sheet can opt selected, already reviewed locations into a weekly
+cleanup. It is disabled by default. Approval records the original location's
+device and inode; a replaced or recreated directory must be reviewed again.
+Only locations whose complete tree has been unused for seven days are moved
+to Trash, and new locations are never silently added. The sheet also offers
+Disable weekly cleanup. There is no service installed outside the shell.
+
+Nine backend tests cover persistence, explicit opt-in, due dates, recent-use
+protection, replaced-directory protection, no new locations, and actual
+recoverable Trash contents. Dates are advanced in the private fixture; no
+seven-day wall-clock endurance test or user-data cleanup was performed.

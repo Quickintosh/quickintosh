@@ -287,6 +287,8 @@ def application_job():
         elif event.get('action')=='uninstall':result=shelf.uninstall(event)
         elif event.get('action')=='cleanupReview':result=shelf.cleanup_review(event)
         elif event.get('action')=='cleanupApply':result=shelf.cleanup_apply(event)
+        elif event.get('action')=='cleanupSchedule':result=shelf.cleanup_schedule(event)
+        elif event.get('action')=='cleanupTick':result=shelf.cleanup_tick()
         else:raise ValueError('Unknown application operation')
         print(json.dumps(result),flush=True)
     except Exception as error:

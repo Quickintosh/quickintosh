@@ -31,8 +31,9 @@ ShellRoot{
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=find(child,name);if(found)return found}return null}
  IpcHandler{target:'cleanupQA'
   function open():void{const button=find(storage,'cleanup-open');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
-  function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,message:storage.cleanupMessage,selection:storage.cleanupSelection})}
+  function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,schedule:ShelfState.cleanupSchedule,message:storage.cleanupMessage,selection:storage.cleanupSelection})}
   function choose(path:string):void{storage.cleanupSelection=[path];find(storage.qaCleanup.contentItem,'cleanup-items').positionViewAtEnd()}
+  function schedule():void{const button=find(storage.qaCleanup.contentItem,'cleanup-schedule');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function apply():void{const button=find(storage.qaCleanup.contentItem,'cleanup-apply');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  }}''')
   cache=root/'cache';owned=cache/'owned-build';owned.mkdir(parents=True);(owned/'output').write_text('temporary build output')
@@ -54,6 +55,11 @@ ShellRoot{
    before=wait(lambda s:not s['busy'] and any(row['path']==str(owned) for row in s['review']['items']))
    assert owned.exists();assert not before['error'],before
    ipc('choose',str(owned));time.sleep(.3)
+   assert not before['schedule']['enabled'],before
+   ipc('schedule');scheduled=wait(lambda s:not s['busy'] and s['schedule']['enabled']);assert scheduled['schedule']['paths'][0]['path']==str(owned),scheduled
+   assert json.loads((root/'.local/state/quickintosh/island-shelf/cleanup-schedule.json').read_text())['enabled']
+   subprocess.run(['grim',str(out/'cleanup-scheduled.png')],env=env,check=True)
+   ipc('schedule');wait(lambda s:not s['busy'] and not s['schedule']['enabled'])
    subprocess.run(['grim',str(out/'cleanup-review.png')],env=env,check=True)
    ipc('apply');after=wait(lambda s:not s['busy'] and s['message'])
    assert not owned.exists(),after

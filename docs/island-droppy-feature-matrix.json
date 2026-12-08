@@ -111,7 +111,8 @@
     "status": "existing-review",
     "implementation": "StorageShelf.qml",
     "verification": "Seven backend tests cover actual GIO Trash with recoverable contents, original-document preservation, complete-selection freshness checking, confirmation and expiry, symlinks, scan bounds, and partial failure reporting. The compiled StorageShelf UI opens the actual worker, reviews path/size, receives a real pointer confirmation and verifies the temporary build output in Trash. Popup alias in the private fixture is observability only.",
-    "remaining": "Optional scheduled cleanup, broader explicit developer build locations and non-Flatpak application leftovers still require implementation and review. Current cleanup is user-invoked only, limited to children of the user cache directory and the dedicated state/logs directory. Oversized or linked trees are skipped."
+    "remaining": "Broader explicit developer build locations and non-Flatpak application leftovers still require implementation and review. Current cleanup is limited to children of the user cache directory and the dedicated state/logs directory. Oversized or linked trees are skipped.",
+    "schedule": "Opt-in weekly cleanup is persisted only after selecting reviewed locations. The worker skips locations used in the previous seven days, changed roots, symlinks and replaced inodes. It never includes new/recreated locations automatically. GIO Trash remains recoverable, with last-run moved/skipped/failed results. Nine backend tests include a simulated due date and actual Trash; compiled UI exercises enable/disable and disk persistence."
   },
   {
     "feature": "lyrics",
