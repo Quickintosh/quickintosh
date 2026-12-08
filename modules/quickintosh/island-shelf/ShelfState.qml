@@ -187,6 +187,17 @@ Singleton {
  readonly property bool holdOpen:editing || Object.keys(editorOwners).length>0 || interactionCount>0
  function setEditor(owner,on){const next=Object.assign({},editorOwners);if(on)next[owner]=true;else delete next[owner];editorOwners=next}
  function interaction(on){interactionCount=Math.max(0,interactionCount+(on ? 1:-1))}
+ property var playerSurfaces:({})
+ property var playerAnchor:null
+ function publishPlayerSurface(screen,geometry){
+  if(JSON.stringify(playerSurfaces[screen] || null)===JSON.stringify(geometry))return
+  const next=Object.assign({},playerSurfaces);if(geometry)next[screen]=geometry;else delete next[screen];playerSurfaces=next
+  if(playerOpen && playerAnchor?.screen===screen && geometry)playerAnchor=geometry
+ }
+ function preparePlayer(screen){
+  playerAnchor=playerSurfaces[screen] || Object.values(playerSurfaces)[0] || null
+ }
+ function togglePlayer(screen){if(!playerOpen)preparePlayer(screen);playerOpen=!playerOpen}
  property bool playerOpen:false
  property var filePreviews:({})
  property var items:[]

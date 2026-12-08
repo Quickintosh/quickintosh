@@ -12,7 +12,7 @@ Item{
  signal requestLyrics()
  signal requestOutput()
  onRequestLyrics:if(!inlineActions)ShelfState.reveal(9)
- onRequestOutput:if(!inlineActions)ShelfState.playerOpen=true
+ onRequestOutput:if(!inlineActions)ShelfState.togglePlayer(root.QsWindow.window?.screen?.name || '')
  property var reviewQueue:null
  readonly property string watchId:String(Date.now())+String(Math.random())
  signal closeQueue()

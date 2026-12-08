@@ -13,7 +13,7 @@ Item {
  property bool inlineActions:false
  property bool queueSelected:false
  onOpenQueue:if(!inlineActions)ShelfState.openDetail("queue")
- onOpenOutput:if(!inlineActions)ShelfState.playerOpen=true
+ onOpenOutput:if(!inlineActions)ShelfState.togglePlayer(root.QsWindow.window?.screen?.name || '')
  onOpenLyrics:if(!inlineActions)ShelfState.reveal(9)
  onOpenSources:if(!inlineActions)ShelfState.reveal(10)
  property bool portrait:false

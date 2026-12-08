@@ -975,3 +975,39 @@ restart persistence; all sixteen Home containment states also pass. This verifie
 synthetic native wheel input, not physical touchpad hardware or a frame-rate
 benchmark. Unmasked diagnostic captures are explicitly controls, not a claim that
 the previous horizontal implementation had no fade.
+
+### Floating player toggle and measured island anchor
+
+The island laptop button now toggles the existing player once. Default handlers
+respect inlineActions, preserving the floating player's separate audio/queue
+routes. The dashboard publishes its actual body and detached navigation bounds
+per output; the player retains the source anchor while open and follows relevant
+geometry changes. Qt-local coordinates are converted to compositor coordinates,
+including application scale and nonzero monitor origins. The requested top starts
+16 logical UI pixels below navigation and the horizontal centre follows the
+island, subject to usable-area clamping and compositor reservations.
+
+Placement waits for the actual mapped client belonging to this Quickshell PID,
+then dispatches one deduplicated float/resize/move request. The former fixed 60ms
+size timer is removed. Existing GlassTracker inventory is retained only while
+visible. Height is bounded by available space; the natural player layout remains
+reachable through a guttered scroll viewport instead of overlapping navigation.
+An impossible zero-space configuration reports the reason rather than placing a
+window over the island. Closing clears transient anchor/inventory ownership.
+
+The immutable compiled bundle passes the native toggle/rapid-toggle/X/Escape/
+native-close/reopen test with exactly one mapped player. Real compositor client
+bounds verify the navigation gap and bottom reservation. Actual tall-island,
+queue and lyrics cases verify clamped height and working viewport scroll. Source
+editor input remains blocked. Runs pass at 100%, 150%, a virtual monitor origin
+of (320,80), and that origin combined with 150%; the test restores the private
+monitor afterwards. Screenshots of normal and constrained windows were inspected.
+Geometry units cover negative origins, rotation, fractional output scale, edge
+clamps, reservations and impossible space. The real-MPRIS artwork/palette/audio
+circle regression also passes on this source. Two physical monitors and rotated
+hardware were not tested.
+
+The initial 150% Escape test exposed immediate teardown of its virtual keyboard
+sender: native key tracing and retaining that connection for 200ms prove delivery
+and activation with the original shortcut. Focus/shortcut-parent experiments did
+not fix delivery and were removed; no such speculative product change ships.

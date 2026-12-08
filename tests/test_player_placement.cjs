@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync('modules/quickintosh/island-shelf/PlayerPlacement.js','utf8').replace(/^\.pragma library\s*/,''),scope);
+const monitor={name:'QA',x:320,y:80,width:1920,height:1080,scale:1,reserved:[0,30,0,80]};
+const anchor={screen:'QA',screenWidth:1920,x:390,width:1140,bottom:280};
+let p=scope.plan(anchor,monitor,360,554);assert.equal(p.x,1100);assert.equal(p.y,376);assert.equal(p.height,554);assert.equal(p.y-p.islandBottom,16);
+p=scope.plan(anchor,{...monitor,height:600},360,620);assert.equal(p.height,224);assert.equal(p.y+p.height,600);assert(p.fits);
+p=scope.plan({...anchor,x:0,width:180},monitor,360,554);assert.equal(p.x,320);
+p=scope.plan({...anchor,screenWidth:1280,x:260,width:760,bottom:280/1.5},monitor,360,554);assert.equal(p.scale,1.5);assert.equal(p.y-p.islandBottom,24);assert.equal(p.width,540);
+p=scope.plan({...anchor,bottom:1040},monitor,360,554);assert.equal(p.fits,false);
+p=scope.plan(null,monitor,360,554);assert.equal(p.y,156);assert.equal(p.width,360);
+p=scope.plan({screen:'portrait',screenWidth:1080,x:100,width:880,bottom:280},{name:'portrait',x:-1080,y:0,width:1920,height:1080,scale:1,transform:1},360,554);assert.equal(p.x,-720);assert.equal(p.y,296);
+assert.equal(scope.plan(anchor,null,360,554),null);console.log('PASS placement below navigation, nonzero/negative origins, reservations, limited height, app scale, edge clamp and impossible-space status');
+p=scope.plan(anchor,{...monitor,scale:1.25,width:2400,height:1350},360,554);assert.equal(p.y,376);assert.equal(p.width,360);
