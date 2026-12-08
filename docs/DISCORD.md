@@ -111,3 +111,11 @@ O instalador copia somente o companion e seu instalador para o perfil local e at
 O monitor não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. O empacotador ASAR da instalação do Shade e Node continuam necessários. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
 
 O monitor aguarda eventos de gravação/renomeação nos diretórios de clientes. Atualizações em sequência são agrupadas por três segundos; erros têm até três novas tentativas com espera crescente. Arquivos já corrigidos são verificados pelo cabeçalho ASAR sem extrair o pacote inteiro. Antes da substituição, o instalador compara inode, tamanho e horário para evitar sobrescrever uma atualização concorrente. O antigo timer é desativado e o guard da shell cede ao serviço independente. O teste `tests/test_discord_watch.py` verifica eventos reais, agrupamento e ausência de reparos em repouso num home temporário.
+
+O pacote de reparação inclui também `electron-menu.cjs`, exigido pelo companion.
+O empacotador público ASAR vem fixado no bundle do Quickintosh: o instalador
+procura `QUICKINTOSH_ASAR`, o comando no PATH ou o bundle registrado. A antiga
+pasta `Shade/ShadeSelfbot/node_modules` permanece apenas como compatibilidade.
+Arquivos já corrigidos não exigem reempacotamento. O teste de instalação usa um
+home temporário e systemctl simulado; o teste com o ASAR real confere um roundtrip
+do bootstrap e de bytes binários, além da atualização idempotente do companion.

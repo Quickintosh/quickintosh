@@ -395,7 +395,7 @@ let
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -596,6 +596,7 @@ let
   };
   quickintoshPackage = pkgs.runCommand "quickintosh" {} ''
     mkdir -p $out/bin $out/share/applications
+    ln -s ${pkgs.asar}/bin/asar $out/bin/asar
     ln -s ${quickintoshCloud}/bin/quickintosh-cloud $out/bin/quickintosh-cloud
     ln -s ${activityMonitor}/bin/quickintosh-activity-monitor $out/bin/quickintosh-activity-monitor
     ln -s ${activityMonitorDesktop}/share/applications/* $out/share/applications/

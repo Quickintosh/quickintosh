@@ -52,6 +52,29 @@ def unpack(archive,dest):
                         f.seek(start+int(entry['offset'])); target.write_bytes(f.read(entry['size']))
         walk(header['files'],dest)
 
+def pack_archive(source, destination):
+    """Use the pinned public CLI, not a private client's node_modules layout."""
+    configured = os.environ.get('QUICKINTOSH_ASAR')
+    executable = configured or shutil.which('asar')
+    if not executable:
+        try:
+            installation = json.loads((Path.home()/'.local/state/quickintosh-arch/installation.json').read_text())
+            candidate = Path(installation['bundle'])/'runtime/bin/asar'
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                executable = str(candidate)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    if executable:
+        subprocess.run([executable, 'pack', str(source), str(destination)], check=True)
+        return
+    # Backward compatibility for installations predating the bundled CLI.
+    modules=Path.home()/'Shade/ShadeSelfbot/node_modules/.pnpm'
+    legacy=next(modules.glob('@electron+asar*/node_modules/@electron/asar/lib/asar.js'),None)
+    if legacy is None:
+        raise RuntimeError('Electron ASAR packager is unavailable; update the Quickintosh bundle')
+    js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
+    subprocess.run(['node','--input-type=module','-e',js,str(legacy),str(source),str(destination)],check=True)
+
 def managed_clients():
     # Discover only currently running managed Discord installs, without reading args/environment.
     resources=set()
@@ -68,9 +91,6 @@ def managed_clients():
     addon=Path.home()/'.local/share/quickintosh/discord-voice'
     addon.mkdir(parents=True,exist_ok=True)
     for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'): install_companion(BASE/name,addon/name)
-    modules=Path.home()/'Shade/ShadeSelfbot/node_modules/.pnpm'
-    asar=next(modules.glob('@electron+asar*/node_modules/@electron/asar/lib/asar.js'),None)
-    if asar is None: raise RuntimeError('Electron ASAR packager is unavailable for the Shade companion')
     for directory in resources:
         archive=directory/'app.asar'
         with archive.open('rb') as stream:
@@ -88,8 +108,7 @@ def managed_clients():
                 raise RuntimeError('Unrecognized managed client entry point; not modified')
             index.write_text(code+'\n// quickintosh-voice-companion\nrequire('+json.dumps(str(addon/'main-hook.cjs'))+');\n')
             output=temp/'app.asar'
-            js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
-            subprocess.run(['node','--input-type=module','-e',js,str(asar),str(temp/'app'),str(output)],check=True)
+            pack_archive(temp/'app',output)
             current=archive.stat()
             if (current.st_ino,current.st_size,current.st_mtime_ns)!=(expected.st_ino,expected.st_size,expected.st_mtime_ns):
                 raise RuntimeError('Discord is still updating; repair deferred')

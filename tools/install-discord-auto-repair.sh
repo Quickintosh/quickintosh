@@ -3,7 +3,7 @@ set -euo pipefail
 source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 repair_dir="$HOME/.local/share/quickintosh/discord-repair"
 mkdir -p "$repair_dir" "$HOME/.local/bin" "$HOME/.config/systemd/user"
-for name in guard.py install-clients.py main-hook.cjs discord-bridge.js; do
+for name in guard.py install-clients.py main-hook.cjs electron-menu.cjs discord-bridge.js; do
   install -m 600 "$source_root/modules/quickintosh/voice/$name" "$repair_dir/$name"
 done
 cat > "$HOME/.local/bin/quickintosh-discord-install" <<'LAUNCHER'
