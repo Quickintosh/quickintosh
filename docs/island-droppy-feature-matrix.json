@@ -327,7 +327,9 @@
     "url": "https://getdroppy.app/features/weather",
     "status": "existing-review",
     "implementation": "ShelfForecast.qml",
-    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open.",
+    "locationReview": "Country-first and city-first Brazilian location forms resolve Contagem, Minas Gerais, BR; explicit region rejects homonyms in other states. Actual Open-Meteo geocoder and forecast endpoints checked. Late responses from a previous city are rejected. Coordinate and city/country/region parser tests cover these cases.",
+    "iconReview": "Twelve original generated PNG weather assets with deterministic alpha cleanup, mapped by WMO condition and day/night. Both weather presentations use the same library. Provider data and synthetic UI fixtures are validated separately; synthetic screenshot temperatures are not live readings."
   },
   {
     "feature": "xcode-builds",

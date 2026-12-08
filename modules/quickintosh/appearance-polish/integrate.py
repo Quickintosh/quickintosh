@@ -91,7 +91,8 @@ for page in pages:
  if page['id']=='weather':page.pop('legacy',None)
 p.write_text(json.dumps(pages,indent=2))
 p=root/'settings.qml';s=p.read_text().replace("window.page.legacy ?", "window.route==='weather' ? Quickshell.shellDir+'/settingsapp/WeatherPage.qml':window.page.legacy ?");p.write_text(s)
-p=root/'services/WeatherState.qml';s=p.read_text().replace('import QtQuick','import qs.rosa.services as Rosa\nimport QtQuick',1);a=s.index('    function reload() {');z=s.index('    function _fetchWeather()',a)
+p=root/'services/WeatherPlace.js';p.write_text((here/'WeatherPlace.js').read_text())
+p=root/'services/WeatherState.qml';s=p.read_text().replace('import QtQuick','import qs.rosa.services as Rosa\nimport "WeatherPlace.js" as WeatherPlace\nimport QtQuick',1);a=s.index('    function reload() {');z=s.index('    function _fetchWeather()',a)
 s=s[:a]+'''    readonly property string configuredPlace:Rosa.Prefs.weatherPlace.trim()
     property string resolvedPlace:''
     property int requestGeneration:0
@@ -99,23 +100,29 @@ s=s[:a]+'''    readonly property string configuredPlace:Rosa.Prefs.weatherPlace.
     function reload() {
         if(root.loc && root.resolvedPlace===root.configuredPlace){root._fetchWeather();return}
         if(!root.configuredPlace){root.available=false;return}
-        const token=++root.requestGeneration,parts=root.configuredPlace.split(',')
-        if(parts.length===2 && !isNaN(Number(parts[0])) && !isNaN(Number(parts[1]))){root.loc=root.configuredPlace;root.resolvedPlace=root.configuredPlace;root.city='';root._fetchWeather();return}
-        const name=parts[0].trim(),suffix=parts.length>1 ? parts[parts.length-1].trim():''
-        function find(country){
-            root._get('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=10&language=en'+country,function(text){
-                if(token!==root.requestGeneration)return
-                let response;try{response=JSON.parse(text)}catch(error){return}
-                const matches=response.results || []
-                if(!matches.length && country){find('');return}
-                const found=matches.find(item=>String(item.country_code).toLowerCase()===suffix.toLowerCase() || String(item.admin1).toLowerCase()===suffix.toLowerCase()) || matches[0]
-                if(!found){root.available=false;return}
-                root.city=found.name;root.loc=found.latitude+','+found.longitude;root.resolvedPlace=root.configuredPlace;root._fetchWeather()
-            })
-        }
-        find(/^[a-z]{2}$/i.test(suffix) ? '&countryCode='+encodeURIComponent(suffix):'')
+        const token=++root.requestGeneration,query=WeatherPlace.parse(root.configuredPlace)
+        if(query.error || (!query.coordinates && !query.name)){root.available=false;return}
+        if(query.coordinates){root.loc=query.coordinates;root.resolvedPlace=root.configuredPlace;root.city='';root._fetchWeather();return}
+        const country=query.country ? '&countryCode='+encodeURIComponent(query.country):''
+        root._get('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query.name)+'&count=20&language=en'+country,function(text){
+            if(token!==root.requestGeneration)return
+            let response;try{response=JSON.parse(text)}catch(error){root.available=false;return}
+            const found=WeatherPlace.pick(response.results || [],query)
+            if(!found){root.available=false;return}
+            root.city=found.name;root.loc=found.latitude+','+found.longitude;root.resolvedPlace=root.configuredPlace;root._fetchWeather()
+        })
     }
 
+'''+s[z:]
+# A response from the previous city must not replace the newly chosen city.
+s=s.replace('        var parts = root.loc.split(",")','        const location=root.loc,generation=root.requestGeneration\n        var parts = location.split(",")',1)
+s=s.replace('        _get(url, function(text) {','        _get(url, function(text) {\n            if(location!==root.loc || generation!==root.requestGeneration)return',1)
+a=s.index('    function _conditionFor(code) {');z=s.index('\n    Timer {',a)
+s=s[:a]+'''    function _conditionFor(code) {
+        const labels={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm with hail'}
+        const portuguese={0:'Céu limpo',1:'Predominantemente limpo',2:'Parcialmente nublado',3:'Nublado',45:'Nevoeiro',48:'Nevoeiro congelante',51:'Garoa leve',53:'Garoa',55:'Garoa forte',56:'Garoa congelante',57:'Garoa congelante',61:'Chuva leve',63:'Chuva',65:'Chuva forte',66:'Chuva congelante',67:'Chuva congelante forte',71:'Neve leve',73:'Neve',75:'Neve forte',77:'Grãos de neve',80:'Pancadas leves',81:'Pancadas de chuva',82:'Pancadas fortes',85:'Pancadas de neve',86:'Pancadas de neve fortes',95:'Trovoada',96:'Trovoada com granizo',99:'Trovoada forte com granizo'}
+        return I18n.lang.toLowerCase().startsWith('pt') ? (portuguese[code] || 'Indisponível'):I18n.tr(labels[code] || 'Unavailable')
+    }
 '''+s[z:];p.write_text(s)
 # Remove an old environment override that otherwise diverges from Settings.
 p=root/'rosa/services/Weather.qml';s=p.read_text();a=s.index('        const env = Quickshell.env("WEATHER_PLACE");');z=s.index('        return Prefs.weatherPlace',a);s=s[:a]+s[z:];p.write_text(s)
