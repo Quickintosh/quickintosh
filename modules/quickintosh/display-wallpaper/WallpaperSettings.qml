@@ -23,7 +23,7 @@ Singleton{
   const key=target==='lockscreen' ? 'lockscreenPath':target==='desktopLight' ? 'pathLight':target==='desktopDark' ? 'pathDark':'path'
   if(key==='lockscreenPath'){options.lockscreenPath=item.path;return}
   if(item.video){set(name,'videoPath',item.path);set(name,'pathLight','');set(name,'pathDark','')}
-  else{if(key==='path')set(name,'videoPath','');set(name,key,item.path)}
+  else{if(key==='path'){set(name,'videoPath','');set(name,'pathLight','');set(name,'pathDark','')}set(name,key,item.path)}
  }
  function inherit(name){const all=Object.assign({},perDisplay);delete all[name];options.perDisplay=all}
  function favorite(path){options.favorites=favorites.includes(path) ? favorites.filter(p=>p!==path):favorites.concat([path])}

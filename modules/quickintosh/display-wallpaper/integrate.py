@@ -66,19 +66,22 @@ s=s[:a]+''' function pathOf(target){return WallpaperSettings.previewPath(display
 # Keep the gallery and its lower controls on one opaque surface.
 s=s.replace(' ColumnLayout{\n  anchors.fill:parent', ''' Rectangle{
   y:grid.parent.y+grid.y;width:root.width;height:Math.max(0,root.height-y)
-  color:'#2B2B2D';z:-1
+  color:Theme.isLight ? '#f5f5f7':'#2B2B2D';z:-1
  }
  ColumnLayout{
   anchors.fill:parent''',1)
 s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;objectName:'wallpaper-display-label'}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
 # Selected-video cards use the existing bounded thumbnail worker, not the last
 # static wallpaper and not an additional video decoder per preview.
+s=s.replace("{key:'desktopLight',label:'Light'},{key:'desktopDark',label:'Dark'},",'',1)
+s=s.replace('Layout.preferredHeight:Math.max(90,Math.min(130,width*.44))', 'Layout.preferredHeight:root.advanced && root.height<640 ? 90:Math.max(90,Math.min(130,width*.44))',1)
 s=s.replace('Rectangle{\n      Layout.fillWidth:true;', 'CFClippingRect{\n      id:previewFrame\n      Layout.fillWidth:true;',1)
 s=s.replace('Rectangle{\n     anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;height:99;', 'CFClippingRect{\n     anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;height:99;',1)
 s=s.replace("anchors.fill:parent;radius:10;color:'transparent';border.width:root.activeTarget", "anchors.fill:parent;radius:12;color:'transparent';border.width:root.activeTarget",1)
 s=s.replace("Image{anchors.fill:parent;source:root.pathOf(modelData.key) ? QuickLookState.urlFor(root.pathOf(modelData.key)):'';", "readonly property string selectedPath:root.pathOf(modelData.key)\n      readonly property bool selectedVideo:WallpaperSettings.isVideo(selectedPath)\n      onSelectedPathChanged:if(WallpaperSettings.isVideo(selectedPath))WallpaperLibrary.request(selectedPath)\n      Component.onCompleted:if(selectedVideo)WallpaperLibrary.request(selectedPath)\n      Image{anchors.fill:parent;source:parent.selectedVideo ? (WallpaperLibrary.thumbnails[parent.selectedPath] || ''):parent.selectedPath ? QuickLookState.urlFor(parent.selectedPath):'';")
 s=s.replace("source:parent.selectedVideo ? (WallpaperLibrary.thumbnails[parent.selectedPath] || ''):parent.selectedPath ? QuickLookState.urlFor(parent.selectedPath):'';", "source:previewFrame.selectedVideo ? (WallpaperLibrary.thumbnails[previewFrame.selectedPath] || ''):previewFrame.selectedPath ? QuickLookState.urlFor(previewFrame.selectedPath):'';",1)
 s=s.replace("{key:'video',label:'Videos'}","{key:'video',label:'Videos'},{key:'favorites',label:'Favorites'}")
+s=s.replace("checked:root.group===modelData.key;onClicked:","checked:root.group===modelData.key;highlighted:checked;onClicked:",1)
 s=s.replace("Math.floor(width/166)","Math.floor(width/root.prefs.thumbnailSize)")
 s=s.replace('cellHeight:128','cellHeight:root.prefs.thumbnailSize*.65+(root.prefs.showNames ? 24:8)')
 s=s.replace('height:99;radius:10','height:parent.height-(root.prefs.showNames ? 24:8);radius:10')
@@ -92,7 +95,7 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
    Item{Layout.fillWidth:true}
    TahoeButton{visible:root.display!=='';text:'Use All Displays Settings';onClicked:WallpaperSettings.inherit(root.display)}
   }
-  ScrollView{id:optionsScroll;visible:root.advanced;Layout.fillWidth:true;Layout.preferredHeight:240;clip:true
+  ScrollView{id:optionsScroll;visible:root.advanced;Layout.fillWidth:true;Layout.preferredHeight:Math.max(80,Math.min(240,root.height-560));clip:true
    ColumnLayout{width:Math.max(0,optionsScroll.availableWidth-20);spacing:12
     RowLayout{Layout.fillWidth:true;Text{text:'Picture position';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Fill','Fit','Stretch','Center'];currentIndex:['fill','fit','stretch','center'].indexOf(root.prefs.fit);onActivated:i=>root.prefs.fit=['fill','fit','stretch','center'][i]}}
     RowLayout{Layout.fillWidth:true;Text{text:'Transition';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Instant','Fast','Smooth'];currentIndex:root.prefs.transitionMs===0 ? 0:root.prefs.transitionMs<400 ? 1:2;onActivated:i=>root.prefs.transitionMs=[0,350,700][i]}}
