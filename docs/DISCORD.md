@@ -116,6 +116,8 @@ O pacote de reparação inclui também `electron-menu.cjs`, exigido pelo compani
 O empacotador público ASAR vem fixado no bundle do Quickintosh: o instalador
 procura `QUICKINTOSH_ASAR`, o comando no PATH ou o bundle registrado. A antiga
 pasta `Shade/ShadeSelfbot/node_modules` permanece apenas como compatibilidade.
+O serviço usa o comando separado `quickintosh-discord-repair`; não sobrescreve
+o lançador `quickintosh-discord-install` gerenciado pelo instalador Arch.
 Arquivos já corrigidos não exigem reempacotamento. O teste de instalação usa um
 home temporário e systemctl simulado; o teste com o ASAR real confere um roundtrip
 do bootstrap e de bytes binários, além da atualização idempotente do companion.
