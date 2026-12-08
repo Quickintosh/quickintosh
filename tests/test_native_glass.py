@@ -87,6 +87,18 @@ class GlassTests(unittest.TestCase):
    self.assertIn('"mask_mode"]="alpha"',island);self.assertIn('"mask_threshold"]=0.004',island);self.assertIn('"mask_feather"]=0.004',island)
    glass.apply(api,{});glass.apply(api,{},restore=True)
    self.assertEqual(calls.count(['hyprctl','reload']),1);self.assertEqual(include.read_text(),content)
+ def test_finder_material_preserves_global_window_overrides(self):
+  baseline=glass.commands(Api,{})
+  finder=next(c for c in baseline.split(';') if 'preset("quickintosh-finder"' in c)
+  self.assertIn('"refraction_strength"]=2.0',finder)
+  self.assertIn('"blur_strength"]=0.65',finder)
+  self.assertIn('quickintosh-finder-material',baseline)
+  custom=glass.commands(Api,{'native-glass:windows:blur_strength':2,'native-glass:windows:enabled':False})
+  finder=next(c for c in custom.split(';') if 'preset("quickintosh-finder"' in c)
+  self.assertIn('"inherits"]="quickintosh-ui-windows"',finder)
+  self.assertNotIn('blur_strength',finder)
+  self.assertIn('+hyprglass_disabled',custom)
+  self.assertNotIn('+hyprglass_enabled',custom)
  def test_failed_reload_restores_previous_profile_file(self):
   with tempfile.TemporaryDirectory() as tmp:
    include=Path(tmp)/'native-glass-config.lua';include.write_text('-- previous valid include')

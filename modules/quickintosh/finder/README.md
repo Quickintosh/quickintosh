@@ -12,9 +12,21 @@ Nested path buttons are transparent so they do not stack opaque layers.
 The title-bar controls retain the Finder integration for minimize and restore.
 CSS is restored by the existing desktop-profile snapshot when leaving Quickintosh.
 
-GTK's backdrop blur, tint and highlights approximate glass, but do not implement
-the Quickshell shader's optical refraction. No screenshot polling, injected
-input, client-side file-manager replacement or binary patching is used.
+GTK's backdrop blur alone cannot implement optical refraction. The Quickintosh
+compositor explicitly enables HyprGlass on Nautilus and selects the dedicated
+`quickintosh-finder` material, inheriting the native `pomme` optics. It samples
+and refracts the real scene behind the window; GTK's opaque file view and neutral
+frame cover that sample, while the sidebar's alpha reveals it. The regular
+window remains the input target. Without the HyprGlass plugin, GTK translucency
+and blur remain a fallback, not an equivalent optical material. No screenshot
+polling, injected input or client-side file-manager replacement is used.
+
+`tests/test_finder_optics_ui.py` uses an actual private native Finder over a
+high-contrast background. It compares zero and nonzero refraction with identical
+blur: changed pixels remain inside the translucent sidebar, and the opaque file
+area is byte-for-byte unchanged. Its shader-disabled control distinguishes the
+compositor contribution from GTK blur. Test captures, rather than CSS names or
+alpha alone, establish the optical path.
 
 References:
 - https://docs.gtk.org/gio/struct.Resource.html#overlays

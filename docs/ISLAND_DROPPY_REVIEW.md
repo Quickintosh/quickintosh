@@ -1043,3 +1043,33 @@ first/last cells meet the row edges, widths agree within pixel rounding, and
 every day label, PNG and high/low temperature is centred and contained. Normal
 and narrow screenshots were inspected. Synthetic forecast values are fixtures,
 not a live-weather assertion.
+
+### Real compositor optics in Finder and island
+
+Finder now explicitly opts into HyprGlass and its own `quickintosh-finder`
+material, inheriting `pomme` with refraction strength 2, restrained highlights
+and blur consistent with the island. This does not reduce window opacity or
+replace native file-manager controls. GTK alpha reveals the compositor's
+sampled/refracted background only in translucent material; opaque files and
+the neutral frame cover it. GTK blur by itself remains a fallback when the
+plugin is unavailable, and the Finder documentation now distinguishes them.
+The same material/rule is emitted by the generated startup/restore policy.
+A customized global window material takes precedence, and disabling window
+glass still works; no enabled tag is forced over that preference. Thirteen
+native-profile unit checks pass, including override and restore behavior.
+
+Private native comparisons use a high-contrast checker background and the
+actual preset declarations. Shader-disabled, zero-refraction and strength-2
+controls keep the blur constant. Finder's optical difference occupies only
+(6,6)–(245,694) of its 1000x700 client; every opaque file-area pixel is unchanged.
+The actual island and detached navigation also change when only compositor
+refraction is toggled; differences remain above the 400px lower guard. Captures
+of both native surfaces were inspected. Presets are loaded through the private
+compositor configuration/reload: merely calling its preset Lua function from
+eval queues settings and is not a valid optical comparison. Each test restores
+the private configuration in finally and closes its own temporary applications.
+
+These controls establish real optical refraction, not complete performance or
+hardware coverage. Physical multi-monitor movement, light-theme coverage and a
+hidden-surface GPU timing benchmark remain part of the final audit. No claim
+that all glass defects are resolved follows from these comparisons alone.
