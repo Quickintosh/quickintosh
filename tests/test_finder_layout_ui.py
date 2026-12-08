@@ -6,6 +6,7 @@ import argparse,re,shlex
 def main():
  p=argparse.ArgumentParser(description='Inspect actual private Nautilus sidebar, drop target and zoom controls')
  for name in ['environment','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
+ p.add_argument('--verify-corners',action='store_true')
  p.add_argument('--stylesheet',type=Path,default=Path(__file__).resolve().parents[1]/'modules/quickintosh/finder-glass.css')
  a=p.parse_args();repo=Path(__file__).resolve().parents[1];out=a.output;out.mkdir(parents=True,exist_ok=True);bundle=a.bundle;e=dict(os.environ,**json.loads(a.environment.read_text()));assert e['XDG_RUNTIME_DIR'].startswith('/tmp/qi-i-')
  probe=out/'layout-probe.so';flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','gtk4'],text=True));subprocess.run(['cc','-shared','-fPIC','-O2',*flags,str(repo/'tests/fixtures/finder-layout.c'),'-o',str(probe)],check=True)
@@ -33,7 +34,7 @@ def main():
    (out/'window.json').write_text(json.dumps(w));print('READY actual private Finder',flush=True)
    def command(action):
     (out/'tree.txt.command').write_text(action);time.sleep(1);(out/('tree-'+action+'.txt')).write_text((out/'tree.txt').read_text());subprocess.run(['grim',str(out/(action+'.png'))],env=e,check=True)
-   command('drop');command('undrop');command('menu');command('plus');command('minus');command('closemenu')
+   command('drop');command('undrop');command('menu');command('plus');command('minus');command('closemenu');command('frame')
    def bounds(text,kind,suffix=''):
     found=[]
     for line in text.splitlines():
@@ -47,6 +48,25 @@ def main():
    size=lambda text:bounds(text,'NautilusImage')[0][2]
    assert size(plus)>size(before) and size(minus)==size(before),(size(before),size(plus),size(minus))
    pane=bounds(before,'AdwBin','.sidebar-pane')[0];assert pane[0]==6 and pane[1]==6 and pane[1]+pane[3]==694,pane
+   cornerChecks=[]
+   if a.verify_corners:
+    from PIL import Image
+    def check_frame(label):
+     command('frame')
+     image=Image.open(out/'tree.txt.png').convert('RGBA');image.save(out/(label+'-surface.png'))
+     text=(out/'tree.txt').read_text();frame=bounds(text,'AdwBin','.sidebar-pane')[0]
+     x,y,width,height=frame;right=round(x+width+5);bottom=image.height-1
+     points=[(round(x),0),(right,0),(round(x),bottom),(right,bottom)]
+     colors=[image.getpixel(point) for point in points]
+     assert all(color[3]==255 for color in colors),(label,points,colors)
+     assert len(set(colors))==1,(label,colors)
+     middle=image.getpixel((round(x+width/2),round(image.height*.6)))
+     assert 0<middle[3]<220,(label,middle)
+     cornerChecks.append(dict(label=label,size=image.size,points=points,colors=colors,glass=middle))
+    check_frame('normal')
+    ctl('eval','hl.dispatch(hl.dsp.window.resize({x=1280,y=800,window='+sel+'}))');time.sleep(1);check_frame('resized')
+    ctl('eval','hl.dispatch(hl.dsp.window.fullscreen_state({internal=1,client=0,action="set",layout_aware=false,window='+sel+'}))');time.sleep(1);check_frame('maximized')
+    (out/'corner-metrics.json').write_text(json.dumps(cornerChecks,indent=2))
    (out/'metrics.json').write_text(json.dumps(dict(sidebar=pane,zoomOut=left,zoomIn=right,gap=gap,iconSizes=[size(before),size(plus),size(minus)]),indent=2))
    log=(out/'finder.log').read_text();assert 'Theme parser error' not in log and 'Gtk-CRITICAL' not in log,log
    print(f'PASS actual GTK: sidebar 6px gutter, equal square zoom buttons with {gap:g}px gap; real image allocations {size(before):g}→{size(plus):g}→{size(minus):g}; captured native drop-active state',flush=True)

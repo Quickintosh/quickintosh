@@ -795,3 +795,24 @@ Cut, Paste, Undo, Redo and Escape; native Ctrl+Z remains functional. Dark and li
 surfaces, disabled-item colors and edge containment pass, and their screenshots
 were inspected. The initial unregistered QML component was caught and fixed
 before deployment. No user clipboard was accessed by the isolated launcher.
+
+### Finder internal corner fill
+
+The inset sidebar's 6px spread shadow left transparent wedges around its 20px
+corner arcs. The neutral frame now covers those wedges with an outward shadow
+shifted away from the content. Its content-facing edge extends only 10px, so it
+cannot cover the neighbouring navigation control. The rule is mirrored for RTL.
+It paints outside the pane, preserving the glass rather than placing an opaque
+background under the whole sidebar. Outer window clipping stays with the
+compositor.
+
+A native GTK render-node capture proves that all four sampled frame wedges go
+from alpha 0 to `(36,36,36,255)`. The centre glass sample remains exactly
+`(79,79,79,106)`, and the navigation control's 88x45px RGBA region is unchanged.
+The native Nautilus test checks the frame at 1060x700, 1280x800 and maximized
+1918x1078, with opaque matching frame samples and translucent central material.
+Native zoom actions and drop-state layout checks still pass. The initial centred
+shadow was rejected after visual inspection showed overlap on the back button;
+the final directional composition avoids that overlap. The probe writes widget
+reports atomically to avoid reading partial snapshots. RTL and physical drag
+input have not been exercised by this corner-specific test.

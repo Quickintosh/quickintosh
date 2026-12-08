@@ -24,6 +24,20 @@ static void command(void){
   if(!strcmp(text,"drop")){GtkWidget *view=find(window,"NautilusGridView",NULL);if(view)gtk_widget_set_state_flags(view,GTK_STATE_FLAG_DROP_ACTIVE,FALSE);}
   if(!strcmp(text,"undrop")){GtkWidget *view=find(window,"NautilusGridView",NULL);if(view)gtk_widget_unset_state_flags(view,GTK_STATE_FLAG_DROP_ACTIVE);}
   if(!strcmp(text,"plus") || !strcmp(text,"minus")){GtkWidget *button=find(window,"GtkButton",!strcmp(text,"plus")?"view.zoom-in":"view.zoom-out");if(button)g_signal_emit_by_name(button,"clicked");}
+  if(!strcmp(text,"frame")){
+   GdkPaintable *paintable=gtk_widget_paintable_new(window);
+   GtkSnapshot *snapshot=gtk_snapshot_new();
+   int width=gtk_widget_get_width(window),height=gtk_widget_get_height(window);
+   gdk_paintable_snapshot(paintable,GDK_SNAPSHOT(snapshot),width,height);
+   GskRenderNode *node=gtk_snapshot_free_to_node(snapshot);
+   if(node){
+    graphene_rect_t viewport=GRAPHENE_RECT_INIT(0,0,width,height);
+    GdkTexture *texture=gsk_renderer_render_texture(gtk_native_get_renderer(GTK_NATIVE(window)),node,&viewport);
+    if(texture){char *name=g_strconcat(g_getenv("QI_LAYOUT_DUMP"),".png",NULL);gdk_texture_save_to_png(texture,name);g_free(name);g_object_unref(texture);}
+    gsk_render_node_unref(node);
+   }
+   g_object_unref(paintable);
+  }
   g_free(text);
  }g_free(path);
 }
@@ -32,7 +46,7 @@ static gboolean probe(gpointer unused){
  GListModel *windows=gtk_window_get_toplevels();
  for(guint i=0;i<g_list_model_get_n_items(windows);i++){
   GtkWidget *w=g_list_model_get_item(windows,i);
-  if(!strcmp(G_OBJECT_TYPE_NAME(w),"NautilusWindow")){window=w;command();FILE *f=fopen(g_getenv("QI_LAYOUT_DUMP"),"w");if(f){visit(w,f,0);fclose(f);}g_object_unref(w);break;}
+  if(!strcmp(G_OBJECT_TYPE_NAME(w),"NautilusWindow")){window=w;command();char *next=g_strconcat(g_getenv("QI_LAYOUT_DUMP"),".next",NULL);FILE *f=fopen(next,"w");if(f){visit(w,f,0);fclose(f);rename(next,g_getenv("QI_LAYOUT_DUMP"));}g_free(next);g_object_unref(w);break;}
   g_object_unref(w);
  }
  return ticks<100 ? G_SOURCE_CONTINUE:G_SOURCE_REMOVE;
