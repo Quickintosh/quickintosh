@@ -63,13 +63,6 @@ s=s[:a]+''' function pathOf(target){return WallpaperSettings.previewPath(display
  readonly property string currentPath:root.pathOf(root.activeTarget)
  function apply(item){WallpaperSettings.apply(display,activeTarget,item)}
 '''+s[b:]
-# Keep the gallery and its lower controls on one opaque surface.
-s=s.replace(' ColumnLayout{\n  anchors.fill:parent', ''' Rectangle{
-  y:grid.parent.y+grid.y;width:root.width;height:Math.max(0,root.height-y)
-  color:Theme.isLight ? '#f5f5f7':'#2B2B2D';z:-1
- }
- ColumnLayout{
-  anchors.fill:parent''',1)
 s=s.replace("Text{text:'Wallpaper';font.family:'SF Pro Display';font.pixelSize:24;font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}","TahoeCombo{Layout.fillWidth:true;contentItem:Text{text:parent.displayText;font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;objectName:'wallpaper-display-label'}model:['All Displays'].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:''}\n   TahoeButton{text:'Add Photo…';onClicked:file.open()}\n   TahoeButton{text:'Add Folder…';onClicked:folder.open()}")
 # Selected-video cards use the existing bounded thumbnail worker, not the last
 # static wallpaper and not an additional video decoder per preview.
@@ -96,6 +89,8 @@ s=s[:a]+'''  RowLayout{Layout.fillWidth:true
    TahoeButton{visible:root.display!=='';text:'Use All Displays Settings';onClicked:WallpaperSettings.inherit(root.display)}
   }
   ScrollView{id:optionsScroll;visible:root.advanced;Layout.fillWidth:true;Layout.preferredHeight:Math.max(80,Math.min(240,root.height-560));clip:true
+   padding:12
+   background:Rectangle{radius:12;color:Theme.isLight ? '#f5f5f7':'#2B2B2D'}
    ColumnLayout{width:Math.max(0,optionsScroll.availableWidth-20);spacing:12
     RowLayout{Layout.fillWidth:true;Text{text:'Picture position';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Fill','Fit','Stretch','Center'];currentIndex:['fill','fit','stretch','center'].indexOf(root.prefs.fit);onActivated:i=>root.prefs.fit=['fill','fit','stretch','center'][i]}}
     RowLayout{Layout.fillWidth:true;Text{text:'Transition';color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:['Instant','Fast','Smooth'];currentIndex:root.prefs.transitionMs===0 ? 0:root.prefs.transitionMs<400 ? 1:2;onActivated:i=>root.prefs.transitionMs=[0,350,700][i]}}
