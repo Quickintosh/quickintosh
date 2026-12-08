@@ -227,3 +227,5 @@ runpy.run_path(str(source / 'stats_readout.py'))['integrate'](root)
 runpy.run_path(str(source / 'calendar_layout.py'))['integrate'](root)
 
 runpy.run_path(str(source / 'player_position.py'))['integrate'](root)
+
+runpy.run_path(str(source / 'secondary_click.py'))['integrate'](root)
