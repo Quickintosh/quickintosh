@@ -11,7 +11,24 @@
     },
     {
       "path": "weather_rain.frag",
-      "sha256": "2d8c286270fd0712c27151e28b9e9503972938cd0721f9b8b11e408cc93ed26e"
+      "sha256": "4f1a2c464d64346129a84ecb8ff558306dac4de2d7c412c6b6d4325d72be1e23",
+      "repository": "https://github.com/noctalia-dev/noctalia",
+      "revision": "2ca58992f0f0442547351d38ea40ea6ed251cd2c",
+      "license": "LICENSE.Noctalia-2026",
+      "upstreamFiles": [
+        {
+          "path": "src/shell/render/programs/weather_effect_rain_glsl.h",
+          "sha256": "5b8fa4b30616a7d9753a6e03c3ece4040e4613f10938454d3f5e190c50dbb7e1"
+        },
+        {
+          "path": "src/shell/render/programs/weather_effect_common_glsl.h",
+          "sha256": "68b6c3ba92620300fd9a171ee0e17f888c1fb6edd5e7df26ad0e8da51a0080e5"
+        },
+        {
+          "path": "src/shell/render/weather_effect_rain_simulation.cpp",
+          "sha256": "4ff6263637f9272595818c3d047ef4dc273865df20a2ca5120883167fe37722c"
+        }
+      ]
     },
     {
       "path": "weather_snow.frag",
@@ -26,6 +43,6 @@
       "sha256": "dd19ef455d66a64787daec30fac7287ec1fcc1af21d6506928c93d5688324fd5"
     }
   ],
-  "modifications": "Shader sources preserved verbatim; Qt composition, palette, lifecycle and intensity adaptation are in WeatherAtmosphere.qml.",
+  "modifications": "Rain uses the current Noctalia droplet/streak shader and shared noise math, ported to Qt uniforms and opaque RG particle texture encoding. The bounded 24-drop simulation is translated to RainSimulation.js. Other weather shaders retain the original pinned upstream sources.",
   "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de"
 }
