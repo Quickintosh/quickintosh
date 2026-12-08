@@ -380,8 +380,8 @@ hl.bind(m .. " + SHIFT + 0", hl.dsp.exec_cmd("/home/pg/scripts/canvas-zoom-reset
 
 
 -- 9. Infinite Desktop Navigation
-hl.bind(m .. " + left",   hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-nav-left.sh"), { description = "Focus window left / pan by mode" })
-hl.bind(m .. " + right",  hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-nav-right.sh"), { description = "Focus window right / pan by mode" })
+hl.bind(m .. " + left", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace on this monitor" })
+hl.bind(m .. " + right", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace on this monitor" })
 hl.bind(m .. " + up",     hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-nav-up.sh"), { description = "Focus window up / pan by mode" })
 hl.bind(m .. " + down",   hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-nav-down.sh"), { description = "Focus window down / pan by mode" })
 hl.bind(m .. " + ALT + left",   hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-pan.sh left"), { description = "Canvas pan left" })
