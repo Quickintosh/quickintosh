@@ -26,8 +26,9 @@ Item {
     layer.effect:ShaderEffect{
      property var source
      property vector2d surfaceSize:Qt.vector2d(catalogViewport.width,catalogViewport.height)
-     property real fadeLeft:catalogViewport.contentX>.5 ? 1:0
-     property real fadeRight:catalogViewport.contentX<catalogViewport.contentWidth-catalogViewport.width-.5 ? 1:0
+     property real vertical:0
+     property real fadeLeft:Math.max(0,Math.min(1,(catalogViewport.contentX-catalogViewport.originX)/Math.max(1,Math.min(32,catalogViewport.width*.2))))
+     property real fadeRight:Math.max(0,Math.min(1,(catalogViewport.contentWidth-catalogViewport.width-(catalogViewport.contentX-catalogViewport.originX))/Math.max(1,Math.min(32,catalogViewport.width*.2))))
      fragmentShader:Qt.resolvedUrl('shaders/scroll-edge.frag.qsb')
     }
     ScrollBar.horizontal:ShelfScrollBar{}

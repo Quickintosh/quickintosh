@@ -7,14 +7,17 @@ layout(std140,binding=0) uniform buf {
  vec2 surfaceSize;
  float fadeLeft;
  float fadeRight;
+ float vertical;
 };
 layout(binding=1) uniform sampler2D source;
 void main(){
  vec2 pixels=qt_TexCoord0*surfaceSize;
- float left=fadeLeft>.5 ? pixels.x:100000.;
- float right=fadeRight>.5 ? surfaceSize.x-pixels.x:100000.;
- float distanceToEdge=min(left,right);
- float coverage=smoothstep(0.,24.,distanceToEdge);
+ float axisSize=mix(surfaceSize.x,surfaceSize.y,vertical);
+ float position=mix(pixels.x,pixels.y,vertical);
+ float zone=max(1.,min(32.,axisSize*.2));
+ float leading=mix(1.,smoothstep(0.,zone,position),clamp(fadeLeft,0.,1.));
+ float trailing=mix(1.,smoothstep(0.,zone,axisSize-position),clamp(fadeRight,0.,1.));
+ float coverage=min(leading,trailing);
  vec2 radius=vec2(3.*(1.-coverage))/max(surfaceSize,vec2(1.));
  vec4 color=texture(source,qt_TexCoord0)*.25;
  color+=texture(source,clamp(qt_TexCoord0+vec2(radius.x,0.),vec2(0.),vec2(1.)))*.125;

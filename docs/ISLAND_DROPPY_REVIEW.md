@@ -953,3 +953,25 @@ reorder, invisible-edge resize, cancel, both catalog wheel axes, narrow/card
 layouts and restart persistence. All sixteen containment/material/edit/width
 states pass too. No physical touch device, accessibility action, extended frame
 rate benchmark or exhaustive input action for every card type is claimed.
+
+### Continuous spatial fades on both catalog axes
+
+The rounded 54px tiles in the new reference belong to the Command Center's
+vertical grid, which previously had clipping without a fade. The horizontal Home
+catalog already used the shared edge shader. Both now use that shader, with an
+axis selector and a 32px fade zone capped at 20% of the viewport. Leading/trailing
+strength grows continuously with distance from the respective limit instead of
+jumping at 0.5px. A small spatial blur follows the alpha fade; the centre stays
+sharp. Only scrollable content is layered, leaving glass and fixed controls
+unmodified; the layer is disabled when no overflow exists.
+
+The actual compiled UI test passes at 100% and 150%. It checks offsets 0, 0.25,
+0.5, 1, 8, 16 and 32, native wheel input, both endpoints and no-overflow shutdown.
+Captured masked pixels have transparent outer edges and preserve central alpha
+within three levels of the unmasked control capture. The composited vertical and
+horizontal captures were inspected. The complete Command Center regression still
+passes all 33 pointer routes, 38 distinct loaded PNGs, keyboard, pin ordering and
+restart persistence; all sixteen Home containment states also pass. This verifies
+synthetic native wheel input, not physical touchpad hardware or a frame-rate
+benchmark. Unmasked diagnostic captures are explicitly controls, not a claim that
+the previous horizontal implementation had no fade.

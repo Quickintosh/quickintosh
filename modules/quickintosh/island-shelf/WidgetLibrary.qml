@@ -75,6 +75,19 @@ Item {
    ShelfChoice{Layout.preferredWidth:124;model:[qsTr('Compact'),qsTr('Comfortable'),qsTr('Spacious')];currentIndex:root.columns===7 ? 0:root.columns===5 ? 1:2;onActivated:ShelfState.send({action:'utilityPreferences',values:{commandColumns:[7,5,4][currentIndex]}})}
   }
   GridView{id:grid;objectName:'command-grid';Layout.fillWidth:true;Layout.fillHeight:true;clip:true;boundsBehavior:Flickable.StopAtBounds;reuseItems:true;cellWidth:Math.floor(Math.max(0,width-16)/Math.max(1,Math.min(root.columns,Math.floor(width/126))));cellHeight:100
+   readonly property real fadeZone:Math.max(1,Math.min(32,height*.2))
+   readonly property real fadeLeading:Math.max(0,Math.min(1,(contentY-originY)/fadeZone))
+   readonly property real fadeTrailing:Math.max(0,Math.min(1,(contentHeight-height-(contentY-originY))/fadeZone))
+   layer.enabled:visible && contentHeight>height+.5
+   layer.smooth:true
+   layer.effect:ShaderEffect{
+    property var source
+    property vector2d surfaceSize:Qt.vector2d(grid.width,grid.height)
+    property real fadeLeft:grid.fadeLeading
+    property real fadeRight:grid.fadeTrailing
+    property real vertical:1
+    fragmentShader:Qt.resolvedUrl('shaders/scroll-edge.frag.qsb')
+   }
    model:root.visibleWidgets
    ScrollBar.vertical:ShelfScrollBar{}
    delegate:Item{required property var modelData;objectName:'command-tile-'+modelData.key;width:grid.cellWidth;height:grid.cellHeight;activeFocusOnTab:true
