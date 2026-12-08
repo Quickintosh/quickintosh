@@ -33,6 +33,22 @@ class Install(unittest.TestCase):
   install=mod.Activation(self.home);install.activate(self.bundle)
   self.assertIn('Apple Color Emoji',path.read_text());self.assertIn(str(fonts),path.read_text())
   install.uninstall();self.assertEqual(path.read_text(),'<fontconfig/>')
+ def test_official_discord_repair_installed_automatically_and_restored(self):
+  import shutil
+  payload=self.bundle/'discord-repair';payload.mkdir()
+  for name in ('guard.py','install-clients.py','main-hook.cjs','electron-menu.cjs','discord-bridge.js'):
+   shutil.copy2(ROOT/'modules/quickintosh/voice'/name,payload/name)
+  shutil.copytree(ROOT/'modules/quickintosh/voice/systemd',payload/'systemd')
+  old=self.home/'.local/bin/quickintosh-discord-watch';old.parent.mkdir(parents=True);old.write_text('previous watcher')
+  a=mod.Activation(self.home);a.activate(self.bundle)
+  self.assertIn('QI_DISCORD_WATCH_OWNER=1',old.read_text())
+  self.assertEqual((a.root/'discord-repair/discord-bridge.js').read_bytes(),(payload/'discord-bridge.js').read_bytes())
+  for target in ('default.target','graphical-session.target'):
+   self.assertIn('Wants=quickintosh-discord-watch.service',(self.home/'.config/systemd/user'/(target+'.d')/'quickintosh-discord.conf').read_text())
+  self.assertIn('ExecStart=%h/.local/bin/quickintosh-discord-watch',(self.home/'.config/systemd/user/quickintosh-discord-watch.service').read_text())
+  mod.Activation(self.home).activate(self.bundle)
+  a=mod.Activation(self.home);a.uninstall();self.assertEqual(old.read_text(),'previous watcher')
+  self.assertFalse((self.home/'.config/systemd/user/default.target.d/quickintosh-discord.conf').exists())
  def test_modified_file_not_deleted(self):
   a=mod.Activation(self.home);a.activate(self.bundle)
   file=self.home/'.local/bin/quickintosh';file.write_text('my edit')

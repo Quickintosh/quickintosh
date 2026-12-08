@@ -16,6 +16,21 @@ let
   };
 in {
   config = lib.mkIf config.quickintosh.enable {
+    # Official Discord metadata needs no client mod. Repair persists outside the
+    # shell process and observes updater replacements in the user's profile.
+    systemd.user.services.quickintosh-discord-watch = {
+      description = "Maintain Quickintosh voice metadata in official Discord";
+      wantedBy = [ "default.target" "graphical-session.target" ];
+      partOf = [ "graphical-session.target" ];
+      environment.QI_DISCORD_WATCH_OWNER = "1";
+      serviceConfig = {
+        ExecStart = "${pkgs.python3}/bin/python3 ${../modules/quickintosh/voice}/guard.py";
+        Restart = "on-failure";
+        RestartSec = 10;
+        Nice = 15;
+      };
+      path = [ pkgs.nodejs pkgs.asar ];
+    };
     environment.systemPackages = [ installer ] ++ lib.optionals config.quickintosh.discord.enable
       (map (name: clients.${name}.override { withEquicord = true; equicord = companion; }) config.quickintosh.discord.clients);
   };

@@ -50,5 +50,10 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   cp ${config.environment.etc."nixos-rice/shells.json".source} $out/config/shells.json
   cp ${../modules/rice/catalog.json} $out/config/rices.json
   cp -r ${../arch}/. $out/arch/
+  mkdir -p $out/discord-repair/systemd
+  for file in guard.py install-clients.py main-hook.cjs electron-menu.cjs discord-bridge.js; do
+    cp ${../modules/quickintosh/voice}/$file $out/discord-repair/$file
+  done
+  cp ${../modules/quickintosh/voice/systemd}/* $out/discord-repair/systemd/
   cp ${../modules/quickintosh/arch-pam.py} $out/arch/host-pam.py
 ''

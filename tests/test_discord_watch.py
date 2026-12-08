@@ -18,6 +18,22 @@ class Watcher(unittest.TestCase):
    try:
     count(1);temporary=core/'updated';temporary.write_text('updated core');temporary.replace(entry);count(2)
    finally:app.terminate();app.wait(timeout=5)
+ def test_numeric_version_created_after_login_is_discovered(self):
+  with tempfile.TemporaryDirectory() as folder:
+   home=Path(folder);(home/'.config').mkdir();core=home/'.config/discord/0.0.118/modules/discord_desktop_core'
+   entry=core/'index.js'
+   source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
+   log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
+   app=subprocess.Popen([os.sys.executable,str(home/'guard.py')],env=dict(os.environ,HOME=folder,QI_DISCORD_WATCH_OWNER='1'))
+   def count(expected):
+    deadline=time.monotonic()+9
+    while time.monotonic()<deadline:
+     if log.exists() and len(log.read_text().splitlines())==expected:return
+     time.sleep(.1)
+    self.fail('Official core repair count '+str(expected))
+   try:
+    count(1);core.mkdir(parents=True);entry.write_text('initial core');count(2);temporary=core/'updated';temporary.write_text('updated core');temporary.replace(entry);count(3)
+   finally:app.terminate();app.wait(timeout=5)
  def test_update_burst_runs_once_and_idle_does_not_poll(self):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);root=home/'.local/share/test/clients';resources=root/'v1/resources';resources.mkdir(parents=True)

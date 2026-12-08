@@ -145,5 +145,24 @@ e runtimes auxiliares. O companion examina todos os caches retornados pelo
 callback, em vez de reter somente o último (que pode não conter os stores de
 voz). Isso dispensa Vencord/Equicord na descoberta de participantes e avatares.
 O teste `voice/test-store-discovery.cjs` reproduz a sequência de runtimes do PTB
-e verifica a publicação de avatar. A correção também foi validada numa chamada
-real do PTB, com a foto visível na ilha compacta e no cartão expandido.
+e verifica a publicação de avatar. A correção também foi validada em chamadas
+reais dos clientes oficiais Stable e PTB, com a foto visível na ilha compacta
+e no cartão expandido.
+
+### Instalação automática e atualizações
+
+A instalação Arch inclui os arquivos do reparador e as unidades de usuário,
+com backup e rollback pelo instalador. O login e a sessão Quickintosh iniciam
+o único monitor automaticamente; não é necessário executar o instalador de
+mods. No NixOS, a unidade é instalada com `quickintosh.enable`, mesmo quando
+a opção de clientes com Equicord está desabilitada. Essa opção continua opcional.
+
+O monitor atende às pastas oficiais `app-*` e às versões numéricas como
+`0.0.118`, observa novos diretórios e repara substituições do módulo de voz.
+Em repouso, bloqueia em inotify, sem timer de polling. Gravações em sequência
+são agrupadas; a descoberta dos diretórios só se repete quando a estrutura muda.
+O serviço não reinicia o Discord nem chamadas. Se um atualizador iniciar o
+cliente antes de concluir o reparo, o hook corrigido entra na próxima abertura.
+Mudanças incompatíveis futuras do Discord são registradas e recusadas sem
+sobrescrever arquivos desconhecidos; não se promete compatibilidade eterna
+com uma API interna de terceiros.

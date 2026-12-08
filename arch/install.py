@@ -122,6 +122,21 @@ class Activation:
         for command in commands:
             if command in ['kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']: continue
             self.put(localbin/command,script+shlex.quote(command)+' "$@"\n',True)
+        repair=bundle/'discord-repair'
+        if repair.is_dir():
+            destination=self.root/'discord-repair'
+            for name in ('guard.py','install-clients.py','main-hook.cjs','electron-menu.cjs','discord-bridge.js'):
+                self.put(destination/name,(repair/name).read_text())
+            interpreter=shlex.quote(str(bundle/'runtime/bin/python3'))
+            for command,entry,owner in [('quickintosh-discord-watch','guard.py','export QI_DISCORD_WATCH_OWNER=1\n'),
+                                         ('quickintosh-discord-repair','install-clients.py','')]:
+                self.put(localbin/command,'#!/bin/sh\nexport PATH='+shlex.quote(str(bundle/'runtime/bin'))+':"$PATH"\n'+owner+
+                         'exec '+interpreter+' '+shlex.quote(str(destination/entry))+' "$@"\n',True)
+            for unit in (repair/'systemd').glob('*.service'):
+                self.put(self.home/'.config/systemd/user'/unit.name,unit.read_text())
+            for target in ('default.target','graphical-session.target'):
+                self.put(self.home/'.config/systemd/user'/(target+'.d')/'quickintosh-discord.conf',
+                         '[Unit]\nWants=quickintosh-discord-watch.service\n')
         for file in (bundle/'runtime/share/applications').glob('quickintosh-*.desktop'):
             text=file.read_text()
             for original,command in [('quickintosh-finder','quickintosh-finder'),('quickintosh-quicklook','quickintosh-quicklook')]:

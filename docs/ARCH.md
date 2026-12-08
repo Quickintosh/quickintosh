@@ -81,6 +81,7 @@ O instalador:
 - instala comandos em `~/.local/bin`, com backup de comandos existentes de mesmo nome;
 - mantém uma geração e um registro de instalação em `~/.local/state/quickintosh-arch`;
 - registra o portal compatível como unidade de usuário, ativada pela sessão;
+- instala e ativa no login o monitor de integração do Discord oficial (Stable/PTB/Canary), sem exigir mods;
 - não inicia a shell, não mata seu desktop e não ativa lockscreen para testá-la.
 
 Se um arquivo gerenciado foi editado, uma atualização para e preserva o arquivo em vez de sobrescrevê-lo. Uma falha de ativação reverte as escritas daquela tentativa. Preferências pessoais da shell permanecem em `~/.config/quickintosh`; o nome é mantido por compatibilidade.

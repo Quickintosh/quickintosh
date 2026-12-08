@@ -86,6 +86,8 @@ def main(argv):
             subprocess.run(['/usr/bin/systemctl','--user','stop','quickintosh-portal-hyprland.service'],check=False)
     if name=='quickintosh-session-ready':
         subprocess.run(['/usr/bin/systemctl','--user','daemon-reload'],env=env,check=False)
+        if (HOME/'.config/systemd/user/quickintosh-discord-watch.service').is_file():
+            subprocess.run(['/usr/bin/systemctl','--user','start','--no-block','quickintosh-discord-watch.service'],env=env,check=False)
         agent=bundle/'runtime/libexec/polkit-gnome-authentication-agent-1'
         if agent.is_file():subprocess.Popen([str(agent)],env=env,start_new_session=True)
         subprocess.run(['/usr/bin/dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','PATH'],env=env,check=False)

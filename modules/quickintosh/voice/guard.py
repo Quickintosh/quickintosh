@@ -1,6 +1,6 @@
 """Event-driven repair: sleep in inotify, debounce updates, never restart clients."""
 from pathlib import Path
-import ctypes,os,select,struct,subprocess,sys,time
+import ctypes,os,re,select,struct,subprocess,sys,time
 BASE=Path(__file__).parent
 MASK=0x8|0x80|0x100|0x200|0x400|0x800 # close-write/move/create/delete; never access
 
@@ -28,7 +28,8 @@ def targets():
         if root.is_dir():dirs.add(root)
         # Watch official-updater versions before their core index is written,
         # so a module replacement is repaired even while Discord is closed.
-        for version in root.glob('app-*'):
+        for version in (root.iterdir() if root.is_dir() else []):
+            if not (version.name.startswith('app-') or re.fullmatch(r'\d+(?:\.\d+)+',version.name)):continue
             if version.is_dir():dirs.add(version)
             modules=version/'modules'
             if modules.is_dir():
@@ -64,8 +65,17 @@ def main():
     fd=libc.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
     if fd<0:raise OSError(ctypes.get_errno(),'inotify_init1')
     # The dedicated watcher supersedes the legacy shell-owned guard.
-    if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and (Path.home()/'.config/systemd/user/quickintosh-discord-watch.service').exists():
-        os.close(fd);return
+    service='quickintosh-discord-watch.service'
+    if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and any(p.exists() for p in (
+            Path.home()/'.config/systemd/user'/service,Path('/etc/systemd/user')/service)):
+        try:
+            subprocess.run(['systemctl','--user','start','--no-block',service],check=True,
+                           stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=10)
+            os.close(fd);return
+        except (OSError,subprocess.SubprocessError):
+            # A session without a working user manager still gets shell-owned
+            # repair; merely finding a unit file must never disable recovery.
+            pass
     watches={};last=None;deadline=time.monotonic()+2;retries=0
     try:
         while True:
@@ -77,16 +87,19 @@ def main():
             ready,_,_=select.select([fd],[],[],timeout)
             if ready:
                 data=os.read(fd,1024*1024);offset=0
+                topology_changed=False
                 while offset<len(data):
                     wd,mask,cookie,length=struct.unpack_from('iIII',data,offset);offset+=16
                     name=data[offset:offset+length].split(b'\0',1)[0];offset+=length
                     if mask&0x8000:watches.pop(wd,None)
+                    if mask&(0x40000000|0x400|0x800|0x8000):topology_changed=True
                     if mask&0x40000000 or name in (b'app.asar',b'equicord.asar',b'renderer.js',b'patcher.js',b'main.js',b'index.js',b'package.json',b'state.json'):
                         deadline=time.monotonic()+3;retries=0
                 # New version directories need watches before update completes.
-                for p in targets()-set(watches.values()):
-                    wd=libc.inotify_add_watch(fd,os.fsencode(p),MASK)
-                    if wd>=0:watches[wd]=p
+                if topology_changed:
+                    for p in targets()-set(watches.values()):
+                        wd=libc.inotify_add_watch(fd,os.fsencode(p),MASK)
+                        if wd>=0:watches[wd]=p
             if deadline is None or time.monotonic()<deadline:continue
             current=signature(set(watches.values()))
             deadline=None
