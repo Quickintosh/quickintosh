@@ -6,6 +6,7 @@ import "NotificationContent.js" as Notice
 
 Item {
     id: root
+    objectName:'activity-notification'
     required property var activity
     property bool replying: false
     readonly property string senderKey: String(activity.appName || '')+'\n'+String(activity.title || '')
@@ -22,6 +23,22 @@ Item {
     }
     onActivityChanged: if (replying && activity.canReply!==true) {replying=false;action('editing','false')}
     Component.onDestruction: if (replying) action('editing','false')
+
+    DragHandler {
+        id: dismissSwipe
+        target: null
+        enabled: !root.replying
+        xAxis.enabled: false
+        yAxis.enabled: true
+        acceptedButtons: Qt.LeftButton
+        property real releaseOffset: 0
+        readonly property real threshold: Math.min(64, Math.max(36, root.height * .35))
+        onTranslationChanged: if (active) releaseOffset = activeTranslation.y
+        onActiveChanged: {
+            if (active) releaseOffset = 0
+            else if (releaseOffset < -threshold) root.action('dismiss', '')
+        }
+    }
 
     Item {
         id: avatar

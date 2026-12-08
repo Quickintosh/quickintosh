@@ -136,7 +136,8 @@
     "url": "https://getdroppy.app/features/notifications",
     "status": "existing-review",
     "implementation": "NotificationShelf.qml",
-    "verification": "Actual private freedesktop notification service: twelve notices, six-pixel scrollbar/card clearance, shared 4→8 px hover thumb, native thumb drag, Return reply and real NotificationReplied/ActionInvoked D-Bus signals, dismiss, Do Not Disturb and empty-state behavior. Notification sender must advertise inline reply/actions; no user Discord account is accessed."
+    "verification": "Actual private freedesktop notification service: twelve notices, six-pixel scrollbar/card clearance, shared 4→8 px hover thumb, native thumb drag, Return reply and real NotificationReplied/ActionInvoked D-Bus signals, dismiss, Do Not Disturb and empty-state behavior. Notification sender must advertise inline reply/actions; no user Discord account is accessed.",
+    "gestureReview": "Actual compiled IslandBody: short, horizontal and downward pointer drags do not dismiss; two deliberate upward drags each emit the existing done signal exactly once. Swipe is disabled during reply editing, retaining the draft; the existing send/reply/done route still works. This gesture test uses an owned notification object, while the separate shelf test verifies real private D-Bus reply/action signals."
   },
   {
     "feature": "calendar",

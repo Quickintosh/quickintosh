@@ -680,3 +680,19 @@ service, changes word colors at real private MPRIS positions 20.2 and 21.6
 seconds. Both rendered states were inspected, and ordinary LRC scrolling/seek
 passes separately. This verifies supplied timings; it does not promise that
 LRCLIB or any particular player supplies word-level data for every song.
+
+
+## Dismiss an expanded notification by swiping up
+
+The expanded notification content now recognizes an intentional upward drag and
+routes it through IslandBody's existing notification-done signal. Short,
+horizontal and downward drags do not dismiss. Each gesture uses its own offset;
+repeated gestures do not accumulate old displacement. Reply editing disables
+the swipe recognizer so a draft is preserved.
+
+`tests/test_notification_swipe_ui.py` uses the actual compiled IslandBody and Qt
+pointer events. It verifies two consecutive dismissals, ignored directions,
+protected reply text and the existing reply/send/done route. Its notification
+object is an owned fixture; the separate native notification shelf test covers
+actual freedesktop D-Bus reply/action signals. Physical touch hardware is not
+claimed. The reply-state capture was visually inspected.
