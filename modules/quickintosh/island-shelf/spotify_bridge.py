@@ -30,6 +30,7 @@ class SpotifyBridge:
   self.snapshot=rows;self.received=now
   if changed and self.on_update:self.on_update()
  def start(self,port=PORT):
+  if self.server is not None:return True
   key=self.root/'spotify-bridge-token'
   if not key.is_file() or key.is_symlink() or key.stat().st_mode&0o077:return False
   token=key.read_text().strip()

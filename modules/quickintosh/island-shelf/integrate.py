@@ -5,6 +5,8 @@ root=Path(sys.argv[1]);source=Path(sys.argv[3]) if len(sys.argv)>3 else Path(__f
 shutil.copytree(source,root/'island-shelf',ignore=shutil.ignore_patterns('test_*','__pycache__','integrate.py'))
 (root/'island-shelf').chmod(0o755)
 for p in (root/'island-shelf').rglob('*'):p.chmod(0o755 if p.is_dir() else 0o644)
+if len(sys.argv)>4:
+ p=root/'island-shelf/spotify_flatpak.py';p.write_text(p.read_text().replace('@SPICETIFY@',sys.argv[4]))
 p=root/'island-shelf/ShelfState.qml';(root/'services/ShelfState.qml').write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
 keep=root/'services/KeepAwake.qml'
 if keep.is_symlink():keep.unlink()

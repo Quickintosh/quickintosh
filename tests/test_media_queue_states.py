@@ -12,6 +12,11 @@ class QueueStates(unittest.TestCase):
      def queue_property(self,*args):raise Gio.DBusError.new_for_dbus_error('org.freedesktop.DBus.Error.'+remote,'Owned test failure')
     data=Broken().queue_fetch('org.mpris.MediaPlayer2.quickintoshQA')
     self.assertTrue(data['fetched']);self.assertFalse(data['supported']);self.assertEqual(data['status'],expected);self.assertEqual(data['items'],[])
+ def test_stock_spotify_without_companion_does_not_retry_unsupported_dbus(self):
+  class StockSpotify(MediaQueue):
+   def queue_property(self,*args):raise AssertionError('Spotify has no TrackList; do not retry it')
+  data=StockSpotify().queue_fetch('org.mpris.MediaPlayer2.spotify')
+  self.assertTrue(data['fetched']);self.assertEqual(data['status'],'bridge_required');self.assertEqual(data['items'],[])
  def test_no_player_is_completed(self):
   self.assertTrue(MediaQueue().queue_fetch('')['fetched'])
 

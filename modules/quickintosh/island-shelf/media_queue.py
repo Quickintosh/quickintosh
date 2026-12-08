@@ -22,8 +22,13 @@ class MediaQueue:
     def queue_fetch(self,bus):
         if not bus:return dict(type='queue',fetched=True,player='',supported=False,editable=False,items=[])
         bridge=getattr(self,'spotify_bridge',None)
+        if bridge and getattr(bridge,'server',None) is None and hasattr(bridge,'start'):bridge.start()
         external=bridge.queue(bus) if bridge else None
         if external is not None:return external
+        # Spotify's official client has no MPRIS TrackList. Retrying that
+        # interface cannot recover a missing/stale companion connection.
+        if re.fullmatch(r'org\.mpris\.MediaPlayer2\.spotify(?:\.[A-Za-z0-9_-]+)*',bus):
+            return dict(type='queue',fetched=True,player=bus,supported=False,editable=False,status='bridge_required',items=[])
         try:
             tracks=self.queue_property(bus,TRACKS,'Tracks')[:200]
             editable=bool(self.queue_property(bus,TRACKS,'CanEditTracks'))

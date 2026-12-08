@@ -13,6 +13,7 @@ let
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ];
   });
+  spotifyQueueCli = import ./quickintosh/island-shelf/spicetify.nix { inherit pkgs; };
   riceUser = config.quickintosh.user;
   riceHome = config.users.users.${riceUser}.home;
   system = pkgs.stdenv.hostPlatform.system;
@@ -352,7 +353,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/branding.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3 ${./quickintosh/island-shelf} ${spotifyQueueCli}/bin/spicetify
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/scroll-edge.frag.qsb $out/island-shelf/shaders/scroll-edge.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
@@ -429,6 +430,10 @@ let
         settings-restore)
           exec ${quickLookPython}/bin/python3 ${quickintoshRoot}/settingsapp/backend.py --restore
           ;;
+        spotify-queue)
+          shift
+          exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py "$@"
+          ;;
         ipc)
           active_config="$(${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles/ipc-path.py} ${quickintoshRoot})"
           exec ${quickintoshQs}/bin/qs -p "$active_config" "$@"
@@ -443,6 +448,9 @@ let
       ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
+      # Prepare the official Flatpak companion without blocking QML startup or
+      # restarting music. The desktop launcher also repairs it after updates.
+      ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
       ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"

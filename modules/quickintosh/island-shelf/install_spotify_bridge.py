@@ -2,8 +2,8 @@
 from pathlib import Path
 import datetime,os,re,secrets,shutil
 
-def install(home=Path.home()):
- directory=Path(home)/'.config/spicetify';config=directory/'config-xpui.ini'
+def install(home=Path.home(),config_dir=None):
+ directory=Path(config_dir or Path(home)/'.config/spicetify');config=directory/'config-xpui.ini'
  if not config.is_file():return False
  state=Path(home)/'.local/state/quickintosh/island-shelf';state.mkdir(parents=True,exist_ok=True,mode=0o700)
  token=state/'spotify-bridge-token'
