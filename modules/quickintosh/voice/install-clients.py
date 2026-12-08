@@ -75,6 +75,44 @@ def pack_archive(source, destination):
     js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
     subprocess.run(['node','--input-type=module','-e',js,str(legacy),str(source),str(destination)],check=True)
 
+def official_clients():
+    """The official updater installs a separate desktop-core module per version.
+    Keep its export intact and load only the metadata companion beside it.
+    """
+    import re
+    home=Path.home().resolve()
+    for client in ('discord','discordptb','discordcanary'):
+        root=home/'.config'/client
+        candidates=set(root.glob('*/modules/discord_desktop_core/index.js'))
+        candidates.update(root.glob('*/modules/discord_desktop_core-*/discord_desktop_core/index.js'))
+        for entry in sorted(candidates):
+            if entry.is_symlink() or not entry.resolve().is_relative_to(home):
+                raise RuntimeError('Redirected Discord desktop-core entry is unsupported')
+            manifest=entry.with_name('package.json')
+            if manifest.is_symlink() or not manifest.is_file():continue
+            package=json.loads(manifest.read_text())
+            if package.get('name')!='discord_desktop_core' or not entry.with_name('core.asar').exists():continue
+            original=entry.read_text()
+            marker='\n// quickintosh-voice-companion\n'
+            base=original.split(marker)[0]
+            if not re.fullmatch(r'''\s*(?:['"]use strict['"];?\s*)?module\.exports\s*=\s*require\(\s*(['"])\./core\.asar\1\s*\)\s*;?\s*''',base):
+                raise RuntimeError('Unrecognized Discord desktop-core bootstrap; existing modifications retained')
+            addon=home/'.local/share/quickintosh/discord-voice';addon.mkdir(parents=True,exist_ok=True)
+            for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'):install_companion(BASE/name,addon/name)
+            updated=base+marker+'require('+json.dumps(str(addon/'main-hook.cjs'))+');\n'
+            if original==updated:continue
+            expected=entry.stat();backup(entry)
+            with tempfile.NamedTemporaryFile(dir=entry.parent,prefix='.voice-core-',delete=False) as stream:
+                temporary=Path(stream.name);stream.write(updated.encode())
+            try:
+                temporary.chmod(expected.st_mode & 0o777)
+                current=entry.stat()
+                if (current.st_ino,current.st_size,current.st_mtime_ns)!=(expected.st_ino,expected.st_size,expected.st_mtime_ns):
+                    raise RuntimeError('Discord desktop-core is updating; repair deferred')
+                temporary.replace(entry)
+            finally:temporary.unlink(missing_ok=True)
+            print('Official Discord desktop-core: companion installed (next client start)')
+
 def managed_clients():
     # Discover only currently running managed Discord installs, without reading args/environment.
     resources=set()
@@ -132,6 +170,7 @@ def install_menu(directory):
     return True
 
 def main():
+    official_clients()
     managed_clients()
     for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
         directory=Path.home()/'.config'/base

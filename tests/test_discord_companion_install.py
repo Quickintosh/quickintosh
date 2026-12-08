@@ -1,8 +1,27 @@
 from pathlib import Path
-import tempfile,runpy,unittest,os
+import tempfile,runpy,unittest,os,json
 from unittest.mock import patch
 installer=runpy.run_path(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/install-clients.py'))
 class CompanionInstall(unittest.TestCase):
+ def official_fixture(self,home,channel='discord'):
+  core=home/'.config'/channel/'app-1.2.3/modules/discord_desktop_core-1/discord_desktop_core';core.mkdir(parents=True)
+  (core/'package.json').write_text(json.dumps({'name':'discord_desktop_core'}));(core/'core.asar').mkdir();(core/'index.js').write_text("module.exports = require('./core.asar');\n")
+  return core/'index.js'
+ def test_official_updater_core_keeps_export_and_is_idempotent(self):
+  with tempfile.TemporaryDirectory() as folder:
+   home=Path(folder);entries=[self.official_fixture(home,c) for c in ['discord','discordptb']];original=entries[0].read_text();fn=installer['official_clients']
+   with patch.dict(os.environ,{'HOME':folder}),patch.dict(fn.__globals__,{'BACKUP':home/'backups'}):
+    fn();first=[p.stat().st_mtime_ns for p in entries];fn();self.assertEqual(first,[p.stat().st_mtime_ns for p in entries])
+   for p in entries:
+    text=p.read_text();self.assertTrue(text.startswith(original));self.assertEqual(text.count('// quickintosh-voice-companion'),1);self.assertIn('main-hook.cjs',text)
+   self.assertEqual(len(list((home/'backups').rglob('index.js'))),2)
+   self.assertTrue((home/'.local/share/quickintosh/discord-voice/electron-menu.cjs').is_file())
+ def test_unrecognized_official_bootstrap_is_not_overwritten(self):
+  with tempfile.TemporaryDirectory() as folder:
+   home=Path(folder);entry=self.official_fixture(home);entry.write_text('keep my existing custom integration');fn=installer['official_clients']
+   with patch.dict(os.environ,{'HOME':folder}),patch.dict(fn.__globals__,{'BACKUP':home/'backups'}):
+    with self.assertRaisesRegex(RuntimeError,'Unrecognized'):fn()
+   self.assertEqual(entry.read_text(),'keep my existing custom integration');self.assertFalse((home/'backups').exists())
  def test_replaces_read_only_companion_atomically_and_is_idempotent(self):
   with tempfile.TemporaryDirectory() as folder:
    source=Path(folder)/'source';target=Path(folder)/'target';source.write_text('new hook');target.write_text('old hook');target.chmod(0o444)

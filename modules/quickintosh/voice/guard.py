@@ -26,6 +26,16 @@ def targets():
     for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
         root=Path.home()/'.config'/base
         if root.is_dir():dirs.add(root)
+        # Watch official-updater versions before their core index is written,
+        # so a module replacement is repaired even while Discord is closed.
+        for version in root.glob('app-*'):
+            if version.is_dir():dirs.add(version)
+            modules=version/'modules'
+            if modules.is_dir():
+                dirs.add(modules)
+                for core in modules.glob('discord_desktop_core*'):
+                    if core.is_dir():dirs.add(core)
+                    if (core/'discord_desktop_core').is_dir():dirs.add(core/'discord_desktop_core')
         for relative in ('dist','desktop','Equicord','Equicord/desktop','Vencord','Vencord/dist'):
             if (root/relative).is_dir():dirs.add(root/relative)
         try:

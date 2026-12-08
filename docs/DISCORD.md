@@ -43,7 +43,7 @@ Use o `renderer.js` real do mod, não um arquivo inventado nem arquivos de auten
 
 ## Discord gerenciado pelo Shade
 
-O instalador reconhece clientes em execução em diretórios gerenciados `clients/.../resources`, preserva o bootstrap e inclui um hook Electron separado. Ele só modifica formatos reconhecidos. O empacotador ASAR do Shade precisa estar disponível em sua instalação habitual `~/Shade/ShadeSelfbot/node_modules/.pnpm`; formatos ou layouts diferentes exigem adaptação, não são sobrescritos às cegas.
+O instalador reconhece clientes em execução em diretórios gerenciados `clients/.../resources`, preserva o bootstrap e inclui um hook Electron separado. Ele só modifica formatos reconhecidos. O empacotador público ASAR vem no bundle; formatos ou layouts diferentes exigem adaptação, não são sobrescritos às cegas.
 
 Com esse Discord aberto:
 
@@ -55,7 +55,7 @@ Reinicie depois, no momento que preferir. A integração não inclui Shade, seu 
 
 ## Atualizações e limites
 
-O guard verifica caminhos conhecidos a cada 30 segundos e pode reaplicar hooks substituídos por updates. Nunca reinicia o cliente. Reparos de bootstrap passam a valer na próxima inicialização; uma mudança nas APIs privadas do Discord ainda pode exigir atualização do companion. Não há garantia de compatibilidade eterna com updates de terceiros.
+O monitor independente observa os diretórios conhecidos por inotify e reaplica hooks substituídos por updates. Nunca reinicia o cliente. Reparos de bootstrap passam a valer na próxima inicialização; uma mudança nas APIs privadas do Discord ainda pode exigir atualização do companion. Não há garantia de compatibilidade eterna com updates de terceiros.
 
 No modo externo básico, a ilha não inventa participantes, fotos ou botões funcionais. Quando chegam metadados completos do companion, eles têm prioridade.
 
@@ -106,9 +106,9 @@ systemctl --user status quickintosh-discord-watch.service
 journalctl --user -u quickintosh-discord-repair.service -n 20
 ```
 
-O instalador copia somente o companion e seu instalador para o perfil local e ativa um monitor inotify por usuário, sem consultas periódicas. A descoberta usa os executáveis Discord gerenciados em execução; após uma atualização, a próxima verificação reconhece o novo diretório. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
+O instalador copia somente o companion e seu instalador para o perfil local e ativa um monitor inotify por usuário, sem consultas periódicas. A descoberta reconhece os executáveis gerenciados em execução e os módulos oficiais em `~/.config/{discord,discordptb,discordcanary}/app-*/modules/discord_desktop_core*`, mesmo com o cliente fechado. Um lock impede instalações concorrentes com o guard da shell. Os arquivos do companion são substituídos atomicamente, inclusive quando a instalação anterior os deixou somente para leitura. Falhas do guard são tentadas novamente, não marcadas como concluídas.
 
-O monitor não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. O empacotador ASAR da instalação do Shade e Node continuam necessários. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
+O monitor não reinicia Discord nem a chamada. Quando uma atualização substitui o bootstrap e o cliente já inicia sem o hook, o reparo prepara a próxima abertura; feche e reabra o cliente quando puder. Node e o empacotador público ASAR do bundle são usados nos clientes empacotados; o módulo oficial não exige reempacotar ASAR. Formatos não reconhecidos são recusados e registrados no journal. Não são lidas credenciais, mensagens ou áudio.
 
 O monitor aguarda eventos de gravação/renomeação nos diretórios de clientes. Atualizações em sequência são agrupadas por três segundos; erros têm até três novas tentativas com espera crescente. Arquivos já corrigidos são verificados pelo cabeçalho ASAR sem extrair o pacote inteiro. Antes da substituição, o instalador compara inode, tamanho e horário para evitar sobrescrever uma atualização concorrente. O antigo timer é desativado e o guard da shell cede ao serviço independente. O teste `tests/test_discord_watch.py` verifica eventos reais, agrupamento e ausência de reparos em repouso num home temporário.
 
@@ -121,3 +121,19 @@ o lançador `quickintosh-discord-install` gerenciado pelo instalador Arch.
 Arquivos já corrigidos não exigem reempacotamento. O teste de instalação usa um
 home temporário e systemctl simulado; o teste com o ASAR real confere um roundtrip
 do bootstrap e de bytes binários, além da atualização idempotente do companion.
+
+## Cliente oficial e fotos da chamada
+
+As instalações oficiais atualizadas por usuário carregam o companion pelo
+`discord_desktop_core/index.js` da versão instalada. O instalador preserva
+`module.exports = require('./core.asar')`, acrescenta somente seu próprio hook
+e guarda o original em backup. Entradas com formato desconhecido ou redirecionadas
+por symlink são recusadas; nenhuma credencial é lida. O monitor acompanha também
+a criação e a substituição desses módulos nas versões Stable, PTB e Canary.
+
+Sem esse hook, a detecção externa pode mostrar apenas a inicial do aplicativo:
+o processo de áudio não fornece fotos dos participantes. Após instalar o reparo,
+a próxima abertura do Discord carrega os metadados e avatares. O reparo não
+reinicia o cliente. Uma chamada real e o download das fotos na rede da sessão
+ainda precisam ser confirmados após essa abertura; testes com fixtures não
+substituem essa confirmação.
