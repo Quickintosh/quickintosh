@@ -116,7 +116,8 @@
     "url": "https://getdroppy.app/features/lyrics",
     "status": "existing-review",
     "implementation": "LyricsShelf.qml",
-    "verification": "Actual private MPRIS service, original LRC parser with eighty wrapped timestamped rows, six-pixel scrollbar clearance, shared 4→8 px hover, native thumb drag and empty-state rail. A real Qt pointer click on the 20-second line produces MPRIS SetPosition at 20000000 microseconds. Remote lyric provider is replaced by a local LRC fixture in this UI test; no user player/account is used."
+    "verification": "Actual private MPRIS service, original LRC parser with eighty wrapped timestamped rows, six-pixel scrollbar clearance, shared 4→8 px hover, native thumb drag and empty-state rail. A real Qt pointer click on the 20-second line produces MPRIS SetPosition at 20000000 microseconds. Remote lyric provider is replaced by a local LRC fixture in this UI test; no user player/account is used.",
+    "wordTiming": "Enhanced LRC word timestamps are parsed by the shared LyricsTiming.js helper. Actual compiled Qt/MPRIS tests verify early/late word colors at 20.2/21.6 seconds, plus the ordinary line-only path. Repeated line timestamps shift explicit relative word times; invalid word order falls back to line highlighting. Markup escapes lyric text. Plain LRC and LRCLIB line-only responses do not fabricate word timing."
   },
   {
     "feature": "audio-control",

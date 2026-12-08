@@ -38,6 +38,13 @@ if main.is_symlink():main.unlink()
 main.write_text(text)
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\n')
 (root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['SkipGlyph','CalendarEditor','ShelfArtworkTint','ShelfScrollBar','OpenRouterCard','AiOptions','AiReceipt','SalesOptions','SalesReport','StockCards','BreatherRings','DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfWeatherIcon','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfMarkdownFormat','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
+# Preserve normal LRC while exposing provider-supplied word timestamps.
+p=root/'services/LyricsState.qml';s=p.read_text()
+a=s.index('    function parseLrc(');b=s.index('    function apply(',a)
+s=s[:a]+"    function parseLrc(text) {return LyricsTiming.parseLrc(text)}\n    function wordMarkup(line, position) {return LyricsTiming.markup(line, position)}\n\n"+s[b:]
+s=s.replace('import QtQuick','import "../island-shelf/LyricsTiming.js" as LyricsTiming\nimport QtQuick',1)
+if p.is_symlink():p.unlink()
+p.write_text(s)
 base=root/'rosa'
 p=base/'services/IslandConfig.qml';s=p.read_text();spec={
  'interactionPreset':dict(type='pick',def_='droppy',values=['droppy','classic','custom']),

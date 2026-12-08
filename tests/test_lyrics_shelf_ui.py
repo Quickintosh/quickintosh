@@ -7,6 +7,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  for key in ['environment','source','output']:parser.add_argument('--'+key,type=Path,required=True)
  parser.add_argument('--overlay',type=Path)
+ parser.add_argument('--words',action='store_true')
  a=parser.parse_args();source=a.source;out=a.output;out.mkdir(parents=True,exist_ok=True);env=dict(os.environ,**json.loads(a.environment.read_text()));assert env['XDG_RUNTIME_DIR'].startswith('/tmp/qi-i-')
  with tempfile.TemporaryDirectory(prefix='qi-review-lyrics-') as tmp:
   root=Path(tmp)
@@ -33,8 +34,10 @@ ShellRoot{
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const hit=find(child,name);if(hit)return hit}return null}
  function line(index){const list=find(lyrics,'shelf-lyrics-list');return list.itemAtIndex(index)}
  IpcHandler{target:'lyricsShelfQA'
-  function state():string{const list=find(lyrics,'shelf-lyrics-list'),bar=find(list,'shelf-scrollbar'),thumb=find(bar,'shelf-scroll-thumb'),item=line(list.indexAt(1,list.contentY+1));return JSON.stringify({player:MprisState.hasPlayer,canSeek:MprisState.canSeek,count:list.count,index:lyrics.lineIndex,y:list.contentY,height:list.height,contentHeight:list.contentHeight,width:list.width,lineWidth:item?.width,barX:bar.x,thumbWidth:thumb.width,thumbOpacity:thumb.opacity,position:MprisState.position,watchers:LyricsState.watchers})}
-  function fixture():void{const lines=[];for(let i=0;i<80;i++)lines.push('['+String(Math.floor(i*2/60)).padStart(2,'0')+':'+String(i*2%60).padStart(2,'0')+'.00]Line '+i+' with a long sentence to verify wrapping and scrollbar clearance');LyricsState.apply(JSON.stringify({syncedLyrics:lines.join('\n')}))}
+  function state():string{const list=find(lyrics,'shelf-lyrics-list'),bar=find(list,'shelf-scrollbar'),thumb=find(bar,'shelf-scroll-thumb'),item=line(list.indexAt(1,list.contentY+1));return JSON.stringify({player:MprisState.hasPlayer,canSeek:MprisState.canSeek,count:list.count,index:lyrics.lineIndex,y:list.contentY,height:list.height,contentHeight:list.contentHeight,width:list.width,lineWidth:item?.width,barX:bar.x,thumbWidth:thumb.width,thumbOpacity:thumb.opacity,position:MprisState.position,watchers:LyricsState.watchers,markup:line(lyrics.lineIndex)?.text,rich:line(lyrics.lineIndex)?.textFormat===Text.RichText})}
+  function fixture(words:bool):void{function stamp(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')}const lines=[];for(let i=0;i<80;i++){const t=i*2;lines.push('['+stamp(t)+']'+(words ? '<'+stamp(t)+'>Line '+i+' <'+stamp(t+.6)+'>with a long sentence <'+stamp(t+1.2)+'>to verify wrapping and scrollbar clearance':'Line '+i+' with a long sentence to verify wrapping and scrollbar clearance'))}LyricsState.apply(JSON.stringify({syncedLyrics:lines.join('\\n')}))}
+  function pause():void{if(MprisState.isPlaying)MprisState.togglePlaying()}
+  function seek(time:real):void{MprisState.seek(time)}
   function hover(on:bool):void{const bar=find(lyrics,'shelf-scrollbar');pointer.mouseMove(on?bar:lyrics,on?5:1,on?20:1)}
   function scroll():void{const bar=find(lyrics,'shelf-scrollbar');pointer.mousePress(bar,5,15,Qt.LeftButton);pointer.mouseMove(bar,5,bar.height-15,200);pointer.mouseRelease(bar,5,bar.height-15,Qt.LeftButton)}
   function clickLine(index:int):void{const list=find(lyrics,'shelf-lyrics-list');list.positionViewAtIndex(index,ListView.Center);Qt.callLater(()=>{const item=line(index);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)})}
@@ -55,9 +58,12 @@ ShellRoot{
      except (ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(last)
-   wait(lambda s:s['player'] and s['canSeek']);ipc('fixture');state=wait(lambda s:s['count']==80 and s['lineWidth']>0);assert state['lineWidth']<=state['barX']-6,state
+   wait(lambda s:s['player'] and s['canSeek']);ipc('fixture',str(a.words).lower());state=wait(lambda s:s['count']==80 and s['lineWidth']>0);assert state['lineWidth']<=state['barX']-6,state
    ipc('hover','false');wait(lambda s:s['thumbWidth']==4);ipc('hover','true');state=wait(lambda s:s['thumbWidth']==8);subprocess.run(['grim',str(out/'lyrics-hover.png')],env=env,check=True);ipc('scroll');state=wait(lambda s:s['y']>100)
    ipc('clickLine','10');state=wait(lambda s:abs(s['position']-20)<1);actions=[json.loads(s) for s in (root/'actions').read_text().splitlines()];assert any(x['method']=='SetPosition' and x['params'][-1]==20_000_000 for x in actions),actions
+   if a.words:
+    ipc('pause');ipc('seek','20.2');early=wait(lambda s:s['index']==10 and s['rich'] and '#88888e' in s['markup']);subprocess.run(['grim',str(out/'words-early.png')],env=env,check=True)
+    ipc('seek','21.6');late=wait(lambda s:s['index']==10 and s['rich'] and '#88888e' not in s['markup']);assert early['markup']!=late['markup'];subprocess.run(['grim',str(out/'words-late.png')],env=env,check=True)
    ipc('clear');state=wait(lambda s:s['count']==0 and s['thumbOpacity']==0);time.sleep(.3);subprocess.run(['grim',str(out/'lyrics-empty.png')],env=env,check=True)
    log=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration']:assert term not in log,log[-4000:]

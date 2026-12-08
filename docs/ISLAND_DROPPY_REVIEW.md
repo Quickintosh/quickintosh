@@ -661,3 +661,22 @@ The file-operation audit also runs actual local U2Netp inference on an owned
 synthetic image: output alpha spans 0–255, dimensions remain 192×192 and the
 original hash is unchanged. This verifies the installed model/CPU workflow;
 it does not rate segmentation quality for arbitrary photographs.
+
+
+## Known word timing in lyrics
+
+The shared parser accepts Enhanced LRC word markers (`<mm:ss.xx>`) alongside
+ordinary LRC line markers. Explicit word times drive the active line's white
+and muted spans; the text is escaped before rich rendering. Multiple line
+stamps preserve repeated lines and shift the supplied word times relative to
+the first occurrence. Invalid word order falls back to whole-line highlighting.
+Line-only lyrics remain line-only: no karaoke timing is guessed from word length
+or a provider response that lacks word times.
+
+Six standalone JavaScript tests cover ordinary LRC, Unicode, CRLF, repeated
+stamps, explicit word spacing/punctuation, invalid order and safe markup. The
+actual compiled Qt view, fed an owned timestamp fixture through the native
+service, changes word colors at real private MPRIS positions 20.2 and 21.6
+seconds. Both rendered states were inspected, and ordinary LRC scrolling/seek
+passes separately. This verifies supplied timings; it does not promise that
+LRCLIB or any particular player supplies word-level data for every song.
