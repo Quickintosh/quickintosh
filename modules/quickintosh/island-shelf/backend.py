@@ -6,11 +6,12 @@ from urllib.parse import unquote,urlparse
 
 from file_ops import FileOperations
 from app_ops import AppOperations
+from cleanup_ops import CleanupOperations
 from vault_ops import VaultOperations
 from media_queue import MediaQueue
 from transcribe_backend import LANGUAGES as TRANSCRIBE_LANGUAGES
 
-class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
+class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations,MediaQueue):
     def __init__(self,root=None):
         self.root=Path(root or Path.home()/'.local/state/quickintosh/island-shelf')
         self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -192,6 +193,8 @@ class Shelf(FileOperations,AppOperations,VaultOperations,MediaQueue):
         elif action in ('pinClip','favoriteClip','tagClip','removeClip'):return self.clip_action(event)
         elif action=='applications':return self.applications(event)
         elif action=='applicationData':return self.application_data(event)
+        elif action=='cleanupReview':return self.cleanup_review(event)
+        elif action=='cleanupApply':return self.cleanup_apply(event)
         elif action=='uninstall':return self.uninstall(event)
         elif action=='share':return self.sharing(event)
         elif action=='storage':return self.storage()
@@ -282,6 +285,8 @@ def application_job():
         shelf=Shelf();event=json.loads(sys.stdin.readline(65537))
         if event.get('action')=='applicationData':result=shelf.application_data(event)
         elif event.get('action')=='uninstall':result=shelf.uninstall(event)
+        elif event.get('action')=='cleanupReview':result=shelf.cleanup_review(event)
+        elif event.get('action')=='cleanupApply':result=shelf.cleanup_apply(event)
         else:raise ValueError('Unknown application operation')
         print(json.dumps(result),flush=True)
     except Exception as error:

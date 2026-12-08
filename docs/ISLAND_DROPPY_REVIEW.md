@@ -723,3 +723,26 @@ an actual recovery issue when the last item disappeared before ScrollEnd:
 resetting the wheel gate now happens outside the notification-only branch,
 even after the island has switched back to its resting activity. The final
 compiled test covers that empty/refill/repeated-gesture sequence.
+
+
+### Reviewed Linux cache and log cleanup
+
+Storage now offers a review sheet listing eligible paths and complete sizes, with
+individual selection and explicit Move to Trash confirmation. Review and apply
+run in a dedicated worker, leaving the island responsive. Original documents,
+configuration and application data are outside this cache/log operation. Build
+outputs under the cache root are eligible; arbitrary project build directories
+are not guessed. Optional scheduling and additional developer/app leftovers
+remain pending.
+
+Scans are bounded by time, entries and file count; linked/special files and
+incomplete trees are excluded. Approval expires after fifteen minutes and is
+consumed on apply. Every selected item is checked against its reviewed metadata
+before anything moves. GIO Trash failures are reported separately from successes.
+
+`tests/test_cleanup_ops.py` passed all seven cases, including real GIO Trash in a
+temporary HOME. `tests/test_cleanup_shelf_ui.py` passed against the compiled
+source with a real backend worker and pointer click on Move to Trash; the
+recoverable output contents were checked and both review/result screenshots
+were inspected. The private fixture adds only a popup-observation alias. No user
+cache was cleaned during these tests.

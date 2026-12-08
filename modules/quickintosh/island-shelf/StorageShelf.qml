@@ -10,6 +10,13 @@ Item{
  property var selectedApp:null
  property bool appList:false
  property bool removeData:false
+ property var cleanupSelection:[]
+ property string cleanupMessage:''
+ function openCleanup(){cleanupSelection=[];cleanupMessage='';ShelfState.reviewCleanup();cleanup.open()}
+ Connections{target:ShelfState
+  function onCleanupReviewChanged(){root.cleanupSelection=(ShelfState.cleanupReview.items || []).map(row=>row.path)}
+  function onCleanupFinished(result){root.cleanupSelection=[];root.cleanupMessage=result.failed.length ? qsTr('%1 moved to Trash · %2 could not be moved').arg(result.moved.length).arg(result.failed.length):qsTr('%1 moved to Trash').arg(result.moved.length)}
+ }
  function review(app){selectedApp=app;removeData=false;ShelfState.appDataReview=({});ShelfState.send({action:'applicationData',id:app.id});confirm.open()}
  Connections{target:ShelfState;function onApplicationSuggested(id){const app=ShelfState.installedApps.find(a=>a.id===id);if(app?.removable)root.review(app)}}
  readonly property var storage:ShelfState.storageInfo
@@ -61,10 +68,46 @@ Item{
   Item{Layout.fillHeight:true;visible:!root.appList}
   RowLayout{Layout.fillWidth:true
    ColumnLayout{Layout.fillWidth:true;spacing:4
+    Text{text:qsTr('Caches and logs');font.family:ShelfStyle.textFamily;font.pixelSize:13;color:'white'}
+    Text{text:qsTr('Review rebuildable files before moving to Trash');font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary;Layout.fillWidth:true;wrapMode:Text.WordWrap}
+   }
+   ShelfButton{objectName:'cleanup-open';text:qsTr('Review…');onClicked:root.openCleanup()}
+  }
+  RowLayout{Layout.fillWidth:true
+   ColumnLayout{Layout.fillWidth:true;spacing:4
     Text{text:qsTr('Generated previews');font.family:ShelfStyle.textFamily;font.pixelSize:13;color:'white'}
     Text{text:qsTr('%1 · originals are preserved').arg(root.gb(root.storage.cache));font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
    }
    ShelfButton{icon:'notch/trash-2.svg';accessibleLabel:qsTr('Clear generated preview cache');enabled:root.storage.cache>0;onClicked:ShelfState.send({action:'cleanPreviews'})}
+  }
+ }
+ Popup{id:cleanup;objectName:'cleanup-review-popup';anchors.centerIn:parent;width:Math.min(root.width,440);height:Math.min(root.height,430);padding:16;modal:false
+  onOpened:ShelfState.interaction(true)
+  onClosed:ShelfState.interaction(false)
+  background:Rectangle{radius:18;color:'#f0222226';border.color:ShelfStyle.outline}
+  contentItem:ColumnLayout{spacing:10
+   Text{text:qsTr('Review cleanup');font.family:ShelfStyle.displayFamily;font.pixelSize:17;color:'white'}
+   Text{Layout.fillWidth:true;text:qsTr('Only caches and logs are listed. Selected items go to Trash.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:12;color:ShelfStyle.secondary}
+   ListView{id:cleanupItems;objectName:'cleanup-items';Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:6;model:ShelfState.cleanupReview.items || []
+    ScrollBar.vertical:ShelfScrollBar{}
+    delegate:ShelfButton{id:cleanupChoice;required property var modelData;width:Math.max(0,cleanupItems.width-16);implicitHeight:Math.max(56,pathLabel.implicitHeight+20);flat:true;selected:root.cleanupSelection.includes(modelData.path);accessibleLabel:modelData.path
+     RowLayout{anchors.fill:parent;anchors.margins:8;spacing:8
+      ShelfIcon{icon:cleanupChoice.selected ? 'notch/check.svg':'notch/trash-2.svg';size:18}
+      Text{id:pathLabel;Layout.fillWidth:true;text:modelData.path;wrapMode:Text.WrapAnywhere;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'white'}
+      Text{text:modelData.size<1048576 ? (modelData.size/1024).toFixed(1)+' KB':(modelData.size/1048576).toFixed(1)+' MB';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
+     }
+     onClicked:root.cleanupSelection=selected ? root.cleanupSelection.filter(path=>path!==modelData.path):root.cleanupSelection.concat([modelData.path])
+    }
+    Text{anchors.centerIn:parent;visible:cleanupItems.count===0;text:ShelfState.cleanupBusy ? qsTr('Reviewing files…'):root.cleanupMessage || qsTr('No eligible files');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12}
+   }
+   Text{Layout.fillWidth:true;visible:(ShelfState.cleanupReview.skipped || 0)>0;text:qsTr('Some linked or large folders were skipped.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
+   Text{Layout.fillWidth:true;visible:ShelfState.cleanupError!=='';text:ShelfState.cleanupError;wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'#ff9f0a'}
+   RowLayout{Layout.fillWidth:true
+    ShelfButton{text:qsTr('Refresh');enabled:!ShelfState.cleanupBusy;onClicked:{root.cleanupMessage='';ShelfState.reviewCleanup()}}
+    Item{Layout.fillWidth:true}
+    ShelfButton{text:qsTr('Done');onClicked:cleanup.close()}
+    ShelfButton{objectName:'cleanup-apply';text:qsTr('Move to Trash');enabled:!ShelfState.cleanupBusy && root.cleanupSelection.length>0;onClicked:ShelfState.applyCleanup(root.cleanupSelection)}
+   }
   }
  }
  Popup{id:confirm;anchors.centerIn:parent;width:Math.min(root.width,360);padding:18;modal:false

@@ -109,7 +109,9 @@
     "feature": "cleaner",
     "url": "https://getdroppy.app/features/cleaner",
     "status": "existing-review",
-    "implementation": "StorageShelf.qml"
+    "implementation": "StorageShelf.qml",
+    "verification": "Seven backend tests cover actual GIO Trash with recoverable contents, original-document preservation, complete-selection freshness checking, confirmation and expiry, symlinks, scan bounds, and partial failure reporting. The compiled StorageShelf UI opens the actual worker, reviews path/size, receives a real pointer confirmation and verifies the temporary build output in Trash. Popup alias in the private fixture is observability only.",
+    "remaining": "Optional scheduled cleanup, broader explicit developer build locations and non-Flatpak application leftovers still require implementation and review. Current cleanup is user-invoked only, limited to children of the user cache directory and the dedicated state/logs directory. Oversized or linked trees are skipped."
   },
   {
     "feature": "lyrics",

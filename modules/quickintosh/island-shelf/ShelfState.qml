@@ -159,6 +159,13 @@ Singleton {
  property var appPendingEvent:null
  readonly property bool appBusy:(appJob.running && appJobEvent.action==='uninstall') || appPendingEvent?.action==='uninstall'
  property var appDataReview:({})
+ property var cleanupReview:({items:[]})
+ property var cleanupEvent:({})
+ property string cleanupError:''
+ readonly property bool cleanupBusy:cleanupJob.running
+ signal cleanupFinished(var result)
+ function reviewCleanup(){if(cleanupBusy)return;cleanupReview=({items:[]});cleanupError='';cleanupEvent={action:'cleanupReview'};cleanupJob.running=true}
+ function applyCleanup(paths){if(cleanupBusy || !paths.length)return;cleanupError='';cleanupEvent={action:'cleanupApply',confirmed:true,token:cleanupReview.token,paths:paths};cleanupJob.running=true}
  signal applicationSuggested(string id)
  property var storageInfo:({total:0,used:0,free:0,cache:0})
  property bool fileBusy:false
@@ -304,6 +311,11 @@ Singleton {
   onExited:{root.ready=false;if(IslandConfig.s('enabled'))retry.restart()}
  }
  function cancelTransform(){if(transformJob.running){jobCancelled=true;transformJob.running=false;notice=qsTr('Transformation cancelled')}}
+ Process{id:cleanupJob;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/backend.py'),'--application-job'];stdinEnabled:true
+  onStarted:write(JSON.stringify(root.cleanupEvent)+'\n')
+  stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);if(e.type==='cleanupReview')root.cleanupReview=e;else if(e.type==='cleanupDone'){root.cleanupReview=({items:[]});root.cleanupFinished(e);root.send({action:'storage'})}else if(e.type==='error')root.cleanupError=e.message}catch(_){root.cleanupError=qsTr('Cleanup could not finish')}}}
+  onExited:code=>{if(code!==0 && !root.cleanupError)root.cleanupError=qsTr('Cleanup could not finish')}
+ }
  Process{id:appJob;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/backend.py'),'--application-job'];stdinEnabled:true
   onStarted:write(JSON.stringify(root.appJobEvent)+'\n')
   stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);if(e.type==='applications'){root.installedApps=e.items;root.noticeError=false;root.notice=qsTr('Application removed')}else if(e.type==='applicationData')root.appDataReview=e;else if(e.type==='error'){root.noticeError=true;root.notice=e.message}}catch(_){}}}
