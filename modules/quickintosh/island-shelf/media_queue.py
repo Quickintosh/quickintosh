@@ -40,7 +40,10 @@ class MediaQueue:
                 except (TypeError,ValueError):length=0
                 rows.append(dict(id=track,title=str(item.get('xesam:title','Untitled'))[:300],artist=', '.join(str(a) for a in artists[:3])[:300] if isinstance(artists,list) else str(artists)[:300],art=str(item.get('mpris:artUrl',''))[:2048],length=length))
             return dict(type='queue',fetched=True,player=bus,supported=True,editable=editable,current=current,items=rows)
-        except GLib.Error:return dict(type='queue',fetched=True,player=bus,supported=False,editable=False,items=[])
+        except GLib.Error as error:
+            remote=Gio.DBusError.get_remote_error(error) or ''
+            status='unsupported' if remote in ('org.freedesktop.DBus.Error.UnknownInterface','org.freedesktop.DBus.Error.UnknownMethod','org.freedesktop.DBus.Error.UnknownProperty','org.mpris.MediaPlayer2.Error.NotSupported') else 'unavailable' if remote in ('org.freedesktop.DBus.Error.NameHasNoOwner','org.freedesktop.DBus.Error.ServiceUnknown') else 'error'
+            return dict(type='queue',fetched=True,player=bus,supported=False,editable=False,status=status,items=[])
     def queue_watch(self,event):
         bus=event.get('player','');connection=Gio.bus_get_sync(Gio.BusType.SESSION,None)
         # Subscriptions do not own the shared bus connection; retain it explicitly.
@@ -76,7 +79,10 @@ class MediaQueue:
             return False
         self.queue_context.invoke_full(GLib.PRIORITY_DEFAULT,install)
         if not installed.wait(3):raise ValueError('Queue event listener did not start')
-        if errors:raise errors[0]
+        # A player can disappear between discovery and event subscription. Publish
+        # its capability/error state rather than leaving the UI awaiting forever;
+        # the normal polling refresh will install subscriptions after recovery.
+        if errors and not isinstance(errors[0],GLib.Error):raise errors[0]
         return self.queue_fetch(bus) if event.get('enabled') else dict(type='queueUnwatched')
     def queue_action(self,event):
         bus=event.get('player','');data=self.queue_fetch(bus)

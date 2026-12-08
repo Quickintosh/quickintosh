@@ -19,10 +19,14 @@ Item{
  readonly property string player:MprisState.activePlayer?.dbusName || ''
  readonly property bool watching:visible && !!QsWindow.window && QsWindow.window.visible
  readonly property var queue:reviewQueue || (ShelfState.queueData.player===player ? ShelfState.queueData:({supported:false,items:[]}))
+ property bool loadingTimedOut:false
+ readonly property bool loading:!!player && !queue.fetched && !loadingTimedOut
+ Timer{id:loadingDeadline;interval:12000;running:root.watching && !!root.player && !root.queue.fetched;onTriggered:root.loadingTimedOut=true}
+ onQueueChanged:if(queue.fetched)loadingTimedOut=false
  readonly property var nextItems:{const rows=queue.items || [];const index=rows.findIndex(row=>row.id===queue.current);return index>=0 ? rows.slice(index+1):rows}
  function refresh(){if(!reviewQueue)ShelfState.watchQueue(watchId,player,watching && !!player)}
  Timer{interval:4000;repeat:true;running:root.watching && !!root.player && !root.reviewQueue;onTriggered:root.refresh()}
- onPlayerChanged:if(watching)refresh()
+ onPlayerChanged:{loadingTimedOut=false;loadingDeadline.restart();if(watching)refresh()}
  onWatchingChanged:refresh()
  Component.onCompleted:refresh()
  Component.onDestruction:ShelfState.watchQueue(watchId,player,false)
@@ -36,7 +40,7 @@ Item{
    Text{Layout.fillWidth:true;text:qsTr('Playing Next');color:'#a5a5aa';font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold}
    ShelfButton{visible:root.queue.editable===true;flat:true;icon:'notch/plus.svg';accessibleLabel:qsTr('Add media');onClicked:audio.open()}
   }
-  ListView{id:list;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:6;model:root.nextItems
+  ListView{id:list;objectName:'queue-tracks';Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:6;model:root.nextItems
    ScrollBar.vertical:ShelfScrollBar{}
    delegate:Rectangle{required property var modelData;width:Math.max(0,list.width-16);height:62;radius:12;color:rowHover.containsMouse ? '#16ffffff':'transparent'
     MouseArea{id:rowHover;hoverEnabled:true;anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:ShelfState.send({action:'queueAction',player:root.player,operation:'jump',id:parent.modelData.id})}
@@ -50,7 +54,7 @@ Item{
      ShelfButton{visible:root.queue.editable===true;flat:true;icon:'notch/minus.svg';accessibleLabel:qsTr('Remove from queue');onClicked:ShelfState.send({action:'queueAction',player:root.player,operation:'remove',id:modelData.id})}
     }
    }
-   Text{visible:list.count===0 && (root.queue.fetched || !root.player);anchors.centerIn:parent;width:parent.width;text:!root.player ? qsTr('Play music to see Playing Next.'):root.queue.supported ? qsTr('This queue is empty.'):qsTr('Queue unavailable for this player.');wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:'#9999a3';font.family:ShelfStyle.textFamily;font.pixelSize:13}
+   Text{objectName:'queue-status';visible:list.count===0;anchors.centerIn:parent;width:parent.width;text:!root.player ? qsTr('Play music to see Playing Next.'):root.loading ? qsTr('Loading Playing Next…'):root.queue.supported ? qsTr('This queue is empty.'):root.queue.status==='error' || root.loadingTimedOut ? qsTr('Could not load the queue. Retrying…'):root.queue.status==='unavailable' ? qsTr('This player is no longer available.'):qsTr('This player does not expose Playing Next.');wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:'#9999a3';font.family:ShelfStyle.textFamily;font.pixelSize:13}
   }
  }
  DropArea{anchors.fill:parent;z:-1;onDropped:drop=>{if(root.queue.editable && drop.urls.length){ShelfState.send({action:'queueAction',player:root.player,operation:'add',path:String(drop.urls[0])});drop.acceptProposedAction()}}}

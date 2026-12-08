@@ -883,3 +883,27 @@ are test weather values, not a claim about current Contagem conditions.
 ![Weather before and after](review/weather-before-after.png)
 
 ![Eight reviewed weather conditions](review/weather-conditions.png)
+
+### Playing Next request completion and player recovery
+
+Playing Next no longer leaves an unfetched request as an empty area. It displays
+loading, supported-empty, unsupported-player, vanished-player and retryable-error
+states separately. A twelve-second presentation deadline bounds initial loading;
+normal polling continues and successful responses replace that message. D-Bus
+owner loss while installing subscriptions now returns a completed queue response
+instead of only a generic backend notice. Existing track metadata, read-only
+capabilities, editing and provider routing are retained.
+
+The compiled private UI test uses the real worker and a real private MPRIS
+TrackList service. It checks the upcoming row, delayed TrackAdded signal, a native
+pointer GoTo action/current-track change, reopen, player exit and return. It also
+renders the four status states and exercises the actual twelve-second loading
+deadline. Screenshots of populated and unsupported states were inspected. Two
+backend state tests cover six remote error classes and absent-player completion;
+the native backend signal/vanished-owner fixture and four Spotify bridge tests
+pass. Status injection is explicitly separate from the real-provider cases.
+
+A browser/player exposing only ordinary MPRIS controls cannot supply an upcoming
+queue through that interface. It receives the unsupported explanation, not an
+invented queue. Spotify still uses the existing authenticated local Spicetify
+bridge when configured; no user Spotify account was used for this verification.

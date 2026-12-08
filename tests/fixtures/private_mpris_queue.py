@@ -21,7 +21,10 @@ with tempfile.TemporaryDirectory(prefix='qi-review-queue-') as tmp:
    time.sleep(.05)
   errors.flush()
   assert events and len(events[-1]['items'])==3,{'events':events,'serviceError':(root/'service.log').read_text(),'actions':(root/'actions.jsonl').read_text()}
-  print('REAL_MPRIS_DELAYED_TRACK_ADDED_SIGNAL_UPDATES_QUEUE_OK')
+  service.terminate();service.wait(timeout=5)
+  missing=shelf.queue_watch(dict(player='org.mpris.MediaPlayer2.quickintoshQA',enabled=True))
+  assert missing['fetched'] and missing['status']=='unavailable',missing
+  print('REAL_MPRIS_DELAYED_TRACK_ADDED_SIGNAL_UPDATES_QUEUE_AND_VANISHED_OWNER_OK')
  finally:
   if service:service.terminate();service.wait(timeout=5)
   bus.terminate();bus.wait(timeout=5)
