@@ -108,10 +108,13 @@
         common = Object.assign({},api?.Webpack?.Common || {});
         // Store exports move between builds; resolve by identity and capability,
         // without depending on webpack numeric module IDs or source file paths.
-        let require;
-        try{globalThis.webpackChunkdiscord_app?.push([[Symbol('quickintosh-voice')],{},r=>{require=r}]);}catch{}
+        // Official clients share the chunk queue between the app, workers and
+        // auxiliary runtimes. Every runtime invokes this callback; retaining
+        // only the last one discards the app's already-loaded voice stores.
+        const runtimes=[];
+        try{globalThis.webpackChunkdiscord_app?.push([[Symbol('quickintosh-voice')],{},r=>{if(r?.c && !runtimes.includes(r))runtimes.push(r)}]);}catch{}
         const exports=[];
-        if(require?.c)for(const module of Object.values(require.c)){
+        for(const runtime of runtimes)for(const module of Object.values(runtime.c)){
             const value=module?.exports;if(!value)continue;
             exports.push(value);try{for(const v of Object.values(value))if(v && (typeof v==='object'||typeof v==='function'))exports.push(v)}catch{}
         }

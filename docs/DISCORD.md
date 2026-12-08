@@ -137,3 +137,13 @@ a próxima abertura do Discord carrega os metadados e avatares. O reparo não
 reinicia o cliente. Uma chamada real e o download das fotos na rede da sessão
 ainda precisam ser confirmados após essa abertura; testes com fixtures não
 substituem essa confirmação.
+
+### Discord oficial sem mod: múltiplos runtimes
+
+O cliente oficial pode compartilhar `webpackChunkdiscord_app` entre o aplicativo
+e runtimes auxiliares. O companion examina todos os caches retornados pelo
+callback, em vez de reter somente o último (que pode não conter os stores de
+voz). Isso dispensa Vencord/Equicord na descoberta de participantes e avatares.
+O teste `voice/test-store-discovery.cjs` reproduz a sequência de runtimes do PTB
+e verifica a publicação de avatar. A correção também foi validada numa chamada
+real do PTB, com a foto visível na ilha compacta e no cartão expandido.
