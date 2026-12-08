@@ -853,3 +853,33 @@ claimed by this test. Exploratory QtTest Escape input selected the wrong active
 toplevel and is not counted as passing cancellation evidence. The thirty-second
 general fallback has not been wall-clock exercised; the real render/prepare
 watchdogs and subprocess cancellation were exercised as described above.
+
+### Weather atmosphere and lifecycle
+
+The existing card now uses condition/day-night backgrounds and Noctalia's MIT
+weather shaders beneath its original PNG icons and text. Verbatim cloud, rain,
+snow, stars and sun sources, their pinned revision, hashes and license ship with
+the bundle. See `personalization/weather-shaders/PROVENANCE.json` for attribution.
+Static skies remain available when effects are disabled or a shader fails.
+
+The animation clock stops when the item/window is hidden, ambient animation is
+disabled or the effect fails. Rain alone allocates its sampled sky texture;
+changing conditions recreates the effect safely. Qt's shader cache can leave a
+working effect's preparation status at Uncompiled, so lifecycle verification
+checks actual changing pixels instead of treating that status as failure.
+
+The final compiled bundle passes the native private-compositor test for eight
+conditions, rounded transparent exterior, actual motion, hide/show and reduced
+motion pause/resume, missing-shader fallback and recovery. Sampled hourly/high-low
+caption regions exceed 4.5:1 at default intensity (minimum 4.72:1); this does not
+claim every animation frame or custom intensity was measured. The sixteen home
+containment states and four weather-place regressions also pass. GPU behavior
+outside the tested compositor/backend and physical hardware input are untested.
+
+The same owned synthetic data is used in both sides of the comparison below:
+previous compiled card on the left, reviewed compiled card on the right. These
+are test weather values, not a claim about current Contagem conditions.
+
+![Weather before and after](review/weather-before-after.png)
+
+![Eight reviewed weather conditions](review/weather-conditions.png)
