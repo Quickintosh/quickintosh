@@ -111,7 +111,7 @@ FloatingWindow{
       Layout.fillWidth:true;Layout.preferredHeight:74
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
       RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13
-       SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:66;Layout.preferredHeight:36;canBack:window.canBack;canForward:window.canForward;onBack:window.back();onForward:window.forward()}
+       SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;onBack:window.back();onForward:window.forward()}
        Text{Layout.fillWidth:true;text:window.query ? 'Search Results':window.page?.title || 'Settings';font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold;color:Theme.textPrimary;elide:Text.ElideRight}
       }
      }
