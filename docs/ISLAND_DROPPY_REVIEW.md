@@ -761,3 +761,19 @@ Nine backend tests cover persistence, explicit opt-in, due dates, recent-use
 protection, replaced-directory protection, no new locations, and actual
 recoverable Trash contents. Dates are advanced in the private fixture; no
 seven-day wall-clock endurance test or user-data cleanup was performed.
+
+
+### Local application leftovers
+
+User-managed local launchers and AppImages can review matching configuration,
+data, cache and state locations identified by the exact reverse-DNS desktop ID.
+Names and executable substrings are not used to guess ownership. Flatpak data
+remains supported. The review shows every eligible path and complete size in a
+scrollable area. Linked, special or oversized trees are kept.
+
+Personal-data removal remains explicitly optional. It now requires a review less
+than fifteen minutes old, and every reviewed item is rechecked before uninstall
+starts. Changed data blocks the operation; data appearing after review remains
+untouched. Launcher/AppImage and selected data go to GIO Trash. Six additional
+backend tests cover actual reversible uninstall, exact identities, unchanged
+default behavior, missing review, stale data and newly created data.

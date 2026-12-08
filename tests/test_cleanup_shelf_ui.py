@@ -33,6 +33,11 @@ ShellRoot{
   function open():void{const button=find(storage,'cleanup-open');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,schedule:ShelfState.cleanupSchedule,message:storage.cleanupMessage,selection:storage.cleanupSelection})}
   function choose(path:string):void{storage.cleanupSelection=[path];find(storage.qaCleanup.contentItem,'cleanup-items').positionViewAtEnd()}
+  function reviewApp(path:string):void{storage.review({id:path,name:'Owned Editor',kind:'shortcut',removable:true})}
+  function appState():string{return JSON.stringify({review:ShelfState.appDataReview,busy:ShelfState.appBusy,error:ShelfState.noticeError,notice:ShelfState.notice})}
+  function toggleData():void{const button=find(storage.reviewPopup.contentItem,'application-remove-data');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+  function uninstall():void{const button=find(storage.reviewPopup.contentItem,'application-confirm-uninstall');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+  function closeCleanup():void{storage.qaCleanup.close()}
   function schedule():void{const button=find(storage.qaCleanup.contentItem,'cleanup-schedule');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function apply():void{const button=find(storage.qaCleanup.contentItem,'cleanup-apply');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
  }}''')
@@ -66,6 +71,24 @@ ShellRoot{
    assert (root/'data/Trash/files/owned-build/output').read_text()=='temporary build output'
    assert after['selection']==[] and not after['error'],after
    subprocess.run(['grim',str(out/'cleanup-done.png')],env=env,check=True)
+   ipc('closeCleanup')
+   launcher=root/'.local/share/applications/org.example.Editor.desktop';launcher.parent.mkdir(parents=True,exist_ok=True);launcher.write_text('[Desktop Entry]\nName=Owned Editor\nExec=/bin/true\nType=Application\n')
+   personal=root/'config/org.example.Editor';personal.mkdir(parents=True);(personal/'settings').write_text('recoverable settings')
+   ipc('reviewApp',str(launcher))
+   for _ in range(100):
+    appstate=json.loads(ipc('appState'))
+    if appstate['review'].get('id')==str(launcher):break
+    time.sleep(.1)
+   assert appstate['review']['items'][0]['path']==str(personal),appstate
+   subprocess.run(['grim',str(out/'application-data-review.png')],env=env,check=True)
+   ipc('toggleData');ipc('uninstall')
+   for _ in range(100):
+    appstate=json.loads(ipc('appState'))
+    if not appstate['busy'] and appstate['notice']:break
+    time.sleep(.1)
+   assert not launcher.exists() and not personal.exists(),appstate
+   assert (root/'data/Trash/files/org.example.Editor/settings').read_text()=='recoverable settings'
+   assert not appstate['error'],appstate
    text=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign']:assert term not in text,text[-6000:]
    (out/'result.json').write_text(json.dumps(dict(before=before,after=after),indent=2))

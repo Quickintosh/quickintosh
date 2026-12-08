@@ -119,11 +119,15 @@ Item{
   contentItem:ColumnLayout{spacing:12
    Text{Layout.fillWidth:true;text:qsTr('Uninstall %1?').arg(root.selectedApp?.name || '');wrapMode:Text.WordWrap;color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:17}
    Text{Layout.fillWidth:true;text:root.selectedApp?.kind==='flatpak' ? root.removeData ? qsTr('The application will be removed and its selected personal data moved to Trash.'):qsTr('The application will be removed. Its personal data is kept.'):qsTr('The local launcher and AppImage will be moved to Trash.');wrapMode:Text.WordWrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12}
-   ShelfButton{visible:ShelfState.appDataReview.id===root.selectedApp?.id && (ShelfState.appDataReview.items || []).length>0;Layout.fillWidth:true;flat:true;selected:root.removeData;icon:root.removeData ? 'notch/check.svg':'notch/trash-2.svg';text:qsTr('Also move personal data to Trash');onClicked:root.removeData=!root.removeData}
-   Text{visible:root.removeData;Layout.fillWidth:true;text:(ShelfState.appDataReview.items || []).map(item=>item.path).join('\n');wrapMode:Text.Wrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:10}
+   ShelfButton{objectName:'application-remove-data';visible:ShelfState.appDataReview.id===root.selectedApp?.id && (ShelfState.appDataReview.items || []).length>0;Layout.fillWidth:true;flat:true;selected:root.removeData;icon:root.removeData ? 'notch/check.svg':'notch/trash-2.svg';text:qsTr('Also move personal data to Trash');onClicked:root.removeData=!root.removeData}
+   ListView{id:appDataPaths;visible:ShelfState.appDataReview.id===root.selectedApp?.id;Layout.fillWidth:true;Layout.preferredHeight:Math.min(120,contentHeight);clip:true;spacing:6;model:ShelfState.appDataReview.id===root.selectedApp?.id ? ShelfState.appDataReview.items || []:[]
+    ScrollBar.vertical:ShelfScrollBar{}
+    delegate:Text{required property var modelData;width:Math.max(0,appDataPaths.width-16);text:modelData.path+' · '+(modelData.size/1024).toFixed(1)+' KB';wrapMode:Text.WrapAnywhere;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:10}
+   }
+   Text{Layout.fillWidth:true;visible:ShelfState.appDataReview.id===root.selectedApp?.id && (ShelfState.appDataReview.skipped || 0)>0;text:qsTr('Linked or large locations were skipped and will be kept.');wrapMode:Text.WordWrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
    RowLayout{Layout.alignment:Qt.AlignRight
     ShelfButton{text:qsTr('Cancel');onClicked:confirm.close()}
-    ShelfButton{text:qsTr('Uninstall');onClicked:{ShelfState.send({action:'uninstall',id:root.selectedApp.id,confirmed:true,removeData:root.removeData});confirm.close()}}
+    ShelfButton{objectName:'application-confirm-uninstall';text:qsTr('Uninstall');onClicked:{ShelfState.send({action:'uninstall',id:root.selectedApp.id,confirmed:true,removeData:root.removeData});confirm.close()}}
    }
   }
  }

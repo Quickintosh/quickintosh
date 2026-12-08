@@ -49,33 +49,61 @@ class AppOperations:
             if match:result['suggested']=match['id']
         return result
     def app_data_candidates(self,row):
-        if row.get('kind')!='flatpak' or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{2,160}',row.get('id','')):return []
-        path=Path.home()/'.var/app'/row['id']
-        if path.is_symlink() or not path.is_dir() or path.resolve().parent!=(Path.home()/'.var/app').resolve():return []
-        return [path]
+        home=Path.home().resolve()
+        candidates=[]
+        if row.get('kind')=='flatpak':
+            key=row.get('id','')
+            if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{2,160}',key):
+                candidates=[home/'.var/app'/key]
+        elif row.get('kind') in ('shortcut','appimage'):
+            # Match the full reverse-DNS desktop ID; never guess from display
+            # names or executable substrings that may belong to other apps.
+            launcher=Path(row.get('id',''))
+            key=launcher.stem
+            if launcher.parent!=home/'.local/share/applications' or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+){2,}',key):return []
+            for variable,default in [('XDG_CONFIG_HOME',home/'.config'),('XDG_DATA_HOME',home/'.local/share'),('XDG_CACHE_HOME',home/'.cache'),('XDG_STATE_HOME',home/'.local/state')]:
+                root=Path(os.environ.get(variable,str(default)))
+                if root.is_absolute() and root.is_relative_to(home) and root!=home:
+                    candidates.append(root/key)
+                    if variable=='XDG_CONFIG_HOME':candidates.append(root/(key+'.conf'))
+        result=[]
+        for path in candidates:
+            if not path.exists() or not path.is_relative_to(home):continue
+            if any(part.is_symlink() for part in [path,*path.parents] if part.is_relative_to(home)):continue
+            if path.is_dir() or path.is_file():result.append(path)
+        return result
     def application_data(self,event):
         row=next((r for r in self.applications()['items'] if r['id']==event.get('id')),None)
         if not row or not row['removable']:raise ValueError('Choose a user-managed application')
-        candidates=[]
+        candidates=[];skipped=0
         for path in self.app_data_candidates(row):
-            total=0;count=0;bounded=False;deadline=time.monotonic()+2
-            for parent,dirs,files in os.walk(path,followlinks=False):
-                dirs[:]=[d for d in dirs if not (Path(parent)/d).is_symlink()]
-                for name in files:
-                    file=Path(parent)/name
-                    if not file.is_symlink():
-                        try:total+=file.stat().st_size
-                        except OSError:pass
-                    count+=1
-                    if count>=20000 or time.monotonic()>deadline:bounded=True;break
-                if bounded:break
-            candidates.append(dict(path=str(path),size=total,bounded=bounded))
-        return dict(type='applicationData',id=row['id'],items=candidates)
+            try:snapshot=self.cleanup_snapshot(path,time.monotonic()+2)
+            except (OSError,ValueError):skipped+=1;continue
+            candidates.append(dict(path=str(path),**snapshot))
+        result=dict(type='applicationData',id=row['id'],items=candidates,skipped=skipped,created=time.time())
+        import tempfile
+        fd,temporary=tempfile.mkstemp(dir=self.root,prefix='.app-review-')
+        try:
+            with os.fdopen(fd,'w') as stream:json.dump(result,stream)
+            Path(temporary).replace(self.root/'application-review.json')
+        finally:Path(temporary).unlink(missing_ok=True)
+        return result
     def uninstall(self,event):
         key=event.get('id');row=next((r for r in self.applications()['items'] if r['id']==key),None)
         if not row or not row['removable']:raise ValueError('Manage this application in system settings')
         if event.get('confirmed') is not True:raise ValueError('Confirm the selected application before uninstalling')
-        data=self.app_data_candidates(row) if event.get('removeData') is True else []
+        data=[]
+        if event.get('removeData') is True:
+            try:review=json.loads((self.root/'application-review.json').read_text())
+            except (OSError,ValueError):raise ValueError('Review application data before removing it')
+            if review.get('id')!=key or not 0<=time.time()-review.get('created',0)<=900:raise ValueError('Review application data again')
+            current={str(path):path for path in self.app_data_candidates(row)}
+            for item in review['items']:
+                path=current.get(item['path'])
+                if path is None or self.cleanup_snapshot(path,time.monotonic()+2)['revision']!=item['revision']:raise ValueError('Application data changed; review again')
+                data.append(path)
+            # Locations appearing after review are deliberately preserved.
+
         if row['kind']=='flatpak':
             subprocess.run(['flatpak','uninstall','--user','--noninteractive','--assumeyes',row['id']],capture_output=True,text=True,check=True,timeout=300)
         else:
