@@ -777,3 +777,21 @@ starts. Changed data blocks the operation; data appearing after review remains
 untouched. Launcher/AppImage and selected data go to GIO Trash. Six additional
 backend tests cover actual reversible uninstall, exact identities, unchanged
 default behavior, missing review, stale data and newly created data.
+
+### Super+P launcher search edit menu
+
+The real Super+P binding routes through `rice launcher` to the integrated
+Spotlight application launcher. Its search field previously inherited Qt's
+unstyled native context menu. It now uses a local Basic menu with the shared
+neutral surface, 30px rows, visible disabled states and rounded selection.
+Right-button handling is confined to the search field; normal pointer editing,
+IME and text shortcuts are left with the native TextField. Menu coordinates are
+clamped to the window overlay, including near the screen's lower-right edge.
+
+`tests/test_launcher_edit_menu_ui.py` runs the actual compiled SpotlightWindow
+in the private compositor. The clone adds only references to the native field,
+menu and window for observation/input. Native Qt clicks exercise right-click,
+Cut, Paste, Undo, Redo and Escape; native Ctrl+Z remains functional. Dark and light
+surfaces, disabled-item colors and edge containment pass, and their screenshots
+were inspected. The initial unregistered QML component was caught and fixed
+before deployment. No user clipboard was accessed by the isolated launcher.

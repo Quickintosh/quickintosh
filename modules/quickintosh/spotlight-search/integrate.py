@@ -17,3 +17,17 @@ s=s.replace('anchors.leftMargin:     48\n', 'anchors.leftMargin:     52\n')
 s=s.replace('anchors.leftMargin:  48\n', 'anchors.leftMargin:  50\n')
 s=s.replace('x: 48 + typedMetrics.width +', 'x: searchField.x + searchField.leftPadding + typedMetrics.width +')
 p.write_text(s)
+
+# Replace Qt's unstyled native edit popup only for this launcher's search field.
+# Right-button handling leaves normal selection, IME and keyboard shortcuts intact.
+anchor='                                    id: searchField\n'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''                                    objectName:'launcher-search-field'
+                                    SearchEditMenu{id:searchEditMenu;field:searchField;parent:Overlay.overlay}
+                                    MouseArea{anchors.fill:parent;acceptedButtons:Qt.RightButton;onPressed:event=>searchEditMenu.openAt(searchField,event.x,event.y)}
+''',1)
+p.write_text(s)
+(p.parent/'SearchEditMenu.qml').write_text((here/'SearchEditMenu.qml').read_text())
+directory=p.parent/'qmldir'
+directory.chmod(directory.stat().st_mode|0o200)
+directory.write_text(directory.read_text()+'\nSearchEditMenu SearchEditMenu.qml\n')
