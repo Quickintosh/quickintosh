@@ -41,11 +41,10 @@ s=s.replace("(root.glassReady || root.effect==='gradient')", "(root.glassReady |
 write(p,s)
 p='ui/widgets/WidgetSettings.qml';s=(r/p).read_text();needle="ConfigSwitch{text:'Animate changing digits'";i=s.index(needle);s=s[:i]+(here/'ClockColorControls.inc').read_text()+'\n'+s[i:];write(p,s)
 write('ui/widgets/types/WeatherAtmosphere.qml',(here/'WeatherAtmosphere.qml').read_text())
-for name in ('RainParticles.qml','RainSimulation.js'):write('ui/widgets/types/'+name,(here/name).read_text())
 weather_shaders=r/'assets/shaders/weather'
 weather_shaders.mkdir(parents=True,exist_ok=True)
 for asset in (here/'weather-shaders').iterdir():write('assets/shaders/weather/'+asset.name,asset.read_text())
-p='ui/widgets/types/qmldir';write(p,(r/p).read_text()+'\nWeatherAtmosphere WeatherAtmosphere.qml\nRainParticles RainParticles.qml\n')
+p='ui/widgets/types/qmldir';write(p,(r/p).read_text()+'\nWeatherAtmosphere WeatherAtmosphere.qml\n')
 p='ui/widgets/types/WeatherWidget.qml';s=(r/p).read_text();needle='    id: w';assert needle in s
 s=s.replace('readonly property bool dark: w.look ? !w.look.light : true',
             'readonly property bool dark: w.hasData || (w.look ? !w.look.light : true)')
@@ -58,12 +57,8 @@ s=s.replace(needle,needle+'''
         speed:w.widgetData?.weatherSpeed ?? 1
         lightning:w.widgetData?.weatherLightning!==false
         dropColor:w.widgetData?.weatherDropColor || '#9cd9ff'
-        rainSourceItem:weatherForeground
     }
 ''',1)
 if 'property bool isSnapshot:' not in s:s=s.replace('    id: w','    id: w\n    property bool isSnapshot:false',1)
-start=s.index('    Row {\n        x: w.pad')
-end=s.rfind('\n}')
-s=s[:start]+'    Item { id:weatherForeground; anchors.fill:parent\n'+s[start:end]+'\n    }'+s[end:]
 write(p,s)
 write('assets/shaders/liquidglass/ClockColors.frag',(here/'ClockColors.frag').read_text())

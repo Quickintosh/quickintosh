@@ -27,13 +27,13 @@
       "sha256": "dd19ef455d66a64787daec30fac7287ec1fcc1af21d6506928c93d5688324fd5"
     }
   ],
-  "modifications": "Rain: corrected derivative axes, bilinear source sampling and smooth displacement bound of 0.35 logical pixels; retain premultiplied alpha without darkening glyph edges. Other v4 shader sources preserved verbatim. Independent bead motion and analytic lens overlay are authored in Quickintosh, not imported from current Noctalia; original backdrop is static and preserved.",
+  "modifications": "Rain v4 shader retained for provenance but not instantiated. Weather rain now plays generated raster keyframes, interpolated offline, with Quickintosh optical relief capped to 2.5px on the original backdrop only; foreground text/icons remain uncaptured and sharp. No runtime particle simulation. Other v4 shaders preserved verbatim.",
   "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de",
   "localFiles": [
     {
-      "path": "weather_droplets.frag",
-      "sha256": "07e6f8196dca556d7da0cd37236826f54d503cc0116796bc4fabf2785e670d1e",
-      "origin": "Quickintosh analytic spherical lens overlay"
+      "path": "weather_film.frag",
+      "sha256": "42c81805c16e7f715a4415aae85cd74ea6111f21129834e08667b6d65cd26c28",
+      "origin": "Quickintosh optical composition of generated raster animation"
     }
   ]
 }

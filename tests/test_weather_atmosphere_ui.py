@@ -33,9 +33,9 @@ ShellRoot{
  function atmosphere(){return named(weather,'weather-atmosphere')}
  Component.onCompleted:{RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
  IpcHandler{target:'weatherAtmosphereQA'
-  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,animating:a.animating,presented:a.presented,time:a.shaderTime,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,drops:named(a,'weather-independent-drops')?.simulation?.drops || [],dropStatus:named(a,'weather-independent-drop-shader')?.status,captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
+  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader') || named(a,'weather-film-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,animating:a.animating,presented:a.presented,time:a.shaderTime,frame:named(a,'weather-rain-frames')?.currentFrame,frameCount:named(a,'weather-rain-frames')?.frameCount,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
   function configure(code:int,day:bool):void{WeatherState.available=true;WeatherState.weatherCode=code;WeatherState.isDay=day;WeatherState.tempC=20;WeatherState.description='Clima de teste';WeatherState.forecast=[{tempMin:18,tempMax:26}];WeatherState.hourly=[0,1,2,3].map(i=>({time:'2026-12-07T'+String(14+i).padStart(2,'0')+':00',code:code,temp:20+i,isDay:day}));RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
-  function capture(path:string,background:bool):void{const a=atmosphere();(background ? (a.shaderKind==='rain' && a.rainSourceItem ? named(a,'weather-sky-background'):a):weather).grabToImage(result=>result.saveToFile(path))}
+  function capture(path:string,background:bool):void{const a=atmosphere();(background ? a:weather).grabToImage(result=>result.saveToFile(path))}
   function frame(value:string):void{atmosphere().speed=0;atmosphere().shaderTime=Number(value)}
   function animate():void{atmosphere().speed=1}
   function hide(value:bool):void{weather.visible=!value}
@@ -78,29 +78,22 @@ ShellRoot{
     assert contrast>=4.5,(name,contrast)
     records.append(dict(name=name,captionContrast=contrast,**state))
    assert records[0]['sky']!=records[1]['sky']
-   ipc('configure','51','true');wait(lambda s:s['animating'] and len(s['drops'])>=5)
-   first=json.loads(ipc('state'));early=capture('rain-static-background-early',True);textEarly=capture('rain-text-early')
-   time.sleep(.7);late=capture('rain-static-background-late',True);textLate=capture('rain-text-late');last=json.loads(ipc('state'))
-   assert first['dropStatus'] in [0,1] and last['dropStatus'] in [0,1],last
-   assert not ImageChops.difference(early,late).convert('RGB').getbbox(),'The preserved photo must not slide as one layer'
-   common=[(d,next((v for v in last['drops'] if v['id']==d['id']),None)) for d in first['drops']]
-   movement=[b['y']-a['y'] for a,b in common if b]
-   assert len(movement)>=3 and max(movement)-min(movement)>.01,('Independent speeds/pauses',movement)
-   assert ImageChops.difference(textEarly,textLate).convert('RGB').getbbox(),'Rain must animate'
-   captionPixels=[(a,b) for a,b in zip(textEarly.getdata(),textLate.getdata()) if min(a[:3])>220]
-   retention=sum(min(b[:3])>180 for a,b in captionPixels)/len(captionPixels)
-   assert len(captionPixels)>100 and retention>.90,('Refraction must preserve readable glyphs',retention)
-   (out/'droplet-motion.json').write_text(json.dumps(dict(first=first,last=last,movement=movement,captionRetention=retention),indent=2))
-   ipc('failShader','true');wait(lambda s:not s['animating']);fallback=capture('v4-rain-content-fallback');ipc('effect','false');plain=capture('v4-rain-content-disabled')
-   assert sum(max(p[:3])>180 for p in fallback.getdata())>300,'Shader failure must preserve weather captions'
-   assert sum(max(p[:3])>180 for p in plain.getdata())>300,'Disabling the shader must preserve weather captions'
-   ipc('failShader','false');ipc('effect','true');wait(lambda s:s['animating'])
-   # Rain's independent simulation must also suspend, not just its ripple clock.
-   for method in ['hide','hideWindow','reduce','effect']:
-    off='false' if method=='effect' else 'true';on='true' if method=='effect' else 'false'
-    ipc(method,off);first=wait(lambda s:not s['animating']);time.sleep(.2);second=json.loads(ipc('state'))
-    assert second['time']==first['time'] and second['drops']==first['drops'],('rain suspension',method,first,second)
-    ipc(method,on);wait(lambda s:s['animating'])
+   for code in [51,61,95]:
+    ipc('configure',str(code),'true');first=wait(lambda s:s['animating'] and s.get('frameCount',0)>=60);time.sleep(.3)
+    early=capture('film-rain-'+str(code)+'-early');bgEarly=capture('film-rain-'+str(code)+'-background-early',True)
+    time.sleep(.7);late=capture('film-rain-'+str(code)+'-late');bgLate=capture('film-rain-'+str(code)+'-background-late',True);last=json.loads(ipc('state'))
+    assert first['time']==last['time'],'Baked rain must not run the procedural clock'
+    assert ImageChops.difference(bgEarly,bgLate).convert('RGB').getbbox(),('Baked raster rain frames must change',first,last)
+    text=[(a,b) for a,b in zip(early.getdata(),late.getdata()) if min(a[:3])>220]
+    assert len(text)>100 and all(min(b[:3])>210 for a,b in text),'Rain must not refract text/icon glyphs'
+    for method in ['hide','hideWindow','reduce','effect']:
+     off='false' if method=='effect' else 'true';on='true' if method=='effect' else 'false'
+     ipc(method,off);wait(lambda s:not s['animating']);time.sleep(.1);paused=json.loads(ipc('state'));time.sleep(.2);still=json.loads(ipc('state'))
+     assert paused.get('frame')==still.get('frame'),('film must pause',method)
+     ipc(method,on);wait(lambda s:s['animating'])
+   ipc('failShader','true');wait(lambda s:not s['animating']);fallback=capture('film-rain-shader-fallback')
+   assert sum(min(p[:3])>200 for p in fallback.getdata())>100,'Failure must preserve weather text'
+   ipc('failShader','false');wait(lambda s:s['animating'])
    ipc('configure','3','true');wait(lambda s:s['animating']);early=capture('motion-early',True);time.sleep(.5);late=capture('motion-late',True);assert ImageChops.difference(early,late).convert('RGB').getbbox(),'cloud shader did not animate'
    for method in ['hide','hideWindow','reduce','effect']:
     # effect(false) disables, the other switches disable at true.
@@ -111,7 +104,7 @@ ShellRoot{
    ipc('failShader','false');wait(lambda s:s['animating'])
    log=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign','Cannot use same item on different windows']:assert term not in log,log[-6000:]
-   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, bounded v4 refraction, independently moving beads, static backdrop and cloud motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
+   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, baked rainy frames/undistorted text with idle procedural rain clock, other weather motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 
