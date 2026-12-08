@@ -56,7 +56,7 @@ Singleton {
  signal filesChanged(var paths,var changes,string operation)
  function urlFor(path){return String(path).startsWith('file:') ? String(path):'file://'+String(path).split('/').map(encodeURIComponent).join('/')}
  function send(value){if(ready)worker.write(JSON.stringify(value)+'\n');else if(enabled)pending=pending.concat([value])}
- function requestFocus(){if(!opened || !focusPending || focusSent)return;if(Date.now()>focusDeadline){focusPending=false;return}if(geometry.address){focusSent=true;send({action:'focus',address:geometry.address})}}
+ function requestFocus(){if(!opened || !focusPending || focusSent || CaptureState.busy || CaptureState.opened)return;if(Date.now()>focusDeadline){focusPending=false;return}if(geometry.address){focusSent=true;send({action:'focus',address:geometry.address})}}
  onGeometryChanged: requestFocus()
  function thumbnail(path,version){
   if(enabled)Qt.callLater(()=>root.requestThumbnail(path,version))
@@ -88,7 +88,7 @@ Singleton {
   stdout:SplitParser{onRead:line=>{try{
    const e=JSON.parse(line)
    if(e.type==='ready'){root.ownerPid=e.ownerPid || 0;root.ready=true;const queued=root.pending;root.pending=[];for(const value of queued)root.send(value)}
-   else if(e.type==='focused'){root.focusPending=false;root.focusSent=false;root.activated()}
+   else if(e.type==='focused'){root.focusPending=false;root.focusSent=false;if(!CaptureState.busy && !CaptureState.opened)root.activated()}
    else if(e.type==='thumbnail'){if(root.thumbnailRequests[e.path]===String(e.version || '')){const next=Object.assign({},root.thumbnailMap);next[e.path]=e.url;root.thumbnailMap=next}}
    else if(e.type==='bridge')root.bridgeReady=e.ready
    else if(e.type==='request'){

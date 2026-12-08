@@ -11,8 +11,26 @@ def interface_scale():
         return value if math.isfinite(value) and .75<=value<=2 else 1
     except (ValueError,TypeError):return 1
 
-def run(args,**kwargs):return subprocess.run(args,check=True,timeout=kwargs.pop('timeout',15),**kwargs)
-def output(args):return subprocess.check_output(args,text=True,timeout=8)
+def run(args,**kwargs):
+    timeout=kwargs.pop('timeout',15)
+    # Worker cancellation must reap grim and its descendants too, rather than
+    # leave a capture process behind while the replacement worker starts.
+    with subprocess.Popen(args,start_new_session=True,**kwargs) as process:
+        try:
+            stdout,stderr=process.communicate(timeout=timeout)
+        except BaseException:
+            try:os.killpg(process.pid,signal.SIGTERM)
+            except ProcessLookupError:pass
+            try:process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                try:os.killpg(process.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                process.wait()
+            raise
+        result=subprocess.CompletedProcess(args,process.returncode,stdout,stderr)
+        result.check_returncode()
+        return result
+def output(args):return run(args,stdout=subprocess.PIPE,text=True,timeout=8).stdout
 def emit(kind,**data):print(json.dumps(dict(type=kind,**data),ensure_ascii=False),flush=True)
 def notify(title,body='',path=None):
     def worker():

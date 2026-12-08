@@ -4,6 +4,25 @@ from pathlib import Path
 from PIL import Image
 from backend import save_png,filename,Worker
 class CaptureTests(unittest.TestCase):
+ def test_worker_cancel_reaps_capture_process_group(self):
+  import os,sys,subprocess,time,signal
+  with tempfile.TemporaryDirectory() as directory:
+   marker=Path(directory)/'pids'
+   child="import os,subprocess,time;from pathlib import Path;p=subprocess.Popen(['sleep','30']);Path("+repr(str(marker))+").write_text(str(os.getpid())+' '+str(p.pid));time.sleep(30)"
+   parent="import sys,signal;sys.path.insert(0,"+repr(str(Path(__file__).parent))+");from backend import run;signal.signal(signal.SIGTERM,lambda *_:sys.exit(0));run([sys.executable,'-c',"+repr(child)+"])"
+   process=subprocess.Popen([sys.executable,'-c',parent])
+   try:
+    deadline=time.monotonic()+5
+    while not marker.exists() and time.monotonic()<deadline:time.sleep(.02)
+    self.assertTrue(marker.exists())
+    pids=[int(value) for value in marker.read_text().split()]
+    process.terminate();process.wait(timeout=3)
+    def running(pid):
+     try:return Path('/proc/'+str(pid)+'/stat').read_text().split(') ',1)[1].split()[0]!='Z'
+     except FileNotFoundError:return False
+    self.assertFalse(any(running(pid) for pid in pids),pids)
+   finally:
+    if process.poll() is None:process.kill();process.wait()
  def test_shell_scale_keeps_pixels_window_rectangles_and_cursor_aligned(self):
   import json
   with tempfile.TemporaryDirectory() as private:

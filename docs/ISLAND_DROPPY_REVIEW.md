@@ -816,3 +816,40 @@ shadow was rejected after visual inspection showed overlap on the back button;
 the final directional composition avoids that overlap. The probe writes widget
 reports atomically to avoid reading partial snapshots. RTL and physical drag
 input have not been exercised by this corner-specific test.
+
+### Capture recovery with the associated image viewer open
+
+The installed PNG association is Quickintosh Quick Look. The isolated compiled
+viewer/capture test reproduced a concrete freeze path: after a save-directory
+error, CaptureState reopened its stale frozen frame and retained the exclusive
+capture overlay. Errors now abort that presentation, clear its frame/pending
+request and release input. Cancellation during synchronous prepare/finish stops
+the worker, preventing a delayed prepared event from remapping a cancelled
+selection. A fresh request made during restart is retained separately.
+
+Annotated export now rejects stale callbacks by session/token and has a five
+second rendering watchdog. The busy operation also has a thirty second fallback.
+Quick Look suspends its outside-dismiss shield and focus requests while capture
+owns input, retaining the viewer/content. Worker cancellation terminates the
+capture subprocess group and waits for its direct child, including exceptional
+unwinding, so a replacement worker does not inherit an orphan capture operation.
+
+Fifteen backend tests pass, including an actual SIGTERM cancellation of a process
+with a child. The compiled private UI test passes eleven real-worker cases:
+fullscreen, raw copy, explicit cancellation, save error, annotated copy, rendering
+timeout from a missing image resource, cancellation during a hanging prepare,
+prepare failure, the real fifteen-second grim timeout, recovery and rapid reopen.
+After each case, actual compositor layer inventory confirms that the selection
+and control overlays have disappeared and Quick Look remains presented. The
+annotated clipboard PNG has the expected 280x200 size and exact red stroke pixel;
+its screenshot and the selection screenshot were inspected. The normal Quick
+Look cursor-anchored zoom, footer, ordinary scroll and two scrollbar drag
+regression passes on the same compiled source.
+
+Failure injection uses an owned grim wrapper and temporary paths. No user image,
+clipboard or window is involved. Cancellation in the final fixture exercises the
+native IPC cancellation route; physical Print/Escape keyboard handling is not
+claimed by this test. Exploratory QtTest Escape input selected the wrong active
+toplevel and is not counted as passing cancellation evidence. The thirty-second
+general fallback has not been wall-clock exercised; the real render/prepare
+watchdogs and subprocess cancellation were exercised as described above.

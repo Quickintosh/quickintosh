@@ -9,7 +9,7 @@ Scope {
    id:shield
    required property var modelData
    screen:modelData
-   visible:QuickLookState.presenting && Boolean(QuickLookState.geometry.address)
+   visible:QuickLookState.presenting && Boolean(QuickLookState.geometry.address) && !CaptureState.busy && !CaptureState.opened
    color:'transparent';exclusionMode:ExclusionMode.Ignore
    anchors{top:true;bottom:true;left:true;right:true}
    WlrLayershell.namespace:'quickintosh-quicklook-modal'

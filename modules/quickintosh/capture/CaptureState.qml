@@ -46,11 +46,19 @@ Singleton {
         if(opened){cancel();return}
         if(busy)return
         quietClipboardUntil=Date.now()+1500;busy=true;resultText="";resultTitle="";palette=[];mode=kind || "region"
-        if(!workerReady){pendingMode=mode;return}
+        if(!workerReady || !restartReady){pendingMode=mode;return}
         send({action:"prepare",mode:mode,config:config()})
     }
     function editFile(path){if(!enabled || busy || !workerReady)return;opened=false;busy=true;mode="annotate";send({action:"editImage",path:path})}
-    function cancel() {opened=false;busy=false;send({action:"cancel"});frame=({})}
+    function cancel() {
+        const interrupted=busy
+        pendingMode="";launchDelay.stop();opened=false;busy=false;frame=({})
+        // A synchronous worker cannot read cancel until prepare/finish returns.
+        // Stop it so a late prepared event cannot remap a cancelled overlay.
+        if(interrupted && !recording){workerReady=false;restartReady=false;restart.restart()}
+        else send({action:"cancel"})
+    }
+    function abort(message){cancel();error(message)}
     function sample(x,y) {send({action:"sample",x:Math.round(x),y:Math.round(y)})}
     function copyColor(){send({action:"text",text:pixelHex})}
     function pickColor(){send({action:"colorResult"});opened=false}
@@ -74,12 +82,13 @@ Singleton {
                 else if(event.type==="recorded"){root.recording=false;root.resultTitle="Recording saved";root.resultText=event.path;root.busy=false}
                 else if(event.type==="complete"){root.quietClipboardUntil=Date.now()+800;if(event.saved && ["copy","save","fullscreen"].includes(event.action))root.screenshotSaved(event.saved);root.busy=false;root.opened=false;root.frame=({});if(event.flash){root.flashMonitor=event.monitor;root.flash=true;flashEnd.restart()}}
                 else if(event.type==="emptyOcr"){root.busy=false;root.opened=true;root.error("No text was found. Select another area or change the OCR language.")}
-                else if(event.type==="error"){if(event.recording===false)root.recording=false;root.busy=false;if(root.frame.session)root.opened=true;root.error(event.message)}
+                else if(event.type==="error"){if(event.recording===false)root.recording=false;root.abort(event.message)}
             } catch(e) {console.warn("Capture worker event:",e)}
         }}
-        onExited:{root.workerReady=false;root.busy=false;root.opened=false;if(root.enabled){root.restartReady=false;restart.restart()}}
+        onExited:{root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
     }
     Timer {id:restart;interval:1000;onTriggered:root.restartReady=true}
+    Timer {interval:30000;running:root.busy;onTriggered:root.abort("Screenshot operation timed out. Please try again.")}
     Timer {id:flashEnd;interval:100;onTriggered:root.flash=false}
-    onEnabledChanged:if(!enabled){restart.stop();restartReady=true;pendingMode="";opened=false;cameraOpened=false;pins=[]}
+    onEnabledChanged:if(!enabled){restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
 }
