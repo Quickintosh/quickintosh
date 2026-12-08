@@ -1036,12 +1036,13 @@ not fix delivery and were removed; no such speculative product change ships.
 
 ### Finder complete file-view outline
 
-The sidebar corner-fill shadow extended over the first two blue columns of the
-file view's inset drop outline. Its content-facing extent is now 8px; increasing
-the outward spread to 200px preserves the four neutral corner wedges. This is a
-paint-only correction, mirrored for RTL, with no file-view layout displacement
-or opaque replacement of the translucent sidebar. A narrower 6px candidate was
-rejected because it exposed transparent corner wedges.
+The sidebar corner-fill shadow originally covered the first two blue columns
+of the file view's drop outline. An 8px extent first fixed that outline, but
+still covered two pixels of the Trash banner. The final fill ends at the 6px
+gutter and adds upper/lower offset copies to cover the neutral corner wedges.
+A lone 6px shadow had exposed those wedges; the combined fills preserve all
+four corners while leaving every content pixel unobstructed. This is mirrored
+for RTL with no file-view displacement or opaque replacement of the glass.
 
 Native GTK captures of the immutable compiled desktop profile, without a CSS
 override, pass at output scales 100%, 125% and 150%. Normal, narrow and maximized
@@ -1095,3 +1096,31 @@ These controls establish real optical refraction, not complete performance or
 hardware coverage. Physical multi-monitor movement, light-theme coverage and a
 hidden-surface GPU timing benchmark remain part of the final audit. No claim
 that all glass defects are resolved follows from these comparisons alone.
+
+### Finder text-band suppression and flush location banners
+
+The faint horizontal stripes were reproduced using a terminal-like text
+background. A native blur-strength control of 0.65 retained that text structure;
+the dedicated Finder default of 1.8 removes over 95% of its row-to-row variation
+on dark/light backgrounds and after movement/resize. Sidebar mean luminance
+still follows the underlying background, and every opaque file-area pixel is
+unchanged. This preserves glass/refraction and explicit global material overrides.
+Blur samples were invalidated by real geometry changes after each preset reload;
+reusing a cached framebuffer would have made the comparison meaningless.
+
+The corner-fill shadow also overpainted the first two pixels of a location
+banner. Its final three-part 6px fill preserves the four gray corner wedges and
+ends before the first content pixel. The real nonempty Trash banner is visibly
+painted and reaches that content edge in normal, narrow and maximized windows at
+100%, 125% and 150%. Its existing button/height allocation and recoverable test
+item remain intact. A forced GTK_THEME changes AdwBanner's paint; the regression
+uses the installed profile palette and rejects an unpainted row as a false pass.
+
+### Settings history capsule
+
+The approved native Finder control measures 88×44 logical pixels. Settings now
+uses those dimensions, with two 32×32 targets centered at x=24 and x=64 and
+symmetric 8px outer gaps. The existing PNG arrows remain; the light appearance
+tints them for contrast. The compiled control passes click, disabled state,
+Tab/Space activation and keyboard-only focus feedback. Light/dark, hover and
+focus captures were inspected. Finder's approved navigation was not changed.

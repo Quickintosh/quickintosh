@@ -21,6 +21,13 @@ window remains the input target. Without the HyprGlass plugin, GTK translucency
 and blur remain a fallback, not an equivalent optical material. No screenshot
 polling, injected input or client-side file-manager replacement is used.
 
+The dedicated default uses blur strength 1.8 (21.6px before the native blur's
+downscaling), retaining refraction strength 2 and the same translucent GTK
+material. A 0.65 blur left background text as horizontal bands. Native captures
+on dark/light text and after resize measure over 95% less row-to-row variation
+with the new default; file-area pixels remain unchanged. Explicit user-wide
+window material overrides still take precedence.
+
 `tests/test_finder_optics_ui.py` uses an actual private native Finder over a
 high-contrast background. It compares zero and nonzero refraction with identical
 blur: changed pixels remain inside the translucent sidebar, and the opaque file
@@ -38,6 +45,11 @@ The file view's drop target uses an inset rounded accent outline, overriding
 the theme's universal square orange shadow. Individual file targets retain their
 native drag semantics. The Icon Size actions are independent square buttons
 with 6 px between their painted bounds and inset focus outlines.
+
+The neutral sidebar gutter uses three offset fills whose content-facing extent
+ends at 6px. The upper/lower copies fill the rounded corner wedges; none covers
+the first pixels of a location banner. The Trash banner therefore reaches its
+actual content boundary without changing its button placement or toolbar height.
 
 GTK 4.22 can retain a tiny stale path-bar glyph during navigation when launched
 through the native graphics wrapper with the compositor's animated glass. A

@@ -24,8 +24,9 @@ window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
 }
 /* Inset the material on every side; paint the entire corner wedges as well.
  * A wide shadow shifted away from the content gives its outer arc enough
- * coverage while its content-facing edge extends only 8px, ending before
- * the file view’s inset focus/drop outline. A centred spread
+ * coverage while its content-facing edge ends at the 6px gutter, before
+ * the first content pixel. Top/bottom copies fill the corner wedges without
+ * the extra 2px overpaint that clipped location banners. A centred spread
  * would overlap the neighbouring navigation control. The shadow paints outside
  * the pane only, leaving its glass translucent. Outer clipping is compositor-owned. */
 window.nautilus-window .sidebar-pane:dir(ltr),
@@ -34,11 +35,15 @@ window.nautilus-window .sidebar-pane:backdrop:dir(ltr),
 window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
   margin: 6px;
   border-radius: 20px;
-  box-shadow: -192px 0 0 200px @view_bg_color;
+  box-shadow: -194px -26px 0 200px @view_bg_color,
+              -194px 0 0 200px @view_bg_color,
+              -194px 26px 0 200px @view_bg_color;
 }
 window.nautilus-window .sidebar-pane:dir(rtl),
 window.nautilus-window .sidebar-pane:backdrop:dir(rtl) {
-  box-shadow: 192px 0 0 200px @view_bg_color;
+  box-shadow: 194px -26px 0 200px @view_bg_color,
+              194px 0 0 200px @view_bg_color,
+              194px 26px 0 200px @view_bg_color;
 }
 window.nautilus-window .sidebar-pane headerbar,
 window.nautilus-window .sidebar-pane toolbarview,

@@ -66,7 +66,7 @@ def commands(api,values,previous=()):
  commands.append('hl.plugin.hyprglass.preset("quickintosh-island",'+api.lua({'inherits': 'pomme', 'blur_strength': 0.65, 'bevel_strength': 0.18, 'specular_strength': 0.22, 'dark': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}, 'light': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}})+')')
  # Keep Finder's native optics in the generated startup/restore profile too.
  # A user-wide window material takes precedence over these default values.
- finder={'inherits':'quickintosh-ui-windows'} if 'windows' in profiles else {'inherits':'pomme','refraction_strength':2.,'blur_strength':.65,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}}
+ finder={'inherits':'quickintosh-ui-windows'} if 'windows' in profiles else {'inherits':'pomme','refraction_strength':2.,'blur_strength':1.8,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}}
  commands.append('hl.plugin.hyprglass.preset("quickintosh-finder",'+api.lua(finder)+')')
  commands.append('hl.window_rule('+api.lua({'name':'quickintosh-finder-material','match':{'class':'^org[.]gnome[.]Nautilus$'},'tag':'+hyprglass_preset_quickintosh-finder'})+')')
  # hyprglass.layer replaces the whole namespace registry at commit time. Always
