@@ -38,18 +38,10 @@ Item {
         }
     }
     Loader {
-        id: rainParticles
-        active: effectLoader.active && root.shaderKind === 'rain'
-        sourceComponent: RainParticles { seed: root.seed }
-    }
-    ShaderEffectSource {
         id: rainTexture
-        visible: false
-        sourceItem: rainParticles.item
-        hideSource: true
-        live: root.animating && root.shaderKind === 'rain'
-        textureSize: Qt.size(120, 1)
-        smooth: false
+        anchors.fill: parent
+        active: effectLoader.active && root.shaderKind === 'rain'
+        sourceComponent: ShaderEffectSource { visible: false; sourceItem: sky; hideSource: false; live: true }
     }
     Loader {
         id: effectLoader
@@ -57,15 +49,14 @@ Item {
         active: root.presented && root.active && !root.resettingEffect && RenderingState.ambientAnimations && root.intensity > 0 && !!root.shaderKind
         sourceComponent: ShaderEffect {
             objectName: 'weather-atmosphere-shader'
-            property var particles: rainTexture
-            property int particleCount: rainParticles.item?.count || 0
+            property var source: rainTexture.item
             property real time: root.shaderTime
             property real itemWidth: width
             property real itemHeight: height
             property color bgColor: root.skyTop
             property real cornerRadius: Math.min(root.cornerRadius, width / 2, height / 2)
             property real alternative: root.kind === 'fog' ? 1 : 0
-            opacity: Math.min(1, Math.max(0, root.intensity) * (root.shaderKind === 'rain' ? 1 : root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
+            opacity: Math.min(.65, Math.max(0, root.intensity) * (root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
             fragmentShader: String(root.shaderOverride).length > 0 ? root.shaderOverride : Qt.resolvedUrl(Quickshell.shellDir + '/assets/shaders/weather/weather_' + root.shaderKind + '.frag.qsb')
         }
     }
@@ -75,11 +66,7 @@ Item {
         interval: 50
         repeat: true
         running: effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
-        onTriggered: {
-            const speed=Math.max(0,Math.min(3,root.speed))
-            root.shaderTime += (root.shaderKind === 'rain' ? interval / 1000 : .5) * speed
-            if(root.shaderKind === 'rain' && rainParticles.item)rainParticles.item.advance(interval / 1000 * speed)
-        }
+        onTriggered: root.shaderTime += .5 * Math.max(0, Math.min(3, root.speed))
     }
     Rectangle {
         anchors.fill: parent

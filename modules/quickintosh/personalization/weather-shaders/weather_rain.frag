@@ -1,10 +1,11 @@
 #version 450
-// Noctalia rain + shared functions, MIT (Noctalia Authors 2026).
-// Qt ShaderEffect binding/opaque particle packing adapter; see PROVENANCE.json.
-layout(location=0) in vec2 qt_TexCoord0;
-layout(location=0) out vec4 fragColor;
-layout(binding=1) uniform sampler2D particles;
-layout(std140,binding=0) uniform buf {
+
+layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 0) out vec4 fragColor;
+
+layout(binding = 1) uniform sampler2D source;
+
+layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     float time;
@@ -12,296 +13,72 @@ layout(std140,binding=0) uniform buf {
     float itemHeight;
     vec4 bgColor;
     float cornerRadius;
-    int particleCount;
 } ubuf;
-float particleScalar(float x) {
-    vec2 rg=floor(texture(particles,vec2((x+.5)/120.0,.5)).rg*255.0+.5);
-    return dot(rg,vec2(256.0,1.0))/65535.0;
-}
-vec4 particleAt(int i) {
-    float x=float(i)*4.0;
-    return vec4(particleScalar(x),mix(-.25,1.25,particleScalar(x+1.0)),particleScalar(x+2.0)*.0625,particleScalar(x+3.0));
-}
+
+// Signed distance function for rounded rectangle
 float roundedBoxSDF(vec2 center, vec2 size, float radius) {
     vec2 q = abs(center) - size + radius;
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
 }
 
-float cornerMask() {
-    vec2 pixelPos = qt_TexCoord0 * vec2(ubuf.itemWidth, ubuf.itemHeight);
-    vec2 center = pixelPos - vec2(ubuf.itemWidth, ubuf.itemHeight) * 0.5;
-    vec2 halfSize = vec2(ubuf.itemWidth, ubuf.itemHeight) * 0.5;
-    float dist = roundedBoxSDF(center, halfSize, ubuf.cornerRadius);
-    return 1.0 - smoothstep(-1.0, 0.0, dist);
+vec3 hash3(vec2 p) {
+    vec3 q = vec3(dot(p, vec2(127.1, 311.7)),
+                  dot(p, vec2(269.5, 183.3)),
+                  dot(p, vec2(419.2, 371.9)));
+    return fract(sin(q) * 43758.5453);
 }
 
-// Blend toward dark tints on light backgrounds (ubuf.bgColor luminance).
-vec3 particleColor(vec3 darkModeColor, vec3 lightModeColor) {
-    float luma = dot(ubuf.bgColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-    return mix(darkModeColor, lightModeColor, smoothstep(0.45, 0.75, luma));
-}
+float noise(vec2 x, float iTime) {
+    vec2 p = floor(x);
+    vec2 f = fract(x);
 
-float hash12(vec2 p) {
-    p = fract(p * vec2(234.34, 435.345));
-    p += dot(p, p + 34.23);
-    return fract(p.x * p.y);
-}
-
-// Smooth value noise in [0, 1].
-float valueNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash12(i);
-    float b = hash12(i + vec2(1.0, 0.0));
-    float c = hash12(i + vec2(0.0, 1.0));
-    float d = hash12(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-// Four octaves where octave k is offset by k * drift, so finer detail moves faster and the
-// wash churns as it drifts. Backdrop of the Sun, Snow, Rain, and Stars effects.
-float churningFbm(vec2 p, vec2 drift) {
-    float v = 0.0;
-    float amp = 0.5;
-    for (int i = 0; i < 4; i++) {
-        v += amp * valueNoise(p + drift * float(i + 1));
-        p *= 2.0;
-        amp *= 0.5;
-    }
-    return v;
-}
-
-// Up to five octaves (`octaves`) that drift as one sheet, each rotated off the previous grid
-// to hide the value-noise lattice, after a cheap two-lookup warp that bends shapes into
-// billows. Body of the Cloud and Fog effects.
-float billowFbm(vec2 p, vec2 drift, int octaves) {
-    p += drift;
-    vec2 warp = vec2(valueNoise(p * 0.6), valueNoise(p * 0.6 + vec2(5.2, 1.3)));
-    p += (warp - 0.5) * 0.9;
-
-    const mat2 octave = mat2(1.6, 1.2, -1.2, 1.6);
-    float v = 0.0;
-    float amp = 0.5;
-    for (int i = 0; i < 5; i++) {
-        if (i >= octaves) {
-            break;
-        }
-        v += amp * valueNoise(p);
-        p = octave * p;
-        amp *= 0.55;
-    }
-    return v;
-}
-
-float rain_hash(vec2 p) {
-    p = fract(p * vec2(443.897, 441.423));
-    p += dot(p, p + 19.19);
-    return fract(p.x * p.y);
-}
-
-// Four-hue wash (slate-blue, teal, gold, olive) over a darkened ubuf.bgColor, kept muted so
-// the card's text stays readable.
-vec3 rainFogColor(vec2 uv, float iTime) {
-    vec3 base = mix(ubuf.bgColor.rgb * 0.7, ubuf.bgColor.rgb * 0.95, uv.y);
-
-    vec3 secondary = particleColor(vec3(0.314, 0.353, 0.416), vec3(0.2, 0.24, 0.3));
-    vec3 tertiary = particleColor(vec3(0.404, 0.553, 0.498), vec3(0.2, 0.32, 0.28));
-    vec3 primary = particleColor(vec3(0.561, 0.459, 0.259), vec3(0.42, 0.33, 0.16));
-    vec3 accent = particleColor(vec3(0.275, 0.314, 0.22), vec3(0.19, 0.22, 0.14));
-
-    float n1 = churningFbm(uv * 2.2, vec2(0.03, -0.02) * iTime);
-    float n2 = churningFbm(uv * 3.5 + 10.0, vec2(0.03, -0.02) * (iTime * 1.3));
-    float n3 = churningFbm(uv * 2.8 - 5.0, vec2(0.03, -0.02) * (iTime * 0.8));
-
-    vec3 col = base;
-    col = mix(col, secondary, smoothstep(0.35, 0.68, n1) * 0.48);
-    col = mix(col, tertiary, smoothstep(0.52, 0.84, n2) * 0.33);
-    col = mix(col, primary, pow(clamp(n1 * n2, 0.0, 1.0), 1.3) * 0.45);
-    col = mix(col, accent, smoothstep(0.5, 0.8, n3) * 0.4);
-    return col;
-}
-
-// 2D -> 4D hash (Dave Hoskins' hash-without-sine), four decorrelated values per cell.
-vec4 rain_hash42(vec2 p) {
-    vec4 p4 = fract(vec4(p.x, p.y, p.x, p.y) * vec4(0.1031, 0.1030, 0.0973, 0.1099));
-    p4 += dot(p4, p4.wzxy + 33.33);
-    return fract((p4.xxyz + p4.yzzw) * p4.zywx);
-}
-
-// Paraboloid height dome, zero outside its radius. Domes are summed into heightSum/gradSum
-// so overlapping droplets merge into one smooth bump.
-void rain_addDome(vec2 uv, vec2 c, float r, inout float heightSum, inout vec2 gradSum) {
-    vec2 duv = uv - c;
-    float d2 = dot(duv, duv);
-    float rr = r * r;
-    if (d2 < rr) {
-        heightSum += rr - d2;
-        gradSum += -2.0 * duv;
-    }
-}
-
-// Droplets stuck to the pane on a jittered grid. Each lives 30-60 s (iTime is ubuf.time * 0.12),
-// fading in and out, and slides down 0.5-1.2 cells over its life; bigger ones slide further.
-// Droplets only move down, so the search reaches two cells up; slides stay under 1.4 cells
-// to remain inside it.
-void rain_staticField(vec2 uv, float iTime, inout float heightSum, inout vec2 gradSum) {
-    float cellSize = 0.042;
-    vec2 baseCell = floor(uv / cellSize);
-
-    for (int dx = -1; dx <= 1; dx++) {
-        for (int dy = -2; dy <= 1; dy++) {
-            vec2 cId = baseCell + vec2(float(dx), float(dy));
-            vec4 h = rain_hash42(cId);
-            // Per-cell density, so a sliding droplet is never culled partway across.
-            float density = valueNoise(cId * cellSize * 3.2 + 11.0);
-            float threshold = mix(0.35, 0.7, density);
-            if (h.x < threshold) continue;
-
-            vec2 jitter = h.yz;
-            vec2 c = (cId + jitter) * cellSize;
-            float sizeT = pow(h.w, 2.2);
-            float r = mix(0.006, 0.024, sizeT);
-
-            vec4 lifeHash = rain_hash42(cId * 1.7 + 9.3);
-            float lifeRate = mix(1.0 / (60.0 * 0.12), 1.0 / (30.0 * 0.12), lifeHash.y);
-            float life = fract(iTime * lifeRate + lifeHash.x);
-            float fade = smoothstep(0.0, 0.15, life) * smoothstep(1.0, 0.82, life);
-            c.y += life * mix(0.5, 1.2, sizeT) * cellSize;
-            r *= fade;
-            if (r < 0.0015) continue;
-
-            rain_addDome(uv, c, r, heightSum, gradSum);
+    float va = 0.0;
+    for (int j = -2; j <= 2; j++) {
+        for (int i = -2; i <= 2; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec3 o = hash3(p + g);
+            vec2 r = g - f + o.xy;
+            float d = sqrt(dot(r, r));
+            float ripple = max(mix(smoothstep(0.99, 0.999, max(cos(d - iTime * 2.0 + (o.x + o.y) * 5.0), 0.0)), 0.0, d), 0.0);
+            va += ripple;
         }
     }
-}
 
-float rainLayer(
-    vec2 uv, float columns, float rows, float speedBase, float speedVar, float dropLenBase,
-    float tilt, float widthBase, float widthVar, float iTime, float seed
-) {
-    float x = uv.x + uv.y * tilt;
-    float col = x * columns;
-    float colId = floor(col);
-    float colFrac = fract(col);
-
-    float streaks = 0.0;
-
-    for (int dc = -1; dc <= 1; dc++) {
-        float cId = colId + float(dc);
-
-        float rnd = rain_hash(vec2(cId, seed));
-        if (rnd < 0.35) continue;
-
-        float xPos = rain_hash(vec2(cId * 1.73, seed + 7.0)) * 0.6 + 0.2;
-        float px = colFrac - (float(dc) + xPos);
-
-        // Per-streak width, fall speed, and length from the column hash.
-        float width = widthBase * (0.7 + rain_hash(vec2(cId, seed + 13.0)) * widthVar);
-        float speed = speedBase * (0.7 + rain_hash(vec2(cId, seed + 11.0)) * speedVar);
-        float dropLen = dropLenBase * (0.7 + rain_hash(vec2(cId, seed + 17.0)) * 0.6);
-
-        // Per-streak tilt jitter, so streaks lean in different directions.
-        float tiltJitter = (rain_hash(vec2(cId, seed + 29.0)) - 0.5) * 1.8;
-        px += uv.y * tiltJitter;
-
-        // Soft Gaussian falloff from the streak centerline.
-        float edge = exp(-1.6 * (px * px) / (width * width));
-
-        float y = uv.y - iTime * speed;
-        float row = y * rows;
-        float phase = rain_hash(vec2(cId, seed + 3.0));
-        float dropY = fract(row + phase);
-
-        float head = smoothstep(0.0, 0.04, dropY);
-        float tail = smoothstep(dropLen, dropLen - 0.15, dropY);
-        float yFade = head * tail;
-
-        // uv.y grows downward, so the falling head is at high dropY: brightest there,
-        // fading toward the trail.
-        float brightFactor = mix(0.22, 1.0, clamp(dropY / dropLen, 0.0, 1.0));
-
-        streaks += edge * yFade * brightFactor;
-    }
-
-    return streaks;
+    return va;
 }
 
 void main() {
     vec2 uv = qt_TexCoord0;
-    float iTime = ubuf.time * 0.12;
+    float iTime = ubuf.time * 0.07;
+
+    // Aspect ratio correction for circular ripples
     float aspect = ubuf.itemWidth / ubuf.itemHeight;
-    vec2 uvA = vec2(uv.x * aspect, uv.y);
+    vec2 uvAspect = vec2(uv.x * aspect, uv.y);
 
-    // Glass droplets as a summed height field: the procedural static field plus the
-    // simulated drops from u_particles.
-    float heightSum = 0.0;
-    vec2 gradSum = vec2(0.0);
-    rain_staticField(uvA, iTime, heightSum, gradSum);
-    // Each simulated drop is a trail of shrinking domes, lengthened by its momentum (w).
-    for (int i = 0; i < 24; i++) {
-        if (i < ubuf.particleCount) {
-            vec4 drop = particleAt(i);
-            vec2 c = vec2(drop.x * aspect, drop.y);
-            float rCur = drop.z;
-            float tailStep = drop.z * (0.65 + drop.w * 0.6);
-            for (int k = 0; k < 5; k++) {
-                vec2 duv = uvA - c;
-                float r2 = rCur * rCur;
-                float d2 = dot(duv, duv);
-                if (d2 < r2) {
-                    heightSum += r2 - d2;
-                    gradSum += -2.0 * duv;
-                }
-                c -= vec2(0.0, tailStep);
-                rCur *= 0.65;
-            }
-        }
-    }
+    float f = noise(6.0 * uvAspect, iTime) * smoothstep(0.0, 0.2, sin(uv.x * 3.141592) * sin(uv.y * 3.141592));
 
-    // Low threshold so the smallest static droplets still register.
-    float inside = smoothstep(0.0, 0.00004, heightSum);
+    // Calculate normal from noise for distortion
+    float normalScale = 0.5;
+    vec2 e = normalScale / vec2(ubuf.itemWidth, ubuf.itemHeight);
+    vec2 eAspect = vec2(e.x * aspect, e.y);
+    float cx = noise(6.0 * (uvAspect + eAspect), iTime) * smoothstep(0.0, 0.2, sin((uv.x + e.x) * 3.141592) * sin(uv.y * 3.141592));
+    float cy = noise(6.0 * (uvAspect + eAspect.yx), iTime) * smoothstep(0.0, 0.2, sin(uv.x * 3.141592) * sin((uv.y + e.y) * 3.141592));
+    vec2 n = vec2(cx - f, cy - f);
 
-    // Surface normal from the height gradient, clamped so stacked domes don't blow out.
-    vec2 slope = clamp(gradSum * 16.0, vec2(-2.5), vec2(2.5));
-    vec3 normal = normalize(vec3(slope, 1.0));
-    vec3 lightDir = normalize(vec3(-0.4, -0.6, 0.65));
+    // Scale distortion back to texture space (undo aspect correction for X)
+    vec2 distortion = vec2(n.x / aspect, n.y);
 
-    // Refraction: offset the streak and fog lookups by the surface tilt, fog slightly more.
-    vec2 uvOffset = normal.xy * 0.4 * inside;
-    vec2 streakUvA = uvA - uvOffset;
-    vec2 fogUvA = uvA - uvOffset * 1.3;
+    // Sample source with distortion
+    vec4 col = texture(source, uv + distortion);
 
-    // Single smooth noise octave of faint haze.
-    float haze = valueNoise(uv * 2.5 + vec2(iTime * 0.02, iTime * 0.015));
-    haze = smoothstep(0.3, 0.7, haze) * 0.08;
+    // Apply rounded corner mask
+    vec2 pixelPos = qt_TexCoord0 * vec2(ubuf.itemWidth, ubuf.itemHeight);
+    vec2 center = pixelPos - vec2(ubuf.itemWidth, ubuf.itemHeight) * 0.5;
+    vec2 halfSize = vec2(ubuf.itemWidth, ubuf.itemHeight) * 0.5;
+    float dist = roundedBoxSDF(center, halfSize, ubuf.cornerRadius);
+    float cornerMask = 1.0 - smoothstep(-1.0, 0.0, dist);
 
-    // Foreground layer: fewer, wider, faster, brighter. Background: more, thinner, slower, dimmer.
-    float tilt = 0.35;
-    //                          uv         cols  rows  speed var  dropLen tilt        width var   time   seed
-    float fg = rainLayer(streakUvA, 12.0, 2.2, 7.0, 0.7, 0.45, tilt,       0.045, 0.7, iTime, 0.0);
-    float bg = rainLayer(streakUvA, 22.0, 1.6, 3.8, 0.8, 0.55, tilt * 0.6, 0.022, 0.7, iTime, 100.0);
-
-    float rain = clamp(fg + bg * 0.4, 0.0, 1.0);
-
-    vec3 hazeColor = particleColor(vec3(0.82, 0.85, 0.9), vec3(0.55, 0.6, 0.68));
-    vec3 col = mix(rainFogColor(fogUvA, iTime), hazeColor, haze);
-
-    // Neutral grey streak tint at a low mix weight so the fog shows through.
-    vec3 rainTint = particleColor(vec3(0.68, 0.7, 0.74), vec3(0.42, 0.46, 0.5));
-    vec3 resultRGB = mix(col, rainTint, rain * 0.4);
-
-    // Water-surface shading from the normal field: a tight specular highlight plus
-    // grazing-angle edge darkening, so merged drops read as one smooth shape.
-    float spec = pow(max(dot(normal, lightDir), 0.0), 40.0);
-    resultRGB += vec3(0.95, 0.98, 1.0) * spec * 0.45 * inside;
-
-    float edgeDark = pow(clamp(1.0 - normal.z, 0.0, 1.0), 2.2) * inside;
-    resultRGB -= vec3(0.05, 0.06, 0.07) * edgeDark;
-
-    resultRGB = mix(resultRGB, resultRGB * 1.08 + vec3(0.015, 0.018, 0.022), inside * 0.4);
-
-    float mask = cornerMask();
-    float finalAlpha = mask * ubuf.bgColor.a * ubuf.qt_Opacity;
-    fragColor = vec4(resultRGB * finalAlpha, finalAlpha);
+    // Output with premultiplied alpha
+    float finalAlpha = col.a * ubuf.qt_Opacity * cornerMask;
+    fragColor = vec4(col.rgb * finalAlpha, finalAlpha);
 }
