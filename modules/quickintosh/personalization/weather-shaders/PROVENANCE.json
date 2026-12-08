@@ -11,7 +11,7 @@
     },
     {
       "path": "weather_rain.frag",
-      "sha256": "e7c8bb105a309f36d03defc527de976ec451f9e7cfb214009b3461279cab6bd2",
+      "sha256": "1dfec3ba8a44d181fc6428dec9ebd10eac690cf69f5d8b80c20596e006ede160",
       "upstreamSha256": "2d8c286270fd0712c27151e28b9e9503972938cd0721f9b8b11e408cc93ed26e"
     },
     {
@@ -27,13 +27,6 @@
       "sha256": "dd19ef455d66a64787daec30fac7287ec1fcc1af21d6506928c93d5688324fd5"
     }
   ],
-  "modifications": "Rain v4 shader retained for provenance but not instantiated. Weather rain now plays generated raster keyframes, interpolated offline, with Quickintosh optical relief capped to 2.5px on the original backdrop only; foreground text/icons remain uncaptured and sharp. No runtime particle simulation. Other v4 shaders preserved verbatim.",
-  "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de",
-  "localFiles": [
-    {
-      "path": "weather_film.frag",
-      "sha256": "42c81805c16e7f715a4415aae85cd74ea6111f21129834e08667b6d65cd26c28",
-      "origin": "Quickintosh optical composition of generated raster animation"
-    }
-  ]
+  "modifications": "Rain retains the original v4 hash/noise/ripple field and corrected separate derivative axes. The field now paints transparent surface highlights/shadows only: source sampling and UV displacement are removed entirely. Original rainy-glass photograph and Quickintosh palette are preserved; foreground text and icons are not captured. Other v4 shader sources are preserved verbatim. Generated raster animation and particle simulation removed.",
+  "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de"
 }

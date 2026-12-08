@@ -25,7 +25,7 @@ Item {
     onShaderKindChanged: resetEffect()
     onShaderOverrideChanged: resetEffect()
     readonly property bool presented: visible && width > 0 && height > 0 && !!Window.window && Window.window.visible
-    readonly property bool animating: clock.running || !!rainFilm.item?.playing
+    readonly property bool animating: clock.running
     readonly property string shaderKind: kind === 'sun' ? 'sun' : kind === 'moon' ? 'stars' : ['cloud','partly','partlyNight','fog'].includes(kind) ? 'cloud' : ['rain','storm'].includes(kind) ? 'rain' : kind === 'snow' ? 'snow' : ''
     readonly property color skyTop: !kind ? '#242831' : !daylight ? '#172b49' : ['rain','storm'].includes(kind) ? '#35536d' : kind === 'snow' ? '#50677e' : kind === 'fog' ? '#506172' : kind === 'cloud' ? '#48627b' : '#3f6fa7'
     readonly property color skyBottom: !kind ? '#171c25' : !daylight ? '#0c192d' : ['rain','storm'].includes(kind) ? '#1d344a' : kind === 'snow' ? '#2d465e' : kind === 'fog' ? '#334957' : kind === 'cloud' ? '#2c455e' : '#315a89'
@@ -54,41 +54,10 @@ Item {
             }
         }
     }
-    ShaderEffectSource {
-        id:rainBackground;visible:false;sourceItem:rainFilm.active ? sky:null
-        hideSource:false;live:root.presented
-    }
-    Loader {
-        id:rainFilm
-        anchors.fill:parent
-        active:root.presented && root.active && !root.resettingEffect && root.intensity>0 && root.shaderKind==='rain'
-        sourceComponent:Item {
-            readonly property bool playing:film.playing && film.status===Image.Ready && film.frameCount>1
-            AnimatedImage {
-                id:film;objectName:'weather-rain-frames';anchors.fill:parent
-                source:Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-frames/rain-loop.webp')
-                asynchronous:true;cache:false;smooth:true
-                fillMode:Image.Stretch
-                playing:root.presented && RenderingState.ambientAnimations && root.speed>0 && optics.status!==ShaderEffect.Error
-            }
-            ShaderEffectSource {
-                id:frameTexture;visible:false;sourceItem:film;hideSource:true;live:film.playing;smooth:true
-            }
-            ShaderEffect {
-                id:optics;objectName:'weather-film-shader';anchors.fill:parent
-                property var source:rainBackground
-                property var relief:frameTexture
-                property real itemWidth:width
-                property real itemHeight:height
-                property real cornerRadius:Math.min(root.cornerRadius,width/2,height/2)
-                fragmentShader:String(root.shaderOverride).length>0 ? root.shaderOverride:Qt.resolvedUrl(Quickshell.shellDir+'/assets/shaders/weather/weather_film.frag.qsb')
-            }
-        }
-    }
     Loader {
         id: effectLoader
         anchors.fill: parent
-        active: root.presented && root.active && !root.resettingEffect && RenderingState.ambientAnimations && root.intensity > 0 && !!root.shaderKind && root.shaderKind!=='rain'
+        active: root.presented && root.active && !root.resettingEffect && RenderingState.ambientAnimations && root.intensity > 0 && !!root.shaderKind
         sourceComponent: ShaderEffect {
             objectName: 'weather-atmosphere-shader'
             property real time: root.shaderTime
@@ -97,12 +66,11 @@ Item {
             property color bgColor: root.skyTop
             property real cornerRadius: Math.min(root.cornerRadius, width / 2, height / 2)
             property real alternative: root.kind === 'fog' ? 1 : 0
-            opacity: Math.min(.65, Math.max(0, root.intensity) * (root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
+            opacity: root.shaderKind==='rain' ? 1:Math.min(.65, Math.max(0, root.intensity) * (root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
             fragmentShader: String(root.shaderOverride).length > 0 ? root.shaderOverride : Qt.resolvedUrl(Quickshell.shellDir + '/assets/shaders/weather/weather_' + root.shaderKind + '.frag.qsb')
         }
     }
-    // Rain plays baked raster frames; only other weather advances this clock.
-    // Other atmospheric shaders retain their visibility-aware animation.
+    // The v4 rain field shades the surface only; nothing captures or refracts content.
     Timer {
         id: clock
         interval: 50
