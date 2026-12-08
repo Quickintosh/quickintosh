@@ -41,6 +41,7 @@ s=s.replace("(root.glassReady || root.effect==='gradient')", "(root.glassReady |
 write(p,s)
 p='ui/widgets/WidgetSettings.qml';s=(r/p).read_text();needle="ConfigSwitch{text:'Animate changing digits'";i=s.index(needle);s=s[:i]+(here/'ClockColorControls.inc').read_text()+'\n'+s[i:];write(p,s)
 write('ui/widgets/types/WeatherAtmosphere.qml',(here/'WeatherAtmosphere.qml').read_text())
+write('ui/widgets/types/WeatherStrength.js',(here/'WeatherStrength.js').read_text())
 weather_shaders=r/'assets/shaders/weather'
 weather_shaders.mkdir(parents=True,exist_ok=True)
 for asset in (here/'weather-shaders').iterdir():write('assets/shaders/weather/'+asset.name,asset.read_text())
@@ -52,6 +53,8 @@ s=s.replace(needle,needle+'''
     WeatherAtmosphere{
         anchors.fill:parent;z:0
         kind:w.hasData ? w.kind:''
+        conditionCode:WeatherState.weatherCode
+        daylight:WeatherState.isDay
         active:w.widgetData?.weatherAnimated!==false && !w.isSnapshot
         intensity:w.widgetData?.weatherIntensity ?? 1
         speed:w.widgetData?.weatherSpeed ?? 1
@@ -60,5 +63,12 @@ s=s.replace(needle,needle+'''
     }
 ''',1)
 if 'property bool isSnapshot:' not in s:s=s.replace('    id: w','    id: w\n    property bool isSnapshot:false',1)
+# The original height-only scale crammed medium hourly columns in taller cards.
+# Keep the existing layout, but fit its design coordinates to both available axes.
+s=s.replace('w.isLarge ? w.width / 358 : w.height / 158',
+            'w.isLarge ? w.width / 358 : Math.min(w.height / 158,w.width / (w.isMedium ? 338:158))')
+s=s.replace('text: hc.info.h',"objectName:'weather-hour-label';text: hc.info.h")
+s=s.replace('text: hc.info.t + w.unit',"objectName:'weather-hour-temperature';text: hc.info.t + w.unit")
+
 write(p,s)
 write('assets/shaders/liquidglass/ClockColors.frag',(here/'ClockColors.frag').read_text())

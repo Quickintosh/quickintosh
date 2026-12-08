@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 bgColor;
     float cornerRadius;
     float refractionStrength;
+    float rainAmount;
 } ubuf;
 
 // Signed distance function for rounded rectangle
@@ -38,6 +39,8 @@ vec2 noise(vec2 x, float iTime) {
         for (int i = -2; i <= 2; i++) {
             vec2 g = vec2(float(i), float(j));
             vec3 o = hash3(p + g);
+            // Stable per-cell selection: drizzle has fewer active rings than rain.
+            if(o.z > ubuf.rainAmount)continue;
             vec2 r = g - f + o.xy;
             float d = sqrt(dot(r, r));
             float wave = max(cos(d - iTime * 2.0 + (o.x + o.y) * 5.0), 0.0);

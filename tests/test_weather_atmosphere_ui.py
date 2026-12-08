@@ -24,22 +24,30 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import "island-shelf" as Shelf
+import "ui/widgets/types" as WeatherVisual
 ShellRoot{
  PanelWindow{id:win;anchors{top:true;left:true}implicitWidth:520;implicitHeight:300;color:'#101014'
-  Shelf.ShelfWeather{id:weather;anchors.centerIn:parent;width:360;height:200}
+  Item{id:stage;anchors.centerIn:parent;width:360;height:200;property bool desktopMode:false
+   Shelf.ShelfWeather{id:shelf;anchors.fill:parent;visible:!stage.desktopMode}
+   WeatherVisual.WeatherWidget{id:desktop;anchors.fill:parent;visible:stage.desktopMode;size:'m'}
+  }
  }
+ property Item weather:stage.desktopMode ? desktop:shelf
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const hit=named(child,name);if(hit)return hit}return null}
  function captions(item){let colors=[];if(item.font?.pixelSize===10 && item.text!==undefined && item.visible)colors.push(String(item.color));for(const child of item.children || [])colors=colors.concat(captions(child));return colors}
+ function hourBounds(item){let rows=[];if(item.visible && ['weather-hour-label','weather-hour-temperature'].includes(item.objectName))rows.push({text:item.text,width:item.width,ink:item.implicitWidth,x:item.mapToItem(weather,0,0).x});for(const child of item.children || [])rows=rows.concat(hourBounds(child));return rows}
  function atmosphere(){return named(weather,'weather-atmosphere')}
  Component.onCompleted:{RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
  IpcHandler{target:'weatherAtmosphereQA'
-  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,animating:a.animating,presented:a.presented,time:a.shaderTime,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
-  function configure(code:int,day:bool):void{WeatherState.available=true;WeatherState.weatherCode=code;WeatherState.isDay=day;WeatherState.tempC=20;WeatherState.description='Clima de teste';WeatherState.forecast=[{tempMin:18,tempMax:26}];WeatherState.hourly=[0,1,2,3].map(i=>({time:'2026-12-07T'+String(14+i).padStart(2,'0')+':00',code:code,temp:20+i,isDay:day}));RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
+  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,visualDay:a.daylight,level:a.rainLevel,amount:a.rainAmount,code:WeatherState.weatherCode,hourBounds:hourBounds(weather),animating:a.animating,presented:a.presented,time:a.shaderTime,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
+  function reviewMode(value:bool):void{stage.desktopMode=value}
+  function available(value:bool):void{WeatherState.available=value}
+  function configure(code:int,day:bool):void{WeatherState.available=true;WeatherState.weatherCode=code;WeatherState.isDay=day;WeatherState.tempC=20;WeatherState.description='Clima de teste';WeatherState.forecast=[{tempMin:18,tempMax:26,date:'2026-12-07'}];WeatherState.hourly=[0,1,2,3].map(i=>({time:'2026-12-07T'+String(14+i).padStart(2,'0')+':00',code:code,temp:20+i,isDay:day}));RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
   function capture(path:string,background:bool):void{const a=atmosphere();(background ? a:weather).grabToImage(result=>result.saveToFile(path))}
   function frame(value:string):void{atmosphere().speed=0;atmosphere().shaderTime=Number(value)}
   function optics(value:bool):void{atmosphere().rainRefraction=value ? 1:0}
   function animate():void{atmosphere().speed=1}
-  function hide(value:bool):void{weather.visible=!value}
+  function hide(value:bool):void{stage.visible=!value}
   function hideWindow(value:bool):void{win.visible=!value}
   function reduce(value:bool):void{SettingsPreferences.accessibility.reduceMotion=value}
   function effect(value:bool):void{atmosphere().active=value}
@@ -119,9 +127,45 @@ ShellRoot{
     ipc(method,on);wait(lambda s:s['animating']);resumeEarly=capture('resume-'+method+'-early',True);time.sleep(.25);resumeLate=capture('resume-'+method+'-late',True);assert ImageChops.difference(resumeEarly,resumeLate).convert('RGB').getbbox(),('shader did not resume',method)
    ipc('failShader','true');failed=wait(lambda s:not s['animating']);fallback=capture('shader-fallback',True);assert fallback.getpixel((180,100))[3]>=253
    ipc('failShader','false');wait(lambda s:s['animating'])
+   # Same provider categories in both production presentations, including wet nights.
+   review=[];profiles={}
+   cases=[('clear-day',0,True),('clear-night',0,False),('mostly-clear',1,True),('mostly-clear-night',1,False),
+    ('partly-day',2,True),('partly-night',2,False),('cloud-day',3,True),('cloud-night',3,False),
+    ('fog-day',45,True),('fog-night',45,False),('freezing-fog',48,True),
+    ('drizzle-light',51,True),('drizzle-night',51,False),('drizzle-moderate',53,True),('drizzle-heavy',55,True),
+    ('freezing-drizzle-light',56,True),('freezing-drizzle-heavy',57,True),
+    ('rain-light',61,True),('rain-night',61,False),('rain-moderate',63,True),('rain-heavy',65,True),('rain-heavy-night',65,False),
+    ('freezing-rain-light',66,True),('freezing-rain-heavy',67,True),
+    ('snow-light',71,True),('snow-night',71,False),('snow-moderate',73,True),('snow-heavy',75,True),('snow-grains',77,True),
+    ('showers-light',80,True),('showers-moderate',81,True),('showers-heavy',82,True),('snow-showers',85,True),('snow-showers-heavy',86,True),
+    ('storm-day',95,True),('storm-night',95,False),('hail',96,True),('severe-hail-day',99,True),('severe-hail-night',99,False)]
+   for mode in ['shelf','desktop']:
+    ipc('reviewMode',str(mode=='desktop').lower())
+    for name,code,day in cases:
+     ipc('animate');ipc('configure',str(code),str(day).lower());state=wait(lambda s:s['animating'] and s['code']==code);time.sleep(.12);ipc('frame','35')
+     image=capture('review-'+mode+'-'+name)
+     assert image.size==(360,200) and image.getpixel((0,0))[3]<10,(mode,name,'corners')
+     assert state['visualDay']==day,(mode,name,'day/night mismatch',state)
+     for cell in state['hourBounds']:
+      assert cell['ink']+4<=cell['width'] and cell['x']>=0 and cell['x']+cell['width']<=360,(mode,name,'hourly overlap/clipping',cell)
+     review.append(dict(mode=mode,name=name,**state))
+     if mode=='shelf' and code in [51,53,55,61,63,65,80,81,82] and day:
+      animated=capture('profile-'+name,True);ipc('failShader','true');wait(lambda s:s.get('status')==2)
+      plain=capture('profile-'+name+'-plain',True);difference=ImageChops.difference(animated,plain).convert('RGB')
+      profiles[code]=dict(level=state['level'],pixels=sum(max(p)>1 for p in difference.getdata()),difference=sum(sum(p) for p in difference.getdata())/(360*200*3))
+      ipc('failShader','false');wait(lambda s:s.get('status') in [0,1])
+    ipc('available','false');state=wait(lambda s:not s['animating']);capture('review-'+mode+'-unavailable')
+    assert 'status' not in state,('Unavailable weather must not animate',mode,state)
+   assert profiles[51]['pixels']<profiles[65]['pixels']*.7,('Drizzle must contain fewer visible rain pixels',profiles)
+   assert profiles[51]['difference']<profiles[65]['difference'],profiles
+   for mode in ['shelf','desktop']:
+    rows={row['name']:row for row in review if row['mode']==mode}
+    for day,night in [('clear-day','clear-night'),('partly-day','partly-night'),('cloud-day','cloud-night'),('fog-day','fog-night'),('rain-light','rain-night'),('snow-light','snow-night')]:
+     assert rows[day]['sky']!=rows[night]['sky'],(mode,day,night,'night palette must differ')
+   (out/'climate-review.json').write_text(json.dumps(dict(cases=review,profiles=profiles),indent=2))
    log=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign','Cannot use same item on different windows']:assert term not in log,log[-6000:]
-   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, smooth background-only v4 refraction with measured optical displacement, preserved backdrop palette and foreground text, other weather motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
+   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS 78 climate/presentation fixtures plus two unavailable states, nine moving weather conditions, smooth background-only v4 refraction with measured optical displacement, preserved backdrop palette and foreground text, other weather motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 
