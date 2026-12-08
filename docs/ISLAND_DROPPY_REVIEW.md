@@ -1029,3 +1029,17 @@ sidebar pixels. A real virtual Wayland pointer drag activates the native GTK
 drop state; cancellation preserves all 66 fixture folders. Before/after native
 images were inspected. The separate zoom/menu/layout regression also passes.
 Physical mouse hardware and RTL were not tested.
+
+### Forecast seven-day distribution
+
+The actual forecast allocated seven fixed 60px columns and six 6px gaps: 456px
+of a 526px useful row, leaving 70px on the right. The delegate's implicit
+maximum constrained the RowLayout despite fillWidth. An explicit unbounded
+maximum and equal stretch now let seven uniform cells fill the useful width;
+the 6px gaps and existing text/PNG sizing remain.
+
+The immutable compiled forecast passes measured 360/570/820px panel widths:
+first/last cells meet the row edges, widths agree within pixel rounding, and
+every day label, PNG and high/low temperature is centred and contained. Normal
+and narrow screenshots were inspected. Synthetic forecast values are fixtures,
+not a live-weather assertion.

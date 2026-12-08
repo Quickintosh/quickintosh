@@ -8,9 +8,9 @@ Item{
  ColumnLayout{anchors.fill:parent;spacing:14
   ShelfWeather{Layout.fillWidth:true;Layout.preferredHeight:170}
   Rectangle{Layout.fillWidth:true;implicitHeight:1;color:ShelfStyle.separator}
-  RowLayout{Layout.fillWidth:true;spacing:6
+  RowLayout{objectName:"forecast-week-row";Layout.fillWidth:true;spacing:6;uniformCellSizes:true
    Repeater{model:WeatherState.forecast.slice(0,7)
-    delegate:ColumnLayout{required property var modelData;Layout.fillWidth:true;Layout.preferredWidth:60;spacing:7
+    delegate:ColumnLayout{required property var modelData;objectName:"forecast-day-cell";Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1;Layout.maximumWidth:Infinity;Layout.horizontalStretchFactor:1;spacing:7
      Text{Layout.alignment:Qt.AlignHCenter;text:Qt.formatDate(new Date(modelData.date+'T12:00:00'),'ddd');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;color:ShelfStyle.secondary}
      ShelfWeatherIcon{Layout.alignment:Qt.AlignHCenter;size:22;Layout.preferredWidth:22;Layout.preferredHeight:22;code:modelData.code}
      Text{Layout.alignment:Qt.AlignHCenter;text:modelData.tempMax+'°';font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;font.weight:Font.DemiBold;color:ShelfStyle.primary}
