@@ -27,6 +27,54 @@ class CleanupOperations:
                 result[scope] = path
         return result
 
+    def cleanup_projects(self, values):
+        """Only explicitly chosen, recognizable local projects; no recursive search."""
+        if not isinstance(values, list) or len(values) > 8 or any(not isinstance(v, str) for v in values):
+            raise ValueError('Choose up to eight project folders')
+        from urllib.parse import urlsplit, unquote
+        home = Path.home().resolve()
+        projects = {}
+        for value in values:
+            if value.startswith('file:'):
+                uri = urlsplit(value)
+                if uri.netloc not in ('', 'localhost') or uri.query or uri.fragment:
+                    raise ValueError('Choose a local project folder')
+                value = unquote(uri.path)
+            path = Path(value).expanduser()
+            if not path.is_absolute() or '..' in path.parts or path == home or not path.is_relative_to(home):
+                raise ValueError('Choose a project inside your home folder')
+            relative = path.relative_to(home)
+            if relative.parts[0] in ('.config', '.cache', '.local', '.ssh', '.gnupg'):
+                raise ValueError('Private application folders are not project cleanup locations')
+            if not path.is_dir() or any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(home)):
+                raise ValueError('Project folders must not contain redirected ancestors')
+            # These are conventional generated outputs, never source/dist guesses.
+            specifications = {
+                'Cargo.toml': ('target',),
+                'package.json': ('.next', '.nuxt', '.svelte-kit', '.parcel-cache'),
+                'pyproject.toml': ('.pytest_cache', '.mypy_cache', '.ruff_cache', '__pycache__'),
+                'CMakeLists.txt': ('build',),
+            }
+            outputs = []
+            recognized = False
+            for marker, names in specifications.items():
+                manifest = path / marker
+                if not manifest.is_file() or manifest.is_symlink():
+                    continue
+                recognized = True
+                for name in names:
+                    output = path / name
+                    if marker == 'CMakeLists.txt':
+                        cache = output / 'CMakeCache.txt'
+                        if not cache.is_file() or cache.is_symlink():
+                            continue
+                    if output.is_dir() and not output.is_symlink():
+                        outputs.append(output)
+            if not recognized:
+                raise ValueError('Choose a Cargo, Node, Python or CMake project folder')
+            projects[str(path)] = outputs
+        return projects
+
     def cleanup_snapshot(self, path, deadline):
         """A complete metadata inventory, or no eligible item at all."""
         digest = hashlib.sha256()
@@ -131,9 +179,18 @@ class CleanupOperations:
         scopes = event.get('scopes', ['cache', 'logs'])
         if not isinstance(scopes, list) or any(scope not in ('cache', 'logs') for scope in scopes):
             raise ValueError('Choose caches or logs')
+        projects = self.cleanup_projects(event.get('projects', []))
         rows = []
         skipped = 0
         deadline = time.monotonic() + 4
+        for project, outputs in projects.items():
+            for path in outputs:
+                try:
+                    snapshot = self.cleanup_snapshot(path, deadline)
+                except (OSError, ValueError):
+                    skipped += 1
+                    continue
+                rows.append(dict(path=str(path), scope='project', project=project, **snapshot))
         for scope, root in self.cleanup_roots().items():
             if scope not in scopes:
                 continue
@@ -151,7 +208,7 @@ class CleanupOperations:
                     rows.append(dict(path=str(path), scope=scope, **snapshot))
         token = secrets.token_hex(24)
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        record = dict(token=token, created=time.time(), items=rows)
+        record = dict(token=token, created=time.time(), items=rows, projects=list(projects))
         target = self.root / 'cleanup-review.json'
         # Shared across the review and apply worker processes, private and atomic.
         import tempfile
@@ -162,7 +219,7 @@ class CleanupOperations:
             Path(temporary).replace(target)
         finally:
             Path(temporary).unlink(missing_ok=True)
-        return dict(type='cleanupReview', token=token, items=rows, skipped=skipped)
+        return dict(type='cleanupReview', token=token, items=rows, skipped=skipped, projects=list(projects))
 
     def cleanup_apply(self, event):
         if event.get('confirmed') is not True:
@@ -178,13 +235,16 @@ class CleanupOperations:
             raise ValueError('Choose reviewed items')
         known = {row['path']: row for row in record['items']}
         roots = self.cleanup_roots()
+        project_paths = {str(path) for outputs in self.cleanup_projects(record.get('projects', [])).values() for path in outputs}
         deadline = time.monotonic() + 5
         selected = []
         # Validate the entire selection before moving the first item.
         for value in dict.fromkeys(paths):
             row = known.get(value)
             path = Path(value)
-            if not row or path.parent != roots.get(row['scope']):
+            project = row and row['scope'] == 'project'
+            allowed = value in project_paths and str(path.parent) == row.get('project') if project else row and path.parent == roots.get(row['scope'])
+            if not allowed:
                 raise ValueError('Choose files from the current cleanup review')
             if self.cleanup_snapshot(path, deadline)['revision'] != row['revision']:
                 raise ValueError('Files changed since review; refresh before cleaning')

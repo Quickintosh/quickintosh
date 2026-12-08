@@ -165,7 +165,7 @@ Singleton {
  property var cleanupSchedule:({enabled:false,paths:[],next:0})
  readonly property bool cleanupBusy:cleanupJob.running
  signal cleanupFinished(var result)
- function reviewCleanup(){if(cleanupBusy)return;cleanupReview=({items:[]});cleanupError='';cleanupEvent={action:'cleanupReview'};cleanupJob.running=true}
+ function reviewCleanup(projects=[]){if(cleanupBusy)return;cleanupReview=({items:[]});cleanupError='';cleanupEvent={action:'cleanupReview',projects:projects};cleanupJob.running=true}
  function applyCleanup(paths){if(cleanupBusy || !paths.length)return;cleanupError='';cleanupEvent={action:'cleanupApply',confirmed:true,token:cleanupReview.token,paths:paths};cleanupJob.running=true}
  function scheduleCleanup(enabled,paths){if(cleanupBusy)return;cleanupError='';cleanupEvent={action:'cleanupSchedule',enabled:enabled,confirmed:true,token:cleanupReview.token,paths:paths};cleanupJob.running=true}
  function pollCleanup(){if(cleanupBusy)return;cleanupEvent={action:'cleanupTick'};cleanupJob.running=true}

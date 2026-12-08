@@ -16,7 +16,10 @@ def main():
   (root/'island-shelf').mkdir()
   for item in (a.source/'island-shelf').iterdir():(root/'island-shelf'/item.name).symlink_to(item)
   # Observability-only alias for the popup, whose visual parent is Qt's overlay.
-  shelf=root/'island-shelf/StorageShelf.qml';text=shelf.read_text();shelf.unlink();shelf.write_text(text.replace('property alias reviewPopup:confirm','property alias reviewPopup:confirm;property alias qaCleanup:cleanup'))
+  shelf=root/'island-shelf/StorageShelf.qml';text=shelf.read_text();shelf.unlink();shelf.write_text(text.replace('property alias reviewPopup:confirm','property alias reviewPopup:confirm;property alias qaCleanup:cleanup;property alias qaProjectFolder:projectFolder'))
+  # Keep one real review worker alive long enough to accept a folder while
+  # busy. Only its duration changes; inventory/approval/Trash remain real.
+  operations=root/'island-shelf/cleanup_ops.py';text=operations.read_text();operations.unlink();operations.write_text(text.replace('def cleanup_review(self, event):','def cleanup_review(self, event):\n        time.sleep(0.5)'))
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
 import Quickshell
@@ -31,8 +34,13 @@ ShellRoot{
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=find(child,name);if(found)return found}return null}
  IpcHandler{target:'cleanupQA'
   function open():void{const button=find(storage,'cleanup-open');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
-  function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,schedule:ShelfState.cleanupSchedule,message:storage.cleanupMessage,selection:storage.cleanupSelection})}
-  function choose(path:string):void{storage.cleanupSelection=[path];find(storage.qaCleanup.contentItem,'cleanup-items').positionViewAtEnd()}
+  function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,schedule:ShelfState.cleanupSchedule,message:storage.cleanupMessage,selection:storage.cleanupSelection,projectSelected:storage.projectSelected,scheduleEnabled:find(storage.qaCleanup.contentItem,'cleanup-schedule').enabled,addProjectEnabled:find(storage.qaCleanup.contentItem,'cleanup-add-project').enabled,pickerVisible:storage.qaProjectFolder.visible})}
+  function project(path:string):void{storage.addCleanupProject(path)}
+  function startReview():void{ShelfState.reviewCleanup()}
+  function projectDuringReview(path:string):string{storage.addCleanupProject(path);return JSON.stringify({queued:storage.pendingProjectReview,busy:ShelfState.cleanupBusy})}
+  function openPicker():void{const button=find(storage.qaCleanup.contentItem,'cleanup-add-project');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+  function closePicker():void{storage.qaProjectFolder.close()}
+  function choose(path:string):void{storage.cleanupSelection=[path];const view=find(storage.qaCleanup.contentItem,'cleanup-items');view.positionViewAtIndex((ShelfState.cleanupReview.items || []).findIndex(row=>row.path===path),ListView.Contain)}
   function reviewApp(path:string):void{storage.review({id:path,name:'Owned Editor',kind:'shortcut',removable:true})}
   function appState():string{return JSON.stringify({review:ShelfState.appDataReview,busy:ShelfState.appBusy,error:ShelfState.noticeError,notice:ShelfState.notice})}
   function toggleData():void{const button=find(storage.reviewPopup.contentItem,'application-remove-data');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
@@ -64,13 +72,30 @@ ShellRoot{
    ipc('schedule');scheduled=wait(lambda s:not s['busy'] and s['schedule']['enabled']);assert scheduled['schedule']['paths'][0]['path']==str(owned),scheduled
    assert json.loads((root/'.local/state/quickintosh/island-shelf/cleanup-schedule.json').read_text())['enabled']
    subprocess.run(['grim',str(out/'cleanup-scheduled.png')],env=env,check=True)
-   ipc('schedule');wait(lambda s:not s['busy'] and not s['schedule']['enabled'])
+   # Separate distinct activations by the platform double-click interval.
+   time.sleep(.45);ipc('schedule');wait(lambda s:not s['busy'] and not s['schedule']['enabled'])
    subprocess.run(['grim',str(out/'cleanup-review.png')],env=env,check=True)
    ipc('apply');after=wait(lambda s:not s['busy'] and s['message'])
    assert not owned.exists(),after
    assert (root/'data/Trash/files/owned-build/output').read_text()=='temporary build output'
    assert after['selection']==[] and not after['error'],after
    subprocess.run(['grim',str(out/'cleanup-done.png')],env=env,check=True)
+   project=root/'Project';generated=project/'target';generated.mkdir(parents=True);(project/'Cargo.toml').write_text('fixture');(project/'main.rs').write_text('keep original source');(generated/'compiled').write_text('generated artifact')
+   ipc('openPicker');wait(lambda s:s['pickerVisible']);time.sleep(.3)
+   subprocess.run(['grim',str(out/'project-folder-picker.png')],env=env,check=True)
+   ipc('closePicker');wait(lambda s:not s['pickerVisible'])
+   ipc('startReview');wait(lambda s:s['busy'])
+   queued=json.loads(ipc('projectDuringReview',project.as_uri()));assert queued==dict(queued=True,busy=True),queued
+   projectReview=wait(lambda s:not s['busy'] and any(row['path']==str(generated) for row in s['review']['items']))
+   ipc('choose',str(generated));projectChosen=wait(lambda s:s['selection']==[str(generated)] and s['projectSelected'])
+   assert not projectChosen['scheduleEnabled'] and projectChosen['addProjectEnabled'],projectChosen
+   time.sleep(.35)
+   subprocess.run(['grim',str(out/'project-build-review.png')],env=env,check=True)
+   previousMessage=projectChosen['message'];ipc('apply');projectAfter=wait(lambda s:not s['busy'] and not generated.exists())
+   assert (project/'main.rs').read_text()=='keep original source'
+   assert (root/'data/Trash/files/target/compiled').read_text()=='generated artifact'
+   assert not projectAfter['error'],projectAfter
+   subprocess.run(['grim',str(out/'project-build-done.png')],env=env,check=True)
    ipc('closeCleanup')
    launcher=root/'.local/share/applications/org.example.Editor.desktop';launcher.parent.mkdir(parents=True,exist_ok=True);launcher.write_text('[Desktop Entry]\nName=Owned Editor\nExec=/bin/true\nType=Application\n')
    personal=root/'config/org.example.Editor';personal.mkdir(parents=True);(personal/'settings').write_text('recoverable settings')
@@ -91,8 +116,8 @@ ShellRoot{
    assert not appstate['error'],appstate
    text=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign']:assert term not in text,text[-6000:]
-   (out/'result.json').write_text(json.dumps(dict(before=before,after=after),indent=2))
-   print('PASS compiled cleanup review, actual pointer confirmation, real GIO Trash with recoverable contents')
+   (out/'result.json').write_text(json.dumps(dict(before=before,after=after,projectReview=projectReview,projectAfter=projectAfter),indent=2))
+   print('PASS compiled cache/project cleanup: real folder-picker opening, pointer confirmation, manual-only project builds, preserved sources and recoverable GIO Trash')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 

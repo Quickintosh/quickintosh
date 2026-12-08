@@ -748,6 +748,28 @@ were inspected. The private fixture adds only a popup-observation alias. No user
 cache was cleaned during these tests.
 
 
+### Explicit project build outputs
+
+The cleanup sheet also accepts up to eight explicitly chosen project folders.
+Recognized Cargo, Node, Python and CMake markers permit only their known generated
+outputs; CMake `build` additionally requires `CMakeCache.txt`. It does not discover
+projects recursively or guess that an arbitrary `dist`, `build` or source folder
+can be removed. Home/private roots, redirected ancestors, linked outputs and
+remote URIs are rejected. Folder selections accepted while a review is running
+are queued for the following review, rather than silently discarded.
+
+Project outputs appear before cache/log rows and require manual review each time.
+They cannot join the weekly schedule. Approval rechecks markers, paths and the
+entire selected inventory before the first GIO Trash operation. Sources remain
+in place and successful removals are recoverable from Trash.
+
+Fifteen backend tests and the compiled native cleanup UI passed in temporary
+homes. UI coverage includes real folder-picker opening, an accepted selection
+queued during a deliberately delayed real worker, manual-only project selection,
+confirmation, recoverable Trash, and the existing cache schedule/application-data
+regressions. The picker acceptance handler was invoked by the fixture; physical
+selection in the OS dialog and seven-day endurance were not tested.
+
 ### Optional weekly cleanup
 
 The review sheet can opt selected, already reviewed locations into a weekly

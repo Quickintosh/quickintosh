@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import Quickshell
 import QtQuick.Layouts
 import qs.services
@@ -12,8 +13,14 @@ Item{
  property bool removeData:false
  property var cleanupSelection:[]
  property string cleanupMessage:''
- function openCleanup(){cleanupSelection=[];cleanupMessage='';ShelfState.reviewCleanup();cleanup.open()}
+ property var cleanupProjects:[]
+ property bool pendingProjectReview:false
+ function reviewChosenProjects(){if(!pendingProjectReview || ShelfState.cleanupBusy)return;pendingProjectReview=false;ShelfState.reviewCleanup(cleanupProjects)}
+ readonly property bool projectSelected:cleanupSelection.some(path=>(ShelfState.cleanupReview.items || []).some(row=>row.path===path && row.scope==='project'))
+ function addCleanupProject(path){cleanupProjects=cleanupProjects.includes(String(path)) ? cleanupProjects:cleanupProjects.concat([String(path)]);cleanupMessage='';pendingProjectReview=true;reviewChosenProjects()}
+ function openCleanup(){pendingProjectReview=false;cleanupSelection=[];cleanupProjects=[];cleanupMessage='';ShelfState.reviewCleanup();cleanup.open()}
  Connections{target:ShelfState
+  function onCleanupBusyChanged(){root.reviewChosenProjects()}
   function onCleanupReviewChanged(){root.cleanupSelection=(ShelfState.cleanupReview.items || []).map(row=>row.path)}
   function onCleanupFinished(result){root.cleanupSelection=[];root.cleanupMessage=result.failed.length ? qsTr('%1 moved to Trash · %2 could not be moved').arg(result.moved.length).arg(result.failed.length):qsTr('%1 moved to Trash').arg(result.moved.length)}
  }
@@ -68,7 +75,7 @@ Item{
   Item{Layout.fillHeight:true;visible:!root.appList}
   RowLayout{Layout.fillWidth:true
    ColumnLayout{Layout.fillWidth:true;spacing:4
-    Text{text:qsTr('Caches and logs');font.family:ShelfStyle.textFamily;font.pixelSize:13;color:'white'}
+    Text{text:qsTr('Caches and build outputs');font.family:ShelfStyle.textFamily;font.pixelSize:13;color:'white'}
     Text{text:qsTr('Review rebuildable files before moving to Trash');font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary;Layout.fillWidth:true;wrapMode:Text.WordWrap}
    }
    ShelfButton{objectName:'cleanup-open';text:qsTr('Review…');onClicked:root.openCleanup()}
@@ -83,17 +90,20 @@ Item{
  }
  Popup{id:cleanup;objectName:'cleanup-review-popup';anchors.centerIn:parent;width:Math.min(root.width,440);height:Math.min(root.height,430);padding:16;modal:false
   onOpened:ShelfState.interaction(true)
-  onClosed:ShelfState.interaction(false)
+  onClosed:{root.pendingProjectReview=false;projectFolder.close();ShelfState.interaction(false)}
   background:Rectangle{radius:18;color:'#f0222226';border.color:ShelfStyle.outline}
   contentItem:ColumnLayout{spacing:10
-   Text{text:qsTr('Review cleanup');font.family:ShelfStyle.displayFamily;font.pixelSize:17;color:'white'}
-   Text{Layout.fillWidth:true;text:qsTr('Only caches and logs are listed. Selected items go to Trash.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:12;color:ShelfStyle.secondary}
+   RowLayout{Layout.fillWidth:true
+    Text{Layout.fillWidth:true;text:qsTr('Review cleanup');font.family:ShelfStyle.displayFamily;font.pixelSize:17;color:'white'}
+    ShelfButton{objectName:'cleanup-add-project';text:qsTr('Add project…');enabled:!ShelfState.cleanupBusy && root.cleanupProjects.length<8;onClicked:projectFolder.open()}
+   }
+   Text{Layout.fillWidth:true;text:qsTr('Only caches, logs and chosen project outputs are listed. Selected items go to Trash.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:12;color:ShelfStyle.secondary}
    ListView{id:cleanupItems;objectName:'cleanup-items';Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:6;model:ShelfState.cleanupReview.items || []
     ScrollBar.vertical:ShelfScrollBar{}
     delegate:ShelfButton{id:cleanupChoice;required property var modelData;width:Math.max(0,cleanupItems.width-16);implicitHeight:Math.max(56,pathLabel.implicitHeight+20);flat:true;selected:root.cleanupSelection.includes(modelData.path);accessibleLabel:modelData.path
      RowLayout{anchors.fill:parent;anchors.margins:8;spacing:8
       ShelfIcon{icon:cleanupChoice.selected ? 'notch/check.svg':'notch/trash-2.svg';size:18}
-      Text{id:pathLabel;Layout.fillWidth:true;text:modelData.path;wrapMode:Text.WrapAnywhere;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'white'}
+      Text{id:pathLabel;Layout.fillWidth:true;text:modelData.path;textFormat:Text.PlainText;wrapMode:Text.WrapAnywhere;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'white'}
       Text{text:modelData.size<1048576 ? (modelData.size/1024).toFixed(1)+' KB':(modelData.size/1048576).toFixed(1)+' MB';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
      }
      onClicked:root.cleanupSelection=selected ? root.cleanupSelection.filter(path=>path!==modelData.path):root.cleanupSelection.concat([modelData.path])
@@ -102,16 +112,17 @@ Item{
    }
    Text{Layout.fillWidth:true;visible:(ShelfState.cleanupReview.skipped || 0)>0;text:qsTr('Some linked or large folders were skipped.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
    Text{Layout.fillWidth:true;visible:ShelfState.cleanupError!=='';text:ShelfState.cleanupError;wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'#ff9f0a'}
-   Text{Layout.fillWidth:true;text:qsTr('Weekly cleanup applies only to selected locations unused for seven days. New or replaced locations require review.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
-   ShelfButton{objectName:'cleanup-schedule';Layout.fillWidth:true;text:ShelfState.cleanupSchedule.enabled ? qsTr('Disable weekly cleanup'):qsTr('Enable weekly cleanup for selection');enabled:!ShelfState.cleanupBusy && (ShelfState.cleanupSchedule.enabled || root.cleanupSelection.length>0);onClicked:ShelfState.scheduleCleanup(!ShelfState.cleanupSchedule.enabled,root.cleanupSelection)}
+   Text{Layout.fillWidth:true;text:qsTr('Weekly cleanup applies to selected caches and logs unused for seven days. Project outputs always require manual review.');wrapMode:Text.WordWrap;font.family:ShelfStyle.textFamily;font.pixelSize:11;color:ShelfStyle.secondary}
+   ShelfButton{objectName:'cleanup-schedule';Layout.fillWidth:true;text:ShelfState.cleanupSchedule.enabled ? qsTr('Disable weekly cleanup'):qsTr('Enable weekly cleanup for selection');enabled:!ShelfState.cleanupBusy && (ShelfState.cleanupSchedule.enabled || (root.cleanupSelection.length>0 && !root.projectSelected));onClicked:ShelfState.scheduleCleanup(!ShelfState.cleanupSchedule.enabled,root.cleanupSelection)}
    RowLayout{Layout.fillWidth:true
-    ShelfButton{text:qsTr('Refresh');enabled:!ShelfState.cleanupBusy;onClicked:{root.cleanupMessage='';ShelfState.reviewCleanup()}}
+    ShelfButton{text:qsTr('Refresh');enabled:!ShelfState.cleanupBusy;onClicked:{root.cleanupMessage='';ShelfState.reviewCleanup(root.cleanupProjects)}}
     Item{Layout.fillWidth:true}
     ShelfButton{text:qsTr('Done');onClicked:cleanup.close()}
     ShelfButton{objectName:'cleanup-apply';text:qsTr('Move to Trash');enabled:!ShelfState.cleanupBusy && root.cleanupSelection.length>0;onClicked:ShelfState.applyCleanup(root.cleanupSelection)}
    }
   }
  }
+ FolderDialog{id:projectFolder;title:qsTr('Choose a project folder');onAccepted:root.addCleanupProject(selectedFolder)}
  Popup{id:confirm;anchors.centerIn:parent;width:Math.min(root.width,360);padding:18;modal:false
   onOpened:ShelfState.interaction(true)
   onClosed:ShelfState.interaction(false)
