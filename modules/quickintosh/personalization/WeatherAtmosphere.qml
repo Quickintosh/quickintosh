@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import Quickshell
+import Quickshell.Widgets
 import qs.services
 
 // Atmospheric backgrounds, never icon glyphs. Noctalia's MIT shader sources
@@ -18,6 +19,7 @@ Item {
     property bool daylight: !['moon','partlyNight'].includes(kind)
     property real cornerRadius: 16
     property url shaderOverride: ''
+    property Item rainSourceItem: null
     property real shaderTime: seed
     property bool resettingEffect: false
     function resetEffect(){resettingEffect=true;Qt.callLater(()=>root.resettingEffect=false)}
@@ -37,23 +39,43 @@ Item {
             GradientStop { position: 0; color: root.skyTop }
             GradientStop { position: 1; color: root.skyBottom }
         }
-        Image {
+        ClippingRectangle {
+            id:rainBackdrop
+            objectName:'weather-rain-backdrop'
             anchors.fill:parent
-            visible:root.shaderKind==='rain' && effectLoader.active && effectLoader.item?.status!==ShaderEffect.Error
-            source:visible ? Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-backgrounds/rain.webp'):''
-            sourceSize:Qt.size(Math.min(root.width*2,1024),Math.min(root.height*2,768))
-            fillMode:Image.PreserveAspectCrop
-            opacity:.36
+            radius:root.cornerRadius
+            color:'transparent'
+            // Move only the existing droplet artwork; the sky palette stays put.
+            // Reuse the v4 clock: no additional timer or particle simulation.
+            readonly property real tileHeight:Math.max(height,width*2/3)
+            readonly property real travel:root.shaderTime*1.2-(tileHeight-height)/2
+            readonly property real tilePhase:Math.floor(travel/tileHeight)
+            readonly property real offset:travel-tilePhase*tileHeight
+            Repeater {
+                model:3
+                Image {
+                    required property int index
+                    width:rainBackdrop.width;height:rainBackdrop.tileHeight
+                    y:rainBackdrop.offset-height+index*height
+                    mirrorVertically:Math.abs(rainBackdrop.tilePhase-index+1)%2===1
+                    visible:root.shaderKind==='rain' && effectLoader.active && effectLoader.item?.status!==ShaderEffect.Error
+                    source:visible ? Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-backgrounds/rain.webp'):''
+                    sourceSize:Qt.size(Math.min(root.width*2,1024),Math.min(root.height*2,768))
+                    fillMode:Image.PreserveAspectCrop
+                    opacity:.36
+                }
+            }
         }
     }
     Loader {
         id: rainTexture
         anchors.fill: parent
         active: effectLoader.active && root.shaderKind === 'rain'
-        sourceComponent: ShaderEffectSource { visible: false; sourceItem: sky; hideSource:effectLoader.item?.status!==ShaderEffect.Error; live:root.animating }
+        sourceComponent: ShaderEffectSource { visible: false; sourceItem:root.rainSourceItem || sky; hideSource:effectLoader.item?.status!==ShaderEffect.Error; live:root.animating }
     }
     Loader {
         id: effectLoader
+        z:root.shaderKind==='rain' ? 2:0
         anchors.fill: parent
         active: root.presented && root.active && !root.resettingEffect && RenderingState.ambientAnimations && root.intensity > 0 && !!root.shaderKind
         sourceComponent: ShaderEffect {

@@ -16,7 +16,8 @@ Rectangle {
  border.width:embedded ? 0:1;border.color:'#12ffffff'
  function icon(code){return WeatherState._iconFor(code)}
  function hour(value,index){if(index===0)return Core.I18n.lang.toLowerCase().startsWith('pt') ? 'Agora':qsTr('Now');const d=new Date(value);return isNaN(d.getTime()) ? String(value).slice(-5):Qt.formatTime(d,Core.I18n.lang.toLowerCase().startsWith('pt') ? 'HH:mm':'hAP')}
- WeatherVisual.WeatherAtmosphere{anchors.fill:parent;kind:WeatherState.available ? WeatherState.kind:'';daylight:WeatherState.isDay;cornerRadius:root.embedded ? 12:root.radius}
+ WeatherVisual.WeatherAtmosphere{anchors.fill:parent;kind:WeatherState.available ? WeatherState.kind:'';daylight:WeatherState.isDay;cornerRadius:root.embedded ? 12:root.radius;rainSourceItem:weatherForeground}
+ Item{id:weatherForeground;anchors.fill:parent
  ColumnLayout{anchors.fill:parent;anchors.margins:root.tight ? 8:root.compact ? 10:14;spacing:root.compact ? 3:5
   RowLayout{Layout.fillWidth:true
    Text{Layout.fillWidth:true;text:IslandConfig.s('dashboardWeatherLocation') && WeatherState.city ? WeatherState.city:Core.I18n.tr('Weather');color:'#e7e7eb';font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
@@ -40,6 +41,7 @@ Rectangle {
     }
    }
   }
+ }
  }
  TapHandler{onTapped:root.activated()}
 }

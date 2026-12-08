@@ -57,8 +57,12 @@ s=s.replace(needle,needle+'''
         speed:w.widgetData?.weatherSpeed ?? 1
         lightning:w.widgetData?.weatherLightning!==false
         dropColor:w.widgetData?.weatherDropColor || '#9cd9ff'
+        rainSourceItem:weatherForeground
     }
 ''',1)
 if 'property bool isSnapshot:' not in s:s=s.replace('    id: w','    id: w\n    property bool isSnapshot:false',1)
+start=s.index('    Row {\n        x: w.pad')
+end=s.rfind('\n}')
+s=s[:start]+'    Item { id:weatherForeground; anchors.fill:parent\n'+s[start:end]+'\n    }'+s[end:]
 write(p,s)
 write('assets/shaders/liquidglass/ClockColors.frag',(here/'ClockColors.frag').read_text())

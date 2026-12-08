@@ -33,9 +33,11 @@ ShellRoot{
  function atmosphere(){return named(weather,'weather-atmosphere')}
  Component.onCompleted:{RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
  IpcHandler{target:'weatherAtmosphereQA'
-  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,animating:a.animating,presented:a.presented,time:a.shaderTime,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
+  function state():string{const a=atmosphere(),s=named(a,'weather-atmosphere-shader');return JSON.stringify({kind:WeatherState.kind,day:WeatherState.isDay,animating:a.animating,presented:a.presented,time:a.shaderTime,status:s?.status,shader:s?.fragmentShader,shaderWidth:s?.width,shaderHeight:s?.height,shaderLog:s?.log,flow:({travel:named(a,'weather-rain-backdrop')?.travel,tileHeight:named(a,'weather-rain-backdrop')?.tileHeight}),captions:captions(weather),sky:String(a.skyTop),width:weather.width,height:weather.height})}
   function configure(code:int,day:bool):void{WeatherState.available=true;WeatherState.weatherCode=code;WeatherState.isDay=day;WeatherState.tempC=20;WeatherState.description='Clima de teste';WeatherState.forecast=[{tempMin:18,tempMax:26}];WeatherState.hourly=[0,1,2,3].map(i=>({time:'2026-12-07T'+String(14+i).padStart(2,'0')+':00',code:code,temp:20+i,isDay:day}));RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
-  function capture(path:string,background:bool):void{const a=atmosphere();(background ? a:weather).grabToImage(result=>result.saveToFile(path))}
+  function capture(path:string,background:bool):void{const a=atmosphere();(background ? (a.shaderKind==='rain' && a.rainSourceItem ? named(a,'weather-sky-background'):a):weather).grabToImage(result=>result.saveToFile(path))}
+  function frame(value:string):void{atmosphere().speed=0;atmosphere().shaderTime=Number(value)}
+  function animate():void{atmosphere().speed=1}
   function hide(value:bool):void{weather.visible=!value}
   function hideWindow(value:bool):void{win.visible=!value}
   function reduce(value:bool):void{SettingsPreferences.accessibility.reduceMotion=value}
@@ -76,11 +78,18 @@ ShellRoot{
     assert contrast>=4.5,(name,contrast)
     records.append(dict(name=name,captionContrast=contrast,**state))
    assert records[0]['sky']!=records[1]['sky']
-   ipc('configure','51','true');wait(lambda s:s['animating']);early=capture('v4-rain-background-early',True);textEarly=capture('v4-text-early');time.sleep(.7);late=capture('v4-rain-background-late',True);textLate=capture('v4-text-late')
+   ipc('configure','51','true');wait(lambda s:s['animating']);firstFlow=json.loads(ipc('state'))['flow']['travel'];early=capture('v4-rain-background-early',True);textEarly=capture('v4-text-early');time.sleep(.7);late=capture('v4-rain-background-late',True);textLate=capture('v4-text-late');lastFlow=json.loads(ipc('state'))['flow']['travel']
    motion=ImageChops.difference(early,late).convert('RGB')
-   assert sum(max(p)>=3 for p in motion.getdata())>=360,'Original v4 shader must visibly refract the textured weather background'
+   assert motion.getbbox() and lastFlow>firstFlow,'Existing water droplets must descend while the sky stays unchanged'
+   assert ImageChops.difference(textEarly,textLate).convert('RGB').getbbox(),'Literal v4 must refract the actual weather content'
    captionPixels=[(a,b) for a,b in zip(textEarly.getdata(),textLate.getdata()) if min(a[:3])>220]
-   assert len(captionPixels)>100 and sum(min(b[:3])>210 for a,b in captionPixels)/len(captionPixels)>.98,'Rain must not refract or hide weather text'
+   assert len(captionPixels)>100 and sum(min(b[:3])>210 for a,b in captionPixels)/len(captionPixels)<.98,'Literal v4 must include refraction of weather text'
+   flow=json.loads(ipc('state'))['flow'];crop=(flow['tileHeight']-200)/2
+   ipc('frame',str((crop-.01)/1.2));beforeWrap=capture('water-wrap-before',True)
+   ipc('frame',str((crop+.01)/1.2));afterWrap=capture('water-wrap-after',True)
+   seam=ImageChops.difference(beforeWrap,afterWrap).convert('RGB')
+   assert sum(sum(pixel) for pixel in seam.getdata())/(360*200*3)<.5,'Droplet artwork must loop without a visible seam'
+   ipc('animate');wait(lambda s:s['animating'])
    ipc('failShader','true');wait(lambda s:not s['animating']);fallback=capture('v4-rain-content-fallback');ipc('effect','false');plain=capture('v4-rain-content-disabled')
    assert sum(max(p[:3])>180 for p in fallback.getdata())>300,'Shader failure must preserve weather captions'
    assert sum(max(p[:3])>180 for p in plain.getdata())>300,'Disabling the shader must preserve weather captions'
@@ -95,7 +104,7 @@ ShellRoot{
    ipc('failShader','false');wait(lambda s:s['animating'])
    log=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign','Cannot use same item on different windows']:assert term not in log,log[-6000:]
-   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, moving v4 rain and cloud pixels, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
+   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, literal v4 content refraction and moving cloud pixels, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 
