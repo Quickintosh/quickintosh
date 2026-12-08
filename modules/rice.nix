@@ -154,6 +154,13 @@ let
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export LD_PRELOAD="${finderThemeLive}/lib/theme-live.so''${LD_PRELOAD:+:$LD_PRELOAD}"
       export QUICKINTOSH_FINDER_CONTROL="${finderWindowControl}/bin/quickintosh-finder-control"
+      # GTK 4.22 partial surface damage can briefly retain path-bar glyphs
+      # after navigation under the compositor's glass renderer. Repaint the
+      # scheduled frame in full; this does not schedule additional frames.
+      # theme-live restores the inherited environment after renderer creation,
+      # so documents/applications opened from Finder do not inherit this flag.
+      export QUICKINTOSH_FINDER_PARENT_GSK_DEBUG="''${GSK_DEBUG-}"
+      export GSK_DEBUG="''${GSK_DEBUG:+$GSK_DEBUG,}full-redraw"
       export G_RESOURCE_OVERLAYS="/org/gnome/nautilus/ui=${finderUi}''${G_RESOURCE_OVERLAYS:+:$G_RESOURCE_OVERLAYS}"
       if [[ "''${1:-}" == --gapplication-service ]]; then
         exec nautilus "$@"

@@ -56,7 +56,7 @@ static gboolean probe(gpointer unused){
  GListModel *windows=gtk_window_get_toplevels();
  for(guint i=0;i<g_list_model_get_n_items(windows);i++){
   GtkWidget *w=g_list_model_get_item(windows,i);
-  if(!strcmp(G_OBJECT_TYPE_NAME(w),"NautilusWindow")){window=w;command();char *next=g_strconcat(g_getenv("QI_LAYOUT_DUMP"),".next",NULL);FILE *f=fopen(next,"w");if(f){visit(w,f,0);fclose(f);rename(next,g_getenv("QI_LAYOUT_DUMP"));}g_free(next);g_object_unref(w);break;}
+  if(!strcmp(G_OBJECT_TYPE_NAME(w),"NautilusWindow")){window=w;command();char *next=g_strconcat(g_getenv("QI_LAYOUT_DUMP"),".next",NULL);FILE *f=fopen(next,"w");if(f){fprintf(f,"GSK_DEBUG=%s parent-marker=%s\n",g_getenv("GSK_DEBUG")?g_getenv("GSK_DEBUG"):"<unset>",g_getenv("QUICKINTOSH_FINDER_PARENT_GSK_DEBUG")?"present":"absent");visit(w,f,0);fclose(f);rename(next,g_getenv("QI_LAYOUT_DUMP"));}g_free(next);g_object_unref(w);break;}
   g_object_unref(w);
  }
  return ticks<400 ? G_SOURCE_CONTINUE:G_SOURCE_REMOVE;

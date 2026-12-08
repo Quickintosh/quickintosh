@@ -201,10 +201,30 @@ static gboolean watch_controls(gpointer data) {
     return G_SOURCE_REMOVE;
 }
 static gboolean controls_ready(gpointer data){watch_controls(data);g_object_unref(data);return G_SOURCE_REMOVE;}
+static void restore_renderer_environment(GtkWidget *widget,gpointer unused){
+    (void)unused;
+    const char *parent=g_getenv("QUICKINTOSH_FINDER_PARENT_GSK_DEBUG");
+    if(!parent)return;
+    GskRenderer *renderer=gtk_native_get_renderer(GTK_NATIVE(widget));
+    if(!renderer || !gsk_renderer_is_realized(renderer))return;
+    /* GSK has cached its flags on renderer construction. Restore the original
+     * environment before Finder launches unrelated applications; no renderer
+     * reset, extra frames or timer is necessary. */
+    char *saved=g_strdup(parent);
+    if(*saved)g_setenv("GSK_DEBUG",saved,TRUE);else g_unsetenv("GSK_DEBUG");
+    g_unsetenv("QUICKINTOSH_FINDER_PARENT_GSK_DEBUG");g_free(saved);
+}
 static void windows_changed(GListModel *windows,guint position,guint removed,guint added,gpointer unused) {
     (void)removed;(void)unused;
     for(guint i=position;i<position+added;i++){
         GtkWindow *window=g_list_model_get_item(windows,i);
+        if((g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0 ||
+            g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusFileChooser")==0) &&
+           !g_object_get_data(G_OBJECT(window),"qi-renderer-environment")){
+            g_object_set_data(G_OBJECT(window),"qi-renderer-environment",GINT_TO_POINTER(1));
+            g_signal_connect_after(window,"map",G_CALLBACK(restore_renderer_environment),NULL);
+            if(gtk_widget_get_mapped(GTK_WIDGET(window)))restore_renderer_environment(GTK_WIDGET(window),NULL);
+        }
         if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusFileChooser")==0 && !g_object_get_data(G_OBJECT(window),"qi-chooser")){
             g_object_set_data(G_OBJECT(window),"qi-chooser",GINT_TO_POINTER(1));
             g_signal_connect(window,"realize",G_CALLBACK(chooser_realized),NULL);

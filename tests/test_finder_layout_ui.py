@@ -8,6 +8,7 @@ def main():
  for name in ['environment','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
  p.add_argument('--verify-corners',action='store_true')
  p.add_argument('--pointer',type=Path)
+ p.add_argument('--parent-gsk-debug',choices=['full-redraw'])
  p.add_argument('--stylesheet',type=Path,default=Path(__file__).resolve().parents[1]/'modules/quickintosh/finder-glass.css')
  a=p.parse_args();repo=Path(__file__).resolve().parents[1];out=a.output;out.mkdir(parents=True,exist_ok=True);bundle=a.bundle;e=dict(os.environ,**json.loads(a.environment.read_text()));assert e['XDG_RUNTIME_DIR'].startswith('/tmp/qi-i-')
  probe=out/'layout-probe.so';flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','gtk4'],text=True));subprocess.run(['cc','-shared','-fPIC','-O2',*flags,str(repo/'tests/fixtures/finder-layout.c'),'-o',str(probe)],check=True)
@@ -16,6 +17,9 @@ def main():
   for n in ['Desktop','Documents','Downloads','Pictures','Music','Videos']:(folder/n).mkdir()
   e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_DATA_HOME=tmp+'/.local/share',XDG_CACHE_HOME=tmp+'/.cache',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',GSETTINGS_BACKEND='memory',GIO_USE_VFS='local',GDK_BACKEND='wayland',GSK_RENDERER='gl',GTK_THEME='MacTahoe-Dark',GTK_A11Y='none',QI_LAYOUT_DUMP=str(out/'tree.txt'));e['PATH']=str(bundle/'runtime/bin')+':'+e['PATH']
   for k in ['DISPLAY','LD_PRELOAD','LD_LIBRARY_PATH','G_DEBUG','GTK_DEBUG']:e.pop(k,None)
+  e.pop('QUICKINTOSH_FINDER_PARENT_GSK_DEBUG',None)
+  if a.parent_gsk_debug:e['GSK_DEBUG']=a.parent_gsk_debug
+  else:e.pop('GSK_DEBUG',None)
   bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip();app=None;keyboard=None
   def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=e,text=True,stderr=subprocess.STDOUT,timeout=8)
   try:
@@ -50,6 +54,7 @@ def main():
      if m and (not suffix or suffix in line) and float(m[3])>0:found.append([float(x) for x in m.groups()])
     return found
    before=(out/'tree-menu.txt').read_text();plus=(out/'tree-plus.txt').read_text();minus=(out/'tree-minus.txt').read_text()
+   assert before.splitlines()[0]=='GSK_DEBUG='+str(a.parent_gsk_debug or '<unset>')+' parent-marker=absent',before.splitlines()[0]
    left=bounds(before,'GtkButton','action=view.zoom-out')[0];right=bounds(before,'GtkButton','action=view.zoom-in')[0]
    assert left[2:]==right[2:] and 28<=left[2]<=34 and left[3]==left[2],(left,right)
    gap=right[0]-left[0]-left[2];assert gap>=6,(left,right)

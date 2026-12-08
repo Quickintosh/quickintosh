@@ -39,6 +39,17 @@ the theme's universal square orange shadow. Individual file targets retain their
 native drag semantics. The Icon Size actions are independent square buttons
 with 6 px between their painted bounds and inset focus outlines.
 
+GTK 4.22 can retain a tiny stale path-bar glyph during navigation when launched
+through the native graphics wrapper with the compositor's animated glass. A
+host reproduction through Super+Z distinguished this from label overflow:
+clipping the caption and switching Vulkan to GL both retained the artifact,
+while `GSK_DEBUG=full-redraw` removed it in the same transition. The Finder
+wrapper therefore requests complete damage for already-scheduled frames. It
+does not continuously render, remove glass, switch renderer or hide path controls.
+After the first native renderer is realized, `theme-live.c` restores the original
+`GSK_DEBUG` environment, including an unset value, so launched applications do
+not inherit the workaround. GSK retains its cached flags within Finder.
+
 `tests/test_finder_layout_ui.py` launches the actual bundled Nautilus on an
 explicit private compositor with a temporary HOME and session bus. It measures
 the sidebar gutter and both zoom buttons, invokes the real zoom actions and
