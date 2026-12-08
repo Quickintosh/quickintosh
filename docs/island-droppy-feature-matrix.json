@@ -8,61 +8,70 @@
   {
     "feature": "notch-shelf",
     "url": "https://getdroppy.app/features/notch-shelf",
-    "status": "existing-review",
-    "implementation": "IslandDashboard.qml"
+    "status": "implemented-linux",
+    "implementation": "IslandDashboard.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "widgets",
     "url": "https://getdroppy.app/features/widgets",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "ShelfHome.qml",
-    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Follow-up editor containment, inert previews, native drag/reorder and continuous edge-fade checks are recorded in the current review.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "customize",
     "url": "https://getdroppy.app/features/customize",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "HomeEditor.qml",
-    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open."
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Follow-up editor containment, inert previews, native drag/reorder and continuous edge-fade checks are recorded in the current review.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "glass",
     "url": "https://getdroppy.app/features/glass",
-    "status": "existing-review",
-    "implementation": "ShelfRoundedSurface.qml"
+    "status": "implemented-linux",
+    "implementation": "ShelfRoundedSurface.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "playing-next",
     "url": "https://getdroppy.app/features/playing-next",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "QueueShelf.qml",
     "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked.",
-    "limitations": "MPRIS TrackList has GoTo/AddTrack/RemoveTrack, not generic reordering. Selecting a song plays it now; unsupported queue editing is hidden. Apple Music/Kaset APIs are unavailable on Linux."
+    "limitations": "MPRIS TrackList has GoTo/AddTrack/RemoveTrack, not generic reordering. Selecting a song plays it now; unsupported queue editing is hidden. Apple Music/Kaset APIs are unavailable on Linux.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "command-center",
     "url": "https://getdroppy.app/features/command-center",
-    "status": "existing-review",
-    "implementation": "WidgetLibrary.qml"
+    "status": "implemented-linux",
+    "implementation": "WidgetLibrary.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "file-tray",
     "url": "https://getdroppy.app/features/file-tray",
-    "status": "existing-review",
-    "implementation": "FileTray.qml"
+    "status": "implemented-linux",
+    "implementation": "FileTray.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "transform",
     "url": "https://getdroppy.app/features/transform",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "TransformWindow.qml",
-    "verification": "Seventeen temporary-file backend tests pass, including real image resize/format/target size, PDF merge/rotate/extract/render, real FFmpeg video size/FPS, presets, rename collision handling and original-file preservation. Real local U2Netp inference is checked separately. Earlier floating-window drag/glass and tool-form rendering reviews remain applicable."
+    "verification": "Seventeen temporary-file backend tests pass, including real image resize/format/target size, PDF merge/rotate/extract/render, real FFmpeg video size/FPS, presets, rename collision handling and original-file preservation. Real local U2Netp inference is checked separately. Earlier floating-window drag/glass and tool-form rendering reviews remain applicable.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "huds",
     "url": "https://getdroppy.app/features/huds",
-    "status": "existing-review",
-    "implementation": "ActivitySurface.qml"
+    "status": "implemented-linux",
+    "implementation": "ActivitySurface.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "clipboard",
@@ -76,58 +85,66 @@
   {
     "feature": "now-playing",
     "url": "https://getdroppy.app/features/now-playing",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "ShelfMedia.qml",
-    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked."
+    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "live-activities",
     "url": "https://getdroppy.app/features/live-activities",
-    "status": "existing-review",
-    "implementation": "ActivitiesShelf.qml"
+    "status": "implemented-linux",
+    "implementation": "ActivitiesShelf.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "dynamic-island",
     "url": "https://getdroppy.app/features/dynamic-island",
-    "status": "existing-review",
-    "implementation": "IslandWindow.qml"
+    "status": "implemented-linux",
+    "implementation": "IslandWindow.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "floating-player",
     "url": "https://getdroppy.app/features/floating-player",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "FloatingMusic.qml",
-    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked."
+    "verification": "Compiled private MPRIS fixture: play/pause, marquee, queue GoTo from a real row click and floating queue/lyrics/output buttons; three floating sizes captured. Small and portrait covers verified at Null/Error/Loading/Ready with owned missing-file and gated local HTTP fixtures; compact/orb PNG assets checked.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "agents",
     "url": "https://getdroppy.app/features/agents",
-    "status": "existing-review",
-    "implementation": "JobHistory.qml"
+    "status": "implemented-linux",
+    "implementation": "JobHistory.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "cleaner",
     "url": "https://getdroppy.app/features/cleaner",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "StorageShelf.qml",
     "verification": "Seven backend tests cover actual GIO Trash with recoverable contents, original-document preservation, complete-selection freshness checking, confirmation and expiry, symlinks, scan bounds, and partial failure reporting. The compiled StorageShelf UI opens the actual worker, reviews path/size, receives a real pointer confirmation and verifies the temporary build output in Trash. Popup alias in the private fixture is observability only.",
     "remaining": "Broader explicit developer build locations still require implementation and review. Native applications with ambiguous desktop IDs are not assigned speculative leftovers; their personal data is preserved.",
     "schedule": "Opt-in weekly cleanup is persisted only after selecting reviewed locations. The worker skips locations used in the previous seven days, changed roots, symlinks and replaced inodes. It never includes new/recreated locations automatically. GIO Trash remains recoverable, with last-run moved/skipped/failed results. Nine backend tests include a simulated due date and actual Trash; compiled UI exercises enable/disable and disk persistence.",
-    "applicationLeftovers": "Local launchers/AppImages with an exact reverse-DNS desktop ID can review matching XDG config/data/cache/state locations and .conf files. No fuzzy display-name/executable matching. Complete bounded metadata snapshots provide sizes; symlinks/oversized trees are kept. Removing personal data is opt-in and requires a fresh matching review; changed locations block uninstall, newly appearing locations are preserved. Six backend tests exercise real GIO Trash and original-data preservation; compiled UI exercises review, opt-in and uninstall on an owned launcher."
+    "applicationLeftovers": "Local launchers/AppImages with an exact reverse-DNS desktop ID can review matching XDG config/data/cache/state locations and .conf files. No fuzzy display-name/executable matching. Complete bounded metadata snapshots provide sizes; symlinks/oversized trees are kept. Removing personal data is opt-in and requires a fresh matching review; changed locations block uninstall, newly appearing locations are preserved. Six backend tests exercise real GIO Trash and original-data preservation; compiled UI exercises review, opt-in and uninstall on an owned launcher.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "lyrics",
     "url": "https://getdroppy.app/features/lyrics",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "LyricsShelf.qml",
     "verification": "Actual private MPRIS service, original LRC parser with eighty wrapped timestamped rows, six-pixel scrollbar clearance, shared 4→8 px hover, native thumb drag and empty-state rail. A real Qt pointer click on the 20-second line produces MPRIS SetPosition at 20000000 microseconds. Remote lyric provider is replaced by a local LRC fixture in this UI test; no user player/account is used.",
-    "wordTiming": "Enhanced LRC word timestamps are parsed by the shared LyricsTiming.js helper. Actual compiled Qt/MPRIS tests verify early/late word colors at 20.2/21.6 seconds, plus the ordinary line-only path. Repeated line timestamps shift explicit relative word times; invalid word order falls back to line highlighting. Markup escapes lyric text. Plain LRC and LRCLIB line-only responses do not fabricate word timing."
+    "wordTiming": "Enhanced LRC word timestamps are parsed by the shared LyricsTiming.js helper. Actual compiled Qt/MPRIS tests verify early/late word colors at 20.2/21.6 seconds, plus the ordinary line-only path. Repeated line timestamps shift explicit relative word times; invalid word order falls back to line highlighting. Markup escapes lyric text. Plain LRC and LRCLIB line-only responses do not fabricate word timing.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "audio-control",
     "url": "https://getdroppy.app/features/audio-control",
-    "status": "existing-review",
-    "implementation": "AudioShelf.qml"
+    "status": "implemented-linux",
+    "implementation": "AudioShelf.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "droppy-cloud",
@@ -138,29 +155,33 @@
   {
     "feature": "notifications",
     "url": "https://getdroppy.app/features/notifications",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "NotificationShelf.qml",
     "verification": "Actual private freedesktop notification service: twelve notices, six-pixel scrollbar/card clearance, shared 4→8 px hover thumb, native thumb drag, Return reply and real NotificationReplied/ActionInvoked D-Bus signals, dismiss, Do Not Disturb and empty-state behavior. Notification sender must advertise inline reply/actions; no user Discord account is accessed.",
     "gestureReview": "Actual compiled IslandBody: short, horizontal and downward pointer drags do not dismiss; two deliberate upward drags each emit the existing done signal exactly once. Swipe is disabled during reply editing, retaining the draft; the existing send/reply/done route still works. This gesture test uses an owned notification object, while the separate shelf test verifies real private D-Bus reply/action signals.",
-    "compactGestureReview": "Actual compiled Island owner: a screen-feasible 12px upward drag dismisses compact notifications; short/horizontal/downward movement does not. The native notification stack advances and the last item clears the flash. Distinct Mouse and TouchPad QWheelEvents exercise upward scroll, downward rejection and debounce. One smooth gesture is gated until ScrollEnd. Physical input hardware is not claimed."
+    "compactGestureReview": "Actual compiled Island owner: a screen-feasible 12px upward drag dismisses compact notifications; short/horizontal/downward movement does not. The native notification stack advances and the last item clears the flash. Distinct Mouse and TouchPad QWheelEvents exercise upward scroll, downward rejection and debounce. One smooth gesture is gated until ScrollEnd. Physical input hardware is not claimed.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "calendar",
     "url": "https://getdroppy.app/features/calendar",
-    "status": "existing-review",
-    "implementation": "ShelfCalendar.qml"
+    "status": "implemented-linux",
+    "implementation": "ShelfCalendar.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "meetings",
     "url": "https://getdroppy.app/features/meetings",
-    "status": "existing-review",
-    "implementation": "voice/VoiceCalls (Discord + PipeWire)"
+    "status": "implemented-linux",
+    "implementation": "voice/VoiceCalls (Discord + PipeWire)",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "dropclip",
     "url": "https://getdroppy.app/features/dropclip",
-    "status": "existing-review",
-    "implementation": "SelectionActions.qml"
+    "status": "implemented-linux",
+    "implementation": "SelectionActions.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "notes",
@@ -174,8 +195,9 @@
   {
     "feature": "ring",
     "url": "https://getdroppy.app/features/ring",
-    "status": "existing-review",
-    "implementation": "ActionRing.qml"
+    "status": "implemented-linux",
+    "implementation": "ActionRing.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "high-alert",
@@ -189,8 +211,9 @@
   {
     "feature": "ocr",
     "url": "https://getdroppy.app/features/ocr",
-    "status": "existing-review",
-    "implementation": "capture/CaptureWindow.qml"
+    "status": "implemented-linux",
+    "implementation": "capture/CaptureWindow.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "keywipe",
@@ -209,14 +232,16 @@
   {
     "feature": "magnify",
     "url": "https://getdroppy.app/features/magnify",
-    "status": "existing-review",
-    "implementation": "capture/CaptureWindow.qml"
+    "status": "implemented-linux",
+    "implementation": "capture/CaptureWindow.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "calculator",
     "url": "https://getdroppy.app/features/calculator",
-    "status": "existing-review",
-    "implementation": "calculator/"
+    "status": "implemented-linux",
+    "implementation": "calculator/",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "openrouter-usage",
@@ -238,8 +263,9 @@
   {
     "feature": "thunderstorm",
     "url": "https://getdroppy.app/features/thunderstorm",
-    "status": "existing-review",
-    "implementation": "spotlight/"
+    "status": "implemented-linux",
+    "implementation": "spotlight/",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "plane-tasks",
@@ -264,8 +290,9 @@
   {
     "feature": "element-capture",
     "url": "https://getdroppy.app/features/element-capture",
-    "status": "existing-review",
-    "implementation": "capture/"
+    "status": "implemented-linux",
+    "implementation": "capture/",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "batteries",
@@ -297,8 +324,9 @@
   {
     "feature": "quick-translate",
     "url": "https://getdroppy.app/features/quick-translate",
-    "status": "existing-review",
-    "implementation": "TranslateShelf.qml"
+    "status": "implemented-linux",
+    "implementation": "TranslateShelf.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "sales",
@@ -311,8 +339,9 @@
   {
     "feature": "pomodoro",
     "url": "https://getdroppy.app/features/pomodoro",
-    "status": "existing-review",
-    "implementation": "ShelfFocus.qml"
+    "status": "implemented-linux",
+    "implementation": "ShelfFocus.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "dockdoor",
@@ -323,8 +352,9 @@
   {
     "feature": "devly",
     "url": "https://getdroppy.app/features/devly",
-    "status": "existing-review",
-    "implementation": "DeveloperTools.qml"
+    "status": "implemented-linux",
+    "implementation": "DeveloperTools.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "things3",
@@ -335,12 +365,13 @@
   {
     "feature": "weather",
     "url": "https://getdroppy.app/features/weather",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "ShelfForecast.qml",
-    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Full feature parity audit remains open.",
+    "homeReview": "Compiled Home review: 16 edit/card/width/forecast combinations; transparent options toolbar above widgets, internal frame clearance, populated hourly bounds and PNG aliases; measured catalog edge blur/alpha with unchanged center. Native pointer reorder/save/cancel and MPRIS/media regressions pass. Follow-up editor containment, inert previews, native drag/reorder and continuous edge-fade checks are recorded in the current review.",
     "locationReview": "Country-first and city-first Brazilian location forms resolve Contagem, Minas Gerais, BR; explicit region rejects homonyms in other states. Actual Open-Meteo geocoder and forecast endpoints checked. Late responses from a previous city are rejected. Coordinate and city/country/region parser tests cover these cases.",
     "iconReview": "Twelve original generated PNG weather assets with deterministic alpha cleanup, mapped by WMO condition and day/night. Both weather presentations use the same library. Provider data and synthetic UI fixtures are validated separately; synthetic screenshot temperatures are not live readings.",
-    "atmosphereReview": "Pinned MIT Noctalia shaders (hieu313/noctalia-v4 e9a76a4d64e32fba0cdc41a62d272c571b4c4aef), unchanged sources and license/attribution included. Eight compiled weather states, actual moving pixels, pause/resume on item/window hide, reduced motion and effect toggle; missing-shader static fallback and recovery pass. Current widget geometry and generated PNG icons retained. Caption/background sample regions measure at least 4.72:1 at tested default settings. Sixteen Home containment/edit/card/width/data states and four Contagem parser regressions pass. Screenshots use synthetic weather data."
+    "atmosphereReview": "Pinned MIT Noctalia shaders (hieu313/noctalia-v4 e9a76a4d64e32fba0cdc41a62d272c571b4c4aef), unchanged sources and license/attribution included. Eight compiled weather states, actual moving pixels, pause/resume on item/window hide, reduced motion and effect toggle; missing-shader static fallback and recovery pass. Current widget geometry and generated PNG icons retained. Caption/background sample regions measure at least 4.72:1 at tested default settings. Sixteen Home containment/edit/card/width/data states and four Contagem parser regressions pass. Screenshots use synthetic weather data.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "xcode-builds",
@@ -357,14 +388,16 @@
   {
     "feature": "mcp",
     "url": "https://getdroppy.app/features/mcp",
-    "status": "existing-review",
-    "implementation": "mcp_server.py"
+    "status": "implemented-linux",
+    "implementation": "mcp_server.py",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "teleprompter",
     "url": "https://getdroppy.app/features/teleprompter",
-    "status": "existing-review",
-    "implementation": "Teleprompter.qml"
+    "status": "implemented-linux",
+    "implementation": "Teleprompter.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "mac-duo",
@@ -375,14 +408,16 @@
   {
     "feature": "system-stats",
     "url": "https://getdroppy.app/features/system-stats",
-    "status": "existing-review",
-    "implementation": "ShelfStats.qml"
+    "status": "implemented-linux",
+    "implementation": "ShelfStats.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "emoji-picker",
     "url": "https://getdroppy.app/features/emoji-picker",
-    "status": "existing-review",
-    "implementation": "emoji/"
+    "status": "implemented-linux",
+    "implementation": "emoji/",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "kaset",
@@ -402,8 +437,9 @@
   {
     "feature": "localsend",
     "url": "https://getdroppy.app/features/localsend",
-    "status": "existing-review",
-    "implementation": "NearbyShare.qml"
+    "status": "implemented-linux",
+    "implementation": "NearbyShare.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "mechey",
@@ -426,8 +462,9 @@
   {
     "feature": "camera",
     "url": "https://getdroppy.app/features/camera",
-    "status": "existing-review",
-    "implementation": "ShelfCamera.qml"
+    "status": "implemented-linux",
+    "implementation": "ShelfCamera.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "apple-music",
@@ -438,8 +475,9 @@
   {
     "feature": "termi-notch",
     "url": "https://getdroppy.app/features/termi-notch",
-    "status": "existing-review",
-    "implementation": "TerminalShelf.qml"
+    "status": "implemented-linux",
+    "implementation": "TerminalShelf.qml",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "window-snap",
@@ -459,14 +497,16 @@
   {
     "feature": "spotify",
     "url": "https://getdroppy.app/features/spotify",
-    "status": "existing-review",
-    "implementation": "spotify_bridge.py"
+    "status": "implemented-linux",
+    "implementation": "spotify_bridge.py",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "finder-services",
     "url": "https://getdroppy.app/features/finder-services",
-    "status": "existing-review",
-    "implementation": "install_finder_services.py"
+    "status": "implemented-linux",
+    "implementation": "install_finder_services.py",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   },
   {
     "feature": "alfred-workflow",
@@ -477,8 +517,9 @@
   {
     "feature": "ai-background-removal",
     "url": "https://getdroppy.app/features/ai-background-removal",
-    "status": "existing-review",
+    "status": "implemented-linux",
     "implementation": "TransformWindow.qml",
-    "verification": "Real bundled backend and installed U2Netp ONNX model on CPU process an owned synthetic 192×192 image. Output alpha spans 0–255, dimensions are preserved and original SHA256 is unchanged. This proves local inference availability, not segmentation accuracy for arbitrary photographs."
+    "verification": "Real bundled backend and installed U2Netp ONNX model on CPU process an owned synthetic 192×192 image. Output alpha spans 0–255, dimensions are preserved and original SHA256 is unchanged. This proves local inference availability, not segmentation accuracy for arbitrary photographs.",
+    "deliveryReview": "ISLAND_DROPPY_REVIEW.md; native catalog/page and targeted workflow checks, with provider/hardware limitations documented separately."
   }
 ]

@@ -357,11 +357,12 @@ The output button's old 44×40 dimensions and 16 px radius produced a flattened
 rounded box inside a 40 px transport row. It now reserves a 40×40 square with a
 20 px radius, keeping its PNG glyph centered within the row.
 
-The legacy AI panel records an explicit error state. Optional clear/history
-actions disappear with zero footer height during errors; error messages and
-the input remain. A normal response or a new conversation restores the actions.
-This is independent of whether the error originated from recording, credentials
-or an invalid command.
+The legacy AI panel records an explicit error state and keeps its input usable
+through recording, credential and command errors. The subsequently merged
+`dc26fbbb`/`4649d7f0` changes remove the optional clear/history footer entirely;
+those friend changes are preserved. The earlier conditional-footer experiment
+is superseded. Its current regression covers normal messages, streaming error
+recovery and usable typed input without restoring removed controls.
 
 ## Hover-mask follow-up inside the complete Home shelf
 
@@ -732,8 +733,8 @@ individual selection and explicit Move to Trash confirmation. Review and apply
 run in a dedicated worker, leaving the island responsive. Original documents,
 configuration and application data are outside this cache/log operation. Build
 outputs under the cache root are eligible; arbitrary project build directories
-are not guessed. Optional scheduling and additional developer/app leftovers
-remain pending.
+are not guessed. Explicit project outputs, optional scheduling and reviewed
+application leftovers are implemented in the following sections.
 
 Scans are bounded by time, entries and file count; linked/special files and
 incomplete trees are excluded. Approval expires after fifteen minutes and is
@@ -1124,3 +1125,37 @@ symmetric 8px outer gaps. The existing PNG arrows remain; the light appearance
 tints them for contrast. The compiled control passes click, disabled state,
 Tab/Space activation and keyboard-only focus feedback. Light/dark, hover and
 focus captures were inspected. Finder's approved navigation was not changed.
+
+### Final delivery verification
+
+The final immutable Arch source passes the native page review: 60 captures
+across Black, Glass and Fade, provider display fixtures and expanded tools,
+shared scrollbars, activity scrolling and configuration expansion. Every footer
+fits the fixed Wayland buffer; the closest measured footer leaves 42px free.
+The review fails on QML, binding and shader errors. Terminal/calendar/receipt
+and scrolled settings captures were inspected alongside the targeted before/after
+comparisons above. Provider values in these captures are synthetic.
+
+Final regressions also pass for 33 actual Command Center pointer routes and 38
+distinct PNGs, favorites/search/keyboard, sixteen Home layout states, twenty
+normal and twelve interrupted compact/expanded handoffs, and output/queue/focus/
+reset circular masks at Qt scales 1, 1.5 and 2. The native glass test measures
+zero hidden layer draws and cache misses, then restores the private configuration.
+These counters do not establish a physical GPU latency or FPS guarantee.
+
+The associated Quick Look capture workflow passes success/copy/cancel/error and
+render/preparation timeout recovery. Backend regressions cover all seven sales
+adapters, local AI receipts, file operations, preview lifetime and PNG bounds.
+The Discord auto-repair watcher is installed and active, its real one-shot repair
+finishes with status 0, and only one repair watcher remains. Its separate command
+preserves the Arch-managed launcher checksum. No Discord client or call was
+restarted to apply this repair.
+
+Both `nix build .#arch` and `nix build .#quickintosh` succeed. The Arch shell is
+activated with the existing compositor and applications preserved; seven startup
+error categories have no matches. Changes are committed and pushed to `main`.
+No user credentials, private snapshots or provider-account data are committed.
+Physical mouse/touchpad/multi-monitor hardware, reboot endurance and live paid
+provider accounts were not exercised. Proprietary platform/service differences
+remain explicitly described in the feature matrix; this delivery does not claim
+universal pixel identity or undocumented macOS capabilities on Linux.

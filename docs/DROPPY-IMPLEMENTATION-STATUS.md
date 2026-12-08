@@ -1,9 +1,17 @@
-# Droppy implementation and visual review
+# Droppy implementation and visual review — current delivery
 
-The user approved visual checkpoints before replacing the installed interface.
-The complete project is **not finished**. Stage A is a review candidate; B–E
-remain required. Do not equate a successful source build with deployment or
-claim full Droppy parity from the captures below.
+The approved Linux implementation and the subsequent screenshot corrections
+are implemented. Current evidence and platform/account limitations are recorded
+in [ISLAND_DROPPY_REVIEW.md](ISLAND_DROPPY_REVIEW.md) and the
+[feature matrix](island-droppy-feature-matrix.json). The Arch bundle has been
+built and activated on the installed shell; the portable `.#quickintosh` build
+also succeeds. Changes are delivered on `main`.
+
+The sections below preserve the **historical first review checkpoint**. Its
+unimplemented/unactivated statements describe that older candidate, not the
+current delivery. Later sections of the current review supersede them. Pixel
+identity across macOS/Linux, live provider-account access and universal hardware
+performance are not inferred from a source build or a test screenshot.
 
 ## Stage 0 — special-workspace desktop ownership
 
@@ -87,7 +95,7 @@ exhaustion while copying the icon bank. Source assembly and UI validation use
 the already installed, ABI-matched dependency derivation with the changed
 modules substituted. A normal portable build is still required before release.
 
-## Remaining milestones
+## Original milestones (historical; superseded by the current review)
 
 A review: the first candidate was rejected. The revised candidate needs a new
 visual comparison and approval before replacing the installed UI.
