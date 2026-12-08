@@ -800,7 +800,7 @@ before deployment. No user clipboard was accessed by the isolated launcher.
 
 The inset sidebar's 6px spread shadow left transparent wedges around its 20px
 corner arcs. The neutral frame now covers those wedges with an outward shadow
-shifted away from the content. Its content-facing edge extends only 10px, so it
+shifted away from the content. Its initial content-facing edge extended 10px, so it
 cannot cover the neighbouring navigation control. The rule is mirrored for RTL.
 It paints outside the pane, preserving the glass rather than placing an opaque
 background under the whole sidebar. Outer window clipping stays with the
@@ -1011,3 +1011,21 @@ The initial 150% Escape test exposed immediate teardown of its virtual keyboard
 sender: native key tracing and retaining that connection for 200ms prove delivery
 and activation with the original shortcut. Focus/shortcut-parent experiments did
 not fix delivery and were removed; no such speculative product change ships.
+
+### Finder complete file-view outline
+
+The sidebar corner-fill shadow extended over the first two blue columns of the
+file view's inset drop outline. Its content-facing extent is now 8px; increasing
+the outward spread to 200px preserves the four neutral corner wedges. This is a
+paint-only correction, mirrored for RTL, with no file-view layout displacement
+or opaque replacement of the translucent sidebar. A narrower 6px candidate was
+rejected because it exposed transparent corner wedges.
+
+Native GTK captures of the immutable compiled desktop profile, without a CSS
+override, pass at output scales 100%, 125% and 150%. Normal, narrow and maximized
+windows retain all four outline edges and rounded corners, selected/scrolled
+content, normal focus rendering, opaque matching frame corners and translucent
+sidebar pixels. A real virtual Wayland pointer drag activates the native GTK
+drop state; cancellation preserves all 66 fixture folders. Before/after native
+images were inspected. The separate zoom/menu/layout regression also passes.
+Physical mouse hardware and RTL were not tested.

@@ -7,6 +7,7 @@ def main():
  p=argparse.ArgumentParser(description='Inspect actual private Nautilus sidebar, drop target and zoom controls')
  for name in ['environment','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
  p.add_argument('--verify-corners',action='store_true')
+ p.add_argument('--pointer',type=Path)
  p.add_argument('--stylesheet',type=Path,default=Path(__file__).resolve().parents[1]/'modules/quickintosh/finder-glass.css')
  a=p.parse_args();repo=Path(__file__).resolve().parents[1];out=a.output;out.mkdir(parents=True,exist_ok=True);bundle=a.bundle;e=dict(os.environ,**json.loads(a.environment.read_text()));assert e['XDG_RUNTIME_DIR'].startswith('/tmp/qi-i-')
  probe=out/'layout-probe.so';flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','gtk4'],text=True));subprocess.run(['cc','-shared','-fPIC','-O2',*flags,str(repo/'tests/fixtures/finder-layout.c'),'-o',str(probe)],check=True)
@@ -34,7 +35,14 @@ def main():
    (out/'window.json').write_text(json.dumps(w));print('READY actual private Finder',flush=True)
    def command(action):
     (out/'tree.txt.command').write_text(action);time.sleep(1);(out/('tree-'+action+'.txt')).write_text((out/'tree.txt').read_text());subprocess.run(['grim',str(out/(action+'.png'))],env=e,check=True)
-   command('drop');command('undrop');command('menu');command('plus');command('minus');command('closemenu');command('frame')
+   command('drop');command('undrop')
+   if a.pointer:
+    # A Wayland popup requires a seat serial belonging to this surface. The
+    # preceding DND test deliberately leaves the pointer on empty desktop.
+    current=next(c for c in json.loads(ctl('clients','-j')) if c['address']==w['address'])
+    keyboard=subprocess.Popen([str(a.pointer)],env=e,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+    keyboard.stdin.write('at '+str(current['at'][0]+1020)+' '+str(current['at'][1]+28)+'\n');keyboard.stdin.flush();assert keyboard.stdout.readline().strip()=='ok';time.sleep(.3)
+   command('menu');command('plus');command('minus');command('closemenu');command('frame')
    def bounds(text,kind,suffix=''):
     found=[]
     for line in text.splitlines():

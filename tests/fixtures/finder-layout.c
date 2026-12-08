@@ -22,6 +22,16 @@ static void command(void){
   if(!strcmp(text,"menu")){GtkWidget *controls=find(window,"NautilusViewControls",NULL),*button=controls?find(controls,"GtkMenuButton",NULL):NULL;if(button)gtk_menu_button_popup(GTK_MENU_BUTTON(button));}
   if(!strcmp(text,"closemenu")){GtkWidget *controls=find(window,"NautilusViewControls",NULL),*popover=controls?find(controls,"GtkPopoverMenu",NULL):NULL;if(popover)gtk_popover_popdown(GTK_POPOVER(popover));}
   if(!strcmp(text,"drop")){GtkWidget *view=find(window,"NautilusGridView",NULL);if(view)gtk_widget_set_state_flags(view,GTK_STATE_FLAG_DROP_ACTIVE,FALSE);}
+  if(!strcmp(text,"scroll-top")){
+   GtkWidget *view=find(window,"NautilusGridView",NULL),*scroller=view?find(view,"GtkScrolledWindow",NULL):NULL;
+   if(scroller){GtkAdjustment *a=gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scroller));gtk_adjustment_set_value(a,gtk_adjustment_get_lower(a));}
+  }
+  if(!strcmp(text,"select-scroll")){
+   GtkWidget *grid=find(window,"GtkGridView",NULL),*view=find(window,"NautilusGridView",NULL);
+   if(grid){gtk_widget_grab_focus(grid);gtk_selection_model_select_item(gtk_grid_view_get_model(GTK_GRID_VIEW(grid)),0,TRUE);}
+   GtkWidget *scroller=view?find(view,"GtkScrolledWindow",NULL):NULL;
+   if(scroller){GtkAdjustment *a=gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scroller));gtk_adjustment_set_value(a,gtk_adjustment_get_upper(a)-gtk_adjustment_get_page_size(a));}
+  }
   if(!strcmp(text,"undrop")){GtkWidget *view=find(window,"NautilusGridView",NULL);if(view)gtk_widget_unset_state_flags(view,GTK_STATE_FLAG_DROP_ACTIVE);}
   if(!strcmp(text,"plus") || !strcmp(text,"minus")){GtkWidget *button=find(window,"GtkButton",!strcmp(text,"plus")?"view.zoom-in":"view.zoom-out");if(button)g_signal_emit_by_name(button,"clicked");}
   if(!strcmp(text,"frame")){
@@ -49,6 +59,6 @@ static gboolean probe(gpointer unused){
   if(!strcmp(G_OBJECT_TYPE_NAME(w),"NautilusWindow")){window=w;command();char *next=g_strconcat(g_getenv("QI_LAYOUT_DUMP"),".next",NULL);FILE *f=fopen(next,"w");if(f){visit(w,f,0);fclose(f);rename(next,g_getenv("QI_LAYOUT_DUMP"));}g_free(next);g_object_unref(w);break;}
   g_object_unref(w);
  }
- return ticks<100 ? G_SOURCE_CONTINUE:G_SOURCE_REMOVE;
+ return ticks<400 ? G_SOURCE_CONTINUE:G_SOURCE_REMOVE;
 }
 __attribute__((constructor)) static void init(void){char exe[4096];ssize_t n=readlink("/proc/self/exe",exe,sizeof(exe)-1);if(n<0)return;exe[n]=0;if(strstr(exe,".nautilus-wrapped"))g_timeout_add(500,probe,NULL);}
