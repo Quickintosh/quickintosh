@@ -50,7 +50,7 @@ ShellRoot {
  function glyph(item){if(!item)return null;if(item.asset!==undefined){const image=find(item,'generated-icon-image');return {asset:item.asset,status:image.status,source:String(image.source),size:item.size}}for(const child of item.children || []){const found=glyph(child);if(found)return found}return null}
  function tile(key){return find(catalog,'command-tile-'+key)}
  IpcHandler{target:'commandQA'
-  function state():string{return JSON.stringify({routes:routes,widgets:catalog.widgets,entries:catalog.widgets.concat(catalog.launchers),visible:catalog.visibleWidgets.map(w=>w.key),favorites:catalog.favoriteKeys,editing:ShelfState.editing,slot:IslandConfig.s('shelfSlot1')})}
+  function state():string{return JSON.stringify({routes:routes,widgets:catalog.widgets,entries:catalog.widgets.concat(catalog.launchers),visible:catalog.visibleWidgets.map(w=>w.key),favorites:catalog.favoriteKeys,base:ShelfState.orderWidgets(catalog.widgets.concat(catalog.launchers)).map(w=>w.key),editing:ShelfState.editing,slot:IslandConfig.s('shelfSlot1')})}
   function prepare(key:string):void{catalog.search='';catalog.favoritesOnly=false;const grid=find(catalog,'command-grid');const index=catalog.visibleWidgets.findIndex(w=>w.key===key);grid.positionViewAtIndex(index,GridView.Center)}
   function icon(key:string):string{return JSON.stringify(glyph(tile(key)))}
   function click(key:string):void{const item=tile(key);pointer.mouseClick(item,item.width/2,30,Qt.LeftButton)}
@@ -58,6 +58,8 @@ ShellRoot {
   function favoriteGeometry(key:string):string{const item=tile(key),badge=find(item,'command-icon-badge'),heart=find(item,'command-favorite-badge');return JSON.stringify({visible:heart.visible,right:heart.x+heart.width,bottom:heart.y+heart.height,badgeRight:badge.x+badge.width,badgeBottom:badge.y+badge.height})}
   function focus(key:string):void{tile(key).forceActiveFocus()}
   function search(value:string):void{catalog.search=value}
+  function preferences(values:string):void{ShelfState.send({action:'utilityPreferences',values:JSON.parse(values)})}
+  function oldFavorite():void{ShelfState.utilityPreferences=Object.assign({},ShelfState.utilityPreferences,{commandFavorites:catalog.favoriteKeys.concat(['unknown-legacy-key'])})}
   function favorites():void{catalog.favoritesOnly=true}
   function edit(on:bool):void{ShelfState.editing=on}
  }
@@ -138,11 +140,47 @@ ShellRoot {
             time.sleep(.2)
             assert len(state()['routes'])==before+2,state()
             subprocess.run(['grim',str(args.output/'keyboard-focus.png')],env=env,check=True,timeout=10)
+            # Pinning is a stable partition of the existing recency/priority order.
+            def wait_state(predicate):
+                end=time.monotonic()+8;last={}
+                while time.monotonic()<end:
+                    assert app.poll() is None,(args.output/'qml.log').read_text()[-5000:]
+                    try:
+                        last=state()
+                        if predicate(last):return last
+                    except (ValueError,subprocess.SubprocessError):pass
+                    time.sleep(.05)
+                raise AssertionError(last)
+            def assert_order(s):
+                pinned=set(s['favorites']);expected=[key for key in s['base'] if key in pinned]+[key for key in s['base'] if key not in pinned]
+                assert s['visible']==expected,(s,expected)
+                assert len(s['visible'])==len(set(s['visible']))
+            prepare('applications');ipc('favorite','applications')
+            pinned=wait_state(lambda s:'applications' in s['favorites']);assert_order(pinned)
+            ipc('preferences',json.dumps({'widgetRecent':['terminal','notes','media']}))
+            pinned=wait_state(lambda s:s['base'][0]=='terminal');assert_order(pinned)
+            assert set(pinned['visible'][:2])=={'applications','calendar'},pinned
+            ipc('oldFavorite');assert_order(state())
+            ipc('preferences',json.dumps({'commandFavorites':['applications','calendar']}));wait_state(lambda s:set(s['favorites'])=={'applications','calendar'})
+            ipc('search','app');filtered=state();assert filtered['visible'][0]=='applications' and all('app' in next(item['title'].lower() for item in filtered['entries'] if item['key']==key) for key in filtered['visible']),filtered
+            prepare('applications');ipc('favorites');assert set(state()['visible'])=={'applications','calendar'}
+            prepare('calendar');ipc('favorite','calendar');unpinned=wait_state(lambda s:'calendar' not in s['favorites']);assert_order(unpinned);assert unpinned['visible'][0]=='applications'
+            prepare('applications');ipc('favorite','applications');unpinned=wait_state(lambda s:not s['favorites']);assert_order(unpinned)
+            all_keys=unpinned['base'];ipc('preferences',json.dumps({'commandFavorites':all_keys}));all_pinned=wait_state(lambda s:len(s['favorites'])==len(all_keys));assert_order(all_pinned)
+            ipc('preferences',json.dumps({'commandFavorites':['applications','weather']}));prepare('applications');pinned=wait_state(lambda s:set(s['favorites'])=={'applications','weather'});assert_order(pinned)
+            subprocess.run(['grim',str(args.output/'pinned-first.png')],env=env,check=True,timeout=10)
+            # Restart both catalog and actual worker with their owned persisted state.
+            app.terminate();app.wait(timeout=5)
+            with (args.output/'qml.log').open('a') as log:app=subprocess.Popen([qs,'--no-duplicate','-p',temporary],env=env,stdout=log,stderr=log)
+            restored=wait_state(lambda s:set(s['favorites'])=={'applications','weather'});assert_order(restored)
+            persisted=json.loads((Path(temporary)/'.local/state/quickintosh/island-shelf/utilities.json').read_text())
+            assert set(persisted['commandFavorites'])=={'applications','weather'},persisted
+            (args.output/'pinned-order.json').write_text(json.dumps({'pinned':pinned,'restored':restored},indent=2))
             text=(args.output/'qml.log').read_text()
             for error in ('TypeError','ReferenceError','Binding loop','Failed to load configuration'):
                 assert error not in text,text[-4000:]
             (args.output/'routes.json').write_text(json.dumps(records,indent=2)+'\n')
-            print(f'PASS {len(records)} actual catalog pointer routes and 38 distinct loaded PNGs; favorite/filter, search, Home assignment, Return/Space activation; launchers deliberately not executed')
+            print(f'PASS {len(records)} actual catalog pointer routes and 38 distinct loaded PNGs; stable pinned-first ordering/recency/search/filter/all/none/desfixar/restart persistence, Home assignment, Return/Space activation; launchers deliberately not executed')
         finally:
             if keyboard and keyboard.poll() is None: keyboard.terminate();keyboard.wait(timeout=5)
             if app.poll() is None: app.terminate();app.wait(timeout=5)

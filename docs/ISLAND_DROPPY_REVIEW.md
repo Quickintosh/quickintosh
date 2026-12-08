@@ -907,3 +907,18 @@ A browser/player exposing only ordinary MPRIS controls cannot supply an upcoming
 queue through that interface. It receives the unsupported explanation, not an
 invented queue. Spotify still uses the existing authenticated local Spicetify
 bridge when configured; no user Spotify account was used for this verification.
+
+### Hearts pin Command Center entries first
+
+Command Center stably partitions its existing recency/priority order using the
+single persisted commandFavorites list: heart-marked entries precede other
+entries, with relative order retained inside each group. The same ordered model
+feeds search and Favorites. Home slot order and FileTray pins are unaffected.
+
+The final compiled catalog test passes all 33 native pointer routes and loads all
+38 distinct PNGs. Actual right-click pin/unpin checks include multiple favorites,
+recency of an unpinned item, search, Favorites, no/all favorites, an unknown legacy
+key and restart of both catalog and worker with persisted preferences. The final
+screenshot shows the two pinned entries first and was inspected. Home assignment
+and Return/Space activation regressions pass. External launchers are deliberately
+not executed by this test.

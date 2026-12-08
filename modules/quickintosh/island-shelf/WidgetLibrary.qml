@@ -21,7 +21,10 @@ Item {
   {key:'spotlight',title:qsTr('Spotlight'),icon:'search',command:['quickintosh','ipc','call','rice','spotlight']},
   {key:'applications',title:qsTr('Applications'),icon:'applications-a',command:['quickintosh','ipc','call','rice','launchpad']},
   {key:'settings',title:qsTr('Settings'),icon:'settings',command:['quickintosh','ipc','call','rice','settings']}]
- readonly property var visibleWidgets:ShelfState.orderWidgets(widgets.concat(launchers)).filter(w=>(!favoritesOnly || ShelfState.editing || favoriteKeys.includes(w.key)) && (!search || w.title.toLocaleLowerCase().includes(search.toLocaleLowerCase())))
+ // Hearts pin Command Center entries ahead of recency, preserving each group's
+ // existing ordering. Home slots and the file tray keep their own ordering.
+ readonly property var orderedWidgets:{const rows=ShelfState.orderWidgets(widgets.concat(launchers));const pinned=new Set(favoriteKeys);return rows.filter(w=>pinned.has(w.key)).concat(rows.filter(w=>!pinned.has(w.key)))}
+ readonly property var visibleWidgets:orderedWidgets.filter(w=>(!favoritesOnly || ShelfState.editing || favoriteKeys.includes(w.key)) && (!search || w.title.toLocaleLowerCase().includes(search.toLocaleLowerCase())))
  readonly property var widgets:[
   {key:"keys",title:qsTr("License Keys"),icon:"key",page:13},
   {key:"openrouter",title:qsTr("OpenRouter Usage"),icon:'api-cloud-usage',page:13},
