@@ -1,5 +1,7 @@
 // Test-only Qt input sender. It cannot deliver to the host session.
 #include <QtCore/QCoreApplication>
+#include <QtCore/QPointer>
+#include <QtCore/QThread>
 #include <QtGui/QPointingDevice>
 #include <QtGui/QWheelEvent>
 #include <QtQml/QQmlExtensionPlugin>
@@ -31,6 +33,23 @@ public:
   }
   return sent;
  }
+
+ Q_INVOKABLE bool sendGesture(QQuickItem *item, double x, double y, int delta, int updates, int delayMs) {
+  if (!qEnvironmentVariable("XDG_RUNTIME_DIR").startsWith("/tmp/") || !item || !item->window() || updates<1 || updates>8 || delayMs<0 || delayMs>200) return false;
+  QPointer<QQuickWindow> window=item->window();
+  const QPointF position=item->mapToScene({x,y}), global=window->mapToGlobal(position.toPoint());
+  QWheelEvent begin(position,global,QPoint(),QPoint(),Qt::NoButton,Qt::NoModifier,Qt::ScrollBegin,false,Qt::MouseEventSynthesizedByApplication,&pad);
+  QCoreApplication::sendEvent(window,&begin);
+  for (int i=0;i<updates && window;++i) {
+   if(i && delayMs) QThread::msleep(delayMs);
+   QWheelEvent update(position,global,QPoint(0,delta),QPoint(),Qt::NoButton,Qt::NoModifier,Qt::ScrollUpdate,false,Qt::MouseEventSynthesizedByApplication,&pad);
+   QCoreApplication::sendEvent(window,&update);
+  }
+  if(!window)return false;
+  QWheelEvent end(position,global,QPoint(),QPoint(),Qt::NoButton,Qt::NoModifier,Qt::ScrollEnd,false,Qt::MouseEventSynthesizedByApplication,&pad);
+  return QCoreApplication::sendEvent(window,&end);
+ }
+
 };
 class WheelInputPlugin : public QQmlExtensionPlugin {
  Q_OBJECT

@@ -696,3 +696,30 @@ protected reply text and the existing reply/send/done route. Its notification
 object is an owned fixture; the separate native notification shelf test covers
 actual freedesktop D-Bus reply/action signals. Physical touch hardware is not
 claimed. The reply-state capture was visually inspected.
+
+
+## Compact notification input
+
+Compact notification dismissal uses the same native notification-stack owner as
+the expanded card. The drag threshold accounts for the small amount of space
+between the capsule and the top of the display: a 12 px upward motion from its
+center is sufficient, while short, horizontal and downward drags are ignored.
+Only notifications receive this behavior; media, calls and other activities keep
+their existing controls.
+
+The existing wheel handler also accepts upward mouse/touchpad scrolling for a
+compact notification. A smooth gesture cannot remove another item before its
+ScrollEnd, and a short debounce prevents repeated wheel events from immediately
+clearing the stack. The private test exercises the actual Island owner, checks
+stack advancement and final flash removal, and sends distinct Mouse/TouchPad
+QWheelEvents through the matching Qt test plugin. It tests simulated device
+events, not physical mouse/touchpad hardware. The compact capture was inspected.
+
+
+The compact gesture test also sends four touchpad updates spaced 160 ms apart,
+so one gesture lasts 480 ms and outlasts the 350 ms wheel debounce. It still
+removes exactly one item. A second gesture removes the next item. This exposed
+an actual recovery issue when the last item disappeared before ScrollEnd:
+resetting the wheel gate now happens outside the notification-only branch,
+even after the island has switched back to its resting activity. The final
+compiled test covers that empty/refill/repeated-gesture sequence.

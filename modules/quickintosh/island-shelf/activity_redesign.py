@@ -53,6 +53,47 @@ def integrate(root):
  s=s[:a]+s[a:].replace('    Item {','    Item {\n        visible:!pill.newEvent',1)
  write(p,s)
  p=root/'rosa/overlays/IslandWindow.qml';s=remove_caps_outline(p.read_text())
+ s=s.replace('    id: win', """    id: win
+    property double notificationDismissAt: 0
+    property bool notificationWheelUsed: false
+    function dismissCompactNotification() {
+        const now = Date.now()
+        if (win.wide || win.hub.kind !== 'notif' || now - notificationDismissAt < 350) return
+        notificationDismissAt = now
+        win.hub.doneNotif()
+    }
+""",1)
+ compact_tap='            TapHandler {\n                acceptedButtons:Qt.LeftButton\n                onPressedChanged: win.pressed = pressed'
+ compact_drag="""            DragHandler {
+                target:null
+                enabled:win.hub.kind==='notif' && !win.wide && !win.blocked && !win.dashboardRequested && !win.dashboardCover && !win.seeking
+                xAxis.enabled:false;yAxis.enabled:true;dragThreshold:4
+                acceptedButtons:Qt.LeftButton
+                property real releaseOffset:0
+                readonly property real dismissDistance:Math.max(4,Math.min(8,pill.height*.2))
+                onTranslationChanged:if(active)releaseOffset=activeTranslation.y
+                onActiveChanged:{if(active)releaseOffset=0;else if(releaseOffset < -dismissDistance)win.dismissCompactNotification()}
+            }
+"""
+ if s.count(compact_tap)!=1:raise ValueError('Compact notification input anchor changed')
+ s=s.replace(compact_tap,compact_drag+compact_tap,1)
+ wheel_anchor='                    const dy = ev.angleDelta.y;'
+ compact_wheel="""                    // The last notification can disappear before ScrollEnd arrives.
+                    if (ev.phase === Qt.ScrollEnd) win.notificationWheelUsed = false
+                    if (win.hub.kind === 'notif' && !win.wide && !win.dashboardRequested && !win.dashboardCover) {
+                        if (ev.phase === Qt.ScrollBegin) win.notificationWheelUsed = false
+                        if (ev.phase === Qt.ScrollEnd) {win.notificationWheelUsed = false; return}
+                        const upward = ev.pixelDelta.y || ev.angleDelta.y
+                        if (upward > 0) {
+                            if (ev.phase === Qt.NoScrollPhase || !win.notificationWheelUsed) win.dismissCompactNotification()
+                            if (ev.phase !== Qt.NoScrollPhase) win.notificationWheelUsed = true
+                            ev.accepted = true
+                            return
+                        }
+                    }
+"""
+ if s.count(wheel_anchor)!=1:raise ValueError('Compact wheel input anchor changed')
+ s=s.replace(wheel_anchor,compact_wheel+wheel_anchor,1)
  s=s.replace('    readonly property string wideKind: {','    readonly property string wideKind: {\n        if(!["clock","voice","media","sys","shot","gta","jarvis",""].includes(win.hub.kind))return win.hub.kind;',1)
  s=s.replace('target: win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth', 'target: pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth',1)
  s=s.replace('readonly property bool droppyCompact:IslandConfig.s("interactionPreset")==="droppy" && !win.wide && !win.seeking','readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking',1)
