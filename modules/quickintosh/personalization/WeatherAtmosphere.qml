@@ -30,18 +30,27 @@ Item {
     readonly property color skyBottom: !kind ? '#171c25' : !daylight ? '#0c192d' : ['rain','storm'].includes(kind) ? '#1d344a' : kind === 'snow' ? '#2d465e' : kind === 'fog' ? '#334957' : kind === 'cloud' ? '#2c455e' : '#315a89'
     Rectangle {
         id: sky
+        objectName:'weather-sky-background'
         anchors.fill: parent
         radius: root.cornerRadius
         gradient: Gradient {
             GradientStop { position: 0; color: root.skyTop }
             GradientStop { position: 1; color: root.skyBottom }
         }
+        Image {
+            anchors.fill:parent
+            visible:root.shaderKind==='rain' && effectLoader.active && effectLoader.item?.status!==ShaderEffect.Error
+            source:visible ? Qt.resolvedUrl(Quickshell.shellDir+'/assets/weather-backgrounds/rain.webp'):''
+            sourceSize:Qt.size(Math.min(root.width*2,1024),Math.min(root.height*2,768))
+            fillMode:Image.PreserveAspectCrop
+            opacity:.36
+        }
     }
     Loader {
         id: rainTexture
         anchors.fill: parent
         active: effectLoader.active && root.shaderKind === 'rain'
-        sourceComponent: ShaderEffectSource { visible: false; sourceItem: sky; hideSource: false; live: true }
+        sourceComponent: ShaderEffectSource { visible: false; sourceItem: sky; hideSource:effectLoader.item?.status!==ShaderEffect.Error; live:root.animating }
     }
     Loader {
         id: effectLoader
@@ -56,7 +65,7 @@ Item {
             property color bgColor: root.skyTop
             property real cornerRadius: Math.min(root.cornerRadius, width / 2, height / 2)
             property real alternative: root.kind === 'fog' ? 1 : 0
-            opacity: Math.min(.65, Math.max(0, root.intensity) * (root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
+            opacity: root.shaderKind==='rain' ? 1:Math.min(.65, Math.max(0, root.intensity) * (root.shaderKind === 'sun' ? .28 : root.shaderKind === 'snow' ? .14 : root.shaderKind === 'cloud' ? .35 : .45))
             fragmentShader: String(root.shaderOverride).length > 0 ? root.shaderOverride : Qt.resolvedUrl(Quickshell.shellDir + '/assets/shaders/weather/weather_' + root.shaderKind + '.frag.qsb')
         }
     }
