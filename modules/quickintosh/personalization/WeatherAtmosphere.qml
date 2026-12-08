@@ -13,6 +13,7 @@ Item {
     property bool active: true
     property real intensity: 1
     property real speed: 1
+    property real rainRefraction: 1
     property bool lightning: true
     property color dropColor: '#9cd9ff'
     property int seed: 0
@@ -55,11 +56,22 @@ Item {
         }
     }
     Loader {
+        id:rainTexture
+        anchors.fill:parent
+        active:effectLoader.active && root.shaderKind==='rain'
+        sourceComponent:ShaderEffectSource {
+            objectName:'weather-optical-background'
+            visible:false;sourceItem:sky;hideSource:false;live:root.presented;smooth:true
+        }
+    }
+    Loader {
         id: effectLoader
         anchors.fill: parent
         active: root.presented && root.active && !root.resettingEffect && RenderingState.ambientAnimations && root.intensity > 0 && !!root.shaderKind
         sourceComponent: ShaderEffect {
             objectName: 'weather-atmosphere-shader'
+            property var source:rainTexture.item
+            property real refractionStrength:Math.max(0,Math.min(1,root.rainRefraction))
             property real time: root.shaderTime
             property real itemWidth: width
             property real itemHeight: height
@@ -70,7 +82,7 @@ Item {
             fragmentShader: String(root.shaderOverride).length > 0 ? root.shaderOverride : Qt.resolvedUrl(Quickshell.shellDir + '/assets/shaders/weather/weather_' + root.shaderKind + '.frag.qsb')
         }
     }
-    // The v4 rain field shades the surface only; nothing captures or refracts content.
+    // Rain refracts only the static sky/photograph; text and icons stay above it.
     Timer {
         id: clock
         interval: 50

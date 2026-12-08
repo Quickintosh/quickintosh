@@ -37,6 +37,7 @@ ShellRoot{
   function configure(code:int,day:bool):void{WeatherState.available=true;WeatherState.weatherCode=code;WeatherState.isDay=day;WeatherState.tempC=20;WeatherState.description='Clima de teste';WeatherState.forecast=[{tempMin:18,tempMax:26}];WeatherState.hourly=[0,1,2,3].map(i=>({time:'2026-12-07T'+String(14+i).padStart(2,'0')+':00',code:code,temp:20+i,isDay:day}));RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
   function capture(path:string,background:bool):void{const a=atmosphere();(background ? a:weather).grabToImage(result=>result.saveToFile(path))}
   function frame(value:string):void{atmosphere().speed=0;atmosphere().shaderTime=Number(value)}
+  function optics(value:bool):void{atmosphere().rainRefraction=value ? 1:0}
   function animate():void{atmosphere().speed=1}
   function hide(value:bool):void{weather.visible=!value}
   function hideWindow(value:bool):void{win.visible=!value}
@@ -94,6 +95,19 @@ ShellRoot{
      ipc(method,off);paused=wait(lambda s:not s['animating']);time.sleep(.2);still=json.loads(ipc('state'))
      assert paused['time']==still['time'],('rain must pause',method)
      ipc(method,on);wait(lambda s:s['animating'])
+   ipc('configure','51','true');wait(lambda s:s['animating']);ipc('frame','35')
+   bent=capture('optics-on');bentBg=capture('optics-on-background',True)
+   ipc('optics','false');straight=capture('optics-off');straightBg=capture('optics-off-background',True)
+   difference=ImageChops.difference(bentBg,straightBg).convert('RGB')
+   changed=sum(max(pixel)>1 for pixel in difference.getdata())
+   mean=sum(sum(pixel) for pixel in difference.getdata())/(360*200*3)
+   assert changed>100 and mean<3,('Optics must move photograph pixels gently, without replacing palette',changed,mean)
+   bright=[(a,b) for a,b in zip(bent.getdata(),straight.getdata()) if a[:3]==(255,255,255)]
+   assert len(bright)>50 and all(a==b for a,b in bright),'Refraction must not change foreground glyph pixels'
+   for box in [(0,0,360,1),(0,199,360,200),(0,0,1,200),(359,0,360,200)]:
+    assert bent.crop(box).tobytes()==straight.crop(box).tobytes(),'Optics must taper off at all four outer edges'
+   (out/'optical-comparison.json').write_text(json.dumps(dict(changedPixels=changed,meanDifference=mean),indent=2))
+   ipc('optics','true');ipc('animate');wait(lambda s:s['animating'])
    ipc('failShader','true');wait(lambda s:not s['animating']);fallback=capture('rain-shader-fallback')
    assert sum(min(p[:3])>200 for p in fallback.getdata())>100,'Failure must preserve weather text'
    ipc('failShader','false');wait(lambda s:s['animating'])
@@ -107,7 +121,7 @@ ShellRoot{
    ipc('failShader','false');wait(lambda s:s['animating'])
    log=(out/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration','Cannot assign','Cannot use same item on different windows']:assert term not in log,log[-6000:]
-   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, v4 surface rain without refraction, preserved backdrop palette and foreground text, other weather motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
+   (out/'result.json').write_text(json.dumps(dict(cases=records,fallback=failed),indent=2));print('PASS nine real compiled weather conditions, smooth background-only v4 refraction with measured optical displacement, preserved backdrop palette and foreground text, other weather motion, hidden/window/reduced-motion/effects suspension, rounded corners and missing-shader fallback')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 
