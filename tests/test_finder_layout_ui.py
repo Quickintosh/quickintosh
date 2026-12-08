@@ -1,0 +1,57 @@
+"""Real Nautilus layout, zoom actions and GTK drop-state rendering on a private compositor."""
+from pathlib import Path
+import json,os,subprocess,tempfile,time
+import argparse,re,shlex
+
+def main():
+ p=argparse.ArgumentParser(description='Inspect actual private Nautilus sidebar, drop target and zoom controls')
+ for name in ['environment','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
+ p.add_argument('--stylesheet',type=Path,default=Path(__file__).resolve().parents[1]/'modules/quickintosh/finder-glass.css')
+ a=p.parse_args();repo=Path(__file__).resolve().parents[1];out=a.output;out.mkdir(parents=True,exist_ok=True);bundle=a.bundle;e=dict(os.environ,**json.loads(a.environment.read_text()));assert e['XDG_RUNTIME_DIR'].startswith('/tmp/qi-i-')
+ probe=out/'layout-probe.so';flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','gtk4'],text=True));subprocess.run(['cc','-shared','-fPIC','-O2',*flags,str(repo/'tests/fixtures/finder-layout.c'),'-o',str(probe)],check=True)
+ with tempfile.TemporaryDirectory(prefix='qi-finder-layout-') as tmp:
+  home=Path(tmp);folder=home/'Files';folder.mkdir()
+  for n in ['Desktop','Documents','Downloads','Pictures','Music','Videos']:(folder/n).mkdir()
+  e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_DATA_HOME=tmp+'/.local/share',XDG_CACHE_HOME=tmp+'/.cache',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',GSETTINGS_BACKEND='memory',GIO_USE_VFS='local',GDK_BACKEND='wayland',GSK_RENDERER='gl',GTK_THEME='MacTahoe-Dark',GTK_A11Y='none',QI_LAYOUT_DUMP=str(out/'tree.txt'));e['PATH']=str(bundle/'runtime/bin')+':'+e['PATH']
+  for k in ['DISPLAY','LD_PRELOAD','LD_LIBRARY_PATH','G_DEBUG','GTK_DEBUG']:e.pop(k,None)
+  bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip();app=None;keyboard=None
+  def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=e,text=True,stderr=subprocess.STDOUT,timeout=8)
+  try:
+   with (out/'profile.log').open('w') as f:subprocess.run([str(bundle/'runtime/bin/quickintosh-desktop-profile'),'enter'],env=e,stdout=f,stderr=f,check=True,timeout=40)
+   css=home/'.config/gtk-4.0/quickintosh-live.css';old=css.read_text()
+   assets=re.search(r'url\("([^\"]+)/titlebutton-close-dark.png',old).group(1);css.write_text(a.stylesheet.read_text().replace('@FINDER_WINDOW_ASSETS@',assets))
+   e['LD_PRELOAD']=str(probe)
+   with (out/'finder.log').open('w') as f:app=subprocess.Popen([str(bundle/'runtime/bin/quickintosh-finder'),str(folder)],env=e,stdout=f,stderr=f)
+   end=time.monotonic()+25;w=None
+   while time.monotonic()<end:
+    assert app.poll() is None,(out/'finder.log').read_text()[-3000:]
+    w=next((c for c in json.loads(ctl('clients','-j')) if 'nautilus' in c.get('class','').lower()),None)
+    if w:break
+    time.sleep(.1)
+   assert w,(out/'finder.log').read_text()[-3000:];sel=json.dumps('address:'+w['address']);ctl('eval','hl.dispatch(hl.dsp.window.float({action="enable",window='+sel+'}));hl.dispatch(hl.dsp.window.resize({x=1060,y=700,window='+sel+'}));hl.dispatch(hl.dsp.focus({window='+sel+'}))');time.sleep(2)
+   subprocess.run(['grim',str(out/'finder-rounded-pane.png')],env=e,check=True)
+   (out/'window.json').write_text(json.dumps(w));print('READY actual private Finder',flush=True)
+   def command(action):
+    (out/'tree.txt.command').write_text(action);time.sleep(1);(out/('tree-'+action+'.txt')).write_text((out/'tree.txt').read_text());subprocess.run(['grim',str(out/(action+'.png'))],env=e,check=True)
+   command('drop');command('undrop');command('menu');command('plus');command('minus');command('closemenu')
+   def bounds(text,kind,suffix=''):
+    found=[]
+    for line in text.splitlines():
+     m=re.search(r'\b'+kind+r' (-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+) visible=1',line)
+     if m and (not suffix or suffix in line) and float(m[3])>0:found.append([float(x) for x in m.groups()])
+    return found
+   before=(out/'tree-menu.txt').read_text();plus=(out/'tree-plus.txt').read_text();minus=(out/'tree-minus.txt').read_text()
+   left=bounds(before,'GtkButton','action=view.zoom-out')[0];right=bounds(before,'GtkButton','action=view.zoom-in')[0]
+   assert left[2:]==right[2:] and 28<=left[2]<=34 and left[3]==left[2],(left,right)
+   gap=right[0]-left[0]-left[2];assert gap>=6,(left,right)
+   size=lambda text:bounds(text,'NautilusImage')[0][2]
+   assert size(plus)>size(before) and size(minus)==size(before),(size(before),size(plus),size(minus))
+   pane=bounds(before,'AdwBin','.sidebar-pane')[0];assert pane[0]==6 and pane[1]==6 and pane[1]+pane[3]==694,pane
+   (out/'metrics.json').write_text(json.dumps(dict(sidebar=pane,zoomOut=left,zoomIn=right,gap=gap,iconSizes=[size(before),size(plus),size(minus)]),indent=2))
+   log=(out/'finder.log').read_text();assert 'Theme parser error' not in log and 'Gtk-CRITICAL' not in log,log
+   print(f'PASS actual GTK: sidebar 6px gutter, equal square zoom buttons with {gap:g}px gap; real image allocations {size(before):g}→{size(plus):g}→{size(minus):g}; captured native drop-active state',flush=True)
+  finally:
+   for p in [app,keyboard,bus]:
+    if p and p.poll() is None:p.terminate();p.wait(timeout=5)
+
+if __name__=='__main__':main()
