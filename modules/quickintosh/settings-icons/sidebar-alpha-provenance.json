@@ -1,0 +1,392 @@
+{
+  "size": 256,
+  "nominalTileEdge": 240,
+  "transparentInset": 8,
+  "method": "existing-alpha-component-and-feather",
+  "icons": {
+    "account": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "dbd74588102cae7337322d4f469b42b39e288ce5db76a61f26bdcb0c0ccb2c4e",
+      "sha256": "3425875ddc0fe037139477b3269065023ef92418fa02fbcc6b43763c3b9051d6"
+    },
+    "wifi": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "dace2ce959b89cdd2a6adf579d3362d36db9ffb5cec81a3ff9e1f1bac67a2f1b",
+      "sha256": "9a34242b35755b81187223c5dd3afcb35ea260a36814b37a09371521b0003036"
+    },
+    "bluetooth": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "8372872dc812515aa1a00b884ae01ef7b8b00acbf47008a258fc75f6ad2791fa",
+      "sha256": "62832363208def8e6a725b3954e49a6c2fb93d1a5f1972ee59a3b389d150b2f8"
+    },
+    "network": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "7a43f80be1fb943864109f71d7e83a48411e12f56f797e8b777b262bef2eace0",
+      "sha256": "a97de76f9ced29f0c6e8f738a84bc37f164ca2c193b4b4af53dd42caeeda05cc"
+    },
+    "vpn": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "7a025c397d579ea262a6988adb60eec777b60bfac4aace3b8c2a9f4b9120ebe3",
+      "sha256": "14a470187ad2902a4c3d56f4e7a0f03f01299feb15e29dd47d78dda11ab0a19c"
+    },
+    "general": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "be35b26961b4f7f000d00b753258c239514855d627916d3a1ec98ecd0a37a2af",
+      "sha256": "eaeff5df00bb53a9c494855d9339f05db05a8bc606a529b318a3a1b86be8dc4b"
+    },
+    "appearance": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "dba6e5dcdab0f05017c6d593644f8a75c4bdcdf5149d04bdbf505c1f20efe82a",
+      "sha256": "4d3ed03e3669a676538972fac948c7e6c0ee0a0a8eebd7dc266813e83bf1b282"
+    },
+    "wallpaper": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "88f222f3d156668030639b65e48ecb40f118f48aa9222dc8db675c84e1f03d1c",
+      "sha256": "53c5a4ff18f17e9a621b6eee3817774f175e16c0982144bc23c2a590fc0e207a"
+    },
+    "displays": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "0a831dcc52e3c409c28ca301ec580d27288a6c558d4c56f13dc25ab562e5fa9a",
+      "sha256": "a01048f3b0e17893ae1010acd5e39db57c3b337b32e1e151095c2222c39abe41"
+    },
+    "battery": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "882552655dd2d51b128c93a48bface42696dbdd9fa6ea4509d79257de6929063",
+      "sha256": "c3cba1448de0112b4e38f07e885449a749f0e4f01fa1311d8164720e1a2e6083"
+    },
+    "accessibility": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "b1c32b6aba8b37212a6a70b2d3d72303bcde4568300b1f0dc084aa22774a5db9",
+      "sha256": "aa1b0cb8b0f0636137444bbfb9862f478d3fff1e03cc4fba340b2d9963f7d677"
+    },
+    "desktop": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "bf4e1340753b588c28747f88b956863d44e1aee10a9a441311b3e95cb2912526",
+      "sha256": "90ce325e805c120403567c9a7f65828912b023a8faf4538d75d1c18ca3afef09"
+    },
+    "menubar": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "1d98183685e699a8bbbe29524b3876e734db56010bc0220ee8f28dbfd029c52d",
+      "sha256": "dc456f19b5353636a53fc175cfc9d42fe1709f04086a13daf5db6754dc599a6c"
+    },
+    "controlcenter": {
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "originalSha256": "70a1f0e3eff5f4795a7219205274af79fae0f5213ab47bbd8f0010b6b2df67fd",
+      "sha256": "ce96212ae2a9a2d21d0fdcdc73ce1c6db53c976841085f1adc8b7014102e412f"
+    },
+    "widgets": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "b36f04d6687d152b923da6449043a81af4625b8710f2fe97c3ba1be0df3de06d",
+      "sha256": "e60d13d3c1cb7b7513cdda78cd0d6792787d5811e19fd49c1ad6724459d577fb"
+    },
+    "island": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "e4ba9eeb5ea4401f94bc01b34fff568cc5e89f2d25abef0215582c149310fbbe",
+      "sha256": "14a8440e05650dfe1bff32245ae7bb14f27efacb94fcff982787771d6692eb19"
+    },
+    "spotlight": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "900875a75ade8df895345927f97254a713a5f11bdccad4ef82391366c2266c58",
+      "sha256": "c32f86ffe835cd0f16a8b9d04e1b00f1e8c71322c402702dfcab2384ad06c173"
+    },
+    "capture": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "9a0cb2c11fb253753de1f905e6fde80d851f319af5274aa43b7643533e6fd8d6",
+      "sha256": "7a3bc58cef78c983be41a99353ab8354406c2876348335560b026988fcd1d59e"
+    },
+    "compositor": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "2059cc66ce4841c79b68d8f0e1dc506519dd55eaeb3b66c5d8024aa0a1200583",
+      "sha256": "20f22ef1d97492c236f14f87ff7baf5fb6f42a8fa69e2fe545600601d8ef3abd"
+    },
+    "notifications": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "8a5b9b603e34dc067f1376a105007ecb546ce66bad86f5860a41efe3020739f9",
+      "sha256": "42656df90dd672e36a4f4091e21652eabd86f7b6f4a40157bc3f96a3108a9a53"
+    },
+    "sound": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "79b57245919339423f3685da044fb2bd485d2ed865e0bc744fb9eba12ebd401a",
+      "sha256": "e6729cf622b1383e6f1691b3dd1fb464a01c883cbb85b9c7077b83a4b218e073"
+    },
+    "focus": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "ef23ee4a0f59b068ee99592eddbda374ce0e04dea696f638ef8a15c6ae09ea22",
+      "sha256": "a26dd2ef798d009f736d5377923eed7342dce76c96f9cd191d40a9330ad2078a"
+    },
+    "activity": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "4ad7144c2d1d8bb0e8eb32e6ee6a11d4443c9cede389e9f78cb530da5b09f932",
+      "sha256": "5e739de07a10fb5d8cc730612c85ad3dd91ab1217134fc67195578f7056a2b38"
+    },
+    "lock": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "0fcf1087590df43f21b8ddc1d2dd3074be0e08352175cd37bcd49cb437f9312e",
+      "sha256": "9db562518bef585df892bb6ddf194865d9c8d5584c1354d834de1b2560cc22a6"
+    },
+    "privacy": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "6ffa2d987074147772d69d4d0d578d442b4901437e7e713d3ae75a0fe5e1fed0",
+      "sha256": "bed35222baf1bea7ac159ceb3cf233a4aa822b9ee9ac58c02fe5011a89c7223c"
+    },
+    "users": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "68f70a4a3853502327da9a5d3c2ab90b7a88595ef663af996e44a50e9e5592f6",
+      "sha256": "1aef66d559f1a667753d8f1a2287eb026c4615a99495a43b190f451c7110cf79"
+    },
+    "passwords": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "50ff03eb464268c9c70158065daf9fea7b518e65c89768de7eccb3e02c6c4c41",
+      "sha256": "ddae1273f4a089b3323bd2745335d57baf389a2fad6bd9f68a00c2ce607c310f"
+    },
+    "accounts": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "5a0357b15751159bcefcc1c8bff2c84f6bfbcb4e56f55180be9d2e6826044382",
+      "sha256": "7ad65b361cfb668aa2f6b6ec27a1d90907b2a1adf72a167443a6cd6d7fca61cb"
+    },
+    "keyboard": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "ccd1124591c04e7493c0b1d9f30a7e3b50906ec10b73827d4d381f2f4d476adf",
+      "sha256": "8782c9ec5b54b596e9168e8558a9b01c0ab962cbf98fb4846e2cb17bb65871c0"
+    },
+    "mouse": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "6b293aaf07ef72323ca56344557d0f9a95e393e17dc20ac1edea208e1f0b2f65",
+      "sha256": "2f550147bf5cae3b63b490e61f668bdd3c48e4746a41ff6927c92b381608b2c3"
+    },
+    "trackpad": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "1a46011c23b02b20f3e7446b6229dca610b270d5c361e852a9db654aae72bc85",
+      "sha256": "2c7945c86429ced8efb960e7160752bc43712bb900967d429e0a54be28fe66e7"
+    },
+    "printers": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "a2249eaff1dd26a7634d7e4cb7479baeba6fab8441d0ce5fd5e69b6e566c1bf1",
+      "sha256": "24c8450805dc12e141cfd574e4933a8a50512fa6fdcd77d4230dd28d3b700296"
+    },
+    "defaults": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "b4acaa7f04dd1ac28d360e40edc95580f4a7079954ea1ac17d4ca588c6f745f7",
+      "sha256": "fb58e6434d5f01c11a16941f7fea44a3063f9b4e2813dbae82953cd2f3b1a743"
+    },
+    "login": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "9e915697978b74c6d4a1127baf28c7b6d32b4262b67b2dd388d98855d1ede562",
+      "sha256": "03f89132deb6cdb960a32a8b06241746f0eb9ae284a72db2fcf646068dd932b1"
+    },
+    "ai": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "2a008fcfbd1b3e9ac62ccfe6b22143431437fea32528cfe95838cf43c5660328",
+      "sha256": "25dbec1c017414c59c97fb441d2ee2db68a714a49fda18b625a130217cee8060"
+    },
+    "games": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "2ac3cc5bc6f882b05b899d0be09151c11557406d45e2d7b8d1b7342e8ea8fa89",
+      "sha256": "8d594d9e74cce6fd00d4d03a11f1fd301ff1bc8aba0a4df2f1fd0bffb25122a9"
+    },
+    "about": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "100ff59caa3a7d412439360d3b0bc8d3c9935d20f3a7531bb6adbd7f9add91b2",
+      "sha256": "599cf3adbddef83fafbb0bce185824a2a70eb2afad112b5eaddeb8bdebffdc27"
+    },
+    "updates": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "5bf2cb61c8fc7353e77f97c4b83404304de12a6557d01d818664f374eef89e35",
+      "sha256": "5e614eec42ed4325d46e6690d0cdaf37dfa36de86f54e6583a3482d41c04fb9b"
+    },
+    "storage": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "a3d001715ff35ffadd09840341baa9b538f82e7847eec77d9caac956048799ec",
+      "sha256": "453c9cc68a0a1b146b33660f997ba2748b7d7c0fbc75b435f788fa937660fa5f"
+    },
+    "datetime": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "e7ffa8ebff81067a7e62898387c41cebb7e726a98cfca576e67196e574bdf13b",
+      "sha256": "62368a55a439490754b8ec78e9e55597b7b694b322103f944b5e78b92fbf9fa1"
+    },
+    "language": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "d8567d94ff63f61f8abf6ea7f1501796a583ae125993cfe353e1333352baa020",
+      "sha256": "69444446ab384c6ef381ebebf25c8dcc8781476e8912ef53cf7b9a9448d10cca"
+    },
+    "sharing": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "d5d03dc113edbfb27a2c53f258fdc8ea64c104ee2b0792720b1e388551e8b8f6",
+      "sha256": "b2ae925f7b93ae769047b38044becabd1485144299777002a5a8d0e87bd9828b"
+    },
+    "backups": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "34eb13fe06ec2d8be7d4c2f9f51bd0f4e901b4f806d1fe8325cad29c0ed444b2",
+      "sha256": "5a181dfdef090273225f4fabd63da52b8745d25dfc2dd2c8a6c3aad3421e6d90"
+    },
+    "shortcuts": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "d8788f47e4f7ebf3bb41a2935052818f97c6e99c115d42dec39150ababc860fc",
+      "sha256": "0d3c03b495c400b224722aed3e4608dc19a523d6d67e4e1956d44367b740a8e9"
+    },
+    "app-permissions": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "9ed487ff835a35da88598eb2b40862190f0317df91b5f59a7e72fd64b7cf6dbc",
+      "sha256": "6bac1938ea5290c8aa7bf700a33b31b6feb2468b0a1bb5e6bbc6013e5eb852ca"
+    },
+    "auto-lock": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "c4ed23281a1e7d62146e305eff68177778f042b335244ffa488565c9558de6d9",
+      "sha256": "36e1f278053885e326d3be7ff19275dd4ae5a6821e2ee9c2a68f4ef623e1cbbb"
+    },
+    "weather": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "d2b3c5be726d54b6c546f998e2518be8452816f86a0367fea475623c9470b8bc",
+      "sha256": "7c44e989fa391d7304a095789c01ab2e40a050050845b763edd5f5eccefd9548"
+    },
+    "privacy-indicators": {
+      "originalSize": [
+        128,
+        128
+      ],
+      "originalSha256": "35b5fbc066d6665e60ff4c4ee6ab4f86fd3bd3fff3ac77b36eb50b5c499c6426",
+      "sha256": "5df307b2f8e8b7f114a4fab075e8e9783301968cc2b635183e24bf100f14f30c"
+    }
+  }
+}
