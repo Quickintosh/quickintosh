@@ -1,0 +1,23 @@
+# Browser media artwork
+
+The shared MPRIS service preserves the media cover supplied by the player. When
+no cover exists, it resolves the playing site's favicon as a real PNG, shared by
+the island, floating player, widgets and other consumers of `MprisState.artUrl`.
+
+The lookup is event driven and debounced, not an idle polling process. It queries
+only the MPRIS owner's browser profile, in read-only mode. Chromium derivatives
+(including Ardia, Chrome, Brave, Edge, Vivaldi and Opera) and Gecko derivatives
+(Firefox, Zen, Floorp and LibreWolf) share adapters. Custom profile arguments,
+Firefox profiles.ini and Flatpak config roots are respected. When the browser
+omits the URL, an unambiguous title match in that profile can identify the site;
+ambiguous matches keep the existing music placeholder rather than a wrong icon.
+Private/incognito pages may have neither cached favicon nor a public page URL.
+
+Any MPRIS browser exposing an HTTP(S) page URL can fall back to that origin's
+`/favicon.ico`, with no cookies, authentication, page path or query sent. Redirects
+to another origin are refused. Cached PNGs and origin cache entries are bounded
+to 64 each; network results are reused for 24 hours. No account data is modified.
+A browser must expose MPRIS to be controlled by the media UI; this change cannot
+identify a site when neither its URL nor an unambiguous cached title is available.
+
+Validation: `python3 -m unittest tests/test_browser_favicon.py` (Pillow required).
