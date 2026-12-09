@@ -25,13 +25,16 @@ def main():
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.rosa.overlays as Compact
 import "island-shelf" as Shelf
 ShellRoot {
  PanelWindow { id:win; anchors{top:true;left:true} implicitWidth:600;implicitHeight:280;color:'#142a32'
-  Shelf.ShelfMedia { anchors.fill:parent;anchors.margins:24 }
+  Shelf.ShelfMedia { anchors.fill:parent;anchors.margins:24;anchors.topMargin:62 }
+  Compact.IslandPill{id:compact;x:24;y:12;width:implicitWidth;height:28;miniMedia:true}
  }
+ function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=named(child,name);if(found)return found}return null}
  IpcHandler { target:'faviconQA'
-  function state():string{return JSON.stringify({title:MprisState.trackTitle,art:MprisState.artUrl,native:MprisState.nativeArtUrl,favicon:MprisState.browserFavicon,key:MprisState.faviconKey})}
+  function state():string{return JSON.stringify({title:MprisState.trackTitle,art:MprisState.artUrl,native:MprisState.nativeArtUrl,favicon:MprisState.browserFavicon,key:MprisState.faviconKey,compactArt:String(named(compact,'compact-media-art')?.source || ''),compactReady:named(compact,'compact-media-art')?.status===Image.Ready,compactFallback:named(compact,'compact-media-fallback')?.visible})}
  }
 }''')
   logpath=a.output/'qml.log'
@@ -58,15 +61,15 @@ ShellRoot {
     raise AssertionError(last)
    def track(name):
     subprocess.run(['gdbus','call','--session','--dest','org.mpris.MediaPlayer2.quickintoshQA','--object-path','/org/mpris/MediaPlayer2','--method','org.mpris.MediaPlayer2.TrackList.GoTo','/org/mpris/MediaPlayer2/track/'+name],env=e,check=True,stdout=subprocess.DEVNULL)
-   first=wait(lambda s:s['favicon'] and not s['native']);assert first['art'].endswith('.png')
+   first=wait(lambda s:s['favicon'] and not s['native'] and s['compactReady'] and s['compactArt']==s['art'] and not s['compactFallback']);assert first['art'].endswith('.png')
    subprocess.run(['grim',str(a.output/'favicon.png')],env=e,check=True)
-   track('second');native=wait(lambda s:s['native']==art.as_uri() and s['art']==art.as_uri() and not s['favicon'])
-   track('test');wait(lambda s:s['favicon'] and not s['native'])
-   service.terminate();service.wait(timeout=5);wait(lambda s:not s['art'] and not s['favicon'])
+   track('second');native=wait(lambda s:s['native']==art.as_uri() and s['art']==art.as_uri() and not s['favicon'] and s['compactArt']==art.as_uri() and s['compactReady'] and not s['compactFallback'])
+   track('test');wait(lambda s:s['favicon'] and not s['native'] and s['compactArt']==s['art'] and s['compactReady'])
+   service.terminate();service.wait(timeout=5);wait(lambda s:not s['art'] and not s['favicon'] and not s['compactArt'])
    text=logpath.read_text()
    for issue in ['ReferenceError:','TypeError:','Binding loop','Failed to load configuration','Cannot assign']:assert issue not in text,text[-5000:]
-   (a.output/'result.json').write_text(json.dumps(dict(cachedBrowserIcon=True,nativeCoverPriority=True,restoredAfterTrackSwitch=True,clearedAfterPlayerExit=True),indent=2))
-   print('PASS compiled favicon displayed; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
+   (a.output/'result.json').write_text(json.dumps(dict(compactBrowserIcon=True,compactNativeCover=True,compactClearedAfterPlayerExit=True,cachedBrowserIcon=True,nativeCoverPriority=True,restoredAfterTrackSwitch=True,clearedAfterPlayerExit=True),indent=2))
+   print('PASS compiled expanded and compact favicon displayed; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
   finally:
    for process in [qsproc,service,sw,bus]:
     if process and process.poll() is None:process.terminate();process.wait(timeout=5)

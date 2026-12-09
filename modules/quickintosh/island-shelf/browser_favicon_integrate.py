@@ -4,7 +4,17 @@ import json,re
 
 
 def integrate(root):
- root=Path(root);path=root/'services/MprisState.qml';text=path.read_text()
+ root=Path(root)
+ # The compact island uses Rosa's Media adapter rather than MprisState directly.
+ # Share artwork only for the same selected player, never another player's icon.
+ compact=root/'rosa/services/Media.qml';media=compact.read_text()
+ old='    readonly property string art:    has && player.trackArtUrl ? player.trackArtUrl : ""'
+ new='    readonly property string art: has && player===Native.MprisState.activePlayer ? Native.MprisState.artUrl : has ? (player.trackArtUrl || "") : ""'
+ if old in media:
+  if compact.is_symlink():compact.unlink()
+  compact.write_text(media.replace(old,new,1))
+ elif new not in media:raise ValueError('Compact media artwork anchor changed')
+ path=root/'services/MprisState.qml';text=path.read_text()
  if 'property string browserFavicon:' in text:return
  python=re.search(r"property string pythonExecutable:\s*['\"]([^'\"]+)['\"]",(root/'services/ShelfState.qml').read_text()).group(1)
  anchor='    readonly property string artUrl:      root.activePlayer ? (root.activePlayer.trackArtUrl || "") : ""'

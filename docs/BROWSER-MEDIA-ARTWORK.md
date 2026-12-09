@@ -2,7 +2,10 @@
 
 The shared MPRIS service preserves the media cover supplied by the player. When
 no cover exists, it resolves the playing site's favicon as a real PNG, shared by
-the island, floating player, widgets and other consumers of `MprisState.artUrl`.
+the expanded island, floating player, widgets and other consumers of
+`MprisState.artUrl`. The compact island's Rosa Media adapter forwards the same
+artwork for the selected player, so its small spinning image uses the favicon
+as well, without starting a second lookup.
 
 The lookup is event driven and debounced, not an idle polling process. It queries
 only the MPRIS owner's browser profile, in read-only mode. Chromium derivatives
