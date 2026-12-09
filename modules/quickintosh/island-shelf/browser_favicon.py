@@ -84,7 +84,7 @@ def profiles(home,args,identity,desktop,executable,config_root=None):
  return result[:32]
 
 
-def lookup(profile,title,url):
+def lookup(profile,title,url,sites=None):
  site=origin(url);urls=[url] if site else []
  chromium=(profile/'Favicons').is_file()
  if not site and len(title.strip())>=4:
@@ -94,23 +94,24 @@ def lookup(profile,title,url):
   if not found:
    found=query(history,f'SELECT url FROM {table} WHERE instr(lower(title),lower(?))>0 ORDER BY {visited} DESC LIMIT 8',(title,))
   # Never take a different site's icon just because it reuses a song title.
-  sites={origin(row[0]) for row in found if origin(row[0])}
-  if len(sites)==1:site=sites.pop();urls=[row[0] for row in found if origin(row[0])==site]
+  matches={origin(row[0]) for row in found if origin(row[0])}
+  if len(matches)==1:site=matches.pop();urls=[row[0] for row in found if origin(row[0])==site]
  if not site:return b''
+ if sites is not None:sites.append(site)
  db=profile/('Favicons' if chromium else 'favicons.sqlite')
+ pattern=site.replace('!','!!').replace('%','!%').replace('_','!_')+'/%'
  if chromium:
-  sql='SELECT b.image_data FROM icon_mapping m JOIN favicon_bitmaps b ON b.icon_id=m.icon_id WHERE m.page_url=? ORDER BY b.width*b.height DESC LIMIT 1'
-  for page in urls:
-   found=query(db,sql,(page,))
-   if found:return found[0][0]
-  found=query(db,'SELECT b.image_data FROM icon_mapping m JOIN favicon_bitmaps b ON b.icon_id=m.icon_id WHERE m.page_url LIKE ? ESCAPE "!" ORDER BY b.width*b.height DESC LIMIT 1',(site.replace('!','!!').replace('%','!%').replace('_','!_')+'/%',))
+  found=query(db,'SELECT b.image_data FROM icon_mapping m JOIN favicon_bitmaps b ON b.icon_id=m.icon_id WHERE m.page_url LIKE ? ESCAPE "!" ORDER BY b.width*b.height DESC LIMIT 8',(pattern,))
  else:
-  sql='SELECT i.data FROM moz_pages_w_icons p JOIN moz_icons_to_pages m ON m.page_id=p.id JOIN moz_icons i ON i.id=m.icon_id WHERE p.page_url=? ORDER BY i.width DESC LIMIT 1'
-  for page in urls:
-   found=query(db,sql,(page,))
-   if found:return found[0][0]
-  found=query(db,'SELECT i.data FROM moz_pages_w_icons p JOIN moz_icons_to_pages m ON m.page_id=p.id JOIN moz_icons i ON i.id=m.icon_id WHERE p.page_url LIKE ? ESCAPE "!" ORDER BY i.width DESC LIMIT 1',(site.replace('!','!!').replace('%','!%').replace('_','!_')+'/%',))
- return found[0][0] if found else b''
+  found=query(db,'SELECT i.data FROM moz_pages_w_icons p JOIN moz_icons_to_pages m ON m.page_id=p.id JOIN moz_icons i ON i.id=m.icon_id WHERE p.page_url LIKE ? ESCAPE "!" ORDER BY i.width DESC LIMIT 8',(pattern,))
+ return max((row[0] for row in found),key=image_quality,default=b'')
+
+
+def image_quality(data):
+ try:
+  if not data or len(data)>2*1024*1024:return 0
+  with Image.open(io.BytesIO(data)) as image:return min(image.size)
+ except (OSError,ValueError,Image.DecompressionBombError):return 0
 
 
 def save_png(data,cache):
@@ -118,9 +119,14 @@ def save_png(data,cache):
  try:
   with Image.open(io.BytesIO(data)) as image:
    if image.width*image.height>4*1024*1024:return ''
-   image.load();image=image.convert('RGBA');image.thumbnail((256,256),Image.Resampling.LANCZOS)
+   image.load();image=image.convert('RGBA')
+   # Favicon artwork must remain contained, never cropped like an album cover.
+   image.thumbnail((224,224),Image.Resampling.LANCZOS)
+   if max(image.size)<224:
+    ratio=224/max(image.size);image=image.resize((max(1,round(image.width*ratio)),max(1,round(image.height*ratio))),Image.Resampling.LANCZOS)
+   canvas=Image.new('RGBA',(256,256));canvas.alpha_composite(image,((256-image.width)//2,(256-image.height)//2));image=canvas
    cache.mkdir(parents=True,exist_ok=True,mode=0o700)
-   path=cache/(hashlib.sha256(data).hexdigest()+'.png')
+   path=cache/(hashlib.sha256(b'contained-v2'+data).hexdigest()+'.png')
    if not path.exists():
     tmp=path.with_suffix('.tmp');image.save(tmp,format='PNG');tmp.chmod(0o600);tmp.replace(path)
    for old in sorted(cache.glob('*.png'),key=lambda p:p.stat().st_mtime,reverse=True)[64:]:old.unlink(missing_ok=True)
@@ -129,36 +135,71 @@ def save_png(data,cache):
 
 
 def fetch_origin_icon(url):
- # A browser that exposes the site URL needs no profile-specific integration.
- # Contact only that origin, without browsing cookies, auth or third-party APIs.
+ # Prefer the site's larger published touch/manifest icons over its 16px tab icon.
  from urllib.request import Request,build_opener,HTTPRedirectHandler
+ from urllib.parse import urljoin
+ from html.parser import HTMLParser
  site=origin(url)
  if not site:return b''
  class SameOrigin(HTTPRedirectHandler):
   def redirect_request(self,request,fp,code,msg,headers,newurl):
    if origin(newurl)!=site:return None
    return super().redirect_request(request,fp,code,msg,headers,newurl)
- try:
-  request=Request(site+'/favicon.ico',headers={'User-Agent':'Quickintosh favicon','Accept':'image/*'})
-  with build_opener(SameOrigin()).open(request,timeout=1.5) as response:
-   data=response.read(256*1024+1)
-   return data if len(data)<=256*1024 else b''
- except Exception:return b''
+ opener=build_opener(SameOrigin());deadline=time.monotonic()+4
+ def fetch(target,limit):
+  if origin(target)!=site or time.monotonic()>=deadline:return b''
+  try:
+   request=Request(target,headers={'User-Agent':'Quickintosh favicon','Accept':'image/*,text/html;q=0.5'})
+   with opener.open(request,timeout=min(1.2,max(.1,deadline-time.monotonic()))) as response:
+    data=response.read(limit+1);return data if len(data)<=limit else b''
+  except Exception:return b''
+ class Links(HTMLParser):
+  def __init__(self):super().__init__();self.icons=[];self.manifest=''
+  def handle_starttag(self,tag,attrs):
+   if tag!='link':return
+   a=dict(attrs);rel=a.get('rel','').lower().split();target=urljoin(site+'/',a.get('href',''))
+   if origin(target)!=site:return
+   if 'manifest' in rel:self.manifest=target
+   if any(r in rel for r in ['icon','apple-touch-icon','apple-touch-icon-precomposed']):
+    try:size=max(int(n.split('x')[0]) for n in a.get('sizes','0').split())
+    except ValueError:size=0
+    self.icons.append((size or (180 if 'apple-touch-icon' in rel else 0),target))
+ links=Links()
+ try:links.feed(fetch(site+'/',384*1024).decode('utf-8',errors='replace'))
+ except Exception:pass
+ if links.manifest:
+  try:
+   manifest=json.loads(fetch(links.manifest,128*1024));base=links.manifest
+   for entry in manifest.get('icons',[])[:16]:
+    target=urljoin(base,entry.get('src',''))
+    if origin(target)!=site:continue
+    try:size=max(int(n.split('x')[0]) for n in entry.get('sizes','0').split())
+    except ValueError:size=0
+    links.icons.append((size,target))
+  except (ValueError,TypeError,AttributeError):pass
+ candidates=sorted(links.icons,reverse=True)+[(180,site+'/apple-touch-icon.png'),(32,site+'/favicon.ico')]
+ best=b'';visited=set()
+ for _,target in candidates[:6]:
+  if target in visited:continue
+  visited.add(target);data=fetch(target,512*1024)
+  if image_quality(data)>image_quality(best):best=data
+  if image_quality(best)>=256:break
+ return best
 
 
 def remote_icon(url,cache):
  site=origin(url)
  if not site:return ''
- cache=Path(cache);index=cache/(hashlib.sha256(site.encode()).hexdigest()+'.json')
+ cache=Path(cache);index=cache/(hashlib.sha256(('hires-v2:'+site).encode()).hexdigest()+'.json')
  try:
   saved=json.loads(index.read_text())
   if time.time()-index.stat().st_mtime<86400:
    path=cache/saved['name']
    if path.parent==cache and path.is_file():return path.as_uri()
  except (OSError,ValueError,KeyError):pass
- art=save_png(fetch_origin_icon(url),cache)
+ data=fetch_origin_icon(url);art=save_png(data,cache)
  if art:
-  temp=index.with_suffix('.tmp');temp.write_text(json.dumps({'name':Path(urlsplit(art).path).name}));temp.chmod(0o600);temp.replace(index)
+  temp=index.with_suffix('.tmp');temp.write_text(json.dumps({'name':Path(urlsplit(art).path).name,'quality':image_quality(data)}));temp.chmod(0o600);temp.replace(index)
   for old in sorted(cache.glob('*.json'),key=lambda p:p.stat().st_mtime,reverse=True)[64:]:old.unlink(missing_ok=True)
  return art
 
@@ -177,10 +218,23 @@ def resolve(bus,title,url):
  appid=next((x.split(b'=',1)[1].decode() for x in environment if x.startswith(b'FLATPAK_ID=')),None)
  if appid:args.append('--flatpak-id='+appid)
  config_root=next((x.split(b'=',1)[1].decode() for x in environment if x.startswith(b'XDG_CONFIG_HOME=')),None)
+ cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/media-favicons'
+ candidates=[];sites=[]
  for profile in profiles(Path.home(),args,str(props.get('Identity','')),str(props.get('DesktopEntry','')),executable,config_root):
-  image=lookup(profile,title,url)
-  if image:return save_png(image,Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/media-favicons')
- return remote_icon(url,Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/media-favicons')
+  image=lookup(profile,title,url,sites)
+  if image:candidates.append(image)
+ best=max(candidates,key=image_quality,default=b'')
+ if image_quality(best)>=128:return save_png(best,cache)
+ site=origin(url) or (sites[0] if len(set(sites))==1 else '')
+ remote=remote_icon(site,cache) if site else ''
+ if remote:
+  try:
+   # Normalized remote icons include 16px padding; assess original resolution
+   # before save through the cache entry, which records source dimensions.
+   index=cache/(hashlib.sha256(('hires-v2:'+site).encode()).hexdigest()+'.json')
+   if json.loads(index.read_text()).get('quality',0)>image_quality(best):return remote
+  except (OSError,ValueError):pass
+ return save_png(best,cache) if best else remote
 
 if __name__=='__main__':
  request=sys.argv[1] if len(sys.argv)>1 else ''

@@ -5,7 +5,7 @@ import io,sqlite3,sys,tempfile,unittest
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).parents[1]/'modules/quickintosh/island-shelf'))
-from browser_favicon import lookup,profiles,save_png,origin,remote_icon
+from browser_favicon import lookup,profiles,save_png,origin,remote_icon,fetch_origin_icon
 
 def png():
  out=io.BytesIO();Image.new('RGBA',(64,64),(40,100,180,255)).save(out,format='PNG');return out.getvalue()
@@ -50,6 +50,34 @@ class Favicons(unittest.TestCase):
    cache=Path(tmp);first=remote_icon('https://music.example/watch?private=token',cache)
    self.assertTrue(first);self.assertEqual(remote_icon('https://music.example/other',cache),first);self.assertEqual(fetch.call_count,1)
    self.assertNotIn('private',next(cache.glob('*.json')).read_text())
+ def test_remote_prefers_large_manifest_icon_without_cross_origin_requests(self):
+  from unittest.mock import MagicMock
+  large=io.BytesIO();Image.new('RGBA',(192,192),(7,8,9,255)).save(large,format='PNG')
+  payload={'https://music.example/':b'<link rel="manifest" href="/site.webmanifest"><link rel="icon" sizes="16x16" href="/favicon.ico"><link rel="apple-touch-icon" href="https://foreign.example/icon.png">','https://music.example/site.webmanifest':b'{"icons":[{"src":"/icon-192.png","sizes":"192x192"}]}','https://music.example/icon-192.png':large.getvalue(),'https://music.example/favicon.ico':png()}
+  requests=[]
+  class Response:
+   def __init__(self,data):self.data=data
+   def __enter__(self):return self
+   def __exit__(self,*args):pass
+   def read(self,n):return self.data[:n]
+  opener=MagicMock()
+  def read(request,timeout):
+   requests.append(request.full_url);return Response(payload.get(request.full_url,b''))
+  opener.open.side_effect=read
+  with patch('urllib.request.build_opener',return_value=opener):data=fetch_origin_icon('https://music.example/watch?private=secret')
+  self.assertEqual(data,large.getvalue());self.assertFalse(any('foreign' in u or 'secret' in u for u in requests))
+ def test_larger_site_asset_wins_over_small_exact_page_icon(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   profile=Path(tmp)/'Default';chromium(profile)
+   out=io.BytesIO();Image.new('RGBA',(180,180),(1,2,3,255)).save(out,format='PNG');large=out.getvalue()
+   with closing(sqlite3.connect(profile/'Favicons')) as c,c:
+    c.execute('INSERT INTO icon_mapping VALUES(?,2)',('https://music.example/another',));c.execute('INSERT INTO favicon_bitmaps VALUES(2,?,180,180)',(large,))
+   self.assertEqual(lookup(profile,'','https://music.example/listen'),large)
+ def test_nonsquare_icon_is_contained_with_antialiased_scaling(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=io.BytesIO();Image.new('RGBA',(64,32),(255,255,255,255)).save(out,format='PNG')
+   url=save_png(out.getvalue(),Path(tmp));image=Image.open(Path(url.removeprefix('file://')))
+   self.assertEqual(image.size,(256,256));self.assertEqual(image.getbbox(),(16,72,240,184));image.close()
  def test_png_cache_is_private_and_never_draws_substitute_icons(self):
   with tempfile.TemporaryDirectory() as tmp:
    cache=Path(tmp)/'icons';blob=png();url=save_png(blob,cache)

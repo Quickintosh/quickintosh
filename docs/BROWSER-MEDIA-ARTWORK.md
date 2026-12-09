@@ -13,8 +13,14 @@ omits the URL, an unambiguous title match in that profile can identify the site;
 ambiguous matches keep the existing music placeholder rather than a wrong icon.
 Private/incognito pages may have neither cached favicon nor a public page URL.
 
-Any MPRIS browser exposing an HTTP(S) page URL can fall back to that origin's
-`/favicon.ico`, with no cookies, authentication, page path or query sent. Redirects
+When the cache contains only a small icon, the resolver checks the identified
+origin's published touch/manifest icons and favicon, preferring higher source
+resolution. The largest cached site icon wins over a smaller exact-page match.
+Icons are contained with transparent padding in a 256px PNG, never cropped or
+stretched out of proportion. A site that publishes only a tiny icon still limits
+the detail available; resampling cannot recover missing original detail.
+
+Any MPRIS browser exposing an HTTP(S) page URL can use the same origin lookup, with no cookies, authentication, page path or query sent. Redirects
 to another origin are refused. Cached PNGs and origin cache entries are bounded
 to 64 each; network results are reused for 24 hours. No account data is modified.
 A browser must expose MPRIS to be controlled by the media UI; this change cannot

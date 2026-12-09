@@ -1,8 +1,10 @@
 /* Quickintosh voice metadata only. No tokens, messages or audio capture; explicit user call controls only. */
 ;(() => {
     const key = '__quickintoshVoiceBridge';
-    if (globalThis[key]) return;
-    globalThis[key] = true;
+    const revision='native-controls-20261208-v2';
+    if (globalThis[key]?.revision===revision) return;
+    globalThis[key]?.dispose?.();
+    const lifetime={revision,dispose:null};globalThis[key]=lifetime;
     let ws, reconnect, pending, common, lastChannel, joinedAt = 0, stopped = false;
     const speaking = new Map();
     const subscriptions = [];
@@ -12,6 +14,17 @@
     const client = ['canary','ptb','stable','equibop'].includes(nativeChannel) ? nativeChannel : globalThis.VesktopNative ? 'equibop'
         : location.hostname.startsWith('canary.') ? 'canary'
         : location.hostname.startsWith('ptb.') ? 'ptb' : 'stable';
+    // Some auxiliary runtimes expose RPC proxies that claim every property is
+    // a function. They are not Discord's local action creators or dispatcher.
+    function nativeMethod(value,name){
+        try {
+            let descriptor,node=value;
+            for(let depth=0;node && depth<8 && !descriptor;depth++,node=Object.getPrototypeOf(node))descriptor=Object.getOwnPropertyDescriptor(node,name);
+            if(!descriptor)return false;
+            const fn=value[name];if(typeof fn!=='function')return false;
+            return !/=>\s*[$\w]+\.get\(\s*[$\w]+\s*,\s*[$\w]+\s*\)/.test(String(fn));
+        } catch{return false}
+    }
     function avatarOf(user,guildId) {
         if(!user)return '';
         if(user.avatar)return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
@@ -42,7 +55,7 @@
             try { rtc = ChannelRTCStore?.getSpeakingParticipants(channelId) || []; } catch {}
             // Local audio controls update before gateway voice state, including offline.
             let localMute, localDeaf;
-            try { localMute=MediaEngineStore?.getSelfMute(); localDeaf=MediaEngineStore?.getSelfDeaf(); } catch {}
+            try { localMute=MediaEngineStore?.isSelfMute?.() ?? MediaEngineStore?.getSelfMute?.(); localDeaf=MediaEngineStore?.isSelfDeaf?.() ?? MediaEngineStore?.getSelfDeaf?.(); } catch {}
             if(channelId && self && !states.some(s=>s.userId===self.id)) states.push({userId:self.id,channelId});
             const participants = states.slice(0, 64).map(s => {
                 const user = UserStore.getUser(s.userId);
@@ -98,8 +111,8 @@
                 if(data.channelId!==currentChannel) return;
                 // Action creators perform the native audio/RTC work. A raw
                 // Flux event can update a store without changing the call.
-                if(data.action==='mute')await common.AudioActions?.toggleSelfMute?.({context:'default'});
-                else if(data.action==='deaf')await common.AudioActions?.toggleSelfDeaf?.({context:'default'});
+                if(data.action==='mute')await common.AudioActions?.toggleSelfMute?.();
+                else if(data.action==='deaf')await common.AudioActions?.toggleSelfDeaf?.();
                 else if(data.action==='disconnect')await common.VoiceActions?.selectVoiceChannel?.(null);
                 else return;
                 schedule();
@@ -130,11 +143,11 @@
             try{common[name]=api?.Webpack?.findStore?.(name)}catch{}
             if(!common[name])common[name]=exports.find(value=>{try{return value.getName?.()===name}catch{return false}});
         }
-        if(!common.FluxDispatcher)common.FluxDispatcher=exports.find(v=>typeof v.dispatch==='function' && typeof v.subscribe==='function' && typeof v.unsubscribe==='function');
-        common.VoiceActions=exports.find(v=>typeof v.selectVoiceChannel==='function') || common.VoiceActions;
-        common.AudioActions=exports.find(v=>typeof v.toggleSelfMute==='function' && typeof v.toggleSelfDeaf==='function')
+        if(!['subscribe','unsubscribe'].every(k=>nativeMethod(common.FluxDispatcher,k)))common.FluxDispatcher=exports.find(v=>['dispatch','subscribe','unsubscribe'].every(k=>nativeMethod(v,k)));
+        common.VoiceActions=exports.find(v=>nativeMethod(v,'selectVoiceChannel')) || common.VoiceActions;
+        common.AudioActions=exports.find(v=>nativeMethod(v,'toggleSelfMute') && nativeMethod(v,'toggleSelfDeaf'))
             || common.AudioActions || common.MediaEngineActions;
-        common.CallActions=exports.find(v=>typeof v.stopRinging==='function') || common.CallActions;
+        common.CallActions=exports.find(v=>nativeMethod(v,'stopRinging')) || common.CallActions;
         if (!common?.VoiceStateStore || !common?.UserStore || !common?.FluxDispatcher) {
             reconnect = setTimeout(init, 2000); return;
         }
@@ -149,11 +162,13 @@
         }
         connect();
     }
-    addEventListener('beforeunload', () => {
+    function dispose() {
         stopped = true; clearTimeout(reconnect); clearTimeout(pending);
         for(const [type,handler] of subscriptions) common?.FluxDispatcher.unsubscribe(type,handler);
         for(const store of stores) store.removeChangeListener?.(schedule);
-        ws?.close(); speaking.clear();
-    }, {once:true});
+        ws?.close(); speaking.clear();globalThis.removeEventListener?.('beforeunload',dispose);
+    }
+    lifetime.dispose=dispose;
+    addEventListener('beforeunload',dispose,{once:true});
     init();
 })();

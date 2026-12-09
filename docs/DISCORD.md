@@ -166,3 +166,14 @@ cliente antes de concluir o reparo, o hook corrigido entra na próxima abertura.
 Mudanças incompatíveis futuras do Discord são registradas e recusadas sem
 sobrescrever arquivos desconhecidos; não se promete compatibilidade eterna
 com uma API interna de terceiros.
+
+### Native call controls in auxiliary runtimes
+
+Discord's auxiliary webpack runtimes can export RPC proxies that advertise
+arbitrary properties as functions. Capability discovery rejects these generic
+property-access wrappers and selects the real local audio/channel actions. It
+uses the client's default audio context and reads `isSelfMute`/`isSelfDeaf`
+(or the older getter names) so local state follows the actions immediately.
+Tests cover those proxies before genuine exports in Stable/PTB/Canary fixtures.
+The repair was also verified in a real official PTB call: mute/unmute,
+deafen/undeafen and disconnect, with audio preferences restored afterward.

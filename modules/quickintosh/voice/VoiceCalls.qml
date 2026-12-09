@@ -8,7 +8,8 @@ Singleton {
     id: root
     IpcHandler{
         target:"voice"
-        function status():string{return JSON.stringify({enabled:root.enabled,active:root.active,client:root.active ? root.call.client:"",external:root.active && root.call.external===true,metadataClients:Object.keys(root.clients).filter(k=>root.clients[k].active && !root.clients[k].external),incoming:root.incoming,incomingControls:root.incomingControls,controls:root.controlsAvailable,error:root.error})}
+        function action(action:string):void{if(!IslandBus.locked)root.control(action)}
+        function status():string{return JSON.stringify({enabled:root.enabled,active:root.active,client:root.active ? root.call.client:"",external:root.active && root.call.external===true,metadataClients:Object.keys(root.clients).filter(k=>root.clients[k].active && !root.clients[k].external),incoming:root.incoming,incomingControls:root.incomingControls,controls:root.controlsAvailable,selfMuted:root.selfMuted,selfDeaf:root.selfDeaf,error:root.error})}
     }
     property bool enabled: false
     property bool restartReady: true
