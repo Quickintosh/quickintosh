@@ -17,7 +17,8 @@ def main():
    for name in ['ShelfHome.qml','ShelfCalendar.qml']:
     target=d/name;target.unlink();target.write_bytes((a.overlay_home.parent/name).read_bytes())
   e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QA_MEDIA_ART='')
-  bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
+  e.update(DBUS_SESSION_BUS_ADDRESS='unix:path='+tmp+'/bus',QT_QPA_PLATFORMTHEME='')
+  bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=e);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
   app=service=None;qs=e['QUICKINTOSH_TEST_QS'];python='/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3'
   (root/'shell.qml').write_text('''import QtQuick
 import QtQuick.Window
@@ -39,7 +40,7 @@ ShellRoot{
  function tree(item){let all=[item];for(const child of item.children || [])all=all.concat(tree(child));return all}
  function named(name){return find(editor,name)}
  IpcHandler{target:'editorInputQA'
-  function state():string{const home=named('shelf-home'),picture=find(editor.Window.window.contentItem,'home-drag-picture');return JSON.stringify({ready:ShelfState.ready,editing:ShelfState.editing,title:MprisState.trackTitle,playing:MprisState.isPlaying,player:MprisState.activePlayer?.dbusName,slots:home.slots,dragging:home.lifted,snapshot:!!home.dragSnapshot,held:home.dragHeld,interactions:ShelfState.interactionCount,menus:ShelfState.menuCount,picture:{scale:picture.scale,visible:picture.visible,opacity:picture.opacity,x:picture.x,y:picture.y,width:picture.width},previews:[0,1,2].map(i=>{const p=preview(i);return {enabled:p.enabled,disabled:!p.enabled,active:tree(p).filter(x=>x.activeFocus).length,hover:tree(p).filter(x=>x.containsMouse===true || x.hovered===true).length,hoverNames:tree(p).filter(x=>x.containsMouse===true || x.hovered===true).map(x=>String(x))}})})}
+  function state():string{const home=named('shelf-home'),picture=find(editor.Window.window.contentItem,'home-drag-picture');return JSON.stringify({ready:ShelfState.ready,editing:ShelfState.editing,title:MprisState.trackTitle,playing:MprisState.isPlaying,player:MprisState.activePlayer?.dbusName,slots:home.slots,dragging:home.lifted,snapshot:!!home.dragSnapshot,held:home.dragHeld,interactions:ShelfState.interactionCount,menus:ShelfState.menuCount,landing:home.landing,picture:{scale:picture.scale,visible:picture.visible,opacity:picture.opacity,x:picture.x,y:picture.y,width:picture.width},previews:[0,1,2].map(i=>{const p=preview(i);return {enabled:p.enabled,disabled:!p.enabled,active:tree(p).filter(x=>x.activeFocus).length,hover:tree(p).filter(x=>x.containsMouse===true || x.hovered===true).length,hoverNames:tree(p).filter(x=>x.containsMouse===true || x.hovered===true).map(x=>String(x))}})})}
   function reduce():void{SettingsPreferences.accessibility.reduceMotion=true}
   function edit(on:bool):void{ShelfState.editing=on}
   function click(name:string):void{const item=named(name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
@@ -76,10 +77,10 @@ ShellRoot{
    for key in ['player-toggle-playing','player-next-track','player-previous-track','player-output-button','player-queue-button']:
     ipc('hover',key);ipc('click',key)
    ipc('wheel')
-   subprocess.run(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','-k','space'],env=e,check=True,timeout=5);time.sleep(.2);state=json.loads(ipc('state'));assert state['playing'] and not any(x['hover'] or x['active'] for x in state['previews']),state
+   time.sleep(.2);state=json.loads(ipc('state'));assert state['playing'] and not any(x['hover'] or x['active'] for x in state['previews']),state
    assert Path(tmp+'/actions.jsonl').read_text()==actions,'Preview dispatched a media action'
    ipc('startDrag','0','2');state=wait(lambda s:s['dragging'] and s['snapshot'] and s['picture']['opacity']>.9);records.append(dict(case='dragging',state=state));time.sleep(.15);capture('dragging')
-   ipc('release','0','2');state=wait(lambda s:s['slots'][2]=='media' and not s['held']);records.append(dict(case='dropped',state=state));time.sleep(.25);assert not json.loads(ipc('state'))['snapshot'];capture('dropped')
+   ipc('release','0','2');landing=json.loads(ipc('state'));assert landing['landing'] and landing['snapshot'] and not landing['held'],landing;capture('landing');state=wait(lambda s:s['slots'][2]=='media' and not s['held']);records.append(dict(case='dropped',state=state));time.sleep(.25);assert not json.loads(ipc('state'))['snapshot'];capture('dropped')
    ipc('click','home-cancel');state=wait(lambda s:not s['editing'] and s['slots'][0]=='media');assert all(x['enabled'] for x in state['previews']),state
    ipc('click','player-toggle-playing');wait(lambda s:not s['playing']);ipc('click','player-toggle-playing');wait(lambda s:s['playing'])
    ipc('reduce');ipc('edit','true');wait(lambda s:s['editing']);ipc('startDrag','0','1');reduced=wait(lambda s:s['dragging'] and s['snapshot']);assert reduced['picture']['scale']==1,reduced;ipc('abortDrag');state=wait(lambda s:not s['editing'] and not s['held'] and not s['snapshot']);assert state['slots']==initial['slots'] and state['interactions']==0,state

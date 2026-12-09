@@ -154,6 +154,9 @@ Singleton {
  property var installedApps:[]
  property var queueObservers:({})
  function watchQueue(id,player,enabled){const next=Object.assign({},queueObservers);if(enabled)next[id]=player;else delete next[id];queueObservers=next;const selected=Object.values(next).find(p=>p===player) || Object.values(next)[0] || '';send({action:'queueWatch',player:selected,enabled:!!selected})}
+ property bool queueReordering:false
+ property string queueMoveError:""
+ function moveQueue(player,id,anchor,position,revision){if(queueReordering)return;queueMoveError="";queueReordering=true;send({action:'queueAction',operation:'move',player:player,id:id,anchor:anchor,position:position,revision:revision})}
  property var queueData:({player:'',items:[],supported:false})
  property var appJobEvent:({})
  property var appPendingEvent:null
@@ -319,12 +322,14 @@ Singleton {
    else if(e.type==='applications'){root.installedApps=e.items;if(e.suggested)root.applicationSuggested(e.suggested)}
    else if(e.type==='jobHistory')root.jobHistory(e)
    else if(e.type==='queue')root.queueData=e
+   else if(e.type==='queueMovePending')root.queueReordering=true
+   else if(e.type==='queueMoveDone'){root.queueMoveError=e.error || '';root.queueReordering=false;if(e.error){root.noticeError=true;root.notice=e.error}}
    else if(e.type==='applicationData')root.appDataReview=e
    else if(e.type==='busy')root.fileBusy=e.value
    else if(e.type==='presets')root.transformPresets=e.items
    else if(e.type==='error'){root.noticeError=true;root.notice=e.message}
   }catch(_) {}}}
-  onExited:{root.ready=false;if(IslandConfig.s('enabled'))retry.restart()}
+  onExited:{root.ready=false;root.queueReordering=false;if(IslandConfig.s('enabled'))retry.restart()}
  }
  function cancelTransform(){if(transformJob.running){jobCancelled=true;transformJob.running=false;notice=qsTr('Transformation cancelled')}}
  Process{id:cleanupJob;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/backend.py'),'--application-job'];stdinEnabled:true
@@ -349,8 +354,14 @@ Singleton {
   function close():void{root.closeRequested()}
   function open(page:int):void{if(IslandBus.locked)return;root.reveal(Math.max(0,Math.min(14,page)))}
   function activity(encoded:string):string{try{root.send({action:'activity',activity:JSON.parse(encoded)});return 'queued'}catch(_){return 'invalid'}}
-  function queueStatus():string{return JSON.stringify({player:root.queueData.player || '',supported:root.queueData.supported===true,provider:root.queueData.provider || 'mpris',tracks:(root.queueData.items || []).length})}
+  function queueStatus():string{return JSON.stringify({player:root.queueData.player || '',supported:root.queueData.supported===true,provider:root.queueData.provider || 'mpris',tracks:(root.queueData.items || []).length,reorderable:root.queueData.reorderable===true,reordering:root.queueReordering,error:root.queueMoveError,revision:root.queueData.revision || '',head:(root.queueData.items || []).slice(0,5).map(row=>row.id)})}
   function refreshQueue(player:string):void{root.send({action:'queueWatch',player:player,enabled:true})}
+  function reorderQueue(from:int,to:int):string{
+   const rows=root.queueData.items || []
+   if(IslandBus.locked || root.queueReordering || !root.queueData.reorderable)return 'unavailable'
+   if(from<0 || to<0 || from>=rows.length || to>=rows.length || from===to)return 'invalid'
+   root.moveQueue(root.queueData.player,rows[from].id,rows[to].id,from<to ? 'after':'before',String(root.queueData.revision || ''));return 'queued'
+  }
   function status():string{return JSON.stringify({ready:root.ready,files:root.items.length,activities:root.activities.length})}
  }
  Timer{interval:1000;running:root.activities.length>0 || root.awakeUntil>0;repeat:true;onTriggered:{root.now=Date.now();root.activities=root.activities.filter(a=>a.expires*1000>root.now)}}

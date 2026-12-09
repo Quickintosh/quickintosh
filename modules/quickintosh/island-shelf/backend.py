@@ -311,10 +311,19 @@ def main():
         if data is not None:emit(data)
     shelf.spotify_bridge.on_update=spotify_updated
     emit(dict(type='ready',items=shelf.entries(),capabilities=shelf.capabilities()))
+    queue_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='spotify-queue-actions')
+    def reorder(event):
+        try:
+            data=shelf.queue_action(event)
+            if getattr(shelf,'queue_watch_bus','')==event.get('player'):emit(data)
+            emit(dict(type='queueMoveDone',player=event.get('player')))
+        except Exception as error:emit(dict(type='queueMoveDone',player=event.get('player'),error=str(error)))
     for line in sys.stdin:
         busy=False
         try:
             event=json.loads(line)
+            if event.get('action')=='queueAction' and event.get('operation')=='move':
+                emit(dict(type='queueMovePending',player=event.get('player')));queue_executor.submit(reorder,event);continue
             busy=event.get('action') in ('transform','archive','unzip','folder','rename')
             if busy:emit(dict(type='busy',value=True))
             response=shelf.handle(event)

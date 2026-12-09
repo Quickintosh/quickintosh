@@ -93,6 +93,9 @@ class MediaQueue:
         bus=event.get('player','');data=self.queue_fetch(bus)
         if not data['supported']:raise ValueError('This player does not expose a queue')
         operation=event.get('operation');track=event.get('id','')
+        if operation=='move':
+            if data.get('provider')!='spicetify':raise ValueError('This player does not support reordering')
+            return self.spotify_bridge.move(bus,track,event.get('anchor',''),event.get('position',''),event.get('revision',''))
         if operation in ('jump','remove'):
             if track not in [item['id'] for item in data['items']]:raise ValueError('Choose a track currently in this queue')
             if operation=='remove' and not data['editable']:raise ValueError('This player has a read-only queue')

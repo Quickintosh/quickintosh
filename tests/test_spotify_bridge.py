@@ -31,7 +31,7 @@ class SpotifyQueueTests(unittest.TestCase):
    try:
     self.assertEqual(send('https://evil.example',key.read_text()),403)
     self.assertEqual(send('https://xpui.app.spotify.com','wrong'),403)
-    self.assertEqual(send('https://xpui.app.spotify.com',key.read_text()),204)
+    self.assertEqual(send('https://xpui.app.spotify.com',key.read_text()),200)
     self.assertEqual(bridge.queue('org.mpris.MediaPlayer2.spotify')['items'],[])
    finally:bridge.server.shutdown();bridge.server.server_close()
  def test_bad_snapshot_rejected(self):

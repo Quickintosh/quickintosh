@@ -37,3 +37,21 @@ continue to use their own TrackList implementation.
 Validation: `python3 -m unittest tests/test_spotify_flatpak.py
  tests/test_spotify_bridge.py tests/test_media_queue_states.py` and
 `node --test modules/quickintosh/island-shelf/test-spotify-queue.cjs`.
+
+## Reordering
+
+Drag the three-line handle beside a track to move it in Spotify's playback
+queue. The preview follows the pointer and scrolls near the list edges. On
+release, the companion calls Spotify's native `reorderQueue` with the track's
+unique UID and its destination neighbor, or a unique URI when Spotify reuses
+a context UID. Duplicate songs with unique UIDs remain distinct. Ambiguous
+entries hide the drag handle and cannot dispatch an unsafe move.
+The current playback context and remaining queue are retained by Spotify.
+
+The shell validates the queue revision both before sending and immediately
+before executing a move. If a track change or an external queue edit invalidates
+the drag, the list refreshes instead of moving another track. The native player
+must publish the expected order before the move is confirmed; failures/timeouts
+restore the last confirmed list. Only a capable, connected companion enables
+the handle. Reordering uses the existing authenticated heartbeat connection,
+without adding an idle polling loop or blocking the shelf's request handler.

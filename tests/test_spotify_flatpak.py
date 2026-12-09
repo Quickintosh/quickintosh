@@ -18,6 +18,7 @@ class FlatpakCompanion(unittest.TestCase):
     target=prepare(home,'test-spicetify',location=deployment)
     self.assertEqual(len(calls),1);self.assertIn('--no-restart',calls[0]);self.assertEqual((apps/'xpui.spa').read_bytes(),b'original app');self.assertEqual(prefs.read_text(),'private preferences');self.assertFalse((target/'v8_context_snapshot.bin').is_symlink());self.assertEqual((target/'v8_context_snapshot.bin').read_bytes(),b'snapshot');self.assertFalse((target/'spotify').is_symlink());self.assertEqual((target/'spotify').read_bytes(),b'client');self.assertTrue((target/'libcef.so').is_symlink());self.assertEqual((target/'libcef.so').readlink(),Path('/app/extra/share/spotify/libcef.so'))
     self.assertEqual(prepare(home,'test-spicetify',location=deployment),target);self.assertEqual(len(calls),1)
+    manifest=target.parent/'installed.json';old=json.loads(manifest.read_text());old['extension']='old';manifest.write_text(json.dumps(old));prepare(home,'test-spicetify',location=deployment);self.assertEqual(len(calls),1,'Companion-only updates must not rebuild Spotify assets')
     other=root/'updated';(other/'files/extra/share').mkdir(parents=True)
     import shutil
     shutil.copytree(original,other/'files/extra/share/spotify');prepare(home,'test-spicetify',location=other);self.assertEqual(len(calls),2);self.assertFalse((target.parent/'previous').exists())

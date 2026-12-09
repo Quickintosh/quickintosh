@@ -34,6 +34,13 @@ def prepare(home,spicetify=SPICETIFY,flatpak='/usr/bin/flatpak',location=None):
   fcntl.flock(lock,fcntl.LOCK_EX)
   try:current=json.loads(manifest.read_text())
   except (OSError,ValueError):current={}
+  # Updating only the companion never needs another CEF/web-app extraction.
+  extension=target/'Apps/xpui/extensions/quickintosh-queue.js'
+  if current and current.get('extension')!=stamp['extension'] and all(current.get(k)==stamp[k] for k in ('schema','deployment','spicetify')) and extension.is_file():
+   install(home,config_dir=config)
+   temp=extension.with_suffix('.tmp');shutil.copyfile(config/'Extensions/quickintosh-queue.js',temp);temp.chmod(0o600);temp.replace(extension)
+   temp=manifest.with_suffix('.tmp');temp.write_text(json.dumps(stamp));temp.replace(manifest)
+   return target
   # A running client may still have the preceding Flatpak deployment mounted.
   # Defer replacement until its next launch instead of mixing its web/runtime files.
   if current and current!=stamp and target.exists() and running_copy(target):return target
