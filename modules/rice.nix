@@ -339,6 +339,7 @@ let
       done
       ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/portrait-quality}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-clock-material.py} $out
       # Rebuild the edited sources: shipped upstream QSB blobs are otherwise stale.
       for material in GlyphGlass LiquidGlass SplitLiquidGlass; do

@@ -45,17 +45,13 @@ Item {
         objectName: 'notification-avatar'
         x:16; y: root.implicitHeight <= 72 ? (root.height-height)/2 : 12
         width:40; height:40
-        Rectangle {anchors.fill:parent; radius:20; color:'#77777b'}
+        Rectangle {anchors.fill:parent; radius:20; antialiasing:true; color:'#77777b'}
         Text {anchors.centerIn:parent; text:root.activity.initials || ''; color:'white'; font.family:ShelfStyle.textFamily; font.pixelSize:17}
-        CFClippingRect {
-            anchors.fill:parent; radius:20
-            Image {
-                id: portrait
-                anchors.fill:parent
-                source: root.activity.avatar || root.activity.appIcon || ''
-                sourceSize:Qt.size(80,80); fillMode:Image.PreserveAspectCrop
-                asynchronous:true; visible:status===Image.Ready
-            }
+        CircularPortrait {
+            id: portrait
+            anchors.fill:parent
+            source: root.activity.avatar || root.activity.appIcon || ''
+            visible: status===Image.Ready
         }
         Rectangle {
             visible: !!root.activity.avatar && !!root.activity.appIcon
