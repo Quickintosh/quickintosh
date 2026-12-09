@@ -15,5 +15,5 @@ const official={...ctx,DiscordNative:{app:{getReleaseChannel:()=> 'ptb'}},
 vm.runInNewContext(fs.readFileSync(__dirname+'/discord-bridge.js','utf8'),official);
 assert(socket,'Official client must find stores in the first runtime');socket.onopen();
 assert.equal(sent.at(-1).client,'ptb');assert.equal(sent.at(-1).active,true);
-assert.equal(sent.at(-1).participants[0].avatar,'https://cdn.discordapp.com/embed/avatars/0.png?size=128');
+assert.equal(sent.at(-1).participants[0].avatar,'https://cdn.discordapp.com/embed/avatars/0.png?size=256');
 console.log('Official PTB multi-runtime discovery and participant avatar passed');

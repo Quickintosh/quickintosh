@@ -14,10 +14,10 @@
         : location.hostname.startsWith('ptb.') ? 'ptb' : 'stable';
     function avatarOf(user,guildId) {
         if(!user)return '';
-        if(user.avatar)return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
-        try {const url=user.getAvatarURL?.(guildId || null,128,false);if(url)return url;}catch{}
+        if(user.avatar)return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
+        try {const url=user.getAvatarURL?.(guildId || null,256,false);if(url)return url;}catch{}
         const index=user.discriminator && user.discriminator!=='0' ? Number(user.discriminator)%5:Number((BigInt(user.id)>>22n)%6n);
-        return `https://cdn.discordapp.com/embed/avatars/${index}.png?size=128`;
+        return `https://cdn.discordapp.com/embed/avatars/${index}.png?size=256`;
     }
     function incoming() {
         const self=common?.UserStore?.getCurrentUser();
@@ -63,11 +63,14 @@
             const recipientAvatar=avatarOf(recipient,null);
             const payload=JSON.stringify({type:'voice', version:1, client, active:!!channelId, state,
                 channelId:channelId || '', channel:channel?.name || recipientNames.join(', ') || participants.filter(p=>!p.self).map(p=>p.name).join(', ') || 'Private call',
-                guild:guild?.name || '', joinedAt, controls:true,
+                guild:guild?.name || '', joinedAt,
+                controls:typeof common.AudioActions?.toggleSelfMute==='function'
+                    && typeof common.AudioActions?.toggleSelfDeaf==='function'
+                    && typeof common.VoiceActions?.selectVoiceChannel==='function',
                 incomingControls:!!ringing && typeof common.VoiceActions?.selectVoiceChannel==='function' && typeof common.CallActions?.stopRinging==='function',
                 image:guild?.icon
-                    ? `https://cdn.discordapp.com/icons/${guildId}/${guild.icon}.png?size=128`
-                    : channel?.icon ? `https://cdn.discordapp.com/channel-icons/${channelId}/${channel.icon}.png?size=128`
+                    ? `https://cdn.discordapp.com/icons/${guildId}/${guild.icon}.png?size=256`
+                    : channel?.icon ? `https://cdn.discordapp.com/channel-icons/${channelId}/${channel.icon}.png?size=256`
                     : recipientAvatar || participants.find(p=>!p.self)?.avatar || '',
                 streamer:!!StreamerModeStore?.enabled, participants});
             if(payload!==lastSnapshot) {ws.send(payload);lastSnapshot=payload;}
@@ -78,7 +81,7 @@
         if (stopped) return;
         ws = new WebSocket('ws://127.0.0.1:6891/voice');
         ws.onopen = () => {lastSnapshot=""; snapshot();};
-        ws.onmessage = event => {
+        ws.onmessage = async event => {
             try {
                 const data=JSON.parse(event.data);
                 const self=common.UserStore.getCurrentUser();
@@ -90,11 +93,15 @@
                     else common.CallActions?.stopRinging?.(data.channelId,[self.id]);
                     schedule();return;
                 }
-                if(data.channelId!==common.VoiceStateStore.getVoiceStateForUser?.(self.id)?.channelId) return;
-                const actions={mute:"AUDIO_TOGGLE_SELF_MUTE",deaf:"AUDIO_TOGGLE_SELF_DEAF",disconnect:"VOICE_CHANNEL_SELECT"};
-                if(!actions[data.action]) return;
-                common.FluxDispatcher.dispatch(data.action==="disconnect" ? {type:actions[data.action],channelId:null}
-                    : {type:actions[data.action],syncRemote:true,playSoundEffect:true,context:"default"});
+                const currentChannel=common.VoiceStateStore.getVoiceStateForUser?.(self.id)?.channelId
+                    || common.SelectedChannelStore?.getVoiceChannelId?.();
+                if(data.channelId!==currentChannel) return;
+                // Action creators perform the native audio/RTC work. A raw
+                // Flux event can update a store without changing the call.
+                if(data.action==='mute')await common.AudioActions?.toggleSelfMute?.({context:'default'});
+                else if(data.action==='deaf')await common.AudioActions?.toggleSelfDeaf?.({context:'default'});
+                else if(data.action==='disconnect')await common.VoiceActions?.selectVoiceChannel?.(null);
+                else return;
                 schedule();
             } catch {}
         };
@@ -125,6 +132,8 @@
         }
         if(!common.FluxDispatcher)common.FluxDispatcher=exports.find(v=>typeof v.dispatch==='function' && typeof v.subscribe==='function' && typeof v.unsubscribe==='function');
         common.VoiceActions=exports.find(v=>typeof v.selectVoiceChannel==='function') || common.VoiceActions;
+        common.AudioActions=exports.find(v=>typeof v.toggleSelfMute==='function' && typeof v.toggleSelfDeaf==='function')
+            || common.AudioActions || common.MediaEngineActions;
         common.CallActions=exports.find(v=>typeof v.stopRinging==='function') || common.CallActions;
         if (!common?.VoiceStateStore || !common?.UserStore || !common?.FluxDispatcher) {
             reconnect = setTimeout(init, 2000); return;

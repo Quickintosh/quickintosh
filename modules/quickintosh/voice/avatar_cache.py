@@ -8,9 +8,9 @@ def normalize_image(value):
         url=urlsplit(str(value))
         if url.scheme!='https' or url.netloc!='cdn.discordapp.com':return ''
         match=re.fullmatch(r'/(avatars|icons|channel-icons)/(\d{1,24})/([a-zA-Z0-9_]+)\.(?:png|webp|gif|jpeg|jpg)',url.path)
-        if match:return 'https://cdn.discordapp.com/'+ '/'.join(match.groups())+'.png?size=128'
+        if match:return 'https://cdn.discordapp.com/'+ '/'.join(match.groups())+'.png?size=256'
         match=re.fullmatch(r'/embed/avatars/([0-5])\.(?:png|webp)',url.path)
-        if match:return 'https://cdn.discordapp.com/embed/avatars/'+match[1]+'.png?size=128'
+        if match:return 'https://cdn.discordapp.com/embed/avatars/'+match[1]+'.png?size=256'
     except (TypeError,ValueError):pass
     return ''
 class NoRedirect(urllib.request.HTTPRedirectHandler):

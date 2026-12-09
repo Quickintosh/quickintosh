@@ -37,7 +37,7 @@ Discord companion. The PipeWire monitor is event driven, with no audio polling.
 
 The broker runs only while the enhanced island is enabled and unlocked. Linux
 parent-death signals clean up both broker and PipeWire monitor if the shell exits.
-Avatars are cached as 128 px PNGs; pulse animation is disabled by default.
+Avatars are cached as 256 px PNGs; pulse animation is disabled by default.
 The photo preserves its aspect ratio inside a centered circular crop. The mask
 and photo layer render at twice the physical display resolution to keep the
 edge smooth at fractional scales, without larger downloads or a frame timer.
@@ -72,3 +72,15 @@ repair affects the next client restart/reload; no universal immunity to future
 Discord API changes is claimed. A running Discord WebRTC duplex pair supplies a
 basic external call state if detailed metadata is absent. This fallback contains
 no invented participants, avatars or call controls. Native metadata takes priority.
+
+Call controls invoke the client's native `toggleSelfMute`, `toggleSelfDeaf` and
+`selectVoiceChannel(null)` action creators, so audio/RTC work accompanies the
+store update. They are advertised only when those functions are discovered.
+The selected client, session and channel are checked before routing a command.
+A running client keeps its already-loaded companion until its next launch;
+installing an update never disconnects an ongoing call automatically.
+
+Avatar masks retain fractional edge alpha (`maskThresholdMin: 0.5`,
+`maskSpreadAtMin: 1.0`). Supersampling alone is insufficient with a hard alpha
+threshold. The colored initial fallback is hidden when a photo is ready, so it
+does not leave a colored fringe under that antialiased edge.

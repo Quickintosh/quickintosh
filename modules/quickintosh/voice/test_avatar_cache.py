@@ -1,7 +1,7 @@
 import asyncio,tempfile,unittest
 from avatar_cache import AvatarCache,normalize_image
 PNG=b'\x89PNG\r\n\x1a\n'+b'fixture'
-URL='https://cdn.discordapp.com/avatars/10/hash.png?size=128'
+URL='https://cdn.discordapp.com/avatars/10/hash.png?size=256'
 class CacheTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):self.directory=tempfile.TemporaryDirectory();self.caches=[]
  async def asyncTearDown(self):
@@ -28,9 +28,11 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
 class NormalizationTests(unittest.TestCase):
  def test_all_discord_renditions_share_canonical_cache_key(self):
   for ext in ['webp','gif','png','jpeg']:
-   self.assertEqual(normalize_image('https://cdn.discordapp.com/avatars/10/hash.'+ext+'?size=128'),URL)
+   self.assertEqual(normalize_image('https://cdn.discordapp.com/avatars/10/hash.'+ext+'?size=256'),URL)
+ def test_existing_clients_request_full_resolution_without_a_client_restart(self):
+  self.assertEqual(normalize_image('https://cdn.discordapp.com/avatars/10/hash.png?size=128'),URL)
  def test_default_avatar_is_supported(self):
-  self.assertEqual(normalize_image('https://cdn.discordapp.com/embed/avatars/2.png'),'https://cdn.discordapp.com/embed/avatars/2.png?size=128')
+  self.assertEqual(normalize_image('https://cdn.discordapp.com/embed/avatars/2.png'),'https://cdn.discordapp.com/embed/avatars/2.png?size=256')
  def test_credentials_ports_and_redirect_hosts_rejected(self):
   for url in ['https://cdn.discordapp.com.evil/avatars/10/hash.png','https://x@cdn.discordapp.com/avatars/10/hash.png','https://cdn.discordapp.com:443/avatars/10/hash.png']:
    self.assertEqual(normalize_image(url),'')

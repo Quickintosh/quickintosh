@@ -13,16 +13,22 @@ Item {
     Rectangle {
         id: portrait
         anchors.centerIn:parent; width:Math.min(root.width,root.height); height:width
-        radius:width/2; color:"#5865f2"; antialiasing:true
-        Text { anchors.centerIn:parent; text:root.name.slice(0,1).toUpperCase(); color:"white"; font.pixelSize:parent.width*0.46; textFormat:Text.PlainText }
+        radius:width/2; color:photo.status===Image.Ready ? "transparent":"#5865f2"; antialiasing:true
+        Text { anchors.centerIn:parent; visible:photo.status!==Image.Ready; text:root.name.slice(0,1).toUpperCase(); color:"white"; font.pixelSize:parent.width*0.46; textFormat:Text.PlainText }
         Image {
+            id:photo
             anchors.fill:parent; source:IslandConfig.s("voiceAvatars") ? root.image : ""
-            sourceSize:Qt.size(128,128); fillMode:Image.PreserveAspectCrop
+            sourceSize:Qt.size(256,256); fillMode:Image.PreserveAspectCrop
             asynchronous:true; cache:true; smooth:true; mipmap:true
             layer.enabled:source!==""
             layer.textureSize:Qt.size(Math.ceil(width*root.rasterScale),Math.ceil(height*root.rasterScale))
             layer.smooth:true
-            layer.effect:MultiEffect { maskEnabled:true; maskSource:maskTexture }
+            layer.effect:MultiEffect {
+                maskEnabled:true; maskSource:maskTexture
+                // Keep fractional alpha at the circle's edge. The defaults
+                // threshold it away, defeating the high-resolution mask.
+                maskThresholdMin:0.5; maskSpreadAtMin:1.0
+            }
         }
         Rectangle {
             id:mask; anchors.fill:parent; radius:width/2; color:"white"

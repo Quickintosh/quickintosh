@@ -2,7 +2,10 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const source=fs.readFileSync(__dirname+'/discord-bridge.js','utf8');
 const handlers={},sent=[],localListeners=[]; let channel='123',localMute=false,localDeaf=false;
 class WS { static OPEN=1; constructor(url) { assert.equal(url,'ws://127.0.0.1:6891/voice');this.readyState=1;global.socket=this; } send(s){sent.push(JSON.parse(s))} close(){} }
+const nativeActions=[];
 const common={
+ AudioActions:{toggleSelfMute:o=>nativeActions.push(['mute',o]),toggleSelfDeaf:o=>nativeActions.push(['deaf',o])},
+ VoiceActions:{selectVoiceChannel:id=>nativeActions.push(['disconnect',id])},
  MediaEngineStore:{getSelfMute:()=>localMute,getSelfDeaf:()=>localDeaf,addChangeListener:f=>localListeners.push(f),removeChangeListener:()=>{}},
  UserStore:{getCurrentUser:()=>({id:'10'}),getUser:id=>({id,globalName:id==='10'?'Self':'Other',avatar:'a_hash'})},
  VoiceStateStore:{getVoiceStateForUser:()=>({channelId:channel}),getVoiceStatesForChannel:()=>({'10':{userId:'10',selfMute:false},'20':{userId:'20',selfMute:false}})},
@@ -27,13 +30,13 @@ setTimeout(()=>{
 },50);
 // Controls are routed only to the channel currently joined in this renderer.
 setTimeout(()=>{
- const dispatched=[];common.FluxDispatcher.dispatch=e=>dispatched.push(e);
+ common.FluxDispatcher.dispatch=()=>assert.fail('Do not substitute raw Flux events for native call actions');
  channel='456';
  socket.onmessage({data:JSON.stringify({type:'control',action:'mute',channelId:'old'})});
- assert.equal(dispatched.length,0);
+ assert.equal(nativeActions.length,0);
  for(const action of ['mute','deaf','disconnect'])socket.onmessage({data:JSON.stringify({type:'control',action,channelId:'456'})});
- assert.deepEqual(dispatched.map(e=>e.type),['AUDIO_TOGGLE_SELF_MUTE','AUDIO_TOGGLE_SELF_DEAF','VOICE_CHANNEL_SELECT']);
- socket.onmessage({data:JSON.stringify({type:'control',action:'unknown',channelId:'456'})});assert.equal(dispatched.length,3);
+ assert.deepEqual(nativeActions.map(e=>e[0]),['mute','deaf','disconnect']);assert.equal(nativeActions[2][1],null);
+ socket.onmessage({data:JSON.stringify({type:'control',action:'unknown',channelId:'456'})});assert.equal(nativeActions.length,3);
  console.log('Renderer controls: mute/deaf/leave accepted, stale channel and unknown action rejected');
 },250);
 
@@ -63,7 +66,7 @@ setTimeout(()=>{
  handlers.VOICE_STATE_UPDATES({});
  setTimeout(()=>{
   assert.equal(sent.at(-1).channel,'Other');
-  assert.equal(sent.at(-1).image,'https://cdn.discordapp.com/avatars/20/a_hash.png?size=128');
+  assert.equal(sent.at(-1).image,'https://cdn.discordapp.com/avatars/20/a_hash.png?size=256');
   assert.equal(sent.at(-1).participants.length,1);
   console.log('Ringing DM: recipient name/avatar available before answer; no fake participants');
  },60);
