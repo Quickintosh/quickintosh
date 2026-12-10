@@ -12,9 +12,21 @@ s=s.replace(old,'''        onTriggered: {
             if(root.captureUsers>0){RenderingState.updateGeometry();Hyprland.refreshToplevels()}
         }''',1);s=s.replace('    property bool fast: false','    property bool fast: false\n    property bool workspaceTextureTransition:false\n    Timer{id:workspaceTextureRelease;interval:900;onTriggered:root.workspaceTextureTransition=false}',1)
 s=s.replace('root.transitionEpoch++','{root.workspaceTextureTransition=true;workspaceTextureRelease.restart();root.transitionEpoch++}',1)
+# Focus changes reorder the compositor stack even when no window moves. Refresh
+# immediately while glass is in use instead of waiting for the idle inventory.
+focus_anchor='            if (root.geometryEvents.indexOf(n) === -1)'
+assert focus_anchor in s
+s=s.replace(focus_anchor,'''            if(n === "activewindow" || n === "activewindowv2") {
+                if(root.captureUsers>0 || root.inventoryUsers>0)root.refreshWindows()
+                if(root.captureUsers>0)RenderingState.updateGeometry()
+                return
+            }
+'''+focus_anchor,1)
 p.write_text(s)
 p=root/'components/glass/GlassWindows.qml';s=p.read_text();old='&& (root.preciseGeometry ? viewport.rendered!==null && viewport.rendered.visible:root.workspaceVisible(ipc, modelData.workspace))';assert old in s
-s=s.replace(old,'''&& (root.preciseGeometry ? viewport.rendered!==null && viewport.rendered.visible:root.workspaceVisible(ipc, modelData.workspace))
+# A supported but partial/empty geometry map is not an empty desktop. Fall
+# back per window to its current workspace/IPC until telemetry arrives.
+s=s.replace(old,'''&& (root.preciseGeometry && viewport.rendered!==null ? viewport.rendered.visible:root.workspaceVisible(ipc, modelData.workspace))
                 // Retained render telemetry may outlive its workspace animation.
                 // Once settled, the live workspace is authoritative.
                 && (GlassTracker.fast || root.workspaceVisible(ipc, modelData.workspace))''',1);p.write_text(s)
@@ -89,3 +101,37 @@ s=s.replace(anchor,"""  BackgroundEffect.blurRegion:dockBlurRegion
   Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')dock.republishGlassRegion()}}
 """,1)
 p.write_text(s)
+
+# The clients IPC array follows the compositor's bottom-to-top window stack.
+# Focus history is independent: focusing a floating window need not raise it.
+p=root/'components/glass/GlassWindows.qml';s=p.read_text()
+anchor='    property string monitorName: ""';assert anchor in s
+s=s.replace(anchor,'''    readonly property var stackOrder: {
+        const order={}
+        GlassTracker.clientsSnapshot.forEach((client,index)=>{order[root.addressOf(client.address)]=index})
+        return order
+    }
+'''+anchor,1)
+anchor='            readonly property real rank: ipc && ipc.focusHistoryID !== undefined ? ipc.focusHistoryID : 0';assert anchor in s
+s=s.replace(anchor,'''            readonly property real rank: {
+                const index=root.stackOrder[root.addressOf(ipc?.address)]
+                return index===undefined ? (ipc?.focusHistoryID ?? 0):-index
+            }''',1)
+# A valid texture can be intentionally translucent or mid-fade.
+s=s.replace('view.hasContent && view.opacity>0.99','view.hasContent',1)
+anchor='    function check() {\n';assert anchor in s
+s=s.replace(anchor,'''    function check() {
+        // A latch from a previous inventory is not proof that a new front
+        // window has a texture. Never present wallpaper as its replacement.
+        if(root.expectedPending() || root.pending>0){root.latched=false;return}
+''',1)
+p.write_text(s)
+p=root/'components/glass/TahoeGlass.qml';s=p.read_text()
+anchor='        visible: root.backdrop !== null && root.level > 0 && root.width > 0 && root.height > 0';assert anchor in s
+s=s.replace(anchor,anchor+'\n            && (!root.backdrop.ready || !root.backdrop.captureWindows || root.backdrop.captureSettled)',1)
+p.write_text(s)
+# A failed/denied screencopy must not leave the whole interface hidden forever.
+# The material above stays transparent until its real window textures arrive.
+p=root/'components/glass/GlassBackdrop.qml';s=p.read_text()
+anchor='onTriggered: {if(root.captureSettled)root.revealed=true}';assert anchor in s
+s=s.replace(anchor,'onTriggered: root.revealed=true',1);p.write_text(s)
