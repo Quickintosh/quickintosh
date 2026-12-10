@@ -106,3 +106,13 @@ in every third-party application.
 The production shell was applied with the existing compositor preserved and
 reported ready without new QML errors. Physical authentication, session power
 operations, provider credentials and live calls were not exercised.
+
+## Full-header width regression
+
+A follow-up test renders MenuBar inside the topbar's implicit-width/clipped slot,
+instead of testing GlobalMenuBar alone. The previous circular budget collapsed
+the global menu width to zero (slot 88px), hiding both labels and overflow.
+The budget now comes from TopBar's independent maximum allocation; the logo/app
+widths and overflow button are reserved before choosing visible labels.
+`--full-header` verifies nonzero header geometry and pointer opening/Escape closing
+of the actual header menu across languages and scales.

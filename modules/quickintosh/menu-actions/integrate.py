@@ -115,7 +115,7 @@ edit(n,'var avail = Window.width - root.reservedLeft - root.reservedRight','var 
 n='ui/topbar/menubar/MenuBar.qml'
 edit(n,'    Item {\n        Layout.preferredHeight:', '    Item {\n        id:appleSlot\n        Layout.preferredHeight:')
 edit(n,'    ActiveWindow {\n        Layout.alignment:', '    ActiveWindow {\n        id:activeAppLabel\n        Layout.alignment:')
-edit(n,'    GlobalMenuBar {\n        Layout.alignment:', '    GlobalMenuBar {\n        availableWidth:Math.max(0,menuBarRoot.width-appleSlot.width-activeAppLabel.width-2*MenuBarMetrics.controlGap)\n        Layout.maximumWidth:availableWidth\n        Layout.alignment:')
+edit(n,'    GlobalMenuBar {\n        Layout.alignment:', '    GlobalMenuBar {\n        availableWidth:Math.max(0,menuBarRoot.availableWidth-(appleSlot.visible ? appleSlot.Layout.preferredWidth:0)-activeAppLabel.implicitWidth-2*MenuBarMetrics.controlGap)\n        Layout.maximumWidth:availableWidth\n        Layout.alignment:')
 
 # Apple menu launchers report failures using the same result path.
 n='ui/topbar/menubar/applemenu/AppleMenu.qml'
@@ -187,3 +187,20 @@ n=base+'GlobalMenuBar.qml'
 edit(n,'    function openMenu(index, x, items) {','    function openMenu(index, x, items) {\n        if(GlobalMenuService.category===\'settings\')SettingsMenus.refresh()')
 edit(n,'import qs.ui.topbar.menubar.globalmenu\n','import qs.ui.topbar.menubar.globalmenu\nimport qs.ui.topbar.menubar.globalmenu.data\n')
 edit(n,'if (root.openIndex >= 0 && NativeAppMenus.menus.length)', 'if (root.openIndex >= 0)')
+
+# The containing topbar sizes this row to its implicit width. Its menu budget
+# must come from the independently allocated slot, never back from that row's
+# actual width (which collapses as overflow hides its own menu labels).
+n='ui/topbar/menubar/MenuBar.qml'
+edit(n,'    property bool appleActive: false','    property bool appleActive: false\n    property real availableWidth:800')
+n='ui/topbar/TopBar.qml'
+edit(n,'                id: menuBarContent','                id: menuBarContent\n                availableWidth:menuBarItem.Layout.maximumWidth')
+n=base+'GlobalMenuBar.qml'
+edit(n,'    id: root','    id: root\n    objectName:"global-menubar"')
+edit(n,'        id: repeaterMain','        id: repeaterMain\n        onCountChanged:Qt.callLater(root.recomputeOverflow)')
+edit(n,'            id: menuLabel','            id: menuLabel\n            objectName:"global-menu-title"\n            onImplicitWidthChanged:Qt.callLater(root.recomputeOverflow)')
+edit(n,'        id: overflowBtn','        id: overflowBtn\n        objectName:"global-menu-overflow"')
+
+# Reserve the overflow button's width before choosing visible menu labels.
+n=base+'GlobalMenuBar.qml'
+edit(n,'        root.overflowStart = cut','        if(cut<repeaterMain.count){\n            used=0\n            const budget=Math.max(0,avail-overflowBtn.implicitWidth-root.spacing)\n            cut=repeaterMain.count\n            for(let i=0;i<repeaterMain.count;i++){\n                const item=repeaterMain.itemAt(i)\n                if(!item)continue\n                used+=item.implicitWidth+root.spacing\n                if(used>budget){cut=i;break}\n            }\n        }\n        root.overflowStart = cut')

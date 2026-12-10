@@ -7,6 +7,7 @@ import QtTest
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.ui.topbar.menubar as Menubar
 import qs.ui.topbar.menubar.globalmenu as Global
 import qs.ui.topbar.menubar.globalmenu.data as Data
 import qs.rosa.services as Rosa
@@ -67,7 +68,7 @@ ShellRoot{
   function keyboardDown():void{const win=menu.inspectionWindow;if(win){pointer.parent=win.contentItem;pointer.mouseMove(win.contentItem,win.width-5,win.height-5);pointer.keyClick(Qt.Key_Down)}}
   function state():string{
    let rendered=[];if(menu.inspectionWindow)qa.labels(menu.inspectionWindow.contentItem,rendered)
-   return JSON.stringify({lang:I18n.lang,ready:I18n.ready,rosa:Rosa.I18n.lang,clear:I18n.tr('Clear'),help:I18n.tr('Help'),opened:I18n.tr('Open','state'),actionOpen:I18n.tr('Open','action'),number:I18n.number(1234.5,1),files:[0,1,2].map(n=>I18n.plural('%1 file','%1 files',n).arg(n)),month:I18n.date(new Date(2026,11,10),'MMMM'),focus:String(menu.inspectionWindow?.contentItem.Window.window?.activeFocusItem),windowActive:menu.inspectionWindow?.contentItem.Window.window?.active,show:qa.show,keyboardIndex:menu.keyboardIndex,rendered:rendered,results:qa.results,pending:Object.keys(MenuActions.pending).length})
+   return JSON.stringify({headerIndex:qa.find(host.contentItem,'global-menubar')?.openIndex,lang:I18n.lang,ready:I18n.ready,rosa:Rosa.I18n.lang,clear:I18n.tr('Clear'),help:I18n.tr('Help'),opened:I18n.tr('Open','state'),actionOpen:I18n.tr('Open','action'),number:I18n.number(1234.5,1),files:[0,1,2].map(n=>I18n.plural('%1 file','%1 files',n).arg(n)),month:I18n.date(new Date(2026,11,10),'MMMM'),focus:String(menu.inspectionWindow?.contentItem.Window.window?.activeFocusItem),windowActive:menu.inspectionWindow?.contentItem.Window.window?.active,show:qa.show,keyboardIndex:menu.keyboardIndex,rendered:rendered,results:qa.results,pending:Object.keys(MenuActions.pending).length})
   }
  }
 }'''
@@ -91,7 +92,7 @@ elif name=='xdg-open' and any('fail.invalid' in x for x in args):sys.exit(1)
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ['source','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
- p.add_argument('--strict-fit',action='store_true');p.add_argument('--menu-categories',nargs='+',default=['finder','terminal']);p.add_argument('--pages',nargs='+');p.add_argument('--tools',action='store_true');p.add_argument('--wtype',default=os.environ.get('QI_TEST_WTYPE','wtype'));p.add_argument('--all-settings',action='store_true');p.add_argument('--settings',action='store_true');p.add_argument('--scales',nargs='+',type=float,default=[1,1.25,1.5,2]);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+ p.add_argument('--strict-fit',action='store_true');p.add_argument('--menu-categories',nargs='+',default=['finder','terminal']);p.add_argument('--pages',nargs='+');p.add_argument('--full-header',action='store_true');p.add_argument('--tools',action='store_true');p.add_argument('--wtype',default=os.environ.get('QI_TEST_WTYPE','wtype'));p.add_argument('--all-settings',action='store_true');p.add_argument('--settings',action='store_true');p.add_argument('--scales',nargs='+',type=float,default=[1,1.25,1.5,2]);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
  wrapper=(a.bundle/'runtime/bin/quickintosh').read_text();imports={}
  for key in ['QML_IMPORT_PATH','QT_PLUGIN_PATH']:
   imports[key]=':'.join(re.sub(r'\$\{[^}]+\}','',v).strip(':') for v in re.findall(r'export '+key+r'="([^"\n]+)"',wrapper))
@@ -110,9 +111,19 @@ def main():
   text=text.replace('    id: root','    id: root\n    property var inspectionWindow:null',1)
   text=text.replace('Component.onCompleted: panel.entered = true','Component.onCompleted:{panel.entered=true;root.inspectionWindow=panel}',1)
   popup.write_text(text)
+  if a.full_header:
+   bar=app/'ui/topbar/menubar/globalmenu/GlobalMenuBar.qml';content=bar.read_text();bar.unlink()
+   if 'objectName:"global-menubar"' not in content:content=content.replace('    id: root','    id: root\n    objectName:"global-menubar"',1)
+   if 'objectName:"global-menu-title"' not in content:content=content.replace('            id: menuLabel','            id: menuLabel\n            objectName:"global-menu-title"',1)
+   if 'objectName:"global-menu-overflow"' not in content:content=content.replace('        id: overflowBtn','        id: overflowBtn\n        objectName:"global-menu-overflow"',1)
+   bar.write_text(content)
   (app/'ReviewSettings.qml').write_text((a.source/'settings.qml').read_text())
   q=app/'qmldir';original=q.read_text();q.unlink();q.write_text(original+'\nReviewSettings ReviewSettings.qml\n')
-  (app/'shell.qml').write_text(QML)
+  qml=QML
+  if a.full_header:
+   qml=qml.replace("Global.GlobalMenuBar{id:header;anchors{left:parent.left;verticalCenter:parent.verticalCenter;leftMargin:20}availableWidth:host.width-40}","Item{id:headerSlot;width:Math.min(fullHeader.implicitWidth,host.width*.42);height:32;clip:true;Menubar.MenuBar{id:fullHeader;anchors.fill:parent;Component.onCompleted:{if('availableWidth' in fullHeader)fullHeader.availableWidth=Qt.binding(()=>host.width*.42)}}}")
+   qml=qml.replace("function state():string{", "function headerState():string{const bar=qa.find(host.contentItem,'global-menubar');let titles=[];function collect(item){if(!item.visible)return;if(item.objectName==='global-menu-title' || item.objectName==='global-menu-overflow')titles.push({text:item.text,width:item.width});for(const c of item.children || [])collect(c)}if(bar)collect(bar);return JSON.stringify({width:bar?.width,slot:headerSlot.width,titles:titles})}\n  function clickHeader():void{const bar=qa.find(host.contentItem,'global-menubar');const title=qa.find(bar,'global-menu-title');pointer.mouseClick(title,title.width/2,title.height/2)}\n  function state():string{")
+  (app/'shell.qml').write_text(qml)
   for name in ['hyprctl','xdg-open','notify-send','gapplication','rice-file-manager','quickintosh']:
    f=bin/name;f.write_text(SHIM);f.chmod(0o755)
   e=dict(os.environ,**imports,HOME=temp,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=temp+'/config',XDG_CACHE_HOME=temp+'/cache',XDG_STATE_HOME=temp+'/state',XDG_DATA_HOME=temp+'/data',DBUS_SESSION_BUS_ADDRESS='unix:path='+temp+'/bus',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORM='wayland',QT_QPA_PLATFORMTHEME='',HYPRLAND_INSTANCE_SIGNATURE='private-menu-test',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_LIBINPUT_NO_DEVICES='1',PATH=str(bin)+':'+os.environ['PATH'])
@@ -146,6 +157,10 @@ def main():
     wait(lambda s:s['ready']);assert ipc('focusRetention')=='true'
     for lang,help,clear in [('en','Help','Clear'),('pt_BR','Ajuda','Limpar'),('es','Ayuda','Limpiar')]:
      ipc('language',lang);s=wait(lambda s:s['lang']==lang and s['rosa']==lang);assert (s['help'],s['clear'])==(help,clear),s
+     if a.full_header:
+      h=json.loads(ipc('headerState'));assert h['width']>20 and h['slot']>h['width'] and len(h['titles'])>0,h
+      subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+      ipc('clickHeader');wait(lambda s:s['headerIndex']==0);subprocess.run([a.wtype,'-s','100','-k','Escape'],env=e,check=True,timeout=5);wait(lambda s:s['headerIndex']==-1)
      assert s['files']=={'en':['0 files','1 file','2 files'],'pt_BR':['0 arquivos','1 arquivo','2 arquivos'],'es':['0 archivos','1 archivo','2 archivos']}[lang],s
      assert s['month']=={'en':'December','pt_BR':'dezembro','es':'diciembre'}[lang],s
      assert s['number']=={'en':'1,234.5','pt_BR':'1.234,5','es':'1234,5'}[lang],s
