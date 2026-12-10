@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication,QMainWindow
 from PySide6.QtWebEngineCore import QWebEngineProfile,QWebEnginePage,QWebEngineUrlRequestInterceptor
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from control import ensure
+from ui_locale import shell_language
 class PrivateRequests(QWebEngineUrlRequestInterceptor):
  def __init__(self,connection,parent):super().__init__(parent);self.port=connection['port'];self.access=connection['access'].encode()
  def interceptRequest(self,info):
@@ -20,6 +21,6 @@ class Verification(QMainWindow):
   self.view.setPage(QWebEnginePage(self.profile,self.view));self.setCentralWidget(self.view)
   base=QUrl('http://127.0.0.1:'+str(connection['port']))
   cookie=QNetworkCookie(b'quickintosh_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/');self.profile.cookieStore().setCookie(cookie,base)
-  self.view.setUrl(base.resolved(QUrl('/verification.html')))
+  self.view.setUrl(base.resolved(QUrl('/verification.html?lang='+shell_language())))
 if __name__=='__main__':
  app=QApplication(sys.argv);window=Verification(ensure());window.show();sys.exit(app.exec())

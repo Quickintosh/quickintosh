@@ -29,5 +29,12 @@ try:
  assert result['menus'][0]['items'][0]['label']=='New task',result
  command({'action':'invoke','owner':bus.get_unique_name(),'id':'2'});time.sleep(.2);assert actions==[2],actions
  command({'focus':0});assert json.loads(p.stdout.readline())['menus']==[]
+ # A menu popup temporarily owns focus; invoke the original captured owner.
+ command({'action':'invoke','owner':bus.get_unique_name(),'id':'2','targetPid':os.getpid(),'token':41})
+ result=json.loads(p.stdout.readline());assert result.get('actionResult')==41 and result['ok'],result
+ assert actions==[2,2],actions
+ command({'action':'invoke','owner':':999.999','id':'2','targetPid':os.getpid(),'token':42})
+ result=json.loads(p.stdout.readline());assert result.get('actionResult')==42 and not result['ok'],result
+ assert actions==[2,2],actions
  print('PRIVATE_APP_MENU_REGISTER_LAYOUT_ACTION_FOCUS_OK')
 finally:p.terminate();p.wait(timeout=3);loop.quit()

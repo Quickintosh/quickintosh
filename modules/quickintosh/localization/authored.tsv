@@ -1,0 +1,292 @@
+# Source|Português brasileiro|Español neutro
+\n\n## Custom instructions\n|\n\n## Instruções personalizadas\n|\n\n## Instrucciones personalizadas\n
+\n\nNo API key for\s|\n\nNenhuma chave de API para\s|\n\nNo hay clave de API para\s
+\n(Do not suggest an equivalent dangerous alternative. Continue another way if possible.)|\n(Não sugira uma alternativa perigosa equivalente. Continue de outra forma, se possível.)|\n(No sugieras una alternativa peligrosa equivalente. Continúa de otra forma, si es posible.)
+\nDo not suggest an equivalent dangerous alternative. Continue another way if possible.|\nNão sugira uma alternativa perigosa equivalente. Continue de outra forma, se possível.|\nNo sugieras una alternativa peligrosa equivalente. Continúa de otra forma, si es posible.
+\nKey saved.|\nChave salva.|\nClave guardada.
+\naddress unknown|\nendereço desconhecido|\ndirección desconocida
+\nclick — Bluetooth|\nclique — Bluetooth|\nclic — Bluetooth
+\nclick — calendar|\nclique — calendário|\nclic — calendario
+\nclick — mute  ·  wheel — louder/quieter|\nclique — silenciar  ·  rolagem — volume|\nclic — silenciar  ·  rueda — volumen
+\nclick — network|\nclique — rede|\nclic — red
+\nclick — panel  ·  click the icon — pause|\nclique — painel  ·  clique no ícone — pausar|\nclic — panel  ·  clic en el icono — pausar
+\nclick — refresh address|\nclique — atualizar endereço|\nclic — actualizar dirección
+\nresolving address…|\nresolvendo endereço…|\nresolviendo dirección…
+\nwheel — track|\nrolagem — faixa|\nrueda — pista
+  ·  screenshot saved|  ·  captura salva|  ·  captura guardada
+  ·  signal\s|  ·  sinal\s|  ·  señal\s
+ (model:\s| (modelo:\s| (modelo:\s
+ KB/s| KB/s| KB/s
+ MB/s| MB/s| MB/s
+ already has a key| já tem uma chave| ya tiene una clave
+ apps| aplicativos| aplicaciones
+ before editing:\n| antes de editar:\n| antes de editar:\n
+ folders  ·\s\s| pastas  ·\s\s| carpetas  ·\s\s
+ in history| no histórico| en el historial
+ in list| na lista| en la lista
+ is having a problem; try again later| está com um problema; tente mais tarde| tiene un problema; inténtalo más tarde
+ key <key>| key <key>| key <key>
+ min| min| min
+ nearby| por perto| cerca
+ networks nearby| redes próximas| redes cercanas
+ not found; skipped| não encontrado; ignorado| no encontrado; omitido
+ replacement(s) applied)| substituição(ões) aplicada(s))| sustitución(es) aplicada(s))
+ — all of them will print| — todos serão impressos| — se imprimirán todos
+ — check that Ollama is running (`ollama serve`)| — verifique se o Ollama está em execução (`ollama serve`)| — comprueba que Ollama esté en ejecución (`ollama serve`)
+ — check that PipeWire is running and pw-record is installed| — verifique se o PipeWire está em execução e o pw-record está instalado| — comprueba que PipeWire esté en ejecución y pw-record esté instalado
+ — set the folder in Settings > Spotlight.| — defina a pasta em Configurações > Spotlight.| — define la carpeta en Configuración > Spotlight.
+! Finished with code\s|! Finalizado com o código\s|! Finalizado con el código\s
+%1 GB available|%1 GB disponíveis|%1 GB disponibles
+%1 WPM|%1 PPM|%1 PPM
+%1 available|%1 disponíveis|%1 disponibles
+%1 battery is low|Bateria de %1 fraca|Batería de %1 baja
+%1 characters|%1 caracteres|%1 caracteres
+%1 completed · %2 failed · %3 minutes|%1 concluídos · %2 falhas · %3 minutos|%1 completados · %2 fallidos · %3 minutos
+%1 connected|%1 conectados|%1 conectados
+%1 files|%1 arquivos|%1 archivos
+%1 files ready|%1 arquivos prontos|%1 archivos listos
+%1 files ready to send|%1 arquivos prontos para enviar|%1 archivos listos para enviar
+%1 hr|%1 h|%1 h
+%1 in %2 min|%1 em %2 min|%1 en %2 min
+%1 items|%1 itens|%1 elementos
+%1 left|%1 restantes|%1 restantes
+%1 min|%1 min|%1 min
+%1 minutes remaining|%1 minutos restantes|%1 minutos restantes
+%1 moved to Trash|%1 movidos para a Lixeira|%1 movidos a la Papelera
+%1 moved to Trash · %2 could not be moved|%1 movidos para a Lixeira · %2 falhas|%1 movidos a la Papelera · %2 fallidos
+%1 new tasks|%1 novas tarefas|%1 tareas nuevas
+%1 of %2 breaks today|%1 de %2 pausas hoje|%1 de %2 descansos hoy
+%1 of %2 today|%1 de %2 hoje|%1 de %2 hoy
+%1 since charge|%1 desde a carga|%1 desde la carga
+%1 volume|Volume em %1|Volumen al %1
+%1 with lights off|%1 com as luzes apagadas|%1 con las luces apagadas
+%1 · originals are preserved|%1 · originais preservados|%1 · originales conservados
+%1-day streak|%1 dias seguidos|%1 días seguidos
+' may be too small for this task).|' pode ser pequeno demais para esta tarefa).|' puede ser demasiado pequeño para esta tarea).
+(action blocked by the system)|(ação bloqueada pelo sistema)|(acción bloqueada por el sistema)
+(action rejected by the user:\s|(ação rejeitada pelo usuário:\s|(acción rechazada por el usuario:\s
+(rough, little data)|(estimativa com poucos dados)|(estimación con pocos datos)
+)\nModel:\s|)\nModelo:\s|)\nModelo:\s
++ %1 autres notifications|+ %1 outras notificações|+ %1 notificaciones más
++ 1 autre notification|+ 1 outra notificação|+ 1 notificación más
++ New|+ Nova|+ Nueva
+1 file ready to send|1 arquivo pronto para enviar|1 archivo listo para enviar
+1 hour|1 hora|1 hora
+10-bit color depth|Profundidade de cor de 10 bits|Profundidad de color de 10 bits
+12 hours|12 horas|12 horas
+12-hour clock|Relógio de 12 horas|Reloj de 12 horas
+14 min|14 min|14 min
+15 minutes|15 minutos|15 minutos
+15 seconds|15 segundos|15 segundos
+20–20–20 reset|Pausa 20–20–20|Descanso 20–20–20
+24 hours|24 horas|24 horas
+3D models|Modelos 3D|Modelos 3D
+6 hours|6 horas|6 horas
+<id> <endpoint> <format> <model>|<id> <endpoint> <format> <model>|<id> <endpoint> <format> <model>
+<id> [key <key>]|<id> [key <key>]|<id> [key <key>]
+<provider> <key>|<provider> <key>|<provider> <key>
+A glass of water|Um copo de água|Un vaso de agua
+A good break beats a bad commit.|Uma boa pausa vale mais que um commit ruim.|Un buen descanso vale más que un mal commit.
+A moment for yourself|Um momento para você|Un momento para ti
+A network name is required|Informe o nome da rede|Introduce el nombre de la red
+A simple plan carried out beats a perfect plan put off until tomorrow.|Um plano simples executado vale mais que um plano perfeito adiado.|Un plan sencillo ejecutado vale más que un plan perfecto aplazado.
+A well-designed system gets repaired before it breaks.|Um sistema bem projetado é reparado antes de quebrar.|Un sistema bien diseñado se repara antes de fallar.
+AI|IA|IA
+AI Assistant|Assistente de IA|Asistente de IA
+ANNOTATE|ANOTAR|ANOTAR
+API key (leave empty to keep current)|Chave de API (deixe em branco para manter)|Clave de API (deja vacío para conservarla)
+AULA F75 is running low — plug in the cable|A bateria do AULA F75 está fraca — conecte o cabo|La batería del AULA F75 está baja — conecta el cable
+Aa Bb Cc\n\nThe quick brown fox jumps over the lazy dog.\n0123456789\n\nÁÀÂÃÉÊÍÓÔÕÚÇ|Aa Bb Cc\n\nA rápida raposa marrom salta sobre o cão preguiçoso.\n0123456789\n\nÁÀÂÃÉÊÍÓÔÕÚÇ|Aa Bb Cc\n\nEl rápido zorro marrón salta sobre el perro perezoso.\n0123456789\n\nÁÀÂÃÉÊÍÓÔÕÚÇ
+About %1 left — plug in the cable|Cerca de %1 restantes — conecte o cabo|Queda aproximadamente %1 — conecta el cable
+About Quickintosh|Sobre o Quickintosh|Acerca de Quickintosh
+Above|Acima|Encima
+Above %1 for two minutes|Acima de %1 por dois minutos|Por encima de %1 durante dos minutos
+Abrir pasta de configuração|Abrir pasta de configuração|Abrir carpeta de configuración
+Absolute path to the file to edit|Caminho absoluto do arquivo a editar|Ruta absoluta del archivo que se editará
+Absolute path to the file to read|Caminho absoluto do arquivo a ler|Ruta absoluta del archivo que se leerá
+Absolute path to the file to write|Caminho absoluto do arquivo a gravar|Ruta absoluta del archivo que se escribirá
+Accent|Destaque|Acento
+Account|Conta|Cuenta
+Account Picture|Foto da conta|Foto de la cuenta
+Action Ring|Anel de ações|Anillo de acciones
+Action failed|Falha na ação|La acción falló
+Active model:\s|Modelo ativo:\s|Modelo activo:\s
+Active opacity|Opacidade ativa|Opacidad activa
+Activity icons|Ícones de atividade|Iconos de actividad
+Adaptado para Linux, preservando suas preferências.|Adaptado para Linux, preservando suas preferências.|Adaptado a Linux, conservando tus preferencias.
+Add Configuration...|Adicionar configuração…|Añadir configuración…
+Add Cursor Above|Adicionar cursor acima|Añadir cursor arriba
+Add Cursor Below|Adicionar cursor abaixo|Añadir cursor abajo
+Add Cursors to Line Ends|Adicionar cursores no fim das linhas|Añadir cursores al final de las líneas
+Add Folder to Workspace...|Adicionar pasta ao espaço de trabalho…|Añadir carpeta al espacio de trabajo…
+Add Folder…|Adicionar pasta…|Añadir carpeta…
+Add Next Occurrence|Adicionar próxima ocorrência|Añadir siguiente coincidencia
+Add Photo…|Adicionar foto…|Añadir foto…
+Add Previous Occurrence|Adicionar ocorrência anterior|Añadir coincidencia anterior
+Add Wallpaper Folder|Adicionar pasta de papéis de parede|Añadir carpeta de fondos de pantalla
+Add a custom provider|Adicionar provedor personalizado|Añadir proveedor personalizado
+Add credits|Adicionar créditos|Añadir créditos
+Add files to Transform|Adicionar arquivos ao Transform|Añadir archivos a Transform
+Add media|Adicionar mídia|Añadir contenido multimedia
+Add project…|Adicionar projeto…|Añadir proyecto…
+Add rule|Adicionar regra|Añadir regla
+Help|Ajuda|Ayuda
+Go|Ir|Ir
+Window|Janela|Ventana
+Finder Help|Ajuda do Finder|Ayuda de Finder
+Quickintosh Help|Ajuda do Quickintosh|Ayuda de Quickintosh
+Unable to complete action|Não foi possível concluir a ação|No se pudo completar la acción
+Unsupported menu action|Ação de menu não disponível|Acción de menú no disponible
+The original window is no longer available|A janela original não está mais disponível|La ventana original ya no está disponible
+Unable to focus the original window|Não foi possível focar a janela original|No se pudo enfocar la ventana original
+The active window changed; the action was cancelled|A janela ativa mudou; a ação foi cancelada|La ventana activa cambió; se canceló la acción
+The required application is not installed|O aplicativo necessário não está instalado|La aplicación necesaria no está instalada
+The action timed out|A ação demorou demais|Se agotó el tiempo de la acción
+Too many pending actions|Há muitas ações pendentes|Hay demasiadas acciones pendientes
+The menu action service stopped|O serviço de ações dos menus parou|El servicio de acciones de menú se detuvo
+The original application is no longer available|O aplicativo original não está mais disponível|La aplicación original ya no está disponible
+The application rejected the menu action|O aplicativo rejeitou a ação do menu|La aplicación rechazó la acción del menú
+The menu action is unavailable|A ação do menu não está disponível|La acción del menú no está disponible
+The menu action is no longer available|A ação do menu não está mais disponível|La acción del menú ya no está disponible
+Open|Abrir|Abrir
+Clear|Limpar|Limpiar
+Done|Concluído|Listo
+File|Arquivo|Archivo
+Edit|Editar|Editar
+View|Visualizar|Ver
+Settings|Configurações|Configuración
+Settings…|Configurações…|Configuración…
+Playback diagnostics|Diagnóstico de reprodução|Diagnóstico de reproducción
+Bye|Até logo|Hasta luego
+←→ browse     ↵ apply     tab colour     type to search|←→ navegar     ↵ aplicar     tab cor     digite para buscar|←→ explorar     ↵ aplicar     tab color     escribe para buscar
+Type to search|Digite para buscar|Escribe para buscar
+No wallpapers|Nenhum papel de parede|No hay fondos de pantalla
+↵  Run in shell|↵  Executar no terminal|↵  Ejecutar en terminal
+clipboard|área de transferência|portapapeles
+Show View Options…|Mostrar opções de visualização…|Mostrar opciones de visualización…
+The requested folder is not available|A pasta solicitada não está disponível|La carpeta solicitada no está disponible
+Windows & Effects|Janelas e efeitos|Ventanas y efectos
+App Permissions|Permissões dos aplicativos|Permisos de aplicaciones
+Spotlight|Spotlight|Spotlight
+material::Clear|Cristalino|Claro
+style::Clear|Transparente|Transparente
+Ask when needed|Perguntar quando necessário|Preguntar si hace falta
+New Folder|Nova pasta|Nueva carpeta
+New File|Novo arquivo|Nuevo archivo
+Change Wallpaper…|Alterar papel de parede…|Cambiar fondo…
+Desktop View Options…|Opções da mesa…|Opciones del escritorio…
+Snap to Grid|Alinhar à grade|Ajustar a la cuadrícula
+Sort By|Ordenar por|Ordenar por
+Kind|Tipo|Tipo
+Show Hidden Files|Mostrar arquivos ocultos|Mostrar archivos ocultos
+Copy Paths|Copiar caminhos|Copiar rutas
+Move\s|Mover\s|Mover\s
+Show in File Manager|Mostrar no gerenciador de arquivos|Mostrar en el gestor de archivos
+Get Info|Obter informações|Obtener información
+Stacked|Empilhado|Apilado
+Minimal|Minimalista|Minimalista
+Edit Widget…|Editar widget…|Editar widget…
+Resize Widget|Redimensionar widget|Cambiar tamaño del widget
+Choose Media…|Escolher mídia…|Elegir contenido…
+Taille du flou|Tamanho do desfoque|Tamaño del desenfoque
+Bruit|Ruído|Ruido
+Contraste|Contraste|Contraste
+Vibrance des zones sombres|Vivacidade em áreas escuras|Intensidad en áreas oscuras
+Flou xray|Desfoque de raio X|Desenfoque de rayos X
+Optimisations du flou|Otimizações do desfoque|Optimizaciones del desenfoque
+Flou des menus contextuels|Desfoque dos menus de contexto|Desenfoque de menús contextuales
+Taille du motif|Tamanho do padrão|Tamaño del patrón
+Iridescence|Iridescência|Iridiscencia
+Vitesse|Velocidade|Velocidad
+Grossissement|Ampliação|Ampliación
+Dispersion chromatique|Dispersão cromática|Dispersión cromática
+Largeur du reflet|Largura do reflexo|Anchura del reflejo
+Rayon de flou|Raio de desfoque|Radio del desenfoque
+Teinte du verre|Tonalidade do vidro|Tono del vidrio
+Copy text with OCR|Copiar texto com OCR|Copiar texto con OCR
+Read QR / barcode|Ler QR / código de barras|Leer QR / código de barras
+Create color palette|Criar paleta de cores|Crear paleta de colores
+Search with Google Lens…|Buscar com Google Lens…|Buscar con Google Lens…
+Highlighter|Marca-texto|Resaltador
+Blur sensitive content|Desfocar conteúdo sensível|Desenfocar contenido sensible
+Pick a color|Escolher uma cor|Elegir un color
+Measure pixels|Medir pixels|Medir píxeles
+Record selection as video|Gravar seleção como vídeo|Grabar selección como video
+Record selection as GIF|Gravar seleção como GIF|Grabar selección como GIF
+Camera mirror|Espelhar câmera|Reflejar cámara
+Pin screenshot|Fixar captura|Fijar captura
+More capture actions|Mais ações de captura|Más acciones de captura
+Previous file|Arquivo anterior|Archivo anterior
+Next file|Próximo arquivo|Archivo siguiente
+Trim|Recortar|Recortar
+More actions|Mais ações|Más acciones
+Open in default app|Abrir no aplicativo padrão|Abrir en la aplicación predeterminada
+Save rotation|Salvar rotação|Guardar rotación
+Save a rotated copy|Salvar uma cópia girada|Guardar una copia girada
+Zoom out|Reduzir|Reducir
+Zoom in|Ampliar|Ampliar
+Save Copy|Salvar cópia|Guardar copia
+Caps Lock|Caps Lock|Bloq Mayús
+Quickintosh timer|Temporizador do Quickintosh|Temporizador de Quickintosh
+Remove from Recents|Remover dos recentes|Quitar de recientes
+Never Show in Recents|Nunca mostrar nos recentes|No mostrar en recientes
+Content|Conteúdo|Contenido
+Time & Date|Hora e data|Hora y fecha
+First color|Primeira cor|Primer color
+Second color|Segunda cor|Segundo color
+Third color|Terceira cor|Tercer color
+Clock color|Cor do relógio|Color del reloj
+Aujourd'hui|Hoje|Hoy
+Saving copy…|Salvando cópia…|Guardando copia…
+feels|sensação|sensación
+humid|umidade|humedad
+wind|vento|viento
+range|variação|intervalo
+down|recebimento|descarga
+New Finder Window|Nova janela do Finder|Nueva ventana de Finder
+New Tab|Nova aba|Nueva pestaña
+Desktop & Dock Settings…|Ajustes de Mesa e Dock…|Ajustes de Escritorio y Dock…
+As Icons|Como ícones|Como iconos
+As List|Como lista|Como lista
+Actual Size|Tamanho real|Tamaño real
+Reload|Recarregar|Recargar
+Clean Up|Organizar|Organizar
+Enclosing Folder|Pasta superior|Carpeta superior
+Recent Files|Arquivos recentes|Archivos recientes
+Computer|Computador|Equipo
+Go to Folder…|Ir para a pasta…|Ir a la carpeta…
+Go to Folder|Ir para a pasta|Ir a la carpeta
+Bring Finder to Front|Trazer Finder para frente|Traer Finder al frente
+Next Tab|Próxima aba|Pestaña siguiente
+Previous Tab|Aba anterior|Pestaña anterior
+Settings…|Configurações…|Configuración…
+Zoom|Ampliar|Ampliar
+%1 file|%1 arquivo|%1 archivo
+%1 item|%1 item|%1 elemento
+%1 file ready|%1 arquivo pronto|%1 archivo listo
+Droppy · hover and click|Droppy · cursor e clique|Droppy · pasar y pulsar
+available|disponíveis|disponible
+Only local files can be previewed|Só é possível visualizar arquivos locais|Solo se pueden previsualizar archivos locales
+An absolute local path is required|É necessário um caminho local absoluto|Se necesita una ruta local absoluta
+Invalid Trash location|Local da Lixeira inválido|Ubicación de la Papelera no válida
+Move or copy items out of Trash instead of linking them|Mova ou copie os itens da Lixeira em vez de criar links|Mueve o copia los elementos de la Papelera en vez de enlazarlos
+Unsupported Trash directory|Pasta da Lixeira incompatível|Carpeta de la Papelera no compatible
+This Trash directory must be restored in Finder|Esta pasta da Lixeira deve ser restaurada no Finder|Esta carpeta de la Papelera debe restaurarse en Finder
+Unsupported transfer action|Ação de transferência incompatível|Acción de transferencia no compatible
+Destination folder is unavailable|A pasta de destino está indisponível|La carpeta de destino no está disponible
+A folder cannot be dropped into itself|Uma pasta não pode ser movida para dentro dela mesma|No se puede mover una carpeta dentro de sí misma
+The clipboard does not contain a file selection|A área de transferência não contém arquivos selecionados|El portapapeles no contiene archivos seleccionados
+No files selected|Nenhum arquivo selecionado|No hay archivos seleccionados
+Enter a valid file name|Digite um nome de arquivo válido|Escribe un nombre de archivo válido
+Only items already in Trash can be deleted permanently|Só é possível excluir permanentemente itens que já estão na Lixeira|Solo se pueden eliminar de forma permanente elementos que ya están en la Papelera
+This location cannot be moved to Trash|Este local não pode ser movido para a Lixeira|No se puede mover esta ubicación a la Papelera
+Unsupported file operation|Operação de arquivo incompatível|Operación de archivo no compatible
+Invalid window address|Endereço da janela inválido|Dirección de ventana no válida
+Choose a valid start and end time|Escolha horários de início e fim válidos|Elige horas de inicio y fin válidas
+Ask when needed|Perguntar se necessário|Preguntar si hace falta
+Only the active workspace|Só a área de trabalho ativa|Solo el escritorio activo
+Enter the text to translate…|Digite o texto para traduzir…|Escribe el texto…
+Enter text to translate…|Digite o texto…|Escribe el texto…
+General|Geral|General
+Displays|Telas|Pantallas
+DISPLAYS|TELAS|PANTALLAS

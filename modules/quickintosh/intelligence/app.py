@@ -9,6 +9,7 @@ from PySide6.QtWebEngineCore import QWebEnginePermission
 from PySide6.QtWebEngineQuick import QQuickWebEngineProfile,QtWebEngineQuick
 from control import ensure,RUNTIME
 from stream_gain import StreamGain
+from ui_locale import shell_language,language_script
 class Bridge(QObject):
     def __init__(self,window):super().__init__(window);self.window=window
     @Slot(str)
@@ -27,6 +28,7 @@ class Bridge(QObject):
     @Slot()
     def inputReady(self):
         self.window.inputReady=True
+        self.window.refreshLanguage()
         if self.window.queuedMusic:
             track=self.window.queuedMusic;self.window.queuedMusic=None
             self.window.runJavaScript('window.quickintoshMusic?.('+json.dumps(track)+')')
@@ -110,7 +112,7 @@ class Window(QQuickView):
         QGuiApplication.instance().aboutToQuit.connect(self.streamGain.close)
         self.profile=QQuickWebEngineProfile(self);self.profile.setPersistentCookiesPolicy(QQuickWebEngineProfile.NoPersistentCookies)
         self.bridge=Bridge(self);self.page=self
-        origin=QUrl('http://127.0.0.1:'+str(connection['port']));self.url=QUrl(origin.toString()+'/?mode='+mode+'&lang='+os.environ.get('LANG','en')[:2])
+        origin=QUrl('http://127.0.0.1:'+str(connection['port']));self.url=QUrl(origin.toString()+'/?mode='+mode+'&lang='+shell_language())
         for path in os.environ.get('QUICKINTOSH_INTELIGENCE_QML_IMPORTS','').split(os.pathsep):
             if path:self.engine().addImportPath(path)
         self.rootContext().setContextProperty('assistantProfile',self.profile);self.rootContext().setContextProperty('nativeBridge',self.bridge)
@@ -164,7 +166,10 @@ class Window(QQuickView):
         self.readIntent()
         if not self.isVisible():
             self.allowClose=True;self.close();QGuiApplication.exit(0)
+    def refreshLanguage(self):
+        self.runJavaScript(language_script(shell_language()))
     def reopen(self,mode):
+        self.refreshLanguage()
         self.idleTimer.stop();self.cleanupTimer.stop();self.closing=False;self.shownMode=mode
         self.rootObject().setProperty('dismissed',False);self.rootObject().setProperty('suspended',False)
         self.show();self.requestActivate()
@@ -186,6 +191,7 @@ class Window(QQuickView):
             if current.get('id')!=identifier:
                 temp=path.with_suffix('.tmp-'+str(os.getpid()));temp.write_text(json.dumps(value));temp.chmod(0o600);temp.replace(path)
         except (OSError,ValueError):pass
+        self.refreshLanguage()
         action=value.get('action');mode=value.get('mode','text')
         if action=='refresh':
             if self.isVisible():self.runJavaScript('window.quickintoshRefresh?.()')
@@ -261,6 +267,6 @@ def main():
     if latest:
         window.lastIntent=latest.get('id','')
         window.shownMode=latest.get('mode',args.mode)
-        window.url.setQuery('mode='+window.shownMode+'&lang='+os.environ.get('LANG','en')[:2])
+        window.url.setQuery('mode='+window.shownMode+'&lang='+shell_language())
     window.show();window.requestActivate();sys.exit(app.exec())
 if __name__=='__main__':main()

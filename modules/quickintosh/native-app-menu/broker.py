@@ -34,7 +34,7 @@ def item(layout,owner):
 
 class Registrar:
  def __init__(self):
-  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.electron={};self.entries={};self.pid=0;self.last=None;self.serial=0;self.pending=0
+  self.bus=Gio.bus_get_sync(Gio.BusType.SESSION,None);self.electron={};self.entries={};self.pid=0;self.last=None;self.serial=0;self.pending=0;self.action_pending={}
   self.start_electron()
   self.bus.register_object(PATH,Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0],self.method,None,None)
   Gio.bus_own_name_on_connection(self.bus,NAME,Gio.BusNameOwnerFlags.NONE,None,None)
@@ -61,7 +61,12 @@ class Registrar:
     entry['buffer']+=data
     if len(entry['buffer'])>131072:raise OSError('Too large')
     while b'\n' in entry['buffer']:
-     line,entry['buffer']=entry['buffer'].split(b'\n',1);packet=json.loads(line);menus=packet.get('menus',[])
+     line,entry['buffer']=entry['buffer'].split(b'\n',1);packet=json.loads(line)
+     if 'actionResult' in packet:
+      token=packet['actionResult'];request=self.action_pending.pop(token,None)
+      if request and request.get('owner')=='electron:'+str(pid):self.action_result(request,packet.get('ok') is True,packet.get('error','Action failed'))
+      continue
+     entry['version']=int(packet.get('version',1));menus=packet.get('menus',[])
      if not isinstance(menus,list) or len(menus)>64:raise ValueError('Invalid menus')
      def validate(nodes,depth=0):
       if depth>8 or len(nodes)>512:raise ValueError('Invalid menu depth')
@@ -75,8 +80,8 @@ class Registrar:
     if self.electron.get(pid) is entry:self.electron.pop(pid,None)
     client.close();self.refresh();return False
   GLib.io_add_watch(client.fileno(),GLib.IO_IN|GLib.IO_HUP,incoming);return True
- def focus_owners(self):
-  owners=[];pid=self.pid
+ def focus_owners(self,target=None):
+  owners=[];pid=self.pid if target is None else target
   for _ in range(12):
    if pid<=1 or pid in owners:break
    owners.append(pid)
@@ -84,7 +89,7 @@ class Registrar:
     stat=Path('/proc',str(pid),'stat').read_text();pid=int(stat[stat.rfind(')')+2:].split()[1])
    except (OSError,ValueError,IndexError):break
   return owners
- def selected_electron(self):return next(((pid,self.electron[pid]) for pid in self.focus_owners() if pid in self.electron),None)
+ def selected_electron(self,target=None):return next(((pid,self.electron[pid]) for pid in self.focus_owners(target) if pid in self.electron),None)
  def emit(self,menus):
   data={'pid':self.pid,'menus':menus};text=json.dumps(data,ensure_ascii=False)
   if text!=self.last:self.last=text;print(text,flush=True)
@@ -110,7 +115,7 @@ class Registrar:
  def changed(self,bus,sender,path,interface,signal,parameters):
   entry=self.selected()
   if signal in ('LayoutUpdated','ItemsPropertiesUpdated') and entry and entry[:2]==(sender,path):self.refresh()
- def selected(self):return next((v for pid in self.focus_owners() for v in reversed(list(self.entries.values())) if v[2]==pid),None)
+ def selected(self,target=None):return next((v for pid in self.focus_owners(target) for v in reversed(list(self.entries.values())) if v[2]==pid),None)
  def refresh(self):
   # Coalesce property/layout bursts without polling or fetching on unrelated bus traffic.
   if not self.pending:self.pending=GLib.idle_add(self.fetch)
@@ -130,13 +135,26 @@ class Registrar:
     self.emit(menus)
    except (GLib.Error,ValueError,TypeError):self.emit([])
   self.bus.call(sender,path,'com.canonical.dbusmenu','GetLayout',GLib.Variant('(iias)',(0,-1,[])),None,Gio.DBusCallFlags.NONE,2000,None,done)
+ def action_result(self,data,success,error=''):
+  if data.get('token') is not None:print(json.dumps({'actionResult':data['token'],'ok':success,'error':error if not success else ''}),flush=True)
  def command(self,data):
   if 'focus' in data:self.pid=int(data['focus'] or 0);self.refresh();return
-  electron=self.selected_electron()
+  target=int(data.get('targetPid',self.pid) or 0)
+  electron=self.selected_electron(target)
   if electron and data.get('owner')=='electron:'+str(electron[0]):
-   electron[1]['socket'].sendall((json.dumps({'action':data.get('action'),'id':str(data.get('id',''))})+'\n').encode());return
-  entry=self.selected()
-  if not entry or data.get('owner')!=entry[0]:return
+   confirmed=electron[1].get('version',1)>=2
+   if data.get('token') is not None and confirmed:self.action_pending[data['token']]=data
+   electron[1]['socket'].sendall((json.dumps({'action':data.get('action'),'id':str(data.get('id','')),'token':data.get('token')})+'\n').encode())
+   def timeout():
+    request=self.action_pending.pop(data.get('token'),None)
+    if request:self.action_result(request,False,'The action timed out')
+    return False
+   if data.get('token') is not None:
+    if confirmed:GLib.timeout_add(2500,timeout)
+    else:self.action_result(data,True)
+   return
+  entry=self.selected(target)
+  if not entry or data.get('owner')!=entry[0]:self.action_result(data,False,'The original application is no longer available');return
   ident=int(data.get('id',0));sender,path,pid=entry
   if data.get('action')=='open':
    def shown(bus,result):
@@ -145,7 +163,10 @@ class Registrar:
     if self.selected()==entry:self.refresh()
    self.bus.call(sender,path,'com.canonical.dbusmenu','AboutToShow',GLib.Variant('(i)',(ident,)),None,Gio.DBusCallFlags.NONE,1000,None,shown)
   elif data.get('action')=='invoke':
-   self.bus.call(sender,path,'com.canonical.dbusmenu','Event',GLib.Variant('(isvu)',(ident,'clicked',GLib.Variant('i',0),0)),None,Gio.DBusCallFlags.NONE,1000,None,None)
+   def invoked(bus,result):
+    try:bus.call_finish(result);self.action_result(data,True)
+    except GLib.Error:self.action_result(data,False,'The application rejected the menu action')
+   self.bus.call(sender,path,'com.canonical.dbusmenu','Event',GLib.Variant('(isvu)',(ident,'clicked',GLib.Variant('i',0),0)),None,Gio.DBusCallFlags.NONE,1000,None,invoked)
  def stdin(self,source,condition):
   line=sys.stdin.readline()
   if not line:loop.quit();return False
