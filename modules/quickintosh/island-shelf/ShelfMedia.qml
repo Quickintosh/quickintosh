@@ -6,6 +6,10 @@ import Quickshell.Widgets
 import qs.services
 Item {
  id:root
+ clip:true
+ property real metadataVisibility:root.playing ? 1:0
+ readonly property real metadataOffset:(1-metadataVisibility)*Math.min(56,root.width*.18)
+ Behavior on metadataVisibility{enabled:!SettingsPreferences.accessibility.reduceMotion;NumberAnimation{duration:280;easing.type:Easing.InOutCubic}}
  signal openLyrics()
  signal openSources()
  signal openQueue()
@@ -26,7 +30,7 @@ Item {
  readonly property var sample:demo && demo.media ? demo.media:null
  readonly property string title:sample ? sample.title:MprisState.trackTitle
  readonly property string artist:sample ? sample.artist:MprisState.trackArtist
- readonly property string artwork:sample ? (sample.art || ''):MprisState.artUrl
+ readonly property string artwork:sample ? (sample.art || ''):MprisState.expandedArtUrl
  readonly property real duration:sample ? sample.length:MprisState.length
  readonly property real position:sample ? sample.progress*sample.length:MprisState.position
  readonly property bool hasVolume:!sample && !!MprisState.activePlayer && MprisState.activePlayer.volumeSupported && MprisState.activePlayer.canControl
@@ -64,6 +68,8 @@ Item {
   spacing:root.portrait ? 16:root.height<170 ? 4:8
   ClippingRectangle {
    id:cover
+   opacity:root.metadataVisibility
+   transform:Translate{x:root.metadataOffset}
    Layout.alignment:Qt.AlignHCenter
    Layout.fillWidth:false
    Layout.preferredWidth:root.portrait ? Math.min(root.width,Math.max(80,root.height-228)):0
@@ -78,6 +84,8 @@ Item {
    Layout.fillWidth:true;Layout.maximumHeight:root.portrait ? Infinity:smallCover.width;spacing:14
    ClippingRectangle {
     id:smallCover
+    opacity:root.metadataVisibility
+    transform:Translate{x:root.metadataOffset}
     Layout.preferredWidth:root.queueSelected ? 60:root.height<170 ? 44:68
     Layout.preferredHeight:width
     visible:!root.portrait || !root.largeArtwork;radius:14;color:'#151517'
@@ -86,6 +94,9 @@ Item {
    }
    ColumnLayout {
     id:metadata;Layout.fillWidth:true;spacing:4
+    objectName:'player-metadata'
+    opacity:root.metadataVisibility;enabled:root.metadataVisibility>.01
+    transform:Translate{x:root.metadataOffset}
     Item{
      Layout.fillWidth:true;implicitHeight:Math.max(trackTitle.implicitHeight,18)
      Item{id:titleViewport;objectName:"player-title-viewport";width:Math.min(titleMeasure.layoutWidth,Math.max(0,parent.width-(lyricsBadge.visible ? lyricsBadge.width+7:0)));height:parent.height;anchors.verticalCenter:parent.verticalCenter;clip:true

@@ -1,4 +1,4 @@
-"""Share browser artwork fallback across island, floating player and widgets."""
+"""Keep site favicons compact; expanded browser players show the application icon."""
 from pathlib import Path
 import json,re
 
@@ -20,8 +20,11 @@ def integrate(root):
  anchor='    readonly property string artUrl:      root.activePlayer ? (root.activePlayer.trackArtUrl || "") : ""'
  if text.count(anchor)!=1:raise ValueError('MPRIS artwork anchor changed')
  text=text.replace('import Quickshell\n','import Quickshell\nimport Quickshell.Io\n',1)
- text=text.replace(anchor,'''    readonly property string nativeArtUrl: root.activePlayer ? (root.activePlayer.trackArtUrl || "") : ""
+ text=text.replace(anchor,r'''    readonly property string nativeArtUrl: root.activePlayer ? (root.activePlayer.trackArtUrl || "") : ""
     readonly property string artUrl: nativeArtUrl || browserFavicon
+    readonly property var playerApplication:root.activePlayer ? AppRegistry.lookup(root.activePlayer.desktopEntry || root.activePlayer.identity || ''):null
+    readonly property bool browserPlayer:!!root.activePlayer && (/webbrowser/i.test(String(root.playerApplication?.categories || '')) || /(?:ardia|chromium|chrome|firefox|brave|vivaldi|microsoft.?edge|opera|thorium|helium|librewolf|floorp|waterfox|epiphany|falkon|browser|\bzen\b)/i.test([root.activePlayer.desktopEntry,root.activePlayer.identity,root.activePlayer.dbusName].join(' ')))
+    readonly property string expandedArtUrl:root.browserPlayer ? (IconResolver.forApp(root.playerApplication) || IconResolver.byName(root.activePlayer.desktopEntry || root.activePlayer.identity.toLowerCase())):root.nativeArtUrl
     property string browserFavicon: ""
     readonly property string faviconKey: !nativeArtUrl && root.activePlayer
         ? JSON.stringify([root.activePlayer.dbusName, root.trackTitle, String(root.activePlayer.metadata["xesam:url"] || "")]) : ""

@@ -63,8 +63,8 @@ write(p,s)
 # slot or hit target, and honor the system's reduced-motion preference.
 p='ui/widgets/WidgetGallery.qml';s=read(p)
 s=replace(s,';onClicked:WidgetState.closeGallery()}', ''';id:galleryDone;objectName:"widget-gallery-done";hoverEnabled:true
-         property real hoverScale:hovered ? 1.025:1
-         Behavior on hoverScale{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:110;easing.type:Easing.OutCubic}}
+         property real hoverScale:hovered ? 1.015:1
+         Behavior on hoverScale{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.InOutSine}}
          Binding{target:galleryDone.background;property:"scale";value:galleryDone.hoverScale}
          Binding{target:galleryDone.contentItem;property:"scale";value:galleryDone.hoverScale}
          onClicked:WidgetState.closeGallery()}''')

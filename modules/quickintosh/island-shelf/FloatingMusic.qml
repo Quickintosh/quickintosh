@@ -20,7 +20,7 @@ FloatingWindow {
  readonly property var placement:PlayerPlacement.plan(ShelfState.playerAnchor,targetMonitor,preferredWidth,preferredHeight)
  implicitWidth:placement?.fits ? placement.width/placement.scale:preferredWidth
  implicitHeight:placement?.fits ? placement.height/placement.scale:preferredHeight
- ShelfArtworkTint{id:playerTint;objectName:'floating-art-tint';source:MprisState.artUrl}
+ ShelfArtworkTint{id:playerTint;objectName:'floating-art-tint';source:MprisState.expandedArtUrl}
  minimumSize:Qt.size(Math.min(300,implicitWidth),Math.min(230,implicitHeight))
  property bool inventoryHeld:false
  property bool placementPending:false

@@ -11,7 +11,7 @@ def dashboard(s):
  s=s.replace('        id: body\n','        id: body\n        antialiasing:true\n        layer.enabled:true\n        layer.smooth:true\n        layer.samples:4\n',1)
  s=s.replace('queue:360','queue:540').replace('"selection","queue","jobs"','"selection","jobs"')
  s=s.replace('import QtQuick\n','import QtQuick\nimport qs.rosa.reusables as MediaVisual\n',1)
- s=s.replace('        HoverHandler { id: dashboardHover;', '''        ShelfArtworkTint{id:queueTint;objectName:'queue-art-tint';source:MprisState.artUrl}
+ s=s.replace('        HoverHandler { id: dashboardHover;', '''        ShelfArtworkTint{id:queueTint;objectName:'queue-art-tint';source:MprisState.expandedArtUrl}
         Rectangle{anchors.fill:parent;radius:body.radius;visible:panel.page===13 && panel.detailWidget==='queue';gradient:Gradient{GradientStop{position:0;color:'transparent'}GradientStop{position:.35;color:'transparent'}GradientStop{position:1;color:queueTint.surfaceColor;Behavior on color{ColorAnimation{duration:320}}}}}
         HoverHandler { id: dashboardHover;''',1)
  return s

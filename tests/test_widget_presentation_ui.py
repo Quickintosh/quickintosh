@@ -116,12 +116,13 @@ Item{width:1366;height:900
   if(capturePath!==""){var saved=false;panel.grabToImage(function(result){saved=result.saveToFile(capturePath)});tryVerify(function(){return saved})}
   var done=findChild(gallery,'widget-gallery-done');verify(done!==null)
   var buttonWidth=done.width,buttonHeight=done.height
-  mouseMove(done,done.width/2,done.height/2);tryCompare(done,'hoverScale',1.025)
-  compare(done.background.scale,1.025);compare(done.contentItem.scale,1.025)
+  mouseMove(done,done.width/2,done.height/2);wait(60);verify(done.hoverScale>1 && done.hoverScale<1.015);tryCompare(done,'hoverScale',1.015)
+  compare(done.background.scale,1.015);compare(done.contentItem.scale,1.015)
+  if(capturePath!==""){var hoverSaved=false;done.grabToImage(function(result){hoverSaved=result.saveToFile(capturePath+'.hover.png')});tryVerify(function(){return hoverSaved})}
   compare(done.width,buttonWidth);compare(done.height,buttonHeight)
   mouseMove(panel,4,4);tryCompare(done,'hoverScale',1)
   SettingsPreferences.accessibility={reduceMotion:true}
-  mouseMove(done,done.width/2,done.height/2);compare(done.hoverScale,1.025)
+  mouseMove(done,done.width/2,done.height/2);compare(done.hoverScale,1.015)
   var count=WidgetState.added.length;mouseClick(face,face.width/2,face.height/2);compare(WidgetState.added.length,count+1)
   mouseClick(done,done.width/2,done.height/2);compare(WidgetState.galleryZone,'')
  }
