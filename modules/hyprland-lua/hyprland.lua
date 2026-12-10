@@ -342,7 +342,9 @@ else
 end
 
 -- PrintScreen: instant fullscreen screenshot to ~/Pictures + clipboard
-if shellActions["screenshot-fullscreen"] then
+if shellActions["switcher-next"] then
+    configurableBind("Print", hl.dsp.global("quickintosh:screenshot-fullscreen"), { description = "Capture display under pointer (save + clipboard)" })
+elseif shellActions["screenshot-fullscreen"] then
     shellBind("Print", "screenshot-fullscreen", { description = "Capture display under pointer (save + clipboard)" })
 else
     hl.bind("Print", hl.dsp.exec_cmd("/home/pg/scripts/screenshot-fullscreen.sh"), { description = "Fullscreen screenshot (instant, to Pictures + clipboard)" })

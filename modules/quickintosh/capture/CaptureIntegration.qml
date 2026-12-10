@@ -18,6 +18,12 @@ Scope {
   description:"Open Quickshot screenshot selection"
   onPressed:CaptureState.open('region')
  }
+ GlobalShortcut {
+  appid:"quickintosh"
+  name:"screenshot-fullscreen"
+  description:"Capture the display immediately"
+  onPressed:CaptureState.open('fullscreen')
+ }
  Connections {target:LauncherState;function onRequested(){if(CaptureState.opened)CaptureState.cancel()}}
  Connections {target:CaptureState;function onScreenshotSaved(path){
    if(Rosa.IslandConfig.s('enabled') && Rosa.IslandConfig.on('shot'))Rosa.IslandBus.screenshotSaved(path)
