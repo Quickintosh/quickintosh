@@ -879,6 +879,8 @@ if activeShell == "noctalia" or activeShell == "noctalia-legacy" then
 end
 
 hl.on("hyprland.start", function()
+    -- New compositor session only; reload/restart/unlock must keep current focus.
+    hl.dispatch(hl.dsp.focus({ workspace = 1 }))
     hl.exec_cmd("hyprctl setcursor MacTahoe-cursors 31")
     hl.exec_cmd(rice .. " start")
     hl.exec_cmd("touch /tmp/borders-off-global")

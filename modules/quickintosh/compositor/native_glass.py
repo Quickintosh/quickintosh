@@ -75,6 +75,12 @@ def commands(api,values,previous=()):
  layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
  layers['quickshell:traymenu']={'exclude':True}
  layers['quickshell:statusmenu']={'preset':'quickintosh-dock','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
+ # Menus now expose their backdrop. Register the complete menu baseline so
+ # they get real compositor optics, rather than only a low-alpha QML fill.
+ commands.append('hl.plugin.hyprglass.preset("quickintosh-menu",'+api.lua({'inherits':'pomme','refraction_strength':1.,'blur_strength':1.8,'bevel_strength':.12,'specular_strength':.14,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')')
+ for namespace in next(t['namespaces'] for t in TARGETS if t['id']=='menus'):
+  if namespace!='quickshell:traymenu':
+   layers[namespace]={'preset':'quickintosh-menu','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
  layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
  for t in TARGETS:
   target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
@@ -127,6 +133,9 @@ def apply(api,values,restore=False):
    raise
  if restore or not profiles:path.unlink(missing_ok=True)
  else:api.write_json(path,{'instance':instance,'targets':list(profiles)})
+ # Baselines are not user overrides. Publish separately, allowing the QML
+ # scene-capture renderer to stand down only for this compositor instance.
+ api.write_json(api.STATE/'native-glass-baseline.json',{'instance':instance,'targets':['menus']})
 
 def query(api):
  values=api.input_values(GLOBAL_KEYS)
