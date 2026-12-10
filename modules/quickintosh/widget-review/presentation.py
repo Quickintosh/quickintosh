@@ -1,7 +1,7 @@
 """Final widget presentation: separate scroll gutters, movable gallery, crisp previews."""
 from pathlib import Path
-import sys
-root=Path(sys.argv[1])
+import sys,shutil
+root=Path(sys.argv[1]);here=Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).parent
 def read(name):return (root/name).read_text()
 def write(name,value):
  p=root/name;p.chmod(p.stat().st_mode|0o200);p.write_text(value)
@@ -25,9 +25,41 @@ s=replace(s,'width:5\n                            contentItem:Rectangle{radius:2
                             }""")
 s=replace(s,'readonly property var dims: WidgetState.sizeOf(_wslot.modelData.size)','readonly property var dims: WidgetState.sizeOf(_wslot.modelData)\n                                        readonly property real widgetScale:Math.min(notificationScroll.width/WidgetState.sizeOf("m").w,notificationScroll.width/Math.max(1,_wslot.dims.w))')
 s=s.replace('WidgetState.gap*panel.width/320','WidgetState.gap*notificationScroll.width/WidgetState.sizeOf("m").w').replace('_wslot.dims.w*panel.width/320','_wslot.dims.w*_wslot.widgetScale').replace('_wslot.dims.h*panel.width/320','_wslot.dims.h*_wslot.widgetScale')
-a=s.index('width: _editLabel.implicitWidth + 28');b=s.index('                                    Text {',a)
-segment=s[a:b];segment=replace(segment,'height: 26','height: 28');segment=replace(segment,'radius: 13','radius: 14');segment=replace(segment,'color: Qt.rgba(1, 1, 1, 0.18)','color: "#40000000"\n                                    border.width:1\n                                    border.color:"#30ffffff"')
+# Match Control Center's actual material, not a similarly colored rectangle.
+material=root/'components/glass/EditPillGlass.qml'
+shutil.copyfile(here/'EditPillGlass.qml',material)
+q=root/'components/glass/qmldir';write('components/glass/qmldir',q.read_text()+'\nEditPillGlass EditPillGlass.qml\n')
+s=replace(s,'GlassBackdrop { element: "notifcenter"','GlassBackdrop { id: notificationBackdrop; element: "notifcenter"')
+# Locate by the label rather than relying on another widget's layout height.
+a=s.rfind('                                Rectangle {',0,s.index('width: _editLabel.implicitWidth + 28'))
+b=s.index('                                    Text {',a)
+s=s[:a]+"""                                EditPillGlass {
+                                    anchors.centerIn: parent
+                                    width: _editLabel.implicitWidth + 28
+                                    backdrop: notificationBackdrop
+
+"""+s[b:];write(p,s)
+p='ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=read(p)
+s=replace(s,'BoxGlass {\n                        id: editPill','EditPillGlass {\n                        id: editPill')
+a=s.index('                        id: editPill');b=s.index('                        opacity:',a)
+segment=s[a:b]
+for line in ['                        color: root.glassColor\n','                        light: root.glassRimColor\n','                        rimStrength: root.glassRimStrength\n']:
+ segment=replace(segment,line,'')
 s=s[:a]+segment+s[b:];write(p,s)
+
+# Sound symbols share a high-resolution PNG path, without a vector/tint pass.
+shutil.copyfile(here/'SoundLevelIcon.qml',root/'components/SoundLevelIcon.qml')
+q=root/'components/qmldir';write('components/qmldir',q.read_text()+'\nSoundLevelIcon SoundLevelIcon.qml\n')
+p='ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=read(p)
+import re
+pattern=r'CFVI\s*\{[^{}]*?icon:\s*"volume/audio-volume-([13])\.svg"[^{}]*?\}'
+def sound_png(match):
+ text=match.group(0).replace('CFVI','SoundLevelIcon',1)
+ text=re.sub(r'color:\s*"#fff"\s*','',text)
+ return re.sub(r'icon:\s*"volume/audio-volume-[13]\.svg"','quiet:'+('true' if match.group(1)=='1' else 'false'),text)
+s,count=re.subn(pattern,sound_png,s)
+assert count>=2,('volume symbols',count)
+write(p,s)
 
 p='ui/widgets/WidgetGallery.qml';s=read(p)
 s=replace(s,"id:win;visible:WidgetState.editingId==='';anchors",'''id:win;visible:WidgetState.editingId===''

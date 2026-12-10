@@ -105,7 +105,7 @@ ShellRoot {
    text=logpath.read_text()
    for issue in ['ReferenceError:','TypeError:','Binding loop','Failed to load configuration','Cannot assign']:assert issue not in text,text[-5000:]
    (a.output/'result.json').write_text(json.dumps(dict(compactBrowserIcon=True,compactNativeCover=True,compactClearedAfterPlayerExit=True,cachedBrowserIcon=True,nativeCoverPriority=True,brokenNativeApplicationFallback=True,brokenNativeFloatingFallback=True,expandedBrowserIcon=True,floatingBrowserIcon=True,nonBrowserAlbumArt=True,**pause_result,**({'transientMedia':transient_result} if a.transient_media else {}),restoredAfterTrackSwitch=True,clearedAfterPlayerExit=True),indent=2))
-   print('PASS expanded browser icon, compact-only favicon, whole Home/FloatingMusic pause, reflow, paused reopening and rapid reversal; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
+   print('PASS expanded browser icon, compact-only favicon, paused Home/FloatingMusic layout retained, manual close and playback toggling; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
   finally:
    for process in [qsproc,service,sw,bus]:
     if process and process.poll() is None:process.terminate();process.wait(timeout=5)

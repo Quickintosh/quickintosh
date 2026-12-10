@@ -10,7 +10,6 @@ import qs.components.glass
 import "PlayerPlacement.js" as PlayerPlacement
 FloatingWindow {
  id:root;title:'Quickintosh Floating Player';visible:ShelfState.playerOpen && !IslandBus.locked;color:'transparent'
- PlaybackPresentation{id:presentation;objectName:'floating-media-presentation';presented:root.visible;playing:MprisState.isPlaying;onDismissed:ShelfState.playerOpen=false}
  readonly property string mode:IslandConfig.s('floatingPlayerSize')
  property string content:'player'
  readonly property bool mini:mode==='mini'
@@ -49,8 +48,7 @@ FloatingWindow {
  }
  Component.onDestruction:if(inventoryHeld)GlassTracker.inventoryUsers=Math.max(0,GlassTracker.inventoryUsers-1)
  Process{id:positioner;command:['hyprctl','eval',root.placementScript];onExited:code=>{if(code===0)GlassTracker.captureSnapshot();root.queuePlacement()}}
- ShelfRoundedSurface{anchors.fill:parent;opacity:presentation.progress;transform:Translate{x:(1-presentation.progress)*48}
-  radius:28;antialiasing:true;color:'#ee0b0b0d'
+ ShelfRoundedSurface{anchors.fill:parent;radius:28;antialiasing:true;color:'#ee0b0b0d'
   ShelfPanelMaterial{anchors.fill:parent;cornerRadius:28}
   Rectangle{anchors.fill:parent;gradient:Gradient{GradientStop{position:0;color:'#ff09090b'}GradientStop{position:.4;color:'#f009090b'}GradientStop{position:1;color:playerTint.surfaceColor;Behavior on color{ColorAnimation{duration:320}}}}}
   Flickable{id:playerScroll;objectName:'floating-player-scroll';anchors.fill:parent;anchors.margins:18;clip:true;contentWidth:width;contentHeight:Math.max(height,root.preferredHeight-36);boundsBehavior:Flickable.StopAtBounds

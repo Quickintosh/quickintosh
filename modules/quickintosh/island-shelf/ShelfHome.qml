@@ -53,41 +53,22 @@ Flickable {
   Behavior on height{enabled:root.landing;NumberAnimation{duration:root.settleDuration;easing.type:Easing.OutCubic}}
   Behavior on scale{NumberAnimation{duration:root.settleDuration;easing.type:Easing.OutCubic}}
  }
- property bool presentationActive:visible
  property bool detailView:false
- signal dismissRequested()
  signal openPage(int page)
  signal detailHeightRequested(int height)
  property var slots:[IslandConfig.s('shelfSlot1'),IslandConfig.s('shelfSlot2'),IslandConfig.s('shelfSlot3'),IslandConfig.s('shelfSlot4')]
- PlaybackPresentation{id:mediaPresentation;objectName:'home-media-presentation';presented:root.presentationActive;playing:MprisState.isPlaying;suspended:ShelfState.editing;onDismissed:if(root.slots.every(key=>key==='none' || key==='media'))root.dismissRequested()}
- // Fade the complete card at its normal width first. Only then reclaim its
- // width and gap, avoiding squeezed controls underneath neighbouring cards.
- property real mediaShare:1
- NumberAnimation{id:mediaReflow;target:root;property:'mediaShare';to:0;duration:180;easing.type:Easing.OutCubic}
- Connections{target:mediaPresentation;function onHiddenChanged(){
-  mediaReflow.stop()
-  if(mediaPresentation.hidden && !ShelfState.editing){if(SettingsPreferences.accessibility.reduceMotion)root.mediaShare=0;else mediaReflow.restart()}
-  else root.mediaShare=1
- }}
- readonly property real visibleWeight:slots.reduce((sum,key,i)=>sum+(key==='none' ? 0:IslandConfig.s('shelfWeight'+(i+1))*(key==='media' ? 105*root.mediaShare:key==='weather' ? 95:100)),0)
- readonly property real visibleCount:slots.reduce((sum,key)=>sum+(key==='none' ? 0:key==='media' ? root.mediaShare:1),0)
  RowLayout {
-  width:root.contentWidth;height:root.height;spacing:0
+  width:root.contentWidth;height:root.height;spacing:24
   Repeater {
    id:cards;model:root.slots
    delegate:ClippingRectangle {
     id:slot;objectName:'home-slot-'+index;required property string modelData;required property int index
-    opacity:(root.lifted && (root.landing ? root.landingSlot:root.draggedSlot)===index && !!root.dragSnapshot ? .22:1)*(modelData==='media' && !ShelfState.editing ? mediaPresentation.progress:1)
-    transform:Translate{x:slot.modelData==='media' && !ShelfState.editing ? (1-mediaPresentation.progress)*48:0}
+    opacity:root.lifted && (root.landing ? root.landingSlot:root.draggedSlot)===index && !!root.dragSnapshot ? .22:1
     radius:IslandConfig.s('shelfWidgetCards') ? 20:0;color:'transparent';antialiasing:true
-    visible:modelData!=='none' && (modelData!=='media' || ShelfState.editing || root.mediaShare>0)
-    readonly property real share:modelData==='media' ? root.mediaShare:1
-    readonly property real weight:IslandConfig.s('shelfWeight'+(index+1))*(modelData==='media' ? 105*share:modelData==='weather' ? 95:100)
-    readonly property real gap:24*Math.min(share,root.slots.slice(index+1).reduce((sum,key)=>sum+(key==='none' ? 0:key==='media' ? root.mediaShare:1),0))
-    Layout.fillHeight:true
-    Layout.minimumWidth:0
-    Layout.preferredWidth:Math.max(0,(root.width-Math.max(0,root.visibleCount-1)*24)*weight/Math.max(1,root.visibleWeight))
-    Layout.rightMargin:gap
+    visible:modelData!=='none'
+    Layout.fillWidth:true;Layout.fillHeight:true
+    Layout.horizontalStretchFactor:IslandConfig.s('shelfWeight'+(index+1))*(modelData==='media' ? 105:modelData==='weather' ? 95:100)
+    Layout.minimumWidth:Math.min(140,Math.max(0,(root.width-Math.max(0,root.slots.filter(key=>key!=="none").length-1)*24)/Math.max(1,root.slots.filter(key=>key!=="none").length)))
     Rectangle{anchors.fill:parent;radius:20;color:IslandConfig.s('shelfWidgetCards') ? '#151518':'transparent';border.color:IslandConfig.s('shelfWidgetCards') ? '#25252b':'transparent'}
     Rectangle{anchors.fill:parent;radius:18;color:'transparent';border.width:1;border.color:slotDrop.containsDrag ? '#9fffffff':'#303034';visible:ShelfState.editing}
     Loader {id:preview;objectName:'home-widget-content';enabled:!ShelfState.editing;
@@ -162,7 +143,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
   ShelfButton{Layout.alignment:Qt.AlignHCenter;text:qsTr('Add widgets');icon:'notch/plus.svg';onClicked:root.openPage(8)}
  }
  property bool held:false
- readonly property bool watching:slots.includes("media") && presentationActive && !mediaPresentation.hidden && visible && !!QsWindow.window && QsWindow.window.visible
+ readonly property bool watching:slots.includes("media") && visible && !!QsWindow.window && QsWindow.window.visible
  function syncWatch(){if(held!==watching){held=watching;MprisState.watchPosition(held)}}
  onWatchingChanged:syncWatch()
  Component.onCompleted:syncWatch()

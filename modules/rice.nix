@@ -392,7 +392,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-icons}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-refinement}/integrate.py $out ${./quickintosh/i18n/pt-BR.txt}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out ${./quickintosh/widget-review}
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/status-menus.py} $out ${./quickintosh/compositor/StatusMenuState.qml}

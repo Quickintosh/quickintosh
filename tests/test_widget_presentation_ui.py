@@ -36,7 +36,7 @@ QtObject{
    put('qs/components/Presence.qml','import QtQuick\nQtObject{property bool wanted:false;property bool present:wanted;property int exitDuration:0}')
    for name,base in [('TahoeField','TextField'),('TahoeCombo','ComboBox'),('TahoeButton','Button')]:put('qs/components/'+name+'.qml','import QtQuick.Controls\n'+base+'{}')
    put('qs/components/glass/qmldir','module qs.components.glass\nBoxGlass 1.0 BoxGlass.qml\nGlassBackdrop 1.0 GlassBackdrop.qml\n')
-   put('qs/components/glass/BoxGlass.qml','import QtQuick\nRectangle{property bool trackingPaused:false;property color light;property real rimStrength}')
+   put('qs/components/glass/BoxGlass.qml','import QtQuick\nRectangle{property bool trackingPaused:false;property color light;property real rimStrength;property var backdrop}')
    put('qs/components/glass/GlassBackdrop.qml','import QtQuick\nItem{property string element}')
    put('WidgetView.qml','import QtQuick\nItem{property var widgetData;implicitWidth:320;implicitHeight:153;width:320;height:153}')
    put('Quickshell/Hyprland/qmldir','module Quickshell.Hyprland\nsingleton Hyprland 1.0 Hyprland.qml')
@@ -55,8 +55,9 @@ QtObject{
    notification=(source/'ui/topbar/statusarea/notifcenter/NotifCenter.qml').read_text()
    scrollbar=block(notification,notification.index('ScrollBar.vertical:ScrollBar{'))
    flow=block(notification,notification.index('                            Flow {')).lstrip()
-   edit_end=notification.index('id: _editLabel');edit_start=notification.rfind('                                Rectangle {',0,edit_end)
-   edit=block(notification,edit_start).replace('Rectangle {','Rectangle {objectName:"test-edit-widgets-button";',1)
+   edit_end=notification.index('id: _editLabel');edit_start=notification.rfind('                                EditPillGlass {',0,edit_end)
+   edit=block(notification,edit_start).replace('EditPillGlass {','EditPillGlass {objectName:"test-edit-widgets-button";',1).replace('backdrop: notificationBackdrop','backdrop: null')
+   put('EditPillGlass.qml',(source/'components/glass/EditPillGlass.qml').read_text())
    put('EditWidgetsButton.qml','import QtQuick\nimport qs.services\n'+edit)
    put('NotificationFixture.qml','import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport qs.services\nItem{id:panel;width:344;height:450\nFlickable{id:notificationScroll;objectName:"test-notification-scroll";anchors.fill:parent;anchors.rightMargin:16;contentWidth:width;contentHeight:_col.implicitHeight;clip:true;'+scrollbar+'\nColumnLayout{id:_col;width:parent.width;'+flow.replace('id: _widgetFlow','id: _widgetFlow;objectName:"test-notification-flow"')+'} }}')
    gallery=(source/'ui/widgets/WidgetGallery.qml').read_text().replace('import Quickshell.Wayland','').replace('Scope {','Item {',1).replace('sourceComponent:PanelWindow{','sourceComponent:Item{',1)
@@ -84,7 +85,7 @@ Item{width:1366;height:900
   verify(scroll.contentHeight>scroll.height,"content "+scroll.contentHeight+" height "+scroll.height);verify(track.x-scroll.width>=4);verify(track.x+track.width-5-scroll.width>=10)
   for(var j=0;j<flow.children.length;j++)verify(flow.children[j].x+flow.children[j].width<=scroll.width+.1)
   scroll.contentY=80;wait(20);verify(track.position>0)
-  compare(editWidgets.height,28);compare(String(editWidgets.color),'#40000000');compare(editWidgets.border.width,1);notifications.visible=false
+  compare(editWidgets.height,28);compare(String(editWidgets.color),'#00000000');compare(editWidgets.radius,14);notifications.visible=false
  }
  function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(raster.layer.mipmap);verify(raster.galleryPreview)}
  function test_catalog(){verify(!WidgetRegistry.galleryTypes.some(t=>['microphone','shortcuts'].includes(t.type)));verify(WidgetRegistry.info('microphone')!==null)}

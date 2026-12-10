@@ -1,7 +1,6 @@
-"""Opt-in actual Compact.Island pause smoke test for the private MPRIS harness.
+"""Opt-in actual Compact.Island pause persistence test for the private MPRIS harness.
 
-Only the temporary source copy gains read-only object names, a window handle and
-an observation immediately before the production collapseActivity() call.
+Only the temporary source copy gains read-only object names and a window handle.
 """
 import json
 import time
@@ -31,7 +30,6 @@ def instrument_private_island(app):
         ('            id: surface\n', "            id: surface\n            objectName:'qa-transient-surface'\n"),
         ('            id: goo\n', "            id: goo\n            objectName:'qa-transient-glass'\n"),
         ('                    id: body\n', "                    id: body\n                    objectName:'qa-transient-body'\n"),
-        ('onDismissed:win.collapseActivity()', 'onDismissed:{win.qaDismissals=win.qaDismissals.concat([{progress:mediaPresentation.progress,shift:stage.transform[2].x-stage.qaBaseShift,kind:win.hub.kind,wide:win.wide,mediaBig:win.hub.mediaBig}]);win.collapseActivity()}'),
     ]:
         assert text.count(anchor) == 1, anchor
         text = text.replace(anchor, replacement, 1)
@@ -50,7 +48,7 @@ HOST_QML = '''
  property var transientBuckets:({})
  function transientState(){
   const w=transientHub.qaWindow,stage=named(w?.contentItem,'qa-transient-stage'),body=named(stage,'qa-transient-body'),surface=named(stage,'qa-transient-surface'),glass=named(stage,'qa-transient-glass'),presentation=named(w?.contentItem,'activity-media-presentation')
-  return {ready:!!w && !!stage && !!presentation,playing:MprisState.isPlaying,mediaBig:transientHub.mediaBig,kind:transientHub.kind,pinned:transientHub.pinned,cmd:transientHub.cmd.line,
+  return {ready:!!w && !!stage,playing:MprisState.isPlaying,mediaBig:transientHub.mediaBig,kind:transientHub.kind,pinned:transientHub.pinned,cmd:transientHub.cmd.line,
    wide:w?.wide,opened:w?.opened,visible:w?.visible,dashboard:w?.dashboardCover,progress:presentation?.progress,hidden:presentation?.hidden,
    stageOpacity:stage?.opacity,stageWidth:stage?.width,stageHeight:stage?.height,shift:stage ? stage.transform[2].x-stage.qaBaseShift:0,
    surfaceOpacity:qa.effectiveOpacity(surface),glassOpacity:qa.effectiveOpacity(glass),bodyOpacity:qa.effectiveOpacity(body),
@@ -84,96 +82,31 @@ IPC_QML = '''
 
 
 def run_transient_qa(ipc, output):
-    def state():
-        return json.loads(ipc('transientState'))
-
+    def state():return json.loads(ipc('transientState'))
     def wait(predicate):
-        end = time.monotonic()+15
-        last = None
+        end=time.monotonic()+15
         while time.monotonic()<end:
-            last = state()
-            if predicate(last):
-                return last
-            time.sleep(.025)
+            last=state()
+            if predicate(last):return last
+            time.sleep(.03)
         raise AssertionError(last)
-
-    def full(s):
-        return s['ready'] and s['mediaBig'] and s['kind']=='media' and s['wide'] and s['opened'] and s['progress']==1 and s['metadata']>.99 and s['controls']>.99 and s['title']
-
-    ipc('configureTransient')
-    wait(lambda s:s['ready'] and s['playing'])
-    ipc('transientOpen')
-    initial = wait(full)
-    # Give the production morph/birth springs time to settle before measuring
-    # the separate pause translation and opacity of the complete stage.
-    time.sleep(.6)
-    initial = state()
-    ipc('transientSnapshot',str(output/'transient-open.png'))
-    time.sleep(.1)
-    ipc('transientCapture','true','false')
-    ipc('toggle')
-    closed = wait(lambda s:not s['playing'] and not s['mediaBig'] and not s['wide'] and not s['opened'] and len(s['dismissals'])>len(initial['dismissals']))
-    time.sleep(.7)
-    ipc('transientCapture','false','false')
-    frames=json.loads(ipc('transientFrames'))
-    (output/'transient-timeline.json').write_text(json.dumps(frames,indent=1))
-    middle=[f for f in frames if f['kind']=='media' and .02<f['progress']<.98]
-    assert len(middle)>=3,frames
-    for frame in middle:
-        assert frame['mediaBig'] and frame['wide'] and frame['opened'],frame
-        assert abs(frame['stageOpacity']/initial['stageOpacity']-frame['progress'])<.025,frame
-        assert abs(frame['surfaceOpacity']/initial['surfaceOpacity']-frame['progress'])<.025,frame
-        assert abs(frame['glassOpacity']/initial['glassOpacity']-frame['progress'])<.025,frame
-        assert abs(frame['metadata']/initial['metadata']-frame['progress'])<.025,frame
-        assert abs(frame['controls']/initial['controls']-frame['progress'])<.025,frame
-        assert abs(frame['shift']-(1-frame['progress'])*48)<.01,frame
-    dismissed=closed['dismissals'][-1]
-    assert dismissed['progress']==0 and abs(dismissed['shift']-48)<.1 and dismissed['wide'] and dismissed['mediaBig'],dismissed
-    assert dismissed['kind']=='media',dismissed
-    post=[f for f in frames if not f['mediaBig'] and not f['wide'] and f['kind']=='clock']
-    assert len(post)>=3,frames
-    assert all(f['metadata']==0 and f['controls']==0 for f in post),post
-    returning_during_morph=[f for f in post if f['stageOpacity']>.01 and f['stageHeight']>45]
-    (output/'transient-postcollapse.json').write_text(json.dumps(dict(frames=post,compactRevealsDuringMorph=bool(returning_during_morph)),indent=1))
-
-    ipc('transientOpen')
-    reopened=wait(lambda s:not s['playing'] and full(s))
-    assert reopened['title']==initial['title'] and abs(reopened['shift'])<.01,reopened
-    ipc('transientSnapshot',str(output/'transient-paused-reopened.png'))
-    ipc('toggle');wait(lambda s:s['playing'] and full(s))
-    ipc('toggle');wait(lambda s:not s['playing'] and .1<s['progress']<.9)
-    ipc('toggle');resumed=wait(lambda s:s['playing'] and full(s))
-    assert len(resumed['dismissals'])==len(closed['dismissals']) and abs(resumed['shift'])<.01,resumed
-
-    # Switch to another real activity while the media exit is in flight. Its
-    # visibility/pin/data must survive both that exit and later playback events.
-    ipc('toggle');wait(lambda s:not s['playing'] and .1<s['progress']<.9)
-    ipc('transientOther')
-    other=wait(lambda s:s['kind']=='cmd' and s['pinned'] and s['wide'] and s['opened'] and s['progress']==1 and s['stageOpacity']>.95)
-    time.sleep(.4)
-    for _ in range(2):
-        ipc('toggle');time.sleep(.35)
-        current=state()
-        assert current['kind']=='cmd' and current['pinned'] and current['wide'] and current['opened'],current
-        assert current['cmd']=='Other activity must remain visible' and current['progress']==1 and abs(current['shift'])<.01,current
-        assert len(current['dismissals'])==len(other['dismissals']),current
-    ipc('transientSnapshot',str(output/'transient-other-preserved.png'))
-    if not state()['playing']:
-        ipc('toggle');wait(lambda s:s['playing'])
-
-    # Readbacks are isolated from the timing assertions above.
-    ipc('transientOpen');wait(full);time.sleep(.3)
-    ipc('transientCapture','true','true');ipc('toggle')
-    wait(lambda s:not s['playing'] and not s['mediaBig'] and not s['wide'])
-    time.sleep(.7)
-    ipc('transientCapture','false','false')
-    evidence=json.loads(ipc('transientFrames'))
-    (output/'transient-capture-timeline.json').write_text(json.dumps(evidence,indent=1))
-    assert any(f['snapshot']=='fade' for f in evidence),evidence
+    ipc('configureTransient');ipc('transientOpen')
+    initial=wait(lambda s:s['ready'] and s['wide'] and s['mediaBig'] and s['metadata']>.99 and s['controls']>.99 and s['title'])
+    time.sleep(.5)
+    initial=state();ipc('toggle');wait(lambda s:not s['playing'])
+    frames=[];end=time.monotonic()+1.3
+    while time.monotonic()<end:
+        value=state();frames.append(value)
+        assert value['mediaBig'] and value['wide'] and value['metadata']>.99 and value['controls']>.99,value
+        assert value['title']==initial['title'] and abs(value['stageWidth']-initial['stageWidth'])<2,value
+        time.sleep(.025)
+    (output/'transient-pause-timeline.json').write_text(json.dumps(frames,indent=1))
+    ipc('transientSnapshot',str(output/'transient-paused.png'))
+    ipc('toggle');wait(lambda s:s['playing'] and s['metadata']>.99 and s['controls']>.99)
+    ipc('transientOther');wait(lambda s:s['kind']=='cmd' and s['wide'])
+    ipc('toggle');time.sleep(.4);assert state()['kind']=='cmd'
     ipc('toggle');wait(lambda s:s['playing'])
     ipc('transientCleanup')
-    result=dict(actualCompactIsland=True,wholeStageFade=True,stageShift48=True,collapseAfterFade=True,
-                pausedManualReopen=True,rapidResumeReset=True,otherActivityPreserved=True,postCollapseControlsStayHidden=True,compactRevealsDuringMorph=bool(returning_during_morph),
-                motionFrames=len(frames),middleFrames=len(middle))
+    result=dict(pausedExpandedCardRetained=True,pausedMetadataRetained=True,pausedControlsRetained=True,otherActivityPreserved=True)
     (output/'transient-result.json').write_text(json.dumps(result,indent=2))
     return result
