@@ -27,5 +27,9 @@ Both panel editing actions use EditPillGlass with the same transparent color,
 transparent rim tint, rim strength, 28px height and 14px radius. Each owning panel
 supplies its scene backdrop; no black rectangle is added to the widget action.
 Sound uses high-resolution PNGs for low/high speaker symbols. TahoeSlider keeps
-its original handle geometry, antialiases its rounded rectangles and samples the
-handle plus its shadow gutter at twice physical resolution.
+its original handle geometry and renders the fill, shadow and inset focus rim
+with Qt CurveRenderer. Curves receive per-pixel antialiasing instead of retaining
+the coarse corner tessellation of a small Rectangle. The glass material remains
+inside the handle; its shadow gutter is sampled at twice physical resolution.
+Validation covers normal, hover, focus and pressed states at fractional positions
+and 100/125/150/200% scales, including unchanged handle size and real pointer drag.

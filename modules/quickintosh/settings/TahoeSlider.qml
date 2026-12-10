@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import QtQuick.Controls
 import Quickshell
 import qs.services
@@ -35,11 +36,48 @@ Slider {
    layer.textureSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio*2),Math.ceil(height*Screen.devicePixelRatio*2))
    Item {
     x:2;y:2;width:parent.width-4;height:parent.height-6
-  Rectangle{antialiasing:true;x:-1;y:2;width:parent.width+2;height:parent.height;radius:height/2;color:Theme.isLight ? '#26000000':'#44000000'}
-  BoxGlass{anchors.fill:parent;radius:height/2;backdrop:control.glassBackdrop;color:control.pressed ? '#75ffffff':Theme.isLight ? '#ddffffff':'#c5e5ebef';light:'#e6ffffff';rimStrength:control.pressed ? 1:.8}
-  Rectangle{antialiasing:true;anchors.fill:parent;radius:height/2;color:control.pressed ? '#25ffffff':'#cfffffff'}
-  Rectangle{antialiasing:true;anchors{left:parent.left;right:parent.right;top:parent.top;leftMargin:4;rightMargin:4;topMargin:1}height:1;radius:1;color:'#e0ffffff'}
-  Rectangle{antialiasing:true;anchors.fill:parent;radius:height/2;color:'transparent';border.width:control.activeFocus ? 2:1;border.color:control.activeFocus ? Theme.accent:Theme.isLight ? '#38ffffff':'#50ffffff'}
+    // CurveRenderer evaluates the rounded silhouette per pixel. Rendering a
+    // tessellated Rectangle into a larger texture does not refine its corners.
+    Shape {
+     id:handleShadow
+     anchors.fill:parent
+     preferredRendererType:Shape.CurveRenderer
+     ShapePath {
+      strokeWidth:0
+      fillColor:Theme.isLight ? '#26000000':'#44000000'
+      PathRectangle{x:-1;y:2;width:handleShadow.width+2;height:handleShadow.height;radius:height/2}
+     }
+    }
+    BoxGlass{anchors.fill:parent;radius:height/2;backdrop:control.glassBackdrop;color:control.pressed ? '#75ffffff':Theme.isLight ? '#ddffffff':'#c5e5ebef';light:'#e6ffffff';rimStrength:control.pressed ? 1:.8}
+    Shape {
+     id:handleFace
+     objectName:'slider-handle-curves'
+     anchors.fill:parent
+     preferredRendererType:Shape.CurveRenderer
+     ShapePath {
+      strokeWidth:0
+      fillColor:control.pressed ? '#25ffffff':'#cfffffff'
+      PathRectangle{width:handleFace.width;height:handleFace.height;radius:height/2}
+     }
+     ShapePath {
+      strokeWidth:1;strokeColor:'#e0ffffff';fillColor:'transparent'
+      capStyle:ShapePath.RoundCap
+      startX:4.5;startY:1.5
+      PathLine{x:handleFace.width-4.5;y:1.5}
+     }
+     ShapePath {
+      id:handleRim
+      strokeWidth:control.activeFocus ? 2:1
+      strokeColor:control.activeFocus ? Theme.accent:Theme.isLight ? '#38ffffff':'#50ffffff'
+      fillColor:'transparent'
+      PathRectangle {
+       x:handleRim.strokeWidth/2;y:handleRim.strokeWidth/2
+       width:handleFace.width-handleRim.strokeWidth
+       height:handleFace.height-handleRim.strokeWidth
+       radius:height/2
+      }
+     }
+    }
    }
   }
   Behavior on width{NumberAnimation{duration:ShellMotion.fade(.35);easing.type:Easing.OutCubic}}

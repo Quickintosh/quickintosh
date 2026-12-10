@@ -4,6 +4,7 @@ import argparse,json,os,subprocess,tempfile,time
 from PIL import Image,ImageChops,ImageStat
 
 QML='''import QtQuick
+import QtQuick.Shapes
 import QtTest
 import Quickshell
 import Quickshell.Io
@@ -45,8 +46,10 @@ ShellRoot{
  property int moves:0
  function props(item){return {height:item.height,radius:item.radius,color:String(item.color),light:String(item.light),rim:item.rimStrength}}
  IpcHandler{target:'panelQA'
-  function state():string{return JSON.stringify({widgets:qa.props(widgets),controls:qa.props(controls),value:slider.value,moves:qa.moves,lowReady:low.children[0].status===Image.Ready,highReady:high.children[0].status===Image.Ready,lowSize:low.children[0].sourceSize.width,highSize:high.children[0].sourceSize.width})}
+  function state():string{return JSON.stringify({widgets:qa.props(widgets),controls:qa.props(controls),value:slider.value,moves:qa.moves,handleWidth:slider.handle.width,handleHeight:slider.handle.height,curveRenderer:pointer.findChild(slider,'slider-handle-curves').rendererType,expectedRenderer:Shape.CurveRenderer,lowReady:low.children[0].status===Image.Ready,highReady:high.children[0].status===Image.Ready,lowSize:low.children[0].sourceSize.width,highSize:high.children[0].sourceSize.width})}
   function drag():void{pointer.mousePress(slider,slider.width*.2,slider.height/2);pointer.mouseMove(slider,slider.width*.8,slider.height/2,60);pointer.mouseRelease(slider,slider.width*.8,slider.height/2)}
+  function press():void{pointer.mousePress(slider,slider.width*.51,slider.height/2)}
+  function release():void{pointer.mouseRelease(slider,slider.width*.51,slider.height/2)}
   function hover():void{pointer.mouseMove(widgets,30,14)}
   function focus():void{slider.forceActiveFocus(Qt.TabFocusReason)}
   function capture(path:string):void{scene.grabToImage(result=>result.saveToFile(path))}
@@ -87,10 +90,11 @@ def main():
     assert state and state['lowReady'] and state['highReady'],state
     assert state['widgets']==state['controls'],state
     time.sleep(.4)
-    for phase in ['normal','hover','focus']:
+    for phase in ['normal','hover','focus','pressed']:
      if phase=='hover':ipc('hover')
      if phase=='focus':ipc('focus')
-     time.sleep(.15);target=a.output/(phase+'.png');target.unlink(missing_ok=True);ipc('capture',target)
+     if phase=='pressed':ipc('press')
+     time.sleep(.25);target=a.output/(phase+'.png');target.unlink(missing_ok=True);ipc('capture',target)
      end=time.monotonic()+4
      while time.monotonic()<end:
       try:
@@ -98,6 +102,10 @@ def main():
        break
       except (OSError,ValueError):time.sleep(.03)
      assert target.exists()
+     current=json.loads(ipc('state'))
+     assert current['curveRenderer']==current['expectedRenderer'],current
+     expected=(31,21) if phase=='pressed' else (26,18)
+     assert abs(current['handleWidth']-expected[0])<.1 and abs(current['handleHeight']-expected[1])<.1,current
      with Image.open(target) as image:
       image=image.convert('RGB');factor=image.width/760
       def band(x):return image.crop(tuple(round(v*factor)for v in (x+9,32,x+151,36)))
@@ -105,7 +113,7 @@ def main():
       before=ImageStat.Stat(ImageChops.difference(band(32),band(204))).mean
       assert max(after)<2,(phase,after)
       assert max(before)>5,(phase,before)
-    ipc('drag');state=json.loads(ipc('state'));assert state['moves']>0 and .75<state['value']<.9,state
+    ipc('release');ipc('drag');state=json.loads(ipc('state'));assert state['moves']>0 and .75<state['value']<.9,state
     assert state['lowSize']>=32*float(a.scale),state
     (a.output/'result.json').write_text(json.dumps(state,indent=2))
     text=(a.output/'runtime.log').read_text()
