@@ -59,6 +59,17 @@ s=replace(s,"Text{anchors.centerIn:parent;text:I18n.tr('+');color:'white';font.p
  source:Quickshell.shellDir+'/assets/icons/settings-png/add.png';sourceSize:Qt.size(128,128);sourceClipRect:Qt.rect(37,36,49,48);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}''')
 write(p,s)
 
+# A tiny visual lift for the gallery's Done action; do not resize its layout
+# slot or hit target, and honor the system's reduced-motion preference.
+p='ui/widgets/WidgetGallery.qml';s=read(p)
+s=replace(s,';onClicked:WidgetState.closeGallery()}', ''';id:galleryDone;objectName:"widget-gallery-done";hoverEnabled:true
+         property real hoverScale:hovered ? 1.025:1
+         Behavior on hoverScale{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:110;easing.type:Easing.OutCubic}}
+         Binding{target:galleryDone.background;property:"scale";value:galleryDone.hoverScale}
+         Binding{target:galleryDone.contentItem;property:"scale";value:galleryDone.hoverScale}
+         onClicked:WidgetState.closeGallery()}''')
+write(p,s)
+
 p='ui/widgets/WidgetView.qml';s=read(p)
 s=replace(s,'import QtQuick\n','import QtQuick\nimport Quickshell\n')
 s=replace(s,'    layer.enabled:root.muted','''    readonly property bool galleryPreview:root.widgetData.id==='preview'

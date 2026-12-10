@@ -16,8 +16,9 @@ class WidgetPresentation(unittest.TestCase):
    put('Quickshell/Singleton.qml','import QtQuick\nQtObject{property string reloadableId}')
    put('Quickshell/Quickshell.qml','pragma Singleton\nimport QtQuick\nQtObject{property string shellDir:'+repr(str(source))+'}')
    put('Quickshell/Wayland/qmldir','module Quickshell.Wayland\n')
-   put('qs/services/qmldir','module qs.services\nsingleton WidgetState 1.0 WidgetState.qml\nsingleton WidgetRegistry 1.0 WidgetRegistry.qml\nsingleton Theme 1.0 Theme.qml\nsingleton I18n 1.0 I18n.qml\nsingleton ShellMotion 1.0 ShellMotion.qml\n')
+   put('qs/services/qmldir','module qs.services\nsingleton WidgetState 1.0 WidgetState.qml\nsingleton WidgetRegistry 1.0 WidgetRegistry.qml\nsingleton Theme 1.0 Theme.qml\nsingleton I18n 1.0 I18n.qml\nsingleton ShellMotion 1.0 ShellMotion.qml\nsingleton SettingsPreferences 1.0 SettingsPreferences.qml\n')
    put('qs/services/WidgetRegistry.qml',(source/'services/WidgetRegistry.qml').read_text())
+   put('qs/services/SettingsPreferences.qml','pragma Singleton\nimport QtQuick\nQtObject{property var accessibility:({reduceMotion:false})}')
    put('qs/services/I18n.qml','pragma Singleton\nimport QtQuick\nQtObject{function tr(s){return s}}')
    put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0}}')
    put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
@@ -113,7 +114,16 @@ Item{width:1366;height:900
   compare(symbol.x+symbol.width/2,symbol.parent.width/2);compare(symbol.y+symbol.height/2,symbol.parent.height/2)
   compare(symbol.sourceClipRect.width,49)
   if(capturePath!==""){var saved=false;panel.grabToImage(function(result){saved=result.saveToFile(capturePath)});tryVerify(function(){return saved})}
+  var done=findChild(gallery,'widget-gallery-done');verify(done!==null)
+  var buttonWidth=done.width,buttonHeight=done.height
+  mouseMove(done,done.width/2,done.height/2);tryCompare(done,'hoverScale',1.025)
+  compare(done.background.scale,1.025);compare(done.contentItem.scale,1.025)
+  compare(done.width,buttonWidth);compare(done.height,buttonHeight)
+  mouseMove(panel,4,4);tryCompare(done,'hoverScale',1)
+  SettingsPreferences.accessibility={reduceMotion:true}
+  mouseMove(done,done.width/2,done.height/2);compare(done.hoverScale,1.025)
   var count=WidgetState.added.length;mouseClick(face,face.width/2,face.height/2);compare(WidgetState.added.length,count+1)
+  mouseClick(done,done.width/2,done.height/2);compare(WidgetState.galleryZone,'')
  }
  }
 }'''.replace('CAPTURE_PATH',repr(os.environ.get('QUICKINTOSH_TEST_CAPTURE',''))))
