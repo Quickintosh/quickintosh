@@ -7,7 +7,9 @@ import qs.rosa.services
 Item {
  id:root
  objectName:'shelf-home-editor'
+ property bool presentationActive:visible
  property alias contextMenu:menu
+ signal dismissRequested()
  signal openPage(int page)
  property var savedSlots:[]
  property var savedWeights:[]
@@ -18,7 +20,7 @@ Item {
  Connections{target:ShelfState;function onEditingChanged(){if(ShelfState.editing)root.snapshot()}}
  ColumnLayout{anchors.fill:parent;spacing:ShelfState.editing ? 14:2
   Item{id:homeToolbar;objectName:'home-toolbar';visible:!ShelfState.editing;Layout.fillWidth:true;Layout.preferredHeight:26}
-  ShelfHome{Layout.fillWidth:true;Layout.fillHeight:true;onOpenPage:page=>root.openPage(page)}
+  ShelfHome{onDismissRequested:root.dismissRequested();presentationActive:root.presentationActive;Layout.fillWidth:true;Layout.fillHeight:true;onOpenPage:page=>root.openPage(page)}
   RowLayout{visible:ShelfState.editing;Layout.fillWidth:true;spacing:8
    Flickable{id:catalogViewport;objectName:'home-catalog-scroll';Layout.fillWidth:true;Layout.preferredHeight:72;contentWidth:catalogRow.implicitWidth;contentHeight:height;clip:true;boundsBehavior:Flickable.StopAtBounds
     layer.enabled:visible && contentWidth>width

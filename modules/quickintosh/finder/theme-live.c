@@ -4,6 +4,21 @@
 #include <gdk/wayland/gdkwayland.h>
 #include <unistd.h>
 #include <string.h>
+#include <dlfcn.h>
+#include "locale-context.h"
+void qi_focus_attach(GtkWindow *window);
+
+/* Native document, script and executable launches all obtain this context.
+ * Keep the shell language override local to Finder, including GTK URI launches. */
+GdkAppLaunchContext *gdk_display_get_app_launch_context(GdkDisplay *display) {
+    typedef GdkAppLaunchContext *(*GetContext)(GdkDisplay *);
+    GetContext original = (GetContext)dlsym(RTLD_NEXT,"gdk_display_get_app_launch_context");
+    if(!original)return NULL;
+    GdkAppLaunchContext *context=original(display);
+    finder_locale_launch_context(G_APP_LAUNCH_CONTEXT(context));
+    return context;
+}
+
 static GtkCssProvider *provider;
 static GFileMonitor *monitor;
 static char *stylesheet;
@@ -234,6 +249,7 @@ static void windows_changed(GListModel *windows,guint position,guint removed,gui
             g_signal_connect(window,"map",G_CALLBACK(chooser_realized),NULL);
             if(gtk_widget_get_realized(GTK_WIDGET(window)))chooser_realized(GTK_WIDGET(window),NULL);
         }
+        if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0)qi_focus_attach(window);
         if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0 && !g_object_get_data(G_OBJECT(window),"qi-return-rename")){
             g_signal_connect(window,"map",G_CALLBACK(controls_mapped),NULL);
             g_idle_add(controls_ready,g_object_ref(window));

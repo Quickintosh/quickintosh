@@ -341,3 +341,27 @@ window.nautilus-window popover.menu box.inline-buttons button.flat {
   border-radius: 8px;
   outline-offset: -2px;
 }
+
+/* MacTahoe uses :focus (including programmatic popup focus), rather than
+ * :focus-visible, for modelbutton's inset ring. Suppress just that decoration
+ * after pointer input; keep GTK focus, hover, and checked radio artwork. */
+window.nautilus-window.qi-pointer-focus popover.menu modelbutton:focus,
+window.nautilus-window.qi-pointer-focus popover.menu button:focus {
+  outline: none;
+  box-shadow: none;
+}
+window.nautilus-window:not(.qi-pointer-focus) popover.menu modelbutton:focus,
+window.nautilus-window:not(.qi-pointer-focus) popover.menu button:focus {
+  outline: 2px solid alpha(@accent_color, 0.75);
+  outline-offset: -2px;
+}
+
+/* The theme's two horizontal inset shadows stop at the corner arcs. A single
+ * rounded inset stroke covers all four sides without extending into the clip
+ * of the sidebar or changing row allocation / native move-copy handling. */
+window.nautilus-window placessidebar .navigation-sidebar > row:drop(active):not(:disabled),
+window.nautilus-window .sidebar-pane .navigation-sidebar > row:drop(active):not(:disabled) {
+  border-radius: 8px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #E9873A;
+}

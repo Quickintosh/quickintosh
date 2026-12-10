@@ -1,0 +1,418 @@
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -1,6 +1,7 @@
+ subdir('resources')
+ 
+ libnautilus_sources = [
++  'locale-native.c',
+   gnome.mkenums(
+     'nautilus-enum-types',
+     c_template: 'nautilus-enum-types.c.template',
+--- a/src/nautilus-application.c
++++ b/src/nautilus-application.c
+@@ -26,6 +26,7 @@
+ #define G_LOG_DOMAIN "nautilus-application"
+ 
+ #include "nautilus-application.h"
++#include "locale-native.h"
+ 
+ #include <adwaita.h>
+ #include <fcntl.h>
+@@ -1001,6 +1002,8 @@
+     /* Initialize the UI handler singleton for file operations */
+     self->progress_handler = nautilus_progress_persistence_handler_new (G_OBJECT (self));
+ 
++    qi_locale_init (self);
++
+     /* Check the user's .nautilus directories and post warnings
+      * if there are problems.
+      */
+--- a/src/nautilus-dbus-manager.c
++++ b/src/nautilus-dbus-manager.c
+@@ -24,6 +24,7 @@
+ #include <config.h>
+ 
+ #include "nautilus-dbus-manager.h"
++#include "locale-native.h"
+ #include "nautilus-generated2.h"
+ 
+ #include "nautilus-file-operations.h"
+@@ -62,7 +63,7 @@
+ 
+     undo_manager = nautilus_file_undo_manager_get ();
+     g_signal_handler_disconnect (undo_manager, *handler_id);
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+     g_free (handler_id);
+ }
+ 
+@@ -72,7 +73,7 @@
+     NautilusFileUndoManager *undo_manager = NULL;
+     gint *handler_id = g_new0 (int, 1);
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+ 
+     undo_manager = nautilus_file_undo_manager_get ();
+     *handler_id = g_signal_connect_swapped (undo_manager, "undo-changed",
+@@ -102,7 +103,7 @@
+     NautilusFileUndoManager *undo_manager = NULL;
+     gint *handler_id = g_new0 (int, 1);
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+ 
+     undo_manager = nautilus_file_undo_manager_get ();
+     *handler_id = g_signal_connect_swapped (undo_manager, "undo-changed",
+@@ -131,7 +132,7 @@
+                            gboolean  success,
+                            gpointer  callback_data)
+ {
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static void
+@@ -139,7 +140,7 @@
+                                const gchar                    *new_folder_name,
+                                NautilusFileOperationsDBusData *dbus_data)
+ {
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_new_folder (NULL, dbus_data,
+                                          parent_uri, new_folder_name,
+                                          create_folder_on_finished, NULL);
+@@ -167,7 +168,7 @@
+                        gboolean    success,
+                        gpointer    callback_data)
+ {
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static void
+@@ -183,7 +184,7 @@
+         source_files = g_list_prepend (source_files, g_strdup (sources[idx]));
+     }
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_copy_move (source_files, destination,
+                                         GDK_ACTION_COPY, NULL, dbus_data,
+                                         copy_move_on_finished, NULL);
+@@ -221,7 +222,7 @@
+         source_files = g_list_prepend (source_files, g_strdup (sources[idx]));
+     }
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_copy_move (source_files, destination,
+                                         GDK_ACTION_MOVE, NULL, dbus_data,
+                                         copy_move_on_finished, NULL);
+@@ -275,7 +276,7 @@
+                    gboolean    user_cancel,
+                    gpointer    callback_data)
+ {
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static void
+@@ -291,7 +292,7 @@
+                                        g_file_new_for_uri (uris[idx]));
+     }
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_trash_or_delete_async (source_files, NULL,
+                                                     dbus_data,
+                                                     trash_on_finished, NULL);
+@@ -318,7 +319,7 @@
+                     gboolean    user_cancel,
+                     gpointer    callback_data)
+ {
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static void
+@@ -334,7 +335,7 @@
+                                        g_file_new_for_uri (uris[idx]));
+     }
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_delete_async (source_files, NULL,
+                                            dbus_data,
+                                            delete_on_finished, NULL);
+@@ -361,7 +362,7 @@
+                          gboolean  success,
+                          gpointer  callback_data)
+ {
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static void
+@@ -371,7 +372,7 @@
+ {
+     g_autoptr (GFile) location = g_file_new_for_uri (uri);
+ 
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     nautilus_file_operations_rename (location,
+                                      new_name,
+                                      NULL,
+--- a/src/nautilus-file-operations.c
++++ b/src/nautilus-file-operations.c
+@@ -32,6 +32,7 @@
+ #include <stdlib.h>
+ 
+ #include "nautilus-file-operations.h"
++#include "locale-native.h"
+ 
+ #include "nautilus-file-changes-queue.h"
+ 
+@@ -526,6 +527,7 @@
+ {
+     CommonJob *common;
+ 
++    qi_locale_activity_begin ();
+     common = g_malloc0 (job_size);
+ 
+     if (parent_window)
+@@ -591,6 +593,7 @@
+     g_object_unref (common->progress);
+     g_object_unref (common->cancellable);
+     g_free (common);
++    qi_locale_activity_end ();
+ }
+ 
+ static void
+@@ -2104,6 +2107,7 @@
+     g_clear_object (&data->mount_operation);
+     g_object_unref (data->mount);
+     g_free (data);
++    qi_locale_activity_end ();
+ }
+ 
+ static void
+@@ -2355,6 +2359,7 @@
+     guint number_dirs = g_list_length (trash_dirs);
+     UnmountData *data;
+ 
++    qi_locale_activity_begin ();
+     data = g_new0 (UnmountData, 1);
+     data->callback = callback;
+     data->callback_data = callback_data;
+@@ -2451,6 +2456,7 @@
+     }
+ 
+     g_object_unref (mount_op);
++    qi_locale_activity_end ();
+ }
+ 
+ void
+@@ -2461,6 +2467,7 @@
+ {
+     GMountOperation *mount_op;
+ 
++    qi_locale_activity_begin ();
+     mount_op = gtk_mount_operation_new (parent_window);
+     g_mount_operation_set_password_save (mount_op, G_PASSWORD_SAVE_FOR_SESSION);
+     g_object_set_data (G_OBJECT (mount_op),
+--- a/src/nautilus-file.c
++++ b/src/nautilus-file.c
+@@ -21,6 +21,7 @@
+ #define G_LOG_DOMAIN "nautilus-file"
+ 
+ #include "nautilus-file.h"
++#include "locale-native.h"
+ 
+ #ifndef NAUTILUS_COMPILATION
+ #define NAUTILUS_COMPILATION
+@@ -1576,6 +1577,7 @@
+ {
+     NautilusFileOperation *op;
+ 
++    qi_locale_activity_begin ();
+     op = g_new0 (NautilusFileOperation, 1);
+     op->file = nautilus_file_ref (file);
+     op->callback = callback;
+@@ -1633,6 +1635,7 @@
+     }
+ 
+     g_free (op);
++    qi_locale_activity_end ();
+ }
+ 
+ void
+--- a/src/nautilus-files-view.c
++++ b/src/nautilus-files-view.c
+@@ -25,6 +25,7 @@
+ #define G_LOG_DOMAIN "nautilus-view"
+ 
+ #include "nautilus-files-view.h"
++#include "locale-native.h"
+ 
+ #include <gdk/gdk.h>
+ #include <gio/gio.h>
+@@ -707,7 +708,7 @@
+ 
+     if (gdk_content_formats_contain_gtype (formats, NAUTILUS_TYPE_CLIPBOARD))
+     {
+-        gdk_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
++        qi_locale_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
+                                         G_PRIORITY_DEFAULT,
+                                         self->clipboard_cancellable,
+                                         update_cut_status_callback,
+@@ -2785,7 +2786,7 @@
+ 
+     if (gdk_content_formats_contain_gtype (formats, NAUTILUS_TYPE_CLIPBOARD))
+     {
+-        gdk_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
++        qi_locale_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
+                                         G_PRIORITY_DEFAULT,
+                                         view->clipboard_cancellable,
+                                         paste_value_received_callback,
+@@ -2793,7 +2794,7 @@
+     }
+     else if (gdk_content_formats_contain_gtype (formats, GDK_TYPE_FILE_LIST))
+     {
+-        gdk_clipboard_read_value_async (clipboard, GDK_TYPE_FILE_LIST,
++        qi_locale_clipboard_read_value_async (clipboard, GDK_TYPE_FILE_LIST,
+                                         G_PRIORITY_DEFAULT,
+                                         view->clipboard_cancellable,
+                                         paste_value_received_callback,
+@@ -2801,7 +2802,7 @@
+     }
+     else if (gdk_content_formats_contain_gtype (formats, G_TYPE_FILE))
+     {
+-        gdk_clipboard_read_value_async (clipboard, G_TYPE_FILE,
++        qi_locale_clipboard_read_value_async (clipboard, G_TYPE_FILE,
+                                         G_PRIORITY_DEFAULT,
+                                         view->clipboard_cancellable,
+                                         paste_value_received_callback,
+@@ -7018,7 +7019,7 @@
+ 
+     if (gdk_content_formats_contain_gtype (formats, NAUTILUS_TYPE_CLIPBOARD))
+     {
+-        gdk_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
++        qi_locale_clipboard_read_value_async (clipboard, NAUTILUS_TYPE_CLIPBOARD,
+                                         G_PRIORITY_DEFAULT,
+                                         self->clipboard_cancellable,
+                                         update_actions_clipboard_contents_received,
+@@ -9788,3 +9789,5 @@
+ {
+     return self->list_base;
+ }
++
++#include "locale-view.inc"
+--- a/src/nautilus-progress-persistence-handler.c
++++ b/src/nautilus-progress-persistence-handler.c
+@@ -25,6 +25,7 @@
+ #include <config.h>
+ 
+ #include "nautilus-progress-persistence-handler.h"
++#include "locale-native.h"
+ 
+ #include "nautilus-application.h"
+ #include "nautilus-progress-info-widget.h"
+@@ -263,7 +264,7 @@
+                      NautilusProgressPersistenceHandler *self)
+ {
+     /* release the GApplication hold we acquired */
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+     /* Release reference acquired when the signal was connected. */
+     g_object_unref (info);
+ }
+@@ -275,7 +276,7 @@
+     TimeoutData *data;
+ 
+     /* hold GApplication so we never quit while there's an operation pending */
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+     /* Hold a ref to keep the info alive until we get the ::finished signal. */
+     g_object_ref (info);
+ 
+--- a/src/nautilus-properties.c
++++ b/src/nautilus-properties.c
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include "nautilus-properties.h"
++#include "locale-native.h"
+ 
+ #include <adwaita.h>
+ #include <gtk/gtk.h>
+@@ -3775,7 +3776,7 @@
+     GtkWindow *window = user_data;
+ 
+     gtk_window_close (window);
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+ }
+ 
+ static gboolean
+@@ -3812,7 +3813,7 @@
+     gtk_window_set_display (new_window, gtk_widget_get_display (previous_container));
+     self->dialog = NULL;
+     gtk_widget_set_visible (self->popout_button, FALSE);
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+ 
+     /* Cleanup previous container, then connect new one */
+     g_signal_emit (self, signals[HIDE], 0);
+--- a/src/nautilus-query.c
++++ b/src/nautilus-query.c
+@@ -520,3 +520,5 @@
+ 
+     return (self->location == NULL);
+ }
++
++#include "locale-query.inc"
+--- a/src/nautilus-shell-search-provider.c
++++ b/src/nautilus-shell-search-provider.c
+@@ -42,6 +42,7 @@
+ #include "nautilus-bookmark-list.h"
+ #include "nautilus-shell-search-provider-generated.h"
+ #include "nautilus-shell-search-provider.h"
++#include "locale-native.h"
+ 
+ typedef struct
+ {
+@@ -96,7 +97,7 @@
+         self->current_search = NULL;
+     }
+ 
+-    g_application_release (g_application_get_default ());
++    qi_locale_release (g_application_get_default ());
+     pending_search_free (search);
+ }
+ 
+@@ -440,7 +441,7 @@
+                               G_CALLBACK (search_finished_cb), pending_search);
+ 
+     self->current_search = pending_search;
+-    g_application_hold (g_application_get_default ());
++    qi_locale_hold (g_application_get_default ());
+ 
+     search_add_volumes_and_bookmarks (pending_search);
+ 
+--- a/src/nautilus-window-slot.c
++++ b/src/nautilus-window-slot.c
+@@ -3257,3 +3257,5 @@
+     down_list = g_list_delete_link (down_list, down_list);
+     self->down_list = g_steal_pointer (&down_list);
+ }
++
++#include "locale-slot.inc"
+--- a/src/nautilus-window.c
++++ b/src/nautilus-window.c
+@@ -1787,3 +1787,5 @@
+         g_warning ("Trying search on a slot but no active slot present");
+     }
+ }
++
++#include "locale-window.inc"

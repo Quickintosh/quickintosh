@@ -11,7 +11,15 @@
 }:
 let
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ];
+    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ./quickintosh/finder/locale-native.patch ];
+    postPatch = (old.postPatch or "") + ''
+      cp ${./quickintosh/finder/locale-native.c} src/locale-native.c
+      cp ${./quickintosh/finder/locale-native.h} src/locale-native.h
+      cp ${./quickintosh/finder/locale-window.inc} src/locale-window.inc
+      cp ${./quickintosh/finder/locale-slot.inc} src/locale-slot.inc
+      cp ${./quickintosh/finder/locale-view.inc} src/locale-view.inc
+      cp ${./quickintosh/finder/locale-query.inc} src/locale-query.inc
+    '';
   });
   spotifyQueueCli = import ./quickintosh/island-shelf/spicetify.nix { inherit pkgs; };
   riceUser = config.quickintosh.user;
@@ -138,7 +146,7 @@ let
     pname = "quickintosh-finder-theme-live"; version = "1";
     src = ./quickintosh/finder;
     nativeBuildInputs = [ pkgs.pkg-config ]; buildInputs = [ pkgs.gtk4 ];
-    buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c -o theme-live.so $(pkg-config --cflags --libs gtk4)'';
+    buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c focus-input.c -o theme-live.so $(pkg-config --cflags --libs gtk4) -ldl'';
     installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
   };
   finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
@@ -155,6 +163,10 @@ let
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export LD_PRELOAD="${finderThemeLive}/lib/theme-live.so''${LD_PRELOAD:+:$LD_PRELOAD}"
       export QUICKINTOSH_FINDER_CONTROL="${finderWindowControl}/bin/quickintosh-finder-control"
+      export QUICKINTOSH_FINDER_PYTHON="${pkgs.python3}/bin/python3"
+      export QUICKINTOSH_FINDER_LOCALE_HELPER="${./quickintosh/finder/locale.py}"
+      export QUICKINTOSH_FINDER_RESTART_COMMAND="$0"
+      export QUICKINTOSH_FINDER_LOCALE_ARCHIVE="${pkgs.glibcLocales}/lib/locale/locale-archive"
       # GTK 4.22 partial surface damage can briefly retain path-bar glyphs
       # after navigation under the compositor's glass renderer. Repaint the
       # scheduled frame in full; this does not schedule additional frames.
@@ -164,9 +176,9 @@ let
       export GSK_DEBUG="''${GSK_DEBUG:+$GSK_DEBUG,}full-redraw"
       export G_RESOURCE_OVERLAYS="/org/gnome/nautilus/ui=${finderUi}''${G_RESOURCE_OVERLAYS:+:$G_RESOURCE_OVERLAYS}"
       if [[ "''${1:-}" == --gapplication-service ]]; then
-        exec nautilus "$@"
+        exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/locale.py} -- nautilus "$@"
       fi
-      exec nautilus --new-window "$@"
+      exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/locale.py} -- nautilus --new-window "$@"
     '';
   };
   finderDesktop = pkgs.makeDesktopItem {
@@ -397,6 +409,7 @@ let
       chmod u+w $out/intelligence
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       test -s $out/intelligence/edge-glow.frag.qsb
+      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
       patchShebangs $out/tools $out/rosa/helpers
     '';
   };

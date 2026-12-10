@@ -1,11 +1,23 @@
 # Browser media artwork
 
-The shared MPRIS service preserves the media cover supplied by the player. When
-no cover exists, it resolves the playing site's favicon as a real PNG, shared by
-the expanded island, floating player, widgets and other consumers of
-`MprisState.artUrl`. The compact island's Rosa Media adapter forwards the same
-artwork for the selected player, so its small spinning image uses the favicon
-as well, without starting a second lookup.
+The shared MPRIS service gives genuine player-supplied covers and browser video
+thumbnails first priority. Expanded and floating players use the application's
+icon only when real artwork is unavailable. A broken image is rejected for that
+track and advances to the next fallback; controls and metadata remain intact.
+
+When a browser omits artwork for a public YouTube video, a separate event-driven
+resolver validates its video ID and downloads a public thumbnail. An absent URL
+can be recovered only from an exact, unambiguous title in the owning browser's
+read-only history. A present non-YouTube URL never falls back to unrelated history.
+Requests have time, size and pixel limits; the private cache is limited to 48
+PNGs. No cookies, login data or authentication are used. Results are guarded by
+player/track identity and request generation so a late result cannot replace a
+new track. Private and ambiguous pages retain their fallback.
+
+Compact artwork keeps its site-favicon fallback. Expanded players never use a
+low-resolution site favicon in place of a real media cover. The compact island's
+Rosa Media adapter forwards the same selected player's compact artwork without
+starting a second favicon lookup.
 
 The lookup is event driven and debounced, not an idle polling process. It queries
 only the MPRIS owner's browser profile, in read-only mode. Chromium derivatives
