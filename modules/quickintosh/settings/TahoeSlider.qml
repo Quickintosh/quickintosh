@@ -61,9 +61,12 @@ Slider {
      }
      ShapePath {
       strokeWidth:1;strokeColor:'#e0ffffff';fillColor:'transparent'
+      objectName:'slider-handle-highlight'
       capStyle:ShapePath.RoundCap
-      startX:4.5;startY:1.5
-      PathLine{x:handleFace.width-4.5;y:1.5}
+      // Keep the shine on the straight segment of the capsule. A fixed
+      // 4px inset leaks past its round shoulders as the pressed handle grows.
+      startX:handleFace.height/2;startY:1.5
+      PathLine{objectName:'slider-handle-highlight-end';x:handleFace.width-handleFace.height/2;y:1.5}
      }
      ShapePath {
       id:handleRim

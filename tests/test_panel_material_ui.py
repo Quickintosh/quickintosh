@@ -46,7 +46,7 @@ ShellRoot{
  property int moves:0
  function props(item){return {height:item.height,radius:item.radius,color:String(item.color),light:String(item.light),rim:item.rimStrength}}
  IpcHandler{target:'panelQA'
-  function state():string{return JSON.stringify({widgets:qa.props(widgets),controls:qa.props(controls),value:slider.value,moves:qa.moves,handleWidth:slider.handle.width,handleHeight:slider.handle.height,curveRenderer:pointer.findChild(slider,'slider-handle-curves').rendererType,expectedRenderer:Shape.CurveRenderer,lowReady:low.children[0].status===Image.Ready,highReady:high.children[0].status===Image.Ready,lowSize:low.children[0].sourceSize.width,highSize:high.children[0].sourceSize.width})}
+  function state():string{return JSON.stringify({widgets:qa.props(widgets),controls:qa.props(controls),value:slider.value,moves:qa.moves,handleWidth:slider.handle.width,handleHeight:slider.handle.height,shineStart:pointer.findChild(slider,'slider-handle-highlight').startX,shineEnd:pointer.findChild(slider,'slider-handle-highlight-end').x,curveRenderer:pointer.findChild(slider,'slider-handle-curves').rendererType,expectedRenderer:Shape.CurveRenderer,lowReady:low.children[0].status===Image.Ready,highReady:high.children[0].status===Image.Ready,lowSize:low.children[0].sourceSize.width,highSize:high.children[0].sourceSize.width})}
   function drag():void{pointer.mousePress(slider,slider.width*.2,slider.height/2);pointer.mouseMove(slider,slider.width*.8,slider.height/2,60);pointer.mouseRelease(slider,slider.width*.8,slider.height/2)}
   function press():void{pointer.mousePress(slider,slider.width*.51,slider.height/2)}
   function release():void{pointer.mouseRelease(slider,slider.width*.51,slider.height/2)}
@@ -106,6 +106,13 @@ def main():
      assert current['curveRenderer']==current['expectedRenderer'],current
      expected=(31,21) if phase=='pressed' else (26,18)
      assert abs(current['handleWidth']-expected[0])<.1 and abs(current['handleHeight']-expected[1])<.1,current
+     # The full one-pixel shine (including round caps) must stay inside the
+     # pill's curved silhouette, including while the pressed handle is larger.
+     radius=current['handleHeight']/2
+     for x in [current['shineStart']-.5,current['shineEnd']+.5]:
+      for y in [1.,2.]:
+       center=max(radius,min(current['handleWidth']-radius,x))
+       assert (x-center)**2+(y-radius)**2 <= radius**2,(phase,current,x,y)
      with Image.open(target) as image:
       image=image.convert('RGB');factor=image.width/760
       def band(x):return image.crop(tuple(round(v*factor)for v in (x+9,32,x+151,36)))

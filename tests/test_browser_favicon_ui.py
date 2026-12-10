@@ -9,6 +9,7 @@ def main():
  for name in ['source','environment','output']:parser.add_argument('--'+name,type=Path,required=True)
  parser.add_argument('--transient-media',action='store_true',help='Also smoke-test the actual transient Compact.Island window')
  parser.add_argument('--scale',default='1');a=parser.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+ assert 'browser_favicon.py' not in (a.source/'services/MprisState.qml').read_text(), 'Compact media must not start favicon lookups'
  with tempfile.TemporaryDirectory(prefix='qi-review-browser-art-') as temporary:
   root=Path(temporary);runtime=root/'runtime';runtime.mkdir(mode=0o700);app=root/'app';app.mkdir()
   for item in a.source.iterdir():
@@ -50,12 +51,13 @@ ShellRoot {
  IpcHandler { target:'faviconQA'
 @PAUSE_IPC@
 @TRANSIENT_IPC@
+  function compactShot(path:string):void{win.visible=true;Qt.callLater(()=>compact.grabToImage(result=>result.saveToFile(path)))}
   function floatPlayer(opened:bool):void{Rosa.IslandConfig.setStyle('floatingPlayerSize','mini');win.visible=!opened;ShelfState.playerOpen=opened}
   function floatingState():string{const image=named(floating.contentItem,'media-small-art');return JSON.stringify({visible:floating.visible,art:String(image?.source || ''),ready:image?.status===Image.Ready})}
   function toggle():void{MprisState.togglePlaying()}
   function reduce():void{SettingsPreferences.accessibility.reduceMotion=true}
   function capture(value:bool):void{qa.capturing=value}
-  function state():string{return JSON.stringify({playing:MprisState.isPlaying,browser:MprisState.browserPlayer,expanded:MprisState.expandedArtUrl,application:MprisState.applicationArtUrl,expandedSource:String(named(media,'media-small-art')?.source || ''),expandedReady:named(media,'media-small-art')?.status===Image.Ready,frames:qa.frames,title:MprisState.trackTitle,art:MprisState.artUrl,native:MprisState.nativeArtUrl,favicon:MprisState.browserFavicon,key:MprisState.faviconKey,compactArt:String(named(compact,'compact-media-art')?.source || ''),compactReady:named(compact,'compact-media-art')?.status===Image.Ready,compactFallback:named(compact,'compact-media-fallback')?.visible})}
+  function state():string{return JSON.stringify({playing:MprisState.isPlaying,browser:MprisState.browserPlayer,expanded:MprisState.expandedArtUrl,application:MprisState.applicationArtUrl,expandedSource:String(named(media,'media-small-art')?.source || ''),expandedReady:named(media,'media-small-art')?.status===Image.Ready,frames:qa.frames,title:MprisState.trackTitle,art:MprisState.artUrl,native:MprisState.nativeArtUrl,compactArt:String(named(compact,'compact-media-art')?.source || ''),compactReady:named(compact,'compact-media-art')?.status===Image.Ready,compactFallback:named(compact,'compact-media-fallback')?.visible})}
  }
 }'''.replace('@PAUSE_HOST@',HOST_QML).replace('@PAUSE_IPC@',IPC_QML).replace('@TRANSIENT_HOST@',transient_host).replace('@TRANSIENT_IPC@',transient_ipc).replace('@OUTPUT@',str(a.output.resolve())))
   # Provide an installed application's existing PNG in the private registry.
@@ -84,28 +86,28 @@ ShellRoot {
     raise AssertionError(last)
    def track(name):
     subprocess.run(['gdbus','call','--session','--dest','org.mpris.MediaPlayer2.quickintoshQA','--object-path','/org/mpris/MediaPlayer2','--method','org.mpris.MediaPlayer2.TrackList.GoTo','/org/mpris/MediaPlayer2/track/'+name],env=e,check=True,stdout=subprocess.DEVNULL)
-   first=wait(lambda s:s['favicon'] and not s['native'] and s['compactReady'] and s['compactArt']==s['art'] and not s['compactFallback']);assert first['art'].endswith('.png');assert first['browser'] and first['expanded'] and first['expanded']!=first['favicon'],first
+   first=wait(lambda s:s['browser'] and s['application'] and not s['native'] and s['compactReady'] and s['compactArt']==s['application'] and not s['compactFallback']);assert first['expanded'],first
    wait(lambda s:s['expandedReady'] and s['expandedSource']==s['expanded'])
    def ipc(method,*args):return subprocess.check_output([qs,'-p',str(app),'ipc','call','faviconQA',method,*map(str,args)],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5)
+   ipc('compactShot',str(a.output/'compact-browser.png'));time.sleep(.15)
    transient_result=run_transient_qa(ipc,a.output) if a.transient_media else None
    pause_result=run_pause_qa(ipc,a.output)
    (a.output/'pause-result.json').write_text(json.dumps(pause_result,indent=2))
    ipc('floatPlayer','true');time.sleep(.5);floating=json.loads(ipc('floatingState'));assert floating['visible'] and floating['ready'] and floating['art']==state()['expanded'],floating
    subprocess.run(['grim',str(a.output/'floating.png')],env=e,check=True);ipc('floatPlayer','false')
-   subprocess.run(['grim',str(a.output/'favicon.png')],env=e,check=True)
-   track('second');native=wait(lambda s:s['native']==art.as_uri() and s['art']==art.as_uri() and not s['favicon'] and s['compactArt']==art.as_uri() and s['compactReady'] and not s['compactFallback'])
+   track('second');native=wait(lambda s:s['native']==art.as_uri() and s['art']==art.as_uri() and s['compactArt']==s['application'] and s['compactReady'] and not s['compactFallback'])
    assert native['expanded']==art.as_uri(),native
    track('missing');broken=wait(lambda s:s['native']==(root/'missing-native.png').as_uri() and s['application'] and s['expandedSource']==s['application'] and s['expandedReady'])
    ipc('floatPlayer','true');wait(lambda s:s['expandedReady']);time.sleep(.35);broken_floating=json.loads(ipc('floatingState'));assert broken_floating['visible'] and broken_floating['ready'] and broken_floating['art']==broken['application'],broken_floating;ipc('floatPlayer','false')
-   track('test');wait(lambda s:s['favicon'] and not s['native'] and s['compactArt']==s['art'] and s['compactReady'])
-   service.terminate();service.wait(timeout=5);wait(lambda s:not s['art'] and not s['favicon'] and not s['compactArt'])
+   track('test');wait(lambda s:not s['native'] and s['compactArt']==s['application'] and s['compactReady'])
+   service.terminate();service.wait(timeout=5);wait(lambda s:not s['art'] and not s['compactArt'])
    e.update(QA_MEDIA_ART=art.as_uri(),QA_MEDIA_IDENTITY='QA Audio Player',QA_MEDIA_DESKTOP_ENTRY='qa-audio')
    service=subprocess.Popen([python,str(Path(__file__).parent/'fixtures/mpris_player.py'),str(root/'actions-audio.jsonl')],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);assert service.stdout.readline().strip()=='MPRIS_QA_READY'
-   wait(lambda s:not s['browser'] and s['native']==art.as_uri() and s['expanded']==art.as_uri() and s['expandedReady'])
+   wait(lambda s:not s['browser'] and s['native']==art.as_uri() and s['expanded']==art.as_uri() and s['expandedReady'] and s['compactArt']==art.as_uri() and s['compactReady'])
    text=logpath.read_text()
    for issue in ['ReferenceError:','TypeError:','Binding loop','Failed to load configuration','Cannot assign']:assert issue not in text,text[-5000:]
-   (a.output/'result.json').write_text(json.dumps(dict(compactBrowserIcon=True,compactNativeCover=True,compactClearedAfterPlayerExit=True,cachedBrowserIcon=True,nativeCoverPriority=True,brokenNativeApplicationFallback=True,brokenNativeFloatingFallback=True,expandedBrowserIcon=True,floatingBrowserIcon=True,nonBrowserAlbumArt=True,**pause_result,**({'transientMedia':transient_result} if a.transient_media else {}),restoredAfterTrackSwitch=True,clearedAfterPlayerExit=True),indent=2))
-   print('PASS expanded browser icon, compact-only favicon, paused Home/FloatingMusic layout retained, manual close and playback toggling; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
+   (a.output/'result.json').write_text(json.dumps(dict(compactBrowserIcon=True,compactBrowserIconStableAcrossTracks=True,compactClearedAfterPlayerExit=True,cachedBrowserIcon=True,nativeCoverPriority=True,brokenNativeApplicationFallback=True,brokenNativeFloatingFallback=True,expandedBrowserIcon=True,floatingBrowserIcon=True,nonBrowserAlbumArt=True,**pause_result,**({'transientMedia':transient_result} if a.transient_media else {}),restoredAfterTrackSwitch=True,clearedAfterPlayerExit=True),indent=2))
+   print('PASS expanded browser icon, compact browser application icon, paused Home/FloatingMusic layout retained, manual close and playback toggling; native cover priority, track switch and player disappearance; private browser profile/bus/compositor')
   finally:
    for process in [qsproc,service,sw,bus]:
     if process and process.poll() is None:process.terminate();process.wait(timeout=5)

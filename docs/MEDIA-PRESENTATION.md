@@ -12,12 +12,14 @@ card without reconstructing its layout. This also applies with reduced motion.
 
 MprisState.expandedArtUrl preserves real player-supplied artwork, including
 browser video thumbnails. A browser application's icon is only a fallback;
-compact site favicons must not replace genuine video artwork in larger players.
+the compact browser indicator always uses the browser application icon. It does
+not query profile databases or download favicons. Larger players retain their
+real video/album artwork independently.
 Artwork and tint consumers share the same selection policy.
 
 Validation uses a private MPRIS service, generated browser-profile database,
 private D-Bus/compositor/HOME and existing application PNG. It checks compact
-favicons, native browser/video artwork, fallback application icons, track changes,
+browser application icons, native browser/video artwork, fallback application icons, track changes,
 player disappearance/reconnection, persistent paused metadata and layout, rapid playback changes
 and reduced motion at 100/125/150/200%. Gallery tests check intermediate hover
 scale, fixed layout dimensions, pointer actions and reduced motion at those scales.
@@ -33,3 +35,8 @@ the coarse corner tessellation of a small Rectangle. The glass material remains
 inside the handle; its shadow gutter is sampled at twice physical resolution.
 Validation covers normal, hover, focus and pressed states at fractional positions
 and 100/125/150/200% scales, including unchanged handle size and real pointer drag.
+
+The handle shine is confined to the straight top segment of the capsule.
+A fixed four-pixel inset previously let the white line and its round caps extend
+beyond the curved shoulders when the pressed handle increased to 31×21px.
+Regression checks cover the entire shine stroke in both handle sizes.
