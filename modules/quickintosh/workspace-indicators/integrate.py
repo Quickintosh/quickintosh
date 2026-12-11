@@ -2,6 +2,37 @@
 from pathlib import Path
 import shutil,sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
+# Give indicators a versioned client inventory without changing the renderer's
+# existing snapshots. A query started before a workspace event cannot publish
+# stale occupancy; its completion schedules one fresh, coalesced query.
+p=root/'components/glass/GlassTracker.qml';s=p.read_text()
+anchor='    property var clientsSnapshot: []';assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''
+    property int workspaceEpoch: 0
+    property var workspaceInventory: ({epoch: 0, clients: []})
+    readonly property var workspaceInventoryEvents: ["workspace", "workspacev2", "focusedmon", "movewindow", "movewindowv2", "openwindow", "closewindow", "minimized", "pin", "changefloatingmode"]
+''',1)
+anchor='        id:clientsQuery';assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''
+        property int workspaceQueryEpoch: 0
+        onRunningChanged: if (running) workspaceQueryEpoch = root.workspaceEpoch
+''',1)
+anchor='                    const data=JSON.parse(text),signature=JSON.stringify(data)';assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''
+                    if (clientsQuery.workspaceQueryEpoch === root.workspaceEpoch) {
+                        if (root.workspaceInventory.epoch !== root.workspaceEpoch || signature !== root.clientsSignature)
+                            root.workspaceInventory = {epoch: root.workspaceEpoch, clients: data}
+                    } else root.snapshotAgain = true
+''',1)
+anchor='            var n = event.name';assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''
+            if (root.workspaceInventoryEvents.indexOf(n) !== -1) {
+                root.workspaceEpoch++
+                root.clientsUpdated = 0
+                if (root.inventoryUsers > 0) windowSettle.restart()
+            }
+''',1)
+p.write_text(s)
 for name in ['WorkspaceIndicators.qml','WorkspacePolicy.js','WorkspaceTooltip.qml','WorkspaceDot.qml']:
  shutil.copyfile(here/name,root/'island-shelf'/name)
 shutil.copytree(here/'assets',root/'island-shelf/workspace-indicators')

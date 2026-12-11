@@ -21,7 +21,7 @@ Item {
         GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers + (inventoryHeld ? 1 : -1))
     }
     onCompactChanged: syncInventory()
-    Component.onCompleted: { syncInventory(); syncEntries() }
+    Component.onCompleted: { syncInventory(); Qt.callLater(publishInventory); syncEntries() }
     Component.onDestruction: if (inventoryHeld) GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers - 1)
     property var workspaceHints: ({})
     function consumeWorkspaceEvent(name, data, focusedOutput) {
@@ -36,8 +36,21 @@ Item {
     readonly property var current: workspaceHints[output?.name || Hyprland.focusedMonitor?.name]
         || GlassTracker.monitorSnapshots.find(monitor => monitor.name === output?.name)?.activeWorkspace
         || Hyprland.monitorFor(output)?.activeWorkspace || Hyprland.focusedWorkspace
-    readonly property var workspaces: Policy.occupied(GlassTracker.clientsSnapshot)
-    readonly property var entries: Policy.model(workspaces, current)
+    readonly property var workspaces: Policy.occupied(GlassTracker.workspaceInventory.clients)
+    // Publish occupancy and selection together. Mixing a new workspace event
+    // with the preceding client list creates a phantom extra dot for a frame.
+    property var publishedInventory: ({workspaces: [], current: null})
+    function publishInventory() {
+        if (GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch) return
+        publishedInventory = {workspaces: workspaces, current: current}
+    }
+    onWorkspacesChanged: Qt.callLater(publishInventory)
+    onCurrentChanged: Qt.callLater(publishInventory)
+    Connections {
+        target: GlassTracker
+        function onWorkspaceInventoryChanged() { Qt.callLater(root.publishInventory) }
+    }
+    readonly property var entries: Policy.model(publishedInventory.workspaces, publishedInventory.current)
     implicitWidth: Math.min(entries.length * 18, maximumWidth)
     implicitHeight: 28
     opacity: displayProgress
