@@ -81,3 +81,8 @@ instantiates MacNowPlaying without engaging the host lock/authentication flow.
 The phone and full-monitor capture buttons intentionally have no hover balloon.
 Phone launch failures still appear in the dismissible six-second notice below.
 Full-monitor capture uses the single-monitor PNG rather than overlapping displays.
+
+The monitor capture button opens monitorEdit: the same capture editor with the
+whole monitor initially selected and crop/annotation tools available. Clipboard
+and disk writes happen only on confirmation. Global quick-fullscreen shortcuts
+retain their immediate-capture behavior. The monitor PNG uses a heavier stroke.

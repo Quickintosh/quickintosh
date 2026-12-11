@@ -194,6 +194,6 @@
   "monitor": {
     "path": "assets/control-gallery/monitor.png",
     "colored": false,
-    "origin": "Generated PNG matched to user monitor reference, alpha noise cleaned and padding normalized, 2026-12-11"
+    "origin": "Generated PNG matched to user monitor reference with heavier stroke; alpha cleaned and padding normalized, 2026-12-11"
   }
 }

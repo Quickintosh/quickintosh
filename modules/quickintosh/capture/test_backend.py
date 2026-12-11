@@ -110,6 +110,23 @@ class CaptureTests(unittest.TestCase):
     self.assertEqual(Path(copy.call_args.args[0]),source)
    for box in [[0,0,-1,2],[0,0,float('nan'),2],[130,0,20,20]]:
     with self.assertRaises(ValueError):worker.command(dict(action='finishRaw',box=box))
+ def test_monitor_editor_prepares_full_frame_without_copying_or_saving(self):
+  import json
+  with tempfile.TemporaryDirectory() as directory:
+   worker=Worker(Path(directory))
+   def read(command):
+    if command[1]=='monitors':return json.dumps([dict(name='test',width=800,height=600,scale=1,x=0,y=0,focused=True)])
+    if command[1]=='cursorpos':return json.dumps(dict(x=20,y=20))
+    if command[1]=='clients':return '[]'
+    raise AssertionError(command)
+   def capture(command,**kwargs):Image.new('RGB',(800,600),'blue').save(command[-1])
+   with patch('backend.output',side_effect=read),patch('backend.run',side_effect=capture),patch('backend.copy_png') as copy,patch('backend.save_png') as save,patch('backend.emit') as emit:
+    worker.capture(dict(mode='monitorEdit',config={'autoSave':True}))
+   copy.assert_not_called();save.assert_not_called()
+   self.assertEqual(emit.call_args.args[0],'prepared');self.assertEqual(emit.call_args.kwargs['mode'],'monitorEdit')
+   self.assertEqual(worker.frame.size,(800,600))
+   qml=Path(__file__).with_name('CaptureWindow.qml').read_text()
+   self.assertIn("['annotate','recordFull','monitorEdit'].includes(CaptureState.mode)",qml)
  def test_fullscreen_reuses_grim_png_without_enumerating_windows(self):
   import json
   with tempfile.TemporaryDirectory() as directory:
