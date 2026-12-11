@@ -28,3 +28,20 @@ assert.deepEqual(JSON.parse(JSON.stringify(inventory)),[{id:9,name:'9',type:'',c
 assert.equal(model([work(1),work(1000000)],work(1)).length,2);
 
 console.log('PASS sparse IDs, occupied filtering, active empty workspace, conditional gaming, deduplication and special-workspace exclusion');
+
+let hints={};
+const event=(name,data,output='DP-1')=>hints=policy.workspaceEvent(hints,name,data,output);
+event('workspacev2','2,2');
+assert.equal(hints['DP-1'].id,2);
+assert.deepEqual(model([work(3),work(5)],hints['DP-1']).map(r=>r.target),[2,3,5]);
+for(const id of [9,1,2,9,2])event('workspacev2',id+','+id);
+assert.equal(hints['DP-1'].id,2);
+assert.equal(model([work(3),work(5)],hints['DP-1']).filter(r=>r.active)[0].target,2);
+event('focusedmon','HDMI-A-1,9');
+assert.equal(hints['DP-1'].id,2);assert.equal(hints['HDMI-A-1'].id,9);
+event('workspacev2',',gaming','HDMI-A-1');assert.equal(hints['HDMI-A-1'].name,'gaming');
+event('activespecialv2','-99,special:left,DP-1');assert.equal(hints['DP-1'].id,2);
+event('workspace','special:left');assert.equal(hints['DP-1'].id,2);
+event('workspace','3');assert.equal(hints['DP-1'].id,3);
+event('monitorremoved','HDMI-A-1');assert.equal(hints['HDMI-A-1'],undefined);
+console.log('PASS immediate workspace events, rapid switches, independent outputs, gaming and special-event isolation');

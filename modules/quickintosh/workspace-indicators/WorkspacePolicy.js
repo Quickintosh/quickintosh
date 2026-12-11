@@ -42,3 +42,28 @@ function occupied(clients) {
     }
     return Object.keys(groups).map(key => groups[key])
 }
+
+// Workspace events precede asynchronous monitor-query responses. Keep the last
+// event per output so an older response cannot restore the previous selection.
+function workspaceFromName(name) {
+    name = String(name || '').replace(/^name:/, '')
+    if (!name) return null
+    const number = /^\d+$/.test(name) ? Number(name) : 0
+    return {name: name, id: number, type: name.startsWith('special:') ? 'special' : 'normal'}
+}
+function workspaceEvent(previous, eventName, data, focusedOutput) {
+    const fields = String(data).split(','), next = Object.assign({}, previous)
+    let output = focusedOutput, workspace = null
+    if (eventName === 'focusedmon') {
+        output = fields[0]
+        workspace = workspaceFromName(fields.slice(1).join(','))
+    } else if (eventName === 'workspacev2') {
+        workspace = workspaceFromName(fields.slice(1).join(','))
+        if (workspace && Number(fields[0]) > 0) workspace.id = Number(fields[0])
+    } else if (eventName === 'workspace') workspace = workspaceFromName(data)
+    else if (eventName === 'monitorremoved') { delete next[String(data)]; return next }
+    else return previous
+    if (!output || !workspace || workspace.type === 'special') return previous
+    next[output] = workspace
+    return next
+}

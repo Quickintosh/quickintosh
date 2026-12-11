@@ -1,18 +1,35 @@
 """Exercise compiled workspace PNGs, geometry, state and pointer targets privately."""
 import test_shell_locale_menus_ui as menus
 
-menus.QML=menus.QML.replace('import qs.services','import "island-shelf" as Shelf\nimport qs.services',1)
+menus.QML=menus.QML.replace('import qs.services','import "island-shelf" as Shelf\nimport qs.components.glass\nimport qs.services',1)
 menus.QML=menus.QML.replace(' id:qa',''' id:qa
  property var chosen:[]
- property var currentWorkspace:({id:9,name:'9'})
  property var workspaceRows:[{id:1,name:'1',count:1},{id:3,name:'3',count:1},{id:9,name:'9',count:1},{id:1000000,name:'gaming',count:1}]
  FloatingWindow{id:workspaceHost;visible:true;implicitWidth:300;implicitHeight:100;color:'#33485a';title:'Workspace indicator QA'
-  Shelf.WorkspaceIndicators{id:selector;anchors.centerIn:parent;current:qa.currentWorkspace;workspaces:qa.workspaceRows
-   function activate(entry){qa.chosen=qa.chosen.concat([entry.target]);qa.currentWorkspace={id:entry.id || 1000000,name:entry.name}}
+  Shelf.WorkspaceIndicators{id:selector;anchors.centerIn:parent;output:({name:"DP-1"});workspaces:qa.workspaceRows
+   Component.onCompleted:consumeWorkspaceEvent("workspacev2","9,9","DP-1")
+   function activate(entry){qa.chosen=qa.chosen.concat([entry.target]);consumeWorkspaceEvent("workspacev2",(entry.id || "")+","+entry.name,"DP-1")}
   }
  }
 ''',1)
-menus.QML=menus.QML.replace("  function focusRetention()",'''  function workspaceState():string{
+menus.QML=menus.QML.replace("  function focusRetention()",'''  function workspaceRace():bool{
+   const saved=qa.workspaceRows
+   qa.workspaceRows=[{id:1,name:'1',count:1},{id:3,name:'3',count:1},{id:5,name:'5',count:1}]
+   for(const id of [2,9,1,2,9,2]){
+    selector.consumeWorkspaceEvent('workspacev2',id+','+id,'DP-1')
+    GlassTracker.monitorSnapshots=[{name:'DP-1',activeWorkspace:{id:1,name:'1'}}]
+    const active=selector.entries.filter(row=>row.active)
+    if(active.length!==1 || active[0].target!==id)return false
+    if(id!==9 && selector.entries.some(row=>row.target===9))return false
+   }
+   selector.consumeWorkspaceEvent('focusedmon','HDMI-A-1,7','HDMI-A-1')
+   if(selector.current.id!==2)return false
+   selector.consumeWorkspaceEvent('activespecialv2','-99,special:left,DP-1','DP-1')
+   if(selector.current.id!==2)return false
+   qa.workspaceRows=saved;selector.consumeWorkspaceEvent('workspacev2','9,9','DP-1')
+   return true
+  }
+  function workspaceState():string{
    const dots=[]
    function collect(item){if(item.objectName==='workspace-dot-png')dots.push({width:item.width,status:item.status,source:String(item.source),x:item.mapToItem(workspaceHost.contentItem,0,0).x});for(const c of item.children || [])collect(c)}collect(selector)
    return JSON.stringify({entries:selector.entries,dots:dots,chosen:qa.chosen,opacity:selector.opacity,enabled:selector.enabled,defaultEnabled:Rosa.IslandConfig.s('workspaceIndicators'),oldDesk:Rosa.IslandConfig.on('desk')})
@@ -35,6 +52,7 @@ checks='''    ipc('settings','island');time.sleep(.5)
     assert ipc('settingExists')=='true'
     ipc('revealSetting');time.sleep(.15)
     subprocess.run(['grim',str(a.output/f'workspace-setting-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+    assert ipc('workspaceRace')=='true'
     ws=json.loads(ipc('workspaceState'));assert not ws['defaultEnabled'] and not ws['oldDesk'],ws
     assert [x['target'] for x in ws['entries']]==['name:gaming',1,3,9],ws
     assert len(ws['dots'])==4 and all(x['status']==1 for x in ws['dots']),ws

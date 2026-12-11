@@ -14,6 +14,10 @@ The yellow dot represents the named `gaming` workspace used by Super+G. It only
 appears when that workspace is occupied or current. The black PNG rim stays
 visible in every pointer state. Inactive dots use the same 7px outer diameter
 as the privacy dot; the active dot grows only to 8px.
+Workspace-change events update the active dot immediately, per monitor. Older
+asynchronous monitor snapshots cannot restore the previous selection or keep a
+previous empty workspace in the list.
+
 The selectors fade away during island expansion and return on collapse. A long
 list can scroll horizontally and keeps the current workspace in view.
 

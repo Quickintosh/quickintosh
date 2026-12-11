@@ -23,7 +23,18 @@ Item {
     onCompactChanged: syncInventory()
     Component.onCompleted: syncInventory()
     Component.onDestruction: if (inventoryHeld) GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers - 1)
-    readonly property var current: GlassTracker.monitorSnapshots.find(monitor => monitor.name === output?.name)?.activeWorkspace
+    property var workspaceHints: ({})
+    function consumeWorkspaceEvent(name, data, focusedOutput) {
+        workspaceHints = Policy.workspaceEvent(workspaceHints, name, data, focusedOutput)
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            root.consumeWorkspaceEvent(event.name, event.data, Hyprland.focusedMonitor?.name)
+        }
+    }
+    readonly property var current: workspaceHints[output?.name || Hyprland.focusedMonitor?.name]
+        || GlassTracker.monitorSnapshots.find(monitor => monitor.name === output?.name)?.activeWorkspace
         || Hyprland.monitorFor(output)?.activeWorkspace || Hyprland.focusedWorkspace
     readonly property var workspaces: Policy.occupied(GlassTracker.clientsSnapshot)
     readonly property var entries: Policy.model(workspaces, current)
