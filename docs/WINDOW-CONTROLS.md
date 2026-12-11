@@ -8,7 +8,8 @@ remain owned by the capture pipeline. The phone button opens KDE Connect and
 reports missing or failed launch attempts in the selected shell language.
 
 Settings, Calculator, the control gallery and the installer share WindowControls.
-Its green button maximizes the compositor workarea, retaining reserved bars, then
+Each traffic light uses Finder's own hover/pressed PNG for that button only,
+including the green restore artwork when maximized. Its green button maximizes the compositor workarea, retaining reserved bars, then
 restores the normal geometry. It never requests exclusive fullscreen. Existing
 MacTahoe PNG assets supply traffic-light artwork; keyboard focus has its own ring.
 The widget editor is a layer panel without native traffic lights, not a native

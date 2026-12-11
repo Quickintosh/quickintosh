@@ -29,14 +29,18 @@ class Rows(W.QStyledItemDelegate):
 
 class TrafficButton(W.QAbstractButton):
  """Render the existing MacTahoe title-button artwork, with local hover only."""
+ entered=C.Signal()
  def __init__(self,kind,parent=None):
   super().__init__(parent);self.kind=kind;self.hovered=False;self.setObjectName('traffic-'+kind);self.setAccessibleName({'close':'Close','minimize':'Minimize','maximize':'Maximize'}[kind]);self.setFixedSize(16,16);self.setFocusPolicy(C.Qt.NoFocus);self.setCursor(C.Qt.ArrowCursor);self.images={}
   import os
   from pathlib import Path
   directory=Path(os.environ.get('QUICKINTOSH_TRAFFIC_ASSETS','/nonexistent'))
-  for state in ['', '-hover','-active']:
-   self.images[state]=G.QPixmap(str(directory/f'titlebutton-{kind}{state}@2.png'))
- def enterEvent(self,event):self.hovered=True;self.update();super().enterEvent(event)
+  self.artwork={name:{state:G.QPixmap(str(directory/f'titlebutton-{name}{state}-dark@2.png')) for state in ['', '-hover','-active']} for name in ([kind,'restore'] if kind=='maximize' else [kind])};self.images=self.artwork[kind]
+ @C.Slot(bool)
+ def setMaximized(self,value):
+  if self.kind!='maximize':return
+  self.images=self.artwork['restore' if value else 'maximize'];self.setAccessibleName('Restore' if value else 'Maximize');self.update()
+ def enterEvent(self,event):self.hovered=True;self.entered.emit();self.update();super().enterEvent(event)
  def leaveEvent(self,event):self.hovered=False;self.update();super().leaveEvent(event)
  def paintEvent(self,event):
   state='-active' if self.isDown() else '-hover' if self.hovered else '';pix=self.images[state]

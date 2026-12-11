@@ -52,7 +52,7 @@ def private_hyprland_processes(root):
     for entry in Path('/proc').iterdir():
         if not entry.name.isdigit():continue
         try:
-            if entry.stat().st_uid != os.getuid() or (entry/'exe').readlink().name != 'Hyprland':continue
+            if entry.stat().st_uid != os.getuid() or (entry/'exe').readlink().name not in ('Hyprland','.Hyprland-wrapped'):continue
             argv=(entry/'cmdline').read_bytes().decode().split('\0')
             match=any(value=='--config='+config or (value=='--config' and i+1<len(argv) and argv[i+1]==config) for i,value in enumerate(argv))
             if match:found[int(entry.name)]=(entry/'stat').read_text().rsplit(')',1)[1].split()[19]
@@ -88,6 +88,8 @@ def main():
     parser.add_argument('--wtype', default=WTYPE)
     parser.add_argument('--hyprland', action='store_true')
     parser.add_argument('--probe-only', action='store_true')
+    parser.add_argument('--leave-probe', action='store_true', help='Compare real cursor/button state for direct exit versus exit via blank content')
+    parser.add_argument('--visual-only', action='store_true', help='Check individual hover/pressed PNGs and green restore state, then stop')
     parser.add_argument('--settings-smoke', action='store_true', help='Also instantiate the real settings.qml and exercise its shared buttons and public IPC')
     parser.add_argument('--scales', type=float, nargs='+', default=[1, 1.25, 1.5, 2])
     args = parser.parse_args()
@@ -266,6 +268,10 @@ def main():
                     os.killpg(p.pid, signal.SIGTERM)
                     try: p.wait(timeout=5)
                     except subprocess.TimeoutExpired: os.killpg(p.pid, signal.SIGKILL); p.wait()
+            # A wrapper may have spawned/re-execed a child while shutting down.
+            late=stop_private_hyprland(root)
+            cleanup['hyprlandSignals'].extend(late['hyprlandSignals'])
+            (out/'cleanup.json').write_text(json.dumps(cleanup,indent=2)+'\n')
 
     cleanup['temporaryRootRemoved']=not root.exists()
     (out/'cleanup.json').write_text(json.dumps(cleanup,indent=2)+'\n')
@@ -308,6 +314,23 @@ def exercise_controls(args, env, out, scale, state, ipc, client, run, reports, s
         subprocess.run(['grim', str(out/f'{scale}-{name}.png')], env=env, check=True, timeout=8, stderr=subprocess.DEVNULL)
     def settled(predicate, label):
         return eventually(lambda: state() and predicate(state()), label)
+    def traffic_sources(n,target=None,suffix=''):
+        def matches():
+            current=state()[n]
+            expected=[]
+            for name in ['close','minimize','maximize']:
+                kind='restore' if name=='maximize' and current['controlsMax'] else name
+                expected.append('titlebutton-'+kind+('-'+suffix if name==target and suffix else '')+'-dark@2.png')
+            if any(b['hovered']!=(b['name']==target) or b['down']!=(b['name']==target and suffix=='active') for b in current['buttons']):return False
+            return len(current['images'])==3 and all(i['status']==1 and i['source'].endswith('/'+name) for i,name in zip(current['images'],expected))
+        try:eventually(matches,f'individual PNG states window {n} target {target} suffix {suffix}')
+        except AssertionError as error:
+            raise AssertionError(str(error)+' actual '+json.dumps(state()[n])) from error
+        current=state()[n]
+        reports.append(dict(kind='traffic-png-state',scale=scale,window=n,target=target,suffix=suffix,hoveredCount=sum(b['hovered'] for b in current['buttons']),pressedCount=sum(b['down'] for b in current['buttons']),buttons=current['buttons'],images=current['images'],geometry=geometry(n)));save()
+    def leave_state(label):
+        current=state()[0]
+        reports.append(dict(kind='hover-leave-probe',scale=scale,label=label,cursor=json.loads(run(['hyprctl','-j','cursorpos'])),geometry=geometry(0),buttons=current['buttons'],images=current['images']));save()
     def unchanged(n, before):
         s = state()[n]
         assert (s['visible'], s['sentinel'], geometry(n)) == before, (before, s, client(n))
@@ -344,8 +367,11 @@ def exercise_controls(args, env, out, scale, state, ipc, client, run, reports, s
         original=[geometry(0),geometry(1)]
         capture('normal')
         other=baseline(1)
-        move(0, 'maximize'); capture('hover')
-        send('down'); capture('pressed'); send('up')
+        for name in ['close','minimize','maximize']:
+            move(0,name);traffic_sources(0,name,'hover')
+            capture('hover-'+name)
+        capture('hover')
+        send('down');traffic_sources(0,'maximize','active');capture('pressed');send('up')
         # Green on A while B is present must maximize A only. Exact geometry
         # and reserved bands distinguish maximize from exclusive fullscreen.
         settled(lambda s:s[0]['controlsMax'], 'green marks A maximized')
@@ -360,13 +386,46 @@ def exercise_controls(args, env, out, scale, state, ipc, client, run, reports, s
         eventually(lambda:geometry(0)==workarea,'maximize fills reserved workarea: '+str(workarea)+' actual '+str(geometry(0)))
         assert not state()[0]['fullscreen'], state()
         unchanged(1,other)
+        move(0,'maximize');traffic_sources(0,'maximize','hover')
         capture('maximized')
         click(0,'maximize')
         settled(lambda s:not s[0]['controlsMax'], 'green clears A maximized')
         eventually(lambda: geometry(0)[2:] == original[0][2:], 'restored size')
         assert geometry(0) == original[0], (original[0], geometry(0))
         unchanged(1, other)
+        if args.leave_probe:leave_state('before-direct-exit')
+        send('at 1900 1000')
+        if args.leave_probe:leave_state('after-direct-exit')
+        traffic_sources(0)
+        if args.leave_probe:
+            leave_state('direct-exit-settled')
+            click(0,'maximize')
+            eventually(lambda:geometry(0)==workarea,'leave probe maximize')
+            move(0,'maximize');traffic_sources(0,'maximize','hover')
+            click(0,'maximize')
+            eventually(lambda:geometry(0)==original[0],'leave probe restores normal geometry')
+            leave_state('before-blank-route')
+            g=geometry(0);send(f'at {g[0]+120*scale} {g[1]+100*scale}')
+            traffic_sources(0);leave_state('inside-blank-content')
+            send('at 1900 1000');traffic_sources(0);leave_state('outside-after-blank')
         capture('restored')
+        if args.visual_only:
+            focused(0)
+            focusSequence=[]
+            for _ in range(8):
+                run([args.wtype,'-k','Tab'])
+                eventually(lambda:any(b['focus'] and b['visualFocus'] and b['focusRingVisible'] for b in state()[0]['buttons']),'keyboard focus ring visible')
+                current=state()[0]
+                selected=next(b for b in current['buttons'] if b['focus'])
+                focusSequence.append(selected['name'])
+                assert sum(b['focusRingVisible'] for b in current['buttons'])==1,current
+                traffic_sources(0)
+                capture('focus-'+selected['name'])
+                reports.append(dict(kind='keyboard-focus-visual',scale=scale,button=selected['name'],buttons=current['buttons'],images=current['images']));save()
+                if all(name in focusSequence for name in ['close','minimize','maximize']):break
+            assert all(name in focusSequence for name in ['close','minimize','maximize']),focusSequence
+            reports.append(dict(kind='individual-hover-pass',scale=scale,state=state(),originalGeometry=original,workarea=workarea));save()
+            return
         # Focus the OTHER window immediately before targeting each yellow/red.
         retained='edited A at scale '+str(scale)
         ipc('seed',0,retained)

@@ -13,6 +13,7 @@ from PySide6 import QtCore as C, QtNetwork as N, QtWidgets as W
 
 class NativeWindow(C.QObject):
     failed = C.Signal(str)
+    maximizedChanged = C.Signal(bool)
 
     def __init__(self, window):
         super().__init__(window)
@@ -24,6 +25,9 @@ class NativeWindow(C.QObject):
         self.peers = set()
         self.address = None
         self.normal_client = None
+        self.maximized = False
+        self.state_epoch = 0
+        self.refresh_again = False
         self.hidden = False
         self.pending = False
         self.saved_geometry = None
@@ -41,6 +45,14 @@ class NativeWindow(C.QObject):
         self.activation.finished.connect(self.activated)
         self.activation.errorOccurred.connect(lambda error: self.failed.emit(
             'Cannot restore window: '+self.activation.errorString()) if error == C.QProcess.FailedToStart else None)
+        self.inventory = C.QProcess(self)
+        self.inventory.finished.connect(self.inventory_ready)
+        self.inventory_timeout = C.QTimer(self)
+        self.inventory_timeout.setSingleShot(True)
+        self.inventory_timeout.setInterval(2000)
+        self.inventory_timeout.timeout.connect(self.inventory.kill)
+        self.inventory.errorOccurred.connect(lambda error: self.inventory_timeout.stop()
+                                            if error == C.QProcess.FailedToStart else None)
 
     def socket_path(self):
         runtime = os.environ.get('XDG_RUNTIME_DIR')
@@ -58,7 +70,9 @@ class NativeWindow(C.QObject):
         return result.stdout
 
     def client(self):
-        clients = json.loads(self.command('-j', 'clients'))
+        return self.select_client(json.loads(self.command('-j', 'clients')))
+
+    def select_client(self, clients):
         own = [c for c in clients if c.get('pid') == os.getpid() and c.get('mapped', True)]
         cached = next((c for c in own if c.get('address') == self.address
                        and c.get('title') == self.window.windowTitle()), None)
@@ -69,7 +83,38 @@ class NativeWindow(C.QObject):
         self.address = client['address']
         if client.get('fullscreen') == 0:
             self.normal_client = dict(client)
+        self.set_maximized(client.get('fullscreen') == 1)
         return client
+
+    def set_maximized(self, value):
+        if value != self.maximized:
+            self.maximized = value
+            self.maximizedChanged.emit(value)
+
+    @C.Slot()
+    def refresh_maximized(self):
+        if self.hidden or self.pending:
+            return
+        if not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+            self.set_maximized(self.window.isMaximized())
+            return
+        if self.inventory.state() != C.QProcess.NotRunning:
+            self.refresh_again = True
+            return
+        self.inventory_epoch = self.state_epoch
+        self.inventory.start('hyprctl', ['-j', 'clients'])
+        self.inventory_timeout.start()
+
+    def inventory_ready(self, code, status):
+        self.inventory_timeout.stop()
+        if code == 0 and status == C.QProcess.NormalExit and self.inventory_epoch == self.state_epoch:
+            try:
+                self.select_client(json.loads(bytes(self.inventory.readAllStandardOutput())))
+            except (ValueError, RuntimeError, TypeError):
+                pass  # Keep the last acknowledged artwork if inventory is unavailable.
+        if self.refresh_again:
+            self.refresh_again = False
+            self.refresh_maximized()
 
     def minimize(self):
         if self.hidden or self.pending or not self.window.isVisible():
@@ -155,8 +200,10 @@ class NativeWindow(C.QObject):
             return
         if not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
             self.window.showNormal() if self.window.isMaximized() else self.window.showMaximized()
+            self.refresh_maximized()
             return
         try:
+            self.state_epoch += 1
             client = self.client()
             # xdg/Qt's maximized hint is permanently set by Hyprland. Use its
             # actual mode and target only this address, never the active window.
@@ -165,6 +212,8 @@ class NativeWindow(C.QObject):
             self.command('eval', 'hl.dispatch(hl.dsp.window.fullscreen_state({internal='+str(target)+
                          ',client=0,action="set",layout_aware=false,window='+selector+'}));'
                          'hl.dispatch(hl.dsp.window.set_prop({prop="sync_fullscreen",value="1",window='+selector+'}))')
+            self.set_maximized(bool(target))
+            self.refresh_maximized()
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             self.failed.emit(str(error))
 
@@ -204,6 +253,10 @@ class NativeWindow(C.QObject):
 
     def cleanup(self):
         hidden = self.hidden
+        self.inventory_timeout.stop()
+        self.refresh_again = False
+        if self.inventory.state() != C.QProcess.NotRunning:
+            self.inventory.kill(); self.inventory.waitForFinished(1000)
         self.timeout.stop()
         self.pending = False
         if self.process.state() != C.QProcess.NotRunning:

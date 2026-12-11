@@ -72,6 +72,7 @@ class Monitor(W.QMainWindow):
   self.trafficButtons=[]
   for kind,action in [('close',self.close),('minimize',self.nativeWindow.minimize),('maximize',self.nativeWindow.toggle_maximize)]:
    light=TrafficButton(kind);light.clicked.connect(action);self.trafficButtons.append(light);bar.addWidget(light)
+  self.nativeWindow.maximizedChanged.connect(self.trafficButtons[2].setMaximized);self.trafficButtons[2].entered.connect(self.nativeWindow.refresh_maximized)
   bar.addSpacing(18);title=W.QVBoxLayout();title.setSpacing(0);label=W.QLabel('Activity Monitor');self.titleLabel=label;label.setStyleSheet('font-weight:600;font-size:14px');title.addWidget(label);self.subtitle=W.QLabel('All Processes');self.subtitle.setObjectName('subtitle');self.subtitle.setStyleSheet('font-size:11px');title.addWidget(self.subtitle);bar.addLayout(title);bar.addSpacing(24)
   self.stop=W.QPushButton('⊗');self.info=W.QPushButton('ⓘ');menuButton=W.QPushButton('⋯');self.optionsButton=menuButton
   for b in [self.stop,self.info,menuButton]:b.setFixedSize(32,32);b.setStyleSheet('font-size:19px;padding:0');bar.addWidget(b)

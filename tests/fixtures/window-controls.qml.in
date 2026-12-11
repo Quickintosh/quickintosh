@@ -16,7 +16,7 @@ ShellRoot {
  function ctrl(n) { return n === 0 ? controlsA : controlsB }
  function find(item,name) { if(item.objectName===name)return item; for(const c of item.children || []){const f=find(c,name);if(f)return f} return null }
  function snapshot(w,c) {
-  let buttons=[];for(const name of ['close','minimize','maximize']){const b=find(c,'window-'+name);if(b){const p=b.mapToItem(w.contentItem,b.width/2,b.height/2);buttons.push({name:name,x:p.x,y:p.y,width:b.width,height:b.height,visible:b.visible,focus:b.activeFocus,enabled:b.enabled})}}
+  let buttons=[];for(const name of ['close','minimize','maximize']){const b=find(c,'window-'+name);if(b){const p=b.mapToItem(w.contentItem,b.width/2,b.height/2);buttons.push({name:name,x:p.x,y:p.y,width:b.width,height:b.height,visible:b.visible,focus:b.activeFocus,enabled:b.enabled,hovered:b.hovered,down:b.down,visualFocus:b.visualFocus,focusRingVisible:b.background.visible})}}
   let images=[];function scan(i){if(i.source!==undefined && i.status!==undefined)images.push({source:String(i.source),status:i.status});for(const child of i.children || [])scan(child)}scan(c)
   return {workers:root.processes(c),hides:w===first ? root.hidesA:root.hidesB,token:c.ipcTarget,title:w.title,visible:w.visible,minimized:w.minimized,maximized:w.maximized,fullscreen:w.fullscreen,nativeVisibility:w.contentItem.Window.window.visibility,width:w.width,height:w.height,controlsMin:c.minimized,controlsMax:c.maximized,sentinel:find(w.contentItem,'sentinel').text,buttons:buttons,images:images,focus:String(w.contentItem.Window.window.activeFocusItem?.objectName || '')}
  }

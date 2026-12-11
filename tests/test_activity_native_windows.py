@@ -113,6 +113,22 @@ class NativeActions(unittest.TestCase):
         self.assertEqual(data['client'], maximized)
         self.control.restore()
 
+    def test_external_maximize_refresh_is_async_and_on_demand(self):
+        inventory = self.root/'clients.json'
+        inventory.write_text(json.dumps([dict(self.client, fullscreen=1)]))
+        script = self.root/'hyprctl'
+        script.write_text('#!'+sys.executable+'\nimport time\nfrom pathlib import Path\ntime.sleep(.08)\nprint(Path('+repr(str(inventory))+').read_text())\n')
+        script.chmod(0o700)
+        states = []; self.control.maximizedChanged.connect(states.append)
+        with patch.dict(os.environ, HYPRLAND_INSTANCE_SIGNATURE='private-test',PATH=str(self.root)+':'+os.environ['PATH']), patch.object(self.control,'command') as synchronous:
+            self.control.refresh_maximized()
+            self.assertFalse(self.control.maximized)
+            self.until(lambda: self.control.maximized)
+            inventory.write_text(json.dumps([self.client]))
+            self.control.refresh_maximized();self.until(lambda: not self.control.maximized)
+            synchronous.assert_not_called()
+        self.assertEqual(states,[True,False])
+
 
 if __name__ == '__main__':
     unittest.main()
