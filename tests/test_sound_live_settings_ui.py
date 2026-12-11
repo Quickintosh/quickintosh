@@ -8,7 +8,7 @@ menus.QML=menus.QML.replace("  Row{anchors.bottom:",'''  Rectangle{anchors.botto
   Row{anchors.bottom:''',1)
 menus.QML=menus.QML.replace('  function audioState()', '''  function settingsShortcut():void{const button=qa.find(audioPanel,'sound-settings-shortcut');pointer.mouseClick(button,button.width/2,button.height/2)}
   function barMode(mode:string):void{ShellConfig.options.topbar.foregroundMode=mode}
-  function barState():string{const icon=qa.find(audioHost.contentItem,'menubar-sound-png');return JSON.stringify({level:icon.resolvedLevel,color:String(icon.tintColor)})}
+  function barState():string{const icon=qa.find(audioHost.contentItem,'menubar-sound-png');return JSON.stringify({level:icon.resolvedLevel,color:String(icon.tintColor),size:icon.size,opacity:icon.opacity})}
   function audioState()''',1)
 settings_methods='''
   function qaFind(item,name){if(item.objectName===name)return item;for(const c of item.children || []){const f=qaFind(c,name);if(f)return f}return null}
@@ -30,7 +30,7 @@ fixture='''  settings=app/'settings.qml';content=settings.read_text();settings.u
 source=source.replace("  (app/'shell.qml').write_text(qml)",fixture+"  (app/'shell.qml').write_text(qml)")
 checks=audio.checks+'''    barResults=[]
     for mode,expected in [('dark','#17171a'),('light','#fafafa')]:
-     ipc('barMode',mode);time.sleep(.15);bar=json.loads(ipc('barState'));assert bar['color']==expected,bar;barResults.append(bar)
+     ipc('barMode',mode);time.sleep(.15);bar=json.loads(ipc('barState'));assert bar['color']==expected and bar['size']==14 and abs(bar['opacity']-.88)<.001,bar;barResults.append(bar)
      subprocess.run(['grim',str(a.output/f'menubar-sound-{scale}-{mode}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     def settingsIPC(method,*args):return subprocess.check_output([qs,'-p',str(app/'settings.qml'),'ipc','call','settingsWindow',method,*map(str,args)],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5).strip()
     def settingsWait(method,predicate,*args):

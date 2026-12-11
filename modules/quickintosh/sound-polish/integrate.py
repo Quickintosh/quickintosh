@@ -9,7 +9,8 @@ if 'import qs.components\n' not in s:s='import qs.components\n'+s
 start=s.index('        VectorImage {');end=s.index('\n        MouseArea {',start)
 s=s[:start]+'''        SoundLevelIcon {
             objectName:'menubar-sound-png'
-            anchors.fill:parent;size:16
+            anchors.fill:parent;size:14
+            opacity:0.88
             muted:root.muted || root.volume===0
             level:root.volume<.33 ? 'low':root.volume<.66 ? 'medium':'high'
             tintColor:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,'right')
