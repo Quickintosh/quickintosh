@@ -34,7 +34,7 @@ ShellRoot {
   function prepare(label:string,edge:string):void{qa.wanted=false;qa.events=[];qa.label=label;target.x=edge==='left' ? 0:edge==='right' ? host.width-target.width:210;target.y=edge==='bottom' ? host.height-target.height:100;input.forceActiveFocus();pointer.mouseMove(host.contentItem,host.width/2,60)}
   function hover():void{qa.wanted=true;pointer.mouseMove(mouse,mouse.width/2,mouse.height/2)}
   function hide():void{qa.wanted=false}
-  function state():string{const p=tip.contentItem.mapToItem(host.contentItem,0,0);return JSON.stringify({hover:mouse.containsMouse,events:qa.events,ready:I18n.ready,lang:I18n.lang,visible:tip.visible,opened:tip.opened,requested:tip.requested,text:tip.text,popupType:tip.popupType,itemType:Popup.Item,focus:host.contentItem.Window.window.activeFocusItem?.objectName || '',inputFocus:input.activeFocus,x:p.x,y:p.y,width:tip.width,height:tip.height,hostWidth:host.width,hostHeight:host.height})}
+  function state():string{const p=tip.contentItem.mapToItem(host.contentItem,0,0);return JSON.stringify({hover:mouse.containsMouse,events:qa.events,ready:I18n.ready,lang:I18n.lang,visible:tip.visible,opened:tip.opened,requested:tip.requested,text:tip.text,popupType:tip.popupType,itemType:Popup.Item,focus:host.contentItem.Window.window.activeFocusItem?.objectName || '',inputFocus:input.activeFocus,pointerX:tip.contentItem.children[0].pointerX,pointerWidth:tip.contentItem.children[0].width,anchorX:target.x+target.width/2,x:p.x,y:p.y,width:tip.width,height:tip.height,hostWidth:host.width,hostHeight:host.height})}
  }
 }'''
 source = inspect.getsource(base.main)
@@ -62,6 +62,9 @@ source = source[:a] + '''    wait(lambda s:s['ready'])
        state=wait(lambda s:s['opened']);elapsed=time.monotonic()-start
        assert .38<elapsed<1.2,elapsed
        assert state['requested'] and state['popupType']==state['itemType'],state
+       expectedPointer=max(14,min(state['pointerWidth']-14,state['anchorX']-state['x']-6))
+       actualPointer=max(14,min(state['pointerWidth']-14,state['pointerX']))
+       assert abs(actualPointer-expectedPointer)<1,state
        assert state['inputFocus'] and state['focus']=='focus-sentinel',state
        expected=labels.get(lang,{}).get(label,label);assert state['text']==expected,(expected,state)
        # Includes the padded tooltip contour, not merely its label.

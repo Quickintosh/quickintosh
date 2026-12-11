@@ -48,7 +48,9 @@ thumb dragging and shrinking after pointer exit at 100/200%.
 
 The phone and capture action hints reuse the Dock's rounded tooltip, with a
 450ms hover delay, screen-edge clamping and placement above the control when
-there is no room below. They never take keyboard focus. KDE Connect launch
+there is no room below. When clamping shifts the balloon horizontally, its
+pointer remains aimed at the control center, clear of the rounded corners.
+They never take keyboard focus. KDE Connect launch
 errors expire after six seconds, can be dismissed by clicking the notice, and
 are cleared when the Control Center closes. The timer PNG keeps its original
 padding and two hands, with stroke weight matched to the stopwatch artwork.

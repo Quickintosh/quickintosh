@@ -34,6 +34,8 @@ Popup {
         Dock.DockTooltip {
             x: 6; y: 6; width: parent.width - 12; height: 30
             text: root.text
+            // Popup placement shifts at screen edges; keep the pointer on its control.
+            pointerX: root.parent.width / 2 - root.x - 6
             position: root.aboveAnchor ? 'bottom' : 'top'
         }
     }
