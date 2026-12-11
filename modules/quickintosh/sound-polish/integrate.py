@@ -1,0 +1,31 @@
+"""Shared menubar speaker PNGs, direct Sound navigation and live volume labels."""
+from pathlib import Path
+import re, shutil, sys
+root=Path(sys.argv[1]);here=Path(__file__).parent
+p=root/'components/SoundLevelIcon.qml';s=p.read_text().replace('import QtQuick\n','import QtQuick\nimport QtQuick.Effects\n',1).replace(' property bool quiet:false',' property color tintColor:"white"\n property bool quiet:false',1)
+s=s.replace('  smooth:true;mipmap:true','  smooth:true;mipmap:true\n  layer.enabled:root.tintColor!==Qt.rgba(1,1,1,1)\n  layer.effect:MultiEffect{colorization:1;colorizationColor:root.tintColor}',1);p.write_text(s)
+p=root/'ui/topbar/statusarea/volume/Volume.qml';s=p.read_text()
+if 'import qs.components\n' not in s:s='import qs.components\n'+s
+start=s.index('        VectorImage {');end=s.index('\n        MouseArea {',start)
+s=s[:start]+'''        SoundLevelIcon {
+            objectName:'menubar-sound-png'
+            anchors.fill:parent;size:16
+            muted:root.muted || root.volume===0
+            level:root.volume<.33 ? 'low':root.volume<.66 ? 'medium':'high'
+            tintColor:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,'right')
+        }
+'''+s[end:]
+s=re.sub(r'    function volumeIconName\(\) \{.*?\n    \}\n','',s,flags=re.S);p.write_text(s)
+p=root/'ui/topbar/statusarea/volume/VolumePanel.qml';s=p.read_text();old='SettingsLauncher.open("GeneralPage")';assert s.count(old)==1;s=s.replace(old,'SettingsLauncher.open("sound")');at=s.rfind('        MouseArea {',0,s.index('SettingsLauncher.open("sound")'));assert at>=0;s=s[:at]+s[at:].replace('        MouseArea {','        MouseArea {\n            objectName:"sound-settings-shortcut"',1);p.write_text(s)
+shutil.copyfile(here/'LiveSettingsAudio.qml',root/'settingsapp/LiveSettingsAudio.qml')
+p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nLiveSettingsAudio LiveSettingsAudio.qml\n')
+p=root/'settingsapp/SettingsRow.qml';s=p.read_text().replace(" property string value:''"," property string value:''\n property bool livePercentage:false\n property string valueIdentity:''",1)
+a=s.index(' Component{id:slider;Item{');s=s[:a]+(here/'PercentageSlider.inc').read_text()+'}\n';p.write_text(s)
+p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
+s=s.replace(" property string pageId:'general'"," property string pageId:'general'\n LiveSettingsAudio{id:liveAudio;active:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible}",1)
+s,n=re.subn(r" Timer\{interval:2000;repeat:true;running:root.pageId==='sound'.*?\n",'',s);assert n==1,n
+s=s.replace('const audio=stateData.audio || {}','const audio=liveAudio.snapshot',1)
+s=s.replace("const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs", "const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs")
+anchor='      label:modelData.label;';assert s.count(anchor)==1
+s=s.replace(anchor,"      objectName:'settings-row-'+modelData.id\n      livePercentage:modelData.action==='audio-volume' || (modelData.action==='pref' && modelData.group==='notifications' && modelData.key==='soundVolume')\n      valueIdentity:modelData.action==='audio-volume' ? String(modelData.target==='output' ? liveAudio.snapshot.output.id:liveAudio.snapshot.input.id):modelData.id\n"+anchor,1)
+p.write_text(s)
