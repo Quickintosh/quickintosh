@@ -119,13 +119,16 @@ edit(n,'    GlobalMenuBar {\n        Layout.alignment:', '    GlobalMenuBar {\n 
 # Apple menu launchers report failures using the same result path.
 n='ui/topbar/menubar/applemenu/AppleMenu.qml'
 edit(n,'Quickshell.execDetached(["xdg-open", root.packagesUrl])','MenuActions.command(["xdg-open", root.packagesUrl])')
+edit(n,'label: I18n.tr("App Store")','label: I18n.tr("Apps")')
+edit(n,'            dimmed: root.packagesUrl === ""\n','')
+edit(n,'                if (root.packagesUrl === "") return\n                MenuActions.command(["xdg-open", root.packagesUrl])','                LauncherState.openApplications()')
 edit(n,'onActivated: _kill.running = true','onActivated:{root.closeRequested();MenuActions.command(["hyprctl","kill"])}')
 edit(n,'onActivated: _suspend.running = true','onActivated:{root.closeRequested();MenuActions.command(["systemctl","suspend"])}')
 # Prevent fixed English widths from clipping translated labels and shortcuts.
 edit(n,'readonly property int menuWidth: 260','''FontMetrics{id:appleLabelMetrics;font.family:"SF Pro Text";font.pixelSize:13}
     readonly property int menuWidth:{
         let width=260
-        for(const key of ['About Quickintosh','System Settings…','App Store','Installateur Quickintosh…','Recent Items','Force Quit…','Sleep','Restart…','Shut Down…','Log Out…','Lock Screen'])
+        for(const key of ['About Quickintosh','System Settings…','Apps','Installateur Quickintosh…','Recent Items','Force Quit…','Sleep','Restart…','Shut Down…','Log Out…','Lock Screen'])
             width=Math.max(width,Math.ceil(appleLabelMetrics.advanceWidth(I18n.tr(key))+102))
         return width
     }''')
