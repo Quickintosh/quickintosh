@@ -46,7 +46,7 @@ class Assembly(unittest.TestCase):
             (root/'runtime').mkdir(mode=0o700)
             (root/'services/qmldir').write_text('module qs.services\nsingleton MprisState MprisState.qml\nsingleton AppRegistry AppRegistry.qml\nsingleton IconResolver IconResolver.qml\n')
             (root/'services/AppRegistry.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{function lookup(name){return {categories:name==='qa-audio' ? []:['WebBrowser']}}}")
-            (root/'services/IconResolver.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{function forApp(app){return 'file:///browser.png'}function byName(name){return 'file:///browser.png'}}")
+            (root/'services/IconResolver.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{property bool missing:false;function forApp(app){return missing ? 'image://icon/missing':'file:///browser.png'}function byName(name){return missing ? 'image://icon/missing':'file:///browser.png'}}")
             (root/'island-shelf/youtube_thumbnail.py').write_text("import json,sys,time\nr=sys.argv[1];v=json.loads(r);time.sleep(.12);print(json.dumps({'request':r,'art':'file:///'+v[1]+'.png'}))\n")
             # Stub only the network/profile workers; execute the real generated QML.
             (root/'island-shelf/browser_favicon.py').write_text("import sys,json\nprint(json.dumps({'request':sys.argv[1],'art':'file:///favicon.png'}))\n")
@@ -78,8 +78,11 @@ Scope{
    track('audio-no-cover','',false);stage=5
   }else if(stage===5){
    if(MprisState.artUrl!=='file:///browser.png' || MprisState.compactArtUrl!=='file:///browser.png' || MprisState.artworkFor(MprisState.activePlayer)!=='file:///browser.png'){fail('nonbrowser fallback');return}
-   MprisState.players=[];stage=6
+   IconResolver.missing=true;track('unknown','',false);stage=6
   }else if(stage===6){
+   if(!MprisState.applicationArtUrl.endsWith('/assets/control-gallery/music.png') || MprisState.applicationArtUrl.startsWith('image://')){fail('safe missing-icon fallback');return}
+   MprisState.players=[];stage=7
+  }else if(stage===7){
    if(MprisState.expandedArtUrl || MprisState.youtubeThumbnail || MprisState.artUrl){fail('clear on disappearance');return}
    console.log('YOUTUBE_ARTWORK_NATIVE_VIDEO_ICON_COMPACT_STALE_CLEAR_OK');Qt.quit()
   }

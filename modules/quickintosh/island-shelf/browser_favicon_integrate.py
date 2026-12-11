@@ -37,7 +37,10 @@ def integrate(root):
     function applicationArtFor(player) {
         if (!player) return ""
         const name=player.desktopEntry || player.identity || ""
-        return IconResolver.forApp(AppRegistry.lookup(name)) || IconResolver.byName(name) || IconResolver.byName(String(player.identity || "").toLowerCase())
+        // Missing QIcon image-provider requests can crash Qt's asynchronous
+        // pixmap reader. Prefer real files and keep a local PNG as last resort.
+        const candidates=[IconResolver.forApp(AppRegistry.lookup(name)),IconResolver.byName(name),IconResolver.byName(String(player.identity || "").toLowerCase())]
+        return candidates.find(url=>url && !String(url).startsWith("image://")) || Quickshell.shellPath("assets/control-gallery/music.png")
     }
     function artworkFor(player) {
         if (!player) return ""
