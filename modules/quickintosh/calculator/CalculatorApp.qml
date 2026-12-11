@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs.services
 Scope {
  id:app
@@ -31,7 +30,7 @@ Scope {
  readonly property var categories:Object.keys(state.units || {}).concat(['Currency'])
  readonly property var units:category==='Currency' ? currencies:(state.units?.[category] || [])
  function tr(value){return I18n.tr(value)}
- function open(){const wasOpen=opened;window.minimized=false;opened=true;Qt.callLater(()=>keyboard.forceActiveFocus());if(wasOpen)Quickshell.execDetached(['hyprctl','eval','hl.dispatch(hl.dsp.focus({window=\"title:^Quickintosh Calculator$\"}))'])}
+ function open(){const wasOpen=opened;windowControls.restore();opened=true;Qt.callLater(()=>keyboard.forceActiveFocus());if(wasOpen)windowControls.focusWindow()}
  function send(data){if(!ready){pending=pending.concat([data]);return}worker.write(JSON.stringify(data)+'\n')}
  function key(value){send({action:'key',key:value})}
  function changeMode(mode){converting=false;send({action:'mode',mode:mode});modeMenu.close();Qt.callLater(()=>keyboard.forceActiveFocus())}
@@ -64,7 +63,8 @@ Scope {
    else if(action==='copy')app.copy(app.state.rawValue)
    else if(action==='paste')pasteProcess.running=true
    else if(action==='clear')app.key('AC')
-   else if(action==='minimize')window.minimized=true
+   else if(action==='minimize')windowControls.minimize()
+   else if(action==='maximize')windowControls.toggleMaximize()
    else if(action==='close')app.opened=false
   }
 
@@ -88,9 +88,10 @@ Scope {
   onExited:{app.ready=false;app.state=Object.assign({},app.state,{error:app.tr('Calculator unavailable')});workerRetry.restart()}
  }
  Timer{id:windowSizeDelay;interval:16;onTriggered:{
-  if(!app.opened || !window.backingWindowVisible)return
-  const scale=Number(Quickshell.env('QT_SCALE_FACTOR') || 1)
-  Hyprland.dispatch('hl.dsp.window.resize({window="title:^Quickintosh Calculator$",x='+Math.round(window.implicitWidth*scale)+',y='+Math.round(window.implicitHeight*scale)+',relative=false})')
+  // A mode/history change must never resize a maximized or minimized window.
+  if(!app.opened || !window.backingWindowVisible || windowControls.maximized || windowControls.minimized)return
+  window.initialSizeApplied=true
+  windowControls.resize(window.preferredWidth,window.preferredHeight)
  }}
  Timer{id:workerRetry;interval:1000;onTriggered:worker.running=true}
  Process{id:copyProcess}
@@ -110,13 +111,13 @@ Scope {
   opacity:enabled ? 1:.35
   Accessible.name:label
   background:Rectangle {
-   radius:width/2
+   radius:Math.min(width,height)/2
    color:button.orange ? (button.down ? '#ffd28a':'#ff9f0a'):button.down ? (app.light ? '#b9b9bf':'#99999f'):button.utility ? (app.light ? '#b0bec5':'#708590a3'):(app.light ? '#c0c5cb':'#507585a0')
    border.width:button.hovered ? 1:0;border.color:app.light ? '#22000000':'#30ffffff'
    Behavior on color{ColorAnimation{duration:75}}
   }
   contentItem:Item {
-   Text {anchors.fill:parent;visible:button.keyValue!=='mode';text:button.label;font.family:'SF Pro Display';font.pixelSize:button.textSize;font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
+   Text {anchors.fill:parent;visible:button.keyValue!=='mode';text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
    Image{anchors.centerIn:parent;visible:button.keyValue==='mode';width:25;height:30;source:Quickshell.shellDir+'/calculator/mode.svg';fillMode:Image.PreserveAspectFit}
   }
   onClicked:{if(keyValue==='mode')modeMenu.open();else if(keyValue==='2nd')app.second=!app.second;else if(keyValue==='angle')app.send({action:'degrees'});else app.key(keyValue);keyboard.forceActiveFocus()}
@@ -169,17 +170,25 @@ Scope {
   visible:app.opened
   title:'Quickintosh Calculator'
   color:'transparent'
-  readonly property int sidebarWidth:app.historyShown ? 280:0
+  readonly property int sidebarWidth:app.historyShown ? Math.min(280,Math.max(0,width-330)):0
   readonly property int mainWidth:app.state.mode==='notes' ? 640:app.state.mode==='scientific' ? 730:app.state.mode==='programmer' ? 590:330
-  implicitWidth:mainWidth+sidebarWidth
-  implicitHeight:app.state.mode==='notes' ? 570:app.state.mode==='programmer' ? 680:app.converting ? 720:app.state.rpn ? 650:570
-  minimumSize:Qt.size(330,570)
-  maximumSize:Qt.size(1200,900)
-  onVisibleChanged:if(!visible)app.opened=false
+  readonly property int preferredWidth:mainWidth+(app.historyShown ? 280:0)
+  readonly property int preferredHeight:app.state.mode==='notes' ? 570:app.state.mode==='programmer' ? 680:app.converting ? 720:app.state.rpn ? 650:570
+  // Keep preferred layout size separate from the compositor-owned geometry.
+  // Quickshell width/height setters alias implicit sizes and would break bindings.
+  implicitWidth:330
+  implicitHeight:570
+  // Short workareas at large UI scales remain usable through vertical scrolling.
+  minimumSize:Qt.size(330,360)
+  // Leave the compositor free to fill the entire monitor workarea.
+  maximumSize:Qt.size(16777215,16777215)
+  onVisibleChanged:if(!visible && !windowControls.minimized)app.opened=false
   onClosed:app.opened=false
-  onImplicitWidthChanged:windowSizeDelay.restart()
-  onImplicitHeightChanged:windowSizeDelay.restart()
-  onBackingWindowVisibleChanged:if(backingWindowVisible)windowSizeDelay.restart()
+  onPreferredWidthChanged:windowSizeDelay.restart()
+  onPreferredHeightChanged:windowSizeDelay.restart()
+  property bool initialSizeApplied:false
+  onBackingWindowVisibleChanged:if(backingWindowVisible && !initialSizeApplied)windowSizeDelay.restart()
+  Connections{target:windowControls;function onMaximizedChanged(){if(!windowControls.maximized && !window.initialSizeApplied && window.backingWindowVisible)windowSizeDelay.restart()}}
   Rectangle {
    anchors.fill:parent;radius:19
    Keys.onPressed:event=>{
@@ -217,18 +226,18 @@ Scope {
    Item {
     id:titlebar;height:58;anchors{top:parent.top;left:parent.left;right:parent.right}
     MouseArea{anchors.fill:parent;onPressed:window.startSystemMove();onDoubleClicked:app.historyShown=!app.historyShown}
-    Row {id:trafficLights;x:20;y:23;spacing:8
-     Repeater {model:['#ff5f57','#febc2e','#55565a']
-      Rectangle {required property string modelData;required property int index;width:14;height:14;radius:7;color:modelData
-       Text{anchors.fill:parent;text:index===0 ? '×':index===1 ? '−':'';font.family:'SF Pro Text';font.weight:Font.DemiBold;font.pixelSize:12;color:'#95000000';horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;visible:traffic.containsMouse && index!==2}
-       MouseArea{id:traffic;anchors.fill:parent;hoverEnabled:true;enabled:index!==2;onClicked:if(index===0)app.opened=false;else window.minimized=true}
-      }
-     }
+    WindowControls {
+     id:windowControls
+     x:20;y:18;width:58;height:24
+     window:window
+     buttonSize:14
+     showMaximize:true
+     onCloseRequested:app.opened=false
     }
     SmallButton{anchors{right:parent.right;rightMargin:13;verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/notch/sidebar.svg';Accessible.name:app.tr('Show History');onClicked:app.historyShown=!app.historyShown}
    }
    Item {
-    id:sidebar;visible:app.historyShown;width:window.sidebarWidth
+    id:sidebar;visible:app.historyShown && width>0;width:window.sidebarWidth
     anchors{left:parent.left;top:titlebar.bottom;bottom:parent.bottom}
     Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:app.light ? '#22000000':'#40000000'}
     Text{visible:app.state.history.length===0;anchors.centerIn:parent;text:app.tr('No calculations yet');color:app.secondaryInk;font.family:'SF Pro Text';font.pixelSize:13}
@@ -253,11 +262,16 @@ Scope {
     SmallButton{x:12;y:0;label:app.tr('History');enabled:false}
     SmallButton{anchors.right:parent.right;anchors.rightMargin:10;y:0;label:'';iconSource:Quickshell.shellDir+'/assets/icons/notch/trash.svg';enabled:app.state.history.length>0;Accessible.name:app.tr('Clear history');onClicked:clearHistoryDialog.open()}
    }
-   Item {
+   Flickable {
     id:main;anchors{left:sidebar.right;right:parent.right;top:titlebar.bottom;bottom:parent.bottom}
+    clip:true
+    contentWidth:width
+    contentHeight:Math.max(height,display.height+pad.height+44)
+    boundsBehavior:Flickable.StopAtBounds
+    ScrollIndicator.vertical:ScrollIndicator{}
     visible:app.state.mode!=='notes'
     Item {
-     id:display;anchors{left:parent.left;right:parent.right;top:parent.top}height:app.state.mode==='programmer' ? 218:app.converting ? 280:app.state.rpn ? 210:142
+     id:display;anchors{left:parent.left;right:parent.right;top:parent.top}height:app.state.mode==='programmer' ? 254:app.converting ? (app.state.rpn ? 330:280):app.state.rpn ? 210:142
      Text {
       anchors{left:parent.left;right:parent.right;rightMargin:22;leftMargin:20;top:parent.top;topMargin:20}
       horizontalAlignment:Text.AlignRight;text:app.state.expression.replace(/\*/g,'×').replace(/\//g,'÷');color:app.secondaryInk
@@ -288,7 +302,7 @@ Scope {
        }
       }
      }
-     Column {visible:app.converting;x:16;y:137;width:main.width-32;spacing:8
+     Column {visible:app.converting;x:16;y:app.state.rpn ? 185:137;width:main.width-32;spacing:8
       UnitChoice{width:parent.width;model:app.categories;currentIndex:app.categories.indexOf(app.category);onActivated:app.category=currentText}
       Row{width:parent.width;spacing:6
        UnitChoice{width:(parent.width-44)/2;model:app.units;currentIndex:app.units.indexOf(app.sourceUnit);onActivated:app.sourceUnit=currentText}
@@ -299,21 +313,39 @@ Scope {
       Text{visible:app.category==='Currency';width:parent.width;text:app.currencyError || app.rateDate;color:app.secondaryInk;font.family:'SF Pro Text';font.pixelSize:10;elide:Text.ElideRight}
      }
     }
-    Row {
-     id:pad;spacing:10;anchors{horizontalCenter:parent.horizontalCenter;bottom:parent.bottom;bottomMargin:18}
-     Grid {visible:app.state.mode==='scientific';columns:6;spacing:8
+    Item {
+     id:pad
+     readonly property bool scientific:app.state.mode==='scientific'
+     readonly property bool programmer:app.state.mode==='programmer'
+     readonly property bool stacked:(scientific && main.width<650) || (programmer && main.width<550)
+     readonly property real availableWidth:Math.max(0,main.width-36)
+     readonly property real cell:Math.min(96,Math.max(32,(availableWidth-(stacked || (!scientific && !programmer) ? 24:scientific ? 74:50))/(stacked || (!scientific && !programmer) ? 4:scientific ? 9.25:7)))
+     readonly property real extraCell:scientific ? (stacked ? Math.min(84,(availableWidth-40)/6):cell*.875):cell
+     readonly property real rowHeight:Math.min(90,Math.max(44,(main.height-display.height-44-(stacked ? 82:32))/(stacked ? 10:5)))
+     width:stacked ? Math.max(extraKeys.width,numberKeys.width):extraKeys.width+(extraKeys.visible ? 10:0)+numberKeys.width
+     height:stacked ? extraKeys.height+18+numberKeys.height:Math.max(extraKeys.height,numberKeys.height)
+     x:(main.width-width)/2
+     y:Math.max(display.height+24,main.height-height-18)
+     Item {
+      id:extraKeys
+      x:pad.stacked ? (pad.width-width)/2:0
+      visible:pad.scientific || pad.programmer
+      width:pad.scientific ? scienceKeys.width:pad.programmer ? programmerKeys.width:0
+      height:pad.scientific ? scienceKeys.height:pad.programmer ? programmerKeys.height:0
+     Grid {id:scienceKeys;visible:pad.scientific;columns:6;spacing:8
       Repeater {model:app.second ? ['(',')','mc','m+','m−','mr','2nd','square','cube','^','pow2','pow10','reciprocal','sqrt','cbrt','root','log','log2','factorial','asin','acos','atan','e','EE','angle','asinh','acosh','atanh','π','Rand']:['(',')','mc','m+','m−','mr','2nd','square','cube','^','exp','pow10','reciprocal','sqrt','cbrt','root','log','log10','factorial','sin','cos','tan','e','EE','angle','sinh','cosh','tanh','π','Rand']
-       CalcButton{required property string modelData;implicitWidth:56;keyValue:modelData;label:({'root':'ʸ√x','square':'x²','cube':'x³','^':'xʸ','sqrt':'√x','cbrt':'∛x','exp':'eˣ','pow10':'10ˣ','pow2':'2ˣ','reciprocal':'1/x','factorial':'x!','angle':app.state.degrees ? 'Rad':'Deg'})[modelData] || modelData;textSize:17}
+       CalcButton{required property string modelData;implicitWidth:pad.extraCell;implicitHeight:pad.rowHeight;keyValue:modelData;label:({'root':'ʸ√x','square':'x²','cube':'x³','^':'xʸ','sqrt':'√x','cbrt':'∛x','exp':'eˣ','pow10':'10ˣ','pow2':'2ˣ','reciprocal':'1/x','factorial':'x!','angle':app.state.degrees ? 'Rad':'Deg'})[modelData] || modelData;textSize:17}
       }
      }
-     Grid {visible:app.state.mode==='programmer';columns:3;spacing:8
+     Grid {id:programmerKeys;visible:pad.programmer;columns:3;spacing:8
       Repeater {model:['A','B','C','D','E','F','&','|','NOT','<<','>>','(' ,')','⊕','mr']
-       CalcButton{required property string modelData;implicitHeight:60;keyValue:modelData;label:({'&':'AND','|':'OR','⊕':'XOR'})[modelData] || modelData;textSize:17;enabled:!(/^[A-F]$/.test(modelData)) || app.state.base===16}
+       CalcButton{required property string modelData;implicitWidth:pad.extraCell;implicitHeight:pad.rowHeight;keyValue:modelData;label:({'&':'AND','|':'OR','⊕':'XOR'})[modelData] || modelData;textSize:17;enabled:!(/^[A-F]$/.test(modelData)) || app.state.base===16}
       }
      }
-     Grid {columns:4;spacing:8
+     }
+     Grid {id:numberKeys;columns:4;spacing:8;x:pad.stacked ? (pad.width-width)/2:extraKeys.visible ? extraKeys.width+10:0;y:pad.stacked ? extraKeys.height+18:0
       Repeater {model:['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','mode','0','.','=']
-       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='mode' ? '▦':modelData==='±' ? '+/−':modelData==='=' && app.state.rpn ? '↵':modelData;implicitHeight:app.state.mode==='programmer' ? 60:64;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['AC','±','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
+       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='mode' ? '▦':modelData==='±' ? '+/−':modelData==='=' && app.state.rpn ? '↵':modelData;implicitWidth:pad.cell;implicitHeight:pad.rowHeight;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['AC','±','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
       }
      }
     }
@@ -322,12 +354,12 @@ Scope {
    ColumnLayout {
     visible:app.state.mode==='notes';anchors{left:sidebar.right;right:parent.right;top:titlebar.bottom;bottom:parent.bottom;margins:20}spacing:12
     Text{text:app.tr('Math Notes');font.family:'SF Pro Display';font.pixelSize:25;font.weight:Font.DemiBold;color:app.ink}
-    Text{text:app.tr('Write expressions or define variables, one per line.');font.family:'SF Pro Text';font.pixelSize:12;color:app.secondaryInk}
+    Text{Layout.fillWidth:true;wrapMode:Text.WordWrap;text:app.tr('Write expressions or define variables, one per line.');font.family:'SF Pro Text';font.pixelSize:12;color:app.secondaryInk}
     RowLayout{Layout.fillWidth:true;Layout.fillHeight:true;spacing:14
      ScrollView{Layout.fillWidth:true;Layout.fillHeight:true
       TextArea{id:notes;text:app.state.notes || '';font.family:'SF Mono';font.pixelSize:17;color:app.ink;selectByMouse:true;placeholderTextColor:app.secondaryInk;wrapMode:TextEdit.NoWrap;placeholderText:'coffee = 12\npeople = 4\ncoffee * people\n(2 + 3) * 4';background:Rectangle{radius:12;color:'#0cffffff'}onTextChanged:if(activeFocus)notesDelay.restart()}
      }
-     ScrollView{Layout.preferredWidth:170;Layout.fillHeight:true
+     ScrollView{Layout.preferredWidth:Math.min(170,Math.max(72,window.width-window.sidebarWidth-54)*.3);Layout.fillHeight:true
       Text{text:app.noteResults.join('\n');font.family:'SF Mono';font.pixelSize:17;color:'#ffbb52';lineHeight:1.2}
      }
     }

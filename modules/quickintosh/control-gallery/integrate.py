@@ -96,3 +96,7 @@ s=s.replace(anchor,"""        if (!win.anchors) {
             return Qt.point((screenSize.width-win.width)/2, (screenSize.height-win.height)/2)
         }
 """+anchor,1);p.write_text(s)
+
+# Keep capture/phone actions separate from shared window controls/calculator.
+from control_actions import integrate_actions
+integrate_actions(root, here, block)

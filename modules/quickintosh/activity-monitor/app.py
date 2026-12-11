@@ -7,6 +7,7 @@ from backend import Sampler
 from theme import Theme
 from controls import Segments,Rows,TrafficButton
 from dialogs import Inspector,ConfirmQuit
+from native_windows import NativeWindow
 TABS=['CPU','Memory','Energy','Disk','Network']
 def size(n):
  if n is None:return '—'
@@ -65,10 +66,11 @@ class Monitor(W.QMainWindow):
  request=C.Signal()
  def __init__(self):
   super().__init__();self.setWindowTitle('Activity Monitor');self.resize(1102,528);self.setMinimumSize(850,440);self.stats={};self.history={k:[] for k in TABS};self.busy=False;self.paused=False
+  self.nativeWindow=NativeWindow(self);self.nativeWindow.failed.connect(lambda message:self.statusBar().showMessage(message,6000))
   central=W.QWidget();self.setCentralWidget(central);layout=W.QVBoxLayout(central);central.setObjectName("surface");layout.setContentsMargins(0,0,0,14);layout.setSpacing(0)
   toolbar=W.QWidget();toolbar.setObjectName("toolbar");toolbar.setFixedHeight(57);bar=W.QHBoxLayout(toolbar);bar.setSpacing(8);bar.setContentsMargins(20,8,8,8)
   self.trafficButtons=[]
-  for kind,action in [('close',self.close),('minimize',self.showMinimized),('maximize',lambda:self.showNormal() if self.isMaximized() else self.showMaximized())]:
+  for kind,action in [('close',self.close),('minimize',self.nativeWindow.minimize),('maximize',self.nativeWindow.toggle_maximize)]:
    light=TrafficButton(kind);light.clicked.connect(action);self.trafficButtons.append(light);bar.addWidget(light)
   bar.addSpacing(18);title=W.QVBoxLayout();title.setSpacing(0);label=W.QLabel('Activity Monitor');self.titleLabel=label;label.setStyleSheet('font-weight:600;font-size:14px');title.addWidget(label);self.subtitle=W.QLabel('All Processes');self.subtitle.setObjectName('subtitle');self.subtitle.setStyleSheet('font-size:11px');title.addWidget(self.subtitle);bar.addLayout(title);bar.addSpacing(24)
   self.stop=W.QPushButton('⊗');self.info=W.QPushButton('ⓘ');menuButton=W.QPushButton('⋯');self.optionsButton=menuButton
@@ -106,7 +108,7 @@ class Monitor(W.QMainWindow):
  def scope(self,s):self.model.scope=s;self.subtitle.setText(s);self.model.update()
  def search_rows(self,s):self.model.query=s;self.model.update()
  def refresh(self):
-  if not self.busy and not self.paused and not self.isMinimized():self.busy=True;self.request.emit()
+  if not self.busy and not self.paused and not self.nativeWindow.hidden and not self.isMinimized():self.busy=True;self.request.emit()
  def error(self,s):self.busy=False;self.statusBar().showMessage(s,6000)
  def receive(self,rows,stats):
   selected=self.current();pid=selected['pid'] if selected else None;self.busy=False;self.stats=stats;scroll=self.table.verticalScrollBar().value();self.model.update(rows);self.table.verticalScrollBar().setValue(scroll)
@@ -151,7 +153,7 @@ class Monitor(W.QMainWindow):
  def mousePressEvent(self,event):
   if event.button()==C.Qt.LeftButton and event.position().y()<65 and self.windowHandle():self.windowHandle().startSystemMove()
   super().mousePressEvent(event)
- def closeEvent(self,event):self.timer.stop();self.thread.quit();self.thread.wait(5000);super().closeEvent(event)
+ def closeEvent(self,event):self.nativeWindow.cleanup();self.timer.stop();self.thread.quit();self.thread.wait(5000);super().closeEvent(event)
 def main():
  app=W.QApplication(sys.argv);app.setApplicationName('Activity Monitor');app.setApplicationDisplayName('Activity Monitor');app.setDesktopFileName('org.quickintosh.ActivityMonitor');font=G.QFont('SF Pro Text');font.setPixelSize(12);app.setFont(font);app.setStyle('Fusion');app.theme=Theme(app);
  server=N.QLocalServer();socket=N.QLocalSocket();socket.connectToServer('quickintosh-activity-'+str(os.getuid()))
@@ -164,14 +166,14 @@ def main():
   ('File',[('Inspect Process',window.inspect),('Quit Process',window.quit_process),('',None),('Close Window',window.close)]),
   ('Edit',[('Find',window.search.setFocus),('Copy',lambda: app.clipboard().setText('\t'.join(str(window.model.data(window.model.index(window.table.currentIndex().row(),i))) for i in range(window.model.columnCount()))) if window.table.currentIndex().isValid() else None)]),
   ('View',[(name,lambda i=i:window.tabs.setCurrentIndex(i)) for i,name in enumerate(TABS)]+[('',None),('All Processes',lambda:window.scope('All Processes')),('My Processes',lambda:window.scope('My Processes')),('Active Processes',lambda:window.scope('Active Processes')),('Pause Updates',lambda:setattr(window,'paused',not window.paused))]),
-  ('Window',[('Minimize',window.showMinimized),('Zoom',lambda:window.showNormal() if window.isMaximized() else window.showMaximized())])],window)
+  ('Window',[('Minimize',window.nativeWindow.minimize),('Zoom',window.nativeWindow.toggle_maximize)])],window)
  def sync_menu(*args):
   for label in ['Inspect Process','Quit Process','Copy']:window.nativeMenu.set_enabled(label,window.table.currentIndex().isValid())
  window.table.selectionModel().selectionChanged.connect(sync_menu);sync_menu()
  def activate():
   peer=server.nextPendingConnection()
   if peer:peer.deleteLater()
-  window.showNormal();window.raise_();window.activateWindow()
+  window.nativeWindow.activate()
  server.newConnection.connect(activate)
  if '--capture' in sys.argv:
   out=Path(sys.argv[sys.argv.index('--capture')+1]);out.mkdir(parents=True,exist_ok=True)

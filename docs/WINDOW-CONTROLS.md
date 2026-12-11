@@ -1,0 +1,38 @@
+# Capture controls and native window controls
+
+The Control Center crop button uses the existing region capture workflow. The
+monitor button captures the monitor beneath the pointer through CaptureState;
+it no longer starts recording. Both wait for the Control Center layer to finish
+its normal exit before capture preparation. Cursor, clipboard and file preferences
+remain owned by the capture pipeline. The phone button opens KDE Connect and
+reports missing or failed launch attempts in the selected shell language.
+
+Settings, Calculator, the control gallery and the installer share WindowControls.
+Its green button maximizes the compositor workarea, retaining reserved bars, then
+restores the normal geometry. It never requests exclusive fullscreen. Existing
+MacTahoe PNG assets supply traffic-light artwork; keyboard focus has its own ring.
+The widget editor is a layer panel without native traffic lights, not a native
+maximizable window. Auxiliary color/About dialogs retain their existing controls.
+
+Hyprland's xdg maximized hint is not its actual maximize state, and it ignores
+native xdg minimize requests. The shared controller therefore uses the existing
+GlassTracker client inventory and exact native addresses for acknowledged state,
+resize, focus and maximize actions. Window-owned native bindings remain intact.
+Normal sizing is clamped to the monitor workarea and quantized in Qt logical
+pixels to avoid rounding past display edges at high scaling.
+
+Minimizing first registers an on-demand restoration record, then unmaps the
+window while retaining its object and content. The Dock merges these records
+with its existing inventory and restores the exact owning process through IPC.
+Restoration retains workspace, normal geometry and maximized state, including
+the normal geometry to restore after unmaximizing. Activity Monitor uses the
+same registry with its own user-only Qt local socket. No additional daemon runs.
+Records live in XDG_STATE_HOME/quickintosh/window-controls and are validated
+against process start time, UID, boot and graphical session before use.
+
+Regression coverage includes private nested Hyprland tests of shared controls,
+correct window targeting, workarea reservations, geometry, Dock restoration,
+keyboard activation, Calculator modes and scrolling, Activity Monitor controls,
+and native Finder maximize/restore. Finder already used native maximize correctly
+and required no production patch. The Qt/GTK tests include multiple scale factors;
+physical phone pairing and behavior on other machines require target-device testing.

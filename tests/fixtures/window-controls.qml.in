@@ -1,0 +1,47 @@
+import QtQuick
+import QtQuick.Window
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Io
+import qs.components
+ShellRoot {
+ id: root
+ property var settingsObject:null
+ property bool openA:true
+ property bool openB:true
+ property int hidesA:0
+ property int hidesB:0
+ function processes(c){let total=0,running=0;for(const r of c.resources || []){if(r.command!==undefined && r.running!==undefined){total++;if(r.running)running++}}return {total:total,running:running}}
+ function win(n) { return n === 0 ? first : second }
+ function ctrl(n) { return n === 0 ? controlsA : controlsB }
+ function find(item,name) { if(item.objectName===name)return item; for(const c of item.children || []){const f=find(c,name);if(f)return f} return null }
+ function snapshot(w,c) {
+  let buttons=[];for(const name of ['close','minimize','maximize']){const b=find(c,'window-'+name);if(b){const p=b.mapToItem(w.contentItem,b.width/2,b.height/2);buttons.push({name:name,x:p.x,y:p.y,width:b.width,height:b.height,visible:b.visible,focus:b.activeFocus,enabled:b.enabled})}}
+  let images=[];function scan(i){if(i.source!==undefined && i.status!==undefined)images.push({source:String(i.source),status:i.status});for(const child of i.children || [])scan(child)}scan(c)
+  return {workers:root.processes(c),hides:w===first ? root.hidesA:root.hidesB,token:c.ipcTarget,title:w.title,visible:w.visible,minimized:w.minimized,maximized:w.maximized,fullscreen:w.fullscreen,nativeVisibility:w.contentItem.Window.window.visibility,width:w.width,height:w.height,controlsMin:c.minimized,controlsMax:c.maximized,sentinel:find(w.contentItem,'sentinel').text,buttons:buttons,images:images,focus:String(w.contentItem.Window.window.activeFocusItem?.objectName || '')}
+ }
+ PanelWindow { anchors{top:true;left:true;right:true} implicitHeight:32;exclusiveZone:32;color:'#454550';WlrLayershell.keyboardFocus:WlrKeyboardFocus.None }
+ PanelWindow { anchors{bottom:true;left:true;right:true} implicitHeight:48;exclusiveZone:48;color:'#454550';WlrLayershell.keyboardFocus:WlrKeyboardFocus.None }
+ FloatingWindow { id:first;onVisibleChanged:if(!visible)root.hidesA++;title:'Window Controls QA A';visible:root.openA;implicitWidth:440;implicitHeight:300;color:'#26262a'
+  WindowControls { id:controlsA;window:first;anchors{left:parent.left;top:parent.top;margins:16} onCloseRequested:root.openA=false }
+  TextInput { objectName:'sentinel';text:'retained A';y:80;x:20;color:'white' }
+ }
+ FloatingWindow { id:second;onVisibleChanged:if(!visible)root.hidesB++;title:'Window Controls QA B';visible:root.openB;implicitWidth:400;implicitHeight:280;color:'#34343a'
+  WindowControls { id:controlsB;window:second;anchors{left:parent.left;top:parent.top;margins:16} onCloseRequested:root.openB=false }
+  TextInput { objectName:'sentinel';text:'retained B';y:80;x:20;color:'white' }
+ }
+ IpcHandler { target:'windowControlsQA'
+  function settingsOpen():void { if(root.settingsObject)return;const c=Qt.createComponent(Quickshell.shellPath('settings.qml'));if(c.status!==Component.Ready)throw new Error(c.errorString());root.settingsObject=c.createObject(root) }
+  function settingsState():string { const w=root.settingsObject;if(!w)return '{}';let buttons=[];for(const name of ['close','minimize','maximize']){const b=root.find(w.contentItem,'window-'+name);if(b){const p=b.mapToItem(w.contentItem,b.width/2,b.height/2);buttons.push({name:name,x:p.x,y:p.y,width:b.width,height:b.height,enabled:b.enabled})}}const close=root.find(w.contentItem,'window-close'),controls=close?.parent?.parent;return JSON.stringify({title:w.title,pid:Quickshell.processId,visible:w.visible,page:w.route,buttons:buttons,controlsWindowSame:!!controls && controls.window===w,controlsWindowNull:!controls?.window,controlsWindowTitle:controls?.window?.title || '',controlsMax:controls?.maximized,controlsNativeClient:controls?.nativeClient || null}) }
+  function seed(n:int,value:string):void { root.find(root.win(n).contentItem,'sentinel').text=value }
+  function state():string { return JSON.stringify([root.snapshot(first,controlsA),root.snapshot(second,controlsB)]) }
+  function nativeMin(n:int,value:bool):void { root.win(n).minimized=value }
+  function nativeMax(n:int,value:bool):void { root.win(n).maximized=value }
+  function cancelMinimize(n:int):void { const c=root.ctrl(n);c.minimize();c.restore() }
+  function restore(n:int):void { root.ctrl(n).restore() }
+  function maximize(n:int):void { root.ctrl(n).toggleMaximize() }
+  function reopen(n:int):void { if(n===0)root.openA=true;else root.openB=true }
+  function two(n:int,value:bool):void { root.ctrl(n).showMaximize=!value }
+  function focus(n:int):void { root.win(n).contentItem.Window.window.requestActivate();root.win(n).contentItem.forceActiveFocus() }
+ }
+}

@@ -409,6 +409,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
       chmod u+w $out/intelligence
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
@@ -603,6 +604,7 @@ let
   };
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
     export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
+    export QUICKINTOSH_WINDOW_STATE=${quickintoshRoot}/window-controls/window_state.py
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"
   '';
   activityMonitorDesktop = pkgs.makeDesktopItem {

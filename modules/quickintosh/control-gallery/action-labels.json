@@ -1,0 +1,23 @@
+{
+  "en": {
+    "Capture Region": "Capture Region",
+    "Capture Monitor": "Capture Monitor",
+    "Open KDE Connect": "Open KDE Connect",
+    "KDE Connect is not installed.": "KDE Connect is not installed.",
+    "Could not open KDE Connect. Please try again.": "Could not open KDE Connect. Please try again."
+  },
+  "pt_BR": {
+    "Capture Region": "Capturar região",
+    "Capture Monitor": "Capturar monitor",
+    "Open KDE Connect": "Abrir KDE Connect",
+    "KDE Connect is not installed.": "O KDE Connect não está instalado.",
+    "Could not open KDE Connect. Please try again.": "Não foi possível abrir o KDE Connect. Tente novamente."
+  },
+  "es": {
+    "Capture Region": "Capturar región",
+    "Capture Monitor": "Capturar monitor",
+    "Open KDE Connect": "Abrir KDE Connect",
+    "KDE Connect is not installed.": "KDE Connect no está instalado.",
+    "Could not open KDE Connect. Please try again.": "No se pudo abrir KDE Connect. Inténtalo de nuevo."
+  }
+}

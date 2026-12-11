@@ -1,0 +1,51 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+
+Scope {
+    id: root
+    // The owner keeps this true throughout its exit animation and loader teardown.
+    property bool overlayActive: false
+    property string pendingCapture: ""
+    readonly property bool capturePending: pendingCapture !== ""
+    property string phoneError: ""
+    signal closeRequested()
+
+    function requestCapture(kind) {
+        if (capturePending || (kind !== 'region' && kind !== 'fullscreen')) return
+        pendingCapture = kind
+        closeRequested()
+        dispatchCapture()
+    }
+    function dispatchCapture() {
+        if (overlayActive || !capturePending) return
+        // Let Loader finish deleting the layer surface before starting the worker.
+        Qt.callLater(function() {
+            if (root.overlayActive || !root.capturePending) return
+            const kind = root.pendingCapture
+            root.pendingCapture = ''
+            CaptureState.open(kind)
+        })
+    }
+    onOverlayActiveChanged: dispatchCapture()
+
+    function openPhone() {
+        if (phone.running) return
+        phoneError = ''
+        phone.running = true
+    }
+    Process {
+        id: phone
+        // The shell always starts, so a missing optional executable has an exit
+        // status too. No backgrounding: launch failures remain observable.
+        command: ['sh', '-c', 'command -v kdeconnect-app >/dev/null 2>&1 || exit 127; exec kdeconnect-app']
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim()) console.warn('KDE Connect:', text.trim())
+        }
+        onExited: (code, status) => {
+            if (code === 127) root.phoneError = 'KDE Connect is not installed.'
+            else if (code !== 0 || status !== 0) root.phoneError = 'Could not open KDE Connect. Please try again.'
+        }
+    }
+}
