@@ -176,7 +176,7 @@ Scope {
    check(CaptureState.calls.join() === 'region', 'region dispatch count')
    actions.requestCapture('fullscreen')
    Qt.callLater(function() {
-    check(CaptureState.calls.join() === 'region,monitorEdit', 'fullscreen mode')
+    check(CaptureState.calls.join() === 'region,fullscreen', 'fullscreen mode')
     console.log('PASS'); Qt.quit()
    })
   })

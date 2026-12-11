@@ -31,7 +31,7 @@ Scope {
             if (root.overlayActive || !root.capturePending) return
             const kind = root.pendingCapture
             root.pendingCapture = ''
-            CaptureState.open(kind === 'fullscreen' ? 'monitorEdit' : kind)
+            CaptureState.open(kind)
         })
     }
     onOverlayActiveChanged: {
