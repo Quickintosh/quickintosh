@@ -34,3 +34,10 @@ own process from capture. Anchored panels retain the original geometry path.
 The private test verifies both moved origins without relying on Wayland's
 unavailable application-global window coordinates. Real native compositor
 refraction on another GPU is outside the headless Sway test.
+
+The editor has no divider above its footer. Native window dragging is available
+from the main top gutter, the sidebar's empty header and the footer hint, with
+open/closed-hand cursors; controls, search, scrolling and Done retain their own
+input. The content starts 32px below the upper edge, clear of the 28px drag gutter.
+The GUI test sends native Wayland pointer presses and verifies real compositor
+window displacement for all three handles, as well as control drag-and-drop.

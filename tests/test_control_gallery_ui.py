@@ -42,6 +42,7 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
   function widgetSearchState():string{const field=widgets.qaWindow ? qa.find(widgets.qaWindow.contentItem,'gallery-search-field'):null;return JSON.stringify({ready:!!field,glass:field?.glassEnabled,fill:field ? String(field.background.color):'',placeholder:field?.placeholderText})}
   function galleryCategory(key:string):void{const item=qa.find(gallery.qaWindow.contentItem,'control-category-'+key);pointer.mouseClick(item,item.width/2,item.height/2)}
   function gallerySearch(text:string):void{qa.find(gallery.qaWindow.contentItem,'control-gallery-search').text=text}
+  function galleryMoveHandle(name:string):string{const win=gallery.qaWindow,item=qa.find(win.contentItem,'control-gallery-'+name+'-drag');if(!item)return '{}';const p=item.mapToItem(win.contentItem,item.width/2,item.height/2);return JSON.stringify({x:p.x,y:p.y,title:win.title})}
   function galleryDone():void{const item=qa.find(gallery.qaWindow.contentItem,'control-gallery-done');pointer.mouseClick(item,item.width/2,item.height/2)}
   function galleryHover(active:bool):void{const win=gallery.qaWindow,item=qa.find(win.contentItem,'control-gallery-done');if(active)pointer.mouseMove(item,item.width/2,item.height/2);else pointer.mouseMove(win.contentItem,win.width-2,2)}
   function galleryClick(id:string):void{const item=qa.find(gallery.qaWindow.contentItem,'control-preview-'+id);pointer.mouseClick(item,item.width/2,item.height/2)}
@@ -49,7 +50,7 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
    const win=gallery.qaWindow;if(!win || !win.visible)return JSON.stringify({open:false})
    const panel=qa.find(win.contentItem,'control-gallery-panel'),done=qa.find(win.contentItem,'control-gallery-done');let pngs=[],previews=[],clipped=[]
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({source:String(item.source),status:item.status});if(String(item.objectName).startsWith('control-preview-') && item.info)previews.push({id:item.info.id,glyph:item.glyph,width:item.width,height:item.height});for(const c of item.children || [])collect(c)}collect(win.contentItem);qa.inspectText(win.contentItem,clipped)
-   return JSON.stringify({glass:panel.glassEnabled,searchFill:String(qa.find(win.contentItem,'control-gallery-search').background.color),open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
+   return JSON.stringify({contentTop:qa.find(win.contentItem,'control-gallery-scroll').y,glass:panel.glassEnabled,searchFill:String(qa.find(win.contentItem,'control-gallery-search').background.color),open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
   }
   function launchState():string{const strip=qa.find(launch,'launchpad-category-strip');function vertical(item){if(item!==strip && item.contentY!==undefined)return item;for(const child of item.children || []){const found=vertical(child);if(found)return found}return null}function first(item){if(item.modelData==='Réseaux sociaux' && item.clicked)return item;for(const child of item.children || []){const found=first(child);if(found)return found}return null}const choice=first(strip),global=choice ? choice.mapToItem(launchHost.contentItem,choice.width/2,choice.height/2):Qt.point(0,0);const v=vertical(launch);const p=strip.mapToItem(launchHost.contentItem,0,0);return JSON.stringify({x:strip.contentX,width:strip.width,contentWidth:strip.contentWidth,contentHeight:strip.contentHeight,parentHeight:strip.contentItem.height,active:launch.activeCategory,verticalY:v?.contentY || 0,activations:qa.appActivations,position:{x:p.x,y:p.y},title:launchHost.title,choice:{x:global.x,y:global.y,label:choice?.label || ''}})}
   function launchReset():void{const strip=qa.find(launch,'launchpad-category-strip');strip.cancelFlick();strip.contentX=0}
@@ -110,6 +111,7 @@ checks='''    def galleryWait(predicate):
       ipc('widgetsClose');time.sleep(.22)
       for x,y in [(35,70),(240,160)]:
        geometry=json.loads(ipc('galleryGeometry',str(x),str(y)));assert geometry==dict(x=x,y=y,selfExcluded=True),geometry
+      assert state['contentTop']>=32,state
       assert state['foreground']=='#ffffff',state
       assert state['done']=={'en':'Done','pt_BR':'Concluído','es':'Listo'}[lang],state
       assert state['search']=={'en':'Search Controls','pt_BR':'Buscar controles','es':'Buscar controles'}[lang],state
@@ -184,6 +186,18 @@ checks='''    def galleryWait(predicate):
     assert len(dropped['items'])==before+1,(dragState,dropped)
     assert dropped['items'][-1]['type']=='extra_microphone',dropped
     (a.output/f'control-native-drop-{scale}.json').write_text(json.dumps(dict(before=dragState,after=dropped)))
+    # Native compositor dragging: QtTest events do not supply the Wayland
+    # press serial required by startSystemMove, so use the virtual pointer.
+    moved=[]
+    for handle in ['header','sidebar','footer']:
+     position=json.loads(ipc('galleryMoveHandle',handle));assert 'x' in position,position
+     initial=windowRect(position['title']);point(initial['x']+position['x']*scale,initial['y']+position['y']*scale)
+     time.sleep(.08);send('down');time.sleep(.1)
+     for step in range(8):send('move 6 4');time.sleep(.02)
+     send('up');time.sleep(.2);final=windowRect(position['title'])
+     assert abs(final['x']-initial['x'])>=20 and abs(final['y']-initial['y'])>=15,(handle,initial,final)
+     moved.append(dict(handle=handle,before=initial,after=final))
+    (a.output/f'control-window-move-{scale}.json').write_text(json.dumps(moved))
     ipc('controlDragClose')
     vp.terminate();vp.wait(timeout=5);processes.remove(vp)
 '''

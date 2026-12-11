@@ -33,7 +33,7 @@ Rectangle {
     anchors.fill:parent;anchors.margins:12;spacing:10
     Item{Layout.fillWidth:true;implicitHeight:32
      WindowControls{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;window:root.window;onCloseRequested:root.done()}
-     MouseArea{anchors.right:parent.right;width:parent.width-76;height:parent.height;onPressed:if(root.window)root.window.startSystemMove()}
+     MouseArea{objectName:'control-gallery-sidebar-drag';anchors.right:parent.right;width:parent.width-76;height:parent.height;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.startSystemMove()}
     }
     GallerySearchField{
      objectName:'control-gallery-search';Layout.fillWidth:true;implicitHeight:32;leftPadding:30
@@ -66,7 +66,7 @@ Rectangle {
   ColumnLayout{
    Layout.fillWidth:true;Layout.fillHeight:true;spacing:0
    ScrollView{
-    id:contentScroll;objectName:'control-gallery-scroll';Layout.fillWidth:true;Layout.fillHeight:true;Layout.margins:12;clip:true
+    id:contentScroll;objectName:'control-gallery-scroll';Layout.fillWidth:true;Layout.fillHeight:true;Layout.margins:12;Layout.topMargin:32;clip:true
     contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
     ScrollBar.vertical:ScrollBar{hoverEnabled:true;implicitWidth:12;contentItem:Rectangle{implicitWidth:parent.hovered || parent.pressed ? 8:5;radius:width/2;color:Theme.textSecondary;opacity:.45;antialiasing:true}}
     ColumnLayout{
@@ -74,13 +74,21 @@ Rectangle {
      Text{Layout.fillWidth:true;visible:root.empty;text:I18n.tr(root.emptyText);horizontalAlignment:Text.AlignHCenter;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:14;wrapMode:Text.WordWrap}
     }
    }
-   Rectangle{Layout.fillWidth:true;implicitHeight:1;color:Theme.isLight ? '#14000000':'#18ffffff'}
    RowLayout{
     Layout.fillWidth:true;Layout.minimumHeight:64;Layout.leftMargin:18;Layout.rightMargin:18;spacing:12
-    Text{Layout.fillWidth:true;text:root.hint;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap}
+    Text{Layout.fillWidth:true;text:root.hint;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap
+     MouseArea{objectName:'control-gallery-footer-drag';anchors.fill:parent;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.startSystemMove()}
+    }
     TahoeCombo{visible:root.showThemes;model:[I18n.tr('Glass'),I18n.tr('Light'),I18n.tr('Dark')];currentIndex:['glass','light','dark'].indexOf(root.theme);onActivated:index=>root.themePicked(['glass','light','dark'][index])}
     TahoeButton{objectName:'control-gallery-done';highlighted:true;text:I18n.tr('Done');onClicked:root.done()}
    }
   }
+ }
+ MouseArea{
+  objectName:'control-gallery-header-drag'
+  anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right
+  anchors.leftMargin:240;height:28
+  cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor
+  onPressed:if(root.window)root.window.startSystemMove()
  }
 }
