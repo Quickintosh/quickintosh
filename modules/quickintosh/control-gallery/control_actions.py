@@ -31,6 +31,19 @@ def integrate_actions(root, here, block):
         start = text.index('    Process { id: ' + process + ';')
         text = text[:start] + text[block(text, start):]
         text = text.replace(process + '.running = true', 'MprisState.' + action + '()')
+    # Resolve the producing application exactly as the island does, without
+    # using tiny website favicons or track covers in the compact control card.
+    text = replace_once(text, '    property string musicArt:     ""',
+                        "    readonly property string musicArt: !MprisState.hasPlayer ? '' : MprisState.applicationArtUrl || IconResolver.forApp(MprisState.playerApplication) || IconResolver.byName(MprisState.activePlayer.desktopEntry || MprisState.activePlayer.identity.toLowerCase())")
+    text = replace_once(text, '    property string musicTitle:  "Not Playing"',
+                        '    readonly property string musicTitle: MprisState.trackTitle || "Not Playing"')
+    text = replace_once(text, '    property string musicArtist: ""',
+                        '    readonly property string musicArtist: MprisState.trackArtist')
+    for process in ['_pTitle', '_pArtist', '_pArt']:
+        start = text.index('    Process {\n        id: ' + process)
+        text = text[:start] + text[block(text, start):]
+    start = text.index('    Timer {\n        interval: 3000')
+    text = text[:start] + text[block(text, start):]
     text = replace_once(text, '    Process { id: _kdeConnect; command: ["kdeconnect-app"] }', '''    ControlActions {
         id: ccActions
         overlayActive: root._ccLoaderActive

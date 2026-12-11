@@ -60,3 +60,9 @@ play/pause glyph follows native MPRIS change signals instead of polling status
 every three seconds. Both compact and expanded controls use the same actions.
 The private playback UI regression clicks the real compact button against a
 real test MPRIS service and checks pause/resume glyph latency at 100/200%.
+
+The Control Center artwork identifies the active producing application using
+the island application registry/icon resolver. It does not use website favicons
+or track covers; title/artist use the same active MPRIS player and update on
+signals. Player disappearance clears the icon and metadata. The private test
+provides different app/track PNGs to verify the app icon wins in the rendered card.
