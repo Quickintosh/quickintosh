@@ -73,12 +73,12 @@ Item {
                         Image {
                             objectName: 'workspace-dot-png'
                             anchors.centerIn: parent
-                            width: button.modelData.active ? 11 : 9
+                            // Match the privacy dot: 5px center + 1px black rim per side.
+                            width: button.modelData.active ? 8 : 7
                             height: width
                             source: Qt.resolvedUrl('workspace-indicators/' + (button.modelData.gaming ? 'gaming' : 'normal') + '.png')
                             sourceSize: Qt.size(Math.ceil(48 * Screen.devicePixelRatio), Math.ceil(48 * Screen.devicePixelRatio))
                             smooth: true; mipmap: true
-                            opacity: button.pressed ? .75 : 1
                             Behavior on width { NumberAnimation { duration: ShellMotion.duration(150); easing.type: Easing.OutCubic } }
                         }
                     }

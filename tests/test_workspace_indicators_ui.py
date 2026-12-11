@@ -38,10 +38,10 @@ checks='''    ipc('settings','island');time.sleep(.5)
     ws=json.loads(ipc('workspaceState'));assert not ws['defaultEnabled'] and not ws['oldDesk'],ws
     assert [x['target'] for x in ws['entries']]==['name:gaming',1,3,9],ws
     assert len(ws['dots'])==4 and all(x['status']==1 for x in ws['dots']),ws
-    assert [round(x['width']) for x in ws['dots']]==[9,9,9,11],ws
+    assert [round(x['width']) for x in ws['dots']]==[7,7,7,8],ws
     ipc('workspaceClick','9');ipc('workspaceClick','gaming');time.sleep(.25)
     ws=json.loads(ipc('workspaceState'));assert ws['chosen']==[9,'name:gaming'],ws
-    assert [round(x['width']) for x in ws['dots']]==[11,9,9,9],ws
+    assert [round(x['width']) for x in ws['dots']]==[8,7,7,7],ws
     subprocess.run(['grim',str(a.output/f'workspace-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     ipc('workspaceCompact','false');time.sleep(.3);ws=json.loads(ipc('workspaceState'));assert ws['opacity']<.005 and not ws['enabled'],ws
     ipc('workspaceCompact','true');time.sleep(.3);assert json.loads(ipc('workspaceState'))['opacity']>.995
