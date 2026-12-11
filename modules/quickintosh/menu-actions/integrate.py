@@ -29,7 +29,7 @@ s=s[:a]+'''    property var actionTarget:({})
             if(modelData.command){MenuActions.command(modelData.command);return}
             if(desktop && modelData.desktopAction){FinderMenus.execute(modelData.desktopAction);return}
             const steps=modelData.chord || (modelData.key ? [{mods:modelData.mods || '',key:modelData.key}]:[])
-            if(steps.length)MenuActions.shortcut(target,steps)
+            if(steps.length)MenuActions.shortcut(target,steps,modelData.terminalAction)
             else MenuActions.report('Unsupported menu action')
         })
     }
@@ -206,3 +206,11 @@ edit(n,'        id: overflowBtn','        id: overflowBtn\n        objectName:"g
 # Reserve the overflow button's width before choosing visible menu labels.
 n=base+'GlobalMenuBar.qml'
 edit(n,'        root.overflowStart = cut','        if(cut<repeaterMain.count){\n            used=0\n            const budget=Math.max(0,avail-overflowBtn.implicitWidth-root.spacing)\n            cut=repeaterMain.count\n            for(let i=0;i<repeaterMain.count;i++){\n                const item=repeaterMain.itemAt(i)\n                if(!item)continue\n                used+=item.implicitWidth+root.spacing\n                if(used>budget){cut=i;break}\n            }\n        }\n        root.overflowStart = cut')
+
+# Terminal menu labels remain stable while dispatch uses each app's own actions.
+n=base+'data/Terminal.qml';s=(root/n).read_text()
+for label,action in [('Copier','copy'),('Coller','paste'),('Rechercher','search'),('Zoom avant','zoom-in'),('Zoom arrière','zoom-out'),('Réinitialiser zoom','zoom-reset'),('Plein écran','fullscreen')]:
+ anchor='label: I18n.tr("'+label+'"),'
+ assert s.count(anchor)==1,(label,s.count(anchor))
+ s=s.replace(anchor,anchor+' terminalAction:"'+action+'",',1)
+save(n,s)

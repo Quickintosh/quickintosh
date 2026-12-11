@@ -21,7 +21,7 @@ Singleton {
   return token
  }
  function command(argv){return request({kind:'command',argv:argv})}
- function shortcut(target,steps){return request({kind:'shortcut',target:target,steps:steps})}
+ function shortcut(target,steps,terminalAction){return request({kind:'shortcut',target:target,steps:steps,terminalAction:terminalAction || ''})}
  Process{
   id:worker;running:true;stdinEnabled:true;command:['@PYTHON@',Quickshell.shellPath('services/menu-actions.py')]
   onStarted:{root.ready=true;for(const item of root.queue)worker.write(JSON.stringify(item)+'\n');root.queue=[]}

@@ -15,6 +15,18 @@ class MenuActions(unittest.TestCase):
    return 'ok'
   with patch.object(a,'ctl',side_effect=ctl):self.assertTrue(a.reply({'token':2,'kind':'shortcut','target':self.target(),'steps':[{'mods':'CTRL SHIFT','key':'T'}]})['ok'])
   self.assertIn('address:0xabc',calls[1][1]);self.assertTrue('send_shortcut' in calls[-1][1]);self.assertIn('CTRL + SHIFT',calls[-1][1])
+ def test_kitty_terminal_actions_use_actual_default_bindings_and_exact_target(self):
+  for action,key in [('copy','C'),('paste','V'),('search','slash'),('zoom-in','equal'),('zoom-out','minus'),('zoom-reset','BackSpace'),('fullscreen','F11')]:
+   calls=[]
+   def ctl(*args):
+    calls.append(args)
+    if args[0]=='clients':return '[{"address":"0xabc","pid":42,"class":"kitty"}]'
+    if args[0]=='activewindow':return '{"address":"0xabc","pid":42}'
+    return 'ok'
+   with patch.object(a,'ctl',side_effect=ctl):
+    result=a.reply({'kind':'shortcut','target':self.target(),'terminalAction':action,'steps':[{'mods':'CTRL','key':'X'}]})
+   self.assertTrue(result['ok'],result)
+   self.assertIn('key="'+(key.lower() if len(key)==1 else key)+'"',calls[-1][1]);self.assertIn('CTRL + SHIFT',calls[-1][1]);self.assertIn('window="address:0xabc"',calls[-1][1])
  def test_reused_address_does_not_target_another_process(self):
   with patch.object(a,'ctl',return_value='[{"address":"0xabc","pid":99}]') as ctl:
    result=a.reply({'kind':'shortcut','target':self.target(),'steps':[{'mods':'CTRL','key':'W'}]})

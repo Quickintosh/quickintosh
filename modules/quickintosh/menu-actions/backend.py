@@ -52,11 +52,25 @@ def focus_window(target):
 def shortcuts(request):
     target=request.get('target') or {};steps=request.get('steps') or []
     if not isinstance(steps,list) or not 1<=len(steps)<=4:raise ActionError('Unsupported menu action')
+    terminal_action=request.get('terminalAction')
+    if terminal_action:
+        address,pid=require_window(target)
+        client=next(c for c in json.loads(ctl('clients','-j')) if c.get('address')==address and c.get('pid')==pid)
+        if 'kitty' in str(client.get('class','')).lower():
+            keys={'copy':'C','paste':'V','search':'slash','zoom-in':'equal','zoom-out':'minus','zoom-reset':'BackSpace','fullscreen':'F11'}
+            if terminal_action not in keys:raise ActionError('Unsupported menu action')
+            steps=[{'mods':'CTRL SHIFT','key':keys[terminal_action]}]
     validated=[]
     for step in steps:
         key=step.get('key','');mods=step.get('mods','').strip().split()
         if not re.fullmatch(r'[A-Za-z0-9_+\-]+',key) or any(m not in ['CTRL','SHIFT','ALT','SUPER','CONTROL'] for m in mods):
             raise ActionError('Unsupported menu action')
+        # Hyprland resolves against the current (usually unshifted) keymap.
+        # Sending an uppercase keysym can fail before modifiers are applied.
+        if len(key)==1 and key.isalpha():key=key.lower()
+        if key in ['plus','+']:
+            key='equal'
+            if 'SHIFT' not in mods:mods.append('SHIFT')
         validated.append((key,' + '.join(mods)))
     focus_window(target)
     for index,(key,mods) in enumerate(validated):
@@ -64,7 +78,7 @@ def shortcuts(request):
         focused=json.loads(ctl('activewindow','-j'))
         if focused.get('address')!=target['address'] or focused.get('pid')!=target['pid']:
             raise ActionError('The active window changed; the action was cancelled')
-        ctl('eval','hl.dispatch(hl.dsp.send_shortcut({key='+json.dumps(key)+',mods='+json.dumps(mods)+'}))')
+        ctl('eval','hl.dispatch(hl.dsp.send_shortcut({key='+json.dumps(key)+',mods='+json.dumps(mods)+',window='+json.dumps('address:'+target['address'])+'}))')
         if index+1<len(validated):time.sleep(.06)
 
 def execute(request):
