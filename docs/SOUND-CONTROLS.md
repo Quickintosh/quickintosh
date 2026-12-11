@@ -14,6 +14,10 @@ and multiple texture reductions. Larger panel glyphs keep their existing sizing.
 “Sound Settings…” opens the `sound` route through SettingsLauncher, reusing the
 existing Settings window when present.
 
+Sound → Menu Bar → Show Sound in Menu Bar controls the entire volume target,
+including its percentage and layout space. The setting defaults to enabled and
+persists in `ShellConfig.options.topbar.volumeVisible`.
+
 The Sound page reads default output/input volume, mute state and device lists
 from Quickshell's PipeWire subscription while visible. It no longer polls audio
 every two seconds. Existing backend actions still validate and commit changes.

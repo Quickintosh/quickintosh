@@ -1,5 +1,6 @@
 {
  "en": {
+  "Show Sound in Menu Bar": "Show Sound in Menu Bar",
   "\n\n## Custom instructions\n": "\n\n## Custom instructions\n",
   "\n\n## Instructions personnalisées\n": "\n\n## Custom instructions\n",
   "\n\nAucune clé API pour ": "\n\nNo API key for ",
@@ -4563,6 +4564,7 @@
   "down": "down"
  },
  "pt_BR": {
+  "Show Sound in Menu Bar": "Mostrar som na barra de menus",
   " <clé>": " <key>",
   " <key>": " <key>",
   " <ta clé>": " <your key>",
@@ -9126,6 +9128,7 @@
   "down": "recebimento"
  },
  "es": {
+  "Show Sound in Menu Bar": "Mostrar sonido en la barra de menús",
   "\n\n## Custom instructions\n": "\n\n## Instrucciones personalizadas\n",
   "\n\n## Instructions personnalisées\n": "\n\n## Instrucciones personalizadas\n",
   "\n\nAucune clé API pour ": "\n\nNo hay clave de API para ",

@@ -22,6 +22,8 @@ s=s[:start]+'''        SoundLevelIcon {
 '''+s[end:]
 s=re.sub(r'    function volumeIconName\(\) \{.*?\n    \}\n','',s,flags=re.S);p.write_text(s)
 p=root/'ui/topbar/statusarea/volume/VolumePanel.qml';s=p.read_text();old='SettingsLauncher.open("GeneralPage")';assert s.count(old)==1;s=s.replace(old,'SettingsLauncher.open("sound")');at=s.rfind('        MouseArea {',0,s.index('SettingsLauncher.open("sound")'));assert at>=0;s=s[:at]+s[at:].replace('        MouseArea {','        MouseArea {\n            objectName:"sound-settings-shortcut"',1);p.write_text(s)
+p=root/'services/ShellConfig.qml';s=p.read_text();anchor='property bool batteryVisible:';assert s.count(anchor)==1;s=s.replace(anchor,'property bool volumeVisible:true\n                '+anchor,1);p.write_text(s)
+p=root/'ui/topbar/statusarea/StatusArea.qml';s=p.read_text();start=s.index('objectName:"menubar-target-volumeOpened"');end=s.index('        Volume {',start);block=s[start:end];assert block.count('visible:true')==1;s=s[:start]+block.replace('visible:true','visible:ShellConfig.options.topbar.volumeVisible',1)+s[end:];p.write_text(s)
 shutil.copyfile(here/'LiveSettingsAudio.qml',root/'settingsapp/LiveSettingsAudio.qml')
 p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nLiveSettingsAudio LiveSettingsAudio.qml\n')
 p=root/'settingsapp/SettingsRow.qml';s=p.read_text().replace(" property string value:''"," property string value:''\n property bool livePercentage:false\n property string valueIdentity:''",1)
@@ -29,7 +31,9 @@ a=s.index(' Component{id:slider;Item{');s=s[:a]+(here/'PercentageSlider.inc').re
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
 s=s.replace(" property string pageId:'general'"," property string pageId:'general'\n LiveSettingsAudio{id:liveAudio;active:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible}",1)
 s,n=re.subn(r" Timer\{interval:2000;repeat:true;running:root.pageId==='sound'.*?\n",'',s);assert n==1,n
+s=s.replace("  if(name==='pref'){", "  if(name==='sound-menubar'){ShellConfig.options.topbar.volumeVisible=!!value;return}\n  if(name==='pref'){",1)
 s=s.replace('const audio=stateData.audio || {}','const audio=liveAudio.snapshot',1)
+anchor="   result.push(card('Output',[";assert s.count(anchor)==1;s=s.replace(anchor,"   result.push(card('Menu Bar',[toggle('Show Sound in Menu Bar',ShellConfig.options.topbar.volumeVisible,'sound-menubar')]))\n"+anchor,1)
 s=s.replace("const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs", "const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs")
 anchor='      label:modelData.label;';assert s.count(anchor)==1
 s=s.replace(anchor,"      objectName:'settings-row-'+modelData.id\n      livePercentage:modelData.action==='audio-volume' || (modelData.action==='pref' && modelData.group==='notifications' && modelData.key==='soundVolume')\n      valueIdentity:modelData.action==='audio-volume' ? String(modelData.target==='output' ? liveAudio.snapshot.output.id:liveAudio.snapshot.input.id):modelData.id\n"+anchor,1)

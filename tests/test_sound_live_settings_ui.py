@@ -2,26 +2,33 @@
 import sys,inspect
 import test_sound_panel_icons_ui as audio
 menus=audio.menus
+menus.QML=menus.QML.replace('import qs.components','import qs.ui.topbar.statusarea as Status\nimport qs.components',1)
+menus.QML=menus.QML.replace("  Volume.VolumePanel{id:audioPanel;","  Status.StatusArea{id:statusStrip;anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.bottomMargin:130;hostWindow:audioHost;barWidth:audioHost.width}\n  Volume.VolumePanel{id:audioPanel;",1)
 menus.QML=menus.QML.replace("  Row{anchors.bottom:",'''  Rectangle{anchors.bottom:parent.bottom;anchors.bottomMargin:55;anchors.horizontalCenter:parent.horizontalCenter;width:220;height:40;color:TopBarStyle.colorMode==='dark' ? '#fafafa':'#20242c'
    Volume.Volume{id:bar;anchors.centerIn:parent}
   }
   Row{anchors.bottom:''',1)
 menus.QML=menus.QML.replace('  function audioState()', '''  function settingsShortcut():void{const button=qa.find(audioPanel,'sound-settings-shortcut');pointer.mouseClick(button,button.width/2,button.height/2)}
+  function soundMenuState():string{const item=qa.find(statusStrip,'menubar-target-volumeOpened');return JSON.stringify({visible:item.visible,enabled:ShellConfig.options.topbar.volumeVisible})}
   function barMode(mode:string):void{ShellConfig.options.topbar.foregroundMode=mode}
   function barState():string{const icon=qa.find(audioHost.contentItem,'menubar-sound-png');const png=qa.find(icon,'sound-level-png');return JSON.stringify({level:icon.resolvedLevel,color:String(icon.tintColor),size:icon.size,opacity:icon.opacity,pixelAligned:icon.pixelAligned,pngWidth:png.width,pngX:png.x,pngY:png.y,mipmap:png.mipmap,sourceWidth:png.sourceSize.width})}
   function audioState()''',1)
 settings_methods='''
   function qaFind(item,name){if(item.objectName===name)return item;for(const c of item.children || []){const f=qaFind(c,name);if(f)return f}return null}
   function qaReveal(row){let ancestor=row.parent;while(ancestor){if(ancestor.contentY!==undefined && ancestor.contentItem){const y=row.mapToItem(ancestor.contentItem,0,0).y;ancestor.contentY=Math.max(0,Math.min(ancestor.contentHeight-ancestor.height,y-45));return}ancestor=ancestor.parent}}
+  function qaSoundMenuToggle():void{const row=qaFind(window.contentItem,'settings-row-Show Sound in Menu Bar');qaReveal(row);function findSwitch(item){if(item.checkable===true && item.checked!==undefined)return item;for(const child of item.children || []){const found=findSwitch(child);if(found)return found}return null}const control=findSwitch(row);settingsPointer.mouseClick(control,control.width/2,control.height/2)}
   function qaVolume(id:string):string{const row=qaFind(window.contentItem,'settings-row-'+id);if(!row)return '{}';const slider=qaFind(row,'settings-slider-control'),label=qaFind(row,'settings-slider-value');return JSON.stringify({value:slider.value,number:row.number,text:label.text,pressed:slider.pressed,pending:slider.pending,identity:row.valueIdentity})}
   function qaDrag(id:string,fraction:real):void{const row=qaFind(window.contentItem,'settings-row-'+id);qaReveal(row);const slider=qaFind(row,'settings-slider-control');settingsPointer.mousePress(slider,slider.width*.2,slider.height/2);settingsPointer.mouseMove(slider,slider.width*fraction,slider.height/2)}
   function qaRelease(id:string):void{const slider=qaFind(qaFind(window.contentItem,'settings-row-'+id),'settings-slider-control');settingsPointer.mouseRelease(slider,slider.width*.72,slider.height/2)}
   function qaStale(id:string,value:real):void{if(id==='Notification Volume')SettingsPreferences.notifications.soundVolume=value;else SettingsState.data=Object.assign({},SettingsState.data,{audio:{output:{volume:value},input:{volume:value}}})}
 '''
-settings_helpers=settings_methods[:settings_methods.index('  function qaVolume')]
-settings_methods=settings_methods[settings_methods.index('  function qaVolume'):].replace('qaFind(', 'window.qaFind(').replace('qaReveal(row)', 'window.qaReveal(row)')
+settings_helpers=settings_methods[:settings_methods.index('  function qaSoundMenuToggle')]
+settings_methods=settings_methods[settings_methods.index('  function qaSoundMenuToggle'):].replace('qaFind(', 'window.qaFind(').replace('qaReveal(row)', 'window.qaReveal(row)')
 source=audio.source
-fixture='''  settings=app/'settings.qml';content=settings.read_text();settings.unlink()
+fixture='''  (root/'.config/quickintosh/core').mkdir(parents=True,exist_ok=True)
+  (root/'.config/quickintosh/shell-config.json').write_text('{}')
+  (root/'.config/quickintosh/core/settings-preferences.json').write_text('{}')
+  settings=app/'settings.qml';content=settings.read_text();settings.unlink()
   content=content.replace('import QtQuick\\n','import QtQuick\\nimport QtTest\\n',1).replace(' id:window',' id:window\\n'+SETTINGS_HELPERS+'\\n TestCase{id:settingsPointer;when:false;name:"SettingsLiveAudioPointer"}',1)
   content=content.replace("  function state():string{",SETTINGS_METHODS+"\\n  function state():string{",1)
   settings.write_text(content)
@@ -68,6 +75,18 @@ checks=audio.checks+'''    barResults=[]
     subprocess.run(['wpctl','set-volume','@DEFAULT_AUDIO_SINK@','.22'],env=e,check=True,capture_output=True)
     settingsWait('qaVolume',lambda s:s.get('text')=='22%','Output volume')
     ipc('audioSelect','qa-sink')
+    visibility=[]
+    for enabled in [False,True]:
+     settingsIPC('qaSoundMenuToggle');until=time.monotonic()+8
+     while True:
+      state=json.loads(ipc('soundMenuState'))
+      path=Path(e['HOME'])/'.config/quickintosh/shell-config.json'
+      saved=json.loads(path.read_text()) if path.exists() else {}
+      if state['visible']==enabled and state['enabled']==enabled and saved.get('topbar',{}).get('volumeVisible')==enabled:break
+      assert time.monotonic()<until,(state,saved);time.sleep(.1)
+     visibility.append(state)
+     subprocess.run(['grim',str(a.output/f'sound-visibility-{scale}-{enabled}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+    (a.output/f'sound-visibility-{scale}.json').write_text(json.dumps(visibility))
     (a.output/f'live-settings-{scale}.json').write_text(json.dumps(dict(cold=cold,warm=warm,held=held,bar=barResults),indent=1))
     subprocess.run([qs,'kill','-p',str(app/'settings.qml')],env=e,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
 '''
