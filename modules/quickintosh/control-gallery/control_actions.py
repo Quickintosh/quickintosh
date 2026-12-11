@@ -20,6 +20,17 @@ def integrate_actions(root, here, block):
         qmldir.write_text(qmldir.read_text() + '\nControlActions ControlActions.qml\nControlTooltip ControlTooltip.qml\n')
     path = destination / 'ControlCenter.qml'
     text = path.read_text()
+    # Playback is event-driven; the old three-second playerctl status poll made
+    # the transport glyph lag behind audio in both compact and expanded cards.
+    text = replace_once(text, '    property bool   musicPlaying: false',
+                        '    readonly property bool musicPlaying: MprisState.isPlaying')
+    start = text.index('    Process {\n        id: _pStatus')
+    text = text[:start] + text[block(text, start):]
+    text = replace_once(text, '            _pStatus.running = true\n', '')
+    for process, action in [('_pPlay', 'togglePlaying'), ('_pPrev', 'previous'), ('_pNext', 'next')]:
+        start = text.index('    Process { id: ' + process + ';')
+        text = text[:start] + text[block(text, start):]
+        text = text.replace(process + '.running = true', 'MprisState.' + action + '()')
     text = replace_once(text, '    Process { id: _kdeConnect; command: ["kdeconnect-app"] }', '''    ControlActions {
         id: ccActions
         overlayActive: root._ccLoaderActive

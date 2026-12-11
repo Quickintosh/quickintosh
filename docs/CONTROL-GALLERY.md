@@ -54,3 +54,9 @@ They never take keyboard focus. KDE Connect launch
 errors expire after six seconds, can be dismissed by clicking the notice, and
 are cleared when the Control Center closes. The timer PNG keeps its original
 padding and two hands, with stroke weight matched to the stopwatch artwork.
+
+Control Center transport buttons use MprisState for the selected player, and the
+play/pause glyph follows native MPRIS change signals instead of polling status
+every three seconds. Both compact and expanded controls use the same actions.
+The private playback UI regression clicks the real compact button against a
+real test MPRIS service and checks pause/resume glyph latency at 100/200%.

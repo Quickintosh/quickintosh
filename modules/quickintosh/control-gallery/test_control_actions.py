@@ -50,6 +50,10 @@ class AdapterTests(unittest.TestCase):
             before = path.read_text()
             adapter.integrate_actions(root, HERE, block)
             after = (root / relative / 'ControlCenter.qml').read_text()
+            self.assertIn('readonly property bool musicPlaying: MprisState.isPlaying', after)
+            self.assertNotIn('_pStatus', after)
+            self.assertNotIn('_pPlay', after)
+            self.assertEqual(after.count('MprisState.togglePlaying()'), 2)
             self.assertFalse((root / relative / 'qmldir').exists())
             for anchor in ['    function openCalculator()', '    Process {\n        id: _calcCmd']:
                 a, b = before.index(anchor), after.index(anchor)
