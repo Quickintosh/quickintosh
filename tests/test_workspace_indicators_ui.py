@@ -36,6 +36,8 @@ menus.QML=menus.QML.replace("  function focusRetention()",'''  function workspac
   }
   function workspaceClick(key:string):void{const button=qa.find(selector,'workspace-'+key);pointer.mouseClick(button,button.width/2,button.height/2)}
   function workspaceCompact(value:bool):void{selector.compact=value}
+  function hoverWorkspace(key:string):void{const row=qa.find(selector,'workspace-'+key);pointer.mouseMove(row,row.width/2,row.height/2)}
+  function tooltipState(key:string):string{const row=qa.find(selector,'workspace-'+key),tip=row.workspaceTip;return JSON.stringify({opened:tip.opened,text:tip.text,width:tip.width,height:tip.height,popupType:tip.popupType,rowX:row.mapToItem(workspaceHost.contentItem,0,0).x,rowWidth:row.width,tipX:tip.x,parentWidth:tip.parent.width,windowX:workspaceHost.x})}
   function settingExists():bool{return qa.find(qa.settingsObject?.contentItem,'island-workspace-setting')!==null}
   function workspaceSetting(value:bool):void{Rosa.IslandConfig.setStyle('workspaceIndicators',value)}
   function revealSetting():void{const row=qa.find(qa.settingsObject?.contentItem,'island-workspace-setting');let ancestor=row?.parent;while(ancestor){if(ancestor.contentY!==undefined && ancestor.contentItem){const y=row.mapToItem(ancestor.contentItem,0,0).y;ancestor.contentY=Math.max(0,Math.min(ancestor.contentHeight-ancestor.height,y-40));return}ancestor=ancestor.parent}}
@@ -62,7 +64,12 @@ checks='''    ipc('settings','island');time.sleep(.5)
     assert [round(x['width']) for x in ws['dots']]==[8,7,7,7],ws
     ipc('closeSettings');time.sleep(.2)
     subprocess.run(['grim',str(a.output/f'workspace-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+    ipc('hoverWorkspace','3');time.sleep(.7)
+    tip=json.loads(ipc('tooltipState','3'));assert tip['opened'] and tip['text']=='3' and tip['width']>=38 and tip['height']==42 and abs(tip['tipX']-(tip['rowWidth']-tip['width'])/2)<=1,tip
+    (a.output/f'tooltip-{scale}.json').write_text(json.dumps(tip,indent=1))
+    subprocess.run(['grim',str(a.output/f'workspace-number-tooltip-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     ipc('workspaceCompact','false');time.sleep(.3);ws=json.loads(ipc('workspaceState'));assert ws['opacity']<.005 and not ws['enabled'],ws
+    assert not json.loads(ipc('tooltipState','3'))['opened']
     ipc('workspaceCompact','true');time.sleep(.3);assert json.loads(ipc('workspaceState'))['opacity']>.995
     ipc('settings','island');time.sleep(.4);ipc('revealSetting');time.sleep(.15)
     ipc('clickSetting');time.sleep(.6)

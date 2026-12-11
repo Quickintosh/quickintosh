@@ -6,6 +6,8 @@ the previous “Show workspace changes” activity option.
 
 The dots sit to the left of the compact island. White dots represent occupied
 normal workspaces and the current workspace, including an empty current one.
+Following Noctalia v4.7.7’s hide-unoccupied arrangement, each real workspace
+keeps a stable delegate and evenly spaced position in the strip.
 They are sorted by their actual workspace IDs: positions never imply consecutive
 IDs. For example, dots for workspaces 1, 3 and 9 switch to those exact workspaces.
 Special/hidden workspaces are excluded.
@@ -17,6 +19,11 @@ as the privacy dot; the active dot grows only to 8px.
 Workspace-change events update the active dot immediately, per monitor. Older
 asynchronous monitor snapshots cannot restore the previous selection or keep a
 previous empty workspace in the list.
+
+Hover labels reuse the dock’s rounded tooltip surface, with a pointer above
+the label and the real workspace number (gaming keeps its translated name).
+They render in the window overlay, outside the clipped workspace strip, and
+do not take input focus or a native pointer grab.
 
 The selectors fade away during island expansion and return on collapse. A long
 list can scroll horizontally and keeps the current workspace in view.
@@ -38,3 +45,7 @@ releases its inventory subscription while expanded or disabled.
   and native dispatcher: occupied workspaces 1/3/9, clicking 9 and named gaming,
   current empty gaming retention, unused gaming removal, expanded disappearance,
   and disabling the loader. No user workspace or focus was changed for testing.
+
+Reference: [Noctalia v4.7.7 workspace widget](https://github.com/noctalia-dev/noctalia-shell/blob/v4.7.7/Modules/Bar/Widgets/Workspace.qml).
+Its occupied/current filtering and stable workspace list inform the arrangement;
+the custom white/yellow PNG circles and black rims remain the island design.

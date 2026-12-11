@@ -21,7 +21,7 @@ Item {
         GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers + (inventoryHeld ? 1 : -1))
     }
     onCompactChanged: syncInventory()
-    Component.onCompleted: syncInventory()
+    Component.onCompleted: { syncInventory(); syncEntries() }
     Component.onDestruction: if (inventoryHeld) GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers - 1)
     property var workspaceHints: ({})
     function consumeWorkspaceEvent(name, data, focusedOutput) {
@@ -53,7 +53,25 @@ Item {
         const left = index * 18
         viewport.contentX = Math.max(0, Math.min(viewport.contentWidth - viewport.width, Math.min(left, Math.max(viewport.contentX, left + 18 - viewport.width))))
     }
-    onEntriesChanged: Qt.callLater(revealCurrent)
+    // Keep delegates keyed by real workspace: selecting another dot animates
+    // only its size instead of recreating the whole strip on each refresh.
+    ListModel { id: orderedWorkspaces; dynamicRoles: true }
+    function syncEntries() {
+        for (let i = 0; i < entries.length; i++) {
+            let found = -1
+            for (let j = i; j < orderedWorkspaces.count; j++) {
+                if (orderedWorkspaces.get(j).entry.key === entries[i].key) { found = j; break }
+            }
+            if (found < 0) orderedWorkspaces.insert(i, {entry: entries[i]})
+            else {
+                if (found !== i) orderedWorkspaces.move(found, i, 1)
+                orderedWorkspaces.set(i, {entry: entries[i]})
+            }
+        }
+        while (orderedWorkspaces.count > entries.length) orderedWorkspaces.remove(orderedWorkspaces.count - 1)
+        Qt.callLater(revealCurrent)
+    }
+    onEntriesChanged: Qt.callLater(syncEntries)
     onWidthChanged: Qt.callLater(revealCurrent)
     Flickable {
         id: viewport
@@ -67,19 +85,24 @@ Item {
             id: buttons
             height: viewport.height
             Repeater {
-                model: root.entries
+                model: orderedWorkspaces
                 AbstractButton {
                     id: button
-                    required property var modelData
+                    required property var entry
+                    readonly property var modelData: entry
                     objectName: 'workspace-' + modelData.key
                     width: 18; height: buttons.height
                     hoverEnabled: true
                     activeFocusOnTab: true
                     Accessible.name: modelData.gaming ? I18n.tr('Gaming workspace') : I18n.tr('Workspace %1').arg(modelData.name)
                     Accessible.selected: modelData.active
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 500
-                    ToolTip.text: Accessible.name
+                    readonly property var workspaceTip: numberTooltip
+                    WorkspaceTooltip {
+                        id: numberTooltip
+                        parent: button
+                        requested: button.hovered && root.enabled
+                        text: button.modelData.gaming ? I18n.tr('Gaming workspace') : button.modelData.name
+                    }
                     contentItem: Item {
                         Image {
                             objectName: 'workspace-dot-png'

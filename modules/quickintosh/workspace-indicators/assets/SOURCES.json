@@ -1,5 +1,5 @@
 {
-  "normal.png": "Generated transparent PNG atlas, white fill and black rim, cropped and downsampled from the original bitmap.",
-  "gaming.png": "Generated transparent PNG atlas, yellow fill and black rim, cropped and downsampled from the original bitmap.",
-  "creation": "OpenAI image generation, 2026-12-10. No programmatic icon geometry."
+  "normal.png": "Generated white PNG dot with permanent opaque black rim, cropped and downsampled from edited atlas.",
+  "gaming.png": "Generated yellow PNG dot with permanent opaque black rim, cropped and downsampled from edited atlas.",
+  "creation": "OpenAI image generation, 2026-12-10. Edited original atlas for thicker rims. Deterministic crop/downsample/alpha-noise cleanup only; no programmatic icon geometry."
 }
