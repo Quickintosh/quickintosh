@@ -102,7 +102,7 @@ def integrate_actions(root, here, block):
     for widget, icon, size, label, action in [
         ('adWidget', 'phone', 30, 'Open KDE Connect', 'ccActions.openPhone()'),
         ('stageWidget', 'capture', 24, 'Capture Region', "ccActions.requestCapture('region')"),
-        ('shareWidget', 'share', 26, 'Capture Monitor', "ccActions.requestCapture('fullscreen')"),
+        ('shareWidget', 'monitor', 26, 'Capture Monitor', "ccActions.requestCapture('fullscreen')"),
     ]:
         start = text.index('                                id: ' + widget)
         end = block(text, text.rfind('delegate: BoxButton {', 0, start))
@@ -113,8 +113,9 @@ def integrate_actions(root, here, block):
         section = section[:a] + f"                                GalleryPngIcon {{ anchors.centerIn: parent; size: {size}; iconName: '{icon}' }}" + section[b:]
         a = section.index('                                    onClicked: {')
         b = block(section, a)
+        tooltip = f"ControlTooltip {{ requested: parent.containsMouse && root.opened && !ControlCatalog.galleryOpen; text: I18n.tr('{label}') }}" if widget == 'stageWidget' else ''
         section = section[:a] + f'''                                    hoverEnabled: true
-                                    ControlTooltip {{ requested: parent.containsMouse && root.opened && !ControlCatalog.galleryOpen; text: I18n.tr('{label}') }}
+                                    {tooltip}
                                     onClicked: {action}''' + section[b:]
         text = text[:start] + section + text[end:]
     path.write_text(text)

@@ -46,7 +46,7 @@ The control view keeps its content/footer separation and the widget view keeps
 its existing viewport anchors/gutter. Native GUI checks exercise hover, wheel,
 thumb dragging and shrinking after pointer exit at 100/200%.
 
-The phone and capture action hints reuse the Dock's rounded tooltip, with a
+The region capture action hint reuses the Dock's rounded tooltip, with a
 450ms hover delay, screen-edge clamping and placement above the control when
 there is no room below. When clamping shifts the balloon horizontally, its
 pointer remains aimed at the control center, clear of the rounded corners.
@@ -77,3 +77,7 @@ video thumbnails retain priority in expanded players and media widgets. The
 lock-screen player uses its own selected player, including app fallback after a
 cover load error, without borrowing artwork from another player. Private QA
 instantiates MacNowPlaying without engaging the host lock/authentication flow.
+
+The phone and full-monitor capture buttons intentionally have no hover balloon.
+Phone launch failures still appear in the dismissible six-second notice below.
+Full-monitor capture uses the single-monitor PNG rather than overlapping displays.

@@ -72,7 +72,10 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(before[a:block(before, a)], after[b:block(after, b)])
             self.assertIn('onRunningChanged:{root._ccAnimating=running;', after)
             self.assertIn('I18n.tr(ccActions.phoneError)', after)
-            self.assertEqual(after.count('ControlTooltip { requested:'), 3)
+            self.assertEqual(after.count('ControlTooltip { requested:'), 1)
+            self.assertNotIn("text: I18n.tr('Open KDE Connect')", after)
+            self.assertNotIn("text: I18n.tr('Capture Monitor')", after)
+            self.assertIn("iconName: 'monitor'", after)
             self.assertNotIn('ToolTip.visible:', after)
             labels = json.loads((HERE / 'action-labels.json').read_text())
             for language in ['en', 'pt_BR', 'es']:

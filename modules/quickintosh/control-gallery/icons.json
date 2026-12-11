@@ -190,5 +190,10 @@
     "path": "assets/control-gallery/volume.png",
     "colored": false,
     "origin": "island-shelf/icons/review/volume.png"
+  },
+  "monitor": {
+    "path": "assets/control-gallery/monitor.png",
+    "colored": false,
+    "origin": "Generated PNG single-monitor glyph, 2026-12-11"
   }
 }
