@@ -6,6 +6,11 @@ Center, including the slash across the muted speaker. Its PNG tint follows
 foreground modes preserve the same silhouette and target size. No duplicate
 black artwork or alternate geometry is needed.
 
+The small menubar glyph keeps full opacity and resamples the original PNG once
+to its physical pixel size, without mipmaps. Its image bounds, center and tint texture use physical pixel dimensions
+at the current screen scale, avoiding extra softening from fractional geometry
+and multiple texture reductions. Larger panel glyphs keep their existing sizing.
+
 “Sound Settings…” opens the `sound` route through SettingsLauncher, reusing the
 existing Settings window when present.
 

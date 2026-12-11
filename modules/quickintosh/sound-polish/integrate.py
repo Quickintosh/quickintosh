@@ -3,14 +3,18 @@ from pathlib import Path
 import re, shutil, sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
 p=root/'components/SoundLevelIcon.qml';s=p.read_text().replace('import QtQuick\n','import QtQuick\nimport QtQuick.Effects\n',1).replace(' property bool quiet:false',' property color tintColor:"white"\n property bool quiet:false',1)
-s=s.replace('  smooth:true;mipmap:true','  smooth:true;mipmap:true\n  layer.enabled:root.tintColor!==Qt.rgba(1,1,1,1)\n  layer.effect:MultiEffect{colorization:1;colorizationColor:root.tintColor}',1);p.write_text(s)
+s=s.replace(' property color tintColor:', ' property bool pixelAligned:false\n property color tintColor:',1)
+s=s.replace('  anchors.centerIn:parent','  x:root.pixelAligned ? Math.round((parent.width-width)/2*Screen.devicePixelRatio)/Screen.devicePixelRatio:(parent.width-width)/2\n  y:root.pixelAligned ? Math.round((parent.height-height)/2*Screen.devicePixelRatio)/Screen.devicePixelRatio:(parent.height-height)/2',1)
+s=s.replace('width:root.size*512/368;height:width','width:root.pixelAligned ? Math.round(root.size*512/368*Screen.devicePixelRatio/2)*2/Screen.devicePixelRatio:root.size*512/368;height:width',1)
+s=s.replace('sourceSize:Qt.size(', 'sourceSize:root.pixelAligned ? Qt.size(Math.round(width*Screen.devicePixelRatio),Math.round(height*Screen.devicePixelRatio)):Qt.size(',1)
+s=s.replace('  smooth:true;mipmap:true','  smooth:true;mipmap:!root.pixelAligned\n  layer.enabled:root.tintColor!==Qt.rgba(1,1,1,1)\n  layer.textureSize:root.pixelAligned ? Qt.size(Math.round(width*Screen.devicePixelRatio),Math.round(height*Screen.devicePixelRatio)):Qt.size(0,0)\n  layer.effect:MultiEffect{colorization:1;colorizationColor:root.tintColor}',1);p.write_text(s)
 p=root/'ui/topbar/statusarea/volume/Volume.qml';s=p.read_text()
 if 'import qs.components\n' not in s:s='import qs.components\n'+s
 start=s.index('        VectorImage {');end=s.index('\n        MouseArea {',start)
 s=s[:start]+'''        SoundLevelIcon {
             objectName:'menubar-sound-png'
             anchors.fill:parent;size:14
-            opacity:0.88
+            pixelAligned:true
             muted:root.muted || root.volume===0
             level:root.volume<.33 ? 'low':root.volume<.66 ? 'medium':'high'
             tintColor:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,'right')
