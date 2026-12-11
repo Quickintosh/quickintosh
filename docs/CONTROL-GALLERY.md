@@ -28,19 +28,16 @@ confirmation motion and a native control drag against the unchanged production
 drop contract and ControlCatalog layout commit. Physical mouse/touchpad hardware
 and audio/Bluetooth device actions are not exercised by this test.
 
-The floating editor's GlassBackdrop resolves its compositor client by own PID
-and exact title, uses live FramePacer geometry when available, and excludes its
-own process from capture. Anchored panels retain the original geometry path.
-The private test verifies both moved origins without relying on Wayland's
-unavailable application-global window coordinates. Real native compositor
-refraction on another GPU is outside the headless Sway test.
-
-The editor has no divider above its footer. Native window dragging is available
-from the main top gutter, the sidebar's empty header and the footer hint, with
-open/closed-hand cursors; controls, search, scrolling and Done retain their own
-input. The content starts 32px below the upper edge, clear of the 28px drag gutter.
-The GUI test sends native Wayland pointer presses and verifies real compositor
-window displacement for all three handles, as well as control drag-and-drop.
+The control editor now uses the same masked layer-shell overlay architecture as
+Edit Widgets, rather than a compositor-tiled native window. Its centered panel
+is at most 820x600 logical pixels and shrinks to the screen with outer margins.
+Only Done is shown for dismissal (Escape also works); there are no traffic lights.
+The main top gutter, empty sidebar header and footer hint move the panel within
+the screen bounds. Search, scrolling and control clicks retain their own input.
+GlassBackdrop follows the anchored overlay geometry and excludes the shell PID.
+`tests/test_control_gallery_overlay_ui.py` checks the exact compiled panel in a
+private compositor: bounded size, mask, absence of traffic lights, actual pointer
+drag and Done dismissal in three languages at 100/200%.
 
 Both control and widget editors instantiate GalleryScrollBar. It retains the
 widget editor's 12px interaction track, 5px idle thumb, 8px hovered/pressed thumb,

@@ -20,6 +20,38 @@ def block(s,start):
  return end
 p=root/'ui/topbar/statusarea/controlcenter/ControlGallery.qml';s=p.read_text();s=s.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Window\nimport qs.components.glass\n',1)
 s=s.replace('                GalleryFrame {', '                GlassBackdrop{objectName:"control-gallery-backdrop";element:"widget-editor";gateEnabled:false;excludedPid:Quickshell.processId}\n                GalleryFrame {',1)
+# Like WidgetGallery, this is a masked overlay panel, never a tiled app window.
+s=s.replace('import Quickshell\n','import Quickshell\nimport Quickshell.Wayland\n',1)
+s=s.replace('FloatingWindow {','PanelWindow {',1)
+s=s.replace('                title: I18n.tr("Edit Controls")','                property string title:I18n.tr("Edit Controls")',1)
+s,n=re.subn(r'                implicitWidth: 820\n                implicitHeight: 600\n                minimumSize: Qt.size\([^\n]+\)\n','''                anchors { left:true;right:true;top:true;bottom:true }
+                exclusiveZone:-1
+                WlrLayershell.namespace:"quickintosh:control-gallery"
+                WlrLayershell.layer:WlrLayer.Overlay
+                WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
+                mask:Region { item:panel }
+                property real offsetX:0
+                property real offsetY:0
+                property point pointerStart:Qt.point(0,0)
+                property point offsetStart:Qt.point(0,0)
+                function beginGalleryMove(area,x,y) {
+                    pointerStart=area.mapToItem(win.contentItem,x,y)
+                    offsetStart=Qt.point(offsetX,offsetY)
+                }
+                function moveGallery(area,x,y) {
+                    const point=area.mapToItem(win.contentItem,x,y)
+                    offsetX=Math.max(12-(width-panel.width)/2,Math.min((width-panel.width)/2-12,offsetStart.x+point.x-pointerStart.x))
+                    offsetY=Math.max(12-(height-panel.height)/2,Math.min((height-panel.height)/2-12,offsetStart.y+point.y-pointerStart.y))
+                }
+''',s,count=1);assert n==1
+s=s.replace('                onClosed: ControlCatalog.galleryOpen = false','')
+s=s.replace('                    anchors.fill: parent\n                    window: win','''                    width:Math.min(win.width-40,820)
+                    height:Math.min(win.height-60,600)
+                    x:(win.width-width)/2+win.offsetX
+                    y:(win.height-height)/2+win.offsetY
+                    focus:true
+                    Keys.onEscapePressed:ControlCatalog.galleryOpen=false
+                    window: win''',1)
 s=s.replace('searchPlaceholder: "Search Controls"','searchPlaceholder: I18n.tr("Search Controls")').replace('emptyText: "No Controls Found"','emptyText: I18n.tr("No Controls Found")')
 s=s.replace('Qt.size(face.width, face.height)','Qt.size(Math.ceil(face.width*Screen.devicePixelRatio),Math.ceil(face.height*Screen.devicePixelRatio))')
 a=s.index('                                                Rectangle {',s.index('id: dragHandler'));b=block(s,a)

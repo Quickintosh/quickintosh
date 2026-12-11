@@ -32,8 +32,7 @@ Rectangle {
    ColumnLayout{
     anchors.fill:parent;anchors.margins:12;spacing:10
     Item{Layout.fillWidth:true;implicitHeight:32
-     WindowControls{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;window:root.window;onCloseRequested:root.done()}
-     MouseArea{objectName:'control-gallery-sidebar-drag';anchors.right:parent.right;width:parent.width-76;height:parent.height;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.startSystemMove()}
+     MouseArea{objectName:'control-gallery-sidebar-drag';anchors.right:parent.right;width:parent.width;height:parent.height;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.beginGalleryMove(this,mouse.x,mouse.y);onPositionChanged:if(pressed && root.window)root.window.moveGallery(this,mouse.x,mouse.y)}
     }
     GallerySearchField{
      objectName:'control-gallery-search';Layout.fillWidth:true;implicitHeight:32;leftPadding:30
@@ -77,7 +76,7 @@ Rectangle {
    RowLayout{
     Layout.fillWidth:true;Layout.minimumHeight:64;Layout.leftMargin:18;Layout.rightMargin:18;spacing:12
     Text{Layout.fillWidth:true;text:root.hint;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap
-     MouseArea{objectName:'control-gallery-footer-drag';anchors.fill:parent;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.startSystemMove()}
+     MouseArea{objectName:'control-gallery-footer-drag';anchors.fill:parent;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.beginGalleryMove(this,mouse.x,mouse.y);onPositionChanged:if(pressed && root.window)root.window.moveGallery(this,mouse.x,mouse.y)}
     }
     TahoeCombo{visible:root.showThemes;model:[I18n.tr('Glass'),I18n.tr('Light'),I18n.tr('Dark')];currentIndex:['glass','light','dark'].indexOf(root.theme);onActivated:index=>root.themePicked(['glass','light','dark'][index])}
     TahoeButton{objectName:'control-gallery-done';highlighted:true;text:I18n.tr('Done');onClicked:root.done()}
@@ -89,6 +88,6 @@ Rectangle {
   anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right
   anchors.leftMargin:240;height:28
   cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor
-  onPressed:if(root.window)root.window.startSystemMove()
+  onPressed:if(root.window)root.window.beginGalleryMove(this,mouse.x,mouse.y);onPositionChanged:if(pressed && root.window)root.window.moveGallery(this,mouse.x,mouse.y)
  }
 }
