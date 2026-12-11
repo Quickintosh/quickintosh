@@ -11,12 +11,13 @@ def replace_once(text, old, new):
 
 def integrate_actions(root, here, block):
     destination = root / 'ui/topbar/statusarea/controlcenter'
-    shutil.copyfile(here / 'ControlActions.qml', destination / 'ControlActions.qml')
+    for name in ['ControlActions.qml', 'ControlTooltip.qml']:
+        shutil.copyfile(here / name, destination / name)
     qmldir = destination / 'qmldir'
     # A directory without qmldir exports its QML files implicitly. Never replace
     # that with a partial manifest that would hide the existing panel types.
     if qmldir.exists():
-        qmldir.write_text(qmldir.read_text() + '\nControlActions ControlActions.qml\n')
+        qmldir.write_text(qmldir.read_text() + '\nControlActions ControlActions.qml\nControlTooltip ControlTooltip.qml\n')
     path = destination / 'ControlCenter.qml'
     text = path.read_text()
     text = replace_once(text, '    Process { id: _kdeConnect; command: ["kdeconnect-app"] }', '''    ControlActions {
@@ -43,6 +44,10 @@ def integrate_actions(root, here, block):
                     width: ccContent.width
                     height: phoneErrorText.implicitHeight + 24
                     visible: ccActions.phoneError !== '' && root.opened
+                    Accessible.role: Accessible.Button
+                    Accessible.name: phoneErrorText.text
+                    Accessible.description: I18n.tr('Dismiss')
+                    Accessible.onPressAction: ccActions.dismissPhoneError()
                     radius: 12
                     color: Theme.isLight ? '#f5f5f7' : '#1d1d1f'
                     Text {
@@ -54,6 +59,7 @@ def integrate_actions(root, here, block):
                         wrapMode: Text.WordWrap
                         font.pixelSize: 13
                     }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ccActions.dismissPhoneError() }
                 }
                 WidgetContextMenu {
 ''')
@@ -72,8 +78,7 @@ def integrate_actions(root, here, block):
         a = section.index('                                    onClicked: {')
         b = block(section, a)
         section = section[:a] + f'''                                    hoverEnabled: true
-                                    ToolTip.visible: containsMouse
-                                    ToolTip.text: I18n.tr('{label}')
+                                    ControlTooltip {{ requested: parent.containsMouse && root.opened && !ControlCatalog.galleryOpen; text: I18n.tr('{label}') }}
                                     onClicked: {action}''' + section[b:]
         text = text[:start] + section + text[end:]
     path.write_text(text)

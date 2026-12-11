@@ -103,8 +103,8 @@
   "timer": {
     "path": "assets/control-gallery/timer.png",
     "colored": false,
-    "origin": "image_gen:exec-baa6e768-b3c8-45df-a516-578552b83e84.png",
-    "cleanup": "alpha threshold200, median3, remove components<500px; normalized padding"
+    "origin": "image_gen:exec-74795fd1-df37-4c8f-b172-3e4d2bd9d19a.png",
+    "cleanup": "alpha threshold200, median3; white monochrome; normalized to original padding; stroke matched to stopwatch PNG"
   },
   "alarm": {
     "path": "assets/control-gallery/alarm.png",

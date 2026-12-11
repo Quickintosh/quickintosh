@@ -63,7 +63,8 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(before[a:block(before, a)], after[b:block(after, b)])
             self.assertIn('onRunningChanged:{root._ccAnimating=running;', after)
             self.assertIn('I18n.tr(ccActions.phoneError)', after)
-            self.assertEqual(after.count('ToolTip.text: I18n.tr('), 3)
+            self.assertEqual(after.count('ControlTooltip { requested:'), 3)
+            self.assertNotIn('ToolTip.visible:', after)
             labels = json.loads((HERE / 'action-labels.json').read_text())
             for language in ['en', 'pt_BR', 'es']:
                 self.assertEqual(json.loads((root / 'assets/i18n' / (language + '.json')).read_text()), labels[language])
@@ -95,7 +96,7 @@ Scope {
  id: test
  ControlActions { id: actions }
  function check(value, message) { if (!value) { console.error('FAIL: '+message); Qt.exit(1) } }
- Timer { interval: 3000; running: true; onTriggered: { console.error('FAIL: timeout'); Qt.exit(1) } }
+ Timer { interval: 9000; running: true; onTriggered: { console.error('FAIL: timeout'); Qt.exit(1) } }
 ''' + body + '\n}\n')
             env = os.environ.copy()
             for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE', 'DBUS_SESSION_BUS_ADDRESS']:
@@ -124,6 +125,30 @@ Scope {
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('PASS', result.stdout + result.stderr)
             self.assertNotIn('FAIL:', result.stdout + result.stderr)
+
+    def test_phone_error_expires_after_six_seconds(self):
+        self.run_qml('''
+ Component.onCompleted: actions.phoneError = 'Test failure'
+ Timer { interval: 100; running: true; onTriggered: test.check(actions.phoneError !== '', 'warning disappeared immediately') }
+ Timer { interval: 6400; running: true; onTriggered: {
+  test.check(actions.phoneError === '', 'warning did not expire')
+  console.log('PASS'); Qt.quit()
+ } }
+''')
+
+    def test_phone_error_dismiss_and_overlay_close_clear_it(self):
+        self.run_qml('''
+ Component.onCompleted: {
+  actions.overlayActive = true
+  actions.phoneError = 'Test failure'
+  actions.dismissPhoneError()
+  test.check(actions.phoneError === '', 'manual dismiss')
+  actions.phoneError = 'Another failure'
+  actions.overlayActive = false
+  test.check(actions.phoneError === '', 'warning survived overlay teardown')
+  Qt.callLater(function() { console.log('PASS'); Qt.quit() })
+ }
+''')
 
     def test_waits_for_overlay_teardown_and_dispatches_once(self):
         self.run_qml('''

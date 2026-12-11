@@ -48,3 +48,10 @@ rounded ends, 55% active opacity, animated width/fade and 8% minimum thumb lengt
 The control view keeps its content/footer separation and the widget view keeps
 its existing viewport anchors/gutter. Native GUI checks exercise hover, wheel,
 thumb dragging and shrinking after pointer exit at 100/200%.
+
+The phone and capture action hints reuse the Dock's rounded tooltip, with a
+450ms hover delay, screen-edge clamping and placement above the control when
+there is no room below. They never take keyboard focus. KDE Connect launch
+errors expire after six seconds, can be dismissed by clicking the notice, and
+are cleared when the Control Center closes. The timer PNG keeps its original
+padding and two hands, with stroke weight matched to the stopwatch artwork.

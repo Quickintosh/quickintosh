@@ -10,6 +10,12 @@ Scope {
     property string pendingCapture: ""
     readonly property bool capturePending: pendingCapture !== ""
     property string phoneError: ""
+    onPhoneErrorChanged: {
+        if (phoneError) phoneErrorExpiry.restart()
+        else phoneErrorExpiry.stop()
+    }
+    Timer { id: phoneErrorExpiry; interval: 6000; onTriggered: root.dismissPhoneError() }
+    function dismissPhoneError() { phoneError = '' }
     signal closeRequested()
 
     function requestCapture(kind) {
@@ -28,7 +34,10 @@ Scope {
             CaptureState.open(kind)
         })
     }
-    onOverlayActiveChanged: dispatchCapture()
+    onOverlayActiveChanged: {
+        dispatchCapture()
+        if (!overlayActive) dismissPhoneError()
+    }
 
     function openPhone() {
         if (phone.running) return
