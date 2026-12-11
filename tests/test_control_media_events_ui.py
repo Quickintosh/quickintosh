@@ -6,7 +6,7 @@ base.__dict__['shlex']=shlex
 base.QML=base.QML.replace('import QtQuick\n','import QtQuick\nimport qs.ui.topbar.statusarea.controlcenter as CC\n',1)
 base.QML=base.QML.replace(' id:qa',' id:qa\n CC.ControlCenter{id:cc}\n',1)
 base.QML=base.QML.replace('  function focusRetention()', '''  function openMedia():void{cc.opened=true}
-  function mediaState():string{const button=cc.qaWindow ? qa.find(cc.qaWindow.contentItem,'qa-media-play'):null;return JSON.stringify({hasPlayer:MprisState.hasPlayer,playing:cc.musicPlaying,button:!!button,kind:button?.kind || '',art:cc.musicArt,title:cc.musicTitle,artist:cc.musicArtist,renderedArt:cc.qaWindow ? String(qa.find(cc.qaWindow.contentItem,'qa-media-art')?.source || ''):''})}
+  function mediaState():string{const button=cc.qaWindow ? qa.find(cc.qaWindow.contentItem,'qa-media-play'):null;return JSON.stringify({hasPlayer:MprisState.hasPlayer,playing:cc.musicPlaying,button:!!button,kind:button?.kind || '',art:cc.musicArt,title:cc.musicTitle,artist:cc.musicArtist,iconWidth:cc.qaWindow ? qa.find(cc.qaWindow.contentItem,'qa-media-art')?.width:0,iconHeight:cc.qaWindow ? qa.find(cc.qaWindow.contentItem,'qa-media-art')?.height:0,renderedArt:cc.qaWindow ? String(qa.find(cc.qaWindow.contentItem,'qa-media-art')?.source || ''):''})}
   function toggleMedia():void{const button=qa.find(cc.qaWindow.contentItem,'qa-media-play');pointer.mouseClick(button,button.width/2,button.height/2)}
   function focusRetention()''',1)
 src=inspect.getsource(base.main)
@@ -15,7 +15,7 @@ fixture='''  cc=app/'ui/topbar/statusarea/controlcenter/ControlCenter.qml'
    if parent.is_relative_to(app) and parent.is_symlink():
     original=parent.resolve();parent.unlink();parent.mkdir()
     for child in original.iterdir():(parent/child.name).symlink_to(child,target_is_directory=child.is_dir())
-  content=cc.read_text();cc.unlink();content=content.replace('id: artRect','id: artRect;objectName:"qa-media-art"',1).replace('    id: root','    id: root\\n    property var qaWindow:null',1).replace('id: ccWindow','id: ccWindow\\n                Component.onCompleted:root.qaWindow=ccWindow',1).replace('kind: root.musicPlaying', 'objectName:"qa-media-play";kind: root.musicPlaying',1);cc.write_text(content)
+  content=cc.read_text();cc.unlink();content=content.replace('objectName: "control-media-application-icon"','objectName: "qa-media-art"',1).replace('    id: root','    id: root\\n    property var qaWindow:null',1).replace('id: ccWindow','id: ccWindow\\n                Component.onCompleted:root.qaWindow=ccWindow',1).replace('kind: root.musicPlaying', 'objectName:"qa-media-play";kind: root.musicPlaying',1);cc.write_text(content)
 '''
 src=src.replace("  (app/'ReviewSettings.qml').write_text",fixture+"  (app/'ReviewSettings.qml').write_text",1)
 src=src.replace("  for key in ['DISPLAY'", "  e['GIO_USE_VFS']='local';e['GIO_USE_VOLUME_MONITOR']='unix';e['QT_NO_XDG_DESKTOP_PORTAL']='1'\n  for key in ['DISPLAY'",1)
@@ -37,6 +37,7 @@ src=src[:a]+'''    wait(lambda s:s['ready'])
      raise AssertionError(last)
     initial=mediaWait(lambda s:s['hasPlayer'] and s['button'] and s['kind']=='pause' and s['title']=='Levitating' and bool(s['art']));assert initial['art'].lower().endswith('/music.png') and initial['art']!=e['QA_MEDIA_ART'],initial
     assert initial['renderedArt']==initial['art'] and initial['artist']=='Dua Lipa',initial
+    assert initial['iconWidth']==52 and initial['iconHeight']==52,initial
     time.sleep(.5)
     for playing in [False,True,False,True]:
      start=time.monotonic();ipc('toggleMedia');state=mediaWait(lambda s:s['playing']==playing and s['kind']==('pause' if playing else 'play'));elapsed=time.monotonic()-start

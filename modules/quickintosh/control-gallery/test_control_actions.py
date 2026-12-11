@@ -53,6 +53,8 @@ class AdapterTests(unittest.TestCase):
             self.assertIn('readonly property bool musicPlaying: MprisState.isPlaying', after)
             self.assertNotIn('_pStatus', after)
             self.assertNotIn('_pArt', after)
+            self.assertIn('objectName: "control-media-application-icon"', after)
+            self.assertNotIn('PlayerArt {\n                                        id: artRect', after)
             self.assertIn('IconResolver.forApp(MprisState.playerApplication)', after)
             self.assertIn('MprisState.trackTitle', after)
             self.assertNotIn('_pPlay', after)

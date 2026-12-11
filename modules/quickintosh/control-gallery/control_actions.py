@@ -44,6 +44,18 @@ def integrate_actions(root, here, block):
         text = text[:start] + text[block(text, start):]
     start = text.index('    Timer {\n        interval: 3000')
     text = text[:start] + text[block(text, start):]
+    start = text.index('                                    PlayerArt {\n                                        id: artRect')
+    end = block(text, start)
+    text = text[:start] + '''                                    Image {
+                                        id: artRect
+                                        objectName: "control-media-application-icon"
+                                        x:12; y:12; width:52; height:52
+                                        source:root.musicArt
+                                        sourceSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio*2),Math.ceil(height*Screen.devicePixelRatio*2))
+                                        fillMode:Image.PreserveAspectFit
+                                        smooth:true; mipmap:true; asynchronous:true
+                                        visible:root.musicArt.length>0
+                                    }''' + text[end:]
     text = replace_once(text, '    Process { id: _kdeConnect; command: ["kdeconnect-app"] }', '''    ControlActions {
         id: ccActions
         overlayActive: root._ccLoaderActive

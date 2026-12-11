@@ -66,3 +66,7 @@ the island application registry/icon resolver. It does not use website favicons
 or track covers; title/artist use the same active MPRIS player and update on
 signals. Player disappearance clears the icon and metadata. The private test
 provides different app/track PNGs to verify the app icon wins in the rendered card.
+
+The compact application icon renders directly into its 52x52 slot, without the
+PlayerArt album-cover mask, border or placeholder layers. Raster requests use
+twice display resolution; the original application PNG artwork is preserved.
