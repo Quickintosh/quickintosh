@@ -68,7 +68,7 @@ Rectangle {
    ScrollView{
     id:contentScroll;objectName:'control-gallery-scroll';Layout.fillWidth:true;Layout.fillHeight:true;Layout.margins:12;Layout.topMargin:32;clip:true
     contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
-    ScrollBar.vertical:ScrollBar{hoverEnabled:true;implicitWidth:12;contentItem:Rectangle{implicitWidth:parent.hovered || parent.pressed ? 8:5;radius:width/2;color:Theme.textSecondary;opacity:.45;antialiasing:true}}
+    ScrollBar.vertical:GalleryScrollBar{objectName:'control-gallery-scrollbar';thumbObjectName:'control-gallery-scroll-thumb';parent:contentScroll;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom}
     ColumnLayout{
      id:contentColumn;width:contentScroll.availableWidth-4;spacing:20
      Text{Layout.fillWidth:true;visible:root.empty;text:I18n.tr(root.emptyText);horizontalAlignment:Text.AlignHCenter;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:14;wrapMode:Text.WordWrap}

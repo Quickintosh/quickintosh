@@ -2,10 +2,10 @@
 from pathlib import Path
 import shutil,sys,re
 root=Path(sys.argv[1]);here=Path(__file__).parent
-for name,target in [('GalleryMaterial.qml','components'),('GallerySearchField.qml','components'),('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
+for name,target in [('GalleryScrollBar.qml','components'),('GalleryMaterial.qml','components'),('GallerySearchField.qml','components'),('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
  p=root/target/name;p.chmod(p.stat().st_mode|0o200) if p.exists() else None;shutil.copyfile(here/name,p)
 shutil.copytree(here/'assets',root/'assets/control-gallery',dirs_exist_ok=True)
-p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryPngIcon GalleryPngIcon.qml\nGalleryMaterial GalleryMaterial.qml\nGallerySearchField GallerySearchField.qml\n')
+p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryPngIcon GalleryPngIcon.qml\nGalleryMaterial GalleryMaterial.qml\nGallerySearchField GallerySearchField.qml\nGalleryScrollBar GalleryScrollBar.qml\n')
 # Opt-in supersampling stays local to gallery surfaces. Existing BoxGlass users
 # retain their material and default raster size.
 p=root/'components/glass/BoxGlass.qml';s=p.read_text();anchor='    property real radius: 50';assert s.count(anchor)==1;s=s.replace(anchor,'    property real rasterScale: 1\n'+anchor,1);s=s.replace('            baseColor: box.transparent', '            rasterScale:box.rasterScale\n            baseColor: box.transparent',1);p.write_text(s)
@@ -68,6 +68,9 @@ p.write_text(s)
 p=root/'ui/widgets/WidgetGallery.qml';s=p.read_text();old="TahoeField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')"
 # This stage follows widget presentation and precedes localization.
 assert s.count(old)==1;s=s.replace(old,"GallerySearchField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')",1);p.write_text(s)
+# Both editor views use exactly the same thumb geometry and interaction policy.
+a=s.index('ScrollBar.vertical:ScrollBar{id:galleryScrollbar');b=block(s,a)
+s=s[:a]+'''ScrollBar.vertical:GalleryScrollBar{id:galleryScrollbar;objectName:"widget-gallery-scrollbar";thumbObjectName:"widget-gallery-scroll-thumb";parent:galleryViewport;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom}'''+s[b:];p.write_text(s)
 # Use PNG artwork in the live game button and timer as well as gallery previews.
 p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
 a=s.index('                                Item {',s.index('id: gameModeWidget'));b=block(s,a)

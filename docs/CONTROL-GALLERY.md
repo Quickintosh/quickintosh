@@ -41,3 +41,10 @@ open/closed-hand cursors; controls, search, scrolling and Done retain their own
 input. The content starts 32px below the upper edge, clear of the 28px drag gutter.
 The GUI test sends native Wayland pointer presses and verifies real compositor
 window displacement for all three handles, as well as control drag-and-drop.
+
+Both control and widget editors instantiate GalleryScrollBar. It retains the
+widget editor's 12px interaction track, 5px idle thumb, 8px hovered/pressed thumb,
+rounded ends, 55% active opacity, animated width/fade and 8% minimum thumb length.
+The control view keeps its content/footer separation and the widget view keeps
+its existing viewport anchors/gutter. Native GUI checks exercise hover, wheel,
+thumb dragging and shrinking after pointer exit at 100/200%.
