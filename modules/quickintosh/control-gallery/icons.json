@@ -97,12 +97,14 @@
   "game": {
     "path": "assets/control-gallery/game.png",
     "colored": false,
-    "origin": "image_gen:exec-d073db1a-37e4-489c-bf2b-ebc31b8b5761.png"
+    "origin": "image_gen:exec-0edaee25-dfdd-4c0d-a274-a2e690964688.png",
+    "cleanup": "alpha threshold200, median3, remove components<500px; normalized padding"
   },
   "timer": {
     "path": "assets/control-gallery/timer.png",
     "colored": false,
-    "origin": "image_gen:exec-12929c16-8166-4c71-9298-3a103f83793a.png"
+    "origin": "image_gen:exec-baa6e768-b3c8-45df-a516-578552b83e84.png",
+    "cleanup": "alpha threshold200, median3, remove components<500px; normalized padding"
   },
   "alarm": {
     "path": "assets/control-gallery/alarm.png",

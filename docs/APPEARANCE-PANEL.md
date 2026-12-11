@@ -7,13 +7,17 @@ height, including translated labels. This replaces only the old quick picker;
 the glass material and compositor blur settings remain available elsewhere.
 
 Choosing an appearance turns off the scheduled appearance and saves the global
-mode. A mode change also sets the menu bar's black/white tint and automatic
-foreground, with at least 65% tint opacity. Customizing the bar afterward still
-works; ordinary same-mode service calls don't overwrite those edits. An explicit
-panel choice reapplies its bar palette even when that mode is already selected,
-using the optional `Theme.setMode(mode, resetBar)` argument (default false).
-Existing light/dark installations without an enabled custom bar background use
-the corresponding black/white bar default. Glass mode is not migrated on load.
+mode. It never changes menu-bar background/opacity/foreground preferences.
+The menu bar remains transparent by default; any explicitly enabled background
+remains an independent preference. The previous forced black/white bar tint and
+the optional resetBar argument were removed. When applying this correction to
+the affected host, backgroundEnabled is disabled with the shell stopped, keeping
+the rest of the user's configuration and a backup.
+
+The panel uses GalleryMaterial: glass and a subtle tint when enabled, solid
+neutral colors only without glass. Both its edges and other status popovers use
+MenuBarMetrics.panelTop (32px bar + 8px gap). Additional privacy-badge clearance
+is reserved only when the badge is visible, including while changing subpanels.
 
 Workspace indicators publish selection and occupied workspaces together.
 GlassTracker tags each client query with the workspace-event epoch at its start;
@@ -24,7 +28,7 @@ identical client inventories don't republish the selector state.
 
 `tests/test_appearance_workspaces_ui.py` runs the compiled panel and complete
 Control Center in private headless Sway. It checks three languages, both modes,
-four scales, PNG readiness, text fit, palette, selection, navigation, persistence,
+four scales, PNG readiness, text fit, palette, glass/reduced-transparency fallbacks, selection, navigation, persistence,
 and native Escape. Delayed real subprocess responses reproduce old client lists
 arriving after newer workspace events; per-frame checks require one dot, constant
 width and full opacity when the only window moves with the current workspace.

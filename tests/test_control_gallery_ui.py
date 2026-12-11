@@ -4,9 +4,10 @@ import inspect,json,shlex,subprocess
 import test_shell_locale_menus_ui as menus
 import test_finder_focus_drop_ui as pointer_fixture
 menus.__dict__['shlex']=shlex
-menus.QML=menus.QML.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Window\nimport qs.ui.topbar.statusarea.controlcenter as CC\nimport qs.ui.topbar.statusarea.spotlight as Spotlight\n',1)
+menus.QML=menus.QML.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Window\nimport qs.components.glass\nimport qs.ui.topbar.statusarea.controlcenter as CC\nimport qs.ui.topbar.statusarea.spotlight as Spotlight\nimport qs.ui.widgets as Widgets\n',1)
 menus.QML=menus.QML.replace(' id:qa',''' id:qa
  CC.ControlGallery{id:gallery}
+ Widgets.WidgetGallery{id:widgets}
  property bool dropTest:false
  FloatingWindow{id:dropHost;visible:qa.dropTest;title:'Control Drop QA';implicitWidth:200;implicitHeight:200;minimumSize:Qt.size(200,200);maximumSize:minimumSize;color:'#28282b'
   DropArea{id:controlDrop;anchors.fill:parent;keys:['text/plain']
@@ -30,7 +31,15 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
   function controlDragState():string{const target=dropHost.visible ? controlDrop:null;const source=gallery.qaWindow ? qa.find(gallery.qaWindow.contentItem,'control-preview-extra_microphone'):null;const dst=target ? target.mapToItem(dropHost.contentItem,target.width/2,Math.min(45,target.height/2)):Qt.point(0,0),src=source ? source.mapToItem(gallery.qaWindow.contentItem,source.width/2,source.height/2):Qt.point(0,0);return JSON.stringify({ready:!!target && !!source,sourceTitle:gallery.qaWindow?.title || '',targetTitle:dropHost.title,source:{x:src.x,y:src.y},target:{x:dst.x,y:dst.y},items:ShellConfig.options.controlCenter.items})}
   function controlDragClose():void{qa.dropTest=false}
   function galleryOpen():void{ControlCatalog.galleryOpen=true}
+  function galleryGeometry(x:int,y:int):string{
+   const win=gallery.qaWindow;GlassTracker.clientsSnapshot=[{pid:Quickshell.processId,title:win.title,mapped:true,address:'0xqa',at:[x+(win.screen?.x || 0),y+(win.screen?.y || 0)]}]
+   const backdrop=qa.find(win.contentItem,'control-gallery-backdrop');const p=backdrop.computePosition();return JSON.stringify({x:p.x,y:p.y,selfExcluded:backdrop.excludedPid===Quickshell.processId})
+  }
   function galleryTheme(mode:string):void{Theme.setMode(mode)}
+  function galleryMaterials(kind:string):void{ShellConfig.options.performance.glassEnabled=kind!=='off';SettingsPreferences.accessibility.reduceTransparency=kind==='reduced'}
+  function widgetsOpen():void{WidgetState.openGallery('notification')}
+  function widgetsClose():void{WidgetState.closeGallery()}
+  function widgetSearchState():string{const field=widgets.qaWindow ? qa.find(widgets.qaWindow.contentItem,'gallery-search-field'):null;return JSON.stringify({ready:!!field,glass:field?.glassEnabled,fill:field ? String(field.background.color):'',placeholder:field?.placeholderText})}
   function galleryCategory(key:string):void{const item=qa.find(gallery.qaWindow.contentItem,'control-category-'+key);pointer.mouseClick(item,item.width/2,item.height/2)}
   function gallerySearch(text:string):void{qa.find(gallery.qaWindow.contentItem,'control-gallery-search').text=text}
   function galleryDone():void{const item=qa.find(gallery.qaWindow.contentItem,'control-gallery-done');pointer.mouseClick(item,item.width/2,item.height/2)}
@@ -40,13 +49,19 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
    const win=gallery.qaWindow;if(!win || !win.visible)return JSON.stringify({open:false})
    const panel=qa.find(win.contentItem,'control-gallery-panel'),done=qa.find(win.contentItem,'control-gallery-done');let pngs=[],previews=[],clipped=[]
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({source:String(item.source),status:item.status});if(String(item.objectName).startsWith('control-preview-') && item.info)previews.push({id:item.info.id,glyph:item.glyph,width:item.width,height:item.height});for(const c of item.children || [])collect(c)}collect(win.contentItem);qa.inspectText(win.contentItem,clipped)
-   return JSON.stringify({open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
+   return JSON.stringify({glass:panel.glassEnabled,searchFill:String(qa.find(win.contentItem,'control-gallery-search').background.color),open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
   }
   function launchState():string{const strip=qa.find(launch,'launchpad-category-strip');function vertical(item){if(item!==strip && item.contentY!==undefined)return item;for(const child of item.children || []){const found=vertical(child);if(found)return found}return null}function first(item){if(item.modelData==='Réseaux sociaux' && item.clicked)return item;for(const child of item.children || []){const found=first(child);if(found)return found}return null}const choice=first(strip),global=choice ? choice.mapToItem(launchHost.contentItem,choice.width/2,choice.height/2):Qt.point(0,0);const v=vertical(launch);const p=strip.mapToItem(launchHost.contentItem,0,0);return JSON.stringify({x:strip.contentX,width:strip.width,contentWidth:strip.contentWidth,contentHeight:strip.contentHeight,parentHeight:strip.contentItem.height,active:launch.activeCategory,verticalY:v?.contentY || 0,activations:qa.appActivations,position:{x:p.x,y:p.y},title:launchHost.title,choice:{x:global.x,y:global.y,label:choice?.label || ''}})}
   function launchReset():void{const strip=qa.find(launch,'launchpad-category-strip');strip.cancelFlick();strip.contentX=0}
   function focusRetention()''',1)
 source=inspect.getsource(menus.main)
-fixture='''  gallery=app/'ui/topbar/statusarea/controlcenter/ControlGallery.qml'
+fixture='''  widget=app/'ui/widgets/WidgetGallery.qml'
+  for parent in reversed(widget.parents):
+   if parent.is_relative_to(app) and parent.is_symlink():
+    original=parent.resolve();parent.unlink();parent.mkdir()
+    for child in original.iterdir():(parent/child.name).symlink_to(child,target_is_directory=child.is_dir())
+  content=widget.read_text();widget.unlink();widget.write_text(content.replace(' id:root',' id:root\\n property var qaWindow:null',1).replace("id:win;visible:","id:win;Component.onCompleted:root.qaWindow=win;visible:",1))
+  gallery=app/'ui/topbar/statusarea/controlcenter/ControlGallery.qml'
   for parent in reversed(gallery.parents):
    if parent.is_relative_to(app) and parent.is_symlink():
     original=parent.resolve();parent.unlink();parent.mkdir()
@@ -79,8 +94,22 @@ checks='''    def galleryWait(predicate):
      for mode in ['dark','light']:
       ipc('galleryTheme',mode);ipc('galleryOpen')
       state=galleryWait(lambda s:s.get('open') and len(s.get('previews',[]))>=25 and all(p['status']==1 for p in s.get('pngs',[])))
-      assert state['background']==('#f5f5f7' if mode=='light' else '#1d1d1f'),state
-      assert state['surface']==('#f3f3f6' if mode=='light' else '#28282b'),state
+      assert state['background']=='#00000000' and state['surface']=='#00000000' and state['searchFill']=='#00000000' and state['glass'],state
+      materials=[]
+      for kind in ['off','reduced','on']:
+       ipc('galleryMaterials',kind);time.sleep(.12);material=json.loads(ipc('galleryState'));materials.append(material)
+       assert material['glass']==(kind=='on'),material
+       assert material['surface']==('#00000000' if kind=='on' else '#f3f3f6' if mode=='light' else '#28282b'),material
+       if lang=='pt_BR':subprocess.run(['grim',str(a.output/f'{lang}-{mode}-{kind}-{scale}-material.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+       assert material['searchFill']==('#00000000' if kind=='on' else '#80ffffff' if mode=='light' else '#272729'),material
+      ipc('widgetsOpen');time.sleep(.4)
+      for kind in ['off','reduced','on']:
+       ipc('galleryMaterials',kind);time.sleep(.12);field=json.loads(ipc('widgetSearchState'))
+       assert field['ready'] and field['glass']==(kind=='on'),field
+       assert field['fill']==('#00000000' if kind=='on' else '#80ffffff' if mode=='light' else '#272729'),field
+      ipc('widgetsClose');time.sleep(.22)
+      for x,y in [(35,70),(240,160)]:
+       geometry=json.loads(ipc('galleryGeometry',str(x),str(y)));assert geometry==dict(x=x,y=y,selfExcluded=True),geometry
       assert state['foreground']=='#ffffff',state
       assert state['done']=={'en':'Done','pt_BR':'Concluído','es':'Listo'}[lang],state
       assert state['search']=={'en':'Search Controls','pt_BR':'Buscar controles','es':'Buscar controles'}[lang],state
@@ -96,9 +125,14 @@ checks='''    def galleryWait(predicate):
       state=json.loads(ipc('galleryState'));assert abs(state['scale']-1.015)<.0001 and state['width']==width,(state,timeline)
       assert any(1<x<1.015 for x in timeline),timeline
       subprocess.run(['grim',str(a.output/f'{lang}-{mode}-{scale}-gallery.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+      if lang=='pt_BR' and mode=='dark':
+       for category in ['gaming','utilities']:
+        ipc('galleryCategory',category);galleryWait(lambda s:s['sections']==[category]);time.sleep(.1)
+        subprocess.run(['grim',str(a.output/f'{category}-{scale}-icons.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+       ipc('galleryCategory','all');galleryWait(lambda s:len(s['previews'])>=25)
       before=len(state['items']);ipc('galleryClick','wifiWidget');state=galleryWait(lambda s:len(s['items'])==before+1)
       ipc('galleryDone');galleryWait(lambda s:not s['open'])
-      report.append(dict(lang=lang,mode=mode,scale=scale,clipped=state['clipped'],previews=state['previews'],pngs=state['pngs'],motion=timeline))
+      report.append(dict(lang=lang,mode=mode,scale=scale,clipped=state['clipped'],previews=state['previews'],pngs=state['pngs'],motion=timeline,materials=[dict(glass=m['glass'],surface=m['surface'],search=m['searchFill']) for m in materials]))
     socket=next(runtime.glob('sway-ipc.*.sock'));env=dict(e,SWAYSOCK=str(socket));swaymsg='/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/swaymsg'
     tree=json.loads(subprocess.check_output([swaymsg,'-t','get_tree','-r'],env=env,text=True))
     def find(node):

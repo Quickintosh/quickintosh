@@ -2,10 +2,10 @@
 from pathlib import Path
 import shutil,sys,re
 root=Path(sys.argv[1]);here=Path(__file__).parent
-for name,target in [('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
+for name,target in [('GalleryMaterial.qml','components'),('GallerySearchField.qml','components'),('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
  p=root/target/name;p.chmod(p.stat().st_mode|0o200) if p.exists() else None;shutil.copyfile(here/name,p)
 shutil.copytree(here/'assets',root/'assets/control-gallery',dirs_exist_ok=True)
-p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryPngIcon GalleryPngIcon.qml\n')
+p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryPngIcon GalleryPngIcon.qml\nGalleryMaterial GalleryMaterial.qml\nGallerySearchField GallerySearchField.qml\n')
 # Opt-in supersampling stays local to gallery surfaces. Existing BoxGlass users
 # retain their material and default raster size.
 p=root/'components/glass/BoxGlass.qml';s=p.read_text();anchor='    property real radius: 50';assert s.count(anchor)==1;s=s.replace(anchor,'    property real rasterScale: 1\n'+anchor,1);s=s.replace('            baseColor: box.transparent', '            rasterScale:box.rasterScale\n            baseColor: box.transparent',1);p.write_text(s)
@@ -18,7 +18,8 @@ def block(s,start):
   elif s[end]=='}':depth-=1
   end+=1
  return end
-p=root/'ui/topbar/statusarea/controlcenter/ControlGallery.qml';s=p.read_text();s=s.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Window\n',1)
+p=root/'ui/topbar/statusarea/controlcenter/ControlGallery.qml';s=p.read_text();s=s.replace('import QtQuick\n','import QtQuick\nimport QtQuick.Window\nimport qs.components.glass\n',1)
+s=s.replace('                GalleryFrame {', '                GlassBackdrop{objectName:"control-gallery-backdrop";element:"widget-editor";gateEnabled:false;excludedPid:Quickshell.processId}\n                GalleryFrame {',1)
 s=s.replace('searchPlaceholder: "Search Controls"','searchPlaceholder: I18n.tr("Search Controls")').replace('emptyText: "No Controls Found"','emptyText: I18n.tr("No Controls Found")')
 s=s.replace('Qt.size(face.width, face.height)','Qt.size(Math.ceil(face.width*Screen.devicePixelRatio),Math.ceil(face.height*Screen.devicePixelRatio))')
 a=s.index('                                                Rectangle {',s.index('id: dragHandler'));b=block(s,a)
@@ -62,3 +63,33 @@ s=s.replace(anchor,'''        Flickable {
             contentHeight:height
             Layout.fillWidth: true''',1)
 p.write_text(s)
+
+# Search styling is opt-in; don't change unrelated Settings text fields.
+p=root/'ui/widgets/WidgetGallery.qml';s=p.read_text();old="TahoeField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')"
+# This stage follows widget presentation and precedes localization.
+assert s.count(old)==1;s=s.replace(old,"GallerySearchField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')",1);p.write_text(s)
+# Use PNG artwork in the live game button and timer as well as gallery previews.
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+a=s.index('                                Item {',s.index('id: gameModeWidget'));b=block(s,a)
+s=s[:a]+"""                                GalleryPngIcon {anchors.centerIn:parent;size:30;iconName:'game';foreground:GameMode.enabled ? Theme.accent:'#ffffff'}"""+s[b:]
+p.write_text(s)
+
+p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
+a=s.index('                                CFVI {',s.index('id: timerWidget'));b=block(s,a)
+old=s[a:b];old=old.replace('CFVI {','GalleryPngIcon {',1).replace('width: 22','size: 22').replace('                                    height: 22\n','').replace('icon: "notch/clock.svg"',"iconName: 'timer'").replace('color: (TimerState.running', 'foreground: (TimerState.running')
+s=s[:a]+old+s[b:];p.write_text(s)
+
+# GlassBackdrop also serves movable floating editor windows. Read compositor
+# geometry (including live animation frames) rather than non-existent anchors.
+p=root/'components/glass/GlassBackdrop.qml';s=p.read_text()
+anchor='    function computePosition() {';assert s.count(anchor)==1
+s=s.replace(anchor,"""    readonly property var floatingClient: win && !win.anchors ? GlassTracker.clientsSnapshot.find(c => c.pid === Quickshell.processId && c.title === win.title && c.mapped !== false && !c.hidden) || null : null
+    readonly property var floatingFrame: floatingClient && RenderingState.geometryAvailable ? RenderingState.geometry[String(floatingClient.address || '').replace(/^0x/i, '').toLowerCase()] || null : null
+"""+anchor,1)
+anchor='        var a = win.anchors';assert s.count(anchor)==1
+s=s.replace(anchor,"""        if (!win.anchors) {
+            const at = floatingFrame?.at || floatingClient?.at
+            if (at) return Qt.point(at[0] - (scr?.x || 0), at[1] - (scr?.y || 0))
+            return Qt.point((screenSize.width-win.width)/2, (screenSize.height-win.height)/2)
+        }
+"""+anchor,1);p.write_text(s)

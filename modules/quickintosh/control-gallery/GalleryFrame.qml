@@ -19,9 +19,11 @@ Rectangle {
  signal themePicked(string theme)
  signal done()
  default property alias content:contentColumn.data
- readonly property color surface:Theme.isLight ? '#f3f3f6':'#28282b'
+ readonly property bool glassEnabled:RenderingState.glassEnabled && !Theme.compositorBlur && !Theme.gameMode
+ readonly property color surface:glassEnabled ? 'transparent' : Theme.isLight ? '#f3f3f6':'#28282b'
  objectName:'control-gallery-frame'
- radius:18;antialiasing:true;color:Theme.isLight ? '#f5f5f7':'#1d1d1f'
+ radius:18;antialiasing:true;color:'transparent'
+ GalleryMaterial{anchors.fill:parent;radius:18}
  RowLayout{
   anchors.fill:parent;spacing:0
   Rectangle{
@@ -33,7 +35,7 @@ Rectangle {
      WindowControls{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;window:root.window;onCloseRequested:root.done()}
      MouseArea{anchors.right:parent.right;width:parent.width-76;height:parent.height;onPressed:if(root.window)root.window.startSystemMove()}
     }
-    TahoeField{
+    GallerySearchField{
      objectName:'control-gallery-search';Layout.fillWidth:true;implicitHeight:32;leftPadding:30
      placeholderText:I18n.tr(root.searchPlaceholder);onTextChanged:root.query=text
      Keys.onEscapePressed:root.done()

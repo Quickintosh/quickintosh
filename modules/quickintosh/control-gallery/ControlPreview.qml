@@ -16,7 +16,7 @@ Item {
  width:info ? info.w*unit+(info.w-1)*gap:unit
  height:info ? info.h*unit+(info.h-1)*gap:unit
  objectName:'control-preview-'+(info?.id || 'empty')
- BoxGlass{objectName:'control-preview-glass';anchors.fill:parent;radius:root.width===root.height && !root.media ? height/2:root.media ? 22:height/2;rasterScale:2;color:Theme.isLight ? '#ecffffff':'#ed28282b';light:Theme.isLight ? '#18000000':'#18ffffff';rimSize:.008}
+ GalleryMaterial{objectName:'control-preview-glass';anchors.fill:parent;radius:root.media ? 22:height/2;fallback:Theme.isLight ? '#ffffff':'#28282b';tintAlpha:.06}
  Rectangle{anchors.fill:parent;radius:root.width===root.height && !root.media ? height/2:root.media ? 22:height/2;color:'transparent';antialiasing:true;border.width:1;border.color:Theme.isLight ? '#1c000000':'#18ffffff'}
  GalleryPngIcon{visible:!root.slider && !root.media && !root.wide;anchors.centerIn:parent;size:27;iconName:root.glyph}
  Row{

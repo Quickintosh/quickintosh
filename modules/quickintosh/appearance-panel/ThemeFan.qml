@@ -22,20 +22,9 @@ FocusScope {
     onOpenChanged: if (open) forceActiveFocus(Qt.OtherFocusReason)
     Keys.onEscapePressed: event => { root.backRequested(); event.accepted = true }
 
-    BoxGlass {
+    GalleryMaterial {
         objectName: 'appearance-surface'
-        anchors.fill: parent; radius: 18; rasterScale: 2
-        backdrop: root.glassBackdrop
-        color: Theme.isLight ? '#eef5f5f7' : '#ee1d1d1f'
-        light: Theme.isLight ? '#18000000' : '#18ffffff'
-    }
-    // Native TahoeGlass samples its backdrop independently of BoxGlass.color.
-    // Keep a semantic tint above that material so header contrast is reliable
-    // over both bright windows and an almost black backdrop.
-    Rectangle {
-        objectName: 'appearance-contrast-surface'
-        anchors.fill: parent; radius: 18; antialiasing: true
-        color: Theme.isLight ? '#e6f5f5f7' : '#e61d1d1f'
+        anchors.fill: parent; radius: 18; backdrop: root.glassBackdrop
     }
 
     ColumnLayout {
@@ -83,11 +72,13 @@ FocusScope {
                 Accessible.name: modelData.label; Accessible.role: Accessible.RadioButton; Accessible.checked: picked
                 onClicked: {
                     SettingsPreferences.profile.autoAppearance = false
-                    Theme.setMode(modelData.mode, true)
+                    Theme.setMode(modelData.mode)
                 }
                 background: Rectangle {
                     radius: 14; antialiasing: true
-                    color: choice.down ? Theme.isLight ? '#e0e0e5' : '#414146'
+                    color: RenderingState.glassEnabled && !Theme.compositorBlur && !Theme.gameMode
+                         ? (choice.down ? '#30ffffff' : choice.hovered ? '#20ffffff' : '#08ffffff')
+                         : choice.down ? Theme.isLight ? '#e0e0e5' : '#414146'
                          : choice.hovered ? Theme.isLight ? '#e9e9ee' : '#353539'
                          : Theme.isLight ? '#f3f3f6' : '#28282b'
                     border.width: choice.picked || choice.visualFocus ? 2 : 1

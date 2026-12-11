@@ -31,23 +31,8 @@ edit(name, '''ThemeGlyph {
                                         }''')
 edit(name, 'text: Theme.isDark ? I18n.tr("Sombre") : (Theme.isLight ? I18n.tr("Clair") : "Liquid Glass")',
      'text: Theme.isLight ? I18n.tr("Light") : I18n.tr("Dark")')
-# Apply bar colors when deliberately changing appearance, while allowing later
-# explicit bar customization to work. No per-frame writes or wallpaper polling.
-edit('services/Theme.qml', '    function setMode(m) {\n        ShellConfig.options.appearance.mode = m\n    }', '''    function setMode(m, resetBar) {
-        if ((m === 'light' || m === 'dark') && (root.rawMode !== m || resetBar === true)) {
-            ShellConfig.options.topbar.backgroundEnabled = true
-            ShellConfig.options.topbar.backgroundColor = m === 'light' ? '#ffffff' : '#000000'
-            ShellConfig.options.topbar.backgroundOpacity = Math.max(.65, ShellConfig.options.topbar.backgroundOpacity)
-            ShellConfig.options.topbar.foregroundMode = 'auto'
-        }
-        ShellConfig.options.appearance.mode = m
-    }''')
-# Existing installations with an explicit appearance and no custom bar fill get
-# the correct default immediately; glass mode and custom fills remain intact.
-edit('components/MenuBarBackground.qml', "readonly property color paint:cfg.backgroundEnabled ? cfg.backgroundColor:'#000000'",
-     "readonly property color paint:cfg.backgroundEnabled ? cfg.backgroundColor:Theme.isLight ? '#ffffff':'#000000'")
-edit('components/MenuBarBackground.qml', 'readonly property real paintOpacity:cfg.backgroundEnabled ? cfg.backgroundOpacity:0',
-     "readonly property real paintOpacity:cfg.backgroundEnabled ? cfg.backgroundOpacity:Theme.mode==='glass' ? 0:.65")
-edit('components/MenuBarBackground.qml', 'visible:(cfg.backgroundEnabled || cfg.blurEnabled) && root.y+root.height>0',
-     "visible:(cfg.backgroundEnabled || cfg.blurEnabled || Theme.mode!=='glass') && root.y+root.height>0")
-edit('services/TopBarStyle.qml', "        const name=screen ? screen.name", "        if(Theme.mode!=='glass')return Theme.isLight ? '#17171a':'#fafafa'\n        const name=screen ? screen.name")
+# Appearance must not enable a colored menu-bar background. Keep the original
+# Theme.setMode, MenuBarBackground and TopBarStyle behavior.
+edit(name, 'anchors.topMargin: MediaCaptureState.controlCenterActive ? MenuBarMetrics.tooltipTop+26+MenuBarMetrics.panelGap:MenuBarMetrics.panelTop',
+     'anchors.topMargin: controlPrivacyBadge.visible ? MenuBarMetrics.tooltipTop+26+MenuBarMetrics.panelGap:MenuBarMetrics.panelTop')
+edit(name, '                    ControlPrivacy{', '                    ControlPrivacy{\n                        id:controlPrivacyBadge')

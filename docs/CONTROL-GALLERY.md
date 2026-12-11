@@ -1,12 +1,18 @@
 # Control gallery and Launchpad categories
 
-The control editor shares Settings' light/dark neutral palette and the common
+The control editor shares the widget gallery's glass material and the common
 TahoeButton confirmation style (white label, centered 1.015 hover scale over
 180ms; reduced motion honored). Sidebar category artwork and all 25 control
 previews use normalized RGBA PNGs. Each action has a semantic glyph; raw control
 IDs, native drag MIME data and saved control positions remain unchanged.
+GalleryMaterial provides glass surfaces with a subtle theme tint; solid neutral
+Settings colors are used only with glass disabled, Reduce Transparency, or modes
+that disable the material. The root, sidebar and previews do not stack opaque
+fills over the glass. GallerySearchField opts the control and widget searches
+into transparent backgrounds while retaining their borders and focus styling;
+unrelated text fields keep their existing styling.
 
-Gallery-only glass rims opt into 2x raster sampling through `BoxGlass.rasterScale`.
+Gallery and appearance-panel glass rims opt into 2x raster sampling through `BoxGlass.rasterScale`.
 Existing glass callers retain the default scale. Rounded Qt surfaces use
 antialiasing and preview labels wrap or fit within their available width.
 
@@ -21,3 +27,10 @@ wheel/finger/drag input, search/filter/click behavior, PNG loading, label fit,
 confirmation motion and a native control drag against the unchanged production
 drop contract and ControlCatalog layout commit. Physical mouse/touchpad hardware
 and audio/Bluetooth device actions are not exercised by this test.
+
+The floating editor's GlassBackdrop resolves its compositor client by own PID
+and exact title, uses live FramePacer geometry when available, and excludes its
+own process from capture. Anchored panels retain the original geometry path.
+The private test verifies both moved origins without relying on Wayland's
+unavailable application-global window coordinates. Real native compositor
+refraction on another GPU is outside the headless Sway test.

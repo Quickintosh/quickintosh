@@ -37,16 +37,18 @@ menus.QML = menus.QML.replace('  function focusRetention()', '''  function appea
   function actualOpen():void{actualCenter.opened=true;actualCenter.themeOpened=true}
   function actualClose():void{actualCenter.opened=false}
   function actualBack():void{const button=qa.find(actualCenter.qaWindow.contentItem,'appearance-back');pointer.mouseClick(button,button.width/2,button.height/2)}
-  function actualState():string{const surface=actualCenter.qaWindow ? qa.find(actualCenter.qaWindow.contentItem,'appearance-contrast-surface'):null;const p=surface ? surface.mapToItem(actualCenter.qaWindow.contentItem,surface.width/2,36):Qt.point(0,0);return JSON.stringify({ready:!!actualCenter.qaWindow,open:actualCenter.opened,theme:actualCenter.themeOpened,height:actualCenter._visibleGridHeight,expected:actualCenter.themePanelHeight,surface:surface ? String(surface.color):'',sample:{x:p.x,y:p.y}})}
+  function actualState():string{const surface=actualCenter.qaWindow ? qa.find(actualCenter.qaWindow.contentItem,'appearance-surface'):null;const p=surface ? surface.mapToItem(actualCenter.qaWindow.contentItem,0,0):Qt.point(0,0);return JSON.stringify({ready:!!actualCenter.qaWindow,open:actualCenter.opened,theme:actualCenter.themeOpened,height:actualCenter._visibleGridHeight,expected:actualCenter.themePanelHeight,glass:surface?.glassEnabled,tint:surface?.tintAlpha,top:p.y,barHeight:MenuBarMetrics.barHeight,gap:MenuBarMetrics.panelGap})}
   function appearanceSelect(mode:string):void{const button=qa.find(fan,'appearance-option-'+mode);pointer.mouseClick(button,button.width/2,button.height/2)}
   function appearanceAutomatic(value:bool):void{SettingsPreferences.profile.autoAppearance=value}
-  function appearanceCustomBar():void{ShellConfig.options.topbar.backgroundColor='#ff00ff';ShellConfig.options.topbar.foregroundMode='dark'}
+  function appearanceCustomBar():void{ShellConfig.options.topbar.backgroundEnabled=false;ShellConfig.options.topbar.backgroundColor='#ff00ff';ShellConfig.options.topbar.foregroundMode='auto'}
+  function material(kind:string):void{ShellConfig.options.performance.glassEnabled=kind!=='off';SettingsPreferences.accessibility.reduceTransparency=kind==='reduced'}
+  function captureState(active:bool):void{MediaCaptureState.detected=active ? [{kind:'screen',app:'QA Screen'}]:[]}
   function appearanceBack():void{const button=qa.find(fan,'appearance-back');pointer.mouseClick(button,button.width/2,button.height/2)}
   function appearanceFocus():void{fan.forceActiveFocus(Qt.OtherFocusReason)}
   function appearanceState():string{
    let clipped=[],pngs=[],labels=[];qa.inspectText(fan,clipped)
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({status:item.status,source:String(item.source)});if(typeof item.text==='string' && item.text)labels.push(item.text);for(const c of item.children || [])collect(c)}collect(fan)
-   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
+   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,barEnabled:ShellConfig.options.topbar.backgroundEnabled,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
   }
   function workspaceEvent(id:int):void{GlassTracker.workspaceEpoch++;selector.consumeWorkspaceEvent('workspacev2',id+','+id,selector.output.name)}
   function workspaceRequest():void{GlassTracker.clientsUpdated=0;GlassTracker.captureSnapshot()}
@@ -116,24 +118,25 @@ checks = '''    def panel():return json.loads(ipc('appearanceState'))
     for lang in ['en','pt_BR','es']:
      ipc('language',lang);wait(lambda s:s['lang']==lang)
      for mode in ['light','dark']:
-      ipc('appearanceShow');time.sleep(.2);ipc('appearanceAutomatic','true');ipc('appearanceSelect',mode);time.sleep(.25)
+      ipc('appearanceCustomBar');ipc('appearanceShow');time.sleep(.2);ipc('appearanceAutomatic','true');ipc('appearanceSelect',mode);time.sleep(.25)
       state=panel();assert state['open'] and state['mode']==mode and not state['auto'],state
       assert state['picked']==([True,False] if mode=='light' else [False,True]),state
       top,bottom=state['rows'];assert top['height']>=46 and bottom['height']>=46 and abs(bottom['y']-top['y']-top['height']-10)<1 and top['width']==bottom['width'],state
       assert not state['clipped'] and 170<=state['height']<=240,state
       assert len(state['pngs'])==5 and all(p['status']==1 and p['source'].endswith('.png') for p in state['pngs']),state
-      assert state['bar']==('#ffffff' if mode=='light' else '#000000') and state['barAlpha']>=.65,state
-      assert state['ink']==('#17171a' if mode=='light' else '#fafafa'),state
+      assert state['barAlpha']==0 and not state['barEnabled'],state
       ipc('appearanceCustomBar');ipc('appearanceSelect',mode);time.sleep(.12);reselected=panel()
       assert reselected['bar']==state['bar'] and reselected['ink']==state['ink'] and reselected['mode']==mode,reselected
       assert not any('Hyprland' in x or 'Liquid Glass' in x for x in state['labels']),state
       ipc('actualOpen');time.sleep(.45);actual=json.loads(ipc('actualState'))
       assert actual['theme'] and actual['height']==actual['expected'] and actual['height']<240,actual
-      capture=a.output/f'{lang}-{mode}-{scale}.png'
-      subprocess.run(['grim',str(capture)],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
-      from PIL import Image
-      image=Image.open(capture).convert('RGB');point=actual['sample'];pixel=image.getpixel((round(point['x']*scale),round(point['y']*scale)))
-      assert (min(pixel)>180 if mode=='light' else max(pixel)<100),(actual,pixel)
+      assert abs(actual['top']-actual['barHeight']-actual['gap'])<1,actual
+      for kind in ['off','reduced','on']:
+       ipc('material',kind);time.sleep(.1);actual=json.loads(ipc('actualState'));assert actual['glass']==(kind=='on'),actual
+      for captureActive in ['true','false']:
+       ipc('captureState',captureActive);time.sleep(.22);actual=json.loads(ipc('actualState'))
+       assert abs(actual['top']-actual['barHeight']-actual['gap'])<1,actual
+      subprocess.run(['grim',str(a.output/f'{lang}-{mode}-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
       ipc('actualClose');time.sleep(.25)
       ipc('appearanceBack');time.sleep(.18);assert not panel()['open']
       ipc('appearanceShow');time.sleep(.18);assert panel()['mode']==mode
