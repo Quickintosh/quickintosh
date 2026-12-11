@@ -25,6 +25,7 @@ s=s[:a]+'''    property var actionTarget:({})
                 const url=modelData.helpAction==='finder' ? 'https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder':'https://github.com/Quickintosh/quickintosh'
                 MenuActions.command(['xdg-open',url]);return
             }
+            if(modelData.windowAction){MenuActions.windowAction(target,modelData.windowAction);return}
             if(modelData.finderAction){FinderMenus.execute(modelData.finderAction);return}
             if(modelData.command){MenuActions.command(modelData.command);return}
             if(desktop && modelData.desktopAction){FinderMenus.execute(modelData.desktopAction);return}
@@ -213,4 +214,13 @@ for label,action in [('Copier','copy'),('Coller','paste'),('Rechercher','search'
  anchor='label: I18n.tr("'+label+'"),'
  assert s.count(anchor)==1,(label,s.count(anchor))
  s=s.replace(anchor,anchor+' terminalAction:"'+action+'",',1)
+save(n,s)
+
+# Use real desktop undo/clipboard handlers, and maximize without fullscreen.
+n=base+'data/FinderMenus.qml';s=(root/n).read_text()
+s=s.replace("item('Undo','CTRL','Z','',desktop),item('Redo','CTRL SHIFT','Z','',desktop)","item('Undo','CTRL','Z','undo'),item('Redo','CTRL SHIFT','Z','redo')")
+s=s.replace("   item('Zoom','','F11','',desktop),", "   {label:I18n.tr('Zoom'),windowAction:'maximize',disabled:desktop},")
+s=s.replace("  else if(action==='paste')QuickLookState.fileAction('paste',[],'',DesktopFiles.dir)","  else if(action==='undo' || action==='redo')DesktopFiles.undoFiles(action==='redo')\n  else if(action==='paste')DesktopFiles.pasteSelection()")
+a=s.index("  else if(action==='copy' || action==='cut'){");b=s.index("  else if(action==='go-folder')",a)
+s=s[:a]+"  else if(action==='copy' || action==='cut')DesktopFiles.fileCommand(action,selection)\n"+s[b:]
 save(n,s)

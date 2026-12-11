@@ -113,9 +113,7 @@ def integrate_actions(root, here, block):
         section = section[:a] + f"                                GalleryPngIcon {{ anchors.centerIn: parent; size: {size}; iconName: '{icon}' }}" + section[b:]
         a = section.index('                                    onClicked: {')
         b = block(section, a)
-        tooltip = f"ControlTooltip {{ requested: parent.containsMouse && root.opened && !ControlCatalog.galleryOpen; text: I18n.tr('{label}') }}" if widget == 'stageWidget' else ''
         section = section[:a] + f'''                                    hoverEnabled: true
-                                    {tooltip}
                                     onClicked: {action}''' + section[b:]
         text = text[:start] + section + text[end:]
     path.write_text(text)

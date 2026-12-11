@@ -27,6 +27,14 @@ class MenuActions(unittest.TestCase):
     result=a.reply({'kind':'shortcut','target':self.target(),'terminalAction':action,'steps':[{'mods':'CTRL','key':'X'}]})
    self.assertTrue(result['ok'],result)
    self.assertIn('key="'+(key.lower() if len(key)==1 else key)+'"',calls[-1][1]);self.assertIn('CTRL + SHIFT',calls[-1][1]);self.assertIn('window="address:0xabc"',calls[-1][1])
+ def test_window_zoom_maximizes_exact_client_without_fullscreen(self):
+  calls=[]
+  def ctl(*args):
+   calls.append(args)
+   if args[0]=='clients':return '[{"address":"0xabc","pid":42}]'
+   return 'ok'
+  with patch.object(a,'ctl',side_effect=ctl):self.assertTrue(a.reply({'kind':'window','target':self.target(),'action':'maximize'})['ok'])
+  self.assertIn('mode="maximized"',calls[-1][1]);self.assertIn('address:0xabc',calls[-1][1])
  def test_reused_address_does_not_target_another_process(self):
   with patch.object(a,'ctl',return_value='[{"address":"0xabc","pid":99}]') as ctl:
    result=a.reply({'kind':'shortcut','target':self.target(),'steps':[{'mods':'CTRL','key':'W'}]})

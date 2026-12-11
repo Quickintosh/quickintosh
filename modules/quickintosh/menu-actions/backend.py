@@ -55,7 +55,8 @@ def shortcuts(request):
     terminal_action=request.get('terminalAction')
     if terminal_action:
         address,pid=require_window(target)
-        client=next(c for c in json.loads(ctl('clients','-j')) if c.get('address')==address and c.get('pid')==pid)
+        client=next((c for c in json.loads(ctl('clients','-j')) if c.get('address')==address and c.get('pid')==pid),None)
+        if client is None:raise ActionError('The original window is no longer available')
         if 'kitty' in str(client.get('class','')).lower():
             keys={'copy':'C','paste':'V','search':'slash','zoom-in':'equal','zoom-out':'minus','zoom-reset':'BackSpace','fullscreen':'F11'}
             if terminal_action not in keys:raise ActionError('Unsupported menu action')
@@ -84,6 +85,10 @@ def shortcuts(request):
 def execute(request):
     kind=request.get('kind')
     if kind=='shortcut':shortcuts(request)
+    elif kind=='window':
+        address,pid=require_window(request.get('target') or {})
+        if request.get('action')!='maximize':raise ActionError('Unsupported menu action')
+        ctl('eval','hl.dispatch(hl.dsp.window.fullscreen({action="toggle",mode="maximized",window='+json.dumps('address:'+address)+'}))')
     elif kind=='location':
         directory=request.get('directory')
         if directory not in ['DOCUMENTS','DOWNLOAD','PICTURES','MUSIC','VIDEOS']:raise ActionError('Unsupported menu action')

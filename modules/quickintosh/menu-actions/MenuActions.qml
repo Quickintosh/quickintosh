@@ -20,6 +20,7 @@ Singleton {
   else{queue=queue.concat([action]);worker.running=true}
   return token
  }
+ function windowAction(target,action){return request({kind:'window',target:target,action:action})}
  function command(argv){return request({kind:'command',argv:argv})}
  function shortcut(target,steps,terminalAction){return request({kind:'shortcut',target:target,steps:steps,terminalAction:terminalAction || ''})}
  Process{

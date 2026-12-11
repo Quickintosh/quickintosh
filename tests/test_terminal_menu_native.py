@@ -52,6 +52,9 @@ try:
   result=backend.reply(dict(kind='shortcut',target=target,terminalAction=name,steps=[dict(mods='CTRL',key=key)]));assert result['ok'],result
   records.append(dict(action=name,result=result))
  action('zoom-in');wait(lambda:font()>baseline);larger=font();action('zoom-out');wait(lambda:font()==baseline);action('zoom-in');wait(lambda:font()>baseline);action('zoom-reset');wait(lambda:font()==baseline)
+ for expected in [1,0]:
+  result=backend.reply(dict(kind='window',target=target,action='maximize'));assert result['ok'],result
+  wait(lambda:next(c for c in clients() if c['address']==target['address'])['fullscreen']==expected)
  action('fullscreen');wait(lambda:next(c for c in clients() if c['address']==target['address'])['fullscreen']==2);action('fullscreen');wait(lambda:next(c for c in clients() if c['address']==target['address'])['fullscreen']==0)
  action('copy') # Actual dispatch; clipboard selection is covered separately by unit routing.
  copy=subprocess.Popen(['wl-copy','--foreground','MENU_PASTE_OK'],env=e,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);processes.append(copy);time.sleep(.15);action('paste');wait(lambda:b'MENU_PASTE_OK' in (out/'input.bin').read_bytes())
