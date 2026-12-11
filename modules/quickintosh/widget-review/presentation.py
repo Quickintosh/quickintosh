@@ -60,6 +60,17 @@ def sound_png(match):
 s,count=re.subn(pattern,sound_png,s)
 assert count>=2,('volume symbols',count)
 write(p,s)
+# Use the same PNG speaker family in the separate audio output popover.
+p='ui/topbar/statusarea/volume/VolumePanel.qml';s=read(p)
+pattern=r'VectorImage\s*\{[^{}]*?source:\s*"../../../../assets/icons/volume/"\s*\+\s*root.volumeIconName\(\)[^{}]*?\}'
+s,count=re.subn(pattern,"SoundLevelIcon { objectName:'volume-panel-level';anchors.fill:parent;size:18;muted:root.muted || root.volume===0;level:root.volume<.33 ? 'low':root.volume<.66 ? 'medium':'high' }",s)
+assert count==1,('dynamic volume icon',count)
+pattern=r'VectorImage\s*\{[^{}]*?source:\s*"../../../../assets/icons/volume/audio-volume-3.svg"[^{}]*?\}'
+def panel_symbol(match):
+ return "SoundLevelIcon { anchors.centerIn:parent;size:"+('16' if 'width: 16' in match.group(0) else '18')+" }"
+s,count=re.subn(pattern,panel_symbol,s);assert count==2,('output sound symbols',count)
+s=re.sub(r'    function volumeIconName\(\) \{.*?\n    \}\n', '', s, flags=re.S)
+write(p,s)
 
 p='ui/widgets/WidgetGallery.qml';s=read(p)
 s=replace(s,"id:win;visible:WidgetState.editingId==='';anchors",'''id:win;visible:WidgetState.editingId===''

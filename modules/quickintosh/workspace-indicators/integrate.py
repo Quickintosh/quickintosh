@@ -2,10 +2,10 @@
 from pathlib import Path
 import shutil,sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
-for name in ['WorkspaceIndicators.qml','WorkspacePolicy.js','WorkspaceTooltip.qml']:
+for name in ['WorkspaceIndicators.qml','WorkspacePolicy.js','WorkspaceTooltip.qml','WorkspaceDot.qml']:
  shutil.copyfile(here/name,root/'island-shelf'/name)
 shutil.copytree(here/'assets',root/'island-shelf/workspace-indicators')
-p=root/'island-shelf/qmldir';p.write_text(p.read_text()+'\nWorkspaceIndicators WorkspaceIndicators.qml\nWorkspaceTooltip WorkspaceTooltip.qml\n')
+p=root/'island-shelf/qmldir';p.write_text(p.read_text()+'\nWorkspaceIndicators WorkspaceIndicators.qml\nWorkspaceTooltip WorkspaceTooltip.qml\nWorkspaceDot WorkspaceDot.qml\n')
 p=root/'rosa/services/IslandConfig.qml';s=p.read_text()
 anchor='readonly property var spec: ({';assert anchor in s
 s=s.replace(anchor,anchor+'workspaceIndicators:{type:"bool",def:false},',1)

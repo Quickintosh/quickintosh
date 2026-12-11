@@ -31,11 +31,12 @@ menus.QML=menus.QML.replace("  function focusRetention()",'''  function workspac
   }
   function workspaceState():string{
    const dots=[]
-   function collect(item){if(item.objectName==='workspace-dot-png')dots.push({width:item.width,status:item.status,source:String(item.source),x:item.mapToItem(workspaceHost.contentItem,0,0).x});for(const c of item.children || [])collect(c)}collect(selector)
+   function collect(item){if(item.objectName==='workspace-dot-png')dots.push({width:item.width,status:item.ready ? 1:0,center:item.centerSize,rim:item.rimSize,source:'layered-png',x:item.mapToItem(workspaceHost.contentItem,0,0).x});for(const c of item.children || [])collect(c)}collect(selector)
    return JSON.stringify({entries:selector.entries,dots:dots,chosen:qa.chosen,opacity:selector.opacity,enabled:selector.enabled,defaultEnabled:Rosa.IslandConfig.s('workspaceIndicators'),oldDesk:Rosa.IslandConfig.on('desk')})
   }
   function workspaceClick(key:string):void{const button=qa.find(selector,'workspace-'+key);pointer.mouseClick(button,button.width/2,button.height/2)}
   function workspaceCompact(value:bool):void{selector.compact=value}
+  function workspaceBackground(value:string):void{workspaceHost.color=value}
   function hoverWorkspace(key:string):void{const row=qa.find(selector,'workspace-'+key);pointer.mouseMove(row,row.width/2,row.height/2)}
   function tooltipState(key:string):string{const row=qa.find(selector,'workspace-'+key),tip=row.workspaceTip;return JSON.stringify({opened:tip.opened,text:tip.text,width:tip.width,height:tip.height,popupType:tip.popupType,rowX:row.mapToItem(workspaceHost.contentItem,0,0).x,rowWidth:row.width,tipX:tip.x,parentWidth:tip.parent.width,windowX:workspaceHost.x})}
   function settingExists():bool{return qa.find(qa.settingsObject?.contentItem,'island-workspace-setting')!==null}
@@ -57,13 +58,17 @@ checks='''    ipc('settings','island');time.sleep(.5)
     assert ipc('workspaceRace')=='true'
     ws=json.loads(ipc('workspaceState'));assert not ws['defaultEnabled'] and not ws['oldDesk'],ws
     assert [x['target'] for x in ws['entries']]==['name:gaming',1,3,9],ws
-    assert len(ws['dots'])==4 and all(x['status']==1 for x in ws['dots']),ws
+    assert len(ws['dots'])==4 and all(x['status']==1 and x['rim']-x['center']==2 for x in ws['dots']),ws
     assert [round(x['width']) for x in ws['dots']]==[7,7,7,8],ws
     ipc('workspaceClick','9');ipc('workspaceClick','gaming');time.sleep(.25)
     ws=json.loads(ipc('workspaceState'));assert ws['chosen']==[9,'name:gaming'],ws
     assert [round(x['width']) for x in ws['dots']]==[8,7,7,7],ws
     ipc('closeSettings');time.sleep(.2)
     subprocess.run(['grim',str(a.output/f'workspace-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+    for color,name in [('#efefef','light'),('#101010','dark')]:
+     ipc('workspaceBackground',color);time.sleep(.12)
+     subprocess.run(['grim',str(a.output/f'workspace-{scale}-{name}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
+    ipc('workspaceBackground','#33485a')
     ipc('hoverWorkspace','3');time.sleep(.7)
     tip=json.loads(ipc('tooltipState','3'));assert tip['opened'] and tip['text']=='3' and tip['width']>=38 and tip['height']==42 and abs(tip['tipX']-(tip['rowWidth']-tip['width'])/2)<=1,tip
     (a.output/f'tooltip-{scale}.json').write_text(json.dumps(tip,indent=1))

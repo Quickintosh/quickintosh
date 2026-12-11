@@ -1,5 +1,4 @@
 {
-  "normal.png": "Generated white PNG dot with permanent opaque black rim, cropped and downsampled from edited atlas.",
-  "gaming.png": "Generated yellow PNG dot with permanent opaque black rim, cropped and downsampled from edited atlas.",
-  "creation": "OpenAI image generation, 2026-12-10. Edited original atlas for thicker rims. Deterministic crop/downsample/alpha-noise cleanup only; no programmatic icon geometry."
+  "creation": "OpenAI image generation, 2026-12-10. Edited original atlas for thicker rims. Deterministic crop/downsample/alpha-noise cleanup only; no programmatic icon geometry.",
+  "circle-mask.png": "Luminance/alpha extraction of the generated normal.png center from Git blob fb3f78889abba570fa3746ffa6ada4186a8d98c4. Crop/resample only; no new geometry. The same mask is tinted and sized separately for rim and fill."
 }

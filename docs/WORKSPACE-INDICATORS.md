@@ -13,9 +13,10 @@ IDs. For example, dots for workspaces 1, 3 and 9 switch to those exact workspace
 Special/hidden workspaces are excluded.
 
 The yellow dot represents the named `gaming` workspace used by Super+G. It only
-appears when that workspace is occupied or current. The black PNG rim stays
-visible in every pointer state. Inactive dots use the same 7px outer diameter
-as the privacy dot; the active dot grows only to 8px.
+appears when that workspace is occupied or current. The rim and center are separate layers of one generated PNG mask, tinted black
+and white/yellow. The center is 5px inactive and 6px active; its surrounding
+black layer is always exactly 2px larger in diameter, matching the privacy
+indicator’s fixed 1px rim. Outer diameters remain 7px and 8px.
 Workspace-change events update the active dot immediately, per monitor. Older
 asynchronous monitor snapshots cannot restore the previous selection or keep a
 previous empty workspace in the list.

@@ -104,16 +104,11 @@ Item {
                         text: button.modelData.gaming ? I18n.tr('Gaming workspace') : button.modelData.name
                     }
                     contentItem: Item {
-                        Image {
+                        WorkspaceDot {
                             objectName: 'workspace-dot-png'
                             anchors.centerIn: parent
-                            // Match the privacy dot: 5px center + 1px black rim per side.
-                            width: button.modelData.active ? 8 : 7
-                            height: width
-                            source: Qt.resolvedUrl('workspace-indicators/' + (button.modelData.gaming ? 'gaming' : 'normal') + '.png')
-                            sourceSize: Qt.size(Math.ceil(48 * Screen.devicePixelRatio), Math.ceil(48 * Screen.devicePixelRatio))
-                            smooth: true; mipmap: true
-                            Behavior on width { NumberAnimation { duration: ShellMotion.duration(150); easing.type: Easing.OutCubic } }
+                            selected: button.modelData.active
+                            dotColor: button.modelData.gaming ? '#ffce00' : 'white'
                         }
                     }
                     background: Rectangle {
