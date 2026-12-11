@@ -9,7 +9,7 @@ def integrate(root):
  # Share artwork only for the same selected player, never another player's icon.
  compact=root/'rosa/services/Media.qml';media=compact.read_text()
  old='    readonly property string art:    has && player.trackArtUrl ? player.trackArtUrl : ""'
- new='    readonly property string art: has && player===Native.MprisState.activePlayer ? Native.MprisState.compactArtUrl : has ? (player.trackArtUrl || "") : ""'
+ new='    readonly property string art: has && player===Native.MprisState.activePlayer ? Native.MprisState.compactArtUrl : has ? Native.MprisState.artworkFor(player) : ""'
  if old in media:
   if compact.is_symlink():compact.unlink()
   compact.write_text(media.replace(old,new,1))
@@ -30,12 +30,21 @@ def integrate(root):
  if text.count(anchor)!=1:raise ValueError('MPRIS artwork anchor changed')
  if 'import Quickshell.Io\n' not in text:text=text.replace('import Quickshell\n','import Quickshell\nimport Quickshell.Io\n',1)
  text=text.replace(anchor,r'''    readonly property string nativeArtUrl: root.activePlayer ? (root.activePlayer.trackArtUrl || "") : ""
-    readonly property string artUrl: nativeArtUrl
-    readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl
+    readonly property string artUrl: expandedArtUrl
+    readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl || root.applicationArtUrl
     readonly property var playerApplication:root.activePlayer ? AppRegistry.lookup(root.activePlayer.desktopEntry || root.activePlayer.identity || ''):null
     readonly property bool browserPlayer:!!root.activePlayer && (/webbrowser/i.test(String(root.playerApplication?.categories || '')) || /(?:ardia|chromium|chrome|firefox|brave|vivaldi|microsoft.?edge|opera|thorium|helium|librewolf|floorp|waterfox|epiphany|falkon|browser|\bzen\b)/i.test([root.activePlayer.desktopEntry,root.activePlayer.identity,root.activePlayer.dbusName].join(' ')))
-    readonly property string applicationArtUrl: root.browserPlayer ? (IconResolver.forApp(root.playerApplication) || IconResolver.byName(root.activePlayer.desktopEntry || root.activePlayer.identity.toLowerCase())) : ""
-    readonly property string expandedFallbackArtUrl: root.browserPlayer ? root.youtubeThumbnail || root.applicationArtUrl : ""
+    function applicationArtFor(player) {
+        if (!player) return ""
+        const name=player.desktopEntry || player.identity || ""
+        return IconResolver.forApp(AppRegistry.lookup(name)) || IconResolver.byName(name) || IconResolver.byName(String(player.identity || "").toLowerCase())
+    }
+    function artworkFor(player) {
+        if (!player) return ""
+        return player===root.activePlayer ? root.expandedArtUrl : player.trackArtUrl || root.applicationArtFor(player)
+    }
+    readonly property string applicationArtUrl: root.applicationArtFor(root.activePlayer)
+    readonly property string expandedFallbackArtUrl: (root.browserPlayer ? root.youtubeThumbnail : "") || root.applicationArtUrl
     readonly property string expandedArtUrl: root.nativeArtUrl || root.expandedFallbackArtUrl
     property string youtubeThumbnail: ""
     readonly property string youtubeKey: root.browserPlayer && !root.nativeArtUrl && root.activePlayer
@@ -76,3 +85,23 @@ def integrate(root):
 '''.replace('@PYTHON@',json.dumps(python)))
  if path.is_symlink():path.unlink()
  path.write_text(text)
+
+ # Lock media can retain a different selected player during transitions. Resolve
+ # its own application, never borrow the foreground player's icon.
+ lock=root/'ui/lockscreen/mac/MacNowPlaying.qml'
+ if lock.exists():
+  data=lock.read_text()
+  old='    readonly property string coverUrl: media.pl && media.pl.trackArtUrl ? media.pl.trackArtUrl : ""'
+  if old in data:
+   data=data.replace(old,'''    property string rejectedCover:""
+    readonly property string requestedCover:MprisState.artworkFor(media.pl)
+    onRequestedCoverChanged:rejectedCover=""
+    readonly property string coverUrl:requestedCover===rejectedCover ? MprisState.applicationArtFor(media.pl):requestedCover
+    function coverStatusChanged(image) {
+        if(image.status===Image.Error && image.source.toString()===requestedCover)rejectedCover=requestedCover
+        coverTry()
+    }''',1)
+   data=data.replace('onStatusChanged: ls.coverTry()', 'onStatusChanged: ls.coverStatusChanged(this)')
+   data=data.replace('if (coverUrl === "" || !ls.isPrimary) return;', 'if(coverUrl===""){coverA.source="";coverB.source="";coverPending=false;return;}\n        if (!ls.isPrimary) return;',1)
+   if lock.is_symlink():lock.unlink()
+   lock.write_text(data)

@@ -34,7 +34,7 @@ class Assembly(unittest.TestCase):
             self.assertNotIn('expandedNativeArtwork',before)
             self.assertIn('generation===root.youtubeGeneration',before)
             # Previously shipped browser/favicon-only service can be upgraded in place.
-            old=before[:before.index('    readonly property string applicationArtUrl:')]+before[before.index('    property string browserFavicon:'):]
+            old=before.replace('readonly property string artUrl: expandedArtUrl','readonly property string artUrl: nativeArtUrl').replace('readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl || root.applicationArtUrl','readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl')
             path.write_text(old);integration.integrate(root)
             self.assertIn('property int youtubeGeneration:',path.read_text())
             self.assertTrue((root/'island-shelf/youtube_thumbnail.py').is_file())
@@ -67,16 +67,19 @@ Scope{
    track('video','',true);stage=1
   }else if(stage===1 && MprisState.youtubeThumbnail){
    if(MprisState.expandedArtUrl!=='file:///video.png' || MprisState.expandedFallbackArtUrl!=='file:///video.png' || MprisState.applicationArtUrl!=='file:///browser.png'){fail('video priority');return}
-   if(MprisState.artUrl!=='file:///favicon.png'){fail('compact favicon');return}
+   if(MprisState.artUrl!=='file:///video.png' || MprisState.compactArtUrl!=='file:///browser.png'){fail('shared artwork');return}
    track('stale','',true);stage=2
   }else if(stage===2){track('current','',true);stage=3
   }else if(stage===3 && MprisState.youtubeThumbnail){
    if(MprisState.youtubeThumbnail!=='file:///current.png'){fail('stale result');return}
    track('audio','file:///album.png',false);stage=4
   }else if(stage===4){
-   if(MprisState.expandedArtUrl!=='file:///album.png' || MprisState.youtubeThumbnail || MprisState.expandedFallbackArtUrl){fail('native audio');return}
-   MprisState.players=[];stage=5
+   if(MprisState.expandedArtUrl!=='file:///album.png' || MprisState.youtubeThumbnail || MprisState.expandedFallbackArtUrl!=='file:///browser.png'){fail('native audio');return}
+   track('audio-no-cover','',false);stage=5
   }else if(stage===5){
+   if(MprisState.artUrl!=='file:///browser.png' || MprisState.compactArtUrl!=='file:///browser.png' || MprisState.artworkFor(MprisState.activePlayer)!=='file:///browser.png'){fail('nonbrowser fallback');return}
+   MprisState.players=[];stage=6
+  }else if(stage===6){
    if(MprisState.expandedArtUrl || MprisState.youtubeThumbnail || MprisState.artUrl){fail('clear on disappearance');return}
    console.log('YOUTUBE_ARTWORK_NATIVE_VIDEO_ICON_COMPACT_STALE_CLEAR_OK');Qt.quit()
   }

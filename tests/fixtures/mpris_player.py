@@ -24,7 +24,6 @@ if 'QA_MEDIA_ART_MISSING' in os.environ:
 methods[TRACKS]='<method name="GetTracksMetadata"><arg type="ao" direction="in"/><arg type="aa{sv}" direction="out"/></method><method name="GoTo"><arg type="o" direction="in"/></method><method name="RemoveTrack"><arg type="o" direction="in"/></method><method name="AddTrack"><arg type="s" direction="in"/><arg type="o" direction="in"/><arg type="b" direction="in"/></method><signal name="TrackRemoved"><arg type="o"/></signal><signal name="TrackAdded"><arg type="a{sv}"/><arg type="o"/></signal>'
 xml='<node>'+''.join('<interface name="'+iface+'">'+methods[iface]+''.join('<property name="'+name+'" type="'+value[0]+'" access="'+('readwrite' if name in ['Volume','LoopStatus','Shuffle','Rate','Fullscreen'] else 'read')+'"/>' for name,value in fields.items())+'</interface>' for iface,fields in props.items())+'</node>'
 connection=Gio.DBusConnection.new_for_address_sync(address,Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT|Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,None,None)
-connection.call_sync('org.freedesktop.DBus','/org/freedesktop/DBus','org.freedesktop.DBus','RequestName',GLib.Variant('(su)',('org.mpris.MediaPlayer2.quickintoshQA',0)),GLib.VariantType('(u)'),Gio.DBusCallFlags.NONE,2000,None)
 def changed(fields):connection.emit_signal(None,OBJECT,'org.freedesktop.DBus.Properties','PropertiesChanged',GLib.Variant('(sa{sv}as)',(PLAYER,{n:GLib.Variant(*props[PLAYER][n]) for n in fields},[])))
 def get_property(conn,sender,path,iface,name):return GLib.Variant(*props[iface][name])
 def set_property(conn,sender,path,iface,name,value):props[iface][name]=(value.get_type_string(),value.unpack());changed([name]);return True
@@ -49,5 +48,6 @@ def method(conn,sender,path,iface,name,params,invocation):
   props[PLAYER]['Position']=('x',params.unpack()[-1] if name=='SetPosition' else props[PLAYER]['Position'][1]+params.unpack()[0]);connection.emit_signal(None,OBJECT,PLAYER,'Seeked',GLib.Variant('(x)',(props[PLAYER]['Position'][1],)))
  invocation.return_value(GLib.Variant('()',()))
 for info in Gio.DBusNodeInfo.new_for_xml(xml).interfaces:connection.register_object(OBJECT,info,method,get_property,set_property)
+connection.call_sync('org.freedesktop.DBus','/org/freedesktop/DBus','org.freedesktop.DBus','RequestName',GLib.Variant('(su)',('org.mpris.MediaPlayer2.quickintoshQA',0)),GLib.VariantType('(u)'),Gio.DBusCallFlags.NONE,2000,None)
 print('MPRIS_QA_READY',flush=True)
 GLib.MainLoop().run()

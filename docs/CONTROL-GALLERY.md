@@ -70,3 +70,10 @@ provides different app/track PNGs to verify the app icon wins in the rendered ca
 The compact application icon renders directly into its 52x52 slot, without the
 PlayerArt album-cover mask, border or placeholder layers. Raster requests use
 twice display resolution; the original application PNG artwork is preserved.
+
+All shared media surfaces now resolve missing cover art through the producing
+application for both browser and native players. Native covers and discovered
+video thumbnails retain priority in expanded players and media widgets. The
+lock-screen player uses its own selected player, including app fallback after a
+cover load error, without borrowing artwork from another player. Private QA
+instantiates MacNowPlaying without engaging the host lock/authentication flow.
