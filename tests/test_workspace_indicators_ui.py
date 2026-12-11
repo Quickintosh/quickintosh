@@ -42,9 +42,11 @@ checks='''    ipc('settings','island');time.sleep(.5)
     ipc('workspaceClick','9');ipc('workspaceClick','gaming');time.sleep(.25)
     ws=json.loads(ipc('workspaceState'));assert ws['chosen']==[9,'name:gaming'],ws
     assert [round(x['width']) for x in ws['dots']]==[8,7,7,7],ws
+    ipc('closeSettings');time.sleep(.2)
     subprocess.run(['grim',str(a.output/f'workspace-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     ipc('workspaceCompact','false');time.sleep(.3);ws=json.loads(ipc('workspaceState'));assert ws['opacity']<.005 and not ws['enabled'],ws
     ipc('workspaceCompact','true');time.sleep(.3);assert json.loads(ipc('workspaceState'))['opacity']>.995
+    ipc('settings','island');time.sleep(.4);ipc('revealSetting');time.sleep(.15)
     ipc('clickSetting');time.sleep(.6)
     saved=json.loads((root/'.config/quickintosh/rosa/island.json').read_text());assert saved['style']['workspaceIndicators'] is True,saved
     ipc('workspaceSetting','false');time.sleep(.6)
