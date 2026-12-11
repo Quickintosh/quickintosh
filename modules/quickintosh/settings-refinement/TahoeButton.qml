@@ -8,12 +8,16 @@ Button{
  id:control
  property bool glassStyle:false
  property int navigationDirection:0
+ hoverEnabled:true
+ property real confirmationScale:enabled && highlighted && hovered && !SettingsPreferences.accessibility.reduceMotion ? 1.015:1
+ Behavior on confirmationScale{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.InOutSine}}
  readonly property bool settingsMaterial:control.glassStyle && QsWindow.window && QsWindow.window.title==='Settings'
  readonly property int motionDuration:SettingsPreferences.accessibility.reduceMotion ? 0:110
  implicitHeight:32;implicitWidth:Math.max(64,label.implicitWidth+24)
  padding:7;leftPadding:12;rightPadding:12;font.family:'SF Pro Text';font.pixelSize:12
  opacity:enabled ? 1:.4
  background:Item {
+  scale:control.confirmationScale;transformOrigin:Item.Center
   Rectangle {
    anchors.fill:parent;visible:!control.settingsMaterial
    radius:9;color:control.highlighted ? Theme.accent:control.down ? '#40a0a6b0':control.hovered ? '#30a0a6b0':Theme.isLight ? '#c8ffffff':'#303f424c'
@@ -40,6 +44,7 @@ Button{
  }
 
  contentItem:Item{
+ scale:control.confirmationScale;transformOrigin:Item.Center
  Image{anchors.centerIn:parent;width:18;height:18;visible:control.navigationDirection!==0;source:Quickshell.shellDir+'/assets/icons/chevron-'+(control.navigationDirection<0 ? 'left':'right')+'-bold.svg';sourceSize:Qt.size(36,36);fillMode:Image.PreserveAspectFit;smooth:true;layer.enabled:visible;layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}}
  Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
  }

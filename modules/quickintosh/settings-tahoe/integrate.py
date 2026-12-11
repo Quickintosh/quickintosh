@@ -34,5 +34,5 @@ if '       RowLayout{spacing:2' in s:
 s=s.replace("font.weight:modelData.id==='account' ? Font.DemiBold:Font.Normal", "font.weight:entry.selected || modelData.id==='account' ? Font.DemiBold:Font.Normal")
 p.write_text(s)
 p=root/'settingsapp/SettingsCard.qml';s=p.read_text().replace('radius:12','radius:14').replace("'#252529'","'#25272a'").replace('border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1','border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0');p.write_text(s)
-p=root/'components/ColorSetting.qml';s=p.read_text().replace(" property string label:'Color'"," function open(){chooser.chosen=root.value;chooser.open()}\n property string label:'Color'",1);p.write_text(s)
+p=root/'components/ColorSetting.qml';assert 'function open(){chooser.openFor(root.value)}' in p.read_text()
 p=root/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Auto':'Auto','Theme':'Tema','Icon & widget style':'Estilo de ícones e widgets','Custom color':'Cor personalizada','Color':'Cor','Transparent widgets':'Widgets transparentes'});p.write_text(json.dumps(d,ensure_ascii=False,indent=1)+'\n')

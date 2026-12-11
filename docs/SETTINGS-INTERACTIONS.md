@@ -17,6 +17,16 @@ Settings menu actions target the Settings window's IPC endpoint. Calculator keep
 
 ## Validation
 
+The color picker uses a reusable independent `FloatingWindow`, transient to its
+owning window, with native header dragging. Cancel, Escape and window close
+discard edits; Done commits the valid hexadecimal value. Dark material is
+`#28282b`; slider captions follow the shell locale. Highlighted `TahoeButton`
+actions share a centered 1.015 hover scale over 180 ms, without changing layout
+or hit bounds. Reduced motion disables this growth; ordinary and disabled
+buttons do not grow. Widget Done inherits this behavior without a second scale.
+`tests/test_color_picker_ui.py` validates the compiled controls on private Sway,
+including real Wayland pointer dragging.
+
 `python3 -m unittest discover -s modules/quickintosh/settings-interaction -p 'test*.py'`
 
 The private review tools are `tools/reviews/settings-interaction-fixture.py` and `tools/reviews/settings-interaction.py`. They require a separate `/tmp` HOME, runtime, compositor and D-Bus environment. The fixture adds hooks only to a temporary copy of the compiled Settings entry point. No test hooks are installed in production. Route loading was checked for 48 pages in both themes; keyboard recording, cancellation, Focus controls and menu export/actions have separate interaction checks. Hardware-changing and destructive actions are not exercised against the real desktop.
