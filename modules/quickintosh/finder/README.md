@@ -67,3 +67,12 @@ explicit private compositor with a temporary HOME and session bus. It measures
 the sidebar gutter and both zoom buttons, invokes the real zoom actions and
 captures GTK's drop-active rendering. The drop-state capture is not a physical
 mouse drag or a file-transfer test.
+
+The green titlebar button dispatches a maximize/restore request using the actual
+compositor mode, independently of GTK's maximized hint for floating clients.
+The helper resolves the owning PID and title, uses the active matching client
+only to disambiguate same-title windows, and refuses ambiguous or missing
+clients. It requests `maximized`, preserving panel/Dock workarea reservations.
+GTK action rebinding and sensitivity changes cannot detach the custom handler.
+Private GTK tests cover repeated green toggles, geometry restoration and yellow
+minimization at 100/200%; no host Finder windows are opened for GUI validation.

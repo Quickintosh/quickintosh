@@ -91,6 +91,10 @@ def main():
                              'exclusiveZone:48;color:"#303038";WlrLayershell.keyboardFocus:WlrKeyboardFocus.None}}')
             start([args.qs, '-p', str(panel)], 'panel.log', {'QT_QPA_PLATFORM':'wayland'})
             wait(lambda: json.loads(ctl('-j', 'monitors'))[0]['reserved'][1] == 32, 'reserved top panel')
+            script=root/'window_control.py';script.write_text((ROOT/'modules/quickintosh/finder/window_control.py').read_text())
+            helper=root/'finder-window-control'
+            helper.write_text('#!/bin/sh\nexec '+shlex.quote(os.sys.executable)+' '+shlex.quote(str(script))+' \"$@\"\n')
+            helper.chmod(0o755);env['QUICKINTOSH_FINDER_CONTROL']=str(helper)
             for scale in args.scales:
                 label = str(round(scale*100))
                 ctl('eval', 'hl.monitor({output="WAYLAND-1",mode="2400x1800@60",position="0x0",scale='+str(scale)+'})')

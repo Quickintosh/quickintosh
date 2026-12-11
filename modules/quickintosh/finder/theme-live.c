@@ -179,6 +179,22 @@ static void completion_mapped(GtkWidget *widget,gpointer unused) {
     (void)unused;watch_completion(widget);
     for(GtkWidget *child=gtk_widget_get_first_child(widget);child;child=gtk_widget_get_next_sibling(child))completion_mapped(child,NULL);
 }
+/* GTK's maximized hint is not the actual Hyprland layout mode for floating
+ * windows. Delegate green toggles to the exact native client instead. */
+static void finder_maximize(GtkButton *button,gpointer unused) {
+    (void)unused;
+    GtkRoot *root=gtk_widget_get_root(GTK_WIDGET(button));
+    const char *helper=g_getenv("QUICKINTOSH_FINDER_CONTROL");
+    if(!helper || !GTK_IS_WINDOW(root))return;
+    char *pid=g_strdup_printf("%ld",(long)getpid());
+    const char *title=gtk_window_get_title(GTK_WINDOW(root));
+    char *args[]={(char*)helper,"maximize",pid,(char*)(title?title:""),NULL};
+    GError *error=NULL;
+    if(!g_spawn_async(NULL,args,NULL,G_SPAWN_DEFAULT,NULL,NULL,NULL,&error)){
+        g_warning("Finder maximize: %s",error->message);g_clear_error(&error);
+    }
+    g_free(pid);
+}
 static gboolean watch_controls(gpointer data);
 static void controls_changed(GListModel *model,guint pos,guint removed,guint added,gpointer widget) {
     (void)model;(void)pos;(void)removed;(void)added;watch_controls(widget);
@@ -211,6 +227,17 @@ static gboolean watch_controls(gpointer data) {
         g_object_set_data(G_OBJECT(widget),"qi-minimize",GINT_TO_POINTER(1));
         gtk_widget_set_sensitive(widget,TRUE);
         g_signal_connect(widget,"notify::sensitive",G_CALLBACK(minimize_sensitive),NULL);
+    }
+    if(GTK_IS_BUTTON(widget) && gtk_widget_has_css_class(widget,"maximize") &&
+       g_getenv("QUICKINTOSH_FINDER_CONTROL") && !g_object_get_data(G_OBJECT(widget),"qi-maximize")){
+        g_signal_connect(widget,"notify::action-name",G_CALLBACK(minimize_action_changed),NULL);
+        g_signal_connect(widget,"notify::sensitive",G_CALLBACK(minimize_sensitive),NULL);
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(widget),NULL);
+        guint clicked=g_signal_lookup("clicked",GTK_TYPE_BUTTON);
+        g_signal_handlers_block_matched(widget,G_SIGNAL_MATCH_ID,clicked,0,NULL,NULL,NULL);
+        g_signal_connect(widget,"clicked",G_CALLBACK(finder_maximize),NULL);
+        g_object_set_data(G_OBJECT(widget),"qi-maximize",GINT_TO_POINTER(1));
+        gtk_widget_set_sensitive(widget,TRUE);
     }
     for(GtkWidget *child=gtk_widget_get_first_child(widget);child;child=gtk_widget_get_next_sibling(child))watch_controls(child);
     return G_SOURCE_REMOVE;

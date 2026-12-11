@@ -7,6 +7,21 @@ spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'module
 class FinderWindowControl(unittest.TestCase):
  def client(self,address='0x123',title='Files',workspace=None):
   return dict(address=address,title=title,pid=123,**{'class':'org.gnome.Nautilus','workspace':workspace or {'id':3,'name':'3'}})
+ def test_green_targets_exact_pid_title_even_if_another_window_is_active(self):
+  mine=self.client();other=self.client('0x456','Other');calls=[]
+  def command(*args):
+   calls.append(args)
+   if args[0]=='clients':return json.dumps([mine,other])
+   if args[0]=='activewindow':return json.dumps(other)
+   return 'ok'
+  with patch.object(control,'command',side_effect=command):control.maximize(123,'Files')
+  self.assertIn('mode="maximized"',calls[-1][1]);self.assertIn('address:0x123',calls[-1][1]);self.assertNotIn('address:0x456',calls[-1][1])
+ def test_green_rejects_ambiguous_same_title_and_reused_pid(self):
+  clients=[self.client(),self.client('0x456')]
+  with patch.object(control,'command',side_effect=[json.dumps(clients),'{}']):
+   with self.assertRaises(ValueError):control.maximize(123,'Files')
+  with patch.object(control,'command',side_effect=[json.dumps(clients),'{}']):
+   with self.assertRaises(ValueError):control.maximize(999,'Files')
  def test_remember_and_inventory_keep_the_hidden_window_in_the_dock(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';client=self.client();client['size']=[900,700]

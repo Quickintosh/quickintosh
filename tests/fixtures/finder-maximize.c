@@ -35,7 +35,7 @@ static gboolean poll_command(gpointer unused) {
 }
 int main(int argc,char **argv) {
     g_assert_cmpint(argc,==,2);directory=argv[1];
-    g_setenv("QUICKINTOSH_FINDER_CONTROL","/usr/bin/true",TRUE);
+    if(!g_getenv("QUICKINTOSH_FINDER_CONTROL"))g_setenv("QUICKINTOSH_FINDER_CONTROL","/usr/bin/true",TRUE);
     gtk_init();window=gtk_window_new();
     gtk_window_set_title(GTK_WINDOW(window),"Finder native maximize fixture");
     gtk_window_set_default_size(GTK_WINDOW(window),800,540);
@@ -46,10 +46,13 @@ int main(int argc,char **argv) {
     gtk_header_bar_pack_start(GTK_HEADER_BAR(header),controls);
     gtk_window_set_child(GTK_WINDOW(window),gtk_label_new("Preserved Finder contents"));
     gtk_window_present(GTK_WINDOW(window));
+    GdkSurface *surface=gtk_native_get_surface(GTK_NATIVE(window));
+    if(GDK_IS_WAYLAND_TOPLEVEL(surface))gdk_wayland_toplevel_set_application_id(GDK_TOPLEVEL(surface),"org.gnome.Nautilus");
     watch_controls(window);watch_controls(window); /* idempotent, including rebuild observation */
     GtkWidget *green=find_control(window,"maximize"),*yellow=find_control(window,"minimize");
     g_assert_nonnull(green);g_assert_nonnull(yellow);
-    g_assert_cmpstr(gtk_actionable_get_action_name(GTK_ACTIONABLE(green)),==,"window.toggle-maximized");
+    g_assert_null(gtk_actionable_get_action_name(GTK_ACTIONABLE(green)));
+    g_assert_nonnull(g_object_get_data(G_OBJECT(green),"qi-maximize"));
     g_assert_null(gtk_actionable_get_action_name(GTK_ACTIONABLE(yellow)));
     g_assert_nonnull(g_object_get_data(G_OBJECT(yellow),"qi-minimize"));
     g_timeout_add(40,poll_command,NULL);

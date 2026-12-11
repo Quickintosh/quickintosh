@@ -32,6 +32,19 @@ def move(address,workspace):
  result=command('eval',expression)
  if 'error' in result.lower():raise RuntimeError('Compositor rejected window move')
 
+def maximize(pid,title):
+ clients=json.loads(command('clients','-j'))
+ candidates=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus' and c.get('title')==title and c.get('mapped') is not False and not c.get('hidden')]
+ active=json.loads(command('activewindow','-j'))
+ chosen=next((c for c in candidates if c['address']==active.get('address')),None)
+ if chosen is None:
+  if len(candidates)!=1:raise ValueError('Cannot identify the Finder window unambiguously')
+  chosen=candidates[0]
+ address=chosen['address']
+ if not re.fullmatch(r'0x[0-9a-fA-F]+',address):raise ValueError('Invalid window address')
+ result=command('eval','hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action="toggle",window='+json.dumps('address:'+address)+'}))')
+ if 'error' in result.lower():raise RuntimeError('Compositor rejected Finder maximize')
+
 def minimize(pid,title):
  clients=json.loads(command('clients','-j'))
  own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus']
@@ -137,6 +150,7 @@ if __name__=='__main__':
   elif len(sys.argv)==3 and sys.argv[1]=='forget':forget(sys.argv[2])
   elif len(sys.argv)==3 and sys.argv[1]=='close-hidden':close_hidden(sys.argv[2])
   elif len(sys.argv)==3 and sys.argv[1]=='restore-hidden':print(restore_hidden(sys.argv[2]))
+  elif len(sys.argv)==4 and sys.argv[1]=='maximize':maximize(int(sys.argv[2]),sys.argv[3])
   elif len(sys.argv)==4 and sys.argv[1]=='minimize':minimize(int(sys.argv[2]),sys.argv[3])
   else:raise ValueError('Unknown Finder control request')
- except Exception as error:sys.exit('Finder minimize: '+str(error))
+ except Exception as error:sys.exit('Finder window control: '+str(error))
