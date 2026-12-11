@@ -407,6 +407,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-actions}/integrate.py $out ${activityMonitorPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-indicators}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
       chmod u+w $out/intelligence
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag

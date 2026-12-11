@@ -1,0 +1,84 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qs.components
+import qs.services
+Rectangle {
+ id:root
+ property var categories:[]
+ property string category:'all'
+ property string query:''
+ property string searchPlaceholder:'Search'
+ property string hint:''
+ property string emptyText:'Nothing Found'
+ property bool empty:false
+ property color accent:Theme.accent
+ property var window:null
+ property bool showThemes:false
+ property string theme:'glass'
+ signal themePicked(string theme)
+ signal done()
+ default property alias content:contentColumn.data
+ readonly property color surface:Theme.isLight ? '#f3f3f6':'#28282b'
+ objectName:'control-gallery-frame'
+ radius:18;antialiasing:true;color:Theme.isLight ? '#f5f5f7':'#1d1d1f'
+ RowLayout{
+  anchors.fill:parent;spacing:0
+  Rectangle{
+   Layout.preferredWidth:220;Layout.fillHeight:true;Layout.margins:10
+   radius:16;antialiasing:true;color:root.surface
+   ColumnLayout{
+    anchors.fill:parent;anchors.margins:12;spacing:10
+    Item{Layout.fillWidth:true;implicitHeight:32
+     WindowControls{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;window:root.window;onCloseRequested:root.done()}
+     MouseArea{anchors.right:parent.right;width:parent.width-76;height:parent.height;onPressed:if(root.window)root.window.startSystemMove()}
+    }
+    TahoeField{
+     objectName:'control-gallery-search';Layout.fillWidth:true;implicitHeight:32;leftPadding:30
+     placeholderText:I18n.tr(root.searchPlaceholder);onTextChanged:root.query=text
+     Keys.onEscapePressed:root.done()
+     GalleryPngIcon{iconName:'search';size:16;x:9;anchors.verticalCenter:parent.verticalCenter;foreground:Theme.textSecondary}
+    }
+    Flickable{
+     Layout.fillWidth:true;Layout.fillHeight:true;contentWidth:width;contentHeight:categoryColumn.implicitHeight;clip:true;boundsBehavior:Flickable.StopAtBounds
+     Column{
+      id:categoryColumn;width:parent.width;spacing:3
+      Repeater{
+       model:root.categories
+       delegate:Rectangle{
+        id:entry;required property var modelData
+        objectName:'control-category-'+modelData.key
+        width:categoryColumn.width;height:36;radius:9;antialiasing:true
+        color:root.category===modelData.key ? root.accent:entryArea.containsMouse ? Theme.isLight ? '#10000000':'#12ffffff':'transparent'
+        RowLayout{anchors.fill:parent;anchors.leftMargin:8;anchors.rightMargin:8;spacing:9
+         GalleryPngIcon{iconName:'category-'+entry.modelData.key;size:26;colored:true}
+         Text{Layout.fillWidth:true;text:entry.modelData.title;color:root.category===entry.modelData.key ? 'white':Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight}
+        }
+        MouseArea{id:entryArea;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.category=entry.modelData.key}
+       }
+      }
+     }
+    }
+   }
+  }
+  ColumnLayout{
+   Layout.fillWidth:true;Layout.fillHeight:true;spacing:0
+   ScrollView{
+    id:contentScroll;objectName:'control-gallery-scroll';Layout.fillWidth:true;Layout.fillHeight:true;Layout.margins:12;clip:true
+    contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
+    ScrollBar.vertical:ScrollBar{hoverEnabled:true;implicitWidth:12;contentItem:Rectangle{implicitWidth:parent.hovered || parent.pressed ? 8:5;radius:width/2;color:Theme.textSecondary;opacity:.45;antialiasing:true}}
+    ColumnLayout{
+     id:contentColumn;width:contentScroll.availableWidth-4;spacing:20
+     Text{Layout.fillWidth:true;visible:root.empty;text:I18n.tr(root.emptyText);horizontalAlignment:Text.AlignHCenter;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:14;wrapMode:Text.WordWrap}
+    }
+   }
+   Rectangle{Layout.fillWidth:true;implicitHeight:1;color:Theme.isLight ? '#14000000':'#18ffffff'}
+   RowLayout{
+    Layout.fillWidth:true;Layout.minimumHeight:64;Layout.leftMargin:18;Layout.rightMargin:18;spacing:12
+    Text{Layout.fillWidth:true;text:root.hint;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;wrapMode:Text.WordWrap}
+    TahoeCombo{visible:root.showThemes;model:[I18n.tr('Glass'),I18n.tr('Light'),I18n.tr('Dark')];currentIndex:['glass','light','dark'].indexOf(root.theme);onActivated:index=>root.themePicked(['glass','light','dark'][index])}
+    TahoeButton{objectName:'control-gallery-done';highlighted:true;text:I18n.tr('Done');onClicked:root.done()}
+   }
+  }
+ }
+}

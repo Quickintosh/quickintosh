@@ -4561,7 +4561,14 @@
   "humid": "humid",
   "wind": "wind",
   "range": "range",
-  "down": "down"
+  "down": "down",
+  "Internet": "Internet",
+  "Bureautique": "Productivity",
+  "Finance": "Finance",
+  "Graphisme": "Graphics",
+  "Jeux": "Games",
+  "Science": "Science",
+  "Utilitaires": "Utilities"
  },
  "pt_BR": {
   "Show Sound in Menu Bar": "Mostrar som na barra de menus",
@@ -9125,7 +9132,14 @@
   "humid": "umidade",
   "wind": "vento",
   "range": "variação",
-  "down": "recebimento"
+  "down": "recebimento",
+  "Internet": "Internet",
+  "Bureautique": "Produtividade",
+  "Finance": "Finanças",
+  "Graphisme": "Gráficos",
+  "Jeux": "Jogos",
+  "Science": "Ciência",
+  "Utilitaires": "Utilitários"
  },
  "es": {
   "Show Sound in Menu Bar": "Mostrar sonido en la barra de menús",
@@ -13689,6 +13703,13 @@
   "humid": "humedad",
   "wind": "viento",
   "range": "intervalo",
-  "down": "descarga"
+  "down": "descarga",
+  "Internet": "Internet",
+  "Bureautique": "Productividad",
+  "Finance": "Finanzas",
+  "Graphisme": "Gráficos",
+  "Jeux": "Juegos",
+  "Science": "Ciencia",
+  "Utilitaires": "Utilidades"
  }
 }

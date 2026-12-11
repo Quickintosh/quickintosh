@@ -1,0 +1,192 @@
+{
+  "category-all": {
+    "path": "assets/control-gallery/category-all.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/controlcenter.png"
+  },
+  "category-connectivity": {
+    "path": "assets/control-gallery/category-connectivity.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/wifi.png"
+  },
+  "category-display": {
+    "path": "assets/control-gallery/category-display.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/displays.png"
+  },
+  "category-focus": {
+    "path": "assets/control-gallery/category-focus.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/focus.png"
+  },
+  "category-utilities": {
+    "path": "assets/control-gallery/category-utilities.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/datetime.png"
+  },
+  "category-gaming": {
+    "path": "assets/control-gallery/category-gaming.png",
+    "colored": true,
+    "origin": "assets/icons/settings-png/games.png"
+  },
+  "category-media": {
+    "path": "assets/control-gallery/category-media.png",
+    "colored": true,
+    "origin": "image_gen:exec-57469dcb-be8f-4e09-8164-25ec1cf56e43.png"
+  },
+  "category-screen": {
+    "path": "assets/control-gallery/category-screen.png",
+    "colored": true,
+    "origin": "image_gen:exec-304af56a-c700-4df7-ac44-f0efb9ed114e.png"
+  },
+  "eyedropper": {
+    "path": "assets/control-gallery/eyedropper.png",
+    "colored": false,
+    "origin": "image_gen:exec-2ffd4add-cfbd-479c-905c-e6e5815a0adf.png"
+  },
+  "nightshift": {
+    "path": "assets/control-gallery/nightshift.png",
+    "colored": false,
+    "origin": "image_gen:exec-6e564448-cc85-4e14-a03e-40c9f98b9c3f.png"
+  },
+  "wifi": {
+    "path": "assets/control-gallery/wifi.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/wifi.png"
+  },
+  "bluetooth": {
+    "path": "assets/control-gallery/bluetooth.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/bluetooth.png"
+  },
+  "phone": {
+    "path": "assets/control-gallery/phone.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/phone.png"
+  },
+  "moon": {
+    "path": "assets/control-gallery/moon.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/moon.png"
+  },
+  "theme": {
+    "path": "assets/control-gallery/theme.png",
+    "colored": false,
+    "origin": "image_gen:exec-dce92b0a-c7f9-404b-a2ab-e1553170c087.png"
+  },
+  "music": {
+    "path": "assets/control-gallery/music.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/music.png"
+  },
+  "sun": {
+    "path": "assets/control-gallery/sun.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/sun.png"
+  },
+  "capture": {
+    "path": "assets/control-gallery/capture.png",
+    "colored": false,
+    "origin": "assets/icons/settings-png/stageWidget.png"
+  },
+  "share": {
+    "path": "assets/control-gallery/share.png",
+    "colored": false,
+    "origin": "image_gen:exec-1b1c6748-c0cc-4a85-8dd1-b0e8ae60a0d6.png"
+  },
+  "game": {
+    "path": "assets/control-gallery/game.png",
+    "colored": false,
+    "origin": "image_gen:exec-d073db1a-37e4-489c-bf2b-ebc31b8b5761.png"
+  },
+  "timer": {
+    "path": "assets/control-gallery/timer.png",
+    "colored": false,
+    "origin": "image_gen:exec-12929c16-8166-4c71-9298-3a103f83793a.png"
+  },
+  "alarm": {
+    "path": "assets/control-gallery/alarm.png",
+    "colored": false,
+    "origin": "image_gen:exec-0ec26f56-69af-4d3b-b10c-d9273c7a83e9.png"
+  },
+  "stopwatch": {
+    "path": "assets/control-gallery/stopwatch.png",
+    "colored": false,
+    "origin": "image_gen:exec-9bb8dfe1-5535-439d-9596-f674d581f2ae.png"
+  },
+  "calculator": {
+    "path": "assets/control-gallery/calculator.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/calculator.png"
+  },
+  "microphone": {
+    "path": "assets/control-gallery/microphone.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/microphone.png"
+  },
+  "image": {
+    "path": "assets/control-gallery/image.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/image.png"
+  },
+  "clipboard": {
+    "path": "assets/control-gallery/clipboard.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/clipboard.png"
+  },
+  "bell": {
+    "path": "assets/control-gallery/bell.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/bell.png"
+  },
+  "document": {
+    "path": "assets/control-gallery/document.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/document.png"
+  },
+  "settings": {
+    "path": "assets/control-gallery/settings.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/settings.png"
+  },
+  "edit": {
+    "path": "assets/control-gallery/edit.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/edit.png"
+  },
+  "coffee": {
+    "path": "assets/control-gallery/coffee.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/coffee.png"
+  },
+  "play": {
+    "path": "assets/control-gallery/play.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/play.png"
+  },
+  "search": {
+    "path": "assets/control-gallery/search.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/search.png"
+  },
+  "plus": {
+    "path": "assets/control-gallery/plus.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/plus.png"
+  },
+  "check": {
+    "path": "assets/control-gallery/check.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/check.png"
+  },
+  "volume-low": {
+    "path": "assets/control-gallery/volume-low.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/volume-low.png"
+  },
+  "volume": {
+    "path": "assets/control-gallery/volume.png",
+    "colored": false,
+    "origin": "island-shelf/icons/review/volume.png"
+  }
+}
