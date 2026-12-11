@@ -1,0 +1,44 @@
+// The screen's active workspace is kept even when empty; other regular
+// workspaces need real windows. Slot positions never stand in for workspace IDs.
+function nameOf(workspace) {
+    return String(workspace ? workspace.name || workspace.address || '' : '').replace(/^name:/, '')
+}
+function gaming(workspace) { return nameOf(workspace) === 'gaming' }
+function same(a, b) {
+    if (!a || !b) return false
+    if (a.id > 0 && b.id > 0) return Number(a.id) === Number(b.id)
+    return nameOf(a) !== '' && nameOf(a) === nameOf(b)
+}
+function model(workspaces, current) {
+    const rows = [], seen = {}
+    for (const workspace of workspaces || []) {
+        const name = nameOf(workspace)
+        if (!name || gaming(workspace) || name.startsWith('special:') || workspace.type === 'special') continue
+        if (!(workspace.count > 0) && !same(workspace, current)) continue
+        const target = workspace.id > 0 ? Number(workspace.id) : 'name:' + name
+        const key = String(target)
+        if (seen[key]) continue
+        seen[key] = true
+        rows.push({ key: key, target: target, id: workspace.id, name: name, gaming: false, active: same(workspace, current) })
+    }
+    if (current && current.type !== 'special' && !gaming(current) && !nameOf(current).startsWith('special:') && nameOf(current)) {
+        const target = current.id > 0 ? Number(current.id) : 'name:' + nameOf(current)
+        if (!seen[String(target)]) rows.push({ key: String(target), target: target, id: current.id, name: nameOf(current), gaming: false, active: true })
+    }
+    rows.sort((a, b) => a.id > 0 && b.id > 0 ? a.id - b.id : a.id > 0 ? -1 : b.id > 0 ? 1 : a.name.localeCompare(b.name))
+    const gamingUsed = gaming(current) || (workspaces || []).some(workspace => gaming(workspace) && workspace.count > 0)
+    return gamingUsed ? [{ key: 'gaming', target: 'name:gaming', name: 'gaming', gaming: true, active: gaming(current) }].concat(rows) : rows
+}
+
+function occupied(clients) {
+    const groups = {}
+    for (const client of clients || []) {
+        if (client.hidden || client.mapped === false || !client.workspace) continue
+        const workspace = client.workspace, name = nameOf(workspace)
+        const key = workspace.id > 0 ? String(workspace.id) : name
+        if (!key) continue
+        if (!groups[key]) groups[key] = {id: workspace.id || 0, name: name, type: workspace.type || '', count: 0}
+        groups[key].count++
+    }
+    return Object.keys(groups).map(key => groups[key])
+}

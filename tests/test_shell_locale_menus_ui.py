@@ -193,13 +193,15 @@ def main():
     # Real PopupMenu -> singleton -> Python subprocess -> addressed command.
     start=len(wait(lambda s:True)['results']);ipc('action','copy');s=wait(lambda s:len(s['results'])>start);assert s['results'][-1]['success'],s
     start=len(s['results']);ipc('fail');s=wait(lambda s:len(s['results'])>start);assert not s['results'][-1]['success'],s
+    start=len(wait(lambda s:True)['results']);ipc('help','quickintosh');wait(lambda s:len(s['results'])>start)
     before=len((root/'actions.jsonl').read_text().splitlines());ipc('disabled');time.sleep(.15)
     actions=[json.loads(l) for l in (root/'actions.jsonl').read_text().splitlines()]
     assert not any('must-not-open.invalid' in str(x) for x in actions)
     assert any(x[0]=='hyprctl' and 'send_shortcut' in str(x[1]) for x in actions)
     urls=[x[1][0] for x in actions if x[0]=='xdg-open' and x[1]]
     assert all('help:' not in u for u in urls)
-    assert all(any(u.endswith(suffix) for u in urls) for suffix in ['files.html','files.html.pt_BR','files.html.es']),urls
+    assert 'https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder' in urls,urls
+    assert 'https://github.com/Quickintosh/quickintosh' in urls,urls
     os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=8);processes.remove(proc)
     errors=[l for l in log.read_text().splitlines() if any(x in l for x in ['ReferenceError','TypeError','Cannot assign','is not a type','Binding loop'])];assert not errors,errors[:20]
    (a.output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=1))

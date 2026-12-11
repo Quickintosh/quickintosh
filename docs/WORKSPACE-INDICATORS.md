@@ -1,0 +1,34 @@
+# Compact island workspace indicators
+
+Enable **Settings → Dynamic Island → Workspaces → Show workspace indicators**.
+The setting is off by default and saved in the island configuration. It replaces
+the previous “Show workspace changes” activity option.
+
+The dots sit to the left of the compact island. White dots represent occupied
+normal workspaces and the current workspace, including an empty current one.
+They are sorted by their actual workspace IDs: positions never imply consecutive
+IDs. For example, dots for workspaces 1, 3 and 9 switch to those exact workspaces.
+Special/hidden workspaces are excluded.
+
+The yellow dot represents the named `gaming` workspace used by Super+G. It only
+appears when that workspace is occupied or current. The active dot is larger.
+The selectors fade away during island expansion and return on collapse. A long
+list can scroll horizontally and keeps the current workspace in view.
+
+The UI loads generated PNG assets with black rims and shares the existing
+GlassTracker workspace/client inventory. It creates no additional poller and
+releases its inventory subscription while expanded or disabled.
+
+## Validation
+
+- `node tests/test_workspace_indicators.cjs`: sparse IDs, deduplication, occupied
+  filtering, active empty workspace, conditional gaming and special exclusions.
+- `tests/test_workspace_indicators_ui.py`: compiled PNGs and geometry, pointer
+  targets, fade/input suppression, default-off and saved preference, Settings and
+  Help menu integration in English, Brazilian Portuguese and Spanish, at 100%
+  and 200%. It extends the private menu compositor harness; inventory fixtures
+  and click interception are confined to a temporary copy.
+- A separate private nested Hyprland run exercised the actual compiled Island
+  and native dispatcher: occupied workspaces 1/3/9, clicking 9 and named gaming,
+  current empty gaming retention, unused gaming removal, expanded disappearance,
+  and disabling the loader. No user workspace or focus was changed for testing.

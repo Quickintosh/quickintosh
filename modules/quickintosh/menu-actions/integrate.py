@@ -22,8 +22,7 @@ s=s[:a]+'''    property var actionTarget:({})
         Qt.callLater(function(){
             if(modelData.nativeAction!==undefined){NativeAppMenus.invoke(modelData.nativeOwner,modelData.nativeAction,Number(target.pid || 0));return}
             if(modelData.helpAction){
-                const suffix=I18n.lang==='pt_BR' ? '.pt_BR':I18n.lang==='es' ? '.es':''
-                const url=modelData.helpAction==='finder' ? 'https://help.gnome.org/gnome-help/files.html'+suffix:'https://github.com/Quickintosh/quickintosh.github.io#readme'
+                const url=modelData.helpAction==='finder' ? 'https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder':'https://github.com/Quickintosh/quickintosh'
                 MenuActions.command(['xdg-open',url]);return
             }
             if(modelData.finderAction){FinderMenus.execute(modelData.finderAction);return}

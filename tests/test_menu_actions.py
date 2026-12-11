@@ -56,5 +56,5 @@ class MenuActions(unittest.TestCase):
    process.return_value.poll.return_value=0;a.reap_detached()
    self.assertNotIn(process.return_value,a.detached)
  def test_help_routes_are_web_documents_not_unhandled_help_scheme(self):
-  source=(ROOT/'modules/quickintosh/menu-actions/integrate.py').read_text();self.assertIn('help.gnome.org/gnome-help/files.html',source);self.assertIn("I18n.lang==='pt_BR'",source)
+  source=(ROOT/'modules/quickintosh/menu-actions/integrate.py').read_text();self.assertIn('https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder',source);self.assertIn('https://github.com/Quickintosh/quickintosh',source)
 if __name__=='__main__':unittest.main()
