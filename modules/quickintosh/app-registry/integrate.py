@@ -17,8 +17,7 @@ p.chmod(0o644);p.write_text(s)
 # Backend metadata does not depend on lazy DesktopEntries initialization in
 # another QML engine. Use the same catalog as the Dock and global menu.
 p=r/'settingsapp/backend.py';s=p.read_text();a="        return ActivityStore(STATE).summary(args or {},activity_preferences())";assert a in s
-s=s.replace(a,"""        import sys
-        sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'tahoedock'))
+s=s.replace(a,"""        sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'tahoedock'))
         from app_catalog import AppCatalog
         report=ActivityStore(STATE).summary(args or {},activity_preferences())
         catalog=AppCatalog();catalog.refresh()

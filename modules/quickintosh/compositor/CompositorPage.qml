@@ -423,9 +423,9 @@ ScrollView{
   }
   SettingsCard{title:'Application rules'
    SettingsRow{label:'Application';kind:'field';value:root.app;onEdited:v=>root.app=v}
-   SettingsRow{label:'Open applications';kind:'choice';choices:['Choose an application'].concat(root.data.applications || []);selection:0;onPicked:i=>{if(i>0)root.app=root.data.applications[i-1]}}
+   SettingsRow{label:'Open applications';kind:'choice';choices:[I18n.tr('Choose an application')].concat(root.data.applications || []);selection:0;onPicked:i=>{if(i>0)root.app=root.data.applications[i-1]}}
    SettingsRow{label:'Add rule';kind:'button';buttonText:'Add';available:root.app.length>0;onActivated:{root.rules=root.rules.concat([{app:root.app,activeOpacity:1,inactiveOpacity:1,noBlur:false,noShadow:false,noAnimations:false,rounding:20,borderSize:1}]);root.selected=root.rules.length-1;root.save()}}
-   SettingsRow{label:'Edit rule';kind:'choice';choices:['Choose a rule'].concat(root.rules.map(r=>r.app+(r.title ? ' — '+r.title:'')));selection:root.selected+1;onPicked:i=>root.selected=i-1}
+   SettingsRow{label:'Edit rule';kind:'choice';choices:[I18n.tr('Choose a rule')].concat(root.rules.map(r=>r.app+(r.title ? ' — '+r.title:'')));selection:root.selected+1;onPicked:i=>root.selected=i-1}
    ColumnLayout{visible:root.selected>=0;Layout.fillWidth:true
     SettingsRow{label:'Window title (optional)';kind:'field';value:root.current.title || '';onEdited:v=>root.patch('title',v)}
     SettingsRow{label:'Active opacity';kind:'slider';minimum:.1;maximum:1;step:.01;number:root.current.activeOpacity ?? 1;value:number.toFixed(2);onCommitted:v=>root.patch('activeOpacity',v)}

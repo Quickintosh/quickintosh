@@ -40,7 +40,7 @@ ScrollView{
   }
   SettingsCard{title:'Application Exceptions'
    ColumnLayout{Layout.fillWidth:true;spacing:12;Layout.topMargin:8;Layout.bottomMargin:12
-    TahoeCombo{Layout.fillWidth:true;visible:root.knownApps.length>0;model:['Choose an application…'].concat(root.knownApps);onActivated:index=>{if(index>0){root.appName=root.knownApps[index-1];application.text=root.appName}}}
+    TahoeCombo{Layout.fillWidth:true;visible:root.knownApps.length>0;model:[I18n.tr('Choose an application…')].concat(root.knownApps);onActivated:index=>{if(index>0){root.appName=root.knownApps[index-1];application.text=root.appName}}}
     TahoeField{id:application;Layout.fillWidth:true;placeholderText:'Application name or process';selectByMouse:true;onTextEdited:root.appName=text}
     RowLayout{Layout.fillWidth:true;spacing:12
      TahoeCombo{Layout.fillWidth:true;model:['All access types'].concat(PrivacyPreferences.kinds.map(kind=>PrivacyPreferences.titles[kind]));onActivated:index=>root.selectedKind=root.kinds[index]}

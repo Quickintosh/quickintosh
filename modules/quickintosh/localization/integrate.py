@@ -157,3 +157,9 @@ for code in ['pt_BR','es']:
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text().replace("const page=SettingsCatalog.page(id);return row(page.title,'navigate'", "const page=SettingsCatalog.rawPages.find(p=>p.id===id);return row(page.title,'navigate'");p.write_text(s)
 
 p=root/'settings.qml';s=p.read_text().replace('text:I18n.tr(modelData.title)', 'text:modelData.title');p.write_text(s)
+
+# Restore captions are factory arguments rather than text: properties; translate
+# the owned literal at its source, not arbitrary user/device choice strings.
+p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
+s=s.replace(",'Restore Original Settings','input-reset'",",I18n.tr('Restore Original Settings'),'input-reset'")
+p.write_text(s)
