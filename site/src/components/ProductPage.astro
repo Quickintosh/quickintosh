@@ -42,7 +42,7 @@ const integrationKeys=['discord-call','spotify-queue'];
  <FeatureDeck id="files" title={t.files} description={t.filesIntro} assets={['file-tray','drop-actions','transform','quick-look']} copy={t} variant="files-deck"/>
  <section class="glass-section" id="glass">
   <div class="glass-copy"><h2 class="display" set:html={t.glass.replaceAll('\n','<br>')}/><p>{t.glassIntro}</p></div>
-  <div class="glass-views"><div class="glass-view first"><Film asset="control-dark" label={t.labels[13]}/></div><div class="glass-view second"><Film asset="control-glass" label={t.labels[12]}/></div></div>
+  <div class="glass-views"><div class="glass-view first"><Film asset="control-dark" label={t.labels[13]} controls={true}/></div><div class="glass-view second"><Film asset="control-glass" label={t.labels[12]} controls={true}/></div></div>
  </section>
  <section class="lock-chapter" id="lock">
   <div class="lock-photo"><Film asset="lock-screen" label={t.labels[19]}/></div>

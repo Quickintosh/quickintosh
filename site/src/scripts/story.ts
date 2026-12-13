@@ -12,6 +12,7 @@ try { override = localStorage.getItem('quickintosh-motion'); } catch {}
 let reduced = override ? override === 'reduce' : systemMotion.matches;
 const videos = new Set(all<HTMLVideoElement>('video[data-source]'));
 const visible = new Set<HTMLVideoElement>();
+const manualPlayback = new Set<HTMLVideoElement>();
 const releaseTimers = new Map<HTMLVideoElement, ReturnType<typeof setTimeout>>();
 function syncMedia() {
   const modal = document.querySelector('dialog[open]');
@@ -19,10 +20,14 @@ function syncMedia() {
     const scene = v.closest<HTMLElement>('[data-story-frame]');
     const story = scene?.closest<HTMLElement>('[data-story]');
     const inactive = story?.classList.contains('motion-story') && story.dataset.active !== scene?.dataset.storyFrame;
-    return !reduced && !document.hidden && !v.closest('[hidden]') && !inactive && (!modal || modal.contains(v));
+    return (!reduced || manualPlayback.has(v)) && !document.hidden && !v.closest('[hidden]') && !inactive && (!modal || modal.contains(v));
   }).map(v => {const r=v.getBoundingClientRect();return {v,distance:Math.abs((r.top+r.bottom)/2-innerHeight/2)};});
   candidates.sort((a,b) => a.distance-b.distance);
-  const selected = new Set(candidates.slice(0,2).map(c=>c.v));
+  // Keep both glass demonstrations running together while their section is visible.
+  const glass = candidates.filter(c => c.v.closest('.glass-views'));
+  const center = document.querySelector('.glass-views')?.getBoundingClientRect();
+  const glassInView = center && center.top < innerHeight * .8 && center.bottom > innerHeight * .2;
+  const selected = new Set((glassInView && glass.length === 2 ? glass : candidates.slice(0,2)).map(c=>c.v));
   for (const v of videos) {
     if (!selected.has(v)) {
       v.pause();
@@ -46,9 +51,18 @@ const observer = new IntersectionObserver(entries => {
   }
   syncMedia();
 }, {threshold: [0,.12,.5,.85,1]});
-videos.forEach(v => observer.observe(v));
+videos.forEach(v => {
+  observer.observe(v);
+  if (v.controls) {
+    v.preload = 'metadata';
+    v.src = v.dataset.source!;
+    v.addEventListener('play', () => {manualPlayback.add(v);});
+  }
+});
 document.addEventListener('visibilitychange', syncMedia);
 document.addEventListener('scrollend', syncMedia, {passive:true});
+let mediaScrollFrame = 0;
+document.addEventListener('scroll', () => {if (!mediaScrollFrame) mediaScrollFrame = requestAnimationFrame(() => {mediaScrollFrame = 0; syncMedia();});}, {passive:true});
 
 let motion: gsap.Context | undefined;
 function configureMotion() {

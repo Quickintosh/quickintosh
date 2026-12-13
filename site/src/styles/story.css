@@ -63,3 +63,13 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:1000px){.island-integration-grid{gap:32px}}
 @media(max-width:700px){.island-integration-grid{grid-template-columns:minmax(0,1fr);gap:32px}.island-integration-media{height:auto;padding:16px;margin-bottom:23px}.island-integration-media .film>video{max-height:420px}}
 @media(max-width:360px){.masthead{padding-inline:12px;gap:8px}.masthead .brand{font-size:14px;gap:5px;flex-shrink:0}.masthead .brand img{width:24px;height:24px}.header-actions{gap:6px;min-width:0}.masthead .language-trigger{font-size:11px;padding-inline:8px;gap:6px}.masthead .button.compact{font-size:10px;padding-inline:10px}}
+
+/* Each integration has its own readable frame and directly adjacent explanation. */
+.island-integration-grid{grid-template-columns:minmax(0,1fr);gap:56px}
+.island-integration-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.island-integration-media{height:auto;min-height:0;margin:0;padding:18px}
+.island-integration-media .film{border-radius:14px;overflow:hidden}
+.island-integration-media .film>video{max-height:440px}
+.island-integration-card .glass-copy>p{margin-top:20px}
+.island-integrations .capture-note{margin-top:24px}
+@media(max-width:700px){.island-integration-card{grid-template-columns:minmax(0,1fr);gap:22px}.island-integration-grid{gap:40px}.island-integration-media{margin:0;padding:12px}}
