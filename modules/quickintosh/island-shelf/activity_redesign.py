@@ -35,7 +35,31 @@ def integrate(root):
     readonly property var shelfActivity:ShelfState.primaryActivity
     property int activityTrayCount:ShelfState.items.length
     Connections{target:ShelfState;function onItemsChanged(){const count=ShelfState.items.length;if(count>root.activityTrayCount && !VoiceCalls.active)root.flash("tray","",String(count),-1,true);root.activityTrayCount=count}}
-''',1);s=s.replace('        if (root.restingClock)','        if(root.shelfActivity)return root.shelfActivity.kind || \"task\";\n        if (root.restingClock)',1);write(p,s)
+''',1);s=s.replace('        if (root.restingClock)','        if(root.shelfActivity)return root.shelfActivity.kind || \"task\";\n        if (root.restingClock)',1)
+ # Translate only the demo fixtures, preserving localized call action matching.
+ for original, english in {
+  'Нічний експрес': 'Night Express',
+  'Остров · демо': 'Island · Demo',
+  'Остров': 'Quickintosh',
+  'Так выглядит уведомление: заголовок, текст в две строки и цвет приложения.': 'A notification with a title, two lines of text and an app color.',
+  'Почта': 'Mail',
+  '#general · Лёша': '#general · Alex',
+  'Кто сегодня на рейд в девять?': 'Who is joining the raid at nine?',
+  'Саша': 'Sam',
+  'Мы уже на месте, ты где?': 'We are here already. Where are you?',
+  'Привет! Ты сегодня свободен?': 'Hey! Are you free today?',
+  'Система': 'System',
+  'Батарея почти разряжена': 'Low battery',
+  'Осталось 4% — подключи зарядку.': '4% remaining. Connect your charger.',
+  'Лёша прислал фото': 'Alex sent a photo',
+  'Смотри, какой закат 🔥': 'Look at that sunset!',
+  'Мама': 'Mom',
+  'Чай': 'Tea',
+  'Можно в кино в восемь 🎬': 'How about a movie at eight?',
+  'Я уже взял билеты, не опаздывай!': 'I already got tickets. See you there!',
+ }.items():
+  s=s.replace(f'"{original}"',f'"{english}"')
+ write(p,s)
  p=root/'rosa/overlays/IslandPill.qml';s=p.read_text()
  s=s.replace('    id: pill','''    id: pill
     ActivityData{id:eventData;kind:pill.flashing ? pill.flashKind:pill.kind;label:pill.flashText;fraction:pill.flashFraction;demo:pill.activityDemo;context:pill.activityContext;notification:pill.activityNotification}
