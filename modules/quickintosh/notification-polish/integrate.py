@@ -223,3 +223,8 @@ anchor='        id: _centerModel'
 assert s.count(anchor)==1
 s=s.replace(anchor,anchor+'\n        dynamicRoles: true',1)
 write(p,s)
+# Use the sender identity after its native notification object has closed.
+s=(r/p).read_text().replace('import Quickshell\n','import Quickshell\nimport Quickshell.Wayland\n',1)
+a=s.index('    function openAppOptions(notification) {');b=s.index('\n    NotificationServer {',a)
+s=s[:a]+"    function openAppOptions(notification) { return root.openNotificationApp(notification) }\n"+s[b:]
+write(p,s)

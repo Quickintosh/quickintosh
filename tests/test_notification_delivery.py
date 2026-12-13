@@ -65,6 +65,46 @@ Scope{
   service.dismissAll();check(service.trackedCount===0 && service.appGroupModel.count===0,'clear all removes live and archived entries');console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
  }}
 }''');self.assertIn('NOTIFICATION_DELIVERY_OK',output)
+ def test_click_activates_sender_and_retains_history(self):
+  with tempfile.TemporaryDirectory() as directory:
+   prepare_service(directory)
+   output=qml.Interface.run_qml(self,directory,'''import QtQuick
+import Quickshell
+Scope {
+ id:qa
+ NotifService{id:service}
+ property int launches:0
+ property int focuses:0
+ property int actions:0
+ property int activations:0
+ property var lookups:[]
+ Connections{target:service;function onNotificationActivated(){qa.activations++}}
+ QtObject{id:entry;property string id:'org.test.Mail';function execute(){qa.launches++}}
+ QtObject{id:action;property string identifier:'default';function invoke(){qa.actions++}}
+ Component{id:message;QtObject{signal closed();property int id:41;property string desktopEntry:'org.test.Mail.desktop';property string appName:'Friendly Mail';property string appIcon:'mail';property string summary:'New message';property string body:'Hello';property int urgency:1;property var actions:[];function dismiss(){closed()}}}
+ function check(ok,label){if(!ok){console.error(label);Qt.exit(78)}}
+ Timer{interval:80;running:true;onTriggered:{
+  service.applicationLookup=function(id){qa.lookups=qa.lookups.concat([id]);return id==='org.test.Mail.desktop' ? entry:null}
+  service.applicationWindows=[{appId:'org.test.Mail',activate:function(){qa.focuses++}}]
+  const notification=message.createObject(qa)
+  service.pushPopup(notification)
+  check(service.activateNotification(notification) && qa.focuses===1 && qa.launches===0,'click focuses existing sender window')
+  check(qa.lookups[0]==='org.test.Mail.desktop' && service.trackedCount===1,'desktop identity takes priority and click retains history')
+  notification.actions=[action]
+  check(service.activateNotification(notification) && qa.actions===1 && qa.focuses===1,'default action retains deep link priority')
+  notification.closed();notification.destroy()
+  const archived=service.appGroupsList[0].items[0]
+  check(archived.desktopEntry==='org.test.Mail.desktop','closed notifications retain desktop identity')
+  service.applicationWindows=[]
+  check(service.activateNotification(archived) && qa.launches===1 && service.trackedCount===1,'archived notification launches sender without clearing history')
+  check(qa.activations===3,'successful activation closes the notification panel')
+  check(!service.activateNotification(null),'missing notification is harmless')
+  service.applicationLookup=function(id){return null}
+  check(!service.activateNotification(archived) && qa.launches===1 && qa.activations===3,'unknown sender does not launch an unrelated application')
+  console.log('NOTIFICATION_SENDER_ACTIVATION_OK');Qt.quit()
+ }}
+}''')
+   self.assertIn('NOTIFICATION_SENDER_ACTIVATION_OK',output)
  @unittest.skipUnless(shutil.which('dbus-daemon') and shutil.which('gdbus'),'Private D-Bus tools required')
  def test_native_notification_is_archived_without_losing_content(self):
   with tempfile.TemporaryDirectory() as directory:
@@ -83,7 +123,7 @@ Scope {
  property string notificationId:''
  Process {
   id:sender
-  command:['gdbus','call','--session','--dest','org.freedesktop.Notifications','--object-path','/org/freedesktop/Notifications','--method','org.freedesktop.Notifications.Notify','History Test','0','','Retained title','Retained native body','[]','{}','5000']
+  command:['gdbus','call','--session','--dest','org.freedesktop.Notifications','--object-path','/org/freedesktop/Notifications','--method','org.freedesktop.Notifications.Notify','History Test','0','','Retained title','Retained native body','[]',"{'desktop-entry': <'org.example.Mail'>}",'5000']
   stdout:StdioCollector{onStreamFinished:{const match=text.match(/uint32 (\\d+)/);if(match)notificationId=match[1]}}
   onExited:(code,status)=>{if(code!==0){console.error('Native send failed');Qt.exit(72);return}phase=1;step.start()}
  }
@@ -98,7 +138,7 @@ Scope {
    if(phase===0){sender.running=true;return}
    if(phase===1){if(!notificationId || service.trackedCount!==1){Qt.exit(74);return}closer.running=true;return}
    const groups=service.appGroupsList,n=groups[0]?.items[0]
-   if(service.trackedCount!==1 || groups[0]?.appName!=='History Test' || !n || n.summary!=='Retained title' || n.body!=='Retained native body' || n.actions.length!==0){console.error('Native archive lost its content');Qt.exit(75);return}
+   if(service.trackedCount!==1 || groups[0]?.appName!=='History Test' || !n || n.summary!=='Retained title' || n.body!=='Retained native body' || n.desktopEntry!=='org.example.Mail' || n.actions.length!==0){console.error('Native archive lost its content');Qt.exit(75);return}
    service.dismissAll()
    if(service.trackedCount!==0){Qt.exit(76);return}
    console.log('NATIVE_NOTIFICATION_HISTORY_OK');Qt.quit()

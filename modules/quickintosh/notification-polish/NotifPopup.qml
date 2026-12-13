@@ -66,7 +66,7 @@ Scope{
       readonly property string body:SettingsPreferences.canPreview() ? String(notifObj?.body || '').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''):''
       readonly property var actions:SettingsPreferences.canPreview() ? Array.from(notifObj?.actions || []).filter(action=>action.identifier!=='default'):[]
       function hide(dismiss){if(leaving)return;leaving=true;dismissAfter=!!dismiss;arrival.stop();departure.start()}
-      function invoke(action){if(action)action.invoke();else NotifService.openAppOptions(notifObj);hide(true)}
+      function invoke(action){if(action){NotifService.notificationActivated();action.invoke();hide(false)}else if(NotifService.activateNotification(notifObj))hide(false)}
       Component.onCompleted:{root.inputRegions=root.inputRegions.concat([cardInput]);arrival.start()}
       NumberAnimation{id:arrival;target:wrap;property:'progress';from:0;to:1;duration:ShellMotion.enter(.56);easing.type:Easing.OutCubic}
       NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.finishPopup(wrap.popupToken);if(dismiss)Qt.callLater(()=>{if(n?.tracked)n.dismiss()})}}
@@ -78,7 +78,7 @@ Scope{
        transform:Translate{x:(1-wrap.progress)*38}
        BoxGlass{anchors.fill:parent;radius:23;visible:!bannerGlass.nativeOverride}
        Rectangle{anchors.fill:parent;radius:23;color:bannerGlass.nativeOverride ? (Theme.isLight ? '#14ffffff':'#10000000'):'transparent';border.width:1;border.color:Theme.isLight ? '#20000000':'#25ffffff'}
-       MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:wrap.invoke(NotifService.findDefaultAction(wrap.notifObj))}
+       MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:wrap.invoke(null)}
        RowLayout{
         id:content;objectName:'notification-banner-content';anchors{left:parent.left;right:parent.right;top:parent.top;margins:14};spacing:12
         Item{objectName:'notification-banner-icon';Layout.minimumWidth:38;Layout.maximumWidth:38;Layout.preferredHeight:38;Layout.alignment:Qt.AlignVCenter

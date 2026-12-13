@@ -23,6 +23,7 @@ Scope {
     signal closing()
 
     onOpenedChanged: NotifService.centerOpened = root.opened
+    Connections{target:NotifService;function onNotificationActivated(){if(root.opened)root.closing()}}
 
     readonly property var displayScreen:Quickshell.screens.find(s=>s.name===Hyprland.focusedMonitor?.name) || Quickshell.screens[0]
     readonly property int panelWidth:   Math.min(344,(root.displayScreen?.width || 1920)-32)

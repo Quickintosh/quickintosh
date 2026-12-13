@@ -59,7 +59,7 @@ BoxGlass{
  function sendReply(){const text=replyInput.text.trim();if(!text || !canReply)return;notification.sendInlineReply(text);replyInput.clear();replying=false;dismissAnimated()}
  NumberAnimation{id:exit;target:root;property:'departure';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=root.notification;if(n)NotifService.dismissNotification(n)}}
  TapHandler{acceptedButtons:Qt.RightButton;onTapped:root.openOptions()}
- MouseArea{anchors.fill:parent;acceptedButtons:Qt.LeftButton;onClicked:{if(root.isStack){root.stackExpansionRequested();return}const action=root.defaultAction();if(action)action.invoke();else if(root.canExpand)root.expanded=!root.expanded}}
+ MouseArea{anchors.fill:parent;acceptedButtons:Qt.LeftButton;onClicked:{if(root.isStack){root.stackExpansionRequested();return}NotifService.activateNotification(root.notification)}}
  ColumnLayout{
   id:content;anchors{left:parent.left;right:parent.right;verticalCenter:parent.verticalCenter;leftMargin:14;rightMargin:14}
 spacing:8
