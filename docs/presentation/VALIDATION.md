@@ -12,7 +12,7 @@ As capturas atuais usam a sessão gráfica real autorizada, GPU Screen Recorder,
 
 Os MP4 são H.264 yuv420p, CRF 16 e faststart, com recorte direto e sem interpolação. Os cinco GIFs usam paleta individual e 50 FPS diretamente dos originais. As imagens partem de frames originais estabilizados em PNG e são publicadas em WebP lossless. Os dois cartões sociais usam uma matriz PNG original no layout existente. Metadados, hashes e recortes: [inventário](assets-manifest.json), [proveniência](renewal-media.json) e [cadência](renewal-loop-timing.json).
 
-A navegação local passou em 390 verificações (três testes de setas da galeria antiga não se aplicam ao diálogo restaurado em `71c7fc7d`). Foram exercitados 36 diálogos, dez atividades, tabs e teclado, busca, categorias, comparação de temas, autoplay, movimento reduzido e as larguras 320, 390, 768 e 1440 px nos três idiomas. O tour de preferências inclui o editor nativo da Central de Controle.
+A navegação local passou em 420 verificações (três testes de setas da galeria antiga não se aplicam ao diálogo restaurado em `71c7fc7d`). Foram exercitados 36 diálogos, dez atividades, tabs e teclado, busca, categorias, comparação de temas, autoplay, movimento reduzido e as larguras 320, 390, 768 e 1440 px nos três idiomas. O tour de preferências inclui o editor nativo da Central de Controle.
 
 A revisão dos takes de tela inteira verifica um único Ajustes, com a versão PNG escura no tema escuro e clara no tema claro. A onda roxa fornecida é principal; a outra onda fornecida acompanha o tema claro. A janela do player flutuante é classificada como utilitário da shell para não gerar outro Ajustes na Dock. Foram corrigidos também o conflito de nome `transform` com a propriedade nativa do Qt e o contexto da atividade expandida de download.
 
@@ -24,7 +24,7 @@ Testes da identidade da Dock em Node e do catálogo de utilitários em Python pa
 
 ## Publicação e restauração verificadas — 13/12/2026
 
-A produção pública passou nas mesmas 387 verificações aplicáveis (390 no total, três não aplicáveis à galeria Friday), nos três idiomas e nas quatro larguras, com 33 vídeos decodificados e zero erros JS/HTTP. Os [88 arquivos públicos](renewal-public-assets.json) retornaram HTTP 200 e SHA-256 idêntico ao build validado. GitHub Pages publicou `ae3f6d271a78feb745dd0ca9da846b2fbe79592d` a partir da `main` oficial, sem Cloudflare.
+A produção pública passou nas mesmas 417 verificações aplicáveis (420 no total, três não aplicáveis à galeria Friday), nos três idiomas e nas quatro larguras, com 33 vídeos decodificados. O navegador encerrou na primeira tentativa de espanhol, que foi refeita integralmente em uma instância nova; o relatório registra a agregação das três rodadas e seus limites de coleta. Os [88 arquivos públicos](renewal-public-assets.json) retornaram HTTP 200 e SHA-256 idêntico ao build validado. GitHub Pages publicou `1881c247fe6a79fc4a491a7de999ec14e83c2fb3` a partir da `main` oficial, sem Cloudflare.
 
 O [teste dos GIFs no GitHub](renewal-github-gifs.json) confirmou 12 ocorrências renderizadas e animadas no README e nas três páginas Markdown. Os cinco GIFs canônicos têm 200 frames a 50 FPS, hashes corretos e HTTP 200. O inventário atual contém 33 MP4, 47 WebP, cinco GIFs e três PNG; 86 mídias foram renovadas e dois arquivos de identidade visual preservados. A auditoria decodificou 14.727 frames de MP4 e 1.000 de GIF; cadência e repetições estão no relatório, sem tratar FPS nominal como garantia universal.
 

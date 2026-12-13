@@ -1,79 +1,151 @@
 {
   "base": "https://quickintosh.github.io",
-  "started": "2026-12-13T18:18:02.524756+00:00",
+  "started": null,
   "headless": true,
   "screenshots": [
     {
       "lang": "pt",
       "width": 1440,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/pt-1440-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 1440,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/pt-1440-integrations.jpg"
     },
     {
       "lang": "pt",
       "width": 768,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/pt-768-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 768,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/pt-768-integrations.jpg"
     },
     {
       "lang": "pt",
       "width": 390,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/pt-390-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/pt-390-integrations.jpg"
     },
     {
       "lang": "pt",
       "width": 320,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/pt-320-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 320,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/pt-320-integrations.jpg"
     },
     {
       "lang": "en",
       "width": 1440,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/en-1440-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/en-1440-integrations.jpg"
     },
     {
       "lang": "en",
       "width": 768,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/en-768-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/en-768-integrations.jpg"
     },
     {
       "lang": "en",
       "width": 390,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/en-390-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/en-390-integrations.jpg"
     },
     {
       "lang": "en",
       "width": 320,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/en-320-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/en-320-integrations.jpg"
     },
     {
       "lang": "es",
       "width": 1440,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/es-1440-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/es-1440-integrations.jpg"
     },
     {
       "lang": "es",
       "width": 768,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/es-768-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 768,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/es-768-integrations.jpg"
     },
     {
       "lang": "es",
       "width": 390,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/es-390-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/es-390-integrations.jpg"
     },
     {
       "lang": "es",
       "width": 320,
-      "motion": "reduced",
-      "retainedLocally": true
+      "subject": "full page reduced motion",
+      "path": "qa-screenshots/public/es-320-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 320,
+      "subject": "inline integrations",
+      "path": "qa-screenshots/public/es-320-integrations.jpg"
     }
   ],
   "checks": [
@@ -90,7 +162,7 @@
           "width": 1254
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -190,11 +262,11 @@
           "width": 700
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -218,7 +290,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -266,7 +338,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/preferences.webp?v=8ec881bfdc4f",
+          "src": "https://quickintosh.github.io/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -445,6 +517,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -549,7 +789,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0152,
+        "time": 0.0172,
         "presentedFrame": {
           "mediaTime": 0.016667,
           "presentedFrames": 2,
@@ -571,10 +811,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4194,
+        "time": 0.4025,
         "presentedFrame": {
           "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "presentedFrames": 23,
           "width": 720,
           "height": 460
         }
@@ -593,10 +833,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4149,
+        "time": 0.4163,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "mediaTime": 0.4,
+          "presentedFrames": 24,
           "width": 520,
           "height": 360
         }
@@ -615,7 +855,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2958,
+        "time": 0.297,
         "presentedFrame": {
           "mediaTime": 0.3,
           "presentedFrames": 18,
@@ -637,9 +877,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4121,
+        "time": 0.4102,
         "presentedFrame": {
-          "mediaTime": 0.4,
+          "mediaTime": 0.416667,
           "presentedFrames": 24,
           "width": 800,
           "height": 540
@@ -659,10 +899,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4057,
+        "time": 0.3106,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 23,
+          "mediaTime": 0.316667,
+          "presentedFrames": 18,
           "width": 1120,
           "height": 440
         }
@@ -681,10 +921,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2986,
+        "time": 0.4437,
         "presentedFrame": {
-          "mediaTime": 0.3,
-          "presentedFrames": 18,
+          "mediaTime": 0.45,
+          "presentedFrames": 27,
           "width": 1180,
           "height": 430
         }
@@ -703,10 +943,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1045,
+        "time": 0.0643,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 6,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -725,9 +965,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3999,
+        "time": 0.4102,
         "presentedFrame": {
-          "mediaTime": 0.4,
+          "mediaTime": 0.416667,
           "presentedFrames": 23,
           "width": 840,
           "height": 500
@@ -747,10 +987,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.404,
+        "time": 0.4156,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 470,
           "height": 760
         }
@@ -769,10 +1009,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2987,
+        "time": 0.3403,
         "presentedFrame": {
-          "mediaTime": 0.3,
-          "presentedFrames": 18,
+          "mediaTime": 0.35,
+          "presentedFrames": 21,
           "width": 1920,
           "height": 1080
         }
@@ -911,7 +1151,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0581,
+        "time": 0.0655,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -932,10 +1172,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0625,
+        "time": 0.0948,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -953,10 +1193,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0662,
+        "time": 0.0751,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -974,7 +1214,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0818,
+        "time": 0.0823,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -995,10 +1235,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0655,
+        "time": 0.0827,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1016,7 +1256,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0784,
+        "time": 0.0796,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -1039,8 +1279,8 @@
         "controls": false,
         "time": 0.0615,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -1058,10 +1298,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0684,
+        "time": 0.0811,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1079,10 +1319,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0668,
+        "time": 0.0786,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1100,10 +1340,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0966,
+        "time": 0.0836,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 6,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1121,7 +1361,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.04,
+        "time": 0.045,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -1136,16 +1376,16 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1,
+        "time": 0.1202,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.133333,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -1157,15 +1397,15 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5394,
+        "time": 0.559,
         "presentedFrame": {
-          "mediaTime": 0.533333,
+          "mediaTime": 0.55,
           "presentedFrames": 29,
           "width": 440,
           "height": 580
@@ -1173,6 +1413,48 @@
       },
       "lang": "pt",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0549,
+        "presentedFrame": {
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1557,
+        "presentedFrame": {
+          "mediaTime": 0.166667,
+          "presentedFrames": 9,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "pt",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -1190,10 +1472,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0459,
+        "time": 0.081,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 620,
           "height": 340
         }
@@ -1211,10 +1493,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0536,
+        "time": 0.0946,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 1180,
           "height": 430
         }
@@ -1232,10 +1514,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0824,
+        "time": 0.0409,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -1274,10 +1556,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0664,
+        "time": 0.0717,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "presentedFrames": 4,
           "width": 520,
           "height": 360
         }
@@ -1295,10 +1577,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0543,
+        "time": 0.0683,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 520,
           "height": 360
         }
@@ -1316,9 +1598,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0636,
+        "time": 0.0814,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 800,
           "height": 540
@@ -1337,10 +1619,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0622,
+        "time": 0.0881,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 1120,
           "height": 440
         }
@@ -1358,10 +1640,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0395,
+        "time": 0.1038,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
           "width": 840,
           "height": 500
         }
@@ -1379,10 +1661,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0281,
+        "time": 0.0643,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -1400,9 +1682,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0544,
+        "time": 0.0878,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 470,
           "height": 760
@@ -1421,10 +1703,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0396,
+        "time": 0.0461,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -1436,16 +1718,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0609,
+        "time": 0.0588,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "presentedFrames": 2,
           "width": 440,
           "height": 580
         }
@@ -1457,16 +1739,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0558,
+        "time": 0.084,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 440,
           "height": 580
         }
@@ -1484,10 +1766,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0916,
+        "time": 0.0377,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1505,10 +1787,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.065,
+        "time": 0.0513,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1526,7 +1808,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0577,
+        "time": 0.0632,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -1563,9 +1845,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "pt",
       "asset": "lock-screen"
@@ -1668,10 +1950,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0404,
+        "time": 0.0746,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1689,10 +1971,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.069,
+        "time": 0.0633,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 620,
           "height": 660
         }
@@ -1710,10 +1992,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1067,
+        "time": 0.0981,
         "presentedFrame": {
-          "mediaTime": 0.116667,
-          "presentedFrames": 4,
+          "mediaTime": 0.1,
+          "presentedFrames": 3,
           "width": 1280,
           "height": 880
         }
@@ -1725,15 +2007,15 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=beaf65da13dc",
+        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0678,
+        "time": 0.1106,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.116667,
           "presentedFrames": 3,
           "width": 1280,
           "height": 880
@@ -1774,10 +2056,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0883,
+        "time": 0.0657,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1795,23 +2077,16 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0641,
+        "time": 0.0439,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
       },
       "lang": "pt",
       "asset": "dock-demo"
-    },
-    {
-      "name": "dialog_arrow_navigation",
-      "lang": "pt",
-      "passed": null,
-      "applicable": false,
-      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
     },
     {
       "name": "dialog_close_button_focus_cleanup",
@@ -2151,7 +2426,7 @@
           "width": 1254
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -2251,11 +2526,11 @@
           "width": 700
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -2279,7 +2554,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -2327,7 +2602,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/preferences.webp?v=8ec881bfdc4f",
+          "src": "https://quickintosh.github.io/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -2506,6 +2781,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -2610,7 +3053,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0227,
+        "time": 0.0257,
         "presentedFrame": {
           "mediaTime": 0.033333,
           "presentedFrames": 2,
@@ -2632,10 +3075,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3891,
+        "time": 0.0832,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 22,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 720,
           "height": 460
         }
@@ -2654,10 +3097,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4128,
+        "time": 0.4113,
         "presentedFrame": {
           "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "presentedFrames": 23,
           "width": 520,
           "height": 360
         }
@@ -2676,10 +3119,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4111,
+        "time": 0.3958,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "mediaTime": 0.4,
+          "presentedFrames": 24,
           "width": 520,
           "height": 360
         }
@@ -2698,7 +3141,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.412,
+        "time": 0.4112,
         "presentedFrame": {
           "mediaTime": 0.416667,
           "presentedFrames": 25,
@@ -2720,10 +3163,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4042,
+        "time": 0.4148,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 1120,
           "height": 440
         }
@@ -2742,10 +3185,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.428,
+        "time": 0.4124,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 1180,
           "height": 430
         }
@@ -2764,10 +3207,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0542,
+        "time": 0.0804,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 840,
           "height": 500
         }
@@ -2786,10 +3229,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4061,
+        "time": 0.3909,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 23,
+          "mediaTime": 0.4,
+          "presentedFrames": 22,
           "width": 840,
           "height": 500
         }
@@ -2808,10 +3251,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3988,
+        "time": 0.4109,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 470,
           "height": 760
         }
@@ -2830,10 +3273,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3165,
+        "time": 0.2539,
         "presentedFrame": {
-          "mediaTime": 0.316667,
-          "presentedFrames": 20,
+          "mediaTime": 0.25,
+          "presentedFrames": 15,
           "width": 1920,
           "height": 1080
         }
@@ -2972,7 +3415,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0644,
+        "time": 0.0579,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -2993,7 +3436,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0643,
+        "time": 0.0686,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -3014,10 +3457,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0596,
+        "time": 0.0792,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -3035,7 +3478,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0792,
+        "time": 0.0809,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -3056,7 +3499,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0799,
+        "time": 0.081,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -3077,7 +3520,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0784,
+        "time": 0.0797,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -3098,7 +3541,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0835,
+        "time": 0.0796,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -3119,7 +3562,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0623,
+        "time": 0.0808,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -3140,10 +3583,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0823,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -3161,10 +3604,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0798,
+        "time": 0.0763,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -3182,10 +3625,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1544,
+        "time": 0.1053,
         "presentedFrame": {
-          "mediaTime": 0.15,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -3197,15 +3640,15 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0729,
+        "time": 0.1303,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.15,
           "presentedFrames": 3,
           "width": 440,
           "height": 580
@@ -3218,22 +3661,64 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5269,
+        "time": 0.5676,
         "presentedFrame": {
-          "mediaTime": 0.516667,
-          "presentedFrames": 29,
+          "mediaTime": 0.55,
+          "presentedFrames": 28,
           "width": 440,
           "height": 580
         }
       },
       "lang": "en",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0426,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1483,
+        "presentedFrame": {
+          "mediaTime": 0.133333,
+          "presentedFrames": 8,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "en",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -3251,7 +3736,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0669,
+        "time": 0.079,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -3272,10 +3757,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0761,
+        "time": 0.0565,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 1180,
           "height": 430
         }
@@ -3293,10 +3778,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0929,
+        "time": 0.0928,
         "presentedFrame": {
           "mediaTime": 0.1,
-          "presentedFrames": 3,
+          "presentedFrames": 4,
           "width": 1200,
           "height": 620
         }
@@ -3314,10 +3799,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0842,
+        "time": 0.0565,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 720,
           "height": 460
         }
@@ -3335,10 +3820,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0617,
+        "time": 0.0507,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 520,
           "height": 360
         }
@@ -3356,7 +3841,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0544,
+        "time": 0.0499,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3377,10 +3862,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0882,
+        "time": 0.0679,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 800,
           "height": 540
         }
@@ -3398,10 +3883,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0636,
+        "time": 0.0714,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 1120,
           "height": 440
         }
@@ -3419,7 +3904,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0586,
+        "time": 0.0589,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3440,9 +3925,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0622,
+        "time": 0.0936,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 840,
           "height": 500
@@ -3461,10 +3946,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0815,
+        "time": 0.0584,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 470,
           "height": 760
         }
@@ -3482,10 +3967,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0472,
+        "time": 0.0515,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3497,13 +3982,13 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0612,
+        "time": 0.0735,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 2,
@@ -3518,16 +4003,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0622,
+        "time": 0.052,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 440,
           "height": 580
         }
@@ -3545,10 +4030,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0905,
+        "time": 0.0443,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -3566,7 +4051,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0602,
+        "time": 0.0402,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3587,10 +4072,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1171,
+        "time": 0.0789,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 5,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -3624,9 +4109,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "en",
       "asset": "lock-screen"
@@ -3729,9 +4214,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.048,
+        "time": 0.0612,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 700,
           "height": 250
@@ -3750,10 +4235,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0612,
+        "time": 0.0839,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 620,
           "height": 660
         }
@@ -3771,9 +4256,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0431,
+        "time": 0.0464,
         "presentedFrame": {
-          "mediaTime": 0.033333,
+          "mediaTime": 0.05,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
@@ -3786,16 +4271,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=beaf65da13dc",
+        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0786,
+        "time": 0.0877,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 1280,
           "height": 880
         }
@@ -3835,10 +4320,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0747,
+        "time": 0.0546,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -3856,23 +4341,16 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0506,
+        "time": 0.0507,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
       },
       "lang": "en",
       "asset": "dock-demo"
-    },
-    {
-      "name": "dialog_arrow_navigation",
-      "lang": "en",
-      "passed": null,
-      "applicable": false,
-      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
     },
     {
       "name": "dialog_close_button_focus_cleanup",
@@ -4200,6 +4678,20 @@
       "lang": "en"
     },
     {
+      "name": "dialog_arrow_navigation",
+      "lang": "pt",
+      "passed": null,
+      "applicable": false,
+      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
+    },
+    {
+      "name": "dialog_arrow_navigation",
+      "lang": "en",
+      "passed": null,
+      "applicable": false,
+      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
+    },
+    {
       "name": "images_decoded",
       "passed": true,
       "detail": [
@@ -4212,7 +4704,7 @@
           "width": 1254
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -4312,11 +4804,11 @@
           "width": 700
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "https://quickintosh.github.io/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "https://quickintosh.github.io/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -4340,7 +4832,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+          "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -4388,7 +4880,7 @@
           "width": 1280
         },
         {
-          "src": "https://quickintosh.github.io/assets/preferences.webp?v=8ec881bfdc4f",
+          "src": "https://quickintosh.github.io/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -4567,6 +5059,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -4671,9 +5331,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0106,
+        "time": 0.029,
         "presentedFrame": {
-          "mediaTime": 0.016667,
+          "mediaTime": 0.033333,
           "presentedFrames": 2,
           "width": 1200,
           "height": 620
@@ -4693,9 +5353,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4006,
+        "time": 0.4122,
         "presentedFrame": {
-          "mediaTime": 0.4,
+          "mediaTime": 0.416667,
           "presentedFrames": 23,
           "width": 720,
           "height": 460
@@ -4715,7 +5375,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4168,
+        "time": 0.4124,
         "presentedFrame": {
           "mediaTime": 0.416667,
           "presentedFrames": 25,
@@ -4737,10 +5397,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4132,
+        "time": 0.4125,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 520,
           "height": 360
         }
@@ -4759,10 +5419,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2923,
+        "time": 0.2842,
         "presentedFrame": {
           "mediaTime": 0.283333,
-          "presentedFrames": 16,
+          "presentedFrames": 17,
           "width": 800,
           "height": 540
         }
@@ -4781,10 +5441,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4082,
+        "time": 0.4072,
         "presentedFrame": {
           "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "presentedFrames": 25,
           "width": 1120,
           "height": 440
         }
@@ -4803,10 +5463,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4281,
+        "time": 0.2993,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.3,
+          "presentedFrames": 18,
           "width": 1180,
           "height": 430
         }
@@ -4825,10 +5485,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0544,
+        "time": 0.0926,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
           "width": 840,
           "height": 500
         }
@@ -4847,9 +5507,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3981,
+        "time": 0.4085,
         "presentedFrame": {
-          "mediaTime": 0.4,
+          "mediaTime": 0.416667,
           "presentedFrames": 23,
           "width": 840,
           "height": 500
@@ -4869,9 +5529,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4069,
+        "time": 0.4004,
         "presentedFrame": {
-          "mediaTime": 0.416667,
+          "mediaTime": 0.4,
           "presentedFrames": 24,
           "width": 470,
           "height": 760
@@ -4891,10 +5551,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2082,
+        "time": 0.2347,
         "presentedFrame": {
-          "mediaTime": 0.216667,
-          "presentedFrames": 13,
+          "mediaTime": 0.233333,
+          "presentedFrames": 14,
           "width": 1920,
           "height": 1080
         }
@@ -5033,10 +5693,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0541,
+        "time": 0.078,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5054,10 +5714,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0625,
+        "time": 0.0792,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5075,7 +5735,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0588,
+        "time": 0.0609,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -5096,7 +5756,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0613,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -5117,7 +5777,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.063,
+        "time": 0.0624,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -5138,10 +5798,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0647,
+        "time": 0.0788,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5159,7 +5819,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0691,
+        "time": 0.0646,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -5180,10 +5840,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0838,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5201,10 +5861,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0698,
+        "time": 0.082,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5222,7 +5882,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0982,
+        "time": 0.0747,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -5243,9 +5903,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0919,
+        "time": 0.1331,
         "presentedFrame": {
-          "mediaTime": 0.1,
+          "mediaTime": 0.133333,
           "presentedFrames": 4,
           "width": 1920,
           "height": 1080
@@ -5258,16 +5918,16 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0992,
+        "time": 0.0705,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -5279,22 +5939,64 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5388,
+        "time": 0.5221,
         "presentedFrame": {
-          "mediaTime": 0.533333,
-          "presentedFrames": 28,
+          "mediaTime": 0.516667,
+          "presentedFrames": 30,
           "width": 440,
           "height": 580
         }
       },
       "lang": "es",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0488,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "https://quickintosh.github.io/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1412,
+        "presentedFrame": {
+          "mediaTime": 0.133333,
+          "presentedFrames": 7,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "es",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -5312,10 +6014,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0677,
+        "time": 0.0591,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 620,
           "height": 340
         }
@@ -5333,9 +6035,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0788,
+        "time": 0.0832,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 1180,
           "height": 430
@@ -5354,10 +6056,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0941,
+        "time": 0.0439,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -5375,10 +6077,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.05,
+        "time": 0.035,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 720,
           "height": 460
         }
@@ -5396,9 +6098,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0632,
+        "time": 0.0514,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 520,
           "height": 360
@@ -5417,9 +6119,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0463,
+        "time": 0.0675,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 520,
           "height": 360
@@ -5438,10 +6140,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0396,
+        "time": 0.0475,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 800,
           "height": 540
         }
@@ -5459,10 +6161,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0564,
+        "time": 0.0785,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 1120,
           "height": 440
         }
@@ -5480,10 +6182,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.073,
+        "time": 0.0634,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -5501,7 +6203,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0521,
+        "time": 0.0499,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -5522,10 +6224,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0634,
+        "time": 0.0989,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
           "width": 470,
           "height": 760
         }
@@ -5543,7 +6245,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0436,
+        "time": 0.0426,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -5558,16 +6260,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0866,
+        "time": 0.0936,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "presentedFrames": 5,
           "width": 440,
           "height": 580
         }
@@ -5579,16 +6281,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0692,
+        "time": 0.0645,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -5606,10 +6308,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0675,
+        "time": 0.0368,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -5627,10 +6329,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0616,
+        "time": 0.0409,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -5648,10 +6350,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1016,
+        "time": 0.0573,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -5685,9 +6387,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=890717702c62",
+        "src": "https://quickintosh.github.io/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "es",
       "asset": "lock-screen"
@@ -5790,10 +6492,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0291,
+        "time": 0.0624,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -5811,10 +6513,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0421,
+        "time": 0.082,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 620,
           "height": 660
         }
@@ -5832,9 +6534,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0337,
+        "time": 0.0491,
         "presentedFrame": {
-          "mediaTime": 0.033333,
+          "mediaTime": 0.05,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
@@ -5847,16 +6549,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=beaf65da13dc",
+        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0731,
+        "time": 0.0976,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 1280,
           "height": 880
         }
@@ -5896,10 +6598,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0811,
+        "time": 0.0564,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -5917,10 +6619,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1257,
+        "time": 0.0611,
         "presentedFrame": {
-          "mediaTime": 0.116667,
-          "presentedFrames": 5,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -6263,10 +6965,36 @@
   ],
   "pageErrors": [],
   "httpErrors": [],
-  "finished": "2026-12-13T18:20:21.612510+00:00",
+  "testScope": {
+    "languages": [
+      "pt",
+      "en",
+      "es"
+    ],
+    "widths": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "features": 36,
+    "activities": 10,
+    "inlineIntegrations": [
+      "discord-call",
+      "spotify-queue"
+    ],
+    "noteContainment": true,
+    "lockNativeResolution": [
+      1920,
+      1080
+    ],
+    "baseline": "Friday restored layout; dialog arrow navigation not applicable",
+    "videoMethod": "Presented frame callback, nonzero dimensions and playback; not an end-to-end loop smoothness audit"
+  },
+  "finished": "2026-12-13T18:55:59.957532+00:00",
   "passed": true,
   "totals": {
-    "checks": 390,
+    "checks": 420,
     "notApplicable": 3,
     "failed": 0
   },
@@ -6280,10 +7008,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0941,
+        "time": 0.0439,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -6295,10 +7023,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.05,
+        "time": 0.035,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 720,
           "height": 460
         }
@@ -6310,9 +7038,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0632,
+        "time": 0.0514,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 520,
           "height": 360
@@ -6325,9 +7053,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0463,
+        "time": 0.0675,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 520,
           "height": 360
@@ -6340,10 +7068,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0396,
+        "time": 0.0475,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 800,
           "height": 540
         }
@@ -6355,10 +7083,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0564,
+        "time": 0.0785,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 1120,
           "height": 440
         }
@@ -6370,9 +7098,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0788,
+        "time": 0.0832,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 1180,
           "height": 430
@@ -6385,10 +7113,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.073,
+        "time": 0.0634,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -6400,7 +7128,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0521,
+        "time": 0.0499,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -6415,10 +7143,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0634,
+        "time": 0.0989,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
           "width": 470,
           "height": 760
         }
@@ -6430,10 +7158,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1016,
+        "time": 0.0573,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -6445,10 +7173,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0541,
+        "time": 0.078,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6460,10 +7188,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0625,
+        "time": 0.0792,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6475,7 +7203,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0588,
+        "time": 0.0609,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -6490,7 +7218,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0613,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -6505,7 +7233,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.063,
+        "time": 0.0624,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -6520,10 +7248,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0647,
+        "time": 0.0788,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6535,7 +7263,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0691,
+        "time": 0.0646,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 4,
@@ -6550,10 +7278,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0838,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6565,10 +7293,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0698,
+        "time": 0.082,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6580,7 +7308,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0982,
+        "time": 0.0747,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -6595,42 +7323,72 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0616,
+        "time": 0.0409,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
       },
       {
-        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "https://quickintosh.github.io/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0692,
+        "time": 0.0645,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
       },
       {
-        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "https://quickintosh.github.io/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0866,
+        "time": 0.0936,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "presentedFrames": 5,
           "width": 440,
           "height": 580
+        }
+      },
+      {
+        "src": "https://quickintosh.github.io/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0624,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "https://quickintosh.github.io/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.082,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 620,
+          "height": 660
         }
       },
       {
@@ -6640,10 +7398,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0677,
+        "time": 0.0591,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 620,
           "height": 340
         }
@@ -6655,7 +7413,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0436,
+        "time": 0.0426,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -6670,42 +7428,12 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0675,
-        "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
-          "width": 1920,
-          "height": 1080
-        }
-      },
-      {
-        "src": "https://quickintosh.github.io/assets/discord-call.mp4?v=579ac1c73680",
-        "width": 700,
-        "height": 250,
-        "error": null,
-        "muted": true,
-        "controls": false,
-        "time": 0.0291,
+        "time": 0.0368,
         "presentedFrame": {
           "mediaTime": 0.033333,
           "presentedFrames": 2,
-          "width": 700,
-          "height": 250
-        }
-      },
-      {
-        "src": "https://quickintosh.github.io/assets/spotify-queue.mp4?v=4270e479f37c",
-        "width": 620,
-        "height": 660,
-        "error": null,
-        "muted": true,
-        "controls": false,
-        "time": 0.0421,
-        "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
-          "width": 620,
-          "height": 660
+          "width": 1920,
+          "height": 1080
         }
       },
       {
@@ -6715,25 +7443,25 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0337,
+        "time": 0.0491,
         "presentedFrame": {
-          "mediaTime": 0.033333,
+          "mediaTime": 0.05,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
         }
       },
       {
-        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=beaf65da13dc",
+        "src": "https://quickintosh.github.io/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0731,
+        "time": 0.0976,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 1280,
           "height": 880
         }
@@ -6745,10 +7473,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0811,
+        "time": 0.0564,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -6760,10 +7488,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1257,
+        "time": 0.0611,
         "presentedFrame": {
-          "mediaTime": 0.116667,
-          "presentedFrames": 5,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -6771,14 +7499,95 @@
     ],
     "method": "Decoded frame confirmed by requestVideoFrameCallback; concurrency and video errors sampled during interactions, not end-to-end loop smoothness."
   },
-  "deploymentEvidence": {
-    "observedAt": "2026-12-13T18:20:32.287867+00:00",
-    "stylesheets": [
-      "/_astro/ProductPage.BKrOpUhY.css"
-    ],
-    "reportedPagesCommit": "ae3f6d271a78feb745dd0ca9da846b2fbe79592d",
-    "reportedSourceMediaCommit": "ee87a2fc",
-    "commitEvidence": "Commit identifiers supplied by main; stylesheet URL observed from public HTML."
+  "languages": [
+    "pt",
+    "en",
+    "es"
+  ],
+  "startedTimestampNote": "Initial process start timestamp unavailable because it was interrupted before final report serialization. Isolated ES exact timestamps retained in attemptHistory.",
+  "aggregatedAt": "2026-12-13T18:56:59.051900+00:00",
+  "methodNotes": [
+    "PT and EN: 139 applicable checks each recovered from complete initial JSONL log, ending at reduced_motion_toggle; compared check signatures against complete isolated ES scope. One explicit baseline arrow-navigation N/A per language.",
+    "Initial ES attempt had missing DOM and was interrupted; main observed TargetClosedError/GPU mailbox diagnostics. Browser failure suspected; exact original response status/body not captured. Failed attempt log retained privately, excluded from successful product checks.",
+    "ES repeated in fresh headless Chromium process; all 139 applicable checks passed.",
+    "pageErrors/httpErrors arrays below cover isolated ES only. Initial interrupted run did not finalize its JS/HTTP event arrays, so no global zero-error assertion is made from these arrays."
+  ],
+  "errorEventCoverage": {
+    "pageErrorsAndHttpErrors": "isolated ES only",
+    "initialPTEN": "Check-level video errors verified; browser event arrays not recovered from interrupted process."
   },
-  "screenshotPolicy": "Headless browser QA screenshots are retained locally, not published as demonstration assets or temporary public files."
+  "attemptHistory": [
+    {
+      "languages": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "outcome": "PT/EN complete pass; ES interrupted after missing expected DOM; not approved as complete suite"
+    },
+    {
+      "languages": [
+        "es"
+      ],
+      "outcome": "fresh browser pass",
+      "started": "2026-12-13T18:55:10.979109+00:00",
+      "finished": "2026-12-13T18:55:59.957532+00:00"
+    }
+  ],
+  "deploymentEvidence": {
+    "observedAt": "2026-12-13T18:52:11.200972+00:00",
+    "pagesCommitReportedByMain": "1881c247fe6a79fc4a491a7de999ec14e83c2fb3",
+    "sourceCommitReportedByMain": "60e042f9",
+    "htmlChecks": [
+      {
+        "lang": "pt",
+        "sha256": "2a26277ab2ee57e4f0f6e48b620b0fad0acdc21c2ded40c0b9cced92ab771d13",
+        "matchesLocalBuild": true,
+        "cards": 2,
+        "expectedStylesheetPresent": true
+      },
+      {
+        "lang": "en",
+        "sha256": "513629c19f487d0b074d8afa09577068a12a82a3805f690c305194facb953667",
+        "matchesLocalBuild": true,
+        "cards": 2,
+        "expectedStylesheetPresent": true
+      },
+      {
+        "lang": "es",
+        "sha256": "0298395b290243d8a16a118f865a0fa17989c53dd15b1748603fff1c80fdca5c",
+        "matchesLocalBuild": true,
+        "cards": 2,
+        "expectedStylesheetPresent": true
+      }
+    ]
+  },
+  "finalConsoleSmoke": {
+    "checkedAt": "2026-12-13T18:58:02.000872+00:00",
+    "scope": "Fresh browser per locale: initial load and Discord/Spotify/whole-lock dialogs; supplements the aggregate interaction run, not a claim about all frames.",
+    "rows": [
+      {
+        "lang": "pt",
+        "status": 200,
+        "pageErrors": [],
+        "httpErrors": [],
+        "passed": true
+      },
+      {
+        "lang": "en",
+        "status": 200,
+        "pageErrors": [],
+        "httpErrors": [],
+        "passed": true
+      },
+      {
+        "lang": "es",
+        "status": 200,
+        "pageErrors": [],
+        "httpErrors": [],
+        "passed": true
+      }
+    ],
+    "passed": true
+  }
 }
