@@ -21,4 +21,10 @@ s = s.replace('function onFailed() { passField.engaged = true;', 'function onFai
 s = s.replace('                CFClippingRect {\n                    id: pill\n                    rasterScale:2\n                    antialiasing:true', '                Item {\n                    id: pill\n                    readonly property real radius: height / 2')
 # Avoid resampling the entire password field during the authentication pulse.
 s = s.replace('xScale: passField.pressed ? 1.045 : 1', 'xScale: 1').replace('yScale: passField.pressed ? 0.86 : 1', 'yScale: 1')
+# Preserve the width transition; use scalable text and antialiased markers.
+a = s.index('                id: passField')
+b = s.index('            Text {\n                id: subtitleLabel', a)
+field = s[a:b].replace('renderType: Text.NativeRendering', 'renderType: Text.CurveRendering')
+field = field.replace('                                            color: "white"', '                                            antialiasing: true\n                                            color: "white"')
+s = s[:a] + field + s[b:]
 p.write_text(s)
