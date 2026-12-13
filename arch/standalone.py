@@ -11,6 +11,14 @@ from install import Activation
 from launcher import graphics_command
 
 
+def message(pt, en, es):
+    return {'pt': pt, 'es': es}.get(os.environ.get('QUICKINTOSH_INSTALL_LANG'), en)
+
+
+def note(text):
+    print('       '+text, file=sys.stderr, flush=True)
+
+
 def validate(bundle, graphics):
     runtime = bundle/'runtime'
     commands = ('Hyprland start-hyprland xdg-user-dirs-update hyprctl quickintosh rice-shell rice-file-manager quickintosh-finder '
@@ -49,17 +57,27 @@ def companions(bundle):
     home = Path.home()
     env = dict(os.environ, QUICKINTOSH_ISOLATED='1',
                PATH=str(bundle/'runtime/bin')+':'+os.environ['PATH'])
-    subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],env=env,check=False)
+    note('Discord · Spotify')
+    spotify = subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],
+                             env=env,stderr=subprocess.STDOUT,check=False)
     programs = {
         'Discord': [bundle/'discord-repair/install-clients.py'],
         'Spotify': [bundle/'shell/island-shelf/spotify_flatpak.py','--auto','--register',
                     home/'.local/share/quickintosh/bin/quickintosh'],
     }
     for name, args in programs.items():
+        if name=='Spotify' and spotify.returncode:
+            note(message('Spotify pendente. Nova tentativa no próximo login.',
+                         'Spotify pending. Setup will retry at the next login.',
+                         'Spotify pendiente. Se reintentará al iniciar sesión.'))
+            continue
         try:
-            subprocess.run([bundle/'runtime/bin/python3','-B',*args],env=env,check=True,timeout=180)
-        except (OSError,subprocess.SubprocessError):
-            print(name+' integration pending. Open a compatible client once and sign in to Quickintosh again.',file=sys.stderr)
+            subprocess.run([bundle/'runtime/bin/python3','-B',*args],env=env,stderr=subprocess.STDOUT,check=True,timeout=180)
+        except (OSError,subprocess.SubprocessError) as error:
+            print(error,flush=True)
+            note(name+' · '+message('Abra o app e entre novamente no Quickintosh.',
+                                    'Open the app and sign in to Quickintosh again.',
+                                    'Abre la aplicación y vuelve a entrar en Quickintosh.'))
 
 
 def main(target, source, gpu=None):
@@ -78,9 +96,20 @@ def main(target, source, gpu=None):
             raise ValueError('Discord package is incomplete')
     activation = Activation(Path.home(), target)
     if target == 'nixos':
-        print('Back up /etc/nixos/configuration.nix, add the Quickintosh session and prepare the next boot?')
-        if input('Confirm [y/N] ').lower() not in ('s','sim','y','yes'):
-            raise SystemExit('Cancelled. The desktop was not activated.')
+        note(message('Uma cópia de /etc/nixos/configuration.nix será salva.',
+                     'A backup of /etc/nixos/configuration.nix will be saved.',
+                     'Se guardará una copia de /etc/nixos/configuration.nix.'))
+        prompt = message('Adicionar Quickintosh ao próximo boot? [s/N]',
+                         'Add Quickintosh to the next boot? [y/N]',
+                         '¿Añadir Quickintosh al próximo arranque? [s/N]')
+        print('       '+prompt, end=' ', file=sys.stderr, flush=True)
+        if sys.stdin.readline().strip().lower() not in ('s','sim','sí','si','y','yes'):
+            note(message('Instalação cancelada.', 'Installation cancelled.', 'Instalación cancelada.'))
+            raise SystemExit(20)
+        note(message('Preparando a próxima inicialização…',
+                     'Preparing the next boot…', 'Preparando el próximo arranque…'))
+    else:
+        note(message('Registrando a sessão…', 'Registering the session…', 'Registrando la sesión…'))
     def register():
         for file in (activation.home/'.local/bin/start-quickintosh', activation.root/'bin/rice-shell'):
             if not os.access(file, os.X_OK):
@@ -88,13 +117,16 @@ def main(target, source, gpu=None):
         subprocess.run(['sudo','--',bundle/'runtime/bin/python3','-I','-B',HERE/'register.py',target],check=True)
     activation.activate(bundle, graphics, finalize=register)
     companions(bundle)
-    if target == 'nixos':
-        print('Quickintosh is prepared for the next boot. Restart when convenient.')
-    print('Choose Quickintosh at login or run start-quickintosh from a TTY.')
 
 
 if __name__ == '__main__':
     try:
         main(*sys.argv[1:])
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
-        raise SystemExit('Quickintosh · '+str(e))
+        print(e,flush=True)
+        if isinstance(e,subprocess.CalledProcessError):
+            note(message('Falha na etapa', 'Failed step', 'Error en el paso')+
+                 ' · '+Path(e.cmd[0]).name+' ('+str(e.returncode)+')')
+        else:
+            note(str(e))
+        raise SystemExit(1)
