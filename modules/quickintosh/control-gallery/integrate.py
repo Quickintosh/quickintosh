@@ -58,6 +58,12 @@ a=s.index('                                                Rectangle {',s.index(
 s=s[:a]+'''                                                GalleryAddBadge {
                                                     objectName:'control-add-badge-'+tile.modelData.id
                                                     added:tile.added
+                                                    onActivated:{
+                                                        const type=tile.modelData.id
+                                                        const item=ControlCatalog.items.find(it=>it.type===type)
+                                                        if(item) ControlCatalog.remove(item.uid)
+                                                        else ControlCatalog.add(type)
+                                                    }
                                                     hovered:faceArea.containsMouse
                                                 }'''+s[b:]
 s=s.replace('id: faceArea','id: faceArea; enabled: !tile.added',1)
@@ -107,6 +113,13 @@ s=s[:a]+'''readonly property string widgetType: tile.modelData.type || section.m
               }
               GalleryAddBadge {
                id: widgetBadge
+               onActivated:{
+                const zone=WidgetState.galleryZone
+                const args=[zone,face.widgetType,tile.modelData.size,tile.modelData.variant,WidgetState.galleryTheme]
+                const item=WidgetState.matchWidget(...args)
+                if(item) WidgetState.removeWidget(zone,item.id)
+                else WidgetState.addWidget(...args)
+               }
                symbolName: "widget-add-symbol"
                added: face.existsIn(WidgetState.galleryZone)
                hovered: addMouse.containsMouse
@@ -154,8 +167,11 @@ s=p.read_text()
 anchor='    function addWidget(zone, type, size, variant, theme) {'
 assert s.count(anchor)==1
 s=s.replace(anchor,'''    function hasWidget(zone, type, size, variant, theme) {
+        return !!root.matchWidget(zone, type, size, variant, theme)
+    }
+    function matchWidget(zone, type, size, variant, theme) {
         const entries = zone === "desktop" ? root.desktop : root.notifCenter
-        return entries.some(w => w.type === type && w.size === size &&
+        return entries.find(w => w.type === type && w.size === size &&
             (w.variant || "") === (variant || "") && (w.theme || "auto") === (theme || "auto"))
     }
 
@@ -193,3 +209,16 @@ s=s[:a]+"""Rectangle{
 s=s.replace("text:modelData.title","text:I18n.tr(modelData.title)").replace("text:section.modelData.title","text:I18n.tr(section.modelData.title)").replace("t.title.toLowerCase()","I18n.tr(t.title).toLowerCase()")
 s=s.replace('width:tile.dims.w*tile.previewScale;height:tile.dims.h*tile.previewScale','width:Math.round(tile.dims.w*tile.previewScale);height:Math.round(tile.dims.h*tile.previewScale)')
 p.write_text(s)
+
+p=root/'ui/desktop/DesktopLayer.qml'
+s=p.read_text().replace("import qs.components.glass","import qs.components\nimport qs.components.glass",1)
+anchor="                    WidgetResizeHandles{"
+assert s.count(anchor)==1
+p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
+                        visible:WidgetState.galleryZone==="desktop" && !slot.dragging
+                        removeOnly:true
+                        added:true
+                        hovered:false
+                        onActivated:WidgetState.removeWidget("desktop",slot.spec.id)
+                    }
+'''+anchor))

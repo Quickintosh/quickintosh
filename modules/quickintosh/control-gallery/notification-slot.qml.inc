@@ -45,4 +45,11 @@
                                             scale:_wslot.lifted ? 1.025:1
                                             Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.BezierSpline;easing.bezierCurve:ShellMotion.spatialCurve}}
                                             widgetData:_wslot.modelData
+                                            GalleryAddBadge {
+                                                visible:WidgetState.galleryZone==="notifCenter" && !_widgetFlow.held
+                                                removeOnly:true
+                                                added:true
+                                                hovered:false
+                                                onActivated:WidgetState.removeWidget("notifCenter",_wslot.modelData.id)
+                                            }
                                         }

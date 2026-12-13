@@ -14,6 +14,7 @@ import QtTest
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.components
 import qs.ui.widgets
 ShellRoot {
  TestCase{id:tester;when:false}

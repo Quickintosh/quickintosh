@@ -22,6 +22,9 @@ Item {
         sourceSize: Qt.size(128,128)
         smooth: true; mipmap: true
         layer.enabled: true
+        layer.textureSize: Qt.size(128,128)
+        layer.smooth: true
+        layer.mipmap: true
         layer.effect: MultiEffect { colorization: 1; colorizationColor: 'black' }
     }
     Image {
@@ -34,6 +37,9 @@ Item {
         sourceSize: Qt.size(128,128)
         smooth: true; mipmap: true
         layer.enabled: true
+        layer.textureSize: Qt.size(128,128)
+        layer.smooth: true
+        layer.mipmap: true
         layer.effect: MultiEffect { colorization: 1; colorizationColor: root.dotColor }
     }
 }

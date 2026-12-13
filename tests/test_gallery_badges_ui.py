@@ -1,14 +1,15 @@
 """Check badge geometry and duplicate clicks in the compiled galleries."""
 import test_control_gallery_ui as gallery
 m=gallery.menus
-m.QML=m.QML.replace('  function galleryOpen()', '''  function badge(widget:bool,click:bool):string{
+m.QML=m.QML.replace('  function galleryOpen()', '''  function badge(widget:bool,click:string):string{
 
    const win=widget ? widgets.qaWindow:gallery.qaWindow
    if(!win)return '{}'
    const badge=widget ? qa.find(win.contentItem,'widget-add-symbol')?.parent:qa.find(win.contentItem,'control-add-badge-extra_microphone')
    if(!badge)return '{}'
    const face=badge.parent
-   if(click)pointer.mouseClick(face,face.width/2,face.height/2)
+   if(click==='toggle')pointer.mouseClick(badge,11,11)
+   else if(click==='true')pointer.mouseClick(face,face.width/2,face.height/2)
    else pointer.mouseMove(face,face.width/2,face.height/2)
    const icon=badge.children[0]
    return JSON.stringify({added:badge.added,count:widget ? WidgetState.notifCenter.length:ControlCatalog.items.length,
@@ -34,6 +35,11 @@ checks="""    for mode in ['dark','light']:
       after=badge()
       assert after['added'] and after['icon']=='check' and after['count']==before['count']+int(not before['added']),(before,after)
       capture('added')
+      badge('toggle');time.sleep(.5)
+      removed=badge()
+      assert not removed['added'] and removed['count']==after['count']-1,removed
+      badge('toggle');time.sleep(.3)
+      assert badge()['added']
       report.append(dict(scale=scale,mode=mode,widget=editor,before=before,after=after))
       ipc('widgetsClose' if editor=='true' else 'galleryDone')
       time.sleep(.3)
