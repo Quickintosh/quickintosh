@@ -32,5 +32,18 @@ function layout(items, sizeOf, cell, gap, moving, target) {
             cursor = positions[i] + sizes[i].cols
         }
     })
-    return {positions:positions, used:used, rows:Math.ceil(used.length / 2)}
+    const rows = {}
+    used.forEach((_,n) => rows[Math.floor(n/2)] = true)
+    const map = rowMap(rows)
+    const slot = n => 2 * map[Math.floor(n/2)] + n % 2
+    const compact = []
+    used.forEach((_,n) => compact[slot(n)] = true)
+    return {positions:positions.map(slot), used:compact, rows:Object.keys(rows).length}
+}
+
+// Collapse only completely empty rows. A tall card occupies every row it spans.
+function rowMap(rows) {
+    const result = {}
+    Object.keys(rows).map(Number).sort((a,b) => a-b).forEach((row,i) => result[row] = i)
+    return result
 }

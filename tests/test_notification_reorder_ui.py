@@ -28,6 +28,14 @@ ShellRoot {id:qa
  }
  function resetItems(){WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s"},{id:"b",type:"clock",size:"s",variant:"analog"}]}
  IpcHandler{target:"localeMenus"
+  function gaps():void{
+   WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s",gridSlot:2},{id:"b",type:"clock",size:"s",gridSlot:7}]
+   ShellConfig.options.controlCenter.items=[{uid:"music",type:"musicWidget",x:0,y:2},{uid:"bt",type:"btWidget",x:3,y:6}]
+  }
+  function packed():string{
+   const c=ControlCatalog.packedLayout
+   return JSON.stringify([slots.itemAt(0).y,slots.itemAt(1).x,slots.itemAt(1).y,c.music.yPos,c.bt.xPos,c.bt.yPos])
+  }
   function seed():void{qa.resetItems()}
   function state():string{return JSON.stringify({x:slots.itemAt(0)?.x,count:slots.count,ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
   function back():void{
@@ -68,6 +76,9 @@ s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    time.sleep(.4);ipc("seed"
     ipc('reopen');time.sleep(.3)
     assert json.loads(ipc('state'))['x']==167
     subprocess.run(['grim',str(a.output/f'right-{scale}.png')],env=e,check=True)
+    ipc('gaps');time.sleep(.4)
+    assert json.loads(ipc('packed'))==[0,167,167,0,3,2],ipc('packed')
+    subprocess.run(['grim',str(a.output/f'packed-{scale}.png')],env=e,check=True)
     ipc('music');time.sleep(.5)
     ipc('removeFirst');time.sleep(.4)
     ipc('reopen');time.sleep(.3)

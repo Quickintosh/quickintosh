@@ -196,6 +196,36 @@ s=p.read_text()
 for name,condition in [('add',''),('place','!root.items.some(it => it.uid === uid) && ')]:
     a=s.index('{',s.index('function '+name+'('))+1
     s=s[:a]+'\n        if ('+condition+'ShellConfig.ccWidgetVisible(type)) return'+s[a:]
+shutil.copyfile(here/'NotificationGrid.js',p.parent/'NotificationGrid.js')
+s='import "NotificationGrid.js" as GridSlots\n'+s
+s=s.replace('    function savedPositions() {', """    function compact(list) {
+        const rows = {}
+        for (const item of list) {
+            const info = root.infoOf(item.type)
+            if (!info || item.y === undefined) continue
+            for (let dy=0; dy<info.h; dy++) rows[item.y+dy] = true
+        }
+        const map = GridSlots.rowMap(rows)
+        return list.map(item => map[item.y] === undefined ? item : Object.assign({},item,{y:map[item.y]}))
+    }
+
+    function savedPositions() {""")
+a=s.index('    function savedPositions()')
+b=s.index('    function currentSaved()',a)
+s=s[:a]+s[a:b].replace('var out = {}','var out = {}\n        const saved = root.compact(root.items)').replace('root.items.length','saved.length').replace('root.items[i]','saved[i]')+s[b:]
+s=s.replace('ShellConfig.options.controlCenter.items = list','ShellConfig.options.controlCenter.items = root.compact(list)')
+s=s.replace('        return { uid: uid, type: type, x: x, y: y, moves: moves }', """        const next = [{uid:uid,type:type,x:x,y:y}]
+        for (const key in rest.layout) {
+            const current = rest.layout[key]
+            const dest = moves[key] || {x:current.xPos,y:current.yPos}
+            next.push({uid:key,type:root.typeOfUid(key),x:dest.x,y:dest.y})
+        }
+        const packed = root.compact(next)
+        for (let i=1; i<packed.length; i++) {
+            const entry = packed[i]
+            if (entry.y !== next[i].y) moves[entry.uid] = {x:entry.x,y:entry.y}
+        }
+        return { uid: uid, type: type, x: x, y: packed[0].y, moves: moves }""")
 p.write_text(s)
 
 p=root/'ui/topbar/statusarea/notifcenter/NotifCenter.qml'
