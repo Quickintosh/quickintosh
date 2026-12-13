@@ -198,7 +198,7 @@ dialog.addEventListener('close', () => {
 });
 
 const copyInstall = document.querySelector<HTMLButtonElement>('[data-copy-install]');
-const installCode = document.querySelector('.install-command code');
+const installCode = document.querySelector('.installer-glass code');
 const copyStatus = document.querySelector('[data-copy-status]');
 const copyLabel = copyInstall?.querySelector('span');
 if (copyInstall && installCode && copyStatus && copyLabel) {
