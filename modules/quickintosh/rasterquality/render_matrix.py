@@ -8,6 +8,7 @@ from pathlib import Path
 import argparse
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -155,7 +156,9 @@ ShellRoot{
                                 if im['texture'][0] > 0:
                                     assert im['texture'][0] >= im['width']*scale*2, im
                             tray_image = [im for im in state['images'] if 'search-menubar' in im['source'] and im['width'] == 16][-1]
-                            assert tray_image['decode'][0] >= 32*scale, tray_image
+                            # Tray providers already rasterize at the requested size; do not
+                            # upscale a small app bitmap only to downsample it again.
+                            assert tray_image['decode'][0] == math.ceil(16*scale), tray_image
                         report.append(dict(phase=phase, scale=scale, theme=theme, **state))
         finally:
             compositor.terminate(); compositor.wait(timeout=10)

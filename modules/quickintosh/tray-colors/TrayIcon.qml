@@ -13,16 +13,17 @@ Item {
   id:picture
   anchors.fill:parent
   source:root.source
-  // IconImage defaults to logical-sized decoding. A tint layer cannot recover
-  // detail already discarded there, particularly at fractional display scales.
-  backer.sourceSize:Qt.size(Math.max(1,Math.ceil(actualSize*Screen.devicePixelRatio*2)),
-                           Math.max(1,Math.ceil(actualSize*Screen.devicePixelRatio*2)))
+  // StatusNotifier's provider already rasterizes/rescales at sourceSize.
+  // Request the final device size: oversampling a small app pixmap and then
+  // minifying it again blurs holes and makes neutral symbols look heavier.
+  backer.sourceSize:Qt.size(Math.max(1,Math.ceil(actualSize*Screen.devicePixelRatio)),
+                           Math.max(1,Math.ceil(actualSize*Screen.devicePixelRatio)))
   backer.smooth:true
   mipmap:true
   layer.enabled:root.recolored
   layer.smooth:true
-  layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*Screen.devicePixelRatio*2)),
-                            Math.max(1,Math.ceil(height*Screen.devicePixelRatio*2)))
+  layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*Screen.devicePixelRatio)),
+                            Math.max(1,Math.ceil(height*Screen.devicePixelRatio)))
   layer.effect:ShaderEffect {
    property var source
    property color tint:root.foreground

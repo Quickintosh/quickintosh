@@ -46,7 +46,7 @@ ScrollView {
     readonly property var colors:['#0a84ff','#bf5af2','#ff9f0a','#8e8e93']
     function duration(value){const seconds=Math.max(0,Math.round(value || 0)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours ? hours+' '+I18n.tr('hr')+' '+minutes+' '+I18n.tr('min'):minutes ? minutes+' '+I18n.tr('min'):seconds+' '+I18n.tr('sec')}
     function appName(id){return AppRegistry.name(id)}
-    function appIcon(id){return DockIcons.forAppId(id) || Quickshell.shellDir+'/assets/icons/settings/launchpad.svg'}
+    function appIcon(id,icon){return LayeredIcons.resolve(DockIcons.forAppId(id) || (icon ? DockIcons.byName(icon):'') || Quickshell.shellDir+'/assets/icons/settings/launchpad.svg',id,true)}
     function categoryName(key){return I18n.tr(({work:'Work',communication:'Communication',entertainment:'Entertainment',other:'Other'})[key] || 'Other')}
     function categoryIndex(key){return Math.max(0,['work','communication','entertainment','other'].indexOf(key))}
     function load(force){if(!SettingsState.ready)return;if(!force && report.date){lastReport=report;return}if(SettingsState.loading['activity-details']){pendingRefresh=true;return}pendingRefresh=false;SettingsState.query('activity-details',true,{date:dateKey,days:dayCount,app:selectedApp,includePeriods:true})}
@@ -184,7 +184,7 @@ spacing:4
                             Rectangle{anchors.fill:parent;radius:7;color:appMouse.containsMouse ? Theme.fillHover:'transparent'}
                             RowLayout {
                                 anchors.fill:parent;anchors.leftMargin:5;anchors.rightMargin:5;spacing:10
-                                Image{property bool failed:false;readonly property string candidate:modelData.icon ? DockIcons.byName(modelData.icon):root.appIcon(modelData.app);onCandidateChanged:failed=false;onStatusChanged:if(status===Image.Error && !failed)failed=true;Layout.preferredWidth:30;Layout.preferredHeight:30;source:failed ? Quickshell.shellDir+'/assets/icons/settings/launchpad.svg':candidate;fillMode:Image.PreserveAspectFit;asynchronous:true}
+                                Image{property bool failed:false;readonly property string candidate:root.appIcon(modelData.app,modelData.icon);onCandidateChanged:failed=false;onStatusChanged:if(status===Image.Error && !failed)failed=true;Layout.preferredWidth:30;Layout.preferredHeight:30;source:failed ? Quickshell.shellDir+'/assets/icons/settings/launchpad.svg':candidate;sourceSize:Qt.size(128,128);smooth:true;mipmap:true;fillMode:Image.PreserveAspectFit;asynchronous:true}
                                 ColumnLayout{Layout.fillWidth:true;spacing:5
                                     Text{Layout.fillWidth:true;textFormat:Text.PlainText;text:modelData.name || root.appName(modelData.app);font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideMiddle}
                                     Rectangle{Layout.fillWidth:true;implicitHeight:5;radius:2.5;color:Theme.isLight ? '#10000000':'#18ffffff';Rectangle{width:parent.width*Math.min(1,appRow.modelData.seconds/Math.max(1,root.applications[0]?.seconds || 1));height:parent.height;radius:2.5;color:root.colors[root.categoryIndex(appRow.modelData.category)]}}

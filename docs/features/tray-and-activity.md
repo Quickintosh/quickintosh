@@ -3,7 +3,11 @@
 Tray symbols are analyzed only when their source changes. Predominantly neutral
 symbols with a compact colored corner badge remain adaptive. Recoloring preserves
 colored pixels and the original alpha coverage; it never dilates or scales the
-symbol. Native light symbols bypass the tint layer on a light foreground, and
+symbol. Tray sources and tint layers use the final device pixel size. Requesting a
+larger bitmap makes the StatusNotifier provider upscale a small raster and
+then the scene downscale it again, blurring fine holes and strokes.
+
+Native light symbols bypass the tint layer on a light foreground, and
 native dark symbols bypass it on a dark foreground. Fully colored artwork is kept.
 
 Activity categories use the installed desktop entry's semantic categories,
@@ -26,3 +30,7 @@ Validation (isolated compositor only):
   repeated day/week/month switches, previous/current date, totals and cache checks.
 - `tests/test_activity_details.py`: accounting, categories, overrides, percentages,
   idle time, boundaries, privacy and existing history.
+
+Activity application icons use the shared application material resolver even for
+absolute icon paths. They decode at 128px and use mipmap filtering when displayed
+at 30px, following the Dock rendering pipeline instead of enlarging small images.
