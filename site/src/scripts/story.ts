@@ -12,7 +12,6 @@ try { override = localStorage.getItem('quickintosh-motion'); } catch {}
 let reduced = override ? override === 'reduce' : systemMotion.matches;
 const videos = new Set(all<HTMLVideoElement>('video[data-source]'));
 const visible = new Set<HTMLVideoElement>();
-const manualPlayback = new Set<HTMLVideoElement>();
 const releaseTimers = new Map<HTMLVideoElement, ReturnType<typeof setTimeout>>();
 function syncMedia() {
   const modal = document.querySelector('dialog[open]');
@@ -20,7 +19,7 @@ function syncMedia() {
     const scene = v.closest<HTMLElement>('[data-story-frame]');
     const story = scene?.closest<HTMLElement>('[data-story]');
     const inactive = story?.classList.contains('motion-story') && story.dataset.active !== scene?.dataset.storyFrame;
-    return (!reduced || manualPlayback.has(v)) && !document.hidden && !v.closest('[hidden]') && !inactive && (!modal || modal.contains(v));
+    return !reduced && !document.hidden && !v.closest('[hidden]') && !inactive && (!modal || modal.contains(v));
   }).map(v => {const r=v.getBoundingClientRect();return {v,distance:Math.abs((r.top+r.bottom)/2-innerHeight/2)};});
   candidates.sort((a,b) => a.distance-b.distance);
   // Keep both glass demonstrations running together while their section is visible.
@@ -31,7 +30,7 @@ function syncMedia() {
   for (const v of videos) {
     if (!selected.has(v)) {
       v.pause();
-      if (!v.controls && (!visible.has(v) || v.closest('[hidden]')) && v.getAttribute('src') && !releaseTimers.has(v)) {
+      if ((!visible.has(v) || v.closest('[hidden]')) && v.getAttribute('src') && !releaseTimers.has(v)) {
         releaseTimers.set(v, setTimeout(() => {
           releaseTimers.delete(v);
           if (!visible.has(v) || v.closest('[hidden]')) {v.removeAttribute('src');v.load();}
@@ -51,16 +50,7 @@ const observer = new IntersectionObserver(entries => {
   }
   syncMedia();
 }, {threshold: [0,.12,.5,.85,1]});
-videos.forEach(v => {
-  observer.observe(v);
-  if (v.controls) {
-    v.preload = 'metadata';
-    v.src = v.dataset.source!;
-    v.addEventListener('pointerdown', () => {manualPlayback.add(v);});
-    v.addEventListener('keydown', () => {manualPlayback.add(v);});
-    v.addEventListener('play', () => {manualPlayback.add(v);});
-  }
-});
+videos.forEach(v => observer.observe(v));
 document.addEventListener('visibilitychange', syncMedia);
 document.addEventListener('scrollend', syncMedia, {passive:true});
 let mediaScrollFrame = 0;
@@ -80,8 +70,8 @@ function configureMotion() {
       story.classList.add('motion-story'); story.dataset.active = '0';
       const frames = all('[data-story-frame]', story);
       const copies = all('[data-story-copy]', story);
-      const tl = gsap.timeline({scrollTrigger: {id: 'island-story', trigger: '.story-scene', start: () => `top ${innerWidth <= 700 ? 65 : 76}px`, end: () => `+=${innerHeight * 1.7}`, pin: true, scrub: .3, invalidateOnRefresh: true,
-        onUpdate(self) { const next = String(Math.min(2, Math.floor(self.progress * 3))); if (story.dataset.active !== next) {story.dataset.active = next; syncMedia();} }
+      const tl = gsap.timeline({scrollTrigger: {id: 'island-story', trigger: '.story-scene', start: () => `top ${innerWidth <= 700 ? 65 : 76}px`, end: () => `+=${innerHeight * (frames.length - 1) * .85}`, pin: true, scrub: .3, invalidateOnRefresh: true,
+        onUpdate(self) { const next = String(Math.min(frames.length - 1, Math.floor(self.progress * frames.length))); if (story.dataset.active !== next) {story.dataset.active = next; syncMedia();} }
       }});
       tl.to({}, {duration: .65});
       for (let i = 1; i < frames.length; i++) {
