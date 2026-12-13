@@ -39,7 +39,7 @@ Scope{
  property int removals:0
  Connections{target:service.appGroupModel;function onRowsInserted(){insertions++}}
  Connections{target:service;function onPopupRemovalRequested(n){removals++}}
- Component{id:message;QtObject{signal closed();property string appName:'Test';property string summary:'Test';property string body:'';property int urgency:1;property bool dismissed:false;property var actions:[];function dismiss(){dismissed=true}}}
+ Component{id:message;QtObject{signal closed();property string appName:'Test';property string summary:'Test';property string body:'';property int urgency:1;property bool dismissed:false;property var actions:[];function dismiss(){dismissed=true;closed()}}}
  function check(ok,label){if(!ok){console.error(label);Qt.exit(71)}}
  Timer{interval:80;running:true;onTriggered:{
   const a=message.createObject(null),b=message.createObject(null),c=message.createObject(null,{appName:'Other'})
@@ -56,9 +56,9 @@ Scope{
   service.dndEnabled=false;ShellConfig.options.topbar.notchVisible=false;service.pushPopup(message.createObject(null));check(service.popupModel.count===4,'hidden island falls back to corner')
   const blocked=message.createObject(null,{appName:'Blocked'});service.pushPopup(blocked);check(blocked.dismissed && service.trackedCount===7,'blocked app is not tracked')
   const audioCount=NotificationAudio.played,muted=message.createObject(null,{appName:'Muted'});service.pushPopup(muted);check(service.popupModel.count===4 && service.trackedCount===8 && NotificationAudio.played===audioCount,'muting keeps history without banner or sound');check(service.receivedTime(muted)===service.receivedTime(muted),'stable receipt timestamp')
-  const countBeforeClose=service.popupModel.count;const historyBeforeClose=service.trackedCount;c.closed();check(service.popupModel.count===countBeforeClose-1 && service.trackedCount===historyBeforeClose-1,'closed notification removes banner synchronously before QObject destruction');c.destroy()
+  const countBeforeClose=service.popupModel.count;const historyBeforeClose=service.trackedCount;c.closed();check(service.popupModel.count===countBeforeClose-1 && service.trackedCount===historyBeforeClose,'sender close hides banner and retains history');c.destroy();const archived=service.appGroupsList.find(group=>group.appName==='Other').items[0];check(archived.summary==='Test' && archived.actions.length===0,'archived content survives without dead actions');service.dismissGroup([archived]);check(service.trackedCount===historyBeforeClose-1,'manual clear removes archived history');service.dismissNotification(a);check(service.trackedCount===historyBeforeClose-2,'manual clear removes live history')
   service.centerOpened=true;check(service.unreadCount===0,'opening center marks read')
-  console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
+  service.dismissAll();check(service.trackedCount===0 && service.appGroupModel.count===0,'clear all removes live and archived entries');console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
  }}
 }''');self.assertIn('NOTIFICATION_DELIVERY_OK',output)
 if __name__=='__main__':unittest.main()

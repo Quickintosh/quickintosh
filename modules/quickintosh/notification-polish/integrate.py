@@ -184,7 +184,7 @@ p=base+'NotifService.qml';s=(r/p).read_text()
 s=s.replace("            notification.closed.connect(function() {\n                root.removeFromCenter(notification)\n                root.removePopup(notification)\n            })",'',1)
 s=s.replace('    function pushPopup(notification) {','''    function pushPopup(notification) {
         if(notification.closed)notification.closed.connect(function(){
-            root.removeFromCenter(notification)
+            root.archiveClosed(notification)
             root.removePopup(notification,true)
         })''',1)
 write(p,s)
@@ -207,3 +207,12 @@ write(p,s)
 # Notification replacements and rendering must not append the same event twice.
 import runpy
 runpy.run_path(str(here/'message_integrate.py'))['update'](r,here)
+
+# A sender closing its D-Bus object must not erase the user's history.
+p=base+'NotifService.qml';s=(r/p).read_text()
+anchor='    function receivedTime(notification){'
+assert s.count(anchor)==1
+s=s.replace(anchor,(here/'History.qml.inc').read_text()+'\n'+anchor,1)
+write(p,s)
+s=(r/p).read_text().replace('allArr[i].dismiss()', 'root.dismissNotification(allArr[i])').replace('items[i].dismiss()', 'root.dismissNotification(items[i])')
+write(p,s)
