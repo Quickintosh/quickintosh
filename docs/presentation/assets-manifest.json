@@ -84,8 +84,8 @@
     },
     {
       "file": "control-glass.gif",
-      "bytes": 5862231,
-      "sha256": "282f79ffa6163a296229a34f4bc211482833525564560e341205908a26606764"
+      "bytes": 2337583,
+      "sha256": "470fbbf4b4d01fee34877e75f9bbf9f86b50fcb631230845a3b3c999cf3453d2"
     },
     {
       "file": "control-glass.mp4",
@@ -168,6 +168,11 @@
       "sha256": "0eec01066ec79ef446ff55e7f6a0e0b5872de9684294b78f95e0a363e13ecc4c"
     },
     {
+      "file": "drives.webp",
+      "bytes": 65286,
+      "sha256": "5ed179d509c604f2e9e8c064939ffd9c89e8ced03ef055a6da7bcabb26034cd6"
+    },
+    {
       "file": "drop-actions.mp4",
       "bytes": 169609,
       "sha256": "a071de0e05b6030cbd603cb3303cf3807c4e9e293eaced1e01cb1191a7a44fc3",
@@ -248,14 +253,24 @@
       "sha256": "5157833b75ceb0024c09ab2006baa8d9d5622792e156a68d7b2f9dc45565f4e8"
     },
     {
+      "file": "leaf.webp",
+      "bytes": 14924,
+      "sha256": "4c693ca31b9414d525c3f47dbe55626fae4d111e6a431f113f9440d3270aa167"
+    },
+    {
       "file": "lock-screen.webp",
       "bytes": 159462,
       "sha256": "211a68e3891bd03d3f60e6d609ed49528584f5d25a93d2d68806ccba25b1f54b"
     },
     {
+      "file": "menu-bar.webp",
+      "bytes": 64388,
+      "sha256": "d89384c4231bcaabbb85fc607abd940b74cf61ee29d6dc7822e354db5d2d72da"
+    },
+    {
       "file": "music-expanded.gif",
-      "bytes": 1280678,
-      "sha256": "37bec914e36542db4286eb960f1a79f750367e1bd9406e3adbbb69fe6846b434"
+      "bytes": 1663943,
+      "sha256": "b892613be90e70d08f807a46cffe6f5393a142f9dd37af29bbcc744f30294465"
     },
     {
       "file": "music-expanded.mp4",
@@ -338,6 +353,36 @@
       "sha256": "93f91f1920bc400965e5197cfd6a87ed56d3dabe9ee9101cbfe596ae051245bb"
     },
     {
+      "file": "preferences.gif",
+      "bytes": 3697053,
+      "sha256": "c9c0b727bfc9b36cb753689aab6ae317c7af12695856af454ae6aa3bb3e48f11"
+    },
+    {
+      "file": "preferences.mp4",
+      "bytes": 993134,
+      "sha256": "9b4c0b620be8cf23ba5ef8b1b8a8cf10ae3c603892e54cfbc46a378de463b7d8",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1280,
+            "height": 880,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "647"
+          }
+        ],
+        "format": {
+          "duration": "10.783333"
+        }
+      }
+    },
+    {
+      "file": "preferences.webp",
+      "bytes": 49210,
+      "sha256": "b2a89c97520d72a100028b012302ce6a1870e84a33678c84ac21ae0e297ddb8d"
+    },
+    {
       "file": "quick-look-demo.mp4",
       "bytes": 2255166,
       "sha256": "75bfff5213d65a0ee28ca5c35ea0cdd58e9e9a344f4cc66365d8c022627e519f",
@@ -363,24 +408,29 @@
       "sha256": "5c964139f2cfca1a4d0cb271fa392da70e3332dbd0ebf15944420b4378c30011"
     },
     {
+      "file": "quickintosh-social-v1.png",
+      "bytes": 466060,
+      "sha256": "c148c9ba889e75d571e94ea4501d8f4f609119d3d7e8dd2c7bdfd39359a2e2d5"
+    },
+    {
       "file": "quickintosh.png",
       "bytes": 983313,
       "sha256": "70e1dcd1ea1c6708dae3c2ebea9ad40cfc5d3b8b2c9b50aaa9bf033ffa31196d"
     },
     {
       "file": "settings-controls.webp",
-      "bytes": 188898,
-      "sha256": "452d47442f1fa81a97264e9f003e2cba4631097d189fac3969d1481fd62a7cef"
+      "bytes": 62488,
+      "sha256": "8800cfac6e107b9065847184b6e19e42b438617a93d06564072fea5c0b4315af"
     },
     {
       "file": "settings-dock.webp",
-      "bytes": 191814,
-      "sha256": "b436136ffa28d7bcab45d97e10d15cecb2c5df211e75ee2f1ee8014423337b03"
+      "bytes": 64064,
+      "sha256": "39edcdfe5a7d56a1678a83bd84d02a5a39897c6103827cccd75dbc1c8ffb578e"
     },
     {
       "file": "settings-island.webp",
-      "bytes": 203552,
-      "sha256": "ede7f1bcace3a98dcb784bbf893a20c6b4d4e5812a1aad958656418f59253517"
+      "bytes": 73816,
+      "sha256": "d133a7e9071a31b7c12fa1aeb89ea33b9f057922cba7e00c6c117a1515b7725d"
     },
     {
       "file": "settings-wallpaper.webp",
@@ -389,8 +439,8 @@
     },
     {
       "file": "settings.webp",
-      "bytes": 197642,
-      "sha256": "42c4b14b524fecf5777f1ece50a4e1735bfd53fce724bd8791d12d1cd5389378"
+      "bytes": 63052,
+      "sha256": "26de9ab31e386334de88d3acacc4e5acc516c8008d8b6e52632a1a5cb6174429"
     },
     {
       "file": "spotlight.webp",
@@ -673,6 +723,36 @@
       "sha256": "13fc0b24a14234a7f08013c4e39f402beac9918a2ec0e10e111b99a140085895"
     },
     {
+      "file": "usage.gif",
+      "bytes": 2559178,
+      "sha256": "20b1b7f891e3fc8a6d91fc14f37c341081be8df47e76a4379ad1ba783c5b9971"
+    },
+    {
+      "file": "usage.mp4",
+      "bytes": 571798,
+      "sha256": "d0d5b94b99db9c849af3cc81406a65c48d85557f09e1022815a372fa97340dde",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1280,
+            "height": 880,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "356"
+          }
+        ],
+        "format": {
+          "duration": "5.933333"
+        }
+      }
+    },
+    {
+      "file": "usage.webp",
+      "bytes": 52962,
+      "sha256": "ca75c09113de00717785cb28c56e617ae134938e274d4d42cf289e92b1c7be75"
+    },
+    {
       "file": "weather.mp4",
       "bytes": 462226,
       "sha256": "20bdbe7964e2f587d20caa10bf4f9bb34f251f5d3848823d91f6c1e001cbfb53",
@@ -724,8 +804,8 @@
     },
     {
       "file": "widget-editor.gif",
-      "bytes": 1108955,
-      "sha256": "a2065331946bbc2a9a76fea4faf1f679c1075200128166afd29891edba34fd3f"
+      "bytes": 1986881,
+      "sha256": "70bff8a1981e6a5fcd407b69509d0e9221e9de39c5930dc991967af4a849e015"
     },
     {
       "file": "widget-editor.mp4",

@@ -28,6 +28,9 @@ local memory=dofile('''+json.dumps(str(repo/'modules/hyprland-lua/remember-float
 local controller=memory.install(hl,{profile=function() return 'test' end,load=function() return memory.read('''+json.dumps(str(r/'floating-memory'))+''') end,save=function(_,values) memory.write('''+json.dumps(str(r/'floating-memory'))+''',values) end,eligible=function(w) return w.class=='org.quickintosh.FloatingFixture' end})
 hl.on('window.open',controller.open)
 ''')
+ if e.get('QUICKINTOSH_STUDIO_VIDEO'):
+  with (r/'hyprland.lua').open('a') as file:
+   file.write('\nhl.window_rule({name="studio",match={class=".*"},float=true,center=true,tag="+hyprglass_enabled"})\n')
  hypr=start([e['QUICKINTOSH_TEST_HYPRLAND'],'--config',str(r/'hyprland.lua')],'hypr.log')
  for _ in range(200):
   signatures=[p for p in (r/'runtime/hypr').glob('*') if (p/'.socket.sock').exists()]
@@ -39,7 +42,11 @@ hl.on('window.open',controller.open)
  def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=3)
  assert not ctl('configerrors').strip(),ctl('configerrors')
  assert 'hyprglass' in ctl('plugin','list')
- start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
+ if not e.get('QUICKINTOSH_STUDIO_VIDEO'):start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
+ if e.get('QUICKINTOSH_STUDIO_VIDEO'):
+  print('STUDIO',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'activity-period-fixture.py')],env=e,check=True,timeout=85)
+  raise SystemExit(0)
  start(['node',str(here/'server-fixture.mjs')],'server.log');time.sleep(.7)
  if e.get('QUICKINTOSH_REVIEW_GLOW_VISUAL')=='1':
   print('PRIVATE_GLOW_VISUAL_OUTPUT',r,flush=True)

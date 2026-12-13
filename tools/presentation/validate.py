@@ -7,17 +7,17 @@ ROOT=Path(__file__).resolve().parents[2];web=ROOT/'website';errors=[];assets=[]
 class Links(HTMLParser):
  def handle_starttag(self,tag,attributes):
   a=dict(attributes)
-  for key in ['src','href','poster']:
+  for key in ['src','href','poster','data-source']:
    if key in a:
     value=a[key]
     if value and not value.startswith(('http:','https:','#','data:','mailto:')):
      clean=value.split('#')[0].split('?')[0]
-     target=(web/clean.removeprefix('/quickintosh/')).resolve() if clean.startswith('/quickintosh/') else (self.path.parent/clean).resolve()
+     target=(web/clean.removeprefix('/quickintosh/')).resolve() if clean.startswith('/quickintosh/') else (web/clean.lstrip('/')).resolve()
      if not target.exists():errors.append(f'{self.path.relative_to(ROOT)}: missing {value}')
 for p in web.glob('*.html'):
  parser=Links();parser.path=p;parser.feed(p.read_text());assert '<html lang=' in p.read_text()
 for p in [ROOT/'README.md',*ROOT.glob('docs/presentation/*.md')]:
- for value in re.findall(r'\]\(([^)]+)\)',p.read_text()):
+ for value in re.findall(r'\]\(([^)]+)\)',p.read_text()) + re.findall(r'(?:src|href)="([^"]+)"',p.read_text()):
   if not value.startswith(('https:','http:','#','mailto:')) and not (p.parent/value.split('#')[0]).resolve().exists():errors.append(f'{p.relative_to(ROOT)}: missing {value}')
 for p in sorted((web/'assets').iterdir()):
  if not p.is_file():continue

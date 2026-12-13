@@ -1,6 +1,6 @@
 async page => {
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:1000});await page.goto('http://127.0.0.1:4321/quickintosh/pt.html');await page.evaluate(()=>localStorage.removeItem('quickintosh-motion'));await page.reload();
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:1000});const base='http://127.0.0.1:4321/';await page.goto(base+'pt.html');await page.evaluate(()=>localStorage.removeItem('quickintosh-motion'));await page.reload();
  const media=[];
  async function decoded(root,label){await root.scrollIntoViewIfNeeded();const video=root.locator('video:visible').first();if(!await video.count())return;await page.waitForFunction(v=>!v.paused&&v.readyState>=2,await video.elementHandle(),{timeout:12000});media.push({label,...await video.evaluate(v=>({width:v.videoWidth,height:v.videoHeight,error:v.error?.message||null,controls:v.controls,muted:v.muted}))});}
  for(const deck of await page.locator('[data-deck]').all()){

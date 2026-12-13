@@ -112,3 +112,30 @@ O roteiro atual de testes é `tools/presentation/qa_story.js`: navegador headles
 três idiomas, quatro larguras, tabs, teclado, dez atividades, 28 diálogos,
 pesquisa, comparação, autoplay, capítulos reversíveis e movimento reduzido.
 Os relatórios `showcase-*-validation.json` descrevem a versão anterior. O gerador antigo foi substituído por um encaminhamento para o build atual.
+
+## Tour de ajustes e atividade
+
+Use a árvore preparada do pacote e as variáveis do estúdio de testes de
+`tools/reviews/intelligence/capture-native.py` para Sway, Hyprland, Hyprglass,
+PySide, Qt e Quickshell. O ambiente gráfico e o HOME são privados, sem acesso
+ao barramento de sessão. A captura usa a saída aninhada WAYLAND-1 a 1920×1080,
+o gravador VAAPI e o favorito 1760340810.mp4. A conta Alex e os 32 dias de
+atividade são dados locais de demonstração.
+
+```sh
+export QUICKINTOSH_REVIEW_PACKAGE="$package"
+export QUICKINTOSH_REVIEW_SOURCE="$source/intelligence"
+export QUICKINTOSH_STUDIO_VIDEO="$favorites/1760340810.mp4"
+python3 tools/reviews/intelligence/capture-native.py
+# Confira a pasta indicada por STUDIO e inspecione os frames antes de exportar.
+python3 tools/presentation/export_workspace.py "$takes"
+python3 tools/presentation/export_loops.py
+python3 tools/presentation/audit_loops.py
+magick website/assets/quickintosh.png -resize 320x320 -strip -quality 94 website/assets/leaf.webp
+python3 tools/presentation/build_readme.py
+python3 tools/presentation/build_site.py
+python3 tools/presentation/validate.py
+```
+
+O recorte de 1280×880 preserva a janela de 1000×740. Os MP4 mantêm a
+velocidade original. Os GIFs usam trechos de 3 a 6 segundos a 50 fps com intervalos fixos de 20 ms.

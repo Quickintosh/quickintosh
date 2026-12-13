@@ -128,8 +128,8 @@ for (const deck of all('[data-deck]')) {
     tab.addEventListener('click', () => choose(i));
     tab.addEventListener('keydown', event => {
       let next = i;
-      if (event.key === 'ArrowRight') next = (i+1)%tabs.length;
-      else if (event.key === 'ArrowLeft') next = (i+tabs.length-1)%tabs.length;
+      if (event.key === 'ArrowRight' || (deck.id==='workspace' && event.key==='ArrowDown')) next = (i+1)%tabs.length;
+      else if (event.key === 'ArrowLeft' || (deck.id==='workspace' && event.key==='ArrowUp')) next = (i+tabs.length-1)%tabs.length;
       else if (event.key === 'Home') next = 0;
       else if (event.key === 'End') next = tabs.length-1;
       else return;
@@ -169,8 +169,15 @@ search.addEventListener('input',filter);
 const dialog = document.querySelector<HTMLDialogElement>('#feature-dialog')!;
 const media = dialog.querySelector<HTMLElement>('.dialog-media')!;
 let origin: HTMLButtonElement | null = null;
-entries.forEach(button => button.addEventListener('click', () => {
-  origin = button; const key = button.dataset.feature!;
+let currentPreview: HTMLButtonElement;
+function clearPreview() {
+  media.querySelectorAll('video').forEach(v => {v.pause(); const release=releaseTimers.get(v); if(release)clearTimeout(release); releaseTimers.delete(v); observer.unobserve(v); videos.delete(v); visible.delete(v); v.removeAttribute('src'); v.load();});
+  media.replaceChildren();
+}
+function preview(button: HTMLButtonElement) {
+  clearPreview();
+  currentPreview = button;
+  const key = button.dataset.feature!;
   dialog.querySelector('h2')!.textContent = button.dataset.label!;
   const base = dialog.dataset.base!;
   if (photoKeys.has(key)) {
@@ -180,13 +187,30 @@ entries.forEach(button => button.addEventListener('click', () => {
     v.poster = mediaUrl(base,`${key}.webp`); v.dataset.source = mediaUrl(base,`${key === 'quick-look' ? 'quick-look-demo' : key}.mp4`);
     v.setAttribute('aria-label',button.dataset.label!); media.replaceChildren(v); videos.add(v); observer.observe(v);
   }
+}
+function movePreview(step: number) {
+  const matches = entries.filter(entry => !entry.hidden);
+  if (matches.length > 1) preview(matches[(matches.indexOf(currentPreview)+step+matches.length)%matches.length]);
+}
+const arrows = all<HTMLButtonElement>('[data-step]',dialog);
+arrows.forEach(arrow => arrow.addEventListener('click', () => movePreview(Number(arrow.dataset.step))));
+dialog.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    movePreview(event.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+entries.forEach(button => button.addEventListener('click', () => {
+  origin = button;
+  const single = entries.filter(entry => !entry.hidden).length < 2;
+  arrows.forEach(arrow => arrow.hidden = single);
+  preview(button);
   dialog.showModal(); document.body.classList.add('dialog-open');
   videos.forEach(v => {if (!dialog.contains(v)) {visible.delete(v); v.pause();}});
 }));
 dialog.querySelector('[data-close-dialog]')!.addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => {if (event.target === dialog) {const r=dialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) dialog.close();}});
 dialog.addEventListener('close', () => {
-  media.querySelectorAll('video').forEach(v => {v.pause(); const release=releaseTimers.get(v); if(release)clearTimeout(release); releaseTimers.delete(v); observer.unobserve(v); videos.delete(v); visible.delete(v); v.removeAttribute('src'); v.load();});
-  media.replaceChildren(); document.body.classList.remove('dialog-open'); origin?.focus();
+  clearPreview(); document.body.classList.remove('dialog-open'); origin?.focus();
   videos.forEach(v => {const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.width>0) visible.add(v);}); syncMedia();
 });

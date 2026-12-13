@@ -1,54 +1,44 @@
-<p align="center"><img src="../../website/assets/quickintosh.png" width="160" alt="Quickintosh"></p>
+<p align="center"><a href="https://quickintosh.github.io/en.html"><img src="../../website/assets/leaf.webp" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
-<p align="center">Tahoe-inspired. Linux, unmistakably yours.</p>
+<p align="center"><strong>A Linux desktop built on Hyprland, inspired by macOS Tahoe.</strong></p>
+<p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a></p>
+<p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
 
-[Português](pt.md) · [English](en.md) · [Español](es.md)
+[![Quickintosh](../../website/assets/desktop-light.webp)](https://quickintosh.github.io/en.html)
 
-Glass that follows your wallpaper. Music that lives in the island. Files, controls and small details that make your desktop work as one.
+Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
-## Explore it in action
-
-[![Quickintosh](../../website/assets/widget-editor.gif)](https://quickintosh.github.io/en.html)
-
-[Meet Quickintosh](https://quickintosh.github.io/en.html)
-
-## Small when enough. Open when needed.
+## <img src="../../upstream/quickintosh/assets/icons/settings/widgets.svg" width="26" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 
-[![Small when enough. Open when needed.](../../website/assets/music-expanded.gif)](https://quickintosh.github.io/en.html)
+[![Dynamic Island](../../website/assets/widget-editor.gif)](https://quickintosh.github.io/en.html#widgets)
 
-## Drop a file. Keep your flow.
+## <img src="../../upstream/quickintosh/assets/icons/settings/appearance.svg" width="26" alt=""> Where does your time go?
 
-A tray to keep files nearby, a menu to choose the next action and tools to transform what you need.
+Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
 
-[![Drop a file. Keep your flow.](../../website/assets/file-tray.webp)](https://quickintosh.github.io/en.html)
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/usage.gif" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/preferences.gif" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
 
-## Your background belongs in the interface.
+## <img src="../../upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Your files, local and remote
 
-Translucent controls keep text readable while letting the wallpaper through. Captured with Quickintosh’s real compositor and native material.
+Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or iCloud Drive from File Servers.
 
-[![Your background belongs in the interface.](../../website/assets/control-glass.gif)](https://quickintosh.github.io/en.html)
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#files"><img src="../../website/assets/file-tray.webp" alt="File tray" width="100%"></a><br><strong>File tray</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#files"><img src="../../website/assets/drives.webp" alt="Cloud drives" width="100%"></a><br><strong>Cloud drives</strong></td></tr></table>
 
-## Even a pause deserves care.
+[Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/en.html#files) · [Liquid Glass](https://quickintosh.github.io/en.html#glass) · [Spotlight](https://quickintosh.github.io/en.html#desktop)
 
-The real Quickintosh lock screen, captured in an isolated session.
+## <img src="../../upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Even a pause deserves care.
 
-[![Even a pause deserves care.](../../website/assets/lock-screen.webp)](https://quickintosh.github.io/en.html)
-
-## One desktop. Your way.
-
-Explore themes, appearance and settings. These are actual captures with different preferences in the demonstration session.
-
-[![One desktop. Your way.](../../website/assets/settings.webp)](https://quickintosh.github.io/en.html)
+[![Even a pause deserves care.](../../website/assets/lock-screen.webp)](https://quickintosh.github.io/en.html#lock)
 
 ## Installation & source
 
 The universal installer is still in development. Explore the current installation methods and published releases.
 
 - [NixOS](../REPRODUCING.md)
-- [Arch](../ARCH.md)
-- [Releases](https://github.com/Quickintosh/quickintosh.github.io/releases)
+- [Arch Linux](../ARCH.md)
+- [Releases](https://github.com/Quickintosh/quickintosh/releases)
 
 Real recordings. Demonstration files and system events. Music: Snowfall, Scott Buckley.
 

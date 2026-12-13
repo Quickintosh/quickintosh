@@ -4,6 +4,8 @@ Capturas reais de uma cópia isolada da shell, com o perfil visual do criador, s
 
 ## Demonstrações atuais
 
+- [Uso de apps](../../website/assets/usage.mp4) e [tour pelos ajustes](../../website/assets/preferences.mp4), com [barra de menus](../../website/assets/menu-bar.webp) e [drives em nuvem](../../website/assets/drives.webp). A conta Alex e os períodos de uso são dados de demonstração. A tela de conexão mostra os provedores disponíveis sem vincular uma conta real.
+
 [Explore a apresentação interativa](https://quickintosh.github.io/pt.html). A página agrupa loops por função, com controles próprios, autoplay silencioso em viewport, seletores acessíveis e pausa global.
 
 - Ilha: [música](../../website/assets/music-expanded.mp4), [personalização](../../website/assets/widget-editor.mp4), [catálogo](../../website/assets/widget-catalog.mp4), [clima](../../website/assets/weather.mp4), [foco](../../website/assets/focus.mp4), [notas](../../website/assets/notes.mp4), [áudio](../../website/assets/audio.mp4), [clipboard](../../website/assets/clipboard.mp4).

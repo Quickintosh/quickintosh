@@ -17,6 +17,7 @@ s=s.replace(anchor,anchor+'''
  property real navigationMs:0
  property int navigationDays:0
  IpcHandler{target:'activityReview'
+  function showProviders():void{if(window.route==='accounts')loader.item.connectDrive(null)}
   function period(index:int):void{const start=Date.now();loader.item.period=index;window.navigationDays=loader.item.report.days?.length || 0;window.navigationMs=Date.now()-start}
   function icons():string{const found=[];function walk(item){if(item.sourceSize!==undefined && item.width===30)found.push({width:item.sourceSize.width,height:item.sourceSize.height,ready:item.status===Image.Ready,failed:!!item.failed,mipmap:item.mipmap,source:String(item.source)});for(const child of item.children || [])walk(child)}walk(loader.item);return JSON.stringify(found)}
   function previous():void{loader.item.moveDate(-1)}
@@ -29,11 +30,22 @@ with sqlite3.connect(state/'activity.sqlite3') as db:
  db.execute('CREATE TABLE events(id INTEGER PRIMARY KEY,start REAL NOT NULL,end REAL NOT NULL,app TEXT NOT NULL,title TEXT NOT NULL DEFAULT "",status TEXT NOT NULL DEFAULT "active")')
  for days in range(32):
   day=(datetime.now()-timedelta(days=days)).replace(hour=9,minute=0,second=0,microsecond=0).timestamp()
+  if os.getenv('QUICKINTOSH_STUDIO_VIDEO'):
+   for hour in (8,9,10,11,13,14,15,16,19,20):
+    start=day+(hour-9)*3600
+    duration=300+(days*769+hour*1931)%2850
+    app=['discord','spotify','kitty'][(days+hour)%3]
+    db.execute('INSERT INTO events(start,end,app) VALUES(?,?,?)',(start,start+duration,app))
+   continue
   for index,app in enumerate(['discord','spotify','kitty']):db.execute('INSERT INTO events(start,end,app) VALUES(?,?,?)',(day+index*1200,day+(index+1)*1200,app))
+if os.getenv('QUICKINTOSH_STUDIO_VIDEO'):
+ prefs=r/'home/.config/quickintosh/core/settings-preferences.json'
+ prefs.parent.mkdir(parents=True,exist_ok=True)
+ prefs.write_text(json.dumps({'profile':{'displayName':'Alex'},'activity':{'enabled':True}}))
 e=dict(os.environ,QUICKINTOSH_PAGE='activity');wrapper=(Path(e['QUICKINTOSH_REVIEW_PACKAGE'])/'bin/quickintosh').read_text()
 for key in ['PATH','QML_IMPORT_PATH','QT_PLUGIN_PATH','XDG_DATA_DIRS']:
- match=re.search(r'^\s*export '+key+r'="([^"]+)"',wrapper,re.M)
- if match:e[key]=match[1].replace('${'+key+':-}',e.get(key,'')).replace('$'+key,e.get(key,''))
+ for match in re.finditer(r'^\s*export '+key+r'="([^"]+)"',wrapper,re.M):
+  e[key]=match[1].replace('${'+key+':-}',e.get(key,'')).replace('$'+key,e.get(key,''))
 log=r/'activity-review.log';out=log.open('w');p=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'-p',str(root/'settings.qml'),'--no-duplicate'],env=e,stdout=out,stderr=subprocess.STDOUT)
 def ipc(method,*args):return subprocess.check_output([e['QUICKINTOSH_TEST_QS'],'-p',str(root/'settings.qml'),'ipc','call','activityReview',method,*map(str,args)],env=e,text=True,stderr=subprocess.DEVNULL,timeout=3).strip()
 def state():return json.loads(ipc('state'))
@@ -49,6 +61,11 @@ def wait(predicate,timeout=12):
  raise AssertionError(log.read_text()[-5000:])
 try:
  wait(lambda v:v.get('cache',0)>=3 and v.get('total',0)>0)
+ if e.get('QUICKINTOSH_STUDIO_VIDEO'):
+  import runpy
+  studio=Path(__file__).resolve().parents[2]/'presentation/capture_workspace.py'
+  runpy.run_path(str(studio))['capture'](r, root, e, ipc)
+  raise SystemExit(0)
  timings=[]
  for index in [1,2,0,2,1,0]*2:
   start=time.perf_counter();ipc('period',index);value=state();elapsed=(time.perf_counter()-start)*1000

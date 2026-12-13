@@ -1,6 +1,6 @@
 # Quickintosh
 
-<img src="modules/quickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
+<img src="../../modules/quickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
 
 Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, com Dynamic Island, Finder, Quick Look e Quickshot integrados.
 

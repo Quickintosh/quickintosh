@@ -1,5 +1,5 @@
 async page => {
- const base='http://127.0.0.1:4321/quickintosh/';
+ const base='http://127.0.0.1:4321/';
  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(base+'pt.html');await page.evaluate(()=>localStorage.removeItem('quickintosh-motion'));await page.reload();await page.waitForTimeout(500);
  const paths=[];
  async function shot(name){const path='/tmp/quickintosh-site-review/'+name+'.png';await page.screenshot({path});paths.push(path);}

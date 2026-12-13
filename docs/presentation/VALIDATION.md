@@ -1,6 +1,22 @@
 # Validação da apresentação
 
-## Website atual — 30/11/2026
+## Tour de ajustes e atividade — 12/12/2026
+
+O [teste local de navegação](tour-browser.json) em Chromium headless cobriu
+português, inglês e espanhol a 320, 390, 768 e 1440 px, com busca, filtros,
+32 diálogos, troca por teclado, comparação de temas e movimento reduzido.
+O [teste de reprodução](tour-motion.json) verificou a decodificação das
+demonstrações, a reprodução sem controles e o limite de dois vídeos ativos.
+
+A [auditoria dos arquivos](loop-timing.json) mede os intervalos entre timestamps
+e compara quadros consecutivos em tons de cinza a 192×108. A comparação na resolução original dos candidatos encontrou zero repetições
+exatas. Foram 12.034 quadros em 29 MP4 a 60 fps e 975 quadros em cinco GIFs
+a 50 fps. Na amostra de 120 intervalos do navegador, o maior foi de 33,4 ms.
+O wallpaper pode
+continuar em movimento mesmo que um componente fique parado. Os resultados
+não garantem fluidez em todo dispositivo ou conexão.
+
+## Versão anterior — 30/11/2026
 
 Implementação refeita em Astro/TypeScript/GSAP. Sem controles individuais de vídeo.
 Testes em Chromium headless: português, inglês e espanhol; larguras 320, 390,

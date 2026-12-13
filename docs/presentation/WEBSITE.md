@@ -12,11 +12,11 @@ The only global motion control is an accessibility preference in the footer.
 
 ## Presentation
 
-- Centered official leaf and Quickintosh wordmark, opening into a real desktop.
+- Responsive desktop opening and direct chapter navigation. A tabbed tour shows usage reports, settings, menu bar options and cloud storage.
 - Native-scroll island sequence: music, widget customization and file tray.
 - Interactive widget and file demonstrations, plus ten activity states.
 - Paired Liquid Glass captures, real lock screen, desktop tools and settings.
-- Draggable theme comparison and 28 searchable feature previews.
+- Draggable theme comparison and 32 searchable feature previews. Arrow keys cycle within filtered results.
 - Portuguese, English and Spanish, from 320 px to large desktop layouts.
 
 Videos load on intersection. Hidden panels, background tabs and offscreen
