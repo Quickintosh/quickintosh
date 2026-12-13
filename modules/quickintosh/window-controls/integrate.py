@@ -65,3 +65,8 @@ for lang, entries in translations.items():
 
 from dock_integration import integrate_dock
 integrate_dock(root, python)
+
+# Re-map a closed Settings backing window before restoring native focus.
+p=root/'settings.qml';s=p.read_text()
+s=s.replace('function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=true}', 'function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=false;Qt.callLater(()=>{window.visible=true;Qt.callLater(()=>settingsWindowControls.focusWindow())})}')
+p.write_text(s)

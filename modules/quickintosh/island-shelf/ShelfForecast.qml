@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
+import qs.rosa.services
 import qs.services as Core
 import qs.rosa.services
 Item{
  id:root
+ property Item weatherBackdropSource:null
  ColumnLayout{anchors.fill:parent;spacing:14
-  ShelfWeather{Layout.fillWidth:true;Layout.preferredHeight:170}
+  RowLayout{Layout.fillWidth:true;Text{Layout.fillWidth:true;text:qsTr('Weather background');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12}ShelfButton{text:IslandConfig.s('dashboardWeatherBackground')==='glass'?qsTr('Liquid Glass'):qsTr('Atmospheric');onClicked:IslandConfig.setStyle('dashboardWeatherBackground',IslandConfig.s('dashboardWeatherBackground')==='glass'?'atmosphere':'glass')}}
+  ShelfWeather{backdropSource:root.weatherBackdropSource;Layout.fillWidth:true;Layout.preferredHeight:170}
   Rectangle{Layout.fillWidth:true;implicitHeight:1;color:ShelfStyle.separator}
   RowLayout{objectName:"forecast-week-row";Layout.fillWidth:true;spacing:6;uniformCellSizes:true
    Repeater{model:WeatherState.forecast.slice(0,7)

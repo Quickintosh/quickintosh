@@ -52,6 +52,7 @@ s=s.replace('readonly property bool dark: w.look ? !w.look.light : true',
 s=s.replace(needle,needle+'''
     WeatherAtmosphere{
         anchors.fill:parent;z:0
+        visible:w.widgetData?.weatherBackground==='atmosphere'
         kind:w.hasData ? w.kind:''
         conditionCode:WeatherState.weatherCode
         daylight:WeatherState.isDay
@@ -72,3 +73,19 @@ s=s.replace('text: hc.info.t + w.unit',"objectName:'weather-hour-temperature';te
 
 write(p,s)
 write('assets/shaders/liquidglass/ClockColors.frag',(here/'ClockColors.frag').read_text())
+
+# Weather surfaces have their own default; the atmospheric art is opt-in on desktop.
+for p in ['ui/widgets/WidgetView.qml','ui/widgets/WidgetSnapshot.qml']:
+ s=(r/p).read_text()
+ s=s.replace('root.widgetData.material || (',"root.widgetData.material || (root.widgetData.type==='weather' && root.widgetData.weatherBackground!=='atmosphere' ? 'glass':null) || (")
+ write(p,s)
+p='ui/widgets/WidgetSettings.qml';s=(r/p).read_text();anchor="EditorGroup{title:'Widget appearance';visible:win.editorPage==='appearance'"
+assert anchor in s
+s=s.replace(anchor,anchor+"\nRowLayout{visible:root.entry.type==='weather';Layout.fillWidth:true;Layout.minimumHeight:40;Text{text:I18n.tr('Weather background');color:Theme.textPrimary;Layout.fillWidth:true}TahoeCombo{model:[I18n.tr('Liquid Glass'),I18n.tr('Atmospheric')];currentIndex:root.entry.weatherBackground==='atmosphere'?1:0;onActivated:i=>WidgetState.configure(WidgetState.editingZone,WidgetState.editingId,{weatherBackground:i===1?'atmosphere':'glass'})}}")
+write(p,s)
+
+import json
+for language,entries in {'pt_BR':{'Weather background':'Fundo do clima','Atmospheric':'Atmosférico'},'es':{'Weather background':'Fondo del tiempo','Atmospheric':'Atmosférico'}}.items():
+ p='assets/i18n/'+language+'.json'
+ if (r/p).exists():
+  data=json.loads((r/p).read_text());data.update(entries);write(p,json.dumps(data,ensure_ascii=False,indent=1)+'\n')
