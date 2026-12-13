@@ -1,3 +1,5 @@
+#include "nautilus-bookmark-list.h"
+
 static char *
 qi_selected_path (NautilusFilesView *view)
 {
@@ -12,10 +14,24 @@ static void
 qi_file_action (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
     g_autofree char *path = qi_selected_path (data);
+    const char *op = g_variant_get_string (parameter, NULL);
+    if (path && (g_str_equal (op, "pin") || g_str_equal (op, "unpin")))
+    {
+        g_autoptr (GFile) folder = g_file_new_for_path (path);
+        NautilusBookmarkList *list = nautilus_application_get_bookmarks (NAUTILUS_APPLICATION (g_application_get_default ()));
+        if (g_str_equal (op, "unpin"))
+        {
+            if (nautilus_bookmark_list_contains (list, folder))
+                nautilus_bookmark_list_remove (list, folder);
+        }
+        else if (g_file_test (path, G_FILE_TEST_IS_DIR) && nautilus_bookmark_list_can_bookmark (list, folder))
+            nautilus_bookmark_list_add (list, folder, -1);
+        return;
+    }
     const char *helper = g_getenv ("QUICKINTOSH_FILE_ACTIONS");
     if (path && helper)
     {
-        const char *argv[] = {helper, g_variant_get_string (parameter, NULL), path, NULL};
+        const char *argv[] = {helper, op, path, NULL};
         g_spawn_async (NULL, (char **) argv, NULL, G_SPAWN_DEFAULT, NULL, NULL, NULL, NULL);
     }
 }
@@ -29,6 +45,25 @@ qi_add_actions (NautilusFilesView *view)
     const char *lang = g_getenv ("LANGUAGE");
     int col = lang && g_str_has_prefix (lang, "pt") ? 2 :
               lang && g_str_has_prefix (lang, "es") ? 3 : 1;
+    g_autoptr (GMenuItem) star = g_menu_item_new (
+        col == 2 ? "Adicionar aos Favoritos" : col == 3 ? "Añadir a favoritos" : "Add to Starred", "view.star");
+    g_menu_item_set_attribute (star, "hidden-when", "s", "action-disabled");
+    g_menu_append_item (view->selection_menu_model, star);
+    if (g_file_test (path, G_FILE_TEST_IS_DIR))
+    {
+        g_autoptr (GFile) folder = g_file_new_for_path (path);
+        NautilusBookmarkList *list = nautilus_application_get_bookmarks (NAUTILUS_APPLICATION (g_application_get_default ()));
+        gboolean pinned = nautilus_bookmark_list_contains (list, folder);
+        if (pinned || nautilus_bookmark_list_can_bookmark (list, folder))
+        {
+            const char *pin[] = {"pin", "Pin to Sidebar", "Fixar na barra lateral", "Fijar en la barra lateral"};
+            const char *unpin[] = {"unpin", "Unpin from Sidebar", "Desafixar da barra lateral", "Desfijar de la barra lateral"};
+            const char **label = pinned ? unpin : pin;
+            g_autoptr (GMenuItem) item = g_menu_item_new (label[col], NULL);
+            g_menu_item_set_action_and_target (item, "view.qi-file", "s", label[0]);
+            g_menu_append_item (view->selection_menu_model, item);
+        }
+    }
     const char *labels[][4] = {
         {"shortcut","Make Shortcut","Criar atalho","Crear acceso directo"},
         {"wallpaper","Set Desktop Picture","Definir como papel de parede","Usar como fondo de escritorio"},

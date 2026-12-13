@@ -70,10 +70,44 @@ def quicklook_defaults(c):
   associated=[v for v in c['Added Associations'].get(mime,'').split(';') if v and v!=DESKTOP_ID]
   c['Added Associations'][mime]=';'.join([DESKTOP_ID]+associated)+';'
  write(path,json.dumps(previous).encode())
+def restore_sidebar(first_entry):
+ from gi.repository import GLib
+ from urllib.parse import urlsplit,unquote
+ key='gtk-3.0/bookmarks'
+ path=CONFIG/key
+ marker=STATE/'sidebar-defaults-v1'
+ if marker.exists():
+  # A profile switch restores the host bookmarks on leave. Recover the
+  # Quickintosh list only on the next entry, never during a repeated enter.
+  if not first_entry or not (STATE/'last-quickintosh.json').exists():return
+  saved=json.loads((STATE/'last-quickintosh.json').read_text()).get('files',{})
+  if key in saved and not path.is_symlink():
+   entry=saved[key]
+   if entry is None or 'data' in entry:
+    write(path,base64.b64decode(entry['data']) if entry else b'')
+  return
+ text=path.read_text() if path.exists() else ''
+ seen=set()
+ for line in text.splitlines():
+  uri=line.partition(' ')[0]
+  if uri.startswith('file:///'):
+   seen.add(Path(unquote(urlsplit(uri).path)))
+ defaults={'DOWNLOAD':'Downloads','DESKTOP':'Desktop','DOCUMENTS':'Documents',
+           'PICTURES':'Pictures','TEMPLATES':'Templates','MUSIC':'Music',
+           'PUBLIC_SHARE':'Public','VIDEOS':'Videos'}
+ for key_name,fallback in defaults.items():
+  directory=getattr(GLib.UserDirectory,'DIRECTORY_'+key_name)
+  folder=Path(GLib.get_user_special_dir(directory) or HOME/fallback)
+  if folder!=HOME and folder.is_dir() and folder not in seen:
+   text+=('' if not text or text.endswith('\n') else '\n')+folder.as_uri()+'\n'
+   seen.add(folder)
+ write(path.resolve(),text.encode())
+ marker.touch()
+
 def mode():
  try:return 'light' if json.loads((CONFIG/'quickintosh/shell-config.json').read_text()).get('appearance',{}).get('mode')=='light' else 'dark'
  except (OSError,ValueError):return 'dark'
-def apply(theme_root,icon_root,color):
+def apply(theme_root,icon_root,color,first_entry=False):
  from wallpaper_theme import prepare
  try:options=json.loads((CONFIG/'quickintosh/shell-config.json').read_text()).get('appearance',{})
  except (OSError,ValueError):options={}
@@ -144,12 +178,7 @@ def apply(theme_root,icon_root,color):
   if not preferences:
    preferences=[('org.gnome.nautilus.preferences','default-folder-viewer','icon-view'),('org.gnome.nautilus.preferences','show-image-thumbnails','local-only'),('org.gnome.nautilus.icon-view','default-zoom-level','medium')]
   for schema,key,value in preferences:run('gsettings','set',schema,key,value)
-  bookmarks=CONFIG/'gtk-3.0/bookmarks'
-  text=bookmarks.read_text() if bookmarks.exists() else ''
-  for name in ['Desktop','Downloads','Documents','Pictures','Music','Videos']:
-   folder=HOME/name
-   if folder.is_dir() and folder.as_uri() not in text:text+=('' if not text or text.endswith('\n') else '\n')+folder.as_uri()+' '+name+'\n'
-  write(bookmarks,text.encode())
+  restore_sidebar(first_entry)
  c=ini(CONFIG/'mimeapps.list')
  for section in ['Default Applications','Added Associations']:
   if not c.has_section(section):c.add_section(section)
@@ -172,13 +201,14 @@ with (STATE/'lock').open('w') as lock:
  fcntl.flock(lock,fcntl.LOCK_EX)
  active=STATE/'active.json';action=sys.argv[1]
  if action=='enter':
-  if not active.exists():
+  first_entry=not active.exists()
+  if first_entry:
    write(active,json.dumps(capture()).encode())
    status=HOME/'.local/state/quickintosh/theming/status.json'
    if status.exists():
     value=json.loads(status.read_text());value['success']=False;write(status,json.dumps(value).encode())
   run('hyprctl','eval','hl.config({decoration={rounding=20}})')
-  try:apply(sys.argv[2],sys.argv[3],sys.argv[4] if len(sys.argv)>4 else mode())
+  try:apply(sys.argv[2],sys.argv[3],sys.argv[4] if len(sys.argv)>4 else mode(),first_entry)
   except Exception:
    restore(json.loads(active.read_text()));active.unlink();raise
  elif action=='leave' and active.exists():

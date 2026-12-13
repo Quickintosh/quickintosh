@@ -11,7 +11,7 @@
 }:
 let
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ./quickintosh/finder/locale-native.patch ];
+    patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ./quickintosh/finder/locale-native.patch ./quickintosh/finder/favorites.patch ];
     postPatch = (old.postPatch or "") + ''
       cp ${./quickintosh/finder/locale-native.c} src/locale-native.c
       cp ${./quickintosh/finder/locale-native.h} src/locale-native.h

@@ -1,0 +1,89 @@
+--- a/src/nautilus-files-view.c
++++ b/src/nautilus-files-view.c
+@@ -7723,7 +7723,7 @@
+                                          "unstar");
+     g_simple_action_set_enabled (G_SIMPLE_ACTION (action),
+                                  mode == NAUTILUS_MODE_BROWSE &&
+-                                 show_unstar && selection_contains_starred);
++                                 show_unstar);
+ 
+     /* Network view actions */
+     gboolean can_remove_recent_server = is_network_view;
+@@ -9516,2 +9516,8 @@
++    /* The selection can stay unchanged across bookmark and favorite edits. */
++    g_signal_connect_object (nautilus_application_get_bookmarks (NAUTILUS_APPLICATION (g_application_get_default ())),
++                             "changed", G_CALLBACK (schedule_update_context_menus), self, G_CONNECT_SWAPPED);
++    g_signal_connect_object (nautilus_tag_manager_get (), "starred-changed",
++                             G_CALLBACK (schedule_update_context_menus), self, G_CONNECT_SWAPPED);
++
+     /* Register to menu provider extension signal managing menu updates */
+     g_signal_connect_object (nautilus_signaller_get_current (), "popup-menu-changed",
+--- a/src/nautilus-grid-cell.c
++++ b/src/nautilus-grid-cell.c
+@@ -229,9 +229,16 @@
+     }
+ 
+     file = nautilus_view_item_get_file (item);
+-    if (g_list_find (changed_files, file))
+-    {
++    /* Different views can hold different objects for the same location. */
++    g_autoptr (GFile) location = nautilus_file_get_location (file);
++    for (GList *l = changed_files; l; l = l->next)
++    {
++        g_autoptr (GFile) changed = nautilus_file_get_location (l->data);
++        if (!g_file_equal (location, changed))
++            continue;
+         update_emblems (self);
++        gtk_widget_queue_draw (GTK_WIDGET (self));
++        break;
+     }
+ }
+ 
+--- a/src/nautilus-star-cell.c
++++ b/src/nautilus-star-cell.c
+@@ -69,6 +69,10 @@
+     g_autofree gchar *file_uri = nautilus_file_get_uri (file);
+     gboolean is_starred = nautilus_tag_manager_file_is_starred (nautilus_tag_manager_get (),
+                                                                 file_uri);
++    if (is_starred)
++        gtk_widget_add_css_class (GTK_WIDGET (star), "starred");
++    else
++        gtk_widget_remove_css_class (GTK_WIDGET (star), "starred");
+     const gchar *tooltip = is_starred ? _("Unstar") : C_("Verb", "Star");
+ 
+     /* Setting the tooltip is somewhat expensive as it involves system calls, so only
+@@ -109,9 +113,15 @@
+     }
+ 
+     file = nautilus_view_item_get_file (item);
+-    if (g_list_find (changed_files, file))
++    /* Different views can hold different objects for the same location. */
++    g_autoptr (GFile) location = nautilus_file_get_location (file);
++    for (GList *l = changed_files; l; l = l->next)
+     {
++        g_autoptr (GFile) changed = nautilus_file_get_location (l->data);
++        if (!g_file_equal (location, changed))
++            continue;
+         update_star (self->star, file);
++        break;
+     }
+ }
+ 
+--- a/src/nautilus-tag-manager.c
++++ b/src/nautilus-tag-manager.c
+@@ -19,6 +19,7 @@
+ #define G_LOG_DOMAIN "nautilus-tag-manager"
+ 
+ #include "nautilus-tag-manager.h"
++#include "nautilus-directory-notify.h"
+ #include "nautilus-file.h"
+ #include "nautilus-file-undo-operations.h"
+ #include "nautilus-file-undo-manager.h"
+@@ -551,6 +552,7 @@
+ 
+         if (changed_file)
+         {
++            nautilus_file_changed (changed_file);
+             changed_files = g_list_prepend (NULL, changed_file);
+ 
+             g_signal_emit_by_name (self, "starred-changed", changed_files);

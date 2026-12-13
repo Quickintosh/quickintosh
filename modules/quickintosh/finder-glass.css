@@ -361,3 +361,8 @@ window.nautilus-window .sidebar-pane .navigation-sidebar > row:drop(active):not(
   outline: none;
   box-shadow: inset 0 0 0 1px #E9873A;
 }
+
+/* Keep the empty favorite affordance discoverable on hover and focus. */
+.nautilus-list-view button.star:not(.starred):not(:hover):not(:focus-visible) image {
+  opacity: 0;
+}
