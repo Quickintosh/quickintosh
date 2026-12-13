@@ -87,21 +87,26 @@ def restore_sidebar(first_entry):
     write(path,base64.b64decode(entry['data']) if entry else b'')
   return
  text=path.read_text() if path.exists() else ''
- seen=set()
- for line in text.splitlines():
-  uri=line.partition(' ')[0]
-  if uri.startswith('file:///'):
-   seen.add(Path(unquote(urlsplit(uri).path)))
- defaults={'DOWNLOAD':'Downloads','DESKTOP':'Desktop','DOCUMENTS':'Documents',
-           'PICTURES':'Pictures','TEMPLATES':'Templates','MUSIC':'Music',
-           'PUBLIC_SHARE':'Public','VIDEOS':'Videos'}
+ defaults={'DESKTOP':'Desktop','DOWNLOAD':'Downloads','DOCUMENTS':'Documents',
+           'PICTURES':'Pictures','VIDEOS':'Videos','MUSIC':'Music',
+           'PUBLIC_SHARE':'Public','TEMPLATES':'Templates'}
+ folders={}
  for key_name,fallback in defaults.items():
   directory=getattr(GLib.UserDirectory,'DIRECTORY_'+key_name)
   folder=Path(GLib.get_user_special_dir(directory) or HOME/fallback)
-  if folder!=HOME and folder.is_dir() and folder not in seen:
-   text+=('' if not text or text.endswith('\n') else '\n')+folder.as_uri()+'\n'
-   seen.add(folder)
- write(path.resolve(),text.encode())
+  if folder!=HOME and folder.is_dir():
+   folders[folder]=folder.as_uri()
+ # Keep custom labels and the relative order of unrelated bookmarks.
+ others=[]
+ for line in text.splitlines():
+  uri=line.partition(' ')[0]
+  location=Path(unquote(urlsplit(uri).path)) if uri.startswith('file:///') else None
+  if location in folders:
+   folders[location]=line
+  else:
+   others.append(line)
+ lines=[*folders.values(),*others]
+ if lines:write(path.resolve(),('\n'.join(lines)+'\n').encode())
  marker.touch()
 
 def mode():

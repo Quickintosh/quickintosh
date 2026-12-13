@@ -16,9 +16,9 @@ class FinderSidebar(unittest.TestCase):
             config = home/'.config'
             bookmarks = config/'gtk-3.0/bookmarks'
             bookmarks.parent.mkdir(parents=True)
-            names = ['Downloads', 'Desktop', 'Documentos', 'Minhas imagens',
-                     'Modelos', 'Músicas', 'Público', 'Vídeos']
-            keys = 'DOWNLOAD DESKTOP DOCUMENTS PICTURES TEMPLATES MUSIC PUBLICSHARE VIDEOS'.split()
+            names = ['Desktop', 'Downloads', 'Documentos', 'Minhas imagens',
+                     'Vídeos', 'Músicas', 'Público', 'Modelos']
+            keys = 'DESKTOP DOWNLOAD DOCUMENTS PICTURES VIDEOS MUSIC PUBLICSHARE TEMPLATES'.split()
             for name in names:
                 (home/name).mkdir()
             (config/'user-dirs.dirs').write_text(''.join(
@@ -31,8 +31,10 @@ class FinderSidebar(unittest.TestCase):
                     str(PROFILE), 'noop'], cwd=PROFILE.parent,
                     env=dict(os.environ, HOME=temp, XDG_CONFIG_HOME=str(config)), check=True)
             enter()
-            self.assertEqual(bookmarks.read_text(), original+'\n'+''.join(
-                (home/name).as_uri()+'\n' for name in names[1:]))
+            expected = [(home/name).as_uri() for name in names]
+            expected[1] += ' Custom'
+            expected.append('smb://server/share Work')
+            self.assertEqual(bookmarks.read_text().splitlines(), expected)
             bookmarks.write_text(original)
             enter()
             self.assertEqual(bookmarks.read_text(), original)
