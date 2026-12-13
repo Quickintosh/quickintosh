@@ -10,7 +10,7 @@ class DesktopProfileTests(unittest.TestCase):
  def test_reversible_profile_and_mode_change(self):
   with tempfile.TemporaryDirectory() as d:
    home=Path(d);tools=home/'bin';tools.mkdir()
-   tool=tools/'gsettings';tool.write_text('#!/bin/sh\n[ "$1" = get ] && echo "\x27Adwaita\x27"\nexit 0\n');tool.chmod(0o755)
+   tool=tools/'gsettings';tool.write_text('#!/bin/sh\necho "$@" >> "$HOME/settings.log"\n[ "$1" = get ] && echo "\x27Adwaita\x27"\nexit 0\n');tool.chmod(0o755)
    for name in ['MacTahoe-Light','MacTahoe-Dark']:
     for version in ['gtk-3.0','gtk-4.0']:
      p=home/'theme/share/themes'/name/version;p.mkdir(parents=True);(p/'gtk.css').write_text('/* fixture */')
@@ -23,6 +23,9 @@ class DesktopProfileTests(unittest.TestCase):
    env={**os.environ,'HOME':d,'PATH':str(tools)+':'+os.environ['PATH']}
    def run(action,*args):subprocess.run(['python3',str(SCRIPT),action,str(home/'theme'),str(home/'icons'),*args],env=env,check=True)
    run('enter');run('enter')
+   calls=(home/'settings.log').read_text().splitlines()
+   for key,value in [('initial-size','(890, 550)'),('initial-size-file-chooser','(890, 550)'),('maximized','true')]:
+    self.assertEqual(calls.count(f'set org.gnome.nautilus.window-state {key} {value}'),1)
    self.assertIn('MacTahoe-Dark',(config/'gtk-3.0/settings.ini').read_text())
    self.assertIn('quickintosh-finder.desktop',(config/'mimeapps.list').read_text())
    self.assertIn('image/png=quickintosh-quicklook.desktop;',(config/'mimeapps.list').read_text())

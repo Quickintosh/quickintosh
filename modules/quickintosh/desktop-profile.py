@@ -16,7 +16,15 @@ try:
   if output.is_relative_to(HOME):FILES.append(os.path.relpath(output,CONFIG))
 except (OSError,ValueError,KeyError):pass
 FILES=list(dict.fromkeys(FILES+['qt5ct/qt5ct.conf','qt6ct/qt6ct.conf','kdeglobals']))
-NAUTILUS_KEYS=[('org.gnome.nautilus.preferences',k) for k in ['default-folder-viewer','show-image-thumbnails']]+[('org.gnome.nautilus.icon-view','default-zoom-level')]
+FINDER_DEFAULTS={
+ ('org.gnome.nautilus.preferences','default-folder-viewer'):"'icon-view'",
+ ('org.gnome.nautilus.preferences','show-image-thumbnails'):"'local-only'",
+ ('org.gnome.nautilus.icon-view','default-zoom-level'):"'medium'",
+ ('org.gnome.nautilus.window-state','initial-size'):'(890, 550)',
+ ('org.gnome.nautilus.window-state','initial-size-file-chooser'):'(890, 550)',
+ ('org.gnome.nautilus.window-state','maximized'):'true',
+}
+NAUTILUS_KEYS=list(FINDER_DEFAULTS)
 KEYS=NAUTILUS_KEYS+[('org.gnome.desktop.interface',k) for k in ['gtk-theme','icon-theme','color-scheme','font-name','document-font-name','monospace-font-name']]+[('org.gnome.desktop.wm.preferences','button-layout')]+[('org.nemo.window-state',k) for k in ['start-with-menu-bar','start-with-status-bar','start-with-sidebar']]
 def run(*args):
  try:
@@ -176,13 +184,14 @@ def apply(theme_root,icon_root,color,first_entry=False):
   saveini(path,c)
  # Keep a separate Nautilus preference set while this rice is selected.
  if action=='enter':
-  try:
-   previous=json.loads((STATE/'last-quickintosh.json').read_text())
-   preferences=[(s,k,v) for s,k,v in previous['settings'] if s.startswith('org.gnome.nautilus') and v]
-  except (OSError,ValueError,KeyError):preferences=[]
-  if not preferences:
-   preferences=[('org.gnome.nautilus.preferences','default-folder-viewer','icon-view'),('org.gnome.nautilus.preferences','show-image-thumbnails','local-only'),('org.gnome.nautilus.icon-view','default-zoom-level','medium')]
-  for schema,key,value in preferences:run('gsettings','set',schema,key,value)
+  if first_entry:
+   preferences=FINDER_DEFAULTS.copy()
+   try:
+    previous=json.loads((STATE/'last-quickintosh.json').read_text())
+    for schema,key,value in previous['settings']:
+     if (schema,key) in preferences and value:preferences[schema,key]=value
+   except (OSError,ValueError,KeyError):pass
+   for (schema,key),value in preferences.items():run('gsettings','set',schema,key,value)
   restore_sidebar(first_entry)
  c=ini(CONFIG/'mimeapps.list')
  for section in ['Default Applications','Added Associations']:
