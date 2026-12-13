@@ -21,13 +21,14 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/SettingsPreferences.qml','pragma Singleton\nimport QtQuick\nQtObject{property var accessibility:({reduceMotion:false})}')
    put('qs/services/I18n.qml','pragma Singleton\nimport QtQuick\nQtObject{function tr(s){return s}}')
    put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0}}')
-   put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
+   put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{property color accent:"blue";property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
 QtObject{
  property string galleryZone:'notifCenter';property string editingId:'';property bool typing:false;property string galleryTheme:'auto';property var galleryDrag:null
  property real desktopOffsetX:0;property real desktopOffsetY:0;property var added:[];property real gap:14;property var notifCenter:[];property string widgetStyle:'color';property string widgetMaterial:'solid';property color effectiveWidgetTint:'blue'
  function sizeOf(size){if(typeof size==='object')return sizeOf(size.size);if(size==='wide')return {w:487,h:153};return size==='m' ? {w:320,h:153}:size==='l' ? {w:320,h:320}:{w:153,h:153}}
+ function hasWidget(){return false}
  function closeGallery(){galleryZone=''}
  function addWidget(zone,type,size,variant,theme){added=added.concat([{type:type}])}
  function addWidgetAt(){ }
@@ -38,7 +39,12 @@ QtObject{
    put('qs/components/glass/qmldir','module qs.components.glass\nBoxGlass 1.0 BoxGlass.qml\nGlassBackdrop 1.0 GlassBackdrop.qml\n')
    put('qs/components/glass/BoxGlass.qml','import QtQuick\nRectangle{property bool trackingPaused:false;property color light;property real rimStrength;property var backdrop}')
    put('qs/components/glass/GlassBackdrop.qml','import QtQuick\nItem{property string element}')
-   put('WidgetView.qml','import QtQuick\nItem{property var widgetData;implicitWidth:320;implicitHeight:153;width:320;height:153}')
+   put('qs/components/TahoeButton.qml',(source/'components/TahoeButton.qml').read_text())
+   put('GalleryAddBadge.qml',(source/'components/GalleryAddBadge.qml').read_text())
+   put('GallerySearchField.qml','import QtQuick.Controls\nTextField{}')
+   put('GalleryPngIcon.qml','import QtQuick\nItem{width:size;height:size;property int size;property string iconName;property color foreground}')
+   put('GalleryScrollBar.qml',(source/'components/GalleryScrollBar.qml').read_text())
+   put('WidgetView.qml','import QtQuick\nItem{property bool previewInView:true;property var widgetData;implicitWidth:320;implicitHeight:153;width:320;height:153}')
    put('Quickshell/Hyprland/qmldir','module Quickshell.Hyprland\nsingleton Hyprland 1.0 Hyprland.qml')
    put('Quickshell/Hyprland/Hyprland.qml','pragma Singleton\nimport QtQuick\nQtObject{property var activeToplevel:null}')
    put('RasterWidgetView.qml',(source/'ui/widgets/WidgetView.qml').read_text())
@@ -87,7 +93,7 @@ Item{width:1366;height:900
   scroll.contentY=80;wait(20);verify(track.position>0)
   compare(editWidgets.height,28);compare(String(editWidgets.color),'#00000000');compare(editWidgets.radius,14);notifications.visible=false
  }
- function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(raster.layer.mipmap);verify(raster.galleryPreview)}
+ function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(raster.layer.mipmap);verify(raster.galleryPreview);verify(raster.layer.enabled);raster.previewInView=false;verify(!raster.layer.enabled);raster.previewInView=true}
  function test_catalog(){verify(!WidgetRegistry.galleryTypes.some(t=>['microphone','shortcuts'].includes(t.type)));verify(WidgetRegistry.info('microphone')!==null)}
  function test_drag_add_and_gutter(){
   wait(100)
@@ -117,13 +123,13 @@ Item{width:1366;height:900
   if(capturePath!==""){var saved=false;panel.grabToImage(function(result){saved=result.saveToFile(capturePath)});tryVerify(function(){return saved})}
   var done=findChild(gallery,'widget-gallery-done');verify(done!==null)
   var buttonWidth=done.width,buttonHeight=done.height
-  mouseMove(done,done.width/2,done.height/2);wait(60);verify(done.hoverScale>1 && done.hoverScale<1.015);tryCompare(done,'hoverScale',1.015)
+  mouseMove(done,done.width/2,done.height/2);wait(60);verify(done.confirmationScale>1 && done.confirmationScale<1.015);tryCompare(done,'confirmationScale',1.015)
   compare(done.background.scale,1.015);compare(done.contentItem.scale,1.015)
   if(capturePath!==""){var hoverSaved=false;done.grabToImage(function(result){hoverSaved=result.saveToFile(capturePath+'.hover.png')});tryVerify(function(){return hoverSaved})}
   compare(done.width,buttonWidth);compare(done.height,buttonHeight)
-  mouseMove(panel,4,4);tryCompare(done,'hoverScale',1)
+  mouseMove(panel,4,4);tryCompare(done,'confirmationScale',1)
   SettingsPreferences.accessibility={reduceMotion:true}
-  mouseMove(done,done.width/2,done.height/2);compare(done.hoverScale,1.015)
+  mouseMove(done,done.width/2,done.height/2);compare(done.confirmationScale,1)
   var count=WidgetState.added.length;mouseClick(face,face.width/2,face.height/2);compare(WidgetState.added.length,count+1)
   mouseClick(done,done.width/2,done.height/2);compare(WidgetState.galleryZone,'')
  }

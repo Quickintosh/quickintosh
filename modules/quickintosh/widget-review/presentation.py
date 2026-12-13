@@ -113,7 +113,8 @@ p='ui/widgets/WidgetView.qml';s=read(p)
 s=replace(s,'import QtQuick\n','import QtQuick\nimport Quickshell\n')
 s=replace(s,'    layer.enabled:root.muted','''    readonly property bool galleryPreview:root.widgetData.id==='preview'
     readonly property real rasterDpr:Math.max(1,QsWindow.window?.screen?.devicePixelRatio || 1)
-    layer.enabled:root.muted
+    property bool previewInView:true
+    layer.enabled:root.muted || (root.galleryPreview && root.previewInView)
     layer.smooth:true
     layer.mipmap:true
     layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.rasterDpr*(root.galleryPreview ? 2:1))),Math.max(1,Math.ceil(height*root.rasterDpr*(root.galleryPreview ? 2:1))))''')
@@ -126,3 +127,24 @@ s=replace(s,'id:digits;anchors.fill:parent;', '''id:digits;anchors.fill:parent;r
 write(p,s)
 for p in (root/'ui/widgets/types').glob('*.qml'):
  s=p.read_text();s=s.replace('Text.NativeRendering','Text.CurveRendering').replace('Text.QtRendering','Text.CurveRendering');p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+
+# Recycled sections outside the gallery viewport need no high-resolution texture.
+p='ui/widgets/WidgetGallery.qml'
+s=replace(read(p),'WidgetView{transformOrigin:Item.TopLeft;',"""WidgetView{
+               readonly property real previewTop:section.y+previews.y+tile.y-list.contentY
+               previewInView:previewTop < list.height && previewTop+face.height > 0
+               transformOrigin:Item.TopLeft;""")
+write(p,s)
+
+# Leave 12 design units between the artwork and title box even in the small tile.
+p='ui/widgets/types/MediaWidget.qml'
+s=replace(read(p),'artS: w.isSmall ? 110 :','artS: w.isSmall ? Math.max(1, w.titleCY - 15 - w.artY - 12) :')
+write(p,s)
+
+# Hint the tiny weekday at its actual display resolution outside the scaled gallery.
+p='ui/widgets/types/WorldClockWidget.qml'
+s=read(p)
+start=s.index('font.pixelSize: 12 * root.k')
+s=s[:start]+s[start:].replace('renderType: Text.CurveRendering',"""renderType: root.widgetData?.id === "preview" ? Text.CurveRendering : Text.NativeRendering
+                    font.hintingPreference: Font.PreferVerticalHinting""",1)
+write(p,s)
