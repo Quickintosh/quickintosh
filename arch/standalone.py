@@ -90,6 +90,13 @@ def main(target, source, gpu=None):
         raise ValueError('Graphics wrapper mismatch')
     graphics = Path(gpu).resolve(strict=True) if gpu else None
     validate(bundle, graphics)
+    if os.environ.get('QUICKINTOSH_ARDIA_PACKAGE'):
+        ardia=Path(os.environ['QUICKINTOSH_ARDIA_PACKAGE']).resolve(strict=True)
+        if (ardia.parent != Path('/nix/store') or
+                not all(os.access(ardia/'bin'/name,os.X_OK) for name in ('ardia','ardia-browser')) or
+                not (ardia/'share/applications/quickintosh-ardia.desktop').is_file() or
+                not (ardia/'appdir/ardia.png').is_file()):
+            raise ValueError('Ardia package is incomplete')
     if os.environ.get('QUICKINTOSH_DISCORD_PACKAGE'):
         discord=Path(os.environ['QUICKINTOSH_DISCORD_PACKAGE']).resolve(strict=True)
         if not str(discord).startswith('/nix/store/') or not os.access(discord/'bin/Discord',os.X_OK):

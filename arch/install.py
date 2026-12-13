@@ -179,6 +179,7 @@ class Activation:
         self.save()
         if self.platform_id:
             self.data['platform']=self.platform_id
+            self.data['ardia']=os.environ.get('QUICKINTOSH_ARDIA_PACKAGE','')
             self.data['discord']=os.environ.get('QUICKINTOSH_DISCORD_PACKAGE','')
             self.save()
         else:

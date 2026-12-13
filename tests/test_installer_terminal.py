@@ -21,7 +21,7 @@ class Terminal(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
 
-    def run_ui(self, target, locale, plain=False, broken=False):
+    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\ns\n', cancelled=False):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
@@ -34,6 +34,7 @@ class Terminal(unittest.TestCase):
             path.chmod(0o700)
         nix=tools/'nix'
         nix.write_text('''#!/bin/sh
+echo "$@" >>"$HOME/actions"
 echo "verbose dependency details"
 if [ "$BROKEN" = 1 ]; then echo "download failed"; exit 1; fi
 while [ "$1" != --out-link ]; do shift; done
@@ -52,8 +53,13 @@ sleep 0.1
         if plain:
             env['NO_COLOR']='1'
         result=subprocess.run([shutil.which('script'),'-qec','cat "$HOME/install.sh" | bash','/dev/null'],
-                              env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=15)
+                              env=env,input=answers,capture_output=True,timeout=15)
         output=(result.stdout+result.stderr).decode()
+        if cancelled:
+            self.assertEqual(result.returncode, 20, output)
+            self.assertFalse((self.home/'.local').exists())
+            self.assertFalse((self.home/'actions').exists())
+            return output
         self.assertEqual(result.returncode, int(broken), output)
         log, = self.home.glob('.local/share/quickintosh/builds/*/install.log')
         self.assertEqual(log.stat().st_mode & 0o777,0o600)
@@ -68,6 +74,23 @@ sleep 0.1
         self.assertNotIn('verbose dependency details',out)
         self.assertIn('pacman -Syu --needed',(self.home/'actions').read_text())
         self.assertNotIn('--noconfirm',(self.home/'actions').read_text())
+
+        self.assertNotIn('#ardia',(self.home/'actions').read_text())
+
+    def test_enter_cancels_before_writes(self):
+        out=self.run_ui('arch','pt_BR.UTF-8',answers=b'\n',cancelled=True)
+        self.assertIn('Instalação cancelada',out)
+        self.assertNotIn('1/4',out)
+
+    def test_decline_after_selection(self):
+        out=self.run_ui('nixos','C',answers=b'2\n\n',cancelled=True)
+        self.assertIn('Install Quickintosh + Ardia? [y/N]',out)
+
+    def test_explicit_ardia(self):
+        out=self.run_ui('nixos','pt_BR.UTF-8',answers=b'9\n2\nsim\n')
+        self.assertIn('Digite 1, 2 ou 0',out)
+        self.assertLess(out.index('Instalar Quickintosh + Ardia?'),out.index('1/4'))
+        self.assertEqual((self.home/'actions').read_text().count('#ardia'),1)
 
     def test_plain_nixos(self):
         out=self.run_ui('nixos','es_ES.UTF-8',plain=True)
