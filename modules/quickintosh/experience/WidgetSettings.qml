@@ -41,7 +41,6 @@ Scope {
      TextField{visible:root.entry.type==='image';Layout.fillWidth:true;text:root.entry.image || '';placeholderText:'Image or GIF path';selectByMouse:true;color:Theme.textPrimary;onEditingFinished:WidgetState.setImage(WidgetState.editingZone,WidgetState.editingId,text.trim());background:Rectangle{radius:8;color:Theme.fillControl}}
      Button{visible:root.entry.type==='image' && !!root.entry.image;text:'Remove Image';onClicked:WidgetState.setImage(WidgetState.editingZone,WidgetState.editingId,'')}
      RowLayout{Layout.alignment:Qt.AlignRight
-      Button{text:'Remove Widget';onClicked:{WidgetState.removeWidget(WidgetState.editingZone,WidgetState.editingId);WidgetState.editingId=''}}
       Button{text:'Done';highlighted:true;onClicked:WidgetState.editingId=''}
      }
     }

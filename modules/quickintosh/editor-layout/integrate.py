@@ -78,7 +78,6 @@ header='''    ColumnLayout{
 # a/b still refer to old body positions? Recompute after parsing personal.
 a=s.index('    ScrollView{');b=s.index('     RowLayout{anchors{left:parent.left;',a)
 s=s[:a]+header+body+'\n     }\n    }\n'+s[b:]
-s=s.replace('      Item{Layout.fillWidth:true}\n      TahoeButton{text:\'Remove Widget\';onClicked:win.finish(true)}',"      TahoeButton{text:'Remove Widget';onClicked:win.finish(true)}\n      Item{Layout.fillWidth:true}")
 s=s.replace('     RowLayout{anchors{left:parent.left;',"     Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom;bottomMargin:70;leftMargin:24;rightMargin:24};height:1;color:Theme.isLight ? '#14000000':'#16ffffff'}\n     RowLayout{anchors{left:parent.left;")
 # Give standard option rows a consistent minimum hit target inside this editor.
 s=s.replace('    MouseArea{anchors.fill:parent}',"    Rectangle{anchors.fill:parent;radius:24;color:Theme.isLight ? '#d9f4f4f7':'#d9202024';border.width:1;border.color:Theme.isLight ? '#30000000':'#30ffffff'}\n    MouseArea{anchors.fill:parent}")

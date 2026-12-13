@@ -164,9 +164,8 @@ s=s.replace("id:win;visible:true;title:'Edit Widget';implicitWidth:460;implicitH
    WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
    mask:Region{item:card}
    property bool closing:false
-   property bool removeAfterClose:false
-   function finish(remove){if(closing)return;removeAfterClose=!!remove;closing=true;closeDelay.restart()}
-   Timer{id:closeDelay;interval:160;onTriggered:{const zone=WidgetState.editingZone,id=WidgetState.editingId;WidgetState.editingId='';if(win.removeAfterClose)WidgetState.removeWidget(zone,id)}}
+   function finish(){if(closing)return;closing=true;closeDelay.restart()}
+   Timer{id:closeDelay;interval:160;onTriggered:{WidgetState.editingId=''}}
    GlassBackdrop{element:'menus';gateEnabled:false}
 """)
 # This pass runs before localization, so source strings are still untranslated.
@@ -183,7 +182,6 @@ s=s.replace('    ColumnLayout{\n     id:column;anchors{left:parent.left;right:pa
      ColumnLayout{
      id:column;width:parent.width;spacing:18''')
 s=s.replace("     RowLayout{Layout.alignment:Qt.AlignRight", "     RowLayout{Layout.fillWidth:true;Layout.alignment:Qt.AlignRight")
-s=s.replace("onClicked:{WidgetState.removeWidget(WidgetState.editingZone,WidgetState.editingId);WidgetState.editingId=''}",'onClicked:win.finish(true)')
 s=s.replace("onClicked:WidgetState.editingId=''",'onClicked:win.finish(false)')
 s=s.replace("   Shortcut{sequence:'Escape';onActivated:WidgetState.editingId=''}", "   Shortcut{sequence:'Escape';onActivated:win.finish(false)}")
 s=s.replace("    }\n   }\n   Shortcut", "    }\n    }\n   }\n   Shortcut",1)
