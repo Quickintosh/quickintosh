@@ -1,6 +1,6 @@
 # Validação da apresentação
 
-## Tour de ajustes e atividade — 12/12/2026
+## Recaptura do desktop e dos ajustes — 12/12/2026
 
 O [teste local de navegação](tour-browser.json) em Chromium headless cobriu
 português, inglês e espanhol a 320, 390, 768 e 1440 px, com busca, filtros,
@@ -10,8 +10,9 @@ demonstrações, a reprodução sem controles e o limite de dois vídeos ativos.
 
 A [auditoria dos arquivos](loop-timing.json) mede os intervalos entre timestamps
 e compara quadros consecutivos em tons de cinza a 192×108. A comparação na resolução original dos candidatos encontrou zero repetições
-exatas. Foram 12.034 quadros em 29 MP4 a 60 fps e 975 quadros em cinco GIFs
-a 50 fps. Na amostra de 120 intervalos do navegador, o maior foi de 33,4 ms.
+exatas. Foram 8.974 quadros em 29 MP4 a 60 fps e 975 quadros em cinco GIFs
+a 50 fps. O Chromium registrou 120 intervalos de renderização da página, com média de 16.6 ms e máximo de 33.5 ms.
+Em uma medição separada de cinco segundos no vídeo de abertura a 1440 × 810, o contador de reprodução registrou 7 quadros descartados em 301. Esses valores dependem do hardware e da carga local.
 O wallpaper pode
 continuar em movimento mesmo que um componente fique parado. Os resultados
 não garantem fluidez em todo dispositivo ou conexão.

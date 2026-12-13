@@ -57,20 +57,18 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
 .masthead{background:#f8fafce8;backdrop-filter:blur(24px);border-color:#14234412}
 section[id]{scroll-margin-top:95px}
 .opening{
- display:grid;align-items:center;grid-template-columns:36fr 60fr;gap:4vw;
- padding:clamp(45px,6vw,105px) var(--gutter) 32px;
- background:radial-gradient(ellipse at 84% 30%,#c6deff,transparent 59%),
- radial-gradient(ellipse at 55% 60%,#d5f9f5,transparent 53%);
+ padding-top:clamp(24px,4vh,60px);
+ background:radial-gradient(ellipse 42% 48% at 50% 65%,#cddfff 0%,transparent 100%);
 }
-.opening-type{text-align:left;padding:0}
-.hero-leaf{width:clamp(65px,6vw,110px);height:auto;margin:0 0 14px -8px}
-.opening h1{font-size:5.44vw;letter-spacing:-.065em;font-weight:750}
-.tagline{font-size:clamp(19px,1.75vw,34px);max-width:24em;text-wrap:balance;line-height:1.25;margin:20px 0 0}
-.hero-intro{font-size:clamp(15px,1.12vw,19px);max-width:31em;margin:16px 0 28px}
-.tour-link{gap:16px;background:#1259be;box-shadow:0 6px 18px #0d499724}
+.opening-type{max-width:1080px;margin-inline:auto;padding:0 20px;text-align:center}
+.hero-leaf{width:clamp(76px,7vw,108px);height:auto;margin:0 auto 12px}
+.opening h1{font-size:clamp(46px,8.6vw,135px);letter-spacing:-.07em;font-weight:700}
+.tagline{font-size:clamp(20px,2.1vw,35px);line-height:1.25;margin:16px auto 0;text-wrap:balance}
+.hero-intro{max-width:650px;text-wrap:balance;margin:12px auto 18px}
+.tour-link{gap:14px;background:#1259be;box-shadow:0 6px 18px #0d499724}
 .tour-link span{font-size:18px;line-height:1}
-.desktop-arrival{width:108%;margin:0;box-shadow:0 32px 65px -22px #112c756b,0 0 0 1px #ffffff99}
-.jump{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 3vw;font-size:14px;font-weight:650;margin-top:18px}
+.desktop-arrival{width:min(91%,1440px);margin:32px auto 0;box-shadow:0 26px 65px -22px #112c756b,0 0 0 1px #ffffff99}
+.jump{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 3vw;font-size:14px;font-weight:650;margin:40px auto 0;padding:0 20px}
 .jump a{padding:7px 0;border-bottom:2px solid transparent}
 .jump a:hover,.jump a:focus-visible{border-color:var(--sea);color:var(--sea)}
 .workspace{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:16px 5vw;margin-top:65px;align-content:center}
@@ -93,7 +91,7 @@ section[id]{scroll-margin-top:95px}
  .hero-leaf{margin:0 auto 10px;width:64px}
  .opening h1{font-size:clamp(42px,13vw,86px)}
  .tagline,.hero-intro{margin-inline:auto}
- .desktop-arrival{width:100%;margin:34px auto 0}
+ .desktop-arrival{width:94%;margin:24px auto 0}
  .jump{font-size:12px;gap:0 18px;margin-top:24px}
  .workspace{display:block;margin-top:40px}
  .workspace .deck-heading p{max-width:42em;margin:12px 0}
@@ -102,7 +100,6 @@ section[id]{scroll-margin-top:95px}
 }
 @media(max-width:500px){
  .hero-intro{font-size:14px;margin:14px auto 20px}
- .desktop-arrival{width:106%;margin-left:-3%}
  .workspace .deck-tabs{display:grid;grid-template-columns:1fr 1fr}
  .workspace .deck-tabs button{text-align:center}
  .closing-actions{gap:16px}
@@ -118,3 +115,21 @@ section[id]{scroll-margin-top:95px}
 .dialog-bar button{flex:none;background:var(--mist);color:var(--ink)}
 .dialog-bar button:hover{background:#d5e5fb}
 @media(max-width:480px){.dialog-bar h2{font-size:15px}}
+
+/* Keep the video on a rectangular compositor surface. Only paint the four
+   corner cutouts above it, so playback needs no full-frame rounded mask. */
+.desktop-arrival{overflow:visible}
+.desktop-arrival .film,.desktop-arrival .film>video,.desktop-arrival .film>img{border-radius:0;clip-path:none}
+.desktop-arrival .film::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ --cut:transparent calc(var(--radius) - 1px),var(--paper) var(--radius);
+ background:
+  radial-gradient(circle at right bottom,var(--cut)) top left,
+  radial-gradient(circle at left bottom,var(--cut)) top right,
+  radial-gradient(circle at right top,var(--cut)) bottom left,
+  radial-gradient(circle at left top,var(--cut)) bottom right;
+ background-size:var(--radius) var(--radius);background-repeat:no-repeat;
+}
+
+/* Keep the pinned chapter inside the viewport during ScrollTrigger resize. */
+.island-story{overflow-x:clip}

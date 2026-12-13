@@ -1,10 +1,10 @@
 <p align="center"><a href="https://quickintosh.github.io/es.html"><img src="../../website/assets/leaf.webp" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
-<p align="center"><strong>Un escritorio Linux con Hyprland, inspirado en macOS Tahoe.</strong></p>
+<p align="center"><strong>El MEJOR escritorio Linux inspirado en macOS.</strong></p>
 <p align="center"><a href="https://quickintosh.github.io/es.html">Ver el recorrido ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Versiones</a></p>
 <p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
 
-[![Quickintosh](../../website/assets/desktop-light.webp)](https://quickintosh.github.io/es.html)
+[![Quickintosh](../../website/assets/desktop-dark.webp)](https://quickintosh.github.io/es.html)
 
 Consulta descargas, cambia de canción o abre archivos desde Dynamic Island. Liquid Glass refleja los colores del fondo en los paneles del escritorio.
 

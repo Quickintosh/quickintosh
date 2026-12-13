@@ -4,13 +4,13 @@
   "assets": [
     {
       "file": "applications.webp",
-      "bytes": 248020,
-      "sha256": "8a9295e568fb571dff5a4fd9269ce4a9cc6260b2fe5e55b14989d677313a8df8"
+      "bytes": 275444,
+      "sha256": "9434cf77e66e541fe0acc0d61c92fcd2f79ed97802075efde62095bc2a367458"
     },
     {
       "file": "audio.mp4",
-      "bytes": 441965,
-      "sha256": "e8b8d06ea9bd63828e937923e9afe7dc520d48ed1040e4351486ecacdc3f782a",
+      "bytes": 253557,
+      "sha256": "5d48e3b761bced94dc0dbcc47a3cee9dc6632ce2f9da2973c5232308720edd7d",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -19,23 +19,23 @@
             "width": 820,
             "height": 500,
             "avg_frame_rate": "60/1",
-            "nb_frames": "510"
+            "nb_frames": "329"
           }
         ],
         "format": {
-          "duration": "8.500000"
+          "duration": "5.483333"
         }
       }
     },
     {
       "file": "audio.webp",
-      "bytes": 16406,
-      "sha256": "61c8a210fd428c14d2240e5d07a5aea2d5e646829b1cd4020e174461cd561e93"
+      "bytes": 16410,
+      "sha256": "1419b00d6873b0855eb200385d387c2bf82dae49df7db5af93447bb3b9404440"
     },
     {
       "file": "clipboard.mp4",
-      "bytes": 627026,
-      "sha256": "4fdcc56409bc47645772c7756307bbaab9e393f17e98b73c40fe1cbe2b34e089",
+      "bytes": 407997,
+      "sha256": "6eb36fd8294e7b7b60718f951234126f39f3bd0184ef01657b821c6bb91a1d33",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -44,23 +44,23 @@
             "width": 1380,
             "height": 500,
             "avg_frame_rate": "60/1",
-            "nb_frames": "500"
+            "nb_frames": "318"
           }
         ],
         "format": {
-          "duration": "8.333333"
+          "duration": "5.300000"
         }
       }
     },
     {
       "file": "clipboard.webp",
-      "bytes": 37378,
-      "sha256": "9da06c6f0fac6d71a946015a449320f092460c79c44344b49dfb7a785e249ff4"
+      "bytes": 31222,
+      "sha256": "14902fe47432ec79b454266d773c71fe6cc1cd7f7dc49b87828fc3e499ec2afb"
     },
     {
       "file": "control-dark.mp4",
-      "bytes": 481135,
-      "sha256": "f92c3b38845acd7f30ccf89d13f0e91c00ed8c300524321cea6b21c430afc8b2",
+      "bytes": 311997,
+      "sha256": "2bd1caa3bd936848db090ffa4ecb570b85d5b6e138c83422a34a3b30c664cc10",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -69,28 +69,28 @@
             "width": 440,
             "height": 580,
             "avg_frame_rate": "60/1",
-            "nb_frames": "498"
+            "nb_frames": "405"
           }
         ],
         "format": {
-          "duration": "8.300000"
+          "duration": "6.750000"
         }
       }
     },
     {
       "file": "control-dark.webp",
-      "bytes": 23018,
-      "sha256": "329b360e595bff9a7253c63a6c0543d0fd5fa4c40cd8aca36d6bffd0ff9399c0"
+      "bytes": 27964,
+      "sha256": "f516646bf99b71a5971cf1c21fefe6090454e250d321e6b622b2a3f2ac7cb1c1"
     },
     {
       "file": "control-glass.gif",
-      "bytes": 2337583,
-      "sha256": "470fbbf4b4d01fee34877e75f9bbf9f86b50fcb631230845a3b3c999cf3453d2"
+      "bytes": 5037996,
+      "sha256": "d1d937bdf0d299fbb7d89a5467c3efe499f663b7fd9f8876f59c35c449e8ac2c"
     },
     {
       "file": "control-glass.mp4",
-      "bytes": 296705,
-      "sha256": "9325685e34709c11d4ea0153e58b6a97ad16ae19143a5379c2d7e91b5037f973",
+      "bytes": 388822,
+      "sha256": "5f518c589a5ba88f0f84cbdae7287b2d443281e4593a897a93cd28e9bcb5cee5",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -99,48 +99,48 @@
             "width": 440,
             "height": 580,
             "avg_frame_rate": "60/1",
-            "nb_frames": "471"
+            "nb_frames": "369"
           }
         ],
         "format": {
-          "duration": "7.850000"
+          "duration": "6.150000"
         }
       }
     },
     {
       "file": "control-glass.webp",
-      "bytes": 27162,
-      "sha256": "6e40d30f968d834e0b5d8595aee77345e10311e09ef3be72c803bc8330f243e3"
+      "bytes": 27050,
+      "sha256": "1ce4cc4b5baa344e42bd9957c189cf998aa7f4ba3c416ac701bf4d178e4e6d81"
     },
     {
       "file": "desktop-dark.mp4",
-      "bytes": 4667651,
-      "sha256": "9c5e07e8c3910e64b49debfb9e8ee92bf40bc728645e305d046a53fa1ea9259f",
+      "bytes": 1212567,
+      "sha256": "6993a9f0a204f40ccf2a94ec5a7c4072e6a852f49ee907fc548ec80ab805bcbc",
       "video": {
         "programs": [],
         "stream_groups": [],
         "streams": [
           {
-            "width": 1920,
-            "height": 1080,
+            "width": 1440,
+            "height": 810,
             "avg_frame_rate": "60/1",
-            "nb_frames": "557"
+            "nb_frames": "369"
           }
         ],
         "format": {
-          "duration": "9.283333"
+          "duration": "6.150000"
         }
       }
     },
     {
       "file": "desktop-dark.webp",
-      "bytes": 185012,
-      "sha256": "f40a470c6c2123fe906e6aa37ce12554fa6804a0a7ed882d1857ae14f2c8611f"
+      "bytes": 90258,
+      "sha256": "dc267b3577011442fb68485c92f216f5af4291526975579ee8cb7c781f772c68"
     },
     {
       "file": "desktop-light.mp4",
-      "bytes": 1934954,
-      "sha256": "a16dda703fa6e843bb18c352139438230a52c65f053c2e017404fbd61ec56f0c",
+      "bytes": 3472406,
+      "sha256": "ac866bf90bb8d703ac0a0f14c09a208b34202dad62c39eacdc8c46eedad56023",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -149,33 +149,33 @@
             "width": 1920,
             "height": 1080,
             "avg_frame_rate": "60/1",
-            "nb_frames": "471"
+            "nb_frames": "387"
           }
         ],
         "format": {
-          "duration": "7.850000"
+          "duration": "6.450000"
         }
       }
     },
     {
       "file": "desktop-light.webp",
-      "bytes": 95438,
-      "sha256": "7d38005adca0ddaaee9aca696e1ec1331663eb2346d308606a3f4c1f7f7ad077"
+      "bytes": 221386,
+      "sha256": "b1edfd6fbb175c3074879ca84eed8cb9b0d3efe3f9c0022436db06572d2e02ee"
     },
     {
       "file": "desktop-widgets.webp",
-      "bytes": 208580,
-      "sha256": "0eec01066ec79ef446ff55e7f6a0e0b5872de9684294b78f95e0a363e13ecc4c"
+      "bytes": 100482,
+      "sha256": "92b61a829dcd99bb2dbf263a8fb62518fae62e76119b014299159adc32ddb2c5"
     },
     {
       "file": "drives.webp",
-      "bytes": 65286,
-      "sha256": "5ed179d509c604f2e9e8c064939ffd9c89e8ced03ef055a6da7bcabb26034cd6"
+      "bytes": 90144,
+      "sha256": "3cd5970dd5778caa796bfac4334f78460aeea199c9cfb4695ed93fa910add4e6"
     },
     {
       "file": "drop-actions.mp4",
-      "bytes": 169609,
-      "sha256": "a071de0e05b6030cbd603cb3303cf3807c4e9e293eaced1e01cb1191a7a44fc3",
+      "bytes": 123201,
+      "sha256": "c33e125302a04d1d4479fc3d95f2feb1043f9666a9d5fca0c5ebec61ce96bb55",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -184,23 +184,23 @@
             "width": 380,
             "height": 380,
             "avg_frame_rate": "60/1",
-            "nb_frames": "513"
+            "nb_frames": "317"
           }
         ],
         "format": {
-          "duration": "8.550000"
+          "duration": "5.283008"
         }
       }
     },
     {
       "file": "drop-actions.webp",
-      "bytes": 7172,
-      "sha256": "f2227fc9b7088472cae4870457036cfdf09107f58f17da8ea1353d6142914ec8"
+      "bytes": 8066,
+      "sha256": "9a3848149e043ced1bbb3fd52d2e10e157d86469e55249b63e943e5e9f32b5b6"
     },
     {
       "file": "file-tray.mp4",
-      "bytes": 316988,
-      "sha256": "420b5fe11f659e1b82e35a966162ebdfecd8c08d23e1b7c94d2c2c149b1bc50b",
+      "bytes": 179638,
+      "sha256": "67193a9fd0e466c5b15eafc9a29403ec3ed1add4dc710720adeb4c2d6d3a8bd0",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -209,28 +209,28 @@
             "width": 840,
             "height": 420,
             "avg_frame_rate": "60/1",
-            "nb_frames": "500"
+            "nb_frames": "302"
           }
         ],
         "format": {
-          "duration": "8.333333"
+          "duration": "5.033333"
         }
       }
     },
     {
       "file": "file-tray.webp",
-      "bytes": 17354,
-      "sha256": "0e7ecf3ef809fbb5207cd174080e1c24349cdf3b0ca4bc96333762196c17ecfb"
+      "bytes": 18722,
+      "sha256": "efd24469338bf58e039a58a9df31a728f396d801f9b2c3c2bbc809016e70a69e"
     },
     {
       "file": "floating-player.webp",
-      "bytes": 205742,
-      "sha256": "95166914aa9d73277da504e48fc2d7493cc6456a053e23e7d3d6088505d285dd"
+      "bytes": 262766,
+      "sha256": "6c8735ec373476235126a4947f0f924d0e3475d88403bb2efac34b07c1fab712"
     },
     {
       "file": "focus.mp4",
-      "bytes": 355925,
-      "sha256": "e1317640774b643b7506741378603a130870c3eb99ed7beb50d6a859cbfba50b",
+      "bytes": 197729,
+      "sha256": "4b416b0c33baf8b730df3e808285d051883d80dc624194423e871012972ca42f",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -239,18 +239,18 @@
             "width": 820,
             "height": 420,
             "avg_frame_rate": "60/1",
-            "nb_frames": "528"
+            "nb_frames": "318"
           }
         ],
         "format": {
-          "duration": "8.800000"
+          "duration": "5.300000"
         }
       }
     },
     {
       "file": "focus.webp",
-      "bytes": 16300,
-      "sha256": "5157833b75ceb0024c09ab2006baa8d9d5622792e156a68d7b2f9dc45565f4e8"
+      "bytes": 18280,
+      "sha256": "8669c69eaa7bf740757e46c05f0ad0e31c8b4a357cad65249076a9ba15f9ad6b"
     },
     {
       "file": "leaf.webp",
@@ -259,23 +259,23 @@
     },
     {
       "file": "lock-screen.webp",
-      "bytes": 159462,
-      "sha256": "211a68e3891bd03d3f60e6d609ed49528584f5d25a93d2d68806ccba25b1f54b"
+      "bytes": 172032,
+      "sha256": "d6eaaa506e160f549c6b1816331fd7ef68b9155fcbe7187756b0a5c7ca4bbb12"
     },
     {
       "file": "menu-bar.webp",
-      "bytes": 64388,
-      "sha256": "d89384c4231bcaabbb85fc607abd940b74cf61ee29d6dc7822e354db5d2d72da"
+      "bytes": 89322,
+      "sha256": "e3c57c9de1cc91b13cfa245aa4bbdaab6c7f1f709c736ecffda603ee3aa9275e"
     },
     {
       "file": "music-expanded.gif",
-      "bytes": 1663943,
-      "sha256": "b892613be90e70d08f807a46cffe6f5393a142f9dd37af29bbcc744f30294465"
+      "bytes": 1208314,
+      "sha256": "81aa1471c0afe3189c6c24a523fe765c7fb2270f244d3da1cd60c29d1255bb2e"
     },
     {
       "file": "music-expanded.mp4",
-      "bytes": 323454,
-      "sha256": "8dec81db9fce3b1bb037502e717c5511de374e5023780ff16808677339892958",
+      "bytes": 181661,
+      "sha256": "7bdffd8c486b8b19b7b5bc3f0175c5822078e4f0029580c6a2d03002678e7554",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -284,23 +284,23 @@
             "width": 840,
             "height": 420,
             "avg_frame_rate": "60/1",
-            "nb_frames": "498"
+            "nb_frames": "314"
           }
         ],
         "format": {
-          "duration": "8.300000"
+          "duration": "5.233333"
         }
       }
     },
     {
       "file": "music-expanded.webp",
-      "bytes": 15614,
-      "sha256": "b10d81640ff3d543e467fc5066343c6ab64c0c335b17b16b05e6440ad0594875"
+      "bytes": 17050,
+      "sha256": "f12f05227a66b34689a2d782fb0cb961d3043e157a28b416dac58d45e7caca0b"
     },
     {
       "file": "notes.mp4",
-      "bytes": 331899,
-      "sha256": "51721bcdb1804d35096a696226b2b65ff3c5c79e6baeed6a0c5d776f44f5a17f",
+      "bytes": 182036,
+      "sha256": "d2216125d8c15ed6207c25b40bec609f5c4ce4906c322fa58d2c2ba32bec1b3e",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -309,28 +309,28 @@
             "width": 820,
             "height": 420,
             "avg_frame_rate": "60/1",
-            "nb_frames": "503"
+            "nb_frames": "318"
           }
         ],
         "format": {
-          "duration": "8.383008"
+          "duration": "5.300000"
         }
       }
     },
     {
       "file": "notes.webp",
-      "bytes": 14962,
-      "sha256": "1ec8886e5b74d567136abcba6614e7b5ba69d8b018fe0c097ba799557f212edd"
+      "bytes": 15096,
+      "sha256": "bd6a454461374874e094b19c329050e88006267ad4c2ad3ed1ca9c832e1baa11"
     },
     {
       "file": "notification-center.webp",
-      "bytes": 273994,
-      "sha256": "5615eaa059a47c632e0636238912d6c822198216d96c711ab71ac72f45f6ca90"
+      "bytes": 324458,
+      "sha256": "996af00cdd2246b98f57745c6d0154ba3eae3dfc2168a3ffa9e5fab12635a2e5"
     },
     {
       "file": "notifications.mp4",
-      "bytes": 167711,
-      "sha256": "5f267148e567caecd923d6c574423d5b0510247bf94e9ceb0a531269a7f2a84b",
+      "bytes": 54935,
+      "sha256": "bfa91c6d76a8636714de2f0a88cf8d06ba657599da30af6407196854b2cde6b6",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -339,28 +339,28 @@
             "width": 700,
             "height": 310,
             "avg_frame_rate": "60/1",
-            "nb_frames": "528"
+            "nb_frames": "320"
           }
         ],
         "format": {
-          "duration": "8.800000"
+          "duration": "5.333333"
         }
       }
     },
     {
       "file": "notifications.webp",
-      "bytes": 7288,
-      "sha256": "93f91f1920bc400965e5197cfd6a87ed56d3dabe9ee9101cbfe596ae051245bb"
+      "bytes": 7428,
+      "sha256": "fc685316495405a382f7ebb9a468467b1ab8a9c750a7d7dbe08dd6fa6588f07d"
     },
     {
       "file": "preferences.gif",
-      "bytes": 3697053,
-      "sha256": "c9c0b727bfc9b36cb753689aab6ae317c7af12695856af454ae6aa3bb3e48f11"
+      "bytes": 7503235,
+      "sha256": "0b9c68569ec5a9d610987ad375ba26be142685e8f96a8d3d806705680e2b1cfe"
     },
     {
       "file": "preferences.mp4",
-      "bytes": 993134,
-      "sha256": "9b4c0b620be8cf23ba5ef8b1b8a8cf10ae3c603892e54cfbc46a378de463b7d8",
+      "bytes": 1898041,
+      "sha256": "3286bd9fa6320a54a607f5b958971b10233aae5cb58d9a1e0ecc4d6ab620ab67",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -369,23 +369,23 @@
             "width": 1280,
             "height": 880,
             "avg_frame_rate": "60/1",
-            "nb_frames": "647"
+            "nb_frames": "630"
           }
         ],
         "format": {
-          "duration": "10.783333"
+          "duration": "10.500000"
         }
       }
     },
     {
       "file": "preferences.webp",
-      "bytes": 49210,
-      "sha256": "b2a89c97520d72a100028b012302ce6a1870e84a33678c84ac21ae0e297ddb8d"
+      "bytes": 74326,
+      "sha256": "70e64cfd541f1ddc3ff9a2d24be92fe21cfe4ee5923f470f28eacaf3aa6772ac"
     },
     {
       "file": "quick-look-demo.mp4",
-      "bytes": 2255166,
-      "sha256": "75bfff5213d65a0ee28ca5c35ea0cdd58e9e9a344f4cc66365d8c022627e519f",
+      "bytes": 2994429,
+      "sha256": "ce55e9d2150b9cd79ff51e86870cfabadcc076528a7b31b52d3eadd51f629917",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -394,23 +394,28 @@
             "width": 1920,
             "height": 1080,
             "avg_frame_rate": "60/1",
-            "nb_frames": "312"
+            "nb_frames": "321"
           }
         ],
         "format": {
-          "duration": "5.200000"
+          "duration": "5.350000"
         }
       }
     },
     {
       "file": "quick-look.webp",
-      "bytes": 175472,
-      "sha256": "5c964139f2cfca1a4d0cb271fa392da70e3332dbd0ebf15944420b4378c30011"
+      "bytes": 236248,
+      "sha256": "c66a714068a2306cca3de89eada401e687f200e4ebb9ec9c22ccdcf7355d07dc"
     },
     {
       "file": "quickintosh-social-v1.png",
       "bytes": 466060,
       "sha256": "c148c9ba889e75d571e94ea4501d8f4f609119d3d7e8dd2c7bdfd39359a2e2d5"
+    },
+    {
+      "file": "quickintosh-social-v2.png",
+      "bytes": 440387,
+      "sha256": "e550271d6e9d3ebed68ad8c2028d123432bfbdb2d005a237862fd8a8612cf878"
     },
     {
       "file": "quickintosh.png",
@@ -419,38 +424,38 @@
     },
     {
       "file": "settings-controls.webp",
-      "bytes": 62488,
-      "sha256": "8800cfac6e107b9065847184b6e19e42b438617a93d06564072fea5c0b4315af"
+      "bytes": 89700,
+      "sha256": "14352e94ee581bb1125e072483f2249da9edaca9ef99f024a819ef667aec0c80"
     },
     {
       "file": "settings-dock.webp",
-      "bytes": 64064,
-      "sha256": "39edcdfe5a7d56a1678a83bd84d02a5a39897c6103827cccd75dbc1c8ffb578e"
+      "bytes": 87846,
+      "sha256": "c5f048b13913a4d8d21981d3dfb4089c75ac99e2ee1df7a6b6ae3ec01fe0ea88"
     },
     {
       "file": "settings-island.webp",
-      "bytes": 73816,
-      "sha256": "d133a7e9071a31b7c12fa1aeb89ea33b9f057922cba7e00c6c117a1515b7725d"
+      "bytes": 98570,
+      "sha256": "1e8f7231d738cbb6047a1485fea431cbaf56c9fb4b8d3b30fdef2bf615331606"
     },
     {
       "file": "settings-wallpaper.webp",
-      "bytes": 191358,
-      "sha256": "b91f34c18ffcabd59e9a7665082ac2845d8efac2aea9516fdfb54f1666e307d1"
+      "bytes": 233318,
+      "sha256": "b89f2a5fd0065a4535f6742de94359729314f16e2a07e984f6b176e5c15432b8"
     },
     {
       "file": "settings.webp",
-      "bytes": 63052,
-      "sha256": "26de9ab31e386334de88d3acacc4e5acc516c8008d8b6e52632a1a5cb6174429"
+      "bytes": 94514,
+      "sha256": "1b905ff5821f00804d209a9f5aa23ffbebb0ca73c35f0b5a11eb7bef0f4fb7c0"
     },
     {
       "file": "spotlight.webp",
-      "bytes": 262496,
-      "sha256": "7def73be5cc880b2f56c004b361526ba88b0ec30dab4412ce89a31d2316eb687"
+      "bytes": 312358,
+      "sha256": "5324380fbb9e311ae18b902f9e634e9a98eb1e2d01be127416d86729636386cf"
     },
     {
       "file": "state-bt.mp4",
-      "bytes": 56034,
-      "sha256": "012875dd7f35ea99d26a6ad4e4acd64723a75e56146514f3560ceb608fedc49b",
+      "bytes": 62936,
+      "sha256": "eed6a3132088ed741d3e5d73bc8dcdbcbfb1ebf222a7a8889e91c509b2065710",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -459,23 +464,23 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "246"
+            "nb_frames": "230"
           }
         ],
         "format": {
-          "duration": "4.100000"
+          "duration": "3.833333"
         }
       }
     },
     {
       "file": "state-bt.webp",
-      "bytes": 5394,
-      "sha256": "2d7bae790944b739a365089d6e743bc30044f41796abe622d9324a97493ede81"
+      "bytes": 5462,
+      "sha256": "d034bda30640623a5ffb669fb9d0e6b9538b8fb2e4bb03a391c4f1db7a2df36e"
     },
     {
       "file": "state-download-done.mp4",
-      "bytes": 65188,
-      "sha256": "bae43eef82596f55bb7ec6fd1c61608fb5d4f13ffccd9196753bc1860705804b",
+      "bytes": 41135,
+      "sha256": "0737cf87ebf1dffc72a2acc1e1dc19cbef926316a91c6a5758bcfb43e95f4d38",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -484,23 +489,23 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "246"
+            "nb_frames": "221"
           }
         ],
         "format": {
-          "duration": "4.100000"
+          "duration": "3.683333"
         }
       }
     },
     {
       "file": "state-download-done.webp",
-      "bytes": 3438,
-      "sha256": "5c45863fb5d0dce9a41a4f0e5cfc2e1461844b4c4f0b89065f6b6d31156d883d"
+      "bytes": 2972,
+      "sha256": "3eaad3f81d3d4dfaf70ebc8a7b1f8d806d02187dd8123d335287dadf83db21ea"
     },
     {
       "file": "state-download.mp4",
-      "bytes": 39815,
-      "sha256": "e3c1da3b5cefa6e959c1b66ebbb3a83734c1cafc4fcb3535825d220030525dc9",
+      "bytes": 46350,
+      "sha256": "543e42c3af9a3c66509473151bc3933bd998f7d103bc060beb7b1fbc88b730ce",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -509,23 +514,23 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "246"
+            "nb_frames": "225"
           }
         ],
         "format": {
-          "duration": "4.100000"
+          "duration": "3.750000"
         }
       }
     },
     {
       "file": "state-download.webp",
-      "bytes": 2900,
-      "sha256": "755ef8e3a14d65d4ccbb43e26662256e0e419f4ac93642b794686ceb7bac3ef2"
+      "bytes": 3098,
+      "sha256": "bab239cf36cfe74f7041bf24edab6118bd8656c741f27777794ea712428a3388"
     },
     {
       "file": "state-focus.mp4",
-      "bytes": 36996,
-      "sha256": "b4284f593130ef99937a7d4cee8bd2b9ea9e9d2c0870b33f01329263ac9d2c0f",
+      "bytes": 42715,
+      "sha256": "bd969842ef709354c13874f489604fb0de0f52a7340cb6bbf19a6f527e8487ee",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -534,98 +539,23 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "250"
+            "nb_frames": "197"
           }
         ],
         "format": {
-          "duration": "4.166667"
+          "duration": "3.283333"
         }
       }
     },
     {
       "file": "state-focus.webp",
-      "bytes": 3726,
-      "sha256": "85f4c8d7ae56e104fcb6be40cbf4c6e1b3df4806c2eb4b0c20eaaca544d1eea5"
+      "bytes": 3968,
+      "sha256": "774d033976e720db7a65d495403c4a89892ddfdd59416f4ac67392d792809f93"
     },
     {
       "file": "state-music.mp4",
-      "bytes": 40710,
-      "sha256": "e07d39fc99fe96db6119c426787a6a81f5c2c2449f6e68f6839f655df21683d9",
-      "video": {
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "width": 700,
-            "height": 250,
-            "avg_frame_rate": "60/1",
-            "nb_frames": "244"
-          }
-        ],
-        "format": {
-          "duration": "4.066667"
-        }
-      }
-    },
-    {
-      "file": "state-music.webp",
-      "bytes": 2364,
-      "sha256": "1f2acefa003b6b5d564b4a0582a4bb402446c4090496a7957528093b185e8d52"
-    },
-    {
-      "file": "state-notif.mp4",
-      "bytes": 90801,
-      "sha256": "523a0955c4da557837aa7ef9f8d200f2b7cd2943001d1d63d823b3e9e968cbbc",
-      "video": {
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "width": 700,
-            "height": 250,
-            "avg_frame_rate": "60/1",
-            "nb_frames": "253"
-          }
-        ],
-        "format": {
-          "duration": "4.216667"
-        }
-      }
-    },
-    {
-      "file": "state-notif.webp",
-      "bytes": 10320,
-      "sha256": "c43c5dd786d10bddcf772c022069d6e52b0980654f7bf2670766454d553206cb"
-    },
-    {
-      "file": "state-power.mp4",
-      "bytes": 67967,
-      "sha256": "f9d40f384db5c57bf68c2dc43a02629ee4ec1b398492e55ea4b5abb0e1da66e0",
-      "video": {
-        "programs": [],
-        "stream_groups": [],
-        "streams": [
-          {
-            "width": 700,
-            "height": 250,
-            "avg_frame_rate": "60/1",
-            "nb_frames": "308"
-          }
-        ],
-        "format": {
-          "duration": "5.133333"
-        }
-      }
-    },
-    {
-      "file": "state-power.webp",
-      "bytes": 3974,
-      "sha256": "f00f3ee3db899ec6b9b266d00d1ef0d7ddda797c2bf6e08e635e6d7918cee9e5"
-    },
-    {
-      "file": "state-timer.mp4",
-      "bytes": 65699,
-      "sha256": "bd4a18c08d4ddb949bc58931fa842f8a0d31806ee5e1ef0024e707890ea2e5cf",
+      "bytes": 46559,
+      "sha256": "1445f95a5df344d14a157cf7e010d5d5fd2598f796136682a06ec2c5d3a4c411",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -643,14 +573,14 @@
       }
     },
     {
-      "file": "state-timer.webp",
-      "bytes": 6574,
-      "sha256": "01b57a52ddcc99329a7ed28aa8226d34e6daf2845732b9f87cdc86522e91adef"
+      "file": "state-music.webp",
+      "bytes": 2598,
+      "sha256": "17c9dfdb666385538c2e0db3a24e654bced44e7b05b259941748eccca6a8d8a4"
     },
     {
-      "file": "state-volume.mp4",
-      "bytes": 86626,
-      "sha256": "e4a51ad0feeb3d97214b5e7c9a05830198f5ab0fcc59c8e9371d83a49e66262d",
+      "file": "state-notif.mp4",
+      "bytes": 63712,
+      "sha256": "f15ceb111c7244671fd355c1b805695fa417d078cba3181e233a87e29b64ecf4",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -659,23 +589,98 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "245"
+            "nb_frames": "227"
           }
         ],
         "format": {
-          "duration": "4.083333"
+          "duration": "3.783333"
+        }
+      }
+    },
+    {
+      "file": "state-notif.webp",
+      "bytes": 6952,
+      "sha256": "19085f5bb819e8425f8de4182303f5db9b7c0b26f587175783f4a98ef138ccb5"
+    },
+    {
+      "file": "state-power.mp4",
+      "bytes": 45183,
+      "sha256": "354f68a47ec79e75a60fe063c01637fbafc0e6599a7cf6f342a948dcfeda5aa1",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 700,
+            "height": 250,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "201"
+          }
+        ],
+        "format": {
+          "duration": "3.350000"
+        }
+      }
+    },
+    {
+      "file": "state-power.webp",
+      "bytes": 3630,
+      "sha256": "9f51470f1e12e9e74fec43ab911f1fa5035e5dca479d21ac6e01e53568ce4e44"
+    },
+    {
+      "file": "state-timer.mp4",
+      "bytes": 48623,
+      "sha256": "4b3c101f2c333cacf4466f1eef114984f1220022c08eb5f244b43c4a9a8caa03",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 700,
+            "height": 250,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "240"
+          }
+        ],
+        "format": {
+          "duration": "4.000000"
+        }
+      }
+    },
+    {
+      "file": "state-timer.webp",
+      "bytes": 3310,
+      "sha256": "0df70b366c505f3a33f91c0f7f65273ddd90b35abb16cf497ab60cf1d84236dd"
+    },
+    {
+      "file": "state-volume.mp4",
+      "bytes": 46681,
+      "sha256": "8f0dd0f91b77841e7f7642a9893fe6663fc5ecf4936059547d7c8398483f53ed",
+      "video": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 700,
+            "height": 250,
+            "avg_frame_rate": "60/1",
+            "nb_frames": "218"
+          }
+        ],
+        "format": {
+          "duration": "3.633333"
         }
       }
     },
     {
       "file": "state-volume.webp",
-      "bytes": 4502,
-      "sha256": "7b94a8b0e34edb3c8cf0214eddda76fc349273a5cd3ce6247ca72c49fce1fb70"
+      "bytes": 3314,
+      "sha256": "dcb2f5863c665814a0f81c2f6169fe05b6e1c91615069b8622047bbc7722babb"
     },
     {
       "file": "state-vpn.mp4",
-      "bytes": 53079,
-      "sha256": "8e02fad7af6578114ae466c295196374129f4f71b7d1acc9f6a1001a384db7c5",
+      "bytes": 58244,
+      "sha256": "e6e62fa8d3ce8429a55acf0eeaca0a0b6826dfcd5f46fb60bc0c2da1cd778da2",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -684,23 +689,23 @@
             "width": 700,
             "height": 250,
             "avg_frame_rate": "60/1",
-            "nb_frames": "247"
+            "nb_frames": "230"
           }
         ],
         "format": {
-          "duration": "4.116667"
+          "duration": "3.833333"
         }
       }
     },
     {
       "file": "state-vpn.webp",
-      "bytes": 4834,
-      "sha256": "22551e59144b6a918b6207603087cca38d06fdbf264a220bf830f260a8557215"
+      "bytes": 4594,
+      "sha256": "12d8419042f6d5991af3c1697240b9e62c0a807df43685efef86d737926e964b"
     },
     {
       "file": "transform.mp4",
-      "bytes": 515642,
-      "sha256": "f11f9706eb3c7870d411a7737c9a20cd5491d6b3bbfc71548d626229d9810e2a",
+      "bytes": 404340,
+      "sha256": "1b5541e6711b12772c51a48c6d3c509f88131d16c7dfcb9f5ff3523623cdad78",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -709,28 +714,28 @@
             "width": 460,
             "height": 750,
             "avg_frame_rate": "60/1",
-            "nb_frames": "534"
+            "nb_frames": "345"
           }
         ],
         "format": {
-          "duration": "8.900000"
+          "duration": "5.750000"
         }
       }
     },
     {
       "file": "transform.webp",
-      "bytes": 33750,
-      "sha256": "13fc0b24a14234a7f08013c4e39f402beac9918a2ec0e10e111b99a140085895"
+      "bytes": 34748,
+      "sha256": "d43d590a0ec0ceb7ae60fb0883faac13431abda0d8cacd5bebf8ddb433b5a959"
     },
     {
       "file": "usage.gif",
-      "bytes": 2559178,
-      "sha256": "20b1b7f891e3fc8a6d91fc14f37c341081be8df47e76a4379ad1ba783c5b9971"
+      "bytes": 5370934,
+      "sha256": "c687c1d343b1933be2f40fe5823cb5be9664d520072fcfc0ad5b11ad638bb72c"
     },
     {
       "file": "usage.mp4",
-      "bytes": 571798,
-      "sha256": "d0d5b94b99db9c849af3cc81406a65c48d85557f09e1022815a372fa97340dde",
+      "bytes": 1053088,
+      "sha256": "b2ea4871a8311cb233789f8dd70ea9308a7107ae666a717e8d558df88cdd5aa7",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -749,13 +754,13 @@
     },
     {
       "file": "usage.webp",
-      "bytes": 52962,
-      "sha256": "ca75c09113de00717785cb28c56e617ae134938e274d4d42cf289e92b1c7be75"
+      "bytes": 80354,
+      "sha256": "c41a70a5d47db6e3fe3a81a994502787b803d6a91b6e57c86177b097c9cbcaa5"
     },
     {
       "file": "weather.mp4",
-      "bytes": 462226,
-      "sha256": "20bdbe7964e2f587d20caa10bf4f9bb34f251f5d3848823d91f6c1e001cbfb53",
+      "bytes": 287613,
+      "sha256": "b9b51f81259b1aae6c825cd904d4501de0f1c6fd26c2ebd072e58ba3668c65ec",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -764,23 +769,23 @@
             "width": 820,
             "height": 500,
             "avg_frame_rate": "60/1",
-            "nb_frames": "525"
+            "nb_frames": "318"
           }
         ],
         "format": {
-          "duration": "8.750000"
+          "duration": "5.300000"
         }
       }
     },
     {
       "file": "weather.webp",
-      "bytes": 25428,
-      "sha256": "ef0fb8bad205bbca652ff4014b73d5b6c46bed6bcf801ec743425e5dd9ddfa96"
+      "bytes": 28226,
+      "sha256": "d7bd097061af1584bb3efcee561c5439cd468120e1b7546f2c374d45101d1098"
     },
     {
       "file": "widget-catalog.mp4",
-      "bytes": 500296,
-      "sha256": "a77cbd4845e52e72a0c5c2edc1e72ce40829fb94c23295031581300adcee733d",
+      "bytes": 286711,
+      "sha256": "85a8ead3f34e785526a89f74cdb9048d5163fcf46201333b718ddc9cc725bdc5",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -789,28 +794,28 @@
             "width": 1120,
             "height": 470,
             "avg_frame_rate": "60/1",
-            "nb_frames": "500"
+            "nb_frames": "314"
           }
         ],
         "format": {
-          "duration": "8.333333"
+          "duration": "5.233333"
         }
       }
     },
     {
       "file": "widget-catalog.webp",
-      "bytes": 29414,
-      "sha256": "a7845d25feeeb7c9fe21d1af23e2625c0d5c97089ea429e1dff761adebe0a8fa"
+      "bytes": 31186,
+      "sha256": "cb9ab30e9ae2e6dce581f07d1390af65def9d018909d03577c40d263cbedd60f"
     },
     {
       "file": "widget-editor.gif",
-      "bytes": 1986881,
-      "sha256": "70bff8a1981e6a5fcd407b69509d0e9221e9de39c5930dc991967af4a849e015"
+      "bytes": 1579407,
+      "sha256": "ee0351f32cd5e9c15e94e671fe1900e3d931d4a1b3841d109ebe0e76880b9779"
     },
     {
       "file": "widget-editor.mp4",
-      "bytes": 528882,
-      "sha256": "3c0b0583b6ad0b2e56dd62b04d76374a918812dbe3fe2119e8f9f9fae62268f0",
+      "bytes": 372755,
+      "sha256": "a91994e746a08e555a81e54d2f47f3cf6ce93f3024d35a93f53cfc80d6f9b5f0",
       "video": {
         "programs": [],
         "stream_groups": [],
@@ -819,18 +824,18 @@
             "width": 1260,
             "height": 430,
             "avg_frame_rate": "60/1",
-            "nb_frames": "552"
+            "nb_frames": "389"
           }
         ],
         "format": {
-          "duration": "9.200000"
+          "duration": "6.483333"
         }
       }
     },
     {
       "file": "widget-editor.webp",
-      "bytes": 37446,
-      "sha256": "d58b74069f54bd2e6471ba610f6beddb15ba6a1bdd3c2984f5f2b08a2810ef3a"
+      "bytes": 43876,
+      "sha256": "e952ef53c0f658d8b9811d224b22afddcb8e6e088768b03f6652fd7845d595c7"
     }
   ]
 }

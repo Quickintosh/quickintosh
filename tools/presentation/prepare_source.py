@@ -11,13 +11,20 @@ p,s=detach('RosaIntegration.qml');p.write_text(s.replace('    id: root','    id:
 p,s=detach('shell.qml');s=s.replace('    FloatingMusic {}','    FloatingMusic {id:presentationFloatingPlayer}');s=s.replace('import qs.services as RenderPolicy','import qs.rosa.services as PresentationIsland\nimport qs.services as RenderPolicy',1);pos=s.rfind('}')
 api='''
 IpcHandler {target:'presentation'
+ function forecast():void{
+  const w=RenderPolicy.WeatherState
+  w.city='Lisbon';w.tempC=21;w.weatherCode=1;w.description='Mostly clear';w.isDay=true
+  w.hourly=[21,22,23,22,21,20].map((temp,i)=>({time:'2026-12-12T'+(12+i)+':00',temp,code:i<3?1:2,isDay:true}))
+  w.forecast=[23,22,20,19,20,21,22].map((tempMax,i)=>({date:'2026-12-'+(12+i),tempMax,tempMin:tempMax-6,code:i%3}))
+  w.available=true
+ }
  function seedNotes():void{if(!NotesState.notes.length){NotesState.addNote('A little space to think\\nIdeas for the next thing.');NotesState.addNote('Weekend plans\\nTake the scenic route.')}}
  function theme(mode:string):void{ShellConfig.options.appearance.mode=mode}
  function detail(key:string):void{ShelfState.openDetail(key)}
  function editing(on:bool):void{ShelfState.editing=on}
  function basket(on:bool):void{ShelfState.basketOpen=on}
  function transform(on:bool):void{ShelfState.transformPaths=[Quickshell.env('HOME')+'/Downloads/Quickintosh.png'];ShelfState.transformOpen=on}
- function init():void{appRoot.interfaceShown=true;ShellConfig.options.dockAppearance.stackDisplay='folder';ShellConfig.options.dockAppearance.stackPreferences=[{path:Quickshell.env('HOME')+'/Downloads',display:'folder',view:'grid'}];PresentationIsland.IslandConfig.setStyle('privacy',false);PresentationIsland.IslandConfig.setStyle('srcSys',false)}
+ function init():void{forecast();appRoot.interfaceShown=true;ShellConfig.options.dockAppearance.stackDisplay='folder';ShellConfig.options.dockAppearance.stackPreferences=[{path:Quickshell.env('HOME')+'/Downloads',display:'folder',view:'grid'}];PresentationIsland.IslandConfig.setStyle('privacy',false);PresentationIsland.IslandConfig.setStyle('srcSys',false)}
  function panel(name:string):void{appRoot.ccOpened=name==='control';appRoot.notifCenterOpened=name==='notifications';appRoot.appleMenuOpened=name==='apple';appRoot.volumeOpened=name==='volume'}
  function wallpaper(path:string,video:bool):void{ShellConfig.options.wallpaper.videoPath=video ? path:'';ShellConfig.options.wallpaper.path=video ? '':path}
  function floatPlayer(on:bool):void{if(on)presentationFloatingPlayer.content='player';ShelfState.playerOpen=on}

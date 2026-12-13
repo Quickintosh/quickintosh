@@ -7,7 +7,7 @@
 5. Grave o desktop, controles, ilha, arquivos, catálogo e Quick Look. Configure janelas flutuantes no compositor privado antes da captura. Não monte a interface com imagens estáticas.
 6. Inspecione capturas e frames de cada transição. Descarte tomadas com janelas ampliadas acidentalmente, conteúdo vazio, defeitos de decodificação ou dados pessoais.
 7. Exporte MP4 H.264/yuv420p com faststart em até 1080p/60 FPS. Só anuncie 120 FPS quando os frames originais comprovarem essa frequência, sem interpolação. Limite a edição principal a cerca de um minuto.
-8. Exporte GIFs de 3–4 segundos em 15 FPS para o Markdown; eles não substituem o vídeo. Gere WebP das capturas originais, preservando proporção e enquadramento.
+8. Exporte GIFs de 3–6 segundos em 50 FPS para o Markdown; eles não substituem o vídeo. Gere WebP das capturas originais, preservando proporção e enquadramento.
 9. Atualize MEDIA.md, créditos, manifesto com hashes e relatório de validação. Verifique todos os links locais e formatos.
 10. Abra as três páginas em navegador headless em desktop e mobile. Verifique carregamento de imagens/vídeos, ausência de overflow, teclado e movimento reduzido. Só então faça commit e publique.
 
@@ -139,3 +139,22 @@ python3 tools/presentation/validate.py
 
 O recorte de 1280×880 preserva a janela de 1000×740. Os MP4 mantêm a
 velocidade original. Os GIFs usam trechos de 3 a 6 segundos a 50 fps com intervalos fixos de 20 ms.
+
+## Recaptura com Hyprland aninhado
+
+Use o ambiente de teste de `tools/reviews/intelligence/capture-native.py`, com o HyprGlass da mesma compilação do compositor. Defina `QUICKINTOSH_REVIEW_PACKAGE` para o pacote e `QUICKINTOSH_REVIEW_SOURCE` para a pasta `intelligence` da árvore QML já montada. Aponte `QUICKINTOSH_TOUR` para um diretório temporário novo com `hero.mp4`, `color.mp4`, `blue.mp4` em 1920×1080 e `song.mp3` com a capa `song.jpg`. Defina `TOUR_VIDEO` para o vídeo inicial, `TOUR_ICON` para o ícone do navegador, `TOUR_FONTS` para a pasta de fontes e `TOUR_GIO` para o Python com PyGObject.
+
+Execute o estúdio com essas variáveis. Aguarde a linha `READY` e use o diretório indicado como `R` em outro terminal com o mesmo ambiente. O bloqueio da sessão privada deve ser a última captura.
+
+```bash
+set -e
+P=tools/presentation
+D="${QUICKINTOSH_TOUR:?}"
+studio=(--nested --env-file "${R:?}/env.json" --source "$R/source" --qs "${QUICKINTOSH_TEST_QS:?}")
+python3 "$P/capture_showcase.py" "${studio[@]}" --output "$D/takes" --wallpapers "$D"
+python3 "$P/capture_photos.py" "${studio[@]}" --output "$D/photos-out" --wallpaper "$D/color.mp4"
+touch "$R/stop"
+python3 "$P/export_tour.py" "$D/takes" website/assets
+```
+
+Revise as cenas e exporte também os ajustes com `export_workspace.py`. Em seguida rode `export_loops.py`, `audit_loops.py`, `build_site.py` e `validate.py`. O build recalcula as URLs a partir do conteúdo de cada arquivo. O corte final do temporizador em `export_tour.py` foi escolhido para esta tomada. Revise esse ponto ao regravar.

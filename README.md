@@ -1,10 +1,10 @@
 <p align="center"><a href="https://quickintosh.github.io/en.html"><img src="website/assets/leaf.webp" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
-<p align="center"><strong>A Linux desktop built on Hyprland, inspired by macOS Tahoe.</strong></p>
+<p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
 <p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="docs/REPRODUCING.md">NixOS</a> · <a href="docs/ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a></p>
 <p align="center"><a href="docs/presentation/pt.md">Português</a> · <a href="docs/presentation/en.md">English</a> · <a href="docs/presentation/es.md">Español</a></p>
 
-[![Quickintosh](website/assets/desktop-light.webp)](https://quickintosh.github.io/en.html)
+[![Quickintosh](website/assets/desktop-dark.webp)](https://quickintosh.github.io/en.html)
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 

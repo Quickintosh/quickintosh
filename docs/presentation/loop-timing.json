@@ -2,7 +2,7 @@
   {
     "exactRepeats": 0,
     "file": "audio.mp4",
-    "frames": 510,
+    "frames": 329,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -11,16 +11,16 @@
   {
     "exactRepeats": 0,
     "file": "clipboard.mp4",
-    "frames": 500,
+    "frames": 318,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
+    "identical": 1,
+    "longestHoldMs": 33.33
   },
   {
     "exactRepeats": 0,
     "file": "control-dark.mp4",
-    "frames": 498,
+    "frames": 405,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -38,16 +38,16 @@
   {
     "exactRepeats": 0,
     "file": "control-glass.mp4",
-    "frames": 471,
+    "frames": 369,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
+    "identical": 1,
+    "longestHoldMs": 33.33
   },
   {
     "exactRepeats": 0,
     "file": "desktop-dark.mp4",
-    "frames": 557,
+    "frames": 369,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -56,7 +56,7 @@
   {
     "exactRepeats": 0,
     "file": "desktop-light.mp4",
-    "frames": 471,
+    "frames": 387,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -65,7 +65,7 @@
   {
     "exactRepeats": 0,
     "file": "drop-actions.mp4",
-    "frames": 513,
+    "frames": 317,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -74,7 +74,7 @@
   {
     "exactRepeats": 0,
     "file": "file-tray.mp4",
-    "frames": 500,
+    "frames": 302,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -83,7 +83,7 @@
   {
     "exactRepeats": 0,
     "file": "focus.mp4",
-    "frames": 528,
+    "frames": 318,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -101,16 +101,16 @@
   {
     "exactRepeats": 0,
     "file": "music-expanded.mp4",
-    "frames": 498,
+    "frames": 314,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
+    "identical": 1,
+    "longestHoldMs": 33.33
   },
   {
     "exactRepeats": 0,
     "file": "notes.mp4",
-    "frames": 503,
+    "frames": 318,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -119,11 +119,11 @@
   {
     "exactRepeats": 0,
     "file": "notifications.mp4",
-    "frames": 528,
+    "frames": 320,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
+    "identical": 12,
+    "longestHoldMs": 83.33
   },
   {
     "exactRepeats": 0,
@@ -137,7 +137,7 @@
   {
     "exactRepeats": 0,
     "file": "preferences.mp4",
-    "frames": 647,
+    "frames": 630,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -146,7 +146,7 @@
   {
     "exactRepeats": 0,
     "file": "quick-look-demo.mp4",
-    "frames": 312,
+    "frames": 321,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -155,61 +155,7 @@
   {
     "exactRepeats": 0,
     "file": "state-bt.mp4",
-    "frames": 246,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 11,
-    "longestHoldMs": 50.0
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-download-done.mp4",
-    "frames": 246,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-download.mp4",
-    "frames": 246,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-focus.mp4",
-    "frames": 250,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 11,
-    "longestHoldMs": 50.0
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-music.mp4",
-    "frames": 244,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-notif.mp4",
-    "frames": 253,
-    "medianMs": 16.67,
-    "maxGapMs": 16.67,
-    "identical": 6,
-    "longestHoldMs": 50.0
-  },
-  {
-    "exactRepeats": 0,
-    "file": "state-power.mp4",
-    "frames": 308,
+    "frames": 230,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 3,
@@ -217,8 +163,26 @@
   },
   {
     "exactRepeats": 0,
-    "file": "state-timer.mp4",
-    "frames": 246,
+    "file": "state-download-done.mp4",
+    "frames": 221,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 10,
+    "longestHoldMs": 116.67
+  },
+  {
+    "exactRepeats": 0,
+    "file": "state-download.mp4",
+    "frames": 225,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 9,
+    "longestHoldMs": 50.0
+  },
+  {
+    "exactRepeats": 0,
+    "file": "state-focus.mp4",
+    "frames": 197,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 4,
@@ -226,29 +190,65 @@
   },
   {
     "exactRepeats": 0,
-    "file": "state-volume.mp4",
-    "frames": 245,
+    "file": "state-music.mp4",
+    "frames": 246,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 0,
-    "longestHoldMs": 16.67
+    "identical": 2,
+    "longestHoldMs": 33.33
   },
   {
     "exactRepeats": 0,
-    "file": "state-vpn.mp4",
-    "frames": 247,
+    "file": "state-notif.mp4",
+    "frames": 227,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
-    "identical": 3,
+    "identical": 4,
     "longestHoldMs": 50.0
   },
   {
     "exactRepeats": 0,
-    "file": "transform.mp4",
-    "frames": 534,
+    "file": "state-power.mp4",
+    "frames": 201,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 1,
+    "longestHoldMs": 33.33
+  },
+  {
+    "exactRepeats": 0,
+    "file": "state-timer.mp4",
+    "frames": 240,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 1,
+    "longestHoldMs": 33.33
+  },
+  {
+    "exactRepeats": 0,
+    "file": "state-volume.mp4",
+    "frames": 218,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 5,
+    "longestHoldMs": 50.0
+  },
+  {
+    "exactRepeats": 0,
+    "file": "state-vpn.mp4",
+    "frames": 230,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 2,
+    "longestHoldMs": 33.33
+  },
+  {
+    "exactRepeats": 0,
+    "file": "transform.mp4",
+    "frames": 345,
+    "medianMs": 16.67,
+    "maxGapMs": 16.67,
+    "identical": 8,
     "longestHoldMs": 33.33
   },
   {
@@ -272,7 +272,7 @@
   {
     "exactRepeats": 0,
     "file": "weather.mp4",
-    "frames": 525,
+    "frames": 318,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,
@@ -281,7 +281,7 @@
   {
     "exactRepeats": 0,
     "file": "widget-catalog.mp4",
-    "frames": 500,
+    "frames": 314,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 1,
@@ -299,7 +299,7 @@
   {
     "exactRepeats": 0,
     "file": "widget-editor.mp4",
-    "frames": 552,
+    "frames": 389,
     "medianMs": 16.67,
     "maxGapMs": 16.67,
     "identical": 0,

@@ -7,21 +7,21 @@ ROOT = Path(__file__).resolve().parents[2]
 RELEASES = 'https://github.com/Quickintosh/quickintosh/releases'
 TEXT = {
     'en': (
-        'A Linux desktop built on Hyprland, inspired by macOS Tahoe.',
+        'The BEST Linux desktop inspired by macOS.',
         'Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.',
         'Where does your time go?', 'Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.',
         'Your files, local and remote', 'Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or iCloud Drive from File Servers.',
         'Watch the desktop tour', 'App activity', 'Settings', 'Cloud drives', 'File tray',
     ),
     'pt': (
-        'Um desktop Linux com Hyprland, inspirado no macOS Tahoe.',
+        'O MELHOR desktop Linux inspirado no macOS.',
         'Acompanhe downloads, troque de faixa ou abra arquivos na Dynamic Island. O Liquid Glass reflete as cores do seu wallpaper nos painéis da mesa.',
         'Onde você passa mais tempo?', 'Compare o uso dos apps por dia, semana ou mês. Nos ajustes, escolha quais controles ficam na barra de menus.',
         'Arquivos na mesa e na nuvem', 'Deixe arquivos na bandeja enquanto troca de app. Conecte o Google Drive, Dropbox ou iCloud Drive em Servidores de Arquivos.',
         'Ver o tour do desktop', 'Uso de apps', 'Ajustes', 'Drives em nuvem', 'Bandeja de arquivos',
     ),
     'es': (
-        'Un escritorio Linux con Hyprland, inspirado en macOS Tahoe.',
+        'El MEJOR escritorio Linux inspirado en macOS.',
         'Consulta descargas, cambia de canción o abre archivos desde Dynamic Island. Liquid Glass refleja los colores del fondo en los paneles del escritorio.',
         '¿Dónde pasas más tiempo?', 'Compara el uso de apps por día, semana o mes. En Ajustes, elige los controles de la barra de menús.',
         'Archivos locales y en la nube', 'Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropbox o iCloud Drive desde Servidores de archivos.',
@@ -55,7 +55,7 @@ def render(lang, main=False):
 <p align="center"><a href="{site}">{tour} ↗</a> · <a href="{docs}REPRODUCING.md">NixOS</a> · <a href="{docs}ARCH.md">Arch Linux</a> · <a href="{RELEASES}">{t['releases']}</a></p>
 <p align="center"><a href="{media}pt.md">Português</a> · <a href="{media}en.md">English</a> · <a href="{media}es.md">Español</a></p>
 
-[![Quickintosh]({assets}desktop-light.webp)]({site})
+[![Quickintosh]({assets}desktop-dark.webp)]({site})
 
 {intro}
 

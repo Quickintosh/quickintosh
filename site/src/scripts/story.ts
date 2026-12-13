@@ -60,7 +60,7 @@ function configureMotion() {
   preference.textContent = reduced ? preference.dataset.reduced! : preference.dataset.normal!;
   if (!reduced) {
     motion = gsap.context(() => {
-      gsap.fromTo('.desktop-arrival', {scale: .94, y: 28, rotateX: 4}, {scale: 1, y: 0, rotateX: 0, ease: 'none', scrollTrigger: {trigger: '.opening', start: 'top top', end: 'bottom 75%', scrub: .35}});
+      gsap.fromTo('.desktop-arrival', {scale: .94, y: 28}, {scale: 1, y: 0, ease: 'none', scrollTrigger: {trigger: '.opening', start: 'top top', end: 'bottom 75%', scrub: .35}});
       story.classList.add('motion-story'); story.dataset.active = '0';
       const frames = all('[data-story-frame]', story);
       const copies = all('[data-story-copy]', story);

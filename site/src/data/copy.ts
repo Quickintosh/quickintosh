@@ -4,7 +4,7 @@ export const languageNames = {pt:'Português',en:'English',es:'Español'};
 export const repo = 'https://github.com/Quickintosh/quickintosh';
 export const copy = {
  pt: {
-  title:'Quickintosh — O cuidado do Tahoe. A liberdade do Linux.',tagline:'O seu Linux, inspirado no macOS Tahoe.',
+  title:'Quickintosh — O MELHOR desktop Linux inspirado no macOS.',tagline:'O MELHOR desktop Linux inspirado no macOS.',
   intro:'Um desktop Linux com Hyprland, Dynamic Island e Liquid Glass. Controle a música, organize arquivos e personalize o que fica à vista.',
   explore:'Conheça em movimento', features:'Explore', download:'Instalação', source:'Código aberto',
   heroNote:'Quickintosh real. Seus wallpapers. Um desktop inteiro em movimento.',
@@ -27,7 +27,7 @@ export const copy = {
   activityLabels:['Bateria','Timer','Não perturbe','Volume','Baixando','Download pronto','Bluetooth','VPN','Mensagem','Música']
  },
  en: {
-  title:'Quickintosh — Tahoe care. Linux freedom.',tagline:'Your Linux desktop, inspired by macOS Tahoe.',
+  title:'Quickintosh — The BEST Linux desktop inspired by macOS.',tagline:'The BEST Linux desktop inspired by macOS.',
   intro:'A Linux desktop built on Hyprland with Dynamic Island and Liquid Glass. Control music, organize files and choose what stays in view.',
   explore:'See it in motion',features:'Explore',download:'Installation',source:'Open source',heroNote:'Real Quickintosh. Your wallpapers. A whole desktop in motion.',
   island:'Close at hand.\nOut of the way.',islandIntro:'Dynamic Island makes room for what you’re doing — and steps aside when you’re done.',
@@ -45,7 +45,7 @@ export const copy = {
   activityLabels:['Battery','Timer','Do Not Disturb','Volume','Downloading','Download ready','Bluetooth','VPN','Message','Music']
  },
  es: {
-  title:'Quickintosh — El cuidado de Tahoe. La libertad de Linux.',tagline:'Tu Linux, inspirado en macOS Tahoe.',intro:'Un escritorio Linux con Hyprland, Dynamic Island y Liquid Glass. Controla la música, organiza archivos y elige qué tener a la vista.',explore:'Descúbrelo en movimiento',features:'Explorar',download:'Instalación',source:'Código abierto',heroNote:'Quickintosh real. Tus fondos. Un escritorio entero en movimiento.',
+  title:'Quickintosh — El MEJOR escritorio Linux inspirado en macOS.',tagline:'El MEJOR escritorio Linux inspirado en macOS.',intro:'Un escritorio Linux con Hyprland, Dynamic Island y Liquid Glass. Controla la música, organiza archivos y elige qué tener a la vista.',explore:'Descúbrelo en movimiento',features:'Explorar',download:'Instalación',source:'Código abierto',heroNote:'Quickintosh real. Tus fondos. Un escritorio entero en movimiento.',
   island:'Siempre a mano.\nSin estorbar.',islandIntro:'Dynamic Island hace sitio para lo que estás haciendo y se aparta cuando terminas.',
   chapters:[['Dale un lugar a tu música.','Portada, controles y progreso en un reproductor que crece desde la isla.'],['Elige tu punto de partida.','Combina música, calendario, clima y concentración. Elige tus widgets desde el escritorio.'],['Tus archivos, a mano.','Deja lo que usas en la bandeja. Abre, organiza y llévalo a la siguiente tarea.']],
   states:'Sucede.\nLa isla te acompaña.',statesIntro:'Desde una descarga hasta el siguiente mensaje. Elige una actividad para ver cómo aparece.',files:'Suelta. Transforma.\nContinúa.',filesIntro:'Un lugar para reunir archivos, elegir una acción y volver a lo que estabas haciendo.',glass:'El fondo también\ntiene algo que decir.',glassIntro:'Liquid Glass forma parte de la interfaz: luz, transparencia y movimiento responden a tu fondo.',lock:'Una pausa\ncon presencia.',lockIntro:'El mismo cuidado continúa en la pantalla de bloqueo, con reloj, música y controles a mano.',desktop:'Un escritorio.\nMuchos caminos.',desktopIntro:'Encuentra una app, busca algo, organiza los widgets y consulta las notificaciones.',personal:'Cambia el escenario.\nSiéntete en casa.',personalIntro:'Temas, fondos y preferencias que hacen que Quickintosh se sienta tuyo.',library:'Encuentra tu próximo detalle favorito.',search:'Buscar una función',all:'Todo',empty:'No se encontraron funciones. Prueba otra palabra.',groups:['Isla y widgets','Archivos','Escritorio','Personalización'],close:'Cerrar',next:'Siguiente',previous:'Anterior',installTitle:'Dale otro ritmo\na tu Linux.',installText:'Consulta los métodos de instalación actuales y sigue el proyecto. El instalador universal está en desarrollo.',releases:'Ver versiones',docs:'Guía de instalación',credit:'Capturas reales en una sesión aislada. Eventos, notas y archivos de demostración. Snowfall, de Scott Buckley, en el reproductor.',independent:'Proyecto Linux independiente. Sin afiliación con Apple.',motion:'Reducir movimiento',motionOn:'Movimiento reducido',

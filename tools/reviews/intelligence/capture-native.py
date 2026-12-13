@@ -31,6 +31,9 @@ hl.on('window.open',controller.open)
  if e.get('QUICKINTOSH_STUDIO_VIDEO'):
   with (r/'hyprland.lua').open('a') as file:
    file.write('\nhl.window_rule({name="studio",match={class=".*"},float=true,center=true,tag="+hyprglass_enabled"})\n')
+ if e.get('QUICKINTOSH_TOUR'):
+  studio=(repo/'tools/presentation/studio/hyprland.lua').read_text().splitlines()
+  (r/'hyprland.lua').write_text('hl.monitor({output="WAYLAND-1",mode="1920x1080@60",position="0x0",scale=1})\nhl.plugin.load('+json.dumps(e['QUICKINTOSH_TEST_GLASS'])+')\n'+'\n'.join(studio[2:]))
  hypr=start([e['QUICKINTOSH_TEST_HYPRLAND'],'--config',str(r/'hyprland.lua')],'hypr.log')
  for _ in range(200):
   signatures=[p for p in (r/'runtime/hypr').glob('*') if (p/'.socket.sock').exists()]
@@ -42,6 +45,11 @@ hl.on('window.open',controller.open)
  def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=3)
  assert not ctl('configerrors').strip(),ctl('configerrors')
  assert 'hyprglass' in ctl('plugin','list')
+ if e.get('QUICKINTOSH_TOUR'):
+  print('TOUR',r,flush=True)
+  from runpy import run_path
+  run_path(str(repo/'tools/presentation/native_tour.py'))['studio'](e,r,start)
+  raise SystemExit(0)
  if not e.get('QUICKINTOSH_STUDIO_VIDEO'):start([e['QUICKINTOSH_TEST_SWAYBG'],'-i',e['QUICKINTOSH_TEST_WALLPAPER'],'-m','fill'],'wallpaper.log')
  if e.get('QUICKINTOSH_STUDIO_VIDEO'):
   print('STUDIO',r,flush=True)

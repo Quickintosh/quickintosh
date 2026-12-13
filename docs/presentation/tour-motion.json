@@ -223,7 +223,7 @@
       "width": 768,
       "overflow": false,
       "pins": 1,
-      "playing": 2
+      "playing": 0
     },
     {
       "width": 320,
@@ -246,10 +246,10 @@
     ],
     "playing": [
       {
-        "src": "/assets/desktop-light.mp4?v=a16dda703fa6",
+        "src": "/assets/desktop-dark.mp4?v=6993a9f0a204",
         "rect": {
-          "top": -287.609375,
-          "bottom": 182.59375
+          "top": 134.07058715820312,
+          "bottom": 852.8844299316406
         }
       }
     ],
@@ -257,8 +257,8 @@
   },
   "frames": {
     "samples": 120,
-    "mean": 17.52749999998758,
-    "max": 33.400000000001455,
+    "mean": 16.61833333332091,
+    "max": 33.5,
     "over50ms": 0
   },
   "errors": []

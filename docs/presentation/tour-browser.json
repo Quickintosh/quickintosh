@@ -52,7 +52,7 @@
       "motion": {
         "mode": "full",
         "pins": 1,
-        "playing": 2
+        "playing": 1
       },
       "chapters": [
         "0",
@@ -112,7 +112,7 @@
       "motion": {
         "mode": "full",
         "pins": 1,
-        "playing": 2
+        "playing": 1
       },
       "chapters": [
         "0",
@@ -172,7 +172,7 @@
       "motion": {
         "mode": "full",
         "pins": 1,
-        "playing": 2
+        "playing": 1
       },
       "chapters": [
         "0",
