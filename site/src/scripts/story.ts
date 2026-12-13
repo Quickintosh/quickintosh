@@ -31,7 +31,7 @@ function syncMedia() {
   for (const v of videos) {
     if (!selected.has(v)) {
       v.pause();
-      if ((!visible.has(v) || v.closest('[hidden]')) && v.getAttribute('src') && !releaseTimers.has(v)) {
+      if (!v.controls && (!visible.has(v) || v.closest('[hidden]')) && v.getAttribute('src') && !releaseTimers.has(v)) {
         releaseTimers.set(v, setTimeout(() => {
           releaseTimers.delete(v);
           if (!visible.has(v) || v.closest('[hidden]')) {v.removeAttribute('src');v.load();}
