@@ -36,6 +36,10 @@ def integrate(root):
     property int activityTrayCount:ShelfState.items.length
     Connections{target:ShelfState;function onItemsChanged(){const count=ShelfState.items.length;if(count>root.activityTrayCount && !VoiceCalls.active)root.flash("tray","",String(count),-1,true);root.activityTrayCount=count}}
 ''',1);s=s.replace('        if (root.restingClock)','        if(root.shelfActivity)return root.shelfActivity.kind || \"task\";\n        if (root.restingClock)',1)
+ # Managed downloads expose measured progress; directory watchers only expose busy/done.
+ anchor='        if (IslandConfig.on("download") && root.downloadPhase !== "")'
+ assert s.count(anchor)==1
+ s=s.replace(anchor,'        if (IslandConfig.on("download") && root.shelfActivity?.kind === "download")return "download";\n'+anchor,1)
  # Translate only the demo fixtures, preserving localized call action matching.
  for original, english in {
   'Нічний експрес': 'Night Express',
@@ -136,6 +140,10 @@ def integrate(root):
  s=s.replace('opacity: 0.16 * win.chimeGlow','opacity: pill.newEvent ? 0:0.16 * win.chimeGlow',1)
  s=s.replace('onPressedChanged: win.pressed = pressed\n                onTapped: {','onPressedChanged: win.pressed = pressed\n                onTapped: {\n                    if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}',1)
  s=s.replace('                    id: pill','                    id: pill\n                    activityDemo:win.hub.demo\n                    activityContext:win.hub.shelfActivity || ({title:win.hub.kind===\"download\" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind===\"download\" ? win.hub.downloadPhase:win.hub.taskResult})\n                    activityNotification:({title:win.hub.notifSummary,appName:win.hub.notifApp,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl})',1)
+ # Forward the same managed activity to the compact left satellite.
+ anchor='                kind: win.hub.leftKind'
+ assert s.count(anchor)==1
+ s=s.replace(anchor,anchor+'\n                context:win.hub.leftKind=== "download" && win.hub.shelfActivity?.kind=== "download" ? win.hub.shelfActivity:({})',1)
  # Expanded and compact event views must consume the same managed activity.
  body_anchor='                    id: body\n                    kind: win.wideKind'
  assert s.count(body_anchor)==1
@@ -175,8 +183,9 @@ Item{
  property string icon:''
  property real load:0
  property real progress:-1
+ property var context:({})
  width:size;height:size
- ActivityData{id:eventData;kind:slot.kind;fraction:slot.progress;context:({result:slot.result,progress:slot.progress});label:slot.result==='ok' ? qsTr('Completed'):''}
+ ActivityData{id:eventData;kind:slot.kind;fraction:slot.progress;context:Object.assign({result:slot.result,progress:slot.progress},slot.context);label:slot.result==='ok' ? qsTr('Completed'):''}
  ActivitySurface{anchors.fill:parent;visible:slot.kind!=='sys';presentation:'satellite';activity:eventData.value}
  Loader{anchors.fill:parent;active:slot.kind==='sys';sourceComponent:Component{LegacyActivitySlot{kind:slot.kind;tint:slot.tint;size:slot.size;live:slot.live;load:slot.load}}}
 }

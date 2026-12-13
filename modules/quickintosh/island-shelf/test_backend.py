@@ -45,6 +45,14 @@ class ShelfTest(unittest.TestCase):
   self.assertEqual(result['items'][0]['status'],'failed');self.assertEqual(result['items'][0]['kind'],'share');self.assertEqual(result['items'][0]['progress'],.8)
   result=self.s.handle({'action':'activity','activity':{'id':'transfer','kind':'unknown','title':'Build'}})
   self.assertEqual(result['items'][0]['kind'],'task')
+ def test_download_updates_keep_one_identity_then_remove(self):
+  for progress in [.1,.45,.9]:
+   result=self.s.handle({'action':'activity','activity':{'id':'download-1','kind':'download','title':'Archive.zip','progress':progress,'status':'active'}})
+   self.assertEqual(len(result['items']),1)
+   self.assertEqual(result['items'][0]['progress'],progress)
+  result=self.s.handle({'action':'activity','activity':{'id':'download-1','kind':'download','title':'Archive.zip','progress':1,'status':'completed'}})
+  self.assertEqual(result['items'][0]['status'],'completed')
+  self.assertEqual(self.s.handle({'action':'activity','activity':{'id':'download-1','remove':True}})['items'],[])
  def test_activity_bounds_and_remove(self):
   result=self.s.handle({'action':'activity','activity':{'id':'build','title':'Compiling','progress':2,'ttl':99999}})
   self.assertEqual(result['items'][0]['progress'],1)
