@@ -34,7 +34,7 @@ Singleton{
    property var inputOverrides:({})
    property var defaultApps:({})
    property list<var> servers:[]
-   property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool hideSystemAvatar:false;property bool autoAppearance:false}
+   property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool hideSystemAvatar:false;property bool autoAppearance:false;property bool showLockNetwork:true}
    property JsonObject accessibility:JsonObject{
     property bool reduceMotion:false
     property bool reduceTransparency:false

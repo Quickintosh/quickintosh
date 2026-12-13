@@ -242,6 +242,7 @@ ScrollView{
     choice('Liquid Glass',['Clear','Tinted'],Theme.glassValue('*','tintAlpha')>.45 ? 1:0,'glass-look'),
     row('Accent Color','field',{value:String(Theme.accent),action:'accent',description:'A hexadecimal color, for example #0a84ff.'}),
     choice('Icon & Widget Style',['Automatic','Full Color','Clear','Tinted'],['auto','color','clear','tinted'].indexOf(WidgetState.widgetStyle),'widget-style'),
+    pref('Show Network on Lock Screen','profile','showLockNetwork','switch'),
     toggle('Tint Dock Icons',ShellConfig.options.dockAppearance.iconTint,'dock-tint'),nav('glass')
    ]))
   }

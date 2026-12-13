@@ -367,6 +367,7 @@ let
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-state-sync.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-network}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}
       cp -r ${../defaults} $out/quickintosh-defaults
