@@ -206,7 +206,7 @@ s=s[:a]+"""Rectangle{
            readonly property string glyph:icons[modelData.type] || 'grid'
            // Match visible PNG bounds (72% or 89% coverage) to a 14px glyph.
            readonly property bool padded:['grid','text','drive','chart','clock','calendar','cloud','check-circle','battery','notes-vault','lyrics'].includes(glyph)
-           GalleryPngIcon{anchors.centerIn:parent;size:parent.padded ? 20:16;iconName:parent.glyph;foreground:'white'}
+           GalleryPngIcon{anchors.centerIn:parent;size:['play','moon'].includes(parent.glyph) ? 14 : parent.padded ? 20:16;iconName:parent.glyph;foreground:'white'}
           }"""+s[block(s,a):]
 s=s.replace("text:modelData.title","text:I18n.tr(modelData.title)").replace("text:section.modelData.title","text:I18n.tr(section.modelData.title)").replace("t.title.toLowerCase()","I18n.tr(t.title).toLowerCase()")
 s=s.replace('width:tile.dims.w*tile.previewScale;height:tile.dims.h*tile.previewScale','width:Math.round(tile.dims.w*tile.previewScale);height:Math.round(tile.dims.h*tile.previewScale)')
