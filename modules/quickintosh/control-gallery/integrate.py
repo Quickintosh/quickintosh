@@ -252,6 +252,16 @@ p.write_text(s)
 
 p=root/'ui/desktop/DesktopLayer.qml'
 s=p.read_text().replace("import qs.components.glass","import qs.components\nimport qs.components.glass",1)
+s=s.replace('    id: root', '''    id: root
+    Connections {
+        target: WorkspaceWatcher
+        function onChanged() {
+            if (WidgetState.galleryZone === "desktop" || WidgetState.resizingId !== "") {
+                if (WidgetState.editingZone === "desktop") WidgetState.editingId = ""
+                WidgetState.closeGallery()
+            }
+        }
+    }''',1)
 anchor="                    WidgetResizeHandles{"
 assert s.count(anchor)==1
 p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
@@ -259,10 +269,10 @@ p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
                         removeOnly:true
                         anchors.leftMargin:-7
                         anchors.topMargin:-7
-                        color:Theme.popup("#e0303034")
+                        color:"#303034"
                         border.width:1
                         border.color:"#50ffffff"
-                        z:200
+                        z:1100
                         added:true
                         hovered:false
                         onActivated:WidgetState.removeWidget("desktop",slot.spec.id)
