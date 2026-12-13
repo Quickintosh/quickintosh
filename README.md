@@ -14,6 +14,18 @@ Music, calendar and weather share one place. Open a panel, switch tasks or choos
 
 [![Dynamic Island](website/assets/widget-editor.gif)](https://quickintosh.github.io/en.html#widgets)
 
+### Discord calls
+
+See participant avatars and channel details, mute your microphone, deafen or leave a call from the Dynamic Island. On Arch Linux, Quickintosh automatically installs a local companion in supported, user-writable Discord Stable, PTB and Canary installations. You don't need to install Vencord. A background service checks for updates and restores the companion when compatible.
+
+If Discord was already running, quit and reopen it after your call. Without the companion, audio detection can indicate a call but cannot show participants or control the call. See the [Discord setup and troubleshooting guide](docs/DISCORD.md) for NixOS and other configurations.
+
+### Spotify queue
+
+Open **Playing Next** to see queued tracks and upcoming songs from the current playlist. Drag tracks to reorder them when the Spotify client supports it.
+
+Automatic setup requires the [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) and uses a bundled Spicetify extension in a private copy of the app. Open Spotify once to create its preferences. If this is your first launch, quit Spotify and restart Quickintosh so it can finish setup. Then open Spotify from the applications menu. Running `flatpak run com.spotify.Client` directly bypasses the queue integration.
+
 ## <img src="upstream/quickintosh/assets/icons/settings/appearance.svg" width="26" alt=""> Where does your time go?
 
 Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
