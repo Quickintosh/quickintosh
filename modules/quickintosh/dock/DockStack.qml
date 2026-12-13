@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import qs.components
 import qs.services
 import qs.components.glass
 Scope {
@@ -176,40 +177,56 @@ Scope {
     Text{anchors.centerIn:parent;text:'•••';color:'white';font.pixelSize:12}
     MouseArea{id:menuMouse;anchors.fill:parent;hoverEnabled:true;onClicked:preferences.open()}
    }
+   component StackOption: MenuItem {
+    id:option
+    implicitHeight:26
+    indicator:null
+    background:Rectangle{radius:6;color:option.highlighted && option.enabled ? '#0a74e8':'transparent'
+     Behavior on color{ColorAnimation{duration:ShellMotion.duration(90)}}}
+    contentItem:Item{
+     opacity:option.enabled ? 1:.4
+     Text{x:8;width:parent.width-34;anchors.verticalCenter:parent.verticalCenter
+      text:option.text;font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight
+      color:option.highlighted && option.enabled ? 'white':Theme.textPrimary}
+     GalleryPngIcon{anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter
+      size:14;visible:option.checked;iconName:'check';foreground:option.highlighted ? 'white':Theme.textPrimary}
+    }
+    padding:0
+   }
+   component StackDivider: MenuSeparator {
+    implicitHeight:9
+    padding:0
+    background:null
+    contentItem:Item{Rectangle{x:6;width:parent.width-12;height:1;y:4;color:Theme.isLight ? '#18000000':'#22ffffff'}}
+   }
    Menu{
     id:preferences;parent:window.contentItem
     popupType:Popup.Item
-    margins:8
+    margins:8;padding:6
     width:Math.min(268,window.width-16)
-    height:Math.min(contentHeight+topPadding+bottomPadding,window.height-54)
-    palette.windowText:Theme.isLight ? "#17181b":"#fafafa"
-    palette.text:Theme.isLight ? "#17181b":"#fafafa"
-    palette.buttonText:Theme.isLight ? "#17181b":"#fafafa"
+    height:Math.min(contentHeight+12,window.height-54)
     x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
     y:Math.max(38,Math.min(window.height-height-8,root.settingsOnly ? root.point.y-height-40 : card.y+45))
-    background:Item{
-     TahoeGlass{anchors.fill:parent;cornerRadius:12;visible:!Theme.plainSurfaces;backdrop:visible ? stackGlass:null}
-     Rectangle{anchors.fill:parent;radius:12;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : Theme.isLight ? '#dcf4f4f6':'#dc28282e';border.color:'#38ffffff'}
-    }
+    background:Rectangle{radius:12;color:Theme.isLight ? '#fcfafafc':'#fc303030';border.color:Theme.isLight ? '#1a000000':'#21ffffff'}
     onClosed:if(root.settingsOnly)root.closeRequested()
-    MenuItem{text:'Display as Stack';checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
-    MenuItem{text:'Display as Folder';checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}
-    MenuSeparator{}
-    MenuItem{text:'Fan';checkable:true;checked:root.effectiveView==='fan';enabled:root.dockPosition==='bottom';onTriggered:root.preferenceRequested('view','fan')}
-    MenuItem{text:'Grid';checkable:true;checked:root.effectiveView==='grid';onTriggered:root.preferenceRequested('view','grid')}
-    MenuItem{text:'List';checkable:true;checked:root.effectiveView==='list';onTriggered:root.preferenceRequested('view','list')}
-    MenuItem{text:'Automatic';checkable:true;checked:root.view==='automatic';onTriggered:root.preferenceRequested('view','automatic')}
-    MenuSeparator{}
-    MenuItem{text:'Sort by Name';onTriggered:root.preferenceRequested('sort','name')}
-    MenuItem{text:'Sort by Date Added';onTriggered:root.preferenceRequested('sort','added')}
-    MenuItem{text:'Sort by Date Modified';onTriggered:root.preferenceRequested('sort','modified')}
-    MenuItem{text:'Sort by Kind';onTriggered:root.preferenceRequested('sort','kind')}
-    MenuSeparator{}
-    MenuItem{text:'Open in File Manager';onTriggered:{Quickshell.execDetached(['xdg-open',root.folder==='trash' ? 'trash:///':root.folder==='recent' ? Quickshell.env('HOME'):root.folder]);root.closeRequested()}}
-    MenuItem{text:'Put Back';height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.restoreRequested((root.picked().length ? root.picked():[fileModel.get(root.selectedIndex).payload]).map(f=>f.trashUri))}
-    MenuItem{text:'Empty Trash…';height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.emptyRequested()}
-    MenuItem{text:'Clear Recent Files…';height:visible ? implicitHeight:0;visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
-    MenuItem{text:'Remove from Dock';height:visible ? implicitHeight:0;visible:!root.trashStack;onTriggered:root.removeRequested()}
+    StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
+    StackOption{text:I18n.tr('Display as Folder');checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}
+    StackDivider{}
+    StackOption{text:I18n.tr('Fan');checkable:true;checked:root.view==='fan';enabled:root.dockPosition==='bottom';onTriggered:root.preferenceRequested('view','fan')}
+    StackOption{text:I18n.tr('Grid');checkable:true;checked:root.view==='grid';onTriggered:root.preferenceRequested('view','grid')}
+    StackOption{text:I18n.tr('List');checkable:true;checked:root.view==='list';onTriggered:root.preferenceRequested('view','list')}
+    StackOption{text:I18n.tr('Automatic');checkable:true;checked:root.view==='automatic';onTriggered:root.preferenceRequested('view','automatic')}
+    StackDivider{}
+    StackOption{text:I18n.tr('Sort by Name');onTriggered:root.preferenceRequested('sort','name')}
+    StackOption{text:I18n.tr('Sort by Date Added');onTriggered:root.preferenceRequested('sort','added')}
+    StackOption{text:I18n.tr('Sort by Date Modified');onTriggered:root.preferenceRequested('sort','modified')}
+    StackOption{text:I18n.tr('Sort by Kind');onTriggered:root.preferenceRequested('sort','kind')}
+    StackDivider{}
+    StackOption{text:I18n.tr('Open in File Manager');onTriggered:{Quickshell.execDetached(['xdg-open',root.folder==='trash' ? 'trash:///':root.folder==='recent' ? Quickshell.env('HOME'):root.folder]);root.closeRequested()}}
+    StackOption{text:I18n.tr('Put Back');height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.restoreRequested((root.picked().length ? root.picked():[fileModel.get(root.selectedIndex).payload]).map(f=>f.trashUri))}
+    StackOption{text:I18n.tr('Empty Trash…');height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.emptyRequested()}
+    StackOption{text:I18n.tr('Clear Recent Files…');height:visible ? implicitHeight:0;visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
+    StackOption{text:I18n.tr('Remove from Dock');height:visible ? implicitHeight:0;visible:!root.trashStack;onTriggered:root.removeRequested()}
    }
    Text{visible:!fileModel.count;anchors.centerIn:parent;text:'No items yet';color:'#cbd0dd';font.pixelSize:14}
    Loader{

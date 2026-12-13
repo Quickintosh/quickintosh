@@ -1,0 +1,47 @@
+"""Exercise the compiled notification Flow with Qt pointer events in private Sway."""
+import inspect,sys
+import os
+os.environ.update(GIO_USE_VFS="local", GIO_USE_VOLUME_MONITOR="unix", QT_NO_XDG_DESKTOP_PORTAL="1")
+from pathlib import Path
+import test_shell_locale_menus_ui as m
+source=Path(sys.argv[sys.argv.index('--source')+1])
+text=(source/'ui/topbar/statusarea/notifcenter/NotifCenter.qml').read_text()
+a=text.index('Flow {',text.index('id: _col'))
+flow=text[a:text.index('                            Item {\n                                Layout.fillWidth: true\n                                Layout.preferredHeight: 28',a)]
+m.QML="""import QtQuick
+import QtQuick.Layouts
+import QtTest
+import Quickshell
+import Quickshell.Io
+import qs.services
+import qs.ui.widgets
+ShellRoot {
+ TestCase{id:tester;when:false}
+ FloatingWindow{visible:true;title:"Widget layout";color:"#253846"
+  Flickable{id:notificationScroll;width:320;height:430;anchors.centerIn:parent;contentWidth:320;contentHeight:col.implicitHeight
+   ColumnLayout{id:col;width:320
+   """+flow+"""
+   }
+  }
+ }
+ Component.onCompleted:WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s"},{id:"b",type:"clock",size:"s",variant:"analog"}]
+ IpcHandler{target:"localeMenus"
+  function state():string{return JSON.stringify({ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
+  function move():void{
+   tester.mousePress(notificationScroll,60,70)
+   for(let i=1;i<=15;i++)tester.mouseMove(notificationScroll,60+i*12,70,15)
+   tester.mouseRelease(notificationScroll,240,70)
+  }
+ }
+}"""
+s=inspect.getsource(m.main)
+s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    wait(lambda s:s['ready'])
+    for expected in ['a','b','a']:
+     if expected!='a' or report and report[-1]['first']=='b':ipc('move')
+     state=wait(lambda s:s['first']==expected)
+     time.sleep(.4)
+     subprocess.run(['grim',str(a.output/f'widgets-{scale}-{expected}.png')],env=e,check=True)
+     report.append(dict(scale=scale,**state))
+"""+s[s.index('    os.killpg(proc.pid'):]
+exec(s.replace('PASS languages, all Finder/terminal menus, label fit, captured-window dispatch and localized Help URLs at scales','PASS notification reorder'),m.__dict__)
+if __name__=='__main__':m.main()

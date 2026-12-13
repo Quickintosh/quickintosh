@@ -1,0 +1,48 @@
+                                        required property int index
+                                        property point pointer
+                                        property point offset
+                                        readonly property bool lifted:_widgetFlow.held===_wslot
+                                        readonly property var preview:_widgetFlow.previewPositions[index]
+                                        z:lifted ? 10:0
+                                        Component.onDestruction:if(lifted)_widgetFlow.finish(false)
+                                        Rectangle{
+                                            width:parent.width;height:parent.height;radius:22
+                                            x:_wslot.preview ? _wslot.preview.x-parent.x:0
+                                            y:_wslot.preview ? _wslot.preview.y-parent.y:0
+                                            color:"#40ffffff";border.color:"#80ffffff"
+                                            opacity:_wslot.lifted && _wslot.preview ? 1:0
+                                            Behavior on opacity{NumberAnimation{duration:ShellMotion.fade()}}
+                                        }
+                                        DragHandler{
+                                            id:moveWidget
+                                            target:null
+                                            acceptedButtons:Qt.LeftButton
+                                            acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
+                                            function updatePoint(){
+                                                _wslot.pointer=notificationScroll.mapFromItem(null,centroid.scenePosition.x,centroid.scenePosition.y)
+                                            }
+                                            onCentroidChanged:if(active)updatePoint()
+                                            onActiveChanged:{
+                                                if(active){
+                                                    notificationScroll.cancelFlick()
+                                                    updatePoint()
+                                                    _wslot.offset=_wslot.mapFromItem(null,centroid.scenePressPosition.x,centroid.scenePressPosition.y)
+                                                    _widgetFlow.held=_wslot
+                                                    _widgetFlow.track()
+                                                }else if(_wslot.lifted){
+                                                    _widgetFlow.track()
+                                                    _widgetFlow.finish(true)
+                                                }
+                                            }
+                                            onCanceled:if(_wslot.lifted)_widgetFlow.finish(false)
+                                        }
+                                        WidgetView {
+                                            width:parent.width;height:parent.height
+                                            x:_wslot.lifted ? _wslot.pointer.x-_wslot.offset.x-parent.x:(_wslot.preview ? _wslot.preview.x-parent.x:0)
+                                            y:_wslot.lifted ? _wslot.pointer.y-_wslot.offset.y+notificationScroll.contentY-parent.y-_widgetFlow.y:(_wslot.preview ? _wslot.preview.y-parent.y:0)
+                                            Behavior on x { enabled:!_wslot.lifted; NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.BezierSpline;easing.bezierCurve:ShellMotion.spatialCurve} }
+                                            Behavior on y { enabled:!_wslot.lifted; NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.BezierSpline;easing.bezierCurve:ShellMotion.spatialCurve} }
+                                            scale:_wslot.lifted ? 1.025:1
+                                            Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.BezierSpline;easing.bezierCurve:ShellMotion.spatialCurve}}
+                                            widgetData:_wslot.modelData
+                                        }

@@ -113,7 +113,7 @@ p='ui/widgets/WidgetView.qml';s=read(p)
 s=replace(s,'import QtQuick\n','import QtQuick\nimport Quickshell\n')
 s=replace(s,'    layer.enabled:root.muted','''    readonly property bool galleryPreview:root.widgetData.id==='preview'
     readonly property real rasterDpr:Math.max(1,QsWindow.window?.screen?.devicePixelRatio || 1)
-    layer.enabled:root.muted || root.galleryPreview
+    layer.enabled:root.muted
     layer.smooth:true
     layer.mipmap:true
     layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.rasterDpr*(root.galleryPreview ? 2:1))),Math.max(1,Math.ceil(height*root.rasterDpr*(root.galleryPreview ? 2:1))))''')

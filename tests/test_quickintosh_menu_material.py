@@ -16,7 +16,7 @@ class MenuMaterial(unittest.TestCase):
    self.assertNotIn('color: focusWidget.enabled ? "#fff"',cc)
    subprocess.run(['python3',str(ROOT/'modules/quickintosh/quickintosh-menu-review/integrate.py'),tmp],check=True)
    stack=(Path(tmp)/'tahoedock/DockStack.qml').read_text()
-   self.assertEqual(stack.split('id:preferences;',1)[1].split('MenuItem{',1)[0].count('background:'),1)
+   self.assertEqual(stack.split('id:preferences;',1)[1].split('StackOption{',1)[0].count('background:'),1)
    for name in names[:6]:
     text=(Path(tmp)/name).read_text()
     self.assertNotIn('BoxGlass {',text,name)

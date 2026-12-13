@@ -170,3 +170,26 @@ for name,condition in [('add',''),('place','!root.items.some(it => it.uid === ui
     a=s.index('{',s.index('function '+name+'('))+1
     s=s[:a]+'\n        if ('+condition+'ShellConfig.ccWidgetVisible(type)) return'+s[a:]
 p.write_text(s)
+
+p=root/'ui/topbar/statusarea/notifcenter/NotifCenter.qml'
+s=p.read_text()
+a=s.index('Repeater {',s.index('id: _widgetFlow'))
+s=s[:a]+(here/'notification-drag.qml.inc').read_text()+'Repeater { id:slots\n'+s[a+len('Repeater {'):]
+a=s.index('WidgetView {',s.index('id: _wslot'))
+s=s[:a]+(here/'notification-slot.qml.inc').read_text()+s[block(s,a):]
+p.write_text(s)
+
+p=root/'ui/widgets/WidgetGallery.qml'
+s=p.read_text()
+a=s.index("Rectangle{width:24;height:24;radius:6;color:modelData.tint")
+s=s[:a]+"""Rectangle{
+           width:24;height:24;radius:6;antialiasing:true
+           readonly property color tint:modelData.tint || '#888888'
+           gradient:Gradient{GradientStop{position:0;color:Qt.lighter(modelData.tint || '#888888',1.18)} GradientStop{position:1;color:Qt.darker(modelData.tint || '#888888',1.12)}}
+           readonly property var icons:({all:'grid',musicsticker:'music',textsticker:'text',lyricssticker:'document',display:'monitor',storageinfo:'drive',systeminfo:'chart',clock:'clock',calendar:'calendar',weather:'cloud',tasks:'check-circle',notes:'edit',battery:'battery',media:'play',timer:'timer',stopwatch:'stopwatch',focus:'moon',quote:'notes-vault',volume:'volume',bluetooth:'bluetooth',worldclock:'watch',image:'image'})
+           readonly property string glyph:icons[modelData.type] || 'grid'
+           GalleryPngIcon{anchors.centerIn:parent;size:18;iconName:parent.glyph;foreground:'white'}
+          }"""+s[block(s,a):]
+s=s.replace("text:modelData.title","text:I18n.tr(modelData.title)").replace("text:section.modelData.title","text:I18n.tr(section.modelData.title)").replace("t.title.toLowerCase()","I18n.tr(t.title).toLowerCase()")
+s=s.replace('width:tile.dims.w*tile.previewScale;height:tile.dims.h*tile.previewScale','width:Math.round(tile.dims.w*tile.previewScale);height:Math.round(tile.dims.h*tile.previewScale)')
+p.write_text(s)
