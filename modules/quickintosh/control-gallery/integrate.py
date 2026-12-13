@@ -129,6 +129,7 @@ s=s.replace('id:addMouse;', 'id:addMouse;enabled:!widgetBadge.added || !face.exi
 s=s.replace('if(pressed && (dragged','if(pressed && !face.existsIn("desktop") && (dragged',1)
 s=s.replace('onClicked:if(!dragged)WidgetState','onClicked:if(!dragged && !widgetBadge.added)WidgetState',1)
 # Both editor views use exactly the same thumb geometry and interaction policy.
+s=s.replace("if(dragged){updateDrag(event);","if(dragged && root.opened && WidgetState.galleryDrag){updateDrag(event);")
 a=s.index('ScrollBar.vertical:ScrollBar{id:galleryScrollbar');b=block(s,a)
 s=s[:a]+'''ScrollBar.vertical:GalleryScrollBar{id:galleryScrollbar;objectName:"widget-gallery-scrollbar";thumbObjectName:"widget-gallery-scroll-thumb";parent:galleryViewport;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom}'''+s[b:];p.write_text(s)
 # Use PNG artwork in the live game button and timer as well as gallery previews.
@@ -189,6 +190,43 @@ p.write_text(s)
 
 p=root/'ui/topbar/statusarea/notifcenter/NotifCenter.qml'
 s=p.read_text()
+def center_edit(old,new):
+    global s
+    assert s.count(old)==1, old
+    s=s.replace(old,new)
+
+center_edit("onOpenedChanged: NotifService.centerOpened = root.opened", """onOpenedChanged: {
+        NotifService.centerOpened = root.opened
+        if (!root.opened) {
+            if (WidgetState.galleryZone === "notifCenter") WidgetState.closeGallery()
+            if (WidgetState.editingZone === "notifCenter" && WidgetState.editingId) {
+                WidgetState.flushConfiguration()
+                WidgetState.editingId = ""
+            }
+        }
+    }""")
+center_edit("id: ncWin", """id: ncWin
+                Connections {
+                    target: root
+                    function onOpenedChanged() {
+                        if (!root.opened) {
+                            _widgetFlow.finish(false)
+                            _widgetMenu.close()
+                            notificationScroll.cancelFlick()
+                        }
+                    }
+                }""")
+# Extend only the clipped viewport and input region. Keep card geometry unchanged.
+center_edit("id:notificationScroll", """id:notificationScroll
+                        readonly property int gutter: 10
+                        readonly property real cardWidth: width-gutter
+                        anchors.leftMargin: -gutter""")
+center_edit("id: _col\n                            width: parent.width", """id: _col
+                            x: notificationScroll.gutter
+                            width: notificationScroll.cardWidth""")
+center_edit("id: galleryMask\n                    item: panel", """id: galleryMask
+                    x:panel.x-10;y:panel.y;width:panel.width+10;height:panel.height""")
+s=s.replace("notificationScroll.width/","notificationScroll.cardWidth/")
 a=s.index('Repeater {',s.index('id: _widgetFlow'))
 s=s[:a]+(here/'notification-drag.qml.inc').read_text()+'Repeater { id:slots\n'+s[a+len('Repeater {'):]
 a=s.index('WidgetView {',s.index('id: _wslot'))

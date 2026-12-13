@@ -50,8 +50,9 @@
                                         // Keep the hit target independent of the widget's own input handlers.
                                         Item {
                                             id: removeTarget
-                                            width: 32
-                                            height: 32
+                                            x: -10; y: -10
+                                            width: 40
+                                            height: 40
                                             z: 101
                                             visible: WidgetState.galleryZone === "notifCenter" && !_widgetFlow.held
                                             function removeItem() {
@@ -59,6 +60,12 @@
                                             }
                                             GalleryAddBadge {
                                                 removeOnly: true
+                                                anchors.leftMargin: 4
+                                                anchors.topMargin: 4
+                                                color: Theme.popup("#e0303034")
+                                                border.width: 1
+                                                border.color: "#50ffffff"
+                                                scale: removeHit.pressed ? 0.9 : 1
                                                 added: true
                                                 hovered: false
                                                 onActivated: removeTarget.removeItem()
