@@ -120,12 +120,14 @@ Item {
                         WorkspaceDot {
                             objectName: 'workspace-dot-png'
                             anchors.centerIn: parent
+                            anchors.alignWhenCentered: false
                             selected: button.modelData.active
                             dotColor: button.modelData.gaming ? '#ffce00' : 'white'
                         }
                     }
                     background: Rectangle {
                         anchors.centerIn: parent
+                            anchors.alignWhenCentered: false
                         width: 16; height: 16; radius: 8
                         color: 'transparent'
                         border.width: button.visualFocus ? 1 : 0

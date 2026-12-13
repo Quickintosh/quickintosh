@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import "../tahoedock" as Dock
+import qs.services
 
 Popup {
     id: root
@@ -23,15 +23,14 @@ Popup {
     y: parent.height + 2
     background: Item {}
     contentItem: Item {
-        implicitWidth: Math.max(38, metrics.advanceWidth + 24) + 12
-        implicitHeight: 42
-        TextMetrics { id: metrics; text: root.text; font.family: 'SF Pro Text'; font.pixelSize: 13 }
-        Dock.DockTooltip {
-            x: 6; y: 6
-            width: parent.width - 12
-            height: 30
-            text: root.text
-            position: 'top'
+        implicitWidth: Math.max(30, Math.ceil(metrics.advanceWidth) + 16)
+        implicitHeight: 24
+        TextMetrics { id: metrics; text: root.text; font.family: 'SF Pro Text'; font.pixelSize: 12 }
+        Rectangle {
+            anchors.fill: parent; radius: 8; antialiasing: true
+            color: Theme.isLight ? '#e8dce4e9' : '#ed343439'
+            border.color: Theme.isLight ? '#40000000' : '#55ffffff'
+            Text { anchors.centerIn: parent; text: root.text; font: metrics.font; color: Theme.isLight ? '#17181b' : '#f7f7fa' }
         }
     }
 }

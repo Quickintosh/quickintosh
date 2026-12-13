@@ -38,10 +38,6 @@ p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 p=root/'ui/topbar/statusarea/StatusSubMenuWindow.qml';s=p.read_text()
 s=re.sub(r'GlassBackdrop \{ element: "menus"[^\n]*\}', '', s)
 p.write_text(s)
-# Download preferences reuse the same menu surface; retain every action and model.
-p=root/'tahoedock/DockStack.qml';s=p.read_text()
-s=re.sub(r'id:preferences;parent:window.contentItem[^\n]*',"id:preferences;parent:window.contentItem; background:Rectangle{radius:10;color:Theme.isLight ? '#fcfcfd':'#29292e';border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'}",s)
-p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 # Keep the editor intact while the panel fades; do not swap its children mid-exit.
 p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';s=p.read_text()
 s=s.replace('            ControlCatalog.galleryOpen = false\n            _ccCloseTimer.restart()', '            _ccCloseTimer.restart()')

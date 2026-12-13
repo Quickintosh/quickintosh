@@ -16,6 +16,7 @@ Item {
     Image {
         id: rimImage
         anchors.centerIn: parent
+        anchors.alignWhenCentered: false
         width: root.rimSize; height: width
         source: Qt.resolvedUrl('workspace-indicators/circle-mask.png')
         sourceSize: Qt.size(128,128)
@@ -27,6 +28,7 @@ Item {
         id: centerImage
         objectName: 'workspace-dot-center'
         anchors.centerIn: parent
+        anchors.alignWhenCentered: false
         width: root.centerSize; height: width
         source: Qt.resolvedUrl('workspace-indicators/circle-mask.png')
         sourceSize: Qt.size(128,128)
