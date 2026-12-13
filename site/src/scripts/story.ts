@@ -207,5 +207,36 @@ dialog.addEventListener('close', () => {
   videos.forEach(v => {const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.width>0) visible.add(v);}); syncMedia();
 });
 
-const copyInstall=document.querySelector<HTMLButtonElement>('[data-copy-install]');
-copyInstall?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('curl -fsSL https://quickintosh.github.io/install.sh | bash');const status=document.querySelector('[data-copy-status]');if(status)status.textContent=copyInstall.dataset.copied || '';const label=copyInstall.textContent;copyInstall.textContent=copyInstall.dataset.copied || '';setTimeout(()=>{copyInstall.textContent=label;},1800);}catch{const code=document.querySelector('.install-command code');if(code){const range=document.createRange();range.selectNodeContents(code);getSelection()?.removeAllRanges();getSelection()?.addRange(range);}}});
+const copyInstall = document.querySelector<HTMLButtonElement>('[data-copy-install]');
+const installCode = document.querySelector('.install-command code');
+const copyStatus = document.querySelector('[data-copy-status]');
+const copyLabel = copyInstall?.querySelector('span');
+if (copyInstall && installCode && copyStatus && copyLabel) {
+  const original = copyLabel.textContent;
+  let reset: number | undefined;
+  copyInstall.addEventListener('click', async () => {
+    window.clearTimeout(reset);
+    delete copyInstall.dataset.done;
+    copyLabel.textContent = original;
+    copyStatus.textContent = '';
+    copyStatus.className = 'sr-only';
+    try {
+      await navigator.clipboard.writeText(installCode.textContent || '');
+      copyInstall.dataset.done = '';
+      copyLabel.textContent = copyStatus.textContent = copyInstall.dataset.copied || original;
+      reset = window.setTimeout(() => {
+        delete copyInstall.dataset.done;
+        copyLabel.textContent = original;
+        copyStatus.textContent = '';
+      }, 2000);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(installCode);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      copyStatus.className = 'copy-hint';
+      copyStatus.textContent = copyInstall.dataset.manual || '';
+    }
+  });
+}

@@ -6,7 +6,7 @@ curl -fsSL https://quickintosh.github.io/install.sh | bash
 
 ## Português
 
-Escolha **1** para instalar o Quickintosh ou **2** para incluir o Ardia 0.2.51 com os botões de janela do macOS. Confirme para começar. **Enter** ou **0** na escolha inicial cancela sem alterar o sistema. O Ardia usa um perfil separado em `~/.local/share/quickintosh/ardia-profile`. Para usar os comandos do menu, permita o controle pela CLI nas configurações do navegador.
+Digite **1** para instalar. Para cancelar, digite **0** ou pressione **Enter**. Se escolher instalar, responda **s** para incluir o Ardia 0.2.51 com os botões de janela do macOS. **Enter** nessa segunda pergunta instala apenas o Quickintosh. O Ardia usa um perfil separado em `~/.local/share/quickintosh/ardia-profile`. Para usar os comandos do menu, permita o controle pela CLI nas configurações do navegador.
 
 Execute no terminal como usuário comum, com sudo disponível. O instalador aceita Linux x86_64 com systemd. Ele detecta Arch, CachyOS, EndeavourOS e sistemas que declaram compatibilidade com Arch. No NixOS usa o Nix do sistema. Reserve dezenas de GB livres e mantenha a conexão ativa. A primeira compilação pode levar horas. O script fixa uma revisão do Quickintosh e usa as versões do compositor e dos plugins definidas nela.
 
@@ -18,7 +18,7 @@ A primeira versão usa Nix. O instalador portátil e a atualização direta pela
 
 ## English
 
-Choose **1** for Quickintosh or **2** to include Ardia 0.2.51 with macOS window buttons. Confirm to start. **Enter** or **0** at the first prompt cancels without changes. Ardia uses a separate profile at `~/.local/share/quickintosh/ardia-profile`. For menu commands, enable CLI control in the browser settings.
+Choose **1** to install or press **0** or **Enter** to cancel. Then type **y** to include Ardia 0.2.51 with macOS window buttons or press **Enter** to install only Quickintosh. Ardia uses a separate profile at `~/.local/share/quickintosh/ardia-profile`. For menu commands, enable CLI control in the browser settings.
 
 Run the command as a normal user with sudo on x86_64 Linux with systemd. Allow tens of GB and several hours for the first Nix build. Arch, CachyOS and EndeavourOS use a full pacman upgrade with normal prompts to install Nix and system services. Resolve any package conflicts before continuing. NVIDIA and hybrid graphics are experimental.
 
@@ -26,7 +26,7 @@ On NixOS, confirmation backs up `/etc/nixos/configuration.nix` under `/var/backu
 
 ## Español
 
-Elige **1** para instalar Quickintosh o **2** para incluir Ardia 0.2.51 con botones de ventana de macOS. Confirma para empezar. **Enter** o **0** en la primera pregunta cancela sin cambios. Ardia usa un perfil separado en `~/.local/share/quickintosh/ardia-profile`. Para usar los comandos del menú, permite el control por CLI en los ajustes del navegador.
+Elige **1** para instalar o pulsa **0** o **Enter** para cancelar. Después escribe **s** para incluir Ardia 0.2.51 con botones de ventana de macOS o pulsa **Enter** para instalar solo Quickintosh. Ardia usa un perfil separado en `~/.local/share/quickintosh/ardia-profile`. Para usar los comandos del menú, permite el control por CLI en los ajustes del navegador.
 
 Ejecuta el comando como usuario normal con sudo en Linux x86_64 con systemd. Reserva decenas de GB y varias horas para la primera compilación con Nix. En Arch, CachyOS y EndeavourOS, revisa la actualización completa de pacman que instala Nix y los servicios del sistema. Resuelve los conflictos antes de continuar. Las GPU NVIDIA e híbridas son experimentales.
 

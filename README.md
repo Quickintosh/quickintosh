@@ -52,7 +52,7 @@ On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal use
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-Choose **1** for Quickintosh or **2** to add Ardia with macOS window buttons and a separate profile. Confirm to start or press Enter to cancel.
+Choose **1** to install or press **0** or **Enter** to cancel. The next question lets you add Ardia with macOS window buttons and a separate profile.
 
 This installer uses Nix and requires x86_64, systemd and sudo. Allow tens of GB for the first build. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade. On NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
 
