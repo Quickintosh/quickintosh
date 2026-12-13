@@ -7,6 +7,11 @@ function discordKey(value) {
 }
 function same(a,b) {
     if(!a || !b)return false;
+    // Only Quickintosh Settings aliases share this identity; never substring-match them.
+    const settingsAliases=['settings-app','org.quickintosh.settings','__settings-app__'];
+    const leftSettings=settingsAliases.includes(String(a).toLowerCase());
+    const rightSettings=settingsAliases.includes(String(b).toLowerCase());
+    if(leftSettings || rightSettings)return leftSettings && rightSettings;
     const left=discordKey(a),right=discordKey(b);
     if(left || right)return !!left && left===right;
     return a.indexOf(b)>=0 || b.indexOf(a)>=0;

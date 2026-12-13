@@ -19,7 +19,7 @@ Item {
  function choose(path,ctrl){selected=ctrl || selectionMode ? (selected.includes(path) ? selected.filter(p=>p!==path):selected.concat([path])):[path]}
  function act(action){if(action==='share' && ShelfState.capabilities.kdeconnect){nearby.refresh();sharePopup.open();return}ShelfState.send({action:action,paths:selected});if(action==='remove')selected=[]}
  function sizeText(n){if(n<1024)return n+' bytes';if(n<1048576)return Math.round(n/1024)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(1)+' GB'}
- function transform(operation){ShelfState.transformPaths=selected;ShelfState.transformOperation=operation || 'compress';ShelfState.closeRequested();ShelfState.transformOpen=true}
+ function openTransform(operation){ShelfState.transformPaths=selected;ShelfState.transformOperation=operation || 'compress';ShelfState.closeRequested();ShelfState.transformOpen=true}
  PanelWindow{id:sharePopup;objectName:'nearby-share-popup';visible:false;color:'transparent';implicitWidth:424;implicitHeight:470;exclusionMode:ExclusionMode.Ignore
   WlrLayershell.namespace:'quickintosh-nearby-share';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:visible ? WlrKeyboardFocus.OnDemand:WlrKeyboardFocus.None
   mask:Region{item:shareBody;radius:22}
@@ -81,7 +81,7 @@ Item {
      }
      ShelfMenu{id:fileMenu
       ShelfMenuItem{symbol:'notch/eye.svg';text:qsTr('Quick Look');onTriggered:QuickLookState.show([tile.modelData.path],0,'external')}
-      ShelfMenuItem{symbol:'notch/refresh-cw.svg';text:qsTr('Transform…');onTriggered:root.transform('compress')}
+      ShelfMenuItem{symbol:'notch/refresh-cw.svg';text:qsTr('Transform…');onTriggered:root.openTransform('compress')}
       ShelfMenuItem{symbol:'notch/package.svg';text:qsTr('Create ZIP');onTriggered:root.act('archive')}
       ShelfMenuItem{visible:String(tile.modelData.name).toLowerCase().endsWith('.zip');height:visible ? implicitHeight:0;symbol:'notch/package.svg';text:qsTr('Unzip');onTriggered:root.act('unzip')}
       ShelfMenuItem{symbol:'notch/edit-3.svg';text:qsTr('Rename…');onTriggered:{root.renamePath=tile.modelData.path;renameInput.text=tile.modelData.name;renameDialog.open()}}

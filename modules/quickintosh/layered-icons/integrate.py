@@ -22,7 +22,12 @@ p=r/'ui/settings/pages/AppearanceControls.qml';s=p.read_text();s=s.replace("labe
 # Every surface resolves through the same reactive service, including the
 # previously hardcoded Launchpad tile and app grid.
 p=r/'tahoedock/DockIcons.qml';s=p.read_text();s=s.replace("return path ? 'file://'+Quickshell.shellDir+'/'+path : IconResolver.byName(name)","return LayeredIcons.resolve(path ? 'file://'+Quickshell.shellDir+'/'+path : IconResolver.byName(name),name)");save('tahoedock/DockIcons.qml',s)
-p=r/'ui/dock/Dock.qml';s=p.read_text().replace('return Qt.resolvedUrl("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png")','return LayeredIcons.resolve("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png","launchpad")');save('ui/dock/Dock.qml',s)
+p=r/'ui/dock/Dock.qml';s=p.read_text().replace('return Qt.resolvedUrl("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png")','return LayeredIcons.resolve("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png","launchpad")')
+# Pinned Settings uses the same reactive PNG bank as running application tiles.
+settings_icon='return Qt.resolvedUrl("file://" + Quickshell.shellDir + "/assets/icons_desktop/" + Theme.iconTheme + "/apps/scalable/preferences-system.svg")'
+assert s.count(settings_icon)==1
+s=s.replace(settings_icon,'return LayeredIcons.resolve("", "preferences-system", true)',1)
+save('ui/dock/Dock.qml',s)
 # IconResolver's absolute-path branch must be reactive too.
 p=r/'services/IconResolver.qml';s=p.read_text().replace('return root.retheme(source)','return LayeredIcons.resolve(root.retheme(source),source)').replace('return root.retheme("file://" + source)','return LayeredIcons.resolve(root.retheme("file://" + source),source)');save('services/IconResolver.qml',s)
 

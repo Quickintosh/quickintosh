@@ -78,7 +78,9 @@ class AppCatalog:
         if self.system_catalog:
             own={'org.quickshell':('Quickintosh','preferences-system'),'org.quickintosh.settings':('Settings','preferences-system'),'org.quickintosh.activitymonitor':('Activity Monitor','utilities-system-monitor'),'org.quickintosh.calculator':('Calculator','accessories-calculator'),'org.quickintosh.quicklook':('Quick Look','document-preview'),'org.quickintosh.intelligence':('Inteligence','preferences-system')}
             for key,(name,icon) in own.items():aliases.setdefault(key,{'key':key,'desktopId':key+'.desktop','name':name,'icon':icon})
-            for key in ['org.quickintosh.quicklook','org.quickintosh.intelligence']:
+            # Shell popouts (e.g. Floating Player) inherit org.quickshell, not
+            # Settings' explicit app ID. They are utilities, not launchable apps.
+            for key in ['org.quickshell','org.quickintosh.quicklook','org.quickintosh.intelligence']:
                 aliases[key]['utility']=True
             for app in aliases.values():
                 icon=app.get('icon','')
@@ -145,7 +147,7 @@ class AppCatalog:
         for row in rows:
             if not isinstance(row,dict):continue
             app=self.aliases.get(identity(row.get('desktopId') or row.get('key')))
-            if not app or app['desktopId'] in seen:continue
+            if not app or app.get('utility') or app['desktopId'] in seen:continue
             seen.add(app['desktopId'])
             key=str(row.get('key') or app['key'])
             if self.aliases.get(identity(key),{}).get('desktopId')!=app['desktopId']:key=app['key']

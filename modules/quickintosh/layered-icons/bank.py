@@ -8,7 +8,7 @@ def norm(s):return s.lower().removesuffix('.desktop').removesuffix('.svg').remov
 # (Finder, Settings, Launchpad, etc.) use the Apple design-resource artwork.
 aliases={
  'Finder':['system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo'],
- 'System Settings':['preferences-system','settings-app','settings','org.quickshell'],
+ 'System Settings':['preferences-system','settings-app','settings','org.quickshell','org.quickintosh.settings'],
  'Launch Pad':['launchpad','view-app-grid','applications-all'],
  'Trash Empty':['user-trash','trash-empty'],'Trash Full':['user-trash-full','trash-full'],
  'folder':['folder','inode-directory'],'Folder download':['folder-download','folder-downloads'],

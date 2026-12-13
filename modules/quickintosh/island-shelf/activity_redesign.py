@@ -136,10 +136,15 @@ def integrate(root):
  s=s.replace('opacity: 0.16 * win.chimeGlow','opacity: pill.newEvent ? 0:0.16 * win.chimeGlow',1)
  s=s.replace('onPressedChanged: win.pressed = pressed\n                onTapped: {','onPressedChanged: win.pressed = pressed\n                onTapped: {\n                    if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}',1)
  s=s.replace('                    id: pill','                    id: pill\n                    activityDemo:win.hub.demo\n                    activityContext:win.hub.shelfActivity || ({title:win.hub.kind===\"download\" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind===\"download\" ? win.hub.downloadPhase:win.hub.taskResult})\n                    activityNotification:({title:win.hub.notifSummary,appName:win.hub.notifApp,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl})',1)
+ # Expanded and compact event views must consume the same managed activity.
+ body_anchor='                    id: body\n                    kind: win.wideKind'
+ assert s.count(body_anchor)==1
+ s=s.replace(body_anchor,body_anchor+'\n                    activityContext:pill.activityContext',1)
  write(p,s)
  p=root/'rosa/overlays/IslandBody.qml';s=p.read_text().replace('import QtQuick\n','import QtQuick\nimport "../../island-shelf"\n',1)
  s=s.replace('    id: body','''    id: body
-    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,appName:body.notifApp,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
+    property var activityContext:null
+    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:body.activityContext || ({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,appName:body.notifApp,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
 ''',1)
  s=s.replace('        sourceComponent: {','        sourceComponent: {\n            if(eventData.supported)return newEventCard;',1)
  s=s.replace('    Component { id:voiceCard;', '''    Component{id:newEventCard;ActivitySurface{activity:eventData.value;presentation:'expanded';property real wantH:implicitHeight;onAction:(name,value)=>{if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else if(name==='dismiss' && body.kind==='notif'){body.notifReply(false);body.notifDone()}else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
