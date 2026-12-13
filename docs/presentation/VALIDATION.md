@@ -12,9 +12,17 @@ A revisão dos takes de tela inteira verifica um único Ajustes, com a versão P
 
 As demonstrações de Discord usam participantes fictícios e exercitam mute/unmute, deafen/undeafen e sair pela ponte local. A fila Playing Next usa faixas fictícias e reordenação pela ponte local. Não foram feitas chamadas externas nem acessadas contas pessoais. O seletor de nuvem mostra provedores, sem autenticar um servidor ou conta. Atividade, notas, arquivos e eventos são dados de apresentação. A VPN mostra o estado desconectado; esta mídia não estabelece uma conexão de rede real.
 
-Testes da identidade da Dock em Node e do catálogo de utilitários em Python passaram. O backend de arquivos passou em 17 testes com o ambiente de dependências do projeto. A compilação Nix da shell passou. A validação de navegação, mídia, idiomas e tamanhos de tela fica nos relatórios [local](renewal-browser-validation.json) e, após o deploy, no relatório público `renewal-public-validation.json`.
+Testes da identidade da Dock em Node e do catálogo de utilitários em Python passaram. O backend de arquivos passou em 17 testes com o ambiente de dependências do projeto. A compilação Nix da shell passou. A validação de navegação, mídia, idiomas e tamanhos de tela fica nos relatórios [local](renewal-browser-validation.json) e [público](renewal-public-validation.json).
 
 60 FPS descreve a captura e os MP4. Os wallpapers fornecidos têm cadências próprias (60, 30 e 29,97 FPS); não foram interpolados. Revisão de frames e medições de timestamps complementam os metadados e não garantem desempenho em todo hardware. Os relatórios abaixo preservam resultados das versões anteriores e não são medições destas novas capturas.
+
+## Publicação e restauração verificadas — 13/12/2026
+
+A produção pública passou nas mesmas 387 verificações aplicáveis (390 no total, três não aplicáveis à galeria Friday), nos três idiomas e nas quatro larguras, com 33 vídeos decodificados e zero erros JS/HTTP. Os [88 arquivos públicos](renewal-public-assets.json) retornaram HTTP 200 e SHA-256 idêntico ao build validado. GitHub Pages publicou `ae3f6d271a78feb745dd0ca9da846b2fbe79592d` a partir da `main` oficial, sem Cloudflare.
+
+O [teste dos GIFs no GitHub](renewal-github-gifs.json) confirmou 12 ocorrências renderizadas e animadas no README e nas três páginas Markdown. Os cinco GIFs canônicos têm 200 frames a 50 FPS, hashes corretos e HTTP 200. O inventário atual contém 33 MP4, 47 WebP, cinco GIFs e três PNG; 86 mídias foram renovadas e dois arquivos de identidade visual preservados. A auditoria decodificou 14.621 frames de MP4 e 1.000 de GIF; cadência e repetições estão no relatório, sem tratar FPS nominal como garantia universal.
+
+A [restauração](renewal-restoration.json) conferiu preferências, idioma, workspace, tema, cursor visível, volume e mute, bloqueio liberado e ausência de capturadores/simuladores próprios. A onda roxa permanece por escolha explícita do usuário. ZapZap e Discord permaneceram fechados e a lixeira vazia conforme solicitado. Entradas originais do histórico de notificações foram preservadas junto com notificações reais recebidas depois das gravações; movimentos posteriores do mouse não foram sobrescritos. Originais, matrizes PNG e mídias anteriores ficam locais até aprovação.
 
 ## Recaptura do desktop e dos ajustes — 12/12/2026
 

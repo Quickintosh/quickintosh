@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "savedFilesVerified": 12,
+  "savedFilesRestored": true,
+  "wallpaper": "User explicitly selected supplied purple wave for final desktop and lock screen",
+  "workspaceRestored": true,
+  "dndRestored": true,
+  "themeRestored": true,
+  "volumeAndMuteRestored": true,
+  "nativeLockReleased": true,
+  "callDemoInactive": true,
+  "noCaptureOrSimulationHelpers": true,
+  "trashEmpty": true,
+  "closedAppsIntentionallyRemainClosed": [
+    "ZapZap",
+    "Discord"
+  ],
+  "rawOriginalsAndPreviousMediaRetainedLocally": true,
+  "installation": "Current shell runs the compiled functional fixes; no full Arch reinstallation or compositor replacement was performed",
+  "passed": true,
+  "cursorVisibilityRestored": true,
+  "cursorPosition": "Restored to the saved position at recording cleanup; subsequent pointer movement is preserved",
+  "notificationHistoryBaselinePreserved": true,
+  "notificationHistory": "Original entries retained; subsequent live notifications after recording are preserved"
+}

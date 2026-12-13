@@ -1,0 +1,1663 @@
+{
+  "schema": 1,
+  "checked_at_utc": "2026-12-13T18:17:32.960351+00:00",
+  "repository": "https://github.com/Quickintosh/quickintosh",
+  "expected_source_push_commit": "ee87a2fce01424e1bda2e6a48735dc1f3cd8b167",
+  "authorization": "Explicit source-asset push signal received before this verification.",
+  "expected_sha256": {
+    "widget-editor": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+    "usage": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+    "preferences": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+    "music-expanded": "28f0bc9d3aa827e61bbed336eb42daba17bd8dda343958be2630f6b5fed0159e",
+    "control-glass": "9458529216110d2b2edcde82bc921cfff2a0799f8f9a28a073be7db641a3c86f"
+  },
+  "canonical_gifs": [
+    {
+      "filename": "widget-editor.gif",
+      "requested_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/widget-editor.gif?v=6495039caffd",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/widget-editor.gif?v=6495039caffd",
+      "content_type": "image/gif",
+      "bytes": 2428203,
+      "sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+      "matches_expected_asset": true,
+      "gif": {
+        "width": 1180,
+        "height": 430,
+        "frames": 200,
+        "frame_delays_ms": [
+          20
+        ],
+        "duration_ms": 4000,
+        "all_frames_20ms_50fps": true
+      },
+      "browser_decoded_animation": {
+        "decoded": true,
+        "width": 1180,
+        "height": 430,
+        "encodedFrameCount": 200,
+        "samples": 10,
+        "distinctPixelHashes": 10,
+        "sampledDecodedFrames": [
+          {
+            "index": 0,
+            "timestampMicroseconds": 0,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 22,
+            "timestampMicroseconds": 440000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 44,
+            "timestampMicroseconds": 880000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 66,
+            "timestampMicroseconds": 1320000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 88,
+            "timestampMicroseconds": 1760000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 111,
+            "timestampMicroseconds": 2220000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 133,
+            "timestampMicroseconds": 2660000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 155,
+            "timestampMicroseconds": 3100000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 177,
+            "timestampMicroseconds": 3540000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 199,
+            "timestampMicroseconds": 3980000,
+            "durationMicroseconds": 20000
+          }
+        ],
+        "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+      },
+      "passed": true
+    },
+    {
+      "filename": "usage.gif",
+      "requested_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/usage.gif?v=50056a8c30f2",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/usage.gif?v=50056a8c30f2",
+      "content_type": "image/gif",
+      "bytes": 5905873,
+      "sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+      "matches_expected_asset": true,
+      "gif": {
+        "width": 1280,
+        "height": 880,
+        "frames": 200,
+        "frame_delays_ms": [
+          20
+        ],
+        "duration_ms": 4000,
+        "all_frames_20ms_50fps": true
+      },
+      "browser_decoded_animation": {
+        "decoded": true,
+        "width": 1280,
+        "height": 880,
+        "encodedFrameCount": 200,
+        "samples": 10,
+        "distinctPixelHashes": 10,
+        "sampledDecodedFrames": [
+          {
+            "index": 0,
+            "timestampMicroseconds": 0,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 22,
+            "timestampMicroseconds": 440000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 44,
+            "timestampMicroseconds": 880000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 66,
+            "timestampMicroseconds": 1320000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 88,
+            "timestampMicroseconds": 1760000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 111,
+            "timestampMicroseconds": 2220000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 133,
+            "timestampMicroseconds": 2660000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 155,
+            "timestampMicroseconds": 3100000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 177,
+            "timestampMicroseconds": 3540000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 199,
+            "timestampMicroseconds": 3980000,
+            "durationMicroseconds": 20000
+          }
+        ],
+        "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+      },
+      "passed": true
+    },
+    {
+      "filename": "preferences.gif",
+      "requested_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/preferences.gif?v=777b30f1b62a",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/preferences.gif?v=777b30f1b62a",
+      "content_type": "image/gif",
+      "bytes": 2083483,
+      "sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+      "matches_expected_asset": true,
+      "gif": {
+        "width": 1040,
+        "height": 780,
+        "frames": 200,
+        "frame_delays_ms": [
+          20
+        ],
+        "duration_ms": 4000,
+        "all_frames_20ms_50fps": true
+      },
+      "browser_decoded_animation": {
+        "decoded": true,
+        "width": 1040,
+        "height": 780,
+        "encodedFrameCount": 200,
+        "samples": 10,
+        "distinctPixelHashes": 10,
+        "sampledDecodedFrames": [
+          {
+            "index": 0,
+            "timestampMicroseconds": 0,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 22,
+            "timestampMicroseconds": 440000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 44,
+            "timestampMicroseconds": 880000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 66,
+            "timestampMicroseconds": 1320000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 88,
+            "timestampMicroseconds": 1760000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 111,
+            "timestampMicroseconds": 2220000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 133,
+            "timestampMicroseconds": 2660000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 155,
+            "timestampMicroseconds": 3100000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 177,
+            "timestampMicroseconds": 3540000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 199,
+            "timestampMicroseconds": 3980000,
+            "durationMicroseconds": 20000
+          }
+        ],
+        "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+      },
+      "passed": true
+    },
+    {
+      "filename": "music-expanded.gif",
+      "requested_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/music-expanded.gif?v=28f0bc9d3aa8",
+      "content_type": "image/gif",
+      "bytes": 1971057,
+      "sha256": "28f0bc9d3aa827e61bbed336eb42daba17bd8dda343958be2630f6b5fed0159e",
+      "matches_expected_asset": true,
+      "gif": {
+        "width": 620,
+        "height": 340,
+        "frames": 200,
+        "frame_delays_ms": [
+          20
+        ],
+        "duration_ms": 4000,
+        "all_frames_20ms_50fps": true
+      },
+      "browser_decoded_animation": {
+        "decoded": true,
+        "width": 620,
+        "height": 340,
+        "encodedFrameCount": 200,
+        "samples": 10,
+        "distinctPixelHashes": 10,
+        "sampledDecodedFrames": [
+          {
+            "index": 0,
+            "timestampMicroseconds": 0,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 22,
+            "timestampMicroseconds": 440000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 44,
+            "timestampMicroseconds": 880000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 66,
+            "timestampMicroseconds": 1320000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 88,
+            "timestampMicroseconds": 1760000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 111,
+            "timestampMicroseconds": 2220000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 133,
+            "timestampMicroseconds": 2660000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 155,
+            "timestampMicroseconds": 3100000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 177,
+            "timestampMicroseconds": 3540000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 199,
+            "timestampMicroseconds": 3980000,
+            "durationMicroseconds": 20000
+          }
+        ],
+        "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+      },
+      "passed": true
+    },
+    {
+      "filename": "control-glass.gif",
+      "requested_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/control-glass.gif?v=945852921611",
+      "http_status": 200,
+      "final_url": "https://raw.githubusercontent.com/Quickintosh/quickintosh/main/website/assets/control-glass.gif?v=945852921611",
+      "content_type": "image/gif",
+      "bytes": 1072717,
+      "sha256": "9458529216110d2b2edcde82bc921cfff2a0799f8f9a28a073be7db641a3c86f",
+      "matches_expected_asset": true,
+      "gif": {
+        "width": 440,
+        "height": 580,
+        "frames": 200,
+        "frame_delays_ms": [
+          20
+        ],
+        "duration_ms": 4000,
+        "all_frames_20ms_50fps": true
+      },
+      "browser_decoded_animation": {
+        "decoded": true,
+        "width": 440,
+        "height": 580,
+        "encodedFrameCount": 200,
+        "samples": 10,
+        "distinctPixelHashes": 10,
+        "sampledDecodedFrames": [
+          {
+            "index": 0,
+            "timestampMicroseconds": 0,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 22,
+            "timestampMicroseconds": 440000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 44,
+            "timestampMicroseconds": 880000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 66,
+            "timestampMicroseconds": 1320000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 88,
+            "timestampMicroseconds": 1760000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 111,
+            "timestampMicroseconds": 2220000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 133,
+            "timestampMicroseconds": 2660000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 155,
+            "timestampMicroseconds": 3100000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 177,
+            "timestampMicroseconds": 3540000,
+            "durationMicroseconds": 20000
+          },
+          {
+            "index": 199,
+            "timestampMicroseconds": 3980000,
+            "durationMicroseconds": 20000
+          }
+        ],
+        "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+      },
+      "passed": true
+    }
+  ],
+  "documents": [
+    {
+      "path": "README.md",
+      "frontend_url": "https://github.com/Quickintosh/quickintosh",
+      "expected_gif_queries": {
+        "widget-editor": "6495039caffd",
+        "usage": "50056a8c30f2",
+        "preferences": "777b30f1b62a"
+      },
+      "frontend": {
+        "http_status": 200
+      },
+      "fallback_used": false,
+      "images": [
+        {
+          "filename": "widget-editor.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=6495039caffd",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1180,
+            "height": 430,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "usage.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "App activity",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "App activity",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=50056a8c30f2",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1280,
+            "height": 880,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "preferences.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Settings",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Settings",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=777b30f1b62a",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1040,
+            "height": 780,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        }
+      ],
+      "render_method": "github-public-frontend",
+      "passed": true
+    },
+    {
+      "path": "docs/presentation/en.md",
+      "frontend_url": "https://github.com/Quickintosh/quickintosh/blob/main/docs/presentation/en.md",
+      "expected_gif_queries": {
+        "widget-editor": "6495039caffd",
+        "usage": "50056a8c30f2",
+        "preferences": "777b30f1b62a"
+      },
+      "frontend": {
+        "http_status": 200
+      },
+      "fallback_used": false,
+      "images": [
+        {
+          "filename": "widget-editor.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=6495039caffd",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1180,
+            "height": 430,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "usage.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "App activity",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "App activity",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=50056a8c30f2",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1280,
+            "height": 880,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "preferences.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Settings",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Settings",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=777b30f1b62a",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1040,
+            "height": 780,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        }
+      ],
+      "render_method": "github-public-frontend",
+      "passed": true
+    },
+    {
+      "path": "docs/presentation/pt.md",
+      "frontend_url": "https://github.com/Quickintosh/quickintosh/blob/main/docs/presentation/pt.md",
+      "expected_gif_queries": {
+        "widget-editor": "6495039caffd",
+        "usage": "50056a8c30f2",
+        "preferences": "777b30f1b62a"
+      },
+      "frontend": {
+        "http_status": 200
+      },
+      "fallback_used": false,
+      "images": [
+        {
+          "filename": "widget-editor.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=6495039caffd",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1180,
+            "height": 430,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "usage.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "Uso de apps",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "Uso de apps",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=50056a8c30f2",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1280,
+            "height": 880,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "preferences.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Ajustes",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Ajustes",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=777b30f1b62a",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1040,
+            "height": 780,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        }
+      ],
+      "render_method": "github-public-frontend",
+      "passed": true
+    },
+    {
+      "path": "docs/presentation/es.md",
+      "frontend_url": "https://github.com/Quickintosh/quickintosh/blob/main/docs/presentation/es.md",
+      "expected_gif_queries": {
+        "widget-editor": "6495039caffd",
+        "usage": "50056a8c30f2",
+        "preferences": "777b30f1b62a"
+      },
+      "frontend": {
+        "http_status": 200
+      },
+      "fallback_used": false,
+      "images": [
+        {
+          "filename": "widget-editor.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/widget-editor.gif?v=6495039caffd",
+              "canonical": null,
+              "alt": "Dynamic Island",
+              "complete": true,
+              "naturalWidth": 1180,
+              "naturalHeight": 430,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=6495039caffd",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "6495039caffd92f15125ecaca388ab91c64b821412c0ab4aed7fa0fa7caf9d10",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1180,
+            "height": 430,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "usage.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "Uso de apps",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/usage.gif?v=50056a8c30f2",
+              "canonical": null,
+              "alt": "Uso de apps",
+              "complete": true,
+              "naturalWidth": 1280,
+              "naturalHeight": 880,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=50056a8c30f2",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "50056a8c30f2ac5b7e8c45ae9d79454e7716d4ba040e9cedc8e1e21a957d79c6",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1280,
+            "height": 880,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        },
+        {
+          "filename": "preferences.gif",
+          "matching_elements": [
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Ajustes",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            },
+            {
+              "src": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "attributeSrc": "https://github.com/Quickintosh/quickintosh/raw/main/website/assets/preferences.gif?v=777b30f1b62a",
+              "canonical": null,
+              "alt": "Ajustes",
+              "complete": true,
+              "naturalWidth": 1040,
+              "naturalHeight": 780,
+              "loading": "eager"
+            }
+          ],
+          "expected_query": "v=777b30f1b62a",
+          "latest_query_hash_present": true,
+          "dom_image_decoded": true,
+          "http_status": 200,
+          "delivery": "browser-request-to-rendered-image-url",
+          "delivered_sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+          "matches_canonical_gif_bytes": true,
+          "browser_decoded_animation": {
+            "decoded": true,
+            "width": 1040,
+            "height": 780,
+            "encodedFrameCount": 200,
+            "samples": 10,
+            "distinctPixelHashes": 10,
+            "sampledDecodedFrames": [
+              {
+                "index": 0,
+                "timestampMicroseconds": 0,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 22,
+                "timestampMicroseconds": 440000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 44,
+                "timestampMicroseconds": 880000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 66,
+                "timestampMicroseconds": 1320000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 88,
+                "timestampMicroseconds": 1760000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 111,
+                "timestampMicroseconds": 2220000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 133,
+                "timestampMicroseconds": 2660000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 155,
+                "timestampMicroseconds": 3100000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 177,
+                "timestampMicroseconds": 3540000,
+                "durationMicroseconds": 20000
+              },
+              {
+                "index": 199,
+                "timestampMicroseconds": 3980000,
+                "durationMicroseconds": 20000
+              }
+            ],
+            "measurement": "Chromium ImageDecoder decodes sampled animation frames from exact HTTP response bytes; canvas hashes decoded VideoFrames at 64x64. No screenshots saved. This does not measure compositor playback timing of the GitHub DOM image."
+          },
+          "passed": true
+        }
+      ],
+      "render_method": "github-public-frontend",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "method_limits": [
+    "No GUI, screenshot, trace, video recording, remote comment or message posting.",
+    "DOM image decode state is checked on the GitHub frontend when accessible. Animation is checked by decoding sampled frames of the exact delivered HTTP image bytes with Chromium ImageDecoder and hashing the decoded pixels. This is not a screenshot or direct sampling of the cross-origin GitHub DOM image.",
+    "Animation samples establish multiple changing decoded frames; they do not measure GitHub DOM compositor playback timing or establish zero artifacts in all frames."
+  ],
+  "commit_resolution_api_error": "HTTP Error 403: rate limit exceeded",
+  "public_main_commit": "ee87a2fce01424e1bda2e6a48735dc1f3cd8b167",
+  "commit_resolution_method": "git-ls-remote-read-only-fallback",
+  "browser": {
+    "engine": "Chromium",
+    "version": "159.0.8154.6",
+    "headless": true
+  },
+  "passed": true,
+  "frontend_documents_verified": 4,
+  "api_fallback_documents": 0,
+  "completed_at_utc": "2026-12-13T18:18:50.789802+00:00",
+  "retry_started_at_utc": "2026-12-13T18:18:41.263096+00:00",
+  "prior_failed_attempts": [
+    {
+      "path": "README.md",
+      "frontend": {
+        "http_status": 200,
+        "error": "Locator.scroll_into_view_if_needed: Element is not attached to the DOM\nCall log:\n  - attempting scroll into view action\n    - waiting for element to be stable\n"
+      },
+      "fallback_error": "HTTP Error 403: rate limit exceeded"
+    }
+  ],
+  "summary": {
+    "canonical_gifs_verified": 5,
+    "canonical_gifs_all_50fps": true,
+    "frontend_documents_verified": 4,
+    "rendered_gif_elements_verified": 12,
+    "rendered_image_bytes_all_match_expected_canonical_gifs": true,
+    "markdown_api_fallback_used_for_final_result": false,
+    "pages_deployment_checked": false,
+    "screenshots_saved": false
+  }
+}
