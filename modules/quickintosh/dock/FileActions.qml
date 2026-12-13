@@ -46,24 +46,24 @@ Scope {
     onTriggered:DesktopFiles.runQuick(modelData.action,root.entries[0].path)
    }
   }
-  Entry{available:!root.quickPage && !root.trash;text:'Open';enabled:root.entries.length>0;hint:'Enter';onTriggered:root.perform('open')}
-  Entry{available:!root.quickPage && !root.trash;text:'Quick Look';enabled:root.entries.length>0;hint:'Space';onTriggered:root.perform('preview')}
-  Entry{available:!root.quickPage && !root.trash;text:'Open With…';enabled:root.entries.length===1 && !root.entries[0].directory;onTriggered:root.perform('chooseApp')}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Open');enabled:root.entries.length>0;hint:'Enter';onTriggered:root.perform('open')}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Quick Look');enabled:root.entries.length>0;hint:'Space';onTriggered:root.perform('preview')}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Open With…');enabled:root.entries.length===1 && !root.entries[0].directory;onTriggered:root.perform('chooseApp')}
   Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
-  Entry{available:!root.quickPage && !root.trash;text:'Show in Finder';enabled:root.entries.length>0;onTriggered:root.perform('reveal')}
-  Entry{available:!root.quickPage && !root.trash;text:'Rename…';enabled:!root.trash && root.entries.length===1;hint:'F2';onTriggered:root.rename()}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Show in Finder');enabled:root.entries.length>0;onTriggered:root.perform('reveal')}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Rename…');enabled:!root.trash && root.entries.length===1;hint:'F2';onTriggered:root.rename()}
   Entry{text:I18n.tr('Quick Actions');available:!root.quickPage && root.quickItems.length>0;onTriggered:Qt.callLater(()=>{root.quickPage=true;menu.open()})}
-  Entry{available:!root.quickPage && !root.trash;text:'Duplicate';enabled:!root.trash && root.entries.length>0;onTriggered:root.perform('duplicate')}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Duplicate');enabled:!root.trash && root.entries.length>0;onTriggered:root.perform('duplicate')}
   Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
-  Entry{available:!root.quickPage && !root.trash;text:'Copy';enabled:root.entries.length>0;hint:'Ctrl+C';onTriggered:root.copy(false)}
-  Entry{available:!root.quickPage && !root.trash;text:'Cut';enabled:root.entries.length>0;hint:'Ctrl+X';onTriggered:root.copy(true)}
-  Entry{available:!root.quickPage && !root.trash;text:'Paste';enabled:root.folder.startsWith('/') && root.clipboardFiles;hint:'Ctrl+V';onTriggered:root.requested('paste',[],'',root.folder)}
-  Entry{available:!root.quickPage && !root.trash;text:'Copy File Location';enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['wl-copy','--',root.entries.map(e=>e.trashUri || e.path).join('\n')])}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Copy');enabled:root.entries.length>0;hint:'Ctrl+C';onTriggered:root.copy(false)}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Cut');enabled:root.entries.length>0;hint:'Ctrl+X';onTriggered:root.copy(true)}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Paste');enabled:root.folder.startsWith('/') && root.clipboardFiles;hint:'Ctrl+V';onTriggered:root.requested('paste',[],'',root.folder)}
+  Entry{available:!root.quickPage && !root.trash;text:I18n.tr('Copy File Location');enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['wl-copy','--',root.entries.map(e=>e.trashUri || e.path).join('\n')])}
   Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
   Entry{available:!root.quickPage;text:I18n.tr('Get Info');enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['gdbus','call','--session','--dest','org.freedesktop.FileManager1','--object-path','/org/freedesktop/FileManager1','--method','org.freedesktop.FileManager1.ShowItemProperties',JSON.stringify(root.entries.map(e=>e.trashUri || QuickLookState.urlFor(e.path))),''])}
-  Entry{text:'Put Back';available:!root.quickPage && root.trash;enabled:root.entries.length>0;onTriggered:root.restoreRequested(root.entries.map(e=>e.trashUri))}
+  Entry{text:I18n.tr('Put Back');available:!root.quickPage && root.trash;enabled:root.entries.length>0;onTriggered:root.restoreRequested(root.entries.map(e=>e.trashUri))}
   Entry{available:!root.quickPage;text:root.trash ? I18n.tr('Delete Immediately…'):I18n.tr('Move to Trash');enabled:root.entries.length>0;destructive:root.trash;hint:'Delete';onTriggered:root.erase()}
-  Entry{text:'Remove from Recent Files';available:!root.quickPage && root.folder==='recent';enabled:root.entries.length>0;onTriggered:root.perform('removeRecent')}
+  Entry{text:I18n.tr('Remove from Recent Files');available:!root.quickPage && root.folder==='recent';enabled:root.entries.length>0;onTriggered:root.perform('removeRecent')}
  }
  Popup{
   id:renameDialog;parent:root.host;popupType:Popup.Item;width:370;height:166;modal:true;focus:true;padding:20
@@ -71,22 +71,22 @@ Scope {
   onOpened:Qt.callLater(()=>{renameInput.forceActiveFocus();const name=renameInput.text;const dot=name.lastIndexOf('.');renameInput.select(0,root.entries[0].directory || dot<=0 ? name.length:dot)})
   background:BoxGlass{radius:20;color:'#c0282a32';backdrop:root.backdrop;Rectangle{anchors.fill:parent;radius:20;z:-1;color:Theme.isLight ? '#eff0f1f4':'#ef282a32';visible:!root.backdrop || !root.backdrop.captureSettled}}
   ColumnLayout{anchors.fill:parent;spacing:12
-   Text{Layout.fillWidth:true;text:'Rename';color:root.foreground;font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold}
+   Text{Layout.fillWidth:true;text:I18n.tr('Rename');color:root.foreground;font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold}
    TextField{id:renameInput;Layout.fillWidth:true;font.family:'SF Pro Text';font.pixelSize:13;color:root.foreground;selectByMouse:true;selectionColor:AppearanceState.highlight;selectedTextColor:Theme.luma(AppearanceState.highlight)>.5 ? '#17171a':'white';padding:9
     background:Rectangle{radius:8;color:Theme.isLight ? '#18ffffff':'#38000000';border.width:1;border.color:renameInput.activeFocus ? Theme.accent:Theme.cardRim}
     onAccepted:root.submitRename();Keys.onEscapePressed:renameDialog.close()
    }
    RowLayout{Layout.alignment:Qt.AlignRight;spacing:8
-    Choice{label:'Cancel';onTriggered:renameDialog.close()}
-    Choice{label:'Rename';primary:true;enabled:renameInput.text.trim()!=='';onTriggered:root.submitRename()}
+    Choice{label:I18n.tr('Cancel');onTriggered:renameDialog.close()}
+    Choice{label:I18n.tr('Rename');primary:true;enabled:renameInput.text.trim()!=='';onTriggered:root.submitRename()}
    }
   }
  }
  TrashConfirm{
   opened:root.deleting;count:root.entries.length
-  heading:'Delete Immediately?'
-  message:root.entries.length+' item'+(root.entries.length===1 ? '':'s')+' will be permanently deleted.\nYou can’t undo this action.'
-  confirmText:'Delete' 
+  heading:I18n.tr('Delete Immediately?')
+  message:I18n.tr('%1 items will be permanently deleted.\nYou can’t undo this action.').arg(root.entries.length)
+  confirmText:I18n.tr('Delete')
   onCancelled:{root.deleting=false}
   onConfirmed:{root.perform('delete');root.deleting=false}
  }

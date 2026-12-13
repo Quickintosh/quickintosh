@@ -175,7 +175,7 @@ Scope {
     onDropped:drop=>{root.acceptDrop(drop,root.folder);if(root.dropMode)root.closeRequested()}
    }
    Rectangle{anchors.fill:parent;radius:22;color:'#08ffffff';visible:cardDrop.containsDrag}
-   Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+root.selection.length+' selected':'');color:'white';font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
+   Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+I18n.tr('%1 selected').arg(root.selection.length):'');color:'white';font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
    Rectangle{
     anchors.right:parent.right;anchors.rightMargin:14;y:11;width:30;height:30;radius:9;color:menuMouse.containsMouse ? '#36ffffff':'transparent'
     Text{anchors.centerIn:parent;text:'•••';color:'white';font.pixelSize:12}
@@ -232,7 +232,7 @@ Scope {
     StackOption{text:I18n.tr('Clear Recent Files…');height:visible ? implicitHeight:0;visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
     StackOption{text:I18n.tr('Remove from Dock');height:visible ? implicitHeight:0;visible:!root.trashStack;onTriggered:root.removeRequested()}
    }
-   Text{visible:!fileModel.count;anchors.centerIn:parent;text:'No items yet';color:'#cbd0dd';font.pixelSize:14}
+   Text{visible:!fileModel.count;anchors.centerIn:parent;text:I18n.tr('No items yet');color:'#cbd0dd';font.pixelSize:14}
    Loader{
     id:content;active:!root.settingsOnly;x:14;y:root.fan ? 26:52;width:parent.width-28;height:parent.height-y-43
     sourceComponent:root.fan ? fanView : root.effectiveView==='grid' ? gridView:listView
@@ -267,7 +267,7 @@ Scope {
    }
    Rectangle{
     anchors.bottom:parent.bottom;anchors.bottomMargin:9;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-28;height:29;radius:9;color:folderMouse.containsMouse ? '#40ffffff':root.fan ? '#e025252d':'#16ffffff'
-    Text{anchors.centerIn:parent;text:root.fan && fileModel.count>9 ? 'Show all '+fileModel.count+' items  ↗':'Open in File Manager  ↗';color:'white';font.pixelSize:12}
+    Text{anchors.centerIn:parent;text:root.fan && fileModel.count>9 ? I18n.tr('Show all %1 items').arg(fileModel.count)+'  ↗':I18n.tr('Open in File Manager')+'  ↗';color:'white';font.pixelSize:12}
     MouseArea{id:folderMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{if(root.fan && fileModel.count>9)root.preferenceRequested('view','grid');else{Quickshell.execDetached(['xdg-open',root.folder==='trash' ? 'trash:///':root.folder==='recent' ? Quickshell.env('HOME'):root.folder]);root.closeRequested()}}}
    }
   }

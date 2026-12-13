@@ -184,9 +184,9 @@ Scope {
   if(controller.pinnedFiles.length || options.showDownloads || options.showRecentFiles || options.showTrash)list.push({kind:'separator'})
   for(const f of controller.pinnedFiles)list.push({kind:f.isDir ? 'stack':'file',name:f.path.split('/').pop(),path:f.path,icon:controller.fileIconPath(f),stack:!!f.isDir})
   if(options.showRecentFiles)list.push({kind:'stack',name:I18n.tr('Recent Files'),path:'recent',stack:true,icon:themeIcon('folder')})
-  if(options.showDownloads)list.push({kind:'stack',name:'Downloads',path:Quickshell.env('HOME')+'/Downloads',stack:true,icon:themeIcon('folder-download')})
-  if(options.showTrash)list.push({kind:'trash',name:trashCount ? 'Trash · '+trashCount+' items' : 'Trash',icon:themeIcon(trashCount ? 'user-trash-full':'user-trash')})
-  if(options.showPinButton)list.push({kind:'pin',name:options.hoverToReveal ? 'Keep Dock visible':'Hide Dock automatically',icon:IconResolver.byName('view-pin') || IconResolver.byName('view-restore')})
+  if(options.showDownloads)list.push({kind:'stack',name:I18n.tr('Downloads'),path:Quickshell.env('HOME')+'/Downloads',stack:true,icon:themeIcon('folder-download')})
+  if(options.showTrash)list.push({kind:'trash',name:trashCount ? I18n.tr('Trash')+' · '+I18n.tr('%1 items').arg(trashCount) : I18n.tr('Trash'),icon:themeIcon(trashCount ? 'user-trash-full':'user-trash')})
+  if(options.showPinButton)list.push({kind:'pin',name:options.hoverToReveal ? I18n.tr('Keep Dock visible'):I18n.tr('Hide Dock automatically'),icon:IconResolver.byName('view-pin') || IconResolver.byName('view-restore')})
   for(const entry of list)if(entry.kind==='stack'){entry.previews=folderPreviews[entry.path] || [];entry.display=preference(entry.path,'display')}
   return list
  }
@@ -362,7 +362,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    }
   }
  }
- TrashConfirm{opened:root.clearRecentConfirm;iconSource:IconResolver.byName('document-open-recent') || root.themeIcon('folder');heading:'Clear Recent Files?';message:'Remove the recent file history?\nYour files will stay in their folders.';confirmText:'Clear History';onCancelled:root.clearRecentConfirm=false;onConfirmed:{root.send({action:'removeRecentFiles',clear:true});root.clearRecentConfirm=false;previewsDelay.restart()}}
+ TrashConfirm{opened:root.clearRecentConfirm;iconSource:IconResolver.byName('document-open-recent') || root.themeIcon('folder');heading:I18n.tr('Clear Recent Files?');message:I18n.tr('Remove the recent file history?\nYour files will stay in their folders.');confirmText:I18n.tr('Clear History');onCancelled:root.clearRecentConfirm=false;onConfirmed:{root.send({action:'removeRecentFiles',clear:true});root.clearRecentConfirm=false;previewsDelay.restart()}}
  TrashConfirm{opened:root.trashConfirm;count:root.trashCount;onCancelled:root.trashConfirm=false;onConfirmed:{root.trashConfirm=false;root.send({action:'empty'})}}
 
  // Keep one surface alive when a manually opened stack becomes a drop target.

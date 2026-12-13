@@ -9,9 +9,9 @@ PanelWindow {
  property bool opened:false
  property int count:0
  property string iconSource:'file://'+Quickshell.shellDir+'/assets/icons_desktop/MacTahoe-light/places/scalable/user-trash-full.svg'
- property string heading:'Empty Trash?'
- property string message:count+' item'+(count===1 ? '':'s')+' will be permanently deleted.\nYou can’t undo this action.'
- property string confirmText:'Empty Trash'
+ property string heading:I18n.tr('Empty Trash?')
+ property string message:I18n.tr('%1 items will be permanently deleted.\nYou can’t undo this action.').arg(count)
+ property string confirmText:I18n.tr('Empty Trash')
  signal cancelled()
  signal confirmed()
  onOpenedChanged:if(opened)Qt.callLater(()=>keys.forceActiveFocus())
@@ -30,7 +30,7 @@ PanelWindow {
     Text{Layout.fillWidth:true;text:window.heading;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:19;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter}
     Text{Layout.fillWidth:true;Layout.fillHeight:true;text:window.message;color:Theme.isLight ? '#555761':'#c4c6cf';font.family:'SF Pro Text';font.pixelSize:13;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap}
     RowLayout{Layout.fillWidth:true;spacing:10
-     Choice{label:'Cancel';onTriggered:window.cancelled()}
+     Choice{label:I18n.tr('Cancel');onTriggered:window.cancelled()}
      Choice{label:window.confirmText;destructive:true;onTriggered:window.confirmed()}
     }
    }
