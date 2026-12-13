@@ -30,7 +30,6 @@ const storyKeys=['music-expanded','widget-editor','file-tray','spotify-queue'];
  <section class="activities-section" id="activities" data-activities>
   <div class="section-intro"><h2 class="display" set:html={t.states.replaceAll('\n','<br>')}/><p>{t.statesIntro}</p></div>
   <div class="activity-theater"><div class="activity-stage">{activityKeys.map((asset,i)=><div data-activity-scene={i} hidden={i!==0}><Film asset={asset} label={t.activityLabels[i]}/>{asset==='discord-call' && <p class="activity-description">{t.islandDetails[0][1]}</p>}</div>)}</div><div class="activity-choices" role="group" aria-label={t.states.replaceAll('\n',' ')}>{activityKeys.map((_,i)=><button type="button" data-activity={i} aria-pressed={i===0?'true':'false'}>{t.activityLabels[i]}</button>)}</div></div>
-  <p class="capture-note activity-demo-note">{t.islandDemoNote}</p>
  </section>
  <FeatureDeck id="files" title={t.files} description={t.filesIntro} assets={['file-tray','drop-actions','transform','quick-look']} copy={t} variant="files-deck"/>
  <section class="glass-section" id="glass">
