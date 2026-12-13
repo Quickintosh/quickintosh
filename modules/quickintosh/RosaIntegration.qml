@@ -50,7 +50,20 @@ Scope {
         Qt.callLater(function(){if(loader.item) loader.item.shown = true})
         return true
     }
-    LazyLoader { id:systemPanel; active:false; RosaPanels.SysRings { onShownChanged: { if(!shown) systemPanel.active=false } } }
+    Timer {
+        id: systemPanelCloseDelay
+        interval: 800
+        onTriggered: if(systemPanel.item && !systemPanel.item.shown) systemPanel.active=false
+    }
+    LazyLoader {
+        id:systemPanel; active:false
+        RosaPanels.SysRings {
+            onShownChanged: {
+                if(shown) systemPanelCloseDelay.stop()
+                else systemPanelCloseDelay.restart()
+            }
+        }
+    }
     LazyLoader { id:processesPanel; active:false; RosaPanels.Procs { onShownChanged: { if(!shown) processesPanel.active=false } } }
     LazyLoader { id:calendarPanel; active:false; RosaPanels.Calendar { onShownChanged: { if(!shown) calendarPanel.active=false } } }
     LazyLoader { id:timerPanel; active:false; RosaPanels.TimerPanel { onShownChanged: { if(!shown) timerPanel.active=false } } }
