@@ -1,6 +1,6 @@
 """Seed a new Quickintosh installation; never replace existing settings."""
 from pathlib import Path
-import json, sys
+import json, os, sys
 def hardware_indicators(root=Path('/sys/class')):
     def battery(path):
         try:
@@ -17,9 +17,31 @@ def hardware_indicators(root=Path('/sys/class')):
 
 
 source=Path(sys.argv[1]); home=Path.home()
+profile={}
+if os.environ.get('QUICKINTOSH_ISOLATED')=='1' and (source/'appearance.json').is_file():
+    profile=json.loads((source/'appearance.json').read_text())['files']
+    # Only seed appearance. Leave account, session security and hardware preferences alone.
+    for name, keys in [('core/widgets.json',None),('rosa/config.json',('barPosition','cornerRadius','design','dockEnabled','fontDisplay'))]:
+        path=home/'.config/quickintosh'/name
+        visual=profile.get(str(path.relative_to(home)),{}).get('json',{})
+        if keys:visual={k:visual[k] for k in keys if k in visual}
+        if visual and not path.exists():
+            path.parent.mkdir(parents=True,exist_ok=True)
+            with path.open('x') as f:json.dump(visual,f,indent=2)
+            path.chmod(0o600)
+    for filename in ['kitty.conf','current-theme.conf']:
+        path=home/'.config/quickintosh/kitty'/filename
+        if path.exists():continue
+        path.parent.mkdir(parents=True,exist_ok=True)
+        with path.open('x') as f:f.write(profile['.config/kitty/'+filename]['text'])
 for file,target in [('shell-config.json',home/'.config/quickintosh/shell-config.json'),('island.json',home/'.config/quickintosh/rosa/island.json')]:
     if target.exists(): continue
     data=json.loads((source/file).read_text())
+    visual=profile.get(str(target.relative_to(home)),{}).get('json',{})
+    for key in ('appearance','dockAppearance','glass','menuBar','topbar','style'):
+        if key in visual:
+            if isinstance(visual[key],dict) and isinstance(data.get(key),dict):data[key].update(visual[key])
+            else:data[key]=visual[key]
     if file=='shell-config.json':
         data['topbar'].update(hardware_indicators())
         data['wallpaper']={'path':sys.argv[2]}

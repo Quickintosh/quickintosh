@@ -1,3 +1,13 @@
+# Instalação automática
+
+[Consulte os requisitos e as integrações](ONE-COMMAND.md) e execute como usuário comum.
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash
+```
+
+As instruções abaixo são para o método manual anterior. Evite combinar os dois instaladores.
+
 # Arch Linux: instalação assistida pelo OpenCode
 
 O suporte Arch usa **pacman para os serviços do sistema e Nix para a rice**. O Arch continua sendo Arch; não é necessário reinstalar o sistema nem usar `nixos-rebuild`. Não é um PKGBUILD/AUR nativo: Nix mantém juntos a versão modificada de Hyprland, o plugin, o portal, Quickshell/Qt e todas as integrações que esta rice exige.
@@ -9,7 +19,7 @@ O suporte Arch usa **pacman para os serviços do sistema e Nix para a rice**. O 
 Requisitos: Arch ou derivada com systemd, arquitetura x86_64, acesso a sudo e ao repositório, espaço livre para o Nix store e conexão para baixar/compilar os componentes. Reserve dezenas de GB; a primeira compilação pode ser longa. Use o driver de vídeo já apropriado à máquina. Não misture o plugin daqui com um Hyprland de versão diferente.
 
 ```sh
-git clone git@github.com:anglesofsin/quickintosh.git ~/quickintosh
+git clone https://github.com/Quickintosh/quickintosh.git ~/quickintosh
 cd ~/quickintosh
 # Leia o script; esta etapa usa pacman e mantém seus prompts normais.
 sudo bash arch/system-setup.sh

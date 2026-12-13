@@ -5,14 +5,18 @@ from quicklook.mime_types import supported_mimes,DESKTOP_ID
 os.environ.setdefault('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid()))
 if (Path(os.environ['XDG_RUNTIME_DIR'])/'bus').exists():os.environ.setdefault('DBUS_SESSION_BUS_ADDRESS','unix:path='+os.environ['XDG_RUNTIME_DIR']+'/bus')
 HOME=Path.home(); CONFIG=HOME/'.config'; STATE=HOME/'.local/state/quickintosh/desktop-profile'
-STATE.mkdir(parents=True,exist_ok=True)
+STATE.mkdir(parents=True,exist_ok=True,mode=0o700)
+ISOLATED=os.environ.get('QUICKINTOSH_ISOLATED')=='1'
 FILES=['gtk-3.0/settings.ini','gtk-3.0/gtk.css','gtk-4.0/settings.ini','gtk-4.0/quickintosh-live.css','gtk-4.0/gtk.css','mimeapps.list','gtk-3.0/bookmarks','fontconfig/conf.d/60-quickintosh-fonts.conf','kitty/quickintosh-fonts.conf','kitty/kitty.conf','../.local/share/dbus-1/services/org.gnome.Nautilus.service','Code/User/settings.json','Code - Insiders/User/settings.json','VSCodium/User/settings.json','Cursor/User/settings.json','Antigravity/User/settings.json','zed/settings.json']
+if ISOLATED:
+ FILES=[name for name in FILES if not name.startswith('kitty/')]
 # Include generated application colors so leaving this rice restores previous app themes.
 try:
  import tomllib
  templates=tomllib.loads((HOME/'.local/state/quickintosh/theming/templates.toml').read_text()).get('templates',{})
  for item in templates.values():
   output=Path(item['output_path']).expanduser()
+  if ISOLATED and (output.resolve()!=output or output.is_relative_to(CONFIG/'hypr') or output.is_relative_to(CONFIG/'kitty')):continue
   if output.is_relative_to(HOME):FILES.append(os.path.relpath(output,CONFIG))
 except (OSError,ValueError,KeyError):pass
 FILES=list(dict.fromkeys(FILES+['qt5ct/qt5ct.conf','qt6ct/qt6ct.conf','kdeglobals']))
@@ -136,7 +140,9 @@ def apply(theme_root,icon_root,color,first_entry=False):
   dest.mkdir(parents=True,exist_ok=True)
   for p in source.iterdir():
    target=dest/p.name
-   if target.is_symlink():target.unlink()
+   if target.is_symlink():
+    if ISOLATED and not str(target.readlink()).startswith('/nix/store/'):continue
+    target.unlink()
    if not target.exists():target.symlink_to(p)
  for version in ['gtk-3.0','gtk-4.0']:
   c=ini(CONFIG/version/'settings.ini')
@@ -159,15 +165,20 @@ def apply(theme_root,icon_root,color,first_entry=False):
    live+=material+'\n'+material.replace('window.nautilus-window','#NautilusFileChooser')
    write(CONFIG/version/'quickintosh-live.css',live.encode())
  for schema,key,value in [('org.gnome.desktop.interface','font-name','SF Pro Text 10'),('org.gnome.desktop.interface','document-font-name','SF Pro Text 10'),('org.gnome.desktop.interface','monospace-font-name','SF Mono 10'),('org.gnome.desktop.interface','gtk-theme',theme),('org.gnome.desktop.interface','icon-theme',icons),('org.gnome.desktop.interface','color-scheme','prefer-light' if color=='light' else 'prefer-dark'),('org.gnome.desktop.wm.preferences','button-layout','close,minimize,maximize:')]:run('gsettings','set',schema,key,value)
- finder_executable=shutil.which('quickintosh-finder') or shutil.which('quickintosh-finder')
+ finder_executable=shutil.which('quickintosh-finder',path=os.environ.get('QUICKINTOSH_BIN')) or shutil.which('quickintosh-finder')
  if finder_executable:
   write(HOME/'.local/share/dbus-1/services/org.gnome.Nautilus.service',('[D-BUS Service]\nName=org.gnome.Nautilus\nExec='+finder_executable+' --gapplication-service\n').encode())
  from font_preferences import apply as apply_fonts
  apply_fonts(HOME,write)
  fontconf=CONFIG/'fontconfig/conf.d/60-quickintosh-fonts.conf'
- write(fontconf,b'<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig><match target="pattern"><test name="family" compare="eq"><string>sans-serif</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Pro Text</string></edit></match><match target="pattern"><test name="family" compare="eq"><string>SF Pro</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Pro Text</string></edit></match><match target="pattern"><test name="family" compare="eq"><string>monospace</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Mono</string></edit></match></fontconfig>')
- write(CONFIG/'kitty/quickintosh-fonts.conf',b'font_family SF Mono\nbold_font auto\nitalic_font auto\nbold_italic_font auto\n')
- kitty=CONFIG/'kitty/kitty.conf'
+ fontdata=b'<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig><match target="pattern"><test name="family" compare="eq"><string>sans-serif</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Pro Text</string></edit></match><match target="pattern"><test name="family" compare="eq"><string>SF Pro</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Pro Text</string></edit></match><match target="pattern"><test name="family" compare="eq"><string>monospace</string></test><edit name="family" mode="prepend" binding="strong"><string>SF Mono</string></edit></match></fontconfig>'
+ if ISOLATED and os.environ.get('QUICKINTOSH_FONT_DIR'):
+  from xml.sax.saxutils import escape
+  fontdata=fontdata.replace(b'<fontconfig>',('<fontconfig><dir>'+escape(os.environ['QUICKINTOSH_FONT_DIR'])+'</dir>').encode())
+ write(fontconf,fontdata)
+ kittydir=CONFIG/('quickintosh/kitty' if ISOLATED else 'kitty')
+ write(kittydir/'quickintosh-fonts.conf',b'font_family SF Mono\nbold_font auto\nitalic_font auto\nbold_italic_font auto\n')
+ kitty=kittydir/'kitty.conf'
  if kitty.exists():
   content=kitty.read_text();line='include quickintosh-fonts.conf'
   if line not in content:write(kitty,(content.rstrip()+'\n'+line+'\n').encode())
@@ -217,7 +228,7 @@ with (STATE/'lock').open('w') as lock:
  if action=='enter':
   first_entry=not active.exists()
   if first_entry:
-   write(active,json.dumps(capture()).encode())
+   write(active,json.dumps(capture()).encode());active.chmod(0o600)
    status=HOME/'.local/state/quickintosh/theming/status.json'
    if status.exists():
     value=json.loads(status.read_text());value['success']=False;write(status,json.dumps(value).encode())

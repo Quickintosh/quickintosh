@@ -5,7 +5,9 @@ let
   find = name: builtins.head (builtins.filter (p: p.name == name || (p.pname or "") == name) config.environment.systemPackages);
   runtime = pkgs.buildEnv {
     name = "quickintosh-arch-runtime";
-    paths = [ (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
+    paths = [ config.system.build.quickintoshGtk config.system.build.quickintoshIcons
+      (builtins.head (builtins.filter (pkg: (pkg.name or "") == "quickintosh-sf-fonts") config.fonts.packages))
+      (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
       config.system.build.riceShell (find "quickintosh-finder") (find "quickintosh-finder.desktop")
       (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
       (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
@@ -14,7 +16,9 @@ let
       config.system.build.eqsh pkgs.noctalia-shell
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-cli-" p.name) config.environment.systemPackages)) ] ++ (with pkgs; [
-        bash jq bc python3 coreutils findutils gnugrep gawk gnused curl procps
+        unzip ffmpeg zenity wlr-randr hyprshot swappy imagemagick tesseract zbar translate-shell
+        linux-wallpaperengine espeak-ng pulseaudio kdePackages.breeze-icons xdg-user-dirs
+        bash jq bc python3 libnotify xdg-utils rclone wf-recorder which coreutils findutils gnugrep gawk gnused curl procps
         hyprland xdg-desktop-portal-gtk
         kitty matugen mpv playerctl wl-clipboard cliphist grim slurp satty
         hyprpicker hyprsunset brightnessctl ddcutil wireplumber pipewire
@@ -41,6 +45,10 @@ EOF
 in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   mkdir -p $out/config $out/arch
   ln -s ${runtime} $out/runtime
+  ln -s ${config.system.build.quickintoshSource} $out/shell
+  ln -s ${config.system.build.quickintoshGeometry} $out/geometry
+  ln -s ${config.system.build.quickintoshFinderTheme} $out/finder-theme
+  ln -s ${config.system.build.quickintoshGlass} $out/glass
   cp -r ${find "hyprland-config"} $out/hypr
   cp -r ${find "infinite-desktop-scripts"} $out/scripts
   test -f $out/hypr/hyprland.lua
