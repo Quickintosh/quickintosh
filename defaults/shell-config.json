@@ -2,7 +2,7 @@
   "appearance": {
     "accentColor": "#1C7AFF",
     "accentMode": "auto",
-    "accentOverride": "#d2c797",
+    "accentOverride": "#bbc3ff",
     "blurLayerPopups": true,
     "blurLayers": true,
     "blurParams": {},
@@ -23,7 +23,7 @@
     "glassTintLight": 0.45,
     "highlightColor": "#0a84ff",
     "highlightMode": "accent",
-    "iconAppearance": "dark",
+    "iconAppearance": "auto",
     "iconDarkColor": "#9ecaff",
     "iconLightColor": "#0061a4",
     "iconPaletteRole": "primary",
@@ -36,11 +36,13 @@
     "panelOpacity": 0.85,
     "reduceMotion": false,
     "scrollbarVisibility": "automatic",
-    "sidebarSize": "medium"
+    "sidebarSize": "medium",
+    "wallpaperGtk": false,
+    "wallpaperFileIcons": false
   },
   "battery": {},
   "capture": {
-    "autoSave": true,
+    "autoSave": false,
     "feedback": "notification",
     "filenameTemplate": "Screenshot_{datetime}_{w}x{h}.png",
     "magnifier": true,
@@ -49,7 +51,8 @@
     "recordMaxSeconds": 120,
     "recordMic": false,
     "recordSystemAudio": false,
-    "translateLanguage": "pt"
+    "translateLanguage": "pt",
+    "screenshotCursor": false
   },
   "controlCenter": {
     "items": [
@@ -197,7 +200,7 @@
     "showIndicators": true,
     "showPinButton": false,
     "showRecentApps": true,
-    "showRecentFiles": false,
+    "showRecentFiles": true,
     "showTrash": true,
     "stackDisplay": "stack",
     "stackPreferences": [
@@ -261,13 +264,12 @@
     "showOsd": true
   },
   "topbar": {
-    "backgroundColor": "#242428",
+    "backgroundColor": "#000000",
     "backgroundEnabled": false,
     "backgroundOpacity": 1,
     "barHeight": 30,
     "batteryIconVisible": true,
     "batteryTextVisible": true,
-    "batteryVisible": false,
     "clockBadgeVisible": true,
     "clockFormat": "ddd d MMM HH:mm",
     "clockTextVisible": true,
@@ -283,10 +285,11 @@
     "logoVisible": true,
     "notchVisible": true,
     "showAI": true,
-    "showBluetooth": false,
     "showControlCenter": true,
     "showSpotlight": true,
     "showSystemTray": true,
-    "showWifi": false
+    "blurEnabled": false,
+    "trayOnArrowOnly": true,
+    "volumeVisible": false
   }
 }

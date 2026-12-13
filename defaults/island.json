@@ -25,10 +25,11 @@
     "tintShadow": false,
     "trail": true,
     "voiceCanary": true,
-    "voiceClient": "canary",
+    "voiceClient": "auto",
     "voiceEnabled": true,
     "voiceLayout": "auto",
     "voicePulse": true,
-    "voiceSelf": true
+    "voiceSelf": true,
+    "externalSurfaceMode": "notch"
   }
 }

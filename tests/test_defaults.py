@@ -10,6 +10,34 @@ class Defaults(unittest.TestCase):
    path=Path(directory)/'.config/quickintosh/shell-config.json'
    value=json.loads(path.read_text());self.assertEqual(value['wallpaper']['path'],'/example.jpg')
    self.assertEqual(value['capture']['directory'],'~/Desktop')
+   self.assertFalse(value['capture']['autoSave'])
+   self.assertTrue(value['dockAppearance']['showRecentFiles'])
+   self.assertEqual(value['dockAppearance']['iconSize'],40)
+   self.assertFalse(value['topbar']['volumeVisible'])
+   self.assertTrue(value['topbar']['trayOnArrowOnly'])
+   self.assertEqual(value['appearance']['iconAppearance'],'auto')
+   island=json.loads((path.parent/'rosa/island.json').read_text())['style']
+   self.assertEqual(island['externalSurfaceMode'],'notch')
+   self.assertEqual(island['voiceClient'],'auto')
    path.write_text('{"custom":true}');subprocess.run(command,env=env,check=True)
    self.assertEqual(json.loads(path.read_text()),{'custom':True})
+ def test_indicators_and_finder_migration(self):
+  import runpy,sys
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory() as directory:
+   home=Path(directory)
+   with patch.dict(os.environ,HOME=directory),patch.object(sys,'argv',['setup',str(ROOT/'defaults'),'/example.jpg']):
+    detect=runpy.run_path(str(ROOT/'scripts/setup-defaults.py'))['hardware_indicators']
+   self.assertFalse(any(detect(home).values()))
+   for folder in ['net/wlan0/wireless','bluetooth/hci0','power_supply/BAT0']:
+    (home/folder).mkdir(parents=True)
+   battery=home/'power_supply/BAT0'
+   (battery/'type').write_text('Battery')
+   self.assertTrue(all(detect(home).values()))
+   (battery/'scope').write_text('Device')
+   self.assertFalse(detect(home)['batteryVisible'])
+   path=home/'.config/quickintosh/shell-config.json'
+   path.write_text(path.read_text().replace('quickintosh-finder','lickintosh-finder'))
+   subprocess.run([sys.executable,str(ROOT/'modules/quickintosh/bootstrap.py'),'/example.jpg'],env=dict(os.environ,HOME=directory),check=True)
+   self.assertEqual(json.loads(path.read_text())['dock']['pinnedApps'][1]['cmd'],'quickintosh-finder')
 if __name__=='__main__':unittest.main()
