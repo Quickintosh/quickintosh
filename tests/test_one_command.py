@@ -126,9 +126,10 @@ class Installer(unittest.TestCase):
                     (Path(cwd)/'result').symlink_to(result)
                 else:
                     self.assertEqual(command, ['sudo','--','/run/current-system/sw/bin/nixos-rebuild',
-                                               'boot','--store-path','/nix/store/test-system'])
+                                               'boot','--no-reexec','--store-path','/nix/store/test-system'])
+                return subprocess.CompletedProcess(command,0,stdout='')
             with patch.object(register.subprocess,'run',side_effect=rebuild) as run, \
-                 patch.object(register.subprocess,'check_output',return_value=b'--store-path'), \
+                 patch.object(register.subprocess,'check_output',return_value=b'--store-path --no-reexec'), \
                  patch.object(Path,'resolve',return_value=Path('/nix/store/test-system')):
                 register.nixos(config, backups)
                 register.nixos(config, backups)
@@ -147,6 +148,29 @@ class Installer(unittest.TestCase):
             repo.chmod(0o777)
             with self.assertRaises(ValueError):
                 register.configuration(link/'configuration.nix')
+
+    def test_boot_error_shows_nix_cause_and_restores_configuration(self):
+        config = self.work/'configuration.nix'
+        original = '{ ... }: {\n  imports = [ ];\n}\n'
+        config.write_text(original)
+        (self.work/'flake.nix').touch()
+        def rebuild(command, cwd, **kwargs):
+            if command[:2] == ['nixos-rebuild', 'build']:
+                for name in ('sw/bin/start-quickintosh', 'etc/pam.d/quickintosh-lock',
+                             'sw/bin/kdeconnect-cli', 'sw/bin/kdeconnect-app'):
+                    entry = Path(cwd)/'result'/name
+                    entry.parent.mkdir(parents=True,exist_ok=True)
+                    entry.touch(mode=0o755)
+                return subprocess.CompletedProcess(command, 0)
+            self.assertIn('boot',command)
+            return subprocess.CompletedProcess(command, 1, stdout=(
+                "error: file 'nixos-config' was not found in the Nix search path\n"
+                "Command returned non-zero exit status 1.\n"))
+        with patch.object(register.subprocess,'run',side_effect=rebuild), \
+             patch.object(register.subprocess,'check_output',return_value=b'--store-path --sudo'), \
+             self.assertRaisesRegex(RuntimeError, "boot .*nixos-config"):
+            register.nixos(config, self.work/'backups')
+        self.assertEqual(config.read_text(), original)
 
     def test_pam_conflicts_are_checked_before_writes(self):
         import pam_setup

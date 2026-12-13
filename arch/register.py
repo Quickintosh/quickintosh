@@ -119,14 +119,24 @@ def nixos(config, backups=Path("/var/backups/quickintosh")):
                 rebuild = '/run/current-system/sw/bin/nixos-rebuild'
                 help_text = subprocess.check_output([rebuild, '--help'], stderr=subprocess.STDOUT,
                                                     env=dict(os.environ, PAGER='cat', MANPAGER='cat'))
-                if b'--store-path' in help_text:
+                # Without --no-reexec, rebuild-ng tries to rebuild itself via
+                # <nixpkgs/nixos> even when handed an already built flake.
+                if b'--store-path' in help_text and b'--no-reexec' in help_text:
                     system = root.resolve(strict=True)
                     if system.parent != Path('/nix/store'):
                         raise ValueError('Expected a NixOS system in the Nix store')
-                    boot = ['sudo', '--', rebuild, 'boot', '--store-path', str(system)]
+                    boot = ['sudo', '--', rebuild, 'boot', '--no-reexec', '--store-path', str(system)]
                 else:
                     boot.append('--sudo' if b'--sudo' in help_text else '--use-remote-sudo')
-            subprocess.run(boot, cwd=work, stderr=subprocess.STDOUT, check=True)
+            result = subprocess.run(boot, cwd=work, stderr=subprocess.STDOUT,
+                                    stdout=subprocess.PIPE, text=True, errors='replace')
+            if result.stdout:
+                print(result.stdout, flush=True)
+            if result.returncode:
+                lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+                reason = next((line for line in reversed(lines) if line.startswith('error: ')),
+                              lines[-1] if lines else 'See install.log')
+                raise RuntimeError(f'nixos-rebuild boot ({result.returncode}) · {reason[:240]}')
     except BaseException:
         if backup and config.read_bytes() == edited:
             write(config, original, st.st_mode & 0o777)
