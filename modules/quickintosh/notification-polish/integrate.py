@@ -228,3 +228,9 @@ s=(r/p).read_text().replace('import Quickshell\n','import Quickshell\nimport Qui
 a=s.index('    function openAppOptions(notification) {');b=s.index('\n    NotificationServer {',a)
 s=s[:a]+"    function openAppOptions(notification) { return root.openNotificationApp(notification) }\n"+s[b:]
 write(p,s)
+# Route existing windows through the shared directional superworkspace policy.
+import shutil
+shutil.copyfile(here/'window_navigation.py',r/'tools/notification-focus.py')
+shutil.copyfile(sys.argv[2],r/'tools/notification-special-toggle.sh')
+s=(r/p).read_text().replace('import Quickshell.Wayland\n','import Quickshell.Wayland\nimport Quickshell.Hyprland\nimport Quickshell.Io\n',1).replace('@NAVPYTHON@',sys.argv[3])
+write(p,s)

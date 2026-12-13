@@ -42,11 +42,42 @@
         return { window: selectedWindow, entry: entry }
     }
 
-    function showNotificationTarget(target, launch) {
+    Component {
+        id: workspaceNavigation
+        Process {
+            property string windowAddress: ''
+            property var senderWindow: null
+            property var pendingAction: null
+            command: ['@NAVPYTHON@', Quickshell.shellPath('tools/notification-focus.py'), windowAddress]
+            onExited: function(code, status) {
+                if (code !== 0 && senderWindow) {
+                    console.warn('Notification workspace navigation failed', windowAddress)
+                    senderWindow.minimized = false
+                    senderWindow.activate()
+                }
+                if (pendingAction) pendingAction.invoke()
+                destroy()
+            }
+        }
+    }
+
+    function showNotificationTarget(target, launch, action) {
         if (target.window) {
+            const nativeWindow = Hyprland.toplevels.values.find(item => item.wayland === target.window)
+            if (nativeWindow) {
+                const navigation = workspaceNavigation.createObject(root, {
+                    windowAddress: nativeWindow.address,
+                    senderWindow: target.window,
+                    pendingAction: action || null
+                })
+                navigation.running = true
+                return
+            }
             target.window.minimized = false
             target.window.activate()
-        } else if (launch && target.entry) target.entry.execute()
+            if (action) action.invoke()
+        } else if (action) action.invoke()
+        else if (launch && target.entry) target.entry.execute()
     }
 
     function openNotificationApp(notification) {
@@ -65,9 +96,8 @@
         const action = requestedAction || root.findDefaultAction(notification)
         if (!action && !target.window && !target.entry) return false
         root.notificationActivated()
-        if (action) action.invoke()
-        // Some senders handle the action without raising their existing window.
-        root.showNotificationTarget(target, !action)
+        // Navigate first so the sender cannot bypass the superworkspace animation.
+        root.showNotificationTarget(target, !action, action)
         return true
     }
 

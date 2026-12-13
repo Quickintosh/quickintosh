@@ -342,7 +342,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/creative-widgets}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
       ${pkgs.python3}/bin/python3 ${./quickintosh/editor-layout}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
-      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/integrate.py $out ${./infinite-desktop/special-toggle.sh} ${pkgs.python3}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/display-wallpaper}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/identity-integrate.py $out
