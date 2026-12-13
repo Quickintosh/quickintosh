@@ -73,7 +73,7 @@ class Activation:
         try:
             self._activate(bundle,graphics)
             if finalize:finalize()
-        except Exception:
+        except (Exception, KeyboardInterrupt):
             for name,value in reversed(list(self.undo.items())):
                 path=Path(name);path.unlink(missing_ok=True)
                 if value:

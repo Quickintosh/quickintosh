@@ -72,6 +72,12 @@ class Installer(unittest.TestCase):
         data=register.insert_module(src,module)
         self.assertEqual(register.insert_module(data,module),data)
         self.assertIn('./hardware.nix',data)
+        old = module.replace('  services.gvfs.package = lib.mkDefault pkgs.gvfs;\n', '')
+        legacy = register.insert_module(src, old)
+        self.assertNotEqual(legacy,data)
+        self.assertEqual(register.insert_module(legacy,module),data)
+        with self.assertRaises(ValueError):
+            register.insert_module(legacy.replace('pkgs.dbus','pkgs.git'),module)
         for bad in (src.replace('imports','extra'),data.replace('start-quickintosh','edited'),src+src):
             with self.assertRaises(ValueError):
                 register.insert_module(bad,module)
@@ -83,15 +89,85 @@ class Installer(unittest.TestCase):
         original='{ ... }: {\n  imports = [ ./hardware.nix ];\n}\n'
         config.write_text(original)
         backups=self.work/'backups'
-        from types import SimpleNamespace
-        with patch.object(Path, 'lstat', return_value=SimpleNamespace(st_uid=0,st_mode=0o100644)), \
-             patch.object(register.subprocess, 'run', side_effect=RuntimeError('bad generation')) as rebuild:
+        with patch.object(register.subprocess, 'run', side_effect=RuntimeError('bad generation')) as rebuild:
             with self.assertRaisesRegex(RuntimeError,'bad generation'):
                 register.nixos(config,backups)
             self.assertEqual(rebuild.call_count,1)
             self.assertEqual(rebuild.call_args.args[0][:2],['nixos-rebuild','build'])
         self.assertEqual(config.read_text(),original)
         self.assertEqual(next(backups.iterdir()).read_text(),original)
+
+    def test_symlinked_user_flake(self):
+        if os.geteuid() == 0:
+            self.skipTest('requires a non-root user')
+        with tempfile.TemporaryDirectory(dir=Path.home()) as directory:
+            base = Path(directory)
+            repo = base/'checkout'
+            repo.mkdir()
+            link = base/'nixos'
+            link.symlink_to(repo, target_is_directory=True)
+            config = repo/'configuration.nix'
+            src = '{ ... }: {\n  imports = [ ];\n}\n'
+            config.write_text(src)
+            config.chmod(0o600)
+            (repo/'flake.nix').touch()
+            self.assertEqual(register.configuration(link/'configuration.nix'), config)
+            backups = base/'backups'
+            result = self.work/'generation'
+            for name in ['sw/bin/start-quickintosh','sw/bin/kdeconnect-cli',
+                         'sw/bin/kdeconnect-app','etc/pam.d/quickintosh-lock']:
+                entry = result/name
+                entry.parent.mkdir(parents=True, exist_ok=True)
+                entry.touch(mode=0o755)
+            def rebuild(command, cwd, **kwargs):
+                if command[0] == 'nixos-rebuild':
+                    self.assertEqual(command[:3], ['nixos-rebuild','build','--flake'])
+                    self.assertTrue(command[3].startswith(str(repo)+'#'))
+                    (Path(cwd)/'result').symlink_to(result)
+                else:
+                    self.assertEqual(command, ['sudo','--','/run/current-system/sw/bin/nixos-rebuild',
+                                               'boot','--store-path','/nix/store/test-system'])
+            with patch.object(register.subprocess,'run',side_effect=rebuild) as run, \
+                 patch.object(register.subprocess,'check_output',return_value=b'--store-path'), \
+                 patch.object(Path,'resolve',return_value=Path('/nix/store/test-system')):
+                register.nixos(config, backups)
+                register.nixos(config, backups)
+                self.assertEqual(run.call_count,4)
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(config.stat().st_uid, os.geteuid())
+            self.assertEqual(config.stat().st_mode & 0o777,0o600)
+            self.assertEqual(config.read_text().count(register.BEGIN),1)
+            backup, = backups.iterdir()
+            self.assertEqual(backup.read_text(),src)
+            self.assertEqual(backup.stat().st_mode & 0o777,0o600)
+            config.chmod(0o666)
+            with self.assertRaises(ValueError):
+                register.configuration(link/'configuration.nix')
+            config.chmod(0o600)
+            repo.chmod(0o777)
+            with self.assertRaises(ValueError):
+                register.configuration(link/'configuration.nix')
+
+    def test_pam_conflicts_are_checked_before_writes(self):
+        import pam_setup
+        source = self.work/'system-auth'
+        source.write_text('auth include local-policy\n')
+        (self.work/'local-policy').write_text('auth required pam_deny.so\n')
+        custom = self.work/'quickintosh-local-policy'
+        custom.write_text('# Local policy\n')
+        with self.assertRaisesRegex(ValueError, 'administrator policy'):
+            pam_setup.install(self.work)
+        self.assertFalse((self.work/'quickintosh-system-auth').exists())
+        self.assertEqual(custom.read_text(),'# Local policy\n')
+        custom.unlink()
+        custom.symlink_to(source)
+        with self.assertRaisesRegex(ValueError, 'symbolic link'):
+            pam_setup.install(self.work)
+        custom.unlink()
+        pam_setup.install(self.work)
+        pam_setup.install(self.work)
+        self.assertTrue(custom.read_text().startswith('# Quickintosh Arch host policy'))
+        self.assertEqual(pam_setup.source_policy(self.home,'system-auth',self.work),source)
 
     def test_kdeconnect_requires_both_binaries(self):
         for cmd in ('kdeconnect-cli','kdeconnect-app'):

@@ -40,6 +40,7 @@ in {
   security.polkit.enable = lib.mkDefault true;
   services.dbus.enable = true;
   services.gvfs.enable = lib.mkDefault true;
+  services.gvfs.package = lib.mkDefault pkgs.gvfs;
   services.pipewire.enable = lib.mkDefault true;
   services.pipewire.wireplumber.enable = lib.mkDefault true;
   programs.dconf.enable = lib.mkDefault true;

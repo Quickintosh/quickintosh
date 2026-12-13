@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Copy the host PAM policy with absolute host module paths for a Nix PAM client."""
 from pathlib import Path
-import os,re,sys,json,stat
+import os,re,sys,json,stat,tempfile
 
 NAME=re.compile(r'^[A-Za-z0-9_.-]+$')
 INCLUDE=re.compile(r'^(\s*-?(?:auth|account|password|session)\s+(?:include|substack)\s+)([\w.-]+)(\s*)$')
 AT_INCLUDE=re.compile(r'^(\s*@include\s+)([\w.-]+)(\s*)$')
 MODULE=re.compile(r'(?<![/\w.-])(pam_[A-Za-z0-9_-]+\.so)\b')
+
+def source_policy(directory, name, vendor=Path('/usr/lib/pam.d')):
+    local = directory/name
+    return local if local.exists() else vendor/name
+
 
 def build_policies(directory, modules=Path('/usr/lib/security')):
     policies={}
@@ -16,8 +21,7 @@ def build_policies(directory, modules=Path('/usr/lib/security')):
         if target in policies:return target
         policies[target]='' # break include cycles while retaining PAM's own stack semantics
         rows=[]
-        source=directory/name
-        if not source.exists():source=Path('/usr/lib/pam.d')/name
+        source=source_policy(directory, name)
         for line in source.read_text().splitlines():
             body,separator,comment=line.partition('#')
             match=INCLUDE.fullmatch(body) or AT_INCLUDE.fullmatch(body)
@@ -39,7 +43,7 @@ def build_policies(directory, modules=Path('/usr/lib/security')):
 
 def diagnose(directory=Path('/etc/pam.d'),library=Path('/usr/lib/libpam.so.0'),helper=Path('/usr/bin/unix_chkpwd')):
     checks={'host_python':Path('/usr/bin/python3').is_file(),'host_pam':library.is_file(),
-            'lock_policy':(directory/'quickintosh-lock').is_file(),'host_system_auth':(directory/'system-auth').is_file()}
+            'lock_policy':(directory/'quickintosh-lock').is_file(),'host_system_auth':source_policy(directory, 'system-auth').is_file()}
     try:
         mode=helper.stat()
         checks['host_password_helper']=mode.st_uid==0 and bool(mode.st_mode & (stat.S_ISUID | stat.S_ISGID)) and os.access(helper,os.X_OK)
@@ -49,16 +53,33 @@ def diagnose(directory=Path('/etc/pam.d'),library=Path('/usr/lib/libpam.so.0'),h
 
 def install(directory=Path('/etc/pam.d')):
     policies=build_policies(directory)
-    for name,text in policies.items():
-        target=directory/name
-        if target.exists() and not name.startswith('quickintosh-') and not target.read_text().startswith('# Quickintosh'):
-            print('Preserving existing administrator policy:',target);continue
-        if target.exists() and target.read_text()==text:continue
+    marker = '# Quickintosh Arch host policy\n'
+    changes = {}
+    for name, text in policies.items():
+        target = directory/name
+        data = text if text.startswith(marker) else marker + text
+        if target.is_symlink():
+            raise ValueError('Preserving symbolic link '+str(target))
         if target.exists():
-            backup=target.with_name(target.name+'.quickintosh-backup')
-            if not backup.exists():backup.write_bytes(target.read_bytes());backup.chmod(0o600)
-        temporary=target.with_name(target.name+'.quickintosh-tmp')
-        temporary.write_text(text);temporary.chmod(0o644);temporary.replace(target)
+            old = target.read_text()
+            if old == data:
+                continue
+            # Previous versions wrote the generated includes without a header.
+            if not old.startswith(marker) and old != text:
+                raise ValueError('Preserving administrator policy '+str(target))
+        changes[target] = data
+    for target, data in changes.items():
+        if target.exists():
+            backup = target.with_name(target.name+'.quickintosh-backup')
+            if not backup.exists():
+                with open(backup, 'xb', opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+                    out.write(target.read_bytes())
+        with tempfile.NamedTemporaryFile(dir=directory, mode='w', delete=False) as tmp:
+            tmp.write(data)
+            os.fchmod(tmp.fileno(), 0o644)
+        os.replace(tmp.name, target)
+
+
 if __name__=='__main__':
     if sys.argv[1:]==['--doctor']:
         result=diagnose();print(json.dumps(result,indent=2));raise SystemExit(0 if result['ready'] else 1)

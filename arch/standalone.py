@@ -7,6 +7,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import register as registration
 from install import Activation
 from launcher import graphics_command
 
@@ -121,6 +122,16 @@ def main(target, source, gpu=None):
         for file in (activation.home/'.local/bin/start-quickintosh', activation.root/'bin/rice-shell'):
             if not os.access(file, os.X_OK):
                 raise ValueError('Missing launcher '+str(file))
+        if target == 'nixos':
+            try:
+                config = registration.configuration(Path('/etc/nixos/configuration.nix'))
+            except PermissionError:
+                # A root-private directory is validated again by the root helper.
+                config = None
+            if config is not None and config.stat().st_uid == os.geteuid():
+                note(str(config))
+                registration.nixos(config, activation.state/'nixos-backups')
+                return
         subprocess.run(['sudo','--',bundle/'runtime/bin/python3','-I','-B',HERE/'register.py',target],check=True)
     activation.activate(bundle, graphics, finalize=register)
     companions(bundle)
