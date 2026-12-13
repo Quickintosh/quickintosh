@@ -20,13 +20,13 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/WidgetRegistry.qml',(source/'services/WidgetRegistry.qml').read_text())
    put('qs/services/SettingsPreferences.qml','pragma Singleton\nimport QtQuick\nQtObject{property var accessibility:({reduceMotion:false})}')
    put('qs/services/I18n.qml','pragma Singleton\nimport QtQuick\nQtObject{function tr(s){return s}}')
-   put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0}}')
-   put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{property color accent:"blue";property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
+   put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0} function spatial(){return 0} property var spatialCurve:[0,0,1,1,1,1]}')
+   put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{function popup(c){return c} property color accent:"blue";property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
 QtObject{
  property string galleryZone:'notifCenter';property string editingId:'';property bool typing:false;property string galleryTheme:'auto';property var galleryDrag:null
- property real desktopOffsetX:0;property real desktopOffsetY:0;property var added:[];property real gap:14;property var notifCenter:[];property string widgetStyle:'color';property string widgetMaterial:'solid';property color effectiveWidgetTint:'blue'
+ property real desktopOffsetX:0;property real desktopOffsetY:0;property var added:[];property real cell:153;property real gap:14;property var notifCenter:[];property string widgetStyle:'color';property string widgetMaterial:'solid';property color effectiveWidgetTint:'blue'
  function sizeOf(size){if(typeof size==='object')return sizeOf(size.size);if(size==='wide')return {w:487,h:153};return size==='m' ? {w:320,h:153}:size==='l' ? {w:320,h:320}:{w:153,h:153}}
  function hasWidget(){return false}
  function closeGallery(){galleryZone=''}
@@ -42,7 +42,7 @@ QtObject{
    put('qs/components/TahoeButton.qml',(source/'components/TahoeButton.qml').read_text())
    put('GalleryAddBadge.qml',(source/'components/GalleryAddBadge.qml').read_text())
    put('GallerySearchField.qml','import QtQuick.Controls\nTextField{}')
-   put('GalleryPngIcon.qml','import QtQuick\nItem{width:size;height:size;property int size;property string iconName;property color foreground}')
+   put('GalleryPngIcon.qml','import QtQuick\nItem{width:size;height:size;property int size;property string iconName;property bool colored;property color foreground}')
    put('GalleryScrollBar.qml',(source/'components/GalleryScrollBar.qml').read_text())
    put('WidgetView.qml','import QtQuick\nItem{property bool previewInView:true;property var widgetData;implicitWidth:320;implicitHeight:153;width:320;height:153}')
    put('Quickshell/Hyprland/qmldir','module Quickshell.Hyprland\nsingleton Hyprland 1.0 Hyprland.qml')
@@ -60,12 +60,13 @@ QtObject{
     raise AssertionError('Unbalanced fixture source')
    notification=(source/'ui/topbar/statusarea/notifcenter/NotifCenter.qml').read_text()
    scrollbar=block(notification,notification.index('ScrollBar.vertical:ScrollBar{'))
-   flow=block(notification,notification.index('                            Flow {')).lstrip()
+   flow=block(notification,notification.rindex('Item {',0,notification.index('id: _widgetFlow'))).lstrip()
    edit_end=notification.index('id: _editLabel');edit_start=notification.rfind('                                EditPillGlass {',0,edit_end)
    edit=block(notification,edit_start).replace('EditPillGlass {','EditPillGlass {objectName:"test-edit-widgets-button";',1).replace('backdrop: notificationBackdrop','backdrop: null')
    put('EditPillGlass.qml',(source/'components/glass/EditPillGlass.qml').read_text())
    put('EditWidgetsButton.qml','import QtQuick\nimport qs.services\n'+edit)
-   put('NotificationFixture.qml','import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport qs.services\nItem{id:panel;width:344;height:450\nFlickable{id:notificationScroll;objectName:"test-notification-scroll";anchors.fill:parent;anchors.rightMargin:16;contentWidth:width;contentHeight:_col.implicitHeight;clip:true;'+scrollbar+'\nColumnLayout{id:_col;width:parent.width;'+flow.replace('id: _widgetFlow','id: _widgetFlow;objectName:"test-notification-flow"')+'} }}')
+   put('NotificationGrid.js',(source/'ui/topbar/statusarea/notifcenter/NotificationGrid.js').read_text())
+   put('NotificationFixture.qml','import "NotificationGrid.js" as GridSlots\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport qs.services\nItem{id:panel;width:344;height:450\nFlickable{id:notificationScroll;readonly property real cardWidth:width;objectName:"test-notification-scroll";anchors.fill:parent;anchors.rightMargin:16;contentWidth:width;contentHeight:_col.implicitHeight;clip:true;'+scrollbar+'\nColumnLayout{id:_col;width:parent.width;'+flow.replace('id: _widgetFlow','id: _widgetFlow;objectName:"test-notification-flow"')+'} }}')
    gallery=(source/'ui/widgets/WidgetGallery.qml').read_text().replace('import Quickshell.Wayland','').replace('Scope {','Item {',1).replace('sourceComponent:PanelWindow{','sourceComponent:Item{',1)
    gallery=gallery.replace("id:win;visible:","id:win;objectName:'test-gallery-window';width:1366;height:900;readonly property Item contentItem:win;property var screen:({name:'test',height:900,width:1366});visible:",1)
    gallery=re.sub(r'   anchors\{left:true;right:true;top:true;bottom:true\}\n','',gallery)

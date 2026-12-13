@@ -177,6 +177,10 @@ s=s.replace(anchor,'''    function hasWidget(zone, type, size, variant, theme) {
     }
 
 '''+anchor)
+s=s.replace('        var tmp = list[i]', '''        if(zone==='notifCenter') {
+            list=list.map(w=>{const copy=Object.assign({},w);delete copy.gridSlot;return copy})
+        }
+        var tmp = list[i]''')
 for name in ['addWidget', 'addWidgetAt']:
     a=s.index('{',s.index('function '+name+'('))+1
     s=s[:a]+'\n        if (root.hasWidget(zone, type, size, variant, theme)) return'+s[a:]
@@ -227,6 +231,23 @@ center_edit("id: _col\n                            width: parent.width", """id: 
 center_edit("id: galleryMask\n                    item: panel", """id: galleryMask
                     x:panel.x-10;y:panel.y;width:panel.width+10;height:panel.height""")
 s=s.replace("notificationScroll.width/","notificationScroll.cardWidth/")
+shutil.copyfile(here/'NotificationGrid.js',p.parent/'NotificationGrid.js')
+s='import "NotificationGrid.js" as GridSlots\n'+s
+a=s.rindex('Flow {',0,s.index('id: _widgetFlow'))
+b=s.index('spacing:',s.index('id: _widgetFlow'))
+s=s[:a]+"""Item {
+                                id: _widgetFlow
+                                Layout.fillWidth:true
+                                Layout.preferredHeight:Math.max(0,rows*step-spacing)
+                                readonly property real """+s[b:]
+center_edit('WidgetState.addWidget("notifCenter", spec.type, spec.size, spec.variant, spec.theme)', """const slot=_widgetFlow.slotAt(_widgetFlow.mapFromItem(this,drop.x,drop.y))
+                            const before=_widgetFlow.positioned
+                            WidgetState.addWidget("notifCenter", spec.type, spec.size, spec.variant, spec.theme)
+                            const list=WidgetState.listOf("notifCenter")
+                            if(slot>=0 && list.length===before.length+1){
+                                const next=before.concat([list[list.length-1]])
+                                _widgetFlow.save(next,_widgetFlow.arrange(next,before.length,slot))
+                            }""")
 a=s.index('Repeater {',s.index('id: _widgetFlow'))
 s=s[:a]+(here/'notification-drag.qml.inc').read_text()+'Repeater { id:slots\n'+s[a+len('Repeater {'):]
 a=s.index('WidgetView {',s.index('id: _wslot'))

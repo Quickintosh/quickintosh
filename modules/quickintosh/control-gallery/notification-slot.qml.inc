@@ -2,7 +2,10 @@
                                         property point pointer
                                         property point offset
                                         readonly property bool lifted:_widgetFlow.held===_wslot
-                                        readonly property var preview:_widgetFlow.previewPositions[index]
+                                        readonly property point origin:_widgetFlow.point(_widgetFlow.grid.positions[index] ?? 0)
+                                        x:origin.x
+                                        y:origin.y
+                                        readonly property var preview:_widgetFlow.point(_widgetFlow.preview.positions[index] ?? 0)
                                         z:lifted ? 10:0
                                         Component.onDestruction:if(lifted)_widgetFlow.finish(false)
                                         Rectangle{
@@ -10,7 +13,7 @@
                                             x:_wslot.preview ? _wslot.preview.x-parent.x:0
                                             y:_wslot.preview ? _wslot.preview.y-parent.y:0
                                             color:"#40ffffff";border.color:"#80ffffff"
-                                            opacity:_wslot.lifted && _wslot.preview ? 1:0
+                                            opacity:_wslot.lifted && _widgetFlow.destination>=0 ? 1:0
                                             Behavior on opacity{NumberAnimation{duration:ShellMotion.fade()}}
                                         }
                                         DragHandler{

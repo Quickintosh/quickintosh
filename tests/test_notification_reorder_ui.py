@@ -1,4 +1,4 @@
-"""Exercise the compiled notification Flow with Qt pointer events in private Sway."""
+"""Exercise the compiled notification grid with Qt pointer events in private Sway."""
 import inspect,sys
 import os
 os.environ.update(GIO_USE_VFS="local", GIO_USE_VOLUME_MONITOR="unix", QT_NO_XDG_DESKTOP_PORTAL="1")
@@ -6,10 +6,11 @@ from pathlib import Path
 import test_shell_locale_menus_ui as m
 source=Path(sys.argv[sys.argv.index('--source')+1])
 text=(source/'ui/topbar/statusarea/notifcenter/NotifCenter.qml').read_text()
-a=text.index('Flow {',text.index('id: _col'))
+a=text.rindex('Item {',0,text.index('id: _widgetFlow'))
 flow=text[a:text.index('                            Item {\n                                Layout.fillWidth: true\n                                Layout.preferredHeight: 28',a)]
 m.QML="""import QtQuick
 import QtQuick.Layouts
+import "ui/topbar/statusarea/notifcenter/NotificationGrid.js" as GridSlots
 import QtTest
 import Quickshell
 import Quickshell.Io
@@ -28,7 +29,12 @@ ShellRoot {id:qa
  function resetItems(){WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s"},{id:"b",type:"clock",size:"s",variant:"analog"}]}
  IpcHandler{target:"localeMenus"
   function seed():void{qa.resetItems()}
-  function state():string{return JSON.stringify({count:slots.count,ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
+  function state():string{return JSON.stringify({x:slots.itemAt(0)?.x,count:slots.count,ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
+  function back():void{
+   tester.mousePress(notificationScroll,240,70)
+   for(let i=1;i<=15;i++)tester.mouseMove(notificationScroll,240-i*12,70,15)
+   tester.mouseRelease(notificationScroll,60,70)
+  }
   function music():void{WidgetState.notifCenter=[{id:"music",type:"musicsticker",variant:"card",size:"l"}]}
   function edit():void{WidgetState.openGallery("notifCenter")}
   function removeFirst():void{tester.mouseClick(notificationScroll,7,14)}
@@ -55,6 +61,13 @@ s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    time.sleep(.4);ipc("seed"
     assert json.loads(ipc('state'))['first']=='b'
     ipc('reopen');time.sleep(.4)
     assert json.loads(ipc('state'))['first']=='b'
+    assert json.loads(ipc('state'))['x']==167
+    ipc('back');time.sleep(.4)
+    assert json.loads(ipc('state'))['x']==0
+    ipc('move');time.sleep(.4)
+    ipc('reopen');time.sleep(.3)
+    assert json.loads(ipc('state'))['x']==167
+    subprocess.run(['grim',str(a.output/f'right-{scale}.png')],env=e,check=True)
     ipc('music');time.sleep(.5)
     ipc('removeFirst');time.sleep(.4)
     ipc('reopen');time.sleep(.3)

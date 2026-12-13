@@ -1,49 +1,49 @@
-                                move: Transition {
-                                    NumberAnimation { properties:"x,y"; duration:ShellMotion.spatial(); easing.type:Easing.BezierSpline; easing.bezierCurve:ShellMotion.spatialCurve }
-                                }
+                                readonly property bool editing:WidgetState.galleryZone==="notifCenter"
+                                readonly property real step:(width+spacing)/2
+                                readonly property var entries:WidgetState.notifCenter
+                                readonly property var grid:arrange(entries,-1,0)
+                                readonly property var positioned:entries.map((w,i)=>Object.assign({},w,{gridSlot:grid.positions[i]}))
+                                readonly property var preview:held && destination>=0 ? arrange(positioned,held.index,destination):grid
+                                readonly property int rows:Math.max(grid.rows+(editing ? 1:0),preview.rows)
                                 property var held:null
                                 property int destination:-1
-                                readonly property var previewPositions: {
-                                    if (!held || destination < 0) return []
-                                    const order=[], result=[]
-                                    for(let i=0;i<slots.count;i++)order.push(i)
-                                    order.splice(destination,0,order.splice(held.index,1)[0])
-                                    let x=0,y=0,rowHeight=0
-                                    for(const i of order){
-                                        const cell=slots.itemAt(i)
-                                        if(!cell)return []
-                                        if(x && x+cell.width>width+0.001){
-                                            x=0;y+=rowHeight+spacing;rowHeight=0
-                                        }
-                                        result[i]=Qt.point(x,y)
-                                        x+=cell.width+spacing
-                                        rowHeight=Math.max(rowHeight,cell.height)
-                                    }
-                                    return result
+                                function arrange(list,index,slot){
+                                    return GridSlots.layout(list,w=>WidgetState.sizeOf(w),WidgetState.cell,WidgetState.gap,index,slot)
                                 }
-                                function finish(commit) {
-                                    const item=held, index=destination
+                                function point(slot){return Qt.point((slot%2)*step,Math.floor(slot/2)*step)}
+                                function slotAt(p){
+                                    if(p.x<0 || p.x>width || p.y<0 || p.y>=height)return -1
+                                    return Math.floor(p.y/step)*2+(p.x>=width/2 ? 1:0)
+                                }
+                                function save(list,layout){
+                                    const result=list.map((w,i)=>Object.assign({},w,{gridSlot:layout.positions[i]}))
+                                    result.sort((a,b)=>a.gridSlot-b.gridSlot)
+                                    WidgetState.setList("notifCenter",result)
+                                }
+                                function finish(commit){
+                                    const changed=commit && held && destination>=0 && preview.positions[held.index]!==grid.positions[held.index]
+                                    const result=preview
                                     held=null
                                     destination=-1
-                                    if(!item || !commit || index<0 || index===item.index)return
-                                    const list=WidgetState.listOf("notifCenter")
-                                    const from=list.findIndex(w=>w.id===item.modelData.id)
-                                    if(from<0 || index>=list.length)return
-                                    list.splice(index,0,list.splice(from,1)[0])
-                                    WidgetState.setList("notifCenter",list)
+                                    if(changed)save(entries,result)
                                 }
-                                function track() {
+                                function track(){
                                     if(!held)return
                                     const p=held.pointer
-                                    const local=mapFromItem(notificationScroll,p.x,p.y)
-                                    destination=-1
-                                    if(p.x<0 || p.x>notificationScroll.width || p.y<0 || p.y>notificationScroll.height)return
-                                    for(let i=0;i<slots.count;i++){
-                                        const cell=slots.itemAt(i)
-                                        if(cell && local.x>=cell.x && local.x<cell.x+cell.width && local.y>=cell.y && local.y<cell.y+cell.height){
-                                            destination=i
-                                            return
-                                        }
+                                    destination=p.y<0 || p.y>notificationScroll.height ? -1:slotAt(mapFromItem(notificationScroll,p.x,p.y))
+                                }
+                                onEditingChanged:if(!editing)finish(false)
+                                Repeater {
+                                    model:_widgetFlow.editing ? _widgetFlow.rows*2:0
+                                    delegate:Rectangle {
+                                        required property int index
+                                        x:_widgetFlow.point(index).x
+                                        y:_widgetFlow.point(index).y
+                                        width:_widgetFlow.step-_widgetFlow.spacing
+                                        height:width
+                                        radius:22
+                                        color:"#26ffffff"
+                                        visible:!_widgetFlow.preview.used[index]
                                     }
                                 }
                                 Timer {
