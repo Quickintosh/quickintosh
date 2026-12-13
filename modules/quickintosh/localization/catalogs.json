@@ -1,4 +1,7 @@
 {
+ "fr": {
+  "Add Background…": "Ajouter un fond…"
+ },
  "en": {
   "Show Sound in Menu Bar": "Show Sound in Menu Bar",
   "\n\n## Custom instructions\n": "\n\n## Custom instructions\n",
@@ -228,7 +231,7 @@
   "Add Folder…": "Add Folder…",
   "Add MCP server": "Add MCP server",
   "Add Next Occurrence": "Add Next Occurrence",
-  "Add Photo…": "Add Photo…",
+  "Add Background…": "Add Background…",
   "Add Previous Occurrence": "Add Previous Occurrence",
   "Add Wallpaper Folder": "Add Wallpaper Folder",
   "Add Widget": "Add Widget",
@@ -7180,7 +7183,7 @@
   "Add Folder to Workspace...": "Adicionar pasta ao espaço de trabalho…",
   "Add Folder…": "Adicionar pasta…",
   "Add Next Occurrence": "Adicionar próxima ocorrência",
-  "Add Photo…": "Adicionar foto…",
+  "Add Background…": "Adicionar fundo…",
   "Add Previous Occurrence": "Adicionar ocorrência anterior",
   "Add Wallpaper Folder": "Adicionar pasta de papéis de parede",
   "Add a custom provider": "Adicionar provedor personalizado",
@@ -11689,7 +11692,7 @@
   "Activity icons": "Iconos de actividad",
   "Adaptado para Linux, preservando suas preferências.": "Adaptado a Linux, conservando tus preferencias.",
   "Add Folder…": "Añadir carpeta…",
-  "Add Photo…": "Añadir foto…",
+  "Add Background…": "Añadir fondo…",
   "Add Wallpaper Folder": "Añadir carpeta de fondos de pantalla",
   "Add credits": "Añadir créditos",
   "Add files to Transform": "Añadir archivos a Transform",
