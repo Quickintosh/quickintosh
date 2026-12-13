@@ -13,7 +13,10 @@ ScrollView{
  AccountDialogs.FileDialog{
   id:accountPhotoPicker;title:I18n.tr('Choose Account Picture');fileMode:AccountDialogs.FileDialog.OpenFile
   nameFilters:['Images (*.png *.jpg *.jpeg *.webp *.avif)']
-  onAccepted:SettingsPreferences.profile.avatar=decodeURIComponent(selectedFile.toString().replace(/^file:\/\//,''))
+  onAccepted:{
+   SettingsPreferences.profile.avatar=decodeURIComponent(selectedFile.toString().replace(/^file:\/\//,''))
+   SettingsPreferences.profile.hideSystemAvatar=false
+  }
  }
 
  property string selectedApp:''
@@ -357,6 +360,11 @@ ScrollView{
       required property var modelData;required property int index
       label:modelData.label;description:modelData.description || '';kind:modelData.kind;value:modelData.value || '';checked:!!modelData.checked
       choices:modelData.choices || [];selection:modelData.selection || 0;number:modelData.number || 0;minimum:modelData.minimum || 0;maximum:modelData.maximum===undefined ? 1:modelData.maximum;step:modelData.step || .01
+      secondaryButtonText:modelData.action==='account-photo' && ProfileState.avatarPath ? I18n.tr('Remove Photo') : ''
+      onSecondaryActivated:{
+       SettingsPreferences.profile.hideSystemAvatar=true
+       SettingsPreferences.profile.avatar=''
+      }
       buttonText:modelData.buttonText || 'Open…';available:modelData.available!==false;separator:index<section.modelData.rows.length-1
       resetVisible:!!modelData.resetVisible;resetEnabled:!!modelData.resetEnabled
       onResetRequested:root.apply({action:'shortcut-reset',target:modelData.target},null)

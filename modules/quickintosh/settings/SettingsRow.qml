@@ -25,6 +25,8 @@ Item{
  property bool resetEnabled:false
  signal resetRequested()
  property string buttonText:'Open…'
+ property string secondaryButtonText:''
+ signal secondaryActivated()
  signal activated()
  signal toggled(bool value)
  signal picked(int index)
@@ -42,6 +44,12 @@ Item{
    id:labels;Layout.fillWidth:true;spacing:4
    Text{Layout.fillWidth:true;text:root.label;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;wrapMode:Text.WordWrap}
    Text{Layout.fillWidth:true;text:root.description;visible:!!text;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;wrapMode:Text.WordWrap}
+  }
+  TahoeButton{
+   visible:root.secondaryButtonText.length>0
+   enabled:root.available
+   text:root.secondaryButtonText
+   onClicked:root.secondaryActivated()
   }
   Loader{
    Layout.preferredWidth:root.kind==='switch' ? 38:root.kind==='slider' ? 190:root.kind==='choice' ? (item ? Math.min(300,item.implicitWidth):76):root.kind==='field' ? 190:item ? Math.min(300,item.implicitWidth):0
