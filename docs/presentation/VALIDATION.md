@@ -1,5 +1,21 @@
 # Validação da apresentação
 
+## Renovação na sessão real — 13/12/2026
+
+As capturas atuais usam a sessão gráfica real autorizada, GPU Screen Recorder, resolução nativa 1920×1080, 60 FPS, sem áudio e sem cursor. O cursor por software do compositor foi ocultado durante as gravações, além de `-cursor no`. Tomadas rejeitadas e originais permanecem locais até aprovação.
+
+Os MP4 são H.264 yuv420p, CRF 16 e faststart, com recorte direto e sem interpolação. Os cinco GIFs usam paleta individual e 50 FPS diretamente dos originais. As imagens partem de frames originais estabilizados em PNG e são publicadas em WebP lossless. Os dois cartões sociais usam uma matriz PNG original no layout existente. Metadados, hashes e recortes: [inventário](assets-manifest.json), [proveniência](renewal-media.json) e [cadência](renewal-loop-timing.json).
+
+A navegação local passou em 390 verificações (três testes de setas da galeria antiga não se aplicam ao diálogo restaurado em `71c7fc7d`). Foram exercitados 36 diálogos, dez atividades, tabs e teclado, busca, categorias, comparação de temas, autoplay, movimento reduzido e as larguras 320, 390, 768 e 1440 px nos três idiomas. O tour de preferências inclui o editor nativo da Central de Controle.
+
+A revisão dos takes de tela inteira verifica um único Ajustes, com a versão PNG escura no tema escuro e clara no tema claro. A onda roxa fornecida é principal; a outra onda fornecida acompanha o tema claro. A janela do player flutuante é classificada como utilitário da shell para não gerar outro Ajustes na Dock. Foram corrigidos também o conflito de nome `transform` com a propriedade nativa do Qt e o contexto da atividade expandida de download.
+
+As demonstrações de Discord usam participantes fictícios e exercitam mute/unmute, deafen/undeafen e sair pela ponte local. A fila Playing Next usa faixas fictícias e reordenação pela ponte local. Não foram feitas chamadas externas nem acessadas contas pessoais. O seletor de nuvem mostra provedores, sem autenticar um servidor ou conta. Atividade, notas, arquivos e eventos são dados de apresentação. A VPN mostra o estado desconectado; esta mídia não estabelece uma conexão de rede real.
+
+Testes da identidade da Dock em Node e do catálogo de utilitários em Python passaram. O backend de arquivos passou em 17 testes com o ambiente de dependências do projeto. A compilação Nix da shell passou. A validação de navegação, mídia, idiomas e tamanhos de tela fica nos relatórios [local](renewal-browser-validation.json) e, após o deploy, no relatório público `renewal-public-validation.json`.
+
+60 FPS descreve a captura e os MP4. Os wallpapers fornecidos têm cadências próprias (60, 30 e 29,97 FPS); não foram interpolados. Revisão de frames e medições de timestamps complementam os metadados e não garantem desempenho em todo hardware. Os relatórios abaixo preservam resultados das versões anteriores e não são medições destas novas capturas.
+
 ## Recaptura do desktop e dos ajustes — 12/12/2026
 
 O [teste local de navegação](tour-browser.json) em Chromium headless cobriu

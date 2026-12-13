@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-13",
+  "method": "Presentation timestamps and consecutive decoded frames; 192x108 gray candidates confirmed at source resolution. Spatial scale is for analysis only, never export.",
+  "interpolation": false,
+  "rows": [
+    {
+      "exactRepeats": 0,
+      "file": "audio.mp4",
+      "frames": 367,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "clipboard.mp4",
+      "frames": 363,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "control-dark.mp4",
+      "frames": 370,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 8,
+      "file": "control-glass.gif",
+      "frames": 200,
+      "medianMs": 20.0,
+      "maxGapMs": 20.0,
+      "identical": 8,
+      "longestHoldMs": 80.0
+    },
+    {
+      "exactRepeats": 1,
+      "file": "control-glass.mp4",
+      "frames": 371,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 2,
+      "longestHoldMs": 33.33
+    },
+    {
+      "exactRepeats": 0,
+      "file": "desktop-dark.mp4",
+      "frames": 348,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "desktop-light.mp4",
+      "frames": 350,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "discord-call.mp4",
+      "frames": 738,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "dock-demo.mp4",
+      "frames": 404,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "drop-actions.mp4",
+      "frames": 482,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "file-tray.mp4",
+      "frames": 376,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "finder.mp4",
+      "frames": 820,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 1,
+      "file": "focus.mp4",
+      "frames": 365,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 2,
+      "longestHoldMs": 33.33
+    },
+    {
+      "exactRepeats": 0,
+      "file": "music-expanded.gif",
+      "frames": 200,
+      "medianMs": 20.0,
+      "maxGapMs": 20.0,
+      "identical": 0,
+      "longestHoldMs": 20.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "music-expanded.mp4",
+      "frames": 379,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 6,
+      "file": "notes.mp4",
+      "frames": 363,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 21,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "notifications.mp4",
+      "frames": 375,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 1,
+      "longestHoldMs": 33.33
+    },
+    {
+      "exactRepeats": 0,
+      "file": "preferences.gif",
+      "frames": 200,
+      "medianMs": 20.0,
+      "maxGapMs": 20.0,
+      "identical": 0,
+      "longestHoldMs": 20.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "preferences.mp4",
+      "frames": 912,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "quick-look-demo.mp4",
+      "frames": 414,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "spotify-queue.mp4",
+      "frames": 606,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 4,
+      "file": "state-bt.mp4",
+      "frames": 366,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 5,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 7,
+      "file": "state-download-done.mp4",
+      "frames": 380,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 14,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 4,
+      "file": "state-download.mp4",
+      "frames": 538,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 6,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "state-focus.mp4",
+      "frames": 362,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "state-music.mp4",
+      "frames": 364,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "state-notif.mp4",
+      "frames": 375,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 1,
+      "longestHoldMs": 33.33
+    },
+    {
+      "exactRepeats": 8,
+      "file": "state-power.mp4",
+      "frames": 367,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 16,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 2,
+      "file": "state-timer.mp4",
+      "frames": 367,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 2,
+      "longestHoldMs": 33.33
+    },
+    {
+      "exactRepeats": 13,
+      "file": "state-volume.mp4",
+      "frames": 435,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 28,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 15,
+      "file": "state-vpn.mp4",
+      "frames": 367,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 33,
+      "longestHoldMs": 50.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "transform.mp4",
+      "frames": 403,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "usage.gif",
+      "frames": 200,
+      "medianMs": 20.0,
+      "maxGapMs": 20.0,
+      "identical": 0,
+      "longestHoldMs": 20.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "usage.mp4",
+      "frames": 424,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "weather.mp4",
+      "frames": 378,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 0,
+      "file": "widget-catalog.mp4",
+      "frames": 377,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    },
+    {
+      "exactRepeats": 14,
+      "file": "widget-editor.gif",
+      "frames": 200,
+      "medianMs": 20.0,
+      "maxGapMs": 20.0,
+      "identical": 14,
+      "longestHoldMs": 240.0
+    },
+    {
+      "exactRepeats": 0,
+      "file": "widget-editor.mp4",
+      "frames": 715,
+      "medianMs": 16.67,
+      "maxGapMs": 16.67,
+      "identical": 0,
+      "longestHoldMs": 16.67
+    }
+  ]
+}

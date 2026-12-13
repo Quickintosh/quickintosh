@@ -1,10 +1,10 @@
-<p align="center"><a href="https://quickintosh.github.io/pt.html"><img src="../../website/assets/leaf.webp" width="132" alt="Quickintosh"></a></p>
+<p align="center"><a href="https://quickintosh.github.io/pt.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>O MELHOR desktop Linux inspirado no macOS.</strong></p>
 <p align="center"><a href="https://quickintosh.github.io/pt.html">Ver o tour do desktop ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a></p>
 <p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
 
-[![Quickintosh](../../website/assets/desktop-dark.webp)](https://quickintosh.github.io/pt.html)
+[![Quickintosh](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://quickintosh.github.io/pt.html)
 
 Acompanhe downloads, troque de faixa ou abra arquivos na Dynamic Island. O Liquid Glass reflete as cores do seu wallpaper nos painéis da mesa.
 
@@ -12,25 +12,37 @@ Acompanhe downloads, troque de faixa ou abra arquivos na Dynamic Island. O Liqui
 
 Música, calendário e clima dividem o mesmo lugar. Abra um painel, troque de função ou personalize os widgets.
 
-[![Dynamic Island](../../website/assets/widget-editor.gif)](https://quickintosh.github.io/pt.html#widgets)
+[![Dynamic Island](../../website/assets/widget-editor.gif?v=6495039caffd)](https://quickintosh.github.io/pt.html#widgets)
+
+### Chamadas do Discord
+
+Veja avatares dos participantes e detalhes do canal, silencie o microfone, desative o áudio ou saia da chamada pela Dynamic Island. No Arch Linux, o Quickintosh instala automaticamente um companion local nas instalações oficiais compatíveis e graváveis pelo usuário do Discord Stable, PTB e Canary. Não é necessário instalar o Vencord. Um serviço em segundo plano verifica atualizações e restaura o companion quando compatível.
+
+Se o Discord já estava aberto, feche e reabra o aplicativo depois da chamada. Sem o companion, a detecção de áudio pode indicar uma chamada, mas não mostra participantes nem permite controlá-la. Consulte o [guia de configuração e solução de problemas do Discord](../DISCORD.md) para NixOS e outras configurações.
+
+### Fila do Spotify
+
+Abra **Playing Next** para ver as faixas na fila e as próximas músicas da playlist atual. Arraste as faixas para reordená-las quando o cliente Spotify permitir.
+
+A configuração automática está disponível somente para o [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) e usa uma extensão Spicetify incluída em uma cópia privada do aplicativo. Abra o Spotify uma vez para criar suas preferências. Se esta for a primeira abertura, feche o Spotify e reinicie o Quickintosh para concluir a configuração. Depois, abra o Spotify pelo lançador configurado no menu de aplicativos. Executar `flatpak run com.spotify.Client` diretamente ignora a integração da fila.
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/appearance.svg" width="26" alt=""> Onde você passa mais tempo?
 
 Compare o uso dos apps por dia, semana ou mês. Nos ajustes, escolha quais controles ficam na barra de menus.
 
-<table><tr><td width="50%"><a href="https://quickintosh.github.io/pt.html#workspace"><img src="../../website/assets/usage.gif" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/pt.html#workspace"><img src="../../website/assets/preferences.gif" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/pt.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/pt.html#workspace"><img src="../../website/assets/preferences.gif?v=777b30f1b62a" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Arquivos na mesa e na nuvem
 
 Deixe arquivos na bandeja enquanto troca de app. Conecte o Google Drive, Dropbox ou iCloud Drive em Servidores de Arquivos.
 
-<table><tr><td width="50%"><a href="https://quickintosh.github.io/pt.html#files"><img src="../../website/assets/file-tray.webp" alt="Bandeja de arquivos" width="100%"></a><br><strong>Bandeja de arquivos</strong></td><td width="50%"><a href="https://quickintosh.github.io/pt.html#files"><img src="../../website/assets/drives.webp" alt="Drives em nuvem" width="100%"></a><br><strong>Drives em nuvem</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/pt.html#files"><img src="../../website/assets/file-tray.webp?v=5eccafc84041" alt="Bandeja de arquivos" width="100%"></a><br><strong>Bandeja de arquivos</strong></td><td width="50%"><a href="https://quickintosh.github.io/pt.html#files"><img src="../../website/assets/drives.webp?v=f5dc88e324b6" alt="Drives em nuvem" width="100%"></a><br><strong>Drives em nuvem</strong></td></tr></table>
 
 [Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/pt.html#files) · [Liquid Glass](https://quickintosh.github.io/pt.html#glass) · [Spotlight](https://quickintosh.github.io/pt.html#desktop)
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Até a pausa merece cuidado.
 
-[![Até a pausa merece cuidado.](../../website/assets/lock-screen.webp)](https://quickintosh.github.io/pt.html#lock)
+[![Até a pausa merece cuidado.](../../website/assets/lock-screen.webp?v=890717702c62)](https://quickintosh.github.io/pt.html#lock)
 
 ## Instalação e código
 
@@ -40,6 +52,6 @@ O instalador universal ainda está em desenvolvimento. Consulte os métodos atua
 - [Arch Linux](../ARCH.md)
 - [Releases](https://github.com/Quickintosh/quickintosh/releases)
 
-Gravações reais. Eventos de sistema e arquivos de demonstração. Música: Snowfall, Scott Buckley.
+As demonstrações oficiais atuais são gravações silenciosas de uma sessão gráfica real em resolução nativa de 1920×1080, a 60 FPS, capturadas com GPU Screen Recorder sem áudio nem cursor. Os arquivos e eventos de demonstração incluem metadados fictícios de música, eventos de chamadas do Discord e metadados da fila do Spotify; nenhuma chamada externa é realizada para essas demonstrações. Demonstrações anteriores usaram “Snowfall”, de Scott Buckley; esse crédito histórico continua válido para aquelas gravações. Consulte [Media](MEDIA.md) para o contexto das capturas e as atribuições.
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)

@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/manrope';
 import '../styles/story.css';
+import {mediaUrl} from '../data/media';
 import {repo,languageNames,locales,type Locale,type PageCopy} from '../data/copy';
 interface Props{lang:Locale;copy:PageCopy}
 const {lang,copy:t}=Astro.props;
@@ -11,7 +12,7 @@ const share={
  en:{title:'Quickintosh — The beauty of Tahoe. The freedom of Linux.',description:'A new way to experience your desktop. Liquid Glass, Dynamic Island, widgets and fluid animations. Meet Quickintosh.'},
  es:{title:'Quickintosh — La belleza de Tahoe. La libertad de Linux.',description:'Una nueva forma de vivir tu escritorio: Liquid Glass, Dynamic Island, widgets y animaciones fluidas. Descubre Quickintosh.'}
 }[lang];
-const shareImage=`https://quickintosh.github.io${base}/assets/quickintosh-social-v1.png`;
+const shareImage=`https://quickintosh.github.io${mediaUrl(base,'quickintosh-social-v1.png')}`;
 ---
 <!doctype html>
 <html lang={lang}>

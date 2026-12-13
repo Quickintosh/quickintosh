@@ -1,9 +1,25 @@
 {
-  "state-power": [
-    700,
-    250
+  "applications": [
+    1920,
+    1080
   ],
-  "notification-center": [
+  "audio": [
+    800,
+    540
+  ],
+  "clipboard": [
+    1120,
+    440
+  ],
+  "control-dark": [
+    440,
+    580
+  ],
+  "control-glass": [
+    440,
+    580
+  ],
+  "desktop-dark": [
     1920,
     1080
   ],
@@ -11,144 +27,164 @@
     1920,
     1080
   ],
-  "settings-island": [
-    1920,
-    1080
-  ],
-  "state-focus": [
-    700,
-    250
-  ],
-  "clipboard": [
-    1380,
-    500
-  ],
-  "widget-catalog": [
-    1120,
-    470
-  ],
-  "widget-editor": [
-    1260,
-    430
-  ],
-  "settings": [
-    1920,
-    1080
-  ],
-  "audio": [
-    820,
-    500
-  ],
-  "state-timer": [
-    700,
-    250
-  ],
-  "control-dark": [
-    440,
-    580
-  ],
-  "weather": [
-    820,
-    500
-  ],
-  "state-download-done": [
-    700,
-    250
-  ],
-  "desktop-dark": [
-    1920,
-    1080
-  ],
-  "state-download": [
-    700,
-    250
-  ],
-  "lock-screen": [
-    1920,
-    1080
-  ],
-  "state-vpn": [
-    700,
-    250
-  ],
-  "settings-dock": [
-    1920,
-    1080
-  ],
-  "control-glass": [
-    440,
-    580
-  ],
-  "focus": [
-    820,
-    420
-  ],
-  "applications": [
-    1920,
-    1080
-  ],
-  "drop-actions": [
-    380,
-    380
-  ],
-  "notifications": [
-    700,
-    310
-  ],
-  "file-tray": [
-    840,
-    420
-  ],
-  "quick-look": [
-    1920,
-    1080
-  ],
-  "notes": [
-    820,
-    420
-  ],
-  "music-expanded": [
-    840,
-    420
-  ],
-  "state-bt": [
-    700,
-    250
-  ],
-  "settings-controls": [
-    1920,
-    1080
-  ],
-  "settings-wallpaper": [
-    1920,
-    1080
-  ],
-  "spotlight": [
-    1920,
-    1080
-  ],
   "desktop-widgets": [
     1920,
     1080
   ],
-  "state-music": [
+  "discord-call": [
     700,
     250
   ],
-  "transform": [
-    460,
-    750
+  "dock-demo": [
+    1920,
+    1080
   ],
-  "state-notif": [
-    700,
-    250
+  "drives": [
+    1280,
+    880
+  ],
+  "drop-actions": [
+    840,
+    500
+  ],
+  "file-tray": [
+    840,
+    500
+  ],
+  "finder": [
+    1920,
+    1080
   ],
   "floating-player": [
     1920,
     1080
   ],
+  "focus": [
+    520,
+    360
+  ],
+  "leaf": [
+    320,
+    320
+  ],
+  "lock-screen": [
+    1920,
+    820
+  ],
+  "menu-bar": [
+    1280,
+    880
+  ],
+  "music-expanded": [
+    620,
+    340
+  ],
+  "notes": [
+    520,
+    360
+  ],
+  "notification-center": [
+    1920,
+    1080
+  ],
+  "notifications": [
+    700,
+    250
+  ],
+  "preferences": [
+    1280,
+    880
+  ],
+  "quick-look": [
+    1920,
+    1080
+  ],
+  "settings-controls": [
+    1280,
+    880
+  ],
+  "settings-dock": [
+    1280,
+    880
+  ],
+  "settings-island": [
+    1280,
+    880
+  ],
+  "settings-wallpaper": [
+    1280,
+    880
+  ],
+  "settings": [
+    1280,
+    880
+  ],
+  "spotify-queue": [
+    620,
+    660
+  ],
+  "spotlight": [
+    1920,
+    1080
+  ],
+  "state-bt": [
+    700,
+    250
+  ],
+  "state-download-done": [
+    700,
+    250
+  ],
+  "state-download": [
+    700,
+    250
+  ],
+  "state-focus": [
+    700,
+    250
+  ],
+  "state-music": [
+    700,
+    250
+  ],
+  "state-notif": [
+    700,
+    250
+  ],
+  "state-power": [
+    700,
+    250
+  ],
+  "state-timer": [
+    700,
+    250
+  ],
   "state-volume": [
     700,
     250
+  ],
+  "state-vpn": [
+    700,
+    250
+  ],
+  "transform": [
+    470,
+    760
+  ],
+  "usage": [
+    1280,
+    880
+  ],
+  "weather": [
+    720,
+    460
+  ],
+  "widget-catalog": [
+    1200,
+    620
+  ],
+  "widget-editor": [
+    1180,
+    430
   ]
 }

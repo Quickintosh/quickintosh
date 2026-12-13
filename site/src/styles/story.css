@@ -51,3 +51,7 @@ dialog[open]{animation:media-arrival .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes language-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.language-trigger{min-height:32px;padding:0 10px}.language-menu{width:142px}}
 @media(prefers-reduced-motion:reduce){.language-menu{animation:none}.language-trigger,.language-chevron,.language-menu a{transition:none}}
+
+.island-integrations{align-items:flex-start;margin-top:55px}.island-integrations>.glass-copy{flex:1;min-width:0}
+@media(max-width:700px){.island-integrations>.glass-copy+.glass-copy{margin-top:32px}}
+@media(max-width:360px){.masthead{padding-inline:12px;gap:8px}.masthead .brand{font-size:14px;gap:5px;flex-shrink:0}.masthead .brand img{width:24px;height:24px}.header-actions{gap:6px;min-width:0}.masthead .language-trigger{font-size:11px;padding-inline:8px;gap:6px}.masthead .button.compact{font-size:10px;padding-inline:10px}}

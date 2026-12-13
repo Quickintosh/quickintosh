@@ -1,0 +1,6774 @@
+{
+  "base": "http://127.0.0.1:4321",
+  "started": "2026-12-13T18:05:28.065602+00:00",
+  "headless": true,
+  "screenshots": [
+    {
+      "lang": "pt",
+      "width": 1440,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/pt-1440-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 768,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/pt-768-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/pt-390-reduced.jpg"
+    },
+    {
+      "lang": "pt",
+      "width": 320,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/pt-320-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/en-1440-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/en-768-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/en-390-reduced.jpg"
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/en-320-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/es-1440-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 768,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/es-768-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/es-390-reduced.jpg"
+    },
+    {
+      "lang": "es",
+      "width": 320,
+      "motion": "reduced",
+      "path": "qa-screenshots/local/es-320-reduced.jpg"
+    }
+  ],
+  "checks": [
+    {
+      "name": "images_decoded",
+      "passed": true,
+      "detail": [
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/music-expanded.webp?v=16fddf83b355",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-editor.webp?v=e1b558e96498",
+          "width": 1180
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-catalog.webp?v=4c292de7cb15",
+          "width": 1200
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/weather.webp?v=5d22c6c94ffb",
+          "width": 720
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/focus.webp?v=0bf0474a591e",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notes.webp?v=5888d1d8c580",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/audio.webp?v=63a051ae5dc1",
+          "width": 800
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/clipboard.webp?v=fd586c5df50f",
+          "width": 1120
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/file-tray.webp?v=5eccafc84041",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drop-actions.webp?v=14e9589960f1",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/transform.webp?v=921489d20d5e",
+          "width": 470
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notifications.webp?v=b35e7cff4816",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quick-look.webp?v=fde084694117",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/discord-call.webp?v=8cc45eb72f8e",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotify-queue.webp?v=8491707593a0",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/usage.webp?v=a1416905fa53",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/finder.webp?v=3bf33860c5ff",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/dock-demo.webp?v=602f11246e91",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        }
+      ],
+      "lang": "pt"
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 128,
+          "scrollWidth": 128
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 109,
+          "scrollWidth": 109
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "pt",
+      "width": 320
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 7,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "pt",
+      "deck": 0
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 4,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "pt",
+      "deck": 1
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "pt",
+      "deck": 2
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "pt",
+      "deck": 3
+    },
+    {
+      "name": "activities",
+      "passed": true,
+      "detail": 10,
+      "lang": "pt"
+    },
+    {
+      "name": "search_categories",
+      "passed": true,
+      "detail": {
+        "all": 36,
+        "0": 13,
+        "1": 6,
+        "2": 9,
+        "3": 8
+      },
+      "lang": "pt"
+    },
+    {
+      "name": "comparison",
+      "passed": true,
+      "detail": 75,
+      "lang": "pt"
+    },
+    {
+      "name": "story_scroll",
+      "passed": true,
+      "detail": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ],
+      "lang": "pt"
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0556,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4176,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4247,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4283,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.3082,
+        "presentedFrame": {
+          "mediaTime": 0.3,
+          "presentedFrames": 17,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.419,
+        "presentedFrame": {
+          "mediaTime": 0.4,
+          "presentedFrames": 24,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 5
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.428,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "pt",
+      "deck": 0,
+      "tab": 6
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0786,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "pt",
+      "deck": 1,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4197,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "pt",
+      "deck": 1,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4153,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "pt",
+      "deck": 1,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.2157,
+        "presentedFrame": {
+          "mediaTime": 0.216667,
+          "presentedFrames": 13,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "deck": 1,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "deck": 2,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "deck": 2,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "deck": 2,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "deck": 2,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "deck": 2,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "deck": 3,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "deck": 3,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "deck": 3,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "deck": 3,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "deck": 3,
+      "tab": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-power.mp4?v=d516803ec69c",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0847,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 0
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-timer.mp4?v=ef56547aee35",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.078,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 1
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0749,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 2
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.081,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 3
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download.mp4?v=e0c152b36d60",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0796,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0955,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 5
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-bt.mp4?v=a919ed1d42fe",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.078,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 6
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0782,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 7
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-notif.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0794,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 8
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-music.mp4?v=dc696361536b",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0792,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "activity": 9
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1067,
+        "presentedFrame": {
+          "mediaTime": 0.116667,
+          "presentedFrames": 4,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "selector": ".desktop-arrival"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1086,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "pt",
+      "selector": ".glass-view.first"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.5503,
+        "presentedFrame": {
+          "mediaTime": 0.533333,
+          "presentedFrames": 28,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "pt",
+      "selector": ".glass-view.second"
+    },
+    {
+      "name": "dialog_count",
+      "passed": true,
+      "detail": 36,
+      "lang": "pt"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/music-expanded.mp4?v=16037995b284",
+        "width": 620,
+        "height": 340,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0627,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 620,
+          "height": 340
+        }
+      },
+      "lang": "pt",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0942,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "pt",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1003,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "pt",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0397,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "pt",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0447,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "pt",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0593,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "pt",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0399,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "pt",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0434,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "pt",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0473,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "pt",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0661,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "pt",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0544,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "pt",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notifications.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0824,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0632,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "pt",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0668,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "pt",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-light.mp4?v=f74db65d149f",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0664,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0657,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0756,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "width": 1920,
+        "height": 820
+      },
+      "lang": "pt",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "pt",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0597,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0871,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "pt",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/usage.mp4?v=4901bf9386d7",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0942,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "pt",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0602,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "pt",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "pt",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/finder.mp4?v=e99d91349769",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0751,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/dock-demo.mp4?v=c64a0b16394c",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0693,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "pt",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "dialog_arrow_navigation",
+      "lang": "pt",
+      "passed": null,
+      "applicable": false,
+      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "pt",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "pins": 1,
+        "brandRight": 208.078125,
+        "languageLeft": 1147,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "pins": 1,
+        "brandRight": 174.46875,
+        "languageLeft": 516.609375,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "pins": 1,
+        "brandRight": 149.84375,
+        "languageLeft": 179,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "pins": 1,
+        "brandRight": 120.625,
+        "languageLeft": 145,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
+      "name": "reduced_motion_toggle",
+      "passed": true,
+      "detail": {
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "pt"
+    },
+    {
+      "name": "images_decoded",
+      "passed": true,
+      "detail": [
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/music-expanded.webp?v=16fddf83b355",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-editor.webp?v=e1b558e96498",
+          "width": 1180
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-catalog.webp?v=4c292de7cb15",
+          "width": 1200
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/weather.webp?v=5d22c6c94ffb",
+          "width": 720
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/focus.webp?v=0bf0474a591e",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notes.webp?v=5888d1d8c580",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/audio.webp?v=63a051ae5dc1",
+          "width": 800
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/clipboard.webp?v=fd586c5df50f",
+          "width": 1120
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/file-tray.webp?v=5eccafc84041",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drop-actions.webp?v=14e9589960f1",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/transform.webp?v=921489d20d5e",
+          "width": 470
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notifications.webp?v=b35e7cff4816",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quick-look.webp?v=fde084694117",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/discord-call.webp?v=8cc45eb72f8e",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotify-queue.webp?v=8491707593a0",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/usage.webp?v=a1416905fa53",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/finder.webp?v=3bf33860c5ff",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/dock-demo.webp?v=602f11246e91",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 128,
+          "scrollWidth": 128
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 109,
+          "scrollWidth": 109
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": "page"
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": null
+        }
+      ],
+      "lang": "en",
+      "width": 320
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 7,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "en",
+      "deck": 0
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 4,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "en",
+      "deck": 1
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "en",
+      "deck": 2
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "en",
+      "deck": 3
+    },
+    {
+      "name": "activities",
+      "passed": true,
+      "detail": 10,
+      "lang": "en"
+    },
+    {
+      "name": "search_categories",
+      "passed": true,
+      "detail": {
+        "all": 36,
+        "0": 13,
+        "1": 6,
+        "2": 9,
+        "3": 8
+      },
+      "lang": "en"
+    },
+    {
+      "name": "comparison",
+      "passed": true,
+      "detail": 75,
+      "lang": "en"
+    },
+    {
+      "name": "story_scroll",
+      "passed": true,
+      "detail": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ],
+      "lang": "en"
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0455,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4289,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4296,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.429,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4197,
+        "presentedFrame": {
+          "mediaTime": 0.4,
+          "presentedFrames": 24,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.2996,
+        "presentedFrame": {
+          "mediaTime": 0.283333,
+          "presentedFrames": 17,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 5
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.427,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "en",
+      "deck": 0,
+      "tab": 6
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0803,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "en",
+      "deck": 1,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4207,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "en",
+      "deck": 1,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4179,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "en",
+      "deck": 1,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.2689,
+        "presentedFrame": {
+          "mediaTime": 0.266667,
+          "presentedFrames": 16,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "deck": 1,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "deck": 2,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "deck": 2,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "deck": 2,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "deck": 2,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "deck": 2,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "deck": 3,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "deck": 3,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "deck": 3,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "deck": 3,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "deck": 3,
+      "tab": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-power.mp4?v=d516803ec69c",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0965,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 0
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-timer.mp4?v=ef56547aee35",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1096,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 1
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0745,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 2
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0962,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 3
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download.mp4?v=e0c152b36d60",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0804,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0785,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 5
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-bt.mp4?v=a919ed1d42fe",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0744,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 6
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0922,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 7
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-notif.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0966,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 8
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-music.mp4?v=dc696361536b",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0812,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "activity": 9
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1717,
+        "presentedFrame": {
+          "mediaTime": 0.166667,
+          "presentedFrames": 4,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "selector": ".desktop-arrival"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0771,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "en",
+      "selector": ".glass-view.first"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.5138,
+        "presentedFrame": {
+          "mediaTime": 0.5,
+          "presentedFrames": 27,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "en",
+      "selector": ".glass-view.second"
+    },
+    {
+      "name": "dialog_count",
+      "passed": true,
+      "detail": 36,
+      "lang": "en"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/music-expanded.mp4?v=16037995b284",
+        "width": 620,
+        "height": 340,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0594,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 620,
+          "height": 340
+        }
+      },
+      "lang": "en",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0622,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "en",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0731,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "en",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0791,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "en",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0528,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "en",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0577,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "en",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0359,
+        "presentedFrame": {
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "en",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0404,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "en",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0741,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "en",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0784,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "en",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0604,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "en",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notifications.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0456,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0772,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "en",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0669,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "en",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-light.mp4?v=f74db65d149f",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0996,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0262,
+        "presentedFrame": {
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0699,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "width": 1920,
+        "height": 820
+      },
+      "lang": "en",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "en",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0492,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0979,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 5,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "en",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/usage.mp4?v=4901bf9386d7",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0641,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "en",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.058,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "en",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "en",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/finder.mp4?v=e99d91349769",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0699,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/dock-demo.mp4?v=c64a0b16394c",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0633,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "en",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "dialog_arrow_navigation",
+      "lang": "en",
+      "passed": null,
+      "applicable": false,
+      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "en",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "pins": 1,
+        "brandRight": 208.078125,
+        "languageLeft": 1160,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "pins": 1,
+        "brandRight": 174.46875,
+        "languageLeft": 529.609375,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "pins": 1,
+        "brandRight": 149.84375,
+        "languageLeft": 190,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "pins": 1,
+        "brandRight": 120.625,
+        "languageLeft": 157,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
+      "name": "reduced_motion_toggle",
+      "passed": true,
+      "detail": {
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "en"
+    },
+    {
+      "name": "images_decoded",
+      "passed": true,
+      "detail": [
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/music-expanded.webp?v=16fddf83b355",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-editor.webp?v=e1b558e96498",
+          "width": 1180
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/widget-catalog.webp?v=4c292de7cb15",
+          "width": 1200
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/weather.webp?v=5d22c6c94ffb",
+          "width": 720
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/focus.webp?v=0bf0474a591e",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notes.webp?v=5888d1d8c580",
+          "width": 520
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/audio.webp?v=63a051ae5dc1",
+          "width": 800
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/clipboard.webp?v=fd586c5df50f",
+          "width": 1120
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/file-tray.webp?v=5eccafc84041",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drop-actions.webp?v=14e9589960f1",
+          "width": 840
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/transform.webp?v=921489d20d5e",
+          "width": 470
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notifications.webp?v=b35e7cff4816",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "width": 440
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-light.webp?v=cab5b95ba1fb",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-dark.webp?v=00312fa94b32",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quick-look.webp?v=fde084694117",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/discord-call.webp?v=8cc45eb72f8e",
+          "width": 700
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/spotify-queue.webp?v=8491707593a0",
+          "width": 620
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/usage.webp?v=a1416905fa53",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+          "width": 1280
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/finder.webp?v=3bf33860c5ff",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/dock-demo.webp?v=602f11246e91",
+          "width": 1920
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        },
+        {
+          "src": "http://127.0.0.1:4321/assets/quickintosh.png",
+          "width": 1254
+        }
+      ],
+      "lang": "es"
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": "page"
+        }
+      ],
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 136,
+          "scrollWidth": 136
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": "page"
+        }
+      ],
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 128,
+          "scrollWidth": 128
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": "page"
+        }
+      ],
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "layout_reduced",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "collision": false,
+        "brandOverflow": {
+          "clientWidth": 109,
+          "scrollWidth": 109
+        },
+        "pins": 0,
+        "playing": 0
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
+      "name": "language_menu",
+      "passed": true,
+      "detail": [
+        {
+          "href": "http://127.0.0.1:4321/pt.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/en.html",
+          "current": null
+        },
+        {
+          "href": "http://127.0.0.1:4321/es.html",
+          "current": "page"
+        }
+      ],
+      "lang": "es",
+      "width": 320
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 7,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "es",
+      "deck": 0
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 4,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "es",
+      "deck": 1
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "es",
+      "deck": 2
+    },
+    {
+      "name": "deck_tabs_keyboard",
+      "passed": true,
+      "detail": {
+        "tabs": 5,
+        "keys": [
+          "End",
+          "Home",
+          "ArrowLeft",
+          "ArrowRight"
+        ]
+      },
+      "lang": "es",
+      "deck": 3
+    },
+    {
+      "name": "activities",
+      "passed": true,
+      "detail": 10,
+      "lang": "es"
+    },
+    {
+      "name": "search_categories",
+      "passed": true,
+      "detail": {
+        "all": 36,
+        "0": 13,
+        "1": 6,
+        "2": 9,
+        "3": 8
+      },
+      "lang": "es"
+    },
+    {
+      "name": "comparison",
+      "passed": true,
+      "detail": 75,
+      "lang": "es"
+    },
+    {
+      "name": "story_scroll",
+      "passed": true,
+      "detail": [
+        "0",
+        "1",
+        "2",
+        "0"
+      ],
+      "lang": "es"
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.048,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4059,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 23,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4275,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4275,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 25,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4137,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.424,
+        "presentedFrame": {
+          "mediaTime": 0.433333,
+          "presentedFrames": 25,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 5
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.3019,
+        "presentedFrame": {
+          "mediaTime": 0.3,
+          "presentedFrames": 18,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "es",
+      "deck": 0,
+      "tab": 6
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0583,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "es",
+      "deck": 1,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4193,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 24,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "es",
+      "deck": 1,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.4161,
+        "presentedFrame": {
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "es",
+      "deck": 1,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.212,
+        "presentedFrame": {
+          "mediaTime": 0.216667,
+          "presentedFrames": 13,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "deck": 1,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "deck": 2,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "deck": 2,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "deck": 2,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "deck": 2,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "deck": 2,
+      "tab": 4
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "deck": 3,
+      "tab": 0
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "deck": 3,
+      "tab": 1
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "deck": 3,
+      "tab": 2
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "deck": 3,
+      "tab": 3
+    },
+    {
+      "name": "deck_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "deck": 3,
+      "tab": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-power.mp4?v=d516803ec69c",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0779,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 0
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-timer.mp4?v=ef56547aee35",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0629,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 1
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0576,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 2
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0569,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 3
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download.mp4?v=e0c152b36d60",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0613,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 4
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0572,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 5
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-bt.mp4?v=a919ed1d42fe",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0489,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 6
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0626,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 7
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-notif.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0609,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 8
+    },
+    {
+      "name": "activity_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/state-music.mp4?v=dc696361536b",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "activity": 9
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0507,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "selector": ".desktop-arrival"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1087,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "es",
+      "selector": ".glass-view.first"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.5515,
+        "presentedFrame": {
+          "mediaTime": 0.533333,
+          "presentedFrames": 27,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "es",
+      "selector": ".glass-view.second"
+    },
+    {
+      "name": "dialog_count",
+      "passed": true,
+      "detail": 36,
+      "lang": "es"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/music-expanded.mp4?v=16037995b284",
+        "width": 620,
+        "height": 340,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0687,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 620,
+          "height": 340
+        }
+      },
+      "lang": "es",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0999,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      "lang": "es",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0895,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      "lang": "es",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0503,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 720,
+          "height": 460
+        }
+      },
+      "lang": "es",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0523,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "es",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0646,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 520,
+          "height": 360
+        }
+      },
+      "lang": "es",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0431,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 800,
+          "height": 540
+        }
+      },
+      "lang": "es",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0602,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      "lang": "es",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0703,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "es",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0286,
+        "presentedFrame": {
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
+          "width": 840,
+          "height": 500
+        }
+      },
+      "lang": "es",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0421,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 470,
+          "height": 760
+        }
+      },
+      "lang": "es",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notifications.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0431,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0627,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "es",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      "lang": "es",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-light.mp4?v=f74db65d149f",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0626,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0703,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.061,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/floating-player.webp?v=1ec89c19a572",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings.webp?v=c98d68f7914a",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "width": 1920,
+        "height": 820
+      },
+      "lang": "es",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-wallpaper.webp?v=f22093e016ab",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-dock.webp?v=6731c6943f2c",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-island.webp?v=187931fe7641",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/settings-controls.webp?v=be504838edfc",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotlight.webp?v=ce590a593427",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/applications.webp?v=aee2d475e9c8",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/desktop-widgets.webp?v=52865f42ce78",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/notification-center.webp?v=fcc64e39e4cd",
+        "width": 1920,
+        "height": 1080
+      },
+      "lang": "es",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0593,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "es",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/usage.mp4?v=4901bf9386d7",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0794,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "es",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0986,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      "lang": "es",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/menu-bar.webp?v=ac9bc40021f9",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/drives.webp?v=f5dc88e324b6",
+        "width": 1280,
+        "height": 880
+      },
+      "lang": "es",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/finder.mp4?v=e99d91349769",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0921,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_media_escape",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/dock-demo.mp4?v=c64a0b16394c",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0597,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      "lang": "es",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "dialog_arrow_navigation",
+      "lang": "es",
+      "passed": null,
+      "applicable": false,
+      "reason": "Restored Friday baseline f311438b has only close; arrow gallery from e74dc964 intentionally removed. story.ts baseline 71c7fc7d."
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "music-expanded"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "widget-editor"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "widget-catalog"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "weather"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "focus"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "notes"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "audio"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "clipboard"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "file-tray"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "drop-actions"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "transform"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "notifications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "control-glass"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "control-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "desktop-light"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "desktop-dark"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "quick-look"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "floating-player"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "settings"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "lock-screen"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "settings-wallpaper"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "settings-dock"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "settings-island"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "settings-controls"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "spotlight"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "applications"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "desktop-widgets"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "notification-center"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "discord-call"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "spotify-queue"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "usage"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "preferences"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "menu-bar"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "drives"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "finder"
+    },
+    {
+      "name": "dialog_close_button_focus_cleanup",
+      "passed": true,
+      "detail": true,
+      "lang": "es",
+      "asset": "dock-demo"
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "pins": 1,
+        "brandRight": 208.078125,
+        "languageLeft": 1157,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "scrollWidth": 768,
+        "pins": 1,
+        "brandRight": 174.46875,
+        "languageLeft": 526.609375,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "pins": 1,
+        "brandRight": 149.84375,
+        "languageLeft": 188,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "layout_full_motion",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scrollWidth": 320,
+        "pins": 1,
+        "brandRight": 120.625,
+        "languageLeft": 155,
+        "collision": false,
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
+      "name": "reduced_motion_toggle",
+      "passed": true,
+      "detail": {
+        "playing": 0,
+        "errors": []
+      },
+      "lang": "es"
+    }
+  ],
+  "pageErrors": [],
+  "httpErrors": [],
+  "finished": "2026-12-13T18:07:44.458323+00:00",
+  "passed": true,
+  "totals": {
+    "checks": 390,
+    "notApplicable": 3,
+    "failed": 0
+  },
+  "videoCoverage": {
+    "uniqueDecodedVideos": 33,
+    "videos": [
+      {
+        "src": "http://127.0.0.1:4321/assets/widget-catalog.mp4?v=fbeac662edc7",
+        "width": 1200,
+        "height": 620,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0895,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
+          "width": 1200,
+          "height": 620
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/weather.mp4?v=7316ee124a9d",
+        "width": 720,
+        "height": 460,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0503,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 720,
+          "height": 460
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/focus.mp4?v=d31e13ec3b5b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0523,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 520,
+          "height": 360
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/notes.mp4?v=52109e38160b",
+        "width": 520,
+        "height": 360,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0646,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 520,
+          "height": 360
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/audio.mp4?v=841c3ba9b7ff",
+        "width": 800,
+        "height": 540,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0431,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 800,
+          "height": 540
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/clipboard.mp4?v=ecb70681e8f3",
+        "width": 1120,
+        "height": 440,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0602,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1120,
+          "height": 440
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/widget-editor.mp4?v=195dd601bb41",
+        "width": 1180,
+        "height": 430,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0999,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1180,
+          "height": 430
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/file-tray.mp4?v=ba5173cbcdc5",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0703,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 840,
+          "height": 500
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/drop-actions.mp4?v=56b6db631244",
+        "width": 840,
+        "height": 500,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0286,
+        "presentedFrame": {
+          "mediaTime": 0.033333,
+          "presentedFrames": 2,
+          "width": 840,
+          "height": 500
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/transform.mp4?v=101a3105cff0",
+        "width": 470,
+        "height": 760,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0421,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 470,
+          "height": 760
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/quick-look-demo.mp4?v=e986a1210211",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.061,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-power.mp4?v=d516803ec69c",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0779,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-timer.mp4?v=ef56547aee35",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0629,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-focus.mp4?v=e9a9f8a9bb48",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0576,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-volume.mp4?v=c7e1f3a0d799",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0569,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-download.mp4?v=e0c152b36d60",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0613,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-download-done.mp4?v=533f1d8c45f8",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0572,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-bt.mp4?v=a919ed1d42fe",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0489,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-vpn.mp4?v=8e315b5bdadc",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0626,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-notif.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0609,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/state-music.mp4?v=dc696361536b",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/desktop-dark.mp4?v=30d52f6b2432",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0703,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "width": 440,
+        "height": 580,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0627,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 440,
+          "height": 580
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/music-expanded.mp4?v=16037995b284",
+        "width": 620,
+        "height": 340,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0687,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 620,
+          "height": 340
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/notifications.mp4?v=56635081b7f0",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0431,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/desktop-light.mp4?v=f74db65d149f",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0626,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0611,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0593,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 620,
+          "height": 660
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/usage.mp4?v=4901bf9386d7",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0794,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "width": 1280,
+        "height": 880,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0986,
+        "presentedFrame": {
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
+          "width": 1280,
+          "height": 880
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/finder.mp4?v=e99d91349769",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0921,
+        "presentedFrame": {
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/dock-demo.mp4?v=c64a0b16394c",
+        "width": 1920,
+        "height": 1080,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0597,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "method": "Decoded frame confirmed by requestVideoFrameCallback; concurrency and video errors sampled during interactions, not end-to-end loop smoothness."
+  }
+}
