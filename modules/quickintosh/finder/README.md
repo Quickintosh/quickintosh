@@ -46,8 +46,8 @@ the theme's universal square orange shadow. Individual file targets retain their
 native drag semantics. The Icon Size actions are independent square buttons
 with 6 px between their painted bounds and inset focus outlines.
 
-The neutral sidebar gutter uses three offset fills whose content-facing extent
-ends at 6px. The upper/lower copies fill the rounded corner wedges; none covers
+The outer sidebar frame retains its 6px inset. Three offset fills stop
+at the glass edge, flush with the content. The upper/lower copies fill the rounded corner wedges; none covers
 the first pixels of a location banner. The Trash banner therefore reaches its
 actual content boundary without changing its button placement or toolbar height.
 

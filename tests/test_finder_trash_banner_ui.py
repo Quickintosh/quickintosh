@@ -51,7 +51,9 @@ def main():
      raise AssertionError(kind+' '+suffix)
     x,y,bw,bh=bounds('AdwBanner');cx,cy,cw,ch=bounds('AdwBin','.content-pane');vx,vy,vw,vh=bounds('NautilusGridView');assert x==cx and bw==cw and vy>=y+bh,(x,cx,bw,cw,vy,y,bh)
     im=Image.open(out/'tree.txt.png').convert('RGBA');im.save(out/(name+'.png'));reference=im.getpixel((x+20,y+bh//2));assert reference!=(36,36,36,255),(name,'banner was not visibly painted');assert all(im.getpixel((xx,y+bh//2))==reference for xx in range(x,x+20)),(name,'clipped left banner edge')
-    sx,sy,sw,sh=bounds('AdwBin','.sidebar-pane');assert all(im.getpixel(pt)==(36,36,36,255) for pt in [(sx,0),(sx+sw+5,0),(sx,im.height-1),(sx+sw+5,im.height-1)]),(name,'frame corner leak')
+    sx,sy,sw,sh=bounds('AdwBin','.sidebar-pane')
+    assert sx+sw==x,(name,'gap between glass and banner',sx+sw,x)
+    assert all(im.getpixel(pt)==(36,36,36,255) for pt in [(sx,0),(sx+sw-1,0),(sx,im.height-1),(sx+sw-1,im.height-1)]),(name,'frame corner leak')
     assert (home/'.local/share/Trash/files/Sample.txt').read_text()=='recoverable banner fixture'
     records.append(dict(case=name,scale=a.scale,banner=[x,y,bw,bh],fileView=[vx,vy,vw,vh],edge=reference))
    (out/'result.json').write_text(json.dumps(records,indent=2));log=(out/'finder.log').read_text();assert 'Gtk-CRITICAL' not in log and 'Theme parser error' not in log,log
