@@ -56,6 +56,8 @@ videos.forEach(v => {
   if (v.controls) {
     v.preload = 'metadata';
     v.src = v.dataset.source!;
+    v.addEventListener('pointerdown', () => {manualPlayback.add(v);});
+    v.addEventListener('keydown', () => {manualPlayback.add(v);});
     v.addEventListener('play', () => {manualPlayback.add(v);});
   }
 });
