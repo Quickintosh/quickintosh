@@ -77,7 +77,7 @@ Item {
      anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;height:99;radius:10;clip:true;color:Theme.isLight ? '#dadce2':'#24262e'
      Image{anchors.fill:parent;source:tile.thumb;sourceSize:Qt.size(320,198);fillMode:Image.PreserveAspectCrop;asynchronous:true;cache:true}
      Text{anchors.centerIn:parent;text:modelData.video ? '▶':'◈';visible:!tile.thumb;color:Theme.textSecondary;font.pixelSize:22}
-     Rectangle{anchors.fill:parent;radius:10;color:mouse.containsMouse ? '#18ffffff':'transparent';border.width:root.currentPath===modelData.path || ShellConfig.options.wallpaper.videoPath===modelData.path ? 2:1;border.color:root.currentPath===modelData.path || ShellConfig.options.wallpaper.videoPath===modelData.path ? Theme.accent:'#24ffffff'}
+     Rectangle{anchors.fill:parent;radius:10;color:mouse.containsMouse ? '#18ffffff':'transparent';border.width:root.currentPath===modelData.path ? 2:1;border.color:root.currentPath===modelData.path ? Theme.accent:'#24ffffff'}
      MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.apply(modelData)}
     }
     Text{anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:6;height:16;text:modelData.name;font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideMiddle}

@@ -58,7 +58,7 @@ edit('ui/lockscreen/LockContext.qml','    readonly property url wallpaperSource:
     }
 
     readonly property url wallpaperSource:'''.replace('@PYTHON@',sys.executable))
-edit('ui/lockscreen/LockContext.qml',': root.toFileUrl(root.wallpaperRawPath)',': root.toFileUrl(root.wallpaperIsVideo ? ShellConfig.options.wallpaper.path : root.wallpaperRawPath)')
+edit('ui/lockscreen/LockContext.qml',': root.toFileUrl(root.wallpaperRawPath)',': (root.wallpaperIsVideo || !root.wallpaperRawPath) ? "" : root.toFileUrl(root.wallpaperRawPath)')
 # The desktop is fully covered by the native lock; retain its decoder position
 # but stop decoding invisible frames while the independent lock video plays.
 edit('services/WallpaperVideo.qml','function pauseReason(name){return Playback.pauseReason',

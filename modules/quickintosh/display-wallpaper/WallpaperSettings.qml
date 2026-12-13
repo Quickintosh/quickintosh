@@ -13,7 +13,7 @@ Singleton{
  function videoFor(name){const c=itemFor(name);return (Theme.isDark ? c.pathDark:c.pathLight) ? '' : (c.videoPath || '')}
  function isVideo(path){return /\.(mp4|webm|mkv|mov|m4v)$/i.test(path || '')}
  function previewPath(name,target){
-  if(target==='lockscreen')return options.lockscreenPath || options.path || ''
+  if(target==='lockscreen')return options.lockscreenPath || ''
   const c=name ? itemFor(name):options
   const themed=target==='desktopLight' ? c.pathLight:target==='desktopDark' ? c.pathDark:(Theme.isDark ? c.pathDark:c.pathLight)
   return themed || c.videoPath || c.path || (name ? previewPath('',target):'')

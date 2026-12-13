@@ -124,3 +124,22 @@ edit('shell.qml','    id: appRoot','    id: appRoot\n    readonly property var d
 # Match the wallpaper matte and dimming in the glass fallback as well.
 p='components/glass/WallpaperSlot.qml';s=(r/p).read_text();s=s.replace('    property string path:',"    Rectangle{anchors.fill:parent;z:-1;visible:slot.path!==\"\" && slot.imageStatus===Image.Ready;color:ShellConfig.options.wallpaper.backgroundColor}\n    property string path:",1);write(p,s)
 p='components/glass/LiquidGlassBackdrop.qml';s=(r/p).read_text();s=s.replace('        DesktopSnapshot {','        Rectangle{anchors.fill:parent;color:"black";opacity:ShellConfig.options.wallpaper.dim}\n        DesktopSnapshot {',1);write(p,s)
+
+# Preserve the former inherited image once, before any desktop changes.
+edit('services/ShellConfig.qml','property string lockscreenPath: ""',
+     'property string lockscreenPath: ""\n                property bool independentLockBackground: false')
+edit('services/ShellConfig.qml','        onLoaded: {\n            root.ready = true', '''        onLoaded: {
+            const backgrounds = configAdapter.wallpaper
+            if (!backgrounds.independentLockBackground) {
+                if (!backgrounds.lockscreenPath) backgrounds.lockscreenPath = backgrounds.path
+                backgrounds.independentLockBackground = true
+                configurationSave.restart()
+            }
+            root.ready = true''')
+edit('ui/lockscreen/LockContext.qml','''        const configured = ShellConfig.options.wallpaper.lockscreenPath
+        if (configured.length > 0) return configured
+        return ShellConfig.options.wallpaper.path''','''        return ShellConfig.options.wallpaper.lockscreenPath''')
+edit('ui/settings/pages/LockScreenPage.qml','''        const p = ShellConfig.options.wallpaper.lockscreenPath
+        return p.length > 0
+            ? p
+            : ShellConfig.options.wallpaper.path''','''        return ShellConfig.options.wallpaper.lockscreenPath''')
