@@ -129,6 +129,11 @@ class Activation:
         for command in commands:
             self.put(privatebin/command,script+shlex.quote(command)+' "$@"\n',True)
         if self.platform_id:
+            # The isolated launcher holds this flock before starting Hyprland.
+            # Skip legacy autostart for this session only, including restarts.
+            hostbin = '/run/current-system/sw/bin' if self.platform_id == 'nixos' else '/usr/bin'
+            self.put(self.home/'.config/systemd/user/quickintosh-session.service.d/90-quickintosh-isolated.conf',
+                     f'[Service]\nExecCondition={hostbin}/flock -n %t/quickintosh-session.lock {hostbin}/true\n')
             self.put(localbin/'start-quickintosh',script+'quickintosh-session "$@"\n',True)
         for command in commands:
             if self.platform_id: continue

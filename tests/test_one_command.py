@@ -58,6 +58,23 @@ class Installer(unittest.TestCase):
                 self.assertFalse((self.home/entry).exists())
             a.uninstall()
 
+    def test_legacy_service_skips_only_while_session_holds_lock(self):
+        import fcntl,shutil
+        if not shutil.which('flock'):
+            self.skipTest('requires util-linux')
+        activation = Activation(self.home,'nixos')
+        activation.activate(self.bundle)
+        unit = self.home/'.config/systemd/user/quickintosh-session.service.d/90-quickintosh-isolated.conf'
+        command=unit.read_text().split('ExecCondition=')[1].replace('%t',str(self.work)).split()
+        self.assertEqual(Path(command[0]).name,'flock')
+        command[0],command[-1]=shutil.which('flock'),shutil.which('true')
+        with (self.work/'quickintosh-session.lock').open('a') as handle:
+            fcntl.flock(handle,fcntl.LOCK_EX)
+            self.assertEqual(subprocess.run(command).returncode,1)
+        self.assertEqual(subprocess.run(command).returncode,0)
+        activation.uninstall()
+        self.assertFalse(unit.exists())
+
     def test_admin_failure(self):
         a=Activation(self.home,'nixos')
         def fail():
