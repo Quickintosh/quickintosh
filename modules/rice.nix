@@ -370,6 +370,8 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}
       cp -r ${../defaults} $out/quickintosh-defaults
+      chmod u+w $out/quickintosh-defaults
+      cp ${../profiles/current-desktop/profile.json} $out/quickintosh-defaults/appearance.json
       ${pkgs.python3}/bin/python3 ${./quickintosh/branding.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
@@ -470,13 +472,17 @@ let
           exec ${quickintoshQs}/bin/qs -p "$active_config" "$@"
           ;;
         list|log|--help|--version)
-          ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/ensure_ring_shortcut.py
-      exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
+          if [ "''${QUICKINTOSH_ISOLATED:-}" != 1 ]; then
+            ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/ensure_ring_shortcut.py
+          fi
+          exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
           ;;
       esac
       # Direct systemd startup also repairs a legacy host binding after reboot.
-      ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
-      ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
+      if [ "''${QUICKINTOSH_ISOLATED:-}" != 1 ]; then
+        ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
+        ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
+      fi
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       # Prepare the official Flatpak companion without blocking QML startup or
@@ -844,6 +850,8 @@ in
   system.build.quickintoshGeometry = quickintoshGeometry;
   system.build.quickintoshFinderTheme = finderThemeLive;
   system.build.appleEmoji = appleEmojiFont;
+  system.build.quickintoshGtk = tahoeGtk;
+  system.build.quickintoshIcons = tahoeIcons;
   fonts.packages = [ appleEmojiFont (pkgs.runCommand "quickintosh-sf-fonts" {} ''
     mkdir -p $out/share/fonts/opentype
     for family in SFM SFPD SFPT SFPR; do

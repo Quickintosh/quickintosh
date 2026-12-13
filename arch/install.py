@@ -28,12 +28,15 @@ def doctor(home, require_arch=True):
     return not any(not checks[k] for k in fatal)
 
 class Activation:
-    def __init__(self, home):
+    def __init__(self, home, platform_id=None):
+        self.platform_id = platform_id
         self.home = home.resolve()
         self.root = self.home/'.local/share/quickintosh'
         self.state = self.home/'.local/state/quickintosh-arch'
         self.record = self.state/'installation.json'
         self.data = json.loads(self.record.read_text()) if self.record.exists() else {'files': {}}
+        if platform_id and self.data.get('files') and self.data.get('platform') != platform_id:
+            raise ValueError('An older installation is present. Keep it intact or uninstall it before migrating.')
         self.stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
         self.backup = self.state/'backups'/self.stamp
 
@@ -65,9 +68,11 @@ class Activation:
         self.data['files'][key]['sha256'] = digest(path)
         self.save()
 
-    def activate(self, bundle, graphics=None):
+    def activate(self, bundle, graphics=None, finalize=None):
         previous=json.loads(json.dumps(self.data)); self.undo={}
-        try:self._activate(bundle,graphics)
+        try:
+            self._activate(bundle,graphics)
+            if finalize:finalize()
         except Exception:
             for name,value in reversed(list(self.undo.items())):
                 path=Path(name);path.unlink(missing_ok=True)
@@ -103,9 +108,12 @@ class Activation:
             text=text.replace(str(self.home)+'/scripts/',str(scriptdir)+'/')
             text=text.replace(str(self.home)+'/.config/hypr/',str(configdir)+'/')
             text=text.replace('/.local/state/nixos-rice/active-shell','/.local/state/quickintosh-arch/rice/active-shell')
-            text=re.sub(r'os.getenv\("HOME"\) \.\. "(/\.config/hypr/[^" ]*)"',lambda m:json.dumps(str(configdir)+'/'+m[1].split('/.config/hypr/',1)[1]),text)
+            text=re.sub(r'os\.getenv\("HOME"\)\s*\.\.\s*"(/\.config/hypr/[^" ]*)"',lambda m:json.dumps(str(configdir)+'/'+m[1].split('/.config/hypr/',1)[1]),text)
             text=text.replace('/run/current-system/sw/bin/',str(privatebin)+'/')
             text=text.replace('    hl.exec_cmd("systemctl --user start nixos-fake-graphical-session.target")','    hl.exec_cmd('+json.dumps(str(privatebin/'quickintosh-session-ready'))+')')
+            if self.platform_id:
+                text=text.replace('os.getenv("HOME") .. "/.local/bin/rice-shell"', 'rice')
+                text=text.replace('touch /tmp/borders-off-global','touch '+str(self.state/'borders-off-global'))
             if file.name=='hyprland.lua':
                 text='hl.env("LD_LIBRARY_PATH", os.getenv("QUICKINTOSH_ORIGINAL_LD_LIBRARY_PATH") or "")\n'+text
             self.put(configdir/file.relative_to(bundle/'hypr'),text)
@@ -113,13 +121,17 @@ class Activation:
         self.put(self.root/'shells.json',(bundle/'config/shells.json').read_text().replace('"default":"noctalia"','"default":"quickintosh"'))
         self.put(self.root/'rices.json',(bundle/'config/rices.json').read_text())
         self.put(self.root/'launcher.py',(REPO/'arch/launcher.py').read_text(),True)
-        commands=['quickintosh','quickintosh','quickintosh-finder','quickintosh-finder','quickintosh-quicklook','quickintosh-quicklook',
+        commands=['quickintosh','quickintosh-finder','quickintosh-quicklook',
                   'rice-shell','rice-file-manager','quickintosh-desktop-profile','quickintosh-session','quickintosh-doctor','quickintosh-auth-check',
                   'quickintosh-session-ready','quickintosh-cloud','quickintosh-discord-install','kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']
-        script='#!/bin/sh\nexec /usr/bin/python3 '+shlex.quote(str(self.root/'launcher.py'))+' '
+        python = str(bundle/'runtime/bin/python3') if self.platform_id else '/usr/bin/python3'
+        script='#!/bin/sh\nexec '+shlex.quote(python)+' '+shlex.quote(str(self.root/'launcher.py'))+' '
         for command in commands:
             self.put(privatebin/command,script+shlex.quote(command)+' "$@"\n',True)
+        if self.platform_id:
+            self.put(localbin/'start-quickintosh',script+'quickintosh-session "$@"\n',True)
         for command in commands:
+            if self.platform_id: continue
             if command in ['kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']: continue
             self.put(localbin/command,script+shlex.quote(command)+' "$@"\n',True)
         repair=bundle/'discord-repair'
@@ -132,11 +144,47 @@ class Activation:
                                          ('quickintosh-discord-repair','install-clients.py','')]:
                 self.put(localbin/command,'#!/bin/sh\nexport PATH='+shlex.quote(str(bundle/'runtime/bin'))+':"$PATH"\n'+owner+
                          'exec '+interpreter+' '+shlex.quote(str(destination/entry))+' "$@"\n',True)
-            for unit in (repair/'systemd').glob('*.service'):
+            # The shell starts its own repair guard for single-command installs.
+            # Keep the legacy global units limited to legacy installs.
+            for unit in (() if self.platform_id else (repair/'systemd').glob('*.service')):
                 self.put(self.home/'.config/systemd/user'/unit.name,unit.read_text())
-            for target in ('default.target','graphical-session.target'):
+            for target in (() if self.platform_id else ('default.target','graphical-session.target')):
                 self.put(self.home/'.config/systemd/user'/(target+'.d')/'quickintosh-discord.conf',
                          '[Unit]\nWants=quickintosh-discord-watch.service\n')
+        if not self.platform_id:
+            self._legacy_desktop_files(bundle,localbin)
+        # Per-session portal selection is read only under XDG_CURRENT_DESKTOP=Quickintosh.
+        finder_service=bundle/'runtime/share/dbus-1/services/org.quickintosh.FinderPortal.service'
+        if finder_service.exists():
+            self.put(self.home/'.local/share/dbus-1/services/org.quickintosh.FinderPortal.service',finder_service.read_text())
+        finder_portal=bundle/'runtime/share/xdg-desktop-portal/portals/quickintosh-finder.portal'
+        if finder_portal.is_file():
+            self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-finder.portal',finder_portal.read_text())
+        backend='hyprland'
+        if self.platform_id:
+            descriptor=bundle/'runtime/share/xdg-desktop-portal/portals/hyprland.portal'
+            if descriptor.is_file():
+                backend='quickintosh-hyprland'
+                self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-hyprland.portal',
+                         descriptor.read_text().replace('UseIn=Hyprland;', 'UseIn=Quickintosh;'))
+        self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
+                 '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart='+python+' '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
+        active=self.state/'rice/active-shell'
+        if not active.exists():self.put(active,'quickintosh\n')
+        self.put(self.home/'.config/xdg-desktop-portal/quickintosh-portals.conf',f'[preferred]\ndefault={backend};gtk;\norg.freedesktop.impl.portal.FileChooser=quickintosh-finder;gtk;\n')
+        self.put(self.home/'.local/share/wayland-sessions/quickintosh.desktop',
+                 '[Desktop Entry]\nName=Quickintosh\nComment=Isolated Quickintosh desktop\nType=Application\nDesktopNames=Quickintosh;Hyprland\nExec='+shlex.quote(str(localbin/('start-quickintosh' if self.platform_id else 'quickintosh-session')))+'\n')
+        self.data.update(bundle=str(generation/'bundle'),graphics=str(generation/'graphics') if graphics else '',
+                         home=str(self.home),repo=str(REPO),config=str(configdir/'hyprland.lua'),version=1)
+        self.save()
+        if self.platform_id:
+            self.data['platform']=self.platform_id
+            self.data['discord']=os.environ.get('QUICKINTOSH_DISCORD_PACKAGE','')
+            self.save()
+        else:
+            print('Installed. Start ~/.local/bin/quickintosh-session from a TTY.')
+
+    def _legacy_desktop_files(self,bundle,localbin):
         for file in (bundle/'runtime/share/applications').glob('quickintosh-*.desktop'):
             text=file.read_text()
             for original,command in [('quickintosh-finder','quickintosh-finder'),('quickintosh-quicklook','quickintosh-quicklook')]:
@@ -149,26 +197,6 @@ class Activation:
                      '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig><dir>'+str(emoji_fonts)+'</dir><alias binding="strong"><family>emoji</family><prefer><family>Apple Color Emoji</family></prefer></alias><match target="pattern"><test name="family" compare="eq"><string>Noto Color Emoji</string></test><edit name="family" mode="prepend" binding="strong"><string>Apple Color Emoji</string></edit></match></fontconfig>')
         self.put(self.home/'.local/share/dbus-1/services/org.gnome.Nautilus.service',
                  '[D-BUS Service]\nName=org.gnome.Nautilus\nExec='+str(localbin/'quickintosh-finder')+' --gapplication-service\n')
-        finder_service=bundle/'runtime/share/dbus-1/services/org.quickintosh.FinderPortal.service'
-        if finder_service.exists():
-            self.put(self.home/'.local/share/dbus-1/services/org.quickintosh.FinderPortal.service',finder_service.read_text())
-        finder_portal=bundle/'runtime/share/xdg-desktop-portal/portals/quickintosh-finder.portal'
-        if finder_portal.is_file():
-            self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-finder.portal',finder_portal.read_text())
-        portal=bundle/'runtime/libexec/xdg-desktop-portal-hyprland'
-        if not portal.exists():portal=bundle/'runtime/lib/xdg-desktop-portal-hyprland'
-        self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
-                 '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart=/usr/bin/python3 '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
-        active=self.state/'rice/active-shell'
-        if not active.exists():self.put(active,'quickintosh\n')
-        self.put(self.home/'.config/xdg-desktop-portal/quickintosh-portals.conf','[preferred]\ndefault=hyprland;gtk;\norg.freedesktop.impl.portal.FileChooser=quickintosh-finder;gtk;\n')
-        self.put(self.home/'.local/share/wayland-sessions/quickintosh.desktop',
-                 '[Desktop Entry]\nName=Quickintosh\nComment=Isolated Quickintosh desktop\nType=Application\nDesktopNames=Quickintosh;Hyprland\nExec='+shlex.quote(str(localbin/'quickintosh-session'))+'\n')
-        self.data.update(bundle=str(generation/'bundle'),graphics=str(generation/'graphics') if graphics else '',
-                         home=str(self.home),repo=str(REPO),config=str(configdir/'hyprland.lua'),version=1)
-        self.save()
-        print('Installed. No session was stopped or started. Launch ~/.local/bin/quickintosh-session from a TTY, or register the login entry. Backups: '+str(self.state/'backups'))
-
     def uninstall(self):
         preserved=[]
         for name,entry in reversed(list(self.data['files'].items())):

@@ -116,7 +116,7 @@ def official_clients():
 def managed_clients():
     # Discover only currently running managed Discord installs, without reading args/environment.
     resources=set()
-    for proc in Path('/proc').iterdir():
+    for proc in (() if os.getenv('QUICKINTOSH_ISOLATED')=='1' else Path('/proc').iterdir()):
         if not proc.name.isdigit(): continue
         try: exe=(proc/'exe').resolve(strict=True)
         except (OSError,RuntimeError): continue
@@ -189,7 +189,7 @@ def main():
     if desktop.exists() and os.access(desktop,os.W_OK):
         install_menu(desktop.parent)
         append(desktop);print('Discord mod: addon installed (client reload required)')
-    else: print('Discord mod: managed by Nix; addon applied at the next system activation')
+    elif desktop.exists(): print('Discord mod is read-only. Use the NixOS Discord module for this client.')
     config=Path.home()/'.config/equibop'; state=config/'state.json'
     if not state.exists(): return
     data=json.loads(state.read_text()); current=Path(data.get('equicordDir',''))/'equibop'

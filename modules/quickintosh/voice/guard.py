@@ -107,7 +107,10 @@ def main():
             try:
                 result=subprocess.run([sys.executable,str(BASE/'install-clients.py')],capture_output=True,text=True,timeout=60)
                 if result.returncode:raise RuntimeError(result.stderr[-600:])
-                last=signature(set(watches.values()));retries=0
+                # Events can arrive while the installer is still exiting. Only
+                # acknowledge files observed before it ran. Our own atomic
+                # writes then cause one idempotent verification pass.
+                last=current;retries=0
             except (OSError,subprocess.TimeoutExpired,RuntimeError) as error:
                 print('Discord companion repair: '+str(error),file=sys.stderr,flush=True)
                 retries+=1

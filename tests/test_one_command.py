@@ -1,0 +1,144 @@
+"""Only temp-home activation and syntax checks. No system changes or authentication."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'arch'))
+import register
+import standalone
+import spotify_setup
+from install import Activation
+
+
+class Installer(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work=Path(work.name)
+        self.home=self.work/'home'
+        self.home.mkdir()
+        self.bundle=self.work/'test'
+        for sub in ['runtime/bin','runtime/share/applications','scripts','config','hypr']:
+            (self.bundle/sub).mkdir(parents=True)
+        for name in ['quickintosh','Hyprland','python3']:
+            (self.bundle/'runtime/bin'/name).touch(mode=0o755)
+        for name in ['shells','rices']:
+            (self.bundle/'config'/(name+'.json')).write_text('{}')
+        (self.bundle/'hypr/hyprland.lua').write_text('dofile(os.getenv("HOME").."/.config/hypr/cursor-locate.lua")')
+
+    def test_platform(self):
+        src=(ROOT/'installer/install.sh.in').read_text().split('main()')[0]
+        release=self.work/'os-release'
+        for text,expected in [
+             ('ID=arch','arch'), ('ID=nixos\nID_LIKE=arch','nixos'),
+             ('ID=cachyos','arch'), ('ID=endeavouros','arch'),
+             ('ID=manjaro\nID_LIKE="arch linux"','arch'),
+             ('ID=ubuntu\nID_LIKE=debian',''), ('ID_LIKE=arch','')]:
+            release.write_text(text+'\n')
+            p=subprocess.run(['bash','-c',src+'platform "$1"','test',str(release)],text=True,capture_output=True)
+            self.assertEqual(p.returncode==0, bool(expected),p.stderr)
+            self.assertEqual(p.stdout.strip(),expected)
+
+    def test_profile(self):
+        for name in ('arch','nixos'):
+            a=Activation(self.home,name)
+            a.activate(self.bundle)
+            launcher=self.home/'.local/bin/start-quickintosh'
+            self.assertTrue(os.access(launcher,os.X_OK))
+            self.assertIn(str(self.bundle/'runtime/bin/python3'),launcher.read_text())
+            config=(self.home/'.config/quickintosh/hypr/hyprland.lua').read_text()
+            self.assertIn('/.config/quickintosh/hypr/cursor-locate.lua',config)
+            for entry in ['.config/hypr','.local/bin/rice-shell','.local/share/dbus-1/services/org.gnome.Nautilus.service',
+                          '.config/systemd/user/quickintosh-discord-watch.service']:
+                self.assertFalse((self.home/entry).exists())
+            a.uninstall()
+
+    def test_admin_failure(self):
+        a=Activation(self.home,'nixos')
+        def fail():
+            raise ValueError('rebuild failed')
+        with self.assertRaises(ValueError):
+            a.activate(self.bundle,finalize=fail)
+        self.assertFalse((self.home/'.local/bin/start-quickintosh').exists())
+
+    def test_registration(self):
+        src='{ pkgs, ... }: {\n  imports = [ ./hardware.nix ];\n}'
+        module=(ROOT/'arch/session.nix').read_text()
+        data=register.insert_module(src,module)
+        self.assertEqual(register.insert_module(data,module),data)
+        self.assertIn('./hardware.nix',data)
+        for bad in (src.replace('imports','extra'),data.replace('start-quickintosh','edited'),src+src):
+            with self.assertRaises(ValueError):
+                register.insert_module(bad,module)
+        if __import__('shutil').which('nix-instantiate'):
+            subprocess.run(['nix-instantiate','--parse','-'],input=data,text=True,stdout=subprocess.DEVNULL,check=True)
+
+    def test_failed_generation_preserves_configuration(self):
+        config=self.work/'configuration.nix'
+        original='{ ... }: {\n  imports = [ ./hardware.nix ];\n}\n'
+        config.write_text(original)
+        backups=self.work/'backups'
+        from types import SimpleNamespace
+        with patch.object(Path, 'lstat', return_value=SimpleNamespace(st_uid=0,st_mode=0o100644)), \
+             patch.object(register.subprocess, 'run', side_effect=RuntimeError('bad generation')) as rebuild:
+            with self.assertRaisesRegex(RuntimeError,'bad generation'):
+                register.nixos(config,backups)
+            self.assertEqual(rebuild.call_count,1)
+            self.assertEqual(rebuild.call_args.args[0][:2],['nixos-rebuild','build'])
+        self.assertEqual(config.read_text(),original)
+        self.assertEqual(next(backups.iterdir()).read_text(),original)
+
+    def test_kdeconnect_requires_both_binaries(self):
+        for cmd in ('kdeconnect-cli','kdeconnect-app'):
+            with self.assertRaisesRegex(ValueError,cmd):
+                register.require_connect(self.work)
+            (self.work/cmd).touch(mode=0o755)
+        register.require_connect(self.work)
+
+    def test_flatpak_after_boot(self):
+        marker=self.home/'.local/state/quickintosh-arch/spotify-pending'
+        with patch('spotify_setup.shutil.which',return_value=None):
+            self.assertFalse(spotify_setup.ensure(self.home))
+            self.assertTrue(marker.is_file())
+        with patch('spotify_setup.shutil.which',return_value='/bin/flatpak'), patch('spotify_setup.subprocess.run') as run:
+            run.side_effect=[subprocess.CompletedProcess([],i) for i in (1,0,0)]
+            self.assertTrue(spotify_setup.ensure(self.home))
+            args=run.call_args_list[1].args[0]
+            self.assertIn('--user',args)
+            self.assertIn(spotify_setup.REF,args)
+            self.assertFalse(marker.exists())
+            run.side_effect=[subprocess.CompletedProcess([],0)]
+            self.assertTrue(spotify_setup.ensure(self.home))
+            self.assertEqual(run.call_count,4)
+
+    def test_defaults_are_private_and_idempotent(self):
+        import shutil
+        defaults=self.work/'defaults'
+        defaults.mkdir()
+        for file in ('island.json','shell-config.json'):
+            shutil.copy(ROOT/'defaults'/file,defaults/file)
+        shutil.copy(ROOT/'profiles/current-desktop/profile.json',defaults/'appearance.json')
+        kitty=self.home/'.config/kitty/kitty.conf'
+        kitty.parent.mkdir(parents=True)
+        kitty.write_text('mine')
+        private=self.home/'.config/quickintosh/kitty/kitty.conf'
+        for i in range(2):
+            subprocess.run([sys.executable,'-B',ROOT/'scripts/setup-defaults.py',defaults,'/test.jpg'],
+                           env=dict(os.environ,HOME=str(self.home),QUICKINTOSH_ISOLATED='1'),check=True)
+            self.assertEqual(kitty.read_text(),'mine')
+            self.assertTrue(private.is_file())
+            if i:self.assertEqual(private.read_text(),'custom')
+            private.write_text('custom')
+
+    def test_bad_bundle(self):
+        with self.assertRaisesRegex(ValueError,'quickintosh-finder'):
+            standalone.validate(self.bundle,None)
+
+
+if __name__=='__main__':
+    unittest.main()

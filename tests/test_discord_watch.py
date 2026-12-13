@@ -8,6 +8,9 @@ class Watcher(unittest.TestCase):
    entry=core/'index.js';entry.write_text('initial core')
    source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
    log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
+   # Hold the helper open until after the simulated client replacement.
+   with (home/'install-clients.py').open('a') as helper:
+    helper.write('import time;time.sleep(0.4)\n')
    app=subprocess.Popen([os.sys.executable,str(home/'guard.py')],env=dict(os.environ,HOME=folder,QI_DISCORD_WATCH_OWNER='1'))
    def count(expected):
     deadline=time.monotonic()+9

@@ -5,6 +5,7 @@ from install_spotify_bridge import install
 
 APP='com.spotify.Client'
 SPICETIFY='@SPICETIFY@'
+FLATPAK='/run/current-system/sw/bin/flatpak' if Path('/run/current-system/sw/bin/flatpak').is_file() else '/usr/bin/flatpak'
 
 def run(args,**kwargs):
  return subprocess.run([str(a) for a in args],check=True,text=True,capture_output=True,timeout=120,**kwargs)
@@ -17,7 +18,7 @@ def running_copy(target):
   except OSError:pass
  return False
 
-def prepare(home,spicetify=SPICETIFY,flatpak='/usr/bin/flatpak',location=None):
+def prepare(home,spicetify=SPICETIFY,flatpak=FLATPAK,location=None):
  home=Path(home)
  location=Path(location or run([flatpak,'info','--show-location',APP]).stdout.strip()).resolve(strict=True)
  original=location/'files/extra/share/spotify'
@@ -86,6 +87,7 @@ def register(home,launcher):
  stable=home/'.local/share/quickintosh/bin/quickintosh'
  if stable.is_file():launcher=stable
  source=desktop if desktop.exists() else Path('/var/lib/flatpak/exports/share/applications')/f'{APP}.desktop'
+ if not source.exists():source=home/'.local/share/flatpak/exports/share/applications'/f'{APP}.desktop'
  text=source.read_text();backup=home/'.local/state/quickintosh/island-shelf/spotify-flatpak-before-queue.desktop'
  if not backup.exists():backup.write_text(text)
  import re
@@ -97,15 +99,15 @@ if __name__=='__main__':
  try:
   if args.auto and not shutil.which('flatpak'):sys.exit(0)
   if args.auto:
-   available=subprocess.run(['/usr/bin/flatpak','info',APP],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8)
+   available=subprocess.run([FLATPAK,'info',APP],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8)
    if available.returncode:sys.exit(0)
   target=prepare(Path.home())
   if args.register:register(Path.home(),args.register)
   if args.launch:
    # Match the official Flatpak launcher's audio/preload environment.
-   os.execv('/usr/bin/flatpak',['flatpak','run','--command=sh',APP,'-c','export LD_PRELOAD=/app/lib/spotify-preload.so${LD_PRELOAD:+:$LD_PRELOAD}; exec "$@"','quickintosh-spotify',str(target/'spotify'),*args.uris])
+   os.execv(FLATPAK,['flatpak','run','--command=sh',APP,'-c','export LD_PRELOAD=/app/lib/spotify-preload.so${LD_PRELOAD:+:$LD_PRELOAD}; exec "$@"','quickintosh-spotify',str(target/'spotify'),*args.uris])
   print('Spotify Playing Next companion ready')
  except (OSError,ValueError,subprocess.SubprocessError) as error:
   print('Spotify queue setup failed: '+str(error),file=sys.stderr)
-  if args.launch:os.execv('/usr/bin/flatpak',['flatpak','run',APP,*args.uris])
+  if args.launch:os.execv(FLATPAK,['flatpak','run',APP,*args.uris])
   sys.exit(1)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runtime adapter; graphical Nix programs get a GPU wrapper, not host executables."""
-import json, os, shutil, subprocess, sys
+import fcntl, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 HOME=Path.home()
@@ -48,26 +48,49 @@ def main(argv):
     data=json.loads((STATE/'installation.json').read_text())
     bundle=Path(data['bundle']).resolve(strict=True)
     env=environment(bundle)
+    if data.get('platform'):
+        env['QUICKINTOSH_ISOLATED']='1'
+        env['QUICKINTOSH_FONT_DIR']=str(bundle/'runtime/share/fonts')
+        env['KITTY_CONFIG_DIRECTORY']=str(HOME/'.config/quickintosh/kitty')
+    if data.get('discord'):
+        env['PATH']+=':'+data['discord']+'/bin'
+        env['XDG_DATA_DIRS']+=':'+data['discord']+'/share'
+    if data.get('platform')=='nixos':
+        env['QUICKINTOSH_PLATFORM']='nixos'
+    host='/run/current-system/sw/bin/' if data.get('platform')=='nixos' else '/usr/bin/'
+
     name,*args=argv
     aliases={'quickintosh':'quickintosh','quickintosh-finder':'quickintosh-finder','quickintosh-quicklook':'quickintosh-quicklook'}
     name=aliases.get(name,name)
     own_session=os.environ.get('QUICKINTOSH_SESSION')=='1'
+    if name=='quickintosh-finder' and '--gapplication-service' in args:
+        own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh'
     gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
     inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
+    if not own_session and data.get('platform') and name=='quickintosh' and args[:2]==['spotify-queue','--launch']:
+        os.execvp('flatpak',['flatpak','run','com.spotify.Client',*args[2:]])
     if not own_session and ((name in gui and not inspect_only) or lifecycle or name=='quickintosh-session-ready'):
         raise RuntimeError('Enter the isolated Quickintosh session first; refusing to start/control a desktop inside another session')
     if name=='quickintosh-doctor':
-        pam=subprocess.run(['/usr/bin/python3',str(bundle/'arch/pam_setup.py'),'--doctor'],text=True,stdout=subprocess.PIPE,check=False)
-        try:pam_status=json.loads(pam.stdout)
-        except ValueError:pam_status={'ready':False,'error':'Host PAM diagnosis failed'}
+        if data.get('platform')=='nixos':
+            pam_status={'ready':Path('/etc/pam.d/quickintosh-lock').is_file()}
+        else:
+            pam=subprocess.run(['/usr/bin/python3',str(bundle/'arch/pam_setup.py'),'--doctor'],text=True,stdout=subprocess.PIPE,check=False)
+            try:pam_status=json.loads(pam.stdout)
+            except ValueError:pam_status={'ready':False,'error':'Host PAM diagnosis failed'}
         checks={k:shutil.which(k,path=env['PATH']) for k in ['Hyprland','hyprctl','quickintosh','rice-shell','playerctl','matugen','grim','wl-copy']}
+        if data.get('platform'):
+            for command in ['kdeconnect-cli','kdeconnect-app','flatpak']:
+                checks[command]=shutil.which(command,path=host)
         checks['hyprland_lua']=Path(data['config']).is_file()
         checks['special_workspace_helpers']=all((ROOT/'scripts'/name).is_file() for name in ['special-toggle.sh','toggle-special-left.sh','toggle-special-right.sh','toggle-special-public.sh','toggle-special-scratchpad.sh'])
         status={'commands':checks,'bundle':str(bundle),'graphics':data.get('graphics'),
                 'pam_lock':Path('/etc/pam.d/quickintosh-lock').is_file(),'host_pam':pam_status,'session':os.environ.get('XDG_CURRENT_DESKTOP','')}
         print(json.dumps(status,indent=2));return 0 if all(checks.values()) and pam_status.get('ready') else 1
     if name=='quickintosh-auth-check':
+        if data.get('platform')=='nixos':
+            raise RuntimeError('This credential check is available on Arch only')
         script=bundle/'arch/auth-check.py'
         clean=dict(os.environ)
         for key in ('LD_LIBRARY_PATH','LD_PRELOAD','PYTHONPATH','PYTHONHOME'):clean.pop(key,None)
@@ -77,23 +100,43 @@ def main(argv):
         if os.environ.get('WAYLAND_DISPLAY') or os.environ.get('DISPLAY'):
             raise RuntimeError('Start from a TTY/display manager after leaving the current graphical session; it will not be replaced automatically')
         if not os.environ.get('DBUS_SESSION_BUS_ADDRESS'):
-            os.execv('/usr/bin/dbus-run-session',['dbus-run-session','--',sys.executable,str(ROOT/'launcher.py'),'quickintosh-session'])
+            os.execv(host+'dbus-run-session',['dbus-run-session','--',sys.executable,str(ROOT/'launcher.py'),'quickintosh-session'])
+        if not os.environ.get('XDG_RUNTIME_DIR'):
+            raise RuntimeError('A systemd login session is required')
+        runtime=Path(os.environ['XDG_RUNTIME_DIR'])
+        lock=(runtime/'quickintosh-session.lock').open('a')
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise RuntimeError('Quickintosh is already running')
         env['QUICKINTOSH_SESSION']='1'
-        command=graphics_command([str(bundle/'runtime/bin/Hyprland'),'--config',data['config']],data)
+        if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
+            subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
+        # nixGL is selected once by the installer. Keep the watchdog and the
+        # compositor on the same graphics stack and the same pinned version.
+        command=graphics_command([str(bundle/'runtime/bin/start-hyprland'),'--path',
+                                  str(bundle/'runtime/bin/Hyprland'),'--no-nixgl','--',
+                                  '--config',data['config']],data)
         try:return subprocess.call(command,env=env)
         finally:
             subprocess.run([str(ROOT/'bin/rice-shell'),'stop'],env=env,check=False)
-            subprocess.run(['/usr/bin/systemctl','--user','stop','quickintosh-portal-hyprland.service'],check=False)
+            if data.get('platform'):
+                # Logout can destroy the Wayland socket before the router stops.
+                subprocess.run([str(bundle/'runtime/bin/quickintosh-desktop-profile'),'leave'],env=env,check=True)
+            subprocess.run([host+'systemctl','--user','stop','quickintosh-portal-hyprland.service'],check=False)
     if name=='quickintosh-session-ready':
-        subprocess.run(['/usr/bin/systemctl','--user','daemon-reload'],env=env,check=False)
-        if (HOME/'.config/systemd/user/quickintosh-discord-watch.service').is_file():
-            subprocess.run(['/usr/bin/systemctl','--user','start','--no-block','quickintosh-discord-watch.service'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=False)
+        if not data.get('platform') and (HOME/'.config/systemd/user/quickintosh-discord-watch.service').is_file():
+            subprocess.run([host+'systemctl','--user','start','--no-block','quickintosh-discord-watch.service'],env=env,check=False)
+        if data.get('platform') and Path(host+'kdeconnect-cli').is_file():
+            # D-Bus activates the daemon. Never pair devices automatically.
+            subprocess.Popen([host+'kdeconnect-cli','--list-devices'],env=env,stdout=subprocess.DEVNULL)
+        if data.get('platform') and (STATE/'spotify-pending').is_file():
+            subprocess.Popen([sys.executable,'-I','-B',str(bundle/'arch/spotify_setup.py')],env=env)
         agent=bundle/'runtime/libexec/polkit-gnome-authentication-agent-1'
         if agent.is_file():subprocess.Popen([str(agent)],env=env,start_new_session=True)
-        subprocess.run(['/usr/bin/dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','PATH'],env=env,check=False)
-        subprocess.run(['/usr/bin/systemctl','--user','stop','xdg-desktop-portal-hyprland.service'],env=env,check=False)
-        subprocess.run(['/usr/bin/systemctl','--user','start','quickintosh-portal-hyprland.service'],env=env,check=False)
-        subprocess.run(['/usr/bin/systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
+        subprocess.run([host+'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','HYPRLAND_INSTANCE_SIGNATURE','PATH'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','stop','xdg-desktop-portal-hyprland.service'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','start','quickintosh-portal-hyprland.service'],env=env,check=False)
+        subprocess.run([host+'systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
         return 0
     if name=='quickintosh-finder' and '--gapplication-service' not in args and '--new-window' not in args:
         args=['--new-window',*args]

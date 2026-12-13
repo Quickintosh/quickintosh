@@ -46,6 +46,7 @@
         (p: p.name == "hyprland-config") demo.config.environment.systemPackages);
       rice-shell = demo.config.system.build.riceShell;
       hyprland = demo.config.programs.hyprland.package;
+      discord-client = demo.pkgs.discord;
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };

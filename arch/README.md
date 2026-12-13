@@ -1,3 +1,13 @@
+# Instalação automática
+
+[Consulte os requisitos e as integrações](../docs/ONE-COMMAND.md) e execute como usuário comum.
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash
+```
+
+As instruções abaixo são para o método manual anterior. Evite combinar os dois instaladores.
+
 # Instalador Arch
 
 Leia [o guia completo](../docs/ARCH.md) antes de executar.

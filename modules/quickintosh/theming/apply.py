@@ -35,6 +35,14 @@ with (STATE/'apply.lock').open('w') as lock:
   for base in ['.vscode','.vscode-oss','.cursor','.antigravity-ide']:
    for output in (HOME/base/'extensions').glob('noctalia.noctaliatheme-*/themes/NoctaliaTheme-color-theme.json'):
     templates['code_'+hashlib.sha256(str(output).encode()).hexdigest()[:8]]={'input_path':str(SOURCE/'Assets/Templates/code.json'),'output_path':str(output)}
+ isolated=os.getenv('QUICKINTOSH_ISOLATED')=='1'
+ if isolated:
+  profile=STATE.parent/'desktop-profile'
+  profile_lock=(profile/'lock').open('a')
+  fcntl.flock(profile_lock,fcntl.LOCK_EX)
+  active=profile/'active.json'
+  if not active.is_file():raise SystemExit('Quickintosh profile already closed')
+  snapshot=json.loads(active.read_text())
  valid={}
  for name,t in templates.items():
   if str(Path(t['output_path']).expanduser()) in [str(HOME/'.config/gtk-3.0/gtk.css'),str(HOME/'.config/gtk-4.0/gtk.css')]:continue
@@ -42,6 +50,21 @@ with (STATE/'apply.lock').open('w') as lock:
   if '/Assets/Templates/' in str(old):t['input_path']=str(SOURCE/'Assets/Templates'/str(old).split('/Assets/Templates/',1)[1])
   if not Path(t['input_path']).expanduser().is_file():skipped.append(name+': missing input');continue
   target=Path(t['output_path']).expanduser()
+  if isolated:
+   import base64
+   for app in ('hypr','kitty'):
+    folder=HOME/'.config'/app
+    if target.is_relative_to(folder):
+     target=HOME/'.config/quickintosh'/app/target.relative_to(folder)
+     if app=='kitty':t.pop('post_hook',None)
+     elif 'post_hook' in t:t['post_hook']=t['post_hook'].replace('/.config/hypr/','/.config/quickintosh/hypr/')
+   if (not target.is_relative_to(HOME) or target.resolve()!=target or '..' in target.parts
+       or (target.exists() and not target.is_file())):
+    skipped.append(name+': redirected output');continue
+   t['output_path']=str(target)
+   key=os.path.relpath(target,HOME/'.config')
+   if key not in snapshot['files']:
+    snapshot['files'][key]={'data':base64.b64encode(target.read_bytes()).decode()} if target.exists() else None
   if target.is_symlink() and str(target.resolve()).startswith('/nix/store/'):
    skipped.append(name+': immutable output');continue
   target.parent.mkdir(parents=True,exist_ok=True)
@@ -52,6 +75,11 @@ with (STATE/'apply.lock').open('w') as lock:
    if name=='hyprland-borders':hook='true' # Lua color template above reloads the current compositor API.
    t['post_hook']=hook
   valid[name]=t
+ if isolated:
+  import tempfile
+  with tempfile.NamedTemporaryFile(dir=profile,delete=False,mode='w') as tmp:
+   json.dump(snapshot,tmp)
+  os.replace(tmp.name,active)
  method=settings.get('colorSchemes',{}).get('generationMethod','content')
  if method not in ['content','tonal-spot','fruit-salad','rainbow','monochrome','vibrant','faithful','dysfunctional','muted']:method='content'
  signature=hashlib.sha256(('first-frame-v1'+str(image.resolve())+str(image.stat().st_mtime_ns)+mode+method+json.dumps(valid,sort_keys=True)).encode()).hexdigest()
@@ -72,6 +100,7 @@ with (STATE/'apply.lock').open('w') as lock:
  command=[sys.executable,str(SOURCE/'Scripts/python/src/theming/template-processor.py'),str(palette_source),'--scheme-type',method,'--config',str(config),'--default-mode',mode,'-o',str(STATE/'palette.json')]
  with (STATE/'apply.log').open('w') as log:
   result=subprocess.run(command,stdout=log,stderr=log,timeout=180)
+ if isolated:profile_lock.close()
  if result.returncode==0:subprocess.run(['quickintosh-desktop-profile','mode',mode],check=True)
  status={'success':result.returncode==0,'signature':signature,'wallpaper':str(image),'mode':mode,'method':method,'templates':list(valid),'skipped':skipped,'updated':time.time()}
  statusfile.write_text(json.dumps(status,indent=2));print(json.dumps(status))

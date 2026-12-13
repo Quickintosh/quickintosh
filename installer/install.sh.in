@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Published with a full, immutable Quickintosh source revision.
+set -euo pipefail
+revision='@REVISION@'
+
+fail() { printf 'Quickintosh · %s\n' "$*" >&2; exit 1; }
+platform() {
+    local key value id='' like=''
+    while IFS='=' read -r key value; do
+        value=${value%\"}; value=${value#\"}
+        value=${value%\'}; value=${value#\'}
+        case "$key" in ID) id=$value ;; ID_LIKE) like=$value ;; esac
+    done < "$1"
+    case "$id" in
+        nixos) echo nixos ;;
+        arch|cachyos|endeavouros) echo arch ;;
+        '') return 1 ;;
+        *) [[ " $like " == *' arch '* ]] && echo arch ;;
+    esac
+}
+main() {
+    local os=/etc/os-release target builds generation bundle gpu driver ref
+    [[ -r "$os" ]] || os=/usr/lib/os-release
+    target=$(platform "$os") || fail 'Supported systems are Arch Linux, Arch derivatives and NixOS.'
+    [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail 'Requires x86_64 Linux with systemd.'
+    [[ $EUID != 0 ]] || fail 'Run as your desktop user without sudo.'
+    [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail 'Unpinned installer.'
+    [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail 'Leave Quickintosh before changing the installed generation.'
+    command -v sudo >/dev/null || fail 'sudo is required for system integration.'
+    command -v flock >/dev/null || fail 'flock is required.'
+    exec </dev/tty || fail 'Open a terminal to install.'
+    builds=$HOME/.local/share/quickintosh/builds
+    mkdir -p "$builds"
+    exec 9>"$builds/install.lock"
+    flock -n 9 || fail 'An installation is already running.'
+    printf '\nQuickintosh · %s · %s\n' "$target" "${revision:0:12}"
+    if [[ $target == arch ]]; then
+        printf '%s\n' 'Preparing Nix, sound and Wayland services with pacman. Review the full system upgrade before accepting.'
+        sudo -- pacman -Syu --needed nix python git dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
+            xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
+            upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
+            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
+        sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
+        export NIX_REMOTE=daemon
+    else
+        command -v nixos-rebuild >/dev/null || fail 'Missing nixos-rebuild.'
+        printf '%s\n' 'NixOS will build a separate session. Registration requires confirmation before changing the next boot.'
+    fi
+    command -v nix >/dev/null || fail 'Cannot find Nix.'
+    local nix=(nix --extra-experimental-features 'nix-command flakes')
+    generation=$(mktemp -d "$builds/quickintosh.XXXXXXXX")
+    bundle=$generation/bundle
+    ref="github:Quickintosh/quickintosh/$revision"
+    printf '%s\n' 'Building the pinned Quickintosh desktop. The first build may take a long time.'
+    "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    gpu=()
+    if [[ $target == arch ]]; then
+        driver=mesa
+        if [[ -r /proc/driver/nvidia/version ]]; then driver=nvidia; fi
+        if [[ $driver == nvidia ]]; then
+            printf '%s\n' 'NVIDIA support is experimental.'
+            "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
+                "(builtins.getFlake \"$ref\").inputs.nixgl.packages.x86_64-linux.default"
+        else
+            "${nix[@]}" build --no-write-lock-file --out-link "$generation/graphics" "$ref#arch-mesa"
+        fi
+        gpu=("$generation/graphics")
+    fi
+    unset QUICKINTOSH_DISCORD_PACKAGE
+    if ! type -P discord >/dev/null && ! type -P Discord >/dev/null && ! type -P discordcanary >/dev/null &&
+       ! type -P discordptb >/dev/null && ! type -P vesktop >/dev/null && ! type -P equibop >/dev/null; then
+        printf '%s\n' 'Preparing Discord for the Quickintosh session.'
+        "${nix[@]}" build --no-write-lock-file --out-link "$generation/discord" "$ref#discord-client"
+        export QUICKINTOSH_DISCORD_PACKAGE="$generation/discord"
+    fi
+    "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}"
+}
+main "$@"
