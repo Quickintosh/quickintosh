@@ -26,7 +26,7 @@ Item {
   anchors.centerIn:parent;width:root.size*512/368;height:width
   anchors.verticalCenterOffset:root.opticalCenterOffsetY
   source:Qt.resolvedUrl('icons/review/'+root.asset+'.png')
-  sourceSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio),Math.ceil(height*Screen.devicePixelRatio))
+  sourceSize:root.asset==='battery' ? Qt.size(512,512):Qt.size(Math.ceil(width*Screen.devicePixelRatio),Math.ceil(height*Screen.devicePixelRatio))
   fillMode:Image.PreserveAspectFit;mipmap:true;smooth:true;cache:true
   opacity:(root.needsTint ? 1:root.color.r)*root.color.a
   layer.enabled:root.needsTint
@@ -34,11 +34,14 @@ Item {
  }
  // A clipped PNG fill preserves the charge level without drawing glyphs.
  Item {
-  visible:root.asset==='battery';x:root.size*.1;y:0;height:root.size
-  width:root.size*.7*Math.max(0,Math.min(1,root.level));clip:true
+  // The outline spans 368 source pixels. Its cavity runs from 21 to 319.
+  // Overlap the inner stroke slightly to avoid a seam after downsampling.
+  readonly property real span:root.size*306/368
+  visible:root.asset==='battery';x:root.size*17/368;y:0;height:root.size
+  width:span*Math.max(0,Math.min(1,root.level));clip:true
   Image {
-   anchors.verticalCenter:parent.verticalCenter;x:-root.size*.7*(512/368-1)/2
-   width:root.size*.7*512/368;height:width
+   anchors.verticalCenter:parent.verticalCenter;x:-parent.span*(512/368-1)/2
+   width:parent.span*512/368;height:width
    source:Qt.resolvedUrl('icons/review/battery-fill.png');fillMode:Image.PreserveAspectFit;mipmap:true;smooth:true
    opacity:(root.needsTint ? 1:root.color.r)*root.color.a
    layer.enabled:root.needsTint
