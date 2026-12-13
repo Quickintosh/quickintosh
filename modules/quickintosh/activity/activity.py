@@ -16,6 +16,22 @@ import time
 
 CATEGORIES=('work','communication','entertainment','other')
 
+def app_category(app, overrides, catalog=None):
+    # Explicit user choices win, including an intentional Other selection.
+    if app in overrides:
+        return overrides[app] if overrides[app] in CATEGORIES else 'other'
+    identity=catalog.resolve(app) if catalog is not None else None
+    tags=set((identity or {}).get('categories',[]))
+    if tags & {'InstantMessaging','Chat','IRCClient','Telephony','VideoConference','Email'}:
+        return 'communication'
+    if tags & {'Game','AudioVideo','Audio','Video','Player','TV'}:
+        return 'entertainment'
+    if tags & {'Office','Development','Graphics','Education','Science','IDE','TextEditor','TerminalEmulator'}:
+        return 'work'
+    # Network and Utility alone do not imply a particular activity category.
+    return 'other'
+
+
 class ActivityStore:
     def __init__(self, state):
         self.state=Path(state);self.path=self.state/'activity.sqlite3'
@@ -65,7 +81,7 @@ class ActivityStore:
         anchor=date.fromisoformat(args.get('date') or date.today().isoformat())
         first=anchor-timedelta(days=days-1)
         return first,anchor,datetime.combine(first,dtime()).timestamp(),datetime.combine(anchor+timedelta(days=1),dtime()).timestamp()
-    def summary(self,args,prefs):
+    def summary(self,args,prefs,catalog=None):
         first,anchor,start,end=self.bounds(args);app_filter=str(args.get('app',''))[:200]
         categories=prefs.get('categories',{});apps=defaultdict(lambda:{'seconds':0.,'sessions':0});daily=defaultdict(float);hours=[0.]*24;timeline=[];idle=0.;total=0.;session_count=0
         with self.connection() as db:
@@ -80,7 +96,7 @@ class ActivityStore:
                 while a<b:
                     current=datetime.fromtimestamp(a);day=current.date().isoformat()
                     # Epoch boundaries handle repeated/skipped local DST hours.
-                    boundary=min(b,(math.floor(a/60)+1)*60,datetime.combine(current.date()+timedelta(days=1),dtime()).timestamp())
+                    boundary=min(b,a+(60-current.minute)*60-current.second-current.microsecond/1e6,datetime.combine(current.date()+timedelta(days=1),dtime()).timestamp())
                     if boundary<=a:break
                     daily[day]+=boundary-a;hours[current.hour]+=boundary-a;a=boundary
             legacy={}
@@ -96,12 +112,12 @@ class ActivityStore:
                         legacy_total+=seconds;apps[app]['seconds']+=seconds;daily[day]+=seconds
         category_totals=defaultdict(float);rows=[]
         for app,values in apps.items():
-            category=categories.get(app,'other');category=category if category in CATEGORIES else 'other'
+            category=app_category(app,categories,catalog)
             category_totals[category]+=values['seconds'];rows.append(dict(app=app,category=category,**values))
         rows.sort(key=lambda item:item['seconds'],reverse=True)
         all_total=total+legacy_total
         days=[{'date':(first+timedelta(days=i)).isoformat(),'seconds':daily[(first+timedelta(days=i)).isoformat()]} for i in range((anchor-first).days+1)]
-        return {'start':start,'end':end,'date':anchor.isoformat(),'days':days,'hours':hours,'apps':rows,'categories':[{'id':key,'seconds':category_totals[key]} for key in CATEGORIES],
+        return {'start':start,'end':end,'date':anchor.isoformat(),'days':days,'hours':hours,'apps':rows,'categories':[{'id':key,'seconds':category_totals[key],'percent':category_totals[key]/all_total*100 if all_total else 0} for key in CATEGORIES],
                 'total':all_total,'idle':idle,'sessions':session_count,'average':all_total/len(days),'legacySeconds':legacy_total,
                 'timeline':list(reversed(timeline)),'timelineLimited':session_count>200,'selectedApp':app_filter}
     def clear(self,app=None):

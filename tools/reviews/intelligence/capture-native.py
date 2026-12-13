@@ -77,6 +77,14 @@ hl.on('window.open',controller.open)
   print('PRIVATE_ROUTING_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'routing-fixture.py')],env=e,check=True,timeout=60)
   raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_ACTIVITY_PERIOD')=='1':
+  print('PRIVATE_ACTIVITY_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'activity-period-fixture.py')],env=e,check=True,timeout=35)
+  raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_TRAY_MATERIAL')=='1':
+  print('PRIVATE_TRAY_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'tray-material-fixture.py')],env=e,check=True,timeout=20)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_WEATHER_MATERIAL')=='1':
   print('PRIVATE_WEATHER_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'weather-material-fixture.py')],env=e,check=True,timeout=20)

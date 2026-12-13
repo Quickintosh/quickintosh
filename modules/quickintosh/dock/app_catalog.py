@@ -59,7 +59,7 @@ class AppCatalog:
                     check=entry.get('TryExec',executable)
                     if not shutil.which(check):continue
                     key=desktop_id[:-8]
-                    app={'key':key,'desktopId':desktop_id,'name':entry.get('Name',key),'icon':entry.get('Icon','')}
+                    app={'key':key,'desktopId':desktop_id,'name':entry.get('Name',key),'icon':entry.get('Icon',''),'categories':[value for value in entry.get('Categories','').split(';') if value]}
                     launch=' '.join(command)
                     ids=re.findall(r'(?:steam://(?:rungameid|run)/|(?:^|\s)-applaunch\s+)(\d+)',launch)
                     app['_launch_aliases']=['steam_app_'+appid for appid in ids]
@@ -113,7 +113,7 @@ class AppCatalog:
                     for steam in dict.fromkeys(bases):
                         cache=steam/'appcache/librarycache'
                         icons.extend(cache/(appid+'_icon.'+ext) for ext in ['jpg','png','ico']);icons.extend((cache/appid).glob('*icon*'))
-                    app={'key':key,'desktopId':key+'.desktop','name':fields['name'],'icon':str(next((i for i in icons if i.is_file()),'')) or 'steam_icon_'+appid}
+                    app={'key':key,'desktopId':key+'.desktop','name':fields['name'],'categories':['Game'],'icon':str(next((i for i in icons if i.is_file()),'')) or 'steam_icon_'+appid}
                     aliases[key]=app
                 except (OSError,ValueError):continue
 

@@ -26,16 +26,22 @@ ScrollView {
     property var reports:({})
     readonly property string reportKey:dateKey+':'+dayCount+':'+selectedApp
     readonly property var report:reports[reportKey] || ({})
+    property var lastReport:({})
     function acceptReport(){
         const value=SettingsState.data['activity-details']
-        if(!value || value.date!==dateKey || value.selectedApp!==selectedApp || value.days?.length!==dayCount)return
-        const next=Object.assign({},reports);next[reportKey]=value
-        const keys=Object.keys(next);if(keys.length>12)delete next[keys[0]]
+        if(!value || !value.date || !value.days?.length)return
+        const next=Object.assign({},reports)
+        for(const report of [value,...(value.periodReports || [])]){
+            const key=report.date+':'+report.days.length+':'+report.selectedApp
+            next[key]=report
+        }
+        const keys=Object.keys(next);while(keys.length>36)delete next[keys.shift()]
         reports=next
+        if(next[reportKey])lastReport=next[reportKey]
     }
-    readonly property var stats: report.date===dateKey && report.selectedApp===selectedApp && report.days?.length===dayCount ? report:({})
+    readonly property var stats:report.date ? report:lastReport
     readonly property var applications: (stats.apps || []).filter(item=>!search || (item.name || appName(item.app)).toLowerCase().includes(search.toLowerCase()))
-    readonly property var bars:period===0 ? (stats.hours || []).map((value,index)=>({label:String(index).padStart(2,'0')+':00',seconds:value})): (stats.days || []).map(day=>({label:day.date,seconds:day.seconds}))
+    readonly property var bars:stats.days?.length===1 ? (stats.hours || []).map((value,index)=>({label:String(index).padStart(2,'0')+':00',seconds:value})): (stats.days || []).map(day=>({label:day.date,seconds:day.seconds}))
     readonly property real maximum: Math.max(1,...bars.map(item=>item.seconds))
     readonly property var colors:['#0a84ff','#bf5af2','#ff9f0a','#8e8e93']
     function duration(value){const seconds=Math.max(0,Math.round(value || 0)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours ? hours+' '+I18n.tr('hr')+' '+minutes+' '+I18n.tr('min'):minutes ? minutes+' '+I18n.tr('min'):seconds+' '+I18n.tr('sec')}
@@ -43,12 +49,12 @@ ScrollView {
     function appIcon(id){return DockIcons.forAppId(id) || Quickshell.shellDir+'/assets/icons/settings/launchpad.svg'}
     function categoryName(key){return I18n.tr(({work:'Work',communication:'Communication',entertainment:'Entertainment',other:'Other'})[key] || 'Other')}
     function categoryIndex(key){return Math.max(0,['work','communication','entertainment','other'].indexOf(key))}
-    function load(){if(!SettingsState.ready)return;if(SettingsState.loading['activity-details']){pendingRefresh=true;return}pendingRefresh=false;SettingsState.query('activity-details',true,{date:dateKey,days:dayCount,app:selectedApp})}
+    function load(force){if(!SettingsState.ready)return;if(!force && report.date){lastReport=report;return}if(SettingsState.loading['activity-details']){pendingRefresh=true;return}pendingRefresh=false;SettingsState.query('activity-details',true,{date:dateKey,days:dayCount,app:selectedApp,includePeriods:true})}
     function moveDate(direction){const next=new Date(anchor);next.setDate(next.getDate()+direction*dayCount);if(next>new Date())next.setTime(Date.now());anchor=next}
     function selectApp(id){selectedApp=id;sessionLimit=15;load()}
     function privacyChanged(){privacyDelay.restart()}
-    onPeriodChanged:{appLimit=15;load()}
-    onDateKeyChanged:load()
+    onPeriodChanged:{appLimit=15;Qt.callLater(root.load)}
+    onDateKeyChanged:Qt.callLater(root.load)
     Component.onCompleted:{acceptReport();load()}
     Connections {
         target:SettingsState
@@ -56,11 +62,11 @@ ScrollView {
         function onReadyChanged(){if(SettingsState.ready)root.load()}
         function onLoadingChanged(){if(root.pendingRefresh && !SettingsState.loading['activity-details'])Qt.callLater(root.load)}
         function onCompleted(name,result){
-            if(name==='activity-clear' || name==='activity-privacy')root.load()
+            if(name==='activity-clear' || name==='activity-privacy'){root.reports=({});root.lastReport=({});root.load(true)}
             if(name==='activity-export')root.exportNotice=I18n.tr('Export saved')+' · '+result.path
         }
     }
-    Timer{interval:30000;repeat:true;running:root.visible && SettingsState.ready;onTriggered:root.load()}
+    Timer{interval:30000;repeat:true;running:root.visible && SettingsState.ready;onTriggered:root.load(true)}
     Timer{id:privacyDelay;interval:500;onTriggered:SettingsState.change('activity-privacy',{})}
     Dialogs.FileDialog {
         id:exportFile
@@ -137,7 +143,7 @@ spacing:4
                                     Rectangle{anchors.bottom:parent.bottom;width:parent.width;height:Math.max(modelData.seconds>0 ? 2:0,parent.height*modelData.seconds/root.maximum);radius:Math.min(4,width/3);color:Theme.accent;opacity:barHover.hovered ? 1:.85}
                                     HoverHandler{id:barHover}
                                     SettingsTip { visible:barHover.hovered; text:modelData.label+' · '+root.duration(modelData.seconds) }
-                                    Text{anchors.top:parent.bottom;anchors.topMargin:6;anchors.horizontalCenter:parent.horizontalCenter;text:root.period===0 ? (index%6===0 ? String(index).padStart(2,'0'):''):root.period===1 ? Qt.formatDate(new Date(modelData.label+'T12:00:00'),'ddd'):(index%7===0 ? modelData.label.slice(8):'');font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary}
+                                    Text{anchors.top:parent.bottom;anchors.topMargin:6;anchors.horizontalCenter:parent.horizontalCenter;text:root.stats.days?.length===1 ? (index%6===0 ? String(index).padStart(2,'0'):''):root.stats.days?.length===7 ? Qt.formatDate(new Date(modelData.label+'T12:00:00'),'ddd'):(index%7===0 ? modelData.label.slice(8):'');font.family:'SF Pro Text';font.pixelSize:10;color:Theme.textSecondary}
                                     TapHandler{enabled:root.period!==0;onTapped:{root.anchor=new Date(modelData.label+'T12:00:00');root.period=0}}
                                 }
                             }
@@ -155,7 +161,7 @@ spacing:4
                                 spacing:5
                                 Rectangle{width:7;height:7;radius:3.5;anchors.verticalCenter:parent.verticalCenter;color:root.colors[index]}
                                 Text{text:root.categoryName(modelData.id);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary}
-                                Text{text:root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textPrimary}
+                                Text{text:Math.round(modelData.percent || 0)+'% · '+root.duration(modelData.seconds);font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textPrimary}
                             }
                         }
                     }
@@ -193,7 +199,7 @@ spacing:4
                     TahoeButton{visible:root.applications.length>root.appLimit;text:I18n.tr('Show More');onClicked:root.appLimit+=20;Layout.alignment:Qt.AlignHCenter}
                 }
             }
-            SettingsRow{visible:!!root.selectedApp;label:I18n.tr('Category');kind:'choice';choices:['work','communication','entertainment','other'].map(root.categoryName);selection:root.categoryIndex(root.prefs.categories[root.selectedApp] || 'other');onPicked:index=>{const next=Object.assign({},root.prefs.categories);next[root.selectedApp]=['work','communication','entertainment','other'][index];root.prefs.categories=next;root.privacyChanged()}}
+            SettingsRow{visible:!!root.selectedApp;label:I18n.tr('Category');kind:'choice';choices:['work','communication','entertainment','other'].map(root.categoryName);selection:root.categoryIndex(root.prefs.categories[root.selectedApp] || root.applications.find(app=>app.app===root.selectedApp)?.category || 'other');onPicked:index=>{const next=Object.assign({},root.prefs.categories);next[root.selectedApp]=['work','communication','entertainment','other'][index];root.prefs.categories=next;root.privacyChanged()}}
             SettingsRow{visible:!!root.selectedApp;label:I18n.tr('Exclude This App');kind:'switch';checked:root.prefs.excludedApps.includes(root.selectedApp);onToggled:value=>{root.prefs.excludedApps=value ? root.prefs.excludedApps.concat([root.selectedApp]):root.prefs.excludedApps.filter(app=>app!==root.selectedApp);root.privacyChanged()}
 separator:false}
         }

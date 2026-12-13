@@ -32,7 +32,7 @@ FloatingWindow{id:window;visible:true;implicitWidth:800;implicitHeight:380;color
  Item{id:scene;anchors.fill:parent
  Rectangle{id:island;anchors.fill:parent;anchors.margins:20;color:'#070709';radius:30}
  Rectangle{id:islandBackdrop;visible:false;x:20;y:20;width:760;height:340;color:'#070709';radius:30}
- ShelfWeather{id:inside;x:40;y:40;width:330;height:230;backdropSource:islandBackdrop}
+ ShelfWeather{id:inside;x:40;y:40;width:330;height:230}
  Rectangle{x:410;y:40;width:330;height:230;radius:22;color:'#29484f'}
  WeatherWidget{id:desktop;x:410;y:40;width:330;height:230;size:'m';widgetData:({});look:({light:false})}
  IpcHandler{target:'weatherReview';function setMode(glass:bool):void{IslandConfig.background=glass?'glass':'atmosphere';desktop.widgetData=glass?({}):({weatherBackground:'atmosphere'})}}
@@ -41,7 +41,7 @@ FloatingWindow{id:window;visible:true;implicitWidth:800;implicitHeight:380;color
   const a=scene.find(desktop,'weather-atmosphere'),b=scene.find(inside,'weather-atmosphere');
   if(!a || !b)throw Error('Weather components missing');
   if(stage===0){if(a.visible || !b.visible)throw Error('Incorrect weather defaults');scene.grabToImage(result=>{result.saveToFile('''+json.dumps(str(r/'weather-defaults.png'))+''');desktop.widgetData=({weatherBackground:'atmosphere'});IslandConfig.background='glass';stage=1});stage=-1}
-  else if(stage===1){if(!a.visible || b.visible || !inside.backdropSource)throw Error('Weather style switch failed');scene.grabToImage(result=>{result.saveToFile('''+json.dumps(str(r/'weather-switched.png'))+''');console.log('PASS weather defaults and switched styles; island samples local source');Qt.quit()});stop()}
+  else if(stage===1){if(!a.visible || !b.visible)throw Error('Weather style switch failed');scene.grabToImage(result=>{result.saveToFile('''+json.dumps(str(r/'weather-switched.png'))+''');console.log('PASS weather defaults and switched styles; island remains atmospheric with obsolete glass preference');Qt.quit()});stop()}
  }}
 }}''')
 e=dict(os.environ);wrapper=(Path(e['QUICKINTOSH_REVIEW_PACKAGE'])/'bin/quickintosh').read_text();import re

@@ -332,6 +332,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-stability}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-media}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/tray-colors}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/tray-tint.frag.qsb $out/components/tray-tint.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/creative-widgets}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
       ${pkgs.python3}/bin/python3 ${./quickintosh/editor-layout}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo

@@ -53,7 +53,6 @@ Flickable {
   Behavior on height{enabled:root.landing;NumberAnimation{duration:root.settleDuration;easing.type:Easing.OutCubic}}
   Behavior on scale{NumberAnimation{duration:root.settleDuration;easing.type:Easing.OutCubic}}
  }
- property Item weatherBackdropSource:null
  property bool detailView:false
  signal openPage(int page)
  signal detailHeightRequested(int height)
@@ -138,7 +137,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:storageWidget;HomeUtility{kind:'storage';onActivated:root.openPage(14)}}
  Component{id:cameraWidget;ShelfCamera{}}
  Component{id:notificationsWidget;ColumnLayout{ShelfIcon{size:28;icon:'notch/bell.svg'}Text{text:qsTr('Notifications');color:'white';font.family:ShelfStyle.textFamily;font.pixelSize:15}ShelfButton{text:qsTr('Open notifications');onClicked:root.openPage(4)}}}
- Component{id:weather;ShelfWeather{backdropSource:root.weatherBackdropSource;onActivated:root.openPage(1)}}
+ Component{id:weather;ShelfWeather{onActivated:root.openPage(1)}}
  ColumnLayout{anchors.centerIn:parent;visible:root.slots.every(key=>key==='none');spacing:10
   Text{Layout.alignment:Qt.AlignHCenter;text:qsTr('Make this space yours');font.family:ShelfStyle.displayFamily;font.pixelSize:18;font.weight:Font.DemiBold;color:'white'}
   ShelfButton{Layout.alignment:Qt.AlignHCenter;text:qsTr('Add widgets');icon:'notch/plus.svg';onClicked:root.openPage(8)}

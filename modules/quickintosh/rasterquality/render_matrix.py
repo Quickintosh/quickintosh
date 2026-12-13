@@ -72,6 +72,10 @@ def main():
                 shutil.copyfile(MODULE/'tray-colors/TrayIcon.qml' if phase == 'after' else args.source/'components/TrayIcon.qml', components/'TrayIcon.qml')
                 shutil.copyfile(MODULE/'settings/SettingsSidebarIcon.qml', components/'SettingsSidebarIcon.qml')
                 shutil.copyfile(args.source/'components/bar-tint.frag.qsb', components/'bar-tint.frag.qsb')
+                if (args.source/'components/tray-tint.frag.qsb').is_file():
+                    shutil.copyfile(args.source/'components/tray-tint.frag.qsb', components/'tray-tint.frag.qsb')
+                elif phase=='after':
+                    subprocess.run([os.environ.get('QUICKINTOSH_TEST_QSB','qsb'),'-o',str(components/'tray-tint.frag.qsb'),str(MODULE/'tray-colors/tray-tint.frag')],check=True)
                 (components/'qmldir').write_text('module qs.components\n'+'\n'.join(n+' '+n+'.qml' for n in ['CFVI','CFClippingRect','TrayIcon','SettingsSidebarIcon']))
                 (services/'qmldir').write_text('module qs.services\nsingleton TopBarStyle TopBarStyle.qml\nsingleton Theme Theme.qml\n')
                 (services/'TopBarStyle.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{property bool light:false;function colorFor(screen,side){return light ? '#222222':'#eeeeee'}}")

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.components
 import qs.services
@@ -9,21 +8,15 @@ import "../ui/widgets/types" as WeatherVisual
 Rectangle {
  id:root
  objectName:'shelf-weather'
- property Item backdropSource:null
  signal activated()
  readonly property bool embedded:ShelfState.editing || IslandConfig.s('shelfWidgetCards')
- readonly property bool weatherGlass:IslandConfig.s('dashboardWeatherBackground')==='glass'
  readonly property bool compact:height<160
  readonly property bool tight:height<140
  radius:embedded ? 0:24;color:embedded ? 'transparent':'#08ffffff'
  border.width:embedded ? 0:1;border.color:'#12ffffff'
  function icon(code){return WeatherState._iconFor(code)}
  function hour(value,index){if(index===0)return Core.I18n.lang.toLowerCase().startsWith('pt') ? 'Agora':qsTr('Now');const d=new Date(value);return isNaN(d.getTime()) ? String(value).slice(-5):Qt.formatTime(d,Core.I18n.lang.toLowerCase().startsWith('pt') ? 'HH:mm':'hAP')}
- // This inset is composited over the island itself; no wallpaper/native backdrop registration.
- ShaderEffectSource{id:localBackdrop;visible:false;sourceItem:root.weatherGlass?root.backdropSource:null;live:root.visible && root.weatherGlass;hideSource:false;sourceRect:{if(!sourceItem)return Qt.rect(0,0,1,1);const p=root.mapToItem(sourceItem,0,0);return Qt.rect(p.x,p.y,root.width,root.height)}}
- MultiEffect{anchors.fill:parent;visible:root.weatherGlass && !!root.backdropSource;source:localBackdrop;blurEnabled:true;blur:.45;blurMax:24;autoPaddingEnabled:false}
- Rectangle{anchors.fill:parent;visible:root.weatherGlass;radius:root.embedded?12:root.radius;gradient:Gradient{GradientStop{position:0;color:'#1effffff'}GradientStop{position:1;color:'#08ffffff'}} border.width:1;border.color:'#24ffffff'}
- WeatherVisual.WeatherAtmosphere{visible:!root.weatherGlass;anchors.fill:parent;kind:WeatherState.available ? WeatherState.kind:'';daylight:WeatherState.isDay;conditionCode:WeatherState.weatherCode;cornerRadius:root.embedded ? 12:root.radius}
+ WeatherVisual.WeatherAtmosphere{anchors.fill:parent;kind:WeatherState.available ? WeatherState.kind:'';daylight:WeatherState.isDay;conditionCode:WeatherState.weatherCode;cornerRadius:root.embedded ? 12:root.radius}
  Item{id:weatherForeground;anchors.fill:parent
  ColumnLayout{anchors.fill:parent;anchors.margins:root.tight ? 8:root.compact ? 10:14;spacing:root.compact ? 3:5
   RowLayout{Layout.fillWidth:true

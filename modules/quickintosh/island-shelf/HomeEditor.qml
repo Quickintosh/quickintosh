@@ -66,10 +66,6 @@ Item {
    ShelfMenuSeparator{}
    ShelfMenuItem{symbol:'notch/sliders.svg';text:qsTr('App volumes');onTriggered:ShelfState.reveal(10)}
   }
-  ShelfMenu{title:qsTr('Weather background')
-   ShelfMenuItem{text:qsTr('Atmospheric');checkable:true;checked:IslandConfig.s('dashboardWeatherBackground')!=='glass';onTriggered:IslandConfig.setStyle('dashboardWeatherBackground','atmosphere')}
-   ShelfMenuItem{text:qsTr('Liquid Glass');checkable:true;checked:IslandConfig.s('dashboardWeatherBackground')==='glass';onTriggered:IslandConfig.setStyle('dashboardWeatherBackground','glass')}
-  }
   ShelfMenuSeparator{}
   ShelfMenuItem{symbol:'notch/grid.svg';text:qsTr('Open Command Center');onTriggered:ShelfState.reveal(8)}
   ShelfMenuItem{symbol:'notch/settings.svg';text:qsTr('Open Settings');onTriggered:SettingsLauncher.open('')}

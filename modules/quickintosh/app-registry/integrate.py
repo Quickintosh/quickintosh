@@ -19,11 +19,18 @@ p.chmod(0o644);p.write_text(s)
 p=r/'settingsapp/backend.py';s=p.read_text();a="        return ActivityStore(STATE).summary(args or {},activity_preferences())";assert a in s
 s=s.replace(a,"""        sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'tahoedock'))
         from app_catalog import AppCatalog
-        report=ActivityStore(STATE).summary(args or {},activity_preferences())
-        catalog=AppCatalog();catalog.refresh()
-        for row in report['apps']:
-            identity=catalog.aliases.get(row['app'].casefold(),{})
-            row.update(name=identity.get('name',row['app']),icon=identity.get('icon',''))
+        if not hasattr(query,'activityCatalog'):query.activityCatalog=AppCatalog()
+        catalog=query.activityCatalog;catalog.refresh()
+        request=args or {};store=ActivityStore(STATE);prefs=activity_preferences()
+        report=store.summary(request,prefs,catalog)
+        periods=[report]
+        if request.get('includePeriods'):
+            periods += [store.summary(dict(request,days=days),prefs,catalog) for days in (1,7,30) if days!=len(report['days'])]
+        for period in periods:
+            for row in period['apps']:
+                identity=catalog.resolve(row['app'])
+                row.update(name=identity.get('name',row['app']),icon=identity.get('icon',''))
+        if len(periods)>1:report['periodReports']=[period for period in periods if period is not report]
         return report""");p.chmod(0o644);p.write_text(s)
 
 p=r/'ui/dock/Dock.qml';s=p.read_text();anchor='                var c = data[i]';assert anchor in s
