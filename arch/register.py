@@ -73,19 +73,19 @@ def nixos(config, backups=Path("/var/backups/quickintosh")):
             f.flush()
             os.fsync(f.fileno())
             backup = f.name
-        print('Configuration backup', backup, flush=True)
+        print('       Backup ·', backup, file=sys.stderr, flush=True)
     try:
         if backup:
             write(config, edited, st.st_mode & 0o777)
         with tempfile.TemporaryDirectory() as work:
-            subprocess.run(['nixos-rebuild','build',*options],cwd=work,check=True)
+            subprocess.run(['nixos-rebuild','build',*options],cwd=work,stderr=subprocess.STDOUT,check=True)
             root = Path(work)/'result'
             require_connect(root/'sw/bin')
             if not (root/'sw/bin/start-quickintosh').is_file() or not (root/'etc/pam.d/quickintosh-lock').is_file():
                 raise ValueError('This NixOS generation did not include the session and PAM module')
             if config.read_bytes() != edited:
                 raise ValueError('Configuration changed during the build')
-            subprocess.run(['nixos-rebuild','boot',*options],cwd=work,check=True)
+            subprocess.run(['nixos-rebuild','boot',*options],cwd=work,stderr=subprocess.STDOUT,check=True)
     except BaseException:
         if backup and config.read_bytes() == edited:
             write(config, original, st.st_mode & 0o777)

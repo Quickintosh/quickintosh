@@ -3,7 +3,72 @@
 set -euo pipefail
 revision='@REVISION@'
 
-fail() { printf 'Quickintosh · %s\n' "$*" >&2; exit 1; }
+# Keep the same layout in narrow terminals and plain-text transcripts.
+accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
+if [[ -t 2 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
+    accent=$'\e[1;36m' bold=$'\e[1m' green=$'\e[1;32m'
+    amber=$'\e[33m' red=$'\e[1;31m' reset=$'\e[0m'
+fi
+case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+    pt*) lang=pt ;;
+    es*) lang=es ;;
+    *) lang=en ;;
+esac
+msg() {
+    case $lang in pt) printf '%s' "$1" ;; es) printf '%s' "$3" ;; *) printf '%s' "$2" ;; esac
+}
+step() {
+    printf '\n  %s%s/4%s  %s%s%s\n' "$accent" "$1" "$reset" "$bold" "$2" "$reset" >&2
+    printf '\n[%s/4] %s\n' "$1" "$2" >>"$log"
+}
+note() { printf '       %s\n' "$1" >&2; }
+fail() {
+    printf '\n  %s!%s  %s\n' "$red" "$reset" "$1" >&2
+    exit 1
+}
+stop_timer() {
+    if [[ -n $ticker ]]; then
+        kill "$ticker" 2>/dev/null || :
+        wait "$ticker" 2>/dev/null || :
+        ticker=''
+        printf '\r\033[K' >&2
+    fi
+}
+finish() {
+    local status=$?
+    stop_timer
+    if (( status != 0 && status != 20 )) && [[ -n $log ]]; then
+        printf '  %sLog%s  %s\n' "$amber" "$reset" "$log" >&2
+    fi
+}
+build() {
+    local label=$1 start=$SECONDS elapsed
+    shift
+    if [[ -n $accent ]]; then
+        (
+            trap - EXIT INT TERM
+            while kill -0 "$$" 2>/dev/null; do
+                elapsed=$((SECONDS-start))
+                printf '\r       %s%s%s  ·  %02d:%02d' "$accent" "$label" "$reset" "$((elapsed/60))" "$((elapsed%60))" >&2
+                sleep 1
+            done
+        ) &
+        ticker=$!
+    else
+        note "$label"
+    fi
+    printf '[%s]\n' "$label" >>"$log"
+    if ! "$@" >>"$log" 2>&1; then
+        stop_timer
+        tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
+        fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."
+    fi
+    stop_timer
+    if [[ -n $accent ]]; then
+        elapsed=$((SECONDS-start))
+        printf '       %s✓%s %s  ·  %02d:%02d\n' "$green" "$reset" "$label" "$((elapsed/60))" "$((elapsed%60))" >&2
+    fi
+}
 platform() {
     local key value id='' like=''
     while IFS='=' read -r key value; do
@@ -19,60 +84,82 @@ platform() {
     esac
 }
 main() {
-    local os=/etc/os-release target builds generation bundle gpu driver ref
+    local os=/etc/os-release target builds generation bundle gpu driver ref distro
+    trap finish EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     [[ -r "$os" ]] || os=/usr/lib/os-release
-    target=$(platform "$os") || fail 'Supported systems are Arch Linux, Arch derivatives and NixOS.'
-    [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail 'Requires x86_64 Linux with systemd.'
-    [[ $EUID != 0 ]] || fail 'Run as your desktop user without sudo.'
-    [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail 'Unpinned installer.'
-    [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail 'Leave Quickintosh before changing the installed generation.'
-    command -v sudo >/dev/null || fail 'sudo is required for system integration.'
-    command -v flock >/dev/null || fail 'flock is required.'
-    exec </dev/tty || fail 'Open a terminal to install.'
+    target=$(platform "$os") || fail "$(msg 'Use Arch Linux, uma derivada do Arch ou NixOS.' 'Supported systems are Arch Linux, Arch derivatives and NixOS.' 'Usa Arch Linux, una derivada de Arch o NixOS.')"
+    [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail "$(msg 'Requer Linux x86_64 com systemd.' 'Requires x86_64 Linux with systemd.' 'Requiere Linux x86_64 con systemd.')"
+    [[ $EUID != 0 ]] || fail "$(msg 'Execute como usuário comum, sem sudo.' 'Run as your desktop user without sudo.' 'Ejecuta como usuario normal, sin sudo.')"
+    [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail "$(msg 'Versão do instalador inválida.' 'Unpinned installer.' 'Versión del instalador no válida.')"
+    [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
+    command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
+    command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
+    exec </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
     builds=$HOME/.local/share/quickintosh/builds
     mkdir -p "$builds"
     exec 9>"$builds/install.lock"
-    flock -n 9 || fail 'An installation is already running.'
-    printf '\nQuickintosh · %s · %s\n' "$target" "${revision:0:12}"
+    flock -n 9 || fail "$(msg 'Já existe uma instalação em andamento.' 'An installation is already running.' 'Ya hay una instalación en curso.')"
+    generation=$(mktemp -d "$builds/quickintosh.XXXXXXXX")
+    log=$generation/install.log
+    (umask 077; : >"$log")
+    distro=$(sed -n 's/^NAME=//p' "$os" | head -n1 | tr -d '"[:cntrl:]')
+    printf '\n  %s◆%s  %sQuickintosh%s  ·  %s  ·  %.8s\n' "$accent" "$reset" "$bold" "$reset" "${distro:-$target}" "$revision" >&2
+    step 1 "$(msg 'Sistema' 'System' 'Sistema')"
     if [[ $target == arch ]]; then
-        printf '%s\n' 'Preparing Nix, sound and Wayland services with pacman. Review the full system upgrade before accepting.'
-        sudo -- pacman -Syu --needed nix python git dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
+        local pacman_color=never
+        if [[ -n $accent && -t 1 ]]; then pacman_color=auto; fi
+        note "$(msg 'Revise a atualização completa do pacman.' 'Review the full pacman upgrade.' 'Revisa la actualización completa de pacman.')"
+        note "$(msg 'O Nix e o Bluetooth serão ativados.' 'Nix and Bluetooth will be enabled.' 'Se activarán Nix y Bluetooth.')"
+        sudo -- pacman -Syu --needed --color "$pacman_color" nix python git dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
             xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
             flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
         sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
         export NIX_REMOTE=daemon
     else
-        command -v nixos-rebuild >/dev/null || fail 'Missing nixos-rebuild.'
-        printf '%s\n' 'NixOS will build a separate session. Registration requires confirmation before changing the next boot.'
+        command -v nixos-rebuild >/dev/null || fail "$(msg 'Não encontrei nixos-rebuild.' 'Missing nixos-rebuild.' 'No se encontró nixos-rebuild.')"
+        note "$(msg 'Usando o Nix do sistema.' 'Using the system Nix installation.' 'Usando el Nix del sistema.')"
     fi
-    command -v nix >/dev/null || fail 'Cannot find Nix.'
+    command -v nix >/dev/null || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
     local nix=(nix --extra-experimental-features 'nix-command flakes')
-    generation=$(mktemp -d "$builds/quickintosh.XXXXXXXX")
     bundle=$generation/bundle
     ref="github:Quickintosh/quickintosh/$revision"
-    printf '%s\n' 'Building the pinned Quickintosh desktop. The first build may take a long time.'
-    "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
+    note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
+    build Quickintosh "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    step 3 "$(msg 'Vídeo e aplicativos' 'Graphics and apps' 'Gráficos y aplicaciones')"
     gpu=()
     if [[ $target == arch ]]; then
         driver=mesa
         if [[ -r /proc/driver/nvidia/version ]]; then driver=nvidia; fi
         if [[ $driver == nvidia ]]; then
-            printf '%s\n' 'NVIDIA support is experimental.'
-            "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
+            note "${amber}NVIDIA · experimental$reset"
+            build NVIDIA "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
                 "(builtins.getFlake \"$ref\").inputs.nixgl.packages.x86_64-linux.default"
         else
-            "${nix[@]}" build --no-write-lock-file --out-link "$generation/graphics" "$ref#arch-mesa"
+            build Mesa "${nix[@]}" build --no-write-lock-file --out-link "$generation/graphics" "$ref#arch-mesa"
         fi
         gpu=("$generation/graphics")
+    else
+        note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
     fi
     unset QUICKINTOSH_DISCORD_PACKAGE
     if ! type -P discord >/dev/null && ! type -P Discord >/dev/null && ! type -P discordcanary >/dev/null &&
        ! type -P discordptb >/dev/null && ! type -P vesktop >/dev/null && ! type -P equibop >/dev/null; then
-        printf '%s\n' 'Preparing Discord for the Quickintosh session.'
-        "${nix[@]}" build --no-write-lock-file --out-link "$generation/discord" "$ref#discord-client"
+        build Discord "${nix[@]}" build --no-write-lock-file --out-link "$generation/discord" "$ref#discord-client"
         export QUICKINTOSH_DISCORD_PACKAGE="$generation/discord"
     fi
-    "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}"
+    step 4 "$(msg 'Sessão e integrações' 'Session and integrations' 'Sesión e integraciones')"
+    export QUICKINTOSH_INSTALL_LANG=$lang
+    "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}" >>"$log"
+    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'Quickintosh instalado' 'Quickintosh installed' 'Quickintosh instalado')" "$reset" >&2
+    if [[ $target == nixos ]]; then
+        note "$(msg 'Reinicie e escolha Quickintosh na tela de login.' 'Restart and select Quickintosh at login.' 'Reinicia y elige Quickintosh al iniciar sesión.')"
+    else
+        note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
+    fi
+    printf '       TTY  %sstart-quickintosh%s\n\n' "$accent" "$reset" >&2
 }
 main "$@"
