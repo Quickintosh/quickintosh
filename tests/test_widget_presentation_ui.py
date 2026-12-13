@@ -113,7 +113,7 @@ Item{width:1366;height:900
   var symbol=findChild(gallery,'widget-add-symbol');verify(symbol!==null)
   var face=symbol.parent.parent;mouseMove(face,face.width/2,face.height/2);wait(20)
   compare(symbol.x+symbol.width/2,symbol.parent.width/2);compare(symbol.y+symbol.height/2,symbol.parent.height/2)
-  compare(symbol.sourceClipRect.width,49)
+  compare(symbol.width,16);compare(symbol.height,16)
   if(capturePath!==""){var saved=false;panel.grabToImage(function(result){saved=result.saveToFile(capturePath)});tryVerify(function(){return saved})}
   var done=findChild(gallery,'widget-gallery-done');verify(done!==null)
   var buttonWidth=done.width,buttonHeight=done.height

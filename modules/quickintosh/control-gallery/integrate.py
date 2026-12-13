@@ -2,10 +2,10 @@
 from pathlib import Path
 import shutil,sys,re
 root=Path(sys.argv[1]);here=Path(__file__).parent
-for name,target in [('GalleryScrollBar.qml','components'),('GalleryMaterial.qml','components'),('GallerySearchField.qml','components'),('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
+for name,target in [('GalleryAddBadge.qml','components'),('GalleryScrollBar.qml','components'),('GalleryMaterial.qml','components'),('GallerySearchField.qml','components'),('GalleryFrame.qml','components'),('GalleryPngIcon.qml','components'),('ControlPreview.qml','ui/topbar/statusarea/controlcenter')]:
  p=root/target/name;p.chmod(p.stat().st_mode|0o200) if p.exists() else None;shutil.copyfile(here/name,p)
 shutil.copytree(here/'assets',root/'assets/control-gallery',dirs_exist_ok=True)
-p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryPngIcon GalleryPngIcon.qml\nGalleryMaterial GalleryMaterial.qml\nGallerySearchField GallerySearchField.qml\nGalleryScrollBar GalleryScrollBar.qml\n')
+p=root/'components/qmldir';p.write_text(p.read_text()+'\nGalleryAddBadge GalleryAddBadge.qml\nGalleryPngIcon GalleryPngIcon.qml\nGalleryMaterial GalleryMaterial.qml\nGallerySearchField GallerySearchField.qml\nGalleryScrollBar GalleryScrollBar.qml\n')
 # Opt-in supersampling stays local to gallery surfaces. Existing BoxGlass users
 # retain their material and default raster size.
 p=root/'components/glass/BoxGlass.qml';s=p.read_text();anchor='    property real radius: 50';assert s.count(anchor)==1;s=s.replace(anchor,'    property real rasterScale: 1\n'+anchor,1);s=s.replace('            baseColor: box.transparent', '            rasterScale:box.rasterScale\n            baseColor: box.transparent',1);p.write_text(s)
@@ -55,14 +55,13 @@ s=s.replace('                    anchors.fill: parent\n                    windo
 s=s.replace('searchPlaceholder: "Search Controls"','searchPlaceholder: I18n.tr("Search Controls")').replace('emptyText: "No Controls Found"','emptyText: I18n.tr("No Controls Found")')
 s=s.replace('Qt.size(face.width, face.height)','Qt.size(Math.ceil(face.width*Screen.devicePixelRatio),Math.ceil(face.height*Screen.devicePixelRatio))')
 a=s.index('                                                Rectangle {',s.index('id: dragHandler'));b=block(s,a)
-s=s[:a]+'''                                                Rectangle {
+s=s[:a]+'''                                                GalleryAddBadge {
                                                     objectName:'control-add-badge-'+tile.modelData.id
-                                                    anchors.top:parent.top;anchors.right:parent.right;anchors.topMargin:-4;anchors.rightMargin:-4
-                                                    width:22;height:22;radius:11;antialiasing:true
-                                                    color:tile.added ? Theme.isLight ? '#7d7d85':'#57575b':Theme.accent
-                                                    visible:tile.added || faceArea.containsMouse
-                                                    GalleryPngIcon{anchors.centerIn:parent;size:15;iconName:tile.added ? 'check':'plus';foreground:'white'}
+                                                    added:tile.added
+                                                    hovered:faceArea.containsMouse
                                                 }'''+s[b:]
+s=s.replace('id: faceArea','id: faceArea; enabled: !tile.added',1)
+s=s.replace('id: dragHandler','id: dragHandler; enabled: !tile.added',1)
 s=s.replace('id: panel\n','id: panel\n                    objectName:"control-gallery-panel"\n',1)
 s=s.replace('text: tile.modelData.title\n                                                elide: Text.ElideRight','text: tile.modelData.title\n                                                wrapMode: Text.WordWrap',1)
 p.write_text(s)
@@ -100,6 +99,22 @@ p.write_text(s)
 p=root/'ui/widgets/WidgetGallery.qml';s=p.read_text();old="TahoeField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')"
 # This stage follows widget presentation and precedes localization.
 assert s.count(old)==1;s=s.replace(old,"GallerySearchField{Layout.fillWidth:true;placeholderText:I18n.tr('Search Widgets')",1);p.write_text(s)
+a=s.index('Rectangle{anchors.right:parent.right;anchors.top:parent.top;anchors.margins:7',s.index('id:face'))
+b=s.index('MouseArea{',a)
+s=s[:a]+'''readonly property string widgetType: tile.modelData.type || section.modelData.type
+              function existsIn(zone) {
+               return WidgetState.hasWidget(zone,widgetType,tile.modelData.size,tile.modelData.variant,WidgetState.galleryTheme)
+              }
+              GalleryAddBadge {
+               id: widgetBadge
+               symbolName: "widget-add-symbol"
+               added: face.existsIn(WidgetState.galleryZone)
+               hovered: addMouse.containsMouse
+              }
+              '''+s[b:]
+s=s.replace('id:addMouse;', 'id:addMouse;enabled:!widgetBadge.added || !face.existsIn("desktop");',1)
+s=s.replace('if(pressed && (dragged','if(pressed && !face.existsIn("desktop") && (dragged',1)
+s=s.replace('onClicked:if(!dragged)WidgetState','onClicked:if(!dragged && !widgetBadge.added)WidgetState',1)
 # Both editor views use exactly the same thumb geometry and interaction policy.
 a=s.index('ScrollBar.vertical:ScrollBar{id:galleryScrollbar');b=block(s,a)
 s=s[:a]+'''ScrollBar.vertical:GalleryScrollBar{id:galleryScrollbar;objectName:"widget-gallery-scrollbar";thumbObjectName:"widget-gallery-scroll-thumb";parent:galleryViewport;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom}'''+s[b:];p.write_text(s)
@@ -132,3 +147,26 @@ s=s.replace(anchor,"""        if (!win.anchors) {
 # Keep capture/phone actions separate from shared window controls/calculator.
 from control_actions import integrate_actions
 integrate_actions(root, here, block)
+
+# Check the actual destination again on commit, including native drops.
+p=root/'services/WidgetState.qml'
+s=p.read_text()
+anchor='    function addWidget(zone, type, size, variant, theme) {'
+assert s.count(anchor)==1
+s=s.replace(anchor,'''    function hasWidget(zone, type, size, variant, theme) {
+        const entries = zone === "desktop" ? root.desktop : root.notifCenter
+        return entries.some(w => w.type === type && w.size === size &&
+            (w.variant || "") === (variant || "") && (w.theme || "auto") === (theme || "auto"))
+    }
+
+'''+anchor)
+for name in ['addWidget', 'addWidgetAt']:
+    a=s.index('{',s.index('function '+name+'('))+1
+    s=s[:a]+'\n        if (root.hasWidget(zone, type, size, variant, theme)) return'+s[a:]
+p.write_text(s)
+p=root/'services/ControlCatalog.qml'
+s=p.read_text()
+for name,condition in [('add',''),('place','!root.items.some(it => it.uid === uid) && ')]:
+    a=s.index('{',s.index('function '+name+'('))+1
+    s=s[:a]+'\n        if ('+condition+'ShellConfig.ccWidgetVisible(type)) return'+s[a:]
+p.write_text(s)
