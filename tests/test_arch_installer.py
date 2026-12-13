@@ -1,5 +1,5 @@
 """Activation tests use a throwaway home and bundle, never the current session."""
-import importlib.util,json,os,tempfile,unittest
+import fcntl,importlib.util,json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,6 +15,21 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_finder_dbus_after_hyprland_overwrites_desktop(self):
+  (self.bundle/'runtime/bin/quickintosh-finder').touch()
+  a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
+  service=['quickintosh-finder','--gapplication-service']
+  env={'XDG_SESSION_DESKTOP':'Hyprland','WAYLAND_DISPLAY':'wayland-test','XDG_RUNTIME_DIR':str(self.base)}
+  with patch.object(launcher,'STATE',a.state),patch.dict(os.environ,env,clear=True),patch.object(os,'execvpe') as execute:
+   with self.assertRaises(RuntimeError):launcher.main(service)
+   with (self.base/'quickintosh-session.lock').open('a') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    launcher.main(service)
+    self.assertEqual(execute.call_args.args[1],[str(self.bundle/'runtime/bin/quickintosh-finder'),service[1]])
+    for command in [['quickintosh'],['quickintosh-finder'],service+['--new-window']]:
+     with self.assertRaises(RuntimeError):launcher.main(command)
+   with self.assertRaises(RuntimeError):launcher.main(service)
+   execute.assert_called_once()
  def test_private_config_and_roundtrip_backup(self):
   old=self.home/'.local/bin/quickintosh';old.parent.mkdir(parents=True);old.write_text('existing\n')
   hypr=self.home/'.config/hypr/hyprland.conf';hypr.parent.mkdir(parents=True);hypr.write_text('do not change')

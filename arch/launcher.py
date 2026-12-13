@@ -43,6 +43,22 @@ def graphics_command(command, data):
     if not choices:raise RuntimeError('GPU wrapper missing; reinstall with --graphics mesa/nvidia, or diagnose before choosing none')
     return [str(choices[0]),*command]
 
+def session_running():
+    # Hyprland can overwrite the desktop names in the D-Bus activation environment.
+    # Only the session supervisor holds this lock, and the file survives logout.
+    runtime=os.environ.get('XDG_RUNTIME_DIR')
+    if not runtime or not os.environ.get('WAYLAND_DISPLAY'):
+        return False
+    try:
+        with (Path(runtime)/'quickintosh-session.lock').open('r') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+    except OSError:
+        pass
+    return False
+
 def main(argv):
     if not argv:raise RuntimeError('Command required')
     data=json.loads((STATE/'installation.json').read_text())
@@ -67,8 +83,8 @@ def main(argv):
     aliases={'quickintosh':'quickintosh','quickintosh-finder':'quickintosh-finder','quickintosh-quicklook':'quickintosh-quicklook'}
     name=aliases.get(name,name)
     own_session=os.environ.get('QUICKINTOSH_SESSION')=='1'
-    if name=='quickintosh-finder' and '--gapplication-service' in args:
-        own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh'
+    if name=='quickintosh-finder' and args==['--gapplication-service']:
+        own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh' or session_running()
     gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
     inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
