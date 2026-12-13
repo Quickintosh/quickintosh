@@ -225,16 +225,6 @@ edit(snapshot,'    width: root.dims.w', '''    readonly property string style:(r
     width: root.dims.w''')
 edit(snapshot,'theme: root.widgetData.theme || "glass"','theme:root.style')
 edit(snapshot,'color: palette.glass ? "#59101014" : palette.background','color:palette.glass ? "#59101014":root.style==="tinted" ? Qt.tint(palette.background,Qt.rgba(root.tint.r,root.tint.g,root.tint.b,0.32)):palette.background')
-# Keep the edit-mode remove button above widget interactions.
-edit(desktop, '''                    DragHandler {
-                        target: null''', '''                    Rectangle{
-                        visible:WidgetState.galleryZone==="desktop"
-                        x:-7;y:-7;width:25;height:25;radius:13;color:"#e8d7d9de";border.width:1;border.color:"#60000000";z:200
-                        Text{anchors.centerIn:parent;text:"−";font.pixelSize:21;color:"#25262b"}
-                        MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:WidgetState.removeWidget("desktop",slot.spec.id)}
-                    }
-                    DragHandler {
-                        target: null''')
 # Other widget zones share the same configuration dialog.
 edit('shell.qml', '    id: appRoot', '    id: appRoot\n    WidgetSettings{}') if 'import qs.ui.widgets' in (root/'shell.qml').read_text() else None
 

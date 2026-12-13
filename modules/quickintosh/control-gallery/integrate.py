@@ -257,6 +257,12 @@ assert s.count(anchor)==1
 p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
                         visible:WidgetState.galleryZone==="desktop" && !slot.dragging
                         removeOnly:true
+                        anchors.leftMargin:-7
+                        anchors.topMargin:-7
+                        color:Theme.popup("#e0303034")
+                        border.width:1
+                        border.color:"#50ffffff"
+                        z:200
                         added:true
                         hovered:false
                         onActivated:WidgetState.removeWidget("desktop",slot.spec.id)
