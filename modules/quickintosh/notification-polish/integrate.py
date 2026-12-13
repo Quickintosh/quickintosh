@@ -216,3 +216,10 @@ s=s.replace(anchor,(here/'History.qml.inc').read_text()+'\n'+anchor,1)
 write(p,s)
 s=(r/p).read_text().replace('allArr[i].dismiss()', 'root.dismissNotification(allArr[i])').replace('items[i].dismiss()', 'root.dismissNotification(items[i])')
 write(p,s)
+# Native Notification objects and archived QtObjects have different QML types.
+# A fixed ListModel role rejects that replacement and leaves a destroyed object.
+s=(r/p).read_text()
+anchor='        id: _centerModel'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'\n        dynamicRoles: true',1)
+write(p,s)

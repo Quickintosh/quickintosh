@@ -1,34 +1,38 @@
 """Notification routing and group-model behavior without desktop or audio access."""
 from pathlib import Path
-import os,tempfile,unittest
+import os,tempfile,unittest,subprocess,shutil
+from unittest.mock import patch
 import test_qml_interface as qml
 SOURCE=os.environ.get('QUICKINTOSH_TEST_SOURCE','')
-@unittest.skipUnless(SOURCE and qml.QS,'Set QUICKINTOSH_TEST_SOURCE and QUICKINTOSH_TEST_QS')
-class Delivery(unittest.TestCase):
- def test_routes_dnd_history_and_stable_groups(self):
-  with tempfile.TemporaryDirectory() as directory:
-   root=Path(directory);services=root/'services';services.mkdir();rosa=root/'rosa/services';rosa.mkdir(parents=True)
-   service=Path(SOURCE)/'ui/topbar/statusarea/notifcenter/NotifService.qml';(root/'NotifService.qml').write_text(service.read_text().replace('pragma Singleton','',1).replace('Singleton {','Scope {',1))
-   stubs={
-    'ShellConfig':'''property bool ready:true
+def prepare_service(directory):
+ root=Path(directory);services=root/'services';services.mkdir();rosa=root/'rosa/services';rosa.mkdir(parents=True)
+ service=Path(SOURCE)/'ui/topbar/statusarea/notifcenter/NotifService.qml';(root/'NotifService.qml').write_text(service.read_text().replace('pragma Singleton','',1).replace('Singleton {','Scope {',1))
+ stubs={
+  'ShellConfig':'''property bool ready:true
 property QtObject options:QtObject{
  property QtObject session:QtObject{property bool focus:false}
  property QtObject topbar:QtObject{property string islandProvider:'rosa';property bool notchVisible:true}
  property QtObject notifications:QtObject{property bool enable:true}
 }''',
-    'SettingsPreferences':'''property bool locked:false
+  'SettingsPreferences':'''property bool locked:false
 property QtObject notifications:QtObject{property var appNames:[];property bool banners:true;property string placement:'corner';property int duration:5000}
 property QtObject focus:QtObject{property bool allowCritical:false}
 function appRule(name){return name==='Blocked' ? {allowed:false}:name==='Muted' ? {mutedUntil:Date.now()+3600000}:{}}''',
-    'NotificationAudio':'property int played:0;function play(a,b,c){played++}function stop(){}',
-    'FocusState':'function permits(n){return false}',
-    'NotchState':'property bool focusActive:false',
-   }
-   for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
-   (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in stubs))
-   rstubs={'IslandConfig':'function s(key){return true}function on(key){return true}','LickNotifications':'property int received:0;function receive(n){received++}','VoiceCalls':'function receiveNotification(n){}'}
-   for name,body in rstubs.items():(rosa/(name+'.qml')).write_text('pragma Singleton\nimport Quickshell\nSingleton{'+body+'}')
-   (rosa/'qmldir').write_text('module qs.rosa.services\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in rstubs))
+  'NotificationAudio':'property int played:0;function play(a,b,c){played++}function stop(){}',
+  'FocusState':'function permits(n){return false}',
+  'NotchState':'property bool focusActive:false',
+ }
+ for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
+ (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in stubs))
+ rstubs={'IslandConfig':'function s(key){return true}function on(key){return true}','LickNotifications':'property int received:0;function receive(n){received++}','VoiceCalls':'function receiveNotification(n){}'}
+ for name,body in rstubs.items():(rosa/(name+'.qml')).write_text('pragma Singleton\nimport Quickshell\nSingleton{'+body+'}')
+ (rosa/'qmldir').write_text('module qs.rosa.services\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in rstubs))
+
+@unittest.skipUnless(SOURCE and qml.QS,'Set QUICKINTOSH_TEST_SOURCE and QUICKINTOSH_TEST_QS')
+class Delivery(unittest.TestCase):
+ def test_routes_dnd_history_and_stable_groups(self):
+  with tempfile.TemporaryDirectory() as directory:
+   prepare_service(directory)
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services
@@ -61,4 +65,48 @@ Scope{
   service.dismissAll();check(service.trackedCount===0 && service.appGroupModel.count===0,'clear all removes live and archived entries');console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
  }}
 }''');self.assertIn('NOTIFICATION_DELIVERY_OK',output)
+ @unittest.skipUnless(shutil.which('dbus-daemon') and shutil.which('gdbus'),'Private D-Bus tools required')
+ def test_native_notification_is_archived_without_losing_content(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);prepare_service(directory)
+   config=root/'bus.conf';config.write_text('<busconfig><type>session</type><listen>unix:path='+directory+'/bus</listen><auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
+   bus=subprocess.Popen(['dbus-daemon','--config-file='+str(config),'--nofork','--print-address=1'],stdout=subprocess.PIPE,text=True)
+   try:
+    address=bus.stdout.readline().strip()
+    with patch.dict(os.environ,{'DBUS_SESSION_BUS_ADDRESS':address}):
+     output=qml.Interface.run_qml(self,directory,'''import QtQuick
+import Quickshell
+import Quickshell.Io
+Scope {
+ NotifService{id:service}
+ property int phase:0
+ property string notificationId:''
+ Process {
+  id:sender
+  command:['gdbus','call','--session','--dest','org.freedesktop.Notifications','--object-path','/org/freedesktop/Notifications','--method','org.freedesktop.Notifications.Notify','History Test','0','','Retained title','Retained native body','[]','{}','5000']
+  stdout:StdioCollector{onStreamFinished:{const match=text.match(/uint32 (\\d+)/);if(match)notificationId=match[1]}}
+  onExited:(code,status)=>{if(code!==0){console.error('Native send failed');Qt.exit(72);return}phase=1;step.start()}
+ }
+ Process {
+  id:closer
+  command:['gdbus','call','--session','--dest','org.freedesktop.Notifications','--object-path','/org/freedesktop/Notifications','--method','org.freedesktop.Notifications.CloseNotification',notificationId]
+  onExited:(code,status)=>{if(code!==0){Qt.exit(73);return}phase=2;step.start()}
+ }
+ Timer {
+  id:step;interval:120;running:true
+  onTriggered:{
+   if(phase===0){sender.running=true;return}
+   if(phase===1){if(!notificationId || service.trackedCount!==1){Qt.exit(74);return}closer.running=true;return}
+   const groups=service.appGroupsList,n=groups[0]?.items[0]
+   if(service.trackedCount!==1 || groups[0]?.appName!=='History Test' || !n || n.summary!=='Retained title' || n.body!=='Retained native body' || n.actions.length!==0){console.error('Native archive lost its content');Qt.exit(75);return}
+   service.dismissAll()
+   if(service.trackedCount!==0){Qt.exit(76);return}
+   console.log('NATIVE_NOTIFICATION_HISTORY_OK');Qt.quit()
+  }
+ }
+}''')
+    self.assertIn('NATIVE_NOTIFICATION_HISTORY_OK',output)
+    self.assertNotIn("Can't create role for unsupported data type",output)
+   finally:
+    bus.terminate();bus.wait(timeout=5);bus.stdout.close()
 if __name__=='__main__':unittest.main()
