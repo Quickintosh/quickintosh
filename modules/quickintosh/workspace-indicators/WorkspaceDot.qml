@@ -16,7 +16,8 @@ Item {
     // Composite both PNGs before reducing them, keeping a common pixel centre.
     layer.enabled: true
     layer.smooth: true
-    layer.textureSize: Qt.size(2*Math.round(width*Screen.devicePixelRatio), 2*Math.round(height*Screen.devicePixelRatio))
+    layer.mipmap: true
+    layer.textureSize: Qt.size(128,128)
     Image {
         id: rimImage
         anchors.centerIn: parent

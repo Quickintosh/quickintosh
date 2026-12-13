@@ -78,7 +78,7 @@ Item {
 
   Rectangle{objectName:'activity-meter';visible:root.meter && !root.satellite;Layout.fillWidth:true;Layout.preferredHeight:4;Layout.alignment:Qt.AlignVCenter;radius:2;color:'#323234';Rectangle{width:parent.width*Math.max(0,Math.min(1,root.activity.fraction || 0));height:4;radius:2;color:root.accent}}
   Text{objectName:'activity-value';visible:!root.satellite && !!root.activity.value && !(root.expanded && ['power','low'].includes(root.activity.kind));text:root.activity.value || '';textFormat:Text.PlainText;color:root.accent;font.family:root.expanded ? ShelfStyle.displayFamily:ShelfStyle.textFamily;font.pixelSize:root.expanded && !root.notification ? 25:12;font.weight:Font.Medium;font.features:({tnum:1})}
-  ShelfIcon{visible:['power','low'].includes(root.activity.kind);size:root.expanded ? 32:16;icon:'notch/battery-status.svg';level:root.activity.fraction;charging:!!root.activity.charging;color:root.accent.r>root.accent.g ? root.accent:'white'}
+  ShelfIcon{visible:['power','low'].includes(root.activity.kind);size:root.expanded ? 32:16;icon:'notch/battery-status.svg';level:root.activity.fraction;charging:!!root.activity.charging;color:root.activity.complete ? '#30d158':root.accent.r>root.accent.g ? root.accent:'white'}
   ShelfIcon{visible:root.expanded && !!root.activity.complete;size:18;icon:'notch/check.svg';color:'white'}
   Rectangle{objectName:'activity-primary-action';visible:root.expanded && !!root.activity.action;Layout.preferredWidth:38;Layout.preferredHeight:38;radius:19;color:'transparent';border.color:'white';border.width:2
    ShelfIcon{visible:root.activity.action==='stop';anchors.centerIn:parent;size:16;icon:'stop';color:root.accent}

@@ -120,7 +120,7 @@ Item {
                         WorkspaceDot {
                             objectName: 'workspace-dot-png'
                             anchors.centerIn: parent
-                            anchors.alignWhenCentered: false
+                            anchors.alignWhenCentered: true
                             selected: button.modelData.active
                             dotColor: button.modelData.gaming ? '#ffce00' : 'white'
                         }

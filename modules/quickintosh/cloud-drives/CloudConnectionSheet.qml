@@ -17,7 +17,6 @@ Dialog {
  property bool readOnly:false
  property int cacheMiB:512
  property bool advanced:false
- property bool allProviders:false
  property string wizardId:''
  property var question:null
  property var lastAuthPayload:null
@@ -120,7 +119,12 @@ Dialog {
   ListView {
    id:services;objectName:'cloud-provider-list';onModelChanged:positionViewAtBeginning()
    Layout.fillWidth:true;Layout.fillHeight:true;clip:true
-   model:root.providers.filter(v=>(root.allProviders || v.primary) && (!search.text || (v.name+' '+v.type).toLowerCase().includes(search.text.toLowerCase())))
+   readonly property var catalog:root.providers.filter(v=>v.primary).concat(
+    root.providers.filter(v=>!v.primary).sort((a,b)=>a.name.localeCompare(b.name)))
+   model:{
+    const query=search.text.trim().toLowerCase()
+    return query ? catalog.filter(v=>(I18n.tr(v.name)+' '+v.name+' '+v.type).toLowerCase().includes(query)):catalog
+   }
    delegate:ItemDelegate {
     id:entry;required property var modelData;objectName:'cloud-provider-'+modelData.id
     width:ListView.view.width-16;height:54;padding:10
@@ -136,11 +140,6 @@ Dialog {
     background:Rectangle {radius:9;color:entry.down || entry.hovered ? Theme.fillHover:'transparent'}
    }
    ScrollBar.vertical:SettingsScrollBar {parent:services;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
-  }
-  TahoeButton {
-   visible:root.providers.some(v=>!v.primary)
-   text:I18n.tr(root.allProviders ? 'Popular Services':'All Services')
-   onClicked:root.allProviders=!root.allProviders
   }
  }}
  Component {id:formPage;ScrollView {
