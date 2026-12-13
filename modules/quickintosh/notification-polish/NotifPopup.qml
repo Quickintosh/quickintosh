@@ -66,7 +66,7 @@ Scope{
       readonly property string body:SettingsPreferences.canPreview() ? String(notifObj?.body || '').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,''):''
       readonly property var actions:SettingsPreferences.canPreview() ? Array.from(notifObj?.actions || []).filter(action=>action.identifier!=='default'):[]
       function hide(dismiss){if(leaving)return;leaving=true;dismissAfter=!!dismiss;arrival.stop();departure.start()}
-      function invoke(action){if(action){NotifService.notificationActivated();action.invoke();hide(false)}else if(NotifService.activateNotification(notifObj))hide(false)}
+      function invoke(action){const notification=notifObj;hide(false);NotifService.activateNotification(notification,action)}
       Component.onCompleted:{root.inputRegions=root.inputRegions.concat([cardInput]);arrival.start()}
       NumberAnimation{id:arrival;target:wrap;property:'progress';from:0;to:1;duration:ShellMotion.enter(.56);easing.type:Easing.OutCubic}
       NumberAnimation{id:departure;target:wrap;property:'progress';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{const n=wrap.notifObj,dismiss=wrap.dismissAfter;NotifService.finishPopup(wrap.popupToken);if(dismiss)Qt.callLater(()=>{if(n?.tracked)n.dismiss()})}}

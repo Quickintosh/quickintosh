@@ -6,7 +6,12 @@
     }
 
     property var applicationWindows: ToplevelManager.toplevels.values
-    property var applicationLookup: function(id) { return DesktopEntries.heuristicLookup(id) }
+    property var applicationLookup: function(id) {
+        const direct = DesktopEntries.heuristicLookup(id)
+        if (direct) return direct
+        const name = String(id || '').toLowerCase().replace(/\.desktop$/, '')
+        return DesktopEntries.applications.values.find(entry => String(entry.name || '').toLowerCase() === name) || null
+    }
     signal notificationActivated()
 
     function senderIdentities(notification) {
@@ -17,7 +22,7 @@
             .map(value => String(value))
     }
 
-    function openNotificationApp(notification) {
+    function notificationTarget(notification) {
         const identities = root.senderIdentities(notification)
         let entry = null
         for (const identity of identities) {
@@ -28,28 +33,42 @@
         if (entry && entry.startupClass) identities.unshift(entry.startupClass)
         const normalize = value => String(value || '').toLowerCase().replace(/\.desktop$/, '')
         const names = identities.map(normalize)
+        let selectedWindow = null
         for (const window of root.applicationWindows) {
-            if (names.includes(normalize(window.appId))) {
-                root.notificationActivated()
-                window.activate()
-                return true
-            }
+            if (!names.includes(normalize(window.appId))) continue
+            selectedWindow = window
+            if (window.activated) break
         }
-        if (!entry) return false
+        return { window: selectedWindow, entry: entry }
+    }
+
+    function showNotificationTarget(target, launch) {
+        if (target.window) {
+            target.window.minimized = false
+            target.window.activate()
+        } else if (launch && target.entry) target.entry.execute()
+    }
+
+    function openNotificationApp(notification) {
+        const target = root.notificationTarget(notification)
+        if (!target.window && !target.entry) return false
         root.notificationActivated()
-        entry.execute()
+        root.showNotificationTarget(target, true)
         return true
     }
 
-    function activateNotification(notification) {
+    function activateNotification(notification, requestedAction) {
         if (!notification) return false
-        const action = root.findDefaultAction(notification)
-        if (action) {
-            root.notificationActivated()
-            action.invoke()
-            return true
-        }
-        return root.openNotificationApp(notification)
+        // An action may close/destroy the native notification synchronously.
+        // Resolve its sender first, and never read the notification afterward.
+        const target = root.notificationTarget(notification)
+        const action = requestedAction || root.findDefaultAction(notification)
+        if (!action && !target.window && !target.entry) return false
+        root.notificationActivated()
+        if (action) action.invoke()
+        // Some senders handle the action without raising their existing window.
+        root.showNotificationTarget(target, !action)
+        return true
     }
 
     Component {

@@ -65,6 +65,24 @@ Scope{
   service.dismissAll();check(service.trackedCount===0 && service.appGroupModel.count===0,'clear all removes live and archived entries');console.log('NOTIFICATION_DELIVERY_OK');Qt.quit()
  }}
 }''');self.assertIn('NOTIFICATION_DELIVERY_OK',output)
+ def test_sender_lookup_resolves_installed_display_name(self):
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory);prepare_service(directory);apps=root/'data/applications';apps.mkdir(parents=True)
+   (apps/'org.test.Chat.desktop').write_text('[Desktop Entry]\nType=Application\nName=Friendly Chat\nExec=/usr/bin/true\nStartupWMClass=unrelated-window-class\n')
+   with patch.dict(os.environ,{'XDG_DATA_HOME':str(root/'data'),'XDG_DATA_DIRS':str(root/'data')}):
+    output=qml.Interface.run_qml(self,directory,'''import QtQuick
+import Quickshell
+Scope {
+ NotifService{id:service}
+ property int attempts:0
+ Timer{interval:100;running:true;repeat:true;onTriggered:{
+  const entry=service.applicationLookup('Friendly Chat')
+  if(!entry){if(++attempts<20)return;console.error('Display name not resolved');Qt.exit(79);return}
+  if(entry.id!=='org.test.Chat' || service.applicationLookup('Missing Sender')!==null){Qt.exit(80);return}
+  console.log('SENDER_DISPLAY_NAME_LOOKUP_OK');Qt.quit()
+ }}
+}''')
+   self.assertIn('SENDER_DISPLAY_NAME_LOOKUP_OK',output)
  def test_click_activates_sender_and_retains_history(self):
   with tempfile.TemporaryDirectory() as directory:
    prepare_service(directory)
@@ -80,19 +98,20 @@ Scope {
  property var lookups:[]
  Connections{target:service;function onNotificationActivated(){qa.activations++}}
  QtObject{id:entry;property string id:'org.test.Mail';function execute(){qa.launches++}}
- QtObject{id:action;property string identifier:'default';function invoke(){qa.actions++}}
+ QtObject{id:action;property string identifier:'default';function invoke(){qa.actions++;qa.live.closed()}}
+ property var live:null
  Component{id:message;QtObject{signal closed();property int id:41;property string desktopEntry:'org.test.Mail.desktop';property string appName:'Friendly Mail';property string appIcon:'mail';property string summary:'New message';property string body:'Hello';property int urgency:1;property var actions:[];function dismiss(){closed()}}}
  function check(ok,label){if(!ok){console.error(label);Qt.exit(78)}}
  Timer{interval:80;running:true;onTriggered:{
   service.applicationLookup=function(id){qa.lookups=qa.lookups.concat([id]);return id==='org.test.Mail.desktop' ? entry:null}
   service.applicationWindows=[{appId:'org.test.Mail',activate:function(){qa.focuses++}}]
-  const notification=message.createObject(qa)
+  const notification=message.createObject(qa);qa.live=notification
   service.pushPopup(notification)
   check(service.activateNotification(notification) && qa.focuses===1 && qa.launches===0,'click focuses existing sender window')
   check(qa.lookups[0]==='org.test.Mail.desktop' && service.trackedCount===1,'desktop identity takes priority and click retains history')
   notification.actions=[action]
-  check(service.activateNotification(notification) && qa.actions===1 && qa.focuses===1,'default action retains deep link priority')
-  notification.closed();notification.destroy()
+  check(service.activateNotification(notification) && qa.actions===1 && qa.focuses===2,'default action preserves deep link and raises sender window')
+  notification.destroy()
   const archived=service.appGroupsList[0].items[0]
   check(archived.desktopEntry==='org.test.Mail.desktop','closed notifications retain desktop identity')
   service.applicationWindows=[]
