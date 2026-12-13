@@ -17,7 +17,7 @@ let
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-cli-" p.name) config.environment.systemPackages)) ] ++ (with pkgs; [
         unzip ffmpeg zenity wlr-randr hyprshot swappy imagemagick tesseract zbar translate-shell
-        linux-wallpaperengine espeak-ng pulseaudio kdePackages.breeze-icons xdg-user-dirs
+        linux-wallpaperengine espeak-ng pulseaudio kdePackages.breeze-icons xdg-user-dirs shared-mime-info
         bash jq bc python3 libnotify xdg-utils rclone wf-recorder which coreutils findutils gnugrep gawk gnused curl procps
         hyprland xdg-desktop-portal-gtk
         kitty matugen mpv playerctl wl-clipboard cliphist grim slurp satty

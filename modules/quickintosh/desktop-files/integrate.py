@@ -61,3 +61,12 @@ s=s.replace(anchor,anchor+'''
 ''',1);p.write_text(s)
 
 p=root/'ui/desktop/DesktopIcon.qml';s=p.read_text();s=s.replace('renameInput.selectAll()', "const dot=root.fileName.lastIndexOf('.');renameInput.select(0,!root.fileIsDir && dot>0 ? dot:root.fileName.length)");p.write_text(s)
+
+# A fresh Wayland session may have no icon provider until the portal starts.
+# The shell ships the MacTahoe artwork for every type returned by fileIconName.
+p=root/'services/IconResolver.qml'
+s=p.read_text()
+anchor='return root.byName(root.fileIconName(name))'
+assert anchor in s
+p.write_text(s.replace(anchor,'''const mimeIcon = root.fileIconName(name)
+        return root.byName(mimeIcon) || "file://" + Quickshell.shellDir + "/assets/icons_desktop/MacTahoe/mimes/scalable/" + mimeIcon + ".svg"'''))

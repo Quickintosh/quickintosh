@@ -108,7 +108,13 @@ def main(argv):
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise RuntimeError('Quickintosh is already running')
         env['QUICKINTOSH_SESSION']='1'
-        command=graphics_command([str(bundle/'runtime/bin/Hyprland'),'--config',data['config']],data)
+        if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
+            subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
+        # nixGL is selected once by the installer. Keep the watchdog and the
+        # compositor on the same graphics stack and the same pinned version.
+        command=graphics_command([str(bundle/'runtime/bin/start-hyprland'),'--path',
+                                  str(bundle/'runtime/bin/Hyprland'),'--no-nixgl','--',
+                                  '--config',data['config']],data)
         try:return subprocess.call(command,env=env)
         finally:
             subprocess.run([str(ROOT/'bin/rice-shell'),'stop'],env=env,check=False)

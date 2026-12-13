@@ -13,7 +13,7 @@ from launcher import graphics_command
 
 def validate(bundle, graphics):
     runtime = bundle/'runtime'
-    commands = ('Hyprland hyprctl quickintosh rice-shell rice-file-manager quickintosh-finder '
+    commands = ('Hyprland start-hyprland xdg-user-dirs-update hyprctl quickintosh rice-shell rice-file-manager quickintosh-finder '
                 'quickintosh-quicklook quickintosh-calculator quickintosh-activity-monitor '
                 'kitty playerctl grim slurp wl-copy matugen python3 wpctl '
                 'quickintosh-anima quickintosh-cloud quickintosh-intelligence quickintosh-recognize-music '
