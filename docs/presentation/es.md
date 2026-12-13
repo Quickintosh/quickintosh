@@ -16,7 +16,7 @@ Música, calendario y clima comparten un lugar. Abre un panel, cambia de funció
 
 ### Llamadas de Discord
 
-Consulta los avatares de los participantes y los detalles del canal, silencia el micrófono, desactiva el audio o sal de la llamada desde Dynamic Island. En Arch Linux, Quickintosh instala automáticamente un companion local en las instalaciones oficiales compatibles de Discord Stable, PTB y Canary en las que el usuario puede escribir. No necesitas instalar Vencord. Un servicio en segundo plano comprueba las actualizaciones y restaura el companion cuando es compatible.
+Consulta los avatares de los participantes y los detalles del canal, silencia el micrófono, desactiva el audio o sal de la llamada desde Dynamic Island. El instalador de un comando instala automáticamente un companion local en las instalaciones oficiales compatibles de Discord Stable, PTB y Canary en las que el usuario puede escribir. No necesitas instalar Vencord. Un monitor de la sesión comprueba las actualizaciones y restaura el companion cuando es compatible.
 
 Si Discord ya estaba abierto, ciérralo y vuelve a abrirlo después de la llamada. Sin el companion, la detección de audio puede indicar una llamada, pero no muestra participantes ni permite controlarla. Consulta la [guía de configuración y solución de problemas de Discord](../DISCORD.md) para NixOS y otras configuraciones.
 
@@ -46,7 +46,13 @@ Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropb
 
 ## Instalación y código
 
-El instalador universal sigue en desarrollo. Consulta los métodos actuales y las versiones publicadas.
+En Arch Linux, CachyOS, EndeavourOS o NixOS, abre un terminal como usuario normal.
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash
+```
+
+El instalador usa Nix y requiere x86_64, systemd y sudo. Reserva decenas de GB para la primera compilación. La sesión incluye temas GTK MacTahoe, Finder con Nautilus personalizado, KDE Connect e integraciones de Dynamic Island. La instalación prepara Discord si falta e instala Spotify desde Flathub para el usuario actual. En Arch, solicita una actualización completa de pacman; en NixOS, pide confirmación antes de preparar el próximo arranque. [Requisitos y recuperación · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)

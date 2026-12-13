@@ -20,6 +20,14 @@ def integrate_actions(root, here, block):
         qmldir.write_text(qmldir.read_text() + '\nControlActions ControlActions.qml\nControlTooltip ControlTooltip.qml\n')
     path = destination / 'ControlCenter.qml'
     text = path.read_text()
+    # Glass Display/Sound tracks keep the pale fill in both themes. Other
+    # TahoeSlider consumers (notably Settings) retain their accent default.
+    for widget in ['displayWidget', 'volumeWidget']:
+        start = text.index('                                id: ' + widget)
+        end = block(text, text.rfind('delegate: BoxButton {', 0, start))
+        section = replace_once(text[start:end], '                                CFSlider {',
+                               '                                CFSlider {\n                                    fillColor: "#f5f5f7"')
+        text = text[:start] + section + text[end:]
     # Playback is event-driven; the old three-second playerctl status poll made
     # the transport glyph lag behind audio in both compact and expanded cards.
     text = replace_once(text, '    property bool   musicPlaying: false',
@@ -110,7 +118,7 @@ def integrate_actions(root, here, block):
         section = section.replace('enabled: root.recording', 'enabled: true')
         a = section.index('                                CFVI {')
         b = block(section, a)
-        section = section[:a] + f"                                GalleryPngIcon {{ anchors.centerIn: parent; size: {size}; iconName: '{icon}' }}" + section[b:]
+        section = section[:a] + f"                                GalleryPngIcon {{ foreground: '#ffffff'; anchors.centerIn: parent; size: {size}; iconName: '{icon}' }}" + section[b:]
         a = section.index('                                    onClicked: {')
         b = block(section, a)
         section = section[:a] + f'''                                    hoverEnabled: true

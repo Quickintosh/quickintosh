@@ -28,6 +28,16 @@ def block(text, start):
 
 
 class AdapterTests(unittest.TestCase):
+    def test_all_preview_icons_use_local_white_foreground(self):
+        source = (HERE / 'ControlPreview.qml').read_text()
+        self.assertIn('readonly property color foreground:"#ffffff"', source)
+        self.assertEqual(source.count('GalleryPngIcon{'), 6)
+        self.assertEqual(source.count('GalleryPngIcon{foreground:root.foreground;'), 6)
+        # Settings and other palette consumers keep the theme-aware default.
+        self.assertIn('property color foreground:Theme.textPrimary',
+                      (HERE / 'GalleryPngIcon.qml').read_text())
+
+
     def test_real_upstream_adapter_preserves_calculator_and_other_controls(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -50,6 +60,18 @@ class AdapterTests(unittest.TestCase):
             before = path.read_text()
             adapter.integrate_actions(root, HERE, block)
             after = (root / relative / 'ControlCenter.qml').read_text()
+            self.assertEqual(after.count('fillColor: "#f5f5f7"'), 2)
+            for widget in ['displayWidget', 'volumeWidget']:
+                start = after.index('                                id: ' + widget)
+                end = block(after, after.rfind('delegate: BoxButton {', 0, start))
+                self.assertIn('fillColor: "#f5f5f7"', after[start:end])
+                # Only presentation changes: brightness/audio actions stay intact.
+                original_start = before.index('                                id: ' + widget)
+                original_end = block(before, before.rfind('delegate: BoxButton {', 0, original_start))
+                self.assertEqual(after[start:end].replace('\n                                    fillColor: "#f5f5f7"', ''),
+                                 before[original_start:original_end])
+            self.assertIn("radius:height/2;antialiasing:true;color:'#f5f5f7'",
+                          (HERE / 'ControlPreview.qml').read_text())
             self.assertIn('readonly property bool musicPlaying: MprisState.isPlaying', after)
             self.assertNotIn('_pStatus', after)
             self.assertNotIn('_pArt', after)
@@ -76,6 +98,10 @@ class AdapterTests(unittest.TestCase):
             self.assertNotIn("text: I18n.tr('Open KDE Connect')", after)
             self.assertNotIn("text: I18n.tr('Capture Monitor')", after)
             self.assertIn("iconName: 'monitor'", after)
+            for icon in ['phone', 'capture', 'monitor']:
+                start = after.rfind('GalleryPngIcon {', 0, after.index(f"iconName: '{icon}'"))
+                self.assertIn("foreground: '#ffffff'", after[start:block(after, start)])
+
             self.assertNotIn('ToolTip.visible:', after)
             labels = json.loads((HERE / 'action-labels.json').read_text())
             for language in ['en', 'pt_BR', 'es']:

@@ -16,7 +16,7 @@ Música, calendário e clima dividem o mesmo lugar. Abra um painel, troque de fu
 
 ### Chamadas do Discord
 
-Veja avatares dos participantes e detalhes do canal, silencie o microfone, desative o áudio ou saia da chamada pela Dynamic Island. No Arch Linux, o Quickintosh instala automaticamente um companion local nas instalações oficiais compatíveis e graváveis pelo usuário do Discord Stable, PTB e Canary. Não é necessário instalar o Vencord. Um serviço em segundo plano verifica atualizações e restaura o companion quando compatível.
+Veja avatares dos participantes e detalhes do canal, silencie o microfone, desative o áudio ou saia da chamada pela Dynamic Island. O instalador de um comando instala automaticamente um companion local nas instalações oficiais compatíveis e graváveis pelo usuário do Discord Stable, PTB e Canary. Não é necessário instalar o Vencord. Um monitor da sessão verifica atualizações e restaura o companion quando compatível.
 
 Se o Discord já estava aberto, feche e reabra o aplicativo depois da chamada. Sem o companion, a detecção de áudio pode indicar uma chamada, mas não mostra participantes nem permite controlá-la. Consulte o [guia de configuração e solução de problemas do Discord](../DISCORD.md) para NixOS e outras configurações.
 
@@ -46,7 +46,13 @@ Deixe arquivos na bandeja enquanto troca de app. Conecte o Google Drive, Dropbox
 
 ## Instalação e código
 
-O instalador universal ainda está em desenvolvimento. Consulte os métodos atuais e as releases publicadas.
+No Arch Linux, CachyOS, EndeavourOS ou NixOS, abra um terminal como usuário comum.
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash
+```
+
+O instalador usa Nix e requer x86_64, systemd e sudo. Reserve dezenas de GB para a primeira compilação. A sessão inclui temas GTK MacTahoe, Finder com Nautilus personalizado, KDE Connect e integrações da Dynamic Island. A instalação prepara o Discord quando ausente e instala o Spotify pelo Flathub para o usuário atual. No Arch, solicita uma atualização completa do pacman; no NixOS, pede confirmação antes de preparar o próximo boot. [Requisitos e recuperação · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)

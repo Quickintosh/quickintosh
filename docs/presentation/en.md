@@ -16,7 +16,7 @@ Music, calendar and weather share one place. Open a panel, switch tasks or choos
 
 ### Discord calls
 
-See participant avatars and channel details, mute your microphone, deafen or leave a call from the Dynamic Island. On Arch Linux, Quickintosh automatically installs a local companion in supported, user-writable official Discord Stable, PTB and Canary installations. You don't need to install Vencord. A background service checks for updates and restores the companion when compatible.
+See participant avatars and channel details, mute your microphone, deafen or leave a call from the Dynamic Island. The one-command installer automatically installs a local companion in supported, user-writable official Discord Stable, PTB and Canary installations. You don't need to install Vencord. A session watcher checks for updates and restores the companion when compatible.
 
 If Discord was already running, quit and reopen it after your call. Without the companion, audio detection can indicate a call but cannot show participants or control the call. See the [Discord setup and troubleshooting guide](../DISCORD.md) for NixOS and other configurations.
 
@@ -46,7 +46,13 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 ## Installation & source
 
-The universal installer is still in development. Explore the current installation methods and published releases.
+On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal user.
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash
+```
+
+The installer uses Nix and requires x86_64, systemd and sudo. Allow tens of GB for the first build. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade; on NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)
