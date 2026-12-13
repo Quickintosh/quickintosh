@@ -74,7 +74,33 @@ Item {
   ColumnLayout{
    visible:root.mode==='display';Layout.fillWidth:true;Layout.fillHeight:true;spacing:6
    RowLayout{Layout.fillWidth:true;CFVI{icon:'sun-small.svg';size:28;color:root.accent}Text{text:BrightnessController.available ? Math.round(BrightnessController.value*100)+'%':'—';color:root.foreground;font.pixelSize:root.compact ? 25:34;font.weight:Font.DemiBold;Layout.fillWidth:true}}
-   TahoeSlider{Layout.fillWidth:true;from:.01;to:1;value:BrightnessController.value;enabled:BrightnessController.available;onMoved:BrightnessController.set(value)}
+   // Other utility cards must not instantiate hidden brightness controls.
+   Loader {
+    Layout.fillWidth:true
+    active:root.mode==='display'
+    sourceComponent:Slider {
+     id:brightness
+     objectName:'widget-brightness'
+     implicitHeight:32
+     leftPadding:0;rightPadding:0
+     from:.01;to:1;stepSize:.01
+     enabled:BrightnessController.available
+     value:BrightnessController.value
+     onMoved:BrightnessController.set(value)
+     background:Rectangle {
+      x:brightness.leftPadding;y:(brightness.height-height)/2
+      width:brightness.availableWidth;height:6;radius:3;color:'#3bffffff'
+      Rectangle{width:parent.width*brightness.visualPosition;height:parent.height;radius:3;color:root.foreground}
+     }
+     // Keep the handle in the widget scene, without a nested glass texture.
+     handle:Rectangle {
+      implicitWidth:26;implicitHeight:18
+      x:brightness.leftPadding+brightness.visualPosition*(brightness.availableWidth-width)
+      y:(brightness.height-height)/2
+      radius:height/2;antialiasing:true;color:brightness.pressed ? '#dfeaff':'#f5f5f7'
+     }
+    }
+   }
    TahoeButton{Layout.fillWidth:true;text:NightShift.enabled ? 'Night Shift On':'Night Shift Off';onClicked:NightShift.toggle()}
   }
  }

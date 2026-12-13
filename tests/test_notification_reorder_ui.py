@@ -43,6 +43,23 @@ ShellRoot {id:qa
    for(let i=1;i<=15;i++)tester.mouseMove(notificationScroll,240-i*12,70,15)
    tester.mouseRelease(notificationScroll,60,70)
   }
+  function display():void{
+   WidgetState.closeGallery()
+   WidgetState.notifCenter=[{id:"screen",type:"display",size:"s"},{id:"disk",type:"storageinfo",size:"s"}]
+  }
+  function slide():real{
+   const slider=findSlider(notificationScroll)
+   if(!slider || !slider.enabled)return -1
+   tester.mousePress(slider,15,16)
+   tester.mouseMove(slider,slider.width-18,16,30)
+   tester.mouseRelease(slider,slider.width-18,16)
+   return BrightnessController.value
+  }
+  function findSlider(item){
+   if(item.objectName==="widget-brightness")return item
+   for(const child of item.children){const found=findSlider(child);if(found)return found}
+   return null
+  }
   function music():void{WidgetState.notifCenter=[{id:"music",type:"musicsticker",variant:"card",size:"l"}]}
   function edit():void{WidgetState.openGallery("notifCenter")}
   function removeFirst():void{tester.mouseClick(notificationScroll,7,14)}
@@ -54,7 +71,11 @@ ShellRoot {id:qa
   }
  }
 }"""
-s=inspect.getsource(m.main)
+s=inspect.getsource(m.main).replace("  # Expose", """  tools=app/'tools';tools.unlink();tools.mkdir()
+  for tool in (a.source/'tools').iterdir():
+   if tool.name!='brightness.py':(tools/tool.name).symlink_to(tool)
+  (tools/'brightness.py').write_text('import json,sys;print(json.dumps(dict(available=True,value=int(sys.argv[2]) if len(sys.argv)>2 else 50)))')
+  # Expose""")
 s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    time.sleep(.4);ipc("seed")
     wait(lambda s:s['ready'])
     for expected in ['a','b','a']:
@@ -79,6 +100,13 @@ s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    time.sleep(.4);ipc("seed"
     ipc('gaps');time.sleep(.4)
     assert json.loads(ipc('packed'))==[0,167,167,0,3,2],ipc('packed')
     subprocess.run(['grim',str(a.output/f'packed-{scale}.png')],env=e,check=True)
+    ipc('display');time.sleep(.7)
+    for phase in ['closed','open']:
+     if phase=='open':ipc('edit');time.sleep(.4)
+     for _ in range(4):
+      value=float(ipc('slide'))
+      assert value>.8,(phase,value)
+      time.sleep(.2)
     ipc('music');time.sleep(.5)
     ipc('removeFirst');time.sleep(.4)
     ipc('reopen');time.sleep(.3)
