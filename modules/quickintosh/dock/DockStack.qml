@@ -207,7 +207,7 @@ Scope {
     height:Math.min(contentHeight+12,window.height-54)
     x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
     y:Math.max(38,Math.min(window.height-height-8,root.settingsOnly ? root.point.y-height-40 : card.y+45))
-    background:Rectangle{radius:12;color:Theme.isLight ? '#fcfafafc':'#fc303030';border.color:Theme.isLight ? '#1a000000':'#21ffffff'}
+    background:Rectangle{radius:12;antialiasing:true;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
     onClosed:if(root.settingsOnly)root.closeRequested()
     StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
     StackOption{text:I18n.tr('Display as Folder');checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}

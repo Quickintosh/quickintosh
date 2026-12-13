@@ -202,9 +202,11 @@ s=s[:a]+"""Rectangle{
            width:24;height:24;radius:6;antialiasing:true
            readonly property color tint:modelData.tint || '#888888'
            gradient:Gradient{GradientStop{position:0;color:Qt.lighter(modelData.tint || '#888888',1.18)} GradientStop{position:1;color:Qt.darker(modelData.tint || '#888888',1.12)}}
-           readonly property var icons:({all:'grid',musicsticker:'music',textsticker:'text',lyricssticker:'document',display:'monitor',storageinfo:'drive',systeminfo:'chart',clock:'clock',calendar:'calendar',weather:'cloud',tasks:'check-circle',notes:'edit',battery:'battery',media:'play',timer:'timer',stopwatch:'stopwatch',focus:'moon',quote:'notes-vault',volume:'volume',bluetooth:'bluetooth',worldclock:'watch',image:'image'})
+           readonly property var icons:({all:'grid',musicsticker:'music',textsticker:'text',lyricssticker:'lyrics',personalclock:'clock',display:'monitor',storageinfo:'drive',systeminfo:'chart',clock:'clock',calendar:'calendar',weather:'cloud',tasks:'check-circle',notes:'clipboard',battery:'battery',media:'play',timer:'timer',stopwatch:'stopwatch',focus:'moon',quote:'notes-vault',volume:'volume',bluetooth:'bluetooth',worldclock:'clock',image:'image'})
            readonly property string glyph:icons[modelData.type] || 'grid'
-           GalleryPngIcon{anchors.centerIn:parent;size:18;iconName:parent.glyph;foreground:'white'}
+           // Match visible PNG bounds (72% or 89% coverage) to a 14px glyph.
+           readonly property bool padded:['grid','text','drive','chart','clock','calendar','cloud','check-circle','battery','notes-vault','lyrics'].includes(glyph)
+           GalleryPngIcon{anchors.centerIn:parent;size:parent.padded ? 20:16;iconName:parent.glyph;foreground:'white'}
           }"""+s[block(s,a):]
 s=s.replace("text:modelData.title","text:I18n.tr(modelData.title)").replace("text:section.modelData.title","text:I18n.tr(section.modelData.title)").replace("t.title.toLowerCase()","I18n.tr(t.title).toLowerCase()")
 s=s.replace('width:tile.dims.w*tile.previewScale;height:tile.dims.h*tile.previewScale','width:Math.round(tile.dims.w*tile.previewScale);height:Math.round(tile.dims.h*tile.previewScale)')

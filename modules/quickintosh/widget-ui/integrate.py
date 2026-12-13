@@ -113,7 +113,7 @@ edit(name,'''         Flickable{
           Row{
            id:previews;spacing:16''','''         Flow{
            id:previews;width:parent.width;spacing:18''')
-edit(name,'readonly property var dims:WidgetState.sizeOf(modelData.size);spacing:8','readonly property var dims:WidgetState.sizeOf(modelData.size);readonly property real previewScale:Math.max(.1,Math.min(.66,(list.width-8)/dims.w,(list.height-36)/dims.h));spacing:8')
+edit(name,'readonly property var dims:WidgetState.sizeOf(modelData.size);spacing:8','readonly property var dims:WidgetState.sizeOf(modelData.size);readonly property real previewScale:Math.max(.1,Math.min(1,(list.width-8)/dims.w,(list.height-36)/dims.h));spacing:8')
 edit(name,'id:face;width:tile.dims.w*.78;height:tile.dims.h*.78','id:face;width:tile.dims.w*tile.previewScale;height:tile.dims.h*tile.previewScale')
 edit(name,'WidgetView{transformOrigin:Item.TopLeft;scale:.78;','WidgetView{transformOrigin:Item.TopLeft;scale:tile.previewScale;')
 edit(name,'''            }
