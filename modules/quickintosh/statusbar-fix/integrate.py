@@ -5,17 +5,7 @@ def edit(name,old,new):
  p=root/name;s=p.read_text();assert s.count(old)==1,(name,old[:80],s.count(old));p.chmod(p.stat().st_mode|0o200);p.write_text(s.replace(old,new,1))
 p=root/'ui/topbar/statusarea/StatusArea.qml';s=p.read_text().replace('implicitHeight: Math.max(24,_clock.implicitHeight)','implicitHeight: 24').replace('                id: _clock\n','                id: _clock\n                anchors.verticalCenter:parent.verticalCenter\n',1)
 a=s.index('            Rectangle {\n                id: _badge');z=s.index('            MouseArea {',a)
-s=s[:a]+'''            Rectangle {
-                id: _badge
-                anchors.right:parent.right
-                anchors.top:parent.top
-                anchors.topMargin:1
-                width:4;height:4;radius:2
-                color:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
-                visible:root.notifUnreadCount>0 && ShellConfig.options.topbar.clockBadgeVisible
-            }
-
-'''+s[z:];p.chmod(p.stat().st_mode|0o200);p.write_text(s)
+s=s[:a]+s[z:];p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 edit('shell.qml','notifUnreadCount: NotifService.trackedCount','notifUnreadCount: NotifService.unreadCount')
 p=root/'ui/topbar/statusarea/notifcenter/NotifService.qml';s=p.read_text();s=s.replace('    property int  trackedCount:     0','''    property int  trackedCount:     0
     property var unread:[]
