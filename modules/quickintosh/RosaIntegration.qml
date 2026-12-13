@@ -56,7 +56,13 @@ Scope {
     LazyLoader { id:timerPanel; active:false; RosaPanels.TimerPanel { onShownChanged: { if(!shown) timerPanel.active=false } } }
     Connections {
         target: RosaServices.IslandBus
-        function onSysOpen() { root.openPanel("system") }
+        function onSysOpen() {
+            if (systemPanel.active && systemPanel.item && systemPanel.item.shown) {
+                systemPanel.item.close()
+            } else {
+                root.openPanel("system")
+            }
+        }
         function onProcsOpen() { root.openPanel("processes") }
         function onCalendarAt(ms) { root.openPanel("calendar");Qt.callLater(function(){if(calendarPanel.item)calendarPanel.item.select(new Date(ms))}) }
     }
