@@ -52,6 +52,10 @@ def main(argv):
         env['QUICKINTOSH_ISOLATED']='1'
         env['QUICKINTOSH_FONT_DIR']=str(bundle/'runtime/share/fonts')
         env['KITTY_CONFIG_DIRECTORY']=str(HOME/'.config/quickintosh/kitty')
+    if data.get('ardia'):
+        env['QUICKINTOSH_ARDIA_CLI']=data['ardia']+'/bin/ardia'
+        env['PATH']=data['ardia']+'/bin:'+env['PATH']
+        env['XDG_DATA_DIRS']=data['ardia']+'/share:'+env['XDG_DATA_DIRS']
     if data.get('discord'):
         env['PATH']+=':'+data['discord']+'/bin'
         env['XDG_DATA_DIRS']+=':'+data['discord']+'/share'

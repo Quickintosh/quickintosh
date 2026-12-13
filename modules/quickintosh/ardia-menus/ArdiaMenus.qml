@@ -5,7 +5,7 @@ import qs.services
 
 QtObject {
     function action(label, id) {
-        return {label: I18n.tr(label), command: [Quickshell.env("HOME") + "/.local/bin/ardia", "run", id]};
+        return {label: I18n.tr(label), command: [Quickshell.env("QUICKINTOSH_ARDIA_CLI") || (Quickshell.env("HOME") + "/.local/bin/ardia"), "run", id]};
     }
     function key(label, mods, value) { return {label: I18n.tr(label), mods: mods, key: value}; }
     readonly property var menus: [
