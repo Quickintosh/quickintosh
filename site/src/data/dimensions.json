@@ -186,5 +186,9 @@
   "widget-editor": [
     1180,
     430
+  ],
+  "lock-screen-hero": [
+    1920,
+    1080
   ]
 }

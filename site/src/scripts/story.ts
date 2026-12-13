@@ -206,3 +206,6 @@ dialog.addEventListener('close', () => {
   media.replaceChildren(); document.body.classList.remove('dialog-open'); origin?.focus();
   videos.forEach(v => {const r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.width>0) visible.add(v);}); syncMedia();
 });
+
+const copyInstall=document.querySelector<HTMLButtonElement>('[data-copy-install]');
+copyInstall?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('curl -fsSL https://quickintosh.github.io/install.sh | bash');const status=document.querySelector('[data-copy-status]');if(status)status.textContent=copyInstall.dataset.copied || '';const label=copyInstall.textContent;copyInstall.textContent=copyInstall.dataset.copied || '';setTimeout(()=>{copyInstall.textContent=label;},1800);}catch{const code=document.querySelector('.install-command code');if(code){const range=document.createRange();range.selectNodeContents(code);getSelection()?.removeAllRanges();getSelection()?.addRange(range);}}});
