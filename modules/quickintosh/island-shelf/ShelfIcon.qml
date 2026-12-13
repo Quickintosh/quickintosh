@@ -39,7 +39,11 @@ Item {
   // Overlap the inner stroke slightly to avoid a seam after downsampling.
   readonly property real span:root.size*306/368
   visible:root.asset==='battery';x:root.size*17/368;y:0;height:root.size
-  width:span*Math.max(0,Math.min(1,root.level));clip:true
+  // A 5% fill is only 0.67 px at 16 px and disappears into the rim.
+  // Reserve a visible sliver inside the stroke for nonempty island batteries.
+  readonly property real minimumFill:root.basename==='battery-status' ? Math.max(1.25,1.5/Screen.devicePixelRatio)+root.size*4/368+Math.min(root.level,0.15)*5:0
+  width:root.level>0 ? Math.min(span,Math.max(minimumFill,span*root.level)):0
+  clip:true
   Image {
    anchors.verticalCenter:parent.verticalCenter;x:-parent.span*(512/368-1)/2
    width:parent.span*512/368;height:width
