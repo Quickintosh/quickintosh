@@ -73,3 +73,22 @@ edit('topbar/menubar/applemenu/AppleMenu',
  ('hoverTextColor: "#000000"','hoverTextColor: "#ffffff"'),('radius: 5','radius: 6'))
 edit('topbar/menubar/globalmenu/PopupMenu',('radius: 8','radius: 12'),('radius: 5','radius: 6'),('separator ? 9 : 28','separator ? 9 : MenuBarMetrics.menuRowHeight'),('? Theme.accent : "transparent"','? MenuBarMetrics.menuHighlight : "transparent"'))
 edit('topbar/statusarea/notifcenter/NotifContextMenu',('radius: 14','radius: 12'),('radius: 8','radius: 6'),('containsMouse ? Qt.rgba(1, 1, 1, 0.10)','containsMouse ? MenuBarMetrics.menuHighlight'))
+
+tray='topbar/statusarea/systemtray/'
+edit(tray+'SysTrayItem', ('root.mapToItem(null, x, 0).x','root.mapToItem(null, root.trayItemSize/2, 0).x'))
+item=root/'ui'/tray/'SysTrayItem.qml'
+s=item.read_text()
+a=s.index('    StatusSubMenuWindow {')
+b=s.index('    RowLayout {',a)
+item.write_text(s[:a]+"""    Loader {
+        active:root.contextMenuOpen && !!root.item.menu
+        sourceComponent: TrayContextMenuPanel {
+            menuHandle:root.item.menu
+            anchorX:root.contextMenuX
+            screen:root.hostWindow?.screen || root.QsWindow.window.screen
+            onCloseRequested:root.contextMenuOpen=false
+        }
+    }
+
+"""+s[b:])
+(root/'ui'/tray/'TrayContextMenuPanel.qml').write_text(Path(__file__).with_name('TrayContextMenuPanel.qml').read_text())
