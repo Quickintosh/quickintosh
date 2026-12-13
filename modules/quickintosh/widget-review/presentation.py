@@ -116,8 +116,9 @@ s=replace(s,'    layer.enabled:root.muted','''    readonly property bool gallery
     property bool previewInView:true
     layer.enabled:root.muted || (root.galleryPreview && root.previewInView)
     layer.smooth:true
-    layer.mipmap:true
-    layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*root.rasterDpr*(root.galleryPreview ? 2:1))),Math.max(1,Math.ceil(height*root.rasterDpr*(root.galleryPreview ? 2:1))))''')
+    // A single bilinear sample at 2x the final pixel grid averages four samples.
+    layer.mipmap:!root.galleryPreview
+    layer.textureSize:Qt.size(Math.max(1,root.galleryPreview ? 2*Math.round(width*root.scale*root.rasterDpr):Math.ceil(width*root.rasterDpr)),Math.max(1,root.galleryPreview ? 2*Math.round(height*root.scale*root.rasterDpr):Math.ceil(height*root.rasterDpr)))''')
 write(p,s)
 # A second low-resolution clock layer must not undo the gallery supersampling.
 p='ui/widgets/types/PersonalClock.qml';s=read(p)

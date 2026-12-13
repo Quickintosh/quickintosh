@@ -93,7 +93,7 @@ Item{width:1366;height:900
   scroll.contentY=80;wait(20);verify(track.position>0)
   compare(editWidgets.height,28);compare(String(editWidgets.color),'#00000000');compare(editWidgets.radius,14);notifications.visible=false
  }
- function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(raster.layer.mipmap);verify(raster.galleryPreview);verify(raster.layer.enabled);raster.previewInView=false;verify(!raster.layer.enabled);raster.previewInView=true}
+ function test_preview_resolution(){compare(raster.layer.textureSize.width,640);compare(raster.layer.textureSize.height,306);verify(!raster.layer.mipmap);raster.scale=.66;compare(raster.layer.textureSize.width,422);compare(raster.layer.textureSize.height,202);raster.scale=1;verify(raster.galleryPreview);verify(raster.layer.enabled);raster.previewInView=false;verify(!raster.layer.enabled);raster.previewInView=true}
  function test_catalog(){verify(!WidgetRegistry.galleryTypes.some(t=>['microphone','shortcuts'].includes(t.type)));verify(WidgetRegistry.info('microphone')!==null)}
  function test_drag_add_and_gutter(){
   wait(100)

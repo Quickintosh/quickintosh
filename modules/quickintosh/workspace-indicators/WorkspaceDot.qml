@@ -13,6 +13,10 @@ Item {
     implicitWidth: rimSize
     implicitHeight: rimSize
     Behavior on centerSize { NumberAnimation { duration: ShellMotion.duration(150); easing.type: Easing.OutCubic } }
+    // Composite both PNGs before reducing them, keeping a common pixel centre.
+    layer.enabled: true
+    layer.smooth: true
+    layer.textureSize: Qt.size(2*Math.round(width*Screen.devicePixelRatio), 2*Math.round(height*Screen.devicePixelRatio))
     Image {
         id: rimImage
         anchors.centerIn: parent
@@ -24,7 +28,7 @@ Item {
         layer.enabled: true
         layer.textureSize: Qt.size(128,128)
         layer.smooth: true
-        layer.mipmap: true
+        layer.mipmap: false
         layer.effect: MultiEffect { colorization: 1; colorizationColor: 'black' }
     }
     Image {
@@ -39,7 +43,7 @@ Item {
         layer.enabled: true
         layer.textureSize: Qt.size(128,128)
         layer.smooth: true
-        layer.mipmap: true
+        layer.mipmap: false
         layer.effect: MultiEffect { colorization: 1; colorizationColor: root.dotColor }
     }
 }

@@ -17,7 +17,10 @@ edit('widgets/WidgetSettings',
  ("Rectangle{anchors.fill:parent;radius:24;color:Theme.isLight ? '#d9f4f4f7':'#d9202024';border.width:1;border.color:Theme.isLight ? '#30000000':'#30ffffff'}",''),
  ("anchors.rightMargin:46;z:2","z:2"),
  ("TahoeButton{anchors{right:parent.right;top:parent.top}\nimplicitWidth:30;text:I18n.tr('×');Accessible.name:'Close';onClicked:win.finish(false)}",""),
- ("Theme.isLight ? '#ffffff':'#55555c'","Theme.isLight ? '#afffffff':'#38ffffff'"))
+ ("radius:11;color:Theme.isLight ? '#10000000':'#24000000'", """radius:11;color:'transparent'
+      GalleryMaterial{anchors.fill:parent;radius:11;tintAlpha:0.055}"""),
+ ("Theme.isLight ? '#ffffff':'#55555c'", "Qt.alpha(Theme.accent, Theme.isLight ? .22 : .32)"),
+ ("radius:8;color:win.editorPage", "radius:8;antialiasing:true;border.width:1;border.color:win.editorPage===modelData.key ? Qt.alpha(Theme.accent,.48):'transparent';color:win.editorPage"))
 edit('widgets/EditorGroup',("color:Theme.isLight ? '#f5ffffff':'#f52d2d32'", "color:MenuBarMetrics.glassEnabled ? (Theme.isLight ? '#48ffffff':'#20ffffff') : (Theme.isLight ? '#f5ffffff':'#f52d2d32')"))
 edit('dock/Dock',
  ('mask: Region { item: _catcherArea }','''BackgroundEffect.blurRegion:Region{
