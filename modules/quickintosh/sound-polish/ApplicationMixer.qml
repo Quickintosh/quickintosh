@@ -45,5 +45,4 @@ SettingsCard {
   }
  }
  Text{Layout.fillWidth:true;visible:root.groups.length===0;text:I18n.tr('No applications playing audio');color:Theme.textSecondary;font.pixelSize:12;wrapMode:Text.WordWrap}
- Text{Layout.fillWidth:true;text:I18n.tr('100% is normal volume');color:Theme.textSecondary;font.pixelSize:11}
 }
