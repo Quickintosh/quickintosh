@@ -16,6 +16,14 @@ QtObject {
     readonly property color menuFill: glassEnabled
         ? (Theme.isLight ? '#65f4f4f7' : '#701b1b20')
         : (Theme.isLight ? '#fcfcfd' : '#29292e')
+    readonly property color menuHighlight: Theme.accent
+    readonly property int menuRowHeight: 26
+    function menuWidth(column, minimum, maximum) {
+        let result = minimum
+        for (const row of column.children)
+            if (row.visible) result = Math.max(result, row.implicitWidth + 12)
+        return Math.min(maximum, Math.ceil(result))
+    }
     readonly property color menuBorder: Theme.isLight ? '#29000000' : '#35ffffff'
     readonly property color selectedFill: Theme.isLight ? '#35000000' : '#40ffffff'
     // Whitelist: native anchored status menus. Search, Siri-like AI, clock,

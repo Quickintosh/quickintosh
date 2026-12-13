@@ -108,6 +108,10 @@ Scope {
 
  PanelWindow {
   id:window;visible:root.present || root.dragging;color:'transparent';exclusiveZone:-1
+  BackgroundEffect.blurRegion:Region{
+   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? preferences.contentItem.parent:null;radius:12}
+   Region{item:MenuBarMetrics.glassEnabled ? fileActions.menuSurface:null;radius:12}
+  }
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{left:true;right:true;top:true;bottom:true}
   WlrLayershell.namespace:'quickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -179,9 +183,9 @@ Scope {
    }
    component StackOption: MenuItem {
     id:option
-    implicitHeight:26
+    implicitHeight:MenuBarMetrics.menuRowHeight
     indicator:null
-    background:Rectangle{radius:6;color:option.highlighted && option.enabled ? '#0a74e8':'transparent'
+    background:Rectangle{radius:6;color:option.highlighted && option.enabled ? MenuBarMetrics.menuHighlight:'transparent'
      Behavior on color{ColorAnimation{duration:ShellMotion.duration(90)}}}
     contentItem:Item{
      opacity:option.enabled ? 1:.4
@@ -207,7 +211,7 @@ Scope {
     height:Math.min(contentHeight+12,window.height-54)
     x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
     y:Math.max(38,Math.min(window.height-height-8,root.settingsOnly ? root.point.y-height-40 : card.y+45))
-    background:Rectangle{radius:12;color:Theme.isLight ? '#fcfafafc':'#fc303030';border.color:Theme.isLight ? '#1a000000':'#21ffffff'}
+    background:Rectangle{radius:12;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
     onClosed:if(root.settingsOnly)root.closeRequested()
     StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
     StackOption{text:I18n.tr('Display as Folder');checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}

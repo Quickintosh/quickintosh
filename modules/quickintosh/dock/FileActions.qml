@@ -12,6 +12,7 @@ Scope {
  property string folder:''
  property Item host:null
  property Item backdrop:null
+ readonly property Item menuSurface:menu.visible ? menu.contentItem.parent:null
  property real menuX:0
  property real menuY:0
  property bool clipboardFiles:false
@@ -32,8 +33,8 @@ Scope {
  Menu{
   id:menu;parent:root.host;popupType:Popup.Item;modal:false
   x:Math.max(8,Math.min(root.host ? root.host.width-width-8:root.menuX,root.menuX));y:Math.max(8,Math.min(root.host ? root.host.height-height-8:root.menuY,root.menuY))
-  padding:6;width:258
-  background:BoxGlass{radius:13;color:'#c0282a32';backdrop:root.backdrop;Rectangle{anchors.fill:parent;radius:13;z:-1;color:Theme.isLight ? '#eff0f1f4':'#ef282a32';visible:!root.backdrop || !root.backdrop.captureSettled}}
+  padding:6;width:Math.min(root.host ? root.host.width-16 : 310,310)
+  background:Rectangle{radius:12;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
   Entry{text:'Open';enabled:root.entries.length>0;hint:'Enter';onTriggered:root.perform('open')}
   Entry{text:'Quick Look';enabled:root.entries.length>0;hint:'Space';onTriggered:root.perform('preview')}
   Entry{text:'Open With…';enabled:root.entries.length===1 && !root.entries[0].directory;onTriggered:root.perform('chooseApp')}
@@ -81,13 +82,13 @@ Scope {
   property string hint:''
   property bool available:true
   property bool destructive:false
-  visible:available;implicitHeight:available ? 30:0;implicitWidth:246;leftPadding:11;rightPadding:11
+  visible:available;implicitHeight:available ? MenuBarMetrics.menuRowHeight:0;implicitWidth:246;leftPadding:11;rightPadding:11
   contentItem:Item{
    implicitWidth:224;implicitHeight:22
-   Text{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;width:parent.width-hintText.width-12;textFormat:Text.PlainText;text:control.text;elide:Text.ElideRight;color:control.destructive ? '#ff797f':root.foreground;font.family:'SF Pro Text';font.pixelSize:12;opacity:control.enabled ? 1:.35}
-   Text{id:hintText;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:control.hint;color:root.foreground;opacity:control.enabled ? .48:.2;font.family:'SF Pro Text';font.pixelSize:11}
+   Text{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;width:parent.width-hintText.width-12;textFormat:Text.PlainText;text:control.text;elide:Text.ElideRight;color:control.highlighted || control.hovered ? 'white':control.destructive ? '#ff797f':root.foreground;font.family:'SF Pro Text';font.pixelSize:12;opacity:control.enabled ? 1:.35}
+   Text{id:hintText;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;text:control.hint;color:control.highlighted || control.hovered ? 'white':root.foreground;opacity:control.enabled ? .48:.2;font.family:'SF Pro Text';font.pixelSize:11}
   }
-  background:Rectangle{radius:7;color:control.highlighted || control.hovered ? (Theme.isLight ? '#20000000':'#28ffffff'):'transparent'}
+  background:Rectangle{radius:6;color:control.enabled && (control.highlighted || control.hovered) ? MenuBarMetrics.menuHighlight:'transparent'}
  }
  component Divider:MenuSeparator{padding:4;contentItem:Rectangle{implicitWidth:238;implicitHeight:1;color:Theme.isLight ? '#18000000':'#20ffffff'}}
  component Choice:Rectangle{

@@ -412,6 +412,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/menus.py $out
       chmod u+w $out/intelligence
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       test -s $out/intelligence/edge-glow.frag.qsb
