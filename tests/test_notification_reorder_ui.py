@@ -16,7 +16,7 @@ import Quickshell.Io
 import qs.services
 import qs.components
 import qs.ui.widgets
-ShellRoot {
+ShellRoot {id:qa
  TestCase{id:tester;when:false}
  FloatingWindow{visible:true;title:"Widget layout";color:"#253846"
   Flickable{id:notificationScroll;width:320;height:430;anchors.centerIn:parent;contentWidth:320;contentHeight:col.implicitHeight
@@ -25,9 +25,14 @@ ShellRoot {
    }
   }
  }
- Component.onCompleted:WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s"},{id:"b",type:"clock",size:"s",variant:"analog"}]
+ function resetItems(){WidgetState.notifCenter=[{id:"a",type:"stopwatch",size:"s"},{id:"b",type:"clock",size:"s",variant:"analog"}]}
  IpcHandler{target:"localeMenus"
-  function state():string{return JSON.stringify({ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
+  function seed():void{qa.resetItems()}
+  function state():string{return JSON.stringify({count:slots.count,ready:slots.count===2,first:WidgetState.notifCenter[0]?.id})}
+  function music():void{WidgetState.notifCenter=[{id:"music",type:"musicsticker",variant:"card",size:"l"}]}
+  function edit():void{WidgetState.openGallery("notifCenter")}
+  function removeFirst():void{tester.mouseClick(notificationScroll,2,28)}
+  function reopen():void{WidgetState.closeGallery();WidgetState.openGallery("notifCenter")}
   function move():void{
    tester.mousePress(notificationScroll,60,70)
    for(let i=1;i<=15;i++)tester.mouseMove(notificationScroll,60+i*12,70,15)
@@ -36,13 +41,23 @@ ShellRoot {
  }
 }"""
 s=inspect.getsource(m.main)
-s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    wait(lambda s:s['ready'])
+s=s[:s.index("    wait(lambda s:s['ready']);")]+"""    time.sleep(.4);ipc("seed")
+    wait(lambda s:s['ready'])
     for expected in ['a','b','a']:
      if expected!='a' or report and report[-1]['first']=='b':ipc('move')
      state=wait(lambda s:s['first']==expected)
      time.sleep(.4)
      subprocess.run(['grim',str(a.output/f'widgets-{scale}-{expected}.png')],env=e,check=True)
      report.append(dict(scale=scale,**state))
+    ipc('edit');time.sleep(.3)
+    ipc('removeFirst');time.sleep(.4)
+    assert json.loads(ipc('state'))['first']=='b'
+    ipc('reopen');time.sleep(.4)
+    assert json.loads(ipc('state'))['first']=='b'
+    ipc('music');time.sleep(.5)
+    ipc('removeFirst');time.sleep(.4)
+    ipc('reopen');time.sleep(.3)
+    assert json.loads(ipc('state'))['count']==0
 """+s[s.index('    os.killpg(proc.pid'):]
 exec(s.replace('PASS languages, all Finder/terminal menus, label fit, captured-window dispatch and localized Help URLs at scales','PASS notification reorder'),m.__dict__)
 if __name__=='__main__':m.main()

@@ -15,6 +15,7 @@
                                         }
                                         DragHandler{
                                             id:moveWidget
+                                            enabled: !removeHit.pressed
                                             target:null
                                             acceptedButtons:Qt.LeftButton
                                             acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
@@ -45,11 +46,29 @@
                                             scale:_wslot.lifted ? 1.025:1
                                             Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.BezierSpline;easing.bezierCurve:ShellMotion.spatialCurve}}
                                             widgetData:_wslot.modelData
+                                        }
+                                        // Keep the hit target independent of the widget's own input handlers.
+                                        Item {
+                                            id: removeTarget
+                                            width: 32
+                                            height: 32
+                                            z: 101
+                                            visible: WidgetState.galleryZone === "notifCenter" && !_widgetFlow.held
+                                            function removeItem() {
+                                                WidgetState.removeWidget("notifCenter", _wslot.modelData.id)
+                                            }
                                             GalleryAddBadge {
-                                                visible:WidgetState.galleryZone==="notifCenter" && !_widgetFlow.held
-                                                removeOnly:true
-                                                added:true
-                                                hovered:false
-                                                onActivated:WidgetState.removeWidget("notifCenter",_wslot.modelData.id)
+                                                removeOnly: true
+                                                added: true
+                                                hovered: false
+                                                onActivated: removeTarget.removeItem()
+                                            }
+                                            MouseArea {
+                                                id: removeHit
+                                                anchors.fill: parent
+                                                z: 102
+                                                preventStealing: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: removeTarget.removeItem()
                                             }
                                         }
