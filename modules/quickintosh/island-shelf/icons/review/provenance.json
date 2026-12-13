@@ -768,5 +768,13 @@
     ],
     "processing": "Generated white rounded three-stick A silhouette; alpha threshold128 removed low-alpha background noise; normalized original alpha to368px optical box on512px canvas. No glyph drawn by code.",
     "generator": "Built-in image_gen"
+  },
+  "battery-command": {
+    "sourceSha256": "054865b6c29929f37b6cfc34321091c9a88984f20c71f3a708159823b60fa69b",
+    "sha256": "9b75b5e6c16f83a60166bfb1dcec8920187af78d2c45b8569bb0d7c2da4e6a61",
+    "generator": "built-in image_gen",
+    "chargeFraction": 0.6,
+    "normalization": "Alpha threshold 75%; morphology Open Disk:10, Close Disk:6 removes generated alpha speckles; trim, resize to 368px, center on 512px transparent canvas. No glyph drawn by code.",
+    "prompt": "A pristine crisp flat white battery UI glyph on transparent background, square canvas. Professionally clean solid flat graphic with absolutely smooth uniform edges and completely clean transparent gaps. Horizontal battery outline in white, aspect ratio 2.3:1, with small right-hand terminal. A white charge bar inside fills 60% of the interior length. The empty remaining 40% must be absolutely transparent and clean. A wide clean transparent gap separates inner charge bar from outline on ALL sides. Large single centered icon fills 75% of square canvas width. Moderate weight outline, rounded corners, pure white flat opaque fill. NO distressed edges, NO speckles, NO noise, NO texture, NO shading, NO gradients, NO text, NO tile, NO glow. This is a meticulously clean tiny system UI symbol, not a photograph or distressed artwork."
   }
 }

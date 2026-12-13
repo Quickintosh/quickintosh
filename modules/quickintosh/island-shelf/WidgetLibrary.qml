@@ -32,7 +32,7 @@ Item {
   {key:"plane",title:qsTr("Plane Tasks"),icon:"check-circle",page:13},
   {key:"stocks",title:qsTr("Watchlist"),icon:"chart",page:13},
   {key:"sales",title:qsTr("Sales"),icon:"basket",page:13},
-  {key:"batteries",title:qsTr("Batteries"),icon:"battery",widget:"batteries"},
+  {key:"batteries",title:qsTr("Batteries"),icon:"battery-command",widget:"batteries"},
   {key:"translate",title:qsTr("Quick Translate"),icon:'translate-language',widget:"translate"},
   {key:'jobs',title:qsTr('Tasks & Agents'),icon:'command',page:13},
   {key:'queue',title:qsTr('Playing Next'),icon:'list',page:13},

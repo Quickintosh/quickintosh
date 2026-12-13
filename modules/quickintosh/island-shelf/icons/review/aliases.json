@@ -10,6 +10,7 @@
   "backward": "backward",
   "basket": "basket",
   "battery": "battery",
+  "battery-command": "battery-command",
   "battery-charging": "battery",
   "battery-fill": "battery-fill",
   "battery-status": "battery",

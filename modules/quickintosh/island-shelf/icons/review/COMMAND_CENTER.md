@@ -38,3 +38,9 @@ image_gen as one monochrome white, rounded three-stick App Store-style A,
 centered on transparency, no badge/background/shadow/text. It replaces only the
 Applications catalog glyph. Source/output hashes and alpha normalization are
 in provenance.json; the user's reference establishes its intended silhouette.
+
+Batteries follow-up (2026-12-13): `battery-command.png` is a generated white
+battery outline with a separate charge block at 60%, as requested. It is used
+by the Batteries catalog tile. The alpha was cleaned and normalized to the
+shared 368px optical bounds on a 512px transparent canvas. The complete prompt,
+processing steps and hashes are recorded in `provenance.json`.
