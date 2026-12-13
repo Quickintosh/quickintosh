@@ -183,7 +183,7 @@ Scope {
   }
   if(controller.pinnedFiles.length || options.showDownloads || options.showRecentFiles || options.showTrash)list.push({kind:'separator'})
   for(const f of controller.pinnedFiles)list.push({kind:f.isDir ? 'stack':'file',name:f.path.split('/').pop(),path:f.path,icon:controller.fileIconPath(f),stack:!!f.isDir})
-  if(options.showRecentFiles)list.push({kind:'stack',name:'Recent Files',path:'recent',stack:true,icon:themeIcon('folder')})
+  if(options.showRecentFiles)list.push({kind:'stack',name:I18n.tr('Recent Files'),path:'recent',stack:true,icon:themeIcon('folder')})
   if(options.showDownloads)list.push({kind:'stack',name:'Downloads',path:Quickshell.env('HOME')+'/Downloads',stack:true,icon:themeIcon('folder-download')})
   if(options.showTrash)list.push({kind:'trash',name:trashCount ? 'Trash · '+trashCount+' items' : 'Trash',icon:themeIcon(trashCount ? 'user-trash-full':'user-trash')})
   if(options.showPinButton)list.push({kind:'pin',name:options.hoverToReveal ? 'Keep Dock visible':'Hide Dock automatically',icon:IconResolver.byName('view-pin') || IconResolver.byName('view-restore')})
