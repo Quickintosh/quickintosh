@@ -65,14 +65,15 @@ ScrollView{
    result.push(card('System',[info('Operating System',sys.os),info('Kernel',sys.kernel),info('Computer Name',sys.hostname),nav('updates'),nav('storage')]))
   }else if(pageId==='updates'){
    const checked=stateData['update-check'] || stateData.updates?.check || {}
+   const arch=stateData.updates?.provider==='arch'
    result.push(card('Software Update',[
     info('Installed Version',stateData.updates?.system || sys.os),
     info('Last Checked',checked.checkedAt || 'Not checked'),
-    info('Available Updates',checked.changes ? String(checked.changes.length)+' updated inputs':'Check for updates to see available versions'),
+    info('Available Updates',checked.changes ? String(checked.changes.length)+(arch?' packages':' updated inputs'):'Check for updates to see available versions'),
     button('Check for Updates',stateData && SettingsState.loading['update-check'] ? 'Checking…':'Check Now','check-updates',{available:!SettingsState.loading['update-check']}),
-    button('Install System Updates','Review Update…','upgrade',{available:!!checked.changes?.length})
-   ],'System updates are managed by NixOS and apply to every desktop profile. Installation opens the existing authenticated update workflow.'))
-   if(checked.changes?.length)result.push(card('Available',checked.changes.map(item=>info(item.input,String(item.after || '').slice(0,12)))))
+    button('Install System Updates','Review Update…','upgrade',{available:!!checked.changes?.length && !SettingsState.loading['update-check']})
+   ],arch?'Review the full Arch system upgrade in the terminal.':'Checks remote NixOS inputs for all desktop profiles. Local sources are preserved.'))
+   if(checked.changes?.length)result.push(card('Available',checked.changes.map(item=>info(item.input,String(item.after ?? 'Removed').slice(0,12)))))
   }else if(pageId==='storage'){
    const disk=stateData['storage-details'] || stateData.storage || {}
    result.push(card('Storage',[info('Used',SettingsState.bytes(disk.used)),info('Available',SettingsState.bytes(disk.free)),info('Capacity',SettingsState.bytes(disk.total)),button('Storage Categories',SettingsState.loading['storage-details'] ? 'Calculating…':'Calculate Sizes','storage-details',{available:!SettingsState.loading['storage-details']})]))
@@ -285,8 +286,8 @@ ScrollView{
   if(name==='usage-clear'){confirmAction='usage-clear';confirmText='Clear the locally recorded app activity?';confirmation.open();return}
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='storage-details'){SettingsState.query('storage-details',true);return}
-  if(name==='check-updates'){SettingsState.query('update-check',true);return}
-  if(name==='upgrade'){confirmAction='upgrade';confirmText='Review and install updates for this NixOS system? All desktop profiles use the resulting system configuration.';confirmation.open();return}
+  if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
+  if(name==='upgrade'){confirmAction='upgrade';confirmText=stateData.updates?.provider==='arch'?'Review and install a full Arch system upgrade?':'Review and install updates for this NixOS system? All desktop profiles use the resulting system configuration.';confirmation.open();return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
   if(name==='audio-output' || name==='audio-input'){const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs;SettingsState.change('audio-default',{id:list[value].id});return}
@@ -316,7 +317,7 @@ ScrollView{
   background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#292a30';border.width:1;border.color:Theme.panelRim}
   ColumnLayout{anchors.fill:parent;spacing:18
    Text{id:confirmLabel;Layout.fillWidth:true;text:root.confirmText;color:Theme.textPrimary;font.pixelSize:13;wrapMode:Text.WordWrap}
-   RowLayout{Layout.alignment:Qt.AlignRight;TahoeButton{text:'Cancel';onClicked:confirmation.close()}TahoeButton{text:'Continue';highlighted:true;onClicked:{confirmation.close();if(root.confirmAction==='upgrade')SettingsState.open(['kitty','--title','Software Update','-e','nix','upgrade','--all']);else SettingsState.change('usage-clear',{})}}}
+   RowLayout{Layout.alignment:Qt.AlignRight;TahoeButton{text:'Cancel';onClicked:confirmation.close()}TahoeButton{text:'Continue';highlighted:true;onClicked:{confirmation.close();if(root.confirmAction==='upgrade')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py','--install']);else SettingsState.change('usage-clear',{})}}}
   }
  }
  ColumnLayout{

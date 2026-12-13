@@ -19,6 +19,9 @@ import xml.etree.ElementTree as ET
 from functools import lru_cache
 from urllib.parse import urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import system_updates
+
 HOME = Path.home()
 STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickintosh/settings'
 PREFERENCES = HOME / '.config/quickintosh/core/settings-preferences.json'
@@ -480,17 +483,15 @@ def updates_info():
     generations = []
     for p in sorted(Path('/nix/var/nix/profiles').glob('system-*-link'), key=lambda p: p.stat().st_mtime, reverse=True)[:20]:
         generations.append(dict(name=p.name, path=str(p.resolve()), date=datetime.datetime.fromtimestamp(p.lstat().st_mtime).isoformat(timespec='minutes')))
+    cached = read_json(STATE/'updates.json')
+    kind = system_updates.provider()
     return dict(current=str(Path('/run/current-system').resolve()), generations=generations,
-                config=str(HOME/'nixos-config'), system=system_info()['os'], check=read_json(STATE/'updates.json'))
+                config=str(system_updates.CONFIG.resolve()), system=system_info()['os'], provider=kind,
+                check=cached if cached.get('provider') == kind else {})
 
 
 def check_updates():
-    if os.environ.get('QUICKINTOSH_PLATFORM') == 'arch':
-        result = dict(changes=run(['/usr/bin/pacman','-Qu'],check=False).splitlines(),checkedAt=datetime.datetime.now().isoformat(timespec='minutes'))
-        write_json(STATE/'updates.json',result)
-        return result
-    changes = json.loads(run(['/run/current-system/sw/bin/nix', '--json', 'update', '--all', '--dry-run'], timeout=180))
-    result = dict(changes=changes, checkedAt=datetime.datetime.now().isoformat(timespec='minutes'))
+    result = system_updates.check()
     write_json(STATE/'updates.json', result)
     return result
 
