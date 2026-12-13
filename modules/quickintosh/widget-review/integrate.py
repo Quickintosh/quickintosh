@@ -66,6 +66,6 @@ edit('services/WidgetState.qml','            if (o.id === skipId) continue','   
 p='ui/desktop/DesktopLayer.qml';s=(r/p).read_text();s=s.replace('z:slot.dragging || slot.resizing ? 500:20',"z:slot.spec.locked===true ? -1:(slot.dragging || slot.resizing ? 500:20)\n                    enabled:slot.spec.locked!==true");write(p,s)
 # Unlock remains reachable from the desktop menu even under files.
 edit('services/DesktopFiles.qml','    function desktopMenu() {',"    function desktopMenu() {\n        const locks=WidgetState.desktop.filter(w=>w.locked===true).map(w=>({label:I18n.tr(WidgetRegistry.resolve(w).title || w.type),action:'unlock-widget:'+w.id,checkable:true,checked:true}))")
-edit('services/DesktopFiles.qml','            { label: "New Folder", action: "new-folder" },','''            {label:I18n.tr('Locked Widgets'),children:locks,disabled:locks.length===0},
-            { label: "New Folder", action: "new-folder" },''')
+edit('services/DesktopFiles.qml','            { label: "Edit Widgets…", action: "edit" }','''            ...(locks.length ? [{label:I18n.tr('Locked Widgets'),children:locks}] : []),
+            { label: "Edit Widgets…", action: "edit" }''')
 edit('services/DesktopFiles.qml','    function handle(action, target) {',"    function handle(action, target) {\n        if(action.indexOf('unlock-widget:')===0){WidgetState.applyAction('desktop',action.slice(14),'lock');return}")
