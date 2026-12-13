@@ -370,7 +370,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-network}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-password.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/process-icons.py} $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/process-icons.py} $out ${./quickintosh/island-shelf/icons/review/applications-a.png}
       ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}
       cp -r ${../defaults} $out/quickintosh-defaults
       chmod u+w $out/quickintosh-defaults
