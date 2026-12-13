@@ -61,7 +61,7 @@ FloatingWindow {
  }
  readonly property string kind:info.kind || ''
  readonly property bool raster:['image','pdf'].includes(kind)
- Shortcut{sequences:['Escape','Space'];enabled:QuickLookState.opened;context:Qt.ApplicationShortcut;onActivated:window.closePreview()}
+ Shortcut{sequences:['Escape','Space'];enabled:QuickLookState.opened && !trimPopup.opened;context:Qt.ApplicationShortcut;onActivated:window.closePreview()}
  function actionIcon(label){return ({'✂':'scissors','×':'x','⛶':'maximize','‹':'chevron-left','›':'chevron-right','✎':'edit-3','↶':'rotate-ccw','▦':'grid','↗':'external-link','⋯':'more-horizontal','−':'minus','+':'plus','Ⅱ':'pause','▶':'play','󰖁':'volume-x','󰕾':'volume-2'})[label] || ''}
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -248,25 +248,11 @@ height:42;spacing:10
   MenuItem{text:'Show in Finder';onTriggered:Quickshell.execDetached(['quickintosh-finder','--select',window.info.path])}
   MenuItem{text:'Copy file location';onTriggered:Quickshell.execDetached(['wl-copy','--',window.info.path])}
  }
- Popup{
-  id:trimPopup;parent:keys;width:Math.min(440,window.width-40);height:210;x:(window.width-width)/2;y:(window.height-height)/2;modal:true;focus:true
-  onOpened:{player.pause();trimRange.first.value=0;trimRange.second.value=player.duration}
-  background:Rectangle{radius:20;color:'#ec202028'}
-  ColumnLayout{anchors.fill:parent;anchors.margins:18;spacing:12
-   Text{textFormat:Text.PlainText;text:'Trim '+window.info.name;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:16;font.weight:Font.DemiBold;Layout.fillWidth:true;elide:Text.ElideMiddle}
-   RangeSlider{id:trimRange;Layout.fillWidth:true;implicitHeight:32;leftPadding:7;rightPadding:7;from:0;to:Math.max(1,player.duration);first.onMoved:player.position=first.value;second.onMoved:player.position=second.value
-    background:Rectangle{x:trimRange.leftPadding;y:(trimRange.height-height)/2;width:trimRange.availableWidth;height:5;radius:3;color:'#30ffffff'
-     Rectangle{x:trimRange.first.visualPosition*parent.width;width:(trimRange.second.visualPosition-trimRange.first.visualPosition)*parent.width;height:parent.height;radius:3;color:window.foreground}
-    }
-    first.handle:Rectangle{x:trimRange.leftPadding+trimRange.first.visualPosition*(trimRange.availableWidth-width);y:(trimRange.height-height)/2;width:12;height:20;radius:5;color:window.foreground;border.color:'#30000000'}
-    second.handle:Rectangle{x:trimRange.leftPadding+trimRange.second.visualPosition*(trimRange.availableWidth-width);y:(trimRange.height-height)/2;width:12;height:20;radius:5;color:window.foreground;border.color:'#30000000'}
-   }
-   Text{textFormat:Text.PlainText;text:(trimRange.first.value/1000).toFixed(1)+' s  –  '+(trimRange.second.value/1000).toFixed(1)+' s';color:window.secondary;font.pixelSize:12}
-   RowLayout{Layout.alignment:Qt.AlignRight;spacing:10
-    Action{label:'Cancel';wide:true;onTriggered:trimPopup.close()}
-    Action{label:'Save Copy';wide:true;enabled:trimRange.second.value>trimRange.first.value;onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'trim',path:window.info.path,start:trimRange.first.value/1000,end:trimRange.second.value/1000});trimPopup.close()}}
-   }
-  }
+ TrimDialog{
+  id:trimPopup;parent:keys;fileName:window.info.name || '';mediaKind:window.kind;durationMs:player.duration
+  onOpened:player.pause()
+  onPreviewRequested:position=>player.position=position
+  onTrimAccepted:(start,end)=>{QuickLookState.saving=true;QuickLookState.send({action:'trim',path:window.info.path,start:start/1000,end:end/1000})}
  }
  component MediaSlider:Slider{
   id:control;focusPolicy:Qt.NoFocus;implicitHeight:28;leftPadding:5;rightPadding:5

@@ -413,3 +413,11 @@ Clear Recent Files?|Limpar arquivos recentes?|¿Borrar archivos recientes?
 Clear History|Limpar histórico|Borrar historial
 Remove the recent file history?\nYour files will stay in their folders.|Remover o histórico de arquivos recentes?\nSeus arquivos permanecerão nas pastas.|¿Borrar el historial de archivos recientes?\nTus archivos permanecerán en sus carpetas.
 %1 items will be permanently deleted.\nYou can’t undo this action.|%1 itens serão excluídos permanentemente.\nEsta ação não pode ser desfeita.|Se eliminarán %1 elementos permanentemente.\nEsta acción no se puede deshacer.
+
+# Quick Look trim dialog
+Trim Video|Recortar vídeo|Recortar vídeo
+Trim Audio|Recortar áudio|Recortar audio
+Trim start|Início|Inicio
+Trim end|Fim|Fin
+Trim selection|Trecho selecionado|Fragmento seleccionado
+The selection will be saved as a new file.|A seleção será salva em um novo arquivo.|La selección se guardará en un archivo nuevo.

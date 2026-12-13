@@ -5,7 +5,7 @@ shutil.copytree(here,root/'quicklook',ignore=shutil.ignore_patterns('test_*','__
 for copied in [root/'quicklook',*(root/'quicklook').rglob('*')]:copied.chmod(0o755 if copied.is_dir() else 0o644)
 p=root/'quicklook/QuickLookState.qml';(root/'services/QuickLookState.qml').write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton QuickLookState QuickLookState.qml\n')
-(root/'quicklook/qmldir').write_text('QuickLookIntegration QuickLookIntegration.qml\nQuickLookWindow QuickLookWindow.qml\nQuickLookModal QuickLookModal.qml\n')
+(root/'quicklook/qmldir').write_text('QuickLookIntegration QuickLookIntegration.qml\nQuickLookWindow QuickLookWindow.qml\nQuickLookModal QuickLookModal.qml\nTrimDialog TrimDialog.qml\n')
 p=root/'shell.qml';s=p.read_text();s='import qs.quicklook\n'+s;s=s.replace('    id: appRoot','    id: appRoot\n    QuickLookIntegration {enabled:appRoot.interfaceShown;locked:lockScreen.locked}',1);p.write_text(s)
 # A normal floating preview must not capture itself into its Liquid Glass backdrop.
 p=root/'components/glass/LiquidGlassBackdrop.qml';s=p.read_text().replace('    property string monitorName:', '    property string excludedAddress: ""\n    property int excludedPid: 0\n    property string monitorName:',1).replace('            sourceComponent: GlassWindows {','            sourceComponent: GlassWindows {\n                excludedAddress: root.excludedAddress\n                excludedPid: root.excludedPid',1);p.write_text(s)
