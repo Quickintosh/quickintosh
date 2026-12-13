@@ -27,7 +27,7 @@ A recaptura de 12 de dezembro usa o Quickintosh de `e74dc964`, com a galeria de 
 - Dez estados independentes da ilha: bateria, timer, foco, volume, download em andamento/concluído, Bluetooth, VPN, mensagem e música. O seletor do site alterna os loops reais.
 - Fotos: tela de bloqueio, Appearance, Wallpapers, Desktop & Dock, Dynamic Island, Control Center, Spotlight, aplicativos, widgets da mesa, Central de Notificações e player flutuante.
 
-[GIF de música](../../website/assets/music-expanded.gif?v=28f0bc9d3aa8) · [GIF de edição](../../website/assets/widget-editor.gif?v=6495039caffd) · [GIF de vidro](../../website/assets/control-glass.gif?v=945852921611). Os cinco GIFs atuais, incluindo [atividade](../../website/assets/usage.gif?v=50056a8c30f2) e [preferências](../../website/assets/preferences.gif?v=777b30f1b62a), usam 50 FPS e paleta individual diretamente do original; os 33 MP4 preservam 60 FPS, H.264 yuv420p, CRF 16 e faststart.
+[GIF de música](../../website/assets/music-expanded.gif?v=28f0bc9d3aa8) · [GIF de edição](../../website/assets/widget-editor.gif?v=6495039caffd) · [GIF de vidro](../../website/assets/control-glass.gif?v=87b10136cf62). Os cinco GIFs atuais, incluindo [atividade](../../website/assets/usage.gif?v=50056a8c30f2) e [preferências](../../website/assets/preferences.gif?v=4b4b54d632ff), usam 50 FPS e paleta individual diretamente do original; os 33 MP4 preservam 60 FPS, H.264 yuv420p, CRF 16 e faststart.
 
 ## Música e material visual
 

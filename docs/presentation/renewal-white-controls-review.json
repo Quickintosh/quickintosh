@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "review_type": "visual review of sampled decoded frames from completed recordings",
+  "status": "no concrete visual defect observed in reviewed samples",
+  "method": [
+    "ffprobe of original recordings",
+    "Original 1920x1080 PNG frame extraction using ffmpeg",
+    "PNG contact-sheet and native-frame inspection; whole-frame overview sheets also inspected"
+  ],
+  "sources": [
+    {
+      "source": "control-editor-dark-white.mp4",
+      "theme": "dark",
+      "duration_seconds": 13.15,
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": "60/1",
+      "audio_streams": 0,
+      "frames": [
+        {
+          "time_seconds": 3.8,
+          "selected_category": "Connectivity",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 4.7,
+          "selected_category": "Media",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 5.6,
+          "selected_category": "Display",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 6.5,
+          "selected_category": "Focus",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 7.4,
+          "selected_category": "Screen Capture",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 8.3,
+          "selected_category": "Utilities",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 9.2,
+          "selected_category": "Gaming",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 10.1,
+          "selected_category": "All Controls",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        }
+      ],
+      "findings": [
+        "Simple and wide control previews use white glyphs in the sampled category views.",
+        "Media shows a white microphone, music-note and play glyph and white Sound slider fill.",
+        "Display shows white Wallpaper, brightness, Theme and Night Shift glyphs and pale-white slider fill.",
+        "One Settings Dock icon is visible and matches the theme.",
+        "All Controls at 10.1 seconds shows Connectivity, Media and Display; remaining groups are below the visible viewport and were checked through their individual category views."
+      ]
+    },
+    {
+      "source": "control-editor-light-white.mp4",
+      "theme": "light",
+      "duration_seconds": 13.183333,
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": "60/1",
+      "audio_streams": 0,
+      "frames": [
+        {
+          "time_seconds": 3.8,
+          "selected_category": "Connectivity",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 4.7,
+          "selected_category": "Media",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 5.6,
+          "selected_category": "Display",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 6.5,
+          "selected_category": "Focus",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 7.4,
+          "selected_category": "Screen Capture",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 8.3,
+          "selected_category": "Utilities",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 9.2,
+          "selected_category": "Gaming",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        },
+        {
+          "time_seconds": 10.1,
+          "selected_category": "All Controls",
+          "visible_preview_glyphs": "white; no black glyph defect observed",
+          "display_sound_fills": "pale white where visible",
+          "cursor_visible": false,
+          "tooltip_visible": false,
+          "private_content_observed": false,
+          "duplicate_settings_dock_icon": false
+        }
+      ],
+      "findings": [
+        "Simple and wide control previews use white glyphs in the sampled category views.",
+        "Media shows a white microphone, music-note and play glyph and white Sound slider fill.",
+        "Display shows white Wallpaper, brightness, Theme and Night Shift glyphs and pale-white slider fill.",
+        "One Settings Dock icon is visible and matches the theme.",
+        "All Controls at 10.1 seconds shows Connectivity, Media and Display; remaining groups are below the visible viewport and were checked through their individual category views."
+      ]
+    },
+    {
+      "source": "lock-screen-v2.mp4",
+      "duration_seconds": 3.85,
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": "60/1",
+      "frame_times_seconds": [
+        2
+      ],
+      "findings": [
+        "Full 1920x1080 layout shows date, clock, supplied Quickintosh leaf logo, fictional Alex name and empty Enter Password field.",
+        "No personal avatar, entered password, notification, cursor or tooltip observed; content is not cut off."
+      ]
+    },
+    {
+      "source": "preferences-v4.mp4",
+      "duration_seconds": 15.116667,
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": "60/1",
+      "frame_times_seconds": [
+        7.3
+      ],
+      "findings": [
+        "Native Edit Controls editor shows All Controls with Connectivity, Media and Display previews.",
+        "Visible simple and wide control glyphs and music preview symbols are white; Display and Sound fills are pale white.",
+        "One dark-theme Settings Dock icon; no cursor, tooltip or private content observed."
+      ]
+    }
+  ],
+  "limitations": [
+    "Sampled-frame review, not exhaustive inspection of every video frame.",
+    "Pale-white appearance is visually verified; exact source color #f5f5f7 cannot be certified from compressed video pixels.",
+    "All Controls lower groups are outside the sampled viewport; their individual category views were inspected.",
+    "Published assets and encoding outputs were not changed or certified by this review."
+  ],
+  "concrete_defects": [],
+  "scope": {
+    "live_gui_used": false,
+    "live_capture_performed": false,
+    "assets_or_code_changed": false,
+    "commit_or_push_performed": false
+  }
+}

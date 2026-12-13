@@ -578,16 +578,16 @@
     {
       "filename": "control-dark.mp4",
       "kind": "mp4",
-      "sourcefilename": "control-dark-v4.mp4",
-      "source_sha256": "8d1c96cd723fad1d69cea3383506611b33bad10723b70edd77e9dfd9fdb05137",
+      "sourcefilename": "control-dark-v5.mp4",
+      "source_sha256": "37ca17e4e6b76869e1ffb4b492b384f92e4c82c1d6966f4c4e1b56b5855c25d2",
       "crop_xywh": [
         1480,
-        40,
+        20,
         440,
         580
       ],
       "source_in_seconds": 0,
-      "source_out_seconds": 6.166667,
+      "source_out_seconds": 7.1,
       "source_resolution": [
         1920,
         1080
@@ -598,19 +598,23 @@
         580
       ],
       "output_fps": 60,
-      "duration_seconds": 6.166667,
-      "bytes": 527030,
-      "sha256": "e35d1de66fdd69a0f2f5b2eb8cd05edc941ee44a64e9f81ccafbc1a4e194465d",
+      "duration_seconds": 7.1,
+      "bytes": 698356,
+      "sha256": "26160f36c352547dbfb972904c9a6f19e25ace5f0fa2400d4c05f2565f8c9b65",
       "checks": {
         "native_crop_no_resize": true,
         "raw_source_direct": true,
+        "export_sha256_verified": true,
         "full_decode": true,
-        "resolution": true,
         "fps_60": true,
         "yuv420p": true,
         "faststart": true,
-        "export_sha256_verified": true
+        "resolution": true
       },
+      "source_observations": [
+        "Actual v5 native white phone, capture and monitor symbols; pale white Display/Sound tracks. No color filters applied."
+      ],
+      "unresolved_issues": [],
       "probe": {
         "streams": [
           {
@@ -620,113 +624,61 @@
             "pix_fmt": "yuv420p",
             "r_frame_rate": "60/1",
             "avg_frame_rate": "60/1",
-            "nb_frames": "370"
+            "nb_frames": "426"
           }
         ],
         "format": {
-          "duration": "6.166667"
+          "duration": "7.100000"
         }
       },
-      "source_observations": [],
-      "unresolved_issues": [],
       "comparison": {
-        "poster_comparison_sheet": "matrix/agent-old-new-4.jpg",
-        "old_poster_exists": true,
-        "old_poster_resolution": [
-          440,
-          580
-        ],
-        "new_poster_resolution": [
-          440,
-          580
-        ],
-        "old_bytes": 173490,
-        "new_bytes": 79280,
-        "video_comparison": {
-          "sheet": "matrix/control-dark-old-new-motion.jpg",
-          "old": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "278"
-                }
-              ],
-              "format": {
-                "duration": "4.633333"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              2.3166665,
-              4.433333
-            ]
-          },
-          "new": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "370"
-                }
-              ],
-              "format": {
-                "duration": "6.166667"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              3.0833335,
-              5.966667
-            ]
-          }
-        },
         "review": {
-          "framing_legibility_quality": "Same 440x580 dimensions; shifted crop origin excludes menubar. Complete panel including Edit Controls retained.",
           "reviewed": true,
-          "method": "Side-by-side old/new posters; four old/new encoded-video samples where applicable; GIF sample at 2 seconds where applicable; raw samples retained separately.",
-          "limitations": "Sampled visual review, not an exhaustive every-frame artifact/privacy proof. Different source captures are not suitable for cross-version PSNR/SSIM quality scores."
+          "method": "Original v5 raw cropped PNGs at 0.2s, 1.5s, 3s and end minus 0.2s; previous and new posters compared side by side.",
+          "framing_legibility_quality": "Native white phone, capture and monitor glyphs and pale white Display/Sound tracks visible; entire panel and Edit Controls retained. Exact requested crop y=20 includes tiny clipped menubar fragments at the upper edge. No resize, color filters or source reconstruction.",
+          "limitations": "Sampled visual review; no claim of zero artifacts in every frame."
         },
-        "kind_reviewed": "webp"
+        "poster_comparison_sheet": "matrix/control-v5-agent-comparison.jpg",
+        "kind_reviewed": "mp4"
       },
+      "quality_flags": [
+        "tiny_clipped_menubar_fragments_at_top_edge_requested_y20_crop"
+      ],
       "temporal_checks": {
-        "decoded_frames_reported_by_ffprobe": 370,
-        "expected_source_frames_for_trim": 370,
-        "frame_count_difference": 0,
-        "first_frame_pts": 0.0,
-        "last_frame_pts": 6.15,
-        "minimum_frame_step_seconds": 0.016665999999999848,
-        "maximum_frame_step_seconds": 0.0166670000000001,
-        "all_frame_steps_1_over_60_within_3us": true,
-        "container_duration_error_seconds": 3.33333333379926e-07,
-        "container_duration_matches_frame_count_within_1_1ms": true
+        "audit": {
+          "exactRepeats": 0,
+          "file": "control-dark.mp4",
+          "frames": 426,
+          "medianMs": 16.67,
+          "maxGapMs": 16.67,
+          "identical": 0,
+          "longestHoldMs": 16.67
+        },
+        "full_decode": true
+      },
+      "timing_audit": {
+        "exactRepeats": 0,
+        "file": "control-dark.mp4",
+        "frames": 426,
+        "medianMs": 16.67,
+        "maxGapMs": 16.67,
+        "identical": 0,
+        "longestHoldMs": 16.67
       }
     },
     {
       "filename": "control-dark.webp",
       "kind": "webp",
-      "sourcefilename": "control-dark-v4.mp4",
-      "source_sha256": "8d1c96cd723fad1d69cea3383506611b33bad10723b70edd77e9dfd9fdb05137",
+      "sourcefilename": "control-dark-v5.mp4",
+      "source_sha256": "37ca17e4e6b76869e1ffb4b492b384f92e4c82c1d6966f4c4e1b56b5855c25d2",
       "crop_xywh": [
         1480,
-        40,
+        20,
         440,
         580
       ],
-      "source_in_seconds": 2.0,
-      "source_out_seconds": 2.0,
+      "source_in_seconds": 3,
+      "source_out_seconds": 3,
       "source_resolution": [
         1920,
         1080
@@ -738,99 +690,42 @@
       ],
       "output_fps": null,
       "duration_seconds": null,
-      "bytes": 79280,
-      "sha256": "4ed5160d5c2805d44e0ad1fab3cb4cab156db016bfc37c0e83c64fb19a2ed423",
+      "bytes": 107310,
+      "sha256": "9d603dcd55cb8105c6841d8203c88329a946f29040c62feaaa741393a49c83ae",
       "checks": {
         "native_crop_no_resize": true,
         "raw_source_direct": true,
-        "lossless_pixel_match": true,
-        "export_sha256_verified": true
+        "export_sha256_verified": true,
+        "lossless_pixel_match": true
       },
-      "poster_source_time_seconds": 2.0,
-      "matrix_png": "matrix/control-dark-poster-raw.png",
-      "source_observations": [],
+      "source_observations": [
+        "Actual v5 native white phone, capture and monitor symbols; pale white Display/Sound tracks. No color filters applied."
+      ],
       "unresolved_issues": [],
+      "poster_source_time_seconds": 3,
+      "matrix_png": "matrix/control-dark-v5-poster-raw.png",
       "comparison": {
-        "poster_comparison_sheet": "matrix/agent-old-new-4.jpg",
-        "old_poster_exists": true,
-        "old_poster_resolution": [
-          440,
-          580
-        ],
-        "new_poster_resolution": [
-          440,
-          580
-        ],
-        "old_bytes": 173490,
-        "new_bytes": 79280,
-        "video_comparison": {
-          "sheet": "matrix/control-dark-old-new-motion.jpg",
-          "old": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "278"
-                }
-              ],
-              "format": {
-                "duration": "4.633333"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              2.3166665,
-              4.433333
-            ]
-          },
-          "new": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "370"
-                }
-              ],
-              "format": {
-                "duration": "6.166667"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              3.0833335,
-              5.966667
-            ]
-          }
-        },
         "review": {
-          "framing_legibility_quality": "Same 440x580 dimensions; shifted crop origin excludes menubar. Complete panel including Edit Controls retained.",
           "reviewed": true,
-          "method": "Side-by-side old/new posters; four old/new encoded-video samples where applicable; GIF sample at 2 seconds where applicable; raw samples retained separately.",
-          "limitations": "Sampled visual review, not an exhaustive every-frame artifact/privacy proof. Different source captures are not suitable for cross-version PSNR/SSIM quality scores."
+          "method": "Original v5 raw cropped PNGs at 0.2s, 1.5s, 3s and end minus 0.2s; previous and new posters compared side by side.",
+          "framing_legibility_quality": "Native white phone, capture and monitor glyphs and pale white Display/Sound tracks visible; entire panel and Edit Controls retained. Exact requested crop y=20 includes tiny clipped menubar fragments at the upper edge. No resize, color filters or source reconstruction.",
+          "limitations": "Sampled visual review; no claim of zero artifacts in every frame."
         },
+        "poster_comparison_sheet": "matrix/control-v5-agent-comparison.jpg",
         "kind_reviewed": "webp"
-      }
+      },
+      "quality_flags": [
+        "tiny_clipped_menubar_fragments_at_top_edge_requested_y20_crop"
+      ]
     },
     {
       "filename": "control-glass.gif",
       "kind": "gif",
-      "sourcefilename": "control-glass-v4.mp4",
-      "source_sha256": "a4efb128bc7d6482c670b8de45831d7b96cc7636a767723c643d59edfdaea6d3",
+      "sourcefilename": "control-glass-v5.mp4",
+      "source_sha256": "e6b6ebe5871a4afd2c1d6826bafc81a1fac6805cb71a4f8c7cadbba371274cdc",
       "crop_xywh": [
         1480,
-        40,
+        20,
         440,
         580
       ],
@@ -846,9 +741,9 @@
         580
       ],
       "output_fps": 50,
-      "duration_seconds": 4.0,
-      "bytes": 1072717,
-      "sha256": "9458529216110d2b2edcde82bc921cfff2a0799f8f9a28a073be7db641a3c86f",
+      "duration_seconds": 4,
+      "bytes": 997058,
+      "sha256": "87b10136cf62bc6d04a8c6a017d303e67338781e865dcfbd519142cb9363aec3",
       "checks": {
         "native_crop_no_resize": true,
         "raw_source_direct": true,
@@ -856,117 +751,52 @@
         "under_10MB": true,
         "export_sha256_verified": true
       },
-      "palette_source": "individual raw source segment",
-      "palette_colors": 192,
+      "source_observations": [
+        "Actual v5 native white phone, capture and monitor symbols; pale white Display/Sound tracks. No color filters applied."
+      ],
+      "unresolved_issues": [],
       "frames": 200,
       "frame_delay_ms": 20,
-      "source_observations": [],
-      "unresolved_issues": [],
+      "palette_source": "individual raw source segment",
+      "palette_colors": 256,
       "comparison": {
-        "poster_comparison_sheet": "matrix/agent-old-new-4.jpg",
-        "old_poster_exists": true,
-        "old_poster_resolution": [
-          440,
-          580
-        ],
-        "new_poster_resolution": [
-          440,
-          580
-        ],
-        "old_bytes": 174502,
-        "new_bytes": 46782,
-        "video_comparison": {
-          "sheet": "matrix/control-glass-old-new-motion.jpg",
-          "old": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "280"
-                }
-              ],
-              "format": {
-                "duration": "4.666667"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              2.3333335,
-              4.466667
-            ]
-          },
-          "new": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "371"
-                }
-              ],
-              "format": {
-                "duration": "6.183008"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              3.091504,
-              5.983008
-            ]
-          }
-        },
-        "gif_comparison": {
-          "sheet": "matrix/control-glass-old-new-gif.jpg",
-          "old": {
-            "bytes": 1674983,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          },
-          "new": {
-            "bytes": 1072717,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          }
-        },
         "review": {
-          "framing_legibility_quality": "Same 440x580 dimensions; complete panel retained. Pink source backdrop yields lower perceived text contrast than the old blue backdrop; no color/contrast manipulation applied.",
           "reviewed": true,
-          "method": "Side-by-side old/new posters; four old/new encoded-video samples where applicable; GIF sample at 2 seconds where applicable; raw samples retained separately.",
-          "limitations": "Sampled visual review, not an exhaustive every-frame artifact/privacy proof. Different source captures are not suitable for cross-version PSNR/SSIM quality scores."
+          "method": "Original v5 raw cropped PNGs at 0.2s, 1.5s, 3s and end minus 0.2s; previous and new posters compared side by side.",
+          "framing_legibility_quality": "Native white phone, capture and monitor glyphs and pale white Display/Sound tracks visible; entire panel and Edit Controls retained. Exact requested crop y=20 includes tiny clipped menubar fragments at the upper edge. No resize, color filters or source reconstruction.",
+          "limitations": "Sampled visual review; no claim of zero artifacts in every frame."
         },
+        "poster_comparison_sheet": "matrix/control-v5-agent-comparison.jpg",
         "kind_reviewed": "gif"
-      }
+      },
+      "quality_flags": [
+        "tiny_clipped_menubar_fragments_at_top_edge_requested_y20_crop"
+      ],
+      "timing_audit": {
+        "exactRepeats": 7,
+        "file": "control-glass.gif",
+        "frames": 200,
+        "medianMs": 20.0,
+        "maxGapMs": 20.0,
+        "identical": 9,
+        "longestHoldMs": 60.0
+      },
+      "dither": "bayer",
+      "bayer_scale": 3
     },
     {
       "filename": "control-glass.mp4",
       "kind": "mp4",
-      "sourcefilename": "control-glass-v4.mp4",
-      "source_sha256": "a4efb128bc7d6482c670b8de45831d7b96cc7636a767723c643d59edfdaea6d3",
+      "sourcefilename": "control-glass-v5.mp4",
+      "source_sha256": "e6b6ebe5871a4afd2c1d6826bafc81a1fac6805cb71a4f8c7cadbba371274cdc",
       "crop_xywh": [
         1480,
-        40,
+        20,
         440,
         580
       ],
       "source_in_seconds": 0,
-      "source_out_seconds": 6.183333,
+      "source_out_seconds": 7.1,
       "source_resolution": [
         1920,
         1080
@@ -977,19 +807,23 @@
         580
       ],
       "output_fps": 60,
-      "duration_seconds": 6.183008,
-      "bytes": 182954,
-      "sha256": "cc9a8b636838020b9cd807113c2fcfc678b174f29f9502183100f9e8ecfa340c",
+      "duration_seconds": 7.1,
+      "bytes": 179940,
+      "sha256": "83e5cc8fb23039d6e73f531b763bdf92fa3b4fee77bee4a877538b831e2f3513",
       "checks": {
         "native_crop_no_resize": true,
         "raw_source_direct": true,
+        "export_sha256_verified": true,
         "full_decode": true,
-        "resolution": true,
         "fps_60": true,
         "yuv420p": true,
         "faststart": true,
-        "export_sha256_verified": true
+        "resolution": true
       },
+      "source_observations": [
+        "Actual v5 native white phone, capture and monitor symbols; pale white Display/Sound tracks. No color filters applied."
+      ],
+      "unresolved_issues": [],
       "probe": {
         "streams": [
           {
@@ -999,132 +833,61 @@
             "pix_fmt": "yuv420p",
             "r_frame_rate": "60/1",
             "avg_frame_rate": "60/1",
-            "nb_frames": "371"
+            "nb_frames": "426"
           }
         ],
         "format": {
-          "duration": "6.183008"
+          "duration": "7.100000"
         }
       },
-      "source_observations": [],
-      "unresolved_issues": [],
       "comparison": {
-        "poster_comparison_sheet": "matrix/agent-old-new-4.jpg",
-        "old_poster_exists": true,
-        "old_poster_resolution": [
-          440,
-          580
-        ],
-        "new_poster_resolution": [
-          440,
-          580
-        ],
-        "old_bytes": 174502,
-        "new_bytes": 46782,
-        "video_comparison": {
-          "sheet": "matrix/control-glass-old-new-motion.jpg",
-          "old": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "280"
-                }
-              ],
-              "format": {
-                "duration": "4.666667"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              2.3333335,
-              4.466667
-            ]
-          },
-          "new": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "371"
-                }
-              ],
-              "format": {
-                "duration": "6.183008"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              3.091504,
-              5.983008
-            ]
-          }
-        },
-        "gif_comparison": {
-          "sheet": "matrix/control-glass-old-new-gif.jpg",
-          "old": {
-            "bytes": 1674983,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          },
-          "new": {
-            "bytes": 1072717,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          }
-        },
         "review": {
-          "framing_legibility_quality": "Same 440x580 dimensions; complete panel retained. Pink source backdrop yields lower perceived text contrast than the old blue backdrop; no color/contrast manipulation applied.",
           "reviewed": true,
-          "method": "Side-by-side old/new posters; four old/new encoded-video samples where applicable; GIF sample at 2 seconds where applicable; raw samples retained separately.",
-          "limitations": "Sampled visual review, not an exhaustive every-frame artifact/privacy proof. Different source captures are not suitable for cross-version PSNR/SSIM quality scores."
+          "method": "Original v5 raw cropped PNGs at 0.2s, 1.5s, 3s and end minus 0.2s; previous and new posters compared side by side.",
+          "framing_legibility_quality": "Native white phone, capture and monitor glyphs and pale white Display/Sound tracks visible; entire panel and Edit Controls retained. Exact requested crop y=20 includes tiny clipped menubar fragments at the upper edge. No resize, color filters or source reconstruction.",
+          "limitations": "Sampled visual review; no claim of zero artifacts in every frame."
         },
-        "kind_reviewed": "gif"
+        "poster_comparison_sheet": "matrix/control-v5-agent-comparison.jpg",
+        "kind_reviewed": "mp4"
       },
+      "quality_flags": [
+        "tiny_clipped_menubar_fragments_at_top_edge_requested_y20_crop"
+      ],
       "temporal_checks": {
-        "decoded_frames_reported_by_ffprobe": 371,
-        "expected_source_frames_for_trim": 371,
-        "frame_count_difference": 0,
-        "first_frame_pts": 0.0,
-        "last_frame_pts": 6.166667,
-        "minimum_frame_step_seconds": 0.016665999999999848,
-        "maximum_frame_step_seconds": 0.0166670000000001,
-        "all_frame_steps_1_over_60_within_3us": true,
-        "container_duration_error_seconds": -0.00032533333333351067,
-        "container_duration_matches_frame_count_within_1_1ms": true
+        "audit": {
+          "exactRepeats": 0,
+          "file": "control-glass.mp4",
+          "frames": 426,
+          "medianMs": 16.67,
+          "maxGapMs": 16.67,
+          "identical": 0,
+          "longestHoldMs": 16.67
+        },
+        "full_decode": true
+      },
+      "timing_audit": {
+        "exactRepeats": 0,
+        "file": "control-glass.mp4",
+        "frames": 426,
+        "medianMs": 16.67,
+        "maxGapMs": 16.67,
+        "identical": 0,
+        "longestHoldMs": 16.67
       }
     },
     {
       "filename": "control-glass.webp",
       "kind": "webp",
-      "sourcefilename": "control-glass-v4.mp4",
-      "source_sha256": "a4efb128bc7d6482c670b8de45831d7b96cc7636a767723c643d59edfdaea6d3",
+      "sourcefilename": "control-glass-v5.mp4",
+      "source_sha256": "e6b6ebe5871a4afd2c1d6826bafc81a1fac6805cb71a4f8c7cadbba371274cdc",
       "crop_xywh": [
         1480,
-        40,
+        20,
         440,
         580
       ],
-      "source_in_seconds": 2.0,
-      "source_out_seconds": 2.0,
+      "source_in_seconds": 3,
+      "source_out_seconds": 3,
       "source_resolution": [
         1920,
         1080
@@ -1136,109 +899,33 @@
       ],
       "output_fps": null,
       "duration_seconds": null,
-      "bytes": 46782,
-      "sha256": "b97bbf63f6c0ea3bd8eb415fa0e8ecf2a542b9b27571280521a3afe18fec9ba9",
+      "bytes": 46820,
+      "sha256": "45db662eaec29866a3d7dc4f75c773e22639f8f9ea493b4311406f9b1cc02abd",
       "checks": {
         "native_crop_no_resize": true,
         "raw_source_direct": true,
-        "lossless_pixel_match": true,
-        "export_sha256_verified": true
+        "export_sha256_verified": true,
+        "lossless_pixel_match": true
       },
-      "poster_source_time_seconds": 2.0,
-      "matrix_png": "matrix/control-glass-poster-raw.png",
-      "source_observations": [],
+      "source_observations": [
+        "Actual v5 native white phone, capture and monitor symbols; pale white Display/Sound tracks. No color filters applied."
+      ],
       "unresolved_issues": [],
+      "poster_source_time_seconds": 3,
+      "matrix_png": "matrix/control-glass-v5-poster-raw.png",
       "comparison": {
-        "poster_comparison_sheet": "matrix/agent-old-new-4.jpg",
-        "old_poster_exists": true,
-        "old_poster_resolution": [
-          440,
-          580
-        ],
-        "new_poster_resolution": [
-          440,
-          580
-        ],
-        "old_bytes": 174502,
-        "new_bytes": 46782,
-        "video_comparison": {
-          "sheet": "matrix/control-glass-old-new-motion.jpg",
-          "old": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "280"
-                }
-              ],
-              "format": {
-                "duration": "4.666667"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              2.3333335,
-              4.466667
-            ]
-          },
-          "new": {
-            "probe": {
-              "streams": [
-                {
-                  "codec_name": "h264",
-                  "width": 440,
-                  "height": 580,
-                  "pix_fmt": "yuv420p",
-                  "r_frame_rate": "60/1",
-                  "avg_frame_rate": "60/1",
-                  "nb_frames": "371"
-                }
-              ],
-              "format": {
-                "duration": "6.183008"
-              }
-            },
-            "sampled_seconds": [
-              0.15,
-              2.0,
-              3.091504,
-              5.983008
-            ]
-          }
-        },
-        "gif_comparison": {
-          "sheet": "matrix/control-glass-old-new-gif.jpg",
-          "old": {
-            "bytes": 1674983,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          },
-          "new": {
-            "bytes": 1072717,
-            "sample_frame": 99,
-            "resolution": [
-              440,
-              580
-            ]
-          }
-        },
         "review": {
-          "framing_legibility_quality": "Same 440x580 dimensions; complete panel retained. Pink source backdrop yields lower perceived text contrast than the old blue backdrop; no color/contrast manipulation applied.",
           "reviewed": true,
-          "method": "Side-by-side old/new posters; four old/new encoded-video samples where applicable; GIF sample at 2 seconds where applicable; raw samples retained separately.",
-          "limitations": "Sampled visual review, not an exhaustive every-frame artifact/privacy proof. Different source captures are not suitable for cross-version PSNR/SSIM quality scores."
+          "method": "Original v5 raw cropped PNGs at 0.2s, 1.5s, 3s and end minus 0.2s; previous and new posters compared side by side.",
+          "framing_legibility_quality": "Native white phone, capture and monitor glyphs and pale white Display/Sound tracks visible; entire panel and Edit Controls retained. Exact requested crop y=20 includes tiny clipped menubar fragments at the upper edge. No resize, color filters or source reconstruction.",
+          "limitations": "Sampled visual review; no claim of zero artifacts in every frame."
         },
-        "kind_reviewed": "gif"
-      }
+        "poster_comparison_sheet": "matrix/control-v5-agent-comparison.jpg",
+        "kind_reviewed": "webp"
+      },
+      "quality_flags": [
+        "tiny_clipped_menubar_fragments_at_top_edge_requested_y20_crop"
+      ]
     },
     {
       "filename": "desktop-dark.mp4",
@@ -2651,26 +2338,26 @@
     },
     {
       "filename": "lock-screen.webp",
-      "sourcefilename": "lock-screen.mp4",
-      "source_sha256": "c28d1e105e6162e4065ff6e908bcba33b59b6f1f764069f1bbc548c01c53ea23",
+      "sourcefilename": "lock-screen-v2.mp4",
+      "source_sha256": "270e8c75ac7ed344410115d98bd4cbafaac7ff18e4d6ed1dae526c232041287d",
       "crop_xywh": [
         0,
         0,
         1920,
-        820
+        1080
       ],
-      "poster_source_time_seconds": 2,
       "source_resolution": [
         1920,
         1080
       ],
       "source_fps": "60/1",
+      "poster_source_time_seconds": 2,
       "checks": {
         "raw_source_direct": true,
         "native_crop_no_resize": true
       },
-      "review": "original stabilized native lock clock; crop excludes personal avatar/login input",
-      "sha256": "890717702c6257dadeffcceb3e4aaacb51c0c150b0e78e6294f39971e842b59a"
+      "review": "Full native lock screen including clock, fictional Alex profile, existing Quickintosh PNG avatar and empty password field; no password or private avatar",
+      "sha256": "2e1324e09781239856884cd792945b4b1aa19e39ce9ec3ac72ec317020fd8ed6"
     },
     {
       "filename": "menu-bar.webp",
@@ -3672,8 +3359,8 @@
     },
     {
       "filename": "preferences.gif",
-      "sourcefilename": "preferences-v3.mp4",
-      "source_sha256": "ced60a1e3feda55e48e4ff4dbea32e8dd1f34a34bdcbfb1e0f6e972de2884ee3",
+      "sourcefilename": "preferences-v4.mp4",
+      "source_sha256": "7bea01d93311014c39e540d89d67772f8442e9893d4bfee42c4338bc0d0bd987",
       "crop_xywh": [
         440,
         166,
@@ -3685,6 +3372,7 @@
         1080
       ],
       "source_fps": "60/1",
+      "poster_source_time_seconds": null,
       "source_in_seconds": 0.5,
       "source_out_seconds": 4.5,
       "output_fps": 50,
@@ -3692,14 +3380,13 @@
         "raw_source_direct": true,
         "native_crop_no_resize": true
       },
-      "review": "Direct original 4-second native-window crop, without resize, 50 fps; Settings tour with fictional profile",
-      "sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
-      "palette": "individual 256-color, Bayer scale 3"
+      "review": "Real Settings and Control Center gallery after white PNG glyph and pale slider fill correction; fictional Alex, one themed Settings PNG",
+      "sha256": "4b4b54d632ff24811b316dc5ebf5b47d5631f16cacadf3896a68baf106a4b8c4"
     },
     {
       "filename": "preferences.mp4",
-      "sourcefilename": "preferences-v3.mp4",
-      "source_sha256": "ced60a1e3feda55e48e4ff4dbea32e8dd1f34a34bdcbfb1e0f6e972de2884ee3",
+      "sourcefilename": "preferences-v4.mp4",
+      "source_sha256": "7bea01d93311014c39e540d89d67772f8442e9893d4bfee42c4338bc0d0bd987",
       "crop_xywh": [
         320,
         100,
@@ -3711,6 +3398,7 @@
         1080
       ],
       "source_fps": "60/1",
+      "poster_source_time_seconds": null,
       "source_in_seconds": 0,
       "source_out_seconds": null,
       "output_fps": 60,
@@ -3718,13 +3406,13 @@
         "raw_source_direct": true,
         "native_crop_no_resize": true
       },
-      "review": "Real Settings tour plus native Control Center editing gallery, fictional Alex profile with existing PNG logo, one correct dark Settings icon, no cursor",
-      "sha256": "beaf65da13dc5a5a5a211f9f3f7254f72f44cf3d4a4de07d1fe2386c8b7c187f"
+      "review": "Real Settings and Control Center gallery after white PNG glyph and pale slider fill correction; fictional Alex, one themed Settings PNG",
+      "sha256": "56660755fd134189f4a5743eef9e49445fac622989a8bc7b036e81eaec590fbb"
     },
     {
       "filename": "preferences.webp",
-      "sourcefilename": "preferences-v3.mp4",
-      "source_sha256": "ced60a1e3feda55e48e4ff4dbea32e8dd1f34a34bdcbfb1e0f6e972de2884ee3",
+      "sourcefilename": "preferences-v4.mp4",
+      "source_sha256": "7bea01d93311014c39e540d89d67772f8442e9893d4bfee42c4338bc0d0bd987",
       "crop_xywh": [
         320,
         100,
@@ -3736,15 +3424,16 @@
         1080
       ],
       "source_fps": "60/1",
-      "source_in_seconds": 0.3,
+      "poster_source_time_seconds": 0.3,
+      "source_in_seconds": 0,
       "source_out_seconds": null,
       "output_fps": null,
       "checks": {
         "raw_source_direct": true,
         "native_crop_no_resize": true
       },
-      "review": "Real Settings tour plus native Control Center editing gallery, fictional Alex profile with existing PNG logo, one correct dark Settings icon, no cursor",
-      "sha256": "8ec881bfdc4f50d7976d961327c40fdac55960dead49b56d15707fbb0c998a31"
+      "review": "Real Settings and Control Center gallery after white PNG glyph and pale slider fill correction; fictional Alex, one themed Settings PNG",
+      "sha256": "e4e52000fd60fe91ca58932e04c475d98a5babb24aba4baa7a4490c14aaf667f"
     },
     {
       "filename": "quick-look-demo.mp4",
@@ -3794,25 +3483,27 @@
     },
     {
       "filename": "quickintosh-social-v1.png",
-      "sourcefilename": "control-dark-v4.mp4",
+      "sourcefilename": "control-dark-v5.mp4",
+      "source_sha256": "37ca17e4e6b76869e1ffb4b492b384f92e4c82c1d6966f4c4e1b56b5855c25d2",
       "poster_source_time_seconds": 3,
       "source_resolution": [
         1920,
         1080
       ],
-      "composition": "Existing 1200\u00d7630 share card, one placement of a direct original PNG matrix; branding and text layout preserved",
-      "sha256": "20bd5fcdffcc4241b2825329c872975838aec3740c72cafa289f2a79793e4c96"
+      "composition": "Preserved existing 1200\u00d7630 brand card; native original PNG frame placed once, white corrected Control Center icons and pale slider fills",
+      "sha256": "d64082a505a93c51642c836d564017e51a5ad1284eab2d565de07da4ddbfdb1c"
     },
     {
       "filename": "quickintosh-social-v2.png",
-      "sourcefilename": "control-dark-v4.mp4",
+      "sourcefilename": "control-dark-v5.mp4",
+      "source_sha256": "37ca17e4e6b76869e1ffb4b492b384f92e4c82c1d6966f4c4e1b56b5855c25d2",
       "poster_source_time_seconds": 3,
       "source_resolution": [
         1920,
         1080
       ],
-      "composition": "Existing 1200\u00d7630 share card, one placement of a direct original PNG matrix; branding and text layout preserved",
-      "sha256": "19778f046d8925fae6ceed9eac919868d2341ac29cae20111048e869e3ba9468"
+      "composition": "Preserved existing 1200\u00d7630 brand card; native original PNG frame placed once, white corrected Control Center icons and pale slider fills",
+      "sha256": "01e5fdfe8b73c65827b036d2a656969f8233e1d5f4573fe57fd24f858fae09bc"
     },
     {
       "filename": "settings-controls.webp",
@@ -8170,5 +7861,7 @@
     "Usage shot shows report, without range switching",
     "Wallpaper sources 60/30/29.97 fps are not interpolated"
   ],
-  "review": "Sampled full-resolution original frames, export metadata/full decoding, comparison with prior published media; does not assert every-frame automated privacy detection"
+  "review": "Sampled full-resolution original frames, export metadata/full decoding, comparison with prior published media; does not assert every-frame automated privacy detection",
+  "whiteControlCorrectionCommit": "8b255a96",
+  "additionalReview": "Native light/dark glyphs and pale sliders, 8 categories each; full lock frame; inline Discord/Spotify examples and contained note"
 }

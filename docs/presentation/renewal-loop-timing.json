@@ -24,29 +24,29 @@
     {
       "exactRepeats": 0,
       "file": "control-dark.mp4",
-      "frames": 370,
+      "frames": 426,
       "medianMs": 16.67,
       "maxGapMs": 16.67,
       "identical": 0,
       "longestHoldMs": 16.67
     },
     {
-      "exactRepeats": 8,
+      "exactRepeats": 7,
       "file": "control-glass.gif",
       "frames": 200,
       "medianMs": 20.0,
       "maxGapMs": 20.0,
-      "identical": 8,
-      "longestHoldMs": 80.0
+      "identical": 9,
+      "longestHoldMs": 60.0
     },
     {
-      "exactRepeats": 1,
+      "exactRepeats": 0,
       "file": "control-glass.mp4",
-      "frames": 371,
+      "frames": 426,
       "medianMs": 16.67,
       "maxGapMs": 16.67,
-      "identical": 2,
-      "longestHoldMs": 33.33
+      "identical": 0,
+      "longestHoldMs": 16.67
     },
     {
       "exactRepeats": 0,
@@ -168,7 +168,7 @@
     {
       "exactRepeats": 0,
       "file": "preferences.mp4",
-      "frames": 912,
+      "frames": 907,
       "medianMs": 16.67,
       "maxGapMs": 16.67,
       "identical": 0,

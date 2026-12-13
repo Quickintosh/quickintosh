@@ -30,7 +30,7 @@ La configuración automática está disponible solo para [Spotify Flatpak](https
 
 Compara el uso de apps por día, semana o mes. En Ajustes, elige los controles de la barra de menús.
 
-<table><tr><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/preferences.gif?v=777b30f1b62a" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Archivos locales y en la nube
 
@@ -42,7 +42,7 @@ Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropb
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Hasta una pausa merece cuidado.
 
-[![Hasta una pausa merece cuidado.](../../website/assets/lock-screen.webp?v=890717702c62)](https://quickintosh.github.io/es.html#lock)
+[![Hasta una pausa merece cuidado.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/es.html#lock)
 
 ## Instalación y código
 

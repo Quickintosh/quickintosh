@@ -21,5 +21,15 @@
   "cursorVisibilityRestored": true,
   "cursorPosition": "Restored to the saved position at recording cleanup; subsequent pointer movement is preserved",
   "notificationHistoryBaselinePreserved": true,
-  "notificationHistory": "Original entries retained; subsequent live notifications after recording are preserved"
+  "notificationHistory": "Original entries retained; subsequent live notifications after recording are preserved",
+  "supplementalCaptureChecks": {
+    "cursorVisible": true,
+    "nativeLockReleased": true,
+    "callDemoInactive": true,
+    "dndOff": true,
+    "originalDarkTheme": true,
+    "languageRestored": true,
+    "purpleWaveRetained": true,
+    "recentAppsEnabled": true
+  }
 }

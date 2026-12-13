@@ -59,8 +59,8 @@
     },
     {
       "file": "control-dark.mp4",
-      "bytes": 527030,
-      "sha256": "e35d1de66fdd69a0f2f5b2eb8cd05edc941ee44a64e9f81ccafbc1a4e194465d",
+      "bytes": 698356,
+      "sha256": "26160f36c352547dbfb972904c9a6f19e25ace5f0fa2400d4c05f2565f8c9b65",
       "video": {
         "streams": [
           {
@@ -69,23 +69,23 @@
             "height": 580,
             "pix_fmt": "yuv420p",
             "avg_frame_rate": "60/1",
-            "nb_frames": "370"
+            "nb_frames": "426"
           }
         ],
         "format": {
-          "duration": "6.166667"
+          "duration": "7.100000"
         }
       }
     },
     {
       "file": "control-dark.webp",
-      "bytes": 79280,
-      "sha256": "4ed5160d5c2805d44e0ad1fab3cb4cab156db016bfc37c0e83c64fb19a2ed423"
+      "bytes": 107310,
+      "sha256": "9d603dcd55cb8105c6841d8203c88329a946f29040c62feaaa741393a49c83ae"
     },
     {
       "file": "control-glass.gif",
-      "bytes": 1072717,
-      "sha256": "9458529216110d2b2edcde82bc921cfff2a0799f8f9a28a073be7db641a3c86f",
+      "bytes": 997058,
+      "sha256": "87b10136cf62bc6d04a8c6a017d303e67338781e865dcfbd519142cb9363aec3",
       "gif": {
         "streams": [
           {
@@ -102,8 +102,8 @@
     },
     {
       "file": "control-glass.mp4",
-      "bytes": 182954,
-      "sha256": "cc9a8b636838020b9cd807113c2fcfc678b174f29f9502183100f9e8ecfa340c",
+      "bytes": 179940,
+      "sha256": "83e5cc8fb23039d6e73f531b763bdf92fa3b4fee77bee4a877538b831e2f3513",
       "video": {
         "streams": [
           {
@@ -112,18 +112,18 @@
             "height": 580,
             "pix_fmt": "yuv420p",
             "avg_frame_rate": "60/1",
-            "nb_frames": "371"
+            "nb_frames": "426"
           }
         ],
         "format": {
-          "duration": "6.183008"
+          "duration": "7.100000"
         }
       }
     },
     {
       "file": "control-glass.webp",
-      "bytes": 46782,
-      "sha256": "b97bbf63f6c0ea3bd8eb415fa0e8ecf2a542b9b27571280521a3afe18fec9ba9"
+      "bytes": 46820,
+      "sha256": "45db662eaec29866a3d7dc4f75c773e22639f8f9ea493b4311406f9b1cc02abd"
     },
     {
       "file": "desktop-dark.mp4",
@@ -347,8 +347,8 @@
     },
     {
       "file": "lock-screen.webp",
-      "bytes": 171238,
-      "sha256": "890717702c6257dadeffcceb3e4aaacb51c0c150b0e78e6294f39971e842b59a"
+      "bytes": 220146,
+      "sha256": "2e1324e09781239856884cd792945b4b1aa19e39ce9ec3ac72ec317020fd8ed6"
     },
     {
       "file": "menu-bar.webp",
@@ -455,8 +455,8 @@
     },
     {
       "file": "preferences.gif",
-      "bytes": 2083483,
-      "sha256": "777b30f1b62a701d4d8f69643413a577ae04c7c806f5f09d1509d82061d18f8f",
+      "bytes": 2660031,
+      "sha256": "4b4b54d632ff24811b316dc5ebf5b47d5631f16cacadf3896a68baf106a4b8c4",
       "gif": {
         "streams": [
           {
@@ -473,8 +473,8 @@
     },
     {
       "file": "preferences.mp4",
-      "bytes": 2828629,
-      "sha256": "beaf65da13dc5a5a5a211f9f3f7254f72f44cf3d4a4de07d1fe2386c8b7c187f",
+      "bytes": 2762941,
+      "sha256": "56660755fd134189f4a5743eef9e49445fac622989a8bc7b036e81eaec590fbb",
       "video": {
         "streams": [
           {
@@ -483,18 +483,18 @@
             "height": 880,
             "pix_fmt": "yuv420p",
             "avg_frame_rate": "60/1",
-            "nb_frames": "912"
+            "nb_frames": "907"
           }
         ],
         "format": {
-          "duration": "15.200000"
+          "duration": "15.116667"
         }
       }
     },
     {
       "file": "preferences.webp",
-      "bytes": 156090,
-      "sha256": "8ec881bfdc4f50d7976d961327c40fdac55960dead49b56d15707fbb0c998a31"
+      "bytes": 173116,
+      "sha256": "e4e52000fd60fe91ca58932e04c475d98a5babb24aba4baa7a4490c14aaf667f"
     },
     {
       "file": "quick-look-demo.mp4",
@@ -523,13 +523,13 @@
     },
     {
       "file": "quickintosh-social-v1.png",
-      "bytes": 403378,
-      "sha256": "20bd5fcdffcc4241b2825329c872975838aec3740c72cafa289f2a79793e4c96"
+      "bytes": 414280,
+      "sha256": "d64082a505a93c51642c836d564017e51a5ad1284eab2d565de07da4ddbfdb1c"
     },
     {
       "file": "quickintosh-social-v2.png",
-      "bytes": 405331,
-      "sha256": "19778f046d8925fae6ceed9eac919868d2341ac29cae20111048e869e3ba9468"
+      "bytes": 416294,
+      "sha256": "01e5fdfe8b73c65827b036d2a656969f8233e1d5f4573fe57fd24f858fae09bc"
     },
     {
       "file": "quickintosh.png",

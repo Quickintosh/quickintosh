@@ -1,79 +1,151 @@
 {
   "base": "http://127.0.0.1:4321",
-  "started": "2026-12-13T18:05:28.065602+00:00",
+  "started": "2026-12-13T18:46:28.484534+00:00",
   "headless": true,
   "screenshots": [
     {
       "lang": "pt",
       "width": 1440,
       "motion": "reduced",
-      "path": "qa-screenshots/local/pt-1440-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "pt",
       "width": 768,
       "motion": "reduced",
-      "path": "qa-screenshots/local/pt-768-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "pt",
       "width": 390,
       "motion": "reduced",
-      "path": "qa-screenshots/local/pt-390-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "pt",
       "width": 320,
       "motion": "reduced",
-      "path": "qa-screenshots/local/pt-320-reduced.jpg"
+      "retainedLocally": true
+    },
+    {
+      "lang": "pt",
+      "width": 1440,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "pt",
+      "width": 768,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "pt",
+      "width": 390,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "pt",
+      "width": 320,
+      "subject": "inline integrations",
+      "retainedLocally": true
     },
     {
       "lang": "en",
       "width": 1440,
       "motion": "reduced",
-      "path": "qa-screenshots/local/en-1440-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "en",
       "width": 768,
       "motion": "reduced",
-      "path": "qa-screenshots/local/en-768-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "en",
       "width": 390,
       "motion": "reduced",
-      "path": "qa-screenshots/local/en-390-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "en",
       "width": 320,
       "motion": "reduced",
-      "path": "qa-screenshots/local/en-320-reduced.jpg"
+      "retainedLocally": true
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "subject": "inline integrations",
+      "retainedLocally": true
     },
     {
       "lang": "es",
       "width": 1440,
       "motion": "reduced",
-      "path": "qa-screenshots/local/es-1440-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "es",
       "width": 768,
       "motion": "reduced",
-      "path": "qa-screenshots/local/es-768-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "es",
       "width": 390,
       "motion": "reduced",
-      "path": "qa-screenshots/local/es-390-reduced.jpg"
+      "retainedLocally": true
     },
     {
       "lang": "es",
       "width": 320,
       "motion": "reduced",
-      "path": "qa-screenshots/local/es-320-reduced.jpg"
+      "retainedLocally": true
+    },
+    {
+      "lang": "es",
+      "width": 1440,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "es",
+      "width": 768,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "es",
+      "width": 390,
+      "subject": "inline integrations",
+      "retainedLocally": true
+    },
+    {
+      "lang": "es",
+      "width": 320,
+      "subject": "inline integrations",
+      "retainedLocally": true
     }
   ],
   "checks": [
@@ -90,7 +162,7 @@
           "width": 1254
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -190,11 +262,11 @@
           "width": 700
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -218,7 +290,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -266,7 +338,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -445,6 +517,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "pt",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -549,10 +789,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0556,
+        "time": 0.0684,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "presentedFrames": 4,
           "width": 1200,
           "height": 620
         }
@@ -571,10 +811,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4176,
+        "time": 0.0776,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 720,
           "height": 460
         }
@@ -593,10 +833,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4247,
+        "time": 0.0855,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 520,
           "height": 360
         }
@@ -615,10 +855,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4283,
+        "time": 0.0893,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
           "width": 520,
           "height": 360
         }
@@ -637,10 +877,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3082,
+        "time": 0.0882,
         "presentedFrame": {
-          "mediaTime": 0.3,
-          "presentedFrames": 17,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 800,
           "height": 540
         }
@@ -659,10 +899,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.419,
+        "time": 0.0712,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1120,
           "height": 440
         }
@@ -681,10 +921,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.428,
+        "time": 0.0722,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1180,
           "height": 430
         }
@@ -703,10 +943,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0786,
+        "time": 0.0778,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -725,10 +965,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4197,
+        "time": 0.0804,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -747,10 +987,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4153,
+        "time": 0.0601,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 470,
           "height": 760
         }
@@ -769,10 +1009,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2157,
+        "time": 0.3719,
         "presentedFrame": {
-          "mediaTime": 0.216667,
-          "presentedFrames": 13,
+          "mediaTime": 0.35,
+          "presentedFrames": 19,
           "width": 1920,
           "height": 1080
         }
@@ -911,10 +1151,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0847,
+        "time": 0.0906,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -932,10 +1172,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.078,
+        "time": 0.0956,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -953,10 +1193,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0749,
+        "time": 0.0806,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -974,10 +1214,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.081,
+        "time": 0.0761,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -995,10 +1235,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0796,
+        "time": 0.0949,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -1016,9 +1256,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0955,
+        "time": 0.1112,
         "presentedFrame": {
-          "mediaTime": 0.1,
+          "mediaTime": 0.116667,
           "presentedFrames": 6,
           "width": 700,
           "height": 250
@@ -1037,10 +1277,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.078,
+        "time": 0.0945,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -1058,10 +1298,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0782,
+        "time": 0.0789,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -1079,7 +1319,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0794,
+        "time": 0.081,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -1100,10 +1340,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0792,
+        "time": 0.0834,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -1121,7 +1361,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1067,
+        "time": 0.0935,
         "presentedFrame": {
           "mediaTime": 0.116667,
           "presentedFrames": 4,
@@ -1136,16 +1376,16 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1086,
+        "time": 0.0789,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -1157,22 +1397,64 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5503,
+        "time": 0.5424,
         "presentedFrame": {
           "mediaTime": 0.533333,
-          "presentedFrames": 28,
+          "presentedFrames": 30,
           "width": 440,
           "height": 580
         }
       },
       "lang": "pt",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0413,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "pt",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1263,
+        "presentedFrame": {
+          "mediaTime": 0.116667,
+          "presentedFrames": 7,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "pt",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -1190,7 +1472,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0627,
+        "time": 0.059,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -1211,9 +1493,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0942,
+        "time": 0.0791,
         "presentedFrame": {
-          "mediaTime": 0.083333,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 1180,
           "height": 430
@@ -1232,10 +1514,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1003,
+        "time": 0.0487,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -1253,10 +1535,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0397,
+        "time": 0.0686,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 720,
           "height": 460
         }
@@ -1274,7 +1556,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0447,
+        "time": 0.0506,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -1295,10 +1577,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0593,
+        "time": 0.0634,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 520,
           "height": 360
         }
@@ -1316,10 +1598,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0399,
+        "time": 0.0872,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 800,
           "height": 540
         }
@@ -1337,7 +1619,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0434,
+        "time": 0.0456,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -1358,10 +1640,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0473,
+        "time": 0.0469,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "presentedFrames": 2,
           "width": 840,
           "height": 500
         }
@@ -1379,10 +1661,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0661,
+        "time": 0.0386,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 840,
           "height": 500
         }
@@ -1400,7 +1682,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0544,
+        "time": 0.0559,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -1421,10 +1703,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0824,
+        "time": 0.0593,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -1436,16 +1718,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0632,
+        "time": 0.0934,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.1,
+          "presentedFrames": 4,
           "width": 440,
           "height": 580
         }
@@ -1457,15 +1739,15 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0668,
+        "time": 0.0286,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.033333,
           "presentedFrames": 2,
           "width": 440,
           "height": 580
@@ -1484,10 +1766,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0664,
+        "time": 0.0525,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1505,10 +1787,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0657,
+        "time": 0.0486,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1526,9 +1808,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0756,
+        "time": 0.0551,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 1920,
           "height": 1080
@@ -1563,9 +1845,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "pt",
       "asset": "lock-screen"
@@ -1668,9 +1950,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0597,
+        "time": 0.0515,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 700,
           "height": 250
@@ -1689,10 +1971,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0871,
+        "time": 0.065,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 620,
           "height": 660
         }
@@ -1710,10 +1992,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0942,
+        "time": 0.0653,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 1280,
           "height": 880
         }
@@ -1725,13 +2007,13 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0602,
+        "time": 0.051,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -1774,10 +2056,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0751,
+        "time": 0.0412,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -1795,10 +2077,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0693,
+        "time": 0.0498,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -2151,7 +2433,7 @@
           "width": 1254
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -2251,11 +2533,11 @@
           "width": 700
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -2279,7 +2561,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -2327,7 +2609,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -2506,6 +2788,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "en",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -2610,10 +3060,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0455,
+        "time": 0.0742,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 5,
           "width": 1200,
           "height": 620
         }
@@ -2632,10 +3082,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4289,
+        "time": 0.4046,
         "presentedFrame": {
           "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "presentedFrames": 23,
           "width": 720,
           "height": 460
         }
@@ -2654,10 +3104,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4296,
+        "time": 0.4305,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 520,
           "height": 360
         }
@@ -2676,7 +3126,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.429,
+        "time": 0.4284,
         "presentedFrame": {
           "mediaTime": 0.433333,
           "presentedFrames": 26,
@@ -2698,10 +3148,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4197,
+        "time": 0.2976,
         "presentedFrame": {
-          "mediaTime": 0.4,
-          "presentedFrames": 24,
+          "mediaTime": 0.3,
+          "presentedFrames": 17,
           "width": 800,
           "height": 540
         }
@@ -2720,10 +3170,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2996,
+        "time": 0.4232,
         "presentedFrame": {
-          "mediaTime": 0.283333,
-          "presentedFrames": 17,
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
           "width": 1120,
           "height": 440
         }
@@ -2742,10 +3192,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.427,
+        "time": 0.4195,
         "presentedFrame": {
           "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "presentedFrames": 25,
           "width": 1180,
           "height": 430
         }
@@ -2764,10 +3214,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0803,
+        "time": 0.0749,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "presentedFrames": 4,
           "width": 840,
           "height": 500
         }
@@ -2786,10 +3236,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4207,
+        "time": 0.4261,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "mediaTime": 0.433333,
+          "presentedFrames": 25,
           "width": 840,
           "height": 500
         }
@@ -2808,10 +3258,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4179,
+        "time": 0.4222,
         "presentedFrame": {
           "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "presentedFrames": 24,
           "width": 470,
           "height": 760
         }
@@ -2830,10 +3280,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.2689,
+        "time": 0.3607,
         "presentedFrame": {
-          "mediaTime": 0.266667,
-          "presentedFrames": 16,
+          "mediaTime": 0.366667,
+          "presentedFrames": 23,
           "width": 1920,
           "height": 1080
         }
@@ -2972,10 +3422,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0965,
+        "time": 0.0743,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 6,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -2993,10 +3443,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1096,
+        "time": 0.0934,
         "presentedFrame": {
           "mediaTime": 0.1,
-          "presentedFrames": 5,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -3014,10 +3464,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0745,
+        "time": 0.0606,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 700,
           "height": 250
         }
@@ -3035,10 +3485,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0962,
+        "time": 0.0635,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 6,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3056,10 +3506,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0804,
+        "time": 0.0656,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3077,10 +3527,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0785,
+        "time": 0.0722,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3098,10 +3548,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0744,
+        "time": 0.063,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3119,10 +3569,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0922,
+        "time": 0.0784,
         "presentedFrame": {
           "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3140,10 +3590,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0966,
+        "time": 0.0598,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 6,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 700,
           "height": 250
         }
@@ -3161,10 +3611,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0812,
+        "time": 0.0602,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 5,
+          "mediaTime": 0.066667,
+          "presentedFrames": 2,
           "width": 700,
           "height": 250
         }
@@ -3182,9 +3632,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1717,
+        "time": 0.0947,
         "presentedFrame": {
-          "mediaTime": 0.166667,
+          "mediaTime": 0.1,
           "presentedFrames": 4,
           "width": 1920,
           "height": 1080
@@ -3197,16 +3647,16 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0771,
+        "time": 0.1275,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.133333,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -3218,22 +3668,64 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5138,
+        "time": 0.5771,
         "presentedFrame": {
-          "mediaTime": 0.5,
-          "presentedFrames": 27,
+          "mediaTime": 0.566667,
+          "presentedFrames": 29,
           "width": 440,
           "height": 580
         }
       },
       "lang": "en",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0584,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "en",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1365,
+        "presentedFrame": {
+          "mediaTime": 0.133333,
+          "presentedFrames": 7,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "en",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -3251,9 +3743,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0594,
+        "time": 0.0697,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 620,
           "height": 340
@@ -3272,9 +3764,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0622,
+        "time": 0.0744,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.083333,
           "presentedFrames": 3,
           "width": 1180,
           "height": 430
@@ -3293,9 +3785,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0731,
+        "time": 0.0617,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 1200,
           "height": 620
@@ -3314,10 +3806,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0791,
+        "time": 0.0493,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 720,
           "height": 460
         }
@@ -3335,7 +3827,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0528,
+        "time": 0.0497,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3356,7 +3848,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0577,
+        "time": 0.0535,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3377,10 +3869,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0359,
+        "time": 0.0491,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 800,
           "height": 540
         }
@@ -3398,10 +3890,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0404,
+        "time": 0.0577,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 1120,
           "height": 440
         }
@@ -3419,10 +3911,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0741,
+        "time": 0.041,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 840,
           "height": 500
         }
@@ -3440,10 +3932,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0784,
+        "time": 0.0585,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -3461,7 +3953,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0604,
+        "time": 0.0632,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -3482,7 +3974,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0456,
+        "time": 0.0463,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3497,16 +3989,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0772,
+        "time": 0.0539,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -3518,16 +4010,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0669,
+        "time": 0.0815,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 440,
           "height": 580
         }
@@ -3545,9 +4037,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0996,
+        "time": 0.093,
         "presentedFrame": {
-          "mediaTime": 0.1,
+          "mediaTime": 0.083333,
           "presentedFrames": 4,
           "width": 1920,
           "height": 1080
@@ -3566,10 +4058,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0262,
+        "time": 0.0924,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 1920,
           "height": 1080
         }
@@ -3587,9 +4079,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0699,
+        "time": 0.0543,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 1920,
           "height": 1080
@@ -3624,9 +4116,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "en",
       "asset": "lock-screen"
@@ -3729,7 +4221,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0492,
+        "time": 0.0494,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -3750,10 +4242,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0979,
+        "time": 0.0875,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 5,
+          "mediaTime": 0.083333,
+          "presentedFrames": 3,
           "width": 620,
           "height": 660
         }
@@ -3771,7 +4263,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0641,
+        "time": 0.0631,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -3786,15 +4278,15 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.058,
+        "time": 0.0395,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.033333,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
@@ -3835,10 +4327,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0699,
+        "time": 0.0636,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1920,
           "height": 1080
         }
@@ -3856,9 +4348,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0633,
+        "time": 0.0611,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 1920,
           "height": 1080
@@ -4212,7 +4704,7 @@
           "width": 1254
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -4312,11 +4804,11 @@
           "width": 700
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=b97bbf63f6c0",
+          "src": "http://127.0.0.1:4321/assets/control-glass.webp?v=45db662eaec2",
           "width": 440
         },
         {
-          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=4ed5160d5c28",
+          "src": "http://127.0.0.1:4321/assets/control-dark.webp?v=9d603dcd55cb",
           "width": 440
         },
         {
@@ -4340,7 +4832,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+          "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
           "width": 1920
         },
         {
@@ -4388,7 +4880,7 @@
           "width": 1280
         },
         {
-          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=6ffe380b3db3",
+          "src": "http://127.0.0.1:4321/assets/preferences.webp?v=e4e52000fd60",
           "width": 1280
         },
         {
@@ -4567,6 +5059,174 @@
       "width": 320
     },
     {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "root": {
+          "left": 110,
+          "right": 1330
+        },
+        "note": {
+          "left": 182,
+          "right": 1258
+        },
+        "cards": [
+          {
+            "left": 182,
+            "right": 690,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 750,
+            "right": 1258,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 1440
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 768,
+        "root": {
+          "left": 0,
+          "right": 768
+        },
+        "note": {
+          "left": 38.390625,
+          "right": 729.609375
+        },
+        "cards": [
+          {
+            "left": 38.390625,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 400,
+            "right": 729.609375,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 768
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "root": {
+          "left": 0,
+          "right": 390
+        },
+        "note": {
+          "left": 22,
+          "right": 368
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 368,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 390
+    },
+    {
+      "name": "inline_integration_layout_note",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "root": {
+          "left": 0,
+          "right": 320
+        },
+        "note": {
+          "left": 22,
+          "right": 298
+        },
+        "cards": [
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "discord-call"
+          },
+          {
+            "left": 22,
+            "right": 298,
+            "videoFit": "contain",
+            "asset": "spotify-queue"
+          }
+        ]
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
+      "name": "whole_lock_thumbnail",
+      "passed": true,
+      "detail": {
+        "width": 1920,
+        "height": 1080,
+        "fit": "contain"
+      },
+      "lang": "es",
+      "width": 320
+    },
+    {
       "name": "deck_tabs_keyboard",
       "passed": true,
       "detail": {
@@ -4671,10 +5331,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.048,
+        "time": 0.0641,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1200,
           "height": 620
         }
@@ -4693,10 +5353,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4059,
+        "time": 0.4275,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 23,
+          "mediaTime": 0.433333,
+          "presentedFrames": 26,
           "width": 720,
           "height": 460
         }
@@ -4715,10 +5375,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4275,
+        "time": 0.4267,
         "presentedFrame": {
-          "mediaTime": 0.433333,
-          "presentedFrames": 26,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 520,
           "height": 360
         }
@@ -4737,10 +5397,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4275,
+        "time": 0.4309,
         "presentedFrame": {
           "mediaTime": 0.433333,
-          "presentedFrames": 25,
+          "presentedFrames": 26,
           "width": 520,
           "height": 360
         }
@@ -4759,10 +5419,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4137,
+        "time": 0.3102,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 25,
+          "mediaTime": 0.316667,
+          "presentedFrames": 18,
           "width": 800,
           "height": 540
         }
@@ -4781,7 +5441,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.424,
+        "time": 0.4242,
         "presentedFrame": {
           "mediaTime": 0.433333,
           "presentedFrames": 25,
@@ -4803,10 +5463,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.3019,
+        "time": 0.4219,
         "presentedFrame": {
-          "mediaTime": 0.3,
-          "presentedFrames": 18,
+          "mediaTime": 0.416667,
+          "presentedFrames": 25,
           "width": 1180,
           "height": 430
         }
@@ -4825,10 +5485,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0583,
+        "time": 0.0767,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 840,
           "height": 500
         }
@@ -4847,10 +5507,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4193,
+        "time": 0.4039,
         "presentedFrame": {
-          "mediaTime": 0.416667,
-          "presentedFrames": 24,
+          "mediaTime": 0.4,
+          "presentedFrames": 23,
           "width": 840,
           "height": 500
         }
@@ -4869,7 +5529,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.4161,
+        "time": 0.4189,
         "presentedFrame": {
           "mediaTime": 0.416667,
           "presentedFrames": 25,
@@ -4891,10 +5551,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.212,
+        "time": 0.2212,
         "presentedFrame": {
           "mediaTime": 0.216667,
-          "presentedFrames": 13,
+          "presentedFrames": 14,
           "width": 1920,
           "height": 1080
         }
@@ -5033,7 +5693,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0779,
+        "time": 0.0784,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -5054,10 +5714,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0629,
+        "time": 0.0837,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5075,10 +5735,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0576,
+        "time": 0.0772,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5096,10 +5756,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0569,
+        "time": 0.0774,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -5117,10 +5777,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0613,
+        "time": 0.0782,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5138,10 +5798,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0572,
+        "time": 0.0768,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -5159,10 +5819,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0489,
+        "time": 0.0793,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5180,10 +5840,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0808,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -5201,9 +5861,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0609,
+        "time": 0.0763,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.083333,
           "presentedFrames": 4,
           "width": 700,
           "height": 250
@@ -5222,10 +5882,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0943,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -5243,10 +5903,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0507,
+        "time": 0.1005,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.1,
+          "presentedFrames": 3,
           "width": 1920,
           "height": 1080
         }
@@ -5258,16 +5918,16 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.1087,
+        "time": 0.1647,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 2,
+          "mediaTime": 0.166667,
+          "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
@@ -5279,22 +5939,64 @@
       "name": "standalone_media",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.5515,
+        "time": 0.6043,
         "presentedFrame": {
-          "mediaTime": 0.533333,
-          "presentedFrames": 27,
+          "mediaTime": 0.6,
+          "presentedFrames": 28,
           "width": 440,
           "height": 580
         }
       },
       "lang": "es",
       "selector": ".glass-view.second"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0409,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
+          "width": 700,
+          "height": 250
+        }
+      },
+      "lang": "es",
+      "selector": ".island-integrations [data-asset=discord-call]"
+    },
+    {
+      "name": "standalone_media",
+      "passed": true,
+      "detail": {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.1468,
+        "presentedFrame": {
+          "mediaTime": 0.15,
+          "presentedFrames": 9,
+          "width": 620,
+          "height": 660
+        }
+      },
+      "lang": "es",
+      "selector": ".island-integrations [data-asset=spotify-queue]"
     },
     {
       "name": "dialog_count",
@@ -5312,7 +6014,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0687,
+        "time": 0.0649,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -5333,10 +6035,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0999,
+        "time": 0.0758,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1180,
           "height": 430
         }
@@ -5354,10 +6056,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0895,
+        "time": 0.0529,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -5375,9 +6077,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0503,
+        "time": 0.0586,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 720,
           "height": 460
@@ -5396,7 +6098,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0523,
+        "time": 0.0422,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -5417,10 +6119,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0646,
+        "time": 0.0556,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 520,
           "height": 360
         }
@@ -5438,10 +6140,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0431,
+        "time": 0.0828,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 800,
           "height": 540
         }
@@ -5459,10 +6161,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0602,
+        "time": 0.0416,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1120,
           "height": 440
         }
@@ -5480,10 +6182,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0703,
+        "time": 0.0987,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 840,
           "height": 500
         }
@@ -5501,10 +6203,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0286,
+        "time": 0.0676,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -5522,10 +6224,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0421,
+        "time": 0.0536,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 470,
           "height": 760
         }
@@ -5543,10 +6245,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0431,
+        "time": 0.0631,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -5558,16 +6260,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0627,
+        "time": 0.064,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "presentedFrames": 2,
           "width": 440,
           "height": 580
         }
@@ -5579,15 +6281,15 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0509,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 440,
           "height": 580
@@ -5606,9 +6308,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0675,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 1920,
           "height": 1080
@@ -5627,7 +6329,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0703,
+        "time": 0.0757,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -5648,7 +6350,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.061,
+        "time": 0.0564,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -5685,9 +6387,9 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=890717702c62",
+        "src": "http://127.0.0.1:4321/assets/lock-screen.webp?v=2e1324e09781",
         "width": 1920,
-        "height": 820
+        "height": 1080
       },
       "lang": "es",
       "asset": "lock-screen"
@@ -5790,10 +6492,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0602,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -5811,7 +6513,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0593,
+        "time": 0.0603,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 2,
@@ -5832,9 +6534,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0794,
+        "time": 0.0521,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
@@ -5847,16 +6549,16 @@
       "name": "dialog_media_escape",
       "passed": true,
       "detail": {
-        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0986,
+        "time": 0.0611,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1280,
           "height": 880
         }
@@ -5896,9 +6598,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0921,
+        "time": 0.0886,
         "presentedFrame": {
-          "mediaTime": 0.1,
+          "mediaTime": 0.083333,
           "presentedFrames": 4,
           "width": 1920,
           "height": 1080
@@ -5917,7 +6619,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0597,
+        "time": 0.0703,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -6263,10 +6965,36 @@
   ],
   "pageErrors": [],
   "httpErrors": [],
-  "finished": "2026-12-13T18:07:44.458323+00:00",
+  "testScope": {
+    "languages": [
+      "pt",
+      "en",
+      "es"
+    ],
+    "widths": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "features": 36,
+    "activities": 10,
+    "inlineIntegrations": [
+      "discord-call",
+      "spotify-queue"
+    ],
+    "noteContainment": true,
+    "lockNativeResolution": [
+      1920,
+      1080
+    ],
+    "baseline": "Friday restored layout; dialog arrow navigation not applicable",
+    "videoMethod": "Presented frame callback, nonzero dimensions and playback; not an end-to-end loop smoothness audit"
+  },
+  "finished": "2026-12-13T18:48:48.806177+00:00",
   "passed": true,
   "totals": {
-    "checks": 390,
+    "checks": 420,
     "notApplicable": 3,
     "failed": 0
   },
@@ -6280,10 +7008,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0895,
+        "time": 0.0529,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1200,
           "height": 620
         }
@@ -6295,9 +7023,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0503,
+        "time": 0.0586,
         "presentedFrame": {
-          "mediaTime": 0.05,
+          "mediaTime": 0.066667,
           "presentedFrames": 3,
           "width": 720,
           "height": 460
@@ -6310,7 +7038,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0523,
+        "time": 0.0422,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -6325,10 +7053,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0646,
+        "time": 0.0556,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 520,
           "height": 360
         }
@@ -6340,10 +7068,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0431,
+        "time": 0.0828,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 800,
           "height": 540
         }
@@ -6355,10 +7083,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0602,
+        "time": 0.0416,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1120,
           "height": 440
         }
@@ -6370,10 +7098,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0999,
+        "time": 0.0758,
         "presentedFrame": {
-          "mediaTime": 0.1,
-          "presentedFrames": 4,
+          "mediaTime": 0.066667,
+          "presentedFrames": 3,
           "width": 1180,
           "height": 430
         }
@@ -6385,10 +7113,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0703,
+        "time": 0.0987,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 840,
           "height": 500
         }
@@ -6400,10 +7128,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0286,
+        "time": 0.0676,
         "presentedFrame": {
-          "mediaTime": 0.033333,
-          "presentedFrames": 2,
+          "mediaTime": 0.05,
+          "presentedFrames": 3,
           "width": 840,
           "height": 500
         }
@@ -6415,10 +7143,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0421,
+        "time": 0.0536,
         "presentedFrame": {
           "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "presentedFrames": 3,
           "width": 470,
           "height": 760
         }
@@ -6430,7 +7158,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.061,
+        "time": 0.0564,
         "presentedFrame": {
           "mediaTime": 0.05,
           "presentedFrames": 3,
@@ -6445,7 +7173,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0779,
+        "time": 0.0784,
         "presentedFrame": {
           "mediaTime": 0.083333,
           "presentedFrames": 5,
@@ -6460,10 +7188,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0629,
+        "time": 0.0837,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6475,10 +7203,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0576,
+        "time": 0.0772,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6490,10 +7218,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0569,
+        "time": 0.0774,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -6505,10 +7233,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0613,
+        "time": 0.0782,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6520,10 +7248,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0572,
+        "time": 0.0768,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -6535,10 +7263,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0489,
+        "time": 0.0793,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6550,10 +7278,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
+        "time": 0.0808,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.083333,
+          "presentedFrames": 5,
           "width": 700,
           "height": 250
         }
@@ -6565,9 +7293,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0609,
+        "time": 0.0763,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.083333,
           "presentedFrames": 4,
           "width": 700,
           "height": 250
@@ -6580,10 +7308,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0943,
         "presentedFrame": {
-          "mediaTime": 0.066667,
-          "presentedFrames": 4,
+          "mediaTime": 0.1,
+          "presentedFrames": 6,
           "width": 700,
           "height": 250
         }
@@ -6595,7 +7323,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0703,
+        "time": 0.0757,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -6604,33 +7332,63 @@
         }
       },
       {
-        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=e35d1de66fdd",
+        "src": "http://127.0.0.1:4321/assets/control-dark.mp4?v=26160f36c352",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0611,
+        "time": 0.0509,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 3,
           "width": 440,
           "height": 580
         }
       },
       {
-        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=cc9a8b636838",
+        "src": "http://127.0.0.1:4321/assets/control-glass.mp4?v=83e5cc8fb230",
         "width": 440,
         "height": 580,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0627,
+        "time": 0.064,
         "presentedFrame": {
           "mediaTime": 0.066667,
-          "presentedFrames": 3,
+          "presentedFrames": 2,
           "width": 440,
           "height": 580
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
+        "width": 700,
+        "height": 250,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0602,
+        "presentedFrame": {
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
+          "width": 700,
+          "height": 250
+        }
+      },
+      {
+        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
+        "width": 620,
+        "height": 660,
+        "error": null,
+        "muted": true,
+        "controls": false,
+        "time": 0.0603,
+        "presentedFrame": {
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
+          "width": 620,
+          "height": 660
         }
       },
       {
@@ -6640,7 +7398,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0687,
+        "time": 0.0649,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -6655,10 +7413,10 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0431,
+        "time": 0.0631,
         "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
+          "mediaTime": 0.066667,
+          "presentedFrames": 4,
           "width": 700,
           "height": 250
         }
@@ -6670,42 +7428,12 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0626,
-        "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 3,
-          "width": 1920,
-          "height": 1080
-        }
-      },
-      {
-        "src": "http://127.0.0.1:4321/assets/discord-call.mp4?v=579ac1c73680",
-        "width": 700,
-        "height": 250,
-        "error": null,
-        "muted": true,
-        "controls": false,
-        "time": 0.0611,
+        "time": 0.0675,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
-          "width": 700,
-          "height": 250
-        }
-      },
-      {
-        "src": "http://127.0.0.1:4321/assets/spotify-queue.mp4?v=4270e479f37c",
-        "width": 620,
-        "height": 660,
-        "error": null,
-        "muted": true,
-        "controls": false,
-        "time": 0.0593,
-        "presentedFrame": {
-          "mediaTime": 0.05,
-          "presentedFrames": 2,
-          "width": 620,
-          "height": 660
+          "width": 1920,
+          "height": 1080
         }
       },
       {
@@ -6715,25 +7443,25 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0794,
+        "time": 0.0521,
         "presentedFrame": {
-          "mediaTime": 0.066667,
+          "mediaTime": 0.05,
           "presentedFrames": 2,
           "width": 1280,
           "height": 880
         }
       },
       {
-        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=12328041e550",
+        "src": "http://127.0.0.1:4321/assets/preferences.mp4?v=56660755fd13",
         "width": 1280,
         "height": 880,
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0986,
+        "time": 0.0611,
         "presentedFrame": {
-          "mediaTime": 0.083333,
-          "presentedFrames": 4,
+          "mediaTime": 0.05,
+          "presentedFrames": 2,
           "width": 1280,
           "height": 880
         }
@@ -6745,9 +7473,9 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0921,
+        "time": 0.0886,
         "presentedFrame": {
-          "mediaTime": 0.1,
+          "mediaTime": 0.083333,
           "presentedFrames": 4,
           "width": 1920,
           "height": 1080
@@ -6760,7 +7488,7 @@
         "error": null,
         "muted": true,
         "controls": false,
-        "time": 0.0597,
+        "time": 0.0703,
         "presentedFrame": {
           "mediaTime": 0.066667,
           "presentedFrames": 3,
@@ -6770,5 +7498,10 @@
       }
     ],
     "method": "Decoded frame confirmed by requestVideoFrameCallback; concurrency and video errors sampled during interactions, not end-to-end loop smoothness."
-  }
+  },
+  "screenshotNotes": {
+    "inlineIntegrationCrops": "Sticky header hidden only during section screenshot capture to avoid overlay in tall mobile crops; no app code changed.",
+    "storage": "Screenshots stored outside repository; report contains relative references only."
+  },
+  "screenshotPolicy": "Headless browser QA images retained locally; no raw recordings or temporary artifacts are published."
 }

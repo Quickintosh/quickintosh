@@ -8,6 +8,7 @@ import dimensions from '../data/dimensions.json';
 interface Props{lang:Locale}
 const {lang}=Astro.props;const t=copy[lang];const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const storyKeys=['music-expanded','widget-editor','file-tray'];
+const integrationKeys=['discord-call','spotify-queue'];
 ---
 <Base lang={lang} copy={t}>
  <section class="opening" id="top">
@@ -23,10 +24,15 @@ const storyKeys=['music-expanded','widget-editor','file-tray'];
     <div class="story-films">{storyKeys.map((asset,i)=><div class="story-frame" data-story-frame={i}><Film asset={asset} label={featureLabel(asset,t)}/></div>)}</div>
    </div>
   </div>
-  <div class="story-introduction island-integrations">
-   {t.islandDetails.map(([title,description])=><div class="glass-copy"><h3>{title}</h3><p>{description}</p></div>)}
+  <div class="island-integrations">
+   <div class="island-integration-grid">
+    {t.islandDetails.map(([title,description],i)=><article class="island-integration-card">
+     <div class="island-integration-media"><Film asset={integrationKeys[i]} label={featureLabel(integrationKeys[i],t)}/></div>
+     <div class="glass-copy"><h3>{title}</h3><p>{description}</p></div>
+    </article>)}
+   </div>
+   <p class="capture-note">{t.islandDemoNote}</p>
   </div>
-  <p class="capture-note">{t.islandDemoNote}</p>
  </section>
  <FeatureDeck id="widgets" title={t.labels[1]} description={t.islandIntro} assets={['widget-catalog','weather','focus','notes','audio','clipboard','widget-editor']} copy={t}/>
  <section class="activities-section" id="activities" data-activities>

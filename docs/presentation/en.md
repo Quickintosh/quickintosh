@@ -30,7 +30,7 @@ Automatic setup is available only for the [Spotify Flatpak](https://flathub.org/
 
 Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
 
-<table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/preferences.gif?v=777b30f1b62a" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
+<table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Your files, local and remote
 
@@ -42,7 +42,7 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 ## <img src="../../upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Even a pause deserves care.
 
-[![Even a pause deserves care.](../../website/assets/lock-screen.webp?v=890717702c62)](https://quickintosh.github.io/en.html#lock)
+[![Even a pause deserves care.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/en.html#lock)
 
 ## Installation & source
 

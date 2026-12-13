@@ -1,5 +1,11 @@
 # Validação da apresentação
 
+## Revisão complementar de controles, integrações e bloqueio — 13/12/2026
+
+Após a revisão do usuário, telefone, captura de região e captura de monitor usam seus PNGs existentes em branco nos dois temas. As seis formas de ícones dos previews de Editar Controles usam branco, e os preenchimentos Display/Sound e seus previews usam `#f5f5f7`, igual ao tema escuro. O padrão de cor dos sliders das Settings e os acentos de estado permanecem próprios de cada componente. Dez testes do adaptador/runtime passaram, assim como a compilação Nix da correção. A [revisão visual](renewal-white-controls-review.json) conferiu as oito categorias do editor nos dois temas, sem defeito concreto nas amostras. A revisão local passou em 417 verificações aplicáveis (420 no total, três não aplicáveis à galeria histórica), incluindo os dois vídeos junto às explicações, a nota contida e a imagem integral do bloqueio.
+
+As explicações de Discord e Spotify agora têm suas respectivas gravações visíveis no mesmo bloco; a nota de simulação fica alinhada e contida nessa seção. A imagem de bloqueio foi regravada e publicada inteira em 1920×1080, com perfil fictício Alex e avatar PNG da identidade do projeto. O material anterior e as matrizes originais continuam preservados localmente.
+
 ## Renovação na sessão real — 13/12/2026
 
 As capturas atuais usam a sessão gráfica real autorizada, GPU Screen Recorder, resolução nativa 1920×1080, 60 FPS, sem áudio e sem cursor. O cursor por software do compositor foi ocultado durante as gravações, além de `-cursor no`. Tomadas rejeitadas e originais permanecem locais até aprovação.
@@ -20,7 +26,7 @@ Testes da identidade da Dock em Node e do catálogo de utilitários em Python pa
 
 A produção pública passou nas mesmas 387 verificações aplicáveis (390 no total, três não aplicáveis à galeria Friday), nos três idiomas e nas quatro larguras, com 33 vídeos decodificados e zero erros JS/HTTP. Os [88 arquivos públicos](renewal-public-assets.json) retornaram HTTP 200 e SHA-256 idêntico ao build validado. GitHub Pages publicou `ae3f6d271a78feb745dd0ca9da846b2fbe79592d` a partir da `main` oficial, sem Cloudflare.
 
-O [teste dos GIFs no GitHub](renewal-github-gifs.json) confirmou 12 ocorrências renderizadas e animadas no README e nas três páginas Markdown. Os cinco GIFs canônicos têm 200 frames a 50 FPS, hashes corretos e HTTP 200. O inventário atual contém 33 MP4, 47 WebP, cinco GIFs e três PNG; 86 mídias foram renovadas e dois arquivos de identidade visual preservados. A auditoria decodificou 14.621 frames de MP4 e 1.000 de GIF; cadência e repetições estão no relatório, sem tratar FPS nominal como garantia universal.
+O [teste dos GIFs no GitHub](renewal-github-gifs.json) confirmou 12 ocorrências renderizadas e animadas no README e nas três páginas Markdown. Os cinco GIFs canônicos têm 200 frames a 50 FPS, hashes corretos e HTTP 200. O inventário atual contém 33 MP4, 47 WebP, cinco GIFs e três PNG; 86 mídias foram renovadas e dois arquivos de identidade visual preservados. A auditoria decodificou 14.727 frames de MP4 e 1.000 de GIF; cadência e repetições estão no relatório, sem tratar FPS nominal como garantia universal.
 
 A [restauração](renewal-restoration.json) conferiu preferências, idioma, workspace, tema, cursor visível, volume e mute, bloqueio liberado e ausência de capturadores/simuladores próprios. A onda roxa permanece por escolha explícita do usuário. ZapZap e Discord permaneceram fechados e a lixeira vazia conforme solicitado. Entradas originais do histórico de notificações foram preservadas junto com notificações reais recebidas depois das gravações; movimentos posteriores do mouse não foram sobrescritos. Originais, matrizes PNG e mídias anteriores ficam locais até aprovação.
 
