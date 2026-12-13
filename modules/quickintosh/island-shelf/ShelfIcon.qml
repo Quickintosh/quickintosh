@@ -35,8 +35,7 @@ Item {
  }
  // A clipped PNG fill preserves the charge level without drawing glyphs.
  Item {
-  // The outline spans 368 source pixels. Its cavity runs from 21 to 319.
-  // Overlap the inner stroke slightly to avoid a seam after downsampling.
+  // Clip the solid PNG in the same coordinate system as the outline.
   readonly property real span:root.size*306/368
   visible:root.asset==='battery';x:root.size*17/368;y:0;height:root.size
   // A 5% fill is only 0.67 px at 16 px and disappears into the rim.
@@ -45,9 +44,10 @@ Item {
   width:root.level>0 ? Math.min(span,Math.max(minimumFill,span*root.level)):0
   clip:true
   Image {
-   anchors.verticalCenter:parent.verticalCenter;x:-parent.span*(512/368-1)/2
-   width:parent.span*512/368;height:width
-   source:Qt.resolvedUrl('icons/review/battery-fill.png');fillMode:Image.PreserveAspectFit;mipmap:true;smooth:true
+   x:artwork.x-parent.x;y:artwork.y
+   width:artwork.width;height:artwork.height
+   source:Qt.resolvedUrl('icons/review/battery-full.png')
+   sourceSize:Qt.size(512,512);fillMode:Image.PreserveAspectFit;mipmap:true;smooth:true
    opacity:(root.needsTint ? 1:root.color.r)*root.color.a
    layer.enabled:root.needsTint
    layer.effect:MultiEffect{colorization:1;colorizationColor:root.color}
