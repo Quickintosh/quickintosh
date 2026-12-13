@@ -21,7 +21,7 @@ class Terminal(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
 
-    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\ns\n', cancelled=False):
+    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
@@ -82,14 +82,25 @@ sleep 0.1
         self.assertIn('Instalação cancelada',out)
         self.assertNotIn('1/4',out)
 
-    def test_decline_after_selection(self):
-        out=self.run_ui('nixos','C',answers=b'2\n\n',cancelled=True)
-        self.assertIn('Install Quickintosh + Ardia? [y/N]',out)
+        self.assertNotIn('Ardia',out)
+
+    def test_cancel_never_offers_ardia(self):
+        out=self.run_ui('nixos','C',answers=b'0\n',cancelled=True)
+        self.assertIn('Install Quickintosh',out)
+        self.assertNotIn('Ardia',out)
+
+    def test_skip_optional_browser_with_enter(self):
+        out=self.run_ui('arch','C',answers=b'1\n\n')
+        self.assertIn('Also install Ardia Browser? [y/N]',out)
+        self.assertIn('Quickintosh installed',out)
+        self.assertNotIn('#ardia',(self.home/'actions').read_text())
 
     def test_explicit_ardia(self):
-        out=self.run_ui('nixos','pt_BR.UTF-8',answers=b'9\n2\nsim\n')
-        self.assertIn('Digite 1, 2 ou 0',out)
-        self.assertLess(out.index('Instalar Quickintosh + Ardia?'),out.index('1/4'))
+        out=self.run_ui('nixos','pt_BR.UTF-8',answers=b'2\n1\n9\nsim\n')
+        self.assertIn('Digite 1 ou 0',out)
+        self.assertIn('Responda sim ou não',out)
+        self.assertLess(out.index('Escolha uma opção'),out.index('Ardia'))
+        self.assertLess(out.index('Instalar também o Ardia Browser?'),out.index('1/4'))
         self.assertEqual((self.home/'actions').read_text().count('#ardia'),1)
 
     def test_plain_nixos(self):

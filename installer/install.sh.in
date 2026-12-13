@@ -26,6 +26,10 @@ fail() {
     printf '\n  %s!%s  %s\n' "$red" "$reset" "$1" >&2
     exit 1
 }
+cancel() {
+    note "$(msg 'Instalação cancelada.' 'Installation cancelled.' 'Instalación cancelada.')"
+    exit 20
+}
 stop_timer() {
     if [[ -n $ticker ]]; then
         kill "$ticker" 2>/dev/null || :
@@ -99,36 +103,35 @@ main() {
     exec </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
     distro=$(sed -n 's/^NAME=//p' "$os" | head -n1 | tr -d '"[:cntrl:]')
     printf '\n  %s◆%s  %sQuickintosh%s  ·  %s  ·  %.8s\n' "$accent" "$reset" "$bold" "$reset" "${distro:-$target}" "$revision" >&2
-    local choice answer edition
+    local choice answer include_ardia=0
     if [[ $target == arch ]]; then
         note "$(msg 'Atualização completa pelo pacman · Nix e Bluetooth' 'Full pacman upgrade · Nix and Bluetooth' 'Actualización completa con pacman · Nix y Bluetooth')"
     else
         note "$(msg 'Backup da configuração · sessão no próximo boot' 'Configuration backup · session at next boot' 'Copia de la configuración · sesión en el próximo arranque')"
     fi
     note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
-    printf '\n  %s1%s    Quickintosh\n' "$accent" "$reset" >&2
-    printf '  %s2%s    Quickintosh + Ardia 0.2.51  %s●%s●%s●%s\n' "$accent" "$reset" "$red" "$amber" "$green" "$reset" >&2
-    note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
-    printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg 'Cancelar' 'Cancel' 'Cancelar')" >&2
+    printf '\n  %s1%s    %s Quickintosh\n' "$accent" "$reset" "$(msg Instalar Install Instalar)" >&2
+    printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
     while true; do
         printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
         read -r choice || choice=0
         case $choice in
-            1) edition=Quickintosh; break ;;
-            2) edition='Quickintosh + Ardia'; break ;;
-            0|'') break ;;
-            *) note "$(msg 'Digite 1, 2 ou 0.' 'Enter 1, 2 or 0.' 'Escribe 1, 2 o 0.')" ;;
+            1) break ;;
+            0|'') cancel ;;
+            *) note "$(msg 'Digite 1 ou 0.' 'Enter 1 or 0.' 'Escribe 1 o 0.')" ;;
         esac
     done
-    answer=''
-    if [[ $choice == 1 || $choice == 2 ]]; then
-        printf '  %s›%s  %s %s? %s ' "$accent" "$reset" "$(msg Instalar Install '¿Instalar')" "$edition" "$(msg '[s/N]' '[y/N]' '[s/N]')" >&2
-        read -r answer || answer=''
-    fi
-    case ${answer,,} in
-        s|sim|sí|si|y|yes) ;;
-        *) note "$(msg 'Instalação cancelada.' 'Installation cancelled.' 'Instalación cancelada.')"; exit 20 ;;
-    esac
+    printf '\n  %s●%s●%s●%s  %sArdia Browser%s  ·  0.2.51\n' "$red" "$amber" "$green" "$reset" "$bold" "$reset" >&2
+    note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
+    while true; do
+        printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
+        read -r answer || cancel
+        case ${answer,,} in
+            s|sim|sí|si|y|yes) include_ardia=1; break ;;
+            n|não|nao|no|'') break ;;
+            *) note "$(msg 'Responda sim ou não.' 'Answer yes or no.' 'Responde sí o no.')" ;;
+        esac
+    done
     builds=$HOME/.local/share/quickintosh/builds
     mkdir -p "$builds"
     exec 9>"$builds/install.lock"
@@ -173,7 +176,7 @@ main() {
         note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
     fi
     unset QUICKINTOSH_ARDIA_PACKAGE
-    if [[ $choice == 2 ]]; then
+    if (( include_ardia )); then
         build Ardia "${nix[@]}" build --no-write-lock-file --out-link "$generation/ardia" "$ref#ardia"
         export QUICKINTOSH_ARDIA_PACKAGE="$generation/ardia"
     fi
@@ -192,7 +195,7 @@ main() {
     else
         note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
     fi
-    if [[ $choice == 2 ]]; then note 'Ardia (Quickintosh) · 0.2.51'; fi
+    if (( include_ardia )); then note 'Ardia (Quickintosh) · 0.2.51'; fi
     printf '       TTY  %sstart-quickintosh%s\n\n' "$accent" "$reset" >&2
 }
 main "$@"
