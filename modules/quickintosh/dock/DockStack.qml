@@ -111,7 +111,14 @@ Scope {
   anchors{left:true;right:true;top:true;bottom:true}
   WlrLayershell.namespace:'quickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask:Region{item:root.opened && !root.previewing ? (root.dragging || DockDrag.stackDragging || DockDrag.desktopDragging || root.dropMode ? card:window.contentItem):null}
-  GlassBackdrop{element:'menus';gateEnabled:(!root.fan && !root.settingsOnly) || fileActions.popupActive || preferences.visible}
+  LiquidGlassBackdrop {
+   id:stackGlass
+   wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(window.screen.width,window.screen.height)
+   windowPosition:Qt.point(0,0);monitorName:window.screen.name;element:'dock'
+   captureWindows:ShellConfig.options.glass.captureWindows
+   ready:!Theme.plainSurfaces && window.visible && ((!root.fan && !root.settingsOnly) || fileActions.popupActive || preferences.visible)
+   windowOpacity:ShellConfig.options.glass.windowOpacity;windowOpacityByClass:ShellConfig.options.glass.windowOpacityByClass
+  }
   MouseArea{anchors.fill:parent;onClicked:root.closeRequested()}
   Item{id:nativeSource;width:1;height:1
    Drag.dragType:Drag.Automatic;Drag.active:root.nativeRequested
@@ -142,12 +149,13 @@ Scope {
     }
    }
   }
-  BoxGlass{
+  Item{
    id:card
    visible:root.present && !root.settingsOnly
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
-   radius:22;color:root.fan ? 'transparent':'#501a1a20';transparent:root.fan;highlightEnabled:!root.fan;backdrop:root.fan ? null:card.registered
+   TahoeGlass{anchors.fill:parent;visible:!root.fan && !Theme.plainSurfaces;cornerRadius:22;backdrop:visible ? stackGlass:null}
+   Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:Theme.plainSurfaces ? Theme.surfaceFor('dock'):'#501a1a20';border.color:'#38ffffff'}
    readonly property real finalX:root.dockPosition==='left' ? Math.min(window.width-width-12,root.point.x+48) : root.dockPosition==='right' ? Math.max(12,root.point.x-width-48) : Math.max(12,Math.min(window.width-width-12,root.point.x-width+76))
    readonly property real finalY:root.dockPosition==='bottom' ? Math.max(42,root.point.y-height-46) : Math.max(42,Math.min(window.height-height-20,root.point.y-height/2))
    x:finalX;y:finalY
@@ -170,8 +178,19 @@ Scope {
    }
    Menu{
     id:preferences;parent:window.contentItem
-    x:root.settingsOnly ? Math.max(8,Math.min(window.width-width-8,root.point.x-width/2)) : card.x+card.width-width-14
-    y:root.settingsOnly ? Math.max(38,Math.min(window.height-height-8,root.point.y-height-40)) : card.y+45
+    popupType:Popup.Item
+    margins:8
+    width:Math.min(268,window.width-16)
+    height:Math.min(contentHeight+topPadding+bottomPadding,window.height-54)
+    palette.windowText:Theme.isLight ? "#17181b":"#fafafa"
+    palette.text:Theme.isLight ? "#17181b":"#fafafa"
+    palette.buttonText:Theme.isLight ? "#17181b":"#fafafa"
+    x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
+    y:Math.max(38,Math.min(window.height-height-8,root.settingsOnly ? root.point.y-height-40 : card.y+45))
+    background:Item{
+     TahoeGlass{anchors.fill:parent;cornerRadius:12;visible:!Theme.plainSurfaces;backdrop:visible ? stackGlass:null}
+     Rectangle{anchors.fill:parent;radius:12;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : Theme.isLight ? '#dcf4f4f6':'#dc28282e';border.color:'#38ffffff'}
+    }
     onClosed:if(root.settingsOnly)root.closeRequested()
     MenuItem{text:'Display as Stack';checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
     MenuItem{text:'Display as Folder';checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}
@@ -187,10 +206,10 @@ Scope {
     MenuItem{text:'Sort by Kind';onTriggered:root.preferenceRequested('sort','kind')}
     MenuSeparator{}
     MenuItem{text:'Open in File Manager';onTriggered:{Quickshell.execDetached(['xdg-open',root.folder==='trash' ? 'trash:///':root.folder==='recent' ? Quickshell.env('HOME'):root.folder]);root.closeRequested()}}
-    MenuItem{text:'Put Back';visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.restoreRequested((root.picked().length ? root.picked():[fileModel.get(root.selectedIndex).payload]).map(f=>f.trashUri))}
-    MenuItem{text:'Empty Trash…';visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.emptyRequested()}
-    MenuItem{text:'Clear Recent Files…';visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
-    MenuItem{text:'Remove from Dock';visible:!root.trashStack;onTriggered:root.removeRequested()}
+    MenuItem{text:'Put Back';height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.restoreRequested((root.picked().length ? root.picked():[fileModel.get(root.selectedIndex).payload]).map(f=>f.trashUri))}
+    MenuItem{text:'Empty Trash…';height:visible ? implicitHeight:0;visible:root.trashStack;enabled:fileModel.count>0;onTriggered:root.emptyRequested()}
+    MenuItem{text:'Clear Recent Files…';height:visible ? implicitHeight:0;visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
+    MenuItem{text:'Remove from Dock';height:visible ? implicitHeight:0;visible:!root.trashStack;onTriggered:root.removeRequested()}
    }
    Text{visible:!fileModel.count;anchors.centerIn:parent;text:'No items yet';color:'#cbd0dd';font.pixelSize:14}
    Loader{
@@ -232,7 +251,7 @@ Scope {
    }
   }
  }
- FileActions{id:fileActions;enabled:root.opened && !root.settingsOnly && !root.dragging && !root.dropMode;folder:root.folder;host:window.contentItem;backdrop:card.registered
+ FileActions{id:fileActions;enabled:root.opened && !root.settingsOnly && !root.dragging && !root.dropMode;folder:root.folder;host:window.contentItem;backdrop:Theme.plainSurfaces ? null:stackGlass
   onRequested:(operation,entries,name,destination)=>root.fileActionRequested(operation,entries,name,destination)
   onRestoreRequested:uris=>root.restoreRequested(uris)
  }

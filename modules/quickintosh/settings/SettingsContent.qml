@@ -217,9 +217,9 @@ ScrollView{
    const shortcuts=stateData.shortcuts?.items || []
    result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
    result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
-    row(item.name,'shortcut',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
+    row(I18n.tr(item.name),'shortcut',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
     .concat([button('Restore shortcuts','↶ Restore Defaults','shortcut-reset',{available:!!stateData.shortcuts?.customized})])))
-   result.push(card('Hyprland',shortcuts.filter(item=>!item.editable).map(item=>info(item.name,item.key))))
+   result.push(card('Hyprland',shortcuts.filter(item=>!item.editable).map(item=>info(I18n.tr(item.name),item.key))))
   }else if(pageId==='printers'){
    result.push(card('Printers',(stateData.printers?.printers || []).map(printer=>button(printer.name,printer.name===stateData.printers.default ? 'Default':'Make Default','printer-default',{target:printer.name,description:printer.status,available:printer.name!==stateData.printers.default}))))
    if(!stateData.printers?.printers?.length)result.push(card('Printers',[info('Printers',stateData.printers?.available ? 'No printer has been added':'The printing service is not running')]))

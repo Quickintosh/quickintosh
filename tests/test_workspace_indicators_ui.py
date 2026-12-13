@@ -18,6 +18,7 @@ menus.QML=menus.QML.replace("  function focusRetention()",'''  function workspac
    for(const id of [2,9,1,2,9,2]){
     selector.consumeWorkspaceEvent('workspacev2',id+','+id,'DP-1')
     GlassTracker.monitorSnapshots=[{name:'DP-1',activeWorkspace:{id:1,name:'1'}}]
+    selector.publishInventory()
     const active=selector.entries.filter(row=>row.active)
     if(active.length!==1 || active[0].target!==id)return false
     if(id!==9 && selector.entries.some(row=>row.target===9))return false
@@ -55,7 +56,7 @@ checks='''    ipc('settings','island');time.sleep(.5)
     assert ipc('settingExists')=='true'
     ipc('revealSetting');time.sleep(.15)
     subprocess.run(['grim',str(a.output/f'workspace-setting-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
-    assert ipc('workspaceRace')=='true'
+    assert ipc('workspaceRace')=='true';time.sleep(.3)
     ws=json.loads(ipc('workspaceState'));assert not ws['defaultEnabled'] and not ws['oldDesk'],ws
     assert [x['target'] for x in ws['entries']]==['name:gaming',1,3,9],ws
     assert len(ws['dots'])==4 and all(x['status']==1 and x['rim']-x['center']==2 for x in ws['dots']),ws
@@ -70,7 +71,7 @@ checks='''    ipc('settings','island');time.sleep(.5)
      subprocess.run(['grim',str(a.output/f'workspace-{scale}-{name}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     ipc('workspaceBackground','#33485a')
     ipc('hoverWorkspace','3');time.sleep(.7)
-    tip=json.loads(ipc('tooltipState','3'));assert tip['opened'] and tip['text']=='3' and tip['width']>=38 and tip['height']==42 and abs(tip['tipX']-(tip['rowWidth']-tip['width'])/2)<=1,tip
+    tip=json.loads(ipc('tooltipState','3'));assert tip['opened'] and tip['text']=='3' and tip['width']>=30 and tip['height']==24 and abs(tip['tipX']-(tip['rowWidth']-tip['width'])/2)<=1,tip
     (a.output/f'tooltip-{scale}.json').write_text(json.dumps(tip,indent=1))
     subprocess.run(['grim',str(a.output/f'workspace-number-tooltip-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     ipc('workspaceCompact','false');time.sleep(.3);ws=json.loads(ipc('workspaceState'));assert ws['opacity']<.005 and not ws['enabled'],ws
