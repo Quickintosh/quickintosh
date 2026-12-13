@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 Singleton{
  id:root
+ readonly property int displayNameLimit:32
  property bool ready:false
  property bool locked:false
  property alias accessibility:adapter.accessibility

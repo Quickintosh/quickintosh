@@ -11,6 +11,7 @@ Item{
  property string label:''
  property string description:''
  property string value:''
+ property int maximumLength:32767
  property string kind:'info'
  property bool checked:false
  property bool separator:true
@@ -65,7 +66,7 @@ Item{
   Text{text:'›';visible:root.kind==='navigate';font.pixelSize:23;color:Theme.textSecondary}
  }}
  Component{id:button;TahoeButton{text:root.buttonText;onClicked:root.activated()}}
- Component{id:field;TahoeField{text:root.value;selectByMouse:true;onEditingFinished:if(text!==root.value)root.edited(text)}}
+ Component{id:field;TahoeField{maximumLength:root.maximumLength;text:root.value;selectByMouse:true;onEditingFinished:if(text!==root.value)root.edited(text)}}
  Component{id:choice;TahoeCombo{model:root.choices;currentIndex:root.selection;onActivated:index=>root.picked(index)}}
  Component{id:toggle;Switch{
   id:control;implicitWidth:38;implicitHeight:23;padding:0;checked:root.checked

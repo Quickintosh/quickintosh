@@ -56,7 +56,7 @@ ScrollView{
    result.push(card('',SettingsCatalog.childPages('general').map(page=>nav(page.id))))
   }else if(pageId==='account'){
    result.push(card('Profile',[
-    pref('Display Name','profile','displayName','field',{value:SettingsPreferences.profile.displayName || sys.fullName || '',description:'The name shown by Quickintosh.'}),
+    pref('Display Name','profile','displayName','field',{value:SettingsPreferences.profile.displayName || sys.fullName || '',description:'The name shown by Quickintosh.',maximumLength:SettingsPreferences.displayNameLimit}),
     button('Account Picture','Choose Photo…','account-photo'),info('User Name',sys.user),info('Home Folder',sys.home)
    ]))
    result.push(card('Sign-In & Security',[button('Login Password','Change Password…','password'),nav('users'),nav('passwords')],'Your local Linux account is used here. Apple Account and iCloud sign-in require macOS.'))
@@ -253,6 +253,7 @@ ScrollView{
   if(name==='navigate'){navigate(row.target);return}
   if(name==='pref'){
    if(['start','end'].includes(row.key) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){SettingsState.error='Enter a valid time in 24-hour format.';return}
+   if(row.group==='profile' && row.key==='displayName')value=String(value).slice(0,SettingsPreferences.displayNameLimit)
    SettingsPreferences[row.group][row.key]=value;return
   }
   if(name==='stream-hide-scope'){SettingsPreferences.session.streamHideScope=value===1 ? 'all':'active';return}
@@ -362,6 +363,7 @@ ScrollView{
      delegate:SettingsRow{
       required property var modelData;required property int index
       label:modelData.label;description:modelData.description || '';kind:modelData.kind;value:modelData.value || '';checked:!!modelData.checked
+      maximumLength:modelData.maximumLength===undefined ? 32767:modelData.maximumLength
       choices:modelData.choices || [];selection:modelData.selection || 0;number:modelData.number || 0;minimum:modelData.minimum || 0;maximum:modelData.maximum===undefined ? 1:modelData.maximum;step:modelData.step || .01
       secondaryButtonText:modelData.action==='account-photo' && ProfileState.avatarPath ? I18n.tr('Remove Photo') : ''
       onSecondaryActivated:{
