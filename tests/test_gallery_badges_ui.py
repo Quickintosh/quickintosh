@@ -1,4 +1,4 @@
-"""Check badge geometry and duplicate clicks in the compiled galleries."""
+"""Check badge geometry and card and badge toggles in the compiled galleries."""
 import test_control_gallery_ui as gallery
 m=gallery.menus
 m.QML=m.QML.replace('  function galleryOpen()', '''  function badge(widget:bool,click:string):string{
@@ -31,15 +31,20 @@ checks="""    for mode in ['dark','light']:
        if editor=="true":ipc("captureBadge",str(a.output/f"badge-{mode}-{scale}-{phase}.png"));time.sleep(.12)
        subprocess.run(['grim',str(a.output/f'{mode}-{editor}-{scale}-{phase}.png')],env=e,check=True)
       capture('hover')
-      badge('true');time.sleep(.2);badge('true');time.sleep(.2)
+      if before['added']:
+       badge('true');time.sleep(.3)
+       assert not badge()['added']
+      badge('true');time.sleep(.3)
       after=badge()
       assert after['added'] and after['icon']=='check' and after['count']==before['count']+int(not before['added']),(before,after)
       capture('added')
-      badge('toggle');time.sleep(.5)
+      badge('true');time.sleep(.5)
       removed=badge()
       assert not removed['added'] and removed['count']==after['count']-1,removed
       badge('toggle');time.sleep(.3)
       assert badge()['added']
+      badge('toggle');time.sleep(.3)
+      assert not badge()['added'] and badge()['count']==removed['count']
       report.append(dict(scale=scale,mode=mode,widget=editor,before=before,after=after))
       ipc('widgetsClose' if editor=='true' else 'galleryDone')
       time.sleep(.3)

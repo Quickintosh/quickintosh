@@ -29,6 +29,7 @@ QtObject{
  property real desktopOffsetX:0;property real desktopOffsetY:0;property var added:[];property real cell:153;property real gap:14;property var notifCenter:[];property string widgetStyle:'color';property string widgetMaterial:'solid';property color effectiveWidgetTint:'blue'
  function sizeOf(size){if(typeof size==='object')return sizeOf(size.size);if(size==='wide')return {w:487,h:153};return size==='m' ? {w:320,h:153}:size==='l' ? {w:320,h:320}:{w:153,h:153}}
  function hasWidget(){return false}
+ function matchWidget(){return null}
  function closeGallery(){galleryZone=''}
  function addWidget(zone,type,size,variant,theme){added=added.concat([{type:type}])}
  function addWidgetAt(){ }

@@ -56,6 +56,7 @@ s=s.replace('searchPlaceholder: "Search Controls"','searchPlaceholder: I18n.tr("
 s=s.replace('Qt.size(face.width, face.height)','Qt.size(Math.ceil(face.width*Screen.devicePixelRatio),Math.ceil(face.height*Screen.devicePixelRatio))')
 a=s.index('                                                Rectangle {',s.index('id: dragHandler'));b=block(s,a)
 s=s[:a]+'''                                                GalleryAddBadge {
+                                                    id:controlBadge
                                                     objectName:'control-add-badge-'+tile.modelData.id
                                                     added:tile.added
                                                     onActivated:{
@@ -66,7 +67,11 @@ s=s[:a]+'''                                                GalleryAddBadge {
                                                     }
                                                     hovered:faceArea.containsMouse
                                                 }'''+s[b:]
-s=s.replace('id: faceArea','id: faceArea; enabled: !tile.added',1)
+s=s.replace('onPressed: face.grabToImage', """property point pressPoint
+                                                    property bool moved:false
+                                                    onPositionChanged:event=>{if(pressed && Math.hypot(event.x-pressPoint.x,event.y-pressPoint.y)>12)moved=true}
+                                                    onPressed:event=>{pressPoint=Qt.point(event.x,event.y);moved=false;if(!tile.added)face.grabToImage""",1)
+s=s.replace('onClicked: ControlCatalog.add(tile.modelData.id)', '}\n                                                    onClicked: if(!moved)controlBadge.activated()',1)
 s=s.replace('id: dragHandler','id: dragHandler; enabled: !tile.added',1)
 s=s.replace('id: panel\n','id: panel\n                    objectName:"control-gallery-panel"\n',1)
 s=s.replace('text: tile.modelData.title\n                                                elide: Text.ElideRight','text: tile.modelData.title\n                                                wrapMode: Text.WordWrap',1)
@@ -125,9 +130,10 @@ s=s[:a]+'''readonly property string widgetType: tile.modelData.type || section.m
                hovered: addMouse.containsMouse
               }
               '''+s[b:]
-s=s.replace('id:addMouse;', 'id:addMouse;enabled:!widgetBadge.added || !face.existsIn("desktop");',1)
-s=s.replace('if(pressed && (dragged','if(pressed && !face.existsIn("desktop") && (dragged',1)
-s=s.replace('onClicked:if(!dragged)WidgetState','onClicked:if(!dragged && !widgetBadge.added)WidgetState',1)
+
+s=s.replace('dragged=true;updateDrag(event)', 'dragged=true;if(!face.existsIn("desktop"))updateDrag(event)',1)
+s,n=re.subn(r'onClicked:if\(!dragged\)WidgetState.addWidget\([^\n]+', 'onClicked:if(!dragged)widgetBadge.activated()',s,count=1)
+assert n==1
 # Both editor views use exactly the same thumb geometry and interaction policy.
 s=s.replace("if(dragged){updateDrag(event);","if(dragged && root.opened && WidgetState.galleryDrag){updateDrag(event);")
 a=s.index('ScrollBar.vertical:ScrollBar{id:galleryScrollbar');b=block(s,a)
