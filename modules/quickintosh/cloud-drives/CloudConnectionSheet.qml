@@ -118,12 +118,12 @@ Dialog {
   Text {Layout.fillWidth:true;text:I18n.tr('Choose the service you want to use as a drive.');font.family:'SF Pro Text';font.pixelSize:13;color:Theme.textSecondary;wrapMode:Text.WordWrap}
   TahoeField {id:search;objectName:'cloud-provider-search';Layout.fillWidth:true;placeholderText:I18n.tr('Search Services');Accessible.name:placeholderText}
   ListView {
-   objectName:'cloud-provider-list'
+   id:services;objectName:'cloud-provider-list';onModelChanged:positionViewAtBeginning()
    Layout.fillWidth:true;Layout.fillHeight:true;clip:true
-   model:root.providers.filter(v=>(root.allProviders || v.primary || search.text) && (!search.text || (v.name+' '+v.type).toLowerCase().includes(search.text.toLowerCase())))
+   model:root.providers.filter(v=>(root.allProviders || v.primary) && (!search.text || (v.name+' '+v.type).toLowerCase().includes(search.text.toLowerCase())))
    delegate:ItemDelegate {
     id:entry;required property var modelData;objectName:'cloud-provider-'+modelData.id
-    width:ListView.view.width;height:54;padding:10
+    width:ListView.view.width-16;height:54;padding:10
     onClicked:root.choose(modelData)
     Accessible.name:I18n.tr(modelData.name)
     contentItem:RowLayout {spacing:12
@@ -135,12 +135,17 @@ Dialog {
     }
     background:Rectangle {radius:9;color:entry.down || entry.hovered ? Theme.fillHover:'transparent'}
    }
-   ScrollIndicator.vertical:ScrollIndicator{}
+   ScrollBar.vertical:SettingsScrollBar {parent:services;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
   }
-  TahoeButton {text:I18n.tr(root.allProviders ? 'Popular Services':'Other Services…');onClicked:root.allProviders=!root.allProviders}
+  TahoeButton {
+   visible:root.providers.some(v=>!v.primary)
+   text:I18n.tr(root.allProviders ? 'Popular Services':'All Services')
+   onClicked:root.allProviders=!root.allProviders
+  }
  }}
  Component {id:formPage;ScrollView {
-  id:form;readonly property real desiredHeight:Math.min(500,formFields.implicitHeight);clip:true;contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
+  id:form;rightPadding:16;contentHeight:formFields.implicitHeight;ScrollBar.vertical:SettingsScrollBar {parent:form;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+  readonly property real desiredHeight:Math.min(500,formFields.implicitHeight);clip:true;contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
   ColumnLayout {id:formFields;width:form.availableWidth;spacing:16
    CloudFormField {field:({name:'name',label:'Drive Name',required:true,type:'string'});value:root.driveName;onEdited:value=>root.driveName=value;onAccepted:if(root.valid)root.submit()}
    Repeater {model:root.provider?.fields || [];delegate:CloudFormField {
@@ -164,7 +169,8 @@ Dialog {
   CloudFormField {showLabel:false;field:root.question || ({});value:root.answer;onEdited:value=>root.answer=value;onAccepted:if(root.answerValid)root.continueAnswer(root.answer)}
   TahoeButton {visible:root.provider?.type==='iclouddrive' && root.question?.name==='config_2fa';text:I18n.tr('Send Code by SMS');onClicked:root.continueAnswer('sms')}
   TahoeButton {visible:!!root.question?.help;text:I18n.tr('Provider Instructions');onClicked:root.instructions=!root.instructions}
-  ScrollView {Layout.fillWidth:true;Layout.preferredHeight:140;visible:root.instructions;clip:true;contentWidth:availableWidth;Text {width:parent.width;text:root.question?.help || '';textFormat:Text.PlainText;wrapMode:Text.WordWrap;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}}
+  ScrollView {id:helpScroll;rightPadding:16;ScrollBar.vertical:SettingsScrollBar {parent:helpScroll;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+   Layout.fillWidth:true;Layout.preferredHeight:140;visible:root.instructions;clip:true;contentWidth:availableWidth;Text {width:helpScroll.availableWidth;text:root.question?.help || '';textFormat:Text.PlainText;wrapMode:Text.WordWrap;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}}
   Item{Layout.fillHeight:true;visible:!root.instructions}
  }}
  Component {id:messagePage;ColumnLayout {readonly property real desiredHeight:Math.max(160,implicitHeight);spacing:18

@@ -18,7 +18,8 @@ ScrollView {
  property bool removing:false
  property bool savingDetails:false
  clip:true;contentWidth:availableWidth;contentHeight:body.implicitHeight+40
- ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
+ ScrollBar.vertical:SettingsScrollBar {parent:root;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+   ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
  function refresh(){if(SettingsState.ready)SettingsState.query('cloud',true)}
  function connectDrive(item){connectingAccount=item || null;sheetActive=true;error=''}
  Component.onCompleted:refresh()

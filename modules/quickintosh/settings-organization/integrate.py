@@ -32,7 +32,7 @@ profile='''     Rectangle{
       Layout.fillWidth:true;Layout.preferredHeight:62;radius:8
       color:window.route==='account' ? Theme.accent:accountMouse.containsMouse ? Theme.fillHover:'transparent'
       RowLayout{anchors.fill:parent;anchors.margins:7;spacing:10
-       ProfileAvatar{Layout.preferredWidth:38;Layout.preferredHeight:38;source:ProfileState.avatarUrl || Quickshell.shellDir+'/assets/icons/settings/user.svg'}
+       ProfileAvatar{visible:status===Image.Ready;Layout.preferredWidth:38;Layout.preferredHeight:38;source:ProfileState.avatarUrl}
        ColumnLayout{Layout.fillWidth:true;spacing:3
         Text{Layout.fillWidth:true;text:ProfileState.displayName || I18n.tr('Your Account');font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:window.route==='account' ? 'white':Theme.textPrimary;elide:Text.ElideRight}
         Text{text:I18n.tr('Local Account');font.family:'SF Pro Text';font.pixelSize:11;color:window.route==='account' ? '#cfffffff':Theme.textSecondary}
