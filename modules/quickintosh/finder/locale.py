@@ -52,6 +52,7 @@ def resolve(config: Path, environment: dict[str, str]) -> str:
         # Qt's default UI locale follows the locale categories, not LANGUAGE.
         return normalize(next((environment[key] for key in ('LC_ALL', 'LC_MESSAGES', 'LANG')
                                if environment.get(key)), 'en'))
+    if setting == 'fr':return 'en'
     if setting not in ('en', 'pt_BR', 'es'):
         raise ValueError('unsupported general.language')
     return setting

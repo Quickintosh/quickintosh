@@ -99,7 +99,7 @@ s = s.replace('            respond(root.currentText)', '            respond(resp
 s = s.replace('        root.currentText = text\n        root.showFailure = false', '        root.currentText = text\n        root.showFailure = false\n        root.authServiceError = false\n        root.lockMessage = \"\"', 1)
 p.write_text(s)
 p = root / 'settingsapp/SettingsContent.qml'
-s = p.read_text().replace("['Automatic','English','Français','Español']", "['Automatic','English','Français','Español','Português (Brasil)']").replace("['auto','en','fr','es']", "['auto','en','fr','es','pt_BR']")
+s = p.read_text().replace("['Automatic','English','Français','Español']", "['Automatic','English','Español','Português (Brasil)']").replace("['auto','en','fr','es']", "['auto','en','es','pt_BR']")
 # This applies to the final Appearance body, including the unified glass page.
 needle = "  return result\n }\n function apply(row,value)"
 assert needle in s

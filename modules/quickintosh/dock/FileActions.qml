@@ -15,6 +15,8 @@ Scope {
  readonly property Item menuSurface:menu.visible ? menu.contentItem.parent:null
  property real menuX:0
  property real menuY:0
+ property bool quickPage:false
+ readonly property var quickItems:!trash && entries.length===1 && entries[0].path?.startsWith('/') ? DesktopFiles.quickActions(entries[0].path,entries[0].directory) : []
  property bool clipboardFiles:false
  property bool deleting:false
  readonly property bool popupActive:menu.visible || renameDialog.visible || deleting
@@ -22,7 +24,7 @@ Scope {
  readonly property color foreground:Theme.isLight ? '#202127':'#f6f7fb'
  signal requested(string operation,var entries,string name,string destination)
  signal restoreRequested(var uris)
- function show(values,x,y){if(!enabled)return;entries=values.slice();menuX=x;menuY=y;clipboardFiles=false;clipboardCheck.running=true;menu.open()}
+ function show(values,x,y){if(!enabled)return;quickPage=false;entries=values.slice();menuX=x;menuY=y;clipboardFiles=false;clipboardCheck.running=true;menu.open()}
  function perform(operation){if(entries.length)requested(operation,entries,'',folder)}
  function rename(){if(!enabled || trash || entries.length!==1)return;renameInput.text=entries[0].name;renameDialog.open()}
  function submitRename(){if(renameInput.text.trim()==='' || entries.length!==1)return;requested('rename',entries,renameInput.text,folder);renameDialog.close()}
@@ -35,22 +37,33 @@ Scope {
   x:Math.max(8,Math.min(root.host ? root.host.width-width-8:root.menuX,root.menuX));y:Math.max(8,Math.min(root.host ? root.host.height-height-8:root.menuY,root.menuY))
   padding:6;width:Math.min(root.host ? root.host.width-16 : 310,310)
   background:Rectangle{radius:12;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
-  Entry{text:'Open';enabled:root.entries.length>0;hint:'Enter';onTriggered:root.perform('open')}
-  Entry{text:'Quick Look';enabled:root.entries.length>0;hint:'Space';onTriggered:root.perform('preview')}
-  Entry{text:'Open With…';enabled:root.entries.length===1 && !root.entries[0].directory;onTriggered:root.perform('chooseApp')}
-  Divider{}
-  Entry{text:'Show in Finder';enabled:root.entries.length>0;onTriggered:root.perform('reveal')}
-  Entry{text:'Rename…';enabled:!root.trash && root.entries.length===1;hint:'F2';onTriggered:root.rename()}
-  Entry{text:'Duplicate';enabled:!root.trash && root.entries.length>0;onTriggered:root.perform('duplicate')}
-  Divider{}
-  Entry{text:'Copy';enabled:root.entries.length>0;hint:'Ctrl+C';onTriggered:root.copy(false)}
-  Entry{text:'Cut';enabled:root.entries.length>0;hint:'Ctrl+X';onTriggered:root.copy(true)}
-  Entry{text:'Paste';enabled:root.folder.startsWith('/') && root.clipboardFiles;hint:'Ctrl+V';onTriggered:root.requested('paste',[],'',root.folder)}
-  Entry{text:'Copy File Location';enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['wl-copy','--',root.entries.map(e=>e.trashUri || e.path).join('\n')])}
-  Divider{}
-  Entry{text:'Put Back';available:root.trash;enabled:root.entries.length>0;onTriggered:root.restoreRequested(root.entries.map(e=>e.trashUri))}
-  Entry{text:root.trash ? 'Delete Immediately…':'Move to Trash';enabled:root.entries.length>0;destructive:root.trash;hint:'Delete';onTriggered:root.erase()}
-  Entry{text:'Remove from Recent Files';available:root.folder==='recent';enabled:root.entries.length>0;onTriggered:root.perform('removeRecent')}
+  Entry{text:I18n.tr('Back');available:root.quickPage;onTriggered:Qt.callLater(()=>{root.quickPage=false;menu.open()})}
+  Repeater{
+   model:root.quickPage ? root.quickItems:[]
+   delegate:Entry{
+    required property var modelData
+    text:modelData.label
+    onTriggered:DesktopFiles.runQuick(modelData.action,root.entries[0].path)
+   }
+  }
+  Entry{available:!root.quickPage && !root.trash;text:'Open';enabled:root.entries.length>0;hint:'Enter';onTriggered:root.perform('open')}
+  Entry{available:!root.quickPage && !root.trash;text:'Quick Look';enabled:root.entries.length>0;hint:'Space';onTriggered:root.perform('preview')}
+  Entry{available:!root.quickPage && !root.trash;text:'Open With…';enabled:root.entries.length===1 && !root.entries[0].directory;onTriggered:root.perform('chooseApp')}
+  Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
+  Entry{available:!root.quickPage && !root.trash;text:'Show in Finder';enabled:root.entries.length>0;onTriggered:root.perform('reveal')}
+  Entry{available:!root.quickPage && !root.trash;text:'Rename…';enabled:!root.trash && root.entries.length===1;hint:'F2';onTriggered:root.rename()}
+  Entry{text:I18n.tr('Quick Actions');available:!root.quickPage && root.quickItems.length>0;onTriggered:Qt.callLater(()=>{root.quickPage=true;menu.open()})}
+  Entry{available:!root.quickPage && !root.trash;text:'Duplicate';enabled:!root.trash && root.entries.length>0;onTriggered:root.perform('duplicate')}
+  Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
+  Entry{available:!root.quickPage && !root.trash;text:'Copy';enabled:root.entries.length>0;hint:'Ctrl+C';onTriggered:root.copy(false)}
+  Entry{available:!root.quickPage && !root.trash;text:'Cut';enabled:root.entries.length>0;hint:'Ctrl+X';onTriggered:root.copy(true)}
+  Entry{available:!root.quickPage && !root.trash;text:'Paste';enabled:root.folder.startsWith('/') && root.clipboardFiles;hint:'Ctrl+V';onTriggered:root.requested('paste',[],'',root.folder)}
+  Entry{available:!root.quickPage && !root.trash;text:'Copy File Location';enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['wl-copy','--',root.entries.map(e=>e.trashUri || e.path).join('\n')])}
+  Divider{visible:!root.quickPage && !root.trash;implicitHeight:visible ? 9:0}
+  Entry{available:!root.quickPage;text:I18n.tr('Get Info');enabled:root.entries.length>0;onTriggered:Quickshell.execDetached(['gdbus','call','--session','--dest','org.freedesktop.FileManager1','--object-path','/org/freedesktop/FileManager1','--method','org.freedesktop.FileManager1.ShowItemProperties',JSON.stringify(root.entries.map(e=>e.trashUri || QuickLookState.urlFor(e.path))),''])}
+  Entry{text:'Put Back';available:!root.quickPage && root.trash;enabled:root.entries.length>0;onTriggered:root.restoreRequested(root.entries.map(e=>e.trashUri))}
+  Entry{available:!root.quickPage;text:root.trash ? I18n.tr('Delete Immediately…'):I18n.tr('Move to Trash');enabled:root.entries.length>0;destructive:root.trash;hint:'Delete';onTriggered:root.erase()}
+  Entry{text:'Remove from Recent Files';available:!root.quickPage && root.folder==='recent';enabled:root.entries.length>0;onTriggered:root.perform('removeRecent')}
  }
  Popup{
   id:renameDialog;parent:root.host;popupType:Popup.Item;width:370;height:166;modal:true;focus:true;padding:20

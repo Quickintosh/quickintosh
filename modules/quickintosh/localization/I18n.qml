@@ -4,12 +4,12 @@ import Quickshell
 import Quickshell.Io
 Singleton {
  id:root
- readonly property var supported:['en','es','pt_BR','fr']
+ readonly property var supported:['en','es','pt_BR']
  readonly property string setting:ShellConfig.options.general.language
- function normalize(code){const s=String(code || '').replace('-','_').toLowerCase();if(s==='pt' || s.startsWith('pt_'))return 'pt_BR';if(s==='es' || s.startsWith('es_'))return 'es';if(s==='fr' || s.startsWith('fr_'))return 'fr';if(s==='en' || s.startsWith('en_'))return 'en';return ''}
+ function normalize(code){const s=String(code || '').replace('-','_').toLowerCase();if(s==='pt' || s.startsWith('pt_'))return 'pt_BR';if(s==='es' || s.startsWith('es_'))return 'es';if(s==='fr' || s.startsWith('fr_'))return 'en';if(s==='en' || s.startsWith('en_'))return 'en';return ''}
  readonly property string detected:normalize(Qt.locale().name) || 'en'
  readonly property string lang:normalize(setting) || detected
- readonly property string localeName:({en:'en_US',es:'es_ES',pt_BR:'pt_BR',fr:'fr_FR'})[lang]
+ readonly property string localeName:({en:'en_US',es:'es_ES',pt_BR:'pt_BR'})[lang]
  property var tables:({})
  readonly property var catalog:tables[lang] || tables.en || ({})
  readonly property bool ready:tables[lang]!==undefined
@@ -30,5 +30,4 @@ Singleton {
  FileView{path:Quickshell.shellPath('assets/i18n/en.json');blockLoading:true;onLoaded:root.accept('en',text())}
  FileView{path:Quickshell.shellPath('assets/i18n/pt_BR.json');blockLoading:true;onLoaded:root.accept('pt_BR',text())}
  FileView{path:Quickshell.shellPath('assets/i18n/es.json');blockLoading:true;onLoaded:root.accept('es',text())}
- FileView{path:Quickshell.shellPath('assets/i18n/fr.json');blockLoading:true;onLoaded:root.accept('fr',text())}
 }

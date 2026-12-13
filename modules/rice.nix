@@ -19,6 +19,7 @@ let
       cp ${./quickintosh/finder/locale-slot.inc} src/locale-slot.inc
       cp ${./quickintosh/finder/locale-view.inc} src/locale-view.inc
       cp ${./quickintosh/finder/locale-query.inc} src/locale-query.inc
+      ${pkgs.python3}/bin/python3 ${./quickintosh/file-menu}/finder.py
     '';
   });
   spotifyQueueCli = import ./quickintosh/island-shelf/spicetify.nix { inherit pkgs; };
@@ -149,6 +150,10 @@ let
     buildPhase = ''$CC -shared -fPIC -O2 -Wall -Wextra theme-live.c focus-input.c -o theme-live.so $(pkg-config --cflags --libs gtk4) -ldl'';
     installPhase = ''install -Dm755 theme-live.so $out/lib/theme-live.so'';
   };
+  fileActions = pkgs.writeShellScript "quickintosh-file-actions" ''
+    export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
+    exec ${quickLookPython}/bin/python3 ${./quickintosh/file-menu/actions.py} "$@"
+  '';
   finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
     export QUICKINTOSH_HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
     exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/window_control.py} "$@"
@@ -162,6 +167,7 @@ let
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export LD_PRELOAD="${finderThemeLive}/lib/theme-live.so''${LD_PRELOAD:+:$LD_PRELOAD}"
+      export QUICKINTOSH_FILE_ACTIONS="${fileActions}"
       export QUICKINTOSH_FINDER_CONTROL="${finderWindowControl}/bin/quickintosh-finder-control"
       export QUICKINTOSH_FINDER_PYTHON="${pkgs.python3}/bin/python3"
       export QUICKINTOSH_FINDER_LOCALE_HELPER="${./quickintosh/finder/locale.py}"
@@ -413,6 +419,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/menus.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/file-menu}/integrate.py $out ${fileActions}
       chmod u+w $out/intelligence
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       test -s $out/intelligence/edge-glow.frag.qsb
