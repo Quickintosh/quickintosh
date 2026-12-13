@@ -15,9 +15,15 @@ def toggle(name):
   subprocess.run(['bash',str(Path(__file__).with_name('notification-special-toggle.sh')),name],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=6)
  else:dispatch('hl.dsp.workspace.toggle_special('+json.dumps(name)+')')
 
+def normalize_address(address):
+ if not isinstance(address,str):raise ValueError('Invalid window address')
+ raw=address[2:] if address.lower().startswith('0x') else address
+ if not re.fullmatch(r'[0-9a-fA-F]+',raw):raise ValueError('Invalid window address')
+ return '0x'+raw.lower()
+
 def focus_window(address):
- if not isinstance(address,str) or not re.fullmatch(r'0x[0-9a-fA-F]+',address):raise ValueError('Invalid window address')
- clients=query('clients');client=next((c for c in clients if c.get('address','').lower()==address.lower()),None)
+ address=normalize_address(address)
+ clients=query('clients');client=next((c for c in clients if normalize_address(c.get('address',''))==address),None)
  if client is None:raise ValueError('The notification sender window has closed')
  # Finder's normal restore path also understands legacy hidden workspaces.
  helpers=Path(__file__).resolve().parent.parent/'tahoedock'
@@ -25,7 +31,7 @@ def focus_window(address):
   sys.path.insert(0,str(helpers))
   from finder_windows import restore_window
   if restore_window(client):
-   client=next(c for c in query('clients') if c.get('address','').lower()==address.lower())
+   client=next(c for c in query('clients') if normalize_address(c.get('address',''))==address)
  monitors=query('monitors');focused=next((m for m in monitors if m.get('focused')),monitors[0] if monitors else {})
  workspace=client.get('workspace') or {};name=workspace.get('name','');wid=workspace.get('id',0)
  if name.startswith('special:'):
