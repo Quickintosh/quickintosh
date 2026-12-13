@@ -77,6 +77,10 @@ hl.on('window.open',controller.open)
   print('PRIVATE_ROUTING_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'routing-fixture.py')],env=e,check=True,timeout=60)
   raise SystemExit(0)
+ if e.get('QUICKINTOSH_REVIEW_MENUBAR_CONTROLS')=='1':
+  print('PRIVATE_MENUBAR_CONTROLS_OUTPUT',r,flush=True)
+  subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'menubar-controls-fixture.py')],env=e,check=True,timeout=45)
+  raise SystemExit(0)
  if e.get('QUICKINTOSH_REVIEW_ACTIVITY_PERIOD')=='1':
   print('PRIVATE_ACTIVITY_OUTPUT',r,flush=True)
   subprocess.run([e['QUICKINTOSH_TEST_PYSIDE'],str(here/'activity-period-fixture.py')],env=e,check=True,timeout=35)

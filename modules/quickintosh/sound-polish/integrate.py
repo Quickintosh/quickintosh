@@ -31,10 +31,33 @@ a=s.index(' Component{id:slider;Item{');s=s[:a]+(here/'PercentageSlider.inc').re
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
 s=s.replace(" property string pageId:'general'"," property string pageId:'general'\n LiveSettingsAudio{id:liveAudio;active:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible}",1)
 s,n=re.subn(r" Timer\{interval:2000;repeat:true;running:root.pageId==='sound'.*?\n",'',s);assert n==1,n
-s=s.replace("  if(name==='pref'){", "  if(name==='sound-menubar'){ShellConfig.options.topbar.volumeVisible=!!value;return}\n  if(name==='pref'){",1)
 s=s.replace('const audio=stateData.audio || {}','const audio=liveAudio.snapshot',1)
-anchor="   result.push(card('Output',[";assert s.count(anchor)==1;s=s.replace(anchor,"   result.push(card('Menu Bar',[toggle('Show Sound in Menu Bar',ShellConfig.options.topbar.volumeVisible,'sound-menubar')]))\n"+anchor,1)
 s=s.replace("const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs", "const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs")
 anchor='      label:modelData.label;';assert s.count(anchor)==1
 s=s.replace(anchor,"      objectName:'settings-row-'+modelData.id\n      livePercentage:modelData.action==='audio-volume' || (modelData.action==='pref' && modelData.group==='notifications' && modelData.key==='soundVolume')\n      valueIdentity:modelData.action==='audio-volume' ? String(modelData.target==='output' ? liveAudio.snapshot.output.id:liveAudio.snapshot.input.id):modelData.id\n"+anchor,1)
+p.write_text(s)
+
+# Visibility belongs beside the other Menu Bar items, not in Sound/Appearance.
+p=root/'ui/settings/pages/TopBarPage.qml';s=p.read_text()
+anchor='            checked: ShellConfig.options.topbar.showSystemTray';assert s.count(anchor)==1
+start=s.rfind('        ConfigSwitch {',0,s.index(anchor));assert start>=0
+end=s.index('\n        }',s.index(anchor))+len('\n        }')
+s=s[:end]+'''
+
+        ConfigSwitch {
+            objectName: "menubar-tray-reveal"
+            text: I18n.tr("Show system tray icons only on arrow click")
+            description: I18n.tr("Keep the arrow visible even with few icons.")
+            enabled: ShellConfig.options.topbar.showSystemTray
+            checked: ShellConfig.options.topbar.trayOnArrowOnly
+            onToggled: value => ShellConfig.options.topbar.trayOnArrowOnly = value
+        }'''+s[end:]
+s=s[:start]+'''        ConfigSwitch {
+            objectName: "menubar-volume-visibility"
+            text: I18n.tr("Show Sound in Menu Bar")
+            checked: ShellConfig.options.topbar.volumeVisible
+            onToggled: value => ShellConfig.options.topbar.volumeVisible = value
+        }
+
+'''+s[start:]
 p.write_text(s)

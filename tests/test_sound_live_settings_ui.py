@@ -16,7 +16,7 @@ menus.QML=menus.QML.replace('  function audioState()', '''  function settingsSho
 settings_methods='''
   function qaFind(item,name){if(item.objectName===name)return item;for(const c of item.children || []){const f=qaFind(c,name);if(f)return f}return null}
   function qaReveal(row){let ancestor=row.parent;while(ancestor){if(ancestor.contentY!==undefined && ancestor.contentItem){const y=row.mapToItem(ancestor.contentItem,0,0).y;ancestor.contentY=Math.max(0,Math.min(ancestor.contentHeight-ancestor.height,y-45));return}ancestor=ancestor.parent}}
-  function qaSoundMenuToggle():void{const row=qaFind(window.contentItem,'settings-row-Show Sound in Menu Bar');qaReveal(row);function findSwitch(item){if(item.checkable===true && item.checked!==undefined)return item;for(const child of item.children || []){const found=findSwitch(child);if(found)return found}return null}const control=findSwitch(row);settingsPointer.mouseClick(control,control.width/2,control.height/2)}
+  function qaSoundMenuToggle():void{const row=qaFind(window.contentItem,'menubar-volume-visibility');qaReveal(row);function findSwitch(item){if(item.checkable===true && item.checked!==undefined)return item;for(const child of item.children || []){const found=findSwitch(child);if(found)return found}return null}const control=findSwitch(row);settingsPointer.mouseClick(control,control.width/2,control.height/2)}
   function qaVolume(id:string):string{const row=qaFind(window.contentItem,'settings-row-'+id);if(!row)return '{}';const slider=qaFind(row,'settings-slider-control'),label=qaFind(row,'settings-slider-value');return JSON.stringify({value:slider.value,number:row.number,text:label.text,pressed:slider.pressed,pending:slider.pending,identity:row.valueIdentity})}
   function qaDrag(id:string,fraction:real):void{const row=qaFind(window.contentItem,'settings-row-'+id);qaReveal(row);const slider=qaFind(row,'settings-slider-control');settingsPointer.mousePress(slider,slider.width*.2,slider.height/2);settingsPointer.mouseMove(slider,slider.width*fraction,slider.height/2)}
   function qaRelease(id:string):void{const slider=qaFind(qaFind(window.contentItem,'settings-row-'+id),'settings-slider-control');settingsPointer.mouseRelease(slider,slider.width*.72,slider.height/2)}
@@ -75,6 +75,7 @@ checks=audio.checks+'''    barResults=[]
     subprocess.run(['wpctl','set-volume','@DEFAULT_AUDIO_SINK@','.22'],env=e,check=True,capture_output=True)
     settingsWait('qaVolume',lambda s:s.get('text')=='22%','Output volume')
     ipc('audioSelect','qa-sink')
+    settingsIPC('open','menubar');settingsWait('state',lambda s:s.get('page')=='menubar' and s.get('loaded'))
     visibility=[]
     for enabled in [False,True]:
      settingsIPC('qaSoundMenuToggle');until=time.monotonic()+8
