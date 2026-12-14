@@ -479,13 +479,13 @@ let
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
       if [ "''${1:-}" = boot-screen ]; then
         # Both launchers enter here. Claim the splash once per compositor,
         # including across shell crashes and upgrades.
         session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
         [[ -n "''${XDG_RUNTIME_DIR:-}" && "$session" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 0
         ${pkgs.coreutils}/bin/mkdir -m 700 "$XDG_RUNTIME_DIR/quickintosh-boot-$session" 2>/dev/null || exit 0
-        export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
         exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate
       fi
       # IPC and registry inspection do not instantiate QML. Do not rerun config
