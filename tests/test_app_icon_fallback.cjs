@@ -27,3 +27,14 @@ for(const mode of ['light','dark']) {
 const symbol=setup('dark');symbol.scope.resolve('file:///icons/status/network-symbolic.png','network',true);
 assert.equal(symbol.jobs.length,0);
 console.log('APPLICATION_FALLBACK_FLOW_OK');
+{
+ const {scope,jobs}=setup('tinted');
+ scope.resolve('org.test.App','custom',true);
+ scope.resolve('file:///tmp/logo.svg?v=42','custom',true);
+ scope.resolve('image://icon/network-wireless-symbolic','wireless',false);
+ assert.deepEqual(jobs.map(j=>j.source),['image://icon/org.test.App','file:///tmp/logo.svg?v=42']);
+ const cached='file:///tmp/icon-materials-v2/previous.png';
+ scope.root.origins[cached]='file:///tmp/logo.svg?v=42';
+ scope.files[jobs[1].key]='/tmp/icon-materials-v2/current.png';
+ assert.equal(scope.resolve(cached,'custom',true),'file:///tmp/icon-materials-v2/current.png');
+}

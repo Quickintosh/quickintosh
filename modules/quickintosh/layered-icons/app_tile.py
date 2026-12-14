@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 
-def tile(image, dark=False, finish=True):
+def tile(image, dark=False, finish=True, return_logo=False):
     size = image.width
     inset = round(size * .055)
     extent = size - 2 * inset
@@ -11,7 +11,7 @@ def tile(image, dark=False, finish=True):
     data = np.asarray(original, dtype=np.float32) / 255
     alpha = data[:, :, 3]
     opaque = float(np.mean(alpha > .95)) > .85
-    if opaque:
+    if opaque and not return_logo:
         # Square artwork already has a branded background. Keep its full logo;
         # only the outer corners and background lighting are changed.
         content = original.resize((extent, extent), Image.Resampling.LANCZOS)
@@ -32,9 +32,17 @@ def tile(image, dark=False, finish=True):
         ramp = np.linspace(top, bottom, extent)[:, None, :]
         rgb = np.broadcast_to(ramp, (extent, extent, 3)).astype('uint8')
         content = Image.fromarray(rgb).convert('RGBA')
-        bounds = original.getchannel('A').getbbox()
+        alpha_channel = original.getchannel('A')
+        # Ignore faint resampling halos when fitting a small logo.
+        bounds = (alpha_channel.point(lambda a: 255 if a > 32 else 0) if return_logo else alpha_channel).getbbox()
         logo = original.crop(bounds) if bounds else original
-        logo.thumbnail((round(extent * .72), round(extent * .72)), Image.Resampling.LANCZOS)
+        if return_logo:
+            scale = extent * .72 / max(logo.size)
+            logo = logo.resize(tuple(max(1, round(n * scale)) for n in logo.size), Image.Resampling.LANCZOS)
+            plane = Image.new('RGBA', original.size)
+            plane.alpha_composite(logo, (inset + (extent - logo.width) // 2, inset + (extent - logo.height) // 2))
+        else:
+            logo.thumbnail((round(extent * .72), round(extent * .72)), Image.Resampling.LANCZOS)
         content.alpha_composite(logo, ((extent - logo.width) // 2, (extent - logo.height) // 2))
     scale = 3
     mask = Image.new('L', (extent * scale, extent * scale))
@@ -57,4 +65,4 @@ def tile(image, dark=False, finish=True):
     result = Image.new('RGBA', (size, size))
     result.alpha_composite(shadow, (0, round(size * .012)))
     result.alpha_composite(body)
-    return result
+    return (result, plane) if return_logo else result

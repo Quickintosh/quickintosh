@@ -13,7 +13,10 @@ p=r/'services/qmldir';save('services/qmldir',p.read_text()+'\nsingleton LayeredI
 for name in ['tahoedock/DockTile.qml','ui/desktop/DesktopIcon.qml','ui/dock/Dock.qml','ui/topbar/statusarea/spotlight/SpotlightResults.qml']:
  p=r/name;s=p.read_text();import re
  s=re.sub(r'layer.enabled:AppearanceState.treatment>0[^\n]*','layer.enabled:false',s)
- if name=='tahoedock/DockTile.qml':s=s.replace("source:root.entry.icon || ''","source:LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,root.entry.kind==='app')")
+ if name=='tahoedock/DockTile.qml':
+  anchor="readonly property string candidate:root.entry.icon || ''"
+  assert s.count(anchor)==1
+  s=s.replace(anchor,"readonly property string candidate:root.entry.kind==='app' && LayeredIcons.appearance==='tinted' ? LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,true) : (root.entry.icon || '')",1)
  if name=='ui/dock/Dock.qml':s=s.replace('source:          iconItem.appIconPath','source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName,true)')
  save(name,s)
 p=r/'services/IconResolver.qml';s=p.read_text().replace('var value = root.retheme(Quickshell.iconPath(name, true))','var value = root.retheme(Quickshell.iconPath(name, true))');s=s.replace('return root.iconCache[key]','return LayeredIcons.resolve(root.iconCache[key],name)').replace('        return value\n','        return LayeredIcons.resolve(value,name)\n');save('services/IconResolver.qml',s)
@@ -49,6 +52,13 @@ save('services/IconResolver.qml',s)
 p=r/'ui/topbar/statusarea/spotlight/SpotlightResults.qml';s=p.read_text()
 s=s.replace('if (row.isApp) return IconResolver.byName(row.modelData.icon)',
             'if (row.isApp) return IconResolver.forApp(row.modelData)')
+# Spotlight's vector overlay is for action symbols. App SVGs must display
+# the same rendered PNG as the app grid when Tinted is selected.
+for old,new in [
+ ('visible:  !row.modelData.icon ||', 'visible:  (row.isApp && LayeredIcons.appearance==="tinted") || !row.modelData.icon ||'),
+ ('visible: !!(row.modelData.icon &&', 'visible: !(row.isApp && LayeredIcons.appearance==="tinted") && !!(row.modelData.icon &&')]:
+ assert s.count(old)==1,old
+ s=s.replace(old,new,1)
 save('ui/topbar/statusarea/spotlight/SpotlightResults.qml',s)
 p=r/'ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml';s=p.read_text()
 s=s.replace('return IconResolver.byName(tile.modelData.icon || "image-x-generic")',
