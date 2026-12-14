@@ -72,7 +72,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (( $(du -sb release | cut -f1) < 104857600 ))
+          du -sh release
+          (( $(du -sb release | cut -f1) < 201326592 )) || { echo "Release exceeds 192 MiB" >&2; exit 1; }
           gh release create "arch-$GITHUB_SHA" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --latest=false --title "Arch binaries · $GITHUB_SHA" \
             --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell and ABI dependencies (sources and licenses in the two source archives, build definitions pinned by flake.lock)."

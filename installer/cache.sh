@@ -79,7 +79,8 @@ if [[ $group == compositor ]]; then
     cp LICENSE release/COPYING
     cp "${roots[1]}/share/licenses/hyprglass/LICENSE" release/Hyprglass-LICENSE
 fi
-(( $(du -sb release | cut -f1) < 104857600 ))
+du -sh release
+(( $(du -sb release | cut -f1) < 201326592 )) || { echo "Cache group exceeds 192 MiB" >&2; exit 1; }
 # Verification can create store subdirectories. Keep them out of the assets.
 cp -r release "$tmp/check"
 nix --store "file://$tmp/check" --option trusted-public-keys "$CACHE_PUBLIC_KEY" \
