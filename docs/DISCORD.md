@@ -177,3 +177,7 @@ uses the client's default audio context and reads `isSelfMute`/`isSelfDeaf`
 Tests cover those proxies before genuine exports in Stable/PTB/Canary fixtures.
 The repair was also verified in a real official PTB call: mute/unmute,
 deafen/undeafen and disconnect, with audio preferences restored afterward.
+
+### Onda da chamada
+
+A bolha compacta usa 14 barras. As sete verdes mostram o áudio recebido do WebRTC. As amarelas mostram a entrada conectada ao cliente, antes do processamento interno do Discord. O medidor lê blocos de 64 ms em memória, sem salvar áudio ou enviá-lo ao companion. O monitor de entrada para quando a bolha sai de exibição ou o cliente sinaliza mudo. Sem um fluxo compatível, a interface usa o estado de fala informado pelo companion, sem medir volume. Em chamadas de grupo, o lado verde representa a mistura dos participantes.

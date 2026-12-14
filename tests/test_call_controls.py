@@ -12,7 +12,7 @@ class CallControls(unittest.TestCase):
     def test_expanded_popup(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('VoiceView.qml', 'VoiceAvatar.qml'):
+            for name in ('VoiceView.qml', 'VoiceAvatar.qml', 'VoiceWave.qml'):
                 (root/name).write_bytes((VOICE/name).read_bytes())
             services = root/'rosa/services'
             services.mkdir(parents=True)
@@ -51,11 +51,22 @@ Scope {
   id:win;visible:true;implicitWidth:520;implicitHeight:88
   VoiceView{id:view;anchors.fill:parent;anchors.margins:12;expanded:true}
   VoiceView{id:mini;width:24;height:24;bubble:true;visible:false;person:({name:"S",avatar:"",speaking:true,muted:false})}
+  VoiceView{id:pill;visible:false;width:implicitWidth+6;height:24}
   TestCase{id:mouse;when:false}
   property int phase:0
   Timer{
    interval:140;running:true;repeat:true
    onTriggered:{
+    if(win.phase===0){
+     const normal=pill.implicitWidth
+     const original=VoiceCalls.duration
+     VoiceCalls.duration="123:45:56"
+     const graph=pill.children.find(c=>c.samples!==undefined)
+     const time=pill.children.find(c=>c.text==="123:45:56")
+     if(pill.implicitWidth<=normal || !time || graph.samples.length!==14)throw Error("Duration width")
+     if(graph.x+graph.implicitWidth>time.x || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
+     VoiceCalls.duration=original
+    }
     const dot=mini.children.find(c=>c.ringInside!==undefined)
     if(!dot.ringInside || !dot.speaking || dot.x!==3 || dot.y!==3 || dot.width!==18 || dot.height!==18)throw Error("Compact avatar geometry")
     const row=view.children.find(c=>c.curveInset!==undefined).children[0]

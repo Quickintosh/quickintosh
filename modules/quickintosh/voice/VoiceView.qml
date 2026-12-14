@@ -9,8 +9,9 @@ Item {
     property bool bubble: false
     property var person: VoiceCalls.speaker
     readonly property int avatarSize:IslandConfig.s("voiceAvatarSize")
-    implicitWidth: expanded ? 500 : bubble ? 24 : 106
+    implicitWidth: expanded ? 500 : bubble ? 24 : 86 + Math.ceil(elapsed.implicitWidth)
     implicitHeight: expanded ? 68 : 24
+    readonly property bool inlineTime: expanded && width < 410 && !VoiceCalls.incoming && IslandConfig.s("voiceDuration")
     property real wantH: implicitHeight
     Rectangle {
         visible:!view.expanded
@@ -29,12 +30,21 @@ Item {
         image:view.person ? view.person.avatar : VoiceCalls.image
         speaking:!!view.person && view.person.speaking && !view.person.muted; indicator:false
     }
-    Text {
-        visible:!view.expanded && !view.bubble && IslandConfig.s("voiceClock")
-        anchors.centerIn:parent; text:Qt.formatDateTime(clock.date,"HH:mm"); color:"white"; font.bold:true; font.pixelSize:12
+    VoiceWave {
+        visible:!view.expanded && !view.bubble && !VoiceCalls.incoming
+        anchors.left:compactAvatar.right; anchors.leftMargin:8
+        anchors.verticalCenter:parent.verticalCenter
+        height:Math.min(15,view.height)
     }
-    Text { visible:!view.expanded && !view.bubble; anchors.right:parent.right; anchors.rightMargin:4; anchors.verticalCenter:parent.verticalCenter; text:VoiceCalls.selfDeaf ? "󰟎" : VoiceCalls.selfMuted ? "󰍭" : "󰏲"; color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ed4245" : "#23a55a"; font.pixelSize:16 }
-    SystemClock { id:clock; precision:SystemClock.Minutes }
+    Text {
+        id:elapsed
+        visible:!view.expanded && !view.bubble
+        anchors.right:parent.right; anchors.rightMargin:6
+        anchors.verticalCenter:parent.verticalCenter
+        text:VoiceCalls.incoming ? qsTr("Incoming") : IslandConfig.s("voiceDuration") ? VoiceCalls.duration : qsTr("In call")
+        color:"#54e57b"; font.pixelSize:12; font.weight:Font.DemiBold
+        font.features:{"tnum":1}
+    }
     ColumnLayout {
         visible:view.expanded; anchors.fill:parent; spacing:10
         // IslandBody already insets the card by 12 on each edge.
@@ -49,10 +59,34 @@ Item {
                 TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
             }
             ColumnLayout {
-                Layout.fillWidth:true; Layout.minimumWidth:0; spacing:3
+                Layout.fillWidth:true; Layout.minimumWidth:0; spacing:1
                 TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
-                Text { Layout.fillWidth:true; text:VoiceCalls.title; textFormat:Text.PlainText; elide:Text.ElideRight; color:"white"; font.pixelSize:16; font.weight:Font.DemiBold }
-                Text { Layout.fillWidth:true; text:(IslandConfig.s("voiceGuild") && VoiceCalls.call && VoiceCalls.call.guild ? VoiceCalls.call.guild+" · " : "")+(VoiceCalls.incoming ? "Incoming call":"In call")+(!VoiceCalls.incoming && IslandConfig.s("voiceDuration") ? " · "+VoiceCalls.duration : ""); textFormat:Text.PlainText; elide:Text.ElideRight; color:"#b6b6bc"; font.pixelSize:12 }
+                Text {
+                    Layout.fillWidth:true; Layout.minimumWidth:0
+                    text:VoiceCalls.title; textFormat:Text.PlainText; elide:Text.ElideRight
+                    color:"#fafafa"; font.pixelSize:16; font.weight:Font.DemiBold
+                }
+                Text {
+                    Layout.fillWidth:true; Layout.minimumWidth:0
+                    text:view.inlineTime ? VoiceCalls.duration : VoiceCalls.incoming ? qsTr("Incoming call")
+                        : IslandConfig.s("voiceGuild") && VoiceCalls.call?.guild ? VoiceCalls.call.guild : qsTr("Voice call")
+                    textFormat:Text.PlainText; elide:Text.ElideRight
+                    color:view.inlineTime ? "#54e57b" : "#a1a1a6"
+                    font.pixelSize:view.inlineTime ? 11 : 14
+                    font.weight:view.inlineTime ? Font.DemiBold : Font.Normal
+                    font.features:{"tnum":1}
+                }
+            }
+            RowLayout {
+                visible:!view.inlineTime && !VoiceCalls.incoming && IslandConfig.s("voiceDuration")
+                spacing:5
+                Rectangle { width:6; height:6; radius:3; color:"#30d158" }
+                Text {
+                    Layout.minimumWidth:0; Layout.fillWidth:false
+                    text:VoiceCalls.duration; color:"#54e57b"
+                    font.pixelSize:14; font.weight:Font.DemiBold
+                    font.features:{"tnum":1}
+                }
             }
             Repeater {
                 model:IslandConfig.s("voiceControls") && VoiceCalls.active && (VoiceCalls.incoming ? VoiceCalls.incomingControls:VoiceCalls.controlsAvailable) ? (VoiceCalls.incoming ? ["reject","accept"]:["mute","deaf","disconnect"]) : []

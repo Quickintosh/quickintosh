@@ -6,15 +6,15 @@ def edit(name,old,new):
  p=base/name; s=p.read_text()
  if s.count(old)!=1: raise ValueError(f'Voice anchor {name}: {old[:70]}')
  p.write_text(s.replace(old,new,1))
-for name,target in [('VoiceCalls.qml','services/VoiceCalls.qml'),('VoiceView.qml','overlays/VoiceView.qml'),('VoiceAvatar.qml','overlays/VoiceAvatar.qml'),('bridge.py','voice-bridge.py'),('avatar_cache.py','avatar_cache.py')]:
+for name,target in [('VoiceCalls.qml','services/VoiceCalls.qml'),('VoiceView.qml','overlays/VoiceView.qml'),('VoiceWave.qml','overlays/VoiceWave.qml'),('VoiceAvatar.qml','overlays/VoiceAvatar.qml'),('bridge.py','voice-bridge.py'),('voice_peak.py','voice_peak.py'),('avatar_cache.py','avatar_cache.py')]:
  s=(source/name).read_text().replace('@VOICE_PYTHON@',sys.argv[2]); (base/target).write_text(s)
-for directory,entry in [('services','singleton VoiceCalls VoiceCalls.qml'),('overlays','VoiceView VoiceView.qml\nVoiceAvatar VoiceAvatar.qml')]:
+for directory,entry in [('services','singleton VoiceCalls VoiceCalls.qml'),('overlays','VoiceView VoiceView.qml\nVoiceAvatar VoiceAvatar.qml\nVoiceWave VoiceWave.qml')]:
  p=base/directory/'qmldir';p.write_text(p.read_text()+'\n'+entry+'\n')
 options={
  'voiceIncoming':('bool',True,'Expand incoming calls'),
  'voiceLayout':('pick','auto','Call presentation'),
  'voiceBackground':('bool',True,'Minimize beside music or video'),
- 'voiceClock':('bool',True,'Keep the clock in the center'),
+ 'voiceClock':('bool',True,'Show clock beside minimized call'),
  'voiceJoin':('bool',True,'Expand when joining a call'),
  'voiceDuration':('bool',True,'Show call duration'),
  'voiceGuild':('bool',True,'Show server name'),
