@@ -19,7 +19,7 @@ options={
  'voiceDuration':('bool',True,'Show call duration'),
  'voiceGuild':('bool',True,'Show server name'),
  'voiceControls':('bool',True,'Show microphone, deafen and leave buttons'),
- 'voiceCardWidth':('int',520,'Expanded call width'),
+ 'voiceCardWidth':('int',368,'Expanded call width'),
  'voiceEnabled':('bool',True,'Detect ongoing voice calls'),
  'voiceCanary':('bool',True,'Discord Canary'), 'voicePtb':('bool',True,'Discord PTB'),
  'voiceStable':('bool',True,'Discord Stable'), 'voiceEquibop':('bool',True,'Equibop'),

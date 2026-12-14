@@ -9,12 +9,13 @@ Item {
     property bool speaking: false
     property bool indicator: false
     property bool ringInside: false
+    property real cornerRadius: Math.min(width,height)/2
     // Render the alpha edge above display resolution, including fractional DPI.
     readonly property real rasterScale: Math.max(2, Screen.devicePixelRatio * 2)
     Rectangle {
         id: portrait
         anchors.centerIn:parent; width:Math.min(root.width,root.height); height:width
-        radius:width/2; color:photo.status===Image.Ready ? "transparent":"#5865f2"; antialiasing:true
+        radius:root.cornerRadius; color:photo.status===Image.Ready ? "transparent":"#5865f2"; antialiasing:true
         Text { anchors.centerIn:parent; visible:photo.status!==Image.Ready; text:root.name.slice(0,1).toUpperCase(); color:"white"; font.pixelSize:parent.width*0.46; textFormat:Text.PlainText }
         Image {
             id:photo
@@ -32,7 +33,7 @@ Item {
             }
         }
         Rectangle {
-            id:mask; anchors.fill:parent; radius:width/2; color:"white"
+            id:mask; anchors.fill:parent; radius:root.cornerRadius; color:"white"
             antialiasing:true
         }
         ShaderEffectSource {
@@ -43,7 +44,7 @@ Item {
     }
     Rectangle {
         id:ring
-        anchors.fill:portrait; anchors.margins:root.ringInside ? 0:-2; radius:width/2; color:"transparent"; antialiasing:true
+        anchors.fill:portrait; anchors.margins:root.ringInside ? 0:-2; radius:root.cornerRadius; color:"transparent"; antialiasing:true
         SequentialAnimation on opacity {
             running:root.speaking && root.visible && IslandConfig.s("voicePulse")
             loops:Animation.Infinite
@@ -51,7 +52,7 @@ Item {
             NumberAnimation { to:1; duration:650 }
             onRunningChanged:if(!running) ring.opacity=1
         }
-        border.width:root.speaking && IslandConfig.s("voiceAura") ? 2 : 0; border.color:"#23a55a"
+        border.width:root.speaking && IslandConfig.s("voiceAura") ? 2 : 0; border.color:root.ringInside ? "#8030d158":"#23a55a"
     }
     Rectangle {
         visible:root.indicator; width:Math.max(6,root.width*0.24); height:width; radius:width/2
