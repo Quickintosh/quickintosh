@@ -36,6 +36,8 @@ path.write_text(json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')
 # Keep indexing and ranking off the GUI thread. The field itself never waits
 # on the 50k+ path inventory or on rendering the result delegate tree.
 shutil.copyfile(source/'spotlight_search.py',root/'tools/spotlight_search.py')
+with (root/spot).with_name('qmldir').open('a') as module:
+    module.write('\nSpotlightSearch SpotlightSearch.qml\n')
 (root/spot).with_name('SpotlightSearch.qml').write_text(
     (source/'SpotlightSearch.qml').read_text().replace('@PYTHON@',sys.executable))
 interaction_edit(spot,'readonly property var searchableFileIndex:FileSearch.indexPaths(root.fileIndex)', '''property string completedQuery:""
