@@ -65,6 +65,20 @@ Scope {
      const time=pill.children.find(c=>c.text==="123:45:56")
      if(pill.implicitWidth<=normal || !time || graph.received.length!==16)throw Error("Duration width")
      if(graph.x-21<15 || time.x-graph.x-graph.implicitWidth<15 || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
+     const first=graph.compress(1,false)
+     let loud=0
+     for(let i=0;i<100;i++)loud=graph.compress(1,false)
+     if(!(first>loud && loud>0.5 && loud<0.8))throw Error("Sustained clipping")
+     if(graph.compress(1,true)!==first)throw Error("Shared envelopes")
+     if(graph.compress(0,true)!==0 || graph.compress(NaN,false)!==0)throw Error("Invalid silence")
+     for(let i=0;i<100;i++)graph.compress(0,false)
+     if(graph.compress(0.02,false)<0.2)throw Error("Quiet voice recovery")
+     const overload=graph.compress(100,true)
+     for(let i=0;i<16;i++){
+      const bar=graph.children[i]
+      if(3+bar.span*overload>graph.height-4)throw Error("Wave headroom")
+     }
+     if(graph.children[0].span>=graph.children[7].span)throw Error("Wave taper")
      graph.advance(0.8,0.6)
      if(graph.received[0]!==0.8 || graph.sent[15]!==0.6)throw Error("Wave origins")
      for(let i=0;i<15;i++)graph.advance(0.8,0.6)

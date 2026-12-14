@@ -66,14 +66,27 @@ Row {
     }
     property var received: Array(bars).fill(0)
     property var sent: Array(bars).fill(0)
+    // Separate envelopes keep a loud microphone from suppressing the other voice.
+    property real inputEnvelope: 0
+    property real outputEnvelope: 0
+    function compress(peak, self) {
+        const signal = Number.isFinite(peak) ? Math.max(0, peak - 0.004) : 0
+        const previous = self ? inputEnvelope : outputEnvelope
+        // At 64 ms per sample, ease into sustained loudness and release more slowly.
+        const next = previous + (signal - previous) * (signal > previous ? 0.22 : 0.10)
+        const envelope = next < 0.0001 ? 0 : next
+        if (self) inputEnvelope = envelope
+        else outputEnvelope = envelope
+        return Math.sqrt(signal / (signal + 0.18 + 0.85 * envelope))
+    }
     function level(meter, self) {
         if (!(self ? sending : receiving)) return 0
         if (self ? meter.peak < 0 : !meter.node || !meter.channels.length)
             return people.some(p => !!p.self === self && p.speaking && !p.muted) ? 0.6 : 0
-        return Math.min(1, Math.sqrt(Math.max(0, meter.peak - 0.004)) * 1.15)
+        return compress(meter.peak, self)
     }
-    onSendingChanged: if (!sending) sent = Array(bars).fill(0)
-    onReceivingChanged: if (!receiving) received = Array(bars).fill(0)
+    onSendingChanged: if (!sending) { inputEnvelope = 0; sent = Array(bars).fill(0) }
+    onReceivingChanged: if (!receiving) { outputEnvelope = 0; received = Array(bars).fill(0) }
 
     function advance(incoming, outgoing) {
         // Both histories span the same columns, entering at opposite ends.
@@ -94,6 +107,9 @@ Row {
             id: bar
             required property int index
             readonly property real position: index / (wave.bars - 1)
+            // Reserve two pixels on each side of the 16 px meter. Taper both
+            // ends so even a fully clipped signal has a rounded silhouette.
+            readonly property real span: Math.max(0, height - 7) * (0.48 + 0.52 * Math.sin(Math.PI * position))
             width: 3
             height: wave.height
 
@@ -107,7 +123,7 @@ Row {
                 anchors.centerIn: parent
                 anchors.alignWhenCentered: false
                 width: 3; radius: 1.5
-                height: 3 + (bar.height - 3) * wave.received[bar.index]
+                height: 3 + bar.span * wave.received[bar.index]
                 color: "#30df72"
                 opacity: Math.min(1, wave.received[bar.index] * 6) * (1 - 0.32 * bar.position)
                 Behavior on height { NumberAnimation { duration: 58 } }
@@ -116,7 +132,7 @@ Row {
                 anchors.centerIn: parent
                 anchors.alignWhenCentered: false
                 width: 3; radius: 1.5
-                height: 3 + (bar.height - 3) * wave.sent[bar.index]
+                height: 3 + bar.span * wave.sent[bar.index]
                 color: "#ffda18"
                 // Keep the older green trace legible even at equal amplitudes.
                 opacity: Math.min(1, wave.sent[bar.index] * 8) * (0.56 + 0.29 * bar.position)
