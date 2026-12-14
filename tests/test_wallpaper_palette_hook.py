@@ -55,3 +55,24 @@ class PaletteHook(unittest.TestCase):
                     self.assertTrue(command[2].startswith('hl.config('))
                     self.assertNotIn('reload',hook)
                     self.assertNotIn('monitor',hook)
+
+    def test_reload_only_private_kitty_on_same_display(self):
+        import signal
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, WAYLAND_DISPLAY='wayland-test'), \
+             patch.object(sys, 'path', [str(THEMING), *sys.path]):
+            import kitty_palette
+            root = Path(tmp)
+            directory = root/'quickintosh/kitty'
+            processes = root/'proc'
+            for pid, config, display in [(11,directory,'wayland-test'),(12,root/'kitty','wayland-test'),
+                                         (13,directory,'wayland-other')]:
+                proc = processes/str(pid)
+                proc.mkdir(parents=True)
+                (proc/'comm').write_text('.kitty-wrapped\n')
+                (proc/'exe').symlink_to('/test/bin/.kitty-wrapped')
+                (proc/'environ').write_bytes(f'KITTY_CONFIG_DIRECTORY={config}\0WAYLAND_DISPLAY={display}\0'.encode())
+                (proc/'status').write_text('SigBlk: 0000000000000200\n')
+            with patch('os.pidfd_open',side_effect=lambda pid:pid+100), patch('os.close'), \
+                 patch('signal.pidfd_send_signal') as send:
+                self.assertEqual(kitty_palette.reload_kitty(directory,processes),1)
+                send.assert_called_once_with(111, signal.SIGUSR1)

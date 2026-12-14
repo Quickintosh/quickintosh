@@ -264,13 +264,17 @@ class Installer(unittest.TestCase):
         kitty.parent.mkdir(parents=True)
         kitty.write_text('mine')
         private=self.home/'.config/quickintosh/kitty/kitty.conf'
-        for i in range(2):
+        for i in range(3):
             subprocess.run([sys.executable,'-B',ROOT/'scripts/setup-defaults.py',defaults,'/test.jpg'],
                            env=dict(os.environ,HOME=str(self.home),QUICKINTOSH_ISOLATED='1'),check=True)
             self.assertEqual(kitty.read_text(),'mine')
             self.assertTrue(private.is_file())
-            if i:self.assertEqual(private.read_text(),'custom')
-            private.write_text('custom')
+            if i==2:
+                self.assertEqual(private.read_text(),'custom')
+            else:
+                self.assertIn('include current-theme.conf\nglobinclude themes/noctalia.conf\n',private.read_text())
+                # Simulate an older install, then an explicitly customized one.
+                private.write_text(private.read_text().replace('globinclude themes/noctalia.conf\n','') if not i else 'custom')
 
     def test_bad_bundle(self):
         with self.assertRaisesRegex(ValueError,'quickintosh-finder'):

@@ -31,9 +31,19 @@ if os.environ.get('QUICKINTOSH_ISOLATED')=='1' and (source/'appearance.json').is
             path.chmod(0o600)
     for filename in ['kitty.conf','current-theme.conf']:
         path=home/'.config/quickintosh/kitty'/filename
-        if path.exists():continue
+        original=profile['.config/kitty/'+filename]['text']
+        content=original
+        if filename=='kitty.conf':
+            # The seed is a fallback until the wallpaper palette is rendered.
+            content=original.replace('include current-theme.conf\n',
+                'include current-theme.conf\nglobinclude themes/noctalia.conf\n')
+        if path.resolve()!=path:continue
+        if path.exists():
+            if content!=original and path.is_file() and path.read_text()==original:
+                path.write_text(content)
+            continue
         path.parent.mkdir(parents=True,exist_ok=True)
-        with path.open('x') as f:f.write(profile['.config/kitty/'+filename]['text'])
+        with path.open('x') as f:f.write(content)
 for file,target in [('shell-config.json',home/'.config/quickintosh/shell-config.json'),('island.json',home/'.config/quickintosh/rosa/island.json')]:
     if target.exists(): continue
     data=json.loads((source/file).read_text())

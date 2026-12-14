@@ -105,6 +105,12 @@ with (STATE/'apply.lock').open('w') as lock:
  command=[sys.executable,str(SOURCE/'Scripts/python/src/theming/template-processor.py'),str(palette_source),'--scheme-type',method,'--config',str(config),'--default-mode',mode,'-o',str(STATE/'palette.json')]
  with (STATE/'apply.log').open('w') as log:
   result=subprocess.run(command,stdout=log,stderr=log,timeout=180)
+ if isolated and result.returncode==0:
+  kitty=HOME/'.config/quickintosh/kitty'
+  palette=kitty/'themes/noctalia.conf'
+  if palette.is_file() and any(t['output_path']==str(palette) for t in paths):
+   from kitty_palette import reload_kitty
+   reload_kitty(kitty)
  if isolated:profile_lock.close()
  if result.returncode==0:subprocess.run(['quickintosh-desktop-profile','mode',mode],check=True)
  status={'success':result.returncode==0,'signature':signature,'wallpaper':str(image),'mode':mode,'method':method,'templates':list(valid),'skipped':skipped,'updated':time.time()}
