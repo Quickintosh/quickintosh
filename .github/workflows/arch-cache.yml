@@ -1,4 +1,4 @@
-name: Arch plugin cache
+name: Arch compositor cache
 on:
   workflow_dispatch:
 permissions:
@@ -23,7 +23,7 @@ jobs:
             trusted-users = root runner
       - run: |
           python3 tests/test_installer_terminal.py
-          nix build --no-write-lock-file .#geometry-plugin .#glass-plugin
+          nix build --no-write-lock-file .#geometry-plugin .#glass-plugin '.#hyprland^*'
       - name: Sign only the selected outputs
         env:
           CACHE_SIGNING_KEY: ${{ secrets.CACHE_SIGNING_KEY }}
@@ -41,4 +41,4 @@ jobs:
         run: |
           gh release create "arch-$GITHUB_SHA" release/* --target "$GITHUB_SHA" \
             --latest=false --title "Arch plugins · $GITHUB_SHA" \
-            --notes "Geometry (GPL, source in this revision) and Hyprglass (BSD, pinned source and patches in modules/quickintosh/compositor). Linux x86_64."
+            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland and ABI dependencies (sources and licenses in compositor-sources.tar.gz, build definitions pinned by flake.lock)."

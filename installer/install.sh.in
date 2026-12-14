@@ -158,21 +158,25 @@ build() {
     fi
     stop_timer
 }
-# Release assets are a flat Nix binary cache. Only the two exact flake
+# Release assets are a flat Nix binary cache. Only the pinned flake
 # outputs can be requested. The root process never evaluates the flake.
 prefetch() {
-    local key=$cache_key url geometry glass
+    local key=$cache_key url path missing=0
+    local -a outputs
     [[ $key =~ ^quickintosh-1:[A-Za-z0-9+/]{43}=$ ]] || { echo cache=disabled; return 0; }
     url="https://github.com/Quickintosh/quickintosh/releases/download/arch-$revision"
-    read -r geometry glass <<<"$cache_paths"
-    [[ $geometry =~ ^/nix/store/[a-z0-9]{32}-quickintosh-geometry-[0-9.]+$ &&
-       $glass =~ ^/nix/store/[a-z0-9]{32}-hyprglass-[0-9.]+$ ]] || return 1
-    if [[ -d $geometry && -d $glass ]]; then echo cache=local; return 0; fi
+    read -ra outputs <<<"$cache_paths"
+    (( ${#outputs[@]} == 5 )) || return 1
+    for path in "${outputs[@]}"; do
+        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland)-[a-zA-Z0-9._+-]+$ ]] || return 1
+        [[ -d $path ]] || missing=1
+    done
+    if (( ! missing )); then echo cache=local; return 0; fi
     curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
     sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
         --option extra-trusted-public-keys "$key" --option require-sigs true \
         --option connect-timeout 8 --option extra-substituters "$url" \
-        --realise "$geometry" "$glass" || return 1
+        --realise "${outputs[@]}" || return 1
     echo cache=release
 }
 platform() {
@@ -273,6 +277,11 @@ main() {
     local nix=("$executable" --extra-experimental-features 'nix-command flakes'
                --max-jobs "$jobs" --cores "$cores" --option max-substitution-jobs "$downloads"
                --option http-connections "$downloads")
+    # On a fresh Arch installation the socket exists before the daemon has
+    # created /nix/store. Trigger activation before the flake client opens it.
+    if [[ $target == arch && ! -d /nix/store ]]; then
+        build "Nix" "${nix[@]}" store info
+    fi
     bundle=$generation/bundle
     ref="github:Quickintosh/quickintosh/$revision"
     step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"

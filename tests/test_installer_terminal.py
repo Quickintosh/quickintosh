@@ -39,6 +39,7 @@ class Terminal(unittest.TestCase):
         nix.write_text('''#!/bin/sh
 echo "$@" >>"$HOME/actions"
 echo "verbose dependency details"
+case "$*" in *"store info"*) mkdir -p "$HOME/store"; exit 0;; esac
 while [ "$1" != --out-link ]; do shift; done
 if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
 mkdir -p "$2/runtime/bin"
@@ -54,9 +55,12 @@ sleep "$DELAY"
         if cache:
             if cache=='valid':
                 paths='/nix/store/'+'a'*32+'-quickintosh-geometry-1.0 /nix/store/'+'b'*32+'-hyprglass-1.0'
+                paths+=''.join(' /nix/store/'+letter*32+'-hyprland-0.57'+suffix
+                               for letter,suffix in zip('cde',['','-dev','-man']))
                 source=source.replace('@CACHE_PATHS@',paths)
             source=source.replace('@CACHE_KEY@','quickintosh-1:'+'a'*43+'=')
         source=source.replace('/run/current-system/sw/bin/nix','$HOME/bin/nix')
+        source=source.replace('! -d /nix/store', '! -d "$HOME/store"')
         source=source.replace('os=/etc/os-release','os=$HOME/os-release')
         source=source.replace('-d /run/systemd/system','-d "$HOME"').replace('$EUID != 0','1 != 0')
         (self.home/'install.sh').write_text(source)
@@ -130,7 +134,9 @@ sleep "$DELAY"
         self.assertIn('Quickintosh instalado',out)
         self.assertIn('Ambiente gráfico',out)
         self.assertNotIn('verbose dependency details',out)
-        self.assertIn('pacman -Syu --needed',(self.home/'actions').read_text())
+        actions=(self.home/'actions').read_text()
+        self.assertIn('pacman -Syu --needed',actions)
+        self.assertLess(actions.index('store info'),actions.index(' build --'))
         self.assertNotIn('--noconfirm',(self.home/'actions').read_text())
 
         self.assertNotIn('#ardia',(self.home/'actions').read_text())

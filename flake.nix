@@ -51,7 +51,10 @@
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
-    archCachePaths = let p = self.packages.${system}; in builtins.unsafeDiscardStringContext "${p.geometry-plugin} ${p.glass-plugin}";
+    archCachePaths = let p = self.packages.${system}; in
+      builtins.unsafeDiscardStringContext (builtins.concatStringsSep " " (map toString [
+        p.geometry-plugin p.glass-plugin p.hyprland p.hyprland.dev p.hyprland.man
+      ]));
     checks.${system}.configuration = demo.config.system.build.toplevel;
   };
 }
