@@ -12,6 +12,14 @@ Singleton {
     readonly property bool scanning: scanner.running
     property bool installing: install.running
     property var results: []
+    property bool direct: true
+    property string watching: ""
+    function openItem(id) {
+        if (!/^[0-9]{1,20}$/.test(id)) return
+        watching = id
+        const url = "https://steamcommunity.com/sharedfiles/filedetails/?id=" + id
+        if (!Qt.openUrlExternally("steam://openurl/" + url)) Qt.openUrlExternally(url)
+    }
     property int total: 0
     property string status: ""
     property bool prepared: false
@@ -77,7 +85,10 @@ Singleton {
             onRead: line => {
                 if (!line.startsWith("{")) return
                 const event = JSON.parse(line)
+                if (event.direct !== undefined) root.direct = event.direct
+                if (event.error) root.download = null
                 root.status = I18n.tr(event.error || "")
+                if (event.direct === false && !event.items) root.download = null
                 if (event.items) { root.results = event.items; root.total = event.total }
                 if (event.progress!==undefined) root.status = event.progress + "%"
                 if (event.installed || event.removed) {

@@ -11,6 +11,15 @@ ScrollView {
     required property var project
     required property string output
     readonly property bool remote:project.kind==="remote"
+    readonly property string itemId: remote ? project.id : project.dependency || ""
+    readonly property var localItem: remote ? WorkshopWallpapers.projects.find(p=>p.section==="workshop" && p.id===itemId && !p.error) : null
+    readonly property bool subscribed: !!WorkshopWallpapers.results.find(p=>p.id===itemId)?.subscribed
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.visible && !!root.itemId && WorkshopWallpapers.watching===root.itemId && !root.localItem
+        onTriggered: if (!WorkshopWallpapers.busy) WorkshopWallpapers.scan()
+    }
     readonly property var settings:WallpaperSettings.controls(output,project.path || "")
     readonly property var playlist:WallpaperSettings.profile(output).playlist || []
     readonly property bool listed:playlist.some(p=>p.path===project.path)
@@ -29,9 +38,9 @@ ScrollView {
     ColumnLayout {
         width:root.availableWidth-12;spacing:12
         Image {
-            Layout.fillWidth:true;Layout.preferredHeight:160;fillMode:Image.PreserveAspectFit
+            Layout.fillWidth:true;Layout.preferredHeight:Math.min(310,root.availableWidth*.52);fillMode:Image.PreserveAspectFit
             source:root.remote ? root.project.preview:root.project.preview ? (WallpaperLibrary.thumbnails[root.project.preview] || QuickLookState.urlFor(root.project.preview)):""
-            asynchronous:true;sourceSize:Qt.size(640,360)
+            asynchronous:true;sourceSize:Qt.size(1024,576)
         }
         Caption {text:root.remote ? root.project.tags.join(" · "):I18n.tr(root.project.error || "")+"  "+(root.project.dependency || "");visible:!!text.trim()}
         TahoeButton {
@@ -40,12 +49,35 @@ ScrollView {
             onClicked:WallpaperSettings.apply(root.output,"desktop",root.project)
         }
         RowLayout {
-            visible:root.remote;enabled:!WorkshopWallpapers.busy
-            TahoeButton {text:I18n.tr("Subscribe & Apply");onClicked:WorkshopWallpapers.subscribe(root.project.id,root.output,true)}
-            TahoeButton {text:I18n.tr("Unsubscribe");onClicked:WorkshopWallpapers.transact({action:"unsubscribe",id:root.project.id})}
+            visible:root.remote && !!root.localItem
+            TahoeButton {
+                highlighted:true
+                text:I18n.tr("Apply")
+                onClicked:{ WallpaperSettings.apply(root.output,"desktop",root.localItem); WorkshopWallpapers.applied() }
+            }
+        }
+        Caption {
+            visible:!WorkshopWallpapers.direct && (root.remote || root.project.error==="Missing dependency") && !root.localItem
+            text:I18n.tr("Subscribe in Steam. Once the download finishes, you can apply it here.")
+            wrapMode:Text.WordWrap
+            color:Theme.textSecondary
+        }
+        RowLayout {
+            visible:root.remote || root.project.error==="Missing dependency"
+            TahoeButton {
+                highlighted:!WorkshopWallpapers.direct && !root.localItem
+                text:I18n.tr("Open in Steam")
+                onClicked:WorkshopWallpapers.openItem(root.itemId)
+            }
+            TahoeButton {text:I18n.tr("Refresh");enabled:!WorkshopWallpapers.busy;onClicked:WorkshopWallpapers.scan()}
+        }
+        RowLayout {
+            visible:root.remote && WorkshopWallpapers.direct;enabled:!WorkshopWallpapers.busy
+            TahoeButton {visible:!root.localItem;highlighted:true;text:I18n.tr("Subscribe & Apply");onClicked:WorkshopWallpapers.subscribe(root.project.id,root.output,true)}
+            TahoeButton {visible:root.subscribed;text:I18n.tr("Unsubscribe");onClicked:WorkshopWallpapers.transact({action:"unsubscribe",id:root.project.id})}
         }
         TahoeButton {
-            visible:root.project.error==="Missing dependency";enabled:!WorkshopWallpapers.busy
+            visible:WorkshopWallpapers.direct && root.project.error==="Missing dependency";enabled:!WorkshopWallpapers.busy
             text:I18n.tr("Install dependency");onClicked:WorkshopWallpapers.subscribe(root.project.dependency,root.output,false)
         }
         TahoeButton {visible:!!root.project.error && !!root.project.preview;text:I18n.tr("Use preview");onClicked:WallpaperSettings.apply(root.output,"desktop",{path:root.project.preview})}

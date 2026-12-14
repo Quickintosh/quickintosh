@@ -33,12 +33,14 @@ Scope {
             registered = enabled
             if (enabled) GlassTracker.refreshMonitorSnapshot()
         }
-        if (enabled) { WorkshopWallpapers.prepare(); debounce.restart() }
+        if (enabled) WorkshopWallpapers.prepare()
         else { waiting=false; showing=false; WallpaperSettings.frame(output,""); player.running=false }
     }
-    Component.onCompleted: sync()
+    // JsonAdapter updates the preview and project separately. Reconcile only
+    // after both have settled, or a valid switch briefly stops the process.
+    Component.onCompleted: debounce.restart()
     Component.onDestruction: if (registered) GlassTracker.inventoryUsers--
-    onEnabledChanged: sync()
+    onEnabledChanged: debounce.restart()
     onRequestChanged: debounce.restart()
     readonly property string selectedPath: project?.path || ""
     onSelectedPathChanged: begin()
@@ -53,8 +55,9 @@ Scope {
         id: debounce
         interval: 160
         onTriggered: {
+            root.sync()
             if (!root.enabled || !WorkshopWallpapers.prepared) return
-            if (player.running) player.write(root.request+"\n")
+            if (player.running) { player.sent=root.request; player.write(player.sent+"\n") }
             else player.running=true
         }
     }
@@ -62,8 +65,14 @@ Scope {
         id: player
         command: ["@PYTHON@",WorkshopWallpapers.tools+"player.py",root.output]
         stdinEnabled:true
-        onStarted: write(root.request+"\n")
-        onExited: { root.waiting=false;root.showing=false; WallpaperSettings.frame(root.output,"") }
+        onStarted: { sent=root.request; write(sent+"\n") }
+        property string sent: ""
+        onExited: {
+            root.waiting=false
+            root.showing=false
+            WallpaperSettings.frame(root.output,"")
+            if (root.enabled && sent!==root.request) debounce.restart()
+        }
         stdout: SplitParser {
             onRead: line => {
                 const event=JSON.parse(line)

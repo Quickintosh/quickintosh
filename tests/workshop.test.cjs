@@ -39,3 +39,24 @@ test('Offline and rejected downloads do not report success', async () => {
     await assert.rejects(transact({state:()=>1,download:()=>false},{action:'subscribe',id:'2'},assert.fail),/rejected/)
     await assert.rejects(transact({},{action:'unsubscribe',id:'-1'},assert.fail),/Invalid/)
 })
+
+test('Wrong client ID offers Steam handoff and never changes subscriptions', async () => {
+    const client = {utils:{getAppId:()=>291550},workshop:{
+        getAllItems:async()=>({items:[],totalResults:0}),
+        subscribe:()=>assert.fail(),unsubscribe:()=>assert.fail(),state:()=>assert.fail()
+    }}
+    for (const action of ['search','subscribe','unsubscribe']) {
+        const events=[]
+        await transact.dispatch(client,{action,id:'42'},e=>events.push(e))
+        assert.equal(events.length,1)
+        assert.equal(events[0].direct,false)
+        assert.equal('items' in events[0],action==='search')
+    }
+})
+
+test('Correct client ID keeps direct subscriptions available',async()=>{
+    const events=[]
+    await transact.dispatch({utils:{getAppId:()=>431960},workshop:{unsubscribe:async id=>assert.equal(id,42n)}},
+        {action:'unsubscribe',id:'42'},e=>events.push(e))
+    assert.deepEqual(events,[{removed:'42',direct:true}])
+})

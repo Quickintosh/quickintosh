@@ -38,6 +38,16 @@ async function transact(ugc, request, send, wait = delay) {
 }
 
 module.exports = transact
+function dispatch(client, request, send) {
+    const direct = Number(client.utils.getAppId()) === APP
+    if (!direct && request.action !== 'search') {
+        send({direct:false})
+        return
+    }
+    return transact(client.workshop, request, event => send({...event, direct}))
+}
+module.exports.dispatch = dispatch
+
 if (require.main === module) {
     const send = event => process.stdout.write(JSON.stringify(event) + '\n')
     const request = JSON.parse(process.argv[2])
@@ -47,9 +57,7 @@ if (require.main === module) {
     }, request.action === 'subscribe' ? 1830000 : 30000)
     Promise.resolve().then(() => {
         const client = require(process.env.QI_STEAMWORKS).init(APP)
-        if (request.action !== 'search' && client.utils.getAppId() !== APP) throw Error("Steam AppID mismatch")
-        return transact(client.workshop,
-        request, send)
+        return dispatch(client, request, send)
     }).catch(error => {
         send({error:String(error.message)})
         process.exitCode = 1
