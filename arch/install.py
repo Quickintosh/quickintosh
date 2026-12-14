@@ -190,7 +190,15 @@ class Activation:
         python = str(bundle/'runtime/bin/python3') if self.platform_id else '/usr/bin/python3'
         script='#!/bin/sh\nexec '+shlex.quote(python)+' '+shlex.quote(str(self.root/'launcher.py'))+' '
         for command in commands:
-            self.put(privatebin/command,script+shlex.quote(command)+' "$@"\n',True)
+            wrapper=script+shlex.quote(command)+' "$@"\n'
+            close=bundle/'runtime/bin/quickintosh-close'
+            if command=='rice-shell' and self.platform_id and close.is_file():
+                wrapper=wrapper.replace('#!/bin/sh\n', '#!/bin/sh\n'
+                    'if [ "$#" = 1 ] && [ "$1" = toggle ]; then\n'
+                    '  '+shlex.quote(str(close))+' && exit 0\n'
+                    '  result=$?; [ "$result" = 1 ] || exit "$result"\n'
+                    'fi\n')
+            self.put(privatebin/command,wrapper,True)
         if self.platform_id:
             # The isolated launcher holds this flock before starting Hyprland.
             # Skip legacy autostart for this session only, including restarts.

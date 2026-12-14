@@ -15,6 +15,19 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_toggle_delegates_only_before_dispatch(self):
+  close=self.bundle/'runtime/bin/quickintosh-close'
+  close.write_text('#!/bin/sh\nexit "$CLOSE_STATUS"\n')
+  close.chmod(0o755)
+  python=self.bundle/'runtime/bin/python3'
+  python.write_text('#!/bin/sh\necho "$2 $3"\n')
+  python.chmod(0o755)
+  for platform in ('arch','nixos'):
+   a=mod.Activation(self.home/platform,platform)
+   a.activate(self.bundle)
+   for command,code,result,out in [('toggle',0,0,''),('toggle',1,0,'rice-shell toggle'),('toggle',2,2,''),('start',0,0,'rice-shell start')]:
+    r=subprocess.run([a.root/'bin/rice-shell',command],env=dict(os.environ,CLOSE_STATUS=str(code)),capture_output=True,text=True)
+    self.assertEqual((r.returncode,r.stdout.strip()),(result,out))
  def test_prune_managed_links_only_after_commit(self):
   a=mod.Activation(self.home)
   old=a.root/'builds/quickintosh.12345678'

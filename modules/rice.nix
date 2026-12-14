@@ -475,7 +475,7 @@ let
           shift
           exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py "$@"
           ;;
-        ipc)
+        ipc|kill)
           active_config="$(${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles/ipc-path.py} ${quickintoshRoot})"
           exec ${quickintoshQs}/bin/qs -p "$active_config" "$@"
           ;;
@@ -859,6 +859,11 @@ in
   # target without searching through environment.systemPackages.
   system.build.noctaliaLegacy = noctaliaLegacyPackage;
   system.build.quickintosh = quickintoshPackage;
+  system.build.quickintoshClose = pkgs.writeShellApplication {
+    name = "quickintosh-close";
+    runtimeInputs = [ quickintoshQs pkgs.util-linux pkgs.jq pkgs.coreutils pkgs.procps ];
+    text = builtins.readFile ./rice/close-active.sh;
+  };
   system.build.quickintoshActivityMonitor = activityMonitor;
   system.build.quickintoshSource = quickintoshRoot;
   system.build.quickintoshGlass = quickintoshWindowGlass;

@@ -201,6 +201,18 @@ class EqshIntegrationTests(unittest.TestCase):
                 self.assertNotIn("notch-active", rice_shell.supported_actions(shell))
 
 class RiceShellProcessCacheTests(unittest.TestCase):
+    def test_directory_launch_and_ipc_clients(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "abc-quickintosh-source-test"
+            config.mkdir()
+            (config / "shell.qml").touch()
+            args = ["quickshell", "-p", str(config), "--no-duplicate"]
+            self.assertEqual(rice_shell.desktop_config(args), config)
+            for arg in ("ipc", "kill", "list", "log"):
+                self.assertIsNone(rice_shell.desktop_config(args + [arg]))
+            (config / "shell.qml").unlink()
+            self.assertIsNone(rice_shell.desktop_config(args))
+
     def test_calculator_and_settings_never_validate_as_cached_shell(self):
         for name in ('calculator.qml','settings.qml'):
             with self.subTest(name=name), mock.patch.object(Path,'read_bytes',return_value=b'qs\0-p\0/nix/store/abc-quickintosh-source-1/'+name.encode()+b'\0'):

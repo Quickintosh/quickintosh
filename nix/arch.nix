@@ -8,7 +8,7 @@ let
     paths = [ config.system.build.quickintoshGtk config.system.build.quickintoshIcons
       (builtins.head (builtins.filter (pkg: (pkg.name or "") == "quickintosh-sf-fonts") config.fonts.packages))
       (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
-      config.system.build.riceShell (find "quickintosh-finder") (find "quickintosh-finder.desktop")
+      config.system.build.riceShell config.system.build.quickintoshClose (find "quickintosh-finder") (find "quickintosh-finder.desktop")
       (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
       (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
       (find "quickintosh-desktop-profile") (find "rice-file-manager")

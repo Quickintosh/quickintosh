@@ -5,7 +5,7 @@ import json,os,sys,tempfile
 def config_for(proc):
  try:
   args=(proc/'cmdline').read_bytes().decode().split('\0')
-  if '-p' not in args or any(x in args for x in ['ipc','list','log']):return None
+  if '-p' not in args or any(x in args for x in ['ipc','list','log','kill']):return None
   path=Path(args[args.index('-p')+1])
   if '-quickintosh-source-' not in str(path) or path.name=='settings.qml':return None
   if path.name=='shell.qml' or (path.is_dir() and (path/'shell.qml').exists()):return str(path)

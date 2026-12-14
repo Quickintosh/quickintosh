@@ -189,6 +189,8 @@ def shell_pids(name: str) -> list[int]:
             )
         elif name in {"quickintosh", "eqsh"}:
             match = command in {"qs", "quickshell", ".quickshell-wrapped", ".quickshell-wra"} and name in args
+            if match and name == "quickintosh":
+                match = desktop_config(args.split()) is not None
         else:
             match = command == "noctalia-legacy" or (
                 command in {"qs", "quickshell", ".quickshell-wrapped", ".quickshell-wra"}
@@ -200,11 +202,23 @@ def shell_pids(name: str) -> list[int]:
     return found
 
 
+def desktop_config(args: Sequence[str]) -> Path | None:
+    if "-p" not in args or {"ipc", "list", "log", "kill"}.intersection(args):
+        return None
+    index = args.index("-p") + 1
+    if index >= len(args) or "quickintosh" not in args[index]:
+        return None
+    path = Path(args[index])
+    if path.name == "shell.qml" or (path / "shell.qml").is_file():
+        return path
+    return None
+
+
 def quickintosh_process_stamp(pid: int) -> str:
     """Validate an exact shell process, including protection against PID reuse."""
     process = Path('/proc') / str(int(pid))
     command = (process / 'cmdline').read_bytes().split(b'\0')
-    if not any(arg.endswith(b'/shell.qml') and b'quickintosh' in arg for arg in command):
+    if desktop_config([os.fsdecode(arg) for arg in command]) is None:
         raise ValueError('not the Quickintosh shell')
     fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
     if fields[0] in {'Z', 'X'}:
