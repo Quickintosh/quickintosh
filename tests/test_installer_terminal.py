@@ -118,8 +118,17 @@ sleep "$DELAY"
         actions=(self.home/'actions').read_text()
         self.assertIn('--option require-sigs true',actions)
         self.assertIn('--max-jobs 0',actions)
+        self.assertEqual(actions.count('--option max-substitution-jobs'),1)
+        self.assertIn('--option http-connections',next(line for line in actions.splitlines() if 'nix-store' in line))
         self.assertIn('cache=fallback',(self.home/'.local/share/quickintosh/builds/install.log').read_text())
         self.assertIn('#arch',actions)
+
+    def test_cache_summary(self):
+        self.run_ui('arch','C',cache='valid')
+        log=(self.home/'.local/share/quickintosh/builds/install.log').read_text()
+        self.assertIn('cache=release',log)
+        for number in range(1,5):
+            self.assertIn(f'stage={number} seconds=',log)
 
     def test_narrow_plain_timer(self):
         out=self.run_ui('nixos','C',plain=True,delay=1.3)

@@ -19,7 +19,8 @@ esac
 msg() {
     case $lang in pt) printf '%s' "$1" ;; es) printf '%s' "$3" ;; *) printf '%s' "$2" ;; esac
 }
-stage='' stage_name='' stage_start=0
+stage='' stage_name='' stage_start=0 cache_result=disabled
+declare -a timings=()
 duration() {
     printf '%02d:%02d:%02d' "$(($1/3600))" "$(($1/60%60))" "$(($1%60))"
 }
@@ -28,7 +29,7 @@ complete_step() {
     printf '       %s✓%s %s %(%H:%M)T\n' "$green" "$reset" \
         "$(msg 'Concluído às' 'Completed at' 'Completado a las')" -1 >&2
     note "$(msg Duração Duration Duración) · $(duration "$elapsed")"
-    printf 'stage=%s seconds=%s\n' "$stage" "$elapsed" >>"$log"
+    timings[stage]=$elapsed
 }
 step() {
     if [[ -n $stage ]]; then complete_step; fi
@@ -69,6 +70,13 @@ finish() {
                 if [[ -L $link ]]; then unlink "$link" || :; fi
             done
         fi
+        # A clean build can exceed the retained diagnostic tail. Keep its
+        # measurements and cache outcome next to the final result.
+        local index
+        for index in "${!timings[@]}"; do
+            printf 'stage=%s seconds=%s\n' "$index" "${timings[index]}" >>"$log" || :
+        done
+        printf 'cache=%s\n' "$cache_result" >>"$log" || :
         if (( status != 0 )); then
             printf 'stage=%s seconds=%s exit=%s\n' "$stage" "$((SECONDS-stage_start))" "$status" >>"$log" || :
         fi
@@ -128,7 +136,7 @@ resources() {
         done
     done </proc/self/cgroup
     budget "$cpu" "$mib" "$swap"
-    printf 'jobs=%d cores=%d downloads=%d\n' "$jobs" "$cores" "$downloads" >>"$log"
+    printf 'jobs=%d cores=%d cache_downloads=%d\n' "$jobs" "$cores" "$downloads" >>"$log"
 }
 line_width=0
 start_timer() {
@@ -141,14 +149,20 @@ start_timer() {
     (( line_width >= 12 )) || return 0
     (
         trap - EXIT INT TERM
-        local activity line last
+        local activity line last package
         while kill -0 "$$" 2>/dev/null; do
             last=$(tail -c 1024 "$log" | tail -n 1)
             case "$last" in
+                "unpacking "*|"Receiving objects:"*) activity=$(msg 'Obtendo fontes' 'Fetching sources' 'Obteniendo fuentes') ;;
                 "copying path "*|"downloading "*) activity=$(msg Baixando Downloading Descargando) ;;
                 "building '"*) activity=$(msg Compilando Building Compilando) ;;
                 *) activity=$label ;;
             esac
+            # Only print validated package names, never raw terminal controls or URLs.
+            if [[ $last =~ ^(building|copying)[[:space:]].*/nix/store/[a-z0-9]{32}-([a-zA-Z0-9._+-]+) ]]; then
+                package=${BASH_REMATCH[2]%.drv}
+                activity+=" ${package}"
+            fi
             line="$(duration "$((SECONDS-stage_start))")  ${activity:0:line_width-10}"
             printf '\r%-*s' "$line_width" "$line" >&2
             sleep 1
@@ -181,13 +195,14 @@ prefetch() {
         [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell|noctalia)-[a-zA-Z0-9._+=-]+$ ]] || return 1
         [[ -d $path ]] || missing=1
     done
-    if (( ! missing )); then echo cache=local; return 0; fi
+    if (( ! missing )); then cache_result=local; return 0; fi
     curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
     sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
         --option extra-trusted-public-keys "$key" --option require-sigs true \
+        --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
         --option connect-timeout 8 --option extra-substituters "$url" \
         --realise "${outputs[@]}" || return 1
-    echo cache=release
+    cache_result=release
 }
 platform() {
     local key value id='' like=''
@@ -285,8 +300,7 @@ main() {
     fi
     resources
     local nix=("$executable" --extra-experimental-features 'nix-command flakes'
-               --max-jobs "$jobs" --cores "$cores" --option max-substitution-jobs "$downloads"
-               --option http-connections "$((downloads+8))")
+               --max-jobs "$jobs" --cores "$cores")
     # On a fresh Arch installation the socket exists before the daemon has
     # created /nix/store. Trigger activation before the flake client opens it.
     if [[ $target == arch && ! -d /nix/store ]]; then
@@ -298,7 +312,7 @@ main() {
     if [[ $target == arch && -n $cache_key && $cache_key != @* ]]; then
         printf '[cache]\n' >>"$log"
         start_timer "$(msg 'Verificando cache' 'Checking cache' 'Verificando caché')"
-        prefetch >>"$log" 2>&1 || echo cache=fallback >>"$log"
+        prefetch >>"$log" 2>&1 || cache_result=fallback
         stop_timer
     fi
     build Quickintosh "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
