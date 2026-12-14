@@ -96,6 +96,35 @@ class QuickLookAssociationTests(unittest.TestCase):
   fake=types.SimpleNamespace(AppInfo=types.SimpleNamespace(get_default_for_type=lambda *_:quicklook,get_all_for_type=lambda *_:[quicklook,editor]),DesktopAppInfo=types.SimpleNamespace(new=lambda key:editor if key=='editor.desktop' else None))
   with tempfile.TemporaryDirectory() as folder,patch.dict(sys.modules,{'gi.repository':types.SimpleNamespace(Gio=fake)}),patch.object(Path,'home',return_value=Path(folder)):
    self.assertIs(external_app('text/plain'),editor)
+ def test_skip_current_legacy_and_renamed_preview_handlers(self):
+  from mime_types import external_app
+  import types,sys,json
+  def app(key,exe):
+   return types.SimpleNamespace(get_id=lambda:key,get_executable=lambda:exe)
+  old=app('lickintosh-quicklook.desktop','legacy')
+  alias=app('custom.desktop','/bin/quickintosh-quicklook')
+  editor=app('editor.desktop','editor')
+  handlers=[old,alias,editor]
+  fake=types.SimpleNamespace(AppInfo=types.SimpleNamespace(get_default_for_type=lambda *_:old,get_all_for_type=lambda *_:handlers),
+                             DesktopAppInfo=types.SimpleNamespace(new=lambda _:alias))
+  with tempfile.TemporaryDirectory() as folder,patch.dict(sys.modules,{'gi.repository':types.SimpleNamespace(Gio=fake)}),patch.object(Path,'home',return_value=Path(folder)):
+   previous=Path(folder)/'.local/state/quickintosh/desktop-profile/previous-openers.json'
+   previous.parent.mkdir(parents=True)
+   previous.write_text(json.dumps({'image/png':'custom.desktop'}))
+   self.assertIs(external_app('image/png'),editor)
+   handlers.pop()
+   self.assertIsNone(external_app('image/png'))
+ def test_rotate_pdf_page_beside_document(self):
+  from PIL import Image
+  with tempfile.TemporaryDirectory() as tmp:
+   folder=Path(tmp)
+   cache=folder/'cache';cache.mkdir()
+   preview=cache/'hash.png';Image.new('RGB',(12,7)).save(preview)
+   document=folder/'example.pdf';document.write_bytes(b'original')
+   target=Path(b.rotate_copy(preview.as_uri(),-90,str(document),3))
+   self.assertEqual(target,folder/'example page 3 rotated.png')
+   with Image.open(target) as output:self.assertEqual(output.size,(7,12))
+   self.assertEqual(document.read_bytes(),b'original')
  def test_default_opener_encodes_selection_for_quickshell_cli(self):
   import sys,types,json,base64
   spec=importlib.util.spec_from_file_location('quicklook_opener',Path(__file__).with_name('open.py'));opener=importlib.util.module_from_spec(spec);spec.loader.exec_module(opener)

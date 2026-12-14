@@ -78,13 +78,13 @@ Popup {
   Text{text:value;color:root.ink;font.family:'SF Mono';font.pixelSize:13}
  }
  component DialogButton:Button {
-  id:button
+  id:button;hoverEnabled:true
   property bool primary:false
   implicitWidth:Math.max(90,contentItem.implicitWidth+32)
   implicitHeight:36
   leftPadding:16;rightPadding:16
   opacity:enabled ? 1:.45
   contentItem:Text{text:button.text;color:button.primary ? '#ffffff':root.ink;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-  background:Rectangle{radius:9;color:button.primary ? (button.down ? '#0060cc':button.hovered ? '#268bff':'#087af0'):(button.down ? '#28ffffff':Theme.isLight ? '#0d000000':'#12ffffff');border.width:button.activeFocus ? 2:1;border.color:button.activeFocus ? '#80bfff':button.primary ? '#248cff':Theme.isLight ? '#16000000':'#18ffffff'}
+  background:Rectangle{radius:9;color:button.primary ? (button.down ? '#0060cc':button.hovered ? '#268bff':'#087af0'):(button.down ? (Theme.isLight ? '#28000000':'#35ffffff'):button.hovered ? (Theme.isLight ? '#19000000':'#25ffffff'):Theme.isLight ? '#0d000000':'#12ffffff');border.width:button.activeFocus ? 2:1;border.color:button.activeFocus ? '#80bfff':button.primary ? '#248cff':Theme.isLight ? '#16000000':'#18ffffff'}
  }
 }

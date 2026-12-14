@@ -22,14 +22,20 @@ def supported_mimes():
  types.update(t for t in candidates if t.startswith(('text/','audio/','video/')))
  return sorted(types)
 def compatible_mime(mime):return mime in BASE_TYPES or mime.startswith(('text/','audio/','video/'))
+def is_preview(app):
+ if not app:return False
+ key=(app.get_id() or '').lower()
+ executable=Path(getattr(app,'get_executable',lambda:'' )() or '').name.lower()
+ return key in {DESKTOP_ID,'lickintosh-quicklook.desktop'} or executable in {'quickintosh-quicklook','lickintosh-quicklook'}
+
 def external_app(mime):
  from gi.repository import Gio
  current=Gio.AppInfo.get_default_for_type(mime,False)
- if current and current.get_id()!=DESKTOP_ID:return current
+ if current and not is_preview(current):return current
  try:
   previous=json.loads((Path.home()/'.local/state/quickintosh/desktop-profile/previous-openers.json').read_text()).get(mime,'')
   if previous and previous!=DESKTOP_ID:
    app=Gio.DesktopAppInfo.new(previous)
-   if app:return app
+   if app and not is_preview(app):return app
  except (OSError,ValueError):pass
- return next((app for app in Gio.AppInfo.get_all_for_type(mime) if app.get_id()!=DESKTOP_ID),None)
+ return next((app for app in Gio.AppInfo.get_all_for_type(mime) if not is_preview(app)),None)

@@ -29,11 +29,15 @@ Item {
     SystemClock { id:clock; precision:SystemClock.Minutes }
     ColumnLayout {
         visible:view.expanded; anchors.fill:parent; spacing:10
+        // IslandBody already insets the card by 12 on each edge.
+        readonly property real curveInset: Math.max(0, Math.min(IslandConfig.s("radius"), height/2+12)-12)
+        anchors.leftMargin:curveInset
+        anchors.rightMargin:curveInset
         RowLayout {
             Layout.fillWidth:true; Layout.fillHeight:true; spacing:12
             VoiceAvatar {
                 Layout.preferredWidth:view.avatarSize+8; Layout.preferredHeight:view.avatarSize+8
-                image:VoiceCalls.image; name:VoiceCalls.title; indicator:false; speaking:VoiceCalls.speakingCount>0
+                ringInside:true; image:VoiceCalls.image; name:VoiceCalls.title; indicator:false; speaking:VoiceCalls.speakingCount>0
             }
             ColumnLayout {
                 Layout.fillWidth:true; spacing:4
@@ -43,7 +47,10 @@ Item {
             Repeater {
                 model:IslandConfig.s("voiceControls") && VoiceCalls.active && (VoiceCalls.incoming ? VoiceCalls.incomingControls:VoiceCalls.controlsAvailable) ? (VoiceCalls.incoming ? ["reject","accept"]:["mute","deaf","disconnect"]) : []
                 delegate: ToolButton {
+                    id:callButton
                     required property string modelData
+                    hoverEnabled:true
+                    HoverHandler { cursorShape:Qt.PointingHandCursor }
                     enabled:VoiceCalls.incoming ? VoiceCalls.incomingControls:VoiceCalls.controlsAvailable
                     readonly property bool selected:modelData==="mute" ? VoiceCalls.selfMuted : modelData==="deaf" ? VoiceCalls.selfDeaf : true
                     Layout.preferredWidth:40; Layout.preferredHeight:40
@@ -60,7 +67,19 @@ Item {
                             FontMetrics{id:callGlyphMetrics;font:callGlyph.font}
                         }
                     }
-                    background:Rectangle { radius:width/2; color:parent.modelData==="accept" ? "#23a55a" : ["reject","disconnect"].includes(parent.modelData) ? "#ed4245" : parent.selected ? "#5865f2" : "#393b46"; opacity:parent.hovered ? 1 : 0.9 }
+                    background:Rectangle {
+                        radius:width/2; antialiasing:true
+                        color:callButton.modelData==="accept" ? "#30b957"
+                            : ["reject","disconnect"].includes(callButton.modelData) ? "#ff453a"
+                            : callButton.selected ? "#0a84ff" : "#343438"
+                        border.width:callButton.visualFocus ? 2:1
+                        border.color:callButton.visualFocus ? "#85bdff":"#18ffffff"
+                        Rectangle {
+                            anchors.fill:parent; radius:parent.radius
+                            color:callButton.down ? "#35000000":callButton.hovered ? "#26ffffff":"transparent"
+                            Behavior on color { ColorAnimation { duration:90 } }
+                        }
+                    }
                     Accessible.name:modelData==="accept" ? "Answer call" : modelData==="reject" ? "Decline call" : modelData==="mute" ? "Toggle microphone" : modelData==="deaf" ? "Toggle deafen" : "Leave call"
                     onClicked:VoiceCalls.control(modelData)
                 }

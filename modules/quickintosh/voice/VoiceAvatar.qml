@@ -8,6 +8,7 @@ Item {
     property string name: ""
     property bool speaking: false
     property bool indicator: false
+    property bool ringInside: false
     // Render the alpha edge above display resolution, including fractional DPI.
     readonly property real rasterScale: Math.max(2, Screen.devicePixelRatio * 2)
     Rectangle {
@@ -42,7 +43,7 @@ Item {
     }
     Rectangle {
         id:ring
-        anchors.fill:portrait; anchors.margins:-2; radius:width/2; color:"transparent"; antialiasing:true
+        anchors.fill:portrait; anchors.margins:root.ringInside ? 0:-2; radius:width/2; color:"transparent"; antialiasing:true
         SequentialAnimation on opacity {
             running:root.speaking && root.visible && IslandConfig.s("voicePulse")
             loops:Animation.Infinite

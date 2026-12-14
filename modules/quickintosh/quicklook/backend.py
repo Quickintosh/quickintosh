@@ -26,6 +26,13 @@ def application_name(mime):
   return app.get_display_name() if app else ''
  except (ImportError,ValueError):return ''
 
+def opener_type(path):
+ if path.is_dir():return 'inode/directory'
+ try:
+  from gi.repository import Gio
+  return Gio.content_type_guess(str(path),None)[0]
+ except ImportError:return mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
+
 def describe(value,page=1):
  p=local_path(value);st=p.stat()
  return cached_description(str(p),page,st.st_mtime_ns,st.st_size)
@@ -34,7 +41,7 @@ def describe(value,page=1):
 def cached_description(value,page,mtime,size):
  p=local_path(value);stat=p.stat();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
  result={'path':str(p),'url':p.as_uri(),'name':p.name,'size':stat.st_size,'mime':mime,'kind':'info','page':page,'pages':1,'text':'','preview':''}
- result['application']=application_name(mime)
+ result['application']=application_name(opener_type(p))
  if p.is_dir():
   result['kind']='directory';result['entries']=[{'name':f.name,'directory':f.is_dir(),'path':str(f)} for f in sorted(p.iterdir(),key=lambda f:(not f.is_dir(),f.name.casefold())) if not f.name.startswith('.')][:500]
  elif mime.startswith('image/') or p.suffix.lower() in ['.svg','.avif','.heic','.heif']:
@@ -218,17 +225,23 @@ def trim_media(value,start,end):
   subprocess.run(args+[str(target)],capture_output=True,check=True,timeout=180)
  return saved_copy(str(source),'trimmed',suffix,produce)
 
-def rotate_copy(value,degrees):
+def rotate_copy(value,degrees,document=None,page=1):
  from PIL import Image,ImageOps
  def produce(target):
   with Image.open(local_path(value)) as original:ImageOps.exif_transpose(original).rotate(-float(degrees),expand=True).save(target,format='PNG')
+ if document:
+  return saved_copy(document,f'page {int(page)} rotated','.png',produce)
  return saved_copy(value,'rotated','.png',produce)
 
 XML='''<node><interface name="org.gnome.NautilusPreviewer2"><method name="ShowFile"><arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="b" direction="in"/><arg type="s" direction="in"/></method><method name="Close"/><signal name="SelectionEvent"><arg type="u"/></signal><property name="Visible" type="b" access="read"/></interface></node>'''
 
 def main():
  from gi.repository import Gio,GLib
- Gio.AppInfoMonitor.get().connect('changed',lambda *_:application_name.cache_clear())
+ def invalidate_apps(*_):
+  application_name.cache_clear()
+  cached_description.cache_clear()
+ monitor=Gio.AppInfoMonitor.get()
+ monitor.connect('changed',invalidate_apps)
  loop=GLib.MainLoop();inspect_future=None;thumb_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);bus=None;sender=None;visible=False;last_geometry=None
  def acquired(connection,name):
   nonlocal bus
@@ -248,7 +261,7 @@ def main():
    if req['action']=='thumbnail':emit('thumbnail',path=str(local_path(req['path'])),version=req.get('version',''),url=thumbnail(req['path']))
    elif req['action']=='inspect':emit('preview',id=req['id'],data=describe(req['path'],req.get('page',1)))
    elif req['action']=='trim':emit('saved',path=trim_media(req['path'],req['start'],req['end']))
-   elif req['action']=='rotate':emit('saved',path=rotate_copy(req['path'],req['degrees']))
+   elif req['action']=='rotate':emit('saved',path=rotate_copy(req['path'],req['degrees'],req.get('document'),req.get('page',1)))
    elif req['action']=='fileOperation':emit('fileOperation',id=req.get('id',0),operation=req['operation'],**file_operation(req['operation'],req.get('paths',[]),req.get('name',''),req.get('destination','')))
    elif req['action']=='transfer':emit('transferred',id=req.get('id',0),paths=transfer(req['paths'],req['destination'],req.get('operation','copy')))
    elif req['action']=='geometry':
@@ -262,12 +275,32 @@ def main():
   if req['action']=='visible':
    visible=bool(req['value'])
    if bus:bus.emit_signal(None,'/org/gnome/NautilusPreviewer','org.freedesktop.DBus.Properties','PropertiesChanged',GLib.Variant('(sa{sv}as)',('org.gnome.NautilusPreviewer2',{'Visible':GLib.Variant('b',visible)},[])))
-  elif req['action']=='openExternal':
+  elif req['action'] in ('openExternal','chooseApp'):
    from mime_types import external_app
-   path=local_path(req['path']);mime=Gio.content_type_guess(str(path),None)[0];app=external_app(mime)
-   if app:app.launch([Gio.File.new_for_path(str(path))],None)
-  elif req['action']=='chooseApp':
-   if bus:bus.call('org.freedesktop.portal.Desktop','/org/freedesktop/portal/desktop','org.freedesktop.portal.OpenURI','OpenURI',GLib.Variant('(ssa{sv})',('',local_path(req['path']).as_uri(),{'ask':GLib.Variant('b',True)})),None,Gio.DBusCallFlags.NONE,-1,None,None,None)
+   def failed(error):
+    emit('error',operation=req['action'],message=str(error),id=req.get('id',-1))
+   try:
+    path=local_path(req['path'])
+    app=external_app(opener_type(path)) if req['action']=='openExternal' else None
+    if app:
+     if not app.launch([Gio.File.new_for_path(str(path))],None):raise RuntimeError('Unable to open file')
+     emit('launched',id=req.get('id',-1),path=str(path))
+    else:
+     if not bus:raise RuntimeError('Application chooser unavailable')
+     # OpenFile accepts a descriptor for local paths, including paths with spaces.
+     descriptors=Gio.UnixFDList.new()
+     fd=os.open(path,os.O_PATH|os.O_CLOEXEC)
+     try:handle=descriptors.append(fd)
+     finally:os.close(fd)
+     def completed(connection,result,*_):
+      try:
+       connection.call_with_unix_fd_list_finish(result)
+       emit('chooser',id=req.get('id',-1))
+      except GLib.Error as error:failed(error)
+     bus.call_with_unix_fd_list('org.freedesktop.portal.Desktop','/org/freedesktop/portal/desktop',
+      'org.freedesktop.portal.OpenURI','OpenFile',GLib.Variant('(sha{sv})',('',handle,{'ask':GLib.Variant('b',True)})),
+      None,Gio.DBusCallFlags.NONE,10000,descriptors,None,completed,None)
+   except Exception as error:failed(error)
   elif req['action']=='navigate':
    if bus and sender:bus.emit_signal(sender,'/org/gnome/NautilusPreviewer','org.gnome.NautilusPreviewer2','SelectionEvent',GLib.Variant('(u)',(int(req['direction']),)))
   elif req['action']=='thumbnail':thumb_pool.submit(work,req)

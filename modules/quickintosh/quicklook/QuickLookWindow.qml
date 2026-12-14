@@ -72,8 +72,20 @@ FloatingWindow {
  }
  readonly property string kind:info.kind || ''
  readonly property bool raster:['image','pdf'].includes(kind)
- Shortcut{sequences:['Escape','Space'];enabled:QuickLookState.opened && !trimPopup.opened;context:Qt.ApplicationShortcut;onActivated:window.closePreview()}
+ Shortcut{sequences:['Escape','Space'];enabled:QuickLookState.opened && !trimPopup.opened && !shareMenu.visible;context:Qt.ApplicationShortcut;onActivated:window.closePreview()}
  function actionIcon(label){return ({'✂':'scissors','×':'x','⛶':'maximize','‹':'chevron-left','›':'chevron-right','✎':'edit-3','↶':'rotate-ccw','▦':'grid','↗':'external-link','⋯':'more-horizontal','−':'minus','+':'plus','Ⅱ':'pause','▶':'play','󰖁':'volume-x','󰕾':'volume-2'})[label] || ''}
+ readonly property bool fileReady:!!filePath && !QuickLookState.error && !QuickLookState.loading && !QuickLookState.opening
+ readonly property bool canEdit:fileReady && raster && !!previewUrl && !indexSheet && !QuickLookState.error
+ readonly property bool canMarkup:canEdit && CaptureState.enabled && CaptureState.workerReady && !CaptureState.busy
+ readonly property bool canTrim:fileReady && !indexSheet && player.duration>0 && !QuickLookState.saving && !QuickLookState.error
+ readonly property bool browseFiles:QuickLookState.paths.length>1 || QuickLookState.finderPreview
+ function markup(){
+  if(!canMarkup)return
+  const file=previewUrl
+  CaptureState.editFile(file)
+  QuickLookState.close()
+ }
+ function reveal(){if(fileReady)Quickshell.execDetached(['quickintosh-finder','--select',filePath])}
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
  function sizeText(n){return n>=1048576 ? (n/1048576).toFixed(1)+' MB':n>=1024 ? (n/1024).toFixed(1)+' KB':n+' B'}
@@ -95,9 +107,10 @@ FloatingWindow {
   scale:1
   transformOrigin:Item.Center
   Keys.onPressed:event=>{
+   if(shareMenu.visible || trimPopup.opened)return
    if(event.key===Qt.Key_Escape){window.closePreview();event.accepted=true}
    else if(event.key===Qt.Key_Space && !(event.modifiers & Qt.ControlModifier)){window.closePreview();event.accepted=true}
-   else if(event.key===Qt.Key_Return || event.key===Qt.Key_Enter){QuickLookState.openDefault();event.accepted=true}
+   else if(event.key===Qt.Key_Return || event.key===Qt.Key_Enter){if(window.fileReady)QuickLookState.openDefault();event.accepted=true}
    else if(event.key===Qt.Key_Left || event.key===Qt.Key_Up || event.key===Qt.Key_Right || event.key===Qt.Key_Down){QuickLookState.navigate(event.key===Qt.Key_Up ? 2:event.key===Qt.Key_Down ? 3:event.key===Qt.Key_Left ? 4:5);event.accepted=true}
    else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal){window.zoom=Math.min(5,window.zoom+.25);event.accepted=true}
    else if(event.key===Qt.Key_Minus){window.zoom=Math.max(.25,window.zoom-.25);event.accepted=true}
@@ -119,12 +132,12 @@ onDoubleClicked:window.fullscreen=!window.fullscreen}
     Capsule{group:rightActions}
     Row{id:leftActions;anchors.left:parent.left;anchors.leftMargin:17;anchors.verticalCenter:parent.verticalCenter;spacing:2
      Action{label:'×';danger:true;tip:'Close';onTriggered:window.closePreview()}
-     Action{visible:window.width>=520;label:'⛶';tip:'Full Screen';onTriggered:window.fullscreen=!window.fullscreen}
-     Action{visible:window.width>=620 && QuickLookState.paths.length>1;label:'‹';tip:'Previous file';enabled:QuickLookState.context==='finder' || QuickLookState.index>0;onTriggered:QuickLookState.navigate(4)}
-     Action{visible:window.width>=620 && QuickLookState.paths.length>1;label:'›';tip:'Next file';enabled:QuickLookState.context==='finder' || QuickLookState.index<QuickLookState.paths.length-1;onTriggered:QuickLookState.navigate(5)}
+     Action{visible:window.width>=520;label:'⛶';tip:window.fullscreen ? I18n.tr('Exit Full Screen'):I18n.tr('Full Screen');selected:window.fullscreen;onTriggered:window.fullscreen=!window.fullscreen}
+     Action{visible:window.width>=620 && window.browseFiles;label:'‹';tip:'Previous file';enabled:QuickLookState.context==='finder' || QuickLookState.index>0;onTriggered:QuickLookState.navigate(4)}
+     Action{visible:window.width>=620 && window.browseFiles;label:'›';tip:'Next file';enabled:QuickLookState.context==='finder' || QuickLookState.index<QuickLookState.paths.length-1;onTriggered:QuickLookState.navigate(5)}
     }
     Text{textFormat:Text.PlainText;id:fileTitle;anchors.verticalCenter:parent.verticalCenter;anchors.left:leftActions.right;anchors.right:rightActions.left;anchors.margins:16
-     text:window.indexSheet ? 'Index Sheet' : window.info.name || 'Quick Look';elide:Text.ElideMiddle;horizontalAlignment:Text.AlignLeft;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold
+     text:window.indexSheet ? I18n.tr('Index Sheet') : window.info.name || I18n.tr('Quick Look');elide:Text.ElideMiddle;horizontalAlignment:Text.AlignLeft;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold
      Item{id:titleDrag; width:1;height:1
       Drag.dragType:Drag.Automatic;Drag.active:titleMouse.drag.active;Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction
       Drag.mimeData:window.dragMimeData;Drag.imageSource:window.raster ? window.previewUrl:IconResolver.forFile(window.fileName);Drag.imageSourceSize:Qt.size(80,80)
@@ -132,17 +145,24 @@ onDoubleClicked:window.fullscreen=!window.fullscreen}
      MouseArea{id:titleMouse;anchors.fill:parent;drag.target:titleDrag;drag.threshold:8;cursorShape:Qt.OpenHandCursor}
     }
     Row{id:rightActions;anchors.right:openButton.left;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;spacing:2
-     Action{label:'✎';tip:'Markup a copy';visible:window.raster && window.width>=720;onTriggered:{const file=window.info.preview || window.info.url;QuickLookState.close();CaptureState.editFile(file)}}
-     Action{label:'✂';tip:'Trim';visible:['audio','video'].includes(window.kind) && window.width>=660;onTriggered:trimPopup.open()}
-     Action{label:'↶';tip:'Rotate preview';visible:window.raster && window.width>=760;onTriggered:window.angle-=90}
-     Action{label:'▦';tip:'Index Sheet';visible:QuickLookState.paths.length>1 && window.width>=820;onTriggered:window.indexSheet=!window.indexSheet}
-     Action{visible:window.width>=860;label:'↗';tip:'Show in Finder';onTriggered:{if(window.info.path)Quickshell.execDetached(['quickintosh-finder','--select',window.info.path])}}
-     Action{label:'⋯';tip:'More actions';onTriggered:shareMenu.open()}
+     Action{label:'✎';tip:'Markup a copy';visible:window.raster && window.width>=720;enabled:window.canMarkup;onTriggered:window.markup()}
+     Action{label:'✂';tip:'Trim';visible:['audio','video'].includes(window.kind) && window.width>=660;enabled:window.canTrim;onTriggered:trimPopup.open()}
+     Action{label:'↶';tip:'Rotate preview';visible:window.raster && window.width>=760;enabled:window.canEdit;onTriggered:window.angle-=90}
+     Action{label:'▦';selected:window.indexSheet;tip:'Index Sheet';visible:QuickLookState.paths.length>1 && window.width>=820;onTriggered:window.indexSheet=!window.indexSheet}
+     Action{visible:window.width>=860;label:'↗';tip:'Show in Finder';enabled:window.fileReady;onTriggered:window.reveal()}
+     Action{id:more;label:'⋯';selected:shareMenu.visible;tip:'More actions'
+      onTriggered:{
+       const point=more.mapToItem(keys,more.width,more.height)
+       shareMenu.x=Math.max(8,Math.min(window.width-shareMenu.width-8,point.x-shareMenu.width))
+       shareMenu.y=point.y+7
+       shareMenu.open()
+      }
+     }
     }
     Action{
      id:openButton;anchors.right:parent.right;anchors.rightMargin:14;anchors.verticalCenter:parent.verticalCenter
-     label:window.info.application && window.width>=640 ? 'Open with '+window.info.application:'Open'
-     wide:true;tip:'Open in default app';enabled:!!window.filePath && !QuickLookState.error
+     label:!window.info.application ? I18n.tr('Open With')+'…':window.width>=640 ? I18n.tr('Open with %1').arg(window.info.application):I18n.tr('Open')
+     wide:true;tip:window.info.application ? I18n.tr('Open with %1').arg(window.info.application):I18n.tr('Open with another app…');enabled:window.fileReady
      onTriggered:QuickLookState.openDefault()
     }
    }
@@ -179,16 +199,31 @@ anchors.margins:17;anchors.bottomMargin:10;spacing:10
      radius:height/2;color:window.wash;border.color:window.hairline
      RowLayout{
       id:tools;spacing:4;anchors.centerIn:parent
-     Action{label:'Save rotation';wide:true;visible:window.raster && window.angle%360!==0;tip:'Save a rotated copy';onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'rotate',path:window.kind==='pdf' ? window.info.preview:window.info.path,degrees:window.angle})}}
-    Action{objectName:'quicklook-zoom-out';label:'−';visible:window.raster;tip:'Zoom out';onTriggered:window.zoom=Math.max(.25,window.zoom-.25)}
+     Action{label:'Save rotation';wide:true;visible:window.raster && window.angle%360!==0;tip:'Save a rotated copy';enabled:window.canEdit && !QuickLookState.saving;onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'rotate',path:window.kind==='pdf' ? window.info.preview:window.info.path,document:window.kind==='pdf' ? window.filePath:'',page:window.info.page || 1,degrees:window.angle})}}
+    Action{objectName:'quicklook-zoom-out';label:'−';visible:window.raster;tip:'Zoom out';enabled:window.canEdit && window.zoom>.25;onTriggered:window.zoom=Math.max(.25,window.zoom-.25)}
     Text{objectName:'quicklook-zoom-label';textFormat:Text.PlainText;visible:window.raster;text:Math.round(window.zoom*100)+'%';color:window.foreground;font.pixelSize:11}
-    Action{objectName:'quicklook-zoom-in';label:'+';visible:window.raster;tip:'Zoom in';onTriggered:window.zoom=Math.min(5,window.zoom+.25)}
-    Action{label:'‹';visible:window.kind==='pdf';enabled:(window.info.page || 1)>1;tip:'Previous page';onTriggered:QuickLookState.inspect(window.info.page-1)}
+    Action{objectName:'quicklook-zoom-in';label:'+';visible:window.raster;tip:'Zoom in';enabled:window.canEdit && window.zoom<5;onTriggered:window.zoom=Math.min(5,window.zoom+.25)}
+    Action{label:'‹';visible:window.kind==='pdf';enabled:window.fileReady && (window.info.page || 1)>1;tip:'Previous page';onTriggered:QuickLookState.inspect(window.info.page-1)}
     Text{textFormat:Text.PlainText;visible:window.kind==='pdf';text:(window.info.page || 1)+' / '+(window.info.pages || 1);color:window.foreground;font.pixelSize:11}
-    Action{label:'›';visible:window.kind==='pdf';enabled:window.info.page<window.info.pages;tip:'Next page';onTriggered:QuickLookState.inspect(window.info.page+1)}
+    Action{label:'›';visible:window.kind==='pdf';enabled:window.fileReady && window.info.page<window.info.pages;tip:'Next page';onTriggered:QuickLookState.inspect(window.info.page+1)}
      }
     }
    }
+  }
+  Rectangle{
+   id:hint;objectName:'quicklook-hint';z:80
+   property Item owner:null
+   readonly property point point:owner ? owner.mapToItem(keys,owner.width/2,owner.height/2):Qt.point(0,0)
+   visible:!!owner && owner.hovered && !owner.down && window.contentPresented
+   width:Math.min(keys.width-24,hintLabel.implicitWidth+22);height:28;radius:10
+   Rectangle{z:-1;anchors.fill:parent;anchors.margins:-1;radius:11;color:"transparent";border.color:"#20000000"}
+   x:Math.round(Math.max(12,Math.min(keys.width-width-12,point.x-width/2)))
+   y:Math.round(point.y+(point.y<keys.height/2 ? 25:-height-25))
+   color:Theme.isLight ? '#fafafafa':'#fa343436'
+   border.color:window.hairline
+   Text{id:hintLabel;anchors.centerIn:parent;width:parent.width-20;textFormat:Text.PlainText
+    text:hint.owner?.tip || '';elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter
+    font.family:'SF Pro Text';font.pixelSize:12;color:window.foreground}
   }
   // Native resize grabs start inside the client, clear of the outside-click shield.
   Repeater{
@@ -258,11 +293,11 @@ videoOutput:video
    CFVI{visible:window.kind==='audio';anchors.centerIn:parent;size:88;icon:Quickshell.shellPath('quicklook/icons/music.svg');color:window.secondary}
    RowLayout{anchors{bottom:parent.bottom;left:parent.left;right:parent.right}
 height:42;spacing:10
-    Action{label:player.playbackState===MediaPlayer.PlayingState ? 'Ⅱ':'▶';tip:'Play/Pause';onTriggered:player.playbackState===MediaPlayer.PlayingState ? player.pause():player.play()}
+    Action{label:player.playbackState===MediaPlayer.PlayingState ? 'Ⅱ':'▶';tip:player.playbackState===MediaPlayer.PlayingState ? I18n.tr('Pause'):I18n.tr('Play');onTriggered:player.playbackState===MediaPlayer.PlayingState ? player.pause():player.play()}
     Text{textFormat:Text.PlainText;text:window.timeText(player.position);color:window.foreground;font.pixelSize:11}
-    MediaSlider{id:seek;Layout.fillWidth:true;from:0;to:Math.max(1,player.duration);onMoved:player.position=value;Binding{target:seek;property:'value';value:player.position;when:!seek.pressed}}
+    MediaSlider{id:seek;enabled:player.seekable && player.duration>0;Layout.fillWidth:true;from:0;to:Math.max(1,player.duration);onMoved:player.position=value;Binding{target:seek;property:'value';value:player.position;when:!seek.pressed}}
     Text{textFormat:Text.PlainText;text:window.timeText(player.duration);color:window.foreground;font.pixelSize:11}
-    Action{label:audio.muted ? '󰖁':'󰕾';tip:'Mute audio';onTriggered:audio.muted=!audio.muted}
+    Action{label:audio.muted ? '󰖁':'󰕾';selected:audio.muted;tip:audio.muted ? I18n.tr('Unmute audio'):I18n.tr('Mute audio');onTriggered:audio.muted=!audio.muted}
     MediaSlider{Layout.preferredWidth:85;from:0;to:1;value:audio.volume;onMoved:{audio.volume=value;audio.muted=false}}
    }
   }
@@ -277,17 +312,29 @@ height:42;spacing:10
  }
  Component{id:fontPreview;ScrollView{clip:true;FontLoader{id:font;source:window.info.url || ''}TextArea{readOnly:true;text:'Aa Bb Cc\n\nThe quick brown fox jumps over the lazy dog.\n0123456789\n\nÁÀÂÃÉÊÍÓÔÕÚÇ';font.family:font.name;font.pixelSize:36;color:window.foreground;background:null;wrapMode:TextEdit.Wrap}}}
  Component{id:genericPreview;Item{Image{anchors.centerIn:parent;width:120;height:120;source:window.kind==='directory' ? IconResolver.forFolder():IconResolver.forFile(window.info.name || '');fillMode:Image.PreserveAspectFit}}}
+ component Command:MenuItem{
+  id:entry;hoverEnabled:true
+  implicitHeight:visible ? 32:0
+  leftPadding:12;rightPadding:12
+  contentItem:Text{
+   text:entry.text;textFormat:Text.PlainText;font.family:'SF Pro Text';font.pixelSize:13
+   color:entry.highlighted && entry.enabled ? 'white':window.foreground
+   opacity:entry.enabled ? 1:.45;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight
+  }
+  background:Rectangle{radius:9;color:entry.highlighted && entry.enabled ? (entry.down ? '#005bc4':'#0877e8'):'transparent'}
+ }
  Menu{
-  id:shareMenu;parent:keys;x:Math.max(8,window.width-width-12);y:49
+  id:shareMenu;parent:keys;width:Math.min(window.width-16,Math.max(226,implicitContentWidth+16));height:Math.min(implicitHeight,window.height-y-10)
+  padding:6;modal:true;focus:true;closePolicy:Popup.CloseOnEscape | Popup.CloseOnPressOutside
   background:Rectangle{radius:15;color:Theme.isLight ? '#fcffffff':'#fc28282c';border.color:window.hairline}
-  MenuItem{text:'Rotate preview';visible:window.raster;onTriggered:window.angle-=90}
-  MenuItem{text:'Markup a copy';visible:window.raster;onTriggered:{const file=window.info.preview || window.info.url;QuickLookState.close();CaptureState.editFile(file)}}
-  MenuItem{text:'Trim…';visible:['audio','video'].includes(window.kind);onTriggered:trimPopup.open()}
-  MenuItem{text:'Index Sheet';visible:QuickLookState.paths.length>1;onTriggered:window.indexSheet=!window.indexSheet}
-  MenuItem{text:'Full Screen';onTriggered:window.fullscreen=!window.fullscreen}
-  MenuItem{text:'Open with another app…';onTriggered:QuickLookState.send({action:'chooseApp',path:window.info.path})}
-  MenuItem{text:'Show in Finder';onTriggered:Quickshell.execDetached(['quickintosh-finder','--select',window.info.path])}
-  MenuItem{text:'Copy file location';onTriggered:Quickshell.execDetached(['wl-copy','--',window.info.path])}
+  Command{text:'Rotate preview';visible:window.raster;enabled:window.canEdit;onTriggered:window.angle-=90}
+  Command{text:'Markup a copy';visible:window.raster;enabled:window.canMarkup;onTriggered:window.markup()}
+  Command{text:'Trim…';visible:['audio','video'].includes(window.kind);enabled:window.canTrim;onTriggered:trimPopup.open()}
+  Command{text:'Index Sheet';visible:QuickLookState.paths.length>1;onTriggered:window.indexSheet=!window.indexSheet}
+  Command{text:window.fullscreen ? I18n.tr('Exit Full Screen'):I18n.tr('Full Screen');onTriggered:window.fullscreen=!window.fullscreen}
+  Command{text:'Open with another app…';enabled:window.fileReady;onTriggered:QuickLookState.openDefault(true)}
+  Command{text:'Show in Finder';enabled:window.fileReady;onTriggered:window.reveal()}
+  Command{text:'Copy file location';enabled:window.fileReady;onTriggered:Quickshell.execDetached(['wl-copy','--',window.info.path])}
  }
  TrimDialog{
   id:trimPopup;parent:keys;fileName:window.info.name || '';mediaKind:window.kind;durationMs:player.duration
@@ -296,11 +343,11 @@ height:42;spacing:10
   onTrimAccepted:(start,end)=>{QuickLookState.saving=true;QuickLookState.send({action:'trim',path:window.info.path,start:start/1000,end:end/1000})}
  }
  component MediaSlider:Slider{
-  id:control;focusPolicy:Qt.NoFocus;implicitHeight:28;leftPadding:5;rightPadding:5
+  id:control;hoverEnabled:true;opacity:enabled ? 1:.4;focusPolicy:Qt.NoFocus;implicitHeight:28;leftPadding:5;rightPadding:5
   background:Rectangle{x:control.leftPadding;y:(control.height-height)/2;width:control.availableWidth;height:3;radius:2;color:Theme.isLight ? '#30202127':'#40ffffff'
    Rectangle{width:control.visualPosition*parent.width;height:parent.height;radius:2;color:window.foreground}
   }
-  handle:Rectangle{x:control.leftPadding+control.visualPosition*(control.availableWidth-width);y:(control.height-height)/2;width:control.pressed ? 12:10;height:width;radius:width/2;color:window.foreground;border.width:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'}
+  handle:Rectangle{x:control.leftPadding+control.visualPosition*(control.availableWidth-width);y:(control.height-height)/2;width:control.pressed ? 14:control.hovered ? 12:10;height:width;radius:width/2;color:window.foreground;border.width:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'}
  }
  component Capsule:Rectangle{
   required property Item group
@@ -309,6 +356,13 @@ height:42;spacing:10
  }
  component Action:Rectangle{
   property bool danger:false
+  property bool selected:false
+  readonly property bool hovered:enabled && visible && mouse.containsMouse && !shareMenu.visible && !trimPopup.opened
+  readonly property bool down:enabled && mouse.pressed && mouse.containsMouse
+  objectName:'quicklook-'+tip
+  activeFocusOnTab:true
+  Keys.onReturnPressed:if(enabled)triggered()
+  Keys.onEnterPressed:if(enabled)triggered()
   Accessible.role:Accessible.Button
   Accessible.name:tip || label
   Accessible.onPressAction:if(enabled)triggered()
@@ -317,11 +371,23 @@ height:42;spacing:10
   readonly property string symbol:window.actionIcon(label)
   signal triggered()
   width:wide ? Math.min(168,Math.max(82,actionLabel.implicitWidth+24)):30;height:wide ? 34:30;radius:height/2
-  color:danger && mouse.containsMouse ? '#e34339':mouse.pressed ? '#407b9dce':mouse.containsMouse ? window.hairline:wide ? window.wash:'transparent'
-  border.width:wide ? 1:0;border.color:window.hairline;opacity:enabled ? 1:.35
+  color:danger && hovered ? (down ? '#bd3128':'#e34339')
+        :down ? (Theme.isLight ? '#37000000':'#55ffffff')
+        :selected && hovered ? (Theme.isLight ? '#550078ff':'#824d9cff')
+        :selected ? (Theme.isLight ? '#350078ff':'#554d9cff')
+        :hovered ? (Theme.isLight ? '#1e000000':'#22ffffff')
+        :wide ? window.wash:'transparent'
+  border.width:activeFocus ? 2:wide ? 1:0
+  border.color:activeFocus ? '#4599ff':window.hairline
+  opacity:enabled ? 1:.35
   Text{id:actionLabel;visible:action.wide || !action.symbol;textFormat:Text.PlainText;anchors.fill:parent;anchors.leftMargin:action.wide ? 10:0;anchors.rightMargin:anchors.leftMargin;text:action.label;color:window.foreground;font.family:'SF Pro Text';font.pixelSize:action.wide ? 12:18;font.weight:Font.DemiBold;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-  CFVI{visible:!action.wide && !!action.symbol;anchors.centerIn:parent;size:17;icon:action.symbol ? Quickshell.shellPath('quicklook/icons/'+action.symbol+'.svg'):'';color:action.danger && mouse.containsMouse ? 'white':window.foreground}
+  CFVI{visible:!action.wide && !!action.symbol;anchors.centerIn:parent;size:17;icon:action.symbol ? Quickshell.shellPath('quicklook/icons/'+action.symbol+'.svg'):'';color:action.danger && action.hovered ? 'white':window.foreground}
   MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:action.triggered()}
-  ToolTip.visible:mouse.containsMouse && tip!=='';ToolTip.delay:800;ToolTip.text:tip
+  Timer{
+   interval:520;running:action.hovered && !mouse.pressed && window.contentPresented
+   onTriggered:hint.owner=action
+  }
+  onHoveredChanged:if(!hovered && hint && hint.owner===action)hint.owner=null
+  onDownChanged:if(down && hint.owner===action)hint.owner=null
  }
 }
