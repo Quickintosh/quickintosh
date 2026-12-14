@@ -31,7 +31,6 @@ edit('ui/topbar/statusarea/StatusArea.qml','                anchors.leftMargin: 
 # Clock implicit dimensions must be available to the outer click target.
 edit('ui/topbar/statusarea/StatusArea.qml','            implicitHeight: _clock.implicitHeight','            implicitHeight: Math.max(24,_clock.implicitHeight)')
 # AI retains its branded color, and the platform logo follows the menu foreground.
-p=root/'components/BarLogo.qml';s=p.read_text().replace("options.logoType==='text'","options.logoType==='text' || options.logoType==='apple'").replace('text:root.options.logoText',"text:root.options.logoType==='apple' ? '\uf179':root.options.logoText");p.write_text(s)
 p=root/'ui/settings/pages/TopBarPage.qml';s=p.read_text().replace('["Linux","Text or symbol","Custom image"]','["Linux","Apple","Text or symbol","Custom image"]').replace('["linux","text","image"]','["linux","apple","text","image"]')
 # Replace raw hexadecimal fields with the same reusable picker.
 for prop,label in [('foregroundColor','Text and icons'),('logoColor','Logo color')]:
@@ -145,7 +144,6 @@ block=s[a:z].replace('anchors.top:            _clock.bottom','anchors.top:      
 
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text().replace("if(name==='widget-style'){WidgetState.widgetStyle=['auto','color','clear','tinted'][value];return}","if(name==='widget-style'){WidgetState.widgetStyle=['auto','color','clear','tinted'][value];ShellConfig.options.appearance.iconStyle=value===3 ? 'tinted':'color';return}")
 p.write_text(s)
-p=root/'components/BarLogo.qml';s=p.read_text().replace("font.family:'Symbols Nerd Font Mono'","font.family:root.options.logoType==='apple' ? 'JetBrainsMono Nerd Font':'Symbols Nerd Font Mono'");p.write_text(s)
 p=root/'services/TopBarStyle.qml';s=p.read_text().replace("    property var samples:({})", "    readonly property color menuBackground:ShellConfig.options.topbar.backgroundColor\n    property var samples:({})");s=s.replace("        const name=screen ?", "        if(ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.topbar.backgroundOpacity>=0.5){const c=root.menuBackground;return (0.2126*c.r+0.7152*c.g+0.0722*c.b)>0.55 ? '#17171a':'#fafafa'}\n        const name=screen ?");p.write_text(s)
 
 # Colorization already computes luminance; desaturating afterwards erases its hue.
