@@ -436,6 +436,7 @@ let
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       test -s $out/intelligence/edge-glow.frag.qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
+      ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
