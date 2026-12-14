@@ -38,13 +38,58 @@ async function transact(ugc, request, send, wait = delay) {
 }
 
 module.exports = transact
-function dispatch(client, request, send) {
-    const direct = Number(client.utils.getAppId()) === APP
-    if (!direct && request.action !== 'search') {
-        send({direct:false})
-        return
+// GetItemState is scoped to the process AppID. Query the signed-in user's
+// subscriptions for Wallpaper Engine explicitly when those contexts differ.
+async function subscriptions(client) {
+    const account = client.localplayer.getSteamId().accountId
+    if (!account) throw Error('Steam unavailable')
+    const ids = new Set()
+    for (let page=1; page<=100; page++) {
+        const result = await client.workshop.getUserItems(page,account,5,0,4,{creator:APP,consumer:APP})
+        for (const item of result.items) {
+            if (item) ids.add(String(item.publishedFileId))
+        }
+        if (!result.items.length || page*50>=result.totalResults) return ids
     }
-    return transact(client.workshop, request, event => send({...event, direct}))
+    return ids
+}
+
+async function dispatch(client, request, send) {
+    const ugc = client.workshop
+    const native = Number(client.utils.getAppId()) === APP
+    if (request.action === 'search') {
+        if (native) return transact(ugc, request, send)
+        const ids = await subscriptions(client)
+        return transact(ugc,request,event=>{
+            for (const item of event.items) item.subscribed=ids.has(item.id)
+            send(event)
+        })
+    }
+    if (!['subscribe','unsubscribe'].includes(request.action) ||
+        !/^[1-9]\d{0,19}$/.test(request.id) || BigInt(request.id)>0xffffffffffffffffn)
+        throw Error('Invalid Workshop ID')
+    const key = BigInt(request.id)
+    // SubscribeItem addresses a published file. Verify the consumer and the
+    // full 64-bit ID even for dependencies originating in local metadata.
+    const item = await ugc.getItem(key)
+    if (!item || item.banned || item.consumerAppId !== APP || item.publishedFileId !== key)
+        throw Error('Not a Wallpaper Engine item')
+    if (native)
+        return transact(ugc,request,send)
+    // GetItemState and DownloadItem use the current game's install directory.
+    // In a different app context, wait for Steam's own 431960 library instead.
+    const ids = await subscriptions(client)
+    const remove = request.action === 'unsubscribe'
+    if (ids.has(request.id) === remove) {
+        try {
+            if (remove) await ugc.unsubscribe(key)
+            else await ugc.subscribe(key)
+        } catch (error) {
+            if ((await subscriptions(client)).has(request.id) === remove)
+                throw Error(remove ? 'Steam rejected the cancellation for this session.' : 'Steam rejected the subscription for this session.')
+        }
+    }
+    send(remove ? {removed:request.id} : {subscribed:request.id})
 }
 module.exports.dispatch = dispatch
 

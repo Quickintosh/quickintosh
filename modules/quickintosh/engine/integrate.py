@@ -102,3 +102,22 @@ for i,lang in enumerate(('pt_BR','es'),1):
         parts=line.split('|')
         table[parts[0]]=parts[i]
     path.write_text(json.dumps(table,ensure_ascii=False))
+
+# Each process shares one frame reader per output across all visible glass panels.
+glass='components/glass/GlassWallpaper.qml'
+edit(glass,'import QtQuick','import QtQuick\nimport Quickintosh.Render')
+edit(glass,'    property var videoSinks:', '''    Instantiator {
+        model: Quickshell.screens
+        delegate: EngineFrameSink {
+            id: reader
+            required property var modelData
+            readonly property string key: "engine:" + modelData.name
+            output: WallpaperSettings.projectFor(modelData.name) && WallpaperSettings.options.videoEnabled ? modelData.name : ""
+            Component.onCompleted: GlassWallpaper.registerVideo(key,reader)
+            Component.onDestruction: GlassWallpaper.unregisterVideo(key,reader)
+        }
+    }
+    property var videoSinks:''')
+edit('components/glass/LiquidGlassBackdrop.qml','readonly property string animatedPath:WallpaperSettings.videoFor(root.monitorName)', '''readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
+        readonly property bool useEngine: !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
+        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(root.monitorName)''')

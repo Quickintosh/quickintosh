@@ -85,10 +85,22 @@ class WorkshopTests(unittest.TestCase):
             player.command(Path('/bin'),dict(item,renderer='scene'),{},'DP-1',self.home)
 
     def test_supervisor_clean_exit_without_project(self):
-        env=dict(os.environ, XDG_CACHE_HOME=str(self.home/'.cache'))
+        env=dict(os.environ, XDG_RUNTIME_DIR=str(self.home), XDG_CACHE_HOME=str(self.home/'.cache'))
         proc=subprocess.run([sys.executable,str(ENGINE/'player.py'),'DP-1'],input=b'',env=env,timeout=4)
         self.assertEqual(proc.returncode,0)
         self.assertFalse(list(self.home.rglob('*/log')))
+
+    def test_live_frames_and_truncation(self):
+        import struct
+        path = self.home/'live.lwfm'
+        header = struct.pack('<4s5IQ32x',b'LWFM',1,2,1,8,3,2)
+        pixels = bytes([1,2,3,255,4,5,6,255])
+        path.write_bytes(header+bytes(16)+pixels)
+        self.assertEqual(player.live_frame(path,0,True),2)
+        self.assertIsNone(player.live_frame(path,3))
+        self.assertEqual(player.live_frame(path,2).getpixel((1,0)),(6,5,4))
+        path.write_bytes(header+pixels)
+        self.assertIsNone(player.live_frame(path,0))
 
     def test_control_line_boundaries(self):
         values=player.properties({'values':{'message':'a\npath=/other','on':True}})

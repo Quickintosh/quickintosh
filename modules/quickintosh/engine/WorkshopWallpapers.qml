@@ -12,18 +12,24 @@ Singleton {
     readonly property bool scanning: scanner.running
     property bool installing: install.running
     property var results: []
-    property bool direct: true
-    property string watching: ""
-    function openItem(id) {
-        if (!/^[0-9]{1,20}$/.test(id)) return
-        watching = id
-        const url = "https://steamcommunity.com/sharedfiles/filedetails/?id=" + id
-        if (!Qt.openUrlExternally("steam://openurl/" + url)) Qt.openUrlExternally(url)
+    property string waitingFor: ""
+    property double deadline: 0
+    Timer {
+        interval: 3000
+        repeat: true
+        running: !!root.waitingFor
+        onTriggered: {
+            if (Date.now() > root.deadline) {
+                root.status=I18n.tr("Steam has not finished downloading this item.")
+                root.waitingFor=""
+                root.download=null
+            } else if (!root.scanning) root.scan()
+        }
     }
     property int total: 0
     property string status: ""
     property bool prepared: false
-    readonly property bool busy: steam.running || install.running || scanner.running
+    readonly property bool busy: !!waitingFor || steam.running || install.running || scanner.running
     property var afterInstall: null
     property var download: null
     readonly property string tools: Quickshell.shellDir + "/tools/engine/"
@@ -58,8 +64,15 @@ Singleton {
                 try {
                     root.projects = JSON.parse(text)
                     if (root.projects.length) root.prepare()
+                    if (root.waitingFor) {
+                        const ready = root.projects.find(p=>p.section==="workshop" && p.id===root.waitingFor && (!p.error || p.error==="Missing dependency"))
+                        if (!ready) return
+                        root.waitingFor=""
+                        root.status=I18n.tr("Downloaded")
+                        if (root.download) root.download.finished=true
+                    }
                     if (root.download && root.download.finished) {
-                        const item = root.projects.find(p=>p.id===root.download.id)
+                        const item = root.projects.find(p=>p.section==="workshop" && p.id===root.download.id)
                         if (item && !item.error) { WallpaperSettings.apply(root.download.display,"desktop",item); root.applied() }
                         else root.status = I18n.tr(item?.error || "Missing project file")
                         root.download = null
@@ -85,10 +98,15 @@ Singleton {
             onRead: line => {
                 if (!line.startsWith("{")) return
                 const event = JSON.parse(line)
-                if (event.direct !== undefined) root.direct = event.direct
-                if (event.error) root.download = null
+                if (event.error) root.download=null
                 root.status = I18n.tr(event.error || "")
-                if (event.direct === false && !event.items) root.download = null
+                if (event.subscribed) {
+                    root.results=root.results.map(p=>p.id===event.subscribed ? Object.assign({},p,{subscribed:true}):p)
+                    root.status=I18n.tr("Subscribed. Waiting for Steam to finish downloading…")
+                    root.deadline=Date.now()+1800000
+                    root.waitingFor=event.subscribed
+                    root.scan()
+                }
                 if (event.items) { root.results = event.items; root.total = event.total }
                 if (event.progress!==undefined) root.status = event.progress + "%"
                 if (event.installed || event.removed) {

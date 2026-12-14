@@ -10,6 +10,7 @@ import selectors
 import shutil
 import signal
 import subprocess
+import struct
 import sys
 import tempfile
 import time
@@ -85,7 +86,7 @@ def native_project(project):
     return kind in ('scene','video') or (not kind and file.endswith(('.json','.mp4','.webm')))
 
 
-def command(binary, project, options, screen, work):
+def command(binary, project, options, screen, work, mailbox=None):
     web = project['renderer']=='web'
     if not Path(project['path']).is_dir() or clean(project['path']) != project['path']:
         raise ValueError('Missing project file')
@@ -97,6 +98,10 @@ def command(binary, project, options, screen, work):
              '--control-file',str(work/'control'),'--pause-file',str(work/'pause'),
              '--screenshot',str(work/'frame.png'),'--screenshot-delay',str(int(options.get('fps',30))*(6 if web else 3) if project['renderer'] in ('web','video') else 8),
              '--automute' if options.get('automute',True) else '--noautomute']
+    if mailbox:
+        # Bound GPU readbacks, even when a project runs at high refresh rates.
+        args[args.index('--screenshot-delay')+1] = str(max(1,(int(options.get('fps',30))+14)//15))
+        args += ['--screenshot-repeat','--screenshot-mailbox',str(mailbox)]
     if web:
         args += ['--web-frames','shm']
     if project.get('assets'):
@@ -151,13 +156,40 @@ def control(work, child, lines):
     child.send_signal(signal.SIGUSR1)
 
 
+def live_frame(path, minimum, counter_only=False):
+    try:
+        with path.open('rb',buffering=0) as stream:
+            header = stream.read(32)
+            if len(header)!=32:
+                return None
+            tag, version, width, height, stride, slots, number = struct.unpack('<4s5IQ',header)
+            if (tag!=b'LWFM' or version!=1 or slots!=3 or stride!=width*4 or
+                    not 0<width<=8192 or not 0<height<=8192 or stride*height>128*1024**2):
+                return None
+            if counter_only:
+                return number
+            if number<minimum:
+                return None
+            stream.seek(64+(number%3)*stride*height)
+            pixels = stream.read(stride*height)
+            stream.seek(24)
+            if len(pixels)!=stride*height or not 0<=int.from_bytes(stream.read(8),'little')-number<2:
+                return None
+            from PIL import Image
+            return Image.frombytes('RGB',(width,height),pixels,'raw','BGRX')
+    except FileNotFoundError:
+        return None
+
+
 def run(screen, work):
     child = None
     project, options, pending = {}, {}, None
     desired = paused = False
     attempts = 0
     deadline = 0
-    frame = work/'frame.png'
+    mailbox = work/'glass.lwfm'
+    minimum = 1
+    earliest = 0
     selector = selectors.DefaultSelector()
     selector.register(sys.stdin, selectors.EVENT_READ)
     buffer = b''
@@ -199,18 +231,21 @@ def run(screen, work):
                 if not child or restart or (not live and (not same or options!=opts)):
                     emit(ready=False,path=new['path'])
                     stop(child)
-                    frame.unlink(missing_ok=True)
+                    mailbox.unlink(missing_ok=True)
+                    minimum = 2
+                    earliest = time.monotonic() + (5 if web else 2 if new['renderer']=='video' else .35)
                     (work/'pause').write_text('off')
                     (work/'log').write_bytes(b'')
                     with (work/'log').open('a') as log:
-                        child = subprocess.Popen(command(BIN,new,opts,screen,work),stdin=subprocess.DEVNULL,
+                        child = subprocess.Popen(command(BIN,new,opts,screen,work,mailbox),stdin=subprocess.DEVNULL,
                                                  stdout=log,stderr=log,cwd=work,start_new_session=True,
                                                  preexec_fn=parent_guard)
                     deadline = time.monotonic()+35
                     paused = False
                 elif not same or options!=opts:
                     if not same:
-                        frame.unlink(missing_ok=True)
+                        minimum = (live_frame(mailbox,0,True) or 0)+2
+                        earliest = time.monotonic() + (2 if new['renderer']=='video' else .8)
                         deadline = time.monotonic()+35
                     lines = [] if same else ['path='+clean(new['path'])]
                     lines += ['volume='+str(int(opts.get('volume',0))), 'fps='+str(int(opts.get('fps',30)))]
@@ -218,35 +253,23 @@ def run(screen, work):
                     control(work,child,lines)
                 project, options, pending = new, opts, None
                 desired = pause
-            if deadline and frame.exists() and frame.stat().st_size>=12:
-                with frame.open('rb') as file:
-                    file.seek(-8,2)
-                    complete = file.read()==bytes.fromhex('49454e44ae426082')
-                if complete and project['renderer']=='web' and 'first page content' not in (work/'log').read_text(errors='replace'):
-                    # Chromium initially paints an empty surface on some projects.
-                    # Never pass this placeholder to the theme or glass services.
-                    emit(error='No Web content',path=project['path'],ready=False)
-                    stop(child)
-                    child = None
-                    deadline = 0
-                    if not pending:
-                        return
-                    continue
-                if complete:
-                    if project['renderer'] in ('web','video'):
-                        from PIL import Image
-                        with Image.open(frame) as shot:
-                            lo,hi=shot.convert('L').resize((80,45)).getextrema()
-                        if hi-lo<3:
-                            emit(error='Blank frame',path=project['path'],ready=False)
-                            stop(child)
-                            child = None
-                            deadline = 0
-                            if not pending:
-                                return
-                            continue
-                    still = CACHE/(hashlib.sha256(frame.read_bytes()).hexdigest()+'.png')
-                    frame.replace(still)
+            if deadline and time.monotonic()>=earliest:
+                shot = live_frame(mailbox,minimum)
+                if shot and project['renderer']=='web' and 'first page content' not in (work/'log').read_text(errors='replace'):
+                    shot = None
+                if shot and project['renderer'] in ('web','video'):
+                    lo,hi=shot.convert('L').resize((80,45)).getextrema()
+                    if hi-lo<3:
+                        shot = None
+                if shot:
+                    # Only the initial frame is persisted for theming and fallback.
+                    import io
+                    png = io.BytesIO()
+                    shot.save(png,format='PNG',compress_level=1)
+                    still = CACHE/(hashlib.sha256(png.getbuffer()).hexdigest()+'.png')
+                    with tempfile.NamedTemporaryFile(dir=CACHE,delete=False) as tmp:
+                        tmp.write(png.getbuffer())
+                    os.replace(tmp.name,still)
                     with (CACHE/'prune.lock').open('w') as guard:
                         fcntl.flock(guard,fcntl.LOCK_EX)
                         still.touch()
@@ -289,11 +312,18 @@ if __name__=='__main__':
     fcntl.flock(lock,fcntl.LOCK_EX)
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
     prefix = Path(lock.name).stem+'-'
-    for previous in CACHE.glob(prefix+'*'):
+    runtime = Path(os.getenv('XDG_RUNTIME_DIR',tempfile.gettempdir()))/('quickintosh-engine' if os.getenv('XDG_RUNTIME_DIR') else 'quickintosh-engine-'+str(os.getuid()))
+    runtime.mkdir(mode=0o700,parents=True,exist_ok=True)
+    link = runtime/(quote(screen,safe='')+'.lwfm')
+    link.unlink(missing_ok=True)
+    for previous in runtime.glob(prefix+'*'):
         if previous.is_dir() and not previous.is_symlink():
             shutil.rmtree(previous,ignore_errors=True)
-    with tempfile.TemporaryDirectory(dir=CACHE,prefix=prefix) as temp:
+    with tempfile.TemporaryDirectory(dir=runtime,prefix=prefix) as temp:
         try:
+            link.symlink_to(Path(temp)/'glass.lwfm')
             run(screen,Path(temp))
         except (ValueError,OSError) as exc:
             emit(error=str(exc),ready=False)
+        finally:
+            link.unlink(missing_ok=True)

@@ -40,23 +40,48 @@ test('Offline and rejected downloads do not report success', async () => {
     await assert.rejects(transact({},{action:'unsubscribe',id:'-1'},assert.fail),/Invalid/)
 })
 
-test('Wrong client ID offers Steam handoff and never changes subscriptions', async () => {
-    const client = {utils:{getAppId:()=>291550},workshop:{
-        getAllItems:async()=>({items:[],totalResults:0}),
-        subscribe:()=>assert.fail(),unsubscribe:()=>assert.fail(),state:()=>assert.fail()
+test('Validated file subscribes directly and waits for the correct library', async () => {
+    const calls=[]
+    const client={utils:{getAppId:()=>291550},localplayer:{getSteamId:()=>({accountId:7})},workshop:{
+        getUserItems:async()=>({items:[],totalResults:0}),
+        getItem:async publishedFileId=>({publishedFileId,consumerAppId:431960}),
+        subscribe:async key=>calls.push(key),
+        state:()=>assert.fail(),download:()=>assert.fail()
     }}
-    for (const action of ['search','subscribe','unsubscribe']) {
-        const events=[]
-        await transact.dispatch(client,{action,id:'42'},e=>events.push(e))
-        assert.equal(events.length,1)
-        assert.equal(events[0].direct,false)
-        assert.equal('items' in events[0],action==='search')
+    await transact.dispatch(client,{action:'subscribe',id:'42'},e=>calls.push(e))
+    assert.deepEqual(calls,[42n,{subscribed:'42'}])
+    client.workshop.subscribe=async()=>{throw Error('denied')}
+    await assert.rejects(transact.dispatch(client,{action:'subscribe',id:'42'},assert.fail),/rejected the subscription/)
+})
+
+test('Reject writes for unrelated, banned or mismatched items in either client context',async()=>{
+    for(const app of [431960,291550]) for(const action of ['subscribe','unsubscribe']){
+        for(const item of [null,{consumerAppId:42,publishedFileId:42n},
+            {consumerAppId:431960,publishedFileId:43n},{consumerAppId:431960,publishedFileId:42n,banned:true}]){
+            const client={utils:{getAppId:()=>app},workshop:{getItem:async()=>item,
+                subscribe:()=>assert.fail(),unsubscribe:()=>assert.fail()}}
+            await assert.rejects(transact.dispatch(client,{action,id:'42'},assert.fail),/Not a Wallpaper Engine/)
+        }
     }
 })
 
 test('Correct client ID keeps direct subscriptions available',async()=>{
     const events=[]
-    await transact.dispatch({utils:{getAppId:()=>431960},workshop:{unsubscribe:async id=>assert.equal(id,42n)}},
+    await transact.dispatch({utils:{getAppId:()=>431960},workshop:{
+        getItem:async publishedFileId=>({publishedFileId,consumerAppId:431960}),
+        unsubscribe:async id=>assert.equal(id,42n)}},
         {action:'unsubscribe',id:'42'},e=>events.push(e))
-    assert.deepEqual(events,[{removed:'42',direct:true}])
+    assert.deepEqual(events,[{removed:'42'}])
+})
+
+test('Search uses the connected account across pages when process state is unrelated',async()=>{
+    const client={utils:{getAppId:()=>291550},localplayer:{getSteamId:()=>({accountId:7})},workshop:{
+        state:()=>0,
+        getUserItems:async(page,account,list,kind,order,apps)=>{
+            assert.deepEqual([account,list,apps],[7,5,{creator:431960,consumer:431960}])
+            return {items:[{publishedFileId:BigInt(page)}],totalResults:51}
+        },
+        getAllItems:async()=>({items:[{publishedFileId:2n},{publishedFileId:3n}],totalResults:2})
+    }}
+    await transact.dispatch(client,{action:'search'},e=>assert.deepEqual(e.items.map(i=>i.subscribed),[true,false]))
 })
