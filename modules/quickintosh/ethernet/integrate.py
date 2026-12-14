@@ -21,7 +21,6 @@ def edit(path, old, new):
 for file in ('wired.py', 'Wired.qml'):
     shutil.copyfile(here / file, services / file)
 shutil.copyfile(here / 'EthernetPanel.qml', panels / 'EthernetPanel.qml')
-shutil.copyfile(here / 'ethernet.png', root / 'assets/icons/connections/ethernet.png')
 for folder, line in [(services, 'singleton Wired Wired.qml'), (panels, 'EthernetPanel EthernetPanel.qml')]:
     with (folder / 'qmldir').open('a') as f:
         f.write('\n' + line + '\n')
