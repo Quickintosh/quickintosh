@@ -55,7 +55,7 @@ sleep "$DELAY"
         if cache:
             if cache=='valid':
                 paths='/nix/store/'+'a'*32+'-quickintosh-geometry-1.0 /nix/store/'+'b'*32+'-hyprglass-1.0'
-                paths+=''.join(' /nix/store/'+letter*32+'-hyprland-0.57'+suffix
+                paths+=''.join(' /nix/store/'+letter*32+'-hyprland-0.57+date=2026-11-09_11cbc6c'+suffix
                                for letter,suffix in zip('cde',['','-dev','-man']))
                 source=source.replace('@CACHE_PATHS@',paths)
             source=source.replace('@CACHE_KEY@','quickintosh-1:'+'a'*43+'=')

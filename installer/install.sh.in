@@ -168,7 +168,7 @@ prefetch() {
     read -ra outputs <<<"$cache_paths"
     (( ${#outputs[@]} == 5 )) || return 1
     for path in "${outputs[@]}"; do
-        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland)-[a-zA-Z0-9._+-]+$ ]] || return 1
+        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland)-[a-zA-Z0-9._+=-]+$ ]] || return 1
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then echo cache=local; return 0; fi

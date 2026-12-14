@@ -23,7 +23,7 @@ jobs:
             trusted-users = root runner
       - run: |
           python3 tests/test_installer_terminal.py
-          nix build --no-write-lock-file .#geometry-plugin .#glass-plugin '.#hyprland^*'
+          nix build --cores 2 --max-jobs 2 --no-write-lock-file .#geometry-plugin .#glass-plugin '.#hyprland^*'
       - name: Sign only the selected outputs
         env:
           CACHE_SIGNING_KEY: ${{ secrets.CACHE_SIGNING_KEY }}
