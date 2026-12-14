@@ -48,36 +48,31 @@ import Quickshell
 import qs.rosa.services
 Scope {
  FloatingWindow{
-  id:win;visible:true;implicitWidth:368;implicitHeight:view.wantH+20
+  id:win;visible:true;implicitWidth:520;implicitHeight:88
   VoiceView{id:view;anchors.fill:parent;anchors.margins:12;expanded:true}
   TestCase{id:mouse;when:false}
   property int phase:0
   Timer{
    interval:140;running:true;repeat:true
    onTriggered:{
-    const column=view.children.find(c=>c.curveInset!==undefined)
-    const row=column.children[0],actions=column.children[1]
-    const avatar=row.children[0],buttons=actions.children.filter(i=>i.modelData!==undefined)
-    const names=win.phase===0 ? ["mute","deaf","disconnect"]:["reject","accept"]
+    const row=view.children.find(c=>c.curveInset!==undefined).children[0]
+    const avatar=row.children[0],buttons=row.children.filter(i=>i.modelData!==undefined)
+    const names=win.phase===2 ? [] : win.phase===0 ? ["mute","deaf","disconnect"]:["reject","accept"]
     const inset=IslandConfig.corner
-    function check(item,x,y,size){
-     const p=item.mapToItem(win.contentItem,size/2,size/2)
-     if(item.width!==size || item.height!==size || Math.abs(p.x-x-size/2)>.01 || Math.abs(p.y-y-size/2)>.01)throw Error("Geometry "+p)
+    function check(item,x){
+     const p=item.mapToItem(win.contentItem,0,0)
+     if(item.width!==40 || item.height!==40 || p.x!==x || p.y!==24)throw Error("Geometry "+p)
     }
-    check(avatar,inset,win.phase===2 ? (win.height-44)/2 : 18,44)
-    if(win.phase===2){
-     if(actions.visible || buttons.length || view.wantH!==64)throw Error("Inactive controls")
-     console.log("CALL_OK");Qt.quit();return
-    }
-    if(win.height!==144)throw Error("Wrong height "+win.height)
+    check(avatar,inset)
     if(buttons.length!==names.length)throw Error("Button count")
     buttons.forEach((item,i)=>{
-     check(item,inset+i*(win.width-2*inset-48)/(buttons.length-1),win.height-66,48)
+     check(item,520-inset-40-52*(buttons.length-i-1))
      mouse.mouseMove(item,20,20)
      if(!item.hovered)throw Error("Hover "+names[i])
      mouse.mouseClick(item,20,20,Qt.LeftButton)
      if(VoiceCalls.last!==names[i])throw Error("Click "+names[i])
     })
+    if(win.phase===2){console.log("CALL_OK");Qt.quit();return}
     if(win.phase++===0){IslandConfig.corner=28;VoiceCalls.incoming=true}
     else {VoiceCalls.incoming=false;VoiceCalls.controlsAvailable=false}
    }

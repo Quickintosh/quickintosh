@@ -9,13 +9,8 @@ Item {
     property bool bubble: false
     property var person: VoiceCalls.speaker
     readonly property int avatarSize:IslandConfig.s("voiceAvatarSize")
-    implicitWidth: expanded ? 344 : bubble ? 24 : 106
-    readonly property bool canAct: expanded && IslandConfig.s("voiceControls") && VoiceCalls.active
-        && (VoiceCalls.incoming ? VoiceCalls.incomingControls : VoiceCalls.controlsAvailable)
-    readonly property int portraitSize: Math.max(40, avatarSize+12)
-    readonly property int controlSize: 48
-    // IslandWindow adds 20 to wantH and IslandBody reserves 12 per side.
-    implicitHeight: expanded ? portraitSize+20+(canAct ? controlSize+12 : 0) : 24
+    implicitWidth: expanded ? 500 : bubble ? 24 : 106
+    implicitHeight: expanded ? 68 : 24
     property real wantH: implicitHeight
     VoiceAvatar {
         visible:!view.expanded
@@ -32,77 +27,28 @@ Item {
     Text { visible:!view.expanded && !view.bubble; anchors.right:parent.right; anchors.rightMargin:4; anchors.verticalCenter:parent.verticalCenter; text:VoiceCalls.selfDeaf ? "󰟎" : VoiceCalls.selfMuted ? "󰍭" : "󰏲"; color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ed4245" : "#23a55a"; font.pixelSize:16 }
     SystemClock { id:clock; precision:SystemClock.Minutes }
     ColumnLayout {
-        visible:view.expanded
-        anchors.fill:parent
-        readonly property real curveInset:Math.max(0,Math.min(IslandConfig.s("radius"),height/2+12)-12)
+        visible:view.expanded; anchors.fill:parent; spacing:10
+        // IslandBody already insets the card by 12 on each edge.
+        readonly property real curveInset: Math.max(0, Math.min(IslandConfig.s("radius"), height/2+12)-12)
         anchors.leftMargin:curveInset
         anchors.rightMargin:curveInset
-        anchors.topMargin:4
-        anchors.bottomMargin:4
-        spacing:12
-
         RowLayout {
-            objectName:"voice-identity"
-            Layout.fillWidth:true
-            Layout.preferredHeight:view.portraitSize
-            spacing:11
-            TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
+            Layout.fillWidth:true; Layout.fillHeight:true; spacing:12
             VoiceAvatar {
-                Layout.preferredWidth:view.portraitSize
-                Layout.preferredHeight:view.portraitSize
-                cornerRadius:width*0.27
-                ringInside:true
-                image:VoiceCalls.image
-                name:VoiceCalls.title
-                speaking:VoiceCalls.speakingCount>0
-                Rectangle {
-                    anchors.fill:parent; radius:parent.cornerRadius
-                    color:"transparent"; border.color:"#24ffffff"
-                }
+                Layout.preferredWidth:view.avatarSize+8; Layout.preferredHeight:view.avatarSize+8
+                ringInside:true; image:VoiceCalls.image; name:VoiceCalls.title; indicator:false; speaking:VoiceCalls.speakingCount>0
+                TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
             }
             ColumnLayout {
-                Layout.fillWidth:true
-                spacing:1
-                Text {
-                    Layout.fillWidth:true; Layout.minimumWidth:0
-                    text:VoiceCalls.title; textFormat:Text.PlainText
-                    color:"#fafafa"; font.pixelSize:16; font.weight:Font.DemiBold
-                    elide:Text.ElideRight
-                }
-                Text {
-                    Layout.fillWidth:true; Layout.minimumWidth:0
-                    text:VoiceCalls.incoming ? qsTr("Incoming call")
-                        : IslandConfig.s("voiceGuild") && VoiceCalls.call?.guild ? VoiceCalls.call.guild : qsTr("Voice call")
-                    textFormat:Text.PlainText; elide:Text.ElideRight
-                    color:"#a1a1a6"; font.pixelSize:14
-                }
+                Layout.fillWidth:true; Layout.minimumWidth:0; spacing:3
+                TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
+                Text { Layout.fillWidth:true; text:VoiceCalls.title; textFormat:Text.PlainText; elide:Text.ElideRight; color:"white"; font.pixelSize:16; font.weight:Font.DemiBold }
+                Text { Layout.fillWidth:true; text:(IslandConfig.s("voiceGuild") && VoiceCalls.call && VoiceCalls.call.guild ? VoiceCalls.call.guild+" · " : "")+(VoiceCalls.incoming ? "Incoming call":"In call")+(!VoiceCalls.incoming && IslandConfig.s("voiceDuration") ? " · "+VoiceCalls.duration : ""); textFormat:Text.PlainText; elide:Text.ElideRight; color:"#b6b6bc"; font.pixelSize:12 }
             }
-            Row {
-                visible:!VoiceCalls.incoming && IslandConfig.s("voiceDuration")
-                spacing:6
-                Rectangle {
-                    anchors.verticalCenter:parent.verticalCenter
-                    width:6; height:6; radius:3; color:"#30d158"
-                }
-                Text {
-                    text:VoiceCalls.duration
-                    color:"#54e57b"; font.pixelSize:14; font.weight:Font.Medium
-                    font.features:{"tnum":1}
-                }
-            }
-        }
-        Item {
-            id:actions
-            objectName:"voice-actions"
-            visible:view.canAct
-            Layout.fillWidth:true
-            Layout.preferredHeight:view.controlSize
             Repeater {
-                id:buttons
-                model:!view.canAct ? [] : VoiceCalls.incoming ? ["reject","accept"] : ["mute","deaf","disconnect"]
+                model:IslandConfig.s("voiceControls") && VoiceCalls.active && (VoiceCalls.incoming ? VoiceCalls.incomingControls:VoiceCalls.controlsAvailable) ? (VoiceCalls.incoming ? ["reject","accept"]:["mute","deaf","disconnect"]) : []
                 delegate:ToolButton {
                     id:callButton
-                    required property int index
                     required property string modelData
                     readonly property bool answer:modelData==="accept"
                     readonly property bool end:modelData==="reject" || modelData==="disconnect"
@@ -112,14 +58,15 @@ Item {
                         : end ? (modelData==="reject" ? qsTr("Decline call") : qsTr("Leave call"))
                         : modelData==="mute" ? (selected ? qsTr("Unmute") : qsTr("Mute"))
                         : selected ? qsTr("Undeafen") : qsTr("Deafen")
-                    x:Math.round(index*Math.max(0,actions.width-width)/Math.max(1,buttons.count-1))
-                    width:view.controlSize; height:width; padding:0
-                    enabled:view.canAct
+                    Layout.preferredWidth:40; Layout.preferredHeight:40
+                    Layout.minimumWidth:40; Layout.minimumHeight:40
+                    padding:0
+                    enabled:VoiceCalls.incoming ? VoiceCalls.incomingControls:VoiceCalls.controlsAvailable
                     hoverEnabled:true
                     HoverHandler { cursorShape:Qt.PointingHandCursor }
                     Accessible.name:label
                     text:answer || end ? "󰏲" : modelData==="mute" ? (selected ? "󰍭" : "󰍬") : (selected ? "󰟎" : "󰋋")
-                    font.pixelSize:24
+                    font.pixelSize:21
                     contentItem:Item {
                         Text {
                             id:callGlyph
@@ -134,8 +81,8 @@ Item {
                     }
                     background:Rectangle {
                         radius:width/2; antialiasing:true
-                        color:callButton.answer ? "#30bd57" : callButton.end ? "#ee5148"
-                            : callButton.selected ? "#fafafa" : "#39393d"
+                        color:callButton.answer ? "#30bd57" : callButton.end ? "#ff453a"
+                            : callButton.selected ? "#fafafa" : "#343438"
                         border.width:callButton.visualFocus ? 2:1
                         border.color:callButton.visualFocus ? "#85bdff":"#25ffffff"
                         Rectangle {
@@ -152,7 +99,7 @@ Item {
                             Behavior on color { ColorAnimation { duration:100 } }
                         }
                     }
-                    scale:down ? 0.94 : hovered ? 1.045 : 1
+                    scale:down ? 0.95 : 1
                     Behavior on scale { NumberAnimation { duration:110; easing.type:Easing.OutCubic } }
                     onClicked:VoiceCalls.control(modelData)
                 }
