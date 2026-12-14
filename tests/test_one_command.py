@@ -132,7 +132,7 @@ class Installer(unittest.TestCase):
             self.assertEqual(rebuild.call_count,1)
             self.assertEqual(rebuild.call_args.args[0][:2],['nixos-rebuild','build'])
         self.assertEqual(config.read_text(),original)
-        self.assertEqual(next(backups.iterdir()).read_text(),original)
+        self.assertEqual(list(backups.iterdir()),[])
 
     def test_symlinked_user_flake(self):
         if os.geteuid() == 0:

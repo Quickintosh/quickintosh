@@ -26,7 +26,7 @@ class Terminal(unittest.TestCase):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
         tools.mkdir()
-        for program in ('cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','uname'):
+        for program in ('ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','uname'):
             (tools/program).symlink_to(shutil.which(program))
         for program in ('sudo','nixos-rebuild','discord'):
             path=tools/program
@@ -36,8 +36,8 @@ class Terminal(unittest.TestCase):
         nix.write_text('''#!/bin/sh
 echo "$@" >>"$HOME/actions"
 echo "verbose dependency details"
-if [ "$BROKEN" = 1 ]; then echo "download failed"; exit 1; fi
 while [ "$1" != --out-link ]; do shift; done
+if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
 mkdir -p "$2/runtime/bin"
 cp "$HOME/bin/discord" "$2/runtime/bin/python3"
 sleep 0.1
@@ -62,9 +62,11 @@ sleep 0.1
             self.assertFalse((self.home/'actions').exists())
             return output
         self.assertEqual(result.returncode, int(broken), output)
-        log, = self.home.glob('.local/share/quickintosh/builds/*/install.log')
+        log, = self.home.glob('.local/share/quickintosh/builds/install.log')
         self.assertEqual(log.stat().st_mode & 0o777,0o600)
         self.assertIn('verbose dependency details',log.read_text())
+        if broken:
+            self.assertFalse(list(log.parent.glob('quickintosh.*')))
         return output
 
     def test_colored_arch(self):

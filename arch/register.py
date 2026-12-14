@@ -1,4 +1,5 @@
 """Administrative registration only. User activation runs in standalone.py."""
+import contextlib
 import hashlib
 import os
 from pathlib import Path
@@ -141,6 +142,8 @@ def nixos(config, backups=Path("/var/backups/quickintosh")):
     except BaseException:
         if backup and config.read_bytes() == edited:
             write(config, original, st.st_mode & 0o777)
+            with contextlib.suppress(OSError):
+                Path(backup).unlink()
         raise
 
 

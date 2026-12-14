@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arch activation: an isolated, backed-up user installation of the pinned Nix bundle."""
-import argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile
+import contextlib, fcntl, argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -85,9 +85,43 @@ class Activation:
         self.data['files'][key]['sha256'] = checksum
         self.save()
 
-    def activate(self, bundle, graphics=None, finalize=None):
+    def prune(self, current, failed=False):
+        """Only release installer-owned links. A build link may be the sole Nix GC root."""
+        stamp = r'[0-9]{8}-[0-9]{6}-[0-9]{6}'
+        for group in ('generations', 'builds'):
+            parent = self.root/group
+            if parent.is_symlink() or not parent.is_dir():
+                continue
+            for folder in parent.iterdir():
+                if folder.is_symlink() or not folder.is_dir():
+                    continue
+                if group == 'generations':
+                    if not re.fullmatch(stamp, folder.name):
+                        continue
+                    # Rollback removes only this attempt. Success retires its predecessors.
+                    if (folder.name == self.stamp) != failed:
+                        continue
+                else:
+                    if failed or folder == current:
+                        continue
+                    if not re.fullmatch(stamp + r'|quickintosh\.[a-zA-Z0-9]{8}|updates-[a-f0-9]{8}\.[a-zA-Z0-9]{6}', folder.name):
+                        continue
+                for name in ('bundle','graphics','ardia','discord','optimized-bundle'):
+                    link = folder/name
+                    if not link.is_symlink() or str(link) in self.data.values():
+                        continue
+                    if link.readlink().parent == Path('/nix/store') or group == 'generations':
+                        link.unlink()
+                if group == 'builds' and folder.name.startswith('quickintosh.'):
+                    (folder/'install.log').unlink(missing_ok=True)
+                with contextlib.suppress(OSError):
+                    folder.rmdir()
+
+    def activate(self, bundle, graphics=None, finalize=None, *, source=None):
         previous=json.loads(json.dumps(self.data)); self.undo={}
         try:
+            source = source or bundle
+            self.data['build'] = str(source)
             self._activate(bundle,graphics)
             if finalize:finalize()
         except (Exception, KeyboardInterrupt):
@@ -97,8 +131,20 @@ class Activation:
                     if 'link' in value:path.symlink_to(value['link'])
                     else:path.write_bytes(value['data']);path.chmod(value['mode'])
             self.data=previous;self.save()
+            with contextlib.suppress(OSError):
+                self.prune(None, failed=True)
+                if self.backup.is_dir() and not self.backup.is_symlink():
+                    for item in self.backup.iterdir():
+                        if item.name.isdecimal():
+                            item.unlink()
+                    self.backup.rmdir()
             raise
         finally:self.undo=None
+        if source.parent.parent == self.root/'builds' and source.is_symlink():
+            try:
+                self.prune(source.parent)
+            except OSError as error:
+                print('Cleanup deferred:', error, file=sys.stderr)
 
     def _activate(self, bundle, graphics=None):
         if any(c.isspace() or c in '\'"`$;\\' for c in str(self.home)):raise ValueError('Home path contains unsupported shell characters')
@@ -257,7 +303,25 @@ def main(argv=None):
         print('Login entry installed: '+target+'; remove with sudo rm '+target);return 0
     if not doctor(home):return 1
     if not Path('/etc/pam.d/quickintosh-lock').is_file():raise ValueError('Install host PAM prerequisites first: sudo bash arch/system-setup.sh')
-    generation=activation.root/'builds'/activation.stamp;generation.mkdir(parents=True)
+    builds=activation.root/'builds'
+    builds.mkdir(parents=True, exist_ok=True)
+    with (builds/'install.lock').open('a') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        generation=builds/activation.stamp
+        generation.mkdir()
+        try:
+            return build_and_activate(activation, generation, args)
+        except BaseException:
+            if activation.record.exists() and str(generation) in activation.record.read_text():
+                raise
+            for link in (generation/'bundle', generation/'graphics'):
+                if link.is_symlink():
+                    link.unlink()
+            with contextlib.suppress(OSError):
+                generation.rmdir()
+            raise
+
+def build_and_activate(activation, generation, args):
     bundle=args.bundle
     if not bundle:
         bundle=generation/'bundle'

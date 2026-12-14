@@ -15,6 +15,31 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_prune_managed_links_only_after_commit(self):
+  a=mod.Activation(self.home)
+  old=a.root/'builds/quickintosh.12345678'
+  old.mkdir(parents=True)
+  (old/'bundle').symlink_to('/nix/store/test-old')
+  (old/'notes').touch()
+  (old/'graphics').symlink_to(self.base)
+  a.activate(self.bundle)
+  original=Path(a.data['bundle'])
+  b=mod.Activation(self.home)
+  source=b.root/'builds/quickintosh.ABCDEFGH/bundle'
+  source.parent.mkdir()
+  source.symlink_to('/nix/store/test-new')
+  with self.assertRaises(ValueError):
+   b.activate(self.bundle,source=source,finalize=lambda: (_ for _ in ()).throw(ValueError()))
+  self.assertTrue(original.exists())
+  self.assertTrue((old/'bundle').is_symlink())
+  self.assertFalse((a.root/'generations'/b.stamp).exists())
+  b.activate(self.bundle, source=source)
+  self.assertFalse(original.is_symlink())
+  self.assertFalse((old/'bundle').is_symlink())
+  self.assertTrue((old/'notes').exists())
+  self.assertTrue((old/'graphics').is_symlink())
+  self.assertTrue(source.is_symlink())
+
  def test_missing_user_manager_recovered_before_desktop(self):
   env={'XDG_RUNTIME_DIR':str(self.base),'DBUS_SESSION_BUS_ADDRESS':'unix:path=/dead'}
   def status(n):return subprocess.CompletedProcess([],n)

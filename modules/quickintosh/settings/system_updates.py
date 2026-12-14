@@ -208,23 +208,33 @@ def install(resume=False):
     lock = root/'flake.lock'
     if lock.is_symlink() or lock.stat().st_uid != os.getuid() or not os.access(root,os.W_OK):
         raise RuntimeError('The administrator must update this NixOS flake.')
+    stat = lock.stat()
     original = lock.read_bytes()
-    with tempfile.NamedTemporaryFile(dir=root,prefix='.quickintosh-lock-',delete=False) as backup:
-        backup.write(original)
-        stat = lock.stat()
-        os.fchmod(backup.fileno(),stat.st_mode & 0o777)
-    os.utime(backup.name,ns=(stat.st_atime_ns,stat.st_mtime_ns))
-    print('Backup ·',backup.name,flush=True)
-    print('Updating remote inputs…',flush=True)
-    subprocess.run([BIN/'nix','--extra-experimental-features','nix-command flakes',
-                    'flake','update',*inputs,'--flake',str(root)],check=True)
-    updated = lock.read_bytes()
-    try:
-        return prepare_boot(root)
-    except BaseException:
-        if lock.read_bytes() == updated:
-            os.replace(backup.name,lock)
-        raise
+    with tempfile.TemporaryDirectory(dir=root, prefix='.quickintosh-lock-') as work:
+        candidate = Path(work)/'flake.lock'
+        print('Updating remote inputs…',flush=True)
+        subprocess.run([BIN/'nix','--extra-experimental-features','nix-command flakes',
+                        'flake','update',*inputs,'--flake',str(root),
+                        '--reference-lock-file',str(lock),'--output-lock-file',str(candidate)],check=True)
+        if lock.is_symlink() or lock.read_bytes() != original:
+            raise RuntimeError('flake.lock changed during update. Check again.')
+        if not candidate.exists() or candidate.read_bytes() == original:
+            print('Already up to date.')
+            return 0
+        updated = candidate.read_bytes()
+        json.loads(updated)['nodes']
+        candidate.chmod(stat.st_mode & 0o777)
+        backup = Path(work)/'original'
+        backup.write_bytes(original)
+        backup.chmod(stat.st_mode & 0o777)
+        os.utime(backup,ns=(stat.st_atime_ns,stat.st_mtime_ns))
+        candidate.replace(lock)
+        try:
+            return prepare_boot(root)
+        except BaseException:
+            if not lock.is_symlink() and lock.read_bytes() == updated:
+                backup.replace(lock)
+            raise
 
 
 if __name__ == '__main__':

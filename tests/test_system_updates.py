@@ -59,7 +59,7 @@ class Updates(unittest.TestCase):
     def test_failed_native_boot_restores_lock(self):
         def execute(command,**kwargs):
             if command[0]==updates.BIN/'nix':
-                self.lock.write_text('new')
+                Path(command[-1]).write_text(json.dumps({'nodes':{}}))
                 return
             self.assertIn('boot',command)
             raise subprocess.CalledProcessError(1,command)
@@ -67,6 +67,25 @@ class Updates(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 updates.install()
         self.assertEqual(self.lock.read_text(),self.original)
+
+        self.assertFalse(list(self.root.glob('.quickintosh-lock-*')))
+
+    def test_staged_update_and_concurrent_edit(self):
+        def fetch(command,**kwargs):
+            Path(command[-1]).write_text('{"nodes":{}}')
+        with patch.object(updates,'provider',return_value='flake'), patch.object(
+                subprocess,'run',side_effect=fetch), patch.object(updates,'prepare_boot',return_value=0):
+            self.assertEqual(updates.install(),0)
+            self.assertEqual(self.lock.read_text(),'{"nodes":{}}')
+        self.lock.write_text(self.original)
+        def edit(command,**kwargs):
+            fetch(command)
+            self.lock.write_text('manual')
+        with patch.object(updates,'provider',return_value='flake'),patch.object(subprocess,'run',side_effect=edit):
+            with self.assertRaises(RuntimeError):
+                updates.install()
+        self.assertEqual(self.lock.read_text(),'manual')
+        self.assertFalse(list(self.root.glob('.quickintosh-lock-*')))
 
     def test_arch_preview_and_install(self):
         with patch.dict(os.environ,QUICKINTOSH_PLATFORM='arch'),patch.object(

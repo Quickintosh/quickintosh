@@ -170,9 +170,9 @@ def main(target, source, gpu=None):
                 fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise RuntimeError('Leave Quickintosh before changing the installed generation.')
-            activation.activate(bundle, graphics, finalize=register)
+            activation.activate(bundle, graphics, finalize=register, source=Path(source))
     else:
-        activation.activate(bundle, graphics, finalize=register)
+        activation.activate(bundle, graphics, finalize=register, source=Path(source))
     companions(bundle)
 
 
