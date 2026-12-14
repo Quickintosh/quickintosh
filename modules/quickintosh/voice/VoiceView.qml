@@ -9,7 +9,9 @@ Item {
     property bool bubble: false
     property var person: VoiceCalls.speaker
     readonly property int avatarSize:IslandConfig.s("voiceAvatarSize")
-    implicitWidth: expanded ? 500 : bubble ? 24 : 86 + Math.ceil(elapsed.implicitWidth)
+    readonly property int meterGap: 15
+    implicitWidth: expanded ? 500 : bubble ? 24
+        : 24 + meterGap + (VoiceCalls.incoming ? 0 : waveform.implicitWidth + meterGap) + Math.ceil(elapsed.implicitWidth)
     implicitHeight: expanded ? 68 : 24
     readonly property bool inlineTime: expanded && width < 410 && !VoiceCalls.incoming && IslandConfig.s("voiceDuration")
     property real wantH: implicitHeight
@@ -31,15 +33,16 @@ Item {
         speaking:!!view.person && view.person.speaking && !view.person.muted; indicator:false
     }
     VoiceWave {
+        id:waveform
         visible:!view.expanded && !view.bubble && !VoiceCalls.incoming
-        anchors.left:compactAvatar.right; anchors.leftMargin:8
+        anchors.left:compactAvatar.right; anchors.leftMargin:view.meterGap
         anchors.verticalCenter:parent.verticalCenter
-        height:Math.min(15,view.height)
+        height:Math.min(16,view.height)
     }
     Text {
         id:elapsed
         visible:!view.expanded && !view.bubble
-        anchors.right:parent.right; anchors.rightMargin:6
+        anchors.right:parent.right; anchors.rightMargin:9
         anchors.verticalCenter:parent.verticalCenter
         text:VoiceCalls.incoming ? qsTr("Incoming") : IslandConfig.s("voiceDuration") ? VoiceCalls.duration : qsTr("In call")
         color:"#54e57b"; font.pixelSize:12; font.weight:Font.DemiBold

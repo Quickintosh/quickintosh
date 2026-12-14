@@ -6,7 +6,8 @@ import qs.rosa.services
 
 Row {
     id: wave
-    spacing: 1.5
+    spacing: 1
+    readonly property int bars: 16
     readonly property bool live: visible && VoiceCalls.active && !VoiceCalls.incoming
     readonly property var people: live ? (VoiceCalls.call?.participants || []) : []
     readonly property bool sending: live && !VoiceCalls.selfMuted && !VoiceCalls.selfDeaf
@@ -63,39 +64,64 @@ Row {
             local.running = true
         }
     }
-    property var samples: Array(14).fill(0)
+    property var received: Array(bars).fill(0)
+    property var sent: Array(bars).fill(0)
     function level(meter, self) {
         if (!(self ? sending : receiving)) return 0
         if (self ? meter.peak < 0 : !meter.node || !meter.channels.length)
             return people.some(p => !!p.self === self && p.speaking && !p.muted) ? 0.6 : 0
         return Math.min(1, Math.sqrt(Math.max(0, meter.peak - 0.004)) * 1.15)
     }
-    onLiveChanged: if (!live) samples = Array(14).fill(0)
-    onSendingChanged: if (!sending) samples = samples.slice(0,7).concat(Array(7).fill(0))
-    onReceivingChanged: if (!receiving) samples = Array(7).fill(0).concat(samples.slice(7))
+    onSendingChanged: if (!sending) sent = Array(bars).fill(0)
+    onReceivingChanged: if (!receiving) received = Array(bars).fill(0)
+
+    function advance(incoming, outgoing) {
+        // Both histories span the same columns, entering at opposite ends.
+        if (incoming || received.some(x => x > 0))
+            received = [incoming, ...received.slice(0, bars - 1)]
+        if (outgoing || sent.some(x => x > 0))
+            sent = [...sent.slice(1), outgoing]
+    }
     Timer {
         interval: 64
         running: wave.live
         repeat: true
-        onTriggered: {
-            const a = wave.level(remote, false), b = wave.level(local, true)
-            const prev = wave.samples
-            if (!a && !b && !prev.some(x => x > 0)) return
-            wave.samples = [a, ...prev.slice(0,6), ...prev.slice(8), b]
-        }
+        onTriggered: wave.advance(wave.level(remote, false), wave.level(local, true))
     }
     Repeater {
-        model: 14
-        Rectangle {
+        model: wave.bars
+        Item {
+            id: bar
             required property int index
-            readonly property real value: wave.samples[index]
-            width: 2
-            height: 2 + Math.max(0, wave.height - 2) * value
-            anchors.verticalCenter: parent.verticalCenter
-            radius: 1
-            color: index < 7 ? "#30d158" : "#ffd60a"
-            opacity: 0.42 + 0.58 * Math.min(1, value * 3)
-            Behavior on height { NumberAnimation { duration: 58 } }
+            readonly property real position: index / (wave.bars - 1)
+            width: 3
+            height: wave.height
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 3; height: 3; radius: 1.5
+                color: bar.index < wave.bars / 2 ? "#30d158" : "#ffd60a"
+                opacity: 0.34
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                anchors.alignWhenCentered: false
+                width: 3; radius: 1.5
+                height: 3 + (bar.height - 3) * wave.received[bar.index]
+                color: "#30df72"
+                opacity: Math.min(1, wave.received[bar.index] * 6) * (1 - 0.32 * bar.position)
+                Behavior on height { NumberAnimation { duration: 58 } }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                anchors.alignWhenCentered: false
+                width: 3; radius: 1.5
+                height: 3 + (bar.height - 3) * wave.sent[bar.index]
+                color: "#ffda18"
+                // Keep the older green trace legible even at equal amplitudes.
+                opacity: Math.min(1, wave.sent[bar.index] * 8) * (0.56 + 0.29 * bar.position)
+                Behavior on height { NumberAnimation { duration: 58 } }
+            }
         }
     }
 }

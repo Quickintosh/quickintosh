@@ -61,10 +61,19 @@ Scope {
      const normal=pill.implicitWidth
      const original=VoiceCalls.duration
      VoiceCalls.duration="123:45:56"
-     const graph=pill.children.find(c=>c.samples!==undefined)
+     const graph=pill.children.find(c=>c.received!==undefined)
      const time=pill.children.find(c=>c.text==="123:45:56")
-     if(pill.implicitWidth<=normal || !time || graph.samples.length!==14)throw Error("Duration width")
-     if(graph.x+graph.implicitWidth>time.x || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
+     if(pill.implicitWidth<=normal || !time || graph.received.length!==16)throw Error("Duration width")
+     if(graph.x-21<15 || time.x-graph.x-graph.implicitWidth<15 || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
+     graph.advance(0.8,0.6)
+     if(graph.received[0]!==0.8 || graph.sent[15]!==0.6)throw Error("Wave origins")
+     for(let i=0;i<15;i++)graph.advance(0.8,0.6)
+     for(let i=0;i<16;i++){
+      const layers=graph.children[i].children
+      if(graph.received[i]!==0.8 || graph.sent[i]!==0.6 || layers[1].opacity<=0 || layers[2].opacity<=0.5 || layers[2].opacity>=1)throw Error("Wave blending")
+     }
+     for(let i=0;i<16;i++)graph.advance(0,0)
+     if(graph.received.some(Boolean) || graph.sent.some(Boolean))throw Error("Wave silence")
      VoiceCalls.duration=original
     }
     const dot=mini.children.find(c=>c.ringInside!==undefined)
