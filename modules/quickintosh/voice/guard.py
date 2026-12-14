@@ -4,6 +4,8 @@ import ctypes,os,re,select,struct,subprocess,sys,time
 BASE=Path(__file__).parent
 MASK=0x8|0x80|0x100|0x200|0x400|0x800 # close-write/move/create/delete; never access
 
+CLIENTS=('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord')
+
 def targets():
     roots=set()
     for proc in Path('/proc').glob('[0-9]*'):
@@ -23,7 +25,7 @@ def targets():
     for p in (Path.home()/'.config').glob('*/sessionData'):
         if (p/'equicord.asar').exists():dirs.add(p)
     if Path('/etc/equicord/desktop').is_dir():dirs.add(Path('/etc/equicord/desktop'))
-    for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
+    for base in CLIENTS:
         root=Path.home()/'.config'/base
         if root.is_dir():dirs.add(root)
         # Watch official-updater versions before their core index is written,
@@ -35,6 +37,7 @@ def targets():
             if modules.is_dir():
                 dirs.add(modules)
                 for core in modules.glob('discord_desktop_core*'):
+                    if core.is_symlink():continue
                     if core.is_dir():dirs.add(core)
                     if (core/'discord_desktop_core').is_dir():dirs.add(core/'discord_desktop_core')
         for relative in ('dist','desktop','Equicord','Equicord/desktop','Vencord','Vencord/dist'):
@@ -76,6 +79,8 @@ def main():
             # A session without a working user manager still gets shell-owned
             # repair; merely finding a unit file must never disable recovery.
             pass
+    config=Path.home()/'.config'
+    client_names={os.fsencode(name) for name in CLIENTS}
     watches={};last=None;deadline=time.monotonic()+2;retries=0
     try:
         while True:
@@ -91,9 +96,12 @@ def main():
                 while offset<len(data):
                     wd,mask,cookie,length=struct.unpack_from('iIII',data,offset);offset+=16
                     name=data[offset:offset+length].split(b'\0',1)[0];offset+=length
+                    # Other apps regularly create caches and atomically save preferences
+                    # under ~/.config. They must not trigger /proc scans or delay repairs.
+                    if watches.get(wd)==config and name and name not in client_names:continue
                     if mask&0x8000:watches.pop(wd,None)
-                    if mask&(0x40000000|0x400|0x800|0x8000):topology_changed=True
-                    if mask&0x40000000 or name in (b'app.asar',b'equicord.asar',b'renderer.js',b'patcher.js',b'main.js',b'index.js',b'package.json',b'state.json'):
+                    if mask&(0x40000000|0x400|0x800|0x8000|0x4000) or name==b'state.json':topology_changed=True
+                    if mask&(0x40000000|0x4000) or name in (b'app.asar',b'equicord.asar',b'renderer.js',b'patcher.js',b'main.js',b'index.js',b'package.json',b'state.json'):
                         deadline=time.monotonic()+3;retries=0
                 # New version directories need watches before update completes.
                 if topology_changed:

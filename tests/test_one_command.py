@@ -31,6 +31,26 @@ class Installer(unittest.TestCase):
             (self.bundle/'config'/(name+'.json')).write_text('{}')
         (self.bundle/'hypr/hyprland.lua').write_text('dofile(os.getenv("HOME").."/.config/hypr/cursor-locate.lua")')
 
+    def test_reuse_only_complete_current_nixos_registration(self):
+        config=self.home/'configuration.nix'
+        current=self.home/'generation'
+        profile=self.home/'profile'
+        profile.symlink_to(current)
+        config.write_text(register.insert_module('{...}: {\n imports = [];\n}',(ROOT/'arch/session.nix').read_text()))
+        for file in ('sw/bin/kdeconnect-cli','sw/bin/kdeconnect-app','etc/pam.d/quickintosh-lock','sw/bin/start-quickintosh'):
+            path=current/file
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.touch(mode=0o755)
+        path.write_text('launcher="$HOME/.local/bin/start-quickintosh"')
+        with patch.object(register,'configuration',return_value=config):
+            self.assertTrue(standalone.registered(config,current,profile))
+            self.assertFalse(standalone.registered(config,current,self.home))
+            (current/'etc/pam.d/quickintosh-lock').unlink()
+            self.assertFalse(standalone.registered(config,current,profile))
+            (current/'etc/pam.d/quickintosh-lock').touch()
+            config.write_text('{...}: {\n imports = [];\n}')
+            self.assertFalse(standalone.registered(config,current,profile))
+
     def test_platform(self):
         src=(ROOT/'installer/install.sh.in').read_text().split('main()')[0]
         release=self.work/'os-release'

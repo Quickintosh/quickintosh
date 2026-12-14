@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Arch activation: an isolated, backed-up user installation of the pinned Nix bundle."""
-import argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys
+import argparse, datetime, hashlib, json, os, platform, re, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -49,6 +49,9 @@ class Activation:
         """Remember the original once; updates never overwrite that first backup."""
         if not path.is_relative_to(self.home): raise ValueError('User activation cannot write outside home')
         key = str(path)
+        mode = 0o755 if executable else 0o644
+        payload = content.encode('utf-8')
+        checksum = hashlib.sha256(payload).hexdigest()
         if key not in self.data['files']:
             original = None
             if path.is_symlink(): original = {'link': os.readlink(path)}
@@ -58,14 +61,24 @@ class Activation:
                 dest = self.backup/str(len(self.data['files']))
                 shutil.copy2(path,dest); original = {'backup':str(dest)}
             self.data['files'][key] = {'original':original}
-        elif path.exists() and digest(path) != self.data['files'][key].get('sha256'):
-            raise ValueError('Managed file was edited; preserve/reconcile it before updating: '+key)
+        elif path.exists() or path.is_symlink():
+            if path.is_symlink() or digest(path) != self.data['files'][key].get('sha256'):
+                raise ValueError('Managed file was edited; preserve/reconcile it before updating: '+key)
+            if checksum == self.data['files'][key]['sha256'] and (path.stat().st_mode & 0o7777) == mode:
+                return
         if getattr(self,'undo',None) is not None and key not in self.undo:
             self.undo[key] = {'link':os.readlink(path)} if path.is_symlink() else {'data':path.read_bytes(),'mode':path.stat().st_mode & 0o777} if path.exists() else None
         path.parent.mkdir(parents=True,exist_ok=True)
-        tmp = path.with_name(path.name+'.quickintosh-tmp')
-        tmp.write_text(content); tmp.chmod(0o755 if executable else 0o644); tmp.replace(path)
-        self.data['files'][key]['sha256'] = digest(path)
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.quickintosh-', delete=False) as stream:
+            tmp = Path(stream.name)
+            try:
+                stream.write(payload)
+                stream.flush()
+                os.fchmod(stream.fileno(), mode)
+                tmp.replace(path)
+            finally:
+                tmp.unlink(missing_ok=True)
+        self.data['files'][key]['sha256'] = checksum
         self.save()
 
     def activate(self, bundle, graphics=None, finalize=None):

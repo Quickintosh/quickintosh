@@ -68,6 +68,16 @@ class Install(unittest.TestCase):
   a=mod.Activation(self.home);a.activate(self.bundle)
   file=self.home/'.local/bin/quickintosh';file.write_text('my edit')
   a.uninstall();self.assertEqual(file.read_text(),'my edit')
+ def test_unchanged_managed_files_are_not_rewritten(self):
+  a=mod.Activation(self.home,'nixos')
+  path=a.root/'bin/tool';a.put(path,'payload',True)
+  with patch.object(a,'save') as save:
+   a.put(path,'payload',True);save.assert_not_called()
+   path.chmod(0o644);a.put(path,'payload',True);save.assert_called_once()
+  self.assertTrue(os.access(path,os.X_OK))
+  other=self.home/'external';path.rename(other);path.symlink_to(other)
+  with self.assertRaisesRegex(ValueError,'edited'):a.put(path,'new',True)
+  self.assertEqual(other.read_text(),'payload')
  def test_reinstall_preserves_original_backup(self):
   old=self.home/'.local/bin/quickintosh';old.parent.mkdir(parents=True);old.write_text('original')
   mod.Activation(self.home).activate(self.bundle);mod.Activation(self.home).activate(self.bundle)

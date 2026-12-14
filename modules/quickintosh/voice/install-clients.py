@@ -86,8 +86,11 @@ def official_clients():
         candidates=set(root.glob('*/modules/discord_desktop_core/index.js'))
         candidates.update(root.glob('*/modules/discord_desktop_core-*/discord_desktop_core/index.js'))
         for entry in sorted(candidates):
-            if entry.is_symlink() or not entry.resolve().is_relative_to(home):
-                raise RuntimeError('Redirected Discord desktop-core entry is unsupported')
+            # Nix-managed and updater-managed versions can coexist in one channel.
+            # Never follow a redirection for writes or let it block other clients.
+            if entry.is_symlink() or entry.resolve()!=entry:
+                print(f'{client}: skipping redirected desktop-core (managed externally)')
+                continue
             manifest=entry.with_name('package.json')
             if manifest.is_symlink() or not manifest.is_file():continue
             package=json.loads(manifest.read_text())

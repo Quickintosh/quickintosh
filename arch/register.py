@@ -90,6 +90,7 @@ def nixos(config, backups=Path("/var/backups/quickintosh")):
         options = ['--flake', str(config.parent)+'#'+hostname, '--no-write-lock-file']
     else:
         options = ['-I', 'nixos-config='+str(config)]
+    options += ['--max-jobs','1','--cores','2']
     backup = None
     if edited != original:
         directory = backups

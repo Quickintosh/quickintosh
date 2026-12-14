@@ -136,6 +136,12 @@ main() {
     mkdir -p "$builds"
     exec 9>"$builds/install.lock"
     flock -n 9 || fail "$(msg 'Já existe uma instalação em andamento.' 'An installation is already running.' 'Ya hay una instalación en curso.')"
+    # D-Bus terminals can lack QUICKINTOSH_SESSION. Do not block login during a long build.
+    if [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
+        exec 8>>"$XDG_RUNTIME_DIR/quickintosh-session.lock"
+        flock -n -s 8 || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
+        exec 8>&-
+    fi
     generation=$(mktemp -d "$builds/quickintosh.XXXXXXXX")
     log=$generation/install.log
     (umask 077; : >"$log")
@@ -154,7 +160,12 @@ main() {
         note "$(msg 'Usando o Nix do sistema.' 'Using the system Nix installation.' 'Usando el Nix del sistema.')"
     fi
     command -v nix >/dev/null || fail "$(msg 'Não encontrei o Nix.' 'Cannot find Nix.' 'No se encontró Nix.')"
-    local nix=(nix --extra-experimental-features 'nix-command flakes')
+    local executable
+    executable=$(type -P nix)
+    if [[ $target == nixos && -x /run/current-system/sw/bin/nix ]]; then
+        executable=/run/current-system/sw/bin/nix
+    fi
+    local nix=("$executable" --extra-experimental-features 'nix-command flakes' --max-jobs 1 --cores 2)
     bundle=$generation/bundle
     ref="github:Quickintosh/quickintosh/$revision"
     step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
@@ -191,7 +202,7 @@ main() {
     "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}" >>"$log"
     printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'Quickintosh instalado' 'Quickintosh installed' 'Quickintosh instalado')" "$reset" >&2
     if [[ $target == nixos ]]; then
-        note "$(msg 'Reinicie e escolha Quickintosh na tela de login.' 'Restart and select Quickintosh at login.' 'Reinicia y elige Quickintosh al iniciar sesión.')"
+        note "$(msg 'Escolha Quickintosh no login. Reinicie se a sessão foi adicionada ao boot.' 'Select Quickintosh at login. Restart if the session was added to the next boot.' 'Elige Quickintosh al iniciar sesión. Reinicia si se añadió al próximo arranque.')"
     else
         note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
     fi

@@ -16,6 +16,16 @@ class CompanionInstall(unittest.TestCase):
     text=p.read_text();self.assertTrue(text.startswith(original));self.assertEqual(text.count('// quickintosh-voice-companion'),1);self.assertIn('main-hook.cjs',text)
    self.assertEqual(len(list((home/'backups').rglob('index.js'))),3)
    self.assertTrue((home/'.local/share/quickintosh/discord-voice/electron-menu.cjs').is_file())
+ def test_redirected_canary_does_not_block_writable_clients(self):
+  with tempfile.TemporaryDirectory() as folder:
+   home=Path(folder);entry=self.official_fixture(home,'discordcanary')
+   managed=home/'external';entry.parent.rename(managed);entry.parent.symlink_to(managed)
+   original=entry.read_bytes();writable=self.official_fixture(home,'discordptb')
+   fn=installer['official_clients']
+   with patch.dict(os.environ,{'HOME':folder}),patch.dict(fn.__globals__,{'BACKUP':home/'backups'}):
+    fn()
+   self.assertEqual(entry.read_bytes(),original)
+   self.assertIn('// quickintosh-voice-companion',writable.read_text())
  def test_unrecognized_official_bootstrap_is_not_overwritten(self):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);entry=self.official_fixture(home);entry.write_text('keep my existing custom integration');fn=installer['official_clients']

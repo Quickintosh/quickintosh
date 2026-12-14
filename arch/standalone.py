@@ -1,4 +1,5 @@
 """Validate a matching Nix closure and activate it for the invoking desktop user."""
+import fcntl
 import os
 from pathlib import Path
 import subprocess
@@ -81,6 +82,24 @@ def companions(bundle):
                                     'Abre la aplicación y vuelve a entrar en Quickintosh.'))
 
 
+def registered(config=Path('/etc/nixos/configuration.nix'), current=Path('/run/current-system'),
+               profile=Path('/nix/var/nix/profiles/system')):
+    # Reinstalling an existing user bundle must not activate unrelated flake changes.
+    try:
+        text = registration.configuration(config).read_text()
+        if registration.insert_module(text, (HERE/'session.nix').read_text()) != text:
+            return False
+        if current.resolve(strict=True) != profile.resolve(strict=True):
+            return False
+        registration.require_connect(current/'sw/bin')
+        launcher = current/'sw/bin/start-quickintosh'
+        return (os.access(launcher, os.X_OK) and
+                '$HOME/.local/bin/start-quickintosh' in launcher.read_text() and
+                (current/'etc/pam.d/quickintosh-lock').is_file())
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
 def main(target, source, gpu=None):
     if os.geteuid() == 0 or target not in ('arch','nixos'):
         raise ValueError('Run the installer as your normal desktop user.')
@@ -103,7 +122,12 @@ def main(target, source, gpu=None):
         if not str(discord).startswith('/nix/store/') or not os.access(discord/'bin/Discord',os.X_OK):
             raise ValueError('Discord package is incomplete')
     activation = Activation(Path.home(), target)
-    if target == 'nixos':
+    reuse = target == 'nixos' and activation.data.get('platform') == 'nixos' and registered()
+    if reuse:
+        note(message('Sessão já registrada. Atualizando apenas o perfil do usuário.',
+                     'Session already registered. Updating the user profile only.',
+                     'Sesión registrada. Actualizando solo el perfil de usuario.'))
+    elif target == 'nixos':
         note(message('Uma cópia de /etc/nixos/configuration.nix será salva.',
                      'A backup of /etc/nixos/configuration.nix will be saved.',
                      'Se guardará una copia de /etc/nixos/configuration.nix.'))
@@ -122,6 +146,10 @@ def main(target, source, gpu=None):
         for file in (activation.home/'.local/bin/start-quickintosh', activation.root/'bin/rice-shell'):
             if not os.access(file, os.X_OK):
                 raise ValueError('Missing launcher '+str(file))
+        if reuse:
+            if not registered():
+                raise RuntimeError('NixOS registration changed. Run the installer again.')
+            return
         if target == 'nixos':
             try:
                 config = registration.configuration(Path('/etc/nixos/configuration.nix'))
@@ -133,7 +161,18 @@ def main(target, source, gpu=None):
                 registration.nixos(config, activation.state/'nixos-backups')
                 return
         subprocess.run(['sudo','--',bundle/'runtime/bin/python3','-I','-B',HERE/'register.py',target],check=True)
-    activation.activate(bundle, graphics, finalize=register)
+    # A login may have started while Nix was building. Hold the shared lock only
+    # during activation, so the session cannot start with partially written files.
+    runtime = os.environ.get('XDG_RUNTIME_DIR')
+    if runtime:
+        with (Path(runtime)/'quickintosh-session.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RuntimeError('Leave Quickintosh before changing the installed generation.')
+            activation.activate(bundle, graphics, finalize=register)
+    else:
+        activation.activate(bundle, graphics, finalize=register)
     companions(bundle)
 
 

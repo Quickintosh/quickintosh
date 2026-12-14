@@ -46,6 +46,7 @@ sleep 0.1
         nix.chmod(0o700)
         (self.home/'os-release').write_text('NAME="Test OS"\nID='+target+'\n')
         source=(ROOT/'installer/install.sh.in').read_text().replace('@REVISION@','a'*40)
+        source=source.replace('/run/current-system/sw/bin/nix','$HOME/bin/nix')
         source=source.replace('os=/etc/os-release','os=$HOME/os-release')
         source=source.replace('-d /run/systemd/system','-d "$HOME"').replace('$EUID != 0','1 != 0')
         (self.home/'install.sh').write_text(source)
@@ -107,6 +108,7 @@ sleep 0.1
         out=self.run_ui('nixos','es_ES.UTF-8',plain=True)
         self.assertNotIn('\x1b',out)
         self.assertIn('Reinicia',out)
+        self.assertIn('--max-jobs 1 --cores 2',(self.home/'actions').read_text())
         for step in range(1,5):
             self.assertEqual(out.count(str(step)+'/4'),1)
 
