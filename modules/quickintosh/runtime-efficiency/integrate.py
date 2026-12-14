@@ -1,5 +1,6 @@
 """Keep idle UI work bounded while preserving live capture and animation cadence."""
 from pathlib import Path
+import re
 import sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
 
@@ -30,7 +31,21 @@ s=s[:a]+'''    readonly property int networkStrength:NetworkManager.active?.sign
 # Merge bursts of NetworkManager signals into a single refresh batch.
 p='services/NetworkManager.qml';s=(root/p).read_text();a=s.index('        id: _monitor\n');b=s.index('        onExited:',a);old=s[a:b]
 a1=old.index('                _getNetworks.running');b1=old.index('\n            }',a1);oldbody=old[a1:b1];s=s.replace(old,old.replace(oldbody,'                networkEventBatch.restart()'),1)
-s=s.replace('    Timer {\n        id: _monitorRestartTimer', '    Timer{id:networkEventBatch;interval:180;onTriggered:{_getNetworks.running=true;_getKnown.running=true;_wifiStatus.running=true;_getEthernet.running=true}}\n\n    Timer {\n        id: _monitorRestartTimer',1);write(p,s)
+s=s.replace('    Timer {\n        id: _monitorRestartTimer', '    Timer{id:networkEventBatch;interval:180;onTriggered:{_getNetworks.running=true;_getKnown.running=true;_wifiStatus.running=true;_getEthernet.running=true}}\n\n    Timer {\n        id: _monitorRestartTimer',1)
+# Saved profiles only classify visible APs. Keep the final query on removal
+# when it must still clear previous matches. Scan completion always calls
+# this again, including the first time an adapter or AP appears.
+s,count=re.subn(r'_getKnown\.running *= *true', 'root.refreshKnownNetworks()', s)
+assert count == 10, count
+anchor='    function refresh() {'
+assert s.count(anchor)==1
+s=s.replace(anchor, """    function refreshKnownNetworks() {
+        if (root.networks.length || root.networksKnown.length)
+            _getKnown.running = true
+    }
+
+"""+anchor,1)
+write(p,s)
 # DDC transactions are slow hardware I/O. Shell hotkeys already update the
 # watched value file immediately; external changes only need an idle fallback.
 edit('services/BrightnessController.qml','Timer{interval:5000;running:true;', 'Timer{interval:30000;running:true;')
