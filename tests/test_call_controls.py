@@ -66,6 +66,11 @@ Scope {
     if(win.hoverStep<10){
      const step=win.hoverStep++
      if(step===0 || step===5){
+      const name=mouse.findChild(view,"call-name")
+      if(step===0){
+       const gap=server.mapToItem(name,0,server.height/2).y-name.height/2
+       if(name.font.pixelSize!==22 || server.font.pixelSize!==16 || gap!==22)throw Error("Server typography "+gap)
+      }else if(name.font.pixelSize!==(view.width<390?21:25))throw Error("DM typography")
       mouse.mouseMove(avatar,30,30)
       return
      }
@@ -91,7 +96,7 @@ Scope {
      const graph=pill.children.find(c=>c.received!==undefined)
      const time=pill.children.find(c=>c.text==="123:45:56")
      if(pill.implicitWidth<=normal || !time || graph.received.length!==16)throw Error("Duration width")
-     if(graph.x-21<15 || time.x-graph.x-graph.implicitWidth<15 || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
+     if(graph.x-22<15 || time.x-graph.x-graph.implicitWidth<15 || time.x+time.implicitWidth>pill.width)throw Error("Overlapping meter")
      const first=graph.compress(1,false)
      let loud=0
      for(let i=0;i<100;i++)loud=graph.compress(1,false)
@@ -124,7 +129,7 @@ Scope {
      VoiceCalls.duration=original
     }
     const dot=mini.children.find(c=>c.ringInside!==undefined)
-    if(!dot.ringInside || !dot.speaking || dot.x!==3 || dot.y!==3 || dot.width!==18 || dot.height!==18)throw Error("Compact avatar geometry")
+    if(!dot.ringInside || !dot.speaking || dot.x!==2 || dot.y!==2 || dot.width!==20 || dot.height!==20)throw Error("Compact avatar geometry")
     const row=avatar.parent,buttons=row.children.filter(i=>i.modelData!==undefined)
     const names=win.phase===2 ? [] : win.phase===0 ? ["mute","deaf","disconnect"]:["reject","accept"]
     const inset=24

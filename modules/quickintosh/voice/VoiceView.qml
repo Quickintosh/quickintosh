@@ -18,29 +18,29 @@ Item {
     component DurationLabel: Text {
         text: VoiceCalls.duration
         verticalAlignment: Text.AlignVCenter
-        font.family:"SF Pro Text"; font.pixelSize:15; font.weight:Font.DemiBold
+        font.family:"SF Pro Text"; font.pixelSize:16; font.weight:Font.DemiBold
         font.features:{"tnum":1}
         fontSizeMode:Text.HorizontalFit; minimumPixelSize:10
         color:"#54e57b"
     }
     readonly property int meterGap: 15
     implicitWidth: expanded ? 500 : bubble ? 24
-        : 24 + meterGap + (VoiceCalls.incoming ? 0 : waveform.implicitWidth + meterGap) + Math.ceil(elapsed.implicitWidth)
+        : 25 + meterGap + (VoiceCalls.incoming ? 0 : waveform.implicitWidth + meterGap) + Math.ceil(elapsed.implicitWidth)
     implicitHeight: expanded ? 68 : 24
     property real wantH: implicitHeight
     Rectangle {
         visible:!view.expanded
         anchors.centerIn:compactAvatar
-        width:Math.min(view.height,view.width,compactAvatar.width+6); height:width
+        width:Math.min(view.height,view.width,compactAvatar.width+4); height:width
         radius:width/2; color:"black"; antialiasing:true
     }
     VoiceAvatar {
         id:compactAvatar
         visible:!view.expanded
         // Keep the speaking ring inside the portrait and a black rim outside it.
-        width:Math.max(0,Math.min(18, parent.height-6, parent.width-6)); height:width
+        width:Math.max(0,Math.min(20, parent.height-4, parent.width-4)); height:width
         ringInside:true
-        anchors.left:parent.left; anchors.leftMargin:view.bubble ? (parent.width-width)/2 : 3; anchors.verticalCenter:parent.verticalCenter
+        anchors.left:parent.left; anchors.leftMargin:view.bubble ? (parent.width-width)/2 : 2; anchors.verticalCenter:parent.verticalCenter
         name:view.person ? view.person.name : VoiceCalls.title
         image:view.person ? view.person.avatar : VoiceCalls.image
         speaking:!!view.person && view.person.speaking && !view.person.muted; indicator:false
@@ -86,7 +86,7 @@ Item {
         Item {
             id: labels
             Layout.fillWidth:true; Layout.minimumWidth:0
-            Layout.preferredHeight:48
+            Layout.preferredHeight:45
             Layout.alignment:Qt.AlignVCenter
             readonly property bool twoLines: view.hasGuild || VoiceCalls.incoming
             TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
@@ -97,11 +97,11 @@ Item {
                 anchors.right:parent.right
                 anchors.rightMargin:dmTime.visible ? (dmTime.width+6)*view.slide : 0
                 y:labels.twoLines ? 0 : (parent.height-height)/2
-                height:26; verticalAlignment:Text.AlignVCenter
+                height:labels.twoLines ? 24 : 30; verticalAlignment:Text.AlignVCenter
                 text:VoiceCalls.title; textFormat:Text.PlainText; elide:Text.ElideRight
                 color:"#fafafa"
                 font.family:"SF Pro Display"; font.weight:Font.DemiBold
-                font.pixelSize:labels.twoLines ? 19 : view.width < 390 ? 18 : 22
+                font.pixelSize:labels.twoLines ? 22 : view.width < 390 ? 21 : 25
             }
             Item {
                 id: subtitle
@@ -116,7 +116,7 @@ Item {
                     verticalAlignment:Text.AlignVCenter
                     text:VoiceCalls.incoming ? qsTr("Incoming call") : view.guild
                     textFormat:Text.PlainText; elide:Text.ElideRight
-                    font.family:"SF Pro Text"; font.pixelSize:14
+                    font.family:"SF Pro Text"; font.pixelSize:16
                     color:"#aeaeb2"
                 }
                 DurationLabel {
