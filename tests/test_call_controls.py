@@ -84,6 +84,7 @@ Scope {
      for(let i=0;i<15;i++)graph.advance(0.8,0.6)
      for(let i=0;i<16;i++){
       const layers=graph.children[i].children
+      if(layers[1].opacity>0.851 || layers[1].opacity*(1-layers[2].opacity)>=layers[2].opacity)throw Error("Yellow priority")
       if(graph.received[i]!==0.8 || graph.sent[i]!==0.6 || layers[1].opacity<=0 || layers[2].opacity<=0.5 || layers[2].opacity>=1)throw Error("Wave blending")
      }
      for(let i=0;i<16;i++)graph.advance(0,0)

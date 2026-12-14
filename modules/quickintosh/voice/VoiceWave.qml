@@ -125,7 +125,7 @@ Row {
                 width: 3; radius: 1.5
                 height: 3 + bar.span * wave.received[bar.index]
                 color: "#30df72"
-                opacity: Math.min(1, wave.received[bar.index] * 6) * (1 - 0.32 * bar.position)
+                opacity: Math.min(1, wave.received[bar.index] * 6) * 0.85 * (1 - 0.32 * bar.position)
                 Behavior on height { NumberAnimation { duration: 58 } }
             }
             Rectangle {
