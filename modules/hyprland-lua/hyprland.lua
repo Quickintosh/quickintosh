@@ -118,6 +118,7 @@ hl.animation({ leaf = "windows",     enabled = true, speed = 6,  bezier = "wind"
 hl.animation({ leaf = "windowsOut",  enabled = true, speed = 6,  bezier = "winOut", style = "slide" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 4,  bezier = "wind" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 4,  bezier = "wind" })
+hl.animation({ leaf = "fadeDpms",    enabled = false })
 hl.animation({ leaf = "fadeDim",     enabled = true, speed = 6,  bezier = "winIn" })
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 5,  bezier = "wind" })
 hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "default" })
@@ -334,7 +335,8 @@ shellBind(m .. " + SHIFT + W", "wallpaper-picker", { description = "Wallpaper pa
 hl.bind(m .. " + ALT + W", hl.dsp.window.move({ workspace = "special:public", follow = false }), { description = "Move window to stream scratchpad" })
 shellBind(m .. " + SHIFT + D", "theme-mode", { description = "Toggle dark mode" })
 shellBind(m .. " + SHIFT + N", "nightlight", { description = "Toggle night light" })
-shellBind(m .. " + SHIFT + M", "dpms-off", { description = "Turn off monitors" })
+-- Keep the description used as the settings key for existing custom shortcuts.
+hl.bind(m .. " + SHIFT + M", hl.dsp.dpms({ action = "toggle" }), { description = "Turn off monitors" })
 shellBind(m .. " + SHIFT + E", "desktop-widgets", { description = "Edit desktop widgets" })
 
 -- 6. Screenshots & Recording
