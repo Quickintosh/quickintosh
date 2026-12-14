@@ -9,7 +9,7 @@ Singleton {
     IpcHandler{
         target:"voice"
         function action(action:string):void{if(!IslandBus.locked)root.control(action)}
-        function status():string{return JSON.stringify({enabled:root.enabled,active:root.active,client:root.active ? root.call.client:"",external:root.active && root.call.external===true,metadataClients:Object.keys(root.clients).filter(k=>root.clients[k].active && !root.clients[k].external),incoming:root.incoming,incomingControls:root.incomingControls,controls:root.controlsAvailable,selfMuted:root.selfMuted,selfDeaf:root.selfDeaf,error:root.error})}
+        function status():string{return JSON.stringify({enabled:root.enabled,active:root.active,client:root.active ? root.call.client:"",external:root.active && root.call.external===true,streamerMode:Object.values(root.clients).some(c=>c.active && c.streamer),participantCount:root.participants.length,avatarCount:root.participants.filter(p=>!!p.avatar).length,metadataClients:Object.keys(root.clients).filter(k=>root.clients[k].active && !root.clients[k].external),incoming:root.incoming,incomingControls:root.incomingControls,controls:root.controlsAvailable,selfMuted:root.selfMuted,selfDeaf:root.selfDeaf,error:root.error})}
     }
     property bool enabled: false
     property bool restartReady: true
@@ -61,7 +61,13 @@ Singleton {
         const speaking=participants.filter(p=>p.speaking && !p.muted)
         return speaking.length ? speaking[0] : null
     }
-    readonly property string image: active && call.image ? call.image : speaker ? speaker.avatar : ""
+    readonly property string image: {
+        if (!active) return ""
+        if (call.image) return call.image
+        if (speaker) return speaker.avatar
+        const peer = participants.find(p=>!p.self && p.avatar)
+        return peer ? peer.avatar : ""
+    }
     readonly property bool controlsAvailable: active && !incoming && call.controls === true && !!call.session
     readonly property bool selfMuted: active && call.participants.some(p=>p.self && p.muted)
     readonly property bool selfDeaf: active && call.participants.some(p=>p.self && p.deaf)

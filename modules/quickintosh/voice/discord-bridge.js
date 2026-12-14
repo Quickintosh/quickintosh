@@ -1,7 +1,7 @@
 /* Quickintosh voice metadata only. No tokens, messages or audio capture; explicit user call controls only. */
 ;(() => {
     const key = '__quickintoshVoiceBridge';
-    const revision='native-controls-20261208-v2';
+    const revision='guild-avatars-20261214-v1';
     if (globalThis[key]?.revision===revision) return;
     globalThis[key]?.dispose?.();
     const lifetime={revision,dispose:null};globalThis[key]=lifetime;
@@ -27,6 +27,13 @@
     }
     function avatarOf(user,guildId) {
         if(!user)return '';
+        if(guildId) {
+            try {
+                const hash=common.GuildMemberStore?.getMember?.(guildId,user.id)?.avatar;
+                if(typeof hash==='string' && /^[a-zA-Z0-9_]+$/.test(hash))
+                    return `https://cdn.discordapp.com/guilds/${guildId}/users/${user.id}/avatars/${hash}.png?size=256`;
+            } catch {} // Member data can arrive after the global profile.
+        }
         if(user.avatar)return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`;
         try {const url=user.getAvatarURL?.(guildId || null,256,false);if(url)return url;}catch{}
         const index=user.discriminator && user.discriminator!=='0' ? Number(user.discriminator)%5:Number((BigInt(user.id)>>22n)%6n);
@@ -59,7 +66,6 @@
             if(channelId && self && !states.some(s=>s.userId===self.id)) states.push({userId:self.id,channelId});
             const participants = states.slice(0, 64).map(s => {
                 const user = UserStore.getUser(s.userId);
-                const hash = user?.avatar;
                 return {id:s.userId, name:(guildId ? GuildMemberStore?.getNick?.(guildId, s.userId) : null) || user?.globalName || user?.username || 'Participant',
                     avatar:avatarOf(user,guildId),
                     self:s.userId === self.id, muted:s.userId===self.id && typeof localMute==="boolean" ? !!(localMute || localDeaf || s.mute) : !!(s.mute || s.selfMute),
@@ -157,7 +163,7 @@
         }
         const handler = e => { speaking.set(e.userId, !!(e.speakingFlags & 1)); schedule(); };
         common.FluxDispatcher.subscribe('SPEAKING', handler); subscriptions.push(['SPEAKING',handler]);
-        for(const store of [common.CallStore,common.MediaEngineStore,common.VoiceStateStore,common.UserStore,common.ChannelStore]) {
+        for(const store of [common.CallStore,common.MediaEngineStore,common.VoiceStateStore,common.UserStore,common.ChannelStore,common.GuildMemberStore,common.GuildStore,common.StreamerModeStore]) {
             if(store?.addChangeListener) {store.addChangeListener(schedule);stores.push(store);}
         }
         connect();

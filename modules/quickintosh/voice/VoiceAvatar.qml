@@ -20,7 +20,7 @@ Item {
             anchors.fill:parent; source:IslandConfig.s("voiceAvatars") ? root.image : ""
             sourceSize:Qt.size(256,256); fillMode:Image.PreserveAspectCrop
             asynchronous:true; cache:true; smooth:true; mipmap:true
-            layer.enabled:source!==""
+            layer.enabled:status===Image.Ready && width>0 && height>0
             layer.textureSize:Qt.size(Math.ceil(width*root.rasterScale),Math.ceil(height*root.rasterScale))
             layer.smooth:true
             layer.effect:MultiEffect {

@@ -9,8 +9,8 @@ const common={
  MediaEngineStore:{getSelfMute:()=>localMute,getSelfDeaf:()=>localDeaf,addChangeListener:f=>localListeners.push(f),removeChangeListener:()=>{}},
  UserStore:{getCurrentUser:()=>({id:'10'}),getUser:id=>({id,globalName:id==='10'?'Self':'Other',avatar:'a_hash'})},
  VoiceStateStore:{getVoiceStateForUser:()=>({channelId:channel}),getVoiceStatesForChannel:()=>({'10':{userId:'10',selfMute:false},'20':{userId:'20',selfMute:false}})},
- ChannelStore:{getChannel:()=>({name:'Test call',guild_id:'30'})},GuildStore:{getGuild:()=>({name:'Test server'})},GuildMemberStore:{getNick:()=>null},
- StreamerModeStore:{enabled:false},ChannelRTCStore:{getSpeakingParticipants:()=>[]},
+ ChannelStore:{getChannel:()=>({name:'Test call',guild_id:'30'})},GuildStore:{getGuild:()=>({name:'Test server'})},GuildMemberStore:{getNick:()=>null,addChangeListener:f=>global.memberChanged=f},
+ StreamerModeStore:{enabled:false,addChangeListener:f=>global.streamerChanged=f},ChannelRTCStore:{getSpeakingParticipants:()=>[]},
  FluxDispatcher:{subscribe:(type,f)=>handlers[type]=f,unsubscribe:()=>{}}
 };
 const context={WebSocket:WS,Vencord:{Webpack:{Common:common}},location:{hostname:'canary.discord.com'},setTimeout:f=>{f();return 1},clearTimeout:()=>{},addEventListener:()=>{}};
@@ -71,3 +71,21 @@ setTimeout(()=>{
   console.log('Ringing DM: recipient name/avatar available before answer; no fake participants');
  },60);
 },650);
+
+// The member profile and streamer mode can arrive after the initial snapshot.
+setTimeout(()=>{
+ channel='789';
+ common.ChannelStore.getChannel=()=>({guild_id:'30'});
+ common.GuildMemberStore.getMember=()=>({avatar:'server_photo'});
+ memberChanged();
+ setTimeout(()=>{
+  assert.equal(sent.at(-1).participants[0].avatar,'https://cdn.discordapp.com/guilds/30/users/10/avatars/server_photo.png?size=256');
+  common.StreamerModeStore.enabled=true;
+  streamerChanged();
+  setTimeout(()=>{
+   assert.equal(sent.at(-1).streamer,true);
+   assert.equal(sent.at(-1).active,true);
+   console.log('Late guild avatar and streamer transition passed');
+  },70);
+ },70);
+},800);

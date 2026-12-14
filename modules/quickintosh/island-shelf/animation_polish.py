@@ -41,8 +41,21 @@ def integrate(root):
   # A media expansion is pointer-driven; only actual text/password input
   # may acquire exclusive keyboard focus from the foreground application.
   s=s.replace('win.replying || win.big || win.asking ? WlrKeyboardFocus.Exclusive', 'win.replying || win.asking ? WlrKeyboardFocus.Exclusive')
-  # Motion echoes used the album tint and survived the ordinary rim guards.
-  s=s.replace('visible: IslandConfig.s("trail") && !win.bigMotion', 'visible: win.wideKind!=="media" && win.hub.kind!=="media" && IslandConfig.s("trail") && !win.bigMotion')
+  # Echoes sample smaller rectangles 45/90 ms behind an expansion. Only
+  # sample on collapse, and discard history immediately on a reversal.
+  s=s.replace('visible: IslandConfig.s("trail") && !win.bigMotion', """readonly property bool collapsing: !win.wide && !win.opened && !win.hub.demoWide
+                && win.wideKind !== "media" && win.hub.kind !== "media" && !win.bigMotion
+                && IslandConfig.s("trail") && win.visible
+                && ((morph.running && morph.velocity < 0) || (pillWidth.running && pillWidth.velocity < 0 && pillWidth.target < pillWidth.value))
+            visible: trail.collapsing""")
+  s=s.replace('onMovingChanged: if (trail.moving) trail.chasing = true', """onCollapsingChanged: {
+                trail.chasing = trail.collapsing
+                if (!trail.collapsing) {
+                    samples = []
+                    echoA = echoB = { w: 0, h: 0 }
+                }
+            }""")
+  s=s.replace('width: Math.max(0, e.w)', 'visible: width >= surface.width && height >= surface.height && (width > surface.width || height > surface.height)\n                    width: Math.max(0, e.w)',1)
   # Decorative sheen/rim must not flash a contour around a media morph.
   s=s.replace('visible: !pill.newEvent && IslandConfig.s("sheen")','visible: win.wideKind!=="media" && !pill.newEvent && IslandConfig.s("sheen")')
   s=s.replace('IslandRim {\n                visible:!pill.newEvent','IslandRim {\n                visible:win.wideKind!=="media" && !pill.newEvent')
