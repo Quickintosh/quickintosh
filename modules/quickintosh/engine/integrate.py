@@ -112,12 +112,21 @@ edit(glass,'    property var videoSinks:', '''    Instantiator {
             id: reader
             required property var modelData
             readonly property string key: "engine:" + modelData.name
-            output: WallpaperSettings.projectFor(modelData.name) && WallpaperSettings.options.videoEnabled ? modelData.name : ""
+            output: WallpaperSettings.projectFor(modelData.name) && !WallpaperSettings.sharedVideos[modelData.name] && WallpaperSettings.options.videoEnabled ? modelData.name : ""
             Component.onCompleted: GlassWallpaper.registerVideo(key,reader)
             Component.onDestruction: GlassWallpaper.unregisterVideo(key,reader)
         }
     }
     property var videoSinks:''')
 edit('components/glass/LiquidGlassBackdrop.qml','readonly property string animatedPath:WallpaperSettings.videoFor(root.monitorName)', '''readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
-        readonly property bool useEngine: !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
-        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(root.monitorName)''')
+        readonly property bool useEngine: !WallpaperSettings.sharedVideos[outputName] && !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
+        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(outputName)''')
+
+edit('components/VideoWallpaper.qml','property string source: ""','''property string source: ""
+    signal decodeFailed(string file)''')
+edit('components/VideoWallpaper.qml','console.warn("[wallpaper video] " + errorString)', 'console.warn("[wallpaper video] " + errorString); root.decodeFailed(root.source)')
+edit(spot,'item.source = Qt.binding(function() { return bgWin.screenVideo })','''item.decodeFailed.connect(function(file) {
+                        if (file && file === WallpaperSettings.sharedVideos[bgWin.modelData.name])
+                            enginePlayer.failedVideo=enginePlayer.selectedPath
+                    })
+                    item.source = Qt.binding(function() { return bgWin.screenVideo })''')

@@ -55,9 +55,5 @@ Blank frame|O motor produziu uma imagem vazia|El motor produjo una imagen vacía
 Current wallpaper|Papel de parede atual|Fondo actual
 Loading wallpaper…|Carregando papel de parede…|Cargando fondo…
 Subscribe|Assinar|Suscribirse
-Subscribed. Waiting for Steam to finish downloading…|Inscrição confirmada. Aguardando o download da Steam…|Suscripción confirmada. Esperando la descarga de Steam…
-Steam has not finished downloading this item.|A Steam ainda não terminou o download deste item.|Steam aún no ha terminado de descargar este elemento.
 Not a Wallpaper Engine item|Este item não pertence ao Wallpaper Engine.|Este elemento no pertenece a Wallpaper Engine.
-Downloaded|Download concluído|Descarga completada
-Steam rejected the subscription for this session.|A Steam recusou a inscrição nesta sessão.|Steam rechazó la suscripción en esta sesión.
-Steam rejected the cancellation for this session.|A Steam recusou o cancelamento nesta sessão.|Steam rechazó la cancelación en esta sesión.
+Steam is using AppID %1. Wallpaper Engine requires 431960.|A Steam está usando o AppID %1. O Wallpaper Engine exige 431960.|Steam usa el AppID %1. Wallpaper Engine requiere 431960.

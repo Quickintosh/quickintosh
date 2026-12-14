@@ -40,18 +40,17 @@ test('Offline and rejected downloads do not report success', async () => {
     await assert.rejects(transact({},{action:'unsubscribe',id:'-1'},assert.fail),/Invalid/)
 })
 
-test('Validated file subscribes directly and waits for the correct library', async () => {
-    const calls=[]
-    const client={utils:{getAppId:()=>291550},localplayer:{getSteamId:()=>({accountId:7})},workshop:{
-        getUserItems:async()=>({items:[],totalResults:0}),
+test('Refuse to send mutations in the wrong Steam app context',async()=>{
+    const client={utils:{getAppId:()=>291550},workshop:{
         getItem:async publishedFileId=>({publishedFileId,consumerAppId:431960}),
-        subscribe:async key=>calls.push(key),
-        state:()=>assert.fail(),download:()=>assert.fail()
+        subscribe:()=>assert.fail(),unsubscribe:()=>assert.fail(),download:()=>assert.fail()
     }}
-    await transact.dispatch(client,{action:'subscribe',id:'42'},e=>calls.push(e))
-    assert.deepEqual(calls,[42n,{subscribed:'42'}])
-    client.workshop.subscribe=async()=>{throw Error('denied')}
-    await assert.rejects(transact.dispatch(client,{action:'subscribe',id:'42'},assert.fail),/rejected the subscription/)
+    for (const action of ['subscribe','unsubscribe']) {
+        const events=[]
+        await transact.dispatch(client,{action,id:'42'},e=>events.push(e))
+        assert.equal(events[0].appId,291550)
+        assert.match(events[0].error,/431960/)
+    }
 })
 
 test('Reject writes for unrelated, banned or mismatched items in either client context',async()=>{

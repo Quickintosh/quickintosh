@@ -8,6 +8,11 @@ Singleton{
  readonly property var folders:options.folders
  readonly property var favorites:options.favorites
  readonly property var perDisplay:options.perDisplay
+ property var sharedVideos: ({})
+ function shareVideo(output,path){
+    if ((sharedVideos[output] || "")===path) return
+    sharedVideos=Object.assign({},sharedVideos,{[output]:path})
+ }
  property var frames: ({})
  function frame(output,path){frames=Object.assign({},frames,{[output]:path})}
  readonly property string primaryFrame: frames[Quickshell.screens[0]?.name] || ""
@@ -38,7 +43,7 @@ Singleton{
  }
  function itemFor(name){return perDisplay[name] || {}}
  function pathFor(name){const c=itemFor(name);return frames[name] || (Theme.isDark ? c.pathDark:c.pathLight) || c.path || ''}
- function videoFor(name){const c=itemFor(name);return (Theme.isDark ? c.pathDark:c.pathLight) ? '' : (c.videoPath || '')}
+ function videoFor(name){if(sharedVideos[name])return sharedVideos[name];const c=itemFor(name);return (Theme.isDark ? c.pathDark:c.pathLight) ? '' : (c.videoPath || '')}
  function isVideo(path){return /\.(mp4|webm|mkv|mov|m4v)$/i.test(path || '')}
  function previewPath(name,target){
   if(target==='lockscreen')return options.lockscreenPath || ''

@@ -56,7 +56,8 @@ async function subscriptions(client) {
 
 async function dispatch(client, request, send) {
     const ugc = client.workshop
-    const native = Number(client.utils.getAppId()) === APP
+    const actual = Number(client.utils.getAppId())
+    const native = actual === APP
     if (request.action === 'search') {
         if (native) return transact(ugc, request, send)
         const ids = await subscriptions(client)
@@ -74,22 +75,13 @@ async function dispatch(client, request, send) {
     const item = await ugc.getItem(key)
     if (!item || item.banned || item.consumerAppId !== APP || item.publishedFileId !== key)
         throw Error('Not a Wallpaper Engine item')
-    if (native)
-        return transact(ugc,request,send)
-    // GetItemState and DownloadItem use the current game's install directory.
-    // In a different app context, wait for Steam's own 431960 library instead.
-    const ids = await subscriptions(client)
-    const remove = request.action === 'unsubscribe'
-    if (ids.has(request.id) === remove) {
-        try {
-            if (remove) await ugc.unsubscribe(key)
-            else await ugc.subscribe(key)
-        } catch (error) {
-            if ((await subscriptions(client)).has(request.id) === remove)
-                throw Error(remove ? 'Steam rejected the cancellation for this session.' : 'Steam rejected the subscription for this session.')
-        }
+    // Steam scopes SubscribeItem, UnsubscribeItem and DownloadItem to this
+    // process. A different consumer cannot be selected on these calls.
+    if (!native) {
+        send({error:'Steam is using AppID %1. Wallpaper Engine requires 431960.',appId:actual})
+        return
     }
-    send(remove ? {removed:request.id} : {subscribed:request.id})
+    return transact(ugc,request,send)
 }
 module.exports.dispatch = dispatch
 

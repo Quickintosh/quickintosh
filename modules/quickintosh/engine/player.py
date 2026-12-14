@@ -1,5 +1,5 @@
 """One supervised Wayland renderer per output, controlled over stdin."""
-from catalog import metadata
+from catalog import metadata, local
 import ctypes
 import fcntl
 import hashlib
@@ -86,6 +86,21 @@ def native_project(project):
     return kind in ('scene','video') or (not kind and file.endswith(('.json','.mp4','.webm')))
 
 
+def shared_video(project, options):
+    # Only use the shell decoder when it can reproduce the requested settings.
+    if project.get('renderer') != 'video' or project.get('dependency'):
+        return ''
+    defaults = {'volume':0, 'zoom':1, 'render-scale':1, 'scaling':'fill',
+                'alignment-position':50, 'automute':True, 'reactive':False, 'values':{}}
+    if any(key not in defaults or defaults[key]!=value for key,value in options.items()):
+        return ''
+    folder = Path(project['path'])
+    path = local(folder, metadata(folder).get('file'))
+    if not path or Path(path).suffix.lower() not in ('.mp4','.m4v','.mkv','.mov','.webm'):
+        return ''
+    return path if Path(path).stat().st_size else ''
+
+
 def command(binary, project, options, screen, work, mailbox=None):
     web = project['renderer']=='web'
     if not Path(project['path']).is_dir() or clean(project['path']) != project['path']:
@@ -100,7 +115,7 @@ def command(binary, project, options, screen, work, mailbox=None):
              '--automute' if options.get('automute',True) else '--noautomute']
     if mailbox:
         # Bound GPU readbacks, even when a project runs at high refresh rates.
-        args[args.index('--screenshot-delay')+1] = str(max(1,(int(options.get('fps',30))+14)//15))
+        args[args.index('--screenshot-delay')+1] = str(max(1,(int(options.get('fps',30))+29)//30))
         args += ['--screenshot-repeat','--screenshot-mailbox',str(mailbox)]
     if web:
         args += ['--web-frames','shm']
@@ -184,7 +199,7 @@ def live_frame(path, minimum, counter_only=False):
 def run(screen, work):
     child = None
     project, options, pending = {}, {}, None
-    desired = paused = False
+    desired = paused = shared = False
     attempts = 0
     deadline = 0
     mailbox = work/'glass.lwfm'
@@ -220,6 +235,16 @@ def run(screen, work):
                 new = pending['project']
                 opts = pending['options']
                 pause = pending['paused']
+                movie = shared_video(new,opts) if pending.get('shareVideo') else ''
+                if movie:
+                    stop(child)
+                    child = None
+                    mailbox.unlink(missing_ok=True)
+                    if new != project or options != opts or not shared:
+                        emit(path=new['path'],ready=True,video=movie,still=new.get('preview',''))
+                    project,options,pending,shared = new,opts,None,True
+                    continue
+                shared = False
                 web = new['renderer']=='web'
                 same = child and project['path']==new['path']
                 live = child and not web and project['renderer']!='web' and project['assets']==new['assets']
@@ -227,7 +252,7 @@ def run(screen, work):
                     meta = metadata(Path(new.get('base') or new['path']))
                     live = bool(meta.get('type') and meta.get('file') and native_project(new)
                                 and project['renderer']==new['renderer'] and not paused)
-                restart = any(opts.get(k)!=options.get(k) for k in (opts.keys()|options.keys())-{'fps','volume','values'})
+                restart = any(opts.get(k)!=options.get(k) for k in (opts.keys()|options.keys())-{'volume','values'})
                 if not child or restart or (not live and (not same or options!=opts)):
                     emit(ready=False,path=new['path'])
                     stop(child)

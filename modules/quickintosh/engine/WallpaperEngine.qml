@@ -10,7 +10,8 @@ Scope {
     readonly property var project: WallpaperSettings.projectFor(output)
     readonly property bool enabled: !!project && !project.error && WallpaperSettings.options.videoEnabled && ShellConfig.ready
     readonly property bool paused: enabled && WallpaperVideo.pauseReason(output)!==""
-    readonly property string request: enabled ? JSON.stringify({project,paused,options:WallpaperSettings.controls(output,project.path)}) : ""
+    property string failedVideo: ""
+    readonly property string request: enabled ? JSON.stringify({project,paused,shareVideo:failedVideo!==project.path,options:WallpaperSettings.controls(output,project.path)}) : ""
     readonly property var profile: WallpaperSettings.profile(output)
     readonly property bool independent: WallpaperSettings.independent(output)
     Timer {
@@ -34,7 +35,7 @@ Scope {
             if (enabled) GlassTracker.refreshMonitorSnapshot()
         }
         if (enabled) WorkshopWallpapers.prepare()
-        else { waiting=false; showing=false; WallpaperSettings.frame(output,""); player.running=false }
+        else { waiting=false; showing=false; WallpaperSettings.frame(output,""); WallpaperSettings.shareVideo(output,""); player.running=false }
     }
     // JsonAdapter updates the preview and project separately. Reconcile only
     // after both have settled, or a valid switch briefly stops the process.
@@ -43,7 +44,7 @@ Scope {
     onEnabledChanged: debounce.restart()
     onRequestChanged: debounce.restart()
     readonly property string selectedPath: project?.path || ""
-    onSelectedPathChanged: begin()
+    onSelectedPathChanged: { failedVideo=""; begin() }
     Connections {
         target: WorkshopWallpapers
         function onPreparedChanged() { debounce.restart() }
@@ -71,6 +72,7 @@ Scope {
             root.waiting=false
             root.showing=false
             WallpaperSettings.frame(root.output,"")
+            WallpaperSettings.shareVideo(root.output,"")
             if (root.enabled && sent!==root.request) debounce.restart()
         }
         stdout: SplitParser {
@@ -79,7 +81,8 @@ Scope {
                 if (event.error) console.warn("Wallpaper Engine",root.output,event.error)
                 if (event.path && event.path!==root.project?.path) return
                 root.waiting=!event.ready && !event.error
-                root.showing=!!event.ready
+                WallpaperSettings.shareVideo(root.output,event.video || "")
+                root.showing=!!event.ready && !event.video
                 if (event.still) WallpaperSettings.frame(root.output,event.still)
             }
         }

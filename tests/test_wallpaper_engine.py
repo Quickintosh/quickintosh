@@ -90,6 +90,19 @@ class WorkshopTests(unittest.TestCase):
         self.assertEqual(proc.returncode,0)
         self.assertFalse(list(self.home.rglob('*/log')))
 
+    def test_share_only_unmodified_local_videos(self):
+        folder=self.workshop/'117'
+        self.create(folder,type='video',file='movie.mp4')
+        movie=folder/'movie.mp4'
+        movie.write_bytes(b'media')
+        project=catalog.scan(home=self.home)[0]
+        self.assertEqual(player.shared_video(project,{}),str(movie))
+        for options in [{'fps':24},{'volume':2},{'zoom':1.1},{'scaling':'center'}]:
+            self.assertFalse(player.shared_video(project,options))
+        self.assertFalse(player.shared_video(dict(project,dependency='42'),{}))
+        (folder/'project.json').write_text('{"file":"../private.mp4"}')
+        self.assertFalse(player.shared_video(project,{}))
+
     def test_live_frames_and_truncation(self):
         import struct
         path = self.home/'live.lwfm'
