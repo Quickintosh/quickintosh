@@ -184,33 +184,11 @@ Scope {
                                         renderType: Text.NativeRendering
                                     }
 
-                                    Rectangle {
-                                        width:20
-                                        height: 20
-                                        radius: 10
-                                        color:  Qt.rgba(1, 1, 1, 0.18)
+                                    NotifControl {
+                                        objectName: "notification-clear-all"
                                         visible: NotifService.trackedCount > 0
-
-                                        Image {
-                                            objectName: "notification-clear-all-icon"
-                                            anchors.centerIn: parent
-                                            width: 14
-                                            height: 14
-                                            source: Quickshell.shellPath('island-shelf/icons/review/close.png')
-                                            fillMode: Image.PreserveAspectFit
-                                            smooth: true
-                                            mipmap: true
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            id:clearPointer
-                                            hoverEnabled:true
-                                            onClicked: {
-                                                _clearAnim.start()
-                                            }
-                                        }
+                                        Accessible.name: I18n.tr("Clear All")
+                                        onClicked: _clearAnim.start()
                                     }
                                 }
 

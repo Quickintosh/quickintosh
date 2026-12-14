@@ -90,7 +90,7 @@ Scope{
           Text{anchors{left:parent.left;right:bannerTrailing.left;rightMargin:8;verticalCenter:parent.verticalCenter};text:wrap.app;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
           Row{id:bannerTrailing;anchors{right:parent.right;verticalCenter:parent.verticalCenter};spacing:8
            Text{objectName:'notification-banner-time';anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Now');color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:10}
-           NotifControl{objectName:'notification-banner-clear';width:24;height:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;text:'×';Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
+           NotifControl{objectName:'notification-banner-clear';width:24;height:24;opacity:hover.hovered ? 1:0;enabled:hover.hovered;Accessible.name:'Dismiss';onClicked:wrap.hide(true)}
           }
          }
          Text{visible:!!wrap.summary;Layout.fillWidth:true;text:wrap.summary;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
