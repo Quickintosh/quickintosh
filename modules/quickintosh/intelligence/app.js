@@ -56,6 +56,7 @@ async function setMode(next){
  if(closing)return;if(live){const requested=next==='voice' && features.microphone!==false;try{await live.setMicrophone(requested);mode=requested?'voice':'text';showMode();clearError();$('input').focus()}catch(error){mode='text';showMode();showError(error)}return}const turn=++transition;mode=next==='voice'?'voice':'text';showMode();clearError();await stopVoice();
  if(turn!==transition || closing)return;$('input').focus();if(!$('account').hidden)return;
  voiceTurn=undefined;$('caption').textContent='';
+ if(mode==='text')return; // Typed conversations connect on send, not on open.
  try{await ensureLive(mode!=='voice' || features.microphone===false)}catch(error){
   if(turn!==transition || closing)return;
   if(errorCode(error)==='microphone_unavailable'){mode='text';showMode();await stopVoice();try{await ensureLive(true)}catch(fallback){if(turn===transition && !closing)showError(fallback);return}}
@@ -109,9 +110,10 @@ async function runProject(text,turnId=crypto.randomUUID()){if(projectStarting ||
 async function dispatchProject(text,turnId){if(closing)return;taskSpeech.cancel();lastSpokenTaskText='';taskConversation=false;taskReplySuppressed=true;live?.setOutputMuted(true);live?.stopSpeaking();const observation=observationRequest(text);if(observation)return runObservation(text,observation,turnId);busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);await flushHistory();agentSpeaking=false;taskReplySuppressed=true;live?.stopSpeaking();live?.setInputMuted(false);live?.setOutputMuted(true);try{await tasks.start({chatId:activeChat.id,threadId:activeChat.threadId || undefined,prompt:text});void speak(lang==='pt'?'Pedido recebido. A execução está em andamento.':lang==='es'?'Solicitud recibida. La ejecución está en curso.':'Request received. The task is running.').catch(showError)}catch(error){busy=false;showError(error);$('errorMessage').textContent=localizeMessage(error.message,lang) || t.error}}
 
 async function runObservation(text,request,turnId){
+ const turn=transition;
  busy=true;clearError();clearAnswer();clearTyped(text);persistTurn('user',text,turnId);live?.stopSpeaking();
- try{const value=await api('computer/observe',request);if(closing)return;const answer=observationSummary(value,lang);taskReplySuppressed=false;renderAnswer(answer);persistTurn('assistant',answer,crypto.randomUUID());busy=false;setState('idle');void speak(answer).catch(showError)}
- catch(error){busy=false;taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false);showError(error)}
+ try{const value=await api('computer/observe',request);if(closing || turn!==transition)return;const answer=observationSummary(value,lang);taskReplySuppressed=false;renderAnswer(answer);persistTurn('assistant',answer,crypto.randomUUID());busy=false;setState('idle');void speak(answer).catch(showError)}
+ catch(error){if(closing || turn!==transition)return;busy=false;taskReplySuppressed=false;live?.setOutputMuted(features.replySpeech===false);showError(error)}
 }
 
 function receiveTranscript(role,text,messageId,directSpeech=false,spoken=false){
@@ -135,7 +137,7 @@ function receiveTranscript(role,text,messageId,directSpeech=false,spoken=false){
  if(role==='user')$('caption').textContent=text;else{if(spoken)renderSpoken(text);else if(!agentSpeaking || taskConversation)renderAnswer(text);busy=false;clearTimeout(answerTimer)}
  if(voiceTurn?.role===role && voiceTurn.id===ident)history[history.length-1].content=text;else{voiceTurn={role,id:ident};history.push({role,content:text});history=history.slice(-12)}
 }
-async function submit(text){if(!text || closing)return;await startup;if(closing)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='task'){await api('harness/steer',{text});void replyWhileWorking(text).catch(showError);persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy && !tasks.active)return;lastText=text;if(requestRoute(text,{enabled:features.agentEnabled})==='task'){await runProject(text);return}return converse(text);
+async function submit(text){if(!text || closing)return;const opening=startup;await opening;if(closing || opening!==startup)return;if(await handleIntent(text)){clearTyped(text);return}if(!model && !tasks.active)return;if(tasks.active && requestRoute(text,{enabled:features.agentEnabled})==='task'){await api('harness/steer',{text});void replyWhileWorking(text).catch(showError);persistTurn('user',text,crypto.randomUUID());clearTyped(text);return}if(busy && !tasks.active)return;lastText=text;if(requestRoute(text,{enabled:features.agentEnabled})==='task'){await runProject(text);return}return converse(text);
 }
 async function converse(text,historyText=text){taskSpeech.cancel();live?.stopSpeaking();agentSpeaking=false;speechRelay='';taskConversation=true;taskReplySuppressed=false;lastSubmitted={text,id:crypto.randomUUID()};persistTurn('user',historyText,lastSubmitted.id);clearError();busy=true;clearAnswer();setState('thinking');
  const turn=transition;
@@ -144,14 +146,20 @@ async function converse(text,historyText=text){taskSpeech.cancel();live?.stopSpe
   live.setOutputMuted(features.replySpeech===false);voiceTurn={role:'user',id:lastSubmitted.id};history.push({role:'user',content:text});history=history.slice(-12);
   relayInput(text);clearTyped(text);setState('thinking');busy=true;
   clearTimeout(answerTimer);answerTimer=setTimeout(()=>{busy=false;stopVoice();showError({code:'voice_timeout'})},45000);
- }catch(error){busy=false;await stopVoice();showError(error)}
+ }catch(error){if(turn!==transition || closing)return;busy=false;await stopVoice();showError(error)}
 }
-async function ready(){
- const [session,prefs,options,chat]=await Promise.all([api('web-account'),api('preferences'),api('features'),api('history/active')]);preferences=prefs;features=options;if(activeChat && activeChat.id!==chat.id){history=[];conversation={};lastText='';clearAnswer()}activeChat=chat;
+async function ready(requested=mode){
+ const opening=transition;
+ const [session,prefs,options,chat]=await Promise.all([api('web-account'),api('preferences'),api('features'),api('history/active')]);
+ if(closing || opening!==transition)return false;
+ preferences=prefs;features=options;if(activeChat && activeChat.id!==chat.id){history=[];conversation={};lastText='';clearAnswer()}activeChat=chat;
  if(chat.conversationId)conversation.conversationId=chat.conversationId;if(chat.parentMessageId)conversation.parentMessageId=chat.parentMessageId;
  updateTaskButton();
  if(session.status!=='authenticated'){model='';$('account').hidden=false;resultVisibility();return false}
- native?.setMicrophone(features.microphoneDevice || '');native?.setAudioRouting(features.shareVoice===true,features.listenComputer===true);native?.setVoiceVolume(features.voiceVolume ?? 150);$('account').hidden=true;model='chatgpt-web';resultVisibility();if(!voiceGain)try{voiceGain=await voiceOutput($('audio'),features.voiceVolume ?? 150)}catch{}else voiceGain.setLevel(features.voiceVolume ?? 150);await setMode(features.microphone===false?'text':'voice');updateTaskButton();void tasks.resume().catch(showError);return true;
+ native?.setMicrophone(features.microphoneDevice || '');native?.setAudioRouting(features.shareVoice===true,features.listenComputer===true);native?.setVoiceVolume(features.voiceVolume ?? 150);$('account').hidden=true;model='chatgpt-web';resultVisibility();if(!voiceGain)try{voiceGain=await voiceOutput($('audio'),features.voiceVolume ?? 150)}catch{}else voiceGain.setLevel(features.voiceVolume ?? 150);if(closing || opening!==transition)return false;
+ // Voice signaling runs independently of the composer and task controls.
+ void setMode(features.microphone===false?'text':requested).catch(showError);
+ updateTaskButton();void tasks.resume().catch(showError);return true;
 }
 function applyLanguage(value){
  const previous=t;lang=uiLanguage(value);t=strings[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;
@@ -172,11 +180,30 @@ $('typeInstead').onclick=()=>setMode('text');
 window.quickintoshRefresh=async()=>{await flushHistory();const [options,prefs]=await Promise.all([api('features'),api('preferences')]);const microphoneChanged=options.microphone!==features.microphone;features=options;preferences=prefs;native?.setMicrophone(features.microphoneDevice || '');native?.setAudioRouting(features.shareVoice===true,features.listenComputer===true);native?.setVoiceVolume(features.voiceVolume ?? 150);voiceGain?.setLevel(features.voiceVolume ?? 150);await live?.setSystemAudio?.(features.listenComputer===true);displayResponses();if(microphoneChanged)await setMode(features.microphone?'voice':'text')};
 window.quickintoshMode=setMode;
 window.quickintoshToggle=()=>window.quickintoshClose();
-window.quickintoshClose=async()=>{if(closing)return;closing=true;popupMotion.cancel();taskSpeech.cancel();clearTimeout(agentSpeechTimer);clearTimeout(voiceIntentTimer);tasks.close();const turn=++transition;native?.hide();await flushHistory();textAbort?.abort();clearInterval(poll);await stopVoice();if(turn!==transition || !closing)return;if(turn===transition && closing){native?.close()}};
-window.quickintoshReopen=async next=>{closing=false;transition++;const opening=transition;startup=ready().catch(error=>{if(opening===transition && !closing)showError(error)});await startup;if(opening===transition && !closing)await tasks.resume()};
+function resetPopup(){
+ clearAnswer();clearError();$('caption').textContent='';$('input').value='';
+ lastText='';lastSubmitted=null;voiceTurn=undefined;voiceInputIdentity=undefined;
+ agentSpeaking=false;agentVoiceText='';speechRelay='';taskConversation=false;taskReplySuppressed=false;
+ setState('idle');
+}
+window.quickintoshClose=async()=>{
+ if(closing)return;
+ closing=true;const turn=++transition;
+ popupMotion.cancel();taskSpeech.cancel();clearTimeout(agentSpeechTimer);clearTimeout(voiceIntentTimer);
+ tasks.close();native?.hide();textAbort?.abort();clearInterval(poll);
+ // Stop capture and clear the retained renderer before waiting on disk I/O.
+ const saved=flushHistory();void stopVoice();resetPopup();
+ await saved;if(turn===transition && closing)native?.close();
+};
+window.quickintoshReopen=async next=>{
+ closing=false;const opening=++transition;
+ mode=next==='voice'?'voice':'text';resetPopup();showMode();$('input').focus();
+ startup=ready(mode).catch(error=>{if(opening===transition && !closing)showError(error)});
+ await startup;
+};
 
 $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin').disabled=true;clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('signin').disabled=false}}catch(error){showError(error)}},2500);setTimeout(()=>{clearInterval(poll);$('signin').disabled=false},300000)};
-showMode();$('input').focus();setState('connecting');startup=ready().catch(showError);
-window.quickintoshQueuedType=(text,send)=>{ $('input').value=text;$('input').focus();if(send)startup.then(()=>submit(text)) };bridgeReady.then(()=>native.inputReady());
+showMode();$('input').focus();setState('idle');startup=ready().catch(showError);
+window.quickintoshQueuedType=(text,send)=>{ $('input').value=text;$('input').focus();if(send)void submit(text).catch(showError) };bridgeReady.then(()=>native.inputReady());
 
-window.quickintoshMusic=async track=>{await startup;if(track.pending===true)return;if(closing || !model)return;const result=musicResultMessage(track,lang);await converse(result.message,result.history)};
+window.quickintoshMusic=async track=>{const opening=startup;await opening;if(opening!==startup || track.pending===true)return;if(closing || !model)return;const result=musicResultMessage(track,lang);await converse(result.message,result.history)};

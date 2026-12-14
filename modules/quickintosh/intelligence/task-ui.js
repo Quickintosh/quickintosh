@@ -22,5 +22,20 @@ function setLabels(next){
  if(!current?.approval?.reason && reason.textContent=== 'Allow this action for the current task?')reason.textContent=labels.reason || reason.textContent;
  if(!status.hidden)text.textContent=current?.state==='approval'?(labels.approval || 'Approval required'):((labels.phases || {})[current?.phase] || labels.working || 'Working on your request…');
  }
- return {setLabels,get snapshot(){return current},get active(){return current && ['starting','running','approval'].includes(current.state)},get approval(){return current?.approval},decide,async stop(){await api('harness/cancel',{});clearTimeout(timer);await refresh()},async start(data){epoch++;closed=false;seen='';finished='';spokenUpdates.clear();await api('harness/start',data);clearTimeout(timer);await refresh()},async resume(){epoch++;clearTimeout(timer);spokenApproval=null;closed=false;const value=await api('harness/status');for(const update of value.job?.updates || [])spokenUpdates.add(update.id);if(!value.active){current=value.job && isCurrent(value.job)?value.job:null;status.hidden=true;finished=current?.id || '';onState('idle');if(current?.text){seen=current.text;render(seen)}return}await refresh()},close(){epoch++;closed=true;clearTimeout(timer);status.hidden=true;form.replaceChildren();inputs=[];formId=null}};
+ return {setLabels,get snapshot(){return current},get active(){return current && ['starting','running','approval'].includes(current.state)},get approval(){return current?.approval},decide,async stop(){await api('harness/cancel',{});clearTimeout(timer);await refresh()},async start(data){epoch++;closed=false;seen='';finished='';spokenUpdates.clear();await api('harness/start',data);clearTimeout(timer);await refresh()},async resume(){
+ const cycle=++epoch;
+ const pending=this.active?current.id:null;
+ clearTimeout(timer);spokenApproval=null;closed=false;
+ const value=await api('harness/status');
+ if(closed || cycle!==epoch)return;
+ for(const update of value.job?.updates || [])spokenUpdates.add(update.id);
+ if(!value.active){
+ current=value.job && isCurrent(value.job)?value.job:null;
+ status.hidden=true;finished=current?.id || '';
+ if(pending)onState('idle');
+ // Only surface a new result from a task that was running when hidden.
+ if(pending && current?.id===pending && current.state==='completed' && current.text){seen=current.text;render(seen)}
+ return}
+ await refresh()
+ },close(){epoch++;closed=true;seen='';clearTimeout(timer);status.hidden=true;form.replaceChildren();inputs=[];formId=null}};
 }
