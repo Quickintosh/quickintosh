@@ -250,6 +250,9 @@ for i = 1, 9 do
 end
 hl.bind(m .. " + TAB",          hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
 hl.bind(m .. " + SHIFT + TAB",  hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
+-- On canvas workspaces hypr-canvas consumes the wheel for zoom.
+hl.bind(m .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace on this monitor (wheel)" })
+hl.bind(m .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace on this monitor (wheel)" })
 
 -- 3. Launching
 hl.bind(m .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Kitty terminal" })
