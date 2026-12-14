@@ -45,6 +45,17 @@ def lua(s):
  if s.get('disabled'):return 'hl.monitor({output='+q(s['output'])+',disabled=true})'
  fields=['output='+q(s['output']),'mode='+q(s['mode']),'position='+q(s['position']),'scale='+str(float(s['scale'])),'transform='+str(int(s.get('transform',0))),'vrr='+str(int(bool(s.get('vrr',0)))),'bitdepth='+str(s.get('bitdepth',8)),'cm='+q(s.get('cm','auto')),'mirror='+q(s.get('mirror',''))]
  return 'hl.monitor({'+','.join(fields)+'})'
+def already_active(saved,current):
+ # Compare numeric rates so 240.00 and 240.000 do not trigger another modeset.
+ actual={m['name']:spec(m) for m in current}
+ for desired in saved:
+  active=actual[desired['output']]
+  resolution,_,rate=desired['mode'].partition('@')
+  live,_,hz=active['mode'].partition('@')
+  if resolution!=live or not rate or not hz or abs(float(rate)-float(hz))>=0.01:return False
+  if any(active.get(k)!=v for k,v in desired.items() if k!='mode'):return False
+ return True
+
 def apply(specs):
  # Enable independent screens before mirrors; disable outputs last.
  for s in sorted(specs,key=lambda s:(bool(s.get('disabled')),bool(s.get('mirror')))):
@@ -88,7 +99,9 @@ def command(request):
    if pending['deadline']<=time.time():revert_pending(pending['token'])
    return command({'action':'refresh'})
   saved=read(ROOT/'saved.json',{}).get('specs',[]);current=monitors()
-  if saved and {s['output'] for s in saved}=={m['name'] for m in current}:apply(validate(saved,current))
+  if saved and {s['output'] for s in saved}=={m['name'] for m in current}:
+   validate(saved,current)
+   if not already_active(saved,current):apply(saved)
   return command({'action':'refresh'})
  if action in ('save-profile','delete-profile'):
   name=str(request.get('name','')).strip()[:64]
