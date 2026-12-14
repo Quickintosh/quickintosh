@@ -12,6 +12,14 @@ mapfile -d '' -t argv < "/proc/$pid/cmdline"
 [[ ${argv[0]:-} == */bin/quickshell && ${argv[1]:-} == -p && ${argv[2]:-} == "$config" ]] || exit 1
 [[ ${#argv[@]} == 3 || ( ${#argv[@]} == 4 && ${argv[3]} == --no-duplicate ) ]] || exit 1
 
-# Address only this desktop. Never replay a dispatched toggle as a start.
-timeout 1 qs kill --pid "$pid" || exit 2
-timeout 1 pidwait -F <(echo "$pid") || true
+# The IPC acknowledgement precedes Qt teardown, which can deadlock with
+# Wayland surfaces still mapped. Race graceful exit against a pidfd watchdog.
+# util-linux kill pins the process before the first timeout, so neither
+# follow-up signal can hit a reused PID. Keep the lifecycle lock until exit.
+timeout -k 0.1 0.4 qs kill --pid "$pid" 9>&- &
+client=$!
+env kill --signal 0 --timeout 150 TERM --timeout 350 KILL "$pid" || {
+    # An exit between validation and pidfd_open also satisfies the request.
+    [[ ! -e /proc/$pid ]] || exit 2
+}
+wait "$client" || true
