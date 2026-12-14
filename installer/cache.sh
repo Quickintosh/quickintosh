@@ -8,33 +8,56 @@ secret=${CACHE_SIGNING_KEY:?}
 unset CACHE_SIGNING_KEY
 [[ $(nix key convert-secret-to-public <<<"$secret") == "${CACHE_PUBLIC_KEY:?}" ]]
 read -ra roots <<<"$(nix eval --raw --no-write-lock-file .#archCachePaths)"
-(( ${#roots[@]} == 5 ))
-geometry=${roots[0]}
-glass=${roots[1]}
-[[ $geometry == /nix/store/*-quickintosh-geometry-* && $glass == /nix/store/*-hyprglass-* ]]
+(( ${#roots[@]} == 7 ))
+group=${1:?select compositor or shell}
+case "$group" in
+    compositor) roots=("${roots[@]:0:5}") ;;
+    shell) roots=("${roots[@]:5}") ;;
+    *) exit 2 ;;
+esac
 # Include the custom ABI dependencies not supplied by cache.nixos.org.
 # Never blindly redistribute the entire closure.
 nix-store -qR "${roots[@]}" > "$tmp/paths"
 mkdir -p "$tmp/sources" release
-publish=("$geometry" "$glass")
+publish=()
 while read -r path; do
-    [[ $path =~ /[a-z0-9]{32}-(hyprutils|hyprgraphics|hyprlang|aquamarine|hyprcursor|hyprwire|hyprtoolkit|hyprland-guiutils|hyprland)-[0-9] ]] || continue
+    case $group in
+        compositor)
+            if [[ $path == "${roots[0]}" || $path == "${roots[1]}" ]]; then
+                publish+=("$path")
+                continue
+            fi
+            [[ $path =~ /[a-z0-9]{32}-(hyprutils|hyprgraphics|hyprlang|aquamarine|hyprcursor|hyprwire|hyprtoolkit|hyprland-guiutils|hyprland)-[0-9] ]] || continue ;;
+        shell)
+            [[ $path =~ /[a-z0-9]{32}-(cpptrace|quickshell)-[0-9] ]] || continue ;;
+    esac
     name=${BASH_REMATCH[1]}
     drv=$(nix-store -qd "$path")
     [[ $(nix-store -q --binding pname "$drv") == "$name" ]]
     src=$(nix-store -q --binding src "$drv")
-    if [[ $name == hyprlang ]]; then
-        grep -q 'GNU LESSER GENERAL PUBLIC LICENSE' "$src/LICENSE"
-    else
-        grep -qi 'BSD 3-Clause' "$src/LICENSE"
-    fi
-    if [[ ! -d $tmp/sources/$name ]]; then
-        cp -r "$src" "$tmp/sources/$name"
-        chmod -R u+w "$tmp/sources/$name"
+    case $name in
+        quickshell)
+            # The legacy derivation filters its source. Ship the full input.
+            if [[ $path == "${roots[0]}" ]]; then
+                src=$(nix eval --raw --no-write-lock-file .#archLegacySources)
+            fi
+            grep -q 'GNU LESSER GENERAL PUBLIC LICENSE' "$src/LICENSE"
+            test -f "$src/LICENSE-GPL" ;;
+        hyprlang) grep -q 'GNU LESSER GENERAL PUBLIC LICENSE' "$src/LICENSE" ;;
+        cpptrace) grep -q 'MIT License' "$src/LICENSE" ;;
+        *) grep -qi 'BSD 3-Clause' "$src/LICENSE" ;;
+    esac
+    dest="$tmp/sources/${drv##*/}"
+    if [[ ! -d $dest ]]; then
+        cp -r "$src" "$dest"
+        chmod -R u+w "$dest"
     fi
     publish+=("$path")
 done < "$tmp/paths"
-tar -czf release/compositor-sources.tar.gz -C "$tmp/sources" .
+for path in "${roots[@]}"; do
+    printf '%s\n' "${publish[@]}" | grep -Fx "$path" >/dev/null
+done
+tar -czf "release/$group-sources.tar.gz" -C "$tmp/sources" .
 nix store sign --key-file /dev/stdin "${publish[@]}" <<<"$secret"
 unset secret
 # Nix requires references to be present when creating a binary cache.
@@ -52,8 +75,10 @@ for path in "${publish[@]}"; do
     # Releases has no directories. URL isn't part of the signed fingerprint.
     sed 's|^URL: nar/|URL: |' "$src" >"release/$info"
 done
-cp LICENSE release/COPYING
-cp "$glass/share/licenses/hyprglass/LICENSE" release/Hyprglass-LICENSE
+if [[ $group == compositor ]]; then
+    cp LICENSE release/COPYING
+    cp "${roots[1]}/share/licenses/hyprglass/LICENSE" release/Hyprglass-LICENSE
+fi
 (( $(du -sb release | cut -f1) < 104857600 ))
 # Verification can create store subdirectories. Keep them out of the assets.
 cp -r release "$tmp/check"

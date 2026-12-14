@@ -166,9 +166,9 @@ prefetch() {
     [[ $key =~ ^quickintosh-1:[A-Za-z0-9+/]{43}=$ ]] || { echo cache=disabled; return 0; }
     url="https://github.com/Quickintosh/quickintosh/releases/download/arch-$revision"
     read -ra outputs <<<"$cache_paths"
-    (( ${#outputs[@]} == 5 )) || return 1
+    (( ${#outputs[@]} == 7 )) || return 1
     for path in "${outputs[@]}"; do
-        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland)-[a-zA-Z0-9._+=-]+$ ]] || return 1
+        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell)-[a-zA-Z0-9._+=-]+$ ]] || return 1
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then echo cache=local; return 0; fi

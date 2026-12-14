@@ -1,17 +1,19 @@
-name: Arch compositor cache
+name: Arch binary cache
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency: arch-cache
 jobs:
-  release:
+  build:
     if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: arch-release
-    permissions:
-      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [compositor, shell]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,24 +23,56 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             trusted-users = root runner
-      - run: |
+      - name: Test and compile
+        env:
+          GROUP: ${{ matrix.group }}
+          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
+        run: |
           python3 tests/test_installer_terminal.py
-          nix build --cores 2 --max-jobs 2 --no-write-lock-file .#geometry-plugin .#glass-plugin '.#hyprland^*'
-      - name: Sign only the selected outputs
+          installer/render.sh > "$RUNNER_TEMP/install.sh"
+          bash -n "$RUNNER_TEMP/install.sh"
+          if [[ $GROUP == compositor ]]; then
+            targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*')
+          else
+            targets=(.#arch-qs-legacy .#arch-qs)
+          fi
+          nix build --cores 2 --max-jobs 2 --no-write-lock-file "${targets[@]}"
+      - name: Sign and verify selected paths
         env:
           CACHE_SIGNING_KEY: ${{ secrets.CACHE_SIGNING_KEY }}
           CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
-        run: installer/cache.sh
-      - name: Pin installer to the release
-        env:
-          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
+          GROUP: ${{ matrix.group }}
         run: |
-          installer/render.sh > release/install.sh
-          bash -n release/install.sh
+          installer/cache.sh "$GROUP"
+          if [[ $GROUP == compositor ]]; then
+            cp "$RUNNER_TEMP/install.sh" release/
+          else
+            rm release/nix-cache-info
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cache-${{ matrix.group }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cache-*
+          merge-multiple: true
+          path: release/
       - name: Publish immutable revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "arch-$GITHUB_SHA" release/* --target "$GITHUB_SHA" \
-            --latest=false --title "Arch plugins · $GITHUB_SHA" \
-            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland and ABI dependencies (sources and licenses in compositor-sources.tar.gz, build definitions pinned by flake.lock)."
+          (( $(du -sb release | cut -f1) < 104857600 ))
+          gh release create "arch-$GITHUB_SHA" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest=false --title "Arch binaries · $GITHUB_SHA" \
+            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell and ABI dependencies (sources and licenses in the two source archives, build definitions pinned by flake.lock)."
