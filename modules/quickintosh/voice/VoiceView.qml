@@ -12,10 +12,19 @@ Item {
     implicitWidth: expanded ? 500 : bubble ? 24 : 106
     implicitHeight: expanded ? 68 : 24
     property real wantH: implicitHeight
-    VoiceAvatar {
+    Rectangle {
         visible:!view.expanded
-        width:view.bubble ? parent.width-4 : 20; height:width
-        anchors.left:parent.left; anchors.leftMargin:view.bubble ? 2 : 0; anchors.verticalCenter:parent.verticalCenter
+        anchors.centerIn:compactAvatar
+        width:Math.min(view.height,view.width,compactAvatar.width+6); height:width
+        radius:width/2; color:"black"; antialiasing:true
+    }
+    VoiceAvatar {
+        id:compactAvatar
+        visible:!view.expanded
+        // Keep the speaking ring inside the portrait and a black rim outside it.
+        width:Math.max(0,Math.min(18, parent.height-6, parent.width-6)); height:width
+        ringInside:true
+        anchors.left:parent.left; anchors.leftMargin:view.bubble ? (parent.width-width)/2 : 3; anchors.verticalCenter:parent.verticalCenter
         name:view.person ? view.person.name : VoiceCalls.title
         image:view.person ? view.person.avatar : VoiceCalls.image
         speaking:!!view.person && view.person.speaking && !view.person.muted; indicator:false

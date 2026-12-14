@@ -74,7 +74,7 @@ edit(name,'visible: IslandConfig.s("glow") && aura.power > 0.005 && !win.hub.voi
 edit(name,'? Math.max(0, Math.round(\n                (BarConfig.s("barHeight", win.modelData.name)','? Math.max(4, Math.round(\n                (BarConfig.s("barHeight", win.modelData.name)')
 # The call avatar already has vertical centering. Match its outer left inset
 # to that same inset, without moving the centered clock or replacing icons.
-edit('rosa/overlays/IslandPill.qml','VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; width:implicitWidth; height:implicitHeight }','VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; width:Math.max(24,pill.width-Math.max(0,pill.height-20)); height:implicitHeight }')
+edit('rosa/overlays/IslandPill.qml','VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; width:implicitWidth; height:implicitHeight }','VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; width:Math.max(24,pill.width-Math.max(0,pill.height-20)); height:Math.min(implicitHeight,pill.height) }')
 # Retire side activities at the start of hiding, before the main capsule folds.
 edit(name,'    readonly property bool privacyHandoff:', '''    readonly property bool sideActivitiesVisible:win.mine && win.wanted && !win.blocked
         && !idleVisibility.hideRequested && !IslandBus.locked && IslandConfig.s("enabled")

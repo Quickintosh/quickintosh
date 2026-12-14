@@ -51,7 +51,8 @@ Item {
             NumberAnimation { to:1; duration:650 }
             onRunningChanged:if(!running) ring.opacity=1
         }
-        border.width:root.speaking && IslandConfig.s("voiceAura") ? 2 : 0; border.color:"#23a55a"
+        border.pixelAligned:false
+        border.width:root.speaking && IslandConfig.s("voiceAura") ? (width<=20 ? 1.5:2) : 0; border.color:"#23a55a"
     }
     Rectangle {
         visible:root.indicator; width:Math.max(6,root.width*0.24); height:width; radius:width/2

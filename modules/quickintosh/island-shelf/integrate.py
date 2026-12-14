@@ -233,3 +233,4 @@ runpy.run_path(str(source / 'player_position.py'))['integrate'](root)
 runpy.run_path(str(source / 'secondary_click.py'))['integrate'](root)
 
 runpy.run_path(str(source / 'browser_favicon_integrate.py'))['integrate'](root)
+runpy.run_path(str(source / 'async_indicators.py'))['integrate'](root)

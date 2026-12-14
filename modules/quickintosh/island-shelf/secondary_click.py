@@ -19,9 +19,9 @@ def patch_window(text):
             }'''
     assert text.count(old)==1
     text=text.replace(old,'''            TapHandler {
-                enabled:win.wide
+                enabled:win.opened
                 acceptedButtons: Qt.RightButton
-                onTapped:win.toggleDashboardFromPointer()
+                onPressedChanged:if(pressed)win.toggleDashboardFromPointer()
             }''',1)
     anchor='        id: stage\n'
     assert text.count(anchor)==1
@@ -34,7 +34,7 @@ def patch_window(text):
             z:1000
             acceptedButtons:Qt.RightButton
             preventStealing:true
-            enabled:win.presentationWanted && !win.wide && !win.seeking
+            enabled:win.presentationWanted && !win.opened && !win.seeking
                     && IslandConfig.s("dashboardEnabled")
             onPressed:win.toggleDashboardFromPointer()
         }
@@ -43,6 +43,52 @@ def patch_window(text):
 
 
 
+def patch_input(text):
+    if "function expandCompactActivity()" in text:
+        return text
+    # Wait for the actual presentation flags as well as the opening edge.
+    anchor="    property bool pointerIn: false"
+    assert text.count(anchor)==1
+    text=text.replace(anchor,'''    // If the first frame was delayed, wide may already be true when
+    // the presentation crosses its threshold. No second wideChanged follows.
+    readonly property bool canFinishOpening:win.wide && win.visible && win.presentationWanted
+        && hiddenEventReveal.allowExpansion && idleVisibility.progress>=.985 && win.presentationProgress>=.985
+    onCanFinishOpeningChanged:if(canFinishOpening && !opened && !windupHold.running)opened=true
+    // A dropped collapse notification must not leave an invisible input surface.
+    Timer {
+        interval:Math.max(450,IslandConfig.s("shelfAnimationMs")+250)
+        running:win.dashboardCover && !win.dashboardRequested
+        onTriggered:if(!win.dashboardRequested)win.dashboardCover=false
+    }
+    function expandCompactActivity(){
+        if(!presentationWanted || seeking || dashboardRequested)return
+        pointerLeave.stop()
+        if(dashboardCover)dashboardCover=false
+        if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
+        if(wideKind===""){toggleDashboardFromPointer();return}
+        force.stop()
+        hushed=false
+        forced=true
+        if(canFinishOpening && !windupHold.running)opened=true
+        bump()
+    }
+'''+anchor,1)
+    anchor='''                onPressedChanged: win.pressed = pressed
+                onTapped: {'''
+    assert text.count(anchor)==1
+    text=text.replace(anchor,'''                property bool handledPress:false
+                onPressedChanged: {
+                    win.pressed=pressed
+                    if(!pressed)return
+                    // Leave notification swipes and expanded controls to their own handlers.
+                    handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
+                    if(handledPress)win.expandCompactActivity()
+                }
+                onTapped: {
+                    if(handledPress)return''',1)
+    return text
+
+
 def integrate(root):
     path=Path(root)/'rosa/overlays/IslandWindow.qml'
-    path.write_text(patch_window(path.read_text()))
+    path.write_text(patch_input(patch_window(path.read_text())))

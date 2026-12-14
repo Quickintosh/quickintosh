@@ -79,7 +79,7 @@ edit('overlays/IslandWindow.qml','            readonly property color hue: {',''
                 cursorShape:Qt.PointingHandCursor
                 onHoveredChanged:if(hovered) {win.hub.voicePeekMs=900; win.hub.voicePeek=true}
             }
-            TapHandler { enabled:win.hub.leftKind === "voice"; onTapped:{win.hub.voicePeekMs=4000;win.hub.voicePeek=true} }
+            TapHandler { enabled:win.hub.leftKind === "voice"; onPressedChanged:if(pressed){win.hub.voicePeekMs=4000;win.hub.voicePeek=true} }
             readonly property color hue: {''')
 
 edit('overlays/IslandWindow.qml','        target: Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)','        target: win.hub.kind === "voice" ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)')

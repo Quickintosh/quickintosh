@@ -55,6 +55,8 @@ ShellRoot{
   function right(part:string,dx:real,dy:real):void{const item=hub.qaWindow.contentItem,q=hub.qaWindow.qaPoint(part);pointer.mousePress(item,q.x,q.y,Qt.RightButton);pointer.mouseMove(item,q.x+dx,q.y+dy,40);pointer.mouseRelease(item,q.x+dx,q.y+dy,Qt.RightButton)}
   function press(part:string):void{const q=hub.qaWindow.qaPoint(part);pointer.mousePress(hub.qaWindow.contentItem,q.x,q.y,Qt.RightButton)}
   function release(part:string):void{const q=hub.qaWindow.qaPoint(part);pointer.mouseRelease(hub.qaWindow.contentItem,q.x,q.y,Qt.RightButton)}
+  function drift():void{const item=hub.qaWindow.contentItem,q=hub.qaWindow.qaPoint('center');pointer.mousePress(item,q.x,q.y,Qt.LeftButton);pointer.mouseMove(item,q.x+18,q.y,10,Qt.LeftButton);pointer.mouseRelease(item,q.x+18,q.y,Qt.LeftButton)}
+  function staleCover():void{hub.qaWindow.dashboardCover=true}
   function left():void{const q=hub.qaWindow.qaPoint('center');pointer.mouseClick(hub.qaWindow.contentItem,q.x,q.y,Qt.LeftButton)}
   function closeByRight():void{const panel=hub.qaWindow.qaDashboard;pointer.mouseClick(panel.contentItem,panel.width/2,20,Qt.RightButton)}
   function hoverMode(value:bool):void{IslandConfig.setStyle('interactionPreset',value ? 'droppy':'custom')}
@@ -83,6 +85,8 @@ ShellRoot{
     ipc('prepare','voice');wait(lambda s:not s['cover'] and not s['wide']);ipc('press','center');wait(lambda s:s['requested']);ipc('release','center');time.sleep(.2);assert json.loads(ipc('state'))['requested'],'Release toggled the same gesture twice'
     ipc('closeByRight');wait(lambda s:not s['requested'] and not s['cover'])
     ipc('left');wait(lambda s:s['wide']);ipc('close');wait(lambda s:not s['wide'] and not s['cover'])
+    ipc('drift');wait(lambda s:s['wide'] and s['opened']);ipc('close');wait(lambda s:not s['wide'])
+    ipc('staleCover');wait(lambda s:not s['cover'])
     for i in range(6):
      ipc('right','center','12','0');wait(lambda s:s['requested']);ipc('closeByRight');wait(lambda s:not s['cover'])
     ipc('hoverMode','true');ipc('right','center','0','0');wait(lambda s:s['requested']);ipc('closeByRight');wait(lambda s:not s['cover']);time.sleep(.8);assert not json.loads(ipc('state'))['requested'],'The closed dashboard reopened after switching interaction preset'
