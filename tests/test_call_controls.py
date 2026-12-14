@@ -50,11 +50,14 @@ Scope {
  FloatingWindow{
   id:win;visible:true;implicitWidth:520;implicitHeight:88
   VoiceView{id:view;anchors.fill:parent;anchors.margins:12;expanded:true}
+  VoiceView{id:mini;width:24;height:24;bubble:true;visible:false;person:({name:"S",avatar:"",speaking:true,muted:false})}
   TestCase{id:mouse;when:false}
   property int phase:0
   Timer{
    interval:140;running:true;repeat:true
    onTriggered:{
+    const dot=mini.children.find(c=>c.ringInside!==undefined)
+    if(!dot.ringInside || !dot.speaking || dot.x!==3 || dot.y!==3 || dot.width!==18 || dot.height!==18)throw Error("Compact avatar geometry")
     const row=view.children.find(c=>c.curveInset!==undefined).children[0]
     const avatar=row.children[0],buttons=row.children.filter(i=>i.modelData!==undefined)
     const names=win.phase===2 ? [] : win.phase===0 ? ["mute","deaf","disconnect"]:["reject","accept"]
