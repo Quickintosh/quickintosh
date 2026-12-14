@@ -1,5 +1,5 @@
 """Activation tests use a throwaway home and bundle, never the current session."""
-import fcntl,importlib.util,json,os,tempfile,unittest
+import subprocess,fcntl,importlib.util,json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,6 +15,35 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_missing_user_manager_recovered_before_desktop(self):
+  env={'XDG_RUNTIME_DIR':str(self.base),'DBUS_SESSION_BUS_ADDRESS':'unix:path=/dead'}
+  def status(n):return subprocess.CompletedProcess([],n)
+  with patch.object(subprocess,'run',side_effect=[status(1),status(3),status(0),status(0)]) as run:
+   launcher.ensure_user_bus('/usr/bin/',env)
+   self.assertEqual(env['DBUS_SESSION_BUS_ADDRESS'],'unix:path='+str(self.base/'bus'))
+   self.assertEqual(run.call_args_list[2].args[0],['/usr/bin/systemctl','start',f'user@{os.getuid()}.service'])
+  with patch.object(subprocess,'run',return_value=status(0)) as run:
+   launcher.ensure_user_bus('/usr/bin/',env)
+   self.assertEqual(run.call_count,1)
+  with patch.object(subprocess,'run',side_effect=[status(1),status(0),status(1)]):
+   with self.assertRaisesRegex(RuntimeError,'D-Bus'):launcher.ensure_user_bus('/usr/bin/',env)
+ def test_restore_uses_saved_profile_only(self):
+  env={'XDG_CONFIG_HOME':str(self.home)}
+  with patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0,'{"ready":true}\n{"ok":true}\n')) as run:
+   launcher.restore_displays(self.bundle,env)
+   run.assert_not_called()
+   config=self.home/'quickintosh/displays';config.mkdir(parents=True)
+   (config/'saved.json').write_text('{}')
+   launcher.restore_displays(self.bundle,env)
+   self.assertEqual(json.loads(run.call_args.kwargs['input']),{'action':'restore'})
+ def test_session_target_before_portal_activation(self):
+  a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
+  target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'
+  self.assertIn('BindsTo=graphical-session.target',target.read_text())
+  with patch.object(launcher,'STATE',a.state),patch.object(launcher,'HOME',self.home),patch.dict(os.environ,QUICKINTOSH_SESSION='1'),patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0)) as run,patch.object(subprocess,'Popen'):
+   launcher.main(['quickintosh-session-ready'])
+   calls=[call.args[0][-1] for call in run.call_args_list]
+   self.assertLess(calls.index(target.name),calls.index('xdg-desktop-portal.service'))
  def test_finder_dbus_after_hyprland_overwrites_desktop(self):
   (self.bundle/'runtime/bin/quickintosh-finder').touch()
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)

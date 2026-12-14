@@ -125,7 +125,7 @@ sleep 0.1
         with patch.object(standalone,'HERE',bundle/'arch'), patch.object(standalone,'validate'), \
              patch.object(standalone,'Activation') as activation, patch('os.geteuid',return_value=1000), \
              patch.object(Path,'resolve',return_value=bundle), \
-             patch.dict(os.environ,{'QUICKINTOSH_INSTALL_LANG':'pt','QUICKINTOSH_DISCORD_PACKAGE':''}), \
+             patch.dict(os.environ,{'QUICKINTOSH_INSTALL_LANG':'pt','QUICKINTOSH_DISCORD_PACKAGE':'','QUICKINTOSH_ARDIA_PACKAGE':''}), \
              patch('sys.stdin',StringIO('\n')), redirect_stdout(stdout), redirect_stderr(stderr):
             with self.assertRaises(SystemExit) as cancelled:
                 standalone.main('nixos',bundle)

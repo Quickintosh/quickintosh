@@ -6,6 +6,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
 
+GRAPHICAL_TARGET = ('[Unit]\nDescription=Quickintosh graphical session\n'
+                    'BindsTo=graphical-session.target\nAfter=graphical-session.target\n')
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
@@ -185,6 +189,7 @@ class Activation:
                 backend='quickintosh-hyprland'
                 self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-hyprland.portal',
                          descriptor.read_text().replace('UseIn=Hyprland;', 'UseIn=Quickintosh;'))
+        self.put(self.home/'.config/systemd/user/quickintosh-graphical-session.target',GRAPHICAL_TARGET)
         self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
                  '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart='+python+' '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
         active=self.state/'rice/active-shell'

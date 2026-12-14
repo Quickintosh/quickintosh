@@ -43,6 +43,47 @@ def graphics_command(command, data):
     if not choices:raise RuntimeError('GPU wrapper missing; reinstall with --graphics mesa/nvidia, or diagnose before choosing none')
     return [str(choices[0]),*command]
 
+def ensure_user_bus(host, env):
+    # A failed compositor launch can leave both the address and a dead socket.
+    # A private dbus-run-session would strand PipeWire and systemd activation.
+    ctl = host+'systemctl'
+    env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path='+env['XDG_RUNTIME_DIR']+'/bus'
+    probe = [host+'busctl','--user','--timeout=3s','call','org.freedesktop.DBus',
+             '/org/freedesktop/DBus','org.freedesktop.DBus','GetId']
+    def ready():
+        try:
+            return subprocess.run(probe,env=env,stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL,timeout=5).returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+    if ready():
+        return
+    unit = 'user@'+str(os.getuid())+'.service'
+    if subprocess.run([ctl,'is-active','--quiet',unit],env=env).returncode:
+        print('Quickintosh: restoring the systemd user manager for this login.',file=sys.stderr)
+        if subprocess.run([ctl,'start',unit],env=env).returncode:
+            raise RuntimeError('Unable to start '+unit+'. Check your systemd login session.')
+    if not ready():
+        raise RuntimeError('The login D-Bus is unavailable. Check '+unit+' and dbus.socket.')
+
+
+def restore_displays(bundle,env):
+    # Hyprland's preferred mode may be 60 Hz even on a 240 Hz panel. Use the
+    # same confirmed transaction as Settings and respect any pending preview.
+    config=Path(env.get('XDG_CONFIG_HOME',str(HOME/'.config')))
+    if not (config/'quickintosh/displays/saved.json').is_file():
+        return
+    try:
+        result=subprocess.run([sys.executable,'-I','-B',bundle/'shell/tools/display-manager.py'],
+                              input='{"action":"restore"}\n',env=env,text=True,
+                              capture_output=True,timeout=20,check=True)
+        reply=json.loads(result.stdout.strip().splitlines()[-1])
+        if not reply.get('ok'):
+            print('Quickintosh: display restore:',reply.get('error','failed'),file=sys.stderr)
+    except (OSError,ValueError,IndexError,subprocess.SubprocessError) as error:
+        print('Quickintosh: display restore:',error,file=sys.stderr)
+
+
 def session_running():
     # Hyprland can overwrite the desktop names in the D-Bus activation environment.
     # Only the session supervisor holds this lock, and the file survives logout.
@@ -119,14 +160,13 @@ def main(argv):
         if args:raise RuntimeError('Session accepts no arguments')
         if os.environ.get('WAYLAND_DISPLAY') or os.environ.get('DISPLAY'):
             raise RuntimeError('Start from a TTY/display manager after leaving the current graphical session; it will not be replaced automatically')
-        if not os.environ.get('DBUS_SESSION_BUS_ADDRESS'):
-            os.execv(host+'dbus-run-session',['dbus-run-session','--',sys.executable,str(ROOT/'launcher.py'),'quickintosh-session'])
         if not os.environ.get('XDG_RUNTIME_DIR'):
             raise RuntimeError('A systemd login session is required')
         runtime=Path(os.environ['XDG_RUNTIME_DIR'])
         lock=(runtime/'quickintosh-session.lock').open('a')
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise RuntimeError('Quickintosh is already running')
+        ensure_user_bus(host,env)
         env['QUICKINTOSH_SESSION']='1'
         if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
             subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
@@ -141,9 +181,17 @@ def main(argv):
             if data.get('platform'):
                 # Logout can destroy the Wayland socket before the router stops.
                 subprocess.run([str(bundle/'runtime/bin/quickintosh-desktop-profile'),'leave'],env=env,check=True)
-            subprocess.run([host+'systemctl','--user','stop','quickintosh-portal-hyprland.service'],check=False)
+            subprocess.run([host+'systemctl','--user','stop','quickintosh-portal-hyprland.service',
+                            'quickintosh-graphical-session.target'],env=env,check=False)
     if name=='quickintosh-session-ready':
+        ensure_user_bus(host,env)
         subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=False)
+        subprocess.run([host+'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','HYPRLAND_INSTANCE_SIGNATURE','PATH','XDG_DATA_DIRS'],env=env,check=False)
+        # graphical-session.target refuses a direct start. Bring it up via our
+        # own target before any portal with Requisite=graphical-session.target.
+        subprocess.run([host+'systemctl','--user','start','quickintosh-graphical-session.target'],
+                       env=env,check=True)
+        restore_displays(bundle,env)
         if not data.get('platform') and (HOME/'.config/systemd/user/quickintosh-discord-watch.service').is_file():
             subprocess.run([host+'systemctl','--user','start','--no-block','quickintosh-discord-watch.service'],env=env,check=False)
         if data.get('platform') and Path(host+'kdeconnect-cli').is_file():
@@ -153,7 +201,6 @@ def main(argv):
             subprocess.Popen([sys.executable,'-I','-B',str(bundle/'arch/spotify_setup.py')],env=env)
         agent=bundle/'runtime/libexec/polkit-gnome-authentication-agent-1'
         if agent.is_file():subprocess.Popen([str(agent)],env=env,start_new_session=True)
-        subprocess.run([host+'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','HYPRLAND_INSTANCE_SIGNATURE','PATH'],env=env,check=False)
         subprocess.run([host+'systemctl','--user','stop','xdg-desktop-portal-hyprland.service'],env=env,check=False)
         subprocess.run([host+'systemctl','--user','start','quickintosh-portal-hyprland.service'],env=env,check=False)
         subprocess.run([host+'systemctl','--user','restart','xdg-desktop-portal.service'],env=env,check=False)
@@ -173,4 +220,4 @@ def main(argv):
     os.execvpe(command[0],command,env)
 if __name__=='__main__':
     try:sys.exit(main(sys.argv[1:]))
-    except (OSError,ValueError,RuntimeError) as error:print('Quickintosh: '+str(error),file=sys.stderr);sys.exit(1)
+    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as error:print('Quickintosh: '+str(error),file=sys.stderr);sys.exit(1)
