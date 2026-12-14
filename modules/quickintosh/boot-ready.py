@@ -1,11 +1,11 @@
-"""Attach startup readiness to instantiated desktop components and event-loop health."""
+"""Attach startup readiness to instantiated desktop components and publish real milestones."""
 from pathlib import Path
 import sys,shutil
 root=Path(sys.argv[1]);here=Path(__file__).parent
 p=root/'shell.qml';s=p.read_text()
 old='function status(): string { return "ready" }'
 assert old in s
-s=s.replace(old,'function status(): string { return appRoot.bootReady ? "ready" : "loading" }')
+s=s.replace(old,'function status(): string { return appRoot.bootReady ? "ready" : "loading" }\n        function bootProgress(): int { return appRoot.bootStage }')
 s=s.replace('LazyLoader { active: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }', 'LazyLoader { id: bootDock; activeAsync: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }')
 s=s.replace('LazyLoader { active: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }','LazyLoader { id: bootDesktop; activeAsync: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }')
 assert 'id: bootDock' in s and 'id: bootDesktop' in s
@@ -23,18 +23,30 @@ s=s.replace('    id: appRoot' ,'''    id: appRoot
         stdout:StdioCollector {onStreamFinished:if(!text.includes("quickintosh:startup"))appRoot.startupCovered=false}
         onExited:code=>{if(code!==0)appRoot.startupCovered=false}
     }
-    property double bootTick:0
-    property int bootStable:0
-    Timer {
-        interval:100;repeat:true;running:!appRoot.bootReady
-        onTriggered:{
-            const now=Date.now(),gap=appRoot.bootTick ? now-appRoot.bootTick:0
-            appRoot.bootTick=now
-            const visibleReady=lockScreen.locked || (appRoot.interfaceShown && (!ShellConfig.options.dockAppearance.enable || (bootDock.active && !bootDock.loading && bootDock.item !== null)) && ((GameMode.enabled && !KeepAwake.enabled) || (bootDesktop.active && !bootDesktop.loading && bootDesktop.item !== null)))
-            if(ShellConfig.ready && appRoot.startupDecided && visibleReady && gap>0 && gap<180)appRoot.bootStable++
-            else appRoot.bootStable=0
-            if(appRoot.bootStable>=5)appRoot.bootReady=true
+    readonly property bool dockReady: !ShellConfig.options.dockAppearance.enable ||
+        (bootDock.active && !bootDock.loading && bootDock.item !== null)
+    readonly property bool desktopReady: (GameMode.enabled && !KeepAwake.enabled) ||
+        (bootDesktop.active && !bootDesktop.loading && bootDesktop.item !== null)
+    readonly property int bootStage: {
+        if (bootReady) return 5
+        if (!ShellConfig.ready) return 0
+        if (!startupDecided) return 1
+        if (lockScreen.locked) return 4
+        if (!interfaceShown) return 2
+        return 2 + Number(dockReady) + Number(desktopReady)
+    }
+    // Recheck after component construction and pending startup bindings settle.
+    function commitBoot() {
+        if (!bootReady && bootStage === 4) {
+            bootReady = true
+            if (Quickshell.env("QUICKINTOSH_BOOT_QS")) bootNotify.running = true
         }
+    }
+    onBootStageChanged: if (bootStage === 4) Qt.callLater(commitBoot)
+    Process {
+        id: bootNotify
+        command: ["timeout", "2", Quickshell.env("QUICKINTOSH_BOOT_QS") || "qs",
+                  "-p", Quickshell.shellDir + "/BootScreen.qml", "ipc", "call", "startup", "finish"]
     }
 ''',1)
 anchor='enabled: appRoot.interfaceShown && appRoot.riceBarVisible && ShellConfig.options.topbar.notchVisible'

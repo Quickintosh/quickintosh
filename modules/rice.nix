@@ -437,6 +437,9 @@ let
       test -s $out/intelligence/edge-glow.frag.qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
       ${quickLookPython}/bin/python3 ${./quickintosh/engine}/integrate.py $out ${../packages/wallpaper-engine.nix}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/menus.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/ethernet}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
@@ -480,8 +483,13 @@ let
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
       if [ "''${1:-}" = boot-screen ]; then
-        export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
+        # Both launchers enter here. Claim the splash once per compositor,
+        # including across shell crashes and upgrades.
+        session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
+        [[ -n "''${XDG_RUNTIME_DIR:-}" && "$session" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 0
+        ${pkgs.coreutils}/bin/mkdir -m 700 "$XDG_RUNTIME_DIR/quickintosh-boot-$session" 2>/dev/null || exit 0
         exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate
       fi
       # IPC and registry inspection do not instantiate QML. Do not rerun config

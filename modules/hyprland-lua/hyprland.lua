@@ -596,12 +596,28 @@ local opaqueClasses = loadOpaqueClasses()
 -- app. A `set_prop` also outranks any window rule (it is written at a higher
 -- priority), so this survives a mode change re-applying the rules.
 --
--- A transparent window needs nothing written to it: dropping `opaque` hands it
--- back to the catch-all `opacity = "0.90 0.85"` window rule, which is exactly
--- what every other window in the session gets.
+-- Keep solid application canvases independent of the windows behind them.
+-- Restrict this to Quickintosh and known main application classes. Transparent
+-- terminals, Finder, shell surfaces and unknown clients retain their own alpha.
+local solidApps = {
+    ardia = true, ["com.rtosta.zapzap"] = true,
+    discord = true, ["discord-ptb"] = true, ["discord-canary"] = true,
+    chromium = true, ["org.chromium.chromium"] = true,
+    ["google-chrome"] = true, helium = true, zen = true,
+}
+local function defaultsOpaque(class)
+    return shellActions["switcher-next"] and solidApps[class:lower()] == true
+end
+
+-- Plain class names keep the old file format. An explicit transparency
+-- preference for a solid app takes precedence over the new default.
+local function wantsOpaque(class)
+    return opaqueClasses[class] or (defaultsOpaque(class) and not opaqueClasses["transparent:" .. class])
+end
+
 local function applyPersistedOpaque(class)
     if type(class) ~= "string" or class == "" then return end
-    local isOpaque = opaqueClasses[class] and 1 or 0
+    local isOpaque = wantsOpaque(class) and 1 or 0
     for _, w in ipairs(hl.get_windows()) do
         if w and w.address and w.class == class then
             hl.dispatch(hl.dsp.window.set_prop({
@@ -629,7 +645,7 @@ end
 --
 -- It used to be read once at config load and kept in a Lua table, so the table
 -- could describe a state that no longer existed on disk after an outside edit.
--- It is one line per opaque app; re-reading costs nothing.
+-- It is one line per explicit preference; re-reading costs nothing.
 local function refreshState()
     opaqueClasses = loadOpaqueClasses()
 end
@@ -640,11 +656,13 @@ INFINITE_OPACITY = {
     toggle = function()
         refreshState()
         local class = activeClass()
-        opaqueClasses[class] = not opaqueClasses[class] or nil
+        local enabled = not wantsOpaque(class)
+        opaqueClasses[class] = enabled or nil
+        opaqueClasses["transparent:" .. class] = not enabled and defaultsOpaque(class) or nil
         saveOpaqueClasses(opaqueClasses)
         applyPersistedOpaque(class)
         error(string.format("INFINITE_OPACITY: %s -> %s", class,
-            opaqueClasses[class] and "opaque" or "transparent"), 0)
+            enabled and "opaque" or "transparent"), 0)
     end,
 }
 

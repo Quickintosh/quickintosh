@@ -49,9 +49,20 @@
       hyprland = demo.config.programs.hyprland.package;
       discord-client = demo.pkgs.discord;
       ardia = import ./nix/ardia { pkgs = demo.pkgs; };
+      arch-noctalia = demo.pkgs.noctalia-shell.unwrapped;
+      arch-qs-legacy = inputs.noctalia-legacy-src.inputs.noctalia-qs.packages.${system}.default;
+      arch-qs = (inputs.caelestia-shell.inputs.quickshell.packages.${system}.default.override {
+        withX11 = false; withI3 = false;
+      }).unwrapped;
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
+    archCachePaths = let p = self.packages.${system}; in
+      builtins.unsafeDiscardStringContext (builtins.concatStringsSep " " (map toString [
+        p.geometry-plugin p.glass-plugin p.hyprland p.hyprland.dev p.hyprland.man
+        p.arch-qs-legacy p.arch-qs p.arch-noctalia
+      ]));
+    archLegacySources = inputs.noctalia-legacy-src.inputs.noctalia-qs.outPath;
     checks.${system}.configuration = demo.config.system.build.toplevel;
   };
 }

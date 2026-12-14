@@ -17,7 +17,7 @@ edit(spot,'                function refreshClipboard(query) {','''              
 # Text-entry popups claim focus only while logically open; exit animations cannot trap it.
 edit('ui/topbar/statusarea/ai/AiWindow.qml','WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand','WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','WlrLayershell.keyboardFocus: root.needsKeyboard\n                                             ? WlrKeyboardFocus.OnDemand','WlrLayershell.keyboardFocus: root.opened && root.needsKeyboard\n                                             ? WlrKeyboardFocus.Exclusive')
-for src,target in [('TopBarStyle.qml','services/TopBarStyle.qml'),('BarLogo.qml','components/BarLogo.qml'),('bar-sample.py','tools/bar-sample.py'),('bar-tint.frag','components/bar-tint.frag')]:
+for src,target in [('apple.png','components/apple.png'),('TopBarStyle.qml','services/TopBarStyle.qml'),('BarLogo.qml','components/BarLogo.qml'),('bar-sample.py','tools/bar-sample.py'),('bar-tint.frag','components/bar-tint.frag')]:
  shutil.copyfile(here/src,root/target)
 for directory,line in [('services','singleton TopBarStyle TopBarStyle.qml'),('components','BarLogo BarLogo.qml')]:
  p=root/directory/'qmldir'

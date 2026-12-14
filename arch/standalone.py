@@ -1,11 +1,15 @@
 """Validate a matching Nix closure and activate it for the invoking desktop user."""
+from contextlib import contextmanager
 import fcntl
+import threading
+import time
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
+START = time.monotonic()
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import register as registration
@@ -19,6 +23,36 @@ def message(pt, en, es):
 
 def note(text):
     print('       '+text, file=sys.stderr, flush=True)
+
+
+@contextmanager
+def activity(label):
+    """Refresh only during non-interactive operations, never across sudo."""
+    if not sys.stderr.isatty() or os.environ.get('TERM', 'dumb') == 'dumb':
+        yield
+        return
+    stop = threading.Event()
+    offset = os.environ.get('QUICKINTOSH_STAGE_SECONDS', '0')
+    started = START - (int(offset) if offset.isdecimal() and len(offset) < 10 else 0)
+
+    def refresh():
+        while not stop.wait(1):
+            width = os.get_terminal_size(sys.stderr.fileno()).columns - 1
+            minutes, seconds = divmod(int(time.monotonic() - started), 60)
+            hours, minutes = divmod(minutes, 60)
+            line = f'{hours:02}:{minutes:02}:{seconds:02}  {label}'
+            if width >= 12:
+                print('\r' + line[:width], end='', file=sys.stderr, flush=True)
+
+    worker = threading.Thread(target=refresh, daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        worker.join()
+        width = max(0, os.get_terminal_size(sys.stderr.fileno()).columns - 1)
+        print('\r' + ' ' * min(width, len(label) + 10) + '\r', end='', file=sys.stderr, flush=True)
 
 
 def validate(bundle, graphics):
@@ -51,7 +85,12 @@ def validate(bundle, graphics):
         env = dict(PATH=str(runtime/'bin')+':'+os.environ['PATH'], HOME=home,
                    XDG_RUNTIME_DIR=home, LANG='C.UTF-8', QT_QPA_PLATFORM='offscreen')
         cmd = graphics_command([str(runtime/'bin/Hyprland'),'--version'], {'graphics':graphics})
-        subprocess.run(cmd, env=env, timeout=60, check=True)
+        # Wait for the version probe through its output pipe. Keep diagnostics
+        # in the installer log even when the wrapper exits unsuccessfully.
+        probe = subprocess.run(cmd, env=env, timeout=60, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+        print(probe.stdout.decode(errors='replace'), flush=True)
+        probe.check_returncode()
 
 
 def companions(bundle):
@@ -60,7 +99,8 @@ def companions(bundle):
     env = dict(os.environ, QUICKINTOSH_ISOLATED='1',
                PATH=str(bundle/'runtime/bin')+':'+os.environ['PATH'])
     note('Discord · Spotify')
-    spotify = subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],
+    with activity('Spotify'):
+        spotify = subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],
                              env=env,stderr=subprocess.STDOUT,check=False)
     programs = {
         'Discord': [bundle/'discord-repair/install-clients.py'],
@@ -74,7 +114,8 @@ def companions(bundle):
                          'Spotify pendiente. Se reintentará al iniciar sesión.'))
             continue
         try:
-            subprocess.run([bundle/'runtime/bin/python3','-B',*args],env=env,stderr=subprocess.STDOUT,check=True,timeout=180)
+            with activity(name):
+                subprocess.run([bundle/'runtime/bin/python3','-B',*args],env=env,stderr=subprocess.STDOUT,check=True,timeout=180)
         except (OSError,subprocess.SubprocessError) as error:
             print(error,flush=True)
             note(name+' · '+message('Abra o app e entre novamente no Quickintosh.',
@@ -109,7 +150,8 @@ def main(target, source, gpu=None):
     if (target == 'arch') != bool(gpu):
         raise ValueError('Graphics wrapper mismatch')
     graphics = Path(gpu).resolve(strict=True) if gpu else None
-    validate(bundle, graphics)
+    with activity(message('Validando ambiente', 'Checking desktop', 'Verificando entorno')):
+        validate(bundle, graphics)
     if os.environ.get('QUICKINTOSH_ARDIA_PACKAGE'):
         ardia=Path(os.environ['QUICKINTOSH_ARDIA_PACKAGE']).resolve(strict=True)
         if (ardia.parent != Path('/nix/store') or

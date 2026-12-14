@@ -2,6 +2,8 @@
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
 revision='@REVISION@'
+cache_key='@CACHE_KEY@'
+cache_paths='@CACHE_PATHS@'
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -17,8 +19,22 @@ esac
 msg() {
     case $lang in pt) printf '%s' "$1" ;; es) printf '%s' "$3" ;; *) printf '%s' "$2" ;; esac
 }
+stage='' stage_name='' stage_start=0 cache_result=disabled
+declare -a timings=()
+duration() {
+    printf '%02d:%02d:%02d' "$(($1/3600))" "$(($1/60%60))" "$(($1%60))"
+}
+complete_step() {
+    local elapsed=$((SECONDS-stage_start))
+    printf '       %s✓%s %s %(%H:%M)T\n' "$green" "$reset" \
+        "$(msg 'Concluído às' 'Completed at' 'Completado a las')" -1 >&2
+    note "$(msg Duração Duration Duración) · $(duration "$elapsed")"
+    timings[stage]=$elapsed
+}
 step() {
-    printf '\n  %s%s/4%s  %s%s%s\n' "$accent" "$1" "$reset" "$bold" "$2" "$reset" >&2
+    if [[ -n $stage ]]; then complete_step; fi
+    stage=$1 stage_name=$2 stage_start=$SECONDS
+    printf '\n  %s● %s/4%s  %s%s%s\n' "$accent" "$1" "$reset" "$bold" "$2" "$reset" >&2
     printf '\n[%s/4] %s\n' "$1" "$2" >>"$log"
 }
 note() { printf '       %s\n' "$1" >&2; }
@@ -35,7 +51,7 @@ stop_timer() {
         kill "$ticker" 2>/dev/null || :
         wait "$ticker" 2>/dev/null || :
         ticker=''
-        printf '\r\033[K' >&2
+        printf '\r%*s\r' "$line_width" '' >&2
     fi
 }
 finish() {
@@ -50,9 +66,19 @@ finish() {
             grep -Fq -- "$dir/" "$record" || referenced=$?
         fi
         if (( status != 0 && referenced == 1 )); then
-            for link in "$dir"/{bundle,graphics,ardia,discord}; do
+            for link in "$dir"/{bundle,graphics,ardia,discord,optimized-bundle}; do
                 if [[ -L $link ]]; then unlink "$link" || :; fi
             done
+        fi
+        # A clean build can exceed the retained diagnostic tail. Keep its
+        # measurements and cache outcome next to the final result.
+        local index
+        for index in "${!timings[@]}"; do
+            printf 'stage=%s seconds=%s\n' "$index" "${timings[index]}" >>"$log" || :
+        done
+        printf 'cache=%s\n' "$cache_result" >>"$log" || :
+        if (( status != 0 )); then
+            printf 'stage=%s seconds=%s exit=%s\n' "$stage" "$((SECONDS-stage_start))" "$status" >>"$log" || :
         fi
         if (umask 077; tail -c 262144 "$log" >"$dir/log.tail") &&
             mv -fT "$dir/log.tail" "${dir%/*}/install.log"; then
@@ -62,36 +88,121 @@ finish() {
         fi
     fi
     if (( status != 0 && status != 20 )) && [[ -n $log ]]; then
+        printf '  %s/4  %s (exit %s)\n' "$stage" "$stage_name" "$status" >&2
         printf '  %sLog%s  %s\n' "$amber" "$reset" "$log" >&2
     fi
 }
+# Leave at least one logical CPU and 2 GiB free on larger machines.
+budget() {
+    local cpu=$1 mib=$2 swap=${3:-0} slots
+    slots=$(( (mib-2048)/2048 ))
+    # A two-thread build fits in the measured midrange VM with swap.
+    # Retain the serial fallback on low-memory desktops and tight cgroups.
+    if (( mib >= 4608 && swap >= 4096 && slots < 2 )); then slots=2; fi
+    (( slots <= cpu-1 )) || slots=$((cpu-1))
+    (( slots >= 1 )) || slots=1
+    jobs=$(( (slots+3)/4 ))
+    (( jobs <= 4 )) || jobs=4
+    cores=$((slots/jobs))
+    downloads=$((slots*2+2))
+    (( downloads <= 16 )) || downloads=16
+}
+resources() {
+    local cpu mib key value rest dir quota period limit used swap=0
+    cpu=$(nproc 2>/dev/null || echo 2)
+    mib=2048
+    while read -r key value rest; do
+        case $key in
+            MemAvailable:) mib=$((value/1024)) ;;
+            SwapFree:) swap=$((value/1024)); break ;;
+        esac
+    done </proc/meminfo
+    while IFS=: read -r key value dir; do
+        [[ $key == 0 && $dir == /* && $dir != *..* ]] || continue
+        dir=/sys/fs/cgroup${dir%/}
+        while [[ $dir == /sys/fs/cgroup* ]]; do
+            if [[ -r $dir/cpu.max ]] && read -r quota period <"$dir/cpu.max" && [[ $quota != max ]]; then
+                (( quota/period >= cpu )) || cpu=$((quota/period))
+            fi
+            if [[ -r $dir/memory.max ]] && read -r limit <"$dir/memory.max" && [[ $limit != max ]] &&
+               read -r used <"$dir/memory.current"; then
+                (( (limit-used)/1048576 >= mib )) || mib=$(((limit-used)/1048576))
+            fi
+            if [[ -r $dir/memory.swap.max ]] && read -r limit <"$dir/memory.swap.max" && [[ $limit != max ]] &&
+               read -r used <"$dir/memory.swap.current"; then
+                (( (limit-used)/1048576 >= swap )) || swap=$(((limit-used)/1048576))
+            fi
+            dir=${dir%/*}
+        done
+    done </proc/self/cgroup
+    budget "$cpu" "$mib" "$swap"
+    printf 'jobs=%d cores=%d cache_downloads=%d\n' "$jobs" "$cores" "$downloads" >>"$log"
+}
+line_width=0
+start_timer() {
+    local label=$1 width rows
+    if [[ ! -t 2 || ${TERM:-dumb} == dumb ]]; then note "$label"; return; fi
+    read -r rows width < <(stty size </dev/tty 2>/dev/null) || width=0
+    (( width > 0 )) || width=40
+    line_width=$((width-1))
+    (( line_width <= 70 )) || line_width=70
+    (( line_width >= 12 )) || return 0
+    (
+        trap - EXIT INT TERM
+        local activity line last package
+        while kill -0 "$$" 2>/dev/null; do
+            last=$(tail -c 1024 "$log" | tail -n 1)
+            case "$last" in
+                "unpacking "*|"Receiving objects:"*) activity=$(msg 'Obtendo fontes' 'Fetching sources' 'Obteniendo fuentes') ;;
+                "copying path "*|"downloading "*) activity=$(msg Baixando Downloading Descargando) ;;
+                "building '"*) activity=$(msg Compilando Building Compilando) ;;
+                *) activity=$label ;;
+            esac
+            # Only print validated package names, never raw terminal controls or URLs.
+            if [[ $last =~ ^(building|copying)[[:space:]].*/nix/store/[a-z0-9]{32}-([a-zA-Z0-9._+-]+) ]]; then
+                package=${BASH_REMATCH[2]%.drv}
+                activity+=" ${package}"
+            fi
+            line="$(duration "$((SECONDS-stage_start))")  ${activity:0:line_width-10}"
+            printf '\r%-*s' "$line_width" "$line" >&2
+            sleep 1
+        done
+    ) &
+    ticker=$!
+}
 build() {
-    local label=$1 start=$SECONDS elapsed
+    local label=$1
     shift
-    if [[ -n $accent ]]; then
-        (
-            trap - EXIT INT TERM
-            while kill -0 "$$" 2>/dev/null; do
-                elapsed=$((SECONDS-start))
-                printf '\r       %s%s%s  ·  %02d:%02d' "$accent" "$label" "$reset" "$((elapsed/60))" "$((elapsed%60))" >&2
-                sleep 1
-            done
-        ) &
-        ticker=$!
-    else
-        note "$label"
-    fi
     printf '[%s]\n' "$label" >>"$log"
+    start_timer "$label"
     if ! "$@" >>"$log" 2>&1; then
         stop_timer
         tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
         fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."
     fi
     stop_timer
-    if [[ -n $accent ]]; then
-        elapsed=$((SECONDS-start))
-        printf '       %s✓%s %s  ·  %02d:%02d\n' "$green" "$reset" "$label" "$((elapsed/60))" "$((elapsed%60))" >&2
-    fi
+}
+# Release assets are a flat Nix binary cache. Only the pinned flake
+# outputs can be requested. The root process never evaluates the flake.
+prefetch() {
+    local key=$cache_key url path missing=0
+    local -a outputs
+    [[ $key =~ ^quickintosh-1:[A-Za-z0-9+/]{43}=$ ]] || { echo cache=disabled; return 0; }
+    url="https://github.com/Quickintosh/quickintosh/releases/download/arch-$revision"
+    read -ra outputs <<<"$cache_paths"
+    (( ${#outputs[@]} == 8 )) || return 1
+    for path in "${outputs[@]}"; do
+        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell|noctalia)-[a-zA-Z0-9._+=-]+$ ]] || return 1
+        [[ -d $path ]] || missing=1
+    done
+    if (( ! missing )); then cache_result=local; return 0; fi
+    curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
+        --option extra-trusted-public-keys "$key" --option require-sigs true \
+        --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
+        --option connect-timeout 8 --option extra-substituters "$url" \
+        --realise "${outputs[@]}" || return 1
+    cache_result=release
 }
 platform() {
     local key value id='' like=''
@@ -108,7 +219,7 @@ platform() {
     esac
 }
 main() {
-    local os=/etc/os-release target builds generation bundle gpu driver ref distro
+    local os=/etc/os-release target builds generation bundle gpu ref distro
     trap finish EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
@@ -165,6 +276,8 @@ main() {
     generation=$(mktemp -d "$builds/quickintosh.XXXXXXXX")
     log=$generation/install.log
     (umask 077; : >"$log")
+    local started=$SECONDS start_time jobs cores downloads
+    printf -v start_time '%(%H:%M:%S)T' -1
     step 1 "$(msg 'Sistema' 'System' 'Sistema')"
     if [[ $target == arch ]]; then
         local pacman_color=never
@@ -185,42 +298,79 @@ main() {
     if [[ $target == nixos && -x /run/current-system/sw/bin/nix ]]; then
         executable=/run/current-system/sw/bin/nix
     fi
-    local nix=("$executable" --extra-experimental-features 'nix-command flakes' --max-jobs 1 --cores 2)
+    resources
+    local nix=("$executable" --extra-experimental-features 'nix-command flakes'
+               --max-jobs "$jobs" --cores "$cores")
+    # On a fresh Arch installation the socket exists before the daemon has
+    # created /nix/store. Trigger activation before the flake client opens it.
+    if [[ $target == arch && ! -d /nix/store ]]; then
+        build "Nix" "${nix[@]}" store info
+    fi
     bundle=$generation/bundle
     ref="github:Quickintosh/quickintosh/$revision"
     step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
+    if [[ $target == arch && -n $cache_key && $cache_key != @* ]]; then
+        printf '[cache]\n' >>"$log"
+        start_timer "$(msg 'Verificando cache' 'Checking cache' 'Verificando caché')"
+        prefetch >>"$log" 2>&1 || cache_result=fallback
+        stop_timer
+    fi
     build Quickintosh "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
     step 3 "$(msg 'Vídeo e aplicativos' 'Graphics and apps' 'Gráficos y aplicaciones')"
     gpu=()
+    local extras=() names=() farm='' i
     if [[ $target == arch ]]; then
-        driver=mesa
-        if [[ -r /proc/driver/nvidia/version ]]; then driver=nvidia; fi
-        if [[ $driver == nvidia ]]; then
+        if [[ -r /proc/driver/nvidia/version ]]; then
             note "${amber}NVIDIA · experimental$reset"
             build NVIDIA "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
                 "(builtins.getFlake \"$ref\").inputs.nixgl.packages.x86_64-linux.default"
+            gpu=("$generation/graphics")
         else
-            build Mesa "${nix[@]}" build --no-write-lock-file --out-link "$generation/graphics" "$ref#arch-mesa"
+            extras+=(arch-mesa)
+            names+=(graphics)
         fi
-        gpu=("$generation/graphics")
     else
         note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
     fi
-    unset QUICKINTOSH_ARDIA_PACKAGE
-    if (( include_ardia )); then
-        build Ardia "${nix[@]}" build --no-write-lock-file --out-link "$generation/ardia" "$ref#ardia"
-        export QUICKINTOSH_ARDIA_PACKAGE="$generation/ardia"
-    fi
-    unset QUICKINTOSH_DISCORD_PACKAGE
+    unset QUICKINTOSH_ARDIA_PACKAGE QUICKINTOSH_DISCORD_PACKAGE
+    if (( include_ardia )); then extras+=(ardia); names+=(ardia); fi
     if ! type -P discord >/dev/null && ! type -P Discord >/dev/null && ! type -P discordcanary >/dev/null &&
        ! type -P discordptb >/dev/null && ! type -P vesktop >/dev/null && ! type -P equibop >/dev/null; then
-        build Discord "${nix[@]}" build --no-write-lock-file --out-link "$generation/discord" "$ref#discord-client"
-        export QUICKINTOSH_DISCORD_PACKAGE="$generation/discord"
+        extras+=(discord-client)
+        names+=(discord)
     fi
+    # One GC root for the group, including every selected dependency.
+    local root=$generation
+    if (( ${#extras[@]} > 1 )); then
+        root=$generation/optimized-bundle
+        for i in "${!extras[@]}"; do
+            farm+=" { name = \"${names[i]}\"; path = p.${extras[i]}; }"
+        done
+        build "${extras[*]}" "${nix[@]}" build --no-write-lock-file --out-link "$root" --expr \
+            "let f = builtins.getFlake \"$ref\"; p = f.packages.x86_64-linux; in
+             f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm \"quickintosh-extras\" [ $farm ]"
+    elif (( ${#extras[@]} )); then
+        build "${extras[0]}" "${nix[@]}" build --no-write-lock-file --out-link "$root/${names[0]}" "$ref#${extras[0]}"
+    fi
+    for i in "${names[@]}"; do
+        case $i in
+            graphics) gpu=("$root/graphics") ;;
+            ardia) export QUICKINTOSH_ARDIA_PACKAGE="$root/ardia" ;;
+            discord) export QUICKINTOSH_DISCORD_PACKAGE="$root/discord" ;;
+        esac
+    done
     step 4 "$(msg 'Sessão e integrações' 'Session and integrations' 'Sesión e integraciones')"
-    export QUICKINTOSH_INSTALL_LANG=$lang
+    note "$(msg 'Configurando serviços' 'Configuring services' 'Configurando servicios')"
+    export QUICKINTOSH_INSTALL_LANG=$lang QUICKINTOSH_STAGE_SECONDS=$((SECONDS-stage_start))
     "$bundle/runtime/bin/python3" -I -B "$bundle/arch/standalone.py" "$target" "$bundle" "${gpu[@]}" >>"$log"
-    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'Quickintosh instalado' 'Quickintosh installed' 'Quickintosh instalado')" "$reset" >&2
+    complete_step
+    local total=$((SECONDS-started)) end_time
+    printf -v end_time '%(%H:%M:%S)T' -1
+    printf 'total_seconds=%s\n' "$total" >>"$log"
+    printf '\n  %s✓%s  %s%s%s\n' "$green" "$reset" "$bold" "$(msg 'Quickintosh instalado com sucesso' 'Quickintosh installed successfully' 'Quickintosh instalado correctamente')" "$reset" >&2
+    note "$(msg Início Start Inicio)  $start_time"
+    note "$(msg Conclusão Finish Fin)  $end_time"
+    note "$(msg 'Tempo total' 'Total time' 'Tiempo total')  $(duration "$total")"
     if [[ $target == nixos ]]; then
         note "$(msg 'Escolha Quickintosh no login. Reinicie se a sessão foi adicionada ao boot.' 'Select Quickintosh at login. Restart if the session was added to the next boot.' 'Elige Quickintosh al iniciar sesión. Reinicia si se añadió al próximo arranque.')"
     else

@@ -27,6 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['source', 'qs', 'sway', 'output']:
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--candidate', type=Path, help='Integrated shell to compare against source')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     report = []
@@ -82,7 +83,8 @@ def main():
                 (services/'TopBarStyle.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{property bool light:false;function colorFor(screen,side){return light ? '#222222':'#eeeeee'}}")
                 (services/'Theme.qml').write_text("pragma Singleton\nimport QtQuick\nimport qs.services\nQtObject{function ink(item,gray){return TopBarStyle.colorFor(null,'right')}}")
                 # Isolate the exact shipping menubar Image blocks, including tint.
-                status = (args.source/'ui/topbar/statusarea/StatusArea.qml').read_text()
+                source = args.candidate if phase == 'after' and args.candidate else args.source
+                status = (source/'ui/topbar/statusarea/StatusArea.qml').read_text()
                 images = []
                 for name in ['search-menubar.png', 'controlcenter-menubar.png', 'assistant-menubar.png']:
                     pos = status.index(name)
@@ -92,7 +94,7 @@ def main():
                     while depth:
                         depth += (mask[b] == '{') - (mask[b] == '}'); b += 1
                     image = status[a:b]
-                    if phase == 'after':
+                    if phase == 'after' and not args.candidate:
                         image = raster.rasterize_icon_layers(image).removeprefix('import QtQuick.Window\n')
                     images.append(image)
                 rows = []
@@ -130,7 +132,7 @@ ShellRoot{
  Component.onCompleted:TopBarStyle.light=Quickshell.env('RASTER_LIGHT')==='1'
 }''')
                 (args.output/(phase+'.qml')).write_text((app/'shell.qml').read_text())
-                for scale in [1, 1.25, 1.5, 2]:
+                for scale in [1, 1.25, 1.5, 1.75, 2]:
                     for theme in ['dark', 'light']:
                         name = f'{phase}-{scale}-{theme}'
                         output = args.output/(name+'.png')
@@ -164,15 +166,15 @@ ShellRoot{
             compositor.terminate(); compositor.wait(timeout=10)
     (args.output/'result.json').write_text(json.dumps(report, indent=2))
     # A contact sheet only arranges real captures; it does not draw UI artwork.
-    sheet = Image.new('RGB', (3360, 4*600), '#888888')
+    sheet = Image.new('RGB', (3360, 5*600), '#888888')
     draw = ImageDraw.Draw(sheet)
-    for row, scale in enumerate([1,1.25,1.5,2]):
+    for row, scale in enumerate([1,1.25,1.5,1.75,2]):
         for column, (phase, theme) in enumerate([('before','dark'),('after','dark'),('before','light'),('after','light')]):
             with Image.open(args.output/f'{phase}-{scale}-{theme}.png') as im:
                 draw.text((column*840+8,row*600+8), f'{phase} {scale*100:g}% {theme}', fill='white')
                 sheet.paste(im, (column*840,row*600+30))
     sheet.save(args.output/'comparison.png')
-    print('PASS: 16 real Qt GPU renders, 100/125/150/200%, dark/light, tint/decode DPR and tray classification')
+    print('PASS: 20 real Qt GPU renders, 100/125/150/175/200%, dark/light, tint/decode DPR and tray classification')
 
 
 if __name__ == '__main__':

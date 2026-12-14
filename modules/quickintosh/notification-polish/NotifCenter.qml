@@ -184,32 +184,12 @@ Scope {
                                         renderType: Text.NativeRendering
                                     }
 
-                                    Rectangle {
-                                        width:20
-                                        height: 20
-                                        radius: 10
-                                        color:  Qt.rgba(1, 1, 1, 0.18)
+                                    NotifControl {
+                                        objectName: "notification-clear-all"
+                                        closeIconOpacity: 1
                                         visible: NotifService.trackedCount > 0
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            id:clearLabel
-                                            text:"×"
-                                            font.pixelSize:15
-                                            font.family: "SF Pro Text"
-                                            color: Theme.ink(parent, false)
-                                            renderType: Text.NativeRendering
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            id:clearPointer
-                                            hoverEnabled:true
-                                            onClicked: {
-                                                _clearAnim.start()
-                                            }
-                                        }
+                                        Accessible.name: I18n.tr("Clear All")
+                                        onClicked: _clearAnim.start()
                                     }
                                 }
 

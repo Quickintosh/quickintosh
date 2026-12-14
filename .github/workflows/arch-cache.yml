@@ -1,0 +1,81 @@
+name: Arch binary cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: arch-cache
+jobs:
+  build:
+    if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: arch-release
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [compositor, shell, noctalia]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            trusted-users = root runner
+      - name: Test and compile
+        env:
+          GROUP: ${{ matrix.group }}
+          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
+        run: |
+          python3 tests/test_installer_terminal.py
+          installer/render.sh > "$RUNNER_TEMP/install.sh"
+          bash -n "$RUNNER_TEMP/install.sh"
+          if [[ $GROUP == compositor ]]; then
+            targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*')
+          elif [[ $GROUP == shell ]]; then
+            targets=(.#arch-qs-legacy .#arch-qs)
+          else
+            targets=(.#arch-noctalia)
+          fi
+          nix build --cores 2 --max-jobs 2 --no-write-lock-file "${targets[@]}"
+      - name: Sign and verify selected paths
+        env:
+          CACHE_SIGNING_KEY: ${{ secrets.CACHE_SIGNING_KEY }}
+          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          installer/cache.sh "$GROUP"
+          if [[ $GROUP == compositor ]]; then
+            cp "$RUNNER_TEMP/install.sh" release/
+          else
+            rm release/nix-cache-info
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cache-${{ matrix.group }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cache-*
+          merge-multiple: true
+          path: release/
+      - name: Publish immutable revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          du -sh release
+          (( $(du -sb release | cut -f1) < 201326592 )) || { echo "Release exceeds 192 MiB" >&2; exit 1; }
+          gh release create "arch-$GITHUB_SHA" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest=false --title "Arch binaries · $GITHUB_SHA" \
+            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell, Noctalia and ABI dependencies (sources, credits and licenses in the three source archives, build definitions pinned by flake.lock)."

@@ -11,7 +11,8 @@ Item {
     function imageUrl(path) {if(path.startsWith('~/'))return 'file://'+Quickshell.env('HOME')+path.slice(1);if(path.startsWith('/'))return 'file://'+path;return path}
     Image {
         id:picture;anchors.fill:parent;visible:!root.customText
-        source:root.options.logoType==='image' && root.options.logoSource ? root.imageUrl(root.options.logoSource) : Quickshell.shellDir+'/assets/pngs/linux-logo.png'
+        source:root.options.logoType==='apple' ? Qt.resolvedUrl('apple.png') :
+               root.options.logoType==='image' && root.options.logoSource ? root.imageUrl(root.options.logoSource) : Quickshell.shellDir+'/assets/pngs/linux-logo.png'
         fillMode:Image.PreserveAspectFit;sourceSize:Qt.size(80,80);asynchronous:true;cache:true;smooth:true;mipmap:true
         layer.enabled:root.tintImage
         layer.effect:ShaderEffect {property var source;property color tint:root.foreground;fragmentShader:Quickshell.shellDir+'/components/bar-tint.frag.qsb'}
