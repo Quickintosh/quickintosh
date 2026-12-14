@@ -70,7 +70,7 @@ edit(bar / 'StatusArea.qml', anchor, '''        Item {
             ConnectionIcon {
                 anchors.centerIn: parent
                 icon: "ethernet.png"
-                size: 16
+                size: 14
                 color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
                 opacity: Wired.first?.connected ? (Wired.first.limited ? 0.75 : 1) : 0.5
             }
