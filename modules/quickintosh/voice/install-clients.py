@@ -2,7 +2,7 @@
 No client is restarted. Equibop uses its supported state.equicordDir setting.
 """
 from pathlib import Path
-import fcntl,json,os,shutil,struct,time,subprocess,tempfile
+import fcntl,json,os,sys,shutil,struct,time,subprocess,tempfile
 BASE=Path(__file__).parent
 ADDON='\n'+(BASE/'discord-bridge.js').read_text()
 MARKER='__quickintoshVoiceBridge'
@@ -75,7 +75,7 @@ def pack_archive(source, destination):
     js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
     subprocess.run(['node','--input-type=module','-e',js,str(legacy),str(source),str(destination)],check=True)
 
-def official_clients():
+def official_clients(remove=False):
     """The official updater installs a separate desktop-core module per version.
     Keep its export intact and load only the metadata companion beside it.
     """
@@ -98,8 +98,13 @@ def official_clients():
             if not re.fullmatch(r'''\s*(?:['"]use strict['"];?\s*)?module\.exports\s*=\s*require\(\s*(['"])\./core\.asar\1\s*\)\s*;?\s*''',base):
                 raise RuntimeError('Unrecognized Discord desktop-core bootstrap; existing modifications retained')
             addon=home/'.local/share/quickintosh/discord-voice';addon.mkdir(parents=True,exist_ok=True)
-            for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'):install_companion(BASE/name,addon/name)
             updated=base+marker+'require('+json.dumps(str(addon/'main-hook.cjs'))+');\n'
+            if remove:
+                if marker not in original:continue
+                if original!=updated:raise RuntimeError('Changed client files retained')
+                updated=base
+            else:
+                for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'):install_companion(BASE/name,addon/name)
             if original==updated:continue
             expected=entry.stat();backup(entry)
             with tempfile.NamedTemporaryFile(dir=entry.parent,prefix='.voice-core-',delete=False) as stream:
@@ -111,7 +116,7 @@ def official_clients():
                     raise RuntimeError('Discord desktop-core is updating; repair deferred')
                 temporary.replace(entry)
             finally:temporary.unlink(missing_ok=True)
-            print('Official Discord desktop-core: companion installed (next client start)')
+            print('Companion removed' if remove else 'Official Discord desktop-core: companion installed (next client start)')
 
 def managed_clients():
     # Discover only currently running managed Discord installs, without reading args/environment.
@@ -170,6 +175,21 @@ def install_menu(directory):
     return True
 
 def main():
+    global BACKUP
+    if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+        from portable_client import select_profile
+        root = select_profile()
+        BACKUP = root/'.local/state/voice-backup'/str(time.time_ns())
+        remove = sys.argv[1:] == ['--remove']
+        official_clients(remove)
+        if remove:
+            for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'):
+                path = root/'.local/share/quickintosh/discord-voice'/name
+                if path.is_file() and not path.is_symlink() and path.read_bytes()==(BASE/name).read_bytes():
+                    path.unlink()
+        return
+    if '--remove' in sys.argv:
+        raise RuntimeError('Removal requires the portable profile')
     official_clients()
     managed_clients()
     for base in ('discord','discordcanary','discordptb','vesktop','equibop','Vencord','Equicord'):
@@ -206,7 +226,8 @@ def main():
         temp=state.with_suffix('.voice.tmp');temp.write_text(json.dumps(data,indent=2));temp.replace(state)
     print('Equibop mod: addon installed (client restart required)')
 if __name__=='__main__':
-    state=Path.home()/'.local/state/nixos-rice';state.mkdir(parents=True,exist_ok=True)
+    state=Path.home()/('.local/state/quickintosh' if os.environ.get('QUICKINTOSH_PORTABLE')=='1' else '.local/state/nixos-rice')
+    state.mkdir(parents=True,exist_ok=True,mode=0o700)
     with (state/'voice-install.lock').open('a+') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         main()

@@ -3,6 +3,8 @@
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
 <p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="docs/REPRODUCING.md">NixOS</a> · <a href="docs/ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a></p>
 <p align="center"><a href="docs/presentation/pt.md">Português</a> · <a href="docs/presentation/en.md">English</a> · <a href="docs/presentation/es.md">Español</a></p>
+[Portable installer development status · PT / EN / ES](docs/PORTABLE.md)
+
 
 [![Quickintosh](website/assets/desktop-dark.webp)](https://quickintosh.github.io/en.html)
 

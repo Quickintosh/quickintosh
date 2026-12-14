@@ -17,16 +17,47 @@ def running_copy(target):
   except OSError:pass
  return False
 
+def portable_data(home):
+ return Path(home)/'.var/app'/APP/'data/quickintosh-portable-queue'
+
+def remove_portable(home):
+ data=portable_data(home)
+ cli=Path(home)/'.local/share/quickintosh/integrations/spicetify'
+ if data.is_symlink() or cli.is_symlink():raise ValueError('Unexpected integration link')
+ if data.exists():
+  marker=data/'.quickintosh-portable'
+  if not marker.is_file() or marker.read_text()!='1':raise ValueError('Unmanaged integration directory')
+  with (data/'install.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+   if running_copy(data/'spotify'):raise ValueError('Quit the Quickintosh Spotify copy before removing it')
+   shutil.rmtree(data)
+ if cli.exists():
+  from optional_spicetify import VERSION
+  with (cli/'install.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+   build=cli/VERSION
+   if (build/'spicetify').is_file() and (build/'jsHelper').is_dir():shutil.rmtree(build)
+
 def prepare(home,spicetify=SPICETIFY,flatpak='/usr/bin/flatpak',location=None):
  home=Path(home)
  location=Path(location or run([flatpak,'info','--show-location',APP]).stdout.strip()).resolve(strict=True)
  original=location/'files/extra/share/spotify'
  if not (original/'Apps/xpui.spa').is_file():raise ValueError('Unsupported Spotify Flatpak layout')
  state=home/'.local/state/quickintosh/island-shelf';state.mkdir(parents=True,exist_ok=True,mode=0o700)
- data=home/'.var/app'/APP/'data/quickintosh-queue';data.mkdir(parents=True,exist_ok=True,mode=0o700)
+ if spicetify=='on-demand':
+  data=portable_data(home)
+  if not data.exists():
+   data.mkdir(parents=True,mode=0o700)
+   (data/'.quickintosh-portable').write_text('1')
+  if data.is_symlink() or (data/'.quickintosh-portable').read_text()!='1':raise ValueError('Unmanaged integration directory')
+ else:
+  data=home/'.var/app'/APP/'data/quickintosh-queue';data.mkdir(parents=True,exist_ok=True,mode=0o700)
  target=data/'spotify';config=data/'spicetify';config.mkdir(exist_ok=True,mode=0o700)
  prefs=home/'.var/app'/APP/'config/spotify/prefs'
  if not prefs.is_file():raise ValueError('Open Spotify once before enabling Playing Next')
+ if spicetify=='on-demand':
+  from optional_spicetify import ensure
+  spicetify=ensure(home)
  template=Path(__file__).with_name('quickintosh-queue.js').read_bytes()
  stamp={'schema':2,'deployment':str(location),'extension':hashlib.sha256(template).hexdigest(),'spicetify':str(spicetify)}
  manifest=data/'installed.json'
@@ -93,19 +124,28 @@ def register(home,launcher):
  desktop.parent.mkdir(parents=True,exist_ok=True);desktop.write_text(text)
 
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--launch',action='store_true');parser.add_argument('--auto',action='store_true');parser.add_argument('--register',type=Path);parser.add_argument('uris',nargs='*');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--remove',action='store_true');parser.add_argument('--launch',action='store_true');parser.add_argument('--auto',action='store_true');parser.add_argument('--register',type=Path);parser.add_argument('uris',nargs='*');args=parser.parse_args()
+ flatpak=None
  try:
-  if args.auto and not shutil.which('flatpak'):sys.exit(0)
+  if args.remove:
+   if SPICETIFY!='on-demand':raise ValueError('Only available for portable integrations')
+   remove_portable(Path.home())
+   sys.exit(0)
+  flatpak=shutil.which('flatpak')
+  if not flatpak:
+   if args.auto:sys.exit(0)
+   raise ValueError('Flatpak is unavailable')
+  if args.register and SPICETIFY=='on-demand':raise ValueError('Global registration disabled')
   if args.auto:
-   available=subprocess.run(['/usr/bin/flatpak','info',APP],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8)
+   available=subprocess.run([flatpak,'info',APP],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=8)
    if available.returncode:sys.exit(0)
-  target=prepare(Path.home())
+  target=prepare(Path.home(),flatpak=flatpak)
   if args.register:register(Path.home(),args.register)
   if args.launch:
    # Match the official Flatpak launcher's audio/preload environment.
-   os.execv('/usr/bin/flatpak',['flatpak','run','--command=sh',APP,'-c','export LD_PRELOAD=/app/lib/spotify-preload.so${LD_PRELOAD:+:$LD_PRELOAD}; exec "$@"','quickintosh-spotify',str(target/'spotify'),*args.uris])
+   os.execv(flatpak,['flatpak','run','--command=sh',APP,'-c','export LD_PRELOAD=/app/lib/spotify-preload.so${LD_PRELOAD:+:$LD_PRELOAD}; exec "$@"','quickintosh-spotify',str(target/'spotify'),*args.uris])
   print('Spotify Playing Next companion ready')
  except (OSError,ValueError,subprocess.SubprocessError) as error:
   print('Spotify queue setup failed: '+str(error),file=sys.stderr)
-  if args.launch:os.execv('/usr/bin/flatpak',['flatpak','run',APP,*args.uris])
+  if args.launch and flatpak:os.execv(flatpak,['flatpak','run',APP,*args.uris])
   sys.exit(1)

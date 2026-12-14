@@ -1,0 +1,20 @@
+{
+  "target": "ubuntu",
+  "desktop_approved": false,
+  "id": "ubuntu",
+  "system": "Ubuntu 24.04.5 LTS",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://cloud-images.ubuntu.com/noble/20261017/noble-server-cloudimg-amd64.img",
+    "sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "f81422d56f647fc78f7e08ca8d356fcacabe9803ad0c644ddd81db394bbe6517"
+}

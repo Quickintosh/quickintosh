@@ -7,6 +7,7 @@
   rosa-src,
   eqsh-src,
   pkgs,
+  portable ? false,
   ...
 }:
 let
@@ -53,7 +54,7 @@ let
         };
       };
   quickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
-  appleEmojiFont = import ./quickintosh/emoji/font.nix { inherit pkgs; };
+  appleEmojiFont = if portable then pkgs.noto-fonts-color-emoji else import ./quickintosh/emoji/font.nix { inherit pkgs; };
   capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
   shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
   quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
@@ -367,7 +368,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/branding.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3 ${./quickintosh/island-shelf} ${spotifyQueueCli}/bin/spicetify
+      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3 ${./quickintosh/island-shelf} ${if portable then "on-demand" else "${spotifyQueueCli}/bin/spicetify"}
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/scroll-edge.frag.qsb $out/island-shelf/shaders/scroll-edge.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
@@ -454,6 +455,13 @@ let
         settings-restore)
           exec ${quickLookPython}/bin/python3 ${quickintoshRoot}/settingsapp/backend.py --restore
           ;;
+        discord-profile)
+          test "''${QUICKINTOSH_PORTABLE:-}" = 1
+          if [ "''${2:-}" = --remove ]; then
+            exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/rosa/install-clients.py --remove
+          fi
+          exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/rosa/portable_client.py "$2"
+          ;;
         spotify-queue)
           shift
           exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py "$@"
@@ -468,21 +476,29 @@ let
           ;;
       esac
       # Direct systemd startup also repairs a legacy host binding after reboot.
-      ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
-      ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
+      if [[ "''${QUICKINTOSH_PORTABLE:-}" != 1 ]]; then
+        ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
+      fi
+      if [[ "''${QUICKINTOSH_PORTABLE:-}" != 1 ]]; then
+        ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
+      fi
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       # Prepare the official Flatpak companion without blocking QML startup or
       # restarting music. The desktop launcher also repairs it after updates.
-      ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
+      if [[ "''${QUICKINTOSH_PORTABLE:-}" != 1 ]]; then
+        ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
+      fi
       ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = (if portable then [ pkgs.inter pkgs.jetbrains-mono ] else [ (quickintosh-src + "/assets/fonts") ]) ++ [ ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export XDG_DATA_DIRS="${quickintoshRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      # Keep the loaded compositor and all plugins from one generation.
+      if [[ "''${QUICKINTOSH_PORTABLE:-}" != 1 || "''${QUICKINTOSH_COMPOSITOR_BUNDLE:-}" == "$(readlink "$XDG_RUNTIME_DIR/quickintosh-desktop")" ]]; then
       ${pkgs.python3}/bin/python3 ${./quickintosh/rendering/ensure-geometry.py} ${quickintoshGeometry}/lib/quickintosh-geometry.so
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-capture-guard ${quickintoshGeometry}/lib/quickintosh-capture-guard.so
@@ -493,6 +509,7 @@ let
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
       ''}
+      fi
 
       # Electron loads this optional menu exporter with dlopen. Keep this
       # directory restricted to libdbusmenu; never inject a full runtime here.
@@ -533,7 +550,7 @@ let
       fi
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = (if portable then [ pkgs.inter pkgs.jetbrains-mono ] else [ (quickintosh-src + "/assets/fonts") ]) ++ [ ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./quickintosh/interface-scale.py})"
       export QT_SCALE_FACTOR
       # Electron loads this optional menu exporter with dlopen. Keep this

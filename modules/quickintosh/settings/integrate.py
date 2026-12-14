@@ -181,6 +181,10 @@ p.write_text(p.read_text()+'\nTahoeSlider TahoeSlider.qml\n')
 # All feedback listeners share one gate: a manual volume panel is already the
 # feedback, and late PipeWire events must not summon another popup on close.
 edit('shell.qml','    id: appRoot','''    id: appRoot
+    Loader {
+        active: Quickshell.env("QUICKINTOSH_PORTABLE") === "1"
+        source: "settingsapp/UpdateMonitor.qml"
+    }
     Binding{target:AudioFeedback;property:"panelOpen";value:appRoot.volumeOpened || appRoot.ccOpened}
     Binding{target:AudioFeedback;property:"nativeVisible";value:_osd._visible}''')
 osd=root/'ui/osd/OSD.qml'

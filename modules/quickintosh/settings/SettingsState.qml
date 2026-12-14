@@ -11,6 +11,7 @@ Singleton{
  property var loading:({})
  property var updated:({})
  property string error:''
+ property string runtimeError:''
  property bool changing:false
  property int serial:0
  property var requests:({})
@@ -27,7 +28,13 @@ Singleton{
  FileView{
   id:runtimeStatus;path:Quickshell.env('HOME')+'/.local/state/quickintosh/settings/runtime-status.json';watchChanges:true
   onFileChanged:reload()
-  onLoaded:{try{const status=JSON.parse(text());if(status.error)root.error=status.error}catch(error){}}
+  onLoaded:{
+   try{
+    const status=JSON.parse(text())
+    if(!root.error || root.error===root.runtimeError)root.error=status.error || ''
+    root.runtimeError=status.error || ''
+   }catch(error){}
+  }
  }
  Process{
   id:worker;running:true;stdinEnabled:true;command:['@PYTHON@',Quickshell.shellDir+'/settingsapp/backend.py','--worker']

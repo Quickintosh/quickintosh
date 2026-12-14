@@ -5,6 +5,19 @@ BASE=Path(__file__).parent
 MASK=0x8|0x80|0x100|0x200|0x400|0x800 # close-write/move/create/delete; never access
 
 def targets():
+    if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+        from portable_client import profile, CHANNELS
+        base = profile()/'.config'
+        dirs = {base}
+        for channel in CHANNELS.values():
+            root = base/channel
+            dirs.add(root)
+            for pattern in ('*', '*/modules', '*/modules/discord_desktop_core*',
+                            '*/modules/discord_desktop_core*/discord_desktop_core'):
+                for path in root.glob(pattern):
+                    if path.is_dir() and path.resolve() == path:
+                        dirs.add(path)
+        return dirs
     roots=set()
     for proc in Path('/proc').glob('[0-9]*'):
         try:
@@ -66,7 +79,7 @@ def main():
     if fd<0:raise OSError(ctypes.get_errno(),'inotify_init1')
     # The dedicated watcher supersedes the legacy shell-owned guard.
     service='quickintosh-discord-watch.service'
-    if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and any(p.exists() for p in (
+    if os.environ.get('QUICKINTOSH_PORTABLE')!='1' and os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and any(p.exists() for p in (
             Path.home()/'.config/systemd/user'/service,Path('/etc/systemd/user')/service)):
         try:
             subprocess.run(['systemctl','--user','start','--no-block',service],check=True,

@@ -1,0 +1,26 @@
+{
+  "target": "linuxmint",
+  "desktop_approved": false,
+  "vm": {
+    "accel": "tcg",
+    "cpu": "max",
+    "boot_options": "boot=casper uuid=6e72f523-dc09-4880-8910-93ffa64401c5 username=mint hostname=mint console=ttyS0 loglevel=6 modprobe.blacklist=floppy systemd.default_device_timeout_sec=600s systemd.default_timeout_start_sec=600s systemd.mask=display-manager.service systemd.mount-extra=LABEL=QITEST:/mnt/test:ext4:ro systemd.mount-extra=LABEL=QIPAYLOAD:/mnt/qi:ext4:ro noprompt noeject systemd.run=/mnt/test/run systemd.run_success_action=poweroff systemd.run_failure_action=poweroff",
+    "service_watchdogs_disabled": false
+  },
+  "id": "linuxmint",
+  "system": "Linux Mint 22.3",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://pub.linuxmint.io/stable/22.3/linuxmint-22.3-cinnamon-64bit.iso",
+    "sha256": "a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "b74464fe2185f62b25d5f5d77ddecd5e1550cd0b624ad8aca4e3ebaa062d264d"
+}

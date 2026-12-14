@@ -1,0 +1,14 @@
+{
+  "scope": "Local desktop VM candidate inventory only",
+  "payload_sha256": "182aacaa5120992ff98ca5e89efa32c54ebd596f24dc07d69d86acee5c4fb44b",
+  "bundle": "3liqda4d7hlbwp0rgfa856biva35cbv4-quickintosh-arch-bundle",
+  "components": 1487,
+  "components_with_notice_filenames": 171,
+  "assets": {
+    "fonts": 175,
+    "images": 53743,
+    "media": 39
+  },
+  "reviews_pending": 1487,
+  "redistribution_approved": false
+}

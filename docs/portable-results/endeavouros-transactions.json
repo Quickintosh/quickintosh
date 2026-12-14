@@ -1,0 +1,26 @@
+{
+  "target": "endeavouros",
+  "desktop_approved": false,
+  "vm": {
+    "accel": "tcg",
+    "cpu": "max",
+    "boot_options": "archisobasedir=arch archisosearchuuid=2026-08-15-14-13-08-00 cow_spacesize=10G module_blacklist=pcspkr,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm systemd.mask=nvidia-persistenced.service nouveau.modeset=1 i915.modeset=1 radeon.modeset=1 nvme_load=yes nouveau-boot console=ttyS0 loglevel=6 modprobe.blacklist=floppy systemd.default_device_timeout_sec=600s systemd.default_timeout_start_sec=600s systemd.mask=display-manager.service systemd.mount-extra=LABEL=QITEST:/mnt/test:ext4:ro systemd.mount-extra=LABEL=QIPAYLOAD:/mnt/qi:ext4:ro copytoram=n systemd.service_watchdogs=no systemd.mask=systemd-time-wait-sync.service modules_load=virtio_gpu systemd.unit=kernel-command-line.target systemd.run=/mnt/test/run systemd.run_success_action=poweroff systemd.run_failure_action=poweroff",
+    "service_watchdogs_disabled": true
+  },
+  "id": "endeavouros",
+  "system": "EndeavourOS",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://mirror.rznet.fr/endeavouros/iso/EndeavourOS_Titan-Nova-2026.08.15.iso",
+    "sha512": "3f83bd745e9d5d518bdf6fc9a24092fb5347da449a6e109c6572bf999097b8b548c4cf1848fdfb3c7c2823f558c3f5b51a127060d9c5b81b9ad89b4041bee7fa"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "37e53f5aaa4665bbb371aba6d309d301f89fce78b8337d2fc6ff14335dba3bc4"
+}

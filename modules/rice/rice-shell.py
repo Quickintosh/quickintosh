@@ -23,7 +23,10 @@ STATE_FILE = STATE_DIR / "active-shell"
 LOCK_FILE = STATE_DIR / "shell.lock"
 LOG_FILE = STATE_DIR / "shell.log"
 RECORD_PID_FILE = STATE_DIR / "wf-recorder.pid"
-VALID_SHELLS = ("noctalia", "noctalia-legacy", "caelestia", "quickintosh", "eqsh")
+# Portable sessions ship one shell. Probing unrelated launchers during
+# startup fails on clean systems and can affect another login of this user.
+PORTABLE = os.environ.get("QUICKINTOSH_PORTABLE") == "1"
+VALID_SHELLS = ("quickintosh",) if PORTABLE else ("noctalia", "noctalia-legacy", "caelestia", "quickintosh", "eqsh")
 
 
 class RiceError(RuntimeError):
@@ -78,6 +81,8 @@ def manifest() -> dict[str, Any]:
 
 
 def selected() -> str:
+    if PORTABLE:
+        return "quickintosh"
     default = str(manifest().get("default", "noctalia"))
     try:
         value = STATE_FILE.read_text().strip().lower()
@@ -328,6 +333,8 @@ def stop_all() -> None:
 
 
 def managed_quickintosh() -> bool:
+    if os.environ.get("QUICKINTOSH_PORTABLE") == "1":
+        return False
     try:
         result = run(["systemctl", "--user", "show", "quickintosh-session.service",
                       "--property=LoadState", "--value"], capture=True, timeout=2)
@@ -827,7 +834,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         action(args.name)
         return 0
 
-    if args.command in {"start", "restart", "toggle", "reload", "switch"}:
+    if os.environ.get("QUICKINTOSH_PORTABLE") != "1" and args.command in {"start", "restart", "toggle", "reload", "switch"}:
         import importlib.util
         spec = importlib.util.spec_from_file_location("browser_bind", Path(__file__).with_name("browser_bind.py"))
         module = importlib.util.module_from_spec(spec)

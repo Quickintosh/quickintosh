@@ -25,7 +25,7 @@ def resolve_service(service, directory=Path('/etc/pam.d')):
     raise RuntimeError('The Quickintosh host PAM policy is missing.')
 
 
-def authenticate(password, service='quickintosh-lock', library='/usr/lib/libpam.so.0', confdir=None):
+def authenticate(password, service='quickintosh-lock', library='libpam.so.0', confdir=None):
     if os.getuid() == 0:
         raise RuntimeError('The lock authenticator must run as the desktop user.')
     if confdir is None:

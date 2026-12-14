@@ -1,15 +1,22 @@
-{ desktop, inputs }:
+{ desktop, inputs, portable ? false }:
 let
   pkgs = desktop.pkgs;
   config = desktop.config;
   find = name: builtins.head (builtins.filter (p: p.name == name || (p.pname or "") == name) config.environment.systemPackages);
+  router = if !portable then config.system.build.riceShell else pkgs.writeShellScriptBin "rice-shell" ''
+    exec ${pkgs.python3}/bin/python3 ${../modules/rice}/rice-shell.py "$@"
+  '';
+  manager = if !portable then find "rice-file-manager" else pkgs.writeShellScriptBin "rice-file-manager" ''
+    exec ${find "quickintosh-finder"}/bin/quickintosh-finder "$@"
+  '';
   runtime = pkgs.buildEnv {
     name = "quickintosh-arch-runtime";
     paths = [ (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
-      config.system.build.riceShell (find "quickintosh-finder") (find "quickintosh-finder.desktop")
+      router (find "quickintosh-finder") (find "quickintosh-finder.desktop")
       (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
       (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
-      (find "quickintosh-desktop-profile") (find "rice-file-manager")
+      (find "quickintosh-desktop-profile") manager
+    ] ++ pkgs.lib.optionals portable [ pkgs.rclone pkgs.libnotify pkgs.xdg-utils pkgs.quickshell pkgs.wf-recorder pkgs.fuzzel pkgs.which ] ++ pkgs.lib.optionals (!portable) [
       (find "quickintosh-discord-install") config.system.build.noctaliaLegacy
       config.system.build.eqsh pkgs.noctalia-shell
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
@@ -49,6 +56,10 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   done
   cp ${config.environment.etc."nixos-rice/shells.json".source} $out/config/shells.json
   cp ${../modules/rice/catalog.json} $out/config/rices.json
+  ${if portable then ''
+    ln -s ${inputs.nixgl.packages.x86_64-linux.nixGLIntel} $out/graphics
+    cp ${../modules/quickintosh/arch-pam.py} $out/arch/host-pam.py
+  '' else ''
   cp -r ${../arch}/. $out/arch/
   mkdir -p $out/discord-repair/systemd
   for file in guard.py install-clients.py main-hook.cjs electron-menu.cjs discord-bridge.js; do
@@ -56,4 +67,5 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   done
   cp ${../modules/quickintosh/voice/systemd}/* $out/discord-repair/systemd/
   cp ${../modules/quickintosh/arch-pam.py} $out/arch/host-pam.py
+  ''}
 ''

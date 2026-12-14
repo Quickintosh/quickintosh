@@ -305,7 +305,10 @@ def main():
         line=json.dumps(event,ensure_ascii=False)+'\n'
         with lock:sys.stdout.write(line);sys.stdout.flush()
     from spotify_bridge import SpotifyBridge
-    shelf=Shelf();shelf.spotify_bridge=SpotifyBridge(shelf.root);shelf.spotify_bridge.start();shelf.defer_previews=True;shelf.preview_pending=set();shelf.preview_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='file-preview');shelf.emit_preview=emit;shelf.emit_event=emit
+    shelf=Shelf();shelf.spotify_bridge=SpotifyBridge(shelf.root);shelf.defer_previews=True;
+    if os.environ.get('QUICKINTOSH_PORTABLE') != '1':
+        shelf.spotify_bridge.start()
+    shelf.preview_pending=set();shelf.preview_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='file-preview');shelf.emit_preview=emit;shelf.emit_event=emit
     def spotify_updated():
         data=shelf.spotify_bridge.queue(getattr(shelf,'queue_watch_bus',''))
         if data is not None:emit(data)
@@ -322,6 +325,16 @@ def main():
         busy=False
         try:
             event=json.loads(line)
+            if event.get('action')=='spotifyIntegration':
+                bridge = shelf.spotify_bridge
+                if event.get('enabled') is True and not bridge.server:
+                    bridge.start()
+                elif event.get('enabled') is False and bridge.server:
+                    bridge.server.shutdown()
+                    bridge.server.server_close()
+                    shelf.spotify_bridge = SpotifyBridge(shelf.root)
+                    shelf.spotify_bridge.on_update = spotify_updated
+                continue
             if event.get('action')=='queueAction' and event.get('operation')=='move':
                 emit(dict(type='queueMovePending',player=event.get('player')));queue_executor.submit(reorder,event);continue
             busy=event.get('action') in ('transform','archive','unzip','folder','rename')

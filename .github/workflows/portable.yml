@@ -1,0 +1,148 @@
+name: Quickintosh portable
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: universal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: universal/go.mod
+          cache-dependency-path: universal/go.sum
+      - run: |
+          go mod verify
+          go vet ./...
+          go test -race ./...
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/quickintosh-install" .
+          python3 -B ../modules/quickintosh/settings/test_backend.py
+          python3 -B -m unittest discover -s ../tests/nix-cli -p test_rice_shell.py
+          python3 -B -m unittest discover -p 'test_*.py'
+          for script in *.sh vm/*.sh; do bash -n "$script"; done
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: universal/go.mod
+          cache-dependency-path: universal/go.sum
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Build the portable closure
+        run: |
+          nix build .#portable --no-write-lock-file --out-link "$RUNNER_TEMP/bundle"
+      - name: Restore previously reviewed components
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/reviewed-components
+          key: portable-v1-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: |
+            portable-v1-${{ runner.arch }}-
+      - name: Validate release components and load them in isolated guests
+        working-directory: universal
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils mtools dosfstools p7zip-full fdisk btrfs-progs acl dbus-daemon
+          bundle=$(realpath "$RUNNER_TEMP/bundle")
+          ./vm/settings-preview.sh "$bundle" "$RUNNER_TEMP/settings-preview"
+          work="$RUNNER_TEMP/candidate"
+          mkdir "$work"
+          git log -1 --format=%B > "$work/notes"
+          reuse=()
+          if test -f "$RUNNER_TEMP/reviewed-components/components.json"; then
+            reuse=(--reuse "$RUNNER_TEMP/reviewed-components")
+          fi
+          python3 -B portable.py "$work/runtime" "$bundle" --output "$work/components" "${reuse[@]}"
+          python3 -B audit.py "$work/runtime" "$work/components/components.json" > "$RUNNER_TEMP/license-inventory.json"
+          python3 -B pack.py "$work/components" "$work/release" "$bundle" \
+            "$(date -u +%Y.%m.%d).$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" \
+            "$GITHUB_SHA" "$work/notes" > "$work/payload"
+          QI_TEST_CANDIDATE="$work" go test -timeout 45m -count=1 -run '^Test(PackedCandidate|CandidateRanges)$' -v .
+          if test -c /dev/kvm; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          ./vm/cloud-suite.sh "$work/runtime" "$RUNNER_TEMP/guest-logs"
+      - name: Check redistribution approval before sharing archives
+        if: hashFiles('universal/reviews.json') != ''
+        working-directory: universal
+        run: |
+          work="$RUNNER_TEMP/candidate"
+          python3 -B audit.py "$work/runtime" "$work/components/components.json" \
+            --reviews reviews.json --require-approval > "$RUNNER_TEMP/license-inventory.json"
+          if test -d "$RUNNER_TEMP/reviewed-components"; then
+            mv "$RUNNER_TEMP/reviewed-components" "$RUNNER_TEMP/prior-components"
+          fi
+          mv "$work/components" "$RUNNER_TEMP/reviewed-components"
+      - name: Cache reviewed components
+        if: hashFiles('universal/reviews.json') != ''
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/reviewed-components
+          key: portable-v1-${{ runner.arch }}-${{ github.sha }}
+      - name: Save serial logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: loader-logs
+          path: |
+            ${{ runner.temp }}/settings-preview/*.json
+            ${{ runner.temp }}/settings-preview/ui.log
+            ${{ runner.temp }}/guest-logs
+            ${{ runner.temp }}/license-inventory.json
+          if-no-files-found: warn
+
+  transactions:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, cachyos, endeavouros, ubuntu, linuxmint, debian, fedora, nixos]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: universal/go.mod
+          cache-dependency-path: universal/go.sum
+      - name: Exercise isolated installer transactions
+        working-directory: universal
+        env:
+          DISTRO: ${{ matrix.distro }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils mtools dosfstools p7zip-full fdisk btrfs-progs acl
+          if test -c /dev/kvm; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          ./vm/transaction-suite.sh "$DISTRO" "$RUNNER_TEMP/images" "$RUNNER_TEMP/transactions.log"
+      - name: Save transaction evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: transactions-${{ matrix.distro }}
+          path: ${{ runner.temp }}/transactions.log
+          if-no-files-found: warn

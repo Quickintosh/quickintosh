@@ -476,7 +476,16 @@ def datetime_info():
     return values
 
 
+def portable_update(action):
+    try:
+        return json.loads(run(['/opt/quickintosh/bin/quickintosh-update', action], timeout=60))
+    except FileNotFoundError as exc:
+        raise RuntimeError('Quickintosh Update is missing. Run the Quickintosh installer in repair mode.') from exc
+
+
 def updates_info():
+    if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+        return portable_update('status')
     generations = []
     for p in sorted(Path('/nix/var/nix/profiles').glob('system-*-link'), key=lambda p: p.stat().st_mtime, reverse=True)[:20]:
         generations.append(dict(name=p.name, path=str(p.resolve()), date=datetime.datetime.fromtimestamp(p.lstat().st_mtime).isoformat(timespec='minutes')))
@@ -485,6 +494,8 @@ def updates_info():
 
 
 def check_updates():
+    if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+        return portable_update('check')
     if os.environ.get('QUICKINTOSH_PLATFORM') == 'arch':
         result = dict(changes=run(['/usr/bin/pacman','-Qu'],check=False).splitlines(),checkedAt=datetime.datetime.now().isoformat(timespec='minutes'))
         write_json(STATE/'updates.json',result)
@@ -622,6 +633,15 @@ def query(page, args=None):
                     users=users_info, datetime=datetime_info, updates=updates_info, audio=audio_info, shortcuts=shortcuts_info,
                     **{'update-check': check_updates},
                     usage=lambda: read_json(STATE/'usage.json'))
+    if page == 'integrations' and os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+        clients = [name for name in ('discord', 'discord-canary', 'discord-ptb') if shutil.which(name)]
+        spotify = False
+        if shutil.which('flatpak'):
+            location = run(['flatpak', 'info', '--show-location', 'com.spotify.Client'], check=False).strip()
+            spotify = bool(location and (Path(location)/'files/extra/share/spotify/Apps/xpui.spa').is_file())
+        return dict(discord=clients,
+                    discordCopy=(HOME/'.local/share/quickintosh/discord/.local/share/quickintosh/discord-voice/main-hook.cjs').is_file(),
+                    spotify=spotify, spotifyCopy=(HOME/'.var/app/com.spotify.Client/data/quickintosh-portable-queue/.quickintosh-portable').is_file())
     if page == 'main':
         return json.loads(run([os.environ.get('QUICKINTOSH_CLI','quickintosh'), 'ipc', 'call', 'rice', 'state']))
     if page == 'storage-details':

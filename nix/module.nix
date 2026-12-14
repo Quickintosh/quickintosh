@@ -1,4 +1,4 @@
-{ inputs }:
+{ inputs, portable ? false }:
 { config, lib, pkgs, ... }:
 let cfg = config.quickintosh; in {
   options.quickintosh = {
@@ -12,12 +12,19 @@ let cfg = config.quickintosh; in {
   imports = [
     (import ./discord.nix)
     ({ config, lib, pkgs, ... }: lib.mkIf config.quickintosh.enable (import ../modules/rice.nix {
-      inherit config lib pkgs;
+      inherit config lib pkgs portable;
       inherit (inputs) caelestia-shell noctalia-legacy-src rosa-src eqsh-src;
       # A path input nested in this repository can inherit the parent Git rev.
       # Normalize its source so docs/installer commits don't rebuild all assets.
       quickintosh-src = {
-        outPath = builtins.path { path = inputs.quickintosh-src.outPath; name = "quickintosh-upstream"; };
+        outPath = builtins.path ({
+          path = inputs.quickintosh-src.outPath;
+          name = "quickintosh-upstream";
+        } // lib.optionalAttrs portable {
+          # Icons refer to the entire source store path. Filter before copying
+          # the source, otherwise removing fonts only in $out still ships them.
+          filter = path: type: !(lib.hasSuffix "/assets/fonts" path);
+        });
         rev = (builtins.fromJSON (builtins.readFile ../upstream/SOURCES.json)).quickintosh.revision;
       };
     }))

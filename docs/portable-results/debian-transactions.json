@@ -1,0 +1,20 @@
+{
+  "target": "debian",
+  "desktop_approved": false,
+  "id": "debian",
+  "system": "Debian GNU/Linux 13 (trixie)",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": true,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://cloud.debian.org/images/cloud/trixie/20261209-2687/debian-13-generic-amd64-20261209-2687.qcow2",
+    "sha512": "57c43b80ddfa1d097bbc97d4cade1b13e6804bbd292e529354a5abe492e43a4f9b215f38ec6229cd517621caa2970fba7905a3df5b7869de26faa42e5ad77795"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install with host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "fb89e5734ae13c00cba0b78a8dcae7275eaf06a545b34e26e0e6f67275edee8f"
+}

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || {
+  echo 'Quickintosh requires Linux x86_64 and systemd.' >&2
+  exit 1
+}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+binary=$work/quickintosh-install
+curl -fSL --proto '=https' --proto-redir '=https' --retry 3 \
+  'https://github.com/Quickintosh/quickintosh/releases/download/@VERSION@/quickintosh-install' -o "$binary"
+printf '%s  %s\n' '@SHA256@' "$binary" | sha256sum --check --status
+chmod 755 "$binary"
+if (( EUID == 0 )); then
+  "$binary" install "$@"
+elif command -v sudo >/dev/null; then
+  sudo -- "$binary" install "$@"
+else
+  pkexec "$binary" install "$@"
+fi

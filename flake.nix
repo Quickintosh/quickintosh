@@ -14,9 +14,10 @@
   };
   outputs = inputs@{ self, nixpkgs, ... }: let
     system = "x86_64-linux";
-    demo = nixpkgs.lib.nixosSystem {
+    demo = mkDemo false;
+    mkDemo = portable: nixpkgs.lib.nixosSystem {
       inherit system;
-      modules = [ self.nixosModules.default {
+      modules = [ (import ./nix/module.nix { inherit inputs portable; }) {
         nixpkgs.config.allowUnfree = true;
         quickintosh = { enable = true; user = "demo"; };
         users.users.demo = { isNormalUser = true; home = "/home/demo"; };
@@ -26,6 +27,7 @@
       } ];
     };
   in {
+    nixosModules.portable = import ./nix/portable.nix;
     nixosModules.default = import ./nix/module.nix { inherit inputs; };
     packages.${system} = {
       darling = import ./packages/mac-apps.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
@@ -47,6 +49,7 @@
       rice-shell = demo.config.system.build.riceShell;
       hyprland = demo.config.programs.hyprland.package;
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
+      portable = import ./nix/arch.nix { desktop = mkDemo true; inherit inputs; portable = true; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
     checks.${system}.configuration = demo.config.system.build.toplevel;

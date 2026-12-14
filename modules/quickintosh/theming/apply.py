@@ -10,31 +10,42 @@ if not image.is_file():raise SystemExit('Wallpaper is not a readable image')
 with (STATE/'apply.lock').open('w') as lock:
  fcntl.flock(lock,fcntl.LOCK_EX)
  defaults=Path(__file__).resolve().parent.parent/'quickintosh-defaults'
- try:settings=json.loads((HOME/'.config/noctalia-legacy/settings.json').read_text())
- except FileNotFoundError:settings=json.loads((defaults/'theming-settings.json').read_text())
- enabled={t['id'] for t in settings.get('templates',{}).get('activeTemplates',[]) if t.get('enabled')}
- templates={};skipped=[]
- def read(path):
-  try:return tomllib.loads(path.read_text()).get('templates',{})
-  except FileNotFoundError:return {}
- for name,t in read(HOME/'.cache/noctalia-legacy/theming.dynamic.toml').items():
-  if name!='noctalia' and (name.split('_')[0] in enabled):templates[name]=dict(t)
- if not templates:
-  bundled=json.loads((defaults/'theming.json').read_text())
-  zen=next(iter((HOME/'.config/zen').glob('*/chrome')),HOME/'.cache/quickintosh/zen/chrome')
-  for name,t in bundled.items():
-   templates[name]={k:v.replace('@HOME@',str(HOME)).replace('@LEGACY@',str(SOURCE)).replace('@DEFAULTS@',str(defaults)).replace('@ZEN_CHROME@',str(zen)) for k,v in t.items()}
- if settings.get('templates',{}).get('enableUserTheming'):templates.update(read(HOME/'.config/noctalia-legacy/user-templates.toml'))
- if 'discord' in enabled:
-  for client in ['Vencord','Equicord','equibop','vesktop','BetterDiscord','vencord','VencordCanary','VencordPTB']:
-   folder=HOME/'.config'/client/'themes'
-   if folder.is_dir():
-    for variant,file in [('midnight','noctalia.theme.css'),('material','noctalia-material.theme.css')]:
-     templates['discord_'+client+'_'+variant]={'input_path':str(SOURCE/'Assets/Templates'/('discord-'+variant+'.css')),'output_path':str(folder/file)}
- if 'code' in enabled:
-  for base in ['.vscode','.vscode-oss','.cursor','.antigravity-ide']:
-   for output in (HOME/base/'extensions').glob('noctalia.noctaliatheme-*/themes/NoctaliaTheme-color-theme.json'):
-    templates['code_'+hashlib.sha256(str(output).encode()).hexdigest()[:8]]={'input_path':str(SOURCE/'Assets/Templates/code.json'),'output_path':str(output)}
+ if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+  # The legacy templates include paths and hooks for other desktops and
+  # optional clients. A portable session only owns its private Kitty palette.
+  settings={}
+  skipped=[]
+  target=HOME/'.config/quickintosh/kitty/colors.conf'
+  if target.is_symlink() or target.parent.resolve() != target.parent:
+   raise SystemExit('Refusing redirected Quickintosh palette')
+  templates={'kitty':{'input_path':str(SOURCE/'Assets/Templates/terminal/kitty.conf'),
+                      'output_path':str(target)}}
+ else:
+  try:settings=json.loads((HOME/'.config/noctalia-legacy/settings.json').read_text())
+  except FileNotFoundError:settings=json.loads((defaults/'theming-settings.json').read_text())
+  enabled={t['id'] for t in settings.get('templates',{}).get('activeTemplates',[]) if t.get('enabled')}
+  templates={};skipped=[]
+  def read(path):
+   try:return tomllib.loads(path.read_text()).get('templates',{})
+   except FileNotFoundError:return {}
+  for name,t in read(HOME/'.cache/noctalia-legacy/theming.dynamic.toml').items():
+   if name!='noctalia' and (name.split('_')[0] in enabled):templates[name]=dict(t)
+  if not templates:
+   bundled=json.loads((defaults/'theming.json').read_text())
+   zen=next(iter((HOME/'.config/zen').glob('*/chrome')),HOME/'.cache/quickintosh/zen/chrome')
+   for name,t in bundled.items():
+    templates[name]={k:v.replace('@HOME@',str(HOME)).replace('@LEGACY@',str(SOURCE)).replace('@DEFAULTS@',str(defaults)).replace('@ZEN_CHROME@',str(zen)) for k,v in t.items()}
+  if settings.get('templates',{}).get('enableUserTheming'):templates.update(read(HOME/'.config/noctalia-legacy/user-templates.toml'))
+  if 'discord' in enabled:
+   for client in ['Vencord','Equicord','equibop','vesktop','BetterDiscord','vencord','VencordCanary','VencordPTB']:
+    folder=HOME/'.config'/client/'themes'
+    if folder.is_dir():
+     for variant,file in [('midnight','noctalia.theme.css'),('material','noctalia-material.theme.css')]:
+      templates['discord_'+client+'_'+variant]={'input_path':str(SOURCE/'Assets/Templates'/('discord-'+variant+'.css')),'output_path':str(folder/file)}
+  if 'code' in enabled:
+   for base in ['.vscode','.vscode-oss','.cursor','.antigravity-ide']:
+    for output in (HOME/base/'extensions').glob('noctalia.noctaliatheme-*/themes/NoctaliaTheme-color-theme.json'):
+     templates['code_'+hashlib.sha256(str(output).encode()).hexdigest()[:8]]={'input_path':str(SOURCE/'Assets/Templates/code.json'),'output_path':str(output)}
  valid={}
  for name,t in templates.items():
   if str(Path(t['output_path']).expanduser()) in [str(HOME/'.config/gtk-3.0/gtk.css'),str(HOME/'.config/gtk-4.0/gtk.css')]:continue

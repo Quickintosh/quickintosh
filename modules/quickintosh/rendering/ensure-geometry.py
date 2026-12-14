@@ -3,12 +3,21 @@ import json,os,re,subprocess,sys
 from pathlib import Path
 signature=os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')
 if not signature:raise SystemExit(0)
+portable=os.environ.get('QUICKINTOSH_PORTABLE')=='1'
+timeout=30 if portable else 3
 def query(*args):
- return subprocess.run(['hyprctl',*args],capture_output=True,text=True,timeout=3)
+ return subprocess.run(['hyprctl',*args],capture_output=True,text=True,timeout=timeout)
 try:
- plugins=json.loads(query('plugins','list','-j').stdout)
+ # Retry only the read. A delayed load request can still succeed.
+ for attempt in range(3 if portable else 1):
+  try:
+   plugins=json.loads(query('plugins','list','-j').stdout)
+   break
+  except (subprocess.TimeoutExpired,json.JSONDecodeError):
+   if not portable or attempt==2:raise
  ours=next((p for p in plugins if p.get('name')=='quickintosh-geometry'),None)
  if ours and ours.get('version')=='1.2.0':raise SystemExit(0)
+ if ours and portable:raise RuntimeError('Geometry belongs to the login compositor')
  if ours:
   # Hyprland unload expects a path. Capabilities can make /proc/maps unreadable.
   # Restrict fallback candidates to Quickintosh's installed system launchers.
@@ -32,5 +41,5 @@ try:
  if loaded.returncode or loaded.stdout.strip()!='ok':raise RuntimeError('Matching compositor geometry unavailable')
  record=Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())))/'quickintosh-geometry.path'
  record.write_text(sys.argv[1])
-except (OSError,ValueError,KeyError,StopIteration,RuntimeError,subprocess.SubprocessError):
- print('Quickintosh: compositor frame stream unavailable; keeping geometry fallback.',file=sys.stderr)
+except (OSError,ValueError,KeyError,StopIteration,RuntimeError,subprocess.SubprocessError) as error:
+ print(f'Quickintosh: compositor frame stream unavailable ({error}). Keeping geometry fallback.',file=sys.stderr)

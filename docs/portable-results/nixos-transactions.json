@@ -1,0 +1,26 @@
+{
+  "target": "nixos",
+  "desktop_approved": false,
+  "vm": {
+    "accel": "tcg",
+    "cpu": "max",
+    "boot_options": "init=/nix/store/nm3x3bqck98jdk4cj23aiqlz83smk6mf-nixos-system-nixos-26.11.2320.ff8c1669a92f/init nohibernate root=fstab loglevel=4 lsm=landlock,yama,bpf console=ttyS0 loglevel=6 modprobe.blacklist=floppy systemd.default_device_timeout_sec=600s systemd.default_timeout_start_sec=600s systemd.mask=display-manager.service systemd.mount-extra=LABEL=QITEST:/mnt/test:ext4:ro systemd.mount-extra=LABEL=QIPAYLOAD:/mnt/qi:ext4:ro",
+    "service_watchdogs_disabled": false
+  },
+  "id": "nixos",
+  "system": "NixOS 26.11 (Zokor)",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": false,
+  "private_profiles": false,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.2320.ff8c1669a92f/nixos-minimal-26.11.2320.ff8c1669a92f-x86_64-linux.iso",
+    "sha256": "fd87a6fb7e22d7f56a93fca665336feef74d428e08805c61f6f27fb2fb6f4533"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "8dc586640b07f14593d847ee84781967093a1c667ca2c4ad0d2cc50330fa31c1"
+}

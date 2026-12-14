@@ -11,6 +11,8 @@ import "../island-shelf/ActivityPriority.js" as ActivityPriority
 import "../island-shelf/StatsAlerts.js" as StatsAlerts
 Singleton {
  id:root
+ readonly property bool portableQueue: Quickshell.env('QUICKINTOSH_PORTABLE')==='1' && Native.SettingsPreferences.integrations.spotify
+ onPortableQueueChanged: if(ready)send({action:'spotifyIntegration',enabled:portableQueue})
  // Interactive Island work wins over speculative preparation of hidden panels.
  readonly property bool presentationBusy:Object.keys(IslandBus.expandedScreens).length>0 || basketOpen || ringOpen || selectionOpen || interactionCount>0 || menuCount>0
  property bool preparationHeld:false
@@ -306,7 +308,7 @@ Singleton {
   id:worker;command:['@PYTHON@',Quickshell.shellPath('island-shelf/backend.py')];running:IslandConfig.s('enabled');stdinEnabled:true
   stdout:SplitParser {onRead:data=>{try{
    const e=JSON.parse(data)
-   if(e.type==='ready'){root.ready=true;root.capabilities=e.capabilities || ({});root.items=e.items;for(const p of root.pending)worker.write(JSON.stringify(p)+'\n');root.pending=[];root.send({action:'utilityPreferences'})}
+   if(e.type==='ready'){root.ready=true;if(root.portableQueue)root.send({action:'spotifyIntegration',enabled:true});root.capabilities=e.capabilities || ({});root.items=e.items;for(const p of root.pending)worker.write(JSON.stringify(p)+'\n');root.pending=[];root.send({action:'utilityPreferences'})}
    else if(e.type==='tray'){if(JSON.stringify(root.items)!==JSON.stringify(e.items))root.items=e.items}
    else if(e.type==='clipboard'){if(JSON.stringify(root.clips)!==JSON.stringify(e.items))root.clips=e.items}
    else if(e.type==='preview'){const next=Object.assign({},root.filePreviews);next[e.path]=e.preview;root.filePreviews=next}

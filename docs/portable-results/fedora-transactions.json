@@ -1,0 +1,26 @@
+{
+  "target": "fedora",
+  "desktop_approved": false,
+  "vm": {
+    "accel": "tcg",
+    "cpu": "max",
+    "boot_options": "root=live:CDLABEL=Fedora-WS-Live-45 rd.live.image console=ttyS0 loglevel=6 modprobe.blacklist=floppy systemd.default_device_timeout_sec=600s systemd.default_timeout_start_sec=600s systemd.mask=display-manager.service systemd.mount-extra=LABEL=QITEST:/mnt/test:ext4:ro systemd.mount-extra=LABEL=QIPAYLOAD:/mnt/qi:ext4:ro systemd.run=/mnt/test/run systemd.run_success_action=poweroff systemd.run_failure_action=poweroff QI_VM_ICOUNT=0",
+    "service_watchdogs_disabled": false
+  },
+  "id": "fedora",
+  "system": "Fedora Linux 45 (Workstation Edition)",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Workstation/x86_64/iso/Fedora-Workstation-Live-45-1.4.x86_64.iso",
+    "sha256": "68338c6bfe4f0d64151f2e47efe9f44a8855ad05b460e56b844fb3fa2c9a3beb"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "2d6e289f84ea62437a63d9c1c935302bcc6c58ed27a6b68117358535cafb01a8"
+}

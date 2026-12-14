@@ -54,7 +54,9 @@ p.write_text(s)
 p = root / 'services/SettingsCatalog.qml'
 s = p.read_text().replace(' property var pages:[]', ''' property var rawPages:[]
  readonly property var pages:rawPages.map(page=>Object.assign({},page,{title:I18n.tr(page.title)}))''')
-s = s.replace('root.pages=JSON.parse(text())', 'root.rawPages=JSON.parse(text())')
+if s.count('root.pages=') != 1:
+    raise ValueError('Expected one Settings catalog assignment')
+s = s.replace('root.pages=', 'root.rawPages=')
 s = s.replace(' function search(query)', ''' function fold(value){const text=String(value || '').toLowerCase();return text.normalize ? text.normalize('NFD').replace(/[\\u0300-\\u036f]/g,''):text}
  function search(query)''')
 s = s.replace("query.toLowerCase().trim()", "fold(query).trim()")

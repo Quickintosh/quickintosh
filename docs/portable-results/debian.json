@@ -1,0 +1,17 @@
+{
+  "target": "debian",
+  "desktop_approved": false,
+  "id": "debian",
+  "system": "Debian GNU/Linux 13 (trixie)",
+  "hyprland": "0.57.2",
+  "quickshell": "0.0.12 (revision f308426239665e3bc3d624014e9295b2ae2f58ff, distributed by Official-Nix-Flake)",
+  "exit": "0",
+  "loader_passed": true,
+  "transactions_passed": false,
+  "image": {
+    "url": "https://cloud.debian.org/images/cloud/trixie/20261209-2687/debian-13-generic-amd64-20261209-2687.qcow2",
+    "sha512": "57c43b80ddfa1d097bbc97d4cade1b13e6804bbd292e529354a5abe492e43a4f9b215f38ec6229cd517621caa2970fba7905a3df5b7869de26faa42e5ad77795"
+  },
+  "serial_sha256_through_guest_exit": "deb5386d659d4d4abbd28ad121beb829294af8e6e057fbcbb39032f03453d0fc",
+  "scope": "TCG guest, unsigned loader payload, version queries only"
+}

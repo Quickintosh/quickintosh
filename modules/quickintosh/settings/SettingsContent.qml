@@ -10,6 +10,92 @@ import qs.settingsapp
 ScrollView{
  id:root
  property string pageId:'general'
+ readonly property bool portable:Quickshell.env('QUICKINTOSH_PORTABLE')==='1'
+ property real updateBytes:0
+ property real updateTotal:0
+ property bool extracting:false
+ property bool verifying:false
+ Process{
+  id:removeDiscord
+  command:[Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh','discord-profile','--remove']
+  stderr:StdioCollector{id:discordError}
+  onExited:code=>{
+   if(code!==0)SettingsState.error=discordError.text.trim() || 'Could not remove Discord integration'
+   SettingsState.query('integrations',true)
+  }
+ }
+ Process{
+  id:removeSpotify
+  command:[Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh','spotify-queue','--remove']
+  stderr:StdioCollector{id:removeError}
+  onExited:code=>{
+   if(code!==0)SettingsState.error=removeError.text.trim() || 'Could not remove Spotify integration'
+   SettingsState.query('integrations',true)
+  }
+ }
+ Process{
+  id:applyRelease
+  property string candidate:''
+  command:candidate ? ['/opt/quickintosh/bin/quickintosh-update','try-session',candidate] : ['/opt/quickintosh/bin/quickintosh-update','apply']
+  stderr:StdioCollector{id:applyErrors}
+  onExited:code=>{
+   if(candidate && installer.running)installer.write(code===0 ? 'ready\n':'failed\n')
+   if(code!==0)SettingsState.error=applyErrors.text.trim() || 'Sign in again to finish updating'
+   if(candidate && !installer.running && code===0){candidate='';running=true}
+  }
+
+ }
+ Process{
+  id:installer
+  stdinEnabled:true
+  property string operation:'update-live'
+  command:['pkexec','/opt/quickintosh/bin/quickintosh-update',operation,'--yes']
+  stdout:SplitParser{onRead:line=>{
+   const fields=line.trim().split(' ')
+   if(fields[0]==='@verify-total'){
+    root.verifying=true
+    root.updateBytes=0
+    root.updateTotal=Number(fields[1])
+    return
+   }
+   if(fields[0]==='@verified'){
+    root.updateBytes=Number(fields[1])
+    return
+   }
+   if(fields[0]==='@extract'){
+    root.extracting=true
+    root.updateBytes=0
+    root.updateTotal=Number(fields[1])
+    return
+   }
+   if(fields[0]==='@unpacked'){
+    root.updateBytes+=Number(fields[1])
+    return
+   }
+   if(fields[0]==='@try'){
+    applyRelease.candidate=fields[1]
+    applyRelease.running=true
+    return
+   }
+   if(!/^[0-9]+$/.test(fields[0]))return
+   if(fields.length===1){
+    root.verifying=false
+    root.updateBytes=0
+    root.updateTotal=Number(fields[0])
+   }else root.updateBytes+=Number(fields[0])
+  }}
+  stderr:StdioCollector{id:installErrors}
+  onExited:code=>{
+   if(code!==0){
+    SettingsState.error=SettingsState.error || installErrors.text.trim() || 'Update cancelled'
+    if(applyRelease.candidate && !applyRelease.running && !applyErrors.text.trim()){
+     applyRelease.candidate='';applyRelease.running=true
+    }
+   }
+   SettingsState.query('updates',true)
+   SettingsState.query('update-check',true)
+  }
+ }
  AccountDialogs.FileDialog{
   id:accountPhotoPicker;title:I18n.tr('Choose Account Picture');fileMode:AccountDialogs.FileDialog.OpenFile
   nameFilters:['Images (*.png *.jpg *.jpeg *.webp *.avif)']
@@ -42,7 +128,7 @@ ScrollView{
  function pref(label,group,key,kind,extra){const value=SettingsPreferences[group][key];return row(label,kind,Object.assign({action:'pref',group:group,key:key,checked:value,value:String(value),number:Number(value)},extra || {}))}
  function input(label,key,kind,extra){const value=SettingsPreferences.inputOverrides[key]===undefined ? stateData.input?.values?.[key]:SettingsPreferences.inputOverrides[key];return row(label,kind,Object.assign({action:'input',key:key,number:Number(value),checked:!!value,value:value===undefined ? '':String(value),available:value!==undefined},extra || {}))}
  function permissionSelection(){if(pageId!=='app-permissions')return;const id=selectedPermissionApp || stateData.privacy?.flatpaks?.[0]?.id;if(id && stateData.permissions?.app!==id)SettingsState.query('permissions',false,{app:id})}
- function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='sound')SettingsState.query('audio');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
+ function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(portable && pageId==='updates' && SettingsPreferences.software.automatic)SettingsState.query('update-check');if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='sound')SettingsState.query('audio');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
  Component.onCompleted:refresh()
  onPageIdChanged:{selectedApp='';selectedPermissionApp='';Qt.callLater(root.refresh)}
  Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name==='printer-default')SettingsState.query('printers',true);if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save')SettingsState.query('shortcuts',true)}}
@@ -60,6 +146,49 @@ ScrollView{
   }else if(pageId==='about'){
    result.push(card('Hardware',[info('Model',sys.model || sys.vendor),info('Processor',sys.cpu),info('Memory',SettingsState.bytes(sys.memory)),info('Architecture',sys.architecture)]))
    result.push(card('System',[info('Operating System',sys.os),info('Kernel',sys.kernel),info('Computer Name',sys.hostname),nav('updates'),nav('storage')]))
+  }else if(pageId==='integrations' && portable){
+   const clients=stateData.integrations || {}
+   const discordRows=[
+    info('Native clients',clients.discord?.join(', ') || 'None'),
+    pref('Voice calls and Global Menu','integrations','discord','switch')
+   ]
+   for(const client of clients.discord || [])discordRows.push(button(client,'Open','discord-open-'+client,{available:SettingsPreferences.integrations.discord && !removeDiscord.running}))
+   discordRows.push(button('Discord companion','Remove','discord-remove',{available:!!clients.discordCopy && !SettingsPreferences.integrations.discord && !removeDiscord.running}))
+   result.push(card('Discord',discordRows,'Open a separate Quickintosh profile and sign in. After installation or repair, reopen Discord when your call ends. Removing the companion preserves your profile.'))
+   result.push(card('Spotify',[
+    info('Spotify Flatpak',clients.spotify ? 'Detected':'Not detected'),
+    pref('Playing Next','integrations','spotify','switch'),
+    button('Spotify with Spicetify','Open','spotify-launch',{available:!!clients.spotify && SettingsPreferences.integrations.spotify}),
+    button('Quickintosh copy','Remove','spotify-remove',{available:!!clients.spotifyCopy && !SettingsPreferences.integrations.spotify && !removeSpotify.running})
+   ],'Open the Quickintosh copy to use the queue. The original Flatpak stays unchanged.'))
+  }else if(pageId==='updates' && portable){
+   const checked=stateData['update-check'] || {}
+   result.push(card('Software Update',[
+    info('Quickintosh',stateData.updates?.installed),
+    button('Check for Updates',SettingsState.loading['update-check'] ? 'Checking…':'Check Now','check-updates',{available:!installer.running && !SettingsState.loading['update-check']})
+   ]))
+   if(stateData.updates?.loginRequired)result.push(card('',[info('Compositor','Sign in again to finish updating')]))
+   if(applyRelease.running){
+    result.push(card('',[info('Status','Restarting Quickintosh…')]))
+   }else if(installer.running){
+    result.push(card('Installing',[
+     info(verifying ? 'Checking installed components':extracting ? 'Verifying and Extracting':'Progress',updateTotal>0 ? Math.floor(100*updateBytes/updateTotal)+'%':'Preparing…'),
+     button(verifying || extracting ? 'Installation':'Download','Cancel','portable-cancel')
+    ]))
+   }else if(checked.available){
+    result.push(card('Quickintosh '+checked.version,[
+     info('Download',SettingsState.bytes(checked.size)),
+     button('Software Update','Update Now','portable-update')
+    ],checked.notes))
+   }else if(checked.installed && !SettingsState.loading['update-check']){
+    result.push(card('',[info('Status','Quickintosh is up to date')]))
+   }
+   result.push(card('',[
+    pref('Automatic checks','software','automatic','switch'),
+    pref('Update notifications','software','notifications','switch'),
+    pref('Automatically download updates','software','download','switch')
+   ]))
+   if(stateData.updates?.rollback)result.push(card('Recovery',[button('Previous Version','Restore','portable-rollback',{available:!installer.running && !applyRelease.running})]))
   }else if(pageId==='updates'){
    const checked=stateData['update-check'] || stateData.updates?.check || {}
    result.push(card('Software Update',[
@@ -247,6 +376,10 @@ ScrollView{
  function apply(row,value){
   const name=row.action
   if(name==='account-photo'){accountPhotoPicker.open();return}
+  if(name==='discord-remove' && portable && !SettingsPreferences.integrations.discord){removeDiscord.running=true;return}
+  if(portable && name?.startsWith('discord-open-') && SettingsPreferences.integrations.discord){SettingsState.open([Quickshell.env('QUICKINTOSH_CLI'),'discord-profile',name.slice(13)]);return}
+  if(name==='spotify-remove' && portable && !SettingsPreferences.integrations.spotify){removeSpotify.running=true;return}
+  if(name==='spotify-launch' && portable && SettingsPreferences.integrations.spotify){SettingsState.open([Quickshell.env('QUICKINTOSH_CLI'),'spotify-queue','--launch']);return}
   if(name==='navigate'){navigate(row.target);return}
   if(name==='pref'){
    if(['start','end'].includes(row.key) && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){SettingsState.error='Enter a valid time in 24-hour format.';return}
@@ -280,6 +413,11 @@ ScrollView{
   if(name==='usage-clear'){confirmAction='usage-clear';confirmText='Clear the locally recorded app activity?';confirmation.open();return}
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='storage-details'){SettingsState.query('storage-details',true);return}
+  if(portable && name==='portable-cancel'){installer.write('cancel\n');return}
+  if(portable && ['portable-update','portable-rollback'].includes(name)){
+   updateBytes=0;updateTotal=0;extracting=false;verifying=false;SettingsState.error=''
+   applyRelease.candidate='';installer.operation=name==='portable-update' ? 'update-live':'rollback-live';installer.running=true;return
+  }
   if(name==='check-updates'){SettingsState.query('update-check',true);return}
   if(name==='upgrade'){confirmAction='upgrade';confirmText='Review and install updates for this NixOS system? All desktop profiles use the resulting system configuration.';confirmation.open();return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}

@@ -2,6 +2,10 @@
 import base64, configparser, fcntl, json, os, shutil, subprocess, sys
 from pathlib import Path
 from quicklook.mime_types import supported_mimes,DESKTOP_ID
+# A portable session supplies search paths to its children. Leave the host's
+# profile and any pending legacy restoration snapshot alone.
+if os.environ.get('QUICKINTOSH_PORTABLE') == '1':
+ sys.exit(0)
 os.environ.setdefault('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid()))
 if (Path(os.environ['XDG_RUNTIME_DIR'])/'bus').exists():os.environ.setdefault('DBUS_SESSION_BUS_ADDRESS','unix:path='+os.environ['XDG_RUNTIME_DIR']+'/bus')
 HOME=Path.home(); CONFIG=HOME/'.config'; STATE=HOME/'.local/state/quickintosh/desktop-profile'

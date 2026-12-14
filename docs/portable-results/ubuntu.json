@@ -1,0 +1,17 @@
+{
+  "target": "ubuntu",
+  "desktop_approved": false,
+  "id": "ubuntu",
+  "system": "Ubuntu 24.04.5 LTS",
+  "hyprland": "0.57.2",
+  "quickshell": "0.0.12 (revision f308426239665e3bc3d624014e9295b2ae2f58ff, distributed by Official-Nix-Flake)",
+  "exit": "0",
+  "loader_passed": true,
+  "transactions_passed": false,
+  "image": {
+    "url": "https://cloud-images.ubuntu.com/noble/20261017/noble-server-cloudimg-amd64.img",
+    "sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94"
+  },
+  "serial_sha256_through_guest_exit": "3af6e8bfe06350448eb072f82ddc9996d34d924d2af710551b25fdb04c8b18f0",
+  "scope": "TCG guest, unsigned loader payload, version queries only"
+}

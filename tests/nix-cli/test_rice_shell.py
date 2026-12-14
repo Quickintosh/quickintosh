@@ -20,6 +20,21 @@ rice_shell = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(rice_shell)
 
 
+class PortableStartupTests(unittest.TestCase):
+    def test_portable_start_never_queries_other_desktops(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {
+            "QUICKINTOSH_PORTABLE": "1", "RICE_SHELL_STATE_DIR": tmp,
+        }):
+            router = importlib.util.module_from_spec(SPEC)
+            SPEC.loader.exec_module(router)
+            with mock.patch.object(router, "manifest", return_value={"default": "noctalia"}), \
+                 mock.patch.object(router, "is_running", side_effect=AssertionError("foreign shell")), \
+                 mock.patch.object(router, "start_shell") as start:
+                self.assertEqual(router.ensure_running(), "quickintosh")
+                start.assert_called_once_with("quickintosh")
+                self.assertEqual(router.VALID_SHELLS, ("quickintosh",))
+
+
 class RiceShellLegacyActionTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

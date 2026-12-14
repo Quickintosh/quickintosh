@@ -11,6 +11,8 @@ Singleton{
  property alias focus:adapter.focus
  property alias activity:adapter.activity
  property alias session:adapter.session
+ property alias integrations:adapter.integrations
+ property alias software:adapter.software
  property alias profile:adapter.profile
  property alias inputOverrides:adapter.inputOverrides
  property alias defaultApps:adapter.defaultApps
@@ -33,6 +35,16 @@ Singleton{
    property var inputOverrides:({})
    property var defaultApps:({})
    property list<var> servers:[]
+   property JsonObject integrations:JsonObject{
+    property bool discord:false
+    property bool spotify:false
+   }
+   property JsonObject software:JsonObject{
+    property bool automatic:true
+    property bool notifications:true
+    property bool download:false
+    property string notified:''
+   }
    property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool autoAppearance:false}
    property JsonObject accessibility:JsonObject{
     property bool reduceMotion:false

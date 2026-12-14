@@ -1,0 +1,26 @@
+{
+  "target": "arch",
+  "desktop_approved": false,
+  "vm": {
+    "accel": "tcg",
+    "cpu": "Nehalem",
+    "boot_options": "rw rootflags=compress=zstd:1 net.ifnames=0 systemd.service_watchdogs=no",
+    "service_watchdogs_disabled": true
+  },
+  "id": "arch",
+  "system": "Arch Linux",
+  "exit": "0",
+  "loader_passed": false,
+  "transactions_passed": true,
+  "packages": false,
+  "pam": true,
+  "private_profiles": true,
+  "low_space": true,
+  "resumed": true,
+  "image": {
+    "url": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg-20261201.633489.qcow2",
+    "sha256": "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
+  },
+  "scope": "Two signed probe releases, guest loopback, CLI install without host packages, update, deliberate damage, repair, rollback and uninstall, guest PAM authentication, two isolated profiles preserved, low space rejection, outage, corrupt download rejection and partial transfer resume",
+  "serial_sha256_through_guest_exit": "78e1b5b4a4c0bfa4ac19f2766046599c770a106e6f8b9bd198b93ec2f6378afa"
+}

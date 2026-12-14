@@ -1,0 +1,28 @@
+{
+  "target": "debian",
+  "desktop_approved": false,
+  "diagnostic": true,
+  "guest_exit": 1,
+  "scope": "VirGL login on a copy-on-write overlay of the previous Debian installation. Local feed only.",
+  "boot_id": "44d3e81a-64c8-4b02-b31b-4abac8d95f66",
+  "serial_sha256": "68d65c5b1c5f5556f8cbad9460ea9d670ac7b65908d8e32a3bbe6c19850ddfbc",
+  "screenshot_sha256": "1a77e0008fef6c37d33e64b43363c2ac21c856ccbfb4ed302d2ebf71aba81015",
+  "installed_version": "2026.12.13.1",
+  "installed_payload_sha256": "61dcf9b2eaf703dae26b45299b05c92b7c051263f768c9dab46855c76ba2db9d",
+  "plugins": [
+    "hypr-canvas",
+    "quickintosh-geometry",
+    "quickintosh-capture-guard",
+    "quickintosh-maximize-contour",
+    "hyprglass",
+    "hyprimate",
+    "quickintosh-quicklook-order"
+  ],
+  "notification_visible": "2026.12.13.2",
+  "issues": [
+    "Missing cursor-locate.lua in the personal Hyprland path",
+    "Hyprland release notes window",
+    "Missing accessible control Check Now"
+  ],
+  "settings_update_verified": false
+}
