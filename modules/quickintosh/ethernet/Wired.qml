@@ -7,6 +7,11 @@ import qs.services
 Singleton {
     id: root
     property var links: []
+    property var wifi: null
+    readonly property bool cableError: !!first?.carrier && (first.failed || first.limited)
+    readonly property bool wifiError: !!wifi && (wifi.failed || wifi.limited)
+    // Connectivity may change without an association change.
+    Timer { interval: 30000; repeat: true; running: true; onTriggered: root.refresh() }
     property bool pending: false
     onLinksChanged: if (!first) failed = false
     property bool failed: false
@@ -37,8 +42,12 @@ Singleton {
         command: ["python3",Quickshell.shellDir+"/services/wired.py"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try { root.links = JSON.parse(text) }
-                catch(e) { root.links = [] }
+                try {
+                    const state = JSON.parse(text)
+                    root.links = state.links
+                    root.wifi = state.wifi
+                }
+                catch(e) { root.links = []; root.wifi = null }
             }
         }
         onExited: if (root.pending) { root.pending = false; Qt.callLater(root.refresh) }

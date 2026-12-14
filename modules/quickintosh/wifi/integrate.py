@@ -53,8 +53,11 @@ s = path.read_text()
 a = s.index('    readonly property int networkStrength:')
 b = s.index('    implicitWidth:', a)
 s = s[:a] + '''    readonly property int networkStrength: NetworkManager.active?.strength || 0
+    readonly property bool warning: NetworkManager.wifiEnabled && !NetworkManager.simulating && Wired.wifiError
+    readonly property bool online: !!NetworkManager.active && (NetworkManager.simulating || !Wired.wifi || Wired.wifi.connected)
+    opacity: online || warning ? 1 : 0.4
     readonly property string networkIcon: {
-        if (!NetworkManager.active) return "wifi-off-clear.png"
+        if (!online && !warning) return "nm-signal-100-symbolic.png"
         if (networkStrength >= 85) return "nm-signal-100-symbolic.png"
         if (networkStrength >= 60) return "nm-signal-66-symbolic.png"
         if (networkStrength >= 30) return "nm-signal-33-symbolic.png"
@@ -62,7 +65,20 @@ s = s[:a] + '''    readonly property int networkStrength: NetworkManager.active?
     }
 
 ''' + s[b:]
+s = "import qs.components\n" + s
 s = replace(s, 'VectorImage {', 'Image {')
+s = s[:s.rindex('}')] + """
+    ConnectionIcon {
+        visible: root.warning
+        anchors.centerIn: parent
+        anchors.horizontalCenterOffset: 5
+        anchors.verticalCenterOffset: 4
+        icon: "link-error.png"
+        size: 8
+        color: root.color
+    }
+}
+"""
 s = replace(s, 'preferredRendererType: VectorImage.CurveRenderer', 'smooth: true')
 path.write_text(s)
 update(bar / 'StatusArea.qml', 'ShellConfig.options.topbar.showWifi',

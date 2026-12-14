@@ -72,7 +72,17 @@ edit(bar / 'StatusArea.qml', anchor, '''        Item {
                 icon: "ethernet.png"
                 size: 14
                 color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
-                opacity: Wired.first?.connected ? (Wired.first.limited ? 0.75 : 1) : 0.5
+                opacity: Wired.first?.connected || Wired.cableError ? 1 : 0.4
+                anchors.horizontalCenterOffset: Wired.cableError ? -2 : 0
+            }
+            ConnectionIcon {
+                visible: Wired.cableError
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 5
+                anchors.verticalCenterOffset: 4
+                icon: "link-error.png"
+                size: 8
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
             }
             MouseArea {
                 anchors.fill: parent
