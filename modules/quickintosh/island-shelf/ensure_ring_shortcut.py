@@ -23,7 +23,7 @@ def ensure(runner=subprocess.run):
     if any(b.get('description')=='Action Ring' for b in binds):return False
     chord,mask,key=binding()
     if any(b.get('modmask')==mask and str(b.get('key','')).upper()==key for b in binds):return False
-    script='hl.bind('+json.dumps(chord)+',hl.dsp.exec_cmd("quickintosh ipc call actionRing show"),{description="Action Ring"}); hl.bind('+json.dumps(chord)+',hl.dsp.exec_cmd("quickintosh ipc call actionRing release"),{description="Action Ring release",release=true})'
+    script='hl.bind('+json.dumps(chord)+',hl.dsp.exec_cmd("quickintosh ipc call -- actionRing show"),{description="Action Ring"}); hl.bind('+json.dumps(chord)+',hl.dsp.exec_cmd("quickintosh ipc call actionRing release"),{description="Action Ring release",release=true})'
     result=runner(['hyprctl','eval',script],capture_output=True,text=True,timeout=3)
     return result.returncode==0
 if __name__=='__main__':

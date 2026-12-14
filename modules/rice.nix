@@ -508,6 +508,11 @@ let
           ;;
         ipc|kill)
           active_config="$(${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles/ipc-path.py} ${quickintoshRoot})"
+          # The IPC client reserves "show" for introspection. Existing sessions
+          # can still have the old, unescaped Action Ring shortcut loaded.
+          if [[ "$*" == "ipc call actionRing show" ]]; then
+            set -- ipc call -- actionRing show
+          fi
           exec ${quickintoshQs}/bin/qs -p "$active_config" "$@"
           ;;
         list|log|--help|--version)

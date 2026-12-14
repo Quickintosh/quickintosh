@@ -123,7 +123,7 @@ class RingShortcutTests(unittest.TestCase):
   calls=[]
   def runner(args,**kwargs):calls.append(args);return SimpleNamespace(returncode=0,stdout='[]' if args[-1]=='binds' else 'ok')
   with patch.dict('os.environ',{'HYPRLAND_INSTANCE_SIGNATURE':'private-test'}):self.assertTrue(ensure(runner))
-  self.assertIn('release=true',calls[-1][-1]);self.assertIn('actionRing show',calls[-1][-1])
+  self.assertIn('release=true',calls[-1][-1]);self.assertIn('ipc call -- actionRing show',calls[-1][-1])
 
 class TerminalTests(unittest.TestCase):
  def test_utf8_split_across_output_chunks(self):
