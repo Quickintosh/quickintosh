@@ -20,13 +20,13 @@ Scope {
  readonly property var options:ShellConfig.options.dockAppearance
  readonly property bool activeCall:MediaCaptureState.callActive
  readonly property bool vertical:options.position!=='bottom'
- readonly property int size:Math.round(options.iconSize*options.iconScale)
+ readonly property int size:Math.round((resizeArea.resizing ? resizeArea.previewSize : options.iconSize)*options.iconScale)
  property real lensPointer:0
  property bool lensHovered:false
  property bool dragLensActive:false
  function trackDrag(area,drag){const p=area.mapToItem(dock.contentItem,drag.x,drag.y);root.lensPointer=root.vertical ? p.y:p.x;root.dragLensActive=true;root.revealed=true;hideDelay.stop()}
  function finishDragLens(){root.dragLensActive=false}
- property real lensStrength:options.magnificationEnabled && (lensHovered || dragLensActive) && !dockDragging && !stackOpen && !stackPending && !controller.menuVisible ? 1:0
+ property real lensStrength:options.magnificationEnabled && !resizeArea.resizing && (lensHovered || dragLensActive) && !dockDragging && !stackOpen && !stackPending && !controller.menuVisible ? 1:0
  Behavior on lensStrength{NumberAnimation{duration:ShellMotion.duration(180);easing.type:Easing.InOutCubic}}
  readonly property var lensBase:{
   const base=[];let cursor=0
@@ -240,7 +240,7 @@ Scope {
   // Only the plate is glass. Icons and labels retain their original alpha.
   BackgroundEffect.blurRegion:Region{item:plate}
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-  readonly property bool shown:root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
+  readonly property bool shown:resizeArea.resizing || root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate
@@ -263,6 +263,13 @@ Scope {
   }
   Item {
    id:plate
+   DockResizeArea {
+    id:resizeArea
+    iconSize:root.options.iconSize
+    windowTop:root.origin.y
+    enabled:dock.shown && !root.dockDragging && !root.stackOpen && !root.stackPending && !controller.menuVisible
+    onCommitted:newSize=>root.options.iconSize=newSize
+   }
    width:root.vertical ? root.thickness : tiles.implicitWidth+24+root.lensLayout.extra
    height:root.vertical ? tiles.implicitHeight+24+root.lensLayout.extra : root.thickness
    x:root.vertical ? (options.position==='right' ? dock.width-width-8 : 8) : (dock.width-width)/2
@@ -284,7 +291,7 @@ Scope {
     while(entryModel.count>values.length)entryModel.remove(entryModel.count-1)
    }
    Grid {
-    id:tiles;anchors.centerIn:parent;move:Transition{NumberAnimation{properties:'x,y';duration:180;easing.type:Easing.OutCubic}}
+    id:tiles;anchors.centerIn:parent;move:Transition{enabled:!resizeArea.resizing;NumberAnimation{properties:'x,y';duration:180;easing.type:Easing.OutCubic}}
     columns:root.vertical ? 1 : root.entries.length;spacing:5
     Repeater {model:entryModel
      Item {
@@ -326,7 +333,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
        onDropped:drop=>{root.finishDragLens();if(drop.hasUrls && drop.urls.every(u=>String(u).startsWith('file://')) && (drop.supportedActions & Qt.MoveAction)!==0){root.send({action:'trash',urls:drop.urls.map(u=>u.toString())});if(drop.formats.indexOf('application/x-quickintosh-desktop')!==-1)DesktopFiles.clearSelection();drop.accept(Qt.MoveAction)}else drop.accepted=false}
       }
       Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:false}
-      DockTooltip{visible:root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:slot.modelData.name || '';position:root.options.position
+      DockTooltip{visible:!resizeArea.resizing && root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:slot.modelData.name || '';position:root.options.position
        x:root.vertical ? (root.options.position==='right' ? -width-10:tile.width+10):(tile.width-width)/2
        y:root.vertical ? (tile.height-height)/2:tile.height-8-root.actualSize*tile.zoom-height-12
       }
