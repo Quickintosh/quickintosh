@@ -258,3 +258,38 @@ update(bar / 'StatusSubMenuWindow.qml', height, height + '''
                         enabled: root.opened && panel.entered && loader.item?.connectivityPanel === true
                         NumberAnimation { duration: ShellMotion.duration(150); easing.type: Easing.OutCubic }
                     }''')
+
+# Let the Column exclude hidden headers without rebinding Text.height.
+for panel in [path, panels / 'CCWifiPanel.qml']:
+    update_text = panel.read_text().replace('height:         shown ? implicitHeight : 0', 'visible:        shown')
+    panel.write_text(update_text)
+
+path = root / 'services/BluetoothState.qml'
+s = path.read_text()
+s = replace(s, '        if (devices.length) return ""', '''        if (failedDevice && !failedDevice.connected)
+            return pt ? "Não foi possível conectar" : "Could not connect"
+        if (devices.length) return ""''')
+s = replace(s, '    function connectDevice(dev) {', '''    property var failedDevice: null
+    Timer {
+        id: connectionCheck
+        property var device: null
+        interval: 10000
+        onTriggered: {
+            if (!device || !root.enabled || device.connected) return
+            if (root.isBusy(device) || device.pairing) {
+                restart()
+                return
+            }
+            root.failedDevice = device
+            clearError.restart()
+        }
+    }
+    Timer { id: clearError; interval: 5000; onTriggered: root.failedDevice = null }
+
+    function connectDevice(dev) {
+        failedDevice = null
+        connectionCheck.device = dev
+        connectionCheck.restart()''')
+s = replace(s, '    function disconnectDevice(dev) {', '''    function disconnectDevice(dev) {
+        if (connectionCheck.device === dev) connectionCheck.stop()''')
+path.write_text(s)
