@@ -86,22 +86,28 @@ finish() {
 }
 # Leave at least one logical CPU and 2 GiB free on larger machines.
 budget() {
-    local cpu=$1 mib=$2 slots
+    local cpu=$1 mib=$2 swap=${3:-0} slots
     slots=$(( (mib-2048)/2048 ))
+    # A two-thread build fits in the measured midrange VM with swap.
+    # Retain the serial fallback on low-memory desktops and tight cgroups.
+    if (( mib >= 4608 && swap >= 4096 && slots < 2 )); then slots=2; fi
     (( slots <= cpu-1 )) || slots=$((cpu-1))
     (( slots >= 1 )) || slots=1
     jobs=$(( (slots+3)/4 ))
     (( jobs <= 4 )) || jobs=4
     cores=$((slots/jobs))
-    downloads=$((slots+2))
-    (( downloads <= 12 )) || downloads=12
+    downloads=$((slots*2+2))
+    (( downloads <= 16 )) || downloads=16
 }
 resources() {
-    local cpu mib key value rest dir quota period limit used
+    local cpu mib key value rest dir quota period limit used swap=0
     cpu=$(nproc 2>/dev/null || echo 2)
     mib=2048
     while read -r key value rest; do
-        if [[ $key == MemAvailable: ]]; then mib=$((value/1024)); break; fi
+        case $key in
+            MemAvailable:) mib=$((value/1024)) ;;
+            SwapFree:) swap=$((value/1024)); break ;;
+        esac
     done </proc/meminfo
     while IFS=: read -r key value dir; do
         [[ $key == 0 && $dir == /* && $dir != *..* ]] || continue
@@ -114,10 +120,14 @@ resources() {
                read -r used <"$dir/memory.current"; then
                 (( (limit-used)/1048576 >= mib )) || mib=$(((limit-used)/1048576))
             fi
+            if [[ -r $dir/memory.swap.max ]] && read -r limit <"$dir/memory.swap.max" && [[ $limit != max ]] &&
+               read -r used <"$dir/memory.swap.current"; then
+                (( (limit-used)/1048576 >= swap )) || swap=$(((limit-used)/1048576))
+            fi
             dir=${dir%/*}
         done
     done </proc/self/cgroup
-    budget "$cpu" "$mib"
+    budget "$cpu" "$mib" "$swap"
     printf 'jobs=%d cores=%d downloads=%d\n' "$jobs" "$cores" "$downloads" >>"$log"
 }
 line_width=0
@@ -166,9 +176,9 @@ prefetch() {
     [[ $key =~ ^quickintosh-1:[A-Za-z0-9+/]{43}=$ ]] || { echo cache=disabled; return 0; }
     url="https://github.com/Quickintosh/quickintosh/releases/download/arch-$revision"
     read -ra outputs <<<"$cache_paths"
-    (( ${#outputs[@]} == 7 )) || return 1
+    (( ${#outputs[@]} == 8 )) || return 1
     for path in "${outputs[@]}"; do
-        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell)-[a-zA-Z0-9._+=-]+$ ]] || return 1
+        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell|noctalia)-[a-zA-Z0-9._+=-]+$ ]] || return 1
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then echo cache=local; return 0; fi
@@ -276,7 +286,7 @@ main() {
     resources
     local nix=("$executable" --extra-experimental-features 'nix-command flakes'
                --max-jobs "$jobs" --cores "$cores" --option max-substitution-jobs "$downloads"
-               --option http-connections "$downloads")
+               --option http-connections "$((downloads+8))")
     # On a fresh Arch installation the socket exists before the daemon has
     # created /nix/store. Trigger activation before the flake client opens it.
     if [[ $target == arch && ! -d /nix/store ]]; then

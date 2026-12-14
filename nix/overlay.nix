@@ -98,6 +98,7 @@ let
     '')
     // {
       inherit (patchedNoctalia) version;
+      unwrapped = patchedNoctalia;
     };
 in {
   nixpkgs.overlays = [(final: prev: {

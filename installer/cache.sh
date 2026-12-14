@@ -8,11 +8,12 @@ secret=${CACHE_SIGNING_KEY:?}
 unset CACHE_SIGNING_KEY
 [[ $(nix key convert-secret-to-public <<<"$secret") == "${CACHE_PUBLIC_KEY:?}" ]]
 read -ra roots <<<"$(nix eval --raw --no-write-lock-file .#archCachePaths)"
-(( ${#roots[@]} == 7 ))
-group=${1:?select compositor or shell}
+(( ${#roots[@]} == 8 ))
+group=${1:?select compositor, shell or noctalia}
 case "$group" in
     compositor) roots=("${roots[@]:0:5}") ;;
-    shell) roots=("${roots[@]:5}") ;;
+    shell) roots=("${roots[@]:5:2}") ;;
+    noctalia) roots=("${roots[7]}") ;;
     *) exit 2 ;;
 esac
 # Include the custom ABI dependencies not supplied by cache.nixos.org.
@@ -28,6 +29,8 @@ while read -r path; do
                 continue
             fi
             [[ $path =~ /[a-z0-9]{32}-(hyprutils|hyprgraphics|hyprlang|aquamarine|hyprcursor|hyprwire|hyprtoolkit|hyprland-guiutils|hyprland)-[0-9] ]] || continue ;;
+        noctalia)
+            [[ $path == "${roots[0]}" && $path =~ /[a-z0-9]{32}-(noctalia)-[0-9] ]] || continue ;;
         shell)
             [[ $path =~ /[a-z0-9]{32}-(cpptrace|quickshell)-[0-9] ]] || continue ;;
     esac
@@ -44,7 +47,7 @@ while read -r path; do
             grep -q 'GNU LESSER GENERAL PUBLIC LICENSE' "$src/LICENSE"
             test -f "$src/LICENSE-GPL" ;;
         hyprlang) grep -q 'GNU LESSER GENERAL PUBLIC LICENSE' "$src/LICENSE" ;;
-        cpptrace) grep -q 'MIT License' "$src/LICENSE" ;;
+        cpptrace|noctalia) grep -q 'MIT License' "$src/LICENSE" ;;
         *) grep -qi 'BSD 3-Clause' "$src/LICENSE" ;;
     esac
     dest="$tmp/sources/${drv##*/}"

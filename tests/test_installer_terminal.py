@@ -58,6 +58,7 @@ sleep "$DELAY"
                 paths+=''.join(' /nix/store/'+letter*32+'-hyprland-0.57+date=2026-11-09_11cbc6c'+suffix
                                for letter,suffix in zip('cde',['','-dev','-man']))
                 paths+=''.join(' /nix/store/'+letter*32+'-quickshell-0.3.1' for letter in 'fg')
+                paths+=' /nix/store/'+'h'*32+'-noctalia-5.2.1'
                 source=source.replace('@CACHE_PATHS@',paths)
             source=source.replace('@CACHE_KEY@','quickintosh-1:'+'a'*43+'=')
         source=source.replace('/run/current-system/sw/bin/nix','$HOME/bin/nix')
@@ -86,9 +87,10 @@ sleep "$DELAY"
 
     def test_budget(self):
         src=(ROOT/'installer/install.sh.in').read_text().split('main()')[0]
-        for cpu, ram, expected in [(1,512,'1 1 3'), (8,4096,'1 1 3'), (8,32768,'2 3 9'),
-                                   (64,65536,'4 7 12')]:
-            result=subprocess.check_output(['bash','-c',src+f'\nbudget {cpu} {ram}; echo "$jobs $cores $downloads"'])
+        for cpu, ram, swap, expected in [(1,512,0,'1 1 4'), (8,4096,8192,'1 1 4'),
+                                         (4,4700,0,'1 1 4'), (4,4700,8192,'1 2 6'),
+                                         (8,32768,0,'2 3 16'), (64,65536,0,'4 7 16')]:
+            result=subprocess.check_output(['bash','-c',src+f'\nbudget {cpu} {ram} {swap}; echo "$jobs $cores $downloads"'])
             self.assertEqual(result.decode().strip(),expected)
 
     def test_mesa_group(self):

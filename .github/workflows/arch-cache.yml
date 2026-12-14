@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [compositor, shell]
+        group: [compositor, shell, noctalia]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,8 +33,10 @@ jobs:
           bash -n "$RUNNER_TEMP/install.sh"
           if [[ $GROUP == compositor ]]; then
             targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*')
-          else
+          elif [[ $GROUP == shell ]]; then
             targets=(.#arch-qs-legacy .#arch-qs)
+          else
+            targets=(.#arch-noctalia)
           fi
           nix build --cores 2 --max-jobs 2 --no-write-lock-file "${targets[@]}"
       - name: Sign and verify selected paths
@@ -76,4 +78,4 @@ jobs:
           (( $(du -sb release | cut -f1) < 201326592 )) || { echo "Release exceeds 192 MiB" >&2; exit 1; }
           gh release create "arch-$GITHUB_SHA" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --latest=false --title "Arch binaries · $GITHUB_SHA" \
-            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell and ABI dependencies (sources and licenses in the two source archives, build definitions pinned by flake.lock)."
+            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell, Noctalia and ABI dependencies (sources, credits and licenses in the three source archives, build definitions pinned by flake.lock)."
