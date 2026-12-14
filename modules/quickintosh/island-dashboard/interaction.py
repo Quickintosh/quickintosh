@@ -35,27 +35,20 @@ path.write_text(json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')
 
 # Keep indexing and ranking off the GUI thread. The field itself never waits
 # on the 50k+ path inventory or on rendering the result delegate tree.
-(root/'ui/topbar/statusarea/spotlight/SearchWorker.js').write_text((root/'ui/topbar/statusarea/spotlight/Search.js').read_text()+'\n'+(source/'SearchWorker.js').read_text())
-interaction_edit(spot,'import QtQuick\n','import QtQuick\nimport QtQml.WorkerScript\n')
-interaction_edit(spot,'readonly property var searchableFileIndex:FileSearch.indexPaths(root.fileIndex)', '''property string fileQuery:""
-    property int searchSerial:0
-    property string completedQuery:""
+shutil.copyfile(source/'spotlight_search.py',root/'tools/spotlight_search.py')
+(root/spot).with_name('SpotlightSearch.qml').write_text(
+    (source/'SpotlightSearch.qml').read_text().replace('@PYTHON@',sys.executable))
+interaction_edit(spot,'readonly property var searchableFileIndex:FileSearch.indexPaths(root.fileIndex)', '''property string completedQuery:""
     property var fileMatches:[]
-    onFileIndexChanged:fileSearchWorker.sendMessage({type:"index",paths:root.fileIndex})
-    function queueFileSearch(query){root.fileQuery=query;fileSearchDelay.restart()}
-    Timer{id:fileSearchDelay;interval:25;onTriggered:{
-        if(root.fileQuery.trim()===""){root.completedQuery="";root.fileMatches=[];root.searchSerial++;return}
-        fileSearchWorker.sendMessage({type:"search",query:root.fileQuery,serial:++root.searchSerial})
-    }}
-    WorkerScript {
+    onFileIndexChanged:fileSearchWorker.invalidate()
+    function queueFileSearch(query){fileSearchWorker.queue(query)}
+    SpotlightSearch {
         id:fileSearchWorker
-        source:"SearchWorker.js"
-        onMessage:message=>{
-            if(message.type==="indexed"){if(root.fileQuery)fileSearchDelay.restart();return}
-            if(message.serial!==root.searchSerial || message.query!==root.fileQuery)return
-            root.completedQuery=message.query;root.fileMatches=message.paths
+        onResults:(query,paths)=>{
+            root.completedQuery=query
+            root.fileMatches=paths
             const win=spotlightLoader.item
-            if(win && win.selectedAction==="files")win.refreshFiles(message.query)
+            if(win && win.selectedAction==="files")win.refreshFiles(query)
         }
     }''')
 interaction_edit(spot,'return FileSearch.search(root.searchableFileIndex,query,limit)',
