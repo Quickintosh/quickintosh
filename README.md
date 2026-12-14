@@ -8,6 +8,8 @@
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
+Quickintosh builds on [Lickintosh](https://github.com/kelian-4/lickintosh), maintained by Kelian (kelian-4). The music widget and graphical installer come from Rickky’s [MacShell](https://github.com/0-ss/MacShell) via Lickintosh. See [credits and licenses](THIRD_PARTY.md).
+
 ## <img src="upstream/quickintosh/assets/icons/settings/widgets.svg" width="26" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.

@@ -1,10 +1,14 @@
 # Créditos e licenças
 
-Quickintosh é um fork/integrador; não reivindica autoria dos projetos abaixo.
+A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação do [Lickintosh](https://github.com/kelian-4/lickintosh), mantido por Kelian (kelian-4). O Quickintosh incorporou a [revisão `6e8f51b8`](https://github.com/kelian-4/lickintosh/tree/6e8f51b87f66ad33b295694a042e50410bc06263). Os [créditos originais](https://github.com/kelian-4/lickintosh/blob/6e8f51b87f66ad33b295694a042e50410bc06263/README.md) identificam também os projetos que deram origem aos componentes abaixo.
 
 | Componente | Origem | Licença / avisos |
 | --- | --- | --- |
-| Shell vendorizada | upstream/SOURCES.json (revisão importada registrada) | GPL-3.0-or-later para o código; veja LICENSE, THIRD_PARTY_LICENSES e avisos dos assets em upstream/quickintosh |
+| Shell | [Lickintosh de Kelian](https://github.com/kelian-4/lickintosh) · [Registro da importação](upstream/SOURCES.json) | [GPL-3.0-or-later](upstream/quickintosh/LICENSE) |
+| Widget de música e instalador gráfico | [MacShell de Rickky](https://github.com/0-ss/MacShell), adaptado pelo Lickintosh | [MIT](upstream/quickintosh/THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
+| Referências para o efeito Liquid Glass do Lickintosh | [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) e MacTahoe Liquid KDE | [MIT](upstream/quickintosh/THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) e [GPL-3.0](upstream/quickintosh/THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt), respectivamente |
+| Ícones herdados do Lickintosh | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | Consulte a licença do tema original |
+| Fontes San Francisco, cursor e papéis de parede | [Recursos do Lickintosh](upstream/quickintosh/assets/) | As fontes San Francisco pertencem à Apple. Os demais recursos conservam os direitos dos respectivos autores. |
 | Dynamic Island base | https://github.com/fedyaqq34356/rosa | GPL-3.0; licença copiada à derivação |
 | Hyprland | https://github.com/hyprwm/Hyprland | BSD-3-Clause; patches locais em modules/ |
 | Noctalia | https://github.com/noctalia-dev/noctalia | Licença do checkout fixado; não é re-licenciado aqui |

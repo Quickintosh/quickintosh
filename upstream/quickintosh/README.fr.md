@@ -181,8 +181,10 @@ Les traductions anglaise et espagnole sont récentes et peuvent contenir des err
 
 ## • remerciements et licences •
 
-- **Liquid Glass** : [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) (MIT) et MacTahoe Liquid KDE (GPL-3.0) ont servi de base d'étude pour l'effet. Les shaders ont été modifiés et améliorés, et le système de capture est le nôtre. Licences : `THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt` et `THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt`.
-- **Quickintosh** : le widget de musique et l'installateur graphique comprennent des adaptations d'un projet sous licence MIT de Rickky. Licence : `THIRD_PARTY_LICENSES/Rickky-MIT.txt`.
+Cette interface est basée sur [Lickintosh](https://github.com/kelian-4/lickintosh), maintenu par Kelian (kelian-4).
+
+- **Liquid Glass** : [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) (MIT) et MacTahoe Liquid KDE (GPL-3.0) ont servi de base d'étude pour l'effet. L’équipe de Lickintosh a adapté les shaders et développé le système de capture. Licences : `THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt` et `THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt`.
+- Lickintosh a adapté le widget de musique et l’installateur graphique à partir de [MacShell](https://github.com/0-ss/MacShell) de Rickky ([MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt)).
 - **Icônes** : thème [MacTahoe-icon-theme](https://github.com/vinceliuice/MacTahoe-icon-theme) de vinceliuice, variante « bold ».
 - **Polices SF, curseur et fonds d'écran** : fournis dans `assets/`. Leurs droits appartiennent à leurs auteurs respectifs (les polices San Francisco sont des ressources d'Apple).
 

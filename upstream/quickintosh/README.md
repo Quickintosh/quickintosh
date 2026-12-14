@@ -176,8 +176,10 @@ The English and Spanish translations are recent and may contain mistakes. Some t
 
 ## • credits and licenses •
 
-- **Liquid Glass**: [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) (MIT) and MacTahoe Liquid KDE (GPL-3.0) served as study references for the effect. The shaders were modified and improved, and the capture system is ours. Licenses: `THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt` and `THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt`.
-- **Quickintosh**: music widget and graphical installer include adaptations from an MIT-licensed project by Rickky. License: `THIRD_PARTY_LICENSES/Rickky-MIT.txt`.
+This shell is based on [Lickintosh](https://github.com/kelian-4/lickintosh), maintained by Kelian (kelian-4).
+
+- **Liquid Glass**: [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) (MIT) and MacTahoe Liquid KDE (GPL-3.0) served as study references for the effect. Lickintosh adapted the shaders and developed the capture system. Licenses: `THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt` and `THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt`.
+- The music widget and graphical installer were adapted by Lickintosh from Rickky’s [MacShell](https://github.com/0-ss/MacShell) ([MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt)).
 - **Icons**: [MacTahoe-icon-theme](https://github.com/vinceliuice/MacTahoe-icon-theme) by vinceliuice, "bold" variant.
 - **SF fonts, cursor and wallpapers**: shipped in `assets/`. Their rights belong to their respective authors (the San Francisco fonts are Apple resources).
 
