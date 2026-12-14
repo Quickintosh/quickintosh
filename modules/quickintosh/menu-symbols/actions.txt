@@ -1,0 +1,66 @@
+action/open_in_new New Finder Window|New Window|New Terminal Window|Open|Open File
+file/create_new_folder New Folder|Add Folder to Workspace
+action/tab New Tab
+navigation/close Close Window|Close Folder|Clear
+action/info Get Info|About|About Quickintosh|Show Release Notes
+editor/mode_edit Rename
+content/content_copy Copy|Copy Result|Duplicate|Duplicate Selection|Duplicate Workspace
+action/visibility Quick Look|Show Hidden Files
+action/delete Move to Trash|Trash|Remove All Breakpoints
+content/undo Undo|Revert File
+content/redo Redo
+content/content_cut Cut
+content/content_paste Paste
+content/select_all Select All
+navigation/apps As Icons
+action/view_list As List
+action/zoom_in Zoom In
+action/zoom_out Zoom Out
+action/aspect_ratio Actual Size|Zoom
+navigation/refresh Reload|Restart Running Task
+maps/cleaning_services Clean Up
+image/tune Show View Options|Preferences|Open Configurations|Configure Tasks|Configure Default Build Task
+navigation/arrow_back Back|Previous Tab
+navigation/arrow_forward Forward|Next Tab
+navigation/arrow_upward Enclosing Folder
+action/home Home|Welcome
+hardware/desktop_mac Desktop|Desktop & Dock Settings
+file/folder Go to Folder|Open Folder|Open Workspace from File
+action/description Documents|Documentation|View License|Math Notes
+file/file_download Downloads|Install Additional Debuggers
+image/image Pictures
+image/music_note Music
+av/movie Videos|Video Tutorials
+action/history Recent Files|Open Recent|Show History
+hardware/computer Computer
+device/lan Network
+content/filter_list Switch Group
+action/tab_unselected Bring Finder to Front|Switch Editor
+action/help_outline Quickintosh Help|Finder Help|Calculator User Guide|Help|Tips and Tricks
+action/settings Settings|Settings Sync|System Settings|Add Configuration
+navigation/expand_more Minimize
+action/search Search|Find|Search Feature Requests|Open Process Explorer
+content/calculate Basic|Scientific
+action/code Programmer|Toggle Developer Tools|Editor Playground
+action/swap_horiz Convert|RPN Mode
+content/save Save|Save All|Save Workspace As|Auto Save
+social/share Share
+hardware/keyboard Keyboard Shortcuts|Keyboard Shortcuts Reference
+social/person_outline Profiles|New Window with Profile
+notification/sync Turn on Settings Sync
+action/terminal New Terminal
+av/play_arrow Run Task|Run Active File|Run Selected Text
+av/stop Terminate Task
+action/assignment Show Running Tasks
+action/bug_report Report Issue|New Breakpoint|Enable All Breakpoints|Disable All Breakpoints
+action/accessibility Get Started with Accessibility Features
+action/privacy_tip Privacy Statement
+action/touch_app Switch to Ctrl+Click for Multi-Cursor
+action/view_column Column Selection Mode|Editor Layout
+image/palette Appearance
+action/dashboard Open View
+social/science Testing
+action/output Output
+action/restore Last Edit Location|Add Previous Occurrence
+action/launch Go to Declaration|Go to Type Definition|Open Walkthrough|Join Us on YouTube
+communication/chat Ask @vscode
