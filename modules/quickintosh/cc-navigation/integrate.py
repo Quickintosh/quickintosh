@@ -13,7 +13,7 @@ def insert(anchor, code):
     source = source.replace(anchor, anchor + code)
 
 
-insert("WlrLayershell.keyboardFocus: ", "root.opened && root.subOpened ? WlrKeyboardFocus.Exclusive : ")
+insert("WlrLayershell.keyboardFocus: ", "root.opened && (root.subOpened || root.playerExpanded) ? WlrKeyboardFocus.Exclusive : ")
 
 insert("id: ccContent", """
                     property var currentBack: null
@@ -87,6 +87,7 @@ insert("id: ccContent", """
                         }
                     }
 """)
+insert("id: musicWidget", '\n                                PanelBack { stateKey: "playerExpanded" }')
 for name in ("wifi", "bt", "timer", "alarm", "stopwatch", "theme"):
     anchor = "id: themeFan" if name == "theme" else f"id: {name}Widget"
     panel = {"wifi": "; panel: _wPanel", "bt": "; panel: _btPanel"}.get(name, "")

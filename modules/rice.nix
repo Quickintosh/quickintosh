@@ -440,6 +440,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/menus.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/ethernet}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/cc-navigation}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
