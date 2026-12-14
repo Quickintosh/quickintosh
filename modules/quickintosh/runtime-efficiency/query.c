@@ -1,6 +1,9 @@
 // Read-only probes for the pinned compositor. Leave commands, user CLI
 // invocations and non-bundled sessions on the original hyprctl path.
+#include <dirent.h>
 #include <errno.h>
+#include <limits.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,7 +24,33 @@ static const char *request(int argc, char **argv) {
     return NULL;
 }
 
-static int probe(int fd, const char *cmd) {
+// The Python inventory appends hidden Finder and shell windows. Only
+// bypass it if neither registry can have records. Errors fail closed.
+static int no_hidden_windows(void) {
+    const char *state = getenv("XDG_STATE_HOME");
+    const char *base = state ? state : getenv("HOME");
+    if (!base || *base != '/') return 0;
+    char path[PATH_MAX];
+    int n = snprintf(path, sizeof path, "%s%s/quickintosh/", base, state ? "" : "/.local/state");
+    if (n < 0 || (size_t)n + sizeof "finder-minimized.json" > sizeof path) return 0;
+    struct stat info;
+    strcpy(path + n, "finder-minimized.json");
+    if (lstat(path, &info) == 0 || errno != ENOENT) return 0;
+    strcpy(path + n, "window-controls");
+    DIR *dir = opendir(path);
+    if (!dir) return errno == ENOENT;
+    errno = 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        size_t len = strlen(entry->d_name);
+        if (len >= 5 && !strcmp(entry->d_name + len - 5, ".json")) break;
+    }
+    int empty = !entry && !errno;
+    closedir(dir);
+    return empty;
+}
+
+static int probe(int fd, const char *cmd, int dock) {
     const char *runtime = getenv("XDG_RUNTIME_DIR");
     const char *signature = getenv("HYPRLAND_INSTANCE_SIGNATURE");
     if (!runtime || *runtime != '/' || !signature || !*signature || strchr(signature, '/'))
@@ -51,6 +80,8 @@ static int probe(int fd, const char *cmd) {
     int window = !strcmp(cmd, "j/activewindow");
     if (response[0] != (window || batch ? '{' : '[') ||
         response[used - 1] != (window ? '}' : ']')) return 0;
+    // A minimize may finish while the compositor is answering.
+    if (dock && !no_hidden_windows()) return 0;
     response[used++] = '\n';
     if (fwrite(response, 1, used, stdout) != used || fflush(stdout)) exit(1);
     return 1;
@@ -58,15 +89,25 @@ static int probe(int fd, const char *cmd) {
 
 int main(int argc, char **argv) {
     const char *cmd = request(argc, argv);
+    int dock = argc == 5 && !strcmp(argv[1], "--dock") && !strcmp(argv[4], "clients");
+    if (dock && !getenv("QUICKINTOSH_HYPRCTL") && no_hidden_windows())
+        cmd = "j/clients";
     if (cmd) {
         int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
         if (fd >= 0) {
-            int ok = probe(fd, cmd);
+            int ok = probe(fd, cmd, dock);
             close(fd);
             if (ok) return 0;
         }
     }
-    argv[0] = "hyprctl";
+    if (dock) {
+        // Keep the original registry validation and stale-session recovery.
+        // Finder's command override also accepts the helper's CLI fallback.
+        if (argv[0][0] == '/') setenv("QUICKINTOSH_HYPRCTL", argv[0], 0);
+        argv += 2;
+    } else {
+        argv[0] = "hyprctl";
+    }
     execvp(argv[0], argv);
     perror("hyprctl");
     return 127;

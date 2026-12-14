@@ -276,6 +276,7 @@ let
         --replace-fail 'function clickAction(action) {' 'function clickAction(action) { if (action === "spotlight" || action === "applications") { searchField.text = ""; if (action === "spotlight") action = "" } if (action === "emoji") { searchField.text = ">emoji "; action = "actions" } else if (action === "command") { searchField.text = ">sh "; action = "actions" }'
       substituteInPlace $out/services/ShellConfig.qml \
         --replace-fail 'root.seedWallpaper()' 'root.ready = true'
+      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
       substituteInPlace $out/ui/dock/Dock.qml \
         --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
       substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
@@ -439,6 +440,12 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
       query='(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "${quickintoshQuery}/bin/quickintosh-query" : "hyprctl")'
+      dockInventory='["${capturePython}/bin/python3",Quickshell.shellDir+"/tahoedock/window_state.py","clients"]'
+      dockProbe='(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["${quickintoshQuery}/bin/quickintosh-query","--dock"] : [])'
+      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
+      substituteInPlace $out/ui/dock/Dock.qml \
+        --replace-fail "command: $dockInventory" "command: $dockProbe.concat($dockInventory)" \
+        --replace-fail "$dockActive" '(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["${quickintoshQuery}/bin/quickintosh-query","activewindow","-j"] : '"$dockActive"')'
       substituteInPlace $out/components/glass/GlassTracker.qml \
         --replace-fail '"hyprctl","clients","-j"' "$query"',"clients","-j"' \
         --replace-fail '"hyprctl", "monitors", "-j"' "$query"', "monitors", "-j"'
