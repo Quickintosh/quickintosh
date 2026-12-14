@@ -51,6 +51,7 @@
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
+    archCachePaths = let p = self.packages.${system}; in builtins.unsafeDiscardStringContext "${p.geometry-plugin} ${p.glass-plugin}";
     checks.${system}.configuration = demo.config.system.build.toplevel;
   };
 }

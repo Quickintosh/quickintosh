@@ -47,7 +47,7 @@ class Activation:
     def save(self):
         self.state.mkdir(parents=True, exist_ok=True)
         temporary = self.record.with_suffix('.tmp')
-        temporary.write_text(json.dumps(self.data,indent=2)+'\n'); temporary.chmod(0o600); temporary.replace(self.record)
+        temporary.write_text(json.dumps(self.data,separators=(",",":"))+'\n'); temporary.chmod(0o600); temporary.replace(self.record)
 
     def put(self, path, content, executable=False):
         """Remember the original once; updates never overwrite that first backup."""
@@ -257,13 +257,12 @@ class Activation:
                  '[Desktop Entry]\nName=Quickintosh\nComment=Isolated Quickintosh desktop\nType=Application\nDesktopNames=Quickintosh;Hyprland\nExec='+shlex.quote(str(localbin/('start-quickintosh' if self.platform_id else 'quickintosh-session')))+'\n')
         self.data.update(bundle=str(generation/'bundle'),graphics=str(generation/'graphics') if graphics else '',
                          home=str(self.home),repo=str(REPO),config=str(configdir/'hyprland.lua'),version=1)
-        self.save()
         if self.platform_id:
             self.data['platform']=self.platform_id
             self.data['ardia']=os.environ.get('QUICKINTOSH_ARDIA_PACKAGE','')
             self.data['discord']=os.environ.get('QUICKINTOSH_DISCORD_PACKAGE','')
-            self.save()
-        else:
+        self.save()
+        if not self.platform_id:
             print('Installed. Start ~/.local/bin/quickintosh-session from a TTY.')
 
     def _legacy_desktop_files(self,bundle,localbin):
