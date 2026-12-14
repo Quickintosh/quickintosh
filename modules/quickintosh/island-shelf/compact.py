@@ -160,14 +160,6 @@ def integrate(root):
         }"""+text[end:]
     orb.write_text(text)
 
-    voice = root / 'rosa/overlays/VoiceView.qml'
-    text = voice.read_text().replace('import QtQuick\n', 'import QtQuick\nimport "../../island-shelf"\n',1)
-    old = '    Text { visible:!view.expanded && !view.bubble; anchors.right:parent.right; anchors.rightMargin:4; anchors.verticalCenter:parent.verticalCenter; text:VoiceCalls.selfDeaf ? "󰟎" : VoiceCalls.selfMuted ? "󰍭" : "󰏲"; color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ed4245" : "#23a55a"; font.pixelSize:16 }'
-    new = '    ShelfIcon { visible:!view.expanded && !view.bubble; anchors.right:parent.right; anchors.rightMargin:4; anchors.verticalCenter:parent.verticalCenter; icon:VoiceCalls.selfDeaf ? "notch/headphones.svg" : VoiceCalls.selfMuted ? "notch/mic-off.svg" : "notch/phone.svg"; color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ff453a" : "#30d158"; size:16 }'
-    if old not in text:raise ValueError('Compact call glyph anchor changed')
-    text = text.replace('implicitWidth: expanded ? 500 : bubble ? 24 : 106', 'implicitWidth: expanded ? 500 : bubble ? 24 : IslandConfig.s("voiceClock") && IslandConfig.on("clock") ? 106 : 72',1)
-    text = text.replace(old,new,1).replace('font.bold:true; font.pixelSize:12','font.family:"SF Pro Text"; font.features:({tnum:1}); font.bold:true; font.pixelSize:12',1)
-    voice.write_text(text)
 
 
 

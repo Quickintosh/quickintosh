@@ -20,7 +20,6 @@ edit('ui/widgets/WidgetGallery.qml','id:panel;anchors.horizontalCenter:', 'id:pa
 edit('services/WidgetState.qml','        root.galleryTheme = "auto"\n','')
 
 # The clock preference is global; call layout preferences never override it.
-edit('rosa/overlays/VoiceView.qml','visible:!view.expanded && !view.bubble && IslandConfig.s("voiceClock")','visible:!view.expanded && !view.bubble && IslandConfig.s("voiceClock") && IslandConfig.on("clock")')
 edit('rosa/overlays/IslandBody.qml','case "clock":  return Qt.formatDateTime(clockTick.date, "HH:mm");','case "clock":  return IslandConfig.on("clock") ? Qt.formatDateTime(clockTick.date, "HH:mm") : "";')
 edit('rosa/overlays/IslandBody.qml','case "clock":  return "󰥔";','case "clock":  return IslandConfig.on("clock") ? "󰥔" : "";')
 import json

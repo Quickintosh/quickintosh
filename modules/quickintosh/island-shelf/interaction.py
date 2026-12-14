@@ -32,11 +32,6 @@ def integrate(root):
     p=root/'rosa/overlays/IslandPill.qml';s=p.read_text()
     s=s.replace('pill.hideClock ? 0:clockEm.width','pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width')
     p.write_text(s)
-    p=root/'rosa/overlays/VoiceView.qml';s=p.read_text()
-    s=s.replace('IslandConfig.s("voiceClock") && IslandConfig.on("clock") ? 106 : 72','(IslandConfig.s("reserveClockSpace") || (IslandConfig.s("voiceClock") && IslandConfig.on("clock"))) ? 106 : 72')
-    a=s.index('    ShelfIcon { visible:!view.expanded && !view.bubble; anchors.right:');b=s.index('\n',a)
-    s=s[:a]+'    Text { visible:!view.expanded && !view.bubble; anchors.right:parent.right; anchors.rightMargin:4; anchors.verticalCenter:parent.verticalCenter; text:VoiceCalls.selfDeaf ? "󰟎" : VoiceCalls.selfMuted ? "󰍭" : "󰏲"; color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ed4245" : "#23a55a"; font.pixelSize:16 }'+s[b:]
-    p.write_text(s)
 
 
 if __name__=='__main__':
