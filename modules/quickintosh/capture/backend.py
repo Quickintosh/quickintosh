@@ -1,6 +1,6 @@
 """Private stdio capture worker. Native Quickshell owns selection and annotation."""
 import shutil
-import json,os,sys,subprocess,tempfile,time,uuid,signal,ctypes,threading,re,colorsys,urllib.parse,urllib.request,math
+import json,os,sys,subprocess,tempfile,time,uuid,signal,ctypes,threading,re,colorsys,urllib.parse,math
 from pathlib import Path
 from datetime import datetime
 from PIL import Image,ImageFilter

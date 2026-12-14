@@ -3,6 +3,10 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#ifdef __GLIBC__
+#include <malloc.h>
+#include <QThreadPool>
+#endif
 #include <QEvent>
 #include <QLocalSocket>
 #include <QJsonDocument>
@@ -35,6 +39,13 @@ struct WindowFrames {
 };
 FramePacer::FramePacer(QObject *parent):QObject(parent),policy(std::make_shared<FramePolicy>()) {
  qGuiApp->installEventFilter(this);
+#ifdef __GLIBC__
+ // Release free pages left by QML construction and initial texture uploads
+ // once, off the GUI thread. Live objects and renderer caches stay intact.
+ QTimer::singleShot(25000, this, [] {
+  QThreadPool::globalInstance()->start([] { malloc_trim(0); }, -1);
+ });
+#endif
  motionTimer=new QChronoTimer(this);motionTimer->setTimerType(Qt::PreciseTimer);connect(motionTimer,&QChronoTimer::timeout,this,&FramePacer::requestGeometry);
  geometrySocket=new QLocalSocket(this);geometryTimeout=new QTimer(this);geometryTimeout->setSingleShot(true);geometryTimeout->setInterval(150);
  connect(geometrySocket,&QLocalSocket::connected,this,[this]{geometrySocket->write("j/quickintosh:geometry");geometrySocket->flush();});

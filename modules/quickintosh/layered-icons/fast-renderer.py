@@ -6,10 +6,6 @@ relief and specular fields. Original source content hashes invalidate schemas.
 import os,sys,json,hashlib,time,threading,collections,subprocess,io
 from pathlib import Path
 from urllib.parse import unquote,urlparse
-import xml.etree.ElementTree as ET
-import numpy as np
-from PIL import Image,ImageFilter
-from app_tile import tile as application_tile
 CACHE=Path.home()/'.cache/quickintosh/icon-materials-v2';CACHE.mkdir(parents=True,exist_ok=True)
 RSVG=sys.argv[1];SIZE=192;VERSION='material-schema-8'
 lock=threading.Condition();output_lock=threading.Lock();queue=collections.deque();epoch=None;stopping=False;prepared=collections.OrderedDict()
@@ -63,6 +59,7 @@ def path(s):
  if s.startswith('image://icon/'):return find_icon(urlparse(s).path)
  return Path(unquote(urlparse(s).path) if s.startswith('file:') else s)
 def raster(p):
+ from PIL import Image
  if p.suffix.lower() in ['.svg','.svgz']:
   data=subprocess.run([RSVG,'-w',str(SIZE),'-h',str(SIZE),str(p)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=8).stdout
   im=Image.open(io.BytesIO(data)).convert('RGBA')
@@ -70,9 +67,16 @@ def raster(p):
  im.thumbnail((SIZE,SIZE),Image.Resampling.LANCZOS)
  canvas=Image.new('RGBA',(SIZE,SIZE));canvas.alpha_composite(im,((SIZE-im.width)//2,(SIZE-im.height)//2));return canvas
 
-def prepare(job):
+def material_key(job):
  source=path(job.get('matte') or job.get('geometry') or job['source']);stamp,data=source_material(source,job.get('matte'))
  if job.get('applicationFallback'):stamp=hashlib.sha256((stamp+':app-tile-v2').encode()).hexdigest()
+ return source,stamp,data
+
+def prepare(job,material=None):
+ import numpy as np
+ from PIL import Image,ImageFilter
+ import xml.etree.ElementTree as ET
+ source,stamp,data=material or material_key(job)
  file=CACHE/(stamp+'.npz')
  if stamp in prepared:
   prepared.move_to_end(stamp);return prepared[stamp],stamp
@@ -83,7 +87,9 @@ def prepare(job):
   return fields,stamp
  if data is None:data=source.read_bytes()
  im=raster(source)
- if job.get('applicationFallback'):im=application_tile(im,finish=False)
+ if job.get('applicationFallback'):
+  from app_tile import tile as application_tile
+  im=application_tile(im,finish=False)
  a=np.asarray(im,dtype=np.float32)/255;rgb=a[:,:,:3];alpha=a[:,:,3]
  lum=rgb@np.array([.2126,.7152,.0722],dtype=np.float32)
  yy,xx=np.mgrid[:SIZE,:SIZE];central=(xx>SIZE*.2)&(xx<SIZE*.8)&(yy>SIZE*.2)&(yy<SIZE*.8)&(alpha>.9)
@@ -163,6 +169,7 @@ def prepare(job):
  return fields,stamp
 
 def color(s):
+ import numpy as np
  s=s.lstrip('#');s=s[-6:];return np.array([int(s[i:i+2],16)/255 for i in [0,2,4]],dtype=np.float32)
 def render(job):
  begin=time.monotonic()
@@ -171,12 +178,17 @@ def render(job):
   digest=hashlib.sha256((stamp+':app-tile-v2:'+job['appearance']).encode()).hexdigest()
   dest=CACHE/(digest+'.png')
   if dest.exists():return {'path':str(dest),'cached':True,'ms':round((time.monotonic()-begin)*1000)}
+  from app_tile import tile as application_tile
   image=application_tile(raster(source),job['appearance']=='dark')
   temp=dest.with_suffix('.tmp');image.save(temp,format='PNG');temp.replace(dest)
   return {'path':str(dest),'cached':False,'ms':round((time.monotonic()-begin)*1000)}
- fields,stamp=prepare(job);palette=job.get('palette',{});dark=job.get('dark',False);strength=float(job.get('strength',1))
+ # A finished PNG needs neither the five float planes nor the imaging libraries.
+ material=material_key(job);stamp=material[1];palette=job.get('palette',{});dark=job.get('dark',False);strength=float(job.get('strength',1))
  settings={k:job.get(k) for k in ['appearance','dark','palette','strength']};hashkey=hashlib.sha256((stamp+json.dumps(settings,sort_keys=True)).encode()).hexdigest();dest=CACHE/(hashkey+'.png')
  if dest.exists():return {'path':str(dest),'cached':True,'ms':round((time.monotonic()-begin)*1000)}
+ import numpy as np
+ from PIL import Image
+ fields,_=prepare(job,material)
  ink=fields['ink'][...,None];alpha=fields['alpha'];shadow=fields['shadow'][...,None];relief=fields['relief'][...,None]
  bg=color(palette.get('container','#25252b' if dark else '#eeeef2'));fg=color(palette.get('ink','#ededf4' if dark else '#26262b'))
  if job.get('appearance')=='clear':bg=np.full(3,.12 if dark else .92);fg=np.full(3,.96 if dark else .14)

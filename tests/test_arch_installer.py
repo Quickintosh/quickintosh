@@ -15,6 +15,15 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_private_hyprctl_preserves_arguments_without_python(self):
+  cli=self.bundle/'runtime/bin/hyprctl'
+  cli.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+  cli.chmod(0o755)
+  for platform in ('nixos','arch'):
+   a=mod.Activation(self.home/platform,platform)
+   a.activate(self.bundle)
+   result=subprocess.check_output([a.root/'bin/hyprctl','-j','clients','two words'],text=True)
+   self.assertEqual(result.splitlines(),['-j','clients','two words'])
  def test_toggle_delegates_only_before_dispatch(self):
   close=self.bundle/'runtime/bin/quickintosh-close'
   close.write_text('#!/bin/sh\nexit "$CLOSE_STATUS"\n')

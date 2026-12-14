@@ -191,6 +191,10 @@ class Activation:
         script='#!/bin/sh\nexec '+shlex.quote(python)+' '+shlex.quote(str(self.root/'launcher.py'))+' '
         for command in commands:
             wrapper=script+shlex.quote(command)+' "$@"\n'
+            # Hyprland probes run several times per second. The private CLI
+            # only needs the inherited compositor socket, not a GUI launcher.
+            if command=='hyprctl' and self.platform_id:
+                wrapper='#!/bin/sh\nexec '+shlex.quote(str(bundle/'runtime/bin/hyprctl'))+' "$@"\n'
             close=bundle/'runtime/bin/quickintosh-close'
             if command=='rice-shell' and self.platform_id and close.is_file():
                 wrapper=wrapper.replace('#!/bin/sh\n', '#!/bin/sh\n'

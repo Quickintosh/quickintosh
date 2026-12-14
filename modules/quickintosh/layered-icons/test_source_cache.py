@@ -34,6 +34,14 @@ class SourceCache(unittest.TestCase):
   m.prepared.clear()
   for path in m.CACHE.glob('*.npz'):path.unlink()
   second=m.render(job);self.assertEqual(first['path'],second['path']);self.assertEqual(before,Path(second['path']).read_bytes())
+ def test_cached_png_skips_material_planes(self):
+  job={'source':str(self.source),'appearance':'tinted','palette':{},'strength':.8}
+  first=m.render(job)
+  m.prepared.clear()
+  with patch.object(m,'prepare',side_effect=AssertionError('unnecessary image decode')):
+   cached=m.render(job)
+  self.assertTrue(cached['cached'])
+  self.assertEqual(first['path'],cached['path'])
  def test_metadata_cache_is_bounded_and_matte_is_separate(self):
   one,_=m.source_material(self.source,False);two,_=m.source_material(self.source,True);self.assertNotEqual(one,two)
   for i in range(135):

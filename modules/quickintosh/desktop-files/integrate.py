@@ -3,15 +3,27 @@ import shutil,sys
 root=Path(sys.argv[1]);python=sys.argv[2];here=Path(__file__).parent
 out=root/'desktop-files';out.mkdir(exist_ok=True);shutil.copyfile(here/'operations.py',out/'operations.py')
 p=root/'services/DesktopFiles.qml';s=p.read_text();anchor='    property var selection: []';assert anchor in s
-s=s.replace(anchor,'''    function fileCommand(operation,paths,name,destination,mode,token){
-        fileWorker.write(JSON.stringify({operation:operation,paths:paths || [],name:name || '',destination:destination || root.dir,mode:mode || 'copy',token:token || 0})+'\\n')
+s=s.replace(anchor,'''    property var queuedFileCommands:[]
+    property bool fileWorkerReady:false
+    function fileCommand(operation,paths,name,destination,mode,token){
+        const request=JSON.stringify({operation:operation,paths:paths || [],name:name || '',destination:destination || root.dir,mode:mode || 'copy',token:token || 0})+'\\n'
+        if(fileWorkerReady){fileWorker.write(request);return}
+        queuedFileCommands.push(request)
+        if(!fileWorker.running)fileWorker.running=true
     }
     function copySelection(cut){if(root.selection.length)root.fileCommand(cut ? 'cut':'copy',root.selection.slice())}
     function pasteSelection(){root.fileCommand('paste',[])}
     function undoFiles(redo){root.fileCommand(redo ? 'redo':'undo',[])}
     function duplicateSelection(){if(root.selection.length)root.fileCommand('duplicate',root.selection.slice())}
     Process {
-        id:fileWorker;running:true;command:['@PYTHON@',Quickshell.shellDir+'/desktop-files/operations.py'];stdinEnabled:true
+        id:fileWorker;command:['@PYTHON@',Quickshell.shellDir+'/desktop-files/operations.py'];stdinEnabled:true
+        // Preserve the worker and its undo stack after first use.
+        onStarted:{
+            root.fileWorkerReady=true
+            for(const request of root.queuedFileCommands)fileWorker.write(request)
+            root.queuedFileCommands=[]
+        }
+        onExited:{root.fileWorkerReady=false;root.queuedFileCommands=[]}
         stdout:SplitParser{onRead:line=>{try{
             const data=JSON.parse(line)
             if(!data.ok){if(data.token)QuickLookState.transferFailed(data.token);Quickshell.execDetached(['notify-send','-a','Files','Unable to complete file operation',data.message]);return}

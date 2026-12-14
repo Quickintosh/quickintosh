@@ -12,6 +12,18 @@ Singleton {
  property var requested:({})
  property var waiting:[]
  property bool ready:false
+ property bool retiring:false
+ // Keep the rendered paths and reverse lookup alive across worker restarts.
+ // A request arriving after quit remains queued until the next ready event.
+ Timer {
+  interval:30000
+  running:root.ready && root.pending===0 && !root.waiting.length
+  onTriggered:{
+   if(!root.ready || root.pending || root.waiting.length)return
+   root.retiring=true;root.ready=false
+   worker.write('{"action":"quit"}\n')
+  }
+ }
  property bool selectionDirty:true
  property int pending:0
  property string lastError:''
@@ -53,6 +65,7 @@ Singleton {
  function request(job){
   if(job.signature!==root.signature || requested[job.key] || files[job.key])return
   requested[job.key]=true;pending++
+  if(!root.retiring && !worker.running)worker.running=true
   waiting=waiting.concat([job]);pump.restart()
  }
  Timer{id:pump;interval:70;onTriggered:{
@@ -69,6 +82,14 @@ Singleton {
    else if(data.type==='cancelled'){root.pending=Math.max(0,root.pending-1);const next=Object.assign({},root.requested);delete next[data.key];root.requested=next}
    else if(data.type==='error'){root.pending=Math.max(0,root.pending-1);root.lastError=data.message;console.warn('Icon material:',data.message)}
   }catch(error){console.warn('Icon material protocol',error)}}}
-  onExited:{root.ready=false;root.pending=0;root.waiting=[]}
+  onExited:{
+   root.ready=false
+   if(root.retiring){
+    root.retiring=false
+    if(root.waiting.length)Qt.callLater(function(){worker.running=true})
+   }else{
+    root.pending=0;root.waiting=[];root.requested=({})
+   }
+  }
  }
 }
