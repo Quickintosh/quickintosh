@@ -15,6 +15,7 @@ ToolButton {
  font.family:'SF Pro Text'
  font.pixelSize:16
  readonly property bool isClose: text.length === 0
+ property real closeIconOpacity: Theme.textSecondary.a
  Accessible.name:I18n.tr('Clear')
  background:Item {
   Rectangle {
@@ -28,6 +29,7 @@ ToolButton {
  contentItem:Item {
   Image {
    anchors.centerIn:parent
+   opacity:control.closeIconOpacity
    width:12
    height:12
    source:control.isClose ? Quickshell.shellPath('island-shelf/icons/review/close.png') : ''

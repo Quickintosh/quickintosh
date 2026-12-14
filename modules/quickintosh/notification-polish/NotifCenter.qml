@@ -186,6 +186,7 @@ Scope {
 
                                     NotifControl {
                                         objectName: "notification-clear-all"
+                                        closeIconOpacity: 1
                                         visible: NotifService.trackedCount > 0
                                         Accessible.name: I18n.tr("Clear All")
                                         onClicked: _clearAnim.start()
