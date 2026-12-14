@@ -293,3 +293,12 @@ s = replace(s, '    function connectDevice(dev) {', '''    property var failedDe
 s = replace(s, '    function disconnectDevice(dev) {', '''    function disconnectDevice(dev) {
         if (connectionCheck.device === dev) connectionCheck.stop()''')
 path.write_text(s)
+
+# Match the Wi-Fi footer's secondary label and system terminology.
+path = panels / 'CCBluetoothPanel.qml'
+update(path, '''                text:           I18n.tr("Paramètres Bluetooth…")
+                font.pixelSize: 14
+                font.weight:    Font.Bold
+                color: Theme.ink(parent, false)''', '''                text: I18n.lang === "pt_BR" ? "Ajustes de Bluetooth…" : I18n.tr("Paramètres Bluetooth…")
+                font.pixelSize: 14
+                gray: true''')
