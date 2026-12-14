@@ -248,15 +248,18 @@ def is_ready(name: str) -> bool:
         command = [name, "ipc", "call", "rice", "status"]
     else:
         command = ["caelestia", "shell", "drawers", "list"]
-    return run(command, capture=True, timeout=2).returncode == 0
+    result = run(command, capture=True, timeout=2)
+    return result.returncode == 0 and (name != "quickintosh" or result.stdout.strip() == "ready")
 
 
 def wait_until_ready(name: str, timeout: float = 15) -> bool:
+    if name == "quickintosh" and timeout == 15:
+        timeout = 90
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if is_ready(name):
             return True
-        time.sleep(0.2)
+        time.sleep(0.45 if name == "quickintosh" else 0.2)
     return False
 
 
@@ -400,6 +403,11 @@ def start_shell(name: str) -> None:
         if wait_until_ready(name):
             return
         raise RiceError(f"{name} service did not become ready")
+    if name == "quickintosh":
+        # Render independently while the main QML scene is constructed.
+        subprocess.Popen(runtime_command(["quickintosh", "boot-screen"]),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
     run(["quickintosh-desktop-profile", "enter" if name == "quickintosh" else "leave"], check=True)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     commands = {
@@ -415,7 +423,7 @@ def start_shell(name: str) -> None:
     with LOG_FILE.open("a") as log:
         log.write(f"\n[{time.strftime('%Y-%m-%dT%H:%M:%S')}] starting {name}\n")
         log.flush()
-        subprocess.Popen(runtime_command(command), stdout=log, stderr=log, start_new_session=True)
+        subprocess.Popen(runtime_command(command), env=dict(os.environ, QUICKINTOSH_BOOT_STARTED="1") if name == "quickintosh" else None, stdout=log, stderr=log, start_new_session=True)
     if wait_until_ready(name):
         return
     raise RiceError(f"{name} did not start; inspect {LOG_FILE}")

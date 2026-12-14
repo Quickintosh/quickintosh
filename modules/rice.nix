@@ -430,6 +430,7 @@ let
       test -s $out/intelligence/edge-glow.frag.qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
       patchShebangs $out/tools $out/rosa/helpers
+      ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
     '';
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
@@ -456,6 +457,10 @@ let
       export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
       export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      if [ "''${1:-}" = boot-screen ]; then
+        export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
+        exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate
+      fi
       # IPC and registry inspection do not instantiate QML. Do not rerun config
       # migrations and font/plugin setup for every volume key or panel shortcut.
       case "''${1:-}" in
@@ -479,6 +484,13 @@ let
             ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/ensure_ring_shortcut.py
           fi
           exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
+          ;;
+      esac
+      case "''${1:-}" in
+        ""|--no-duplicate)
+          if [ "''${QUICKINTOSH_BOOT_STARTED:-}" != 1 ]; then
+            "$0" boot-screen >/dev/null 2>&1 &
+          fi
           ;;
       esac
       # Direct systemd startup also repairs a legacy host binding after reboot.
