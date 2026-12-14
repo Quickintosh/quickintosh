@@ -28,6 +28,7 @@
   in {
     nixosModules.default = import ./nix/module.nix { inherit inputs; };
     packages.${system} = {
+      wallpaper-engine = import ./packages/wallpaper-engine.nix { pkgs = import nixpkgs { inherit system; }; };
       darling = import ./packages/mac-apps.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       darling-experimental = import ./packages/darling-experimental.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       darling-language = import ./packages/darling-language.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };

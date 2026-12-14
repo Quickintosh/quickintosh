@@ -1,0 +1,55 @@
+Dynamic Wallpapers|Wallpapers dinâmicos|Fondos dinámicos
+Your Photos|Suas fotos|Tus fotos
+Add Photo…|Adicionar foto…|Añadir foto…
+Quickintosh Collections|Coleções do Quickintosh|Colecciones de Quickintosh
+Show All|Mostrar Tudo|Mostrar todo
+Colors|Cores|Colores
+Customize|Personalizar|Personalizar
+Library|Biblioteca|Biblioteca
+Apply to all displays|Aplicar a todos os monitores|Aplicar a todas las pantallas
+Subscribe & Apply|Assinar e aplicar|Suscribirse y aplicar
+Unsubscribe|Cancelar inscrição|Cancelar suscripción
+Missing dependency|Dependência ausente|Falta una dependencia
+Install dependency|Instalar dependência|Instalar dependencia
+Use preview|Usar prévia|Usar vista previa
+Missing project file|Arquivo do projeto ausente|Falta el archivo del proyecto
+Incomplete metadata|Metadados incompletos|Metadatos incompletos
+Empty project file|Arquivo do projeto vazio|Archivo del proyecto vacío
+Preparing Wallpaper Engine…|Preparando Wallpaper Engine…|Preparando Wallpaper Engine…
+Engine installation failed|Falha ao instalar o motor|Error al instalar el motor
+Connecting to Steam…|Conectando à Steam…|Conectando a Steam…
+Steam unavailable|Steam indisponível|Steam no disponible
+Trending|Em alta|Tendencias
+Top rated|Mais bem avaliados|Mejor valorados
+Type|Tipo|Tipo
+Category|Categoria|Categoría
+Rating|Classificação|Clasificación
+Render scale|Escala de renderização|Escala de renderizado
+Alignment|Alinhamento|Alineación
+Auto mute|Silenciar automaticamente|Silenciar automáticamente
+Audio reactive|Reagir ao áudio|Reaccionar al audio
+Mouse interaction|Interação com o cursor|Interacción con el cursor
+Particles|Partículas|Partículas
+Animations|Animações|Animaciones
+Allow internet access|Permitir acesso à internet|Permitir acceso a Internet
+Hidden layers (IDs, comma separated)|Camadas ocultas (IDs separados por vírgulas)|Capas ocultas (IDs separados por comas)
+Disabled effects (IDs, comma separated)|Efeitos desativados (IDs separados por vírgulas)|Efectos desactivados (IDs separados por comas)
+All Displays|Todos os monitores|Todas las pantallas
+Fast|Rápida|Rápida
+Smooth|Suave|Suave
+Instant|Instantânea|Instantánea
+Scene|Cena|Escena
+Preset|Predefinição|Preajuste
+Everyone|Livre|Todos
+Questionable|Sensível|Sensible
+Mature|Adulto|Adulto
+fill|Preencher|Rellenar
+fit|Ajustar|Ajustar
+stretch|Esticar|Estirar
+center|Centralizar|Centrar
+Renderer stopped|O motor parou|El motor se detuvo
+First frame timed out|Tempo excedido ao carregar o wallpaper|Se agotó el tiempo para cargar el fondo
+Static preview|Prévia estática|Vista previa estática
+No Web content|A página Web não produziu conteúdo|La página web no produjo contenido
+Blank frame|O motor produziu uma imagem vazia|El motor produjo una imagen vacía
+Steam AppID mismatch|A Steam identificou outro aplicativo. Inscrições indisponíveis.|Steam identificó otra aplicación. Suscripciones no disponibles.

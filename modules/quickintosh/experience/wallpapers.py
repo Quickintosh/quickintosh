@@ -66,7 +66,29 @@ def emit(value):
         print(json.dumps(value, ensure_ascii=True), flush=True)
 
 
+def prune_cache(cache, limit=256 * 1024 * 1024):
+    """Only evict thumbnails created by this worker, never user originals."""
+    entries = []
+    for p in Path(cache).glob('*.jpg'):
+        if len(p.stem) != 64 or any(c not in '0123456789abcdef' for c in p.stem):
+            continue
+        try:
+            info = p.lstat()
+            entries.append((info.st_mtime_ns, p, info.st_size))
+        except OSError:
+            continue
+    total = 0
+    for _, path, size in sorted(entries, reverse=True):
+        total += size
+        if total > limit:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 def worker(cache):
+    prune_cache(cache)
     items = {}
     pending = set()
     lock = threading.Lock()
