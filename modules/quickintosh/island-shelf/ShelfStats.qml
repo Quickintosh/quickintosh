@@ -28,8 +28,8 @@ Item {
  function choose(side,key){const other=side===0 ? rightKey:leftKey;const values={};values[side===0 ? 'statsLeft':'statsRight']=key;if(other===key)values[side===0 ? 'statsRight':'statsLeft']=side===0 ? leftKey:rightKey;ShelfState.send({action:'utilityPreferences',values:values})}
  function metric(key){
   switch(key){
-   case 'cpu':return {title:titles[0],available:true,value:ResourcesState.cpuPercent,text:Math.round(ResourcesState.cpuPercent)+'%',values:ResourcesState.cpuHistory,color:'#9d9aff',icon:'cpu',detail:ResourcesState.cpuTempAvailable ? Math.round(ResourcesState.cpuTempC)+'°C':''}
-   case 'memory':return {title:titles[1],available:ResourcesState.memoryTotalGb>0,value:ResourcesState.memoryPercent,text:Math.round(ResourcesState.memoryPercent)+'%',values:ResourcesState.memoryHistory,color:'#8ce5c5',icon:'server',detail:ResourcesState.memoryUsedGb.toFixed(1)+' / '+ResourcesState.memoryTotalGb.toFixed(1)+' GB'}
+   case 'cpu':return {title:titles[0],available:true,value:ResourcesState.cpuPercent,text:Math.round(ResourcesState.cpuPercent)+'%',values:ResourcesState.cpuHistory,color:'#8395ff',icon:'cpu',detail:ResourcesState.cpuTempAvailable ? Math.round(ResourcesState.cpuTempC)+'°C':''}
+   case 'memory':return {title:titles[1],available:ResourcesState.memoryTotalGb>0,value:ResourcesState.memoryPercent,text:Math.round(ResourcesState.memoryPercent)+'%',values:ResourcesState.memoryHistory,color:'#53e3be',icon:'server',detail:ResourcesState.memoryUsedGb.toFixed(1)+' / '+ResourcesState.memoryTotalGb.toFixed(1)+' GB'}
    case 'gpu':return {title:titles[2],available:gpu.available,value:gpu.percent || 0,text:Math.round(gpu.percent || 0)+'%',values:gpuHistory,color:'#79b9ff',icon:'cpu',detail:gpu.devices>1 ? qsTr('Busiest of %1 GPUs').arg(gpu.devices):''}
    case 'disk':return {title:titles[3],available:ResourcesState.storageTotalGb>0,value:ResourcesState.storagePercent,text:Math.round(ResourcesState.storagePercent)+'%',values:ResourcesState.storageHistory,color:'#ffb86b',icon:'hard-drive',detail:ResourcesState.storageUsedGb.toFixed(1)+' / '+ResourcesState.storageTotalGb.toFixed(1)+' GB'}
    case 'battery':return {title:titles[4],available:Power.present,value:Power.percent,text:Power.percent+'%',values:ResourcesState.batteryHistory,color:'#64d98b',icon:'battery',detail:Power.charging ? qsTr('Charging'):Power.plugged ? qsTr('Connected to power'):qsTr('On battery')}
@@ -38,9 +38,10 @@ Item {
   }
   return {available:false,title:'',value:0,text:'',values:[],icon:'cpu',color:'#aaaab3',detail:''}
  }
- function sampleExtra(){if(!gpuWorker.running)gpuWorker.running=true;networkHistory=history(networkHistory,ResourcesState.netDownBps+ResourcesState.netUpBps);temperatureHistory=ResourcesState.cpuTempAvailable ? history(temperatureHistory,ResourcesState.cpuTempC):[]}
+ function sampleExtra(){if(shownKeys.includes('gpu') && !gpuWorker.running)gpuWorker.running=true;networkHistory=history(networkHistory,ResourcesState.netDownBps+ResourcesState.netUpBps);temperatureHistory=ResourcesState.cpuTempAvailable ? history(temperatureHistory,ResourcesState.cpuTempC):[]}
  function syncWatch(){if(held!==watching){held=watching;ResourcesState.watch(held)}if(watching)sampleExtra()}
  onWatchingChanged:syncWatch()
+ onShownKeysChanged:if(watching && shownKeys.includes('gpu') && gpuWorker && !gpuWorker.running)gpuWorker.running=true
  Component.onCompleted:syncWatch()
  Component.onDestruction:if(held)ResourcesState.watch(false)
  Process{id:gpuWorker;command:[ShelfState.pythonExecutable,Quickshell.shellPath('island-shelf/gpu_stats.py')]
@@ -49,7 +50,7 @@ Item {
  Timer{interval:2000;running:root.watching;repeat:true;onTriggered:root.sampleExtra()}
  Flickable{id:viewport;anchors.fill:parent;contentWidth:width;contentHeight:cards.implicitHeight;clip:true;boundsBehavior:Flickable.StopAtBounds
   ScrollBar.vertical:ShelfScrollBar{}
-  GridLayout{id:cards;width:Math.max(0,viewport.width-16);columns:root.width<280 ? 1:2;columnSpacing:24;rowSpacing:24
+  GridLayout{id:cards;width:Math.max(0,viewport.width-(root.showAll || root.width<280 ? 16:0));columns:root.width<280 ? 1:2;columnSpacing:24;rowSpacing:24
    Repeater{model:root.shownKeys
     delegate:ColumnLayout{
      id:card
@@ -57,26 +58,31 @@ Item {
      required property int index
      objectName:'stat-card-'+modelData
      readonly property var metric:root.metric(modelData)
+     readonly property color accent:metric.color
      readonly property bool mirrored:index%2===1 && cards.columns===2
      Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1
-     Layout.preferredHeight:root.showAll || cards.columns===1 ? 170:Math.max(160,viewport.height)
-     spacing:10
+     Layout.preferredHeight:root.showAll || cards.columns===1 ? 144:Math.max(122,viewport.height)
+     spacing:6
+     Text{
+      Layout.fillWidth:true;Layout.leftMargin:card.mirrored ? 0:4;Layout.rightMargin:card.mirrored ? 4:0
+      text:card.metric.title;horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft
+      font.family:ShelfStyle.textFamily;font.pixelSize:12;font.weight:Font.DemiBold;color:card.metric.color;elide:Text.ElideRight
+     }
      RowLayout{Layout.fillWidth:true;layoutDirection:card.mirrored ? Qt.RightToLeft:Qt.LeftToRight;spacing:10
       Item{objectName:'stat-ring-'+card.modelData;Layout.preferredWidth:54;Layout.preferredHeight:54
        Shape{anchors.fill:parent;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:5;strokeColor:'#303038';fillColor:'transparent';PathAngleArc{centerX:27;centerY:27;radiusX:24;radiusY:24;startAngle:-90;sweepAngle:360}}
-        ShapePath{strokeWidth:5;strokeColor:card.metric.available ? card.metric.color:'transparent';capStyle:ShapePath.RoundCap;fillColor:'transparent';PathAngleArc{centerX:27;centerY:27;radiusX:24;radiusY:24;startAngle:-90;sweepAngle:Math.max(0,Math.min(100,card.metric.value))*3.6}}
+        ShapePath{strokeWidth:5;strokeColor:Qt.rgba(card.accent.r,card.accent.g,card.accent.b,.18);fillColor:'transparent';PathAngleArc{centerX:27;centerY:27;radiusX:24;radiusY:24;startAngle:-90;sweepAngle:360}}
+        ShapePath{strokeWidth:5;strokeColor:card.metric.available ? card.metric.color:'transparent';capStyle:ShapePath.RoundCap;fillColor:'transparent';PathAngleArc{centerX:27;centerY:27;radiusX:24;radiusY:24;startAngle:-90;sweepAngle:Math.max(0,Math.min(100,card.metric.value))*3.6;Behavior on sweepAngle{NumberAnimation{duration:280;easing.type:Easing.OutCubic}}}}
        }
        ShelfIcon{anchors.centerIn:parent;size:20;icon:card.metric.icon;color:card.metric.color;level:card.modelData==='battery' ? Power.fraction:1;charging:card.modelData==='battery' && Power.charging}
       }
       ColumnLayout{Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2
-       Text{Layout.fillWidth:true;text:card.metric.title;horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft;font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.DemiBold;color:card.metric.color;elide:Text.ElideRight}
-       Text{objectName:'stat-value-'+card.modelData;Layout.fillWidth:true;text:card.metric.available ? card.metric.text:'—';horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft;font.family:ShelfStyle.displayFamily;font.pixelSize:24;font.weight:Font.DemiBold;color:ShelfStyle.primary;elide:Text.ElideRight}
+       Text{objectName:'stat-value-'+card.modelData;Layout.fillWidth:true;text:card.metric.available ? card.metric.text:'—';horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft;font.family:ShelfStyle.displayFamily;font.pixelSize:card.width>=174 ? 29:22;minimumPixelSize:13;fontSizeMode:Text.HorizontalFit;font.weight:Font.DemiBold;color:ShelfStyle.primary;elide:Text.ElideRight}
+       Text{visible:!!text;Layout.fillWidth:true;text:card.metric.available ? card.metric.detail:qsTr('Unavailable');horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;color:ShelfStyle.secondary;elide:Text.ElideRight}
       }
      }
      Item{Layout.fillHeight:true}
-     Sparkline{Layout.fillWidth:true;Layout.preferredHeight:48;values:card.metric.available ? card.metric.values:[];lineColor:card.metric.color;backgroundColor:'transparent'}
-     Text{Layout.fillWidth:true;text:card.metric.available ? card.metric.detail:qsTr('Unavailable');horizontalAlignment:card.mirrored ? Text.AlignRight:Text.AlignLeft;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.caption;color:ShelfStyle.secondary;elide:Text.ElideRight}
+     Sparkline{Layout.fillWidth:true;Layout.preferredHeight:Math.max(22,Math.min(48,card.height-100));values:card.metric.available ? card.metric.values:[];lineColor:card.metric.color;backgroundColor:'transparent'}
     }
    }
   }

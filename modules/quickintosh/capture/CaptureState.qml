@@ -13,6 +13,10 @@ Singleton {
     property string pickedColor:""
     property string resultText:""
     property string resultTitle:""
+    property var textHistory:[]
+    function rememberText(value){
+        if(value.length<=100000)textHistory=[value].concat(textHistory.filter(v=>v!==value)).slice(0,6)
+    }
     property var palette:[]
     property string recordFormat:"mp4"
     property bool recording:false
@@ -35,6 +39,23 @@ Singleton {
     property bool flash:false
     property string flashMonitor:""
     readonly property var options:ShellConfig.options.capture
+    signal elementSelected(var box)
+    property bool scrolling:false
+    property string scrollHint:""
+    function beginScroll(rect){
+        if(!opened || busy || !workerReady)return
+        opened=false
+        busy=true
+        send({action:"scrollStart",box:[rect.x,rect.y,rect.w,rect.h]})
+    }
+    function scrollStep(copy){
+        if(!scrolling || busy)return
+        scrolling=false
+        busy=true
+        if(copy)send({action:"scrollFinish",config:config()})
+        else scrollDelay.restart()
+    }
+    Timer {id:scrollDelay;interval:160;onTriggered:if(root.enabled && root.busy)root.send({action:"scrollNext"})}
     signal captured()
     signal imagePatch(int id,string path,var box)
     signal error(string message)
@@ -44,13 +65,14 @@ Singleton {
     function open(kind) {
         if(!enabled)return
         if(opened){cancel();return}
-        if(busy)return
+        if(busy || scrolling)return
         quietClipboardUntil=Date.now()+1500;busy=true;resultText="";resultTitle="";palette=[];mode=kind || "region"
         if(!workerReady || !restartReady){pendingMode=mode;return}
         send({action:"prepare",mode:mode,config:config()})
     }
-    function editFile(path){if(!enabled || busy || !workerReady)return;opened=false;busy=true;mode="annotate";send({action:"editImage",path:path})}
+    function editFile(path){if(!enabled || busy || scrolling || !workerReady)return;opened=false;busy=true;mode="annotate";send({action:"editImage",path:path})}
     function cancel() {
+        scrollDelay.stop();scrolling=false
         const interrupted=busy
         pendingMode="";launchDelay.stop();opened=false;busy=false;frame=({})
         // A synchronous worker cannot read cancel until prepare/finish returns.
@@ -73,11 +95,17 @@ Singleton {
             try {
                 const event=JSON.parse(line)
                 if(event.type==="ready"){root.workerReady=true;if(root.pendingMode){root.send({action:"prepare",mode:root.pendingMode,config:root.config()});root.pendingMode=""}}
+                else if(event.type==="element" && root.opened && event.session===root.frame.session)root.elementSelected(event.box)
+                else if(event.type==="scroll" && root.enabled){
+                    root.scrollHint=event.hint || qsTr("%1 px · Scroll down, then add").arg(event.height)
+                    root.busy=false
+                    root.scrolling=true
+                }
                 else if(event.type==="prepared"){root.frame=event;root.busy=false;root.captured();root.opened=true}
                 else if(event.type==="sample"){root.pixelHex=event.hex;root.pixelRgb=event.rgb;root.pixelX=event.x;root.pixelY=event.y}
                 else if(event.type==="mosaic")root.imagePatch(event.id,event.path,event.box)
                 else if(event.type==="pinned"){root.pins=root.pins.concat([event]);root.busy=false;root.frame=({})}
-                else if(event.type==="result"){root.resultTitle=event.title;root.resultText=event.text || "";root.palette=event.palette || [];if(event.title==="Pixel color" && root.palette.length)root.pickedColor=root.palette[0];root.busy=false;root.opened=true;}
+                else if(event.type==="result"){root.resultTitle=event.title;if(event.title==="Text Capture")root.rememberText(event.text);root.resultText=event.text || "";root.palette=event.palette || [];if(event.title==="Pixel color" && root.palette.length)root.pickedColor=root.palette[0];root.busy=false;root.opened=true;}
                 else if(event.type==="recording"){root.recording=true;root.recordingSince=Date.now();root.busy=false;root.opened=false;root.frame=({})}
                 else if(event.type==="recorded"){root.recording=false;root.resultTitle="Recording saved";root.resultText=event.path;root.busy=false}
                 else if(event.type==="complete"){root.quietClipboardUntil=Date.now()+800;if(event.saved && ["copy","save","fullscreen"].includes(event.action))root.screenshotSaved(event.saved);root.busy=false;root.opened=false;root.frame=({});if(event.flash){root.flashMonitor=event.monitor;root.flash=true;flashEnd.restart()}}
@@ -85,10 +113,10 @@ Singleton {
                 else if(event.type==="error"){if(event.recording===false)root.recording=false;root.abort(event.message)}
             } catch(e) {console.warn("Capture worker event:",e)}
         }}
-        onExited:{root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
+        onExited:{scrollDelay.stop();root.scrolling=false;root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
     }
     Timer {id:restart;interval:1000;onTriggered:root.restartReady=true}
     Timer {interval:30000;running:root.busy;onTriggered:root.abort("Screenshot operation timed out. Please try again.")}
     Timer {id:flashEnd;interval:100;onTriggered:root.flash=false}
-    onEnabledChanged:if(!enabled){restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
+    onEnabledChanged:if(!enabled){textHistory=[];resultTitle="";resultText="";scrollDelay.stop();scrolling=false;restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
 }

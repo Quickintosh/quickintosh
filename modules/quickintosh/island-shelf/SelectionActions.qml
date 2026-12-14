@@ -9,7 +9,10 @@ PanelWindow{
  id:win
  visible:ShelfState.selectionOpen && !IslandBus.locked
  screen:Quickshell.screens.find(s=>ShelfState.selectionPosition.x>=s.x && ShelfState.selectionPosition.x<s.x+s.width && ShelfState.selectionPosition.y>=s.y && ShelfState.selectionPosition.y<s.y+s.height) || Quickshell.screens[0]
- implicitWidth:280;implicitHeight:44;color:'transparent';exclusionMode:ExclusionMode.Ignore
+ property bool translating:false
+ onVisibleChanged:if(!visible)translating=false
+ Connections{target:ShelfState;function onSelectionTextChanged(){win.translating=false}}
+ implicitWidth:Math.min(screen.width-8,translating ? 406:320);implicitHeight:translating ? 238:44;color:'transparent';exclusionMode:ExclusionMode.Ignore
  anchors{left:true;top:true}
  margins.left:Math.round(Math.max(4,Math.min(screen.width-width-4,ShelfState.selectionPosition.x-screen.x+8)))
  margins.top:Math.round(Math.max(4,Math.min(screen.height-height-4,ShelfState.selectionPosition.y-screen.y+16)))
@@ -19,12 +22,16 @@ PanelWindow{
   LiquidGlassBackdrop{id:backdrop;element:'menus';ready:win.visible;instantReveal:true;wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(win.screen.width,win.screen.height);monitorName:win.screen.name;windowPosition:Qt.point(win.margins.left,win.margins.top);captureWindows:ShellConfig.options.glass.captureWindows;captureInterval:ShellConfig.options.glass.captureIntervalMs;blurRadius:26}
   TahoeGlass{anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null;cornerRadius:22;autoDarken:false;materialOpacity:1;centerOpacity:1}
   Rectangle{anchors.fill:parent;radius:22;color:'#b31b1b20';border.width:1;border.color:'#35ffffff'}
-  RowLayout{anchors.fill:parent;anchors.margins:5;spacing:4
+  Loader{
+   id:card;active:win.translating;anchors.fill:parent;anchors.margins:12
+   sourceComponent:Component{TranslateShelf{compact:true;initialText:ShelfState.selectionText;onDismissed:ShelfState.clearSelection()}}
+  }
+  RowLayout{visible:!win.translating;anchors.fill:parent;anchors.margins:5;spacing:4
    ShelfButton{Layout.fillWidth:true;implicitHeight:34;flat:true;icon:'notch/copy.svg';text:qsTr('Copy');onClicked:{ShelfState.send({action:'copyText',text:ShelfState.selectionText});ShelfState.clearSelection()}}
-   ShelfButton{Layout.fillWidth:true;implicitHeight:34;flat:true;text:qsTr('Translate');onClicked:{ShelfState.translationText=ShelfState.selectionText;ShelfState.openDetail('translate');ShelfState.clearSelection()}}
+   ShelfButton{Layout.fillWidth:true;implicitHeight:34;flat:true;text:qsTr('Translate');onClicked:win.translating=true}
    ShelfButton{Layout.fillWidth:true;implicitHeight:34;flat:true;icon:'notch/search.svg';text:qsTr('Search');onClicked:{Quickshell.execDetached(['xdg-open','https://duckduckgo.com/?q='+encodeURIComponent(ShelfState.selectionText)]);ShelfState.clearSelection()}}
   }
   HoverHandler{onHoveredChanged:ShelfState.selectionHovered=hovered}
  }
- Timer{interval:8000;running:win.visible && !ShelfState.selectionHovered;onTriggered:ShelfState.clearSelection()}
+ Timer{interval:win.translating ? 30000:8000;running:win.visible && !ShelfState.selectionHovered && !card.item?.busy;onTriggered:ShelfState.clearSelection()}
 }

@@ -24,7 +24,7 @@ Scope {
   property real progress:EmojiState.opened ? 1:0
   Behavior on progress{NumberAnimation{id:appearance;duration:ShellMotion.duration(100);easing.type:Easing.OutCubic}}
   Connections{target:EmojiState
-   function onOpenedChanged(){if(EmojiState.opened){grid.currentIndex=0;search.text=Qt.binding(()=>EmojiState.query);Qt.callLater(()=>search.forceActiveFocus())}else tones.close()}
+   function onOpenedChanged(){if(EmojiState.opened){grid.currentIndex=0;search.text=Qt.binding(()=>EmojiState.query);Qt.callLater(()=>search.forceActiveFocus())}else {tones.close();aliasPopup.close()}}
    function onFilteredChanged(){grid.currentIndex=0;grid.positionViewAtBeginning()}
   }
   Shortcut{sequence:'Escape';enabled:EmojiState.opened;onActivated:EmojiState.close()}
@@ -57,13 +57,22 @@ Scope {
     anchors.fill:parent;anchors.margins:12;spacing:8
     RowLayout {
      Layout.fillWidth:true;Layout.preferredHeight:24
-     Item{Layout.fillWidth:true;visible:EmojiState.centered}
+     Button {
+      id:density
+      implicitWidth:96;implicitHeight:24
+      text:qsTr("%1 columns").arg(EmojiState.columns)
+      Accessible.name:qsTr("Change emoji columns")
+      onClicked:EmojiState.columns=EmojiState.columns===10 ? 6:EmojiState.columns+1
+      contentItem:Text{text:density.text;font.pixelSize:12;color:"white";horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+      background:Rectangle{radius:12;color:density.hovered ? "#34ffffff":"#20ffffff"}
+     }
+     Item{Layout.fillWidth:true}
      Button{implicitWidth:24;implicitHeight:24;Accessible.name:I18n.tr('Close');onClicked:EmojiState.close()
       padding:4
       contentItem:Image{source:Quickshell.shellDir+'/island-shelf/icons/review/close.png';fillMode:Image.PreserveAspectFit;mipmap:true}
       background:Rectangle{radius:12;color:'#20ffffff'}
      }
-     Item{Layout.fillWidth:true;visible:!EmojiState.centered}
+
     }
     RowLayout {
      Layout.fillWidth:true;spacing:7
@@ -89,7 +98,7 @@ Scope {
     GridView {
      id:grid
      Layout.fillWidth:true;Layout.fillHeight:true
-     clip:true;cellWidth:(width-6)/6;cellHeight:50
+     clip:true;cellWidth:Math.max(1,(width-6)/EmojiState.columns);cellHeight:Math.max(32,Math.min(50,cellWidth))
      model:EmojiState.filtered
      cacheBuffer:100;reuseItems:true
      boundsBehavior:Flickable.StopAtBounds
@@ -103,8 +112,14 @@ Scope {
       width:grid.cellWidth;height:grid.cellHeight
       Accessible.role:Accessible.Button;Accessible.name:EmojiState.label(modelData)
       Rectangle{anchors.fill:parent;anchors.margins:3;radius:9;color:mouse.containsMouse || (grid.activeFocus && grid.currentIndex===cell.index) ? '#24ffffff':'transparent';border.width:grid.activeFocus && grid.currentIndex===cell.index ? 1:0;border.color:Theme.accent}
-      Text{anchors.centerIn:parent;text:EmojiState.glyph(cell.modelData);font.family:'Apple Color Emoji';font.pixelSize:40;renderType:Text.NativeRendering}
-      MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:EmojiState.choose(cell.modelData)}
+      Text{anchors.centerIn:parent;text:EmojiState.glyph(cell.modelData);font.family:'Apple Color Emoji';font.pixelSize:Math.max(12,Math.min(40,Math.floor(grid.cellWidth*.76)));renderType:Text.NativeRendering}
+      MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;acceptedButtons:Qt.LeftButton | Qt.RightButton
+       onClicked:event=>{
+        if(event.button===Qt.LeftButton){EmojiState.choose(cell.modelData);return}
+        aliasPopup.entry=cell.modelData
+        aliasField.text=EmojiState.aliases[cell.modelData.emoji] || ""
+        aliasPopup.open()
+       }}
       ToolTip.visible:mouse.containsMouse;ToolTip.delay:600;ToolTip.text:EmojiState.label(modelData)
      }
      Text{anchors.centerIn:parent;visible:grid.count===0;text:I18n.tr('No emojis found');color:"#d1d4d5";font.pixelSize:13}
@@ -122,6 +137,24 @@ Scope {
        background:Rectangle{radius:8;color:parent.checked ? Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,.12):'transparent'}
        ToolTip.visible:hovered;ToolTip.delay:700;ToolTip.text:I18n.tr(modelData.name)
       }
+     }
+    }
+   }
+   Popup {
+    id:aliasPopup
+    property var entry:null
+    anchors.centerIn:parent
+    width:Math.min(300,card.width-16);padding:12;modal:true;focus:true
+    onOpened:aliasField.forceActiveFocus()
+    function commit(){if(entry)EmojiState.setAlias(entry,aliasField.text);close()}
+    background:Rectangle{radius:15;color:"#303136";border.color:"#40ffffff"}
+    contentItem:ColumnLayout {
+     Text{text:qsTr("Search label for %1").arg(aliasPopup.entry?.emoji || "");color:"white";font.pixelSize:14}
+     TahoeField{id:aliasField;Layout.fillWidth:true;maximumLength:80;placeholderText:qsTr("Leave blank to remove");onAccepted:aliasPopup.commit()}
+     RowLayout {
+      Layout.alignment:Qt.AlignRight
+      Button{text:qsTr("Cancel");onClicked:aliasPopup.close()}
+      Button{text:qsTr("Save");onClicked:aliasPopup.commit()}
      }
     }
    }

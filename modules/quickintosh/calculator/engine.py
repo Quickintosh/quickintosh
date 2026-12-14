@@ -93,8 +93,8 @@ def convert(value,category,source,target):
   return base if target=='L/100km' else factor(target)/base
  return x*D(str(units[source]))/D(str(units[target]))
 class Engine:
- def __init__(self,path=None):
-  self.path=Path(path or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/calculator.json'
+ def __init__(self,path=None,*,shelf=False):
+  self.path=Path(path or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh'/('calculator-shelf.json' if shelf else 'calculator.json')
   self.expression='';self.value='0';self.error='';self.history=[];self.notes='';self.mode='basic';self.degrees=True;self.base=10;self.bits=64;self.rpn=False;self.stack=[];self.memory=D(0);self.done=False;self.repeat=None;self.undo=[];self.redo=[]
   try:
    d=json.loads(self.path.read_text());d=d if isinstance(d,dict) else {};rows=d.get('history',[]);self.history=[v for v in rows[:200] if isinstance(v,dict) and isinstance(v.get('expression'),str) and isinstance(v.get('result'),str) and isinstance(v.get('time'),(int,float))] if isinstance(rows,list) else [];self.notes=str(d.get('notes',''))[:16000]
@@ -219,7 +219,7 @@ class Engine:
   try:self.value=number(self.evaluate(self.expression)) if self.expression else '0'
   except (ValueError,ArithmeticError):pass
 if __name__=='__main__':
- engine=Engine()
+ engine=Engine(shelf='--shelf' in sys.argv)
  print(json.dumps(engine.state(),ensure_ascii=False),flush=True)
  for line in sys.stdin:
   try:reply=engine.dispatch(json.loads(line))

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import qs.services
 
 CaptureGlass {
     id: root
@@ -10,6 +11,18 @@ CaptureGlass {
     property int copiedIndex: -1
     property bool copiedAll: false
     readonly property bool isPalette: title === "Color palette"
+    readonly property bool isText: title === "Text Capture"
+    property bool markdown:false
+    property int historyIndex:0
+    readonly property string current: isText && historyIndex>0 ? (CaptureState.textHistory[historyIndex] || result) : result
+    readonly property string formatted: isText && markdown ? current.split('\n').map(line=>{
+        const clean=line.trim()
+        if (/^[•●▪]\s+/.test(clean))return clean.replace(/^[•●▪]\s+/,'- ')
+        if (/^[A-Z][A-Z 0-9]{3,58}$/.test(clean))return '## '+clean
+        return line
+    }).join('\n') : current
+    onVisibleChanged: if(visible){historyIndex=0;markdown=false;copiedAll=false}
+    onFormattedChanged: copiedAll=false
     signal copyRequested(string value)
     signal dismissed()
     width: isPalette ? 488 : 440
@@ -63,11 +76,34 @@ CaptureGlass {
                 }
             }
         }
+        RowLayout {
+            visible:root.isText
+            Layout.fillWidth:true
+            Repeater {
+                model:[qsTr('Plain'),qsTr('Markdown')]
+                Rectangle {
+                    required property string modelData
+                    required property int index
+                    radius:14;implicitWidth:modeLabel.implicitWidth+24;implicitHeight:28
+                    color:root.markdown===(index===1) ? '#007aff':modeHover.containsMouse ? '#35ffffff':'#20ffffff'
+                    Text {id:modeLabel;anchors.centerIn:parent;text:parent.modelData;color:'white';font.pixelSize:12}
+                    MouseArea {id:modeHover;anchors.fill:parent;hoverEnabled:true;onClicked:root.markdown=parent.index===1}
+                }
+            }
+            Item { Layout.fillWidth:true }
+            ComboBox {
+                visible:CaptureState.textHistory.length>1 && CaptureState.textHistory[0]===root.result
+                Layout.preferredWidth:155
+                model:CaptureState.textHistory.map((v,i)=>i===0 ? qsTr('Latest'):v.slice(0,22).replace(/\s+/g,' '))
+                currentIndex:root.historyIndex
+                onActivated:i=>root.historyIndex=i
+            }
+        }
         ScrollView {
             visible: !root.isPalette
             Layout.fillWidth: true; Layout.preferredHeight: Math.min(180, textResult.implicitHeight + 12)
             TextArea {
-                id: textResult; text: root.result; readOnly: true; selectByMouse: true
+                id: textResult; text: root.formatted; readOnly: true; selectByMouse: true
                 color: "white"; font.pixelSize: 14; font.family: "monospace"
                 textFormat: TextEdit.PlainText; wrapMode: TextEdit.Wrap
                 background: Rectangle { color: "#22000000"; radius: 10 }
@@ -81,7 +117,7 @@ CaptureGlass {
                 text: root.copiedAll ? "Copied ✓" : root.isPalette ? "Copy entire palette" : "Copy result"
                 color: "white"; font.pixelSize: 13; font.weight: Font.DemiBold
             }
-            MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.copyRequested(root.result); root.copiedAll = true } }
+            MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.copyRequested(root.formatted); root.copiedAll = true } }
         }
     }
 }

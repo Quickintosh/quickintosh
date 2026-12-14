@@ -79,6 +79,14 @@ class CaptureTests(unittest.TestCase):
  def test_prune_preserves_pinned_images(self):
   with tempfile.TemporaryDirectory() as directory:
    w=Worker(directory);pin=Path(directory)/'pin.png';temp=Path(directory)/'temp.png';pin.write_bytes(b'pinned');temp.write_bytes(b'temporary');w.pins.add(str(pin));w.prune();self.assertTrue(pin.exists());self.assertFalse(temp.exists())
+ def test_review_does_not_replace_clipboard(self):
+  with tempfile.TemporaryDirectory() as directory:
+   source=Path(directory)/'text.png';Image.new('RGB',(80,40),'white').save(source)
+   worker=Worker(directory)
+   with patch('backend.output',return_value='Text'),patch('backend.copy_data') as copy,patch('backend.emit') as emit:
+    worker.command(dict(action='finish',kind='ocrReview',path=str(source),config={}))
+    copy.assert_not_called()
+    emit.assert_called_once_with('result',title='Text Capture',text='Text')
  def test_ocr_copies_and_completes_without_a_result_window(self):
   with tempfile.TemporaryDirectory() as directory:
    source=Path(directory)/'text.png';Image.new('RGB',(80,40),'white').save(source)
@@ -172,4 +180,33 @@ class CaptureTests(unittest.TestCase):
    self.assertEqual(Path(copy.call_args.args[0]).suffix,'.png')
    with Image.open(emit.call_args.kwargs['saved']) as result:
     self.assertEqual(result.format,'PNG');self.assertEqual(result.size,(60,40));self.assertEqual(result.getpixel((20,10)),(255,0,0))
+ def test_element_bounds_scale_and_fallback(self):
+  from backend import element_box
+  frame=Image.new('RGB',(240,180),'black')
+  self.assertIsNone(element_box(frame,50,50,2))
+  frame.paste('white',(50,60,170,130))
+  self.assertEqual(element_box(frame,50,50,2),dict(x=25,y=30,w=60,h=35))
+ def test_scroll_rejects_ambiguous_or_unrelated_content(self):
+  from backend import scroll_shift
+  a=Image.new('RGB',(100,90),'white')
+  self.assertIsNone(scroll_shift(a,a))
+  self.assertIsNone(scroll_shift(a,Image.new('RGB',a.size,'black')))
+  self.assertIsNone(scroll_shift(a,Image.new('RGB',(80,90))))
+ def test_scroll_crops_stitches_and_copies_once(self):
+  with tempfile.TemporaryDirectory() as folder:
+   directory=Path(folder)
+   worker=Worker(directory)
+   worker.session='demo'
+   worker.meta=dict(factor=2,monitor='test')
+   page=Image.effect_noise((200,270),90).convert('RGB')
+   worker.frame=page.crop((0,0,200,200))
+   with patch('backend.run',side_effect=lambda args,**kwargs:page.crop((0,70,200,270)).save(args[-1])),patch('backend.copy_png') as copy,patch('backend.emit'):
+    worker.command(dict(action='scrollStart',box=[5,10,80,80]))
+    worker.command(dict(action='scrollNext'))
+    worker.command(dict(action='scrollFinish'))
+    copy.assert_called_once()
+    with Image.open(copy.call_args.args[0]) as result:
+     self.assertEqual(result.size,(160,230))
+     self.assertEqual(result.tobytes(),page.crop((10,20,170,250)).tobytes())
+    self.assertIsNone(worker.scroll)
 if __name__=='__main__':unittest.main()

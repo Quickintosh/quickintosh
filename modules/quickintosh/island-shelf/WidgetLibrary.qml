@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.rosa.services
@@ -16,7 +17,9 @@ Item {
  readonly property int columns:ShelfState.utilityPreferences.commandColumns || 7
  function favorite(key){const next=favoriteKeys.slice();const index=next.indexOf(key);if(index<0)next.push(key);else next.splice(index,1);ShelfState.send({action:'utilityPreferences',values:{commandFavorites:next}})}
  readonly property var launchers:[
-  {key:'calculator',title:qsTr('Calculator'),icon:'calculator',command:['quickintosh-calculator']},
+  {key:'magnify',title:qsTr('Magnify'),icon:'eye',command:['quickintosh','ipc','call','capture','magnify']},
+  {key:'textCapture',title:qsTr('Text Capture'),icon:'file-text',command:['quickintosh','ipc','call','capture','textCapture']},
+  {key:'calculator',title:qsTr('Calculator'),icon:'calculator',widget:'calculator'},
   {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',command:['quickintosh','ipc','call','emoji','openFromIsland']},
   {key:'spotlight',title:qsTr('Spotlight'),icon:'search',command:['quickintosh','ipc','call','rice','spotlight']},
   {key:'applications',title:qsTr('Applications'),icon:'applications-a',command:['quickintosh','ipc','call','rice','launchpad']},
@@ -63,9 +66,77 @@ Item {
  function widget(key){return widgets.find(w=>w.key===key) || {title:qsTr('Add widget'),icon:'plus'}}
  function choose(item){ShelfState.useWidget(item.key);if(item.command){ShelfState.closeRequested();Quickshell.execDetached(item.command);return}if(ShelfState.editing)IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),item.key);else if(item.widget || item.page===13)openWidget(item.widget || item.key);else if(Number.isInteger(item.page))openPage(item.page)}
  function swap(direction){const other=selectedSlot+direction;if(other<0 || other>3)return;const a=IslandConfig.s('shelfSlot'+(selectedSlot+1));IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),IslandConfig.s('shelfSlot'+(other+1)));IslandConfig.setStyle('shelfSlot'+(other+1),a);selectedSlot=other}
- ColumnLayout{anchors.fill:parent;spacing:16
-  RowLayout{Layout.fillWidth:true
-   Text{Layout.fillWidth:true;text:qsTr('Command Center');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:19;font.weight:Font.DemiBold}
+ readonly property bool showMedia:!ShelfState.editing && width>=480
+ readonly property bool live:visible && enabled && !!QsWindow.window?.visible
+ SystemClock{id:clock;precision:SystemClock.Minutes;enabled:root.live && !ShelfState.editing}
+ ColumnLayout{anchors.fill:parent;spacing:10
+  RowLayout{Layout.fillWidth:true;spacing:10
+   Text{visible:!root.showMedia || root.width>=740;Layout.fillWidth:!root.showMedia;text:qsTr('Command Center');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:19;font.weight:Font.DemiBold;elide:Text.ElideRight}
+   Rectangle {
+    id:nowPlaying
+    objectName:'command-now-playing'
+    visible:root.showMedia
+    Layout.fillWidth:true;implicitHeight:52;radius:17;color:'#19ffffff'
+    readonly property bool watch:visible && root.live && MprisState.hasPlayer && MprisState.length>0
+    property bool watching:false
+    function updateWatch(){
+     if(watching===watch)return
+     watching=watch
+     MprisState.watchPosition(watching)
+    }
+    onWatchChanged:updateWatch()
+    Component.onCompleted:updateWatch()
+    Component.onDestruction:if(watching)MprisState.watchPosition(false)
+    RowLayout {
+     anchors.fill:parent;anchors.leftMargin:8;anchors.rightMargin:9;spacing:4
+     Item {
+      Layout.fillWidth:true;Layout.fillHeight:true
+      activeFocusOnTab:true
+      Accessible.role:Accessible.Button
+      Accessible.name:qsTr('Now Playing')
+      Accessible.onPressAction:root.choose(root.widget('media'))
+      Keys.onReturnPressed:root.choose(root.widget('media'))
+      Keys.onSpacePressed:root.choose(root.widget('media'))
+      Rectangle{anchors.fill:parent;color:'transparent';radius:12;border.width:parent.activeFocus ? 1:0;border.color:'#8fffffff'}
+      ClippingRectangle {
+       id:cover
+       width:38;height:38;radius:10;color:'#20ffffff';anchors.verticalCenter:parent.verticalCenter
+       Image{id:art;anchors.fill:parent;source:root.live && root.showMedia ? MprisState.expandedArtUrl:'';asynchronous:true;sourceSize:Qt.size(96,96);fillMode:Image.PreserveAspectCrop}
+       ShelfIcon{anchors.centerIn:parent;visible:art.status!==Image.Ready;size:20;icon:'music'}
+      }
+      Column {
+       anchors.left:cover.right;anchors.leftMargin:10;anchors.right:parent.right;anchors.rightMargin:6;anchors.verticalCenter:parent.verticalCenter
+       spacing:2
+       Text{objectName:'command-track';width:parent.width;text:MprisState.trackTitle || MprisState.identity || qsTr('Nothing playing');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
+       Text{width:parent.width;visible:!!text;text:MprisState.trackArtist || (MprisState.trackTitle ? MprisState.identity:'');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12;elide:Text.ElideRight;textFormat:Text.PlainText}
+       Rectangle{visible:nowPlaying.watch;width:parent.width;height:3;radius:1.5;color:'#33ffffff'
+        Rectangle{height:parent.height;radius:parent.radius;width:parent.width*Math.max(0,Math.min(1,MprisState.position/Math.max(1,MprisState.length)));color:'#e6ffffff'}
+       }
+      }
+      MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:root.choose(root.widget('media'))}
+     }
+     ShelfButton{objectName:'command-previous';icon:'backward';flat:true;accessibleLabel:qsTr('Previous track');enabled:MprisState.canGoPrevious;onClicked:MprisState.previous()}
+     ShelfButton{objectName:'command-play';icon:MprisState.isPlaying ? 'pause':'play';iconSize:19;accessibleLabel:MprisState.isPlaying ? qsTr('Pause'):qsTr('Play');enabled:MprisState.canTogglePlaying;onClicked:MprisState.togglePlaying()}
+     ShelfButton{objectName:'command-next';icon:'forward';flat:true;accessibleLabel:qsTr('Next track');enabled:MprisState.canGoNext;onClicked:MprisState.next()}
+    }
+   }
+   Rectangle {
+    objectName:'command-clock'
+    visible:!ShelfState.editing
+    implicitWidth:root.width>=650 ? 152:94;implicitHeight:52;radius:17
+    color:dateMouse.containsMouse ? ShelfStyle.surfaceHover:'#19ffffff'
+    activeFocusOnTab:true;border.width:activeFocus ? 1:0;border.color:'#8fffffff'
+    Accessible.role:Accessible.Button;Accessible.name:qsTr('Calendar')
+    Accessible.onPressAction:root.choose(root.widget('calendar'))
+    Keys.onReturnPressed:root.choose(root.widget('calendar'))
+    Keys.onSpacePressed:root.choose(root.widget('calendar'))
+    Column {
+     anchors.centerIn:parent;spacing:1
+     Text{anchors.horizontalCenter:parent.horizontalCenter;text:Qt.formatDateTime(clock.date,'HH:mm');font.family:ShelfStyle.displayFamily;font.features:({tnum:1});font.pixelSize:18;font.weight:Font.DemiBold;color:ShelfStyle.primary}
+     Text{anchors.horizontalCenter:parent.horizontalCenter;text:Qt.formatDateTime(clock.date,root.width>=650 ? 'ddd, d MMM':'d MMM');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11}
+    }
+    MouseArea{id:dateMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.choose(root.widget('calendar'))}
+   }
    ShelfButton{visible:!ShelfState.editing;flat:true;icon:'notch/edit-3.svg';accessibleLabel:qsTr('Edit Home');onClicked:ShelfState.beginEditing()}
    ShelfButton{visible:ShelfState.editing;text:qsTr('Done');selected:true;onClicked:{ShelfState.editing=false;root.openPage(0)}}
   }

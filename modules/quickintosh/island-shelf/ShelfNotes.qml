@@ -12,8 +12,20 @@ Item{
  readonly property var selected:NotesState.notes.find(n=>n.id===selectedId) || null
  readonly property bool editing:composing || selected!==null
  MarkdownEditor{id:formatting;editor:editor;onEdited:autoSave.restart()}
+ property bool searching:false
+ readonly property string query:search.text.trim().toLocaleLowerCase()
+ readonly property var results:query ? NotesState.notes.filter(note=>note.text.toLocaleLowerCase().includes(query)):NotesState.notes
+ function toggleSearch(){
+  searching=!searching
+  if(searching)search.forceActiveFocus()
+  else{search.clear();searchButton.forceActiveFocus()}
+ }
+ function openNote(note){
+  originalText=note.text;selectedId=note.id;formatting.clearTypingStyle()
+  editor.text=note.text;editor.forceActiveFocus();restoreView.restart()
+ }
  property bool held:false
- function syncHold(){if(held!==editing){held=editing;ShelfState.interaction(held)}}
+ function syncHold(){const needed=editing || search.activeFocus;if(held!==needed){held=needed;ShelfState.interaction(held)}}
  onEditingChanged:syncHold()
  Component.onDestruction:{saveDraft();saveView();if(held)ShelfState.interaction(false)}
  function saveView(){if(selectedId && editing)NotesState.updateNoteView(selectedId,{cursor:editor.cursorPosition,scrollY:Math.max(0,editorScroll.contentItem.contentY)})}
@@ -25,20 +37,93 @@ Item{
  function cancel(){saveView();autoSave.stop();if(composing && selectedId)NotesState.removeNote(selectedId);else if(selected)NotesState.updateNote(selectedId,originalText);composing=false;selectedId=''}
 
  ColumnLayout{anchors.fill:parent;spacing:9
-  RowLayout{Layout.fillWidth:true
-   Text{Layout.fillWidth:true;text:qsTr('Notes');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.title;font.weight:Font.DemiBold;color:ShelfStyle.primary}
-   ShelfButton{flat:true;icon:root.editing ? 'notch/check.svg':'notch/edit-3.svg';accessibleLabel:root.editing ? qsTr('Save note'):qsTr('New note');onClicked:{if(root.editing)root.save();else{root.originalText='';root.composing=true;formatting.resetDocument();editor.forceActiveFocus()}}}
-  }
-  ListView{id:list;
-   ScrollBar.vertical:ShelfScrollBar{}visible:!root.editing;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;model:NotesState.notes;spacing:6
-   delegate:Rectangle{required property var modelData;width:Math.max(0,list.width-16);height:45;radius:16;color:area.containsMouse ? ShelfStyle.surfaceHover:ShelfStyle.surface
-    ColumnLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:12;anchors.topMargin:6;anchors.bottomMargin:6;spacing:2
-     Text{Layout.fillWidth:true;text:modelData.text.split('\n')[0];textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;font.weight:Font.DemiBold}
-     Text{Layout.fillWidth:true;text:modelData.text.split('\n').slice(1).join(' ') || qsTr('Open note');textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:10}
-    }
-    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;onClicked:{root.originalText=modelData.text;root.selectedId=modelData.id;formatting.clearTypingStyle();editor.text=modelData.text;editor.forceActiveFocus();restoreView.restart()}}
+  RowLayout {
+   Layout.fillWidth:true
+   ShelfButton {
+    id:searchButton;objectName:'notes-search-toggle';visible:!root.editing
+    icon:root.searching ? 'x':'search'
+    accessibleLabel:root.searching ? qsTr('Close search'):qsTr('Search notes')
+    onClicked:root.toggleSearch()
    }
-   Text{objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:qsTr('Your quick notes appear here.');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary}
+   Text {
+    visible:root.editing;Layout.fillWidth:true
+    text:qsTr('Notes');font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.title
+    font.weight:Font.DemiBold;color:ShelfStyle.primary
+   }
+   Item {visible:!root.editing && !root.searching;Layout.fillWidth:true}
+   TextField {
+    id:search;objectName:'notes-search';visible:root.searching && !root.editing
+    Layout.fillWidth:true;Layout.minimumWidth:0;implicitHeight:32
+    placeholderText:qsTr('Search notes');placeholderTextColor:ShelfStyle.secondary
+    Accessible.name:placeholderText
+    font.family:ShelfStyle.textFamily;font.pixelSize:13;color:ShelfStyle.primary
+    leftPadding:12;rightPadding:12;selectByMouse:true
+    background:Rectangle{radius:16;color:ShelfStyle.surface;border.width:1;border.color:search.activeFocus ? '#88ffd60a':ShelfStyle.outline}
+    onActiveFocusChanged:root.syncHold()
+    onTextChanged:list.positionViewAtBeginning()
+    Keys.onEscapePressed:root.toggleSearch()
+    onAccepted:if(root.results.length)root.openNote(root.results[0])
+   }
+   ShelfButton {
+    objectName:'notes-compose'
+    icon:root.editing ? 'check':'edit'
+    foreground:'#ffd60a';selected:true;selectedColor:'#35ffd60a'
+    accessibleLabel:root.editing ? qsTr('Save note'):qsTr('New note')
+    onClicked:{
+     if(root.editing)root.save()
+     else{
+      if(root.searching)root.toggleSearch()
+      root.originalText='';root.composing=true;formatting.resetDocument();editor.forceActiveFocus()
+     }
+    }
+   }
+  }
+  ListView {
+   id:list;objectName:'notes-list'
+   ScrollBar.vertical:ShelfScrollBar{}
+   visible:!root.editing;Layout.fillWidth:true;Layout.fillHeight:true;clip:true
+   model:root.results;spacing:5;boundsBehavior:Flickable.StopAtBounds
+   delegate:Rectangle {
+    id:noteRow
+    required property var modelData
+    readonly property var lines:modelData.text.trim().split(/\n+/)
+    readonly property double stamp:modelData.updatedAt || modelData.createdAt || 0
+    width:Math.max(0,list.width-(list.contentHeight>list.height ? 16:0));height:46;radius:15
+    color:area.containsMouse || activeFocus ? ShelfStyle.surfaceHover:'#14ffffff'
+    activeFocusOnTab:true
+    Accessible.role:Accessible.Button;Accessible.name:title.text
+    Accessible.onPressAction:root.openNote(modelData)
+    Keys.onReturnPressed:root.openNote(modelData)
+    ColumnLayout {
+     anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:12;anchors.topMargin:6;anchors.bottomMargin:6;spacing:2
+     Text {
+      id:title;Layout.fillWidth:true
+      text:noteRow.lines[0].replace(/^#{1,6}\s+/,'') || qsTr('Untitled')
+      textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.primary
+      font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;font.weight:Font.DemiBold
+     }
+     RowLayout {
+      Layout.fillWidth:true;spacing:7
+      Text {
+       visible:noteRow.stamp>0
+       text:visible ? Qt.formatDate(new Date(noteRow.stamp),'dd MMM yyyy'):''
+       color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:11
+      }
+      Text {
+       Layout.fillWidth:true;text:noteRow.lines.slice(1).join(' ') || qsTr('No additional text')
+       textFormat:Text.PlainText;elide:Text.ElideRight;color:ShelfStyle.secondary
+       font.family:ShelfStyle.textFamily;font.pixelSize:11
+      }
+     }
+    }
+    MouseArea{id:area;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.openNote(noteRow.modelData)}
+   }
+   Text {
+    objectName:'notes-empty';visible:list.count===0;anchors.centerIn:parent;width:parent.width
+    horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap
+    text:root.query ? qsTr('No matching notes'):qsTr('Your quick notes appear here.')
+    font.family:ShelfStyle.textFamily;font.pixelSize:ShelfStyle.body;color:ShelfStyle.secondary
+   }
   }
   ShelfMarkdownFormat{visible:root.editing;Layout.preferredWidth:170;formatter:formatting}
   ScrollView{id:editorScroll;visible:root.editing;contentWidth:availableWidth;rightPadding:16;clip:true;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:ShelfScrollBar{}Layout.fillWidth:true;Layout.fillHeight:true

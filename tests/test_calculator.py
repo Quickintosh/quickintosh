@@ -19,6 +19,17 @@ class Calculator(unittest.TestCase):
   self.e.dispatch({'action':'redo'});self.assertEqual(self.e.value,'12')
   self.keys(['AC']);self.e.dispatch({'action':'toggleBit','bit':63});self.assertEqual(self.e.value,'9223372036854775808')
   self.keys(['AC','5','=']);stamp=self.e.history[0]['time'];self.e.dispatch({'action':'deleteHistory','time':stamp});self.assertEqual(self.e.history,[])
+ def test_independent_shelf_tape(self):
+  self.e.dispatch({'action':'notes','text':'price=99'})
+  self.e=calc.Engine(self.tmp.name,shelf=True)
+  self.assertEqual(self.keys('3×4='),'12')
+  self.e.dispatch({'action':'mode','mode':'scientific'})
+  self.assertEqual(self.keys(['square']),'144')
+  restored=calc.Engine(self.tmp.name,shelf=True)
+  self.assertEqual(restored.history[0]['result'],'12')
+  self.assertEqual(restored.dispatch({'action':'restore','expression':restored.history[0]['expression']})['rawValue'],'12')
+  self.assertEqual(calc.Engine(self.tmp.name).notes,'price=99')
+  self.assertEqual(calc.Engine(self.tmp.name).history,[])
  def test_scientific(self):
   self.assertAlmostEqual(float(calc.Evaluator().run('sin(30)')),.5)
   self.assertAlmostEqual(float(calc.Evaluator(False).run('cos(pi)')),-1)

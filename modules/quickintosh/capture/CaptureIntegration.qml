@@ -40,7 +40,42 @@ Scope {
    Rectangle {anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter;width:105;height:32;radius:9;color:'#ff6b35';Text{anchors.centerIn:parent;text:'Stop recording';color:'white';font.pixelSize:12}MouseArea{anchors.fill:parent;onClicked:CaptureState.send({action:'stopRecord'})}}
   }
  }
- CaptureWindow {id:editor;visible:CaptureState.opened && editor.frameReady}
+ PanelWindow {
+  visible:CaptureState.scrolling && root.enabled && !root.locked
+  screen:Quickshell.screens.find(s=>s.name===CaptureState.frame.monitor) || Quickshell.screens[0]
+  color:"transparent"
+  implicitWidth:Math.min(screen.width,scrollTools.implicitWidth+32)
+  implicitHeight:52
+  anchors.bottom:true
+  margins.bottom:18
+  exclusionMode:ExclusionMode.Ignore
+  WlrLayershell.namespace:"quickintosh:scroll-tools"
+  WlrLayershell.layer:WlrLayer.Overlay
+  WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+  Rectangle {
+   anchors.fill:parent;radius:26;color:"#f0202023";border.color:"#38ffffff"
+   Row {
+    id:scrollTools;anchors.centerIn:parent;spacing:7
+    Text {anchors.verticalCenter:parent.verticalCenter;text:CaptureState.scrollHint;color:"white";font.pixelSize:12}
+    Repeater {
+     model:[qsTr("Cancel"),qsTr("Add"),qsTr("Copy")]
+     Rectangle {
+      required property string modelData
+      required property int index
+      width:label.implicitWidth+24;height:32;radius:16
+      color:index===2 ? (mouse.containsMouse ? "#3599ff":"#007aff"):(mouse.containsMouse ? "#45ffffff":"#22ffffff")
+      Text {id:label;anchors.centerIn:parent;text:parent.modelData;color:"white";font.pixelSize:13}
+      MouseArea {
+       id:mouse;anchors.fill:parent;hoverEnabled:true
+       onClicked:if(parent.index===0)CaptureState.cancel();else CaptureState.scrollStep(parent.index===2)
+      }
+     }
+    }
+   }
+  }
+ }
+ MagnifyWindow {}
+ CaptureWindow {id:editor;visible:CaptureState.mode!=="magnify" && CaptureState.opened && editor.frameReady}
  Variants {model:CaptureState.pins;PinWindow {required property var modelData;shot:modelData}}
  PanelWindow {
   visible:CaptureState.flash
@@ -60,6 +95,8 @@ Scope {
   function measure():void {CaptureState.launch('measure')}
   function record():void {if(CaptureState.recording)CaptureState.send({action:'stopRecord'});else CaptureState.launch('record')}
   function recordAudio():void {if(CaptureState.recording)CaptureState.send({action:'stopRecord'});else {CaptureState.options.recordSystemAudio=true;CaptureState.launch('record')}}
+  function magnify():void {CaptureState.open("magnify")}
+  function textCapture():void {CaptureState.open("ocrReview")}
   function region():void {CaptureState.open('region')}
   function fullscreen():void {CaptureState.open('fullscreen')}
   function annotate():void {CaptureState.open('annotate')}

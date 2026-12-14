@@ -8,6 +8,8 @@ height adapts to the room above/below the insertion point. Search supports Engli
 and keywords, including accent-insensitive matching. Categories, recently used
 emoji, keyboard navigation, Escape/outside dismissal and skin tones are available.
 
+Use the column count button to cycle between six and ten columns. Right-click an emoji to assign a personal search label. Save an empty label to remove it. Labels and density are stored locally with recent emoji.
+
 Selecting an emoji copies its full Unicode sequence and pastes it into the
 original focused window after the panel closes. The helper uses Ctrl+Shift+V for
 recognized terminals, Ctrl+V elsewhere. If that window has changed or closed,

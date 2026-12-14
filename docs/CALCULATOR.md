@@ -71,3 +71,14 @@ its actual closing signal before starting/reusing the calculator.
 `tests/test_calculator_panels_ui.py` checks the real Control Center launch route
 and repeated Apple/volume menu fades in a private compositor. Menu lifetimes follow
 the actual opacity animation, so a slow frame cannot make a fixed timer cut it off.
+
+## Island calculator
+
+Choose Calculator in Command Center or the action ring. Basic exposes 20 keys
+and Sci exposes 50. Use 2nd for alternate functions, Deg or Rad for angles
+and the pin to keep the shelf open. Click the result to copy it. The clock
+shows the history tape, where each row restores its expression and the
+adjacent button copies its answer. The shelf saves its own tape in
+`$XDG_STATE_HOME/quickintosh/calculator-shelf.json` (defaulting to
+`~/.local/state/quickintosh/calculator-shelf.json`) so the standalone app
+can save its notes and calculations independently.

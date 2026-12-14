@@ -1,6 +1,6 @@
 """Local video, PDF and segmentation jobs; originals are never replaced."""
 from pathlib import Path
-import json,os,subprocess,mimetypes,shutil,re
+import math,json,os,subprocess,mimetypes,shutil,re
 
 class MediaOperations:
     def video_transform(self,paths,event):
@@ -14,8 +14,17 @@ class MediaOperations:
             if not any(s.get('codec_type')=='video' for s in info.get('streams',[])):raise ValueError('No video stream found')
             target=src.suffix.lstrip('.').lower() if op=='metadata' and fmt=='automatic' else ('mp4' if fmt=='automatic' else fmt)
             if target not in ('mp4','webm','mkv','mov','gif'):target='mp4'
-            dst=self.output(src,'.'+target,event.get('destination','downloads'))
+            start=float(event.get('trimStart',0))
+            end=float(event.get('trimEnd',0))
+            if not math.isfinite(start) or not math.isfinite(end) or start<0 or (end and end<=start):
+                raise ValueError('Choose a valid start and end time')
+            if op=='metadata' and (start or end):raise ValueError('Choose Convert to trim a video')
+            duration=float(info.get('format',{}).get('duration') or 0)
+            if duration and (start>=duration or end>duration):
+                raise ValueError(f'Trim must fit within {duration:.2f} seconds')
             cmd=['ffmpeg','-hide_banner','-loglevel','error','-nostdin','-y','-threads','2','-filter_threads','2','-i',str(src),'-map','0:v:0','-map','0:a?','-threads','2']
+            if start:cmd[cmd.index('-i'):cmd.index('-i')]=['-ss',str(start)]
+            if end:cmd+=['-t',str(end-start)]
             if event.get('stripMetadata',True) or op=='metadata':cmd+=['-map_metadata','-1','-map_chapters','-1']
             if op=='metadata' and target!='gif':cmd+=['-c','copy']
             else:
@@ -29,12 +38,13 @@ class MediaOperations:
                 else:cmd+=['-c:v','libx264','-preset','veryfast','-crf',str(round(40-quality*.25)),'-pix_fmt','yuv420p','-c:a','aac']
             budget=int(event.get('targetBytes',0))
             if budget and op!='metadata' and target!='gif':
-                duration=float(info.get('format',{}).get('duration',0))
+                duration=(end or duration)-start
                 if duration<=0:raise ValueError('Cannot determine video duration')
                 bitrate=int((budget*.92*8/duration)-128000)
                 if bitrate<64000:raise ValueError('Choose a larger target size for this video')
                 cmd+=['-b:v',str(bitrate),'-maxrate',str(bitrate),'-bufsize',str(bitrate*2),'-b:a','96k']
             if target in ('mp4','mov'):cmd+=['-movflags','+faststart']
+            dst=self.output(src,'.'+target,event.get('destination','downloads'))
             cmd+=[str(dst)]
             try:
                 subprocess.run(cmd,check=True,capture_output=True,timeout=1800)
@@ -128,7 +138,7 @@ class MediaOperations:
             name=str(event.get('name','')).strip()[:48]
             if not name:raise ValueError('Name the preset')
             settings=event.get('settings',{})
-            allowed=('operation','quality','format','side','fps','stripMetadata','destination','backgroundModel','targetBytes')
+            allowed=('operation','quality','format','side','fps','stripMetadata','destination','backgroundModel','targetBytes','trimStart','trimEnd')
             preset={'name':name,'settings':{k:settings[k] for k in allowed if k in settings}}
             rows=[r for r in rows if r.get('name')!=name][-19:]+[preset]
         elif event.get('action')=='removePreset':rows=[r for r in rows if r.get('name')!=event.get('name')]

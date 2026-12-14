@@ -77,18 +77,25 @@ Singleton {
  }
  Timer{id:selectionQuiet;interval:160;onTriggered:{if(root.selectionText && !selectionLocate.running)selectionLocate.running=true}}
  Process{id:selectionLocate;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text);root.selectionPosition=Qt.point(p.x,p.y);root.selectionOpen=!!root.selectionText && !IslandBus.locked}catch(_){}}}}
+ property double ringPressedAt:0
  property bool ringArmed:false
  property bool ringRequested:false
  property bool ringOpen:false
  property point ringPosition:Qt.point(960,540)
  property int ringSelected:-1
  readonly property var ringCatalogue:[
+  {key:'shotArea',title:qsTr('Area'),capture:'region',vector:'island-shelf/icons/ring/area.svg'},
+  {key:'shotWindow',title:qsTr('Window'),capture:'window',vector:'island-shelf/icons/ring/app-window.svg'},
+  {key:'shotFull',title:qsTr('Fullscreen'),capture:'fullscreen',vector:'island-shelf/icons/ring/fullscreen.svg'},
+  {key:'shotScroll',title:qsTr('Scrolling'),capture:'scroll',vector:'island-shelf/icons/ring/scroll.svg'},
+  {key:'shotElement',title:qsTr('Element'),capture:'element',vector:'island-shelf/icons/ring/scan.svg'},
+  {key:'shotColor',title:qsTr('Color picker'),capture:'color',vector:'island-shelf/icons/ring/pipette.svg'},
   {key:'spotlight',title:qsTr('Spotlight'),icon:'search',ipc:'spotlight'},
   {key:'files',title:qsTr('Files'),icon:'inbox',page:6},
   {key:'clipboard',title:qsTr('Clipboard'),icon:'clipboard',page:7},
   {key:'media',title:qsTr('Now Playing'),icon:'music',page:3},
   {key:'transcribe',title:qsTr('Voice Transcription'),icon:'mic',widget:'transcribe'},
-  {key:'calculator',title:qsTr('Calculator'),icon:'calculator',command:'quickintosh-calculator'},
+  {key:'calculator',title:qsTr('Calculator'),icon:'calculator',widget:'calculator'},
   {key:'emoji',title:qsTr('Emoji Picker'),icon:'emoji-face',ipc:'emoji'},
   {key:'settings',title:qsTr('Settings'),icon:'settings',ipc:'settings'},
   {key:'terminal',title:qsTr('Terminal'),icon:'terminal',widget:'terminal'},
@@ -106,14 +113,45 @@ Singleton {
   {key:'developer',title:qsTr('Developer Tools'),icon:'developer-code',widget:'developer'},
   {key:'teleprompter',title:qsTr('Teleprompter'),icon:'teleprompter-display',widget:'teleprompter'},
   {key:'vault',title:qsTr('Obsidian Vault'),icon:'notes-vault',widget:'vault'},
-  {key:'breather',title:qsTr('Break Reminders'),icon:'breather-wind',widget:'breather'}]
- readonly property var ringKeys:{const saved=utilityPreferences.ringActions || [];return ringCatalogue.map((a,i)=>saved[i] || a.key)}
+  {key:'breather',title:qsTr('Break Reminders'),icon:'breather-wind',widget:'breather'},
+  {key:'magnify',title:qsTr('Magnify'),icon:'search',capture:'magnify'},
+  {key:'textCapture',title:qsTr('Text Capture'),icon:'file-text',capture:'ocrReview'}]
+ readonly property var ringKeys:{const saved=utilityPreferences.ringActions || [];return ringCatalogue.slice(0,18).map((a,i)=>ringCatalogue.some(v=>v.key===saved[i]) ? saved[i]:a.key)}
  signal detailRequested(string key)
  function openDetail(key){detailRequested(key);reveal(13)}
- function showRing(){if(IslandBus.locked)return;ringRequested=true;ringArmed=false;ringSelected=-1;if(!ringLocate.running)ringLocate.running=true}
- function activateRing(index){const action=ringCatalogue.find(a=>a.key===ringKeys[index]);ringRequested=false;ringOpen=false;ringSelected=-1;if(!action)return;if(action.ipc)Quickshell.execDetached(['quickintosh','ipc','call','rice',action.ipc]);else if(action.command)Quickshell.execDetached([action.command]);else if(action.widget)openDetail(action.widget);else reveal(action.page)}
+ function ringAction(index){return ringCatalogue.find(a=>a.key===ringKeys[index]) || ringCatalogue[0]}
+ function dismissRing(){ringRequested=false;ringOpen=false;ringArmed=false;ringSelected=-1}
+ function showRing(){
+  if(IslandBus.locked)return
+  if(ringRequested){dismissRing();return}
+  ringPressedAt=Date.now()
+  ringRequested=true;ringArmed=false;ringSelected=-1
+  if(!ringLocate.running)ringLocate.running=true
+ }
+ function releaseRing(){
+  if(!ringRequested)return
+  if(!ringArmed && Date.now()-ringPressedAt<320)return
+  activateRing(ringSelected)
+ }
+ function activateRing(index){
+  const valid=ringOpen && !IslandBus.locked && index>=0 && index<(utilityPreferences.ringCount || 1)*6
+  dismissRing()
+  if(!valid)return
+  const action=ringAction(index)
+  if(action.capture){ringCapture.mode=action.capture;ringCapture.restart()}
+  else if(action.ipc)Quickshell.execDetached(['quickintosh','ipc','call','rice',action.ipc])
+  else if(action.command)Quickshell.execDetached([action.command])
+  else if(action.widget)openDetail(action.widget)
+  else reveal(action.page)
+ }
+ Timer {
+  id:ringCapture
+  property string mode
+  interval:120
+  onTriggered:if(!IslandBus.locked && !root.ringRequested && !Native.CaptureState.opened)Native.CaptureState.open(mode)
+ }
  Process{id:ringLocate;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text);root.ringPosition=Qt.point(p.x,p.y)}catch(_){root.ringPosition=Qt.point(960,540)}root.ringOpen=root.ringRequested}}}
- IpcHandler{target:'actionRing';function show():void{root.showRing()}function release():void{root.activateRing(root.ringSelected)}function close():void{root.ringRequested=false;root.ringOpen=false}function settings():void{root.openDetail('ring')}function status():string{return JSON.stringify({open:root.ringOpen,rings:root.utilityPreferences.ringCount || 1,selected:root.ringSelected})}}
+ IpcHandler{target:'actionRing';function show():void{root.showRing()}function release():void{root.releaseRing()}function close():void{root.dismissRing()}function settings():void{root.openDetail('ring')}function status():string{return JSON.stringify({open:root.ringOpen,rings:root.utilityPreferences.ringCount || 1,selected:root.ringSelected})}}
  property point basketPosition:Qt.point(0,0)
  property bool basketOpen:false
  readonly property bool trayShakeEnabled:IslandConfig.s('trayShakeEnabled')!==false
@@ -295,7 +333,7 @@ Singleton {
  property bool ready:false
  property var pending:[]
  property int openPage:0
- Connections{target:IslandBus;function onLockedChanged(){root.updateBreaks();if(IslandBus.locked){root.clearSelection();root.playerOpen=false;root.ringRequested=false;root.ringOpen=false;root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
+ Connections{target:IslandBus;function onLockedChanged(){root.updateBreaks();if(IslandBus.locked){root.clearSelection();root.playerOpen=false;root.dismissRing();root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
  signal jobHistory(var data)
  signal developerResult(string text,string error)
  signal closeRequested()

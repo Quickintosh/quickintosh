@@ -1,10 +1,22 @@
 """Explicit command runner, bounded output/runtime and cancellation of owned jobs."""
-import codecs,json,os,selectors,signal,subprocess,sys,time
+import codecs,json,os,selectors,signal,subprocess,sys,time,tempfile
 
 def run(event,emit):
     command=event.get('command','')
     if not isinstance(command,str) or not command.strip() or len(command)>16384:raise ValueError('Enter a command of at most 16 KiB')
-    process=subprocess.Popen(['bash','--noprofile','--norc','-c',command],cwd=os.path.expanduser('~'),stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+    cwd=event.get('cwd') or os.path.expanduser('~')
+    if not isinstance(cwd,str) or not os.path.isabs(cwd) or not os.path.isdir(cwd):
+        raise ValueError('Working directory unavailable. Start a new tab or reset to Home.')
+    # Keep the directory separate from arbitrary output, including multiline paths.
+    with tempfile.TemporaryFile() as directory:
+        return execute(command,cwd,directory,emit)
+
+def execute(command,cwd,directory,emit):
+    fd=directory.fileno()
+    script=f"trap 'builtin pwd -P >&{fd}' EXIT\n"+command
+    process=subprocess.Popen(['bash','--noprofile','--norc','-c',script],cwd=cwd,
+        stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+        pass_fds=(fd,),start_new_session=True)
     def stop(*_):
         if process.poll() is None:
             try:os.killpg(process.pid,signal.SIGKILL)
@@ -26,7 +38,10 @@ def run(event,emit):
                 text=decoder.decode(chunk)
                 if text:emit(dict(type='output',text=text))
         code=process.wait(timeout=3)
-        emit(dict(type='exit',code=code))
+        directory.seek(0)
+        path=os.fsdecode(directory.read(4097)).removesuffix('\n')
+        if not os.path.isabs(path) or '\0' in path or not os.path.isdir(path):path=cwd
+        emit(dict(type='exit',code=code,cwd=path))
         return code
     finally:stop();selector.close();process.stdout.close();signal.signal(signal.SIGTERM,previous)
 

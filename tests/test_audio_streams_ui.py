@@ -25,9 +25,10 @@ ShellRoot {
  readonly property var audio:find(window.contentItem,item=>item.streams!==undefined && item.inputs!==undefined)
  Component.onCompleted:{IslandConfig.setStyle('floatingPlayerSize','player');ShelfState.playerOpen=true}
  function find(item,predicate){if(!item)return null;if(predicate(item))return item;for(const child of item.children || []){const result=find(child,predicate);if(result)return result}return null}
- function slider(){return find(audio,item=>item.to===2 && item.from===0)}
+ function slider(){return find(audio,item=>item.objectName==='audio-volume')}
  IpcHandler{target:'audioQA'
-  function state():string{if(!audio)return '{}';return JSON.stringify({inputs:audio.inputs,streams:audio.streams.map(n=>({id:n.id,name:n.name,volume:n.audio.volume,muted:n.audio.muted})),slider:slider() ? ({value:slider().value,width:slider().width}):null})}
+  function state():string{if(!audio)return '{}';return JSON.stringify({inputs:audio.inputs,streams:audio.streams.map(n=>({id:n.id,name:n.name,volume:n.audio.volume,muted:n.audio.muted})),slider:slider() ? ({value:slider().value,width:slider().width,maximum:slider().to}):null})}
+  function boost():void{const button=find(audio,item=>item.objectName==='audio-boost');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function setVolume(fraction:real):void{const control=slider();pointer.mouseClick(control,control.width*fraction,control.height/2,Qt.LeftButton)}
   function mute():void{const control=slider();pointer.mouseClick(control,control.width/2,control.height/2,Qt.RightButton)}
   function reset():void{const button=find(audio,item=>item.accessibleLabel==='Reset application volumes');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
@@ -58,6 +59,9 @@ ShellRoot {
     raise AssertionError(last)
    initial=wait(lambda s:len(s['streams'])==1 and s['slider']);assert initial['streams'][0]['name']=='qa-music',initial
    clients=json.loads(subprocess.check_output(['hyprctl','clients','-j'],env=e,text=True));window=next(c for c in clients if c.get('title')=='Quickintosh Floating Player');selector=json.dumps('address:'+window['address']);subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.window.float({action="enable",window='+selector+'}));hl.dispatch(hl.dsp.window.resize({x=360,y=554,window='+selector+'}))'],env=e,check=True,stdout=subprocess.DEVNULL,timeout=5);initial=wait(lambda s:s['slider'] and s['slider']['width']<350)
+   assert initial['slider']['maximum']==1,initial
+   ipc('setVolume','0.5');wait(lambda s:abs(s['streams'][0]['volume']-.5)<.03)
+   ipc('boost');wait(lambda s:s['slider']['maximum']==2)
    ipc('setVolume','0.25');changed=wait(lambda s:abs(s['streams'][0]['volume']-.5)<.03)
    node=changed['streams'][0]['id'];actual=subprocess.check_output(['wpctl','get-volume',str(node)],env=audioEnv,text=True);assert '0.50' in actual,actual
    ipc('mute');wait(lambda s:s['streams'][0]['muted']);ipc('reset');wait(lambda s:not s['streams'][0]['muted'] and abs(s['streams'][0]['volume']-1)<.01)

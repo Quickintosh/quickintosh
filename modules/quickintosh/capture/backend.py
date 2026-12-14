@@ -88,8 +88,52 @@ def save_png(source,config,mode,target=None):
     finally:temp.unlink(missing_ok=True)
     return str(target)
 
+def element_box(image,x,y,factor):
+    """Find boundaries crossing several neighbouring scan lines around a click."""
+    gray=image.convert('L')
+    px=gray.load()
+    x=max(0,min(gray.width-1,round(x*factor)))
+    y=max(0,min(gray.height-1,round(y*factor)))
+    def edge(dx,dy):
+        a,b=x,y
+        offsets=[(dy*i,dx*i) for i in range(-6,7,2)
+                 if 0<=a+dy*i<gray.width and 0<=b+dx*i<gray.height]
+        while 0<=a+dx<gray.width and 0<=b+dy<gray.height:
+            if sum(abs(px[a+i,b+j]-px[a+i+dx,b+j+dy])>=18 for i,j in offsets)>len(offsets)//2:
+                break
+            a+=dx;b+=dy
+        return (a if dx else b)+int(dx+dy>0)
+    l,r,t,b=edge(-1,0),edge(1,0),edge(0,-1),edge(0,1)
+    if min(r-l,b-t)<4 or (r-l,b-t)==gray.size:return None
+    return dict(x=l/factor,y=t/factor,w=(r-l)/factor,h=(b-t)/factor)
+
+def scroll_shift(old,new):
+    """Verify downward motion before appending. Reject blank or ambiguous overlaps."""
+    from PIL import ImageChops
+    if old.size!=new.size:return None
+    w,h=old.size
+    if h<24:return None
+    def sample(image):
+        return image.convert('L').resize((min(w,64),h),Image.Resampling.BOX)
+    first,last=sample(old),sample(new)
+    n=first.width
+    if first.tobytes()==last.tobytes():return None
+    # Compare a small leading strip first. Verify the whole overlap on candidates.
+    depth=max(8,h//8)
+    head=last.crop((0,0,n,depth))
+    def error(a,b):
+        return sum(i*c for i,c in enumerate(ImageChops.difference(a,b).histogram()))/(a.width*a.height)
+    candidates=[]
+    for shift in range(1,h-max(12,h//5)+1):
+        if error(first.crop((0,shift,n,shift+depth)),head)>4:continue
+        overlap=last.crop((0,0,n,h-shift))
+        if error(first.crop((0,shift,n,h)),overlap)<1.5:
+            candidates.append(shift)
+            if len(candidates)>1:return None
+    return candidates[0] if candidates else None
+
 class Worker:
-    def __init__(self,root):self.root=Path(root);self.frame=None;self.meta=None;self.session=None;self.pins=set();self.last_pixel=(0,0,0);self.recorder=None;self.mic_recorder=None;self.record_lock=threading.Lock();self.record_output=None;self.record_config={};self.record_pidfile=Path.home()/".local/state/nixos-rice/wf-recorder.pid"
+    def __init__(self,root):self.scroll=None;self.root=Path(root);self.frame=None;self.meta=None;self.session=None;self.pins=set();self.last_pixel=(0,0,0);self.recorder=None;self.mic_recorder=None;self.record_lock=threading.Lock();self.record_output=None;self.record_config={};self.record_pidfile=Path.home()/".local/state/nixos-rice/wf-recorder.pid"
     def owned(self,path):
         path=Path(path).resolve()
         if not path.is_relative_to(self.root.resolve()) or not path.is_file():raise ValueError('Invalid capture file')
@@ -171,7 +215,7 @@ class Worker:
         if action=='colorResult':
             rgb=self.last_pixel;h,s,v=colorsys.rgb_to_hsv(*(c/255 for c in rgb));_,l,sl=colorsys.rgb_to_hls(*(c/255 for c in rgb));hexvalue='#%02X%02X%02X'%rgb;copy_data(text=hexvalue)
             emit('result',title='Pixel color',text=f'{hexvalue}\nRGB: {rgb[0]}, {rgb[1]}, {rgb[2]}\nHSV: {h*360:.1f}°, {s*100:.1f}%, {v*100:.1f}%\nHSL: {h*360:.1f}°, {sl*100:.1f}%, {l*100:.1f}%',palette=[hexvalue]);return
-        if action=='cancel':self.frame=None;self.prune();return
+        if action=='cancel':self.scroll=None;self.frame=None;self.prune();return
         if action=='unpin':
             path=self.owned(r['path']);self.pins.discard(str(path));path.unlink(missing_ok=True);return
         if action=='sample' and self.frame:
@@ -185,7 +229,39 @@ class Worker:
             else:image=image.resize((max(1,w//block),max(1,h//block)),Image.Resampling.BOX).resize((w,h),Image.Resampling.NEAREST)
             path=self.root/(self.session+'-mosaic-'+str(int(r['id']))+'.png');image.save(path);emit('mosaic',id=r['id'],path=str(path),box=box);return
         if action=='record':self.start_record(r['box'],r.get('config',{}));return
-        if action=='finishRaw':
+        if action=='element' and self.frame and r.get('session')==self.session:
+            box=element_box(self.frame,r['x'],r['y'],self.meta['factor'])
+            emit('element',session=self.session,box=box)
+            return
+        if action=='scrollNext' and self.scroll:
+            rect,last,combined=self.scroll
+            path=self.root/(self.session+'-next.png')
+            run(['grim','-l','1','-o',self.meta['monitor'],str(path)],stderr=subprocess.PIPE)
+            with Image.open(path) as raw:
+                if raw.size!=self.frame.size:raise ValueError('Display size changed')
+                current=raw.crop(rect).convert('RGB')
+            path.unlink()
+            shift=scroll_shift(last,current)
+            hint=''
+            if not shift:hint='No clear overlap. Scroll less and retry.'
+            elif combined.width*(combined.height+shift)>32000000 or combined.height+shift>32767:
+                hint='Size limit reached. Copy to finish.'
+            else:
+                w,h=current.size
+                result=Image.new('RGB',(w,combined.height+shift))
+                result.paste(combined)
+                result.paste(current.crop((0,h-shift,w,h)),(0,combined.height))
+                self.scroll=(rect,current,result)
+            emit('scroll',height=self.scroll[2].height,hint=hint)
+            return
+        if action=='scrollFinish' and self.scroll:
+            source=self.root/(self.session+'-scroll.png')
+            self.scroll[2].save(source,compress_level=1)
+            self.scroll=None
+            self.frame=None
+            self.command(dict(r,action='finish',kind='copy',path=str(source)))
+            return
+        if action in ('finishRaw','scrollStart'):
             if self.frame is None or not self.meta:raise ValueError('No capture is available')
             box=[float(v) for v in r['box']]
             if len(box)!=4 or not all(math.isfinite(v) for v in box) or box[2]<=0 or box[3]<=0:raise ValueError('Invalid capture region')
@@ -193,6 +269,13 @@ class Worker:
             x=max(0,round(box[0]*factor));y=max(0,round(box[1]*factor))
             right=min(self.frame.width,round((box[0]+box[2])*factor));bottom=min(self.frame.height,round((box[1]+box[3])*factor))
             if right<=x or bottom<=y:raise ValueError('Empty capture region')
+            if action=='scrollStart':
+                if bottom-y<24:raise ValueError('Select a taller region to scroll')
+                rect=(x,y,right,bottom)
+                initial=self.frame.crop(rect)
+                self.scroll=(rect,initial,initial)
+                emit('scroll',height=initial.height,hint='')
+                return
             if (x,y,right,bottom)==(0,0,self.frame.width,self.frame.height):source=self.owned(self.meta['path'])
             else:
                 source=self.root/(self.session+'-export.png')
@@ -227,9 +310,10 @@ class Worker:
                 if parsed.scheme!='https' or not parsed.netloc:raise ValueError('Image upload did not return a valid HTTPS address')
                 subprocess.Popen(['xdg-open','https://lens.google.com/uploadbyurl?url='+urllib.parse.quote(url,safe='')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
                 emit('complete',action='lens',saved='');return
-            if kind=='ocr':
+            if kind in ('ocr','ocrReview'):
                 text=output(['tesseract',str(source),'stdout','-l',config.get('ocrLanguages','eng'),'--psm','6']).strip()
                 if not text:emit('emptyOcr');return
+                if kind=='ocrReview':emit('result',title='Text Capture',text=text);return
                 copy_data(text=text);emit('complete',action='ocr',saved='');return
             if kind=='pin':self.pins.add(str(source));emit('pinned',path=str(source),id=uuid.uuid4().hex,width=r['width'],height=r['height'],monitor=self.meta['monitor']);return
             if kind in ['copy','save']:copy_png(source)
