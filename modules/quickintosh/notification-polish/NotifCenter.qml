@@ -191,14 +191,15 @@ Scope {
                                         color:  Qt.rgba(1, 1, 1, 0.18)
                                         visible: NotifService.trackedCount > 0
 
-                                        Text {
+                                        Image {
+                                            objectName: "notification-clear-all-icon"
                                             anchors.centerIn: parent
-                                            id:clearLabel
-                                            text:"×"
-                                            font.pixelSize:15
-                                            font.family: "SF Pro Text"
-                                            color: Theme.ink(parent, false)
-                                            renderType: Text.NativeRendering
+                                            width: 14
+                                            height: 14
+                                            source: Quickshell.shellPath('island-shelf/icons/review/close.png')
+                                            fillMode: Image.PreserveAspectFit
+                                            smooth: true
+                                            mipmap: true
                                         }
 
                                         MouseArea {
