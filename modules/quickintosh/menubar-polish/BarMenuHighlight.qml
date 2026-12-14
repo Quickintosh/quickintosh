@@ -3,9 +3,11 @@ import qs.services
 
 Rectangle {
     property bool active: false
-    anchors.fill: parent
+    anchors.centerIn: parent
+    width: parent.width
+    height: Math.min(24, parent.height)
     radius: height / 2
-    color: MenuBarMetrics.selectedFill
+    color: Theme.isLight ? "#1f000000" : "#1cffffff"
     visible: active
     z: -1
 }
