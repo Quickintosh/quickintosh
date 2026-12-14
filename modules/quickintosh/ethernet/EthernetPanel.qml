@@ -101,7 +101,7 @@ Item {
         Item {
             width:parent.width; height:44
             CFText { x:20; anchors.verticalCenter:parent.verticalCenter; gray:true; font.pixelSize:14; text:Wired.tr("Ajustes de Ethernet…","Ethernet Settings…","Ajustes de Ethernet…") }
-            MouseArea { anchors.fill:parent; onClicked:{ SettingsLauncher.open("network"); root.closeRequested() } }
+            MouseArea { anchors.fill:parent; cursorShape:Qt.PointingHandCursor; onClicked:{ SettingsLauncher.open("network"); root.closeRequested() } }
         }
     }
     ConnectionMenu {
