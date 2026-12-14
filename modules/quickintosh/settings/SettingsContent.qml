@@ -66,13 +66,15 @@ ScrollView{
   }else if(pageId==='updates'){
    const checked=stateData['update-check'] || stateData.updates?.check || {}
    const arch=stateData.updates?.provider==='arch'
+   const pending=checked.pending ?? stateData.updates?.pending ?? false
+   const resume=pending && !checked.changes?.length
    result.push(card('Software Update',[
     info('Installed Version',stateData.updates?.system || sys.os),
     info('Last Checked',checked.checkedAt || 'Not checked'),
     info('Available Updates',checked.changes ? String(checked.changes.length)+(arch?' packages':' updated inputs'):'Check for updates to see available versions'),
     button('Check for Updates',stateData && SettingsState.loading['update-check'] ? 'Checking…':'Check Now','check-updates',{available:!SettingsState.loading['update-check']}),
-    button('Install System Updates','Review Update…','upgrade',{available:!!checked.changes?.length && !SettingsState.loading['update-check']})
-   ],arch?'Review the full Arch system upgrade in the terminal.':'Checks remote NixOS inputs for all desktop profiles. Local sources are preserved.'))
+    button(resume?'Prepare Current Configuration':'Install System Updates',resume?'Review Build…':'Review Update…',resume?'resume':'upgrade',{available:(resume || !!checked.changes?.length) && !SettingsState.loading['update-check']})
+   ],arch?'Review the full Arch system upgrade in the terminal.':resume?'The lock file is newer than the last system generation. Prepare it for the next boot without changing versions.':'Checks remote NixOS inputs. Updates take effect after restart.'))
    if(checked.changes?.length)result.push(card('Available',checked.changes.map(item=>info(item.input,String(item.after ?? 'Removed').slice(0,12)))))
   }else if(pageId==='storage'){
    const disk=stateData['storage-details'] || stateData.storage || {}
@@ -287,6 +289,7 @@ ScrollView{
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='storage-details'){SettingsState.query('storage-details',true);return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
+  if(name==='resume'){confirmAction='resume';confirmText='Build your current NixOS configuration for the next boot? This includes local changes. Downloaded packages will be reused.';confirmation.open();return}
   if(name==='upgrade'){confirmAction='upgrade';confirmText=stateData.updates?.provider==='arch'?'Review and install a full Arch system upgrade?':'Review and install updates for this NixOS system? All desktop profiles use the resulting system configuration.';confirmation.open();return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
@@ -317,7 +320,7 @@ ScrollView{
   background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#292a30';border.width:1;border.color:Theme.panelRim}
   ColumnLayout{anchors.fill:parent;spacing:18
    Text{id:confirmLabel;Layout.fillWidth:true;text:root.confirmText;color:Theme.textPrimary;font.pixelSize:13;wrapMode:Text.WordWrap}
-   RowLayout{Layout.alignment:Qt.AlignRight;TahoeButton{text:'Cancel';onClicked:confirmation.close()}TahoeButton{text:'Continue';highlighted:true;onClicked:{confirmation.close();if(root.confirmAction==='upgrade')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py','--install']);else SettingsState.change('usage-clear',{})}}}
+   RowLayout{Layout.alignment:Qt.AlignRight;TahoeButton{text:'Cancel';onClicked:confirmation.close()}TahoeButton{text:'Continue';highlighted:true;onClicked:{confirmation.close();if(root.confirmAction==='upgrade' || root.confirmAction==='resume')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py',root.confirmAction==='resume'?'--resume':'--install']);else SettingsState.change('usage-clear',{})}}}
   }
  }
  ColumnLayout{

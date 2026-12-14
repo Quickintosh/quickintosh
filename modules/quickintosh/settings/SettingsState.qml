@@ -21,7 +21,7 @@ Singleton{
  }
  function query(name,force,args){if(args)force=true;if(!ready || loading[name] || (!force && updated[name] && Date.now()-updated[name]<15000))return;const next=Object.assign({},loading);next[name]=true;loading=next;send('query',name,args)}
  function change(name,args){error='';changing=true;send('action',name,args)}
- function refresh(){for(const name of Object.keys(data))root.query(name,true)}
+ function refresh(){for(const name of Object.keys(data))if(name!=='update-check')root.query(name,true)}
  function bytes(value){if(value===null || value===undefined)return 'Not available';const units=['B','KB','MB','GB','TB'];let number=Number(value),index=0;while(number>=1024 && index<4){number/=1024;index++}return number.toFixed(index>1 ? 1:0)+' '+units[index]}
  function open(command){Quickshell.execDetached(command)}
  FileView{

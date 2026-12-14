@@ -487,12 +487,15 @@ def updates_info():
     kind = system_updates.provider()
     return dict(current=str(Path('/run/current-system').resolve()), generations=generations,
                 config=str(system_updates.CONFIG.resolve()), system=system_info()['os'], provider=kind,
-                check=cached if cached.get('provider') == kind else {})
+                pending=system_updates.pending_build(),
+                check=cached if system_updates.reusable(cached) else {})
 
 
 def check_updates():
-    result = system_updates.check()
-    write_json(STATE/'updates.json', result)
+    cached = read_json(STATE/'updates.json')
+    result = system_updates.check(cached)
+    if result is not cached:
+        write_json(STATE/'updates.json', result)
     return result
 
 

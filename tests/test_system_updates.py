@@ -74,3 +74,46 @@ class Updates(unittest.TestCase):
             self.assertEqual(updates.check()['changes'],[dict(input='kitty',before='1.2',after='1.3')])
             updates.install()
             call.assert_called_once_with(['/usr/bin/sudo','--','/usr/bin/pacman','-Syu'])
+
+    def test_fast_preview_uses_direct_heads_and_invalidates_cache(self):
+        self.nodes['src']['original'].update(owner='example',repo='project')
+        self.nodes['root']['inputs']['pinned']='pinned'
+        self.nodes['pinned']={'original':dict(type='github',rev='fixed')}
+        self.lock.write_text(json.dumps({'nodes':self.nodes}))
+        with patch.object(updates,'github_head',return_value='next') as head,patch.object(updates,'invoke') as invoke:
+            result=updates.check()
+            self.assertEqual(result['changes'],[dict(input='src',before='old',after='next')])
+            self.assertIs(updates.check(result),result)
+            self.assertEqual(head.call_count,1)
+            updates.check(dict(result,timestamp=0))
+            self.assertEqual(head.call_count,2)
+            self.lock.write_text(self.lock.read_text()+'\n')
+            updates.check(result)
+            self.assertEqual(head.call_count,3)
+            invoke.assert_not_called()
+
+    def test_api_failure_uses_git_and_never_reports_false_success(self):
+        src=dict(owner='example',repo='project')
+        with patch.object(updates,'invoke',side_effect=RuntimeError('quota')),patch.object(subprocess,'run') as git:
+            git.return_value=subprocess.CompletedProcess([],0,'a'*40+'\tHEAD\n')
+            self.assertEqual(updates.github_head(src),'a'*40)
+            git.return_value=subprocess.CompletedProcess([],1,'')
+            with self.assertRaises(RuntimeError):updates.github_head(src)
+
+    def test_pending_build_only_prepares_boot(self):
+        profile=self.root/'system'
+        profile.touch()
+        os.utime(profile,(1,1))
+        with patch.object(updates,'PROFILE',profile),patch.object(updates,'provider',return_value='flake'),patch.object(subprocess,'run') as run:
+            self.assertTrue(updates.pending_build())
+            updates.install(resume=True)
+            self.assertEqual(run.call_count,1)
+            command=run.call_args.args[0]
+            self.assertIn('boot',command)
+            self.assertNotIn('switch',command)
+            self.assertEqual(command[command.index('http2')+1],'false')
+            self.assertEqual(command[command.index('--max-jobs')+1],'1')
+            self.assertEqual(self.lock.read_text(),self.original)
+            os.utime(self.lock,(0,0))
+            with self.assertRaises(RuntimeError):updates.install(resume=True)
+            self.assertEqual(run.call_count,1)
