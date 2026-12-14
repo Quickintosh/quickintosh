@@ -214,6 +214,12 @@ let
   quickintoshGeometry = pkgs.callPackage ./quickintosh/rendering/geometry {};
   quickintoshRendering = pkgs.callPackage ./quickintosh/rendering/native {};
   quickintoshAnima = pkgs.callPackage ./quickintosh/live-backdrop/anima {};
+  quickintoshQuery = pkgs.runCommand "quickintosh-query" {
+    nativeBuildInputs = [ pkgs.stdenv.cc ];
+  } ''
+    mkdir -p "$out/bin"
+    $CC -O2 -Wall -Wextra -Werror ${./quickintosh/runtime-efficiency/query.c} -o "$out/bin/quickintosh-query"
+  '';
   quickintoshRoot = pkgs.stdenvNoCC.mkDerivation {
     pname = "quickintosh-source";
     version = "unstable-${builtins.substring 0 8 (quickintosh-src.rev or "6e8f51b8")}";
@@ -431,6 +437,15 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
+      # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
+      query='(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "${quickintoshQuery}/bin/quickintosh-query" : "hyprctl")'
+      substituteInPlace $out/components/glass/GlassTracker.qml \
+        --replace-fail '"hyprctl","clients","-j"' "$query"',"clients","-j"' \
+        --replace-fail '"hyprctl", "monitors", "-j"' "$query"', "monitors", "-j"'
+      substituteInPlace $out/ui/topbar/menubar/globalmenu/GlobalMenuService.qml \
+        --replace-fail '"hyprctl","activewindow","-j"' "$query"',"activewindow","-j"'
+      substituteInPlace $out/services/PrivacyPresentation.qml \
+        --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
     '';
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
