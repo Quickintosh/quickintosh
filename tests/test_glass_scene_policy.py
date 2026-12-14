@@ -67,7 +67,7 @@ view.hasContent=false;assert.equal(pending(),true);
  def test_focus_refreshes_only_when_an_inventory_is_in_use(self):
   event=block(self.tracker,'function onRawEvent(event)')
   self.js('''let refreshes=0,geometry=0;
-const root={geometryEvents:[],transitionEvents:[],captureUsers:1,inventoryUsers:0,clientsUpdated:100,refreshWindows:()=>refreshes++,refreshMonitorSnapshot:()=>{},markActive:()=>{}};
+const root={workspaceInventoryEvents:[],refreshFocusInventory:()=>refreshes++,geometryEvents:[],transitionEvents:[],captureUsers:1,inventoryUsers:0,clientsUpdated:100,refreshWindows:()=>refreshes++,refreshMonitorSnapshot:()=>{},markActive:()=>{}};
 const RenderingState={updateGeometry:()=>geometry++},windowSettle={restart:()=>{}};
 function raw(event){'''+event+'''}
 raw({name:'activewindowv2'});assert.equal(refreshes,1);assert.equal(geometry,1);assert.equal(root.clientsUpdated,0);

@@ -40,6 +40,7 @@ p='components/glass/GlassTracker.qml';s=(root/p).read_text()
 s=s.replace('    property int captureUsers: 0','    property int inventoryUsers:0\n    property int captureUsers: 0',1)
 s=s.replace('    property var clientsSnapshot: []','''    property var clientsSnapshot: []
     property string clientsSignature:""
+    property bool pairedInventory: false
     property string latestGeometry:""
     property string nativeGeometry:""
     property bool nativePending:false
@@ -53,9 +54,14 @@ s=s.replace('    property var clientsSnapshot: []','''    property var clientsSn
 s=s.replace('onStreamFinished:{try {root.clientsSnapshot=JSON.parse(text)} catch(_){};root.clientsUpdated=Date.now();root.snapshotSerial++}', '''onStreamFinished:{
                 try{
                     const data=JSON.parse(text),signature=JSON.stringify(data)
-                    if(signature!==root.clientsSignature){root.clientsSignature=signature;root.clientsSnapshot=data}
-                    root.latestGeometry=root.geometrySignature(data);root.refreshNativeIfChanged()
-                }catch(_){}
+                    if(signature!==root.clientsSignature){
+                        root.clientsSignature=signature
+                        root.clientsSnapshot=data
+                        root.latestGeometry=root.geometrySignature(data)
+                    }
+                    root.refreshNativeIfChanged()
+                }catch(_){if(root.pairedInventory)root.snapshotAgain=true}
+                root.pairedInventory=false
                 root.clientQueries++;root.clientsUpdated=Date.now();root.snapshotSerial++
             }''',1)
 s=s.replace('try { root.monitorSnapshots = JSON.parse(this.text) }','try { const data=JSON.parse(this.text);if(JSON.stringify(data)!==JSON.stringify(root.monitorSnapshots))root.monitorSnapshots=data }',1)

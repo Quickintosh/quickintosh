@@ -16,8 +16,33 @@ s=s.replace('root.transitionEpoch++','{root.workspaceTextureTransition=true;work
 # immediately while glass is in use instead of waiting for the idle inventory.
 focus_anchor='            if (root.geometryEvents.indexOf(n) === -1)'
 assert focus_anchor in s
+anchor='            var n = event.name'
+assert s.count(anchor)==1
+s=s.replace(anchor,anchor+'''
+            if(n !== "activewindowv2")root.expectFocusV2=false''',1)
+s=s.replace('    property bool fast: false','''    property bool fast: false
+    property bool expectFocusV2: false
+    function clearFocusPair() { root.expectFocusV2=false }
+    function refreshFocusInventory(name) {
+        // Only share a query started by the immediately preceding v1 event
+        // in this dispatch. An older in-flight read still needs a follow-up.
+        const paired = name === "activewindowv2" && root.expectFocusV2 && clientsQuery.running
+        root.clearFocusPair()
+        if (paired) {
+            root.pairedInventory=true
+            return
+        }
+        const fresh = name === "activewindow" && !clientsQuery.running
+        root.refreshWindows()
+        if (fresh && clientsQuery.running) {
+            root.expectFocusV2=true
+            Qt.callLater(root.clearFocusPair)
+        }
+    }''',1)
 s=s.replace(focus_anchor,'''            if(n === "activewindow" || n === "activewindowv2") {
-                if(root.captureUsers>0 || root.inventoryUsers>0)root.refreshWindows()
+                if(root.inventoryUsers>0 && !root.captureUsers && !root.precisionUsers && !root.fast)
+                    root.refreshFocusInventory(n)
+                else if(root.captureUsers>0 || root.inventoryUsers>0)root.refreshWindows()
                 if(root.captureUsers>0)RenderingState.updateGeometry()
                 return
             }
