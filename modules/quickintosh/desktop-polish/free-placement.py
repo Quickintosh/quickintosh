@@ -18,12 +18,6 @@ name='ui/desktop/DesktopLayer.qml'
 edit(name,'            anchors.rightMargin: 16','            anchors.rightMargin: 4')
 edit(name,'            property var iconCells: ({})','''            Connections{target:WidgetState;function onSnapDesktopIconsChanged(){stage.relayout()}}
             property var iconCells: ({})''')
-edit(name,'if (saved[j].col < 0 || saved[j].row < 0 || saved[j].col >= stage.iconCols || saved[j].row >= stage.iconRows) return', '''if (saved[j].col < 0 || saved[j].row < 0) return
-                        ''')
-edit(name,'                        var key = saved[j].col + "," + saved[j].row','''                        const stored=WidgetState.snapDesktopIcons ? {col:Math.min(stage.iconCols-1,Math.round(saved[j].col)),row:Math.min(stage.iconRows-1,Math.round(saved[j].row))}: {col:Math.max(0,Math.min((stage.width-stage.iconPad*2-stage.iconW)/stage.iconW,saved[j].col)),row:Math.max(0,Math.min((stage.height-stage.iconPad*2-stage.iconH)/stage.iconH,saved[j].row))}
-                        var key = stored.col + "," + stored.row''')
-edit(name,'result[name] = { col: saved[j].col, row: saved[j].row }','result[name] = { col: stored.col, row: stored.row }')
-edit(name,'                        if (taken[key]) return','                        if (WidgetState.snapDesktopIcons && taken[key]) return')
 edit(name,'                var target = stage.cellFromCenter(centerX, centerY)','''                if(!WidgetState.snapDesktopIcons){
                     const origin=stage.iconCells[name],result={}
                     const dx=(stage.cellX(origin.col)+stage.iconW/2-centerX)/stage.iconW
@@ -57,8 +51,6 @@ edit(name,'return stage.width - stage.iconPad - (col + 1) * stage.iconW','return
 edit(name,'return stage.iconPad + row * stage.iconH','return stage.iconPad+row*stage.iconStepY')
 edit(name,'Math.round((stage.width - stage.iconPad - centerX) / stage.iconW - 0.5)','Math.round((stage.width-stage.iconPad-stage.iconW/2-centerX)/stage.iconStepX)')
 edit(name,'Math.round((centerY - stage.iconPad - stage.iconH / 2) / stage.iconH)','Math.round((centerY-stage.iconPad-stage.iconH/2)/stage.iconStepY)')
-edit(name,'(stage.width-stage.iconPad*2-stage.iconW)/stage.iconW,saved[j].col','stage.iconCols-1,saved[j].col')
-edit(name,'(stage.height-stage.iconPad*2-stage.iconH)/stage.iconH,saved[j].row','stage.iconRows-1,saved[j].row')
 
 # Desktop label typography: native outline darkens every glyph edge. Keep SF Pro
 # and use a single subtle shadow with resolution-independent glyph rendering.
@@ -75,3 +67,52 @@ edit(name,'        anchors.topMargin: 2\n        anchors.left: parent.left\n    
 edit(name,'        radius: 6\n        color: "#59000000"','        radius:4\n        color:Theme.isLight ? "#f7f7fa":"#303033"')
 edit(name,'        border.color: "#60ffffff"','        border.color:"#3985ef"')
 edit(name,'            color: "#ffffff"\n            selectionColor: "#a35cf0"','            color:Theme.isLight ? "#202124":"#f5f5f7"\n            horizontalAlignment:TextInput.AlignHCenter\n            selectionColor:"#3478f6"')
+
+# A removal can emit rowsRemoved, countChanged and modelReset together.
+name='ui/desktop/DesktopLayer.qml'
+for event in ('CountChanged','ModelReset','RowsInserted','RowsRemoved'):
+ edit(name,'function on'+event+'() { stage.relayout() }','function on'+event+'() { Qt.callLater(stage.relayout) }')
+layer=(root/name).read_text()
+start=layer.index('                var saved = WidgetState.iconPositions')
+end=layer.index('                stage.iconCells = result',start)
+edit(name,layer[start:end],'''                stage.previewTarget = ""
+                const saved = new Map()
+                for (const position of WidgetState.iconPositions) {
+                    if (!saved.has(position.name)) saved.set(position.name, position)
+                }
+                const snap = WidgetState.snapDesktopIcons
+                const taken = new Set()
+                const result = Object.create(null)
+                for (const name of names) {
+                    const p = saved.get(name)
+                    if (!p || p.col < 0 || p.row < 0) continue
+                    const col = Math.min(stage.iconCols-1, snap ? Math.round(p.col) : p.col)
+                    const row = Math.min(stage.iconRows-1, snap ? Math.round(p.row) : p.row)
+                    const key = col + "," + row
+                    if (snap && taken.has(key)) continue
+                    taken.add(key)
+                    result[name] = {col, row}
+                }
+                // Walk empty slots once, preserving the original column order.
+                const rows = Math.max(1,stage.iconRows)
+                let next = 0
+                for (const name of names) {
+                    if (result[name]) continue
+                    while (taken.has(Math.floor(next/rows) + "," + next%rows)) ++next
+                    result[name] = {col:Math.floor(next/rows), row:next%rows}
+                    ++next
+                }
+''')
+edit(name,'            property bool groupDragging: false','''            property bool groupDragging: false
+            property string previewTarget: ""
+            function updatePreview(name, x, y) {
+                // In free mode selected icons follow groupDX/Y directly.
+                if (!WidgetState.snapDesktopIcons) return
+                const target = stage.cellFromCenter(x,y)
+                const key = target.col + "," + target.row + ":" + name
+                if (stage.previewTarget === key) return
+                stage.previewTarget = key
+                stage.preview = stage.computeDrop(name,x,y)
+            }''')
+edit(name,'stage.preview = stage.computeDrop(icon.fileName,','stage.updatePreview(icon.fileName,')
+edit(name,'                stage.preview = ({})','                stage.previewTarget = ""\n                stage.preview = ({})')

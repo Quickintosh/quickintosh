@@ -29,7 +29,7 @@ options={
  'voiceAvatars':('bool',True,'Show profile pictures'), 'voiceAura':('bool',True,'Green ring while speaking'),
  'voicePulse':('bool',False,'Animate the speaking ring'), 'voiceNames':('bool',True,'Show participant and channel names'),
  'voicePrivacy':('bool',True,'Hide calls in Discord streamer mode'),
- 'voiceMax':('int',5,'Maximum visible participants'), 'voiceAvatarSize':('int',36,'Expanded avatar size'),
+ 'voiceMax':('int',5,'Maximum visible participants'), 'voiceAvatarSize':('int',32,'Expanded avatar size'),
 }
 spec=''
 for key,(kind,default,label) in options.items():

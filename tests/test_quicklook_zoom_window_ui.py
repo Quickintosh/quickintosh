@@ -28,6 +28,11 @@ ShellRoot {
  IpcHandler{target:'zoomWindowQA'
   function open():void{QuickLookState.data={name:'private-pattern.png',path:'@PICTURE@',url:'file://@PICTURE@',preview:'file://@PICTURE@',kind:'image',mime:'image/png'};QuickLookState.opened=true}
   function state():string{const view=viewport(),label=named(preview.contentItem,'quicklook-zoom-label');return JSON.stringify({visible:preview.visible,ready:preview.readyToPresent,zoom:preview.zoom,width:preview.width,height:preview.height,label:label?.text,labelSize:label?.font.pixelSize,scroll:view ? {x:view.contentX,y:view.contentY,width:view.width,height:view.height,contentWidth:view.contentWidth,contentHeight:view.contentHeight,vertical:scrollbar('quicklook-image-vertical-scroll'),horizontal:scrollbar('quicklook-image-horizontal-scroll')}:null})}
+  function rotate():void{preview.angle-=90}
+  function imageBounds():string{
+   const v=viewport(),i=v.contentItem.children[0]
+   return JSON.stringify([i.x,i.y,i.width,i.height,v.width,v.height])
+  }
   function point():string{const view=viewport(),p=view.mapToItem(preview.contentItem,view.width*.7,view.height*.3);return JSON.stringify({x:p.x,y:p.y})}
   function wheel(delta:int,control:bool):void{const view=viewport();pointer.mouseMove(view,view.width*.7,view.height*.3);pointer.mouseWheel(view,view.width*.7,view.height*.3,0,delta,Qt.NoButton,control ? Qt.ControlModifier:Qt.NoModifier)}
   function click(name:string):void{const item=named(preview.contentItem,name);pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton)}
@@ -70,6 +75,14 @@ ShellRoot {
      old=json.loads(ipc('state'));ipc('typedWheel',str(touchpad).lower(),'true','15' if touchpad else '120');state=wait(lambda s:s['zoom']>old['zoom']);assert state['width']==before['width'] and state['label']==str(round(state['zoom']*100))+'%',state;capture('qt-'+('touchpad' if touchpad else 'mouse')+'-ctrl-zoom')
     old=json.loads(ipc('state'));ipc('typedWheel','true','false','-30');state=wait(lambda s:s['scroll']['y']>old['scroll']['y']);assert state['zoom']==old['zoom'],state;capture('qt-touchpad-plain-scroll')
    ipc('wheel','20000','true');wait(lambda s:s['zoom']==5 and s['label']=='500%');ipc('wheel','-20000','true');state=wait(lambda s:s['zoom']==.25 and s['label']=='25%');assert state['width']==before['width'] and state['height']==before['height'],state;capture('zoom-limits')
+   # At minimum zoom the content area is smaller than its viewport.
+   for turned in (False,True):
+    if turned:ipc('rotate')
+    x,y,w,h,vw,vh=json.loads(ipc('imageBounds'))
+    assert abs(2*x+w-vw)<1 and abs(2*y+h-vh)<1,(x,y,w,h,vw,vh)
+    assert abs(w-(vh if turned else vw)*.25)<1
+    assert abs(h-(vw if turned else vh)*.25)<1
+   capture('rotated-minimum-zoom')
    (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n')
    for term in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert term not in logpath.read_text(),logpath.read_text()[-4000:]
    print('PASS actual Quick Look cursor-anchored Ctrl+wheel, reverse zoom, +/-/percent sync, plain wheel scrolling, two real scrollbar drags, stable window/font dimensions')

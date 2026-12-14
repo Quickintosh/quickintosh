@@ -24,8 +24,19 @@ FloatingWindow {
  readonly property rect glassRegion: Qt.rect(QuickLookState.geometry.x || 0, QuickLookState.geometry.y || 0, window.width, window.height)
  readonly property bool videoFrames:window.kind==='video' && video.contentRect.width>0 && video.contentRect.height>0
  property real zoom:1
+ onFilePathChanged:{zoom=1;angle=0;indexSheet=false}
+ onPreviewUrlChanged:if(previewLoader?.item?.objectName==='quicklook-image-scroll'){previewLoader.item.contentX=0;previewLoader.item.contentY=0}
  property real angle:0
  property bool indexSheet:false
+ onIndexSheetChanged:if(indexSheet)player.pause()
+ readonly property color wash:Theme.isLight ? '#10000000':'#16ffffff'
+ readonly property color hairline:Theme.isLight ? '#20000000':'#26ffffff'
+ readonly property bool turned:Math.abs(angle%180)===90
+ function displayName(path){
+  const name=path.split('/').pop()
+  if(!path.startsWith('file:'))return name
+  try{return decodeURIComponent(name)}catch(_){return name}
+ }
  property bool imageDragging:false
  readonly property color foreground:Theme.isLight ? '#202127':'#f6f7fb'
  readonly property color secondary:Theme.isLight ? '#535761':'#b9bbc5'
@@ -65,8 +76,8 @@ FloatingWindow {
  function actionIcon(label){return ({'✂':'scissors','×':'x','⛶':'maximize','‹':'chevron-left','›':'chevron-right','✎':'edit-3','↶':'rotate-ccw','▦':'grid','↗':'external-link','⋯':'more-horizontal','−':'minus','+':'plus','Ⅱ':'pause','▶':'play','󰖁':'volume-x','󰕾':'volume-2'})[label] || ''}
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
- function sizeText(n){return n>1048576 ? (n/1048576).toFixed(1)+' MB':n>1024 ? (n/1024).toFixed(1)+' KB':n+' B'}
- Connections{target:QuickLookState;function onActivated(){Qt.callLater(()=>keys.forceActiveFocus())}function onDataChanged(){if(QuickLookState.opened){window.zoom=1;window.angle=0}}function onOpenedChanged(){if(QuickLookState.opened){window.indexSheet=false;Qt.callLater(()=>keys.forceActiveFocus())}else{player.pause();trimPopup.close();shareMenu.close()}}}
+ function sizeText(n){return n>=1048576 ? (n/1048576).toFixed(1)+' MB':n>=1024 ? (n/1024).toFixed(1)+' KB':n+' B'}
+ Connections{target:QuickLookState;function onActivated(){Qt.callLater(()=>keys.forceActiveFocus())}function onOpenedChanged(){if(QuickLookState.opened){window.indexSheet=false;Qt.callLater(()=>keys.forceActiveFocus())}else{player.pause();trimPopup.close();shareMenu.close()}}}
  Process {
   command: ['hyprctl', '-j', 'hyprglass', 'status']
   running: true
@@ -92,66 +103,91 @@ FloatingWindow {
    else if(event.key===Qt.Key_Minus){window.zoom=Math.max(.25,window.zoom-.25);event.accepted=true}
   }
   Rectangle{
-   id:surface;anchors.fill:parent;anchors.margins:1;radius:20
-   color:window.glassReady && !Theme.plainSurfaces ? (Theme.isLight ? '#70ffffff' : '#58202027') : (Theme.isLight ? '#fafafa' : '#22232b')
+   id:surface;anchors.fill:parent;anchors.margins:window.fullscreen ? 0:1;radius:window.fullscreen ? 0:24; border.width:1;border.color:window.hairline
+   color:window.glassReady && !Theme.plainSurfaces ? (Theme.isLight ? '#dcf6f6f8' : '#dc202023') : (Theme.isLight ? '#f6f6f8' : '#202023')
    opacity:window.imageDragging ? .4 : 1
-   Rectangle{anchors.fill:parent;anchors.margins:1;radius:19;color:Theme.isLight ? '#10ffffff':'#35000000'}
+   Rectangle{
+    anchors.fill:content;anchors.margins:-5;radius:14
+    color:Theme.isLight ? '#baffffff':'#64000000'
+    border.width:1;border.color:window.hairline
+   }
    Item{
-    id:header;height:54;anchors{left:parent.left;right:parent.right;top:parent.top}
+    id:header;height:60;anchors{left:parent.left;right:parent.right;top:parent.top}
     MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()
 onDoubleClicked:window.fullscreen=!window.fullscreen}
-    Row{id:leftActions;anchors.left:parent.left;anchors.leftMargin:14;anchors.verticalCenter:parent.verticalCenter;spacing:7
-     Action{label:'×';tip:'Close';onTriggered:window.closePreview()}
-     Action{visible:window.width>=660;label:'⛶';tip:'Full Screen';onTriggered:window.fullscreen=!window.fullscreen}
+    Capsule{group:leftActions}
+    Capsule{group:rightActions}
+    Row{id:leftActions;anchors.left:parent.left;anchors.leftMargin:17;anchors.verticalCenter:parent.verticalCenter;spacing:2
+     Action{label:'×';danger:true;tip:'Close';onTriggered:window.closePreview()}
+     Action{visible:window.width>=520;label:'⛶';tip:'Full Screen';onTriggered:window.fullscreen=!window.fullscreen}
      Action{visible:window.width>=620 && QuickLookState.paths.length>1;label:'‹';tip:'Previous file';enabled:QuickLookState.context==='finder' || QuickLookState.index>0;onTriggered:QuickLookState.navigate(4)}
      Action{visible:window.width>=620 && QuickLookState.paths.length>1;label:'›';tip:'Next file';enabled:QuickLookState.context==='finder' || QuickLookState.index<QuickLookState.paths.length-1;onTriggered:QuickLookState.navigate(5)}
     }
-    Text{textFormat:Text.PlainText;id:fileTitle;anchors.verticalCenter:parent.verticalCenter;anchors.left:leftActions.right;anchors.right:rightActions.left;anchors.margins:12;text:window.info.name || 'Quick Look';elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:13;font.weight:Font.DemiBold
+    Text{textFormat:Text.PlainText;id:fileTitle;anchors.verticalCenter:parent.verticalCenter;anchors.left:leftActions.right;anchors.right:rightActions.left;anchors.margins:16
+     text:window.indexSheet ? 'Index Sheet' : window.info.name || 'Quick Look';elide:Text.ElideMiddle;horizontalAlignment:Text.AlignLeft;color:window.foreground;font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold
      Item{id:titleDrag; width:1;height:1
       Drag.dragType:Drag.Automatic;Drag.active:titleMouse.drag.active;Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction
       Drag.mimeData:window.dragMimeData;Drag.imageSource:window.raster ? window.previewUrl:IconResolver.forFile(window.fileName);Drag.imageSourceSize:Qt.size(80,80)
      }
      MouseArea{id:titleMouse;anchors.fill:parent;drag.target:titleDrag;drag.threshold:8;cursorShape:Qt.OpenHandCursor}
     }
-    Row{id:rightActions;anchors.right:parent.right;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;spacing:7
+    Row{id:rightActions;anchors.right:openButton.left;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;spacing:2
      Action{label:'✎';tip:'Markup a copy';visible:window.raster && window.width>=720;onTriggered:{const file=window.info.preview || window.info.url;QuickLookState.close();CaptureState.editFile(file)}}
      Action{label:'✂';tip:'Trim';visible:['audio','video'].includes(window.kind) && window.width>=660;onTriggered:trimPopup.open()}
      Action{label:'↶';tip:'Rotate preview';visible:window.raster && window.width>=760;onTriggered:window.angle-=90}
      Action{label:'▦';tip:'Index Sheet';visible:QuickLookState.paths.length>1 && window.width>=820;onTriggered:window.indexSheet=!window.indexSheet}
      Action{visible:window.width>=860;label:'↗';tip:'Show in Finder';onTriggered:{if(window.info.path)Quickshell.execDetached(['quickintosh-finder','--select',window.info.path])}}
      Action{label:'⋯';tip:'More actions';onTriggered:shareMenu.open()}
-     Action{label:window.info.application ? 'Open with '+window.info.application:'Open';wide:true;tip:'Open in default app';onTriggered:QuickLookState.openDefault()}
+    }
+    Action{
+     id:openButton;anchors.right:parent.right;anchors.rightMargin:14;anchors.verticalCenter:parent.verticalCenter
+     label:window.info.application && window.width>=640 ? 'Open with '+window.info.application:'Open'
+     wide:true;tip:'Open in default app';enabled:!!window.filePath && !QuickLookState.error
+     onTriggered:QuickLookState.openDefault()
     }
    }
-   Rectangle{anchors.top:header.bottom;anchors.left:parent.left;anchors.right:parent.right;height:1;color:'#18ffffff'}
    Item{
     id:content;anchors{top:header.bottom;left:parent.left;right:parent.right;bottom:footer.top}
-anchors.margins:12;clip:true
+anchors.margins:18;anchors.topMargin:6;anchors.bottomMargin:8;clip:true
     VideoOutput{id:video;anchors.fill:parent;anchors.bottomMargin:50;visible:window.kind==='video' && !window.indexSheet;fillMode:VideoOutput.PreserveAspectFit;endOfStreamPolicy:VideoOutput.KeepLastFrame}
     Loader{id:previewLoader;anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet
      sourceComponent:window.raster ? imagePreview:window.kind==='video' || window.kind==='audio' ? mediaPreview:window.kind==='text' || window.kind==='binary' ? textPreview:window.kind==='archive' ? directoryPreview:window.kind==='font' ? fontPreview:genericPreview
     }
     BusyIndicator{anchors.centerIn:parent;running:QuickLookState.loading && !['image','video','audio'].includes(window.kind);visible:running}
-    Text{textFormat:Text.PlainText;anchors.centerIn:parent;width:parent.width-60;text:QuickLookState.error;color:'#ffb4ad';font.pixelSize:14;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;visible:QuickLookState.error!==''}
-    GridView{anchors.fill:parent;visible:window.indexSheet;model:QuickLookState.paths;cellWidth:160;cellHeight:130;clip:true
-     delegate:Rectangle{required property string modelData;required property int index;width:150;height:120;radius:12;color:'#24ffffff'
+    Text{textFormat:Text.PlainText;anchors.centerIn:parent;width:parent.width-60;text:QuickLookState.error;color:Theme.isLight ? '#ae2820':'#ffb4ad';font.pixelSize:14;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;visible:QuickLookState.error!==''}
+    GridView{anchors.fill:parent;id:sheet;visible:window.indexSheet;model:visible ? QuickLookState.paths:null
+     cellWidth:width/Math.max(1,Math.floor(width/146));cellHeight:136;clip:true
+     currentIndex:QuickLookState.index
+     onVisibleChanged:if(visible)Qt.callLater(()=>sheet.positionViewAtIndex(QuickLookState.index,GridView.Contain))
+     ScrollBar.vertical:ScrollBar{}
+     delegate:Rectangle{required property string modelData;required property int index;width:sheet.cellWidth-8;height:128;radius:14
+      color:GridView.isCurrentItem ? '#307daaff':tile.containsMouse ? window.wash:'transparent'
+      border.width:GridView.isCurrentItem ? 2:0;border.color:'#508df8'
       Image{anchors.top:parent.top;anchors.topMargin:8;anchors.horizontalCenter:parent.horizontalCenter;width:110;height:75;fillMode:Image.PreserveAspectFit;source:/\.(png|jpe?g|webp|gif|svg|avif)$/i.test(modelData) ? QuickLookState.urlFor(modelData):IconResolver.forFile(modelData);asynchronous:true;sourceSize:Qt.size(220,150)}
-      Text{textFormat:Text.PlainText;anchors.bottom:parent.bottom;anchors.bottomMargin:8;width:parent.width-12;anchors.horizontalCenter:parent.horizontalCenter;text:decodeURIComponent(modelData.split('/').pop());color:window.foreground;elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter;font.pixelSize:11}
-      MouseArea{anchors.fill:parent;onClicked:{QuickLookState.index=index;QuickLookState.inspect(1);window.indexSheet=false}}
+      Text{textFormat:Text.PlainText;anchors.bottom:parent.bottom;anchors.bottomMargin:8;width:parent.width-12;anchors.horizontalCenter:parent.horizontalCenter;text:window.displayName(modelData);color:window.foreground;elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter;font.pixelSize:11}
+      MouseArea{id:tile;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{QuickLookState.index=index;QuickLookState.inspect(1);window.indexSheet=false}}
      }
     }
    }
    RowLayout{
-    id:footer;height:40;anchors{left:parent.left;right:parent.right;bottom:parent.bottom}
-anchors.margins:12;spacing:10
+    id:footer;height:36;anchors{left:parent.left;right:parent.right;bottom:parent.bottom}
+anchors.margins:17;anchors.bottomMargin:10;spacing:10
     Text{textFormat:Text.PlainText;Layout.fillWidth:true;text:QuickLookState.saving ? 'Saving copy…':QuickLookState.notice || (window.info.mime ? window.info.mime+' · '+window.sizeText(window.info.size || 0):'');color:window.secondary;elide:Text.ElideMiddle;font.family:'SF Pro Text';font.pixelSize:11}
-    Action{label:'Save rotation';wide:true;visible:window.raster && window.angle%360!==0;tip:'Save a rotated copy';onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'rotate',path:window.kind==='pdf' ? window.info.preview:window.info.path,degrees:window.angle})}}
+    Rectangle{
+     visible:window.raster && !window.indexSheet
+     implicitWidth:tools.implicitWidth+6;implicitHeight:tools.implicitHeight+6
+     radius:height/2;color:window.wash;border.color:window.hairline
+     RowLayout{
+      id:tools;spacing:4;anchors.centerIn:parent
+     Action{label:'Save rotation';wide:true;visible:window.raster && window.angle%360!==0;tip:'Save a rotated copy';onTriggered:{QuickLookState.saving=true;QuickLookState.send({action:'rotate',path:window.kind==='pdf' ? window.info.preview:window.info.path,degrees:window.angle})}}
     Action{objectName:'quicklook-zoom-out';label:'−';visible:window.raster;tip:'Zoom out';onTriggered:window.zoom=Math.max(.25,window.zoom-.25)}
     Text{objectName:'quicklook-zoom-label';textFormat:Text.PlainText;visible:window.raster;text:Math.round(window.zoom*100)+'%';color:window.foreground;font.pixelSize:11}
     Action{objectName:'quicklook-zoom-in';label:'+';visible:window.raster;tip:'Zoom in';onTriggered:window.zoom=Math.min(5,window.zoom+.25)}
     Action{label:'‹';visible:window.kind==='pdf';enabled:(window.info.page || 1)>1;tip:'Previous page';onTriggered:QuickLookState.inspect(window.info.page-1)}
     Text{textFormat:Text.PlainText;visible:window.kind==='pdf';text:(window.info.page || 1)+' / '+(window.info.pages || 1);color:window.foreground;font.pixelSize:11}
     Action{label:'›';visible:window.kind==='pdf';enabled:window.info.page<window.info.pages;tip:'Next page';onTriggered:QuickLookState.inspect(window.info.page+1)}
+     }
+    }
    }
   }
   // Native resize grabs start inside the client, clear of the outside-click shield.
@@ -191,9 +227,14 @@ anchors.margins:12;spacing:10
      event.accepted=true
     }
    }
-   Item{id:image;width:imageScroll.width*window.zoom;height:imageScroll.height*window.zoom;rotation:window.angle
+   Item{id:image
+    width:(window.turned ? imageScroll.height:imageScroll.width)*window.zoom
+    height:(window.turned ? imageScroll.width:imageScroll.height)*window.zoom
+    x:(Math.max(imageScroll.width,imageScroll.contentWidth)-width)/2
+    y:(Math.max(imageScroll.height,imageScroll.contentHeight)-height)/2
+    rotation:window.angle
     Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
-    AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false}
+    AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false;onStatusChanged:if(status===AnimatedImage.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     Item{width:1;height:1
      Drag.dragType:Drag.Automatic;Drag.active:imageDrag.active;Drag.mimeData:window.dragMimeData;Drag.supportedActions:Qt.CopyAction | Qt.MoveAction;Drag.proposedAction:Qt.CopyAction;Drag.imageSource:window.info.preview || '';Drag.imageSourceSize:Qt.size(96,96)
      Drag.onDragStarted:window.imageDragging=true
@@ -226,10 +267,10 @@ height:42;spacing:10
    }
   }
  }
- Component{id:textPreview;ScrollView{clip:true;TextArea{Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:'#f1f2f6';background:null}}}
+ Component{id:textPreview;ScrollView{clip:true;TextArea{Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}}}
  Component{id:directoryPreview
   ListView{clip:true;model:window.info.entries || [];spacing:2;ScrollBar.vertical:ScrollBar{}
-   delegate:Rectangle{required property var modelData;required property int index;width:ListView.view.width;height:36;color:index%2 ? '#0affffff':'transparent';radius:6
+   delegate:Rectangle{required property var modelData;required property int index;width:ListView.view.width;height:36;color:index%2 ? window.wash:'transparent';radius:6
     Text{textFormat:Text.PlainText;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter;width:parent.width-20;text:(modelData.directory ? '▸  ':'')+modelData.name;color:window.foreground;elide:Text.ElideMiddle;font.pixelSize:12}
    }
   }
@@ -238,7 +279,7 @@ height:42;spacing:10
  Component{id:genericPreview;Item{Image{anchors.centerIn:parent;width:120;height:120;source:window.kind==='directory' ? IconResolver.forFolder():IconResolver.forFile(window.info.name || '');fillMode:Image.PreserveAspectFit}}}
  Menu{
   id:shareMenu;parent:keys;x:Math.max(8,window.width-width-12);y:49
-  background:Rectangle{radius:15;color:'#e6282a32'}
+  background:Rectangle{radius:15;color:Theme.isLight ? '#fcffffff':'#fc28282c';border.color:window.hairline}
   MenuItem{text:'Rotate preview';visible:window.raster;onTriggered:window.angle-=90}
   MenuItem{text:'Markup a copy';visible:window.raster;onTriggered:{const file=window.info.preview || window.info.url;QuickLookState.close();CaptureState.editFile(file)}}
   MenuItem{text:'Trim…';visible:['audio','video'].includes(window.kind);onTriggered:trimPopup.open()}
@@ -261,15 +302,25 @@ height:42;spacing:10
   }
   handle:Rectangle{x:control.leftPadding+control.visualPosition*(control.availableWidth-width);y:(control.height-height)/2;width:control.pressed ? 12:10;height:width;radius:width/2;color:window.foreground;border.width:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'}
  }
+ component Capsule:Rectangle{
+  required property Item group
+  anchors.centerIn:group;width:group.width+6;height:group.height+6;radius:height/2
+  color:window.wash;border.color:window.hairline
+ }
  component Action:Rectangle{
+  property bool danger:false
+  Accessible.role:Accessible.Button
+  Accessible.name:tip || label
+  Accessible.onPressAction:if(enabled)triggered()
   id:action
   property string label:'';property string tip:'';property bool wide:false
   readonly property string symbol:window.actionIcon(label)
   signal triggered()
-  width:wide ? Math.min(168,Math.max(82,actionLabel.implicitWidth+24)):30;height:30;radius:15
-  color:mouse.pressed ? '#42ffffff':mouse.containsMouse ? '#28ffffff':'transparent';opacity:enabled ? 1:.35
-  Text{id:actionLabel;visible:action.wide || !action.symbol;textFormat:Text.PlainText;anchors.fill:parent;anchors.margins:action.wide ? 10:0;text:action.label;color:window.foreground;font.family:'SF Pro Text';font.pixelSize:action.wide ? 12:18;font.weight:Font.DemiBold;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-  CFVI{visible:!action.wide && !!action.symbol;anchors.centerIn:parent;size:17;icon:action.symbol ? Quickshell.shellPath('quicklook/icons/'+action.symbol+'.svg'):'';color:window.foreground}
+  width:wide ? Math.min(168,Math.max(82,actionLabel.implicitWidth+24)):30;height:wide ? 34:30;radius:height/2
+  color:danger && mouse.containsMouse ? '#e34339':mouse.pressed ? '#407b9dce':mouse.containsMouse ? window.hairline:wide ? window.wash:'transparent'
+  border.width:wide ? 1:0;border.color:window.hairline;opacity:enabled ? 1:.35
+  Text{id:actionLabel;visible:action.wide || !action.symbol;textFormat:Text.PlainText;anchors.fill:parent;anchors.leftMargin:action.wide ? 10:0;anchors.rightMargin:anchors.leftMargin;text:action.label;color:window.foreground;font.family:'SF Pro Text';font.pixelSize:action.wide ? 12:18;font.weight:Font.DemiBold;elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+  CFVI{visible:!action.wide && !!action.symbol;anchors.centerIn:parent;size:17;icon:action.symbol ? Quickshell.shellPath('quicklook/icons/'+action.symbol+'.svg'):'';color:action.danger && mouse.containsMouse ? 'white':window.foreground}
   MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:action.triggered()}
   ToolTip.visible:mouse.containsMouse && tip!=='';ToolTip.delay:800;ToolTip.text:tip
  }
