@@ -29,11 +29,11 @@ options={
  'voiceAvatars':('bool',True,'Show profile pictures'), 'voiceAura':('bool',True,'Green ring while speaking'),
  'voicePulse':('bool',False,'Animate the speaking ring'), 'voiceNames':('bool',True,'Show participant and channel names'),
  'voicePrivacy':('bool',True,'Hide calls in Discord streamer mode'),
- 'voiceMax':('int',5,'Maximum visible participants'), 'voiceAvatarSize':('int',32,'Expanded avatar size'),
+ 'voiceMax':('int',5,'Maximum visible participants'), 'voiceAvatarSize':('int',64,'Expanded avatar size'),
 }
 spec=''
 for key,(kind,default,label) in options.items():
- extras=', values: ["auto","focus","minimized"]' if key=='voiceLayout' else ', min: 340, max: 800' if key=='voiceCardWidth' else ', values: ["auto","canary","ptb","stable","equibop"]' if kind=='pick' else ', min: 1, max: 8' if key=='voiceMax' else ', min: 24, max: 56' if key=='voiceAvatarSize' else ''
+ extras=', values: ["auto","focus","minimized"]' if key=='voiceLayout' else ', min: 340, max: 800' if key=='voiceCardWidth' else ', values: ["auto","canary","ptb","stable","equibop"]' if kind=='pick' else ', min: 1, max: 8' if key=='voiceMax' else ', min: 48, max: 80' if key=='voiceAvatarSize' else ''
  spec+=f'        {key}: {{type:"{kind}", def:{json.dumps(default)}{extras}}},\n'
 edit('services/IslandConfig.qml','        enabled:     { type: "bool", def: true },', '        enabled:     { type: "bool", def: true },\n'+spec)
 edit('services/IslandConfig.qml','    readonly property var groups: [','    readonly property var groups: [\n        {key:"voice", names:'+json.dumps(list(options))+'},')

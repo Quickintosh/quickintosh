@@ -21,7 +21,8 @@ class CallControls(unittest.TestCase):
 import QtQuick
 QtObject {
  property int corner:34
- function s(key){return key==="radius" ? corner:key==="voiceAvatarSize" ? 32:true}
+ property int avatarSize:64
+ function s(key){return key==="radius" ? corner:key==="voiceAvatarSize" ? avatarSize:true}
  function on(key){return true}
 }''')
             (services/'VoiceCalls.qml').write_text('''pragma Singleton
@@ -37,7 +38,7 @@ QtObject {
  property string image:""
  property string title:"Test"
  property string duration:"00:12"
- property var call:null
+ property var call:({guild:"Amigos"})
  property var speaker:null
  property string last:""
  function control(action){last=action}
@@ -54,9 +55,35 @@ Scope {
   VoiceView{id:pill;visible:false;width:implicitWidth+6;height:24}
   TestCase{id:mouse;when:false}
   property int phase:0
+  property int hoverStep:0
   Timer{
    interval:140;running:true;repeat:true
    onTriggered:{
+    const avatar=mouse.findChild(view,"call-portrait")
+    const server=mouse.findChild(view,"call-server")
+    const timeLabel=mouse.findChild(view,"call-server-duration")
+    const dm=mouse.findChild(view,"call-dm-duration")
+    if(win.hoverStep<10){
+     const step=win.hoverStep++
+     if(step===0 || step===5){
+      mouse.mouseMove(avatar,30,30)
+      return
+     }
+     if(step===1 || step===6){
+      if(!(view.slide>0 && view.slide<1))throw Error("Slide progress "+view.slide)
+      return
+     }
+     if(step===2 || step===7){
+      if(view.slide!==1 || (step===2 ? server.y!==-22 || timeLabel.y!==0 || dm.visible : server.visible || !dm.visible || dm.y!==0))throw Error("Hover "+step)
+      mouse.mouseMove(view,90,32)
+      return
+     }
+     if(step===4 || step===9){
+      if(view.slide!==0 || dm.y!==26 || server.y!==0)throw Error("Hover exit")
+      VoiceCalls.call=({guild:""})
+     }
+     return
+    }
     if(win.phase===0){
      const normal=pill.implicitWidth
      const original=VoiceCalls.duration
@@ -81,6 +108,10 @@ Scope {
      if(graph.children[0].span>=graph.children[7].span)throw Error("Wave taper")
      graph.advance(0.8,0.6)
      if(graph.received[0]!==0.8 || graph.sent[15]!==0.6)throw Error("Wave origins")
+     pill.keepWave=true
+     pill.visible=true
+     pill.visible=false
+     if(!graph.live || graph.received[0]!==0.8 || graph.sent[15]!==0.6)throw Error("Lost history on expand")
      for(let i=0;i<15;i++)graph.advance(0.8,0.6)
      for(let i=0;i<16;i++){
       const layers=graph.children[i].children
@@ -89,30 +120,32 @@ Scope {
      }
      for(let i=0;i<16;i++)graph.advance(0,0)
      if(graph.received.some(Boolean) || graph.sent.some(Boolean))throw Error("Wave silence")
+     pill.keepWave=false
      VoiceCalls.duration=original
     }
     const dot=mini.children.find(c=>c.ringInside!==undefined)
     if(!dot.ringInside || !dot.speaking || dot.x!==3 || dot.y!==3 || dot.width!==18 || dot.height!==18)throw Error("Compact avatar geometry")
-    const row=view.children.find(c=>c.curveInset!==undefined).children[0]
-    const avatar=row.children[0],buttons=row.children.filter(i=>i.modelData!==undefined)
+    const row=avatar.parent,buttons=row.children.filter(i=>i.modelData!==undefined)
     const names=win.phase===2 ? [] : win.phase===0 ? ["mute","deaf","disconnect"]:["reject","accept"]
-    const inset=IslandConfig.corner
+    const inset=24
     function check(item,x){
      const p=item.mapToItem(win.contentItem,0,0)
      if(item.width!==40 || item.height!==40 || p.x!==x || p.y!==24)throw Error("Geometry "+p)
     }
-    check(avatar,inset)
+    const center=avatar.mapToItem(win.contentItem,avatar.width/2,avatar.height/2)
+    if(avatar.width!==IslandConfig.avatarSize || avatar.height!==IslandConfig.avatarSize || center.x!==44 || center.y!==44)throw Error("Avatar "+center)
+
     if(buttons.length!==names.length)throw Error("Button count")
     buttons.forEach((item,i)=>{
-     check(item,520-inset-40-52*(buttons.length-i-1))
+     check(item,win.width-inset-40-(40+row.spacing)*(buttons.length-i-1))
      mouse.mouseMove(item,20,20)
      if(!item.hovered)throw Error("Hover "+names[i])
      mouse.mouseClick(item,20,20,Qt.LeftButton)
      if(VoiceCalls.last!==names[i])throw Error("Click "+names[i])
     })
     if(win.phase===2){console.log("CALL_OK");Qt.quit();return}
-    if(win.phase++===0){IslandConfig.corner=28;VoiceCalls.incoming=true}
-    else {VoiceCalls.incoming=false;VoiceCalls.controlsAvailable=false}
+    if(win.phase++===0){IslandConfig.avatarSize=80;IslandConfig.corner=28;VoiceCalls.incoming=true}
+    else {IslandConfig.avatarSize=48;VoiceCalls.incoming=false;VoiceCalls.controlsAvailable=false}
    }
   }
  }

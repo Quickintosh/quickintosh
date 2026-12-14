@@ -8,7 +8,9 @@ Row {
     id: wave
     spacing: 1
     readonly property int bars: 16
-    readonly property bool live: visible && VoiceCalls.active && !VoiceCalls.incoming
+    // The compact pill stays mounted but its parent hides during expansion.
+    property bool keepAlive: false
+    readonly property bool live: (visible || keepAlive) && VoiceCalls.active && !VoiceCalls.incoming
     readonly property var people: live ? (VoiceCalls.call?.participants || []) : []
     readonly property bool sending: live && !VoiceCalls.selfMuted && !VoiceCalls.selfDeaf
     readonly property bool receiving: live && !VoiceCalls.selfDeaf
