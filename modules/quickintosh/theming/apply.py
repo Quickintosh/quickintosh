@@ -1,7 +1,7 @@
 """Reuse the user's enabled Noctalia Legacy templates without starting its shell."""
 from pathlib import Path
 from media_palette import palette_image
-import json,tomllib,subprocess,sys,fcntl,hashlib,time,os
+import shlex,json,tomllib,subprocess,sys,fcntl,hashlib,time,os
 
 HOME=Path.home();STATE=HOME/'.local/state/quickintosh/theming';STATE.mkdir(parents=True,exist_ok=True)
 SOURCE=Path(sys.argv[1]);image=Path(sys.argv[2]).expanduser();mode=sys.argv[3]
@@ -72,7 +72,12 @@ with (STATE/'apply.lock').open('w') as lock:
   if 'post_hook' in t:
    hook=t['post_hook'];start=hook.find('/nix/store/');end=hook.find('/share/noctalia-shell/',start)
    if start>=0 and end>=0:hook=hook[:start]+str(SOURCE)+hook[end+len('/share/noctalia-shell'):]
-   if name=='hyprland-borders':hook='true' # Lua color template above reloads the current compositor API.
+   # Legacy hooks reload Hyprland, briefly resetting high-refresh outputs to EDID defaults.
+   # Render just the bundled color declarations, never execute user template output as Lua.
+   if isolated and name=='hyprland-colors':
+    colors=(defaults/'templates/hyprland-colors.lua.template').read_text()
+    hook='hyprctl eval '+shlex.quote(' '.join(colors.split()))
+   if name=='hyprland-borders':hook='true'
    t['post_hook']=hook
   valid[name]=t
  if isolated:
