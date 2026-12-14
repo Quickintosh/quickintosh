@@ -30,11 +30,7 @@ MouseArea {
         if (!resizing)
             return
         const delta = initialY - screenY(mouse)
-        if (Math.abs(delta) < 3) {
-            previewSize = initialSize
-            return
-        }
-        previewSize = Math.max(32, Math.min(84, Math.round(initialSize + delta)))
+        previewSize = Math.max(32, Math.min(84, initialSize + Math.trunc(delta / 4)))
     }
     onReleased: {
         if (previewSize !== initialSize)

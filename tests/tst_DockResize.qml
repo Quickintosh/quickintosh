@@ -38,25 +38,34 @@ Item {
             mousePress(plate, 150, 45, Qt.MiddleButton)
             verify(handle.resizing)
             mouseMove(plate, 150, 25, 10, Qt.MiddleButton)
-            compare(handle.previewSize, 72)
+            compare(handle.previewSize, 57)
             handle.windowTop -= 35
             plate.y += 15
             mouseMove(plate, 155, 45, 10, Qt.MiddleButton)
-            compare(handle.previewSize, 72)
+            compare(handle.previewSize, 57)
             compare(saves.count, 0)
             mouseRelease(plate, 155, 45, Qt.MiddleButton)
             verify(!handle.resizing)
             compare(saves.count, 1)
-            compare(saves.signalArguments[0][0], 72)
+            compare(saves.signalArguments[0][0], 57)
             compare(clicks.count, 0)
+        }
+        function test_fineControl() {
+            mousePress(plate, 150, 45, Qt.MiddleButton)
+            for (const delta of [4, 8, 20, 0, -4, -8, -20]) {
+                mouseMove(plate, 150, 45 - delta, 10, Qt.MiddleButton)
+                compare(handle.previewSize, 52 + delta / 4)
+            }
+            mouseRelease(plate, 150, 65, Qt.MiddleButton)
+            compare(saves.signalArguments[0][0], 47)
         }
         function test_limitsAndGrabOutside() {
             mousePress(plate, 10, 45, Qt.MiddleButton)
-            mouseMove(plate, 10, -60, 10, Qt.MiddleButton)
+            mouseMove(plate, 10, -100, 10, Qt.MiddleButton)
             compare(handle.previewSize, 84)
-            mouseMove(plate, 10, 120, 10, Qt.MiddleButton)
+            mouseMove(plate, 10, 130, 10, Qt.MiddleButton)
             compare(handle.previewSize, 32)
-            mouseRelease(plate, 10, 120, Qt.MiddleButton)
+            mouseRelease(plate, 10, 130, Qt.MiddleButton)
             compare(saves.signalArguments[0][0], 32)
         }
         function test_otherButtonsAndJitter() {
@@ -64,8 +73,8 @@ Item {
             mouseClick(tile, 30, 30, Qt.RightButton)
             compare(clicks.count, 2)
             mousePress(plate, 150, 45, Qt.MiddleButton)
-            mouseMove(plate, 200, 46, 10, Qt.MiddleButton)
-            mouseRelease(plate, 200, 46, Qt.MiddleButton)
+            mouseMove(plate, 200, 48, 10, Qt.MiddleButton)
+            mouseRelease(plate, 200, 48, Qt.MiddleButton)
             compare(saves.count, 0)
         }
     }
