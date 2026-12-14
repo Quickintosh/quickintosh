@@ -7,9 +7,17 @@ AbstractButton {
     implicitWidth: 40
     implicitHeight: 30
     Accessible.role: Accessible.CheckBox
-    Accessible.name: "Wi-Fi"
-    Accessible.checked: NetworkManager.wifiEnabled
-    onClicked: NetworkManager.enableWifi(!NetworkManager.wifiEnabled)
+    property bool bluetooth: false
+    readonly property bool powered: bluetooth ? BluetoothState.enabled : NetworkManager.wifiEnabled
+    enabled: bluetooth ? !!BluetoothState.adapter : NetworkManager.simulating || NetworkManager.adapterPresent
+    opacity: enabled ? 1 : 0.55
+    activeFocusOnTab: true
+    Accessible.name: bluetooth ? "Bluetooth" : "Wi-Fi"
+    Accessible.checked: control.powered
+    onClicked: {
+        if (!bluetooth) NetworkManager.enableWifi(!powered)
+        else if (BluetoothState.adapter) BluetoothState.adapter.enabled = !powered
+    }
     contentItem: Item {
         Rectangle {
             anchors.centerIn: parent
@@ -18,14 +26,14 @@ AbstractButton {
             radius: 11
             border.width: control.visualFocus ? 2 : 0
             border.color: "white"
-            color: NetworkManager.wifiEnabled ? "#1c7aff" : "#88888888"
+            color: control.powered ? "#1c7aff" : "#88888888"
             Behavior on color {
                 ColorAnimation {
-                    duration: 150
+                    duration: ShellMotion.duration(150)
                 }
             }
             Rectangle {
-                x: NetworkManager.wifiEnabled ? 20 : 2
+                x: control.powered ? 20 : 2
                 y: 2
                 width: 18
                 height: 18
@@ -33,7 +41,7 @@ AbstractButton {
                 color: control.down ? "#eeeeee" : "white"
                 Behavior on x {
                     NumberAnimation {
-                        duration: 150
+                        duration: ShellMotion.duration(150)
                         easing.type: Easing.OutCubic
                     }
                 }

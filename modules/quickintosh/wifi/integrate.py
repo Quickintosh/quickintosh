@@ -129,3 +129,132 @@ s = s[:a] + '''        SettingsFormRow {
 
 ''' + s[b:]
 path.write_text(s)
+
+# Use the same settings row and native state binding in both pages.
+row = s[s.index('        SettingsFormRow {'):s.index('        SettingsFormRow {', s.index('        SettingsFormRow {') + 1)]
+row = row.replace('"Wi-Fi"', '"Bluetooth"').replace('WifiSwitch {}', 'WifiSwitch { bluetooth: true }')
+row = row[:row.index('                    text: NetworkManager.simulating')] + '''                    text: BluetoothState.panelStatus || I18n.tr("Mes appareils")
+''' + row[row.index('                }\n            }\n            WifiSwitch'):]
+path = root / 'ui/settings/pages/BluetoothPage.qml'
+s = path.read_text()
+a = s.index('        ConfigSwitch {')
+b = s.index('    }\n\n    ContentSection', a)
+s = s[:a] + row + s[b:]
+s = s.replace('rowHeight: 52', 'rowHeight: 44')
+path.write_text(s)
+
+path = root / 'services/BluetoothState.qml'
+s = path.read_text()
+a = s.index('    function setDiscovering(on)')
+b = s.index('    function rescan()', a)
+s = s[:a] + '''    readonly property string panelStatus: {
+        const pt = I18n.lang === "pt_BR"
+        if (!adapter) return pt ? "Bluetooth indisponível" : "Bluetooth unavailable"
+        if (!enabled) return pt ? "Bluetooth desativado" : "Bluetooth off"
+        if (devices.length) return ""
+        if (isScanning || discovering) return pt ? "Buscando dispositivos…" : "Searching for devices…"
+        return pt ? "Nenhum dispositivo encontrado" : "No devices found"
+    }
+
+    property int viewers: 0
+    function setDiscovering(on) {
+        viewers = Math.max(0, viewers + (on ? 1 : -1))
+        syncDiscovery()
+    }
+    onEnabledChanged: syncDiscovery()
+    function syncDiscovery() {
+        if (viewers && enabled) {
+            if (!_discoveringStarted) rescan()
+            return
+        }
+        _scanTimer.stop()
+        if (adapter && enabled && _discoveringStarted) adapter.discovering = false
+        _discoveringStarted = false
+        isScanning = false
+    }
+
+''' + s[b:]
+s = s.replace('if (!root._discoveringStarted) return', 'if (!root.adapter || !root._discoveringStarted) return')
+path.write_text(s)
+
+# The shell preloads both panels, so component lifetime is not visibility.
+update(root / 'shell.qml', 'CCBluetoothPanel {}', 'CCBluetoothPanel { panelOpen: appRoot.bluetoothOpened }')
+update(bar / 'controlcenter/ControlCenter.qml', 'id: _btPanel\n', 'id: _btPanel\n                                                panelOpen: root.btOpened\n')
+panels = bar / 'controlcenter/panels'
+path = panels / 'CCBluetoothPanel.qml'
+s = path.read_text()
+a = s.index('    Component.onCompleted: BluetoothState')
+b = s.index('    Column {', a)
+s = s[:a] + '''    property bool panelOpen: false
+    property bool registered: false
+    function syncPanel() {
+        if (registered === panelOpen) return
+        registered = panelOpen
+        BluetoothState.setDiscovering(registered)
+    }
+    onPanelOpenChanged: syncPanel()
+    Component.onCompleted: syncPanel()
+    Component.onDestruction: if (registered) BluetoothState.setDiscovering(false)
+
+''' + s[b:]
+a = s.index('            CFSwitch {')
+b = s.index('        Rectangle {', a)
+s = s[:a] + '''            WifiSwitch {
+                bluetooth: true
+                anchors.right: parent.right
+                anchors.rightMargin: 20
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+
+''' + s[b:]
+s = s.replace('            visible: root._btOn\n', '').replace('height:  42', 'height:  44')
+s = s.replace('rowHeight: 48', 'rowHeight: 44').replace('_content.implicitHeight + 20','_content.implicitHeight + 10')
+s = replace(s, '        ScrollView {', '''        CFText {
+            width: parent.width
+            height: 40
+            topPadding: 0
+            bottomPadding: 10
+            visible: BluetoothState.panelStatus.length > 0
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: 13
+            text: BluetoothState.panelStatus
+        }
+
+        ScrollView {
+            visible: root._devices.length > 0''')
+s = s.replace('model: root._adapter ? root._adapter.devices : []','model: root._btOn && root._adapter ? root._adapter.devices : []')
+path.write_text(s)
+for panel in [path, panels / 'CCWifiPanel.qml']:
+    s = panel.read_text()
+    s = s.replace('font.weight:    Font.Bold','font.weight:    Font.DemiBold',1)
+    s = s.replace('font.pixelSize: 18','font.pixelSize: 17',1)
+    panel.write_text(s)
+
+# Connecting headphones must not disconnect a keyboard or mouse.
+path = panels / 'CCBluetoothPanel.qml'
+s = path.read_text()
+a = s.index('                    var paired = root._devices.filter')
+b = s.index('                    BluetoothState.connectDevice', a)
+path.write_text(s[:a] + s[b:])
+
+for panel in [path, panels / 'CCWifiPanel.qml']:
+    s = panel.read_text()
+    mark = '    signal closeRequested()'
+    s = replace(s, mark, mark + '''
+    readonly property bool connectivityPanel: true
+    readonly property color separatorInk: Theme.ink(root, false)
+    readonly property color divider: Qt.rgba(separatorInk.r, separatorInk.g, separatorInk.b, 0.14)
+''')
+    s = s.replace('color:  "#20ffffff"', 'color: root.divider')
+    s = s.replace('color:  "#10ffffff"', 'color: root.divider')
+    s = s.replace('color:   "#10ffffff"', 'color: root.divider')
+    panel.write_text(s)
+
+height = 'height: loader.item ? loader.item.implicitHeight : 0'
+update(bar / 'StatusSubMenuWindow.qml', height, height + '''
+                    Behavior on height {
+                        enabled: root.opened && panel.entered && loader.item?.connectivityPanel === true
+                        NumberAnimation { duration: ShellMotion.duration(150); easing.type: Easing.OutCubic }
+                    }''')
