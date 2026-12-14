@@ -54,9 +54,10 @@ FocusScope {
         y: Math.max(8, Math.min(menu.height - height - 8,
             menu.pointerY + height + 8 <= menu.height ? menu.pointerY : menu.pointerY - height))
         radius: 12
-        color: !MenuBarMetrics.glassEnabled ? MenuBarMetrics.menuFill :
+        color: SettingsPreferences.accessibility.increaseContrast ? (menu.light ? "white" : "#141414")
+            : !MenuBarMetrics.glassEnabled ? MenuBarMetrics.menuFill :
             menu.light ? "#faf7f7fa" : "#fa28282c"
-        border.color: MenuBarMetrics.menuBorder
+        border.color: SettingsPreferences.accessibility.increaseContrast ? "#808080" : MenuBarMetrics.menuBorder
         RectangularShadow {
             anchors.fill: parent
             z: -1
@@ -115,7 +116,7 @@ FocusScope {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onEntered: menu.current = row.index
+            onPositionChanged: menu.current = row.index
             onExited: if (menu.current === row.index) menu.current = -1
             onClicked: menu.choose(row.index)
         }

@@ -10,8 +10,9 @@ QtObject {
         return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b)
     }
     readonly property color activeInk: {
+        const limit = SettingsPreferences.accessibility.increaseContrast ? 0.095 : 0.18
         let c = Theme.accent
-        for (let i = 0; i < 12 && luminance(c) > 0.18; ++i)
+        for (let i = 0; i < 12 && luminance(c) > limit; ++i)
             c = Qt.darker(c, 1.12)
         return Qt.rgba(c.r, c.g, c.b, 1)
     }
