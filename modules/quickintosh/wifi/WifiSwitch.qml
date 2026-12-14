@@ -7,15 +7,18 @@ AbstractButton {
     implicitWidth: 40
     implicitHeight: 30
     Accessible.role: Accessible.CheckBox
+    property bool ethernet: false
+    signal ethernetRequested()
     property bool bluetooth: false
-    readonly property bool powered: bluetooth ? BluetoothState.enabled : NetworkManager.wifiEnabled
+    readonly property bool powered: ethernet ? !!Wired.first?.connected : bluetooth ? BluetoothState.enabled : NetworkManager.wifiEnabled
     enabled: bluetooth ? !!BluetoothState.adapter : NetworkManager.simulating || NetworkManager.adapterPresent
     opacity: enabled ? 1 : 0.55
     activeFocusOnTab: true
-    Accessible.name: bluetooth ? "Bluetooth" : "Wi-Fi"
+    Accessible.name: ethernet ? "Ethernet" : bluetooth ? "Bluetooth" : "Wi-Fi"
     Accessible.checked: control.powered
     onClicked: {
-        if (!bluetooth) NetworkManager.enableWifi(!powered)
+        if (ethernet) ethernetRequested()
+        else if (!bluetooth) NetworkManager.enableWifi(!powered)
         else if (BluetoothState.adapter) BluetoothState.adapter.enabled = !powered
     }
     contentItem: Item {

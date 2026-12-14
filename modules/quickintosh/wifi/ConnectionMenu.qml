@@ -10,6 +10,12 @@ FocusScope {
     required property string command
     required property string removal
     required property bool removable
+    property string extraLabel: ""
+    property string copyLabel: ""
+    property bool commandEnabled: true
+    readonly property var options: (commandEnabled ? [0] : []).concat(extraLabel ? [2] : [],copyLabel ? [3] : [],removable ? [1] : [])
+    signal extra()
+    signal copyAddress()
     signal dismissed()
     signal execute()
     signal forget()
@@ -23,7 +29,9 @@ FocusScope {
     }
     onRemovableChanged: current = -1
     function choose(index) {
-        if (index === 0) execute()
+        if (index === 0 && commandEnabled) execute()
+        else if (index === 2 && extraLabel) extra()
+        else if (index === 3 && copyLabel) copyAddress()
         else if (index === 1 && removable) forget()
         else return
         dismissed()
@@ -31,8 +39,8 @@ FocusScope {
     Keys.onPressed: event => {
         switch (event.key) {
         case Qt.Key_Escape: dismissed(); break
-        case Qt.Key_Up: current = removable && current !== 1 ? 1 : 0; break
-        case Qt.Key_Down: current = removable && current === 0 ? 1 : 0; break
+        case Qt.Key_Up: current = options[current < 0 ? options.length-1 : (options.indexOf(current)+options.length-1)%options.length]; break
+        case Qt.Key_Down: current = options[(options.indexOf(current)+1)%options.length]; break
         case Qt.Key_Return:
         case Qt.Key_Enter:
         case Qt.Key_Space: choose(current); break
@@ -71,7 +79,9 @@ FocusScope {
             x: 6
             y: 6
             width: parent.width - 12
-            ActionRow { index: 0; label: menu.command }
+            ActionRow { index: 0; label: menu.command; visible: menu.commandEnabled }
+            ActionRow { index: 2; label: menu.extraLabel; visible: !!menu.extraLabel }
+            ActionRow { index: 3; label: menu.copyLabel; visible: !!menu.copyLabel }
             Item {
                 visible: menu.removable
                 width: parent.width
