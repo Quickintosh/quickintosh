@@ -256,9 +256,9 @@ main() {
         fi
         local update_result=0
         if [[ -r /dev/tty ]]; then
-            python3 -I "$update_tool" install --revision "$revision" </dev/tty || update_result=$?
+            python3 -I "$update_tool" install </dev/tty || update_result=$?
         else
-            python3 -I "$update_tool" install --revision "$revision" || update_result=$?
+            python3 -I "$update_tool" install || update_result=$?
         fi
         rm -f "$update_tool"
         return "$update_result"
