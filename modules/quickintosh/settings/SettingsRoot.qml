@@ -136,10 +136,12 @@ FloatingWindow{
   RowLayout{
    anchors.fill:parent;spacing:0
    Rectangle{
-    Layout.preferredWidth:Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29));Layout.fillHeight:true;Layout.margins:6;Layout.rightMargin:0;radius:16
+    // Keep the tint flush with the window. Only the controls need an inset.
+    Layout.preferredWidth:6+Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29))
+    Layout.fillHeight:true
     color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:8;spacing:6
+     anchors.fill:parent;anchors.margins:14;anchors.rightMargin:8;spacing:6
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
