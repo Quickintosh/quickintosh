@@ -40,7 +40,7 @@ ScrollView{
  function save(){SettingsState.change('compositor-rules',{rules:root.rules})}
  function patch(key,value){if(selected<0)return;const list=rules.slice(),entry=Object.assign({},list[selected]);entry[key]=value;list[selected]=entry;rules=list;save()}
  Component.onCompleted:refresh()
- Connections{target:SettingsState;function onReadyChanged(){if(SettingsState.ready)root.refresh()}function onDataChanged(){if(SettingsState.data.compositor)root.rules=SettingsState.data.compositor.rules || []}function onCompleted(name,result){if(name==='compositor-rules')root.refresh()}}
+ Connections{target:SettingsState;function onReadyChanged(){if(SettingsState.ready)root.refresh()}function onDataChanged(){if(SettingsState.data.compositor)root.rules=SettingsState.data.compositor.rules || []}function onCompleted(name,result){if(name==='compositor-rules' || name==='window-mode')root.refresh()}}
  component Toggle:SettingsRow{
   property string option:''
   kind:'switch';available:root.data.values?.[option]!=null
@@ -117,6 +117,11 @@ ScrollView{
      }
     }
  ColumnLayout{id:body;width:root.availableWidth;spacing:20
+  SettingsCard{title:'Window Management'
+   SettingsRow{label:'Window Mode';kind:'choice';choices:['macOS','Dwindle','Canvas','Scrolling'];selection:Math.max(0,['macos','tiled','canvas','scrolling'].indexOf(root.data.windowMode || 'macos'));onPicked:index=>SettingsState.change('window-mode',{mode:['macos','tiled','canvas','scrolling'][index]})}
+   Text{Layout.fillWidth:true;text:I18n.tr('macOS uses independent floating windows. Minimize restores to the Dock icon, and maximize preserves the work area.');color:Theme.textSecondary;wrapMode:Text.WordWrap}
+  }
+
   TahoeButton {
    Layout.alignment: Qt.AlignRight
    enabled: root.canReset

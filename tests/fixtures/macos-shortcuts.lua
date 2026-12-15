@@ -20,7 +20,9 @@ hl.get_active_workspace=function()return {id=1,name='1'}end
 hl.get_workspaces=function()return {}end
 hl.get_workspace_windows=function()return {}end
 hl.bind=function(key,action,opts)
- table.insert(binds,{key=key,action=action,description=opts.description,release=opts.release})
+ local entry={key=key,action=action,description=opts.description,release=opts.release}
+ table.insert(binds,entry)
+ return {unbind=function()for i,e in ipairs(binds) do if e==entry then table.remove(binds,i);return end end end}
 end
 hl.dispatch=function(action)table.insert(dispatches,action)end
 local open=io.open
@@ -46,11 +48,15 @@ io.popen=function()return {read=function()return caps end,close=function()end}en
 local originalDofile=dofile
 dofile=function(path)
  if path:match('macos%-shortcuts.lua$')then return originalDofile(root..'/modules/hyprland-lua/macos-shortcuts.lua')end
+ if path:match('macos%-windows.lua$')then return {install=function()end}end
  if path:match('remember%-floating.lua$')then return {install=function()return {}end}end
  return {}
 end
 os.rename=function()end
 originalDofile(root..'/modules/hyprland-lua/hyprland.lua')
+local expected=#binds
+hl._quickintoshReloadBindings()
+assert(#binds==expected,'Binding-only reload changed entries '..expected..' to '..#binds)
 io.open=open
 local function signature(key)
  local mods={};for p in key:gmatch('[^+]+') do mods[#mods+1]=p:match('^%s*(.-)%s*$'):lower() end

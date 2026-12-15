@@ -184,32 +184,44 @@ if shellActions["switcher-next"] then
         shortcuts:close()
     end
 end
-local shortcutProfile = "macos"
+local shortcutProfile = "legacy"
 local macShortcuts = nil
-if shellActions["switcher-next"] then
-    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-    local file = io.open(config .. "/quickintosh/core/keyboard-profile", "r")
-    if file then shortcutProfile = file:read("*a"):match("^%s*(.-)%s*$"); file:close() end
-    if shortcutProfile ~= "legacy" then
-        local directory = config .. (os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
-        macShortcuts = dofile(directory .. "/macos-shortcuts.lua")
-        shortcutProfile = "macos"
-    end
-end
 local function chordId(value)
     local tokens={}
     for part in value:gmatch("[^+]+") do tokens[#tokens+1]=part:match("^%s*(.-)%s*$"):lower() end
     local key=table.remove(tokens);table.sort(tokens)
     return table.concat(tokens,"+")..":"..(key or "")
 end
-local claimedShortcuts = {}
-local customOwners = {}
-for label,key in pairs(shortcutOverrides) do customOwners[chordId(key)]=label end
+local claimedShortcuts, customOwners = {}, {}
+local function loadShortcutProfile()
+    shortcutOverrides={}; customOwners={}; claimedShortcuts={}; macShortcuts=nil
+    shortcutProfile="legacy"
+    if not shellActions["switcher-next"] then return end
+    local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
+    local file=io.open(config.."/quickintosh/core/keyboard-profile","r")
+    if file then shortcutProfile=file:read("*a"):match("^%s*(.-)%s*$");file:close() end
+    file=io.open(config.."/quickintosh/core/shortcuts.tsv","r")
+    if file then
+        for line in file:lines() do
+            local label,key=line:match("^([^%c]+)	([%w_+ :%-]+)$")
+            if label then shortcutOverrides[label]=key;customOwners[chordId(key)]=label end
+        end
+        file:close()
+    end
+    if shortcutProfile=="macos" then
+        local directory=config..(os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
+        macShortcuts=dofile(directory.."/macos-shortcuts.lua")
+    end
+end
+loadShortcutProfile()
+local bindingRecords, bindingHandles = {}, {}
+local bindingReplay=false
 local nativeBind = hl._quickintoshNativeBind or hl.bind
 hl._quickintoshNativeBind = nativeBind
 local shortcutDefaults = {}
 local function configurableBind(key, dispatcher, options)
     options = options or {}
+    if not bindingReplay then bindingRecords[#bindingRecords+1]={key=key,dispatcher=dispatcher,options=options} end
     local label = options.description
     local editable = label and not options.mouse and not options.release and not key:find("mouse:",1,true)
         and label ~= "Action Ring" and label ~= "Action Ring release"
@@ -217,13 +229,14 @@ local function configurableBind(key, dispatcher, options)
     if editable then shortcutDefaults[label] = key end
     if macShortcuts and label=="Toggle dock" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard dock") end
     if macShortcuts and label=="Close window" then dispatcher=function() macShortcuts.closeWindow(hl) end end
+    if label=="Action Ring" or label=="Action Ring release" then key=shortcutOverrides["Action Ring"] or (m.." + ALT + R") end
     local selected=editable and (shortcutOverrides[label] or key) or key
     local identity=chordId(selected)..(options.release and ":release" or ":press")
     local owner=customOwners[chordId(selected)]
     if label=="Action Ring release" and owner=="Action Ring" then owner=label end
     if macShortcuts and ((owner and owner~=label) or claimedShortcuts[identity]) then return end
     claimedShortcuts[identity]=label or true
-    nativeBind(selected, dispatcher, options)
+    bindingHandles[#bindingHandles+1]=nativeBind(selected, dispatcher, options)
 end
 hl.bind = configurableBind
 local function shellBind(key, action, options)
@@ -714,7 +727,7 @@ local function readModeFile(path)
     if not f then return nil end
     local mode = f:read("*all"):gsub("%s+", "")
     f:close()
-    if mode == "tiled" or mode == "canvas" or mode == "scrolling" then return mode end
+    if mode == "tiled" or mode == "canvas" or mode == "scrolling" or mode == "macos" then return mode end
     return nil
 end
 
@@ -744,7 +757,7 @@ local function readWorkspaceMode(ws)
         end
     end
 
-    return "tiled"
+    return shellActions["switcher-next"] and not ws.special and "macos" or "tiled"
 end
 
 local function workspaceSelector(ws)
@@ -777,7 +790,27 @@ local function applyWindowMode(w, ws)
     if not addr or not ws or (not ws.id and not ws.special) then return end
 
     if w.class == "org.quickintosh.Finder.FileChooser" or (w.class == "org.gnome.Nautilus" and (w.title or ""):match("^Finder — ")) then return end
+    if ws.special and ws.name and ws.name:match("^special:hidden_") then return end
     local mode = readWorkspaceMode(ws)
+    if mode == "macos" then
+        if w.fullscreen ~= 0 then return end
+        if not w.floating then
+            hl.dispatch(hl.dsp.window.tag({tag="+quickintosh-macos-managed",window="address:"..addr}))
+            hl.dispatch(hl.dsp.window.float({action="enable",window="address:"..addr}))
+            local mon=w.monitor
+            if mon then
+                local width,height=mon.width/(mon.scale or 1),mon.height/(mon.scale or 1)
+                hl.dispatch(hl.dsp.window.resize({x=math.min(1000,math.floor(width*.72)),y=math.min(760,math.floor(height*.72)),window="address:"..addr}))
+                hl.dispatch(hl.dsp.window.move({x=mon.x+math.floor(width*.14),y=mon.y+math.floor(height*.12),window="address:"..addr}))
+            end
+        end
+        hl.dispatch(hl.dsp.window.set_prop({prop="border_size",value=0,window="address:"..addr}))
+        return
+    end
+    if hasWindowTag(w,"quickintosh-macos-managed") then
+        hl.dispatch(hl.dsp.window.tag({tag="-quickintosh-macos-managed",window="address:"..addr}))
+        hl.dispatch(hl.dsp.window.float({action="disable",window="address:"..addr}))
+    end
     if mode == "canvas" then
         if w.floating or w.fullscreen ~= 0 then return end
         hl.dispatch(hl.dsp.window.tag({tag = "+" .. canvasManagedTag, window = "address:" .. addr}))
@@ -815,6 +848,12 @@ local function applyWindowMode(w, ws)
             hl.dispatch(hl.dsp.window.set_prop({prop = "border_size", value = 0, window = "address:" .. addr}))
         end
     end
+end
+
+if shellActions["switcher-next"] then
+    local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
+    local directory=config..(os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
+    dofile(directory.."/macos-windows.lua").install(hl,readWorkspaceMode,applyWindowMode,workspaceStateDir)
 end
 
 local function hiddenSpecialWorkspaces()
@@ -863,13 +902,13 @@ local floatingMemory = rememberFloating.install(hl, {
     -- never writes a special-workspace default into persistent preferences.
     inheritEligible = function(w)
         local ws = w.workspace
-        return ws and readWorkspaceMode(ws) ~= "canvas" and not hasWindowTag(w, canvasManagedTag)
+        return ws and readWorkspaceMode(ws) ~= "canvas" and readWorkspaceMode(ws) ~= "macos" and not hasWindowTag(w, canvasManagedTag)
             and w.class ~= "org.quickintosh.Finder.FileChooser"
             and not (w.class == "org.gnome.Nautilus" and (w.title or ""):match("^Finder — "))
     end,
     eligible = function(w)
         local ws = w.workspace
-        return w.class ~= "org.quickintosh.Finder.FileChooser" and not (w.class == "org.gnome.Nautilus" and (w.title or ""):match("^Finder — ")) and ws and not ws.special and readWorkspaceMode(ws) ~= "canvas"
+        return w.class ~= "org.quickintosh.Finder.FileChooser" and not (w.class == "org.gnome.Nautilus" and (w.title or ""):match("^Finder — ")) and ws and not ws.special and readWorkspaceMode(ws) ~= "canvas" and readWorkspaceMode(ws) ~= "macos"
             and not hasWindowTag(w, canvasManagedTag) and w.fullscreen == 0
     end,
 })
@@ -880,7 +919,7 @@ hl.on("window.open", function(w)
     applyWindowMode(w, ws)
     applyPersistedOpaque(w.class)
     floatingMemory.open(w)
-    restoreMaximizedForNewTile(w)
+    if readWorkspaceMode(ws)~="macos" then restoreMaximizedForNewTile(w) end
     syncWindowStreamVisibility(w, ws, hiddenSpecialWorkspaces())
 end)
 
@@ -1036,19 +1075,36 @@ hl.window_rule({name="quickintosh-about",match={title="^(About Quickintosh|Sobre
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("quickintosh-activity-monitor"), {description="Activity Monitor"})
 hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintosh.ActivityMonitor"},float=true,center=true,focus_on_activate=true})
 
-if macShortcuts then macShortcuts.install(hl, configurableBind, shellBind, rice) end
+local function installMacBindings()
+    bindingReplay=true
+    if macShortcuts then macShortcuts.install(hl,configurableBind,shellBind,rice) end
+    bindingReplay=false
+end
+installMacBindings()
 
--- Publish only default chords, never commands. Rebuilt atomically on config reload.
-if shellActions["switcher-next"] then
-    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-    local directory = config .. (os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
-    local path = directory .. "/quickintosh-shortcut-defaults.tsv"
-    local file = io.open(path .. ".tmp", "w")
+-- Profile changes touch only owned keybind objects. No output/plugin/layout reload.
+local function publishShortcutDefaults()
+    if not shellActions["switcher-next"] then return end
+    local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
+    local directory=config..(os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
+    local path=directory.."/quickintosh-shortcut-defaults.tsv"
+    local file=io.open(path..".tmp","w")
     if file then
-        for label, key in pairs(shortcutDefaults) do file:write(label .. "\t" .. key .. "\n") end
-        file:close(); os.rename(path .. ".tmp",path)
+        for label,key in pairs(shortcutDefaults) do file:write(label.."\t"..key.."\n") end
+        file:close();os.rename(path..".tmp",path)
     end
 end
+hl._quickintoshReloadBindings=function()
+    for _,handle in ipairs(bindingHandles) do handle:unbind() end
+    bindingHandles={};shortcutDefaults={}
+    loadShortcutProfile()
+    bindingReplay=true
+    for _,record in ipairs(bindingRecords) do configurableBind(record.key,record.dispatcher,record.options) end
+    bindingReplay=false
+    installMacBindings()
+    publishShortcutDefaults()
+end
+publishShortcutDefaults()
 
 -- Inteligence is a fixed layer popup; contour masking preserves its two surfaces.
 hl.layer_rule({name="quickintosh-inteligence-popup",match={namespace="^quickintosh-inteligence$"},no_anim=true,blur=true,ignore_alpha=0.004})

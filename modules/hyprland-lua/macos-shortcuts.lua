@@ -114,8 +114,13 @@ function M.install(hl, bind, shellBind, rice)
     bind('ALT + SUPER + W',function() eachApp(close) end,{description='Close all application windows'})
     bind('SUPER + H',function() eachApp(hide) end,{description='Hide application'})
     bind('ALT + SUPER + H',function() eachApp(hide,true) end,{description='Hide other applications'})
-    bind('SUPER + M',function() local w=active();if w then hide(w) end end,{description='Minimize window'})
-    bind('ALT + SUPER + M',function() eachApp(hide) end,{description='Minimize all application windows'})
+    local function minimize(w)
+        if w and hl._quickintoshWM and hl._quickintoshWM.mode()=='macos' and tostring(w.address):match('^0x%x+$') then
+            hl.exec_cmd('quickintosh ipc call windowManager minimize '..w.address)
+        else hide(w) end
+    end
+    bind('SUPER + M',function() minimize(active()) end,{description='Minimize window'})
+    bind('ALT + SUPER + M',function() eachApp(minimize) end,{description='Minimize all application windows'})
     local function cycle(direction)
         local w=active();if excluded(w) then return end
         local list={}

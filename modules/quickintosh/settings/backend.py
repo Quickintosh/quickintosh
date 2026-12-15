@@ -278,7 +278,14 @@ def keyboard_profile_path():
 
 
 def keyboard_profile():
-    return 'legacy' if read(keyboard_profile_path()).strip() == 'legacy' else 'macos'
+    return 'macos' if read(keyboard_profile_path()).strip() == 'macos' else 'legacy'
+
+
+def reload_shortcuts(check=True):
+    result = run(['hyprctl', 'eval', 'if not hl._quickintoshReloadBindings then error("Install the new Quickintosh bindings first") end; hl._quickintoshReloadBindings()'], check=check)
+    if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
+        raise RuntimeError('Unable to reload keyboard bindings.')
+    return 'ok'
 
 
 def set_keyboard_profile(profile):
@@ -292,14 +299,14 @@ def set_keyboard_profile(profile):
         temporary = Path(target.name)
     temporary.replace(path)
     try:
-        if run(['hyprctl', 'reload']).strip() != 'ok':
+        if reload_shortcuts().strip() != 'ok':
             raise RuntimeError('Hyprland did not reload the shortcuts.')
     except Exception:
         if previous is None:
             path.unlink(missing_ok=True)
         else:
             path.write_bytes(previous)
-        run(['hyprctl', 'reload'], check=False)
+        reload_shortcuts(check=False)
         raise
     return shortcuts_info()
 
@@ -428,11 +435,11 @@ def save_shortcut(args):
 
     write(desired)
     try:
-        if run(['hyprctl', 'reload']).strip() != 'ok':
+        if reload_shortcuts().strip() != 'ok':
             raise RuntimeError('Hyprland did not reload the shortcuts.')
     except Exception:
         write(previous)
-        run(['hyprctl', 'reload'], check=False)
+        reload_shortcuts(check=False)
         raise
     return shortcuts_info()
 
@@ -680,6 +687,16 @@ def action(name, args):
         return json.loads(run([cli, 'ipc', 'call', 'rice', 'state']))
     if name == 'shortcut-save':
         return save_shortcut(args)
+    if name == 'window-mode':
+        mode=args.get('mode')
+        if mode not in ('macos','tiled','canvas','scrolling'):
+            raise ValueError('Unknown window mode.')
+        directory=HOME/'.local/state/infinite-desktop'
+        directory.mkdir(parents=True,exist_ok=True)
+        scripts=Path(os.environ.get('QUICKINTOSH_BIN',str(HOME/'.local/share/quickintosh/bin'))).parent/'scripts'
+        if not (scripts/'infinite-desktop-toggle.sh').is_file():scripts=HOME/'scripts'
+        run([str(scripts/'infinite-desktop-toggle.sh'),mode],timeout=20)
+        return {'mode':mode}
     if name == 'keyboard-profile':
         return set_keyboard_profile(args.get('profile'))
     if name == 'runtime':

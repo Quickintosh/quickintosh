@@ -230,7 +230,7 @@ ScrollView{
   }else if(pageId==='shortcuts'){
    const shortcuts=stateData.shortcuts?.items || []
    result.push(card('Keyboard Shortcuts',[
-    choice('Shortcut Profile',['macOS','Quickintosh Classic'],stateData.shortcuts?.profile==='legacy' ? 1:0,'keyboard-profile'),
+    choice('Shortcut Profile',['macOS','Quickintosh Classic'],stateData.shortcuts?.profile==='macos' ? 0:1,'keyboard-profile'),
     info('Command (⌘)','Super / Windows'),info('Option (⌥)','Alt')
    ],'The macOS profile adds Command shortcuts for applications and moves conflicting desktop actions. Individual custom shortcuts take priority. Terminal editing keeps its native Control shortcuts.'))
    result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))

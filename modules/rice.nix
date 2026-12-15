@@ -444,6 +444,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.

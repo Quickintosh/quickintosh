@@ -42,7 +42,11 @@ def maximize(pid,title):
   chosen=candidates[0]
  address=chosen['address']
  if not re.fullmatch(r'0x[0-9a-fA-F]+',address):raise ValueError('Invalid window address')
- result=command('eval','hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action="toggle",window='+json.dumps('address:'+address)+'}))')
+ mode=command('eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")').strip()
+ if mode=='macos':
+  result=command('eval','hl._quickintoshWM.zoom('+json.dumps(address)+',false)')
+ else:
+  result=command('eval','hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action="toggle",window='+json.dumps('address:'+address)+'}))')
  if 'error' in result.lower():raise RuntimeError('Compositor rejected Finder maximize')
 
 def minimize(pid,title):
@@ -105,6 +109,10 @@ def remember(pid,title,token):
  matches=[c for c in own if c.get('title')==title]
  chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
  if chosen is None:raise ValueError('Cannot identify Finder window')
+ mode=command('eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")').strip()
+ if mode=='macos':
+  subprocess.run([os.environ.get('QUICKINTOSH_CLI','quickintosh'),'ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
+  raise SystemExit(10) # Keep the native window mapped; compositor owns this minimize.
  path=registry();path.parent.mkdir(parents=True,exist_ok=True)
  with path.with_suffix('.lock').open('w') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)

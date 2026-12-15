@@ -479,3 +479,6 @@ Next application (Command)|Próximo aplicativo (Command)|Siguiente aplicación (
 Previous application (Command)|Aplicativo anterior (Command)|Aplicación anterior (Command)
 Show desktop|Mostrar mesa|Mostrar escritorio
 Application overview|Visão de aplicativos|Vista de aplicaciones
+Window Management|Gerenciamento de janelas|Gestión de ventanas
+Window Mode|Modo de janelas|Modo de ventanas
+macOS uses independent floating windows. Minimize restores to the Dock icon, and maximize preserves the work area.|O modo macOS usa janelas flutuantes independentes. Minimizar leva a janela ao ícone na Dock e maximizar preserva a área útil.|El modo macOS usa ventanas flotantes independientes. Minimizar lleva la ventana al icono del Dock y maximizar respeta el área útil.

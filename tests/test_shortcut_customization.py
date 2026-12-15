@@ -51,6 +51,11 @@ class Shortcuts(unittest.TestCase):
   with patch.object(backend,'run',side_effect=RuntimeError('reload failed')):
    with self.assertRaises(RuntimeError):backend.set_keyboard_profile('macos')
   self.assertEqual(backend.keyboard_profile(),'legacy')
+ def test_default_is_classic_and_profile_never_reloads_compositor(self):
+  self.assertEqual(backend.keyboard_profile(),'legacy')
+  backend.set_keyboard_profile('macos')
+  self.assertFalse(any(command[:2]==['hyprctl','reload'] for command in self.calls))
+  self.assertTrue(any('_quickintoshReloadBindings' in ' '.join(command) for command in self.calls))
  def test_invalid_profile_is_rejected(self):
   with self.assertRaises(ValueError):backend.set_keyboard_profile('other')
 if __name__=='__main__':unittest.main()

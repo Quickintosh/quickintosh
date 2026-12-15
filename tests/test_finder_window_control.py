@@ -25,7 +25,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_remember_and_inventory_keep_the_hidden_window_in_the_dock(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';client=self.client();client['size']=[900,700]
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]):
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client),"tiled"]):
     control.remember(123,'Files','123-1')
    with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill'),patch.object(control,'command',return_value='[]'):
     clients=control.client_inventory();self.assertEqual(len(clients),1)
@@ -34,7 +34,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_remember_does_not_capture_a_different_focused_finder(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';target=self.client();other=self.client('0x456',title='Other folder')
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([target,other]),json.dumps(other)]):control.remember(123,'Files','123-1')
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([target,other]),json.dumps(other),"tiled"]):control.remember(123,'Files','123-1')
    self.assertEqual(json.loads(path.read_text())['finder-minimized:123-1']['originalAddress'],'0x123')
  def test_restore_hidden_uses_application_action_and_original_workspace(self):
   with tempfile.TemporaryDirectory() as td:
@@ -93,7 +93,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_failed_move_does_not_leave_restore_entry(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';client=self.client()
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]),patch.object(control,'move',side_effect=RuntimeError('compositor error')):
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client),"tiled"]),patch.object(control,'move',side_effect=RuntimeError('compositor error')):
     with self.assertRaises(RuntimeError):control.minimize(123,'Files')
     self.assertEqual(json.loads(path.read_text()),{})
  def test_restores_original_special_workspace(self):

@@ -1,3 +1,4 @@
+#include <sys/wait.h>
 /* Refresh the user's Finder material/palette after atomic profile updates. */
 #include <gtk/gtk.h>
 #include <gio/gio.h>
@@ -87,7 +88,10 @@ static void hidden_action(GSimpleAction *action,GVariant *parameter,gpointer unu
 }
 static void finder_minimize_done(GPid pid,gint status,gpointer data){
     FinderMinimize *pending=data;GError *error=NULL;
-    if(g_spawn_check_wait_status(status,&error) && gtk_widget_get_visible(GTK_WIDGET(pending->window))){
+    if(WIFEXITED(status) && WEXITSTATUS(status)==10){
+        /* The compositor keeps the mapped surface alive on its hidden workspace. */
+        forget_hidden(pending->token);
+    }else if(g_spawn_check_wait_status(status,&error) && gtk_widget_get_visible(GTK_WIDGET(pending->window))){
         GtkApplication *app=gtk_window_get_application(pending->window);
         if(app)g_application_hold(G_APPLICATION(app));
         g_hash_table_insert(hidden_windows,g_strdup(pending->token),g_object_ref(pending->window));

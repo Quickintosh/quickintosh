@@ -1,26 +1,32 @@
 #!/usr/bin/env bash
-# Cycles the active workspace through modes: tiled -> canvas -> scrolling -> tiled
+# Optional explicit selection shares exactly the same transition cleanup as cycling.
+set -euo pipefail
 WS_ID=$(/home/pg/scripts/get-active-ws.sh)
-if [ -z "$WS_ID" ]; then
-    exit 1
+[[ -n "$WS_ID" ]] || exit 1
+mkdir -p "$HOME/.local/state/infinite-desktop"
+capable=$(hyprctl eval 'print(hl._quickintoshWM and "yes" or "no")')
+default=tiled
+[[ "$capable" == yes ]] && default=macos
+current=$(cat "$HOME/.local/state/infinite-desktop/state-$WS_ID" 2>/dev/null || echo "$default")
+next=${1:-}
+if [[ -z "$next" ]];then
+ case "$current" in
+  macos) next=tiled ;;
+  tiled) next=canvas ;;
+  canvas) next=scrolling ;;
+  scrolling) next=$default ;;
+  *) next=$default ;;
+ esac
 fi
-STATE_DIR="${HOME}/.local/state/infinite-desktop"
-mkdir -p "$STATE_DIR"
-STATE_FILE="${STATE_DIR}/state-${WS_ID}"
-current=$(cat "$STATE_FILE" 2>/dev/null || echo "tiled")
-
-case "$current" in
-    canvas)
-        echo "scrolling" > "$STATE_FILE"
-        /home/pg/scripts/infinite-desktop-exit-canvas.sh
-        exec /home/pg/scripts/infinite-desktop-enter-scrolling.sh
-        ;;
-    scrolling)
-        echo "tiled" > "$STATE_FILE"
-        exec /home/pg/scripts/infinite-desktop-exit-scrolling.sh
-        ;;
-    *)
-        echo "canvas" > "$STATE_FILE"
-        exec /home/pg/scripts/infinite-desktop-enter-canvas.sh
-        ;;
-esac
+case "$next" in macos|tiled|canvas|scrolling) ;; *) exit 2 ;; esac
+[[ "$current" == "$next" ]] && exit 0
+if [[ "$current" == canvas ]];then /home/pg/scripts/infinite-desktop-exit-canvas.sh;fi
+if [[ "$current" == scrolling ]];then /home/pg/scripts/infinite-desktop-exit-scrolling.sh;fi
+if [[ "$capable" == yes ]];then
+ hyprctl eval "hl._quickintoshWM.select(\"$next\")" >/dev/null
+else
+ [[ "$next" != macos ]] || exit 2
+ printf '%s\n' "$next" > "$HOME/.local/state/infinite-desktop/state-$WS_ID"
+fi
+if [[ "$next" == canvas ]];then /home/pg/scripts/infinite-desktop-enter-canvas.sh;fi
+if [[ "$next" == scrolling ]];then /home/pg/scripts/infinite-desktop-enter-scrolling.sh;fi

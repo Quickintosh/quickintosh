@@ -300,7 +300,8 @@ def query(api):
   if isinstance(values.get(key),str):
    parts=values[key].split();values[key]=int(parts[0]) if parts and len(set(parts))==1 else None
  clients=json.loads(api.run(['hyprctl','clients','-j']))
- return {'values':values,'options':OPTIONS,'rules':read_config(api.HOME/'.config/quickintosh/core/compositor.json').get('rules',[]),
+ mode=api.run(['hyprctl','eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")']).strip()
+ return {'windowMode':mode,'values':values,'options':OPTIONS,'rules':read_config(api.HOME/'.config/quickintosh/core/compositor.json').get('rules',[]),
          'applications':sorted({c.get('class','') for c in clients if c.get('class')}),
          'workspaceNative':native_workspace_values(api), 'windowNative':native_window_values(api), 'hyprimate':hyprimate,'animationFields':HYPRIMATE_FIELDS if hyprimate else []}
 
