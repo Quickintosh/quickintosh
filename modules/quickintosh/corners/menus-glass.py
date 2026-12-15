@@ -53,6 +53,6 @@ p.write_text(s)
 # Refresh workspace/geometry inventory after unlocking, before revealing glass.
 p=root/'components/glass/GlassTracker.qml';s=p.read_text().replace('''        if (!sessionLocked)
             unlockSettle.restart()''','''        if (!sessionLocked){
-            root.clientsUpdated=0;root.captureSnapshot();root.refreshMonitorSnapshot();root.refreshWindows()
+            root.clientsUpdated=0;root.refreshInventory();root.refreshMonitorSnapshot()
             unlockSettle.restart()
         }''');p.write_text(s)

@@ -127,7 +127,7 @@ exec(compile((Path(sys.argv[3])/'integrate.py').read_text(),str(Path(sys.argv[3]
 # the settled IPC snapshot after moves, closes and workspace changes.
 path=root/'components/glass/GlassTracker.qml'
 text=path.read_text().replace('''            if (root.captureUsers > 0)
-                root.refreshWindows()''','''            if(root.inventoryUsers>0)root.captureSnapshot()
-            if (root.captureUsers > 0)
-                root.refreshWindows()''')
+                root.refreshWindows()''','''            if(root.captureUsers>0 && root.inventoryUsers>0)root.refreshInventory()
+            else if(root.captureUsers>0)root.refreshWindows()
+            else if(root.inventoryUsers>0)root.captureSnapshot()''')
 path.write_text(text)

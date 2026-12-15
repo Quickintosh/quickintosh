@@ -51,6 +51,26 @@ Scope{
  }}
 ''')
   self.assertIn('CAPTURE_REQUEST_OK',output)
+ def test_quicklook_requests_one_snapshot_even_with_native_precision(self):
+  source=(Path(SOURCE)/'services/QuickLookState.qml').read_text()
+  action=source.split('id:backgroundRefresh;',1)[1].split('if(root.opened){',1)[1].split('}',1)[0]
+  output=self.run_tracker('''
+ property int previous:0
+ Timer{interval:250;running:true;repeat:true;onTriggered:{
+  if(stage>0){
+   console.log("PREVIEW_REQUESTS",stage,tracker.clientQueries-previous)
+   if(tracker.clientQueries!==previous+1){Qt.exit(9);return}
+  }
+  if(stage===3){console.log("PREVIEW_INVENTORY_OK");Qt.quit();return}
+  tracker.precisionUsers=stage===1?1:0
+  tracker.fast=stage===2
+  tracker.clientsUpdated=0
+  previous=tracker.clientQueries
+  '''+action.replace('GlassTracker.', 'tracker.')+'''
+  stage++
+ }}
+''')
+  self.assertIn('PREVIEW_INVENTORY_OK',output)
  def test_focus_pairs_preserve_independent_requests(self):
   for subscription in ('inventoryUsers', 'captureUsers'):
    with self.subTest(subscription=subscription):

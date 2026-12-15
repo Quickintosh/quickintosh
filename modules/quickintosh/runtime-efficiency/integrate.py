@@ -91,6 +91,10 @@ s=s.replace('    function refreshWindows() {\n        Hyprland.refreshToplevels(
         const serial=root.captureSnapshot()
         if(!clientsQuery.running)root.refreshNativeIfChanged()
         return serial
+    }
+    // Native precision refresh bypasses IPC. Other modes already requested it.
+    function refreshInventory() {
+        return root.refreshWindows() || root.captureSnapshot()
     }''',1)
 # Capture registration synchronously refreshes the window list. Share its
 # serial with that registration only, preserving later invalidations.
