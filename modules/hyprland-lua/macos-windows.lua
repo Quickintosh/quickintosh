@@ -14,6 +14,13 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
         return modeFor(ws)
     end
+    function wm.publish()
+        local runtime=os.getenv('XDG_RUNTIME_DIR')
+        if not runtime then return end
+        local path=runtime..'/quickintosh-window-mode'
+        local file=io.open(path..'.tmp','w')
+        if file then file:write(wm.mode()..'\n');file:close();os.rename(path..'.tmp',path) end
+    end
     function wm.select(mode)
         if mode~='macos' and mode~='tiled' and mode~='canvas' and mode~='scrolling' then error('Unknown window mode') end
         local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
@@ -24,6 +31,7 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         for _,w in ipairs(hl.get_workspace_windows(ws)) do applyMode(w,ws) end
         hl.workspace_rule({workspace=ws.special and ws.name or tostring(ws.id),layout=mode=='scrolling' and 'scrolling' or 'dwindle'})
         if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 0 or 1}}) end
+        wm.publish()
     end
     function wm.minimize(address)
         local w=window(address)
@@ -68,9 +76,11 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         if not on and w and wm.minimized[w.address] then request(w.address,true) end
     end)
     hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
-    hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end end)
+    hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end;wm.publish() end)
     local ws=hl.get_active_workspace()
     if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end
+    hl.on('monitor.focused',wm.publish)
+    wm.publish()
     return wm
 end
 return M

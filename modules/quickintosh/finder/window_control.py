@@ -32,6 +32,10 @@ def move(address,workspace):
  result=command('eval',expression)
  if 'error' in result.lower():raise RuntimeError('Compositor rejected window move')
 
+def current_window_mode():
+ try:return (Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())))/'quickintosh-window-mode').read_text().strip()
+ except OSError:return 'tiled'
+
 def maximize(pid,title):
  clients=json.loads(command('clients','-j'))
  candidates=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus' and c.get('title')==title and c.get('mapped') is not False and not c.get('hidden')]
@@ -42,7 +46,7 @@ def maximize(pid,title):
   chosen=candidates[0]
  address=chosen['address']
  if not re.fullmatch(r'0x[0-9a-fA-F]+',address):raise ValueError('Invalid window address')
- mode=command('eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")').strip()
+ mode=current_window_mode()
  if mode=='macos':
   result=command('eval','hl._quickintoshWM.zoom('+json.dumps(address)+',false)')
  else:
@@ -109,7 +113,7 @@ def remember(pid,title,token):
  matches=[c for c in own if c.get('title')==title]
  chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
  if chosen is None:raise ValueError('Cannot identify Finder window')
- mode=command('eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")').strip()
+ mode=current_window_mode()
  if mode=='macos':
   subprocess.run([os.environ.get('QUICKINTOSH_CLI','quickintosh'),'ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
   raise SystemExit(10) # Keep the native window mapped; compositor owns this minimize.

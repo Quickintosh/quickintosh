@@ -13,7 +13,7 @@ Singleton {
     property var current: null
     property var client: null
     property var records: ({})
-    property string mode: 'macos'
+    property string mode: 'tiled'
     property string nativeCommand: ''
     property bool hideInFlight:false
     property bool animationDone:false
@@ -106,7 +106,9 @@ Singleton {
     // Locking stops scene presentation immediately. Never show cached content on a lock screen.
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
-    Timer{id:modeDelay;interval:60;onTriggered:if(!modeQuery.running)modeQuery.running=true}
-    Process{id:modeQuery;running:true;command:['hyprctl','eval','print(hl._quickintoshWM and hl._quickintoshWM.mode() or "tiled")'];stdout:StdioCollector{onStreamFinished:root.mode=text.trim()}}
-    Connections{target:Hyprland;function onRawEvent(event){if(['workspace','workspacev2','focusedmon','configreloaded','activespecial'].includes(event.name))modeDelay.restart()}}
+    FileView {
+        id:modeFile;path:Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-window-mode';watchChanges:true
+        onFileChanged:modeFile.reload()
+        onLoaded:{const value=modeFile.text().trim();root.mode=['macos','tiled','canvas','scrolling'].includes(value)?value:'tiled'}
+    }
 }

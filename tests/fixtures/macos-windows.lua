@@ -1,5 +1,8 @@
 local root=assert(arg[1])
+local getenv=os.getenv
+os.getenv=function(key)if key=='XDG_RUNTIME_DIR' then return assert(arg[2]) end return getenv(key)end
 local calls={}
+local events={}
 local ws={id=1,name='1',special=false}
 local w={address='0xabc',pid=45,class='editor',workspace=ws,fullscreen=0,mapped=true}
 local hl={_quickintoshWM=nil}
@@ -9,10 +12,10 @@ hl.get_windows=function()return{w}end
 hl.get_workspace_windows=function()return{w}end
 hl.get_active_workspace=function()return ws end
 hl.get_active_special_workspace=function()return nil end
-hl.config=function()end;hl.on=function()end;hl.workspace_rule=function()end;hl.exec_cmd=function()end
+hl.config=function()end;hl.on=function(event,fn)events[event]=fn end;hl.workspace_rule=function()end;hl.exec_cmd=function()end
 hl.dispatch=function(d)table.insert(calls,d)end
 local mode='macos'
-local wm=dofile(root..'/modules/hyprland-lua/macos-windows.lua').install(hl,function()return mode end,function()end,'/tmp')
+local wm=dofile(root..'/modules/hyprland-lua/macos-windows.lua').install(hl,function()return mode end,function()end,assert(arg[2]))
 assert(wm.mode()=='macos')
 assert(wm.minimize(w.address))
 assert(wm.minimized[w.address].workspace==1)
@@ -29,3 +32,8 @@ assert(calls[1].args.internal==1 and calls[1].args.client==0,'Maximize keeps cli
 w.fullscreen=1;calls={};wm.zoom(w.address,false);assert(calls[1].args.internal==0)
 calls={};wm.zoom(w.address,true);assert(calls[1].args.mode=='full')
 print('PASS reversible minimize, workspace/PID identity, classic fallback, decorated maximize and fullscreen')
+
+mode='scrolling';events['monitor.focused']()
+local status=assert(io.open(arg[2]..'/quickintosh-window-mode'))
+assert(status:read('*l')=='scrolling','Publish current mode instead of relying on eval print')
+status:close()

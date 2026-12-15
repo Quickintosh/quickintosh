@@ -5,8 +5,16 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'modules/quickintosh/finder/window_control.py');control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
 class FinderWindowControl(unittest.TestCase):
+ def setUp(self):
+  self.enterContext(patch.object(control,"current_window_mode",return_value="tiled"))
  def client(self,address='0x123',title='Files',workspace=None):
   return dict(address=address,title=title,pid=123,**{'class':'org.gnome.Nautilus','workspace':workspace or {'id':3,'name':'3'}})
+ def test_macos_minimize_keeps_the_client_mapped_for_the_genie(self):
+  client=self.client()
+  with patch.object(control,'current_window_mode',return_value='macos'),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]),patch.object(control.subprocess,'run') as ipc:
+   with self.assertRaises(SystemExit) as result:control.remember(123,'Files','123-1')
+   self.assertEqual(result.exception.code,10)
+   self.assertEqual(ipc.call_args.args[0][-3:],['windowManager','minimize','0x123'])
  def test_green_targets_exact_pid_title_even_if_another_window_is_active(self):
   mine=self.client();other=self.client('0x456','Other');calls=[]
   def command(*args):
@@ -25,7 +33,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_remember_and_inventory_keep_the_hidden_window_in_the_dock(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';client=self.client();client['size']=[900,700]
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client),"tiled"]):
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]):
     control.remember(123,'Files','123-1')
    with patch.object(control,'registry',return_value=path),patch.object(control.os,'kill'),patch.object(control,'command',return_value='[]'):
     clients=control.client_inventory();self.assertEqual(len(clients),1)
@@ -34,7 +42,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_remember_does_not_capture_a_different_focused_finder(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';target=self.client();other=self.client('0x456',title='Other folder')
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([target,other]),json.dumps(other),"tiled"]):control.remember(123,'Files','123-1')
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([target,other]),json.dumps(other)]):control.remember(123,'Files','123-1')
    self.assertEqual(json.loads(path.read_text())['finder-minimized:123-1']['originalAddress'],'0x123')
  def test_restore_hidden_uses_application_action_and_original_workspace(self):
   with tempfile.TemporaryDirectory() as td:
@@ -93,7 +101,7 @@ class FinderWindowControl(unittest.TestCase):
  def test_failed_move_does_not_leave_restore_entry(self):
   with tempfile.TemporaryDirectory() as td:
    path=Path(td)/'state.json';client=self.client()
-   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client),"tiled"]),patch.object(control,'move',side_effect=RuntimeError('compositor error')):
+   with patch.object(control,'registry',return_value=path),patch.object(control,'command',side_effect=[json.dumps([client]),json.dumps(client)]),patch.object(control,'move',side_effect=RuntimeError('compositor error')):
     with self.assertRaises(RuntimeError):control.minimize(123,'Files')
     self.assertEqual(json.loads(path.read_text()),{})
  def test_restores_original_special_workspace(self):

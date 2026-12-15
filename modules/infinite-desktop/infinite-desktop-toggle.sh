@@ -4,7 +4,8 @@ set -euo pipefail
 WS_ID=$(/home/pg/scripts/get-active-ws.sh)
 [[ -n "$WS_ID" ]] || exit 1
 mkdir -p "$HOME/.local/state/infinite-desktop"
-capable=$(hyprctl eval 'print(hl._quickintoshWM and "yes" or "no")')
+capable=no
+if hyprctl eval 'assert(hl._quickintoshWM,"No Quickintosh window manager")' >/dev/null 2>&1;then capable=yes;fi
 default=tiled
 [[ "$capable" == yes ]] && default=macos
 current=$(cat "$HOME/.local/state/infinite-desktop/state-$WS_ID" 2>/dev/null || echo "$default")
