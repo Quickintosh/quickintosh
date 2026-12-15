@@ -63,7 +63,12 @@ ShellRoot {
       readonly property bool single:count===1
       cellWidth:single ? width:width/2;cellHeight:single ? height:218
       boundsBehavior:Flickable.StopAtBounds;keyNavigationEnabled:true;focus:true
-      ScrollBar.vertical:ScrollBar{policy:ScrollBar.AsNeeded}
+      anchors.rightMargin:contentHeight>height ? scrollBar.width+4:0
+      ScrollBar.vertical:ScrollBar{
+       id:scrollBar;parent:grid.parent
+       anchors.top:parent.top;anchors.bottom:parent.bottom;anchors.right:parent.right
+       policy:grid.visible && grid.contentHeight>grid.height ? ScrollBar.AlwaysOn:ScrollBar.AlwaysOff
+      }
       onCurrentIndexChanged:if(currentIndex>=0 && currentIndex<count)root.chosen=root.items[currentIndex]
       delegate:Item{
        required property var modelData;required property int index
