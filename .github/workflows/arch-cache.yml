@@ -32,7 +32,9 @@ jobs:
           installer/render.sh > "$RUNNER_TEMP/install.sh"
           bash -n "$RUNNER_TEMP/install.sh"
           if [[ $GROUP == compositor ]]; then
-            targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*')
+            # arch-finder rebuilds the patched Nautilus used by the complete
+            # bundle. This catches direct-link regressions before publication.
+            targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*' .#arch-finder)
           elif [[ $GROUP == shell ]]; then
             targets=(.#arch-qs-legacy .#arch-qs)
           else

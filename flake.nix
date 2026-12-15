@@ -40,6 +40,9 @@
       glass-plugin = demo.config.system.build.quickintoshGlass;
       geometry-plugin = demo.config.system.build.quickintoshGeometry;
       finder-theme = demo.config.system.build.quickintoshFinderTheme;
+      arch-finder = builtins.head (builtins.filter
+        (p: p.name == "quickintosh-finder" || (p.pname or "") == "quickintosh-finder")
+        demo.config.environment.systemPackages);
       workspace-scripts = builtins.head (builtins.filter
         (p: p.name == "infinite-desktop-scripts") demo.config.environment.systemPackages);
       hyprland-config = builtins.head (builtins.filter
