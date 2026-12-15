@@ -488,12 +488,21 @@ let
       export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
       export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
       if [ "''${1:-}" = boot-screen ]; then
-        # Both launchers enter here. Claim the splash once per compositor,
-        # including across shell crashes and upgrades.
+        # Only the first splash owns the overlay layer. Claim it atomically.
         session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
         [[ -n "''${XDG_RUNTIME_DIR:-}" && "$session" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 0
-        ${pkgs.coreutils}/bin/mkdir -m 700 "$XDG_RUNTIME_DIR/quickintosh-boot-$session" 2>/dev/null || exit 0
-        exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate
+        mode=restart
+        if ${pkgs.coreutils}/bin/mkdir -m 700 "$XDG_RUNTIME_DIR/quickintosh-boot-$session" 2>/dev/null; then
+          mode=login
+        fi
+        export QUICKINTOSH_SPLASH_MODE="$mode"
+        splash=(${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate)
+        if [[ "''${2:-}" == --spawn ]]; then
+          "''${splash[@]}" </dev/null >/dev/null 2>&1 &
+          echo "$mode"
+          exit 0
+        fi
+        exec "''${splash[@]}"
       fi
       # IPC and registry inspection do not instantiate QML. Do not rerun config
       # migrations and font/plugin setup for every volume key or panel shortcut.
@@ -527,8 +536,14 @@ let
       esac
       case "''${1:-}" in
         ""|--no-duplicate)
-          if [ "''${QUICKINTOSH_BOOT_STARTED:-}" != 1 ]; then
-            "$0" boot-screen >/dev/null 2>&1 &
+          mode="''${QUICKINTOSH_BOOT_STARTED:-}"
+          unset QUICKINTOSH_BOOT_STARTED
+          if [[ -z "$mode" ]]; then
+            mode="$("$0" boot-screen --spawn)"
+          fi
+          # Detached apps inherit the environment but have a different PID.
+          if [[ "$mode" == restart || "$mode" == 1 ]]; then
+            export QUICKINTOSH_RESTART_PID=$$
           fi
           ;;
       esac

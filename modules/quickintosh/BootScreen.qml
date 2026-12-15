@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 Scope {
  id: boot
+ readonly property bool restarting: Quickshell.env("QUICKINTOSH_SPLASH_MODE") === "restart"
  property real progress: 0
  IpcHandler {
   target: "startup"
@@ -18,7 +19,10 @@ Scope {
    anchors { top:true; bottom:true; left:true; right:true }
    color: "transparent"
    exclusionMode: ExclusionMode.Ignore
-   WlrLayershell.layer: WlrLayer.Overlay
+   WlrLayershell.layer: boot.restarting ? WlrLayer.Bottom : WlrLayer.Overlay
+   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+   mask: boot.restarting ? emptyInput : null
+   Region { id: emptyInput }
    WlrLayershell.namespace: "quickintosh:startup"
    Rectangle {
     color: "black"

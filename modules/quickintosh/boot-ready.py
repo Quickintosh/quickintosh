@@ -54,3 +54,34 @@ assert anchor in s
 s=s.replace(anchor,'enabled: !appRoot.startupCovered && appRoot.interfaceShown && appRoot.riceBarVisible && ShellConfig.options.topbar.notchVisible')
 p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 shutil.copy(Path(sys.argv[2]) if len(sys.argv)>2 else here/'BootScreen.qml',root/'BootScreen.qml')
+
+# Keep the shell's layer surfaces unmapped until the restart splash has left.
+# Use the window's original binding again after handoff. Lock surfaces use the
+# session-lock protocol and must never be delayed by a desktop splash.
+import re
+startup = root / 'startup'
+startup.mkdir(exist_ok=True)
+(startup / 'qmldir').write_text('singleton Gate Gate.qml\n')
+(startup / 'Gate.qml').write_text('''pragma Singleton
+import QtQuick
+import Quickshell
+Singleton {
+    property bool pending: Quickshell.env("QUICKINTOSH_RESTART_PID") === String(Quickshell.processId)
+}
+''')
+windows = re.compile(r'\b(?:PanelWindow|FloatingWindow|PopupWindow)\s*\{')
+for path in root.rglob('*.qml'):
+    rel = path.relative_to(root)
+    if rel.parts[0] in {'tools', 'startup'} or (len(rel.parts) == 1 and path != p):
+        continue
+    text = path.read_text()
+    if not windows.search(text):
+        continue
+    text = windows.sub(lambda m: m[0] + '\n    Binding on visible { when: Startup.Gate.pending; value: false }\n', text)
+    text, count = re.subn(r'^import ', 'import qs.startup as Startup\nimport ', text, count=1, flags=re.M)
+    assert count, rel
+    if path == p:
+        text = text.replace('    property bool startupCovered:true',
+                            '    property bool startupCovered:true\n    onStartupCoveredChanged: if (!startupCovered) Startup.Gate.pending = false')
+    path.chmod(path.stat().st_mode | 0o200)
+    path.write_text(text)

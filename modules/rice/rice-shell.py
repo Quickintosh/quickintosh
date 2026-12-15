@@ -419,9 +419,8 @@ def start_shell(name: str) -> None:
         raise RiceError(f"{name} service did not become ready")
     if name == "quickintosh":
         # Render independently while the main QML scene is constructed.
-        subprocess.Popen(runtime_command(["quickintosh", "boot-screen"]),
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         start_new_session=True)
+        splash = run(["quickintosh", "boot-screen", "--spawn"], capture=True, timeout=5)
+        mode = "login" if splash.stdout.strip() == "login" else "restart"
     run(["quickintosh-desktop-profile", "enter" if name == "quickintosh" else "leave"], check=True)
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     commands = {
@@ -437,7 +436,7 @@ def start_shell(name: str) -> None:
     with LOG_FILE.open("a") as log:
         log.write(f"\n[{time.strftime('%Y-%m-%dT%H:%M:%S')}] starting {name}\n")
         log.flush()
-        subprocess.Popen(runtime_command(command), env=dict(os.environ, QUICKINTOSH_BOOT_STARTED="1") if name == "quickintosh" else None, stdout=log, stderr=log, start_new_session=True)
+        subprocess.Popen(runtime_command(command), env=dict(os.environ, QUICKINTOSH_BOOT_STARTED=mode) if name == "quickintosh" else None, stdout=log, stderr=log, start_new_session=True)
     if wait_until_ready(name):
         return
     raise RiceError(f"{name} did not start; inspect {LOG_FILE}")
