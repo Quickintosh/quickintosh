@@ -32,6 +32,11 @@ s=s[:a]+'''    readonly property int networkStrength:NetworkManager.active?.sign
 p='services/NetworkManager.qml';s=(root/p).read_text();a=s.index('        id: _monitor\n');b=s.index('        onExited:',a);old=s[a:b]
 a1=old.index('                _getNetworks.running');b1=old.index('\n            }',a1);oldbody=old[a1:b1];s=s.replace(old,old.replace(oldbody,'                networkEventBatch.restart()'),1)
 s=s.replace('    Timer {\n        id: _monitorRestartTimer', '    Timer{id:networkEventBatch;interval:180;onTriggered:{_getNetworks.running=true;_getKnown.running=true;_wifiStatus.running=true;_getEthernet.running=true}}\n\n    Timer {\n        id: _monitorRestartTimer',1)
+# The monitor can remain silent forever after its reader dies. Tie its
+# lifetime to the shell even on SIGKILL, without a resident supervisor.
+monitor = 'command: ["nmcli", "monitor"]'
+assert s.count(monitor) == 1
+s = s.replace(monitor, f'command: ["{sys.argv[2]}", "--pdeathsig", "TERM", "nmcli", "monitor"]')
 # Saved profiles only classify visible APs. Keep the final query on removal
 # when it must still clear previous matches. Scan completion always calls
 # this again, including the first time an adapter or AP appears.

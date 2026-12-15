@@ -353,7 +353,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/display-wallpaper}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/identity-integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/integrate.py $out ${pkgs.util-linux}/bin/setpriv
       ${pkgs.python3}/bin/python3 ${./quickintosh/rendering}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/personalization}/integrate.py $out
       mkdir -p $out/assets/weather-backgrounds
