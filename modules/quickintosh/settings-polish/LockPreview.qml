@@ -25,7 +25,7 @@ Item {
   Item{
    width:1608;height:790;scale:frame.width/1608;transformOrigin:Item.TopLeft
    Text{x:0;y:50;width:1608;horizontalAlignment:Text.AlignHCenter;text:'Monday, September 21';font.family:'SF Pro Text';font.pixelSize:40;color:'#f2ffffff'}
-   Text{x:0;y:110;width:1608;horizontalAlignment:Text.AlignHCenter;text:'9:41';font.family:LockClockStyle.styleAt(preview.clockStyle).family;font.italic:LockClockStyle.styleAt(preview.clockStyle).italic;font.letterSpacing:LockClockStyle.styleAt(preview.clockStyle).spacing;font.weight:LockClockStyle.weightFor(preview.clockWeight);font.pixelSize:preview.largeClock ? 200:120;color:'#f2ffffff'}
+   Text{x:0;y:110;width:1608;horizontalAlignment:Text.AlignHCenter;text:'9:41';font.family:LockClockStyle.styleAt(preview.clockStyle).family;font.italic:LockClockStyle.styleAt(preview.clockStyle).italic;font.letterSpacing:LockClockStyle.styleAt(preview.clockStyle).spacing;font.weight:LockClockStyle.weightFor(preview.clockWeight,LockClockStyle.styleAt(preview.clockStyle).family);font.pixelSize:preview.largeClock ? 200:120;color:'#f2ffffff'}
    Rectangle{
     visible:preview.notifications;x:446;y:469;width:716;height:110;radius:42
     gradient:Gradient{GradientStop{position:0;color:'#80627376'}GradientStop{position:1;color:'#90303e42'}}

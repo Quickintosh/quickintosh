@@ -66,7 +66,7 @@ ContentPage {
                         font.family: LockClockStyle.styleAt(root.cfg.clockStyle).family
                         font.italic: LockClockStyle.styleAt(root.cfg.clockStyle).italic
                         font.letterSpacing: LockClockStyle.styleAt(root.cfg.clockStyle).spacing
-                        font.weight: LockClockStyle.weightFor(root.cfg.clockWeight)
+                        font.weight: LockClockStyle.weightFor(root.cfg.clockWeight, LockClockStyle.styleAt(root.cfg.clockStyle).family)
                         font.pixelSize: root.cfg.clockLarge ? 52 : 30
                         Behavior on font.pixelSize { NumberAnimation { duration: 160 } }
                     }
@@ -164,7 +164,7 @@ ContentPage {
                             font.family: tile.modelData.family
                             font.italic: tile.modelData.italic
                             font.letterSpacing: tile.modelData.spacing
-                            font.weight: LockClockStyle.weightFor(root.cfg.clockWeight)
+                            font.weight: LockClockStyle.weightFor(root.cfg.clockWeight, tile.modelData.family)
                             font.pixelSize: 24
                         }
 

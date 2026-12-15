@@ -50,7 +50,7 @@ Item {
  }
  readonly property bool glassReady:effect==='glass' && !!backdrop?.captureSettled
  SystemClock{id:clock;precision:widgetData?.clockSeconds ? SystemClock.Seconds:SystemClock.Minutes}
- FontMetrics{id:measure;font:Qt.font({family:root.family,pixelSize:root.basePixelSize,weight:LockClockStyle.weightFor(root.weight),italic:root.widgetData?.clockItalic ?? root.style.italic,letterSpacing:root.widgetData?.clockSpacing ?? root.style.spacing,features:{tnum:1}})}
+ FontMetrics{id:measure;font:Qt.font({family:root.family,pixelSize:root.basePixelSize,weight:LockClockStyle.weightFor(root.weight,root.family),italic:root.widgetData?.clockItalic ?? root.style.italic,letterSpacing:root.widgetData?.clockSpacing ?? root.style.spacing,features:{tnum:1}})}
  Column {
   id:stack;anchors.centerIn:parent;width:parent.width-24;spacing:root.widgetData?.clockDateGap ?? 6
   component DateLine:Text{
@@ -64,7 +64,7 @@ Item {
    width:parent.width;height:digits.implicitHeight
    LockMac.MorphText{
     id:digits;anchors.fill:parent;text:root.timeText;horizontalAlignment:root.alignment;color:root.ink
-    font:Qt.font({family:root.family,pixelSize:root.fittedSize,weight:LockClockStyle.weightFor(root.weight),italic:root.widgetData?.clockItalic ?? root.style.italic,letterSpacing:root.widgetData?.clockSpacing ?? root.style.spacing,features:{tnum:1}})
+    font:Qt.font({family:root.family,pixelSize:root.fittedSize,weight:LockClockStyle.weightFor(root.weight,root.family),italic:root.widgetData?.clockItalic ?? root.style.italic,letterSpacing:root.widgetData?.clockSpacing ?? root.style.spacing,features:{tnum:1}})
     duration:root.widgetData?.clockAnimate && !SettingsPreferences.accessibility.reduceMotion ? 420:0
     useBlur:duration>0;animateWidth:false;stretch:false;scaleIn:1;scaleOut:1;layer.enabled:true
     layer.effect:MultiEffect{shadowEnabled:root.effect==='shadow';shadowColor:'#90000000';shadowBlur:.65;shadowVerticalOffset:2;autoPaddingEnabled:true}
