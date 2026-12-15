@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
-import qs.components
+import qs.tahoedock
 
 Rectangle {
     id: preview
@@ -19,9 +19,15 @@ Rectangle {
     }
     readonly property real zoom: config.magnificationEnabled ? config.magnification : 1
     readonly property bool motion: !SettingsPreferences.accessibility.reduceMotion
-    readonly property string appPath: Quickshell.shellDir + '/assets/icons_desktop/MacTahoe/apps/scalable/'
-    readonly property var icons: [Quickshell.shellDir+'/assets/pngs/launchpad.png',appPath+'file-manager.svg',
-                                  appPath+'utilities-terminal.svg',appPath+'preferences-system.svg']
+    // Stable delegates keep the hover animation alive while icon materials change.
+    readonly property var icons: ["launchpad", "system-file-manager", "kitty", "preferences-system"]
+    function iconSource(name) {
+        if (name === "launchpad")
+            return LayeredIcons.resolve("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png", name)
+        if (name === "preferences-system")
+            return LayeredIcons.resolve("", name, true)
+        return DockIcons.byName(name)
+    }
     implicitHeight: vertical ? Math.ceil(edge*6+42) : Math.ceil(edge*2+38)
     radius: 14
     clip: true
@@ -74,15 +80,11 @@ Rectangle {
                     Image {
                         id: picture
                         objectName: 'dock-preview-icon-'+slot.index
-                        source: slot.modelData
+                        source: preview.iconSource(slot.modelData)
+                        fillMode: Image.PreserveAspectFit
                         sourceSize: Qt.size(192,192)
                         smooth: true
                         mipmap: true
-                        layer.enabled: AppearanceState.treatment > 0
-                        layer.textureSize: sourceSize
-                        layer.smooth: true
-                        layer.mipmap: true
-                        layer.effect: IconTreatment {}
                         width: preview.edge*slot.factor
                         height: width
                         x: preview.vertical && !preview.onLeft ? preview.edge-width : 0
