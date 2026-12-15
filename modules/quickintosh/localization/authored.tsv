@@ -500,6 +500,9 @@ Apply Compatible Components|Aplicar componentes compatíveis|Aplicar componentes
 Exclude|Excluir|Excluir
 Include|Incluir|Incluir
 Sharing audio|Compartilhando áudio|Compartiendo audio
+Mix volume|Volume da mixagem|Volumen de la mezcla
+App audio muted|Áudio dos apps silenciado|Audio de apps silenciado
+Allow volume above 100%|Permitir volume acima de 100%|Permitir volumen superior al 100%
 Your microphone stays connected. Each selected app receives its own mix.|Seu microfone continua conectado. Cada app selecionado recebe sua própria mixagem.|El micrófono sigue conectado. Cada app seleccionada recibe su propia mezcla.
 Switch to Add. Share only the apps you add.|Mudar para Adicionar. Compartilhar só os apps adicionados.|Cambiar a Añadir. Compartir solo las apps que añadas.
 Switch to Exclude. Share all current and new apps unless excluded.|Mudar para Excluir. Compartilhar todos os apps atuais e novos, exceto os excluídos.|Cambiar a Excluir. Compartir todas las apps actuales y nuevas salvo las excluidas.

@@ -20,7 +20,7 @@ Singleton {
     function selectTarget(key) {
         const next = Object.assign({}, mixes)
         if (next[key]) delete next[key]
-        else next[key] = {mode: "add", add: {apps: {}, levels: {}}, exclude: {apps: {}, levels: {}}}
+        else next[key] = {mode: "add", master: 1, add: {apps: {}, levels: {}}, exclude: {apps: {}, levels: {}}}
         mixes = next
         send()
     }
@@ -39,7 +39,7 @@ Singleton {
         for (const key of Object.keys(mixes)) {
             const mix = mixes[key]
             const selected = mix[mix.mode]
-            config[key] = {mode: mix.mode, keys: Object.keys(selected.apps), levels: selected.levels}
+            config[key] = {mode: mix.mode, master: mix.master, keys: Object.keys(selected.apps), levels: selected.levels}
         }
         router.write(JSON.stringify(config) + "\n")
     }

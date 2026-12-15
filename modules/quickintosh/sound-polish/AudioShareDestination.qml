@@ -22,12 +22,18 @@ SettingsCard {
         for (const app of sources) apps[app.key] = app
         return Object.values(apps).sort((a, b) => a.name.localeCompare(b.name))
     }
-    readonly property string destinationLabel: {
+    readonly property real levelWidth: Math.max(106, Math.min(164, width - 296))
+    readonly property string identifier: {
         const peers = AudioShareSession.destinations.filter(app => app.name === destination.name)
-        if (peers.length < 2) return destination.name
+        if (peers.length < 2) return ""
         const distinguish = destination.binary && peers.filter(app => app.binary === destination.binary).length === 1
-        return destination.name + " · " + (distinguish ? destination.binary : destination.pid)
+        return distinguish ? destination.binary : destination.pid
     }
+    readonly property string destinationLabel: destination.name + (identifier ? " · " + identifier : "")
+    readonly property bool sharing: !!route?.active.length && !route?.failed && mix?.master > 0
+    readonly property string status: route?.failed ? I18n.tr("Audio routing unavailable") :
+        mix?.master === 0 ? I18n.tr("App audio muted") :
+        sharing ? I18n.tr("Sharing audio") : I18n.tr("Waiting for audio")
 
     function sourceLabel(app) {
         if (app.binary && app.binary !== app.name &&
@@ -54,30 +60,89 @@ SettingsCard {
         AudioShareSession.update(targetKey, {[mix.mode]: {apps: choices, levels: gains}})
     }
 
+    component MixLevel: RowLayout {
+        id: control
+        Layout.fillWidth: false
+        Layout.maximumWidth: Layout.preferredWidth
+        required property string sliderName
+        required property string label
+        required property real gain
+        property bool master: false
+        signal adjusted(real level)
+        spacing: 6
+        TahoeSlider {
+            id: slider
+            objectName: control.sliderName
+            Layout.fillWidth: true
+            Layout.minimumWidth: 60
+            value: control.gain
+            fillColor: control.master || !Theme.isGlass ? Theme.accent : "#f5f5f7"
+            onMoved: control.adjusted(value)
+            Accessible.name: control.label
+            ToolTip.visible: control.master && !pressed && (hovered || visualFocus)
+            ToolTip.delay: 700
+            ToolTip.text: I18n.tr("Mix volume")
+        }
+        Text {
+            Layout.preferredWidth: 38
+            horizontalAlignment: Text.AlignRight
+            color: control.master ? Theme.textPrimary : Theme.textSecondary
+            font.pixelSize: 12
+            text: Math.round(slider.value * 100) + "%"
+        }
+    }
+
     RowLayout {
         Layout.fillWidth: true
         AudioAppIcon { app: root.destination }
         ColumnLayout {
             spacing: 2
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             Text {
                 Layout.fillWidth: true
                 color: Theme.textPrimary
-                text: root.destinationLabel
+                text: root.mix ? root.destination.name : root.destinationLabel
+                font.weight: root.mix ? Font.DemiBold : Font.Normal
+                font.pixelSize: 12
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
             }
-            Text {
+            RowLayout {
+                visible: !!root.mix
                 Layout.fillWidth: true
-                visible: !!root.mix && (root.excluding || Object.keys(root.choices).length > 0)
-                text: root.route?.failed ? I18n.tr("Audio routing unavailable") :
-                    root.route?.active.length ? I18n.tr("Sharing audio") : I18n.tr("Waiting for audio")
-                color: !root.route?.failed && root.route?.active.length ? Theme.accent : Theme.textSecondary
-                font.pixelSize: 11
-                elide: Text.ElideRight
+                spacing: 5
+                Rectangle {
+                    implicitWidth: 6
+                    implicitHeight: 6
+                    radius: 3
+                    color: root.sharing ? Theme.accent : Theme.textSecondary
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.identifier || root.status
+                    textFormat: Text.PlainText
+                    color: Theme.textSecondary
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                    Accessible.name: root.identifier + " " + root.status
+                    HoverHandler { id: detailHover }
+                    ToolTip.visible: detailHover.hovered
+                    ToolTip.text: root.status
+                }
             }
         }
+        MixLevel {
+            visible: !!root.mix
+            Layout.preferredWidth: root.levelWidth
+            sliderName: "audio-share-master-" + root.destination.pid
+            label: root.destinationLabel + " " + I18n.tr("Mix volume")
+            master: true
+            gain: root.mix?.master ?? 1
+            onAdjusted: level => AudioShareSession.update(root.targetKey, {master: level})
+        }
         TahoeButton {
+            id: selectButton
             objectName: "audio-destination-" + root.destination.pid
             text: root.mix ? I18n.tr("Deselect") : I18n.tr("Select")
             Accessible.name: text + " " + root.destinationLabel
@@ -154,25 +219,17 @@ SettingsCard {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
             }
-            TahoeSlider {
-                id: gain
-                objectName: "audio-share-volume-" + root.destination.pid + "-" + row.key
+            MixLevel {
                 visible: row.showGain
-                Layout.preferredWidth: 120
-                Layout.maximumWidth: root.width * .28
-                value: root.levels[row.key] ?? .5
-                onMoved: root.setLevel(row.key, value)
-                Accessible.name: row.modelData.name + " " + I18n.tr("Volume")
-            }
-            Text {
-                visible: row.showGain
-                Layout.preferredWidth: 38
-                horizontalAlignment: Text.AlignRight
-                color: Theme.textSecondary
-                text: Math.round(gain.value * 100) + "%"
+                Layout.preferredWidth: root.levelWidth
+                sliderName: "audio-share-volume-" + root.destination.pid + "-" + row.key
+                label: row.modelData.name + " " + I18n.tr("Volume")
+                gain: root.levels[row.key] ?? .5
+                onAdjusted: level => root.setLevel(row.key, level)
             }
             TahoeButton {
                 objectName: "audio-share-choice-" + root.destination.pid + "-" + row.key
+                Layout.minimumWidth: selectButton.implicitWidth
                 text: root.excluding ? (row.chosen ? I18n.tr("Include") : I18n.tr("Exclude")) :
                     (row.chosen ? I18n.tr("Remove") : I18n.tr("Add"))
                 Accessible.name: text + " " + row.modelData.name

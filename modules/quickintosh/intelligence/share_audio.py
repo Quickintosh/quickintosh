@@ -73,7 +73,9 @@ def desired_levels(sources, config):
     mode = config.get('mode')
     if mode not in ('add', 'exclude'):
         return {}
-    return {key: levels.get(key, .5) for key in sources
+    # Only the app loopbacks are scaled. The microphone stays on its own link.
+    master = min(1, max(0, config.get('master', 1)))
+    return {key: master * levels.get(key, .5) for key in sources
             if (key in keys) == (mode == 'add')}
 
 

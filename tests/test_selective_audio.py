@@ -58,11 +58,24 @@ class Policy(unittest.TestCase):
         self.assertEqual((shell['name'], shell['app']), ('Quickintosh', 'org.quickintosh.Shell'))
         self.assertEqual(shell['sources'], [5, 6, 7])
 
+    def test_master_scales_all_apps_without_changing_saved_gains(self):
+        sources = self.sources(stream(3, 'Music', 30), stream(4, 'Video', 40), stream(5, 'New', 50))
+        gains = {'app:Music': .8, 'app:Video': .2}
+        config = dict(mode='add', master=.5, keys=list(gains), levels=gains)
+        self.assertEqual(audio.desired_levels(sources, config), {'app:Music': .4, 'app:Video': .1})
+        config.update(mode='exclude', keys=['app:Video'])
+        self.assertEqual(audio.desired_levels(sources, config), {'app:Music': .4, 'app:New': .25})
+        config.update(master=0)
+        self.assertEqual(audio.desired_levels(sources, config), {'app:Music': 0, 'app:New': 0})
+        config.update(master=1)
+        self.assertEqual(audio.desired_levels(sources, config), {'app:Music': .8, 'app:New': .5})
+        self.assertEqual(gains, {'app:Music': .8, 'app:Video': .2})
+
     @patch.object(audio, 'Send')
     def test_independent_captures_and_cleanup(self, factory):
         sends = {}
         apps = audio.streams(self.calls + [stream(3, 'Music', 30), stream(4, 'Video', 40)])
-        config = {self.first: dict(mode='add', keys=['app:Music'], levels={'app:Music': .2}),
+        config = {self.first: dict(mode='add', keys=['app:Music'], levels={'app:Music': .4}, master=.5),
                   self.second: dict(mode='exclude', keys=['app:Video'], levels={'app:Music': .9})}
         factory.side_effect = [Mock(), Mock()]
         audio.sync_mixes([], self.destinations, apps, config, sends)
