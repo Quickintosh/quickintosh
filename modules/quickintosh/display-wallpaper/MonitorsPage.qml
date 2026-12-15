@@ -62,15 +62,21 @@ ColumnLayout {
   id:disclosure
   required property bool expanded
   Layout.fillWidth:true
+  // Keep the baseline aligned with the form, including the hover hit area.
+  Layout.leftMargin:-10
+  Layout.rightMargin:-10
+  leftPadding:10
+  rightPadding:12
   implicitHeight:40
   hoverEnabled:true
   background:Rectangle {
-   radius:8
-   color:disclosure.down || disclosure.hovered || disclosure.visualFocus ? Theme.fillHover:"transparent"
+   radius:9
+   color:disclosure.down ? Qt.alpha(Theme.textPrimary,.14):disclosure.hovered || disclosure.visualFocus ? Theme.fillHover:"transparent"
+   Behavior on color { ColorAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:100} }
   }
   contentItem:RowLayout {
    Caption { Layout.fillWidth:true; text:disclosure.text; font.weight:Font.Medium }
-   Caption { text:"›"; font.pixelSize:21; color:Theme.textSecondary; rotation:disclosure.expanded ? 90:0
+   Caption { text:"›"; font.pixelSize:19; font.weight:Font.DemiBold; color:Theme.textSecondary; rotation:disclosure.expanded ? 90:0
     Behavior on rotation { NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:140} }
    }
   }
@@ -86,7 +92,7 @@ ColumnLayout {
    Item {
     id:map
     Layout.fillWidth:true
-    Layout.preferredHeight:root.multiple ? 180:134
+    Layout.preferredHeight:root.multiple ? 174:144
     readonly property var screens:MonitorState.drafts.filter(s=>!s.disabled && !s.mirror)
     readonly property var bounds:{
      let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
@@ -96,7 +102,7 @@ ColumnLayout {
      }
      return screens.length ? {x:l,y:t,w:r-l,h:b-t}:{x:0,y:0,w:1,h:1}
     }
-    readonly property real factor:Math.max(0,Math.min((width-48)/bounds.w,(height-30)/bounds.h))
+    readonly property real factor:Math.max(0,Math.min((width-48)/bounds.w,(height-32)/bounds.h))
     Repeater {
      model:map.screens
      delegate:Rectangle {
@@ -119,19 +125,34 @@ ColumnLayout {
       Rectangle {
        visible:map.screens.length===1
        anchors.top:parent.bottom; anchors.horizontalCenter:parent.horizontalCenter
-       width:22;height:11
+       width:24;height:12
        gradient:Gradient{GradientStop{position:0;color:"#737378"} GradientStop{position:1;color:"#ccccd0"}}
-       Rectangle{anchors.top:parent.bottom;anchors.horizontalCenter:parent.horizontalCenter;width:48;height:3;radius:1.5;color:"#a6a6ac"}
+       Rectangle{anchors.top:parent.bottom;anchors.horizontalCenter:parent.horizontalCenter;width:52;height:3;radius:1.5;color:"#b6b6bc"}
       }
       Image {
        anchors.fill:parent;anchors.margins:5
        sourceSize.width:500
        fillMode:Image.PreserveAspectCrop
        asynchronous:true
-       readonly property string path:WallpaperSettings.pathFor(screenCard.modelData.output)
-           || (Theme.isDark ? ShellConfig.options.wallpaper.pathDark:ShellConfig.options.wallpaper.pathLight)
-           || ShellConfig.options.wallpaper.path
-       source:path ? (path.startsWith("/") ? "file://"+path:path):""
+       objectName:"wallpaper-preview-"+output
+       readonly property string output:screenCard.modelData.output
+       readonly property string path:{
+        const project=WallpaperSettings.projectFor(output)
+        if(project?.preview)return project.preview
+        const path=WallpaperSettings.previewPath(output,"desktop")
+        if(!WallpaperSettings.independent(output) && path===ShellConfig.options.wallpaper.path)
+         return path.replace(/(macOS Tahoe 26 )(Light|Dark)( Wallpaper\.[a-z]+)$/,Theme.isDark ? "$1Dark$3":"$1Light$3")
+        return path
+       }
+       readonly property bool video:WallpaperSettings.isVideo(path)
+       readonly property string asset:video && path.startsWith("file://") ? decodeURIComponent(path.slice(7)):path
+       function requestPreview(){if(video && asset)WallpaperLibrary.request(asset)}
+       onAssetChanged:requestPreview()
+       onVideoChanged:requestPreview()
+       Component.onCompleted:requestPreview()
+       source:video ? (WallpaperLibrary.thumbnails[asset] || "")
+                    : !path ? "" : path.startsWith("/") ? "file://"+path.split("/").map(encodeURIComponent).join("/"):path
+       clip:true
        Rectangle {
         anchors.fill:parent;visible:parent.status!==Image.Ready
         gradient:Gradient{GradientStop{position:0;color:"#78d3ee"} GradientStop{position:.48;color:"#376fc8"} GradientStop{position:1;color:"#202752"}}
@@ -219,6 +240,60 @@ ColumnLayout {
   ContentSection {
    visible:!!root.chosen && !root.chosen.disabled
    enabled:MonitorState.editable
+   ColumnLayout {
+    Layout.fillWidth:true;spacing:8
+    Line {
+     label:I18n.tr("Scale")
+     TahoeButton {objectName:"scale-down";text:"−";Accessible.name:I18n.tr("Decrease scale");implicitWidth:32;enabled:root.chosen?.scale>.5;onClicked:root.update({scale:Math.max(.5,(Math.round(root.chosen.scale*20)-1)/20)})}
+     Caption {Layout.preferredWidth:54;horizontalAlignment:Text.AlignHCenter;text:Math.round((root.chosen?.scale || 1)*100)+"%";font.weight:Font.Medium}
+     TahoeButton {objectName:"scale-up";text:"+";Accessible.name:I18n.tr("Increase scale");implicitWidth:32;enabled:root.chosen?.scale<4;onClicked:root.update({scale:Math.min(4,(Math.round(root.chosen.scale*20)+1)/20)})}
+    }
+    RowLayout {
+     Layout.fillWidth:true;Layout.leftMargin:4;Layout.rightMargin:4;spacing:12
+     Repeater {
+      model:[1.5,1.25,1,.85,.75]
+      delegate:AbstractButton {
+       id:preset
+       required property real modelData
+       objectName:"scale-"+modelData
+       Layout.fillWidth:true;Layout.preferredWidth:80;Layout.minimumWidth:0;implicitHeight:86
+       hoverEnabled:true
+       checked:root.chosen?.scale===modelData
+       Accessible.name:I18n.tr("Scale")+" "+Math.round(modelData*100)+"%"
+       required property int index
+       padding:0
+       background:Item {}
+       contentItem:ColumnLayout {
+        spacing:6
+        Rectangle {
+         Layout.fillWidth:true;Layout.fillHeight:true
+         radius:9
+         color:preset.down ? Qt.alpha(Theme.accent,.22):preset.hovered ? Theme.fillHover:Theme.isLight ? "#f6f6f8":"#38383b"
+         border.width:1;border.color:Theme.isLight ? "#14000000":"#18ffffff"
+         Rectangle {
+          anchors.fill:parent;anchors.margins:-3;radius:12
+          border.width:2.5;border.color:Theme.accent;color:"transparent"
+          visible:preset.checked || preset.visualFocus
+         }
+         Caption {
+          anchors.centerIn:parent;text:"Aa"
+          font.pixelSize:Math.round(22*preset.modelData)
+          font.weight:Font.Medium
+         }
+        }
+        Caption {
+         Layout.fillWidth:true;Layout.preferredWidth:0;Layout.preferredHeight:16
+         horizontalAlignment:Text.AlignHCenter
+         font.pixelSize:11;color:Theme.textSecondary
+         text:preset.hovered || preset.visualFocus ? Math.round(preset.modelData*100)+"%"
+             : [I18n.tr("Larger text"),"",I18n.tr("Default"),"",I18n.tr("More space")][preset.index]
+        }
+       }
+       onClicked:root.update({scale:modelData})
+      }
+     }
+    }
+   }
    Line {
     label:I18n.tr("Resolution")
     Choice {
@@ -243,46 +318,6 @@ ColumnLayout {
      model:rates.map(r=>root.formatRate(r))
      currentIndex:rates.findIndex(r=>Math.abs(r-hz)<.01)
      onActivated:i=>root.update({mode:root.resolution+"@"+rates[i]})
-    }
-   }
-   ColumnLayout {
-    Layout.fillWidth:true;spacing:8
-    Line {
-     label:I18n.tr("Scale")
-     TahoeButton {objectName:"scale-down";text:"−";Accessible.name:I18n.tr("Decrease scale");implicitWidth:32;enabled:root.chosen?.scale>.5;onClicked:root.update({scale:Math.max(.5,(Math.round(root.chosen.scale*20)-1)/20)})}
-     Caption {Layout.preferredWidth:54;horizontalAlignment:Text.AlignHCenter;text:Math.round((root.chosen?.scale || 1)*100)+"%";font.weight:Font.Medium}
-     TahoeButton {objectName:"scale-up";text:"+";Accessible.name:I18n.tr("Increase scale");implicitWidth:32;enabled:root.chosen?.scale<4;onClicked:root.update({scale:Math.min(4,(Math.round(root.chosen.scale*20)+1)/20)})}
-    }
-    RowLayout {
-     Layout.fillWidth:true;spacing:8
-     Repeater {
-      model:[1.5,1.25,1,.85,.75]
-      delegate:AbstractButton {
-       id:preset
-       required property real modelData
-       objectName:"scale-"+modelData
-       Layout.fillWidth:true;Layout.preferredWidth:80;implicitHeight:58
-       hoverEnabled:true
-       checked:root.chosen?.scale===modelData
-       Accessible.name:I18n.tr("Scale")+" "+Math.round(modelData*100)+"%"
-       background:Rectangle {
-        radius:9;color:preset.checked ? Qt.alpha(Theme.accent,.15):preset.hovered || preset.down ? Theme.fillHover:"transparent"
-        border.width:preset.checked || preset.visualFocus ? 2:1
-        border.color:preset.checked || preset.visualFocus ? Theme.accent:Theme.isLight ? "#1a000000":"#24ffffff"
-       }
-       contentItem:Caption {
-        text:"Aa";font.pixelSize:Math.round(21*preset.modelData);font.weight:Font.Medium
-        horizontalAlignment:Text.AlignHCenter
-       }
-       onClicked:root.update({scale:modelData})
-      }
-     }
-    }
-    RowLayout {
-     Layout.fillWidth:true
-     Caption {Layout.fillWidth:true;Layout.preferredWidth:1;font.pixelSize:11;color:Theme.textSecondary;text:I18n.tr("Larger text")}
-     Caption {font.pixelSize:11;color:Theme.textSecondary;text:I18n.tr("Default")}
-     Caption {Layout.fillWidth:true;Layout.preferredWidth:1;horizontalAlignment:Text.AlignRight;font.pixelSize:11;color:Theme.textSecondary;text:I18n.tr("More space")}
     }
    }
   }

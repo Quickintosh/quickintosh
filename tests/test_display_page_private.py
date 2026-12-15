@@ -37,6 +37,12 @@ class DisplayPage(unittest.TestCase):
                               json.dumps(monitors) + "';;\n eval) echo ok;;\n *) echo '[]';;\nesac\n")
             helper.chmod(0o700)
             (home / "hyprsunset").symlink_to(shutil.which("true"))
+            subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i",
+                            "color=c=blue:s=320x180:r=10", "-frames:v", "2", "-threads", "1",
+                            str(home / "current video.mp4")], check=True, timeout=10)
+            subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i",
+                            "color=c=red:s=320x180", "-frames:v", "1", "-threads", "1",
+                            str(home / "photo #1.png")], check=True, timeout=10)
             (app / "shell.qml").write_text(SCENE)
             env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=directory+"/config",
                        XDG_DATA_HOME=directory+"/data", XDG_STATE_HOME=directory+"/state",
@@ -63,7 +69,9 @@ import qs.ui.settings.pages
 import qs.ui.topbar.statusarea.volume
 Scope {
  id: test
- property int phase:0
+ property int phase:-2
+ readonly property string photo:Quickshell.env("HOME")+"/photo #1.png"
+ readonly property string video:Quickshell.env("HOME")+"/current video.mp4"
  function find(item,name){
   if(item.objectName===name)return item
   for(const child of item.children){
@@ -91,6 +99,27 @@ Scope {
     check(!MonitorState.error,MonitorState.error)
     const footer=get("display-footer")
     switch(phase++){
+    case -2:
+     if(!ShellConfig.ready){phase--;return}
+     ShellConfig.options.wallpaper.path=photo
+     ShellConfig.options.wallpaper.videoPath=video
+     WallpaperSettings.set("HDMI-1","path",photo)
+     break
+    case -1:{
+     const first=get("wallpaper-preview-DP-1"), second=get("wallpaper-preview-HDMI-1")
+     if(first.status!==Image.Ready || second.status!==Image.Ready){phase--;return}
+     check(first.video && first.path===video && String(first.source).endsWith(".jpg"),"video preview")
+     check(!second.video && second.path===photo && String(second.source).includes("%23"),"independent photo")
+     WallpaperSettings.set("HDMI-1","engine",{path:{path:"test-project",preview:photo}})
+     check(second.path===photo && !second.video,"engine preview")
+     ShellConfig.options.wallpaper.videoPath=""
+     check(first.path===photo && !first.video,"return to photo")
+     for(const name of ["advanced-toggle","position-toggle","profiles-toggle"]){
+      const row=get(name)
+      check(row.contentItem.x>=10 && row.width-row.contentItem.x-row.contentItem.width>=10,name+" padding")
+     }
+     break
+    }
     case 0:
      check(!footer.visible && page.selected==="DP-1","initial")
      get("display-rate").activateModelIndex(1)
