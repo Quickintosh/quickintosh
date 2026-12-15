@@ -4,6 +4,7 @@ import QtQuick.Window
 // The coverage mask stays at device resolution; no full-panel supersampling.
 Item {
  id:root
+ property bool smoothTopCorners:false
  property real radius:0
  property real topLeftRadius:radius
  property real topRightRadius:radius
@@ -35,6 +36,7 @@ Item {
   property color backgroundColor:root.color
   property color borderColor:root.border.color
   property real borderWidth:root.border.width
+  property real smoothTop:root.smoothTopCorners ? 1:0
   fragmentShader:Qt.resolvedUrl('shaders/smooth-surface.frag.qsb')
  }
 }
