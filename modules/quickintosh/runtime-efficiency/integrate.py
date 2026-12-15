@@ -87,8 +87,16 @@ s=s.replace('onStreamFinished:{try {root.clientsSnapshot=JSON.parse(text)} catch
 s=s.replace('try { root.monitorSnapshots = JSON.parse(this.text) }','try { const data=JSON.parse(this.text);if(JSON.stringify(data)!==JSON.stringify(root.monitorSnapshots))root.monitorSnapshots=data }',1)
 s=s.replace('    function refreshWindows() {\n        Hyprland.refreshToplevels()\n    }','''    function refreshWindows() {
         if(root.precisionUsers>0 || root.fast){root.nativeGeometry="";root.nativeRefreshes++;Hyprland.refreshToplevels();return}
-        root.nativePending=true;root.captureSnapshot();if(!clientsQuery.running)root.refreshNativeIfChanged()
+        root.nativePending=true
+        const serial=root.captureSnapshot()
+        if(!clientsQuery.running)root.refreshNativeIfChanged()
+        return serial
     }''',1)
+# Capture registration synchronously refreshes the window list. Share its
+# serial with that registration only, preserving later invalidations.
+s=s.replace('    onCaptureUsersChanged: {', '    property int captureRequestSerial:0\n    onCaptureUsersChanged: {', 1)
+s=s.replace('if (captureUsers > 0) { refreshMonitorSnapshot(); refreshWindows() }',
+            'if (captureUsers > 0) { refreshMonitorSnapshot(); captureRequestSerial=refreshWindows() || 0 }', 1)
 s=s.replace('running: root.captureUsers > 0','running: root.captureUsers > 0 || root.inventoryUsers>0',1)
 s=s.replace('            root.refreshWindows()\n        }\n    }\n}', '            if(root.captureUsers>0)root.refreshWindows();else root.captureSnapshot()\n        }\n    }\n}',1)
 s=s.replace('    property bool fast: false','    onInventoryUsersChanged:if(inventoryUsers>0){root.refreshMonitorSnapshot();root.captureSnapshot()}\n    property bool fast: false',1)

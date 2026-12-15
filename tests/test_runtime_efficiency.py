@@ -15,7 +15,7 @@ class Efficiency(unittest.TestCase):
    (services/'Hyprland.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property int calls:0;property var toplevels:({values:[]});property var monitors:({values:[]});function refreshToplevels(){calls++}function refreshMonitors(){}signal rawEvent(var event)}')
    source=(Path(SOURCE)/'components/glass/GlassTracker.qml').read_text().replace('pragma Singleton','',1).replace('Singleton {','Scope {',1).replace('import Quickshell.Hyprland','import qs.services')
    (root/'Tracker.qml').write_text(source)
-   with patch.dict(os.environ,{'PATH':str(bin)+':'+os.environ['PATH']}):
+   with patch.dict(os.environ,{'QUICKINTOSH_ISOLATED':'0','PATH':str(bin)+':'+os.environ['PATH']}):
     return qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services
@@ -23,6 +23,34 @@ Scope{
  Tracker{id:tracker}
  property int stage:0
 '''+body+'\n}')
+ def test_capture_registration_shares_only_its_own_query(self):
+  source=(Path(SOURCE)/'components/glass/GlassWindows.qml').read_text()
+  sync=source.split('function syncInventory()',1)[1].split('onCapturingChanged:',1)[0]
+  output=self.run_tracker('''
+ id:root
+ property bool inventoryHeld:false
+ property bool capturing:false
+ property int requiredSnapshot:0
+ function syncInventory()'''+sync.replace('GlassTracker.', 'tracker.')+'''
+ property int previous:0
+ Timer{interval:250;running:true;repeat:true;onTriggered:{
+  if(stage>0){
+   const count=tracker.clientQueries-previous
+   console.log("REGISTRATION",stage,count,requiredSnapshot,tracker.snapshotSerial)
+   if(count!==(stage===3?2:1) || tracker.snapshotSerial<requiredSnapshot || requiredSnapshot<=previous){Qt.exit(9);return}
+   capturing=false;syncInventory()
+  }
+  if(stage===3){console.log("CAPTURE_REQUEST_OK");Qt.quit();return}
+  tracker.captureIdleInterval=60000
+  tracker.precisionUsers=stage===1?1:0
+  previous=tracker.clientQueries
+  tracker.clientsUpdated=0
+  capturing=true;syncInventory();syncInventory()
+  if(stage===2)tracker.captureSnapshot()
+  stage++
+ }}
+''')
+  self.assertIn('CAPTURE_REQUEST_OK',output)
  def test_focus_pairs_preserve_independent_requests(self):
   output=self.run_tracker('''
  property int lastCount:0

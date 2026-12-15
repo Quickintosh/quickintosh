@@ -1,5 +1,7 @@
 """Run the full Spotlight surface under a private Wayland compositor."""
+import math
 import os
+import statistics
 from pathlib import Path
 import subprocess
 import tempfile
@@ -102,13 +104,28 @@ Scope {
                        WAYLAND_DISPLAY=SOCKET, HYPRLAND_INSTANCE_SIGNATURE=SIGNATURE,
                        QT_QPA_PLATFORM="wayland", DBUS_SYSTEM_BUS_ADDRESS="unix:path=" + directory + "/none")
             env.pop("DISPLAY", None)
+            if os.getenv("QUICKINTOSH_TEST_EMPTY_HEADLESS") == "1":
+                # Private Sway has no Hyprland IPC. Supply its single empty
+                # output so the glass readiness check can observe a monitor.
+                helper = home / "hyprctl"
+                helper.write_text("""#!/bin/sh
+case "$*" in
+  *activewindow*monitors*) echo '{}[]' ;;
+  *monitors*) echo '[{"name":"HEADLESS-1","x":0,"y":0,"width":1920,"height":1080,"scale":1,"focused":true,"activeWorkspace":{"id":1}}]' ;;
+  *) echo '[]' ;;
+esac
+""")
+                helper.chmod(0o700)
+                env.update(QUICKINTOSH_ISOLATED="0", PATH=directory + os.pathsep + env["PATH"])
             result = subprocess.run([QS, "-p", str(app)], env=env, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30 + 4 * cycles)
             self.assertEqual(result.returncode, 0, "\n".join(l for l in result.stdout.splitlines() if "PHASE" in l or "ERROR" in l or "TypeError" in l))
             self.assertIn("SPOTLIGHT_REOPEN_OK", result.stdout)
             swaps = [int(line.split()[-1]) for line in result.stdout.splitlines() if "FIRST_SWAP " in line]
             self.assertEqual(len(swaps), cycles, result.stdout[-1200:])
-            print("Spotlight first swap ms", sorted(swaps)[len(swaps)//2], max(swaps))
+            print("Spotlight first swap ms", "cycles", cycles, "first", swaps[0],
+                  "median", statistics.median(swaps), "p95", sorted(swaps)[math.ceil(.95 * cycles) - 1],
+                  "max", max(swaps))
             late = [line for line in result.stdout.splitlines() if "LATE_TRANSITION " in line]
             self.assertFalse(late, f"{len(late)} late transitions, first five {late[:5]}")
 
