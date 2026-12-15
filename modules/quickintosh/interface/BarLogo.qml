@@ -13,7 +13,13 @@ Item {
         id:picture;anchors.fill:parent;visible:!root.customText
         source:root.options.logoType==='apple' ? Qt.resolvedUrl('apple.png') :
                root.options.logoType==='image' && root.options.logoSource ? root.imageUrl(root.options.logoSource) : Quickshell.shellDir+'/assets/pngs/linux-logo.png'
-        fillMode:Image.PreserveAspectFit;sourceSize:Qt.size(80,80);asynchronous:true;cache:true;smooth:true;mipmap:true
+        fillMode:Image.PreserveAspectFit
+        sourceSize:root.options.logoType==='apple' ? Qt.size(200,200) : Qt.size(80,80)
+        asynchronous:true;cache:true;smooth:true;mipmap:true
+        // At 28 physical pixels the lower notch falls between sample rows.
+        // Shift the texture within its transparent padding, keeping the slot centered.
+        layer.sourceRect: root.options.logoType === 'apple' && Math.round(height * Screen.devicePixelRatio) === 28
+            ? Qt.rect(0, -0.45 / Screen.devicePixelRatio, width, height) : Qt.rect(0, 0, width, height)
         layer.enabled:root.tintImage
         layer.effect:ShaderEffect {property var source;property color tint:root.foreground;fragmentShader:Quickshell.shellDir+'/components/bar-tint.frag.qsb'}
     }
