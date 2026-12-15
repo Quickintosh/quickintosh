@@ -51,14 +51,14 @@ edit(n,'            text: modelData.label','''            text: modelData.label
             topPadding:0;bottomPadding:0
             Layout.preferredHeight:MenuBarMetrics.barHeight
             verticalAlignment:Text.AlignVCenter
-            BarMenuHighlight{active:root.openIndex===menuLabel.index}''')
+            BarMenuHighlight{width:parent.width;active:root.openIndex===menuLabel.index}''')
 edit(n,'import qs.services','import qs.components\nimport qs.services')
 edit(n,'        text: I18n.tr("··")','''        text: I18n.tr("··")
         leftPadding:MenuBarMetrics.controlPadding;rightPadding:MenuBarMetrics.controlPadding
         topPadding:0;bottomPadding:0
         Layout.preferredHeight:MenuBarMetrics.barHeight
         verticalAlignment:Text.AlignVCenter
-        BarMenuHighlight{active:root.openIndex===-2}''')
+        BarMenuHighlight{width:parent.width;active:root.openIndex===-2}''')
 n='ui/topbar/menubar/MenuBar.qml'
 edit(n,'spacing: 16','spacing: MenuBarMetrics.controlGap')
 edit(n,'    spacing: MenuBarMetrics.controlGap','''    spacing: MenuBarMetrics.controlGap

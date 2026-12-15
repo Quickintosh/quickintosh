@@ -122,7 +122,31 @@ def main():
   qml=QML
   if a.full_header:
    qml=qml.replace("Global.GlobalMenuBar{id:header;anchors{left:parent.left;verticalCenter:parent.verticalCenter;leftMargin:20}availableWidth:host.width-40}","Item{id:headerSlot;width:Math.min(fullHeader.implicitWidth,host.width*.42);height:32;clip:true;Menubar.MenuBar{id:fullHeader;anchors.fill:parent;Component.onCompleted:{ShellConfig.options.topbar.logoType='apple';ShellConfig.options.topbar.logoSize=28;if('availableWidth' in fullHeader)fullHeader.availableWidth=Qt.binding(()=>host.width*.42)}}}")
-   qml=qml.replace("function state():string{", "function headerState():string{const bar=qa.find(host.contentItem,'global-menubar'),apple=qa.find(fullHeader,'menubar-apple-slot'),logo=qa.find(fullHeader,'menubar-apple-logo');let titles=[];function geometry(item){const p=item.mapToItem(headerSlot,0,0);return {x:p.x,y:p.y,width:item.width,height:item.height,bottom:p.y+item.height}}function collect(item){if(!item.visible)return;if(item.objectName==='global-menu-title' || item.objectName==='global-menu-overflow')titles.push(Object.assign({text:item.text},geometry(item)));for(const c of item.children || [])collect(c)}if(bar)collect(bar);return JSON.stringify({width:bar?.width,slot:headerSlot.width,slotHeight:headerSlot.height,headerHeight:fullHeader.height,apple:geometry(apple),logo:geometry(logo),titles:titles})}\n  function clickHeader():void{const bar=qa.find(host.contentItem,'global-menubar');const title=qa.find(bar,'global-menu-title');pointer.mouseClick(title,title.width/2,title.height/2)}\n  function state():string{")
+   qml=qml.replace("function state():string{", """function headerState():string{
+   const bar=qa.find(host.contentItem,'global-menubar')
+   const apple=qa.find(fullHeader,'menubar-apple-slot')
+   const logo=qa.find(fullHeader,'menubar-apple-logo')
+   function geometry(item){
+    const p=item.mapToItem(headerSlot,0,0)
+    return {x:p.x,y:p.y,width:item.width,height:item.height,bottom:p.y+item.height}
+   }
+   function highlight(item){
+    return geometry(item.children.find(child=>child.active!==undefined && child.radius!==undefined))
+   }
+   let titles=[]
+   for(const item of bar.children){
+    if(item.visible && ['global-menu-title','global-menu-overflow'].includes(item.objectName))
+     titles.push(Object.assign(geometry(item),{text:item.text,ink:item.contentWidth,background:highlight(item)}))
+   }
+   return JSON.stringify({width:bar.width,slot:headerSlot.width,slotHeight:headerSlot.height,
+    headerHeight:fullHeader.height,apple:geometry(apple),capsule:highlight(apple),logo:geometry(logo),titles:titles})
+  }
+  function clickHeader(idx:int):void{
+   const bar=qa.find(host.contentItem,'global-menubar')
+   const title=bar.children.find(c=>c.visible && c.objectName==='global-menu-title' && c.index===idx)
+   pointer.mouseClick(title,title.width/2,title.height/2)
+  }
+  function state():string{""")
   (app/'shell.qml').write_text(qml)
   for name in ['hyprctl','xdg-open','notify-send','gapplication','rice-file-manager','quickintosh']:
    f=bin/name;f.write_text(SHIM);f.chmod(0o755)
@@ -163,9 +187,23 @@ def main():
       assert h['apple']['y']>=0 and h['apple']['bottom']<=32,h
       assert h['logo']['y']>=0 and h['logo']['bottom']<=32,h
       assert h['logo']['height']==28,h
+      assert h['capsule']['width']==46 and h['logo']['y']==2,h
+      for bg in [h['capsule']]+[t['background'] for t in h['titles']]:
+       assert bg['y']==4 and bg['bottom']==28,bg
+      for title in h['titles']:
+       bg=title['background']
+       assert bg['width']==title['width'] and bg['x']==title['x'],title
+       assert bg['width']>=title['ink']+15,title
       assert all(t['y']>=0 and t['bottom']<=32 and t['height']==32 for t in h['titles']),h
       subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
-      ipc('clickHeader');wait(lambda s:s['headerIndex']==0);subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header-open.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8);subprocess.run([a.wtype,'-s','100','-k','Escape'],env=e,check=True,timeout=5);wait(lambda s:s['headerIndex']==-1)
+      for idx,t in enumerate(h['titles']):
+       if idx and t['text'] not in ('Visualizar','Janela'):continue
+       ipc('clickHeader',idx)
+       wait(lambda s:s['headerIndex']==idx)
+       time.sleep(.25)
+       subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header-open-{idx}.png')],env=e,check=True,timeout=8)
+       subprocess.run([a.wtype,'-s','100','-k','Escape'],env=e,check=True,timeout=5)
+       wait(lambda s:s['headerIndex']==-1)
      assert s['files']=={'en':['0 files','1 file','2 files'],'pt_BR':['0 arquivos','1 arquivo','2 arquivos'],'es':['0 archivos','1 archivo','2 archivos']}[lang],s
      assert s['month']=={'en':'December','pt_BR':'dezembro','es':'diciembre'}[lang],s
      assert s['number']=={'en':'1,234.5','pt_BR':'1.234,5','es':'1234,5'}[lang],s
