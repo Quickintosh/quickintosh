@@ -274,7 +274,7 @@ Scope {
    height:root.vertical ? tiles.implicitHeight+24+root.lensLayout.extra : root.thickness
    x:root.vertical ? (options.position==='right' ? dock.width-width-8 : 8) : (dock.width-width)/2
    y:root.vertical ? (dock.height-height)/2 : dock.height-height-8
-   transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!dock.shown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{duration:160;easing.type:Easing.OutCubic}}}
+   transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!dock.shown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:160;easing.type:Easing.OutCubic}}}
    TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
    Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : '#10ffffff';border.width:1;border.color:'#38ffffff'}
 
@@ -291,17 +291,19 @@ Scope {
     while(entryModel.count>values.length)entryModel.remove(entryModel.count-1)
    }
    Grid {
-    id:tiles;anchors.centerIn:parent;move:Transition{enabled:!resizeArea.resizing;NumberAnimation{properties:'x,y';duration:180;easing.type:Easing.OutCubic}}
+    id:tiles;anchors.centerIn:parent;move:Transition{enabled:dock.shown && !dockSlideX.running && !dockSlideY.running && !resizeArea.resizing;NumberAnimation{properties:'x,y';duration:180;easing.type:Easing.OutCubic}}
     columns:root.vertical ? 1 : root.entries.length;spacing:5
     Repeater {model:entryModel
      Item {
       id:slot;z:tile.dragging ? 100:root.hoveredIndex===slot.index ? 50:0;required property var payload;required property int index;property var modelData:payload
-      width:tile.visible ? tile.width : root.vertical ? root.actualSize+16 : 12
-      height:tile.visible ? tile.height : root.vertical ? 12 : root.actualSize+16
+      // Effective visibility follows the plate. Hidden icons still occupy their full slots.
+      readonly property bool separator:modelData.kind==='separator'
+      width:!separator ? tile.width : root.vertical ? root.actualSize+16 : 12
+      height:!separator ? tile.height : root.vertical ? 12 : root.actualSize+16
       transform:Translate{x:root.vertical ? 0:root.lensLayout.offsets[slot.index] || 0;y:root.vertical ? root.lensLayout.offsets[slot.index] || 0:0}
-      Rectangle{visible:slot.modelData.kind==='separator';anchors.centerIn:parent;width:root.vertical ? root.actualSize*.7 : 1;height:root.vertical ? 1 : root.actualSize*.7;color:'#50ffffff';radius:1}
+      Rectangle{visible:slot.separator;anchors.centerIn:parent;width:root.vertical ? root.actualSize*.7 : 1;height:root.vertical ? 1 : root.actualSize*.7;color:'#50ffffff';radius:1}
       DockTile {
-       id:tile;entry:slot.modelData;visible:entry.kind!=='separator';iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
+       id:tile;entry:slot.modelData;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}

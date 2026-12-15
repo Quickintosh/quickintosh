@@ -220,8 +220,6 @@ s=s.replace("monitorName:dock.screen.name;element:'dock';captureWindows:","captu
 s=s.replace('   id:plate\n','   id:plate\n   visible:Theme.plainSurfaces || root.glassPresented\n',1)
 # Slide the whole plate while its internal grid settles without reflow animation.
 s=s.replace('x:!dock.shown && root.vertical','x:!root.displayShown && root.vertical').replace('y:!dock.shown && !root.vertical','y:!root.displayShown && !root.vertical')
-s=s.replace('readonly property bool displayShown:', 'property bool dockMotionReady:false\n onDisplayShownChanged:{dockMotionReady=false;if(displayShown)dockMotionDelay.restart();else dockMotionDelay.stop()}\n Timer{id:dockMotionDelay;interval:200;onTriggered:root.dockMotionReady=true}\n readonly property bool displayShown:',1)
-s=s.replace("move:Transition{NumberAnimation{properties:'x,y';duration:180", "move:Transition{enabled:root.dockMotionReady;NumberAnimation{properties:'x,y';duration:180",1)
 s=s.replace('automatic:options.hoverToReveal,visible:dock.shown,','automatic:options.hoverToReveal,visible:dock.shown,presented:root.displayShown,glassReady:dockGlass.captureSettled,')
 write(p,s)
 # The old image-choice dropdown no longer has consumers; media/folder pickers

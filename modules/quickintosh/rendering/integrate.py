@@ -125,8 +125,6 @@ assert 'value:root.prewarming || root.presentationActive;when:root.preload && ro
 p='tahoedock/TahoeDockSurface.qml';s=(root/p).read_text()
 s=s.replace('Presence{id:dockGlassPresence;wanted:dock.shown;exitDuration:160}', 'Presence{id:dockGlassPresence;wanted:dock.shown || dockSlideX.running || dockSlideY.running;exitDuration:0}')
 s=s.replace('transform:Translate{x:!root.displayShown', 'transform:Translate{id:dockSlide;x:!root.displayShown',1)
-s=s.replace('Behavior on x{NumberAnimation{duration:160;', 'Behavior on x{NumberAnimation{id:dockSlideX;duration:160;',1)
-s=s.replace('Behavior on y{NumberAnimation{duration:160;', 'Behavior on y{NumberAnimation{id:dockSlideY;duration:160;',1)
 s=s.replace('root.origin.x+plate.x,root.origin.y+plate.y,plate.width,plate.height', 'root.origin.x+plate.x+dockSlide.x,root.origin.y+plate.y+dockSlide.y,plate.width,plate.height',1)
 assert 'id:dockSlideX' in s and 'id:dockSlideY' in s
 write(p,s)
