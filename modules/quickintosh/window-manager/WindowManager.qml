@@ -49,7 +49,19 @@ Singleton {
     function advance() {
         if(current || native.running || inventory.running || !pending.length)return
         current=pending[0];pending=pending.slice(1)
-        if(current.restoring){if(cache[current.address]){client=cache[current.address].client;animateOrApply()}else perform('restore',current.address)}else inventory.running=true
+        if(current.restoring){if(cache[current.address]){client=restoreGeometry(cache[current.address].client);animateOrApply()}else perform('restore',current.address)}else inventory.running=true
+    }
+    function restoreGeometry(saved) {
+        const monitor=Hyprland.focusedMonitor
+        const screen=Quickshell.screens.find(s=>s.name===monitor?.name)
+        if(!monitor || !screen)return saved
+        const value=Object.assign({},saved)
+        value.monitor=monitor.id
+        const oldMonitor=Hyprland.monitors.values.find(m=>m.id===saved.monitor)
+        const dx=(monitor.x || 0)-(oldMonitor?.x || 0),dy=(monitor.y || 0)-(oldMonitor?.y || 0)
+        const size=saved.size || [640,480]
+        value.at=[Math.max(monitor.x,Math.min(saved.at[0]+dx,monitor.x+screen.width-size[0])),Math.max(monitor.y,Math.min(saved.at[1]+dy,monitor.y+screen.height-size[1]))]
+        return value
     }
     function finish() {
         watchdog.stop();hideInFlight=false;animationDone=false;current=null;client=null;Qt.callLater(advance)

@@ -76,7 +76,7 @@ Scope {
         mask:Region{}
         Item {
             id:captureFrame
-            x:root.frame.x;y:root.frame.y;width:root.frame.width;height:root.frame.height
+            x:-8192-root.frame.width;y:-8192-root.frame.height;width:root.frame.width;height:root.frame.height
             clip:true;visible:true
             ScreencopyView {
                 id:copy
@@ -88,6 +88,7 @@ Scope {
         }
         ShaderEffectSource {
             id:captureTexture
+            x:-8192-root.frame.width;y:-8192-root.frame.height
             width:root.frame.width;height:root.frame.height
             sourceItem:captureFrame
             hideSource:true
@@ -98,7 +99,7 @@ Scope {
         Image{id:snapshotImage;source:root.snapshot?.url || '';visible:false;cache:false}
         ShaderEffect {
             anchors.fill:parent
-            visible:!!root.snapshot && root.animationStarted
+            visible:!!root.snapshot && snapshotImage.status===Image.Ready && root.animationStarted
             property variant source:snapshotImage
             property vector4d windowRect:Qt.vector4d(root.renderFrame.x,root.renderFrame.y,root.renderFrame.width,root.renderFrame.height)
             property vector4d dockRect:Qt.vector4d(root.destination.x,root.destination.y,root.destination.width,root.destination.height)

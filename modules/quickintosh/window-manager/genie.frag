@@ -25,9 +25,10 @@ void main(){
     float edge=1.0-smoothstep(-.75,.75,d);
     vec2 sourceUV=point/contentRect.zw;
     vec4 body=texture(source,clamp(sourceUV,vec2(0),vec2(1)))*edge;
+    body.rgb=clamp(body.rgb,vec3(0.0),vec3(body.a));
     float sd=roundedDistance(point-shadowParams.zw,contentRect.zw,r);
-    float shadow=shadowParams.x>0.0 ? pow(1.0-clamp(sd/max(1.0,shadowParams.x),0.0,1.0),max(1.0,shadowParams.y))*shadowColor.a:0.0;
+    float shadow=shadowParams.x>0.0 ? pow(1.0-clamp(sd/max(1.0,shadowParams.x),0.0,1.0),max(1.0,shadowParams.y))*clamp(shadowColor.a,0.0,1.0):0.0;
     shadow*=1.0-body.a;
     shadow*=1.0-smoothstep(.8,1.0,progress);
-    fragColor=(body+vec4(shadowColor.rgb*shadow,shadow))*qt_Opacity;
+    fragColor=(body+vec4(clamp(shadowColor.rgb,vec3(0.0),vec3(1.0))*shadow,shadow))*qt_Opacity;
 }

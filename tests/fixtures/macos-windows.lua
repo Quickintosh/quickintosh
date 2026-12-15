@@ -27,6 +27,11 @@ assert(wm.minimized[w.address]==nil)
 assert(wm.restoreTimers[w.address].opts.timeout==50)
 wm.restoreTimers[w.address].callback()
 assert(not wm.restore(w.address))
+wm.minimize(w.address)
+local previous=ws;ws={id=2,name='2',special=false}
+calls={};assert(wm.restore(w.address));assert(calls[2].args.workspace==2,'Restore follows the workspace currently in use')
+assert(calls[#calls-1].args.workspace==2,'Focus stays on the current workspace')
+ws=previous
 wm.minimize(w.address);w.pid=46;assert(not wm.restore(w.address),'PID reuse must not restore a different client')
 mode='tiled'
 local command

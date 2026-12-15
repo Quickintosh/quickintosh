@@ -54,8 +54,10 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
             local origin=tostring(w.workspace.name):match('^special:hidden_qimin_%d+_(%d+)$')
             saved={workspace=tonumber(origin) or ws.id,pid=w.pid}
         end
+        local destination=hl.get_active_workspace()
+        if not destination or destination.special then return false end
         hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value='1',window=selector(w)}))
-        hl.dispatch(hl.dsp.window.move({workspace=saved.workspace,window=selector(w),follow=false}))
+        hl.dispatch(hl.dsp.window.move({workspace=destination.id,window=selector(w),follow=false}))
         wm.minimized[address]=nil
         wm.restoreTimers=wm.restoreTimers or {}
         local pid=w.pid
@@ -66,7 +68,7 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
             end
             wm.restoreTimers[address]=nil
         end,{timeout=50,type='oneshot'})
-        hl.dispatch(hl.dsp.focus({workspace=saved.workspace}))
+        hl.dispatch(hl.dsp.focus({workspace=destination.id}))
         hl.dispatch(hl.dsp.focus({window=selector(w)}))
         return true
     end
