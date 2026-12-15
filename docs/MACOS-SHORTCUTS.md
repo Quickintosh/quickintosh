@@ -53,7 +53,7 @@ No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos pr
 | ⌘H / ⌥⌘H | Ocultar o aplicativo ativo / os outros aplicativos |
 | ⌘M / ⌥⌘M | Minimizar a janela ativa / as janelas do aplicativo |
 | ⌘Tab / ⇧⌘Tab | Alternar aplicativos pelo seletor existente. Alt+Tab continua disponível |
-| ⌘` / ⇧⌘` | Circular pelas janelas do mesmo aplicativo, por ordem estável de endereço |
+| ⌘` / ⇧⌘` | Circular pelas janelas do mesmo aplicativo, por ordem estável de endereço. Usa a tecla física acima de Tab para funcionar também com acento morto em US internacional |
 | ⌃⌘F | Alternar fullscreen |
 | ⌃← / ⌃→ | Workspace anterior / seguinte |
 | F11 / ⌘F3 | Mostrar a mesa, ocultando as janelas do workspace atual. Repetir restaura as janelas |

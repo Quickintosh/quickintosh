@@ -123,8 +123,9 @@ function M.install(hl, bind, shellBind, rice)
         table.sort(list,function(a,b)return a.address<b.address end)
         for i,c in ipairs(list) do if c.address==w.address then state.restore(list[(i-1+direction)%#list+1].address);return end end
     end
-    bind('SUPER + grave',function()cycle(1)end,{description='Next window of application'})
-    bind('SHIFT + SUPER + grave',function()cycle(-1)end,{description='Previous window of application'})
+    -- Physical key above Tab also works when us(intl) emits dead_grave.
+    bind('SUPER + code:49',function()cycle(1)end,{description='Next window of application'})
+    bind('SHIFT + SUPER + code:49',function()cycle(-1)end,{description='Previous window of application'})
     bind('SUPER + TAB',hl.dsp.global('quickshell:switcher-next'),{description='Next application (Command)'})
     bind('SUPER + SHIFT + TAB',hl.dsp.global('quickshell:switcher-prev'),{description='Previous application (Command)'})
     shellBind('SUPER + SHIFT + 3','screenshot-fullscreen',{description='Screenshot display (macOS)'})

@@ -94,6 +94,7 @@ assert(key('ALT + SUPER + D').description=='Toggle dock')
 assert(key('SUPER + SHIFT + 3').description=='Screenshot display (macOS)')
 assert(key('SUPER + SHIFT + 4').description=='Screenshot selection (macOS)')
 assert(key('SUPER + SHIFT + 5').description=='Screenshot and recording controls (macOS)')
+assert(key('SUPER + code:49').description=='Next window of application')
 local copy=invoke('SUPER + C');assert(copy[1].kind=='dsp.send_shortcut' and copy[1].args.mods=='CTRL')
 assert(copy[1].args.window==nil,'Must retain focused layer surface')
 focused={address='0x9',class='kitty',pid=13,workspace={id=1}}
