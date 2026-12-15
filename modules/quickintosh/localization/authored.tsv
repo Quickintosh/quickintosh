@@ -482,3 +482,18 @@ Application overview|Visão de aplicativos|Vista de aplicaciones
 Window Management|Gerenciamento de janelas|Gestión de ventanas
 Window Mode|Modo de janelas|Modo de ventanas
 macOS uses independent floating windows. Minimize restores to the Dock icon, and maximize preserves the work area.|O modo macOS usa janelas flutuantes independentes. Minimizar leva a janela ao ícone na Dock e maximizar preserva a área útil.|El modo macOS usa ventanas flotantes independientes. Minimizar lleva la ventana al icono del Dock y maximizar respeta el área útil.
+Update partially applied|Atualização aplicada parcialmente|Actualización aplicada parcialmente
+Sign out to finish updating|Encerre a sessão para concluir a atualização|Cierra sesión para terminar la actualización
+Update downloaded|Atualização baixada|Actualización descargada
+New login required|É necessário entrar novamente|Es necesario volver a iniciar sesión
+System preparation required|Preparação do sistema necessária|Se requiere preparar el sistema
+Ready to apply now|Pronta para aplicar agora|Lista para aplicar ahora
+Will apply at next login|Será aplicada no próximo login|Se aplicará en el próximo inicio de sesión
+Finish Updating|Concluir atualização|Terminar actualización
+Open Session Menu|Abrir menu da sessão|Abrir menú de sesión
+The shell and compatible components are already updated. Sign out and back in to finish the desktop update.|A shell e os componentes compatíveis já foram atualizados. Encerre a sessão e entre novamente para concluir a atualização do desktop.|La shell y los componentes compatibles ya están actualizados. Cierra e inicia sesión para terminar la actualización del escritorio.
+The download is complete. Sign out and back in to finish. Checking again will not apply this pending update. Save your work before signing out.|O download terminou. Encerre a sessão e entre novamente para concluir. Verificar novamente não aplica esta atualização pendente. Salve seu trabalho antes de encerrar a sessão.|La descarga ha terminado. Cierra e inicia sesión para terminar. Volver a buscar no aplica esta actualización pendiente. Guarda tu trabajo antes de cerrar sesión.
+The download is complete. Apply now without signing out.|O download terminou. Aplique agora sem encerrar a sessão.|La descarga ha terminado. Aplica ahora sin cerrar sesión.
+Applied Now|Aplicado agora|Aplicado ahora
+Shell and compatible components|Shell e componentes compatíveis|Shell y componentes compatibles
+Apply Compatible Components|Aplicar componentes compatíveis|Aplicar componentes compatibles

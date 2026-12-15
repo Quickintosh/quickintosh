@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.services
-import qs.components.glass
 Singleton {
     id: root
     property var targets: ({})
@@ -84,8 +83,20 @@ Singleton {
         onExited:code=>{
             if(code!==0)console.warn('Window operation failed')
             if(root.hideInFlight){root.hideInFlight=false;if(code===0){scene.item?.start();return}}
+            if(root.current?.restoring && code===0){restoreHandoff.start();return}
             scene.active=false
             if(root.current?.restoring){const c=Object.assign({},root.cache);delete c[root.current.address];root.cache=c}
+            root.finish()
+        }
+    }
+    FrameAnimation {
+        id:restoreHandoff;running:false
+        property int frames:0
+        onRunningChanged:if(running)frames=0
+        onTriggered:{
+            if(++frames<2)return
+            stop();scene.active=false
+            if(root.current){const copy=Object.assign({},root.cache);delete copy[root.current.address];root.cache=copy}
             root.finish()
         }
     }

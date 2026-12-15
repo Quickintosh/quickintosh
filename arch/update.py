@@ -80,12 +80,16 @@ def status():
         except (OSError, KeyError, ValueError):
             job.update(phase='error', error='The update was interrupted. Try again.')
     pending = read(UPDATES / 'pending.json')
+    pending_policy={}
+    if pending.get('bundle') and Path(pending['bundle']).is_dir() and not pending.get('systemSetup'):
+        pending_policy=application_plan(pending,data)
+    can_apply=bool(pending) and not pending.get('systemSetup') and (not pending_policy.get('reasons',pending.get('reasons')) or pending_policy.get('partial') and not pending.get('partiallyApplied'))
     check_error = read(UPDATES / 'check-error.json')
     if check_error and job.get('phase') not in BUSY:
         job['error'] = check_error['error']
     return dict(provider='quickintosh', installed=current.get('revision') or data.get('revision', ''),
                 pending=pending, autoDownload=read(UPDATES / 'preferences.json').get('autoDownload', True),
-                supported=True, **job)
+                supported=True, canApplyPrepared=can_apply,pendingPolicy=pending_policy, needsLogin=bool(pending_policy.get('reasons',pending.get('reasons'))), partiallyApplied=bool(pending.get('partiallyApplied')), **job)
 
 
 def remote_revision():
@@ -167,7 +171,7 @@ def prepare(target):
                   'f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm "quickintosh-update" [ ' + entries + ' ]')
     # One evaluation and one GC root cover the complete desktop and selected apps.
     command = NIX + ['build', '--json', '--out-link', str(stage / 'closure'), '--no-write-lock-file',
-                     '--max-jobs', '2', '--cores', '2', '--expr', expression]
+                     '--max-jobs', '1', '--cores', str(max(1,min(4,(os.cpu_count() or 2)//2))), '--option', 'download-buffer-size', '67108864', '--expr', expression]
     if nvidia:
         command.append('--impure')
     log = UPDATES / 'build.log'
@@ -242,6 +246,56 @@ def restart_reasons(candidate, data):
     return sorted(set(reasons))
 
 
+def application_plan(candidate, data):
+    reasons=restart_reasons(candidate,data)
+    hard=[reason for reason in reasons if reason not in ('Desktop configuration','Window frame capture plugin')]
+    if 'Compositor' in hard and 'Window frame capture plugin' in reasons:hard.append('Window frame capture plugin')
+    return dict(reasons=hard,reloadConfig=bool(set(reasons)&{'Desktop configuration','Window frame capture plugin'}) and not hard,
+                partial=bool(hard) and 'Compositor' not in hard and 'Graphics wrapper' not in hard)
+
+
+def partial_candidate(candidate, data):
+    """Immutable hybrid: new shell/apps with the currently running desktop files."""
+    with tempfile.TemporaryDirectory(prefix='quickintosh-live-') as directory:
+        root=Path(directory)
+        new,old=Path(candidate['bundle']),Path(data['bundle'])
+        desktop={'hypr','geometry','glass','window-frames','window-controls'}
+        for entry in new.iterdir():
+            source=old/entry.name if entry.name in desktop else entry
+            if source.exists():(root/entry.name).symlink_to(source.resolve())
+        for name in desktop:
+            if not (root/name).exists() and (old/name).exists():(root/name).symlink_to((old/name).resolve())
+        result=run(NIX+['store','add-path',str(root)],capture_output=True,text=True)
+        bundle=result.stdout.strip()
+        rootlink=ROOT/'updates'/candidate['revision']/'live-bundle'
+        rootlink.parent.mkdir(parents=True,exist_ok=True)
+        run(NIX+['build','--out-link',str(rootlink),'--expr','builtins.storePath '+json.dumps(bundle),'--impure'],stdout=subprocess.DEVNULL)
+        if Path(bundle).parent!=Path('/nix/store'):raise RuntimeError('Invalid prepared live generation.')
+        return dict(candidate,bundle=bundle)
+
+
+def sync_frame_plugin(before, after):
+    """This plugin owns an IPC command only; replacing it does not mutate rendering."""
+    old=Path(before)/'window-frames/lib/quickintosh-window-frames.so'
+    new=Path(after)/'window-frames/lib/quickintosh-window-frames.so'
+    if old.resolve()==new.resolve():return
+    cli=ROOT/'bin/hyprctl'
+    plugins=json.loads(run([cli,'plugins','list','-j'],capture_output=True,text=True,timeout=8).stdout)
+    loaded=any(p.get('name')=='quickintosh-window-frames' for p in plugins)
+    if loaded:
+        result=run([cli,'plugin','unload',str(old.resolve())],capture_output=True,text=True,timeout=8)
+        if result.stdout.strip()!='ok':raise RuntimeError('Unable to replace window frame plugin.')
+    if new.is_file():
+        result=run([cli,'plugin','load',str(new.resolve())],capture_output=True,text=True,timeout=8)
+        if result.stdout.strip()!='ok':raise RuntimeError('Unable to load window frame plugin.')
+
+
+def reload_desktop():
+    result=run([ROOT/'bin/hyprctl','reload'],capture_output=True,text=True,timeout=15)
+    errors=run([ROOT/'bin/hyprctl','configerrors'],capture_output=True,text=True,timeout=10).stdout.strip()
+    if 'error' in result.stdout.lower() or errors:raise RuntimeError(errors or result.stdout)
+
+
 def system_setup_required(candidate, data):
     """A changed NixOS login module requires administrator preparation."""
     if data['platform'] != 'nixos':
@@ -311,7 +365,7 @@ def restart_shell():
     run([ROOT / 'bin/rice-shell', 'restart'], timeout=100)
 
 
-def activate(candidate, live=False):
+def activate(candidate, live=False, reload_config=False):
     data = installed()
     revision(candidate['revision'])
     bundle = Path(candidate['bundle']).resolve(strict=True)
@@ -337,6 +391,9 @@ def activate(candidate, live=False):
         activation.save()
         if not live:
             return
+        if reload_config:
+            sync_frame_plugin(Path(data['bundle']).resolve(),bundle)
+            reload_desktop()
         restart_shell()
         deadline = time.monotonic() + 50
         while True:
@@ -359,6 +416,9 @@ def activate(candidate, live=False):
                             finalize=verify, source=Path(candidate['bundle']))
     except BaseException:
         if live:
+            if reload_config:
+                sync_frame_plugin(bundle,Path(data['bundle']).resolve())
+                reload_desktop()
             restart_shell()
         raise
     finally:
@@ -386,11 +446,23 @@ def apply(candidate, next_login=False):
         print('Quickintosh is downloaded. Prepare system integration before applying it.', flush=True)
         return
     running = session_running()
-    reasons = restart_reasons(candidate, data) if running else []
+    plan=application_plan(candidate,data) if running else dict(reasons=[],reloadConfig=False,partial=False)
+    reasons=plan['reasons']
     own_session = bool(os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and os.environ.get('WAYLAND_DISPLAY'))
     if next_login or reasons or running and not own_session:
+        previous_pending=read(UPDATES/'pending.json')
+        already_partial=previous_pending.get('revision')==candidate['revision'] and previous_pending.get('partiallyApplied',False)
         install_login_hook(candidate)
-        write(UPDATES / 'pending.json', dict(candidate, reasons=reasons, applyAt='login'))
+        write(UPDATES / 'pending.json', dict(candidate, reasons=reasons, applyAt='login',partiallyApplied=already_partial))
+        if running and own_session and not next_login and plan['partial'] and not already_partial:
+            live_candidate=partial_candidate(candidate,data)
+            previous_session=os.environ.get('QUICKINTOSH_SESSION')
+            os.environ['QUICKINTOSH_SESSION']='1'
+            try:activate(live_candidate,live=True)
+            finally:
+                if previous_session is None:os.environ.pop('QUICKINTOSH_SESSION',None)
+                else:os.environ['QUICKINTOSH_SESSION']=previous_session
+            write(UPDATES/'pending.json',dict(candidate,reasons=reasons,applyAt='login',partiallyApplied=True))
         phase('ready', target=candidate['revision'], reasons=reasons)
         print('Quickintosh is ready for your next login. Sign out when convenient. A full reboot is not required.', flush=True)
         return
@@ -400,7 +472,8 @@ def apply(candidate, next_login=False):
         previous = os.environ.get('QUICKINTOSH_SESSION')
         os.environ['QUICKINTOSH_SESSION'] = '1'
         try:
-            activate(candidate, live=True)
+            if plan['reloadConfig']:activate(candidate,live=True,reload_config=True)
+            else:activate(candidate,live=True)
         finally:
             if previous is None:
                 os.environ.pop('QUICKINTOSH_SESSION', None)
@@ -441,6 +514,10 @@ def perform(command, target=None):
                     setup_system(candidate)
                     return
             else:
+                prepared=read(UPDATES/'pending.json')
+                if command=='install' and prepared and (not target or prepared.get('revision')==target):
+                    apply(prepared)
+                    return
                 if not target:
                     phase('checking')
                     target = check(True).get('available')
@@ -465,7 +542,8 @@ def launch(command):
         raise ValueError('Unknown update action.')
     # This process survives the Settings window and the shell being restarted.
     args = ['systemd-run', '--user', '--collect', '--unit=quickintosh-update-job',
-            '--property=Nice=10', '--property=CPUWeight=20', '--property=IOWeight=20']
+            '--property=Nice=10', '--property=CPUWeight=20', '--property=IOWeight=20',
+            '--property=IOSchedulingClass=idle', '--property=CPUQuota=200%']
     for name in ('QUICKINTOSH_SESSION', 'HYPRLAND_INSTANCE_SIGNATURE', 'WAYLAND_DISPLAY',
                  'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR', 'PATH'):
         if name in os.environ:

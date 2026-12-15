@@ -95,6 +95,57 @@ class Updates(unittest.TestCase):
             u.apply(self.candidate)
             activate.assert_called_once_with(self.candidate,live=True)
 
+    def test_config_only_update_applies_without_login(self):
+        for bundle,text in [(self.bundle,'old'),(Path(self.candidate['bundle']),'new')]:
+            (bundle/'hypr').mkdir();(bundle/'hypr/hyprland.lua').write_text(text)
+        with patch.object(u,'session_running',return_value=True),patch.object(u,'activate') as activate,patch.dict(os.environ,HYPRLAND_INSTANCE_SIGNATURE='fixture',WAYLAND_DISPLAY='fixture'):
+            u.apply(self.candidate)
+            activate.assert_called_once_with(self.candidate,live=True,reload_config=True)
+        self.assertFalse((u.UPDATES/'pending.json').exists())
+
+    def test_prepared_install_does_not_repeat_network_or_build(self):
+        u.write(u.UPDATES/'pending.json',self.candidate)
+        with patch.object(u,'apply') as apply,patch.object(u,'check') as check,patch.object(u,'prepare') as prepare:
+            u.perform('install')
+            apply.assert_called_once_with(self.candidate)
+            check.assert_not_called();prepare.assert_not_called()
+
+    def test_partial_apply_keeps_original_candidate_and_is_not_repeated(self):
+        plan=dict(reasons=['Glass plugin'],reloadConfig=False,partial=True)
+        hybrid=dict(self.candidate,bundle='/nix/store/fixture-hybrid')
+        with patch.object(u,'session_running',return_value=True),patch.object(u,'application_plan',return_value=plan),patch.object(u,'partial_candidate',return_value=hybrid) as prepare,patch.object(u,'activate') as activate,patch.dict(os.environ,HYPRLAND_INSTANCE_SIGNATURE='fixture',WAYLAND_DISPLAY='fixture'):
+            u.apply(self.candidate)
+            activate.assert_called_once_with(hybrid,live=True)
+            pending=u.read(u.UPDATES/'pending.json')
+            self.assertEqual(pending['bundle'],self.candidate['bundle']);self.assertTrue(pending['partiallyApplied'])
+            u.apply(self.candidate)
+            self.assertEqual(activate.call_count,1);self.assertEqual(prepare.call_count,1)
+
+    def test_frame_capture_command_update_is_reloadable(self):
+        for bundle,text in [(self.bundle,'old'),(Path(self.candidate['bundle']),'new')]:
+            (bundle/'window-frames/lib').mkdir(parents=True)
+            (bundle/'window-frames/lib/quickintosh-window-frames.so').write_text(text)
+        plan=u.application_plan(self.candidate,u.installed())
+        self.assertEqual(plan['reasons'],[])
+        self.assertTrue(plan['reloadConfig'])
+
+    def test_partial_generation_preserves_running_native_files(self):
+        new=Path(self.candidate['bundle'])
+        for bundle,text in [(self.bundle,'old'),(new,'new')]:
+            for part in ['shell','hypr','glass','geometry','window-frames']:
+                (bundle/part).mkdir();(bundle/part/'value').write_text(text)
+        captured={}
+        def run(args,**kwargs):
+            if 'add-path' in args:
+                staged=Path(args[-1])
+                captured.update({name:(staged/name/'value').read_text() for name in ['shell','hypr','glass','geometry','window-frames']})
+                return subprocess.CompletedProcess(args,0,stdout='/nix/store/fixture-hybrid\n')
+            return subprocess.CompletedProcess(args,0)
+        with patch.object(u,'run',side_effect=run):hybrid=u.partial_candidate(self.candidate,u.installed())
+        self.assertEqual(captured,dict(shell='new',hypr='old',glass='old',geometry='old',**{'window-frames':'old'}))
+        self.assertEqual(hybrid['bundle'],'/nix/store/fixture-hybrid')
+        self.assertEqual(self.candidate['bundle'],str(new))
+
     def test_double_update_is_rejected(self):
         with u.guard():
             with self.assertRaisesRegex(RuntimeError,'Another Quickintosh'):

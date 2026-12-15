@@ -69,7 +69,19 @@ ScrollView{
    const update=stateData.updates || {}
    const busy=['checking','downloading','validating','applying'].includes(update.phase) || !!SettingsState.loading['update-check']
    const pending=!!update.pending?.bundle
-   const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:'Ready for next login',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
+   if(pending){
+    const reasons=update.pendingPolicy?.reasons || update.pending.reasons || []
+    const requiresLogin=!!reasons.length
+    result.push(card(update.pending.partiallyApplied ? 'Update partially applied':requiresLogin ? 'Sign out to finish updating':'Update downloaded',[
+     info('Status',I18n.tr(update.pending.rebootRequired ? 'Restart required':update.pending.systemSetup ? 'System preparation required':requiresLogin ? 'New login required':'Ready to apply now')),
+     info('Prepared Version',update.pending.revision.slice(0,12)),
+     ...(update.pending.partiallyApplied ? [info('Applied Now',I18n.tr('Shell and compatible components'))]:[]),
+     ...reasons.map(reason=>info(reason,I18n.tr('Will apply at next login'))),
+     ...(update.canApplyPrepared && requiresLogin ? [button('Apply Compatible Components','Apply Now','quickintosh-update-apply',{available:!busy})]:[]),
+     ...(update.pending.systemSetup ? [button('System Integration',update.pending.rebootRequired?'Restart Required':'Prepare System…','quickintosh-update-setup',{available:!busy && !update.pending.rebootRequired})]:requiresLogin ? [button('Finish Updating','Open Session Menu','quickintosh-update-session',{available:!busy})]:[button('Apply Prepared Update','Apply Now','quickintosh-update-apply',{available:!busy})])
+    ],update.pending.partiallyApplied ? 'The shell and compatible components are already updated. Sign out and back in to finish the desktop update.':requiresLogin ? 'The download is complete. Sign out and back in to finish. Checking again will not apply this pending update. Save your work before signing out.':'The download is complete. Apply now without signing out.'))
+   }
+   const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:pending && update.pending.reasons?.length ? 'Ready for next login':'Ready to apply now',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
    result.push(card('Quickintosh Update',[
     info('Installed Version',update.installed ? update.installed.slice(0,12):I18n.tr('Local build')),
     info('Last Checked',update.checkedAt || I18n.tr('Not checked')),
@@ -78,9 +90,8 @@ ScrollView{
     ...(pending ? [info('Prepared Version',update.pending.revision.slice(0,12))]:[]),
     ...(update.error ? [info('Details',update.error)]:[]),
     button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
-    button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available}),
-    button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available && update.pending?.revision!==update.available}),
-    ...(pending ? [button(update.pending.systemSetup ? 'System Integration':'Apply Prepared Update',update.pending.rebootRequired ? 'Restart Required':update.pending.systemSetup ? 'Prepare System…':update.pending.reasons?.length ? 'Ready for next login':'Apply Now',update.pending.systemSetup ? 'quickintosh-update-setup':'quickintosh-update-apply',{available:!busy && !update.pending.rebootRequired && (update.pending.systemSetup || !update.pending.reasons?.length)})]:[]),
+    ...(!pending ? [button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available})]:[]),
+    ...(!pending ? [button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available})]:[]),
     toggle('Download Updates Automatically',!!update.autoDownload,'quickintosh-update-auto',{available:update.supported})
    ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
    if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,I18n.tr('Update prepared')))))
@@ -303,6 +314,7 @@ ScrollView{
   if(name==='keyboard-profile'){SettingsState.change('keyboard-profile',{profile:value===1 ? 'legacy':'macos'});return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
   if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}
+  if(name==='quickintosh-update-session'){SettingsState.open(['rice-shell','action','session']);return}
   if(name==='quickintosh-update-setup'){SettingsState.open(['kitty','--hold','--title','Quickintosh Update','-e','@PYTHON@','-I','@UPDATE_TOOL@','setup']);return}
   if(name.startsWith('quickintosh-update-')){SettingsState.change('quickintosh-update',{action:name.slice('quickintosh-update-'.length)});return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}

@@ -11,6 +11,8 @@
 #include <hyprland/src/config/shared/complex/ComplexDataTypes.hpp>
 #include <hyprland/src/output/Monitor.hpp>
 #include <format>
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 namespace {
 HANDLE owner;
@@ -25,7 +27,7 @@ std::string frame(const IPC::Socket1::SRequest& request) {
   Config::Actions::alterZOrder("top",w);
   const auto pos=w->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT),size=w->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
   static const CConfigValue<Config::INTEGER> range("decoration:shadow:range"),power("decoration:shadow:render_power");
-  static const CConfigValue<Vector2D> offset("decoration:shadow:offset");
+  static const CConfigValue<Config::VEC2> offset("decoration:shadow:offset");
   static const CConfigValue<Config::IComplexConfigValue> color("decoration:shadow:color"),inactive("decoration:shadow:color_inactive");
   auto* gradient=static_cast<Config::CGradientValueData*>(color.ptr());
   if(Desktop::focusState()->window()!=w && inactive.good()){
@@ -36,8 +38,9 @@ std::string frame(const IPC::Socket1::SRequest& request) {
   const auto deco=w->presentation().decoration(DECORATION_SHADOW);
   const bool shadow=deco && static_cast<CHyprDropShadowDecoration*>(deco.get())->canRender(mon);
   const auto off=*offset;
+  if(!std::isfinite(off.x) || !std::isfinite(off.y) || std::abs(off.x)>512 || std::abs(off.y)>512)return "{}";
   return std::format(R"({{"address":"{}","pid":{},"at":[{},{}],"size":[{},{}],"monitor":{},"quickintoshFrame":{{"radius":{},"shadowRange":{},"shadowPower":{},"shadowOffset":[{},{}],"shadowColor":[{},{},{},{}]}}}})",
-   address,w->backend().pid(),pos.x,pos.y,size.x,size.y,w->monitorID(),w->presentation().rounding(),shadow?*range:0,*power,off.x,off.y,tint.r,tint.g,tint.b,tint.a);
+   address,w->backend().pid(),pos.x,pos.y,size.x,size.y,w->monitorID(),w->presentation().rounding(),shadow?std::clamp<int64_t>(*range,0,128):0,std::clamp<int64_t>(*power,1,6),off.x,off.y,tint.r,tint.g,tint.b,tint.a);
  }
  return "{}";
 }
@@ -47,6 +50,6 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle){
  if(std::string(__hyprland_api_get_hash())!=__hyprland_api_get_client_hash())throw std::runtime_error("Window frame ABI mismatch");
  owner=handle;
  command=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:window-frame",IPC::Socket1::COMMAND_MATCH_PREFIX,[](const IPC::Socket1::SRequest& request){return IPC::Socket1::SResponse{frame(request)};}});
- return {"quickintosh-window-frames","Composited animation frame metadata","Quickintosh","1.0"};
+ return {"quickintosh-window-frames","Composited animation frame metadata","Quickintosh","1.1"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){if(command)HyprlandAPI::unregisterHyprCtlCommand(owner,command);command.reset();}

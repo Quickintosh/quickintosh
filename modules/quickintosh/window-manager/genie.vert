@@ -14,16 +14,39 @@ layout(std140,binding=0) uniform buf {
     float direction;
     float radius;
 };
+const float PI=3.141592653589793;
+float ease(float t){return .5-.5*cos(PI*clamp(t,0.0,1.0));}
 void main(){
     uv=qt_MultiTexCoord0;
-    // The edge nearest the Dock starts travelling first. The delayed far edge
-    // makes a continuous funnel, with exact original/target endpoints.
-    float edge=direction<0.5 ? uv.y : direction<1.5 ? 1.0-uv.x : uv.x;
-    float delay=0.27*(1.0-edge);
-    float t=clamp((progress-delay)/(1.0-delay),0.0,1.0);
-    t=t*t*(3.0-2.0*t);
-    vec2 start=windowRect.xy+uv*windowRect.zw;
-    vec2 end=dockRect.xy+uv*dockRect.zw;
-    vec2 point=mix(start,end,t);
+    // Work in a coordinate system whose positive Y always points into the Dock.
+    bool horizontal=direction>.5;
+    float signAlong=direction>0.5 && direction<1.5 ? -1.0:1.0;
+    vec2 sourceStart=horizontal ? windowRect.yx:windowRect.xy;
+    vec2 sourceSize=horizontal ? windowRect.wz:windowRect.zw;
+    vec2 slotStart=horizontal ? dockRect.yx:dockRect.xy;
+    vec2 slotSize=horizontal ? dockRect.wz:dockRect.zw;
+    vec2 coord=horizontal ? uv.yx:uv;
+    float a=signAlong>0.0 ? sourceStart.y:-(sourceStart.y+sourceSize.y);
+    float slot=signAlong>0.0 ? slotStart.y+slotSize.y*.5:-(slotStart.y+slotSize.y*.5);
+    float travel=max(1.0,slot-a);
+    float gap=max(0.0,slot-(a+sourceSize.y));
+    float side=max((abs(sourceStart.x-slotStart.x)+abs(sourceStart.x+sourceSize.x-slotStart.x-slotSize.x))*.125,1.0);
+    float bendLength=max(50.0,floor(log(side*.5+1.0))*50.0);
+    float slideLength=max(50.0,floor(log(travel*.5+1.0))*50.0);
+    float reach=slideLength*acos(clamp(1.0-2.0*gap/travel,-1.0,1.0))/PI;
+    float narrow=max(bendLength,reach);
+    float lead=max(bendLength-reach,0.0);
+    float clock=(slideLength+lead)*clamp(progress,0.0,1.0);
+    float bend=ease(clock/max(1.0,narrow));
+    float slide=ease((clock-lead)/slideLength);
+    float row=signAlong>0.0 ? coord.y:1.0-coord.y;
+    float along=min(slot,a+row*sourceSize.y+slide*travel);
+    // Every row follows the same stationary cosine funnel: no diagonal lerps,
+    // inverted triangles, independent row easing, or late jump to an icon quad.
+    float funnel=ease((along-a)/travel)*bend;
+    float left=mix(sourceStart.x,slotStart.x,funnel);
+    float right=mix(sourceStart.x+sourceSize.x,slotStart.x+slotSize.x,funnel);
+    vec2 point=vec2(mix(left,right,coord.x),signAlong*along);
+    if(horizontal)point=point.yx;
     gl_Position=qt_Matrix*vec4(point,0.0,1.0);
 }

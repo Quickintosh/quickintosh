@@ -1113,3 +1113,6 @@ if hl.plugin.hyprglass then
     glass.preset("quickintosh-inteligence",{inherits="pomme",blur_strength=0.75,bevel_strength=0.12,specular_strength=0.18,dark={brightness=1.0,contrast=1.0,tint_color=0x00000000},light={brightness=1.0,contrast=1.0,tint_color=0x00000000}})
     glass.layer("quickintosh-inteligence",{preset="quickintosh-inteligence",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})
 end
+
+-- The Genie already contains composed material; never reapply glass or a layer animation.
+hl.layer_rule({name="quickintosh-window-genie",match={namespace="^quickintosh:window-genie$"},no_anim=true,blur=false})
