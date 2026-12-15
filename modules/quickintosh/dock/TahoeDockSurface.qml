@@ -71,16 +71,39 @@ Scope {
    }
   }
  }
- property string draggedKey:''
- property real dragPointerOrigin:0
- property int dragOriginIndex:0
+ // Running applications share the row but never become pins through dragging.
+ property var appOrder:[]
+ property var dragOrder:[]
+ property int dragOriginIndex:-1
  function dragItem(entry,tile,delta,outside){
-
-  if(!dockDragging){dragSource=tile;draggedKey=entry.key || '';dragOriginIndex=entry.index ?? -1}
-  if(!entry.pinned || outside>root.actualSize)return
-  const target=Math.max(0,Math.min(controller.pinnedApps.length-1,dragOriginIndex+Math.round(delta/(root.actualSize+13))))
-  const current=controller.pinnedApps.findIndex(a=>controller.pinnedKey(a)===draggedKey)
-  if(current>=0 && current!==target)controller.reorderPinnedApps(current,target)
+  if(!dockDragging){
+   dragSource=tile
+   dragOrder=entries.filter(e=>e.dockApp).map(e=>e.key)
+   dragOriginIndex=entry.dockApp ? dragOrder.indexOf(entry.key) : -1
+  }
+  if(dragOriginIndex<0 || outside>actualSize)return
+  const step=(vertical ? tile.height : tile.width)+tiles.spacing
+  const target=Math.max(0,Math.min(dragOrder.length-1,dragOriginIndex+Math.round(delta/step)))
+  if(appOrder[target]===entry.key && appOrder.length===dragOrder.length)return
+  const order=dragOrder.slice()
+  order.splice(target,0,order.splice(dragOriginIndex,1)[0])
+  appOrder=order
+ }
+ function finishDrag(tile,outside){
+  if(dragSource!==tile)return
+  const index=dragOriginIndex
+  const before=dragOrder
+  dragSource=null
+  dragOrder=[]
+  dragOriginIndex=-1
+  if(index<0)return
+  if(outside<0 || outside>actualSize){appOrder=before;return}
+  const moved=entries.find(e=>e.dockApp && e.key===before[index])
+  if(!moved?.pinned)return
+  const pins=entries.filter(e=>e.dockApp && e.pinned)
+  const destination=pins.map(e=>e.index).sort((a,b)=>a-b)[pins.indexOf(moved)]
+  if(destination>=0 && moved.index!==destination)
+   controller.reorderPinnedApps(moved.index,destination)
  }
  // Keep the existing shared geometry inventory updating even while hidden.
  // This subscription creates no screencopy surfaces or additional IPC process.
@@ -202,6 +225,15 @@ Scope {
    list.push({kind:'app',name:a.name,cmd:a.cmd,key:controller.pinnedKey(a),icon:controller.pinnedIconFor(a),pinned:true,index:i,running:instances.length>0,instances:instances})
   }
   for(const g of groups){if(pinnedKeys.some(k=>same(k,g.key)))continue;list.push({kind:'app',name:g.displayName,key:g.key,cmd:g.key,icon:g.iconPath,running:true,instances:g.instances})}
+  for(const app of list)app.dockApp=true
+  if(appOrder.length){
+   const byKey=new Map(list.map(app=>[app.key,app]))
+   const ordered=[]
+   for(const key of appOrder){
+    if(byKey.has(key)){ordered.push(byKey.get(key));byKey.delete(key)}
+   }
+   list=ordered.concat(Array.from(byKey.values()))
+  }
   const recent=options.showRecentApps ? recentApps.filter(a=>!hiddenApp(a.key) && !hiddenApp(a.name) && !blocked(a.key) && !pinnedKeys.some(k=>same(k,a.key)) && !groups.some(g=>same(g.key,a.key))).slice(0,options.recentAppCount) : []
   if(recent.length){list.push({kind:'separator'});for(const a of recent)list.push({kind:'app',name:a.name,key:a.key,cmd:a.key,icon:appIcon(a.key) || a.icon,running:false,instances:[],recent:true})}
   if(!options.minimizeToAppIcon){
@@ -329,19 +361,7 @@ Scope {
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
        onContextRequested:root.menu(entry,tile)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
-       onDragFinished:(delta,outside)=>{
-        if(root.dragSource!==tile)return
-        const key=root.draggedKey
-        const original=root.dragOriginIndex
-        root.dragSource=null
-        root.draggedKey=''
-        // Dropping away from the Dock cancels any intermediate reorder.
-        if(entry.pinned && (outside<0 || outside>root.actualSize)){
-         const current=controller.pinnedApps.findIndex(a=>controller.pinnedKey(a)===key)
-         if(current>=0 && original>=0 && original<controller.pinnedApps.length && current!==original)
-          controller.reorderPinnedApps(current,original)
-        }
-       }
+       onDragFinished:(delta,outside)=>root.finishDrag(tile,outside)
       }
 DropArea{id:appDrop;anchors.fill:parent;enabled:slot.modelData.kind==='app'
        onEntered:drag=>{root.trackDrag(appDrop,drag);drag.accepted=drag.hasUrls;if(drag.accepted){root.revealed=true;hideDelay.stop();appSpring.restart()}}
