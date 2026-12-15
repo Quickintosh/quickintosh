@@ -43,13 +43,41 @@ Scope {
   for(let i=0;i<base.length;i++){const width=root.actualSize*(zooms[i]-1);offsets.push(extra+width/2-total/2);extra+=width}
   return {zooms:zooms,offsets:offsets,extra:total}
  }
- property bool dockDragging:false
+ property DockTile dragSource:null
+ readonly property bool dockDragging:dragSource !== null
+ // Keep the pointer grab on the original tile. Only the artwork crosses the panel edge.
+ LazyLoader {
+  active:root.dockDragging
+  PanelWindow {
+   id:dragWindow
+   screen:dock.screen
+   anchors{top:true;bottom:true;left:true;right:true}
+   exclusionMode:ExclusionMode.Ignore
+   color:"transparent"
+   mask:Region{}
+   WlrLayershell.namespace:"quickintosh-dock-drag"
+   WlrLayershell.layer:WlrLayer.Overlay
+   WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+   DockTile {
+    readonly property DockTile sourceTile:root.dragSource
+    enabled:false
+    indicators:false
+    entry:sourceTile?.entry ?? ({})
+    thumbnailMap:root.thumbnails
+    iconSize:root.actualSize
+    vertical:root.vertical
+    x:root.origin.x+(sourceTile?.dragSceneX ?? 0)-width/2
+    y:root.origin.y+(sourceTile?.dragSceneY ?? 0)-height/2
+   }
+  }
+ }
  property string draggedKey:''
  property real dragPointerOrigin:0
  property int dragOriginIndex:0
  function dragItem(entry,tile,delta,outside){
+
+  if(!dockDragging){dragSource=tile;draggedKey=entry.key;dragOriginIndex=entry.index}
   if(!entry.pinned)return
-  if(!dockDragging){dockDragging=true;draggedKey=entry.key;dragOriginIndex=entry.index}
   const target=Math.max(0,Math.min(controller.pinnedApps.length-1,dragOriginIndex+Math.round(delta/(root.actualSize+13))))
   const current=controller.pinnedApps.findIndex(a=>controller.pinnedKey(a)===draggedKey)
   if(current>=0 && current!==target)controller.reorderPinnedApps(current,target)
@@ -240,7 +268,7 @@ Scope {
   // Only the plate is glass. Icons and labels retain their original alpha.
   BackgroundEffect.blurRegion:Region{item:plate}
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-  readonly property bool shown:root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
+  readonly property bool shown:root.dockDragging || root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate
@@ -301,7 +329,7 @@ Scope {
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
        onContextRequested:root.menu(entry,tile)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
-       onDragFinished:(delta,outside)=>{root.dockDragging=false;root.draggedKey='';if(!entry.pinned)return;if(outside>root.actualSize){controller.pinnedApps=controller.pinnedApps.filter((a,i)=>i!==entry.index)}}
+       onDragFinished:(delta,outside)=>{if(root.dragSource!==tile)return;root.dragSource=null;root.draggedKey='';if(!entry.pinned)return;if(outside>root.actualSize){controller.pinnedApps=controller.pinnedApps.filter((a,i)=>i!==entry.index)}}
       }
 DropArea{id:appDrop;anchors.fill:parent;enabled:slot.modelData.kind==='app'
        onEntered:drag=>{root.trackDrag(appDrop,drag);drag.accepted=drag.hasUrls;if(drag.accepted){root.revealed=true;hideDelay.stop();appSpring.restart()}}
