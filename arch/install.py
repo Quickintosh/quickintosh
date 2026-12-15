@@ -266,7 +266,7 @@ class Activation:
         updater = shlex.quote(str(privatebin/'quickintosh'))
         self.put(self.home/'.config/systemd/user/quickintosh-update.service',
                  '[Unit]\nDescription=Prepare Quickintosh updates\n'
-                 '[Service]\nType=oneshot\nNice=10\nCPUWeight=20\nIOWeight=20\n'
+                 '[Service]\nType=oneshot\nNice=10\nCPUWeight=20\nIOWeight=20\nCPUQuota=200%\nIOSchedulingClass=idle\n'
                  'ExecStart='+updater+' update auto\n')
         self.put(self.home/'.config/systemd/user/quickintosh-update.timer',
                  '[Unit]\nDescription=Check Quickintosh updates\nPartOf=quickintosh-graphical-session.target\n'
