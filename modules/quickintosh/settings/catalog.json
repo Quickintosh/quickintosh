@@ -335,6 +335,13 @@
   "keywords": "flatpak network home downloads permissions sandbox"
  },
  {
+  "id": "audio-share",
+  "title": "Share audio through microphone",
+  "icon": "../../../settingsapp/wave.png",
+  "parent": "sound",
+  "keywords": "microphone share audio mix call aplicativos compartilhar"
+ },
+ {
   "id": "auto-lock",
   "title": "Automatic Locking",
   "icon": "lockscreen.svg",

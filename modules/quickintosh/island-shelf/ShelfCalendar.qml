@@ -11,7 +11,7 @@ Item {
  property bool detailView:false
  signal requestDetailHeight(int height)
  readonly property int monthRows:Math.ceil((((new Date(monthDate.getFullYear(),monthDate.getMonth(),1).getDay()+6)%7)+new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate())/7)
- readonly property int preferredDetailHeight:detailView ? editing ? 540:listMode ? 320:120+Math.max(165,16+monthRows*32):0
+ readonly property int preferredDetailHeight:detailView ? editing ? 540:listMode ? 320:120+Math.max(165,16+monthRows*36):0
  onPreferredDetailHeightChanged:if(detailView)requestDetailHeight(preferredDetailHeight)
  readonly property string region: SettingsPreferences.holidayRegion!=='auto' ? SettingsPreferences.holidayRegion :
    (ShellConfig.options.general.language==='auto' || !ShellConfig.options.general.language ? Qt.locale().name : I18n.localeName).split('_')[1] || 'US'
@@ -118,16 +118,16 @@ Item {
   GridLayout{objectName:'calendar-month-grid';visible:root.monthView;anchors.right:parent.right;anchors.top:parent.top;width:calendarBody.monthWidth;height:implicitHeight;columns:7;columnSpacing:6;rowSpacing:4
    Repeater{model:[1,2,3,4,5,6,7].map(d=>Qt.locale(I18n.localeName).dayName(d%7,Locale.ShortFormat).slice(0,1).toUpperCase());delegate:Text{required property string modelData;Layout.fillWidth:true;Layout.minimumHeight:16;Layout.preferredHeight:16;Layout.maximumHeight:16;text:modelData;horizontalAlignment:Text.AlignHCenter;color:'#86868d';font.family:ShelfStyle.textFamily;font.pixelSize:10}}
    Repeater{model:root.monthRows*7
-    delegate:Item{required property int index;readonly property int number:index-((new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),1).getDay()+6)%7)+1;objectName:'calendar-day-'+number;readonly property bool valid:number>0 && number<=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()+1,0).getDate();Layout.fillWidth:true;Layout.minimumHeight:28;Layout.preferredHeight:28;Layout.maximumHeight:28;implicitHeight:28;readonly property bool selected:valid && number===root.selectedDay.getDate() && root.monthDate.getMonth()===root.selectedDay.getMonth() && root.monthDate.getFullYear()===root.selectedDay.getFullYear()
+    delegate:Item{required property int index;readonly property int number:index-((new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),1).getDay()+6)%7)+1;objectName:'calendar-day-'+number;readonly property bool valid:number>0 && number<=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()+1,0).getDate();Layout.fillWidth:true;Layout.minimumHeight:32;Layout.preferredHeight:32;Layout.maximumHeight:32;implicitHeight:32;readonly property bool selected:valid && number===root.selectedDay.getDate() && root.monthDate.getMonth()===root.selectedDay.getMonth() && root.monthDate.getFullYear()===root.selectedDay.getFullYear()
      readonly property string dateKey:valid ? root.dayKey(new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),number)):''
      readonly property bool current:valid && dateKey===root.dayKey(root.today)
      readonly property bool festive:valid && !!root.holidays[dateKey]
      readonly property bool busy:valid && (root.localEntries.some(e=>e.day<=dateKey && (e.end_day || e.day)>=dateKey && !e.completed) || (CalendarState.available && CalendarState.events.some(e=>e.day===dateKey)))
      HoverHandler{id:over;enabled:parent.valid}
-     Rectangle{objectName:'calendar-day-highlight';anchors.centerIn:parent;width:Math.min(parent.width,parent.height,26);height:width;radius:width/2;antialiasing:true;color:parent.current ? '#ff5d69':parent.selected ? '#44ffffff':over.hovered ? '#26ffffff':'transparent';border.width:parent.selected && !parent.current ? 1:0;border.color:'#bbffffff'}
-     Rectangle{anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;width:4;height:4;radius:2;visible:parent.busy || parent.festive;color:parent.festive ? '#ffb779':'#73c8ff'}
+     Rectangle{id:highlight;objectName:'calendar-day-highlight';anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.top;width:Math.min(parent.width,parent.height,26);height:width;radius:width/2;antialiasing:true;color:parent.current ? '#ff5d69':parent.selected ? '#44ffffff':over.hovered ? '#26ffffff':'transparent';border.width:parent.selected && !parent.current ? 1:0;border.color:'#bbffffff'}
+     Rectangle{anchors.horizontalCenter:parent.horizontalCenter;anchors.top:highlight.bottom;anchors.topMargin:2;width:4;height:4;radius:2;visible:parent.busy || parent.festive;color:parent.festive ? '#ffb779':'#73c8ff'}
      TapHandler{enabled:root.detailView && parent.valid;onTapped:root.selectedDay=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),parent.number)}
-     Text{anchors.centerIn:parent;text:parent.valid ? parent.number:'';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:parent.festive && !parent.current ? '#ffb779':'white'}
+     Text{anchors.centerIn:highlight;text:parent.valid ? parent.number:'';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:parent.festive && !parent.current ? '#ffb779':'white'}
     }
    }
   }

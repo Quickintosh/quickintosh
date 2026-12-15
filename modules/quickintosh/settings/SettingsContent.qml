@@ -119,6 +119,7 @@ ScrollView{
     row('Input volume','slider',{number:source.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'input',available:!!source.available}),
     toggle('Mute microphone',source.muted,'audio-mute',{target:'input',available:!!source.available})
    ]))
+   result.push(card('',[nav('audio-share')]))
   }else if(pageId==='notifications'){
    result.push(card('Notification Settings',[
     pref('Allow Notification Banners','notifications','banners','switch'),

@@ -62,6 +62,7 @@ s=s[:start]+'''        ConfigSwitch {
 '''+s[start:]
 p.write_text(s)
 
+shutil.copyfile(here/'wave.png',root/'settingsapp/wave.png')
 shutil.copyfile(here/'AudioShare.qml',root/'settingsapp/AudioShare.qml')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
 p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioShare AudioShare.qml\nApplicationMixer ApplicationMixer.qml\n')
@@ -69,7 +70,7 @@ p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n  
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('\n }\n}')
 assert pos>=0
-s=s[:pos]+"\n  AudioShare{visible:root.pageId==='sound';active:visible && !!QsWindow.window?.visible}\n  ApplicationMixer{Layout.fillWidth:true;visible:root.pageId==='sound';active:visible && root.visible && !!QsWindow.window?.visible}\n"+s[pos:]
+s=s[:pos]+"\n  AudioShare{visible:root.pageId==='audio-share';active:visible && !!QsWindow.window?.visible}\n  ApplicationMixer{Layout.fillWidth:true;visible:root.pageId==='sound';active:visible && root.visible && !!QsWindow.window?.visible}\n"+s[pos:]
 p.write_text(s)
 
 # Cover the speaker and its percentage without taking over either click.
