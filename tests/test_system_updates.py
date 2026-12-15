@@ -110,7 +110,10 @@ class Updates(unittest.TestCase):
         self.assertEqual(u.status()['error'],'offline')
         self.assertEqual(u.status()['pending'],self.candidate)
 
-    def test_automatic_download_is_opt_in(self):
+    def test_automatic_download_is_on_by_default_and_respects_opt_out(self):
+        self.assertTrue(u.status()['autoDownload'])
+        u.write(u.UPDATES/'preferences.json',dict(autoDownload=False))
+        self.assertFalse(u.status()['autoDownload'])
         with patch.object(u,'remote_revision') as remote:
             u.perform('auto')
             remote.assert_not_called()

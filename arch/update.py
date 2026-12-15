@@ -84,7 +84,7 @@ def status():
     if check_error and job.get('phase') not in BUSY:
         job['error'] = check_error['error']
     return dict(provider='quickintosh', installed=current.get('revision') or data.get('revision', ''),
-                pending=pending, autoDownload=read(UPDATES / 'preferences.json').get('autoDownload', False),
+                pending=pending, autoDownload=read(UPDATES / 'preferences.json').get('autoDownload', True),
                 supported=True, **job)
 
 
