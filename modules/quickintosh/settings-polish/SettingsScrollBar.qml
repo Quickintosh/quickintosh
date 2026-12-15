@@ -8,9 +8,10 @@ ScrollBar{
  minimumSize:.08
  implicitWidth:12
  verticalPadding:3
- horizontalPadding:hovered || pressed ? 2:4
+ property bool sidebar:false
+ horizontalPadding:hovered || pressed ? (sidebar ? 3:2) : (sidebar ? 4:3)
  Behavior on horizontalPadding {
-  NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}
+  NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:140}
  }
  hoverEnabled:true
  contentItem:Rectangle{

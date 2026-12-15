@@ -140,7 +140,9 @@ Singleton {
                 if (!line.startsWith("{")) return
                 const event = JSON.parse(line)
                 if (event.error) root.download=null
-                root.status = I18n.tr(event.error || "")
+                root.status = /cannot create IPC pipe to Steam client|Steam is probably not running/i.test(event.error || "")
+                    ? I18n.tr("Open Steam to connect to the Workshop.")
+                    : I18n.tr(event.error || "")
                 if (event.appId!==undefined) root.status=root.status.replace("%1",String(event.appId))
                 if (event.items) {
                     root.results=event.items

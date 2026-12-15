@@ -15,6 +15,34 @@ import "../../../island-shelf"
 Item {
     id: root
     // Keep the hit area outside the clipped viewport, even while the thumb expands.
+    readonly property int scrollGutter: 22
+    readonly property bool canGoBack: customize || advanced || group !== ""
+    property var forwardPages: []
+    readonly property bool canGoForward: forwardPages.length > 0
+    readonly property string sectionTitle: advanced ? I18n.tr("Options") : customize ?
+        I18n.tr("Wallpaper details") : collection?.title || ""
+    function snapshot() {
+        return {group, advanced, customize, selected, workshop, filtersOpen,
+                text:search.text, sort:sort.currentIndex, type:type.currentIndex,
+                offset:gallery.contentY, page}
+    }
+    function forward() {
+        if (!canGoForward) return
+        const state = forwardPages[0]
+        forwardPages = forwardPages.slice(1)
+        group = state.group
+        selected = state.selected
+        advanced = state.advanced
+        customize = state.customize
+        workshop = state.workshop
+        filtersOpen = state.filtersOpen
+        page = state.page
+        search.text = state.text
+        query = state.text
+        sort.currentIndex = state.sort
+        type.currentIndex = state.type
+        Qt.callLater(()=>gallery.contentY = state.offset)
+    }
     component GalleryBar: Settings.SettingsScrollBar {
         anchors.right: parent.right
         anchors.top: parent.top
@@ -31,6 +59,7 @@ Item {
     property int page: 1
     property bool filtersOpen:false
     function details(item) {
+        forwardPages=[]
         selected=item
         customize=true
     }
@@ -76,34 +105,37 @@ Item {
     readonly property var shown: {
         if (workshop) return WorkshopWallpapers.results
         const list=(collection?.items || []).filter(p=>!p.add && p.name.toLowerCase().includes(query.toLowerCase()) &&
-            (group!=="engine" || !type.currentIndex || p.kind===type.currentText.toLowerCase()))
+            (group!=="engine" || !type.currentIndex || p.kind===type.keys[type.currentIndex].toLowerCase()))
         return list.sort((a,b)=>sort.currentIndex===1 ? Number(b.version||0)-Number(a.version||0):a.name.localeCompare(b.name))
     }
     readonly property color panel: Theme.isLight ? "#0a000000":"#10ffffff"
     readonly property string title: current?.name && activeTarget==="desktop" ? current.name : currentPath.split("/").pop().replace(/\.[^.]+$/,"") || I18n.tr("Wallpaper")
     function browse(id) {
+        forwardPages=[]
         filtersOpen=false;query=""; search.clear(); group=id; workshop=false; type.currentIndex=0; sort.currentIndex=0
         advanced=false; customize=false; gallery.positionViewAtBeginning()
         if (!WorkshopWallpapers.busy) WorkshopWallpapers.status=""
         if (id==="engine") { WorkshopWallpapers.prepare(); WorkshopWallpapers.scan() }
     }
     function back() {
+        if (!canGoBack) return
+        forwardPages = [snapshot()].concat(forwardPages)
         if (customize) customize=false
         else if (advanced) advanced=false
-        else browse("")
+        else { group=""; workshop=false; filtersOpen=false }
     }
     function find(pageNumber) {
         if (WorkshopWallpapers.busy) return
         gallery.positionViewAtBeginning()
         page=pageNumber
         WorkshopWallpapers.transact({action:"search",query:search.text,page,order:[3,1,12,0][ranking.currentIndex] ?? 3,
-            tags:[remoteType,category,rating,resolution].filter(c=>c.currentIndex>0).map(c=>c.currentText)})
+            tags:[remoteType,category,rating,resolution].filter(c=>c.currentIndex>0).map(c=>c.keys[c.currentIndex])})
     }
     function choose(item) {
         if (item.add) { file.open(); return }
         if (item.video && activeTarget!=="lockscreen") activeTarget="desktop"
         selected=item
-        if (item.kind==="remote" || item.error) { customize=true; return }
+        if (item.kind==="remote" || item.error) { details(item); return }
         WallpaperSettings.apply(display,activeTarget,item)
     }
     function refresh() { WallpaperLibrary.refresh(); WorkshopWallpapers.scan() }
@@ -169,6 +201,7 @@ Item {
     }
     component Tile: AbstractButton {
         id:tile
+        padding:0
         required property var modelData
         readonly property var p:modelData
         readonly property bool chosen:!!p.path && (root.currentPath===p.path || (root.activeTarget==="desktop" && root.current?.path===p.path) || (!!p.preview && root.currentPath===p.preview))
@@ -189,14 +222,14 @@ Item {
             }
             CFClippingRect {
                 id:thumb
-                anchors {left:parent.left;right:parent.right;top:parent.top;bottom:parent.bottom;leftMargin:5;rightMargin:5;topMargin:4;bottomMargin:24}
+                anchors {left:parent.left;right:parent.right;top:parent.top;bottom:parent.bottom;leftMargin:3;rightMargin:3;topMargin:4;bottomMargin:24}
                 radius:root.group ? 10:7; color:tile.p.color || root.panel
                 Image {
                     anchors.fill:parent; asynchronous:true; fillMode:Image.PreserveAspectCrop
                     sourceSize:Qt.size(480,300)
                     source:tile.p.kind==="remote" ? tile.p.preview : WallpaperLibrary.thumbnails[tile.thumbnailPath] || (tile.p.preview ? QuickLookState.urlFor(tile.p.preview):"")
                 }
-                LabelText { anchors.centerIn:parent; visible:!!tile.p.add; text:"＋";font.pixelSize:30;color:Theme.textSecondary }
+                Image { anchors.centerIn:parent; visible:!!tile.p.add; width:24;height:24;opacity:.7;source:Quickshell.shellDir+"/assets/icons/settings-png/"+(Theme.isLight ? "light-add.png":"add.png");sourceClipRect:Qt.rect(37,36,49,48);sourceSize:Qt.size(128,128);smooth:true }
                 Rectangle { anchors.fill:parent;color:"#18ffffff";visible:tile.hovered }
                 LabelText {
                     anchors { left:parent.left;bottom:parent.bottom;margins:8 }
@@ -227,10 +260,7 @@ Item {
                         radius:13;color:more.down ? Theme.accent:more.hovered ? "#ed48484a":"#b51c1c1e"
                         border.width:more.activeFocus ? 2:0;border.color:Theme.accent
                     }
-                    contentItem:LabelText {
-                        text:"•••";font.pixelSize:10;color:"white"
-                        horizontalAlignment:Text.AlignHCenter
-                    }
+                    contentItem:Image{source:Quickshell.shellDir+"/island-shelf/icons/review/more.png";fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
                     onClicked:root.details(tile.p)
                 }
                 TapHandler {
@@ -241,34 +271,25 @@ Item {
                 RoundButton {
                     anchors { right:parent.right;top:parent.top;margins:4 }
                     visible:!!tile.p.path && (tile.hovered || tile.favorite || tile.activeFocus || activeFocus || hovered)
-                    width:26;height:26;text:tile.favorite ? "★":"☆"
+                    width:26;height:26;Accessible.name:I18n.tr("Favorites")
+                    background:Rectangle{radius:13;color:tile.favorite ? Theme.accent:"#aa202024"}
+                    contentItem:Image{source:Quickshell.shellDir+"/island-shelf/icons/review/heart.png";fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
                     onClicked:WallpaperSettings.favorite(tile.p.path)
                 }
             }
             LabelText {
                 anchors {left:parent.left;right:parent.right;bottom:parent.bottom;margins:3}
-                horizontalAlignment:root.group ? Text.AlignLeft : Text.AlignHCenter;font.pixelSize:root.group ? 13:12;font.weight:tile.chosen ? Font.DemiBold:Font.Normal;text:tile.p.name
+                horizontalAlignment:Text.AlignLeft;font.pixelSize:root.group ? 13:12;font.weight:tile.chosen ? Font.DemiBold:Font.Normal;text:tile.p.name
                 visible:root.prefs.showNames || root.group!=="" || !!tile.p.kind || !!tile.p.add || (!tile.p.color && !root.photos.includes(tile.p))
             }
         }
     }
     ColumnLayout {
-        anchors.fill:parent; anchors.margins:16; spacing:10
+        anchors.fill:parent; anchors.margins:16; anchors.leftMargin:24; anchors.rightMargin:12; spacing:14
         RowLayout {
-            visible:!!root.group || root.advanced || root.customize
-            spacing:10
-            AbstractButton {
-                id:goBack
-                implicitWidth:32;implicitHeight:32;hoverEnabled:true
-                Accessible.name:I18n.tr("Back")
-                background:Rectangle {
-                    radius:16;color:goBack.down ? Theme.fillHover : goBack.hovered ? (Theme.isLight ? "#22000000":"#30ffffff") : root.panel
-                    border.width:goBack.activeFocus ? 1:0;border.color:Theme.accent
-                }
-                contentItem:LabelText {text:"‹";font.pixelSize:24;horizontalAlignment:Text.AlignHCenter}
-                onClicked:root.back()
-            }
-            LabelText {Layout.fillWidth:true;Layout.minimumWidth:0;font.family:"SF Pro Display";font.pixelSize:18;font.weight:Font.DemiBold;text:root.advanced ? I18n.tr("Options…"):root.customize ? (root.workshop ? "Steam Workshop":I18n.tr("Wallpaper details")) :root.collection?.title || ""}
+            Layout.rightMargin:root.scrollGutter;visible:root.inEngine
+            Layout.fillWidth:true
+            Item { Layout.fillWidth:true }
             Rectangle {
                 visible:root.inEngine
                 implicitWidth:tabs.implicitWidth+6;implicitHeight:34;radius:11
@@ -276,12 +297,12 @@ Item {
                 Row {
                     id:tabs;anchors.centerIn:parent
                     Tab {text:I18n.tr("Library");selected:!root.workshop;onClicked:if(root.workshop)root.browse("engine")}
-                    Tab {enabled:!WorkshopWallpapers.busy;text:"Workshop";selected:root.workshop;onClicked:if(!root.workshop){root.workshop=true;search.clear();root.find(1)}}
+                    Tab {enabled:!WorkshopWallpapers.busy;text:I18n.tr("Workshop");selected:root.workshop;onClicked:if(!root.workshop){root.forwardPages=[];root.workshop=true;search.clear();root.find(1)}}
                 }
             }
         }
         Rectangle {
-            visible:root.inLibrary && !!root.current && root.height>430
+            Layout.rightMargin:root.scrollGutter;visible:root.inLibrary && !!root.current && root.height>430
             Layout.fillWidth:true;implicitHeight:84;radius:14;color:root.panel
             RowLayout {
                 anchors.fill:parent;anchors.margins:10;spacing:12
@@ -301,10 +322,11 @@ Item {
                         text:root.playing ? I18n.tr("Current wallpaper") : root.playback.path===root.current?.path && root.playback.error ? I18n.tr("Static preview"):I18n.tr("Loading wallpaper…")
                     }
                 }
-                TahoeButton {text:I18n.tr("Customize");onClicked:{root.selected=root.engine.find(p=>p.path===root.current.path) || root.current;root.customize=true}}
+                TahoeButton {text:I18n.tr("Customize");onClicked:{root.details(root.engine.find(p=>p.path===root.current.path) || root.current)}}
             }
         }
         RowLayout {
+            Layout.rightMargin:root.scrollGutter
             visible:!root.advanced && !root.customize && !root.group
             spacing:14
             CFClippingRect {
@@ -322,28 +344,28 @@ Item {
                 Rectangle {
                     Layout.fillWidth:true;implicitHeight:86;radius:12;color:root.panel
                     ColumnLayout {
-                        anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:9;spacing:0
+                        anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:12;spacing:0
                         RowLayout {
                             Layout.fillHeight:true
                             LabelText {Layout.fillWidth:true;text:root.title;font.weight:Font.Medium}
-                            TahoeCombo {model:[I18n.tr("Desktop"),I18n.tr("Light"),I18n.tr("Dark"),I18n.tr("Lock Screen")];currentIndex:["desktop","desktopLight","desktopDark","lockscreen"].indexOf(root.activeTarget);onActivated:i=>root.activeTarget=["desktop","desktopLight","desktopDark","lockscreen"][i]}
+                            TahoeCombo {model:[I18n.tr("Desktop"),I18n.tr("Lock Screen")];currentIndex:["desktop","lockscreen"].indexOf(root.activeTarget);onActivated:i=>root.activeTarget=["desktop","lockscreen"][i]}
                         }
                         Rectangle {visible:!root.group && !root.customize && !root.advanced;Layout.fillWidth:true;implicitHeight:1;color:root.panel}
                         RowLayout {
                             Layout.fillHeight:true
-                            TahoeCombo { Layout.fillWidth:true;model:[I18n.tr("All Displays")].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:"" }
+                            TahoeCombo { Layout.fillWidth:true;model:[root.width<590 ? I18n.tr("All"):I18n.tr("All Displays")].concat(Quickshell.screens.map(s=>s.name));onActivated:i=>root.display=i ? model[i]:"" }
                             TahoeCombo {model:["Fill","Fit","Stretch","Center"].map(v=>I18n.tr(v));currentIndex:["fill","fit","stretch","center"].indexOf(root.prefs.fit);onActivated:i=>root.prefs.fit=["fill","fit","stretch","center"][i]}
                         }
                     }
                 }
                 RowLayout {
                     Layout.alignment:Qt.AlignRight
-                    TahoeButton {visible:!!root.current && root.activeTarget==="desktop";text:I18n.tr("Customize");onClicked:{root.selected=root.engine.find(p=>p.path===root.current.path) || root.current;root.customize=true}}
-                    TahoeButton {text:I18n.tr("Options…");onClicked:root.advanced=true}
+                    TahoeButton {visible:!!root.current && root.activeTarget==="desktop";text:I18n.tr("Customize");onClicked:{root.details(root.engine.find(p=>p.path===root.current.path) || root.current)}}
+                    TahoeButton {text:I18n.tr("Options…");onClicked:{root.forwardPages=[];root.advanced=true}}
                 }
             }
         }
-        Rectangle {visible:!root.group && !root.customize && !root.advanced;Layout.fillWidth:true;implicitHeight:1;color:root.panel}
+        Rectangle {visible:!root.group && !root.customize && !root.advanced;Layout.fillWidth:true;Layout.rightMargin:root.scrollGutter;implicitHeight:1;color:root.panel}
         LabelText {
             visible:!root.customize && !root.workshop && !!root.current && root.playback.path===root.current?.path && !!root.playback.error
             text:I18n.tr(root.playback.error || "")+" · "+I18n.tr("Static preview")
@@ -351,7 +373,7 @@ Item {
         }
         ProgressBar { visible:WorkshopWallpapers.installing;indeterminate:visible;Layout.fillWidth:true }
         LabelText {
-            visible:!!WorkshopWallpapers.status && (root.inEngine || root.customize || WorkshopWallpapers.installing || WorkshopWallpapers.busy)
+            Layout.rightMargin:root.scrollGutter;visible:!!WorkshopWallpapers.status && (root.inEngine || root.customize || WorkshopWallpapers.installing || WorkshopWallpapers.busy)
             Layout.fillWidth:true;wrapMode:Text.Wrap;text:WorkshopWallpapers.status;color:Theme.textSecondary
         }
         Item {
@@ -360,17 +382,17 @@ Item {
             Layout.fillWidth:true;Layout.fillHeight:true
             ListView {
                 id:rows
-                anchors.fill:parent;anchors.rightMargin:rowsBar.width+4
+                anchors.fill:parent;anchors.rightMargin:root.scrollGutter
                 clip:true;spacing:21
                 model:root.collections
                 ScrollBar.vertical:GalleryBar { id: rowsBar; parent: rowsPane }
                 delegate:Column {
                     id:section
                     required property var modelData
-                    width:rows.width;spacing:5
+                    width:rows.width;spacing:8
                     RowLayout {
-                        width:parent.width-8
-                        LabelText {Layout.fillWidth:true;font.weight:Font.DemiBold;text:section.modelData.title}
+                        x:3;width:parent.width-6
+                        LabelText {Layout.fillWidth:true;font.pixelSize:14;font.weight:Font.DemiBold;text:section.modelData.title}
                         AbstractButton {
                             id:all
                             visible:section.modelData.id!=="photos" || section.modelData.items.length>1
@@ -380,7 +402,10 @@ Item {
                     }
                     ListView {
                         id:strip
-                        width:parent.width; height:count ? Math.min(165,Math.max(118,width*.236))*.65+26:0
+                        readonly property int columns:Math.max(1,Math.floor((width+8)/148))
+                        readonly property real tileWidth:(width-8*(columns-1))/columns
+                        width:parent.width; spacing:8
+                        height:count ? tileWidth*.625+32:0
                         orientation:ListView.Horizontal;clip:true;model:section.modelData.items
                         boundsBehavior:Flickable.StopAtBounds
                         ScrollBar.horizontal:ScrollBar {policy: ScrollBar.AsNeeded; height:4}
@@ -393,7 +418,7 @@ Item {
                                 event.accepted=true
                             }
                         }
-                        delegate:Tile {width:Math.min(165,Math.max(118,strip.width*.236));height:strip.height}
+                        delegate:Tile {width:strip.tileWidth;height:strip.height-5}
                     }
                 }
             }
@@ -403,7 +428,7 @@ Item {
             Layout.fillWidth:true;Layout.fillHeight:true
             spacing:12
             RowLayout {
-                Layout.fillWidth:true;spacing:8
+                Layout.rightMargin:root.scrollGutter;Layout.fillWidth:true;spacing:8
                 TahoeField {
                     id:search;Layout.fillWidth:true;Layout.minimumWidth:70
                     placeholderText:I18n.tr("Search wallpapers")
@@ -417,7 +442,7 @@ Item {
                 TahoeButton {visible:root.workshop;enabled:!WorkshopWallpapers.busy;text:I18n.tr("Search");onClicked:root.find(1)}
                 TahoeCombo {
                     id:type;visible:root.inEngine && !root.workshop
-                    model:[I18n.tr("Type"),"Scene","Video","Web","Preset"]
+                    readonly property var keys:["Type","Scene","Video","Web","Preset"];model:keys.map(v=>I18n.tr(v))
                     onActivated:i=>{currentIndex=i;root.refilter()}
                 }
                 TahoeCombo {
@@ -427,16 +452,16 @@ Item {
                 }
             }
             Rectangle {
-                visible:root.workshop && root.filtersOpen
+                Layout.rightMargin:root.scrollGutter;visible:root.workshop && root.filtersOpen
                 enabled:!WorkshopWallpapers.busy
                 Layout.fillWidth:true;implicitHeight:filterFlow.implicitHeight+14
                 radius:13;color:root.panel
                 Flow {
                     id:filterFlow;x:8;y:7;width:parent.width-16;spacing:4
-                    TahoeCombo {id:remoteType;model:[I18n.tr("Type"),"Scene","Video","Web"];onActivated:i=>{currentIndex=i;root.refilter()}}
-                    TahoeCombo {id:category;model:[I18n.tr("Category"),"Anime","Nature","Landscape","Abstract","Game","Music","Technology","Space","Fantasy","Vehicle","Relaxing"];onActivated:i=>{currentIndex=i;root.refilter()}}
-                    TahoeCombo {id:rating;model:[I18n.tr("Rating"),"Everyone","Questionable","Mature"];currentIndex:1;onActivated:i=>{currentIndex=i;root.refilter()}}
-                    TahoeCombo {id:resolution;model:[I18n.tr("Resolution"),"1920 x 1080","2560 x 1440","3840 x 2160","3440 x 1440","Dual 3840 x 1080"];onActivated:i=>{currentIndex=i;root.refilter()}}
+                    TahoeCombo {id:remoteType;readonly property var keys:["Type","Scene","Video","Web"];model:keys.map(v=>I18n.tr(v));onActivated:i=>{currentIndex=i;root.refilter()}}
+                    TahoeCombo {id:category;readonly property var keys:["Category","Anime","Nature","Landscape","Abstract","Game","Music","Technology","Space","Fantasy","Vehicle","Relaxing"];model:keys.map(v=>I18n.tr(v));onActivated:i=>{currentIndex=i;root.refilter()}}
+                    TahoeCombo {id:rating;readonly property var keys:["Rating","Everyone","Questionable","Mature"];model:keys.map(v=>I18n.tr(v));currentIndex:1;onActivated:i=>{currentIndex=i;root.refilter()}}
+                    TahoeCombo {id:resolution;readonly property var keys:["Resolution","1920 x 1080","2560 x 1440","3840 x 2160","3440 x 1440","Dual 3840 x 1080"];model:keys.map(v=>I18n.tr(v));onActivated:i=>{currentIndex=i;root.refilter()}}
                     TahoeCombo {id:ranking;model:["Trending","Newest","Popular","Top rated"].map(v=>I18n.tr(v));onActivated:i=>{currentIndex=i;root.refilter()}}
                 }
             }
@@ -445,7 +470,7 @@ Item {
                 Layout.fillWidth:true;Layout.fillHeight:true
                 GridView {
                     id:gallery
-                    anchors.fill:parent;anchors.rightMargin:gridBar.width+4
+                    anchors.fill:parent;anchors.rightMargin:root.scrollGutter
                     clip:true
                     model:root.group ? root.shown:[]
                     boundsBehavior:Flickable.StopAtBounds
@@ -457,14 +482,14 @@ Item {
             }
             Rectangle {Layout.fillWidth:true;implicitHeight:1;color:root.panel}
             RowLayout {
-                Layout.fillWidth:true;spacing:8
+                Layout.rightMargin:root.scrollGutter;Layout.fillWidth:true;spacing:8
                 Item {visible:root.workshop;Layout.fillWidth:true}
                 TahoeButton {visible:!root.workshop;text:I18n.tr("Add Folder…");onClicked:folder.open()}
                 TahoeButton {visible:!root.workshop;text:I18n.tr("Refresh");onClicked:root.refresh()}
                 TahoeButton {visible:!root.workshop;text:I18n.tr("Shuffle");enabled:!!gallery.count;onClicked:root.choose(root.shown[Math.floor(Math.random()*gallery.count)])}
-                TahoeButton {visible:root.workshop;text:"‹";enabled:root.page>1 && !WorkshopWallpapers.busy;onClicked:root.find(root.page-1)}
+                TahoeButton {visible:root.workshop;text:I18n.tr("Previous");enabled:root.page>1 && !WorkshopWallpapers.busy;onClicked:root.find(root.page-1)}
                 LabelText {visible:root.workshop;text:root.page+" / "+Math.max(1,Math.ceil(WorkshopWallpapers.total/50))}
-                TahoeButton {visible:root.workshop;text:"›";enabled:root.page*50<WorkshopWallpapers.total && !WorkshopWallpapers.busy;onClicked:root.find(root.page+1)}
+                TahoeButton {visible:root.workshop;text:I18n.tr("Next");enabled:root.page*50<WorkshopWallpapers.total && !WorkshopWallpapers.busy;onClicked:root.find(root.page+1)}
                 Item {Layout.fillWidth:true}
                 LabelText {visible:!root.workshop && root.width>510;text:String(gallery.count)+" "+(gallery.count===1 ? I18n.tr("item") : I18n.tr("items"));color:Theme.textSecondary}
             }

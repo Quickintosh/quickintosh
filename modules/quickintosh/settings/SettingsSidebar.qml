@@ -32,6 +32,7 @@ ListView {
         z: 20
     }
     ScrollBar.vertical: SettingsScrollBar {
+        sidebar: true
         parent: sidebarScrollHost
         x: list.width - width
         y: 16
@@ -81,9 +82,14 @@ ListView {
                 Layout.preferredHeight: width
                 SettingsSidebarIcon {
                     objectName: 'settings-sidebar-icon-' + entry.modelData.id
-                    visible: !avatar.visible
+                    visible: !entry.profile
                     anchors.fill: parent
                     source: Quickshell.shellDir+'/assets/icons/settings/'+entry.modelData.icon
+                }
+                ProfileAvatar {
+                    visible: entry.profile && !avatar.visible
+                    anchors.fill: parent
+                    source: entry.profile ? Quickshell.shellDir+'/assets/icons/settings-png/account.png' : ''
                 }
                 ProfileAvatar {
                     id: avatar

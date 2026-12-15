@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.components
+import qs.settingsapp as Settings
 import qs.services
 import qs.ui.settings.widgets
 
@@ -22,6 +23,7 @@ ScrollView {
     readonly property string kind: remote ? tags.find(t=>["Scene","Video","Web","Preset"].includes(t)) || "" : ({scene:"Scene",video:"Video",web:"Web",preset:"Preset"})[project.kind] || "Wallpaper Engine"
     readonly property string image: remote ? project.preview || "" : project.preview ? QuickLookState.urlFor(project.preview) : ""
     contentWidth: availableWidth
+    ScrollBar.vertical: Settings.SettingsScrollBar {parent:root;anchors.right:parent.right;anchors.top:parent.top;anchors.bottom:parent.bottom}
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
     onProjectChanged: confirming=false
     readonly property var localItem: remote ? WorkshopWallpapers.projects.find(p=>p.section==="workshop" && p.id===itemId && !p.error) : null
@@ -42,7 +44,7 @@ ScrollView {
         textFormat:Text.PlainText;elide:Text.ElideRight;Layout.fillWidth:true
     }
     ColumnLayout {
-        width:Math.max(0,root.availableWidth-10)
+        width:Math.max(0,root.availableWidth-22)
         spacing:16
         CFClippingRect {
             Layout.fillWidth:true
