@@ -37,3 +37,17 @@ The bundle with runtime changes through `f1f1ed47` contains 747 QML files includ
 - The activity expiry check issued 900 unchanged-list notifications over 900 simulated ticks on the baseline and zero on the revised code. It checks simultaneous expiry, an empty list, a missing expiry value and continued clock updates.
 
 These checks cover specific behaviors. The final integrated release still requires paired measurements, visual checks, extended stability and rollback validation.
+
+## Wallpaper cache and thumbnail worker
+
+The media cache changes in `b819aaa1` were compared with the preceding bundle using ten alternating pairs of fresh workers. Each generated eight PNG previews in its own temporary cache. Every JPEG matched byte for byte. Median completion times were 334.5 and 332.2 ms, respectively. Median worker PSS was 27,042 and 27,079.5 KiB. This small difference does not establish a speed improvement.
+
+Run with the packaged Python interpreter that includes Pillow.
+
+```sh
+python3 tools/performance/thumbnail_batch.py "$base/shell/tools/wallpaper-library.py" "$candidate/shell/tools/wallpaper-library.py" --pairs 10
+```
+
+Exploratory five-pair allocator trials on the same workload showed tradeoffs. Setting `MALLOC_TRIM_THRESHOLD_=131072` reduced median PSS from 27,045 to 17,542 KiB but increased completion time from 333 to 409 ms. Setting `MALLOC_MMAP_THRESHOLD_=524288` gave 18,000 KiB and 380 ms versus 27,039 KiB and 360 ms. Explicit heap trimming after draining a batch recovered less than 1 MiB. The release keeps the normal allocator policy.
+
+The new cleanup threshold is soft. A recognized cache directory over 256 MiB can shed obsolete derivatives when a replacement of the same source and profile exists. Thumbnail checks follow the first personal inventory. Video checks follow conversion, after returning the answer. A daily access timestamp on marked files handles noatime mounts. Eviction requires 31 idle days to allow for daily timestamp updates. Records lacking provenance, active files, conversions, changed inodes, links and unsupported filesystems stay intact. Legacy caches remain untouched. The eviction tests operate on temporary files only.
