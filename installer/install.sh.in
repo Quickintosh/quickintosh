@@ -231,7 +231,7 @@ main() {
     [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
     command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
     command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
-    exec </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
+    : </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
     distro=$(sed -n 's/^NAME=//p' "$os" | head -n1 | tr -d '"[:cntrl:]')
     printf '\n  %s◆%s  %sQuickintosh%s  ·  %s  ·  %.8s\n' "$accent" "$reset" "$bold" "$reset" "${distro:-$target}" "$revision" >&2
     local choice answer include_ardia=0
@@ -245,7 +245,7 @@ main() {
     printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
     while true; do
         printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
-        read -r choice || choice=0
+        read -r choice </dev/tty || choice=0
         case $choice in
             1) break ;;
             0|'') cancel ;;
@@ -256,7 +256,7 @@ main() {
     note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
     while true; do
         printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
-        read -r answer || cancel
+        read -r answer </dev/tty || cancel
         case ${answer,,} in
             s|sim|sí|si|y|yes) include_ardia=1; break ;;
             n|não|nao|no|'') break ;;

@@ -21,6 +21,12 @@ class Terminal(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
 
+    def test_pipe_keeps_its_standard_input(self):
+        source=(ROOT/'installer/install.sh.in').read_text()
+        self.assertNotIn('exec </dev/tty',source)
+        self.assertEqual(source.count('read -r choice </dev/tty'),1)
+        self.assertEqual(source.count('read -r answer </dev/tty'),1)
+
     def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
