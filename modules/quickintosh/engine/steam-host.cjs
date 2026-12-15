@@ -21,7 +21,9 @@ async function transact(ugc, request, send, wait = delay) {
     if (!/^\d{1,20}$/.test(id)) throw Error('Invalid Workshop ID')
     const key = BigInt(id)
     if (action === 'unsubscribe') {
-        await ugc.unsubscribe(key)
+        if (await ugc.unsubscribe(key) === false) throw Error('Steam did not confirm removal')
+        for (let attempt=0; attempt<20 && (ugc.state(key) & 1); attempt++) await wait(200)
+        if (ugc.state(key) & 1) throw Error('Steam did not confirm removal')
         return send({removed: id})
     }
     if (action !== 'subscribe') throw Error('Unknown operation')

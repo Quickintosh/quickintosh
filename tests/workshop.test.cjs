@@ -27,7 +27,7 @@ test('Subscribe, wait for installation and unsubscribe on explicit request', asy
         download:(id,priority)=>{calls.push(['download',id,priority]);return true},
         downloadInfo:()=>({current:3n,total:4n}),
         installInfo:()=>({folder:'/fixture'}),
-        unsubscribe:id=>calls.push(['unsubscribe',id])
+        unsubscribe:id=>{calls.push(['unsubscribe',id]);state=4}
     }
     await transact(ugc,{action:'subscribe',id:'123'},e=>calls.push(e),async()=>{state=5})
     await transact(ugc,{action:'unsubscribe',id:'123'},e=>calls.push(e))
@@ -68,7 +68,7 @@ test('Correct client ID keeps direct subscriptions available',async()=>{
     const events=[]
     await transact.dispatch({utils:{getAppId:()=>431960},workshop:{
         getItem:async publishedFileId=>({publishedFileId,consumerAppId:431960}),
-        unsubscribe:async id=>assert.equal(id,42n)}},
+        state:()=>4,unsubscribe:async id=>assert.equal(id,42n)}},
         {action:'unsubscribe',id:'42'},e=>events.push(e))
     assert.deepEqual(events,[{removed:'42'}])
 })
@@ -83,4 +83,16 @@ test('Search uses the connected account across pages when process state is unrel
         getAllItems:async()=>({items:[{publishedFileId:2n},{publishedFileId:3n}],totalResults:2})
     }}
     await transact.dispatch(client,{action:'search'},e=>assert.deepEqual(e.items.map(i=>i.subscribed),[true,false]))
+})
+
+test('Removal requires confirmation from Steam even if files remain installed',async()=>{
+    for (const result of [true,false]) {
+        await assert.rejects(transact({state:()=>5,unsubscribe:async()=>result},
+            {action:'unsubscribe',id:'123'},assert.fail,async()=>{}),/confirm removal/)
+    }
+    let state=5
+    await transact({state:()=>state,unsubscribe:async()=>true},
+        {action:'unsubscribe',id:'9007199254740993'},event=>{
+            assert.deepEqual(event,{removed:'9007199254740993'})
+        },async()=>{state=4})
 })

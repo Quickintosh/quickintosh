@@ -38,6 +38,7 @@ edit('services/WallpaperLibrary.qml','id:worker;running:true;', 'id:worker;runni
 edit('services/ShellConfig.qml','property var perDisplay:({})','''property var perDisplay:({})
                 property var engine:({})
                 property var engineFolders:[]
+                property var pendingWorkshopRemoval:[]
                 property var engineControls:({})
                 property var playlist:[]
                 property int duration:900
@@ -72,15 +73,34 @@ page=root/pages/'WallpaperPage.qml'
 old=page.read_text()
 options=old[old.index('ScrollView{id:optionsScroll'):].rstrip().rsplit('}',2)[0].rstrip()
 options=options.replace('Layout.preferredHeight:Math.max(80,Math.min(240,root.height-560))','Layout.fillHeight:true')
-options=options.replace('spacing:12\n','''spacing:12
-    RowLayout{
-        TahoeButton{text:I18n.tr("Add Folder…");onClicked:folder.open()}
-        TahoeButton{text:I18n.tr("Refresh");onClicked:root.refresh()}
-        TahoeButton{visible:root.display!=="";text:I18n.tr("Use All Displays Settings");onClicked:WallpaperSettings.inherit(root.display)}
-        TahoeButton{visible:root.display==="";text:I18n.tr("Apply to all displays");onClicked:root.prefs.perDisplay=({})}
+# Reuse the generated controls, grouping them into the same cards as Settings.
+options=options.replace('padding:12', 'padding:0').replace("background:Rectangle{radius:12;color:Theme.isLight ? '#f5f5f7':'#2B2B2D'}","background:Item{}")
+options=options.replace('optionsScroll.availableWidth-20','optionsScroll.availableWidth-10')
+options=options.replace('spacing:12\n','''spacing:16
+    ContentSection {
+        title:I18n.tr("Folders & displays")
+        Flow {
+            Layout.fillWidth:true;spacing:8
+            TahoeButton{text:I18n.tr("Add Folder…");onClicked:folder.open()}
+            TahoeButton{text:I18n.tr("Refresh");onClicked:root.refresh()}
+            TahoeButton{visible:root.display!=="";text:I18n.tr("Use All Displays Settings");onClicked:WallpaperSettings.inherit(root.display)}
+            TahoeButton{visible:root.display==="";text:I18n.tr("Apply to all displays");onClicked:root.prefs.perDisplay=({})}
+        }
+        Repeater{model:root.prefs.engineFolders;delegate:RowLayout{ id:folderRow;required property string modelData;LabelText{text:folderRow.modelData;Layout.fillWidth:true}TahoeButton{text:I18n.tr("Remove");onClicked:{root.prefs.engineFolders=root.prefs.engineFolders.filter(v=>v!==folderRow.modelData);WorkshopWallpapers.scan()}}}}
     }
-    Repeater{model:root.prefs.engineFolders;delegate:RowLayout{ id:folderRow;required property string modelData;LabelText{text:folderRow.modelData;Layout.fillWidth:true}TahoeButton{text:I18n.tr("Remove");onClicked:{root.prefs.engineFolders=root.prefs.engineFolders.filter(v=>v!==folderRow.modelData);WorkshopWallpapers.scan()}}}}
+    ContentSection {
+        title:I18n.tr("Appearance")
 ''',1)
+lines=options.splitlines()
+def find_row(fragment):
+    return next(i for i,line in enumerate(lines) if fragment in line)
+lines[find_row("Animated wallpaper performance")]='    }\n    ContentSection { title:I18n.tr("Animated wallpaper performance")'
+shuffle=find_row('root.prefs.shuffleEnabled')
+lines.insert(shuffle,'    }\n    ContentSection { title:I18n.tr("Shuffle")')
+folders=lines.pop(find_row('model:root.prefs.folders'))
+lines.insert(find_row('model:root.prefs.engineFolders'), folders)
+lines.insert(find_row('Restore playback defaults'), '    }')
+options='\n'.join(lines).replace("font.family:'SF Pro Text';text:", "font.family:'SF Pro Text';font.pixelSize:13;text:")
 options=options.replace('delegate:RowLayout{required property string modelData;Text','delegate:RowLayout{id:photoFolder;required property string modelData;Text').replace('text:modelData;elide','text:photoFolder.modelData;elide').replace('removeFolder(modelData)','removeFolder(photoFolder.modelData)')
 colors='193350 345991 4089bd 8ac6dc 367a76 8db389 e4b64d e27547 c44a65 855a98 332d4e 222222 767676 e5e5e5'.split()
 (root/'assets/colors').mkdir(exist_ok=True)
