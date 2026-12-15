@@ -6,6 +6,7 @@ import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.settingsapp as Settings
 import qs.components
 import qs.components.glass
 import qs.ui.settings.widgets
@@ -13,6 +14,12 @@ import "../../../island-shelf"
 
 Item {
     id: root
+    // Keep the hit area outside the clipped viewport, even while the thumb expands.
+    component GalleryBar: Settings.SettingsScrollBar {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+    }
     readonly property var prefs: WallpaperSettings.options
     property string display: ""
     property string activeTarget: "desktop"
@@ -347,42 +354,47 @@ Item {
             visible:!!WorkshopWallpapers.status && (root.inEngine || root.customize || WorkshopWallpapers.installing || WorkshopWallpapers.busy)
             Layout.fillWidth:true;wrapMode:Text.Wrap;text:WorkshopWallpapers.status;color:Theme.textSecondary
         }
-        ListView {
-            id:rows
+        Item {
+            id: rowsPane
             visible:!root.group && !root.advanced && !root.customize
-            Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:21
-            model:root.collections
-            ScrollBar.vertical:ScrollBar{}
-            delegate:Column {
-                id:section
-                required property var modelData
-                width:rows.width;spacing:5
-                RowLayout {
-                    width:parent.width-8
-                    LabelText {Layout.fillWidth:true;font.weight:Font.DemiBold;text:section.modelData.title}
-                    AbstractButton {
-                        id:all
-                        visible:section.modelData.id!=="photos" || section.modelData.items.length>1
-                        contentItem:LabelText {color:all.hovered || all.activeFocus ? Theme.accent:Theme.textSecondary;font.pixelSize:12;text:root.loading && !section.modelData.items.length ? I18n.tr("Loading wallpapers…"):I18n.tr("Show All")+" ("+(section.modelData.items.length-(section.modelData.id==="photos" ? 1:0))+")"}
-                        activeFocusOnTab:true;Accessible.name:contentItem.text;onClicked:root.browse(section.modelData.id)
-                    }
-                }
-                ListView {
-                    id:strip
-                    width:parent.width; height:count ? Math.min(165,Math.max(118,width*.236))*.65+26:0
-                    orientation:ListView.Horizontal;clip:true;model:section.modelData.items
-                    boundsBehavior:Flickable.StopAtBounds
-                    ScrollBar.horizontal:ScrollBar {policy: ScrollBar.AsNeeded; height:4}
-                    WheelHandler {
-                        acceptedDevices:PointerDevice.Mouse
-                        onWheel:event=>{
-                            const horizontal=event.angleDelta.x || (event.modifiers & Qt.ShiftModifier ? event.angleDelta.y:0)
-                            if (horizontal) strip.contentX=Math.max(0,Math.min(strip.contentWidth-strip.width,strip.contentX-horizontal))
-                            else rows.contentY=Math.max(rows.originY,Math.min(rows.originY+rows.contentHeight-rows.height,rows.contentY-event.angleDelta.y))
-                            event.accepted=true
+            Layout.fillWidth:true;Layout.fillHeight:true
+            ListView {
+                id:rows
+                anchors.fill:parent;anchors.rightMargin:rowsBar.width+4
+                clip:true;spacing:21
+                model:root.collections
+                ScrollBar.vertical:GalleryBar { id: rowsBar; parent: rowsPane }
+                delegate:Column {
+                    id:section
+                    required property var modelData
+                    width:rows.width;spacing:5
+                    RowLayout {
+                        width:parent.width-8
+                        LabelText {Layout.fillWidth:true;font.weight:Font.DemiBold;text:section.modelData.title}
+                        AbstractButton {
+                            id:all
+                            visible:section.modelData.id!=="photos" || section.modelData.items.length>1
+                            contentItem:LabelText {color:all.hovered || all.activeFocus ? Theme.accent:Theme.textSecondary;font.pixelSize:12;text:root.loading && !section.modelData.items.length ? I18n.tr("Loading wallpapers…"):I18n.tr("Show All")+" ("+(section.modelData.items.length-(section.modelData.id==="photos" ? 1:0))+")"}
+                            activeFocusOnTab:true;Accessible.name:contentItem.text;onClicked:root.browse(section.modelData.id)
                         }
                     }
-                    delegate:Tile {width:Math.min(165,Math.max(118,strip.width*.236));height:strip.height}
+                    ListView {
+                        id:strip
+                        width:parent.width; height:count ? Math.min(165,Math.max(118,width*.236))*.65+26:0
+                        orientation:ListView.Horizontal;clip:true;model:section.modelData.items
+                        boundsBehavior:Flickable.StopAtBounds
+                        ScrollBar.horizontal:ScrollBar {policy: ScrollBar.AsNeeded; height:4}
+                        WheelHandler {
+                            acceptedDevices:PointerDevice.Mouse
+                            onWheel:event=>{
+                                const horizontal=event.angleDelta.x || (event.modifiers & Qt.ShiftModifier ? event.angleDelta.y:0)
+                                if (horizontal) strip.contentX=Math.max(0,Math.min(strip.contentWidth-strip.width,strip.contentX-horizontal))
+                                else rows.contentY=Math.max(rows.originY,Math.min(rows.originY+rows.contentHeight-rows.height,rows.contentY-event.angleDelta.y))
+                                event.accepted=true
+                            }
+                        }
+                        delegate:Tile {width:Math.min(165,Math.max(118,strip.width*.236));height:strip.height}
+                    }
                 }
             }
         }
@@ -428,14 +440,20 @@ Item {
                     TahoeCombo {id:ranking;model:["Trending","Newest","Popular","Top rated"].map(v=>I18n.tr(v));onActivated:i=>{currentIndex=i;root.refilter()}}
                 }
             }
-            GridView {
-                id:gallery;Layout.fillWidth:true;Layout.fillHeight:true;clip:true
-                model:root.group ? root.shown:[]
-                boundsBehavior:Flickable.StopAtBounds
-                cellWidth:width/Math.max(2,Math.round(width/Math.max(185,root.prefs.thumbnailSize)));cellHeight:cellWidth*.58+42
-                delegate:Tile {width:gallery.cellWidth;height:gallery.cellHeight-9}
-                ScrollBar.vertical:ScrollBar{}
-                LabelText {anchors.centerIn:parent;visible:!gallery.count;text:WorkshopWallpapers.busy || root.loading ? I18n.tr("Loading wallpapers…"):I18n.tr("No wallpapers found")}
+            Item {
+                id: galleryPane
+                Layout.fillWidth:true;Layout.fillHeight:true
+                GridView {
+                    id:gallery
+                    anchors.fill:parent;anchors.rightMargin:gridBar.width+4
+                    clip:true
+                    model:root.group ? root.shown:[]
+                    boundsBehavior:Flickable.StopAtBounds
+                    cellWidth:width/Math.max(2,Math.round(width/Math.max(185,root.prefs.thumbnailSize)));cellHeight:cellWidth*.58+42
+                    delegate:Tile {width:gallery.cellWidth;height:gallery.cellHeight-9}
+                    ScrollBar.vertical:GalleryBar { id: gridBar; parent: galleryPane }
+                    LabelText {anchors.centerIn:parent;visible:!gallery.count;text:WorkshopWallpapers.busy || root.loading ? I18n.tr("Loading wallpapers…"):I18n.tr("No wallpapers found")}
+                }
             }
             Rectangle {Layout.fillWidth:true;implicitHeight:1;color:root.panel}
             RowLayout {
