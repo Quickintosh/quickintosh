@@ -77,7 +77,7 @@ A chave privada ficou somente no secret do ambiente `arch-release`. O workflow r
 
 ## Cobertura funcional
 
-Foram aprovados 51 testes automatizados do instalador. Eles cobrem português, inglês e espanhol, terminal estreito, `NO_COLOR`, atividade dinâmica, falha por etapa, cancelamento, Mesa, rota NVIDIA simulada, Ardia opcional, Discord, cache ausente e importação inválida. Na VM real foram verificados bundle, Mesa, Discord, Spotify, sessão Wayland, PAM e socket do Nix.
+Foram aprovados 52 testes automatizados do instalador. Eles cobrem português, inglês e espanhol, terminal estreito, `NO_COLOR`, atividade dinâmica, falha por etapa, cancelamento, Mesa, rota NVIDIA simulada, Ardia opcional, Discord, cache ausente e importação inválida. Na VM real foram verificados bundle, Mesa, Discord, Spotify, sessão Wayland, PAM e socket do Nix.
 
 Limitações permanecem. Não havia GPU NVIDIA física ou sessão gráfica com monitor para validar aceleração ao vivo. O caminho NVIDIA foi avaliado por expressão Nix e pseudoterminal. A instalação limpa de referência não terminou sem interrupção, então os objetivos de 20–40% sem cache e 60–85% com cache continuam sem porcentagem comprovada. Os números reportados acima são observações únicas do ambiente descrito, não medianas de várias máquinas.
 
