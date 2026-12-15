@@ -514,6 +514,13 @@ if shellActions["switcher-next"] then
     hl.window_rule({name="quickintosh-transform",match={title="^Quickintosh Transform$"},float=true,rounding=28,border_size=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})
     hl.window_rule({name="quickintosh-floating-tray",match={title="^Quickintosh File Tray$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
+    -- Chromium's classless sharing indicator already includes its own frame and shadow.
+    hl.window_rule({
+        name="quickintosh-share-indicator",
+        match={class="^$",title="^.*(está compartilhando sua tela|is sharing your screen|está compartiendo tu pantalla)[.]?$"},
+        rounding=0,border_size=0,no_blur=true,no_shadow=true,
+        opacity="1.0 1.0",tag="+hyprglass_disabled",
+    })
     hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},rounding=24,float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-quick-look",match={title="^(Quickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
