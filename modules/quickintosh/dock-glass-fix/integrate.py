@@ -40,7 +40,7 @@ s=s.replace('    property bool fast: false','''    property bool fast: false
         }
     }''',1)
 s=s.replace(focus_anchor,'''            if(n === "activewindow" || n === "activewindowv2") {
-                if(root.inventoryUsers>0 && !root.captureUsers && !root.precisionUsers && !root.fast)
+                if((root.inventoryUsers>0 || root.captureUsers>0) && !root.precisionUsers && !root.fast)
                     root.refreshFocusInventory(n)
                 else if(root.captureUsers>0 || root.inventoryUsers>0)root.refreshWindows()
                 if(root.captureUsers>0)RenderingState.updateGeometry()

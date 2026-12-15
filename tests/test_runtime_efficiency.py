@@ -52,6 +52,11 @@ Scope{
 ''')
   self.assertIn('CAPTURE_REQUEST_OK',output)
  def test_focus_pairs_preserve_independent_requests(self):
+  for subscription in ('inventoryUsers', 'captureUsers'):
+   with self.subTest(subscription=subscription):
+    self.check_focus_pairs(subscription)
+
+ def check_focus_pairs(self,subscription):
   output=self.run_tracker('''
  property int lastCount:0
  function focus(v2=false){ Hyprland.rawEvent({name:v2?'activewindowv2':'activewindow'}) }
@@ -73,7 +78,7 @@ Scope{
    default:console.log('FOCUS_INVENTORY_OK');Qt.quit()
   }
  }}
-''')
+'''.replace('tracker.inventoryUsers=1', 'tracker.'+subscription+'=1'))
   self.assertIn('FOCUS_INVENTORY_OK',output)
  def test_failed_focus_read_still_retries(self):
   output=self.run_tracker("""
