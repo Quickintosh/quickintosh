@@ -32,9 +32,6 @@ p=root/'services/QuickLookState.qml'
 s=p.read_text().replace('  return {address:w.address,x:w.at[0]-m.x,y:w.at[1]-m.y,width:w.size ? w.size[0]:0,height:w.size ? w.size[1]:0,monitor:m.name}', '''  const factor=1/Number(Quickshell.env("QT_SCALE_FACTOR") || 1)
   return {address:w.address,x:(w.at[0]-m.x)*factor,y:(w.at[1]-m.y)*factor,width:w.size ? w.size[0]*factor:0,height:w.size ? w.size[1]*factor:0,monitor:m.name}''')
 p.write_text(s)
-p=root/'settings.qml'
-s=p.read_text().replace('implicitWidth:1000;implicitHeight:740;minimumSize:Qt.size(820,560)', '''implicitWidth:Math.min(1000,(window.screen?.width || 1040)-40);implicitHeight:Math.min(740,(window.screen?.height || 780)-40);minimumSize:Qt.size(Math.max(320,Math.min(820,(window.screen?.width || 1040)-40)),Math.max(240,Math.min(560,(window.screen?.height || 780)-40)))''')
-p.write_text(s)
 p=root/'quicklook/QuickLookWindow.qml'
 s=p.read_text().replace('implicitWidth:880;implicitHeight:650;', 'implicitWidth:Math.min(880,(window.screen?.width || 940)-60);implicitHeight:Math.min(650,(window.screen?.height || 710)-60);')
 p.write_text(s)

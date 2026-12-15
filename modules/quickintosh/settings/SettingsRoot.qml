@@ -1,7 +1,8 @@
 //@ pragma AppId org.quickintosh.Settings
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -11,7 +12,14 @@ import qs.services
 import qs.settingsapp
 FloatingWindow{
  id:window
- visible:true;title:'Settings';implicitWidth:1000;implicitHeight:740;minimumSize:Qt.size(820,560);color:'transparent'
+ visible:true
+ title:I18n.tr('Settings')
+ readonly property real screenWidth:Math.max(320,(screen?.width || 800)-40)
+ readonly property real screenHeight:Math.max(240,(screen?.height || 720)-40)
+ implicitWidth:Math.min(screenWidth,Math.round(760*Math.max(1,SettingsPreferences.accessibility.textScale)))
+ implicitHeight:Math.min(screenHeight,Math.round(680*SettingsPreferences.accessibility.textScale))
+ minimumSize:Qt.size(Math.min(640*Math.max(1,SettingsPreferences.accessibility.textScale),screenWidth),Math.min(420,screenHeight))
+ color:'transparent'
  property string route:'general'
  property string query:''
  property var history:['general']
@@ -34,20 +42,87 @@ FloatingWindow{
  readonly property bool canBack:historyIndex>0
  readonly property bool canForward:historyIndex<history.length-1
  function navigate(id,record){
+  destination.stop()
+  highlight.visible=false
   const next=SettingsCatalog.resolve(id)
-  if(route===next && !query)return
-  if(record!==false){const stack=history.slice(0,historyIndex+1);stack.push(next);history=stack;historyIndex=stack.length-1}
-  route=next;query='';search.text='';SettingsPreferences.lastPage=next
+  search.clear()
+  query=''
+  if(route!==next){
+   if(record!==false){
+    const stack=history.slice(0,historyIndex+1)
+    stack.push(next)
+    history=stack
+    historyIndex=stack.length-1
+   }
+   SettingsState.beginPage()
+   route=next
+   SettingsPreferences.lastPage=next
+  }
+  Qt.callLater(revealCurrentPage)
+ }
+ function revealCurrentPage(){
+  if(query)return
+  const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(route))
+  if(index>=0){sidebar.currentIndex=index;sidebar.positionViewAtIndex(index,ListView.Contain)}
+ }
+ function jump(index){
+  if(index<0 || index>=history.length)return
+  historyIndex=index
+  navigate(history[index],false)
+ }
+ function choose(result){
+  const term=String(result.term || "")
+  navigate(result.id)
+  if(term){
+   destination.term=term
+   destination.attempts=0
+   destination.restart()
+  }
+ }
+ Timer{
+  id:destination
+  interval:80
+  property string term:''
+  property int attempts:0
+  function locate(item){
+   if(!item || !item.visible)return null
+   if(item.label===term || item.label===I18n.tr(term) || item.text===I18n.tr(term))return item
+   for(const child of item.children){
+    const match=locate(child)
+    if(match)return match
+   }
+   return null
+  }
+  onTriggered:{
+   const target=locate(loader.item)
+   if(!target){if(++attempts<6)restart();return}
+   for(let view=target.parent;view;view=view.parent){
+    if(view.contentItem && view.contentY!==undefined && view.contentHeight>view.height){
+     const y=target.mapToItem(view.contentItem,0,0).y
+     view.contentY=Math.max(view.originY,Math.min(view.originY+view.contentHeight-view.height,y-42))
+     break
+    }
+   }
+   const bounds=target.mapToItem(loader,Qt.rect(0,0,target.width,target.height))
+   highlight.x=bounds.x-3
+   highlight.y=bounds.y-3
+   highlight.width=bounds.width+6
+   highlight.height=bounds.height+6
+   highlight.visible=true
+   fadeHighlight.restart()
+   target.forceActiveFocus(Qt.ShortcutFocusReason)
+  }
  }
  function back(){if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
  function forward(){if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
- function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0}
+ function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
  Component.onCompleted:{Quickshell.watchFiles=false;Theme.applyToCompositor=false;initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
  Connections{target:SettingsCatalog;function onPagesChanged(){window.initialize()}}
  IpcHandler{
   target:'settingsWindow'
-  function open(page:string):void{if(page)window.navigate(page);window.minimized=false;window.visible=false;Qt.callLater(()=>window.visible=true)}
+  function menu(action:string):void{if(action==='back')window.back();else if(action==='forward')window.forward();else if(action==='search')search.forceActiveFocus();else if(action==='close')window.visible=false;else if(action==='minimize')settingsWindowControls.minimize();else if(action==='about')window.navigate('about')}
+  function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=false;Qt.callLater(()=>{window.visible=true;Qt.callLater(()=>settingsWindowControls.focusWindow())})}
   function navigate(page:string):void{window.navigate(page)}
   function state():string{return JSON.stringify({page:window.route,title:window.page?.title,history:window.history,position:window.historyIndex,search:window.query,loaded:loader.status===Loader.Ready,error:SettingsState.error,loadError:loader.status===Loader.Error,glassReady:window.nativeGlass,owner:SettingsState.ownerPid,pages:SettingsCatalog.pages.map(p=>p.id)})}
  }
@@ -61,44 +136,59 @@ FloatingWindow{
   RowLayout{
    anchors.fill:parent;spacing:0
    Rectangle{
-    Layout.preferredWidth:252;Layout.fillHeight:true;Layout.margins:0;Layout.rightMargin:0;radius:0
+    Layout.preferredWidth:Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29));Layout.fillHeight:true;Layout.margins:6;Layout.rightMargin:0;radius:16
     color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0
-    Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:Theme.isLight ? '#16000000':'#12ffffff'}
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:11;anchors.rightMargin:4;spacing:10
+     anchors.fill:parent;anchors.margins:8;spacing:6
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
-      Row{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;anchors.leftMargin:6;spacing:8
-       Repeater{model:['#ff5f57','#febc2e','#28c840'];delegate:Rectangle{
-        required property string modelData;required property int index;width:12;height:12;radius:6;color:modelData
-        Text{anchors.centerIn:parent;text:parent.index===0 ? '×':parent.index===1 ? '−':'+';visible:lights.containsMouse;color:'#80000000';font.pixelSize:11}
-        MouseArea{id:lights;anchors.fill:parent;hoverEnabled:true;onClicked:{if(index===0)window.visible=false;else if(index===1)window.visible=false;else window.maximized=!window.maximized}}
-       }}
-      }
+      WindowControls{id:settingsWindowControls;window:window;buttonSize:12;anchors.left:parent.left;anchors.leftMargin:6;anchors.verticalCenter:parent.verticalCenter;onCloseRequested:window.visible=false}
      }
-     TahoeField{id:search;Layout.fillWidth:true;placeholderText:'Search';text:window.query;onTextEdited:window.query=text;Accessible.name:'Search settings'}
-     ListView{
-      id:sidebar;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:1;cacheBuffer:100;reuseItems:true
-      model:SettingsCatalog.sidebar
-      Item{id:sidebarScrollHost;anchors.fill:parent;z:20}
-      ScrollBar.vertical:SettingsScrollBar{parent:sidebarScrollHost;x:sidebar.width-width;y:16;height:Math.max(0,sidebar.height-32);implicitWidth:10;padding:3}
-      delegate:Item{
-       id:entry;required property var modelData;required property int index;width:Math.max(0,sidebar.width-14);height:(index>0 && SettingsCatalog.sidebar[index-1].group!==modelData.group ? 14:0)+(modelData.id==='account' ? 64:35)
-       readonly property bool selected:SettingsCatalog.parentPage(window.route)===modelData.id && !window.query
-       Rectangle{
-        anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:modelData.id==='account' ? 60:35;radius:7;color:entry.selected ? Theme.accent:itemMouse.containsMouse ? Theme.isLight ? '#10000000':'#15ffffff':'transparent'
-        RowLayout{anchors.fill:parent;anchors.leftMargin:7;anchors.rightMargin:7;spacing:9
-         ProfileAvatar{id:sidebarAvatar;visible:modelData.id==='account' && status===Image.Ready;Layout.maximumWidth:visible ? 40:0;Layout.preferredWidth:40;Layout.preferredHeight:40;source:ProfileState.avatarUrl}
-         SettingsSidebarIcon{objectName:'settings-sidebar-icon-'+modelData.id;visible:modelData.id!=='account';Layout.preferredWidth:modelData.id==='account' ? 40:23;Layout.preferredHeight:width;source:modelData.id==='account' && SettingsPreferences.profile.avatar ? QuickLookState.urlFor(SettingsPreferences.profile.avatar):Quickshell.shellDir+'/assets/icons/settings/'+modelData.icon}
-         ColumnLayout{Layout.fillWidth:true;spacing:3
-          Text{Layout.fillWidth:true;text:modelData.id==='account' ? SettingsPreferences.profile.displayName || SettingsState.data.system?.fullName || 'Your Account':modelData.title;font.family:'SF Pro Text';font.pixelSize:13;font.weight:modelData.id==='account' ? Font.DemiBold:Font.Normal;color:entry.selected ? 'white':Theme.textPrimary;elide:Text.ElideRight}
-          Text{visible:modelData.id==='account';text:'Local Account';font.pixelSize:10;color:entry.selected ? '#dfffffff':Theme.textSecondary}
-         }
-        }
-        MouseArea{id:itemMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:window.navigate(modelData.id)}
+     TahoeField{
+      id:search
+      Layout.fillWidth:true
+      implicitHeight:30
+      leftPadding:28
+      rightPadding:26
+      placeholderText:I18n.tr('Search')
+      Accessible.name:placeholderText
+      onTextChanged:{
+       window.query=text.trim()
+       if(!window.query)Qt.callLater(window.revealCurrentPage)
+      }
+      onAccepted:sidebar.activateCurrent()
+      Keys.onDownPressed:sidebar.incrementCurrentIndex()
+      Keys.onUpPressed:sidebar.decrementCurrentIndex()
+      background:Rectangle{
+       radius:height/2
+       color:Theme.isLight ? '#14000000':'#18ffffff'
+       border.width:search.activeFocus ? 2:0
+       border.color:Theme.accent
+       Image{
+        x:9;anchors.verticalCenter:parent.verticalCenter
+        source:Quickshell.shellDir+'/assets/icons/search.svg'
+        width:14;height:14;sourceSize:Qt.size(28,28)
+        layer.enabled:true
+        layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textSecondary}
        }
       }
+      ToolButton{
+       id:clearButton
+       visible:search.length>0
+       width:24;height:24;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
+       Accessible.name:I18n.tr('Clear')
+       onClicked:{search.clear();search.forceActiveFocus()}
+       background:Rectangle{radius:12;color:clearButton.hovered ? Theme.fillHover:'transparent'}
+       contentItem:Text{text:'×';font.pixelSize:16;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+      }
+     }
+     SettingsSidebar{
+      id:sidebar
+      Layout.fillWidth:true;Layout.fillHeight:true
+      route:window.route
+      query:window.query
+      onChosen:result=>window.choose(result)
      }
     }
    }
@@ -108,39 +198,53 @@ FloatingWindow{
     ColumnLayout{
      anchors.fill:parent;spacing:0
      Item{
-      Layout.fillWidth:true;Layout.preferredHeight:74
+      Layout.fillWidth:true;Layout.preferredHeight:52
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
-      RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13
-       SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;onBack:window.back();onForward:window.forward()}
-       Text{Layout.fillWidth:true;text:window.query ? 'Search Results':window.page?.title || 'Settings';font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold;color:Theme.textPrimary;elide:Text.ElideRight}
+      RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
+       SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}
+       Text{Layout.fillWidth:true;text:window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}
       }
      }
-     Rectangle{Layout.fillWidth:true;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24;color:Theme.isLight ? '#18ff453a':'#28ff453a'
-      Text{id:errorLabel;anchors{left:parent.left;right:parent.right;top:parent.top;margins:12}text:SettingsState.error;color:Theme.textPrimary;font.pixelSize:12;wrapMode:Text.WordWrap}
+     Rectangle{Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24;radius:10;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24+(retry.visible ? 34:0);color:Theme.isLight ? '#18ff453a':'#28ff453a'
+      Text{id:errorLabel;anchors{left:parent.left;right:parent.right;top:parent.top;margins:12;rightMargin:42}text:SettingsState.failedQuery ? SettingsState.failureLabel() : I18n.tr(SettingsState.error);color:Theme.textPrimary;font.pixelSize:12;wrapMode:Text.WordWrap}
+      TahoeButton{
+       id:retry
+       anchors.left:errorLabel.left;anchors.top:errorLabel.bottom;anchors.topMargin:4
+       visible:!!SettingsState.failedQuery
+       enabled:SettingsState.ready
+       text:I18n.tr('Try Again')
+       onClicked:SettingsState.retry()
+      }
+      ToolButton{
+       id:dismissError;width:26;height:26
+       anchors{right:parent.right;rightMargin:8;verticalCenter:parent.verticalCenter}
+       Accessible.name:I18n.tr('Dismiss error')
+       onClicked:SettingsState.error=''
+       background:Rectangle{
+        radius:13
+        color:dismissError.down ? (Theme.isLight ? '#36ff453a':'#48ff453a') : dismissError.hovered ? (Theme.isLight ? '#1aff453a':'#28ff453a') : 'transparent'
+        border.width:dismissError.hovered ? 1:0
+        border.color:Theme.isLight ? '#20c72929':'#38ff7878'
+       }
+       contentItem:Text{text:I18n.tr('×');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.Medium;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+      }
      }
      Loader{
-      id:loader;Layout.fillWidth:true;Layout.fillHeight:true;Layout.bottomMargin:18;active:!window.query;asynchronous:false
-      source:!window.page ? '':window.page.legacy ? Quickshell.shellDir+'/ui/settings/pages/'+window.page.legacy+'.qml':Quickshell.shellDir+'/settingsapp/SettingsContent.qml'
+      id:loader;Layout.fillWidth:true;Layout.fillHeight:true;Layout.bottomMargin:0;visible:status!==Loader.Error;asynchronous:false
+      Rectangle{
+       id:highlight
+       z:20;visible:false;radius:7;color:'transparent';border.width:2;border.color:Theme.accent
+       Timer{id:fadeHighlight;interval:1100;onTriggered:highlight.visible=false}
+      }
+      source:window.route==='accounts' ? Quickshell.shellDir+'/settingsapp/CloudDrivesPage.qml':window.route==='activity' ? Quickshell.shellDir+'/settingsapp/ActivityPage.qml':window.route==='about' ? Quickshell.shellDir+'/settingsapp/AboutPage.qml':window.route==='glass' ? Quickshell.shellDir+'/settingsapp/NativeGlassPage.qml':window.route==='compositor' ? Quickshell.shellDir+'/settingsapp/CompositorPage.qml':!window.page ? '':window.route==='weather' ? Quickshell.shellDir+'/settingsapp/WeatherPage.qml':window.page.legacy ? Quickshell.shellDir+'/ui/settings/pages/'+window.page.legacy+'.qml':Quickshell.shellDir+'/settingsapp/SettingsContent.qml'
       onLoaded:{if(item.hasOwnProperty('pageId'))item.pageId=Qt.binding(()=>window.route);if(item.navigate && item.navigate.connect)item.navigate.connect(id=>window.navigate(id));if(item.hasOwnProperty('goToControlCenterPage'))item.goToControlCenterPage.connect(()=>window.navigate('controlcenter'))}
      }
-     Text{
-      Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24
-      visible:loader.status===Loader.Error && !window.query
-      text:'This page could not be loaded. Reopen Settings after updating the shell.'
-      color:Theme.textSecondary;wrapMode:Text.WordWrap
-     }
-     ListView{
-      Layout.fillWidth:true;Layout.fillHeight:true;Layout.leftMargin:24;Layout.rightMargin:24;visible:!!window.query;clip:true;spacing:7
-      model:SettingsCatalog.search(window.query)
-      delegate:Rectangle{
-       required property var modelData;width:ListView.view.width;height:66;radius:11;color:resultMouse.containsMouse ? Theme.fillHover:Theme.card
-       Column{anchors{left:parent.left;right:parent.right;verticalCenter:parent.verticalCenter;leftMargin:14;rightMargin:30}spacing:4
-        Text{text:modelData.title;font.pixelSize:14;font.family:'SF Pro Text';color:Theme.textPrimary}
-        Text{width:parent.width;text:modelData.parent ? (SettingsCatalog.page(modelData.parent)?.title || '')+' › '+modelData.title:modelData.keywords;font.pixelSize:11;color:Theme.textSecondary;elide:Text.ElideRight}
-       }
-       Text{anchors{right:parent.right;verticalCenter:parent.verticalCenter;rightMargin:12}text:'›';font.pixelSize:22;color:Theme.textSecondary}
-       MouseArea{id:resultMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:window.navigate(modelData.id)}
-      }
+     ColumnLayout{
+      visible:loader.status===Loader.Error;Layout.fillWidth:true;Layout.fillHeight:true;spacing:12
+      Item{Layout.fillHeight:true}
+      Text{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Unable to open this page');color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold}
+      TahoeButton{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Try Again');onClicked:{loader.active=false;Qt.callLater(()=>loader.active=true)}}
+      Item{Layout.fillHeight:true}
      }
     }
    }

@@ -11,6 +11,30 @@ Singleton{
  property var loading:({})
  property var updated:({})
  property string error:''
+ property string failedQuery:''
+ onErrorChanged:if(!error)failedQuery=''
+ function failureLabel(){
+  const labels={
+   network:'Network information is unavailable. Check NetworkManager.',
+   audio:'Audio devices are unavailable. Check PipeWire.',
+   privacy:'Device access information is unavailable. Check the audio and video services.',
+   input:'Input settings are unavailable. Check the Hyprland session.',
+   shortcuts:'Shortcuts are unavailable. Check the Hyprland session.',
+   compositor:'Window settings are unavailable. Check the Hyprland session.',
+   main:'The Quickintosh session is unavailable.'
+  }
+  return I18n.tr(labels[failedQuery] || 'Unable to load these settings. Check the service and try again.')
+ }
+ function reportFailure(request,message){
+  failedQuery=request?.kind==='query' ? request.name : ''
+  error=failedQuery ? failureLabel() : message
+ }
+ function retry(){
+  const name=failedQuery
+  if(!name || !ready || loading[name])return
+  error=''
+  query(name,true)
+ }
  property bool changing:false
  property int serial:0
  property var requests:({})
@@ -20,7 +44,7 @@ Singleton{
   const token=++serial;requests[token]={kind:kind,name:name};worker.write(JSON.stringify({kind:kind,name:name,args:args || {},token:token})+'\n');return token
  }
  function query(name,force,args){if(args)force=true;if(!ready || loading[name] || (!force && updated[name] && Date.now()-updated[name]<15000))return;const next=Object.assign({},loading);next[name]=true;loading=next;send('query',name,args)}
- function change(name,args){error='';changing=true;send('action',name,args)}
+ function change(name,args){if(!ready){error=I18n.tr('The settings service is not ready. Try again shortly.');return}error='';changing=true;send('action',name,args)}
  function refresh(){for(const name of Object.keys(data))if(name!=='update-check')root.query(name,true)}
  function bytes(value){if(value===null || value===undefined)return 'Not available';const units=['B','KB','MB','GB','TB'];let number=Number(value),index=0;while(number>=1024 && index<4){number/=1024;index++}return number.toFixed(index>1 ? 1:0)+' '+units[index]}
  function open(command){Quickshell.execDetached(command)}

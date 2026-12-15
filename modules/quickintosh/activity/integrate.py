@@ -20,8 +20,6 @@ s=s.replace(anchor,anchor+'''
     property int idleSeconds:120
     property var excludedApps:[]
     property var categories:({})''',1);p.write_text(s)
-p=root/'settings.qml';s=p.read_text();anchor="source:window.route==='about' ?";assert anchor in s
-s=s.replace(anchor,"source:window.route==='activity' ? Quickshell.shellDir+'/settingsapp/ActivityPage.qml':window.route==='about' ?",1);p.write_text(s)
 p=root/'settingsapp/backend.py';s=p.read_text();anchor='def query(page, args=None):';assert anchor in s
 s=s.replace(anchor,'''def activity_preferences():
     return read_json(PREFERENCES).get('activity', {})

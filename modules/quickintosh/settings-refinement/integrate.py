@@ -67,29 +67,9 @@ for alias,targets in aliases.items():
  for lang,catalog in catalogs.items():catalog.setdefault(alias,catalog.get(canonical,canonical))
 for lang,catalog in catalogs.items():write(root/'assets/i18n'/f'{lang}.json',json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')
 
-# The root source can be copied again after the original Tahoe adapter. Keep the
-# sidebar flush with the outer window at the final integration boundary.
-edit('settings.qml',lambda s:s.replace('Layout.preferredWidth:248;Layout.fillHeight:true;Layout.margins:9;Layout.rightMargin:0;radius:16','Layout.preferredWidth:252;Layout.fillHeight:true;Layout.margins:0;Layout.rightMargin:0;radius:0').replace("color:window.nativeGlass ? (Theme.isLight ? '#b8e9e9ed':'#b828282d') : (Theme.isLight ? '#e9e9ed':'#28282d');border.width:1;border.color:Theme.isLight ? '#12000000':'#14ffffff'", "color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0\n    Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:Theme.isLight ? '#16000000':'#12ffffff'}"))
-
-# No rounded internal corner between the translucent sidebar and content pane.
-edit('settings.qml',lambda s:s.replace("color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:18\n    ColumnLayout", "color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0\n    ColumnLayout"))
 for name in ['IconSettings.qml','NavigationSettings.qml']:
  edit('island-shelf/'+name,lambda s:s.replace("toggle.checked ? '#30d158':'#55555b'", "toggle.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a'"))
 
-# Keep the native history controls; remove only the help button.
-def refine_header_history(s):
- a=s.find("       RowLayout{spacing:2\n        TahoeButton{text:'‹'")
- if a>=0:
-  b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
- a=s.find("       RowLayout{spacing:6\n        TahoeButton{objectName:'settings-back'")
- if a>=0:
-  b=s.index('       Text{Layout.fillWidth:true;text:window.query',a);s=s[:a]+s[b:]
- if "objectName:'settings-history'" not in s:
-  s=s.replace('       Text{Layout.fillWidth:true;text:window.query',HEADER_NAV+'       Text{Layout.fillWidth:true;text:window.query',1)
- s=re.sub(r"       TahoeButton\{text:(?:I18n.tr\()?['\"]\?['\"](?:\))?;implicitWidth:28;onClicked:pageHelp.open\(\)\}\n",'',s)
- return s
-HEADER_NAV="       Item {\n        objectName:'settings-history';Layout.preferredWidth:70;Layout.preferredHeight:32\n        BoxGlass{anchors.fill:parent;radius:16;color:Theme.isLight ? '#cfffffff':'#354b4c52';light:Theme.isLight ? '#aaffffff':'#65ffffff';rimStrength:.12}\n        Row{anchors.fill:parent\n         TahoeButton{objectName:'settings-back';navigationDirection:-1;width:35;height:32;padding:0;enabled:window.canBack;Accessible.name:I18n.tr('Back');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.back()}\n         TahoeButton{objectName:'settings-forward';navigationDirection:1;width:35;height:32;padding:0;enabled:window.canForward;Accessible.name:I18n.tr('Forward');background:Rectangle{anchors.fill:parent;anchors.margins:3;radius:13;color:parent.hovered || parent.down ? Theme.fillHover:'transparent'}onClicked:window.forward()}\n        }\n       }\n"
-edit('settings.qml',refine_header_history)
 write(root/'components/TahoeButton.qml',(here/'TahoeButton.qml').read_text().replace('text:control.text;', 'text:I18n.tr(control.text);'))
 
 # Final-source assertions: do not let subsequent adapters restore legacy actions.

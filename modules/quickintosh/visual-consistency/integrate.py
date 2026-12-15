@@ -31,11 +31,6 @@ for m in reversed(list(re.finditer(r'\bCFVI\s*\{',s))):
  if not re.search(r'\bcolor\s*:',body):s=s[:m.end()]+'\n                                    color:"#fff"'+s[m.end():]
 write('ui/topbar/statusarea/controlcenter/ControlCenter.qml',s)
 s=(root/'services/ControlCatalog.qml').read_text().replace('"screenshot/region.svg"','"notch/crop.svg"').replace('"screenshare.svg"','"notch/monitor.svg"').replace('"dnd.svg"','"notch/moon.svg"');write('services/ControlCatalog.qml',s)
-# Search must reclaim the page loader's layout space and provide an empty state.
-s=(root/'settings.qml').read_text().replace('active:!window.query;asynchronous:false','active:!window.query;visible:!window.query;asynchronous:false')
-s=s.replace('      model:SettingsCatalog.search(window.query)','''      id:searchResults
-      model:SettingsCatalog.search(window.query)
-      Text{anchors.centerIn:parent;visible:searchResults.count===0;text:"No settings found";color:Theme.textSecondary;font.pixelSize:14}''');write('settings.qml',s)
 for name in ['components/GalleryFrame.qml','ui/topbar/statusarea/controlcenter/ControlGallery.qml','ui/topbar/statusarea/controlcenter/ControlPreview.qml']:
  s=(root/name).read_text().replace('Theme.ink(parent, false)','Theme.textPrimary')
  if name.endswith('ControlGallery.qml'):s=s.replace('opacity: tile.added ? 0.55 : 1','opacity: 1')

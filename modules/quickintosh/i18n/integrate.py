@@ -51,16 +51,6 @@ s = p.read_text().replace('text:control.displayText;', 'text:I18n.tr(control.dis
 s = s.replace('text:control.textAt(index);', 'text:I18n.tr(control.textAt(index));')
 s = s.replace('text:control.textAt(parent.index);', 'text:I18n.tr(control.textAt(parent.index));')
 p.write_text(s)
-p = root / 'services/SettingsCatalog.qml'
-s = p.read_text().replace(' property var pages:[]', ''' property var rawPages:[]
- readonly property var pages:rawPages.map(page=>Object.assign({},page,{title:I18n.tr(page.title)}))''')
-s = s.replace('root.pages=JSON.parse(text())', 'root.rawPages=JSON.parse(text())')
-s = s.replace(' function search(query)', ''' function fold(value){const text=String(value || '').toLowerCase();return text.normalize ? text.normalize('NFD').replace(/[\\u0300-\\u036f]/g,''):text}
- function search(query)''')
-s = s.replace("query.toLowerCase().trim()", "fold(query).trim()")
-s = s.replace("(page.title+' '+page.keywords).toLowerCase()", "fold(page.title+' '+page.keywords)")
-s = s.replace('b.title.toLowerCase().startsWith(query.toLowerCase())', 'fold(b.title).startsWith(fold(query))').replace('a.title.toLowerCase().startsWith(query.toLowerCase())', 'fold(a.title).startsWith(fold(query))')
-p.write_text(s)
 catalog = root / 'settingsapp/catalog.json'
 pages = json.loads(catalog.read_text())
 keywords = {'appearance':'aparência aparencia escala tamanho interface cores ícones icones tema vidro',

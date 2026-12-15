@@ -28,9 +28,6 @@ p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
 s=s.replace("row('From','field'", "row('From','time'").replace("row('To','field'", "row('To','time'")
 p.write_text(s)
 # Give Settings actual, process-owned actions through IPC instead of generic File/Edit placeholders.
-p=root/'settings.qml';s=p.read_text();anchor="  target:'settingsWindow'";assert anchor in s
-s=s.replace(anchor,anchor+"\n  function menu(action:string):void{if(action==='back')window.back();else if(action==='forward')window.forward();else if(action==='search')search.forceActiveFocus();else if(action==='close')window.visible=false;else if(action==='minimize')window.minimized=true;else if(action==='about')window.navigate('about')}" )
-p.write_text(s)
 base=root/'ui/topbar/menubar/globalmenu'
 p=base/'data/SettingsMenus.qml';p.write_text('''pragma Singleton
 import QtQuick

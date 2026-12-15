@@ -89,7 +89,6 @@ p=root/'settingsapp/catalog.json';pages=json.loads(p.read_text());pages.append({
 for page in pages:
  if page['id']=='weather':page.pop('legacy',None)
 p.write_text(json.dumps(pages,indent=2))
-p=root/'settings.qml';s=p.read_text().replace("window.page.legacy ?", "window.route==='weather' ? Quickshell.shellDir+'/settingsapp/WeatherPage.qml':window.page.legacy ?");p.write_text(s)
 p=root/'services/WeatherPlace.js';p.write_text((here/'WeatherPlace.js').read_text())
 p=root/'services/WeatherState.qml';s=p.read_text().replace('import QtQuick','import qs.rosa.services as Rosa\nimport "WeatherPlace.js" as WeatherPlace\nimport QtQuick',1);a=s.index('    function reload() {');z=s.index('    function _fetchWeather()',a)
 s=s[:a]+'''    readonly property string configuredPlace:Rosa.Prefs.weatherPlace.trim()
@@ -168,7 +167,6 @@ p=root/'settingsapp/catalog.json';pages=json.loads(p.read_text());pages=[page fo
 for page in pages:
  if page['id']=='appearance':page['legacy']='LegacyAppearancePage'
 p.write_text(json.dumps(pages,indent=2))
-p=root/'services/SettingsCatalog.qml';s=p.read_text().replace("function resolve(id){", "function resolve(id){if(id==='glass')id='appearance';");p.write_text(s)
 for name,directory in [('AppearanceControls.qml','ui/settings/pages'),('BrightnessController.qml','services')]:
  (root/directory/name).write_text((here/name).read_text());p=root/directory/'qmldir';p.write_text(p.read_text()+'\n'+('singleton ' if name=='BrightnessController.qml' else '')+Path(name).stem+' '+name+'\n')
 (root/'tools/brightness.py').write_text((here/'brightness.py').read_text())

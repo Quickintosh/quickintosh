@@ -1,4 +1,4 @@
-"""Measure and exercise the compiled Finder-sized Settings history control."""
+"""Measure and exercise the compact Settings history control."""
 from pathlib import Path
 import argparse,json,os,subprocess,tempfile,time
 
@@ -19,7 +19,7 @@ import qs.services
 import "settingsapp" as Settings
 ShellRoot{
  PanelWindow{id:win;anchors{top:true;left:true}implicitWidth:280;implicitHeight:120;color:Theme.isLight ? '#fafafa':'#1c1c1e'
-  Settings.SettingsNavigation{id:nav;anchors.centerIn:parent;canBack:true;canForward:true;property int backs:0;property int forwards:0;onBack:backs++;onForward:forwards++}
+  Settings.SettingsNavigation{id:nav;history:['general','about','sound'];position:1;anchors.centerIn:parent;canBack:true;canForward:true;property int backs:0;property int forwards:0;onBack:backs++;onForward:forwards++}
   TestCase{id:input;name:'HistoryControl';when:false}
  }
  function button(forward){return nav.children[1].children[forward ? 1:0]}
@@ -42,11 +42,11 @@ ShellRoot{
     assert app.poll() is None,(out/'qml.log').read_text()
     try:
      s=state()
-     if s['w']==88:break
+     if s['w']==74:break
     except (ValueError,subprocess.SubprocessError):pass
     time.sleep(.1)
-   assert s['w']==88 and s['h']==44,s
-   assert s['row']==[8,6] and s['back']==[0,0,32,32] and s['forward']==[40,0,32,32],s
+   assert s['w']==74 and s['h']==36,s
+   assert s['row']==[4,2] and s['back']==[0,0,32,32] and s['forward']==[34,0,32,32],s
    def capture(name):
     target=out/(name+'.png');target.unlink(missing_ok=True);ipc('capture',str(target));deadline=time.monotonic()+5
     while not target.exists() and time.monotonic()<deadline:time.sleep(.05)

@@ -12,16 +12,16 @@ ColumnLayout{
  Layout.fillWidth:true;spacing:7
  Text{Layout.fillWidth:true;Layout.leftMargin:4;text:root.title;visible:!!text;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
  Rectangle{
-  Layout.fillWidth:true;implicitHeight:column.implicitHeight+(root.compactPreview ? 0:24);radius:12
+  Layout.fillWidth:true;implicitHeight:column.implicitHeight+(root.compactPreview ? 0:12);radius:12
   color:Theme.isLight ? '#f3f3f6':'#252529';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#15000000':'#20ffffff'
   Repeater{
    model:root.separators().slice(0,-1).filter(item=>!item.suppressSeparatorAfter)
    delegate:Rectangle{
     required property var modelData
-    x:16;y:column.y+modelData.y+modelData.height+5;width:parent.width-32;height:1
+    x:16;y:column.y+modelData.y+modelData.height+Math.floor(column.spacing/2);width:parent.width-32;height:1
     color:Theme.isLight ? '#10000000':'#18ffffff'
    }
   }
-  ColumnLayout{id:column;anchors{left:parent.left;right:parent.right;top:parent.top;topMargin:root.compactPreview ? 0:12;leftMargin:root.compactPreview ? 0:16;rightMargin:root.compactPreview ? 0:16}spacing:12}
+  ColumnLayout{id:column;anchors{left:parent.left;right:parent.right;top:parent.top;topMargin:root.compactPreview ? 0:6;leftMargin:root.compactPreview ? 0:16;rightMargin:root.compactPreview ? 0:16}spacing:8}
  }
 }

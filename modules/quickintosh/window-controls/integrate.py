@@ -27,17 +27,6 @@ for name in ['ui/topbar/statusarea/controlcenter/ControlGallery.qml']:
     s = s.replace('minimumSize: Qt.size(820, 600)', 'minimumSize: Qt.size(600, 360)')
     p.write_text(s)
 
-# Replace Settings' separate, inconsistent traffic lights with the same controls.
-p = root/'settings.qml'
-s = p.read_text()
-s = s.replace('minimumSize:Qt.size(820,560)', 'minimumSize:Qt.size(600,360)')
-a = s.index('      Row{anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;anchors.leftMargin:6;spacing:8')
-b = s.index('\n     }\n     TahoeField', a)
-s = s[:a] + '''      WindowControls{id:settingsWindowControls;window:window;buttonSize:12;anchors.left:parent.left;anchors.leftMargin:6;anchors.verticalCenter:parent.verticalCenter;onCloseRequested:window.visible=false}''' + s[b:]
-s = s.replace("else if(action==='minimize')window.minimized=true", "else if(action==='minimize')settingsWindowControls.minimize()")
-s = s.replace('window.minimized=false;window.visible=false;Qt.callLater(()=>window.visible=true)', 'settingsWindowControls.restore();window.visible=true')
-p.write_text(s)
-
 # The installer previously dispatched against whichever window had focus.
 p = root/'installer.qml'
 s = p.read_text()
@@ -65,8 +54,3 @@ for lang, entries in translations.items():
 
 from dock_integration import integrate_dock
 integrate_dock(root, python)
-
-# Re-map a closed Settings backing window before restoring native focus.
-p=root/'settings.qml';s=p.read_text()
-s=s.replace('function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=true}', 'function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=false;Qt.callLater(()=>{window.visible=true;Qt.callLater(()=>settingsWindowControls.focusWindow())})}')
-p.write_text(s)

@@ -106,24 +106,6 @@ for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/RosaPage.qm
         return s.replace("SettingsLauncher.open('widgets')", "root.navigate('widgets')").replace("SettingsLauncher.open('weather')", "root.navigate('weather')").replace("SettingsLauncher.open('appearance')", "root.navigate('appearance')")
     write(relative, local_navigation)
 
-# Search by real control labels, including localized titles and diacritics.
-# Only source literals are indexed; private current values never enter this index.
-for page in pages:
-    if page.get('legacy'):
-        p=root/'ui/settings/pages'/(page['legacy']+'.qml')
-        if p.exists():
-            literals=re.findall(r'(?:text|title|label):\s*(?:I18n.tr\()?([\'"])([^\n]*?)\1',p.read_text())
-            labels=[value for _,value in literals if len(value)>2 and not value.startswith(('#','file:','http'))]
-            page['terms']=list(dict.fromkeys(labels))
-            page['keywords']=' '.join(dict.fromkeys([page.get('keywords','')]+labels))
-write('settingsapp/catalog.json',lambda _:json.dumps(pages,ensure_ascii=False,indent=1)+'\n')
-write('services/SettingsCatalog.qml',lambda s:re.sub(r' function search\(query\).*', lambda _:r""" function search(query){
-  const needle=fold(query).trim(),words=needle.split(/\s+/)
-  if(!needle)return []
-  return pages.filter(page=>words.every(word=>fold(page.title+' '+I18n.tr(page.title)+' '+page.keywords+' '+(page.terms || []).map(term=>I18n.tr(term)).join(' ')).includes(word)))
-   .sort((a,b)=>Number(fold(b.title).startsWith(needle))-Number(fold(a.title).startsWith(needle)))
- }""",s))
-
 # Source data in text fields must never be translated (paths, app names, URLs).
 # Use one font scale and accessible names for all common control types.
 write('settingsapp/SettingsRow.qml',lambda s:s.replace('text:I18n.tr(root.value)','text:root.value').replace('text:root.buttonText;','text:I18n.tr(root.buttonText);'))
@@ -148,29 +130,7 @@ write('settingsapp/SettingsContent.qml',lambda s:s.replace("function input(label
 # Restore controls report their scope instead of implying a system-wide reset.
 write('settingsapp/SettingsContent.qml',lambda s:s.replace("button('Restore Input Settings','Restore Original Settings','input-reset')", "button(pageId==='keyboard' ? 'Restore Keyboard Settings':pageId==='trackpad' ? 'Restore Trackpad Settings':'Restore Mouse Settings','Restore Original Settings','input-reset',{available:Object.keys(SettingsPreferences.inputOverrides).some(key=>pageId==='trackpad' ? key.startsWith('input:touchpad:'):pageId==='keyboard' ? key.startsWith('input:kb_') || key.startsWith('input:repeat_'):(key.startsWith('cursor:') || key.startsWith('qi-cursor:')) || ['input:sensitivity','input:accel_profile','input:natural_scroll','input:scroll_factor'].includes(key))})"))
 
-# Do not leave a control indefinitely busy when its worker is unavailable.
-write('services/SettingsState.qml',lambda s:s.replace("function change(name,args){error='';changing=true;send('action',name,args)}", "function change(name,args){if(!ready){error=I18n.tr('The settings service is not ready. Try again shortly.');return}error='';changing=true;send('action',name,args)}"))
 
-# Empty search and dismissible query errors use the same typography as the forms.
-def window(s):
-    s=s.replace('margins:12}text:I18n.tr(SettingsState.error)', 'margins:12;rightMargin:42}text:I18n.tr(SettingsState.error)')
-    anchor='text:I18n.tr(SettingsState.error);color:Theme.textPrimary;font.pixelSize:12;wrapMode:Text.WordWrap}'
-    dismiss="""\n      ToolButton{
-       id:dismissError;width:26;height:26
-       anchors{right:parent.right;rightMargin:8;verticalCenter:parent.verticalCenter}
-       Accessible.name:I18n.tr('Dismiss error')
-       onClicked:SettingsState.error=''
-       background:Rectangle{
-        radius:13
-        color:dismissError.down ? (Theme.isLight ? '#36ff453a':'#48ff453a') : dismissError.hovered ? (Theme.isLight ? '#1aff453a':'#28ff453a') : 'transparent'
-        border.width:dismissError.hovered ? 1:0
-        border.color:Theme.isLight ? '#20c72929':'#38ff7878'
-       }
-       contentItem:Text{text:'×';font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.Medium;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-      }"""
-    s=s.replace(anchor,anchor+dismiss)
-    return s
-write('settings.qml',window)
 
 translations={'File Servers':'Servidores de arquivos','App Activity':'Atividade de aplicativos','Login Items':'Itens de início','Not selected':'Não selecionado','No settings found':'Nenhum ajuste encontrado','Dismiss error':'Dispensar erro','Restore Keyboard Settings':'Restaurar ajustes do teclado','Restore Mouse Settings':'Restaurar ajustes do mouse','Restore Trackpad Settings':'Restaurar ajustes do trackpad','Enter a profile name.':'Digite um nome para o perfil.','Icons & Widgets':'Ícones e widgets'}
 write('assets/i18n/pt_BR.json',lambda s:json.dumps(dict(json.loads(s),**translations),ensure_ascii=False,indent=1)+'\n')

@@ -160,22 +160,6 @@ shutil.copyfile(Path(__file__).parent/'assets/lock-controls.png',r/'assets/setti
 # Navigation composition adapted from the MIT-licensed reference by Rickky at a4144b3.
 shutil.copyfile(Path(__file__).parent/'SettingsNavigation.qml',r/'settingsapp/SettingsNavigation.qml')
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nSettingsNavigation SettingsNavigation.qml\n')
-p=r/'settings.qml';s=p.read_text()
-# Leave the reviewed native history control intact.
-if "objectName:'settings-history'" not in s:
- a=s.index('       Item{\n        Layout.preferredWidth:70;Layout.preferredHeight:34')
- b=s.index('       Text{Layout.fillWidth:true;text:window.query',a)
- s=s[:a]+'''       SettingsNavigation{
-         Layout.preferredWidth:66;Layout.preferredHeight:36
-         canBack:window.canBack;canForward:window.canForward
-         onBack:window.back();onForward:window.forward()
-        }
- '''+s[b:]
-s=s.replace('function navigate(id,record){','''function navigate(id,record){''')
-s=s.replace("function onPagesChanged(){window.initialize()}","function onPagesChanged(){window.initialize()}")
-s=s.replace("route=next;query='';search.text='';SettingsPreferences.lastPage=next", "route=next;query='';search.text='';SettingsPreferences.lastPage=next;Qt.callLater(()=>{const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(next));if(index>=0)sidebar.positionViewAtIndex(index,ListView.Contain)})")
-p.write_text(s)
-
 # Quickintosh's About groups adapted to actual Quickintosh/CachyOS information.
 p=r/'settingsapp/SettingsContent.qml';s=p.read_text()
 s=s.replace("}else if(pageId==='about'){", """}else if(pageId==='about'){
@@ -186,15 +170,10 @@ s=s.replace("}else if(pageId==='about'){", """}else if(pageId==='about'){
 s=s.replace("Layout.preferredHeight:active ? (root.pageId==='about' ? 110:160):0", "Layout.preferredHeight:active ? (root.pageId==='about' ? 144:160):0")
 s=s.replace("root.pageId==='about' ?", "root.pageId==='about' ?")
 p.write_text(s)
-# Consistent section hierarchy for each content page; retain prior row clearances.
-p=r/'settings.qml';s=p.read_text().replace('Layout.preferredHeight:56','Layout.preferredHeight:52',1)
-s=s.replace('RowLayout{anchors.fill:parent;anchors.leftMargin:24;anchors.rightMargin:24;spacing:13','RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16',1)
-p.write_text(s)
 p=r/'assets/i18n/pt_BR.json';d=json.loads(p.read_text());d.update({'Desktop':'Ambiente de trabalho','Settings interface':'Interface das configurações','macOS-inspired':'Inspirada no macOS','Configuration folder':'Pasta de configuração'});p.write_text(json.dumps(d,ensure_ascii=False,indent=1)+'\n')
 
 shutil.copyfile(Path(__file__).parent/'AboutPage.qml',r/'settingsapp/AboutPage.qml')
 p=r/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAboutPage AboutPage.qml\n')
-p=r/'settings.qml';s=p.read_text();needle='source:window.route===';assert needle in s;s=s.replace(needle,"source:window.route==='about' ? Quickshell.shellDir+'/settingsapp/AboutPage.qml':window.route===",1);p.write_text(s)
 
 # Use one visible overflow indicator across legacy and native Settings pages.
 shutil.copyfile(Path(__file__).parent/'SettingsScrollBar.qml',r/'settingsapp/SettingsScrollBar.qml')
@@ -221,7 +200,6 @@ for p in (r/'ui/settings/pages').glob('*.qml'):
    s=re.sub(r'\bCFText\s*{[^{}]*'+marker+r'[^{}]*}', '',s)
  p.write_text(s)
 edit('ui/settings/widgets/ContentPage.qml',lambda s:s.replace('contentHeight: _col.implicitHeight + 56','contentHeight: _col.y + _col.implicitHeight + 24'))
-edit('settings.qml',lambda s:s.replace('Layout.bottomMargin:18;active:', 'Layout.bottomMargin:0;active:'))
 edit('settingsapp/SettingsContent.qml',lambda s:s.replace('contentHeight:column.implicitHeight+40','contentHeight:column.y+column.implicitHeight+24'))
 edit('ui/settings/pages/PrivacyIndicatorsPage.qml',lambda s:s.replace('contentHeight:content.implicitHeight+36','contentHeight:content.y+content.implicitHeight+24').replace('id:content;x:24;y:12;', 'id:content;x:24;y:16;').replace('width:root.availableWidth-48;spacing:22','width:root.availableWidth-48;spacing:18'))
 for relative in ['settingsapp/CompositorPage.qml','settingsapp/NativeGlassPage.qml']:

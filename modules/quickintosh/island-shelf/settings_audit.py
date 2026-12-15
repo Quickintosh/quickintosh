@@ -33,8 +33,6 @@ def integrate(root):
  # Basic style makes customized controls reliable regardless of runtime style.
  edit(root,'ui/settings/pages/AppearanceControls.qml',lambda s:s.replace('source:QuickLookState.urlFor(ShellConfig.options.wallpaper.path);','source:ShellConfig.options.wallpaper.path ? QuickLookState.urlFor(ShellConfig.options.wallpaper.path):\"\";'))
  edit(root,'ui/settings/pages/ConfigSwitch.qml',lambda s:s.replace('import QtQuick.Controls\n','import QtQuick.Controls.Basic\n'))
- # The common error state must offer a working retry, rather than a dead-end footer.
- edit(root,'settings.qml',settings_window)
 
 def island_page(s):
  old='    ContentSection{ShelfAppearance{Layout.fillWidth:true;settingsPage:true}}'
@@ -66,21 +64,6 @@ def island_page(s):
  s=s.replace('    property bool advancedOptions:false',insertion+'    property bool advancedOptions:false')
  return s
 
-def settings_window(s):
- s=s.replace("  route=next;query='';","  SettingsState.beginPage();route=next;query='';",1)
- s=s.replace("Rectangle{Layout.fillWidth:true;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24;","Rectangle{Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24;radius:10;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24;",1)
- # Keep compatibility with sources with a slightly different message formatting.
- a=s.find('     Text{\n      Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24\n      visible:loader.status===Loader.Error')
- if a>=0:
-  b=s.index('\n     }',a)+len('\n     }')
-  s=s[:a]+'''     ColumnLayout{
-      visible:loader.status===Loader.Error && !window.query;Layout.fillWidth:true;Layout.fillHeight:true;spacing:12
-      Item{Layout.fillHeight:true}
-      Text{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Unable to open this page');color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold}
-      TahoeButton{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Try Again');onClicked:{loader.active=false;Qt.callLater(()=>loader.active=!window.query)}}
-      Item{Layout.fillHeight:true}
-     }'''+s[b:]
- return s
 
 def path_row(s):
  s=s.replace('RowLayout {','Item {',1).replace('Layout.fillWidth:true;Layout.minimumHeight:48;spacing:14','Layout.fillWidth:true;implicitHeight:48\n RowLayout{anchors.fill:parent;spacing:14',1)

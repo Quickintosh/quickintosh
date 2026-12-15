@@ -24,7 +24,6 @@ for name in ['components/TahoeField.qml','components/TahoeTextArea.qml']:
  p=root/name
  if not p.exists():continue
  s=p.read_text().replace('selectionColor:Theme.accent','selectionColor:AppearanceState.highlight').replace("selectedTextColor:'white'","selectedTextColor:Theme.luma(AppearanceState.highlight)>.5 ? '#17171a':'#ffffff'");save(name,s)
-p=root/'settings.qml';s=p.read_text().replace("? 40:23","? 40:AppearanceState.sidebarIconSize").replace("font.pixelSize:13;font.weight:modelData.id==='account'","font.pixelSize:AppearanceState.sidebarFontSize;font.weight:modelData.id==='account'");save('settings.qml',s)
 for name in ['ui/settings/widgets/ContentPage.qml','settings.qml']:
  p=root/name;s=p.read_text().replace('policy: ScrollBar.AsNeeded',"policy: ShellConfig.options.appearance.scrollbarVisibility==='always' ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded").replace('policy:ScrollBar.AsNeeded',"policy:ShellConfig.options.appearance.scrollbarVisibility==='always' ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded")
  if name.endswith('ContentPage.qml'):s=s.replace('opacity: _vbar.pressed ? 0.9 : (_vbar.hovered ? 0.7 : 0.0)',"opacity: ShellConfig.options.appearance.scrollbarVisibility==='always' ? 0.7 : _vbar.pressed || root.contentItem.moving ? 0.9 : ShellConfig.options.appearance.scrollbarVisibility!=='scrolling' && _vbar.hovered ? 0.7:0.0")

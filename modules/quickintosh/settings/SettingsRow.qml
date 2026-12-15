@@ -34,7 +34,14 @@ Item{
  signal edited(string value)
  signal committed(real value)
  Layout.fillWidth:true
- implicitHeight:Math.max(description ? 64:48,labels.implicitHeight+22)
+ implicitHeight:Math.max(description ? 56:40,labels.implicitHeight+14)
+ activeFocusOnTab:available && kind==='navigate'
+ Keys.onReturnPressed:if(available && kind==='navigate')activated()
+ Keys.onSpacePressed:if(available && kind==='navigate')activated()
+ Rectangle{
+  anchors.fill:parent;radius:7;color:'transparent'
+  border.width:root.activeFocus ? 2:0;border.color:Theme.accent
+ }
  opacity:available ? 1:0.5
  Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
@@ -69,9 +76,13 @@ Item{
  Component{id:field;TahoeField{maximumLength:root.maximumLength;text:root.value;selectByMouse:true;onEditingFinished:if(text!==root.value)root.edited(text)}}
  Component{id:choice;TahoeCombo{model:root.choices;currentIndex:root.selection;onActivated:index=>root.picked(index)}}
  Component{id:toggle;Switch{
-  id:control;implicitWidth:38;implicitHeight:23;padding:0;checked:root.checked
+  id:control
+  Accessible.name:I18n.tr(root.label)
+  hoverEnabled:true
+  focusPolicy:Qt.StrongFocus
+  implicitWidth:38;implicitHeight:23;padding:0;checked:root.checked
   onToggled:root.toggled(checked)
-  indicator:Rectangle{implicitWidth:38;implicitHeight:23;radius:12;color:control.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a';Rectangle{x:control.checked ? 17:2;y:2;width:19;height:19;radius:10;color:'white';Behavior on x{NumberAnimation{duration:ShellMotion.fade(.35)}}}}
+  indicator:Rectangle{implicitWidth:38;implicitHeight:23;radius:12;border.width:control.visualFocus ? 2:control.hovered ? 1:0;border.color:Theme.textPrimary;opacity:control.down ? .78:1;color:control.checked ? Theme.accent:Theme.isLight ? '#b9bbc2':'#62636a';Rectangle{x:control.checked ? 17:2;y:2;width:19;height:19;radius:10;color:'white';Behavior on x{NumberAnimation{duration:ShellMotion.fade(.35)}}}}
  }}
  Component{id:slider;Item{
   implicitHeight:32

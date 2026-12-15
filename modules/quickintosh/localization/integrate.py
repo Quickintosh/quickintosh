@@ -84,12 +84,6 @@ for name in ['settingsapp/SettingsContent.qml','settingsapp/NativeGlassPage.qml'
  s=s.replace("['Default','Clear','Subtle','Glass','Tahoe-inspired','High contrast']","['Default',I18n.tr('Clear','material'),'Subtle','Glass','Tahoe-inspired','High contrast']")
  s=s.replace("['Follow global','No glass','Clear','Subtle','Glass','Tahoe-inspired','High contrast']","['Follow global','No glass',I18n.tr('Clear','material'),'Subtle','Glass','Tahoe-inspired','High contrast']")
  p.chmod(p.stat().st_mode|0o200);p.write_text(s)
-# Long translated sidebar titles wrap inside their existing row allocation.
-p=root/'settings.qml';s=p.read_text()
-old="font.pixelSize:AppearanceState.sidebarFontSize;font.weight:entry.selected || modelData.id==='account' ? Font.DemiBold:Font.Normal;color:entry.selected ? 'white':Theme.textPrimary;elide:Text.ElideRight"
-new="font.pixelSize:AppearanceState.sidebarFontSize;font.weight:entry.selected || modelData.id==='account' ? Font.DemiBold:Font.Normal;color:entry.selected ? 'white':Theme.textPrimary;wrapMode:Text.WordWrap;maximumLineCount:2"
-assert s.count(old)==1;s=s.replace(old,new)
-p.chmod(p.stat().st_mode|0o200);p.write_text(s)
 # Allow a translated icon-style heading to occupy two lines inside its card.
 p=root/'ui/settings/pages/AppearanceControls.qml';s=p.read_text()
 s=s.replace("component Label:Text{color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;Layout.fillWidth:true}","component Label:Text{color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;Layout.fillWidth:true;wrapMode:Text.WordWrap}")
@@ -156,7 +150,6 @@ for code in ['pt_BR','es']:
  p.write_text(json.dumps(data,ensure_ascii=False,indent=1)+'\n')
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text().replace("const page=SettingsCatalog.page(id);return row(page.title,'navigate'", "const page=SettingsCatalog.rawPages.find(p=>p.id===id);return row(page.title,'navigate'");p.write_text(s)
 
-p=root/'settings.qml';s=p.read_text().replace('text:I18n.tr(modelData.title)', 'text:modelData.title');p.write_text(s)
 
 # Restore captions are factory arguments rather than text: properties; translate
 # the owned literal at its source, not arbitrary user/device choice strings.

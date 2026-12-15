@@ -10,8 +10,6 @@ for name in ['cloud.py','auth_guard.py','CloudStrings.js','CloudProviderIcon.qml
 p=root/'settingsapp/qmldir'
 p.write_text(p.read_text()+''.join('\n'+name+' '+name+'.qml\n' for name in ['CloudProviderIcon','CloudFormField','CloudConnectionSheet','CloudDrivesPage','CloudDriveDetails']))
 p=root/'settingsapp/cloud.py';s=p.read_text().replace('@RCLONE@',sys.argv[2]).replace('@FUSERMOUNT@',sys.argv[3]).replace('@COMMAND@',sys.argv[4]);p.write_text(s)
-p=root/'settings.qml';s=p.read_text();anchor="source:window.route==='activity' ?";assert anchor in s
-s=s.replace(anchor,"source:window.route==='accounts' ? Quickshell.shellDir+'/settingsapp/CloudDrivesPage.qml':window.route==='activity' ?",1);p.write_text(s)
 p=root/'settingsapp/backend.py';s=p.read_text();anchor='def query(page, args=None):';assert anchor in s
 s=s.replace(anchor,anchor+"\n    if page in {'cloud','cloud-auth'}:\n        from cloud import query as cloud_query\n        return cloud_query(args)\n",1)
 anchor="    if name == 'game-mode':";assert anchor in s
@@ -22,7 +20,7 @@ p.write_text(s)
 p=root/'services/SettingsState.qml';s=p.read_text().replace(' signal completed(string name,var result)',' signal completed(string name,var result)\n signal failed(string name,string message)')
 anchor="if(event.type==='error'){if(!request || request.kind==='action' || request.epoch===root.pageEpoch)root.error=event.message;return}"
 assert anchor in s
-s=s.replace(anchor,"if(event.type==='error'){if(!request || request.kind==='action' || request.epoch===root.pageEpoch){root.failed(request?.name || event.name || '',event.message);if(!String(request?.name || event.name || '').startsWith('cloud'))root.error=event.message;}return}")
+s=s.replace(anchor,"if(event.type==='error'){if(!request || request.kind==='action' || request.epoch===root.pageEpoch){root.failed(request?.name || event.name || '',event.message);if(!String(request?.name || event.name || '').startsWith('cloud'))root.reportFailure(request,event.message);}return}")
 p.write_text(s)
 p=root/'settingsapp/catalog.json';catalog=json.loads(p.read_text())
 for page in catalog:

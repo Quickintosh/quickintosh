@@ -37,8 +37,6 @@ write('settingsapp/CompositorPage.qml'  ,(here/'CompositorPage.qml').read_text()
 p='settingsapp/qmldir';write(p,(r/p).read_text()+'\nCompositorPage CompositorPage.qml\n')
 p='settingsapp/catalog.json';data=json.loads((r/p).read_text());data.append({'id':'compositor','title':'Windows & Effects','icon':'display.svg','group':3,'keywords':'hyprland blur transparency opacity shadow rounding gaps layout compositor liquid kitty'})
 write(p,json.dumps(data,indent=2))
-p='settings.qml';s=(r/p).read_text();needle="source:!window.page ? '':";assert needle in s,'Settings loader route changed'
-s=s.replace(needle,"source:window.route==='compositor' ? Quickshell.shellDir+'/settingsapp/CompositorPage.qml':!window.page ? '':",1);write(p,s)
 
 # Native glass profiles are not Hyprland config-tree keys.
 p='settingsapp/backend.py';s=(r/p).read_text()
@@ -49,7 +47,6 @@ s=s.replace('        compositor_policy.apply_native_workspace(', '        compos
 write(p,s)
 write('settingsapp/NativeGlassPage.qml',(here/'NativeGlassPage.qml').read_text())
 p='settingsapp/qmldir';write(p,(r/p).read_text()+'\nNativeGlassPage NativeGlassPage.qml\n')
-p='settings.qml';s=(r/p).read_text();needle="source:window.route==='compositor' ?";assert needle in s;s=s.replace(needle,"source:window.route==='glass' ? Quickshell.shellDir+'/settingsapp/NativeGlassPage.qml':window.route==='compositor' ?",1);write(p,s)
 # An explicitly customized native surface must not also render/capture its old
 # client glass. Untouched surfaces keep their existing material and appearance.
 p='components/glass/GlassBackdrop.qml';s=(r/p).read_text()
