@@ -153,6 +153,8 @@ def main(target, source, gpu=None):
     with activity(message('Validando ambiente', 'Checking desktop', 'Verificando entorno')):
         validate(bundle, graphics)
     if os.environ.get('QUICKINTOSH_ARDIA_PACKAGE'):
+        if not (bundle/'geometry/lib/quickintosh-maximize-contour.so').is_file():
+            raise ValueError(message('Plugin de cantos do Ardia ausente', 'Ardia corner plugin is missing', 'Falta el complemento de esquinas de Ardia'))
         ardia=Path(os.environ['QUICKINTOSH_ARDIA_PACKAGE']).resolve(strict=True)
         if (ardia.parent != Path('/nix/store') or
                 not all(os.access(ardia/'bin'/name,os.X_OK) for name in ('ardia','ardia-browser')) or

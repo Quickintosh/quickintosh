@@ -186,6 +186,7 @@ sleep "$DELAY"
     def test_skip_optional_browser_with_enter(self):
         out=self.run_ui('arch','C',answers=b'1\n\n')
         self.assertIn('Also install Ardia Browser? [y/N]',out)
+        self.assertNotIn('Page corner plugin included',out)
         self.assertIn('Quickintosh installed',out)
         self.assertNotIn('#ardia',(self.home/'actions').read_text())
 
@@ -196,6 +197,15 @@ sleep "$DELAY"
         self.assertLess(out.index('Escolha uma opção'),out.index('Ardia'))
         self.assertLess(out.index('Instalar também o Ardia Browser?'),out.index('1/4'))
         self.assertEqual((self.home/'actions').read_text().count('#ardia'),1)
+        self.assertIn('Plugin de cantos incluído',out)
+
+    def test_ardia_requires_bundled_contour(self):
+        bundle=Path('/nix/store/test')
+        with patch.object(standalone,'HERE',bundle/'arch'), patch.object(standalone,'validate'), \
+             patch('os.geteuid',return_value=1000), patch.object(Path,'resolve',return_value=bundle), \
+             patch.dict(os.environ,{'QUICKINTOSH_INSTALL_LANG':'en','QUICKINTOSH_ARDIA_PACKAGE':'/nix/store/test-ardia'}):
+            with self.assertRaisesRegex(ValueError,'Ardia corner plugin'):
+                standalone.main('nixos',bundle)
 
     def test_plain_nixos(self):
         out=self.run_ui('nixos','es_ES.UTF-8',plain=True)

@@ -206,7 +206,14 @@ prefetch() {
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then cache_result=local; return 0; fi
-    curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    if ! curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null; then
+        # Until this revision's cache is published, reuse only unchanged,
+        # signed outputs. Build the corrected geometry plugin from source.
+        url="https://github.com/Quickintosh/quickintosh/releases/download/arch-9a8c513756e5314cf61fac407e35270c3b39e5f8"
+        [[ ${outputs[0]} == /nix/store/*-quickintosh-geometry-* ]] || return 1
+        outputs=("${outputs[@]:1}")
+        curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    fi
     sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
         --option extra-trusted-public-keys "$key" --option require-sigs true \
         --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
@@ -264,6 +271,7 @@ main() {
     done
     printf '\n  %s●%s●%s●%s  %sArdia Browser%s  ·  0.2.51\n' "$red" "$amber" "$green" "$reset" "$bold" "$reset" >&2
     note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
+    note "$(msg 'Inclui o plugin que corrige os cantos da página sem remover a margem.' 'Includes the plugin that fixes page corners while keeping the margin.' 'Incluye el complemento que corrige las esquinas de la página sin quitar el margen.')"
     while true; do
         printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
         read -r answer </dev/tty || cancel
@@ -386,7 +394,10 @@ main() {
     else
         note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
     fi
-    if (( include_ardia )); then note 'Ardia (Quickintosh) · 0.2.51'; fi
+    if (( include_ardia )); then
+        note 'Ardia (Quickintosh) · 0.2.51'
+        note "$(msg 'Plugin de cantos incluído' 'Page corner plugin included' 'Complemento de esquinas incluido')"
+    fi
     printf '       TTY  %sstart-quickintosh%s\n\n' "$accent" "$reset" >&2
 }
 main "$@"
