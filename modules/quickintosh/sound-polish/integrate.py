@@ -70,3 +70,15 @@ pos=s.rfind('\n }\n}')
 assert pos>=0
 s=s[:pos]+"\n  ApplicationMixer{Layout.fillWidth:true;visible:root.pageId==='sound';active:visible && root.visible && !!QsWindow.window?.visible}\n"+s[pos:]
 p.write_text(s)
+
+# Cover the speaker and its percentage without taking over either click.
+volume_dir = root/'ui/topbar/statusarea/volume'
+shutil.copyfile(here/'VolumeWheel.qml', volume_dir/'VolumeWheel.qml')
+p = volume_dir/'Volume.qml'
+s = p.read_text()
+anchor = '    signal toggleVolume(int xPos)'
+assert s.count(anchor) == 1
+p.write_text(s.replace(anchor, anchor+'\n    VolumeWheel { sink: root.sink; margin: 4 }'))
+directory = volume_dir/'qmldir'
+directory.chmod(directory.stat().st_mode | 0o200)
+directory.write_text(directory.read_text().rstrip()+'\nVolumeWheel VolumeWheel.qml\n')
