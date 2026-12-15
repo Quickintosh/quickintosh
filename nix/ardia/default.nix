@@ -26,7 +26,7 @@ let
       if [ ! -e "$config" ] && [ ! -L "$config" ]; then
         (umask 077
          mkdir -p "$ARDIA_DATA_DIR/config" &&
-         set -C && printf '%s\n' '{"settings":{"windowButtons":"trafficLights","borderlessMode":true,"pageFrame":0}}' > "$config"
+         set -C && printf '%s\n' '{"settings":{"windowButtons":"trafficLights"}}' > "$config"
         ) || test -f "$config" || exit 1
       fi
       unset config
