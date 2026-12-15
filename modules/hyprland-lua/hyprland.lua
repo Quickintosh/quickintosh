@@ -191,7 +191,8 @@ if shellActions["switcher-next"] then
     local file = io.open(config .. "/quickintosh/core/keyboard-profile", "r")
     if file then shortcutProfile = file:read("*a"):match("^%s*(.-)%s*$"); file:close() end
     if shortcutProfile ~= "legacy" then
-        macShortcuts = dofile(config .. "/hypr/macos-shortcuts.lua")
+        local directory = config .. (os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
+        macShortcuts = dofile(directory .. "/macos-shortcuts.lua")
         shortcutProfile = "macos"
     end
 end
@@ -1039,7 +1040,8 @@ if macShortcuts then macShortcuts.install(hl, configurableBind, shellBind, rice)
 -- Publish only default chords, never commands. Rebuilt atomically on config reload.
 if shellActions["switcher-next"] then
     local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-    local path = config .. "/hypr/quickintosh-shortcut-defaults.tsv"
+    local directory = config .. (os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
+    local path = directory .. "/quickintosh-shortcut-defaults.tsv"
     local file = io.open(path .. ".tmp", "w")
     if file then
         for label, key in pairs(shortcutDefaults) do file:write(label .. "\t" .. key .. "\n") end

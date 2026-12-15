@@ -41,6 +41,8 @@ M.defaults = {
     ['Recognize music']='CTRL + ALT + SUPER + F',
     ['Shell profiles']='CTRL + ALT + SUPER + P',
     ['Show keys']='CTRL + SUPER + slash',
+    ['Toggle window borders']='CTRL + SUPER + Y',
+    ['Color picker']='CTRL + SUPER + U',
 }
 for i=1,9 do
     M.defaults['Workspace '..i]='CTRL + SUPER + '..i
@@ -156,7 +158,7 @@ function M.install(hl, bind, shellBind, rice)
         {'F','f','CTRL',{'f','CTRL SHIFT'}},{'G','g','CTRL'},
         {'S','s','CTRL'},{'O','o','CTRL'},{'N','n','CTRL',{'n','CTRL SHIFT'}},
         {'T','t','CTRL',{'t','CTRL SHIFT'}},{'P','p','CTRL'},
-        {'L','l','CTRL'},{'R','r','CTRL'},{'B','b','CTRL'},{'I','i','CTRL',nil,{'i','ALT'}},
+        {'L','l','CTRL'},{'R','r','CTRL'},{'B','b','CTRL'},{'I','i','CTRL',nil,{'Return','ALT'}},{'U','u','CTRL'},
         {'equal','equal','CTRL',{'equal','CTRL SHIFT'}},
         {'minus','minus','CTRL',{'minus','CTRL SHIFT'}},{'0','0','CTRL',{'0','CTRL SHIFT'}},
         {'comma','comma','CTRL'},
@@ -176,7 +178,12 @@ function M.install(hl, bind, shellBind, rice)
     end
     -- Finder overrides retain its native actions and its existing Quick Look.
     local function finderKey(key,mods)
-        local w=active();if not w then return end
+        local w=active()
+        if not w then
+            local action=key=='Delete' and 'trash' or key=='space' and 'preview' or nil
+            if action then hl.dispatch(hl.dsp.exec_cmd('quickintosh ipc call macKeyboard desktop '..action)) end
+            return
+        end
         local c=class(w):lower()
         if c=='org.gnome.nautilus' then forward(key,mods) end
     end
