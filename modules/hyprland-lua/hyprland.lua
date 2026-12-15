@@ -854,7 +854,6 @@ if shellActions["switcher-next"] then
     local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
     local directory=config..(os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
     dofile(directory.."/macos-windows.lua").install(hl,readWorkspaceMode,applyWindowMode,workspaceStateDir)
-    dofile(directory.."/tahoe-controls.lua").install(hl)
 end
 
 local function hiddenSpecialWorkspaces()

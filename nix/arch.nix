@@ -49,7 +49,7 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   ln -s ${config.system.build.quickintoshGeometry} $out/geometry
   ln -s ${config.system.build.quickintoshFinderTheme} $out/finder-theme
   ln -s ${config.system.build.quickintoshGlass} $out/glass
-  ln -s ${config.system.build.quickintoshTahoeControls} $out/window-controls
+  ln -s ${config.system.build.quickintoshWindowFrames} $out/window-frames
   cp -r ${find "hyprland-config"} $out/hypr
   cp -r ${find "infinite-desktop-scripts"} $out/scripts
   test -f $out/hypr/hyprland.lua

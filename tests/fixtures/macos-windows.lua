@@ -12,6 +12,7 @@ hl.get_windows=function()return{w}end
 hl.get_workspace_windows=function()return{w}end
 hl.get_active_workspace=function()return ws end
 hl.get_active_special_workspace=function()return nil end
+hl.timer=function(callback,opts)return {callback=callback,opts=opts}end
 hl.config=function()end;hl.on=function(event,fn)events[event]=fn end;hl.workspace_rule=function()end;hl.exec_cmd=function()end
 hl.dispatch=function(d)table.insert(calls,d)end
 local mode='macos'
@@ -23,6 +24,8 @@ assert(calls[2].args.workspace=='special:hidden_editor')
 assert(wm.minimize(w.address)==false,'No double minimize')
 calls={};assert(wm.restore(w.address));assert(calls[2].args.workspace==1)
 assert(wm.minimized[w.address]==nil)
+assert(wm.restoreTimers[w.address].opts.timeout==50)
+wm.restoreTimers[w.address].callback()
 assert(not wm.restore(w.address))
 wm.minimize(w.address);w.pid=46;assert(not wm.restore(w.address),'PID reuse must not restore a different client')
 mode='tiled';assert(wm.minimize(w.address),'Buttons also minimize tiled applications');assert(wm.restore(w.address))

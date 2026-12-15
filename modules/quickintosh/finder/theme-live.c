@@ -20,8 +20,6 @@ GdkAppLaunchContext *gdk_display_get_app_launch_context(GdkDisplay *display) {
     return context;
 }
 
-static gboolean window_buttons_enabled=TRUE;
-static GFileMonitor *buttons_monitor;
 static GtkCssProvider *provider;
 static GFileMonitor *monitor;
 static char *stylesheet;
@@ -209,7 +207,6 @@ static void controls_mapped(GtkWidget *widget,gpointer unused) {(void)unused;wat
 static gboolean watch_controls(gpointer data) {
     GtkWidget *widget=GTK_WIDGET(data);
     watch_completion(widget);
-    if(GTK_IS_WINDOW_CONTROLS(widget))gtk_widget_set_visible(widget,window_buttons_enabled);
     if(GTK_IS_LABEL(widget)){
         for(GtkWidget *parent=gtk_widget_get_parent(widget);parent;parent=gtk_widget_get_parent(parent)){
             if(gtk_widget_has_css_class(parent,"nautilus-pathbar")){
@@ -248,23 +245,6 @@ static gboolean watch_controls(gpointer data) {
     }
     for(GtkWidget *child=gtk_widget_get_first_child(widget);child;child=gtk_widget_get_next_sibling(child))watch_controls(child);
     return G_SOURCE_REMOVE;
-}
-static void reload_window_buttons(void) {
-    char *path=g_build_filename(g_get_user_config_dir(),"quickintosh","core","window-buttons",NULL),*value=NULL;
-    window_buttons_enabled=!(g_file_get_contents(path,&value,NULL,NULL) && g_strcmp0(g_strstrip(value),"false")==0);
-    g_free(value);g_free(path);
-    GListModel *windows=gtk_window_get_toplevels();
-    for(guint i=0;i<g_list_model_get_n_items(windows);i++){
-        GtkWindow *window=g_list_model_get_item(windows,i);
-        if(g_strcmp0(G_OBJECT_TYPE_NAME(window),"NautilusWindow")==0)watch_controls(window);
-        g_object_unref(window);
-    }
-}
-static void buttons_changed(GFileMonitor *m,GFile *file,GFile *other,GFileMonitorEvent event,gpointer unused) {
-    (void)m;(void)other;(void)event;(void)unused;
-    char *name=g_file_get_basename(file);
-    if(g_strcmp0(name,"window-buttons")==0)reload_window_buttons();
-    g_free(name);
 }
 static gboolean controls_ready(gpointer data){watch_controls(data);g_object_unref(data);return G_SOURCE_REMOVE;}
 static void restore_renderer_environment(GtkWidget *widget,gpointer unused){
@@ -317,13 +297,6 @@ static gboolean install(gpointer unused) {
     (void)unused;
     GdkDisplay *display=gdk_display_get_default();
     if(!display)return G_SOURCE_CONTINUE;
-    reload_window_buttons();
-    char *core=g_build_filename(g_get_user_config_dir(),"quickintosh","core",NULL);
-    g_mkdir_with_parents(core,0700);
-    GFile *core_folder=g_file_new_for_path(core);
-    buttons_monitor=g_file_monitor_directory(core_folder,G_FILE_MONITOR_NONE,NULL,NULL);
-    if(buttons_monitor)g_signal_connect(buttons_monitor,"changed",G_CALLBACK(buttons_changed),NULL);
-    g_object_unref(core_folder);g_free(core);
     provider=gtk_css_provider_new();
     stylesheet=g_build_filename(g_get_user_config_dir(),"gtk-4.0","quickintosh-live.css",NULL);
     gtk_style_context_add_provider_for_display(display,GTK_STYLE_PROVIDER(provider),GTK_STYLE_PROVIDER_PRIORITY_USER+1);

@@ -211,7 +211,7 @@ let
   supportsHyprimate = lib.versions.majorMinor pkgs.hyprland.version == "0.57";
   quickintoshHyprimate = pkgs.callPackage ./quickintosh/compositor/hyprimate.nix {};
 
-  quickintoshTahoeControls = pkgs.callPackage ./quickintosh/window-controls/hyprbars.nix { tahoeTheme=tahoeGtk; };
+  quickintoshWindowFrames = pkgs.callPackage ./quickintosh/window-manager/frame.nix {};
   quickintoshGeometry = pkgs.callPackage ./quickintosh/rendering/geometry {};
   quickintoshRendering = pkgs.callPackage ./quickintosh/rendering/native {};
   quickintoshAnima = pkgs.callPackage ./quickintosh/live-backdrop/anima {};
@@ -577,7 +577,7 @@ let
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-capture-guard ${quickintoshGeometry}/lib/quickintosh-capture-guard.so
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-maximize-contour ${quickintoshGeometry}/lib/quickintosh-maximize-contour.so
       ''}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprbars ${quickintoshTahoeControls}/lib/hyprbars.so
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-window-frames ${quickintoshWindowFrames}/lib/quickintosh-window-frames.so"}
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./quickintosh/compositor/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
@@ -928,9 +928,9 @@ in
   };
   system.build.quickintoshActivityMonitor = activityMonitor;
   system.build.quickintoshSource = quickintoshRoot;
+  system.build.quickintoshWindowFrames = quickintoshWindowFrames;
   system.build.quickintoshGlass = quickintoshWindowGlass;
   system.build.quickintoshGeometry = quickintoshGeometry;
-  system.build.quickintoshTahoeControls = quickintoshTahoeControls;
   system.build.quickintoshFinderTheme = finderThemeLive;
   system.build.appleEmoji = appleEmojiFont;
   system.build.quickintoshGtk = tahoeGtk;

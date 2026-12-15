@@ -7,6 +7,9 @@ layout(std140,binding=0) uniform buf {
     float qt_Opacity;
     vec4 windowRect;
     vec4 dockRect;
+    vec4 contentRect;
+    vec4 shadowColor;
+    vec4 shadowParams;
     float progress;
     float direction;
     float radius;

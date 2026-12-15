@@ -2,7 +2,7 @@
 from pathlib import Path
 import shutil,subprocess,sys
 root=Path(sys.argv[1]);here=Path(__file__).parent;qsb=sys.argv[2]
-for name in ('WindowManager.qml','WindowGenie.qml','capture_inventory.py'):
+for name in ('WindowManager.qml','WindowGenie.qml'):
  shutil.copyfile(here/name,root/'services'/name)
 for name in ('genie.vert','genie.frag'):
  subprocess.run([qsb,'--glsl','100 es,120,150','--hlsl','50','--msl','12','-o',str(root/'services'/(name+'.qsb')),str(here/name)],check=True)
@@ -30,6 +30,9 @@ s=s.replace(anchor,'''       Component.onCompleted:targetDelay.restart()
        Timer{id:targetDelay;interval:90;onTriggered:{
         const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2)
         const rect={x:root.origin.x+p.x-root.actualSize/2,y:root.origin.y+p.y-root.actualSize/2,width:root.actualSize,height:root.actualSize}
+        if(root.options.position==='bottom')rect.y=Math.min(rect.y,root.origin.y+dock.height-root.actualSize-8)
+        if(root.options.position==='left')rect.x=Math.max(rect.x,root.origin.x+8)
+        if(root.options.position==='right')rect.x=Math.min(rect.x,root.origin.x+dock.width-root.actualSize-8)
         for(const w of slot.modelData.instances || [])WindowManager.registerTarget(w.address,rect,dock.screen?.name,root.options.position)
        }}
        Connections{target:root;function onEntriesChanged(){targetDelay.restart()}function onActualSizeChanged(){targetDelay.restart()}}

@@ -48,7 +48,6 @@ io.popen=function()return {read=function()return caps end,close=function()end}en
 local originalDofile=dofile
 dofile=function(path)
  if path:match('macos%-shortcuts.lua$')then return originalDofile(root..'/modules/hyprland-lua/macos-shortcuts.lua')end
- if path:match('tahoe%-controls.lua$')then return {install=function()end}end
  if path:match('macos%-windows.lua$')then return {install=function()end}end
  if path:match('remember%-floating.lua$')then return {install=function()return {}end}end
  return {}

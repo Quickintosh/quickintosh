@@ -60,13 +60,4 @@ class Shortcuts(unittest.TestCase):
   with self.assertRaises(ValueError):backend.set_keyboard_profile('other')
 
 
- def test_window_buttons_persist_without_full_compositor_reload(self):
-  result=backend.action('window-buttons',{'enabled':False})
-  self.assertEqual(result,{'enabled':False})
-  self.assertEqual(backend.keyboard_profile_path().with_name('window-buttons').read_text(),'false\n')
-  self.assertFalse(any(command[:2]==['hyprctl','reload'] for command in self.calls))
-  with patch.object(backend,'run',side_effect=RuntimeError('native failure')):
-   with self.assertRaises(RuntimeError):backend.action('window-buttons',{'enabled':True})
-  self.assertEqual(backend.keyboard_profile_path().with_name('window-buttons').read_text(),'false\n')
-
 if __name__=='__main__':unittest.main()

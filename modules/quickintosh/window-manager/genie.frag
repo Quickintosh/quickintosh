@@ -7,15 +7,27 @@ layout(std140,binding=0) uniform buf {
     float qt_Opacity;
     vec4 windowRect;
     vec4 dockRect;
+    vec4 contentRect;
+    vec4 shadowColor;
+    vec4 shadowParams;
     float progress;
     float direction;
     float radius;
 };
+float roundedDistance(vec2 point,vec2 size,float r){
+    vec2 q=abs(point-size*.5)-size*.5+vec2(r);
+    return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-r;
+}
 void main(){
-    vec2 halfSize=windowRect.zw*0.5;
-    float r=min(radius,min(halfSize.x,halfSize.y));
-    vec2 q=abs(uv*windowRect.zw-halfSize)-halfSize+vec2(r);
-    float distance=length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-r;
-    float edge=1.0-smoothstep(-0.75,0.75,distance);
-    fragColor=texture(source,uv)*(qt_Opacity*edge);
+    vec2 point=uv*windowRect.zw-contentRect.xy;
+    float r=min(radius,min(contentRect.z,contentRect.w)*.5);
+    float d=roundedDistance(point,contentRect.zw,r);
+    float edge=1.0-smoothstep(-.75,.75,d);
+    vec2 sourceUV=point/contentRect.zw;
+    vec4 body=texture(source,clamp(sourceUV,vec2(0),vec2(1)))*edge;
+    float sd=roundedDistance(point-shadowParams.zw,contentRect.zw,r);
+    float shadow=shadowParams.x>0.0 ? pow(1.0-clamp(sd/max(1.0,shadowParams.x),0.0,1.0),max(1.0,shadowParams.y))*shadowColor.a:0.0;
+    shadow*=1.0-body.a;
+    shadow*=1.0-smoothstep(.8,1.0,progress);
+    fragColor=(body+vec4(shadowColor.rgb*shadow,shadow))*qt_Opacity;
 }
