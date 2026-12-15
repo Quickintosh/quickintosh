@@ -76,8 +76,8 @@ Scope {
  property int dragOriginIndex:0
  function dragItem(entry,tile,delta,outside){
 
-  if(!dockDragging){dragSource=tile;draggedKey=entry.key;dragOriginIndex=entry.index}
-  if(!entry.pinned)return
+  if(!dockDragging){dragSource=tile;draggedKey=entry.key || '';dragOriginIndex=entry.index ?? -1}
+  if(!entry.pinned || outside>root.actualSize)return
   const target=Math.max(0,Math.min(controller.pinnedApps.length-1,dragOriginIndex+Math.round(delta/(root.actualSize+13))))
   const current=controller.pinnedApps.findIndex(a=>controller.pinnedKey(a)===draggedKey)
   if(current>=0 && current!==target)controller.reorderPinnedApps(current,target)
@@ -329,7 +329,19 @@ Scope {
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
        onContextRequested:root.menu(entry,tile)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
-       onDragFinished:(delta,outside)=>{if(root.dragSource!==tile)return;root.dragSource=null;root.draggedKey='';if(!entry.pinned)return;if(outside>root.actualSize){controller.pinnedApps=controller.pinnedApps.filter((a,i)=>i!==entry.index)}}
+       onDragFinished:(delta,outside)=>{
+        if(root.dragSource!==tile)return
+        const key=root.draggedKey
+        const original=root.dragOriginIndex
+        root.dragSource=null
+        root.draggedKey=''
+        // Dropping away from the Dock cancels any intermediate reorder.
+        if(entry.pinned && (outside<0 || outside>root.actualSize)){
+         const current=controller.pinnedApps.findIndex(a=>controller.pinnedKey(a)===key)
+         if(current>=0 && original>=0 && original<controller.pinnedApps.length && current!==original)
+          controller.reorderPinnedApps(current,original)
+        }
+       }
       }
 DropArea{id:appDrop;anchors.fill:parent;enabled:slot.modelData.kind==='app'
        onEntered:drag=>{root.trackDrag(appDrop,drag);drag.accepted=drag.hasUrls;if(drag.accepted){root.revealed=true;hideDelay.stop();appSpring.restart()}}

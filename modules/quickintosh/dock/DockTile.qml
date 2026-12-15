@@ -61,7 +61,7 @@ Item {
   onPressed:m=>{const p=mouse.mapToItem(null,m.x,m.y);root.pressX=p.x;root.pressY=p.y;root.dragging=false;root.suppressClick=false}
   onPositionChanged:m=>{const p=mouse.mapToItem(null,m.x,m.y);if(pressedButtons===Qt.LeftButton && (root.dragging || Math.hypot(p.x-root.pressX,p.y-root.pressY)>10)){root.dragSceneX=p.x;root.dragSceneY=p.y;root.dragging=true;root.dragMoved(root.vertical ? p.y-root.pressY:p.x-root.pressX,root.vertical ? Math.abs(p.x-root.pressX):Math.abs(p.y-root.pressY))}}
   onReleased:m=>{if(root.dragging){root.suppressClick=true;const p=mouse.mapToItem(null,m.x,m.y);root.dragFinished(root.vertical ? p.y-root.pressY : p.x-root.pressX,root.vertical ? Math.abs(p.x-root.pressX) : Math.abs(p.y-root.pressY));root.dragging=false}}
-  onCanceled:{root.dragging=false;root.dragFinished(0,0)}
+  onCanceled:{root.dragging=false;root.dragFinished(0,-1)}
   onClicked:m=>{if(root.suppressClick){root.suppressClick=false;return}if(m.button===Qt.RightButton)root.contextRequested();else {root.launch();root.activated(m.modifiers)}}
  }
 }
