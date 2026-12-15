@@ -82,6 +82,27 @@ edit(picker, '        readonly property bool isCurrent:', '''        onIsNearCha
         readonly property bool isCurrent:''')
 edit(picker, '                source: "file://" + tile.modelData.path', '                source:WallpaperLibrary.thumbnails[tile.modelData.path] || ""\n                sourceSize:Qt.size(340,192)')
 edit(picker, '                asynchronous: false', '                asynchronous: true')
+# Keep the prepared app/file grid at its last layout while the search panel
+# animates to a different size. Reflowing invisible rows recreates icon delegates.
+edit(spot, '''                                    id: grid
+                                    anchors.fill: parent
+                                    anchors.margins: 10''', '''                                    id: grid
+                                    x: 10
+                                    y: 10
+                                    readonly property bool trackSize: win.gridMode && !win.showingShellOutput
+                                    function updateGridSize() {
+                                        if (!trackSize) return
+                                        width = Math.max(0, resultsContainer.width - 20)
+                                        height = Math.max(0, resultsContainer.height - 20)
+                                    }
+                                    onTrackSizeChanged: updateGridSize()
+                                    Component.onCompleted: updateGridSize()
+                                    Connections {
+                                        target: resultsContainer
+                                        enabled: grid.trackSize
+                                        function onWidthChanged() { grid.updateGridSize() }
+                                        function onHeightChanged() { grid.updateGridSize() }
+                                    }''')
 edit(spot, 'Behavior on Layout.preferredHeight { NumberAnimation { duration: ShellMotion.spatial(0.8);',
      'Behavior on Layout.preferredHeight { enabled: root.opened && !win.gridMode; NumberAnimation { duration: ShellMotion.spatial(0.8);')
 edit(spot, 'Behavior on width { NumberAnimation { duration: Math.min(180, ShellMotion.split(1.5));',
