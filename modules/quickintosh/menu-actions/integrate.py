@@ -113,7 +113,7 @@ n=base+'GlobalMenuBar.qml'
 edit(n,'    property int reservedRight: 260','    property int reservedRight: 260\n    property real availableWidth:Math.max(0,Window.width-root.reservedLeft-root.reservedRight)\n    onAvailableWidthChanged:root.recomputeOverflow()')
 edit(n,'var avail = Window.width - root.reservedLeft - root.reservedRight','var avail = root.availableWidth')
 n='ui/topbar/menubar/MenuBar.qml'
-edit(n,'    Item {\n        Layout.preferredHeight:', '    Item {\n        id:appleSlot\n        Layout.preferredHeight:')
+edit(n,'    Item {\n        Layout.preferredHeight:', '    Item {\n        id:appleSlot\n        objectName:"menubar-apple-slot"\n        Layout.preferredHeight:')
 edit(n,'    ActiveWindow {\n        Layout.alignment:', '    ActiveWindow {\n        id:activeAppLabel\n        Layout.alignment:')
 edit(n,'    GlobalMenuBar {\n        Layout.alignment:', '    GlobalMenuBar {\n        availableWidth:Math.max(0,menuBarRoot.availableWidth-(appleSlot.visible ? appleSlot.Layout.preferredWidth:0)-activeAppLabel.implicitWidth-2*MenuBarMetrics.controlGap)\n        Layout.maximumWidth:availableWidth\n        Layout.alignment:')
 

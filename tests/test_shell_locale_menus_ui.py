@@ -121,8 +121,8 @@ def main():
   q=app/'qmldir';original=q.read_text();q.unlink();q.write_text(original+'\nReviewSettings ReviewSettings.qml\n')
   qml=QML
   if a.full_header:
-   qml=qml.replace("Global.GlobalMenuBar{id:header;anchors{left:parent.left;verticalCenter:parent.verticalCenter;leftMargin:20}availableWidth:host.width-40}","Item{id:headerSlot;width:Math.min(fullHeader.implicitWidth,host.width*.42);height:32;clip:true;Menubar.MenuBar{id:fullHeader;anchors.fill:parent;Component.onCompleted:{if('availableWidth' in fullHeader)fullHeader.availableWidth=Qt.binding(()=>host.width*.42)}}}")
-   qml=qml.replace("function state():string{", "function headerState():string{const bar=qa.find(host.contentItem,'global-menubar');let titles=[];function collect(item){if(!item.visible)return;if(item.objectName==='global-menu-title' || item.objectName==='global-menu-overflow')titles.push({text:item.text,width:item.width});for(const c of item.children || [])collect(c)}if(bar)collect(bar);return JSON.stringify({width:bar?.width,slot:headerSlot.width,titles:titles})}\n  function clickHeader():void{const bar=qa.find(host.contentItem,'global-menubar');const title=qa.find(bar,'global-menu-title');pointer.mouseClick(title,title.width/2,title.height/2)}\n  function state():string{")
+   qml=qml.replace("Global.GlobalMenuBar{id:header;anchors{left:parent.left;verticalCenter:parent.verticalCenter;leftMargin:20}availableWidth:host.width-40}","Item{id:headerSlot;width:Math.min(fullHeader.implicitWidth,host.width*.42);height:32;clip:true;Menubar.MenuBar{id:fullHeader;anchors.fill:parent;Component.onCompleted:{ShellConfig.options.topbar.logoType='apple';ShellConfig.options.topbar.logoSize=28;if('availableWidth' in fullHeader)fullHeader.availableWidth=Qt.binding(()=>host.width*.42)}}}")
+   qml=qml.replace("function state():string{", "function headerState():string{const bar=qa.find(host.contentItem,'global-menubar'),apple=qa.find(fullHeader,'menubar-apple-slot'),logo=qa.find(fullHeader,'menubar-apple-logo');let titles=[];function geometry(item){const p=item.mapToItem(headerSlot,0,0);return {x:p.x,y:p.y,width:item.width,height:item.height,bottom:p.y+item.height}}function collect(item){if(!item.visible)return;if(item.objectName==='global-menu-title' || item.objectName==='global-menu-overflow')titles.push(Object.assign({text:item.text},geometry(item)));for(const c of item.children || [])collect(c)}if(bar)collect(bar);return JSON.stringify({width:bar?.width,slot:headerSlot.width,slotHeight:headerSlot.height,headerHeight:fullHeader.height,apple:geometry(apple),logo:geometry(logo),titles:titles})}\n  function clickHeader():void{const bar=qa.find(host.contentItem,'global-menubar');const title=qa.find(bar,'global-menu-title');pointer.mouseClick(title,title.width/2,title.height/2)}\n  function state():string{")
   (app/'shell.qml').write_text(qml)
   for name in ['hyprctl','xdg-open','notify-send','gapplication','rice-file-manager','quickintosh']:
    f=bin/name;f.write_text(SHIM);f.chmod(0o755)
@@ -159,8 +159,13 @@ def main():
      ipc('language',lang);s=wait(lambda s:s['lang']==lang and s['rosa']==lang);assert (s['help'],s['clear'])==(help,clear),s
      if a.full_header:
       h=json.loads(ipc('headerState'));assert h['width']>20 and h['slot']>h['width'] and len(h['titles'])>0,h
+      assert h['slotHeight']==h['headerHeight']==32,h
+      assert h['apple']['y']>=0 and h['apple']['bottom']<=32,h
+      assert h['logo']['y']>=0 and h['logo']['bottom']<=32,h
+      assert h['logo']['height']==28,h
+      assert all(t['y']>=0 and t['bottom']<=32 and t['height']==32 for t in h['titles']),h
       subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
-      ipc('clickHeader');wait(lambda s:s['headerIndex']==0);subprocess.run([a.wtype,'-s','100','-k','Escape'],env=e,check=True,timeout=5);wait(lambda s:s['headerIndex']==-1)
+      ipc('clickHeader');wait(lambda s:s['headerIndex']==0);subprocess.run(['grim',str(a.output/f'{lang}-{scale}-full-header-open.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8);subprocess.run([a.wtype,'-s','100','-k','Escape'],env=e,check=True,timeout=5);wait(lambda s:s['headerIndex']==-1)
      assert s['files']=={'en':['0 files','1 file','2 files'],'pt_BR':['0 arquivos','1 arquivo','2 arquivos'],'es':['0 archivos','1 archivo','2 archivos']}[lang],s
      assert s['month']=={'en':'December','pt_BR':'dezembro','es':'diciembre'}[lang],s
      assert s['number']=={'en':'1,234.5','pt_BR':'1.234,5','es':'1234,5'}[lang],s
