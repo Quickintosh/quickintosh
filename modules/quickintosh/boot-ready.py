@@ -1,6 +1,6 @@
 """Attach startup readiness to instantiated desktop components and publish real milestones."""
 from pathlib import Path
-import sys,shutil
+import re,sys,shutil
 root=Path(sys.argv[1]);here=Path(__file__).parent
 p=root/'shell.qml';s=p.read_text()
 old='function status(): string { return "ready" }'
@@ -58,7 +58,6 @@ shutil.copy(Path(sys.argv[2]) if len(sys.argv)>2 else here/'BootScreen.qml',root
 # Keep the shell's layer surfaces unmapped until the restart splash has left.
 # Use the window's original binding again after handoff. Lock surfaces use the
 # session-lock protocol and must never be delayed by a desktop splash.
-import re
 startup = root / 'startup'
 startup.mkdir(exist_ok=True)
 (startup / 'qmldir').write_text('singleton Gate Gate.qml\n')
@@ -69,6 +68,14 @@ Singleton {
     property bool pending: Quickshell.env("QUICKINTOSH_RESTART_PID") === String(Quickshell.processId)
 }
 ''')
+# These asynchronous loaders can map windows before a child Binding completes.
+# Resume their normal warm-up once the splash has actually disappeared.
+deferred = {
+    'ui/topbar/statusarea/notifcenter/NotifCenter.qml': 'root.warmed || presence.present',
+    'ui/topbar/menubar/applemenu/AppleMenuWindow.qml': 'root.warmed || presence.present',
+    'ui/topbar/statusarea/controlcenter/ControlCenter.qml': 'root._ccLoaderActive || root._ccWarmed',
+    'ui/topbar/statusarea/spotlight/SpotlightWindow.qml': 'root._spotlightLoaded',
+}
 windows = re.compile(r'\b(?:PanelWindow|FloatingWindow|PopupWindow)\s*\{')
 for path in root.rglob('*.qml'):
     rel = path.relative_to(root)
@@ -78,6 +85,15 @@ for path in root.rglob('*.qml'):
     if not windows.search(text):
         continue
     text = windows.sub(lambda m: m[0] + '\n    Binding on visible { when: Startup.Gate.pending; value: false }\n', text)
+    activation = deferred.get(rel.as_posix())
+    if activation:
+        assert text.count('active: ' + activation) == 1, rel
+        text = text.replace('active: ' + activation, 'active: !Startup.Gate.pending && (' + activation + ')')
+    if rel.as_posix() == 'ui/desktop/DesktopLayer.qml':
+        # The desktop itself has no explicit visibility binding. Set it before
+        # incubation completes instead of hiding an already mapped surface.
+        text = text.replace('Binding on visible { when: Startup.Gate.pending; value: false }',
+                            'visible: !Startup.Gate.pending', 1)
     text, count = re.subn(r'^import ', 'import qs.startup as Startup\nimport ', text, count=1, flags=re.M)
     assert count, rel
     if path == p:

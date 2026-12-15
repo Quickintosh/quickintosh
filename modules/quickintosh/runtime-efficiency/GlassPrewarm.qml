@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.services
+import qs.startup as Startup
 Singleton {
  id:root
  property var queue:[]
@@ -18,8 +19,9 @@ Singleton {
  function requestAll(){for(const e of GlassRegistry.entries)enqueue(e.backdrop)}
  Timer{id:events;interval:250;onTriggered:root.requestAll()}
  function invalidate(){events.restart()}
+ Connections{target:Startup.Gate;function onPendingChanged(){if(!Startup.Gate.pending)pump.restart()}}
  Timer{id:pump;interval:80;onTriggered:{
-  if(root.current || root.queue.length===0)return
+  if(Startup.Gate.pending || root.current || root.queue.length===0)return
   if(root.activePanels>0 || GlassTracker.captureBlocked)return
   const item=root.queue[0];root.queue=root.queue.slice(1)
   if(!item || item.presentationActive){restart();return}

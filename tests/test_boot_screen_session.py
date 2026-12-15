@@ -85,7 +85,9 @@ class RestartWindows(unittest.TestCase):
         if not source:
             self.skipTest("Set QUICKINTOSH_TEST_SOURCE to the built shell")
         shell = Path(source)
-        for relative in ("shell.qml", "ui/desktop/DesktopLayer.qml", "tahoedock/TahoeDockSurface.qml"):
+        self.assertIn("visible: !Startup.Gate.pending", (shell / "ui/desktop/DesktopLayer.qml").read_text())
+        self.assertIn("active: !Startup.Gate.pending", (shell / "ui/topbar/statusarea/notifcenter/NotifCenter.qml").read_text())
+        for relative in ("shell.qml", "tahoedock/TahoeDockSurface.qml"):
             self.assertIn("Binding on visible { when: Startup.Gate.pending; value: false }",
                           (shell / relative).read_text())
         with tempfile.TemporaryDirectory() as tmp:
