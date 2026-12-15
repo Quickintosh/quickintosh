@@ -13,8 +13,28 @@ qi_selected_path (NautilusFilesView *view)
 static void
 qi_file_action (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
-    g_autofree char *path = qi_selected_path (data);
     const char *op = g_variant_get_string (parameter, NULL);
+    if (g_str_equal (op, "duplicate"))
+    {
+        NautilusFilesView *view = data;
+        if (nautilus_window_slot_get_mode (view->slot) != NAUTILUS_MODE_BROWSE ||
+            !nautilus_files_view_supports_creating_files (view))
+            return;
+
+        g_autolist (NautilusFile) selection = nautilus_files_view_get_selection_for_file_transfer (view);
+        g_autolist (GFile) locations = NULL;
+        for (GList *item = selection; item; item = item->next)
+        {
+            GFile *location = nautilus_file_get_location (item->data);
+            if (location)
+                locations = g_list_prepend (locations, location);
+        }
+        if (locations)
+            nautilus_file_operations_duplicate (locations, nautilus_files_view_get_containing_window (view),
+                                                NULL, copy_move_done_callback, pre_copy_move (view));
+        return;
+    }
+    g_autofree char *path = qi_selected_path (data);
     if (path && (g_str_equal (op, "pin") || g_str_equal (op, "unpin")))
     {
         g_autoptr (GFile) folder = g_file_new_for_path (path);

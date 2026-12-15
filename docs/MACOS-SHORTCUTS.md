@@ -2,6 +2,28 @@
 
 Implementação de 15 de dezembro de 2026. A referência é a [lista oficial de atalhos da Apple](https://support.apple.com/en-us/102650), complementada pelos guias de [Spaces](https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac) e [Mission Control](https://support.apple.com/en-ie/guide/mac-help/mh35798/mac). A documentação consultada distingue os atalhos gerais dos que dependem do aplicativo e do teclado. A tabela abaixo descreve o comportamento implementado no Quickintosh.
 
+## Guia rápido
+
+Use **Ctrl+Super+/** para abrir a busca de atalhos em Ajustes. Pesquise pelo nome da ação ou pelas teclas. A lista mostra as combinações ativas, inclusive as personalizadas.
+
+Os três espaços do Quickintosh ficam nas teclas direcionais A, W e D. Para essas três letras, acrescente Ctrl para usar a ação do app. Essa reserva é uma adaptação do Quickintosh. No [macOS](https://support.apple.com/pt-br/102650), Command+A seleciona tudo, Command+W fecha a janela e Command+D duplica a seleção no Finder.
+
+| Tecla | Super | Ctrl+Super | Ctrl+Alt+Super |
+|---|---|---|---|
+| A | Alternar espaço esquerdo | Selecionar tudo | Enviar janela à esquerda |
+| W | Alternar espaço superior, visível na transmissão | Fechar aba ou janela | Enviar janela para cima |
+| D | Alternar espaço direito | Duplicar no Finder ou encaminhar Ctrl+D ao app | Enviar janela à direita |
+
+Para salvar, use Super+S. O espaço inferior fica em Ctrl+Super+S. Os atalhos nativos Ctrl+A e Ctrl+W continuam disponíveis nos aplicativos que os aceitam. Em terminais reconhecidos, Ctrl+Super+W envia Ctrl+Shift+W e o perfil evita enviar Ctrl+D, que poderia encerrar a sessão.
+
+| Fluxo | Atalhos mais úteis |
+|---|---|
+| Texto e código | Super+N para novo documento ou janela, Super+S para salvar, Super+Shift+S para Salvar como e Super+Shift+P para a paleta de comandos em editores compatíveis |
+| Navegador | Super+L para o endereço, Super+T para nova aba, Super+Shift+T para reabrir e Super+1–9 para selecionar abas |
+| Arquivos | Super+E abre o Finder, Super+Shift+N cria pasta e Ctrl+Super+D duplica a seleção em uma pasta gravável |
+| Multitarefa | Super+Tab alterna apps, Super+M minimiza e Ctrl+←/→ troca de espaço regular, como no [guia de Spaces da Apple](https://support.apple.com/pt-br/guide/mac-help/mh14112/mac) |
+| Captura e avisos | Super+Shift+3/4/5 para capturas, Shift+Print para seleção e Ctrl+Super+N para notificações |
+
 ## Perfil e teclas
 
 O perfil padrão é **macOS**. Em **Ajustes → Teclado → Atalhos de teclado → Perfil de atalhos**, é possível selecionar **Quickintosh clássico**. O perfil de atalhos é independente do modo macOS de gerenciamento de janelas. Trocar de perfil reinstala somente os bindings pertencentes ao Quickintosh, sem recarregar o compositor, monitores, plugins ou layout e sem encerrar os aplicativos. Se a recarga falhar, a escolha anterior é restaurada.
@@ -25,7 +47,7 @@ Os atalhos são encaminhados pelo dispatcher nativo do Hyprland à superfície q
 | Atalho | Comportamento implementado |
 |---|---|
 | ⌘C / ⌘V / ⌘X | Copiar, colar e recortar, encaminhando Ctrl+C/V/X |
-| ⌘A | Selecionar tudo |
+| ⌃⌘A | Selecionar tudo |
 | ⌘Z / ⇧⌘Z | Desfazer / refazer com Ctrl+Z / Ctrl+Shift+Z |
 | ⌘F / ⌘G / ⇧⌘G | Buscar, próxima ocorrência e anterior, conforme o aplicativo |
 | ⌘S / ⇧⌘S | Salvar / salvar como, conforme o aplicativo |
@@ -47,7 +69,7 @@ No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos pr
 
 | Atalho | Comportamento |
 |---|---|
-| ⌘W | Fechar a aba em navegadores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
+| ⌃⌘W | Fechar a aba em navegadores, editores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
 | ⌘Q | Solicitar fechamento de todas as janelas do aplicativo ativo, agrupadas pela classe do aplicativo |
 | ⌥⌘W | Fechar as janelas do aplicativo ativo |
 | ⌘H / ⌥⌘H | Ocultar o aplicativo ativo / os outros aplicativos |
@@ -82,7 +104,7 @@ Ocultar e minimizar usam os workspaces especiais que a Dock já reconhece. A ori
 | ⇧⌘N | Nova pasta por Ctrl+Shift+N |
 | ⇧⌘G no Finder | Campo de localização, por Ctrl+L |
 | ⇧⌘. no Finder | Mostrar/ocultar arquivos ocultos, por Ctrl+H |
-| ⌘1 / ⌘2 | Ícones/lista no Finder. Em navegadores, Ctrl+1/2 continua selecionando abas |
+| ⌘1 / ⌘2 | Ícones/lista no Finder. Em navegadores, ⌘1–9 encaminha Ctrl+1–9 |
 | ⌘[ / ⌘] | Pasta anterior/seguinte |
 | ⌘⌫ no Finder | Enviar seleção à lixeira, sem exclusão permanente |
 | Espaço / ⌘Y no Finder | Quick Look. Na mesa, ⌘Y também usa a seleção existente |
@@ -109,10 +131,10 @@ As pastas pessoais usam as definições XDG. Esses atalhos de pasta abrem o Find
 | Mover janela direcionalmente | ⌃⇧⌘setas |
 | Workspace 1–9 | ⌃⌘1–9 |
 | Mover janela ao workspace 1–9 | ⌃⇧⌘1–9 |
-| Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌃⌘W / ⌃⌘D / ⌃⌘A |
+| Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌘W / ⌘D / ⌘A |
 | Enviar janela ao scratchpad direito/esquerdo/stream | ⌃⌥⌘D / ⌃⌥⌘A / ⌃⌥⌘W |
 | Mostrar workspaces especiais na transmissão | ⌃⇧⌘S |
-| Luz noturna / tema escuro | ⌃⌘N / ⌃⌘M |
+| Luz noturna / tema escuro | ⌃⇧⌘N / ⌃⌘M |
 | Desligar monitores | ⌃⌥⌘M |
 | Centralizar janela | ⌃⌘R |
 | Zoom do cursor | ⌃⌘+ / ⌃⌘− / ⌃⌘0 |
@@ -130,10 +152,10 @@ O restante dos bindings anteriores é mantido quando não há conflito. Atalhos 
 - **Menus dos aplicativos** podem continuar mostrando Ctrl, mesmo quando o equivalente Command funciona. A tradução de teclas não altera os menus de aplicativos de terceiros.
 - **⌘Q** fecha janelas e não garante o encerramento de processos em bandeja ou serviços. Agrupamento por classe pode diferir da identidade de aplicativos no macOS. Não é enviado SIGKILL.
 - **Mission Control e App Exposé** não são reproduzidos. Os atalhos abrem o seletor ou circulam janelas. A ordem de ⌘` também não é a ordem recente do macOS.
-- **⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia e Finder para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
+- **⌃⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia, Finder, Code, VSCodium, Cursor, Zed, Kate e GNOME Text Editor para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
 - **Texto** depende do aplicativo. Home/End podem ter semântica diferente em editores, páginas e campos multilinha. Option+setas e Option+Delete mantêm os comportamentos Linux. Não há tradução geral da exclusão de linha por Command+Delete.
 - **Terminal** reconhece apenas as famílias listadas e preserva os atalhos de controle. Multiplexadores, shells e terminais personalizados podem exigir configuração própria.
-- **Finder** não recebe modos de colunas/galeria por ⌘3/4. ⌘D para duplicar, copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Duplicar continua disponível no menu. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
+- **Finder** não recebe modos de colunas/galeria por ⌘3/4. Copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Para duplicar, use ⌃⌘D na mesa ou no Finder do Quickintosh. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
 - **Busca no Finder** por ⌥⌘Espaço abre a janela, sem iniciar automaticamente uma busca global. ⌘K usa o campo de localização, em vez de uma folha nativa de conexão do macOS.
 - **Capturas** não reproduzem todas as variantes Apple, como Ctrl para escolher exclusivamente clipboard, seleção de uma janela por Espaço e captura simultânea de todos os monitores por ⇧⌘3.
 - **Dock** e o seletor usam os workspaces do Hyprland. Fullscreen não cria automaticamente um Space dedicado com a semântica do macOS.
@@ -141,10 +163,8 @@ O restante dos bindings anteriores é mantido quando não há conflito. Atalhos 
 - **Desligar e reiniciar por combinações de energia** não foram adicionados. As opções de sessão com confirmação ficam disponíveis pelo menu.
 - **Personalizações anteriores** podem ocupar as novas combinações. O perfil clássico e a restauração individual permitem ajustar a transição.
 
-## Verificações e aplicação
+## Verificação e persistência
 
-Foram executados testes do Lua de produção com um modelo de compositor para os dois perfis, conferindo 187 bindings únicos no perfil macOS, tradução para aplicativos, encaminhamento a campos da shell, proteção dos controles de terminal, navegação do Finder, fechamento e ocultação por classe. Os testes Python conferem mudança de perfil, persistência, conflito, restauração individual e recuperação de uma recarga falha.
+O perfil fica em `~/.config/quickintosh/core/keyboard-profile` e as personalizações em `~/.config/quickintosh/core/shortcuts.tsv`. A tela lê os atalhos registrados pelo compositor. Ajustes personalizados continuam tendo prioridade sobre os padrões de fábrica.
 
-O pacote Nix completo compilou. A página dos perfis foi verificada em um Sway privado em português, inglês e espanhol. O próprio Hyprland validou o módulo de bindings com `--verify-config`, retornando `config ok`. O teste adicional de eventos em um Hyprland aninhado não conseguiu iniciar neste ambiente. O compositor rejeitou a versão do protocolo `xdg_wm_base` oferecida pelo Sway isolado. Isso limita a evidência de ponta a ponta para aplicativos reais. Não foi usado input automatizado na sessão do usuário e não foi testado hardware Apple físico.
-
-A configuração persistente fica em `~/.config/quickintosh/core/keyboard-profile`. A mudança de bindings faz parte da geração completa do Quickintosh e requer aplicação dessa geração no próximo login quando a configuração do compositor mudar. A implementação também deixa o download automático do atualizador habilitado por padrão, preservando uma desativação explícita anterior.
+O teste `tests/test_macos_shortcuts.py` executa a configuração Lua dos dois perfis, incluindo recarga e personalizações. `tests/test_shortcut_groups.cjs` verifica a busca por tecla, texto traduzido e ação. Os testes de atalhos do terminal e do Finder conferem qual comando o compositor envia. A reação do aplicativo depende da versão e dos atalhos configurados nele.

@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.services
 import qs.components
 import qs.settingsapp
+import "ShortcutGroups.js" as ShortcutGroups
 ScrollView{
  id:root
  property string pageId:'general'
@@ -242,15 +243,25 @@ ScrollView{
    result.push(card('Profile',[button('Restore Input Settings','Restore Original Settings','input-reset')],'Input overrides are active only in Quickintosh and are restored when switching to another rice.'))
   }else if(pageId==='shortcuts'){
    const shortcuts=stateData.shortcuts?.items || []
-   result.push(card('Keyboard Shortcuts',[
-    choice('Shortcut Profile',['macOS','Quickintosh Classic'],stateData.shortcuts?.profile==='legacy' ? 1:0,'keyboard-profile'),
-    info('Command (⌘)','Super / Windows'),info('Option (⌥)','Alt')
-   ],'The macOS profile adds Command shortcuts for applications and moves conflicting desktop actions. Individual custom shortcuts take priority. Terminal editing keeps its native Control shortcuts.'))
-   result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
-   result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
-    row(I18n.tr(item.name),'shortcut',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
-    .concat([button('Restore shortcuts','↶ Restore Defaults','shortcut-reset',{available:!!stateData.shortcuts?.customized})])))
-   result.push(card('Hyprland',shortcuts.filter(item=>!item.editable).map(item=>info(I18n.tr(item.name),item.key))))
+   const mac=stateData.shortcuts?.profile!=='legacy'
+   const query=shortcutSearch.text.trim()
+   if(!query)result.push(card('Keyboard Shortcuts',[
+    choice('Shortcut Profile',['macOS','Quickintosh Classic'],mac ? 0:1,'keyboard-profile',{
+     description:mac ? I18n.tr('Super is Command (⌘). Alt is Option (⌥).') : ''
+    })
+   ]))
+   const groups=ShortcutGroups.sections(shortcuts,mac,query,label=>I18n.tr(label))
+   for(const group of groups){
+    const entries=group.items.map(item=>item.editable ?
+     row(item.caption,'shortcut',{id:item.name,value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}) :
+     row(item.caption,'info',{id:item.name+' '+item.key,value:item.key}))
+    result.push(card(group.title,entries))
+   }
+   if(query && !groups.length)result.push(card('Keyboard Shortcuts',[info('No matching shortcuts','')]))
+   if(!query){
+    result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
+    result.push(card('Restore shortcuts',[button('Restore shortcuts','↶ Restore Defaults','shortcut-reset',{available:!!stateData.shortcuts?.customized})]))
+   }
   }else if(pageId==='printers'){
    result.push(card('Printers',(stateData.printers?.printers || []).map(printer=>button(printer.name,printer.name===stateData.printers.default ? 'Default':'Make Default','printer-default',{target:printer.name,description:printer.status,available:printer.name!==stateData.printers.default}))))
    if(!stateData.printers?.printers?.length)result.push(card('Printers',[info('Printers',stateData.printers?.available ? 'No printer has been added':'The printing service is not running')]))
@@ -478,6 +489,16 @@ ScrollView{
      Text{Layout.alignment:Qt.AlignHCenter;text:root.pageId==='storage' ? SettingsState.bytes(root.stateData.storage?.free)+' available':root.pageId==='account' ? 'Local Account':root.stateData.system?.os || '';font.pixelSize:12;color:Theme.textSecondary}
     }
    }
+  }
+  TahoeField{
+   id:shortcutSearch
+   objectName:'shortcut-search'
+   Layout.fillWidth:true
+   visible:root.pageId==='shortcuts'
+   placeholderText:I18n.tr('Search by action or shortcut')
+   Accessible.name:placeholderText
+   onVisibleChanged:if(!visible)clear()
+   Keys.onEscapePressed:clear()
   }
   Repeater{
    model:ScriptModel{values:root.sections;objectProp:'id'}

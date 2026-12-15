@@ -35,7 +35,8 @@ io.open=function(path,mode)
  if path:match('/shortcuts%.tsv$')then
   if arg[3]=='custom' then
    return {lines=function()
-    local rows={'Control center\tSUPER + C','Close window\tSUPER + F','Action Ring\tSUPER + ALT + J'}
+    local rows={'Control center\tSUPER + C','Close window\tSUPER + F','Action Ring\tSUPER + ALT + J',
+                'Command A\tSUPER + A','Toggle left scratchpad (slide from left)\tCTRL + SUPER + A'}
     local i=0;return function()i=i+1;return rows[i]end
    end,close=function()end}
   end
@@ -74,6 +75,9 @@ local function invoke(chord)
  local b=assert(key(chord),'missing '..chord);assert(type(b.action)=='function',b.description);dispatches={};b.action();return dispatches
 end
 if profile=='legacy' then
+ assert(key('SUPER + W').description=='Toggle stream scratchpad (top slide)')
+ assert(key('SUPER + N').description=='Notification center')
+ assert(key('SUPER + SHIFT + S').description:match('Screenshot menu'))
  assert(key('SUPER + C').description=='Control center')
  assert(key('SUPER + SPACE').description=='Toggle infinite desktop')
  assert(key('SUPER + TAB').description=='Next workspace')
@@ -83,6 +87,8 @@ end
 if arg[3]=='custom' then
  assert(key('SUPER + C').description=='Control center')
  assert(key('SUPER + F').description=='Close window')
+ assert(key('SUPER + A').description=='Command A')
+ assert(key('SUPER + CTRL + A').description=='Toggle left scratchpad (slide from left)')
  local ring=0
  for _,b in ipairs(binds)do if signature(b.key)==signature('SUPER + ALT + J')then ring=ring+1 end end
  assert(ring==2,'Customized Action Ring needs both press and release')
@@ -90,6 +96,25 @@ if arg[3]=='custom' then
  return
 end
 assert(key('SUPER + C').description=='Command C')
+for letter,side in pairs({A='left',W='public',D='right'}) do
+ local toggle=key('SUPER + '..letter)
+ assert(toggle.action.kind=='dsp.exec_cmd' and toggle.action.args:find('toggle-special-'..side..'.sh',1,true),letter)
+ assert(key('CTRL + ALT + SUPER + '..letter).action.args.workspace=='special:'..side)
+end
+assert(invoke('CTRL + SUPER + A')[1].args.key=='a')
+assert(invoke('CTRL + SUPER + D')[1].args.key=='d')
+assert(invoke('SUPER + N')[1].args.key=='n')
+assert(key('CTRL + SUPER + N').description=='Notification center')
+assert(key('CTRL + SHIFT + SUPER + N').description=='Toggle night light')
+assert(key('SHIFT + Print').description:match('Screenshot menu'))
+assert(invoke('SHIFT + SUPER + S')[1].args.mods=='CTRL SHIFT')
+assert(invoke('SHIFT + SUPER + P')[1].args.key=='p')
+assert(invoke('SUPER + K')[1].args.key=='k')
+assert(key('CTRL + SUPER + slash').action.args:find('settings shortcuts',1,true))
+for i=1,9 do
+ assert(invoke('SUPER + '..i)[1].args.key==tostring(i))
+ assert(key('CTRL + SUPER + '..i).description=='Workspace '..i)
+end
 assert(key('SUPER + SPACE').description=='Spotlight')
 assert(key('SUPER + TAB').description=='Next application (Command)')
 assert(key('CTRL + SUPER + Q').description=='Lock screen')
@@ -104,18 +129,24 @@ assert(key('SUPER + code:49').description=='Next window of application')
 local copy=invoke('SUPER + C');assert(copy[1].kind=='dsp.send_shortcut' and copy[1].args.mods=='CTRL')
 assert(copy[1].args.window==nil,'Must retain focused layer surface')
 focused={address='0x9',class='kitty',pid=13,workspace={id=1}}
-assert(invoke('SUPER + W')[1].args.mods=='CTRL SHIFT')
+assert(invoke('CTRL + SUPER + W')[1].args.mods=='CTRL SHIFT')
+assert(#invoke('CTRL + SUPER + D')==0,'Terminal must not receive EOF')
+assert(#invoke('SUPER + K')==0,'Terminal must not receive Ctrl+K')
 copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL SHIFT')
 assert(#invoke('SUPER + Z')==0,'Terminal must not receive Ctrl+Z')
 focused=nil
 copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL','Forward to shell fields')
 focused={address='0x9',class='org.gnome.Nautilus',pid=13,workspace={id=1}}
 assert(invoke('SUPER + up')[1].args.mods=='ALT')
+assert(invoke('CTRL + SUPER + D')[1].args.mods=='CTRL ALT SHIFT')
+assert(invoke('SUPER + K')[1].args.key=='l')
 assert(invoke('SUPER + BackSpace')[1].args.key=='Delete')
 focused=windows[1]
-assert(invoke('SUPER + W')[1].kind=='dsp.window.close')
-focused={address='0x9',class='firefox',pid=13,workspace={id=1}}
-assert(invoke('SUPER + W')[1].args.mods=='CTRL')
+assert(invoke('CTRL + SUPER + W')[1].kind=='dsp.window.close')
+for _,class in ipairs({'firefox','org.gnome.Nautilus','Code','VSCodium'}) do
+ focused={address='0x9',class=class,pid=13,workspace={id=1}}
+ assert(invoke('CTRL + SUPER + W')[1].args.mods=='CTRL')
+end
 focused=windows[1]
 assert(#invoke('SUPER + Q')==2,'Quit only the active app windows')
 assert(#invoke('SUPER + H')==2,'Hide all active app windows')

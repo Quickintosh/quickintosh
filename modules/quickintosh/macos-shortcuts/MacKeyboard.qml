@@ -11,7 +11,7 @@ Singleton {
             ShellConfig.options.dockAppearance.hoverToReveal = !ShellConfig.options.dockAppearance.hoverToReveal
         }
         function settings(page: string): void {
-            if (["sound", "displays", "keyboard"].includes(page)) SettingsLauncher.open(page)
+            if (["sound", "displays", "keyboard", "shortcuts"].includes(page)) SettingsLauncher.open(page)
         }
         function desktop(action: string): void {
             if (!DesktopFiles.desktopFocused || DesktopFiles.renaming !== "" || WidgetState.typing || !DesktopFiles.selection.length) return

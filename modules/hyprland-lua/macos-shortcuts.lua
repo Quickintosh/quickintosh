@@ -1,8 +1,15 @@
 -- macOS shortcut policy. Invoked only for the Quickintosh desktop.
 -- Command is SUPER, Option is ALT. Existing per-action overrides take priority.
 local M = {}
+local tabbedEditors = {
+    code=true, ['code-oss']=true, vscodium=true, cursor=true, zed=true,
+    ['dev.zed.zed']=true, ['org.kde.kate']=true, ['org.gnome.texteditor']=true,
+}
 M.defaults = {
-    ['Close window']='SUPER + W', ['Toggle fullscreen']='CTRL + SUPER + F',
+    -- Super+A/W/D always opens the same space, even when an editor has focus.
+    -- Adding Control gives those three keys back to the application.
+    ['Command A']='CTRL + SUPER + A', ['Close window']='CTRL + SUPER + W',
+    ['Command D']='CTRL + SUPER + D', ['Toggle fullscreen']='CTRL + SUPER + F',
     ['Next workspace']='CTRL + right', ['Previous workspace']='CTRL + left',
     ['Spotlight']='SUPER + SPACE', ['Clipboard history']='SUPER + SHIFT + V',
     ['Toggle dock']='ALT + SUPER + D',
@@ -18,14 +25,16 @@ M.defaults = {
     ['Focus window up / pan by mode']='CTRL + ALT + SUPER + up',
     ['Focus window down / pan by mode']='CTRL + ALT + SUPER + down',
     ['Toggle scratchpad (special workspace)']='CTRL + SUPER + S',
-    ['Toggle stream scratchpad (top slide)']='CTRL + SUPER + W',
-    ['Toggle right scratchpad (slide from right)']='CTRL + SUPER + D',
-    ['Toggle left scratchpad (slide from left)']='CTRL + SUPER + A',
+    ['Toggle stream scratchpad (top slide)']='SUPER + W',
+    ['Toggle right scratchpad (slide from right)']='SUPER + D',
+    ['Toggle left scratchpad (slide from left)']='SUPER + A',
     ['Move window to right scratchpad']='CTRL + ALT + SUPER + D',
     ['Move window to left scratchpad']='CTRL + ALT + SUPER + A',
     ['Move window to stream scratchpad']='CTRL + ALT + SUPER + W',
     ['Stream: show special workspaces']='CTRL + SHIFT + SUPER + S',
-    ['Toggle night light']='CTRL + SUPER + N', ['Toggle dark mode']='CTRL + SUPER + M',
+    ['Notification center']='CTRL + SUPER + N',
+    ['Toggle night light']='CTRL + SHIFT + SUPER + N', ['Toggle dark mode']='CTRL + SUPER + M',
+    ['Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)']='SHIFT + Print',
     ['Turn off monitors']='CTRL + ALT + SUPER + M',
     ['Center active window']='CTRL + SUPER + R',
     ['Zoom in']='CTRL + SUPER + equal', ['Zoom out']='CTRL + SUPER + minus',
@@ -52,12 +61,14 @@ end
 function M.closeWindow(hl)
     local w=hl.get_active_window()
     if not w then return end
-    local cls=(w.class or ''):lower()
+    local cls=(w.class or w.initial_class or ''):lower()
+    local tabbed=tabbedEditors[cls]
     for _,name in ipairs({'firefox','librewolf','chromium','chrome','brave','vivaldi','microsoft-edge','ardia','org.gnome.nautilus'}) do
-        if cls:find(name,1,true) then
-            hl.dispatch(hl.dsp.send_shortcut({key='w',mods='CTRL'}))
-            return
-        end
+        if cls:find(name,1,true) then tabbed=true;break end
+    end
+    if tabbed then
+        hl.dispatch(hl.dsp.send_shortcut({key='w',mods='CTRL'}))
+        return
     end
     for _,name in ipairs({'kitty','alacritty','wezterm','foot','gnome.terminal','konsole'}) do
         if cls:find(name,1,true) then
@@ -192,6 +203,8 @@ function M.install(hl, bind, shellBind, rice)
     local translations={
         {'C','c','CTRL',{'c','CTRL SHIFT'}},{'V','v','CTRL',{'v','CTRL SHIFT'}},
         {'X','x','CTRL'},{'A','a','CTRL'},{'Z','z','CTRL'},
+        -- Never send Ctrl+D (EOF) to a terminal. Finder uses its own file action.
+        {'D','d','CTRL',nil,{'d','CTRL ALT SHIFT'}},
         {'F','f','CTRL',{'f','CTRL SHIFT'}},{'G','g','CTRL'},
         {'S','s','CTRL'},{'O','o','CTRL'},{'N','n','CTRL',{'n','CTRL SHIFT'}},
         {'T','t','CTRL',{'t','CTRL SHIFT'}},{'P','p','CTRL'},
@@ -199,16 +212,16 @@ function M.install(hl, bind, shellBind, rice)
         {'equal','equal','CTRL',{'equal','CTRL SHIFT'}},
         {'minus','minus','CTRL',{'minus','CTRL SHIFT'}},{'0','0','CTRL',{'0','CTRL SHIFT'}},
         {'comma','comma','CTRL'},
-        {'1','1','CTRL'},{'2','2','CTRL'},
         {'left','Home',''},{'right','End',''},
         {'up','Home','CTRL',nil,{'Up','ALT'}},{'down','End','CTRL',nil,{'Return',''}},
         {'bracketleft','Left','ALT'},{'bracketright','Right','ALT'},
-        
     }
+    for i=1,9 do table.insert(translations,{tostring(i),tostring(i),'CTRL'}) end
     for _,spec in ipairs(translations) do
         bind('SUPER + '..spec[1],function() forward(spec[2],spec[3],spec[4],spec[5]) end,{description='Command '..spec[1]})
     end
     for _,spec in ipairs({{'Z','z','CTRL SHIFT'},{'S','s','CTRL SHIFT'},{'N','n','CTRL SHIFT'},{'T','t','CTRL SHIFT'},
+                          {'P','p','CTRL SHIFT'},
                           {'left','Home','SHIFT'},{'right','End','SHIFT'},{'up','Home','CTRL SHIFT'},{'down','End','CTRL SHIFT'},
                           {'G','g','CTRL SHIFT',nil,{'l','CTRL'}},{'period','h','CTRL',nil,{'h','CTRL'}}}) do
         bind('SHIFT + SUPER + '..spec[1],function()forward(spec[2],spec[3],spec[4],spec[5])end,{description='Shift Command '..spec[1]})
@@ -225,7 +238,7 @@ function M.install(hl, bind, shellBind, rice)
         if c=='org.gnome.nautilus' then forward(key,mods) end
     end
     bind('SUPER + BackSpace',function()finderKey('Delete','')end,{description='Finder Move to Trash'})
-    bind('SUPER + K',function()finderKey('l','CTRL')end,{description='Finder Connect to Server (location)'} )
+    bind('SUPER + K',function()forward('k','CTRL',nil,{'l','CTRL'})end,{description='Finder Connect to Server (location)'})
     bind('SUPER + Y',function()finderKey('space','')end,{description='Finder Quick Look'})
     -- Common folders use the user's XDG directory settings.
     for _,spec in ipairs({{'SUPER + SHIFT + H','HOME'},{'SUPER + SHIFT + D','DESKTOP'},{'SUPER + SHIFT + O','DOCUMENTS'},{'ALT + SUPER + L','DOWNLOAD'}}) do

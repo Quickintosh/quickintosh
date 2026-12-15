@@ -228,6 +228,7 @@ local function configurableBind(key, dispatcher, options)
     if macShortcuts and macShortcuts.defaults[label] then key=macShortcuts.defaults[label] end
     if editable then shortcutDefaults[label] = key end
     if macShortcuts and label=="Toggle dock" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard dock") end
+    if macShortcuts and label=="Show keys" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard settings shortcuts") end
     if macShortcuts and label=="Close window" then dispatcher=function() macShortcuts.closeWindow(hl) end end
     if label=="Action Ring" or label=="Action Ring release" then key=shortcutOverrides["Action Ring"] or (m.." + ALT + R") end
     local selected=editable and (shortcutOverrides[label] or key) or key

@@ -1,0 +1,104 @@
+// Binding descriptions are the stable keys in shortcuts.tsv. Only the captions
+// change here. Chords always come from the running compositor, including edits.
+const spaces = {
+    "Toggle left scratchpad (slide from left)": "Left space",
+    "Toggle stream scratchpad (top slide)": "Top space (visible on stream)",
+    "Toggle right scratchpad (slide from right)": "Right space",
+    "Toggle scratchpad (special workspace)": "Bottom space",
+    "Move window to left scratchpad": "Send window left",
+    "Move window to stream scratchpad": "Send window to the top",
+    "Move window to right scratchpad": "Send window right",
+    "Move window to scratchpad": "Send window to the bottom",
+}
+const everyday = {
+    "Command A": "Select All",
+    "Close window": "Close tab or window",
+    "Command D": "Duplicate in Finder or use app shortcut",
+    "Command N": "New window or document",
+    "Command T": "New Tab",
+    "Shift Command T": "Reopen closed tab",
+    "Command S": "Save",
+    "Shift Command S": "Save As",
+    "Command F": "Find",
+    "Command comma": "App settings",
+    "Spotlight": "Spotlight",
+    "Show keys": "Keyboard Shortcuts",
+}
+const windows = {
+    "Next application (Command)": "Next app",
+    "Previous application (Command)": "Previous app",
+    "Next window of application": "Next window of this app",
+    "Previous window of application": "Previous window of this app",
+    "Minimize window": "Minimize window",
+    "Minimize all application windows": "Minimize all windows",
+    "Hide application": "Hide application",
+    "Hide other applications": "Hide other applications",
+    "Toggle fullscreen": "Toggle fullscreen",
+    "Toggle maximize": "Toggle maximize",
+    "Close all application windows": "Close all windows",
+    "Quit application (close its windows)": "Quit application",
+    "Application overview": "Application overview",
+    "Cycle windows of current application": "Cycle windows of this app",
+    "Show desktop": "Show desktop",
+}
+const editing = {
+    "Command C": "Copy", "Command V": "Paste", "Command X": "Cut",
+    "Command Z": "Undo", "Shift Command Z": "Redo", "Command O": "Open",
+    "Command P": "Print", "Command G": "Find Next", "Shift Command G": "Find Previous",
+    "Command L": "Address bar", "Command R": "Reload", "Command B": "Bold",
+    "Command I": "Italic or Get Info", "Command U": "Underline",
+    "Command equal": "Zoom In", "Command minus": "Zoom Out", "Command 0": "Actual Size",
+    "Command left": "Start of line", "Command right": "End of line",
+    "Command up": "Start of document or parent folder", "Command down": "End of document or open selection",
+    "Command bracketleft": "Back", "Command bracketright": "Forward",
+    "Shift Command P": "Command palette",
+}
+const finder = {
+    "Rice file manager": "Open Finder",
+    "Finder Connect to Server (location)": "Finder location or app shortcut",
+    "Finder Move to Trash": "Move to Trash", "Finder Quick Look": "Quick Look",
+    "Open HOME folder": "Home", "Open DESKTOP folder": "Desktop",
+    "Open DOCUMENTS folder": "Documents", "Open DOWNLOAD folder": "Downloads",
+    "Shift Command period": "Show Hidden Files",
+}
+
+function normalized(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[ +]/g, "")
+}
+
+function sections(items, mac, search, translate) {
+    const query = normalized(search)
+    const pending = items.slice()
+    const result = []
+    function take(title, captions, match) {
+        const names = Object.keys(captions)
+        const rows = []
+        for (const name of names) {
+            const index = pending.findIndex(item => item.name === name && item.editable)
+            if (index >= 0) rows.push(pending.splice(index, 1)[0])
+        }
+        for (let i = 0; i < pending.length;) {
+            if (match && match(pending[i])) rows.push(pending.splice(i, 1)[0])
+            else ++i
+        }
+        const visible = []
+        for (const item of rows) {
+            const caption = translate(captions[item.name] || item.name)
+            if (!query || [translate(title), caption, item.name, item.key].some(text => normalized(text).includes(query)))
+                visible.push(Object.assign({}, item, {caption}))
+        }
+        if (visible.length) result.push({title, items: visible})
+    }
+    take("Super Workspaces", spaces, item => item.editable && item.name.startsWith("Stream:"))
+    if (mac) {
+        take("Everyday shortcuts", everyday)
+        take("Apps and windows", windows, item => item.editable && /^(Show desktop|Application overview|Force Quit)/.test(item.name))
+        take("Editing and navigation", editing, item => item.editable && /^(Shift )?Command /.test(item.name))
+        take("Finder", finder, item => item.editable && /^(Open Finder|Finder )/.test(item.name))
+    }
+    take("Screenshots and recording", {}, item => item.editable && /^(Screenshot|Capture|GPU Screen Recorder|OCR)/.test(item.name))
+    take("Workspaces", {}, item => item.editable && /workspace/i.test(item.name))
+    take("Quickintosh", {}, item => item.editable)
+    take("Hyprland", {}, () => true)
+    return result
+}
