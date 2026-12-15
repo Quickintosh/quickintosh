@@ -139,11 +139,11 @@ Dialog {
     }
     background:Rectangle {radius:9;color:entry.down || entry.hovered ? Theme.fillHover:'transparent'}
    }
-   ScrollBar.vertical:SettingsScrollBar {parent:services;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+   ScrollBar.vertical:SettingsScrollBar {parent:services;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded}
   }
  }}
  Component {id:formPage;ScrollView {
-  id:form;rightPadding:16;contentHeight:formFields.implicitHeight;ScrollBar.vertical:SettingsScrollBar {parent:form;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+  id:form;rightPadding:16;contentHeight:formFields.implicitHeight;ScrollBar.vertical:SettingsScrollBar {parent:form;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded}
   readonly property real desiredHeight:Math.min(500,formFields.implicitHeight);clip:true;contentWidth:availableWidth;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
   ColumnLayout {id:formFields;width:form.availableWidth;spacing:16
    CloudFormField {field:({name:'name',label:'Drive Name',required:true,type:'string'});value:root.driveName;onEdited:value=>root.driveName=value;onAccepted:if(root.valid)root.submit()}
@@ -168,7 +168,7 @@ Dialog {
   CloudFormField {showLabel:false;field:root.question || ({});value:root.answer;onEdited:value=>root.answer=value;onAccepted:if(root.answerValid)root.continueAnswer(root.answer)}
   TahoeButton {visible:root.provider?.type==='iclouddrive' && root.question?.name==='config_2fa';text:I18n.tr('Send Code by SMS');onClicked:root.continueAnswer('sms')}
   TahoeButton {visible:!!root.question?.help;text:I18n.tr('Provider Instructions');onClicked:root.instructions=!root.instructions}
-  ScrollView {id:helpScroll;rightPadding:16;ScrollBar.vertical:SettingsScrollBar {parent:helpScroll;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+  ScrollView {id:helpScroll;rightPadding:16;ScrollBar.vertical:SettingsScrollBar {parent:helpScroll;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded}
    Layout.fillWidth:true;Layout.preferredHeight:140;visible:root.instructions;clip:true;contentWidth:availableWidth;Text {width:helpScroll.availableWidth;text:root.question?.help || '';textFormat:Text.PlainText;wrapMode:Text.WordWrap;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12}}
   Item{Layout.fillHeight:true;visible:!root.instructions}
  }}

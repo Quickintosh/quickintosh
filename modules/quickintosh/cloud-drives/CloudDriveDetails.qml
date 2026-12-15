@@ -35,7 +35,7 @@ Dialog {
    id:scroll;Layout.fillWidth:true;Layout.fillHeight:true
    Layout.preferredHeight:fields.implicitHeight
    clip:true;contentWidth:availableWidth;contentHeight:fields.implicitHeight
-   rightPadding:16;ScrollBar.vertical:SettingsScrollBar {parent:scroll;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded;horizontalPadding:hovered || pressed ? 2:4;Behavior on horizontalPadding {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:130}}}
+   rightPadding:16;ScrollBar.vertical:SettingsScrollBar {parent:scroll;x:parent.width-width;y:0;height:parent.height;z:20;policy:ScrollBar.AsNeeded}
    ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
    ColumnLayout {
     id:fields;width:scroll.availableWidth;spacing:12

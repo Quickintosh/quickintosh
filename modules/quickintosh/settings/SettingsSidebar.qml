@@ -36,8 +36,6 @@ ListView {
         x: list.width - width
         y: 16
         height: Math.max(0, list.height - 32)
-        implicitWidth: 10
-        padding: 3
     }
     Text {
         anchors.centerIn: parent
