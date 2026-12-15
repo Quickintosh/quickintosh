@@ -604,6 +604,11 @@ def runtime(values=None, restore=False):
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE/'runtime.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        # The session supervisor also restores files after start-hyprland exits.
+        # Its environment has no compositor. Leave per-instance state untouched.
+        if restore and not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+            restore_files()
+            return
         path = STATE/'runtime.json'
         instance = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
         record = read_json(path)
