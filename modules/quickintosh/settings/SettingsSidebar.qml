@@ -25,7 +25,20 @@ ListView {
     }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()
-    ScrollBar.vertical: SettingsScrollBar { implicitWidth: 8 }
+    Item {
+        id: sidebarScrollHost
+        parent: list
+        anchors.fill: parent
+        z: 20
+    }
+    ScrollBar.vertical: SettingsScrollBar {
+        parent: sidebarScrollHost
+        x: list.width - width
+        y: 16
+        height: Math.max(0, list.height - 32)
+        implicitWidth: 10
+        padding: 3
+    }
     Text {
         anchors.centerIn: parent
         visible: list.count === 0 && !!list.query
@@ -44,7 +57,7 @@ ListView {
         readonly property bool child: !!modelData.term
         readonly property bool selected: list.query ? ListView.isCurrentItem : SettingsCatalog.parentPage(list.route) === modelData.id
         readonly property color ink: selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary
-        width: list.width - 6
+        width: Math.max(0, list.width - 14)
         height: topPadding + Math.max(profile ? 50 : child ? 26 : 31, contentItem.implicitHeight + 6)
         padding: 0
         topPadding: index > 0 && list.model[index-1]?.group !== modelData.group ? 9 : 0
