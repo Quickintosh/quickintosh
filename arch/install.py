@@ -85,6 +85,18 @@ class Activation:
         self.data['files'][key]['sha256'] = checksum
         self.save()
 
+    def install_portal_service(self, python):
+        # The host xdg-desktop-portal-hyprland unit already declares BusName.
+        # Wait for readiness without claiming that name twice in systemd.
+        gdbus = Path(python).with_name('gdbus')
+        self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
+                 '[Unit]\nDescription=Quickintosh matched portal backend\n'
+                 'PartOf=quickintosh-graphical-session.target\nAfter=quickintosh-graphical-session.target\n'
+                 'ConditionEnvironment=WAYLAND_DISPLAY\n'
+                 '[Service]\nType=exec\nRestart=on-failure\nRestartSec=1s\n'
+                 f'ExecStart="{python}" "{self.root}/launcher.py" xdg-desktop-portal-hyprland\n'
+                 f'ExecStartPost="{gdbus}" wait --session --timeout=10 org.freedesktop.impl.portal.desktop.hyprland\n')
+
     def prune(self, current, failed=False):
         """Only release installer-owned links. A build link may be the sole Nix GC root."""
         stamp = r'[0-9]{8}-[0-9]{6}-[0-9]{6}'
@@ -248,8 +260,7 @@ class Activation:
                 self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-hyprland.portal',
                          descriptor.read_text().replace('UseIn=Hyprland;', 'UseIn=Quickintosh;'))
         self.put(self.home/'.config/systemd/user/quickintosh-graphical-session.target',GRAPHICAL_TARGET)
-        self.put(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service',
-                 '[Unit]\nDescription=Quickintosh matched portal backend\n[Service]\nType=dbus\nBusName=org.freedesktop.impl.portal.desktop.hyprland\nExecStart='+python+' '+str(self.home/'.local/share/quickintosh/launcher.py')+' xdg-desktop-portal-hyprland\n')
+        self.install_portal_service(python)
         active=self.state/'rice/active-shell'
         if not active.exists():self.put(active,'quickintosh\n')
         self.put(self.home/'.config/xdg-desktop-portal/quickintosh-portals.conf',f'[preferred]\ndefault={backend};gtk;\norg.freedesktop.impl.portal.FileChooser=quickintosh-finder;gtk;\n')

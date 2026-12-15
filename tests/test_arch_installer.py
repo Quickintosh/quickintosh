@@ -83,6 +83,14 @@ class Install(unittest.TestCase):
    (config/'saved.json').write_text('{}')
    launcher.restore_displays(self.bundle,env)
    self.assertEqual(json.loads(run.call_args.kwargs['input']),{'action':'restore'})
+ def test_portal_recovers_without_duplicate_systemd_bus_owner(self):
+  a=mod.Activation(self.home,'nixos')
+  a.activate(self.bundle)
+  unit=(self.home/'.config/systemd/user/quickintosh-portal-hyprland.service').read_text()
+  self.assertNotIn('BusName=',unit)
+  self.assertIn('Restart=on-failure',unit)
+  self.assertIn('PartOf=quickintosh-graphical-session.target',unit)
+  self.assertIn('wait --session --timeout=10 org.freedesktop.impl.portal.desktop.hyprland',unit)
  def test_session_target_before_portal_activation(self):
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
   target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'
