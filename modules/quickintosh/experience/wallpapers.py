@@ -37,7 +37,6 @@ def thumbnail_path(item, cache):
 
 
 def make_thumbnail(item, cache):
-    from PIL import Image, ImageOps
     target = thumbnail_path(item, cache)
     if target.is_file():
         return target
@@ -50,6 +49,7 @@ def make_thumbnail(item, cache):
                             '-threads', '1', '-f', 'image2', '-vcodec', 'mjpeg', '-y', str(temporary)],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=12)
         else:
+            from PIL import Image, ImageOps
             with Image.open(item['path']) as image:
                 image.draft('RGB', (640, 360))
                 image.thumbnail((480, 320))
@@ -137,10 +137,16 @@ def worker(cache):
                                 except (OSError, ValueError):
                                     emit({'type': 'deferred', 'path': path})
                                     continue
-                            if path in items and path not in pending and len(pending) < 64:
+                            if path in pending:
+                                continue
+                            item = items[path]
+                            if item['thumb'] and thumbnail_path(item, cache).is_file():
+                                emit({'type': 'thumbnail', 'path': path, 'version': item['version'],
+                                      'url': item['thumb']})
+                            elif len(pending) < 64:
                                 pending.add(path)
                                 pool.submit(finish, items[path].copy())
-                            elif path in items and path not in pending:
+                            else:
                                 emit({'type':'deferred','path':path,'version':items[path]['version']})
             except Exception as error:
                 emit({'type': 'error', 'message': str(error)})

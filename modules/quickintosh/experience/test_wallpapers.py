@@ -40,6 +40,28 @@ class WallpaperTests(unittest.TestCase):
             second = backend.make_thumbnail(backend.inventory(root)[0], cache)
             self.assertNotEqual(first, second)
 
+    def test_cached_request_does_not_start_decoder(self):
+        import io
+        import json
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = root / 'portrait.png'
+            Image.new('RGB', (96, 128), 'blue').save(original)
+            item = backend.inventory(root)[0]
+            cache = root / '.cache'
+            thumb = backend.make_thumbnail(item, cache)
+            request = json.dumps({'action': 'thumbnails', 'paths': [str(original)]})
+            events = []
+            with patch.object(backend.sys, 'stdin', io.StringIO(request)), \
+                    patch.object(backend, 'emit', events.append), \
+                    patch.object(backend, 'make_thumbnail') as decode:
+                backend.worker(cache)
+            decode.assert_not_called()
+            self.assertEqual([e['type'] for e in events], ['ready', 'asset', 'thumbnail'])
+            self.assertEqual(events[-1]['url'], thumb.as_uri())
+            self.assertEqual(events[-1]['version'], item['version'])
+
     def test_selected_file_outside_scanned_folders_gets_a_thumbnail(self):
         import subprocess, sys, json, selectors, time
         with tempfile.TemporaryDirectory() as folder:
