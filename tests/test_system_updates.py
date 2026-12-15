@@ -91,7 +91,7 @@ class Updates(unittest.TestCase):
             (base/'hypr').mkdir()
             (base/'hypr/config.lua').write_text('same')
         self.assertEqual(u.restart_reasons(self.candidate,u.installed()),[])
-        with patch.object(u,'session_running',return_value=True),patch.object(u,'activate') as activate,patch.dict(os.environ,QUICKINTOSH_SESSION='1',HYPRLAND_INSTANCE_SIGNATURE='fixture'):
+        with patch.object(u,'session_running',return_value=True),patch.object(u,'activate') as activate,patch.dict(os.environ,QUICKINTOSH_SESSION='1',HYPRLAND_INSTANCE_SIGNATURE='fixture',WAYLAND_DISPLAY='fixture'):
             u.apply(self.candidate)
             activate.assert_called_once_with(self.candidate,live=True)
 
