@@ -1180,3 +1180,36 @@ Hide Desktop Items|Ocultar itens da área de trabalho
 Show Desktop Items|Mostrar itens da área de trabalho
 
 Show cursor in screenshots|Mostrar cursor nas capturas de tela
+Connect the displays in this profile first.|Conecte primeiro as telas deste perfil.
+Display service stopped|O serviço de telas foi interrompido
+No displays connected|Nenhuma tela conectada
+Drag displays to arrange them.|Arraste as telas para organizá-las.
+Use as|Usar como
+Extended display|Tela estendida
+Mirror|Espelhar
+Default for display|Padrão da tela
+Refresh rate|Taxa de atualização
+Decrease scale|Diminuir escala
+Increase scale|Aumentar escala
+Larger text|Texto maior
+More space|Mais espaço
+Rotation|Rotação
+Flipped|Invertida
+Color profile|Perfil de cor
+Wide gamut|Ampla gama de cores
+Color temperature|Temperatura da cor
+Advanced|Avançado
+Variable refresh rate|Taxa de atualização variável
+10-bit color|Cor de 10 bits
+Arrangement|Organização
+Align with|Alinhar com
+Above|Acima
+Below|Abaixo
+Display Profiles|Perfis de tela
+No saved profiles|Nenhum perfil salvo
+Profile name|Nome do perfil
+Load|Carregar
+Keep these display settings?|Manter estes ajustes de tela?
+Unsaved changes|Alterações não salvas
+Keep Changes|Manter alterações
+Revert|Reverter

@@ -17,6 +17,19 @@ class Displays(unittest.TestCase):
    result=d.command({'action':'preview','specs':self.specs});token=result['pending']['token']
    self.assertFalse((d.ROOT/'saved.json').exists());self.assertTrue((d.ROOT/'pending.json').exists());apply.assert_called_once()
    d.command({'action':'confirm','token':token});self.assertFalse((d.ROOT/'pending.json').exists());self.assertEqual(d.read(d.ROOT/'saved.json')['specs'],self.specs)
+ def test_watchdog_launch_failure_leaves_no_pending_change(self):
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply') as apply,patch.object(d.subprocess,'Popen',side_effect=OSError('unavailable')):
+   with self.assertRaises(OSError):d.command({'action':'preview','specs':self.specs})
+   apply.assert_not_called()
+   self.assertFalse((d.ROOT/'pending.json').exists())
+ def test_expired_preview_cannot_be_saved_while_watchdog_is_waiting(self):
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply'),patch.object(d.subprocess,'Popen'):
+   pending=d.command({'action':'preview','specs':self.specs})['pending']
+   with patch.object(d.time,'time',return_value=pending['deadline']):
+    with self.assertRaises(ValueError):d.command({'action':'confirm','token':pending['token']})
+   self.assertFalse((d.ROOT/'saved.json').exists())
+   d.revert_pending(pending['token'])
+   self.assertFalse((d.ROOT/'pending.json').exists())
  def test_watchdog_restores_original_configuration(self):
   with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply') as apply,patch.object(d.subprocess,'Popen'),patch.object(d.time,'sleep'):
    result=d.command({'action':'preview','specs':self.specs});d.watchdog(result['pending']['token'])

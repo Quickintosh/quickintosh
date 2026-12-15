@@ -81,7 +81,11 @@ def command(request):
    current=monitors();after=validate(request['specs'],current);token=uuid.uuid4().hex
    pending={'token':token,'before':[spec(m) for m in current],'after':after,'deadline':time.time()+30}
    atomic(ROOT/'pending.json',pending)
-   subprocess.Popen([sys.executable,__file__,'--watchdog',token],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+   try:
+    subprocess.Popen([sys.executable,__file__,'--watchdog',token],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+   except OSError:
+    (ROOT/'pending.json').unlink(missing_ok=True)
+    raise
    try:apply(after)
    except Exception:
     apply(pending['before']);(ROOT/'pending.json').unlink(missing_ok=True);raise
@@ -89,7 +93,7 @@ def command(request):
  if action=='confirm':
   with locked():
    p=read(ROOT/'pending.json')
-   if not p or p['token']!=request.get('token'):raise ValueError('The display preview has expired')
+   if not p or p['token']!=request.get('token') or p['deadline']<=time.time():raise ValueError('The display preview has expired')
    atomic(ROOT/'saved.json',{'specs':p['after']});(ROOT/'pending.json').unlink(missing_ok=True)
   return command({'action':'refresh'})
  if action=='revert':revert_pending(request.get('token'));return command({'action':'refresh'})
