@@ -13,7 +13,7 @@ RUNNER = os.environ.get('QUICKINTOSH_TEST_QMLTESTRUNNER') or shutil.which('qmlte
 class QuickLookWheel(unittest.TestCase):
     def test_control_wheel_anchor_limits_and_plain_scroll(self):
         source = (ROOT/'modules/quickintosh/quicklook/QuickLookWindow.qml').read_text()
-        handler = source[source.index('   WheelHandler{'):source.index('   Item{id:image;width:imageScroll.width*window.zoom;')]
+        handler = source[source.index('   WheelHandler{'):source.index('   Item{id:image')]
         with tempfile.TemporaryDirectory(prefix='qi-wheel-') as directory:
             root = Path(directory)
             (root/'runtime').mkdir(mode=0o700)

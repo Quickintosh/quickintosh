@@ -123,6 +123,8 @@ esac
             self.assertIn("SPOTLIGHT_REOPEN_OK", result.stdout)
             swaps = [int(line.split()[-1]) for line in result.stdout.splitlines() if "FIRST_SWAP " in line]
             self.assertEqual(len(swaps), cycles, result.stdout[-1200:])
+            if cycles > 1:
+                print("Spotlight warm swaps ms", swaps[1:])
             print("Spotlight first swap ms", "cycles", cycles, "first", swaps[0],
                   "median", statistics.median(swaps), "p95", sorted(swaps)[math.ceil(.95 * cycles) - 1],
                   "max", max(swaps))
