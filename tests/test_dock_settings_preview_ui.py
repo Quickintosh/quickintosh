@@ -14,6 +14,7 @@ ShellRoot{
   Settings.DockSettingsPreview{id:preview;width:760;anchors.centerIn:parent}
  }
  IpcHandler{target:'localeMenus'
+  function theme(mode:string):void{ShellConfig.options.appearance.mode=mode}
   function state():string{
    function icons(item){
     let found=[]
@@ -23,6 +24,7 @@ ShellRoot{
    }
    const images=icons(preview)
    return JSON.stringify({ready:I18n.ready && images.length===4 && images.every(img=>img.status===Image.Ready),
+      mode:Theme.mode,styled:images.filter(img=>img.layer.enabled).length,
       width:preview.width,height:preview.height,dpr:host.screen.devicePixelRatio,
       mipmap:images.every(img=>img.mipmap),smooth:images.every(img=>img.smooth),edge:preview.edge})
   }
@@ -31,6 +33,10 @@ ShellRoot{
 src=inspect.getsource(base.main);a=src.index("    wait(lambda s:s['ready']);");b=src.index('    os.killpg(proc.pid',a)
 src=src[:a]+'''    state=wait(lambda s:s['ready']);assert state['mipmap'] and state['smooth'],state
     assert state['edge']>0,state
+    for mode,styled in [('light',0),('dark',4),('light',0)]:
+     ipc('theme',mode)
+     wait(lambda s:s['ready'] and s['mode']==mode and s['styled']==styled)
+     subprocess.run(['grim',str(a.output/f'dock-preview-{mode}-{scale}.png')],env=e,check=True,timeout=8)
     subprocess.run(['grim',str(a.output/f'dock-preview-{scale}.png')],env=e,check=True,timeout=8)
     report.append(dict(scale=scale,**state))
 ''' +src[b:]

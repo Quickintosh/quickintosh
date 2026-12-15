@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.components
 
 Rectangle {
     id: preview
@@ -77,6 +78,11 @@ Rectangle {
                         sourceSize: Qt.size(192,192)
                         smooth: true
                         mipmap: true
+                        layer.enabled: AppearanceState.treatment > 0
+                        layer.textureSize: sourceSize
+                        layer.smooth: true
+                        layer.mipmap: true
+                        layer.effect: IconTreatment {}
                         width: preview.edge*slot.factor
                         height: width
                         x: preview.vertical && !preview.onLeft ? preview.edge-width : 0
