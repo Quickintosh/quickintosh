@@ -17,6 +17,7 @@ class DesktopPolish(unittest.TestCase):
             names=['WidgetState','PrivacyPresentation']
             for name in names:shutil.copyfile(Path(SOURCE)/'services'/f'{name}.qml',services/f'{name}.qml')
             stubs={
+                'SettingsPreferences':'property bool locked:false',
                 'DesktopFiles':'property var layout:[];property bool desktopFocused:true',
                 'AppearanceState':"property color iconColor:'#0088ff'",
                 'ShellConfig':"property bool ready:false;property var options:({spotlight:{indexing:{wallpaperDir:''}}})",
@@ -27,7 +28,6 @@ class DesktopPolish(unittest.TestCase):
             (services/'qmldir').write_text('module qs.services\n'+''.join(f'singleton {n} {n}.qml\n' for n in [*names,*stubs]))
             # WidgetState's persistence belongs to this temporary directory.
             p=services/'WidgetState.qml';p.write_text(p.read_text().replace('Quickshell.env("HOME")',repr(directory)))
-            (root/'.config/quickintosh/core').mkdir(parents=True)
             (root/'.config/quickintosh/core').mkdir(parents=True)
             result=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
@@ -59,10 +59,12 @@ Scope {
   if(!WidgetState.resizeWidgetTo('a',600,280,true)){Qt.exit(22);return}
   WidgetState.resizeWidget('desktop','a','m');dimensions=WidgetState.sizeOf(WidgetState.desktop[0])
   if(dimensions.w!==320 || dimensions.h!==153){Qt.exit(23);return}
+  // The island now owns corner placement. Legacy calls must preserve focus.
+  PrivacyPresentation.focused=({test:true})
   PrivacyPresentation.setCorner('test',true)
-  if(!PrivacyPresentation.corner.test){Qt.exit(16);return}
+  if(!PrivacyPresentation.fullscreen('test')){Qt.exit(16);return}
   PrivacyPresentation.setCorner('test',false)
-  if(PrivacyPresentation.corner.test){Qt.exit(17);return}
+  if(!PrivacyPresentation.fullscreen('test') || PrivacyPresentation.fullscreen('other')){Qt.exit(17);return}
   console.log('PLACEMENT_COLOR_MATERIAL_PRIVACY_OK');Qt.quit()
  }}
 }''')

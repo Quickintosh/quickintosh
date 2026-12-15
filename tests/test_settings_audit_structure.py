@@ -17,6 +17,6 @@ class AuditStructure(unittest.TestCase):
   self.assertIn('epoch:pageEpoch',after);self.assertIn("request.kind==='action' || request.epoch===root.pageEpoch",after)
   self.assertIn("root.error=event.message",after)
  def test_paths_keep_action_and_dialog(self):
-  source=(BASE/'settingsapp/SettingsPathRow.qml').read_text();after=audit.path_row(source)
+  source=(Path(__file__).resolve().parents[1]/'modules/quickintosh/settings-review/SettingsPathRow.qml').read_text();after=audit.path_row(source)
   self.assertEqual(source.count('root.edited('),after.count('root.edited('));self.assertIn('FolderDialog',after);self.assertNotIn('Layout.maximumWidth:root.width*.47',after)
 if __name__=='__main__':unittest.main()

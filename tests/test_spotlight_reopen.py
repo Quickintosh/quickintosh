@@ -53,7 +53,7 @@ Scope {
     Connections {
         target:spot.surface?.contentItem?.Window.window ?? null
         function onFrameSwapped() {
-            if(!sent && step%4===1 && spot.surface.testPanel.opacity>0) {
+            if(!sent && step%4===1 && spot.surface.contentItem.opacity>0 && spot.surface.testPanel.opacity>0) {
                 sent=true
                 console.log("FIRST_SWAP",step,Date.now()-openedAt)
             }
