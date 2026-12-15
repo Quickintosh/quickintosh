@@ -402,7 +402,23 @@ Singleton {
   }
   function status():string{return JSON.stringify({ready:root.ready,files:root.items.length,activities:root.activities.length})}
  }
- Timer{interval:1000;running:root.activities.length>0 || root.awakeUntil>0;repeat:true;onTriggered:{root.now=Date.now();root.activities=root.activities.filter(a=>a.expires*1000>root.now)}}
+ function tickActivities(timestamp) {
+  now = timestamp
+  // Keep the list identity while every activity is still valid. The clock
+  // remains live for Stay Awake even with an empty activity list.
+  for (const activity of activities) {
+   if (!(activity.expires * 1000 > timestamp)) {
+    activities = activities.filter(item => item.expires * 1000 > timestamp)
+    return
+   }
+  }
+ }
+ Timer {
+  interval: 1000
+  running: root.activities.length > 0 || root.awakeUntil > 0
+  repeat: true
+  onTriggered: root.tickActivities(Date.now())
+ }
  Timer{interval:3000;repeat:true;running:root.items.some(item=>item.tracked);onTriggered:root.send({action:'scanTracked'})}
  Timer{id:retry;interval:1500;onTriggered:worker.running=true}
  Timer {interval:5000;running:root.notice!=='';onTriggered:root.notice=''}
