@@ -30,7 +30,15 @@ for name in text:gmatch('["\']([%w%-]+)["\']')do cap[#cap+1]='["'..name..'"]=tru
 local caps='return {'..table.concat(cap,',')..'}'
 io.open=function(path,mode)
  if path:match('/keyboard%-profile$')then return {read=function()return profile end,close=function()end}end
- if path:match('/shortcuts%.tsv$')then return nil end
+ if path:match('/shortcuts%.tsv$')then
+  if arg[3]=='custom' then
+   return {lines=function()
+    local rows={'Control center\tSUPER + C','Close window\tSUPER + F','Action Ring\tSUPER + ALT + J'}
+    local i=0;return function()i=i+1;return rows[i]end
+   end,close=function()end}
+  end
+  return nil
+ end
  if mode=='w' then return {write=function()end,close=function()end}end
  return nil
 end
@@ -64,6 +72,15 @@ if profile=='legacy' then
  assert(key('SUPER + SPACE').description=='Toggle infinite desktop')
  assert(key('SUPER + TAB').description=='Next workspace')
  print('PASS classic defaults')
+ return
+end
+if arg[3]=='custom' then
+ assert(key('SUPER + C').description=='Control center')
+ assert(key('SUPER + F').description=='Close window')
+ local ring=0
+ for _,b in ipairs(binds)do if signature(b.key)==signature('SUPER + ALT + J')then ring=ring+1 end end
+ assert(ring==2,'Customized Action Ring needs both press and release')
+ print('PASS custom shortcuts have priority and preserve paired key release')
  return
 end
 assert(key('SUPER + C').description=='Command C')
