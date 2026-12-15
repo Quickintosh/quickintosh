@@ -66,9 +66,10 @@ Item {
  function widget(key){return widgets.find(w=>w.key===key) || {title:qsTr('Add widget'),icon:'plus'}}
  function choose(item){ShelfState.useWidget(item.key);if(item.command){ShelfState.closeRequested();Quickshell.execDetached(item.command);return}if(ShelfState.editing)IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),item.key);else if(item.widget || item.page===13)openWidget(item.widget || item.key);else if(Number.isInteger(item.page))openPage(item.page)}
  function swap(direction){const other=selectedSlot+direction;if(other<0 || other>3)return;const a=IslandConfig.s('shelfSlot'+(selectedSlot+1));IslandConfig.setStyle('shelfSlot'+(selectedSlot+1),IslandConfig.s('shelfSlot'+(other+1)));IslandConfig.setStyle('shelfSlot'+(other+1),a);selectedSlot=other}
- readonly property bool showMedia:!ShelfState.editing && width>=480
+ readonly property bool showMedia:!ShelfState.editing && IslandConfig.s('commandShowMedia') && width>=480
+ readonly property bool showClock:!ShelfState.editing && IslandConfig.s('commandShowClock')
  readonly property bool live:visible && enabled && !!QsWindow.window?.visible
- SystemClock{id:clock;precision:SystemClock.Minutes;enabled:root.live && !ShelfState.editing}
+ SystemClock{id:clock;precision:SystemClock.Minutes;enabled:root.live && root.showClock}
  ColumnLayout{anchors.fill:parent;spacing:10
   RowLayout{Layout.fillWidth:true;spacing:10
    Text{visible:!root.showMedia || root.width>=740;Layout.fillWidth:!root.showMedia;text:qsTr('Command Center');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:19;font.weight:Font.DemiBold;elide:Text.ElideRight}
@@ -104,25 +105,36 @@ Item {
        Image{id:art;anchors.fill:parent;source:root.live && root.showMedia ? MprisState.expandedArtUrl:'';asynchronous:true;sourceSize:Qt.size(96,96);fillMode:Image.PreserveAspectCrop}
        ShelfIcon{anchors.centerIn:parent;visible:art.status!==Image.Ready;size:20;icon:'music'}
       }
+      MouseArea{
+       anchors.fill:parent
+       anchors.bottomMargin:timeline.visible ? timeline.height:0
+       cursorShape:Qt.PointingHandCursor
+       onClicked:root.choose(root.widget('media'))
+      }
       Column {
-       anchors.left:cover.right;anchors.leftMargin:10;anchors.right:parent.right;anchors.rightMargin:6;anchors.verticalCenter:parent.verticalCenter
-       spacing:2
+       anchors.left:cover.right;anchors.leftMargin:10;anchors.right:parent.right;anchors.rightMargin:6
+       anchors.verticalCenter:parent.verticalCenter
+       anchors.verticalCenterOffset:timeline.visible ? -6:0
+       spacing:1
        Text{objectName:'command-track';width:parent.width;text:MprisState.trackTitle || MprisState.identity || qsTr('Nothing playing');color:ShelfStyle.primary;font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold;elide:Text.ElideRight;textFormat:Text.PlainText}
        Text{width:parent.width;visible:!!text;text:MprisState.trackArtist || (MprisState.trackTitle ? MprisState.identity:'');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12;elide:Text.ElideRight;textFormat:Text.PlainText}
-       Rectangle{visible:nowPlaying.watch;width:parent.width;height:3;radius:1.5;color:'#33ffffff'
-        Rectangle{height:parent.height;radius:parent.radius;width:parent.width*Math.max(0,Math.min(1,MprisState.position/Math.max(1,MprisState.length)));color:'#e6ffffff'}
-       }
       }
-      MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:root.choose(root.widget('media'))}
+      MediaSeek {
+       id:timeline
+       objectName:'command-seek'
+       compact:true
+       visible:nowPlaying.watch
+       anchors.left:cover.right;anchors.leftMargin:10
+       anchors.right:parent.right;anchors.rightMargin:6
+       anchors.bottom:parent.bottom
+      }
      }
-     ShelfButton{objectName:'command-previous';icon:'backward';flat:true;accessibleLabel:qsTr('Previous track');enabled:MprisState.canGoPrevious;onClicked:MprisState.previous()}
-     ShelfButton{objectName:'command-play';icon:MprisState.isPlaying ? 'pause':'play';iconSize:19;accessibleLabel:MprisState.isPlaying ? qsTr('Pause'):qsTr('Play');enabled:MprisState.canTogglePlaying;onClicked:MprisState.togglePlaying()}
-     ShelfButton{objectName:'command-next';icon:'forward';flat:true;accessibleLabel:qsTr('Next track');enabled:MprisState.canGoNext;onClicked:MprisState.next()}
+     MediaTransport{compact:true;Layout.preferredHeight:40}
     }
    }
    Rectangle {
     objectName:'command-clock'
-    visible:!ShelfState.editing
+    visible:root.showClock
     implicitWidth:root.width>=650 ? 152:94;implicitHeight:52;radius:17
     color:dateMouse.containsMouse ? ShelfStyle.surfaceHover:'#19ffffff'
     activeFocusOnTab:true;border.width:activeFocus ? 1:0;border.color:'#8fffffff'

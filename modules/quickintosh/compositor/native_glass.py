@@ -72,7 +72,10 @@ def commands(api,values,previous=()):
  # hyprglass.layer replaces the whole namespace registry at commit time. Always
  # submit the complete Quickintosh baseline and all currently customized areas.
  layers={ns:{'mask_mode':'contour','mask_threshold':.18,'live_resample':True} for ns in ['quickintosh-quickshot-controls','quickintosh-sharing-panel','quickintosh-status-popover','quickshell:traymenu']}
- layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
+ # Keep the fade below the dashboard's minimum interior alpha (32/255).
+ # A one-level ramp turns the antialiased silhouette into a binary glass mask.
+ island_feather=.12
+ layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':island_feather,'live_resample':True}
  layers['quickshell:traymenu']={'exclude':True}
  layers['quickshell:statusmenu']={'preset':'quickintosh-dock','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
  # Menus now expose their backdrop. Register the complete menu baseline so
@@ -95,7 +98,7 @@ def commands(api,values,previous=()):
    commands.append('hl.window_rule('+api.lua({'name':'quickintosh-glass-windows-disabled','enabled':not p.get('enabled',True),'match':{'title':'.*'},'tag':'+hyprglass_disabled'})+')')
   else:
    layer={'preset':name,'mask_mode':'region' if target=='dock' else 'contour','mask_threshold':t.get('threshold',.001),'live_resample':p.get('live_resample',True),'exclude':not p.get('enabled',True)}
-   if target=='island':layer.update(mask_mode='alpha',mask_feather=.004)
+   if target=='island':layer.update(mask_mode='alpha',mask_feather=island_feather)
    for namespace in t['namespaces']:
     layers[namespace]={'exclude':True} if namespace=='quickshell:traymenu' else dict(layer,mask_mode='alpha',mask_threshold=.004,mask_feather=.004) if namespace=='quickshell:statusmenu' else layer
  for namespace,settings in layers.items():commands.append('hl.plugin.hyprglass.layer('+api.lua(namespace)+','+api.lua(settings)+')')

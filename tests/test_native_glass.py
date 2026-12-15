@@ -44,7 +44,7 @@ class GlassTests(unittest.TestCase):
   self.assertIn('"quickintosh-island"',cmd)
   self.assertIn('"mask_threshold"]=0.004',cmd)
   island=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickintosh-island-dashboard"' in c)
-  self.assertIn('"mask_feather"]=0.004',island)
+  self.assertIn('"mask_feather"]=0.12',island)
   self.assertIn('"mask_mode"]="alpha"',island)
   self.assertIn('"tint_color"]=0',cmd)
   self.assertEqual(next(t for t in glass.TARGETS if t['id']=='island')['base'],'quickintosh-island')
@@ -84,7 +84,7 @@ class GlassTests(unittest.TestCase):
    glass.apply(api,{})
    include=Path(tmp)/'fresh/native-glass-config.lua';content=include.read_text()
    island=next(line for line in content.split(';') if 'layer("quickintosh-island-dashboard"' in line)
-   self.assertIn('"mask_mode"]="alpha"',island);self.assertIn('"mask_threshold"]=0.004',island);self.assertIn('"mask_feather"]=0.004',island)
+   self.assertIn('"mask_mode"]="alpha"',island);self.assertIn('"mask_threshold"]=0.004',island);self.assertIn('"mask_feather"]=0.12',island)
    glass.apply(api,{});glass.apply(api,{},restore=True)
    self.assertEqual(calls.count(['hyprctl','reload']),1);self.assertEqual(include.read_text(),content)
  def test_finder_material_preserves_global_window_overrides(self):

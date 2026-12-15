@@ -39,8 +39,9 @@ FloatingWindow{
   }
  }
  readonly property var page:SettingsCatalog.page(route)
- readonly property bool canBack:historyIndex>0
- readonly property bool canForward:historyIndex<history.length-1
+ readonly property var wallpaperPage:route==='wallpaper' && loader.status===Loader.Ready ? loader.item:null
+ readonly property bool canBack:!!wallpaperPage?.canGoBack || historyIndex>0
+ readonly property bool canForward:!!wallpaperPage?.canGoForward || historyIndex<history.length-1
  function navigate(id,record){
   destination.stop()
   highlight.visible=false
@@ -113,8 +114,8 @@ FloatingWindow{
    target.forceActiveFocus(Qt.ShortcutFocusReason)
   }
  }
- function back(){if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
- function forward(){if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
+ function back(){if(wallpaperPage?.canGoBack){wallpaperPage.back();return}if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
+ function forward(){if(wallpaperPage?.canGoForward){wallpaperPage.forward();return}if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
  function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
  Component.onCompleted:{Quickshell.watchFiles=false;Theme.applyToCompositor=false;initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
@@ -204,7 +205,7 @@ FloatingWindow{
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
       RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
        SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}
-       Text{Layout.fillWidth:true;text:window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}
+       Text{Layout.fillWidth:true;text:window.wallpaperPage?.sectionTitle || window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}
       }
      }
      Rectangle{Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24;radius:10;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24+(retry.visible ? 34:0);color:Theme.isLight ? '#18ff453a':'#28ff453a'

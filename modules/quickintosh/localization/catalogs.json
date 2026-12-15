@@ -1,5 +1,9 @@
 {
  "en": {
+  "Wallpaper details": "Wallpaper details",
+  "Open Steam to connect to the Workshop.": "Open Steam to connect to the Workshop.",
+  "Show clock and date": "Show clock and date",
+  "Show media player": "Show media player",
   "Review and install a full Arch system upgrade?": "Review and install a full Arch system upgrade?",
   "Show Sound in Menu Bar": "Show Sound in Menu Bar",
   "\n\n## Custom instructions\n": "\n\n## Custom instructions\n",
@@ -4574,6 +4578,10 @@
   "Utilitaires": "Utilities"
  },
  "pt_BR": {
+  "Wallpaper details": "Detalhes do papel de parede",
+  "Open Steam to connect to the Workshop.": "Abra o Steam para acessar a Oficina.",
+  "Show clock and date": "Mostrar relógio e data",
+  "Show media player": "Mostrar player de mídia",
   "Review and install a full Arch system upgrade?": "Revisar e instalar a atualização completa do Arch Linux?",
   "Show Sound in Menu Bar": "Mostrar som na barra de menus",
   " <clé>": " <key>",
@@ -9148,6 +9156,10 @@
   "Utilitaires": "Utilitários"
  },
  "es": {
+  "Wallpaper details": "Detalles del fondo de pantalla",
+  "Open Steam to connect to the Workshop.": "Abre Steam para acceder a Workshop.",
+  "Show clock and date": "Mostrar reloj y fecha",
+  "Show media player": "Mostrar reproductor multimedia",
   "Review and install a full Arch system upgrade?": "¿Quieres revisar e instalar la actualización completa de Arch Linux?",
   "Show Sound in Menu Bar": "Mostrar sonido en la barra de menús",
   "\n\n## Custom instructions\n": "\n\n## Instrucciones personalizadas\n",

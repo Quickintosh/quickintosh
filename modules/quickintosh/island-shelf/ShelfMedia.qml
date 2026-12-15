@@ -120,15 +120,13 @@ Item {
   RowLayout {
    Layout.fillWidth:true;Layout.maximumHeight:20;spacing:10
    Text{text:root.timeText(root.position);font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.Medium;font.features:({tnum:1});color:'#b5b5bb'}
-   Slider {
-    id:seek;Layout.fillWidth:true;Layout.minimumWidth:0;implicitHeight:20;from:0;to:Math.max(1,root.duration);value:root.position;enabled:!root.sample && MprisState.canSeek
-    Accessible.name:qsTr('Playback position')
-    property bool holding:false
-    onPressedChanged:{if(holding!==pressed){holding=pressed;ShelfState.interaction(holding)}}
-    Component.onDestruction:if(holding)ShelfState.interaction(false)
-    onMoved:MprisState.seek(value)
-    background:Rectangle{y:(seek.height-height)/2;width:seek.width;height:6;radius:3;color:'#36ffffff';Rectangle{width:parent.width*seek.visualPosition;height:parent.height;radius:parent.radius;color:'#e6ffffff'}}
-    handle:Rectangle{visible:seek.pressed;width:10;height:10;radius:5;color:'white';x:seek.visualPosition*(seek.width-width);y:(seek.height-height)/2}
+   MediaSeek {
+    id:seek
+    Layout.fillWidth:true
+    Layout.minimumWidth:0
+    to:Math.max(1,root.duration)
+    value:root.position
+    enabled:!root.sample && MprisState.canSeek && root.duration>0
    }
    Text{text:root.duration>0 ? '−'+root.timeText(root.duration-root.position):'—:—';font.family:ShelfStyle.textFamily;font.pixelSize:13;font.weight:Font.Medium;font.features:({tnum:1});color:'#b5b5bb'}
   }
@@ -136,20 +134,13 @@ Item {
    id:transport;Layout.fillWidth:true;Layout.maximumHeight:Layout.preferredHeight;Layout.preferredHeight:root.queueSelected ? 56:root.portrait ? 54:40;spacing:Math.max(2,Math.min(18,(transport.width-144-(root.showUtilityButtons ? (root.queueSelected ? 108:96):0))/6))
    ShelfButton{objectName:"player-queue-button";visible:root.showUtilityButtons;implicitWidth:root.queueSelected ? 52:40;implicitHeight:root.queueSelected ? 52:40;Layout.leftMargin:6;selected:root.queueSelected;flat:true;icon:'notch/list.svg';iconSize:26;accessibleLabel:qsTr('Playing Next');onClicked:root.openQueue()}
    Item{Layout.fillWidth:true}
-   Repeater {
-    model:[{icon:'backward',label:qsTr('Previous track'),enabled:MprisState.canGoPrevious},{icon:root.playing ? 'pause':'play',label:MprisState.isPlaying ? qsTr('Pause'):qsTr('Play'),enabled:MprisState.canTogglePlaying},{icon:'forward',label:qsTr('Next track'),enabled:MprisState.canGoNext}]
-    delegate:Item {
-     required property var modelData;required property int index
-     objectName:index===0 ? 'player-previous-track':index===2 ? 'player-next-track':'player-toggle-playing'
-     Layout.preferredWidth:!root.portrait && !root.queueSelected && root.width<260 ? 36:48;Layout.fillHeight:true;enabled:modelData.enabled && !root.sample;opacity:enabled ? 1:.35;activeFocusOnTab:true
-     function activate(){if(!enabled)return;if(index!==1)skip.trigger();if(index===0)MprisState.previous();else if(index===1)MprisState.togglePlaying();else MprisState.next()}
-     Keys.onReturnPressed:activate();Keys.onSpacePressed:activate()
-     Accessible.role:Accessible.Button;Accessible.name:modelData.label;Accessible.onPressAction:activate()
-     ShelfIcon{visible:index===1;anchors.centerIn:parent;size:root.portrait ? 40:30;icon:modelData.icon+'.png'}
-     SkipGlyph{id:skip;visible:index!==1;anchors.centerIn:parent;size:root.portrait ? 36:30;direction:index===0 ? -1:1}
-     Rectangle{anchors.fill:parent;radius:12;color:mouse.pressed ? '#18ffffff':'transparent';border.width:parent.activeFocus ? 1:0;border.color:'#70ffffff'}
-     MouseArea{id:mouse;anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:parent.activate()}
-    }
+   MediaTransport {
+    Layout.fillHeight:true
+    spacing:transport.spacing
+    playing:root.playing
+    preview:!!root.sample
+    portrait:root.portrait
+    buttonWidth:!root.portrait && !root.queueSelected && root.width<260 ? 36:48
    }
    Item{Layout.fillWidth:true}
    ShelfButton{objectName:'player-output-button';visible:root.showUtilityButtons;flat:true;implicitWidth:40;implicitHeight:40;Layout.minimumWidth:40;Layout.maximumWidth:40;Layout.minimumHeight:40;Layout.maximumHeight:40;radius:Math.min(width,height)/2;Layout.rightMargin:6;icon:'laptop.png';iconSize:32;foreground:'#eeeeef';accessibleLabel:qsTr('Floating player');onClicked:root.openOutput()}

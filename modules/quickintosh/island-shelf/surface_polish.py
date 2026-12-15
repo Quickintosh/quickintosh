@@ -7,7 +7,7 @@ def integrate(root):
  p=root/'island-shelf/qmldir';p.write_text(p.read_text()+'\nShelfRoundedSurface ShelfRoundedSurface.qml\n')
  def dashboard(s):
   # The parent shader clips the gradient and its border together.
-  s=s.replace('radius:panel.attachedNotch ? 0:52;visible:IslandConfig.s("shelfMaterial")','visible:IslandConfig.s("shelfMaterial")',1)
+  s=s.replace('radius:panel.attachedNotch ? 0:52;visible:IslandConfig.s("shelfMaterial")','anchors.margins:-body.border.width;visible:IslandConfig.s("shelfMaterial")',1)
   return s.replace('ClippingRectangle {\n        id: body','ShelfRoundedSurface {\n        id: body\n        smoothTopCorners:!panel.attachedNotch',1).replace('        layer.enabled:true\n        layer.smooth:true\n        layer.samples:4\n','',1)
  edit(root,'rosa/overlays/IslandDashboard.qml',dashboard)
  def window(s):

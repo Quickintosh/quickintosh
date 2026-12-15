@@ -507,6 +507,14 @@ hl.window_rule({
     opacity = shellActions["switcher-next"] and "1.0 1.0" or "0.97 0.93",
 })
 
+-- Chromium's classless sharing indicator already includes its own frame and shadow.
+hl.window_rule({
+    name="quickintosh-share-indicator",
+    match={class="^$",title="^.*(está compartilhando sua tela|is sharing your screen|está compartiendo tu pantalla)[.]?$"},
+    rounding=0,border_size=0,no_blur=true,no_shadow=true,
+    opacity="1.0 1.0",tag="+hyprglass_disabled",
+})
+
 -- Preview pixels stay opaque; HyprGlass draws behind the translucent chrome.
 if shellActions["switcher-next"] then
     -- Transform renders its own rounded glass material; a second native pane
@@ -954,7 +962,7 @@ if shellActions["switcher-next"] then
         -- real background below those pixels. Opaque file content covers it.
         glass.preset("quickintosh-finder", {inherits="pomme",refraction_strength=2.0,blur_strength=1.8,bevel_strength=0.18,specular_strength=0.22,dark={brightness=1.0,contrast=1.0,tint_color=0x00000000},light={brightness=1.0,contrast=1.0,tint_color=0x00000000}})
         hl.window_rule({name="quickintosh-finder-material",match={class="^org[.]gnome[.]Nautilus$"},tag="+hyprglass_preset_quickintosh-finder"})
-        glass.layer("quickintosh-island-dashboard", {preset="quickintosh-island",mask_mode="contour",mask_threshold=0.004,mask_feather=0.16,live_resample=true})
+        glass.layer("quickintosh-island-dashboard", {preset="quickintosh-island",mask_mode="alpha",mask_threshold=0.004,mask_feather=0.12,live_resample=true})
         glass.layer("quickintosh-sharing-panel", { mask_mode="contour", mask_threshold=0.18 })
         glass.layer("quickintosh-status-popover", { mask_mode="contour", mask_threshold=0.18 })
         glass.layer("quickshell:traymenu", { exclude=true })

@@ -75,7 +75,8 @@ options=old[old.index('ScrollView{id:optionsScroll'):].rstrip().rsplit('}',2)[0]
 options=options.replace('Layout.preferredHeight:Math.max(80,Math.min(240,root.height-560))','Layout.fillHeight:true')
 # Reuse the generated controls, grouping them into the same cards as Settings.
 options=options.replace('padding:12', 'padding:0').replace("background:Rectangle{radius:12;color:Theme.isLight ? '#f5f5f7':'#2B2B2D'}","background:Item{}")
-options=options.replace('optionsScroll.availableWidth-20','optionsScroll.availableWidth-10')
+options=options.replace('optionsScroll.availableWidth-20','optionsScroll.availableWidth-root.scrollGutter')
+options=options.replace('ScrollView{id:optionsScroll;', 'ScrollView{id:optionsScroll;ScrollBar.horizontal.policy:ScrollBar.AlwaysOff;ScrollBar.vertical:GalleryBar{parent:optionsScroll} ')
 options=options.replace('spacing:12\n','''spacing:16
     ContentSection {
         title:I18n.tr("Folders & displays")

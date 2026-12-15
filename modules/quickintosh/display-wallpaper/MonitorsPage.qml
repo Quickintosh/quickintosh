@@ -443,14 +443,23 @@ ColumnLayout {
   id:footer
   objectName:"display-footer"
   Layout.fillWidth:true
-  implicitHeight:actions.implicitHeight+24
-  visible:MonitorState.pending!==null || MonitorState.dirty || MonitorState.error!==""
-  color:Theme.isLight ? "#f4f4f6":"#252527"
-  Rectangle {width:parent.width;height:1;color:Theme.isLight ? "#18000000":"#24ffffff"}
+  Layout.maximumWidth:760
+  Layout.alignment:Qt.AlignHCenter
+  Layout.leftMargin:16;Layout.rightMargin:16;Layout.bottomMargin:12;Layout.topMargin:8
+  radius:13
+  border.width:1
+  border.color:Theme.isLight ? "#16000000":"#18ffffff"
+  implicitHeight:actions.implicitHeight+22
+  readonly property bool shown:MonitorState.pending!==null || MonitorState.dirty || MonitorState.error!==""
+  visible:shown || opacity>0
+  enabled:shown
+  opacity:shown ? 1:0
+  Behavior on opacity {NumberAnimation {duration:SettingsPreferences.accessibility.reduceMotion ? 0:140}}
+  color:Theme.isLight ? "#edffffff":"#ed2b2b2d"
   GridLayout {
    id:actions
-   anchors.centerIn:parent;width:Math.min(760,parent.width-48)
-   columns:width<530 ? 1:2;rowSpacing:8;columnSpacing:12
+   anchors.centerIn:parent;width:parent.width-28
+   columns:width<440 ? 1:2;rowSpacing:8;columnSpacing:12
    Caption {
     Layout.fillWidth:true;Layout.minimumWidth:40;wrapMode:Text.WordWrap;maximumLineCount:3
     color:MonitorState.error ? (Theme.isLight ? "#b82c23":"#ff8c83"):Theme.textPrimary
@@ -461,12 +470,14 @@ ColumnLayout {
     Layout.alignment:Qt.AlignRight;spacing:8
     TahoeButton {
      objectName:"display-cancel"
+     Layout.minimumWidth:88
      text:MonitorState.pending ? I18n.tr("Revert"):I18n.tr("Cancel")
      enabled:!MonitorState.loading
      onClicked:MonitorState.pending ? MonitorState.revert():MonitorState.reset()
     }
     TahoeButton {
      objectName:"display-apply"
+     Layout.minimumWidth:88
      highlighted:true
      text:!MonitorState.started ? I18n.tr("Refresh"):MonitorState.pending ? I18n.tr("Keep Changes"):MonitorState.dirty ? I18n.tr("Apply"):I18n.tr("Refresh")
      enabled:!MonitorState.loading && (!MonitorState.started || !MonitorState.pending || MonitorState.secondsLeft>0)

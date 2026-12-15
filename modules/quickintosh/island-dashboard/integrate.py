@@ -105,6 +105,8 @@ assert qml.count(anchor) == 1
 qml = qml.replace('"hoverWide", "tapWide", "autoWide"', '"autoWide"', 1)
 config.write_text(qml.replace(anchor, anchor + '''
         dashboardEnabled: { type: "bool", def: true },
+        commandShowMedia: { type: "bool", def: true },
+        commandShowClock: { type: "bool", def: true },
         dashboardCamera: { type: "bool", def: false },
         dashboardWeatherArt: { type: "bool", def: true },
         dashboardWeatherLocation: { type: "bool", def: false },'''))
