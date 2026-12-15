@@ -1,4 +1,5 @@
 """Session-only app sends. Closing stdin removes all owned routes."""
+import ctypes
 import json
 import os
 import re
@@ -99,8 +100,19 @@ class Send:
     def __init__(self):
         self.name = 'qi-send-'+os.urandom(8).hex()
         props = 'node.autoconnect=false node.dont-reconnect=true media.role=filter'
+        # This helper is single threaded. Bind the loopback to it before exec
+        # so even a forced router exit cannot leave audio flowing to a call.
+        owner = os.getpid()
+        prctl = ctypes.CDLL(None).prctl
+
+        def bind_lifetime():
+            PR_SET_PDEATHSIG = 1
+            if prctl(PR_SET_PDEATHSIG, signal.SIGTERM, 0, 0, 0) != 0 or os.getppid() != owner:
+                os._exit(1)
+
         self.proc = subprocess.Popen(['pw-loopback','-n',self.name,'-i',props,'-o',props],
-                                     stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                     preexec_fn=bind_lifetime)
         self.volume = None
 
     def sync(self, rows, existing, sources, targets, gain):

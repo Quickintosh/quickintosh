@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -82,6 +83,30 @@ class Policy(unittest.TestCase):
 @unittest.skipUnless(os.getenv('QI_PRIVATE_SOUND') == '1' and os.getenv('XDG_RUNTIME_DIR', '').startswith('/tmp/'),
                      'private PipeWire required')
 class Audio(unittest.TestCase):
+    def test_forced_router_exit_stops_all_sends(self):
+        with subprocess.Popen([sys.executable, os.environ['QI_SEND_SCRIPT']],
+                              text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+            try:
+                destinations = json.loads(proc.stdout.readline())['destinations']
+                config = {app['key']: dict(mode='exclude', keys=[]) for app in destinations}
+                proc.stdin.write(json.dumps(config) + '\n')
+                proc.stdin.flush()
+                for _ in range(8):
+                    mixes = json.loads(proc.stdout.readline())['mixes']
+                    if len(mixes) == 2 and all(len(m['active']) == 2 for m in mixes.values()):
+                        break
+                else:
+                    self.fail('Expected two sends for each capture')
+                self.assertIn('qi-send-', subprocess.check_output(['pw-link', '-l'], text=True))
+            finally:
+                proc.kill()
+                proc.wait(timeout=5)
+            for _ in range(30):
+                if 'qi-send-' not in subprocess.check_output(['pw-link', '-io'], text=True):
+                    return
+                time.sleep(.05)
+            self.fail('A loopback survived the router')
+
     def test_selective_links(self):
         with subprocess.Popen([sys.executable, os.environ['QI_SEND_SCRIPT']],
                               text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
