@@ -80,6 +80,7 @@ assert(key('SUPER + SHIFT + 5').description=='Screenshot and recording controls 
 local copy=invoke('SUPER + C');assert(copy[1].kind=='dsp.send_shortcut' and copy[1].args.mods=='CTRL')
 assert(copy[1].args.window==nil,'Must retain focused layer surface')
 focused={address='0x9',class='kitty',pid=13,workspace={id=1}}
+assert(invoke('SUPER + W')[1].args.mods=='CTRL SHIFT')
 copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL SHIFT')
 assert(#invoke('SUPER + Z')==0,'Terminal must not receive Ctrl+Z')
 focused=nil
@@ -87,6 +88,10 @@ copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL','Forward to shell fiel
 focused={address='0x9',class='org.gnome.Nautilus',pid=13,workspace={id=1}}
 assert(invoke('SUPER + up')[1].args.mods=='ALT')
 assert(invoke('SUPER + BackSpace')[1].args.key=='Delete')
+focused=windows[1]
+assert(invoke('SUPER + W')[1].kind=='dsp.window.close')
+focused={address='0x9',class='firefox',pid=13,workspace={id=1}}
+assert(invoke('SUPER + W')[1].args.mods=='CTRL')
 focused=windows[1]
 assert(#invoke('SUPER + Q')==2,'Quit only the active app windows')
 assert(#invoke('SUPER + H')==2,'Hide all active app windows')

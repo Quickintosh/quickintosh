@@ -216,6 +216,7 @@ local function configurableBind(key, dispatcher, options)
     if macShortcuts and macShortcuts.defaults[label] then key=macShortcuts.defaults[label] end
     if editable then shortcutDefaults[label] = key end
     if macShortcuts and label=="Toggle dock" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard dock") end
+    if macShortcuts and label=="Close window" then dispatcher=function() macShortcuts.closeWindow(hl) end end
     local selected=editable and (shortcutOverrides[label] or key) or key
     local identity=chordId(selected)..(options.release and ":release" or ":press")
     local owner=customOwners[chordId(selected)]

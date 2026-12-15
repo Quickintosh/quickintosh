@@ -49,6 +49,25 @@ for i=1,9 do
     M.defaults['Move window to workspace '..i]='CTRL + SHIFT + SUPER + '..i
 end
 
+function M.closeWindow(hl)
+    local w=hl.get_active_window()
+    if not w then return end
+    local cls=(w.class or ''):lower()
+    for _,name in ipairs({'firefox','librewolf','chromium','chrome','brave','vivaldi','microsoft-edge','ardia','org.gnome.nautilus'}) do
+        if cls:find(name,1,true) then
+            hl.dispatch(hl.dsp.send_shortcut({key='w',mods='CTRL'}))
+            return
+        end
+    end
+    for _,name in ipairs({'kitty','alacritty','wezterm','foot','gnome.terminal','konsole'}) do
+        if cls:find(name,1,true) then
+            hl.dispatch(hl.dsp.send_shortcut({key='w',mods='CTRL SHIFT'}))
+            return
+        end
+    end
+    hl.dispatch(hl.dsp.window.close({window='address:'..w.address}))
+end
+
 function M.install(hl, bind, shellBind, rice)
     local state = hl._quickintoshMacState or {origins={}}
     hl._quickintoshMacState = state

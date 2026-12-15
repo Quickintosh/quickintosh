@@ -47,7 +47,7 @@ No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos pr
 
 | Atalho | Comportamento |
 |---|---|
-| ⌘W | Solicitar fechamento da janela ativa |
+| ⌘W | Fechar a aba em navegadores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
 | ⌘Q | Solicitar fechamento de todas as janelas do aplicativo ativo, agrupadas pela classe do aplicativo |
 | ⌥⌘W | Fechar as janelas do aplicativo ativo |
 | ⌘H / ⌥⌘H | Ocultar o aplicativo ativo / os outros aplicativos |
@@ -130,7 +130,7 @@ O restante dos bindings anteriores é mantido quando não há conflito. Atalhos 
 - **Menus dos aplicativos** podem continuar mostrando Ctrl, mesmo quando o equivalente Command funciona. A tradução de teclas não altera os menus de aplicativos de terceiros.
 - **⌘Q** fecha janelas e não garante o encerramento de processos em bandeja ou serviços. Agrupamento por classe pode diferir da identidade de aplicativos no macOS. Não é enviado SIGKILL.
 - **Mission Control e App Exposé** não são reproduzidos. Os atalhos abrem o seletor ou circulam janelas. A ordem de ⌘` também não é a ordem recente do macOS.
-- **⌘W** fecha a janela no compositor. Em navegadores, isso pode fechar toda a janela em vez da aba. Ctrl+W mantém o comportamento do navegador.
+- **⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia e Finder para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
 - **Texto** depende do aplicativo. Home/End podem ter semântica diferente em editores, páginas e campos multilinha. Option+setas e Option+Delete mantêm os comportamentos Linux. Não há tradução geral da exclusão de linha por Command+Delete.
 - **Terminal** reconhece apenas as famílias listadas e preserva os atalhos de controle. Multiplexadores, shells e terminais personalizados podem exigir configuração própria.
 - **Finder** não recebe modos de colunas/galeria por ⌘3/4. ⌘D para duplicar, copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Duplicar continua disponível no menu. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
@@ -143,8 +143,8 @@ O restante dos bindings anteriores é mantido quando não há conflito. Atalhos 
 
 ## Verificações e aplicação
 
-Foram executados testes do Lua de produção com um modelo de compositor para os dois perfis, conferindo 185 bindings únicos no perfil macOS, tradução para aplicativos, encaminhamento a campos da shell, proteção dos controles de terminal, navegação do Finder, fechamento e ocultação por classe. Os testes Python conferem mudança de perfil, persistência, conflito, restauração individual e recuperação de uma recarga falha.
+Foram executados testes do Lua de produção com um modelo de compositor para os dois perfis, conferindo 187 bindings únicos no perfil macOS, tradução para aplicativos, encaminhamento a campos da shell, proteção dos controles de terminal, navegação do Finder, fechamento e ocultação por classe. Os testes Python conferem mudança de perfil, persistência, conflito, restauração individual e recuperação de uma recarga falha.
 
-A compilação e a inspeção da interface são registradas ao concluir a entrega. O teste adicional de eventos em um Hyprland aninhado não conseguiu iniciar neste ambiente. O compositor rejeitou a versão do protocolo `xdg_wm_base` oferecida pelo Sway isolado. Isso limita a evidência de ponta a ponta para aplicativos reais. Não foi usado input automatizado na sessão do usuário e não foi testado hardware Apple físico.
+O pacote Nix completo compilou. A página dos perfis foi verificada em um Sway privado em português, inglês e espanhol. O próprio Hyprland validou o módulo de bindings com `--verify-config`, retornando `config ok`. O teste adicional de eventos em um Hyprland aninhado não conseguiu iniciar neste ambiente. O compositor rejeitou a versão do protocolo `xdg_wm_base` oferecida pelo Sway isolado. Isso limita a evidência de ponta a ponta para aplicativos reais. Não foi usado input automatizado na sessão do usuário e não foi testado hardware Apple físico.
 
 A configuração persistente fica em `~/.config/quickintosh/core/keyboard-profile`. A mudança de bindings faz parte da geração completa do Quickintosh e requer aplicação dessa geração no próximo login quando a configuração do compositor mudar. A implementação também deixa o download automático do atualizador habilitado por padrão, preservando uma desativação explícita anterior.
