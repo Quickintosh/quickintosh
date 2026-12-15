@@ -9,6 +9,7 @@ layout(std140,binding=0) uniform buf {
     vec4 dockRect;
     float progress;
     float direction;
+    float radius;
 };
 void main(){
     uv=qt_MultiTexCoord0;

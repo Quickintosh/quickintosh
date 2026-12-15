@@ -33,9 +33,24 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 0 or 1}}) end
         wm.publish()
     end
+    function wm.prepareCapture(address)
+        local w=window(address)
+        if not normal(w) then return end
+        local active=hl.get_active_workspace()
+        if w.workspace.visible==false or (w.workspace.visible==nil and (not active or active.id~=w.workspace.id)) then return end
+        local info=hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.prepare_capture(address) or {top=0,radius=0}
+        if not info then return end
+        local runtime=os.getenv('XDG_RUNTIME_DIR');if not runtime then return end
+        local path=runtime..'/quickintosh-genie-frame.json'
+        local file=io.open(path..'.tmp','w')
+        if file then
+            file:write(string.format('{"address":"%s","pid":%d,"top":%d,"radius":%.3f}',address,w.pid,info.top or 0,info.radius or 0))
+            file:close();os.rename(path..'.tmp',path)
+        end
+    end
     function wm.minimize(address)
         local w=window(address)
-        if not normal(w) or modeFor(w.workspace)~='macos' or wm.minimized[address] then return false end
+        if not normal(w) or wm.minimized[address] then return false end
         wm.minimized[address]={workspace=w.workspace.id,pid=w.pid}
         hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value='1',window=selector(w)}))
         local cls=(w.class or 'app'):lower():gsub('[^a-z0-9]','')

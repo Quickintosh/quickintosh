@@ -482,3 +482,5 @@ Application overview|Visão de aplicativos|Vista de aplicaciones
 Window Management|Gerenciamento de janelas|Gestión de ventanas
 Window Mode|Modo de janelas|Modo de ventanas
 macOS uses independent floating windows. Minimize restores to the Dock icon, and maximize preserves the work area.|O modo macOS usa janelas flutuantes independentes. Minimizar leva a janela ao ícone na Dock e maximizar preserva a área útil.|El modo macOS usa ventanas flotantes independientes. Minimizar lleva la ventana al icono del Dock y maximizar respeta el área útil.
+macOS window buttons|Botões de janela do macOS|Botones de ventana de macOS
+Show close, minimize and expand controls on Quickintosh and application windows.|Mostrar os controles de fechar, minimizar e expandir nas janelas do Quickintosh e dos aplicativos.|Mostrar los controles de cerrar, minimizar y ampliar en las ventanas de Quickintosh y las aplicaciones.

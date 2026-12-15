@@ -11,10 +11,8 @@ python = sys.argv[3]
 (root/'components/WindowControls.qml').write_text((here/'WindowControls.qml').read_text().replace('@PYTHON@', python))
 assets = root/'assets/window-controls'
 assets.mkdir(exist_ok=True)
-for kind in ['close', 'minimize', 'maximize', 'restore']:
-    for state in ['', '-hover', '-active']:
-        name = f'titlebutton-{kind}{state}-dark@2.png'
-        shutil.copyfile(theme/name, assets/name)
+for image in theme.glob('titlebutton-*@2.png'):
+    shutil.copyfile(image,assets/image.name)
 
 # The native control gallery must allow its green control to maximize.
 # The widget gallery is a layer panel without native traffic lights.

@@ -2,7 +2,7 @@
 from pathlib import Path
 import shutil,subprocess,sys
 root=Path(sys.argv[1]);here=Path(__file__).parent;qsb=sys.argv[2]
-for name in ('WindowManager.qml','WindowGenie.qml'):
+for name in ('WindowManager.qml','WindowGenie.qml','capture_inventory.py'):
  shutil.copyfile(here/name,root/'services'/name)
 for name in ('genie.vert','genie.frag'):
  subprocess.run([qsb,'--glsl','100 es,120,150','--hlsl','50','--msl','12','-o',str(root/'services'/(name+'.qsb')),str(here/name)],check=True)

@@ -184,7 +184,7 @@ if shellActions["switcher-next"] then
         shortcuts:close()
     end
 end
-local shortcutProfile = "legacy"
+local shortcutProfile = "macos"
 local macShortcuts = nil
 local function chordId(value)
     local tokens={}
@@ -195,11 +195,11 @@ end
 local claimedShortcuts, customOwners = {}, {}
 local function loadShortcutProfile()
     shortcutOverrides={}; customOwners={}; claimedShortcuts={}; macShortcuts=nil
-    shortcutProfile="legacy"
+    shortcutProfile="macos"
     if not shellActions["switcher-next"] then return end
     local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
     local file=io.open(config.."/quickintosh/core/keyboard-profile","r")
-    if file then shortcutProfile=file:read("*a"):match("^%s*(.-)%s*$");file:close() end
+    if file then shortcutProfile=file:read("*a"):match("^%s*(.-)%s*$")=="legacy" and "legacy" or "macos";file:close() end
     file=io.open(config.."/quickintosh/core/shortcuts.tsv","r")
     if file then
         for line in file:lines() do
@@ -854,6 +854,7 @@ if shellActions["switcher-next"] then
     local config=os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")
     local directory=config..(os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr" or "/hypr")
     dofile(directory.."/macos-windows.lua").install(hl,readWorkspaceMode,applyWindowMode,workspaceStateDir)
+    dofile(directory.."/tahoe-controls.lua").install(hl)
 end
 
 local function hiddenSpecialWorkspaces()

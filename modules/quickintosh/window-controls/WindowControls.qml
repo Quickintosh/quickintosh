@@ -8,6 +8,8 @@ import qs.components.glass
 Item {
     id: root
     property var window: null
+    visible: WindowManager.buttonsEnabled
+    readonly property bool windowActive:nativeClient ? nativeClient.focusHistoryID===0 : !!window?.active
     property bool showMaximize: true
     property real buttonSize: 13
     property real spacing: 8
@@ -196,10 +198,10 @@ Item {
         id: trafficButton
         required property string kind
         implicitWidth: root.buttonSize; implicitHeight: root.buttonSize
-        hoverEnabled: true; focusPolicy: Qt.TabFocus
+        enabled:!!root.window;hoverEnabled: true; focusPolicy: Qt.TabFocus
         background: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: width / 2; color: 'transparent'; border.width: 1; border.color: Theme.accent; visible: parent.visualFocus; antialiasing: true }
         contentItem: Image {
-            source: Quickshell.shellDir + '/assets/window-controls/titlebutton-' + kind + (trafficButton.down ? '-active' : trafficButton.hovered ? '-hover' : '') + '-dark@2.png'
+            source: Quickshell.shellDir + '/assets/window-controls/titlebutton-' + kind + (trafficButton.down ? '-active' : !root.windowActive ? (root.hovered ? '-backdrop-hover':'-backdrop') : root.hovered ? '-hover' : '') + (Theme.isDark ? '-dark':'')+'@2.png'
             fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
         }
         Accessible.name: I18n.tr(kind === 'close' ? 'Close Window' : kind === 'minimize' ? 'Minimize' : root.maximized ? 'Restore Window' : 'Maximize Window')

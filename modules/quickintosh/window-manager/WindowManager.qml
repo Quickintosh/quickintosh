@@ -12,7 +12,7 @@ Singleton {
     property var pending: []
     property var current: null
     property var client: null
-    property var records: ({})
+    property bool buttonsEnabled:true
     property string mode: 'tiled'
     property string nativeCommand: ''
     property bool hideInFlight:false
@@ -27,6 +27,11 @@ Singleton {
     function request(address, restoring) {
         if (!/^0x[0-9a-f]+$/i.test(address) || current?.address===address || pending.some(p=>p.address===address)) return
         pending=pending.concat([{address:address,restoring:restoring}]);advance()
+    }
+    function control(address,zoom) {
+        if(!/^0x[0-9a-f]+$/i.test(address))return
+        const script=zoom ? 'if hl._quickintoshWM then hl._quickintoshWM.zoom('+JSON.stringify(address)+',false) end' : 'hl.dispatch(hl.dsp.window.close({window='+JSON.stringify('address:'+address)+'}))'
+        Quickshell.execDetached(['hyprctl','eval',script])
     }
     function advance() {
         if(current || native.running || inventory.running || !pending.length)return
@@ -43,7 +48,7 @@ Singleton {
     function animateOrApply() {
         const request=current
         if (!request || !client) {finish();return}
-        if (reduced) {perform(request.restoring?'restore':'minimize',request.address);return}
+        if (reduced || !request.restoring && !client.quickintoshFrame) {perform(request.restoring?'restore':'minimize',request.address);return}
         if (request.restoring && !cache[request.address]) {perform('restore',request.address);return}
         scene.active=true
     }
@@ -63,10 +68,12 @@ Singleton {
         target:'windowManager'
         function minimize(address:string):void{root.request(address,false)}
         function restore(address:string):void{root.request(address,true)}
+        function close(address:string):void{root.control(address,false)}
+        function zoom(address:string):void{root.control(address,true)}
         function state():string{return JSON.stringify({busy:!!root.current,mode:root.mode,cached:Object.keys(root.cache).length})}
     }
     Process {
-        id:inventory;command:['hyprctl','clients','-j']
+        id:inventory;command:['python3',Qt.resolvedUrl('capture_inventory.py').toString().replace(/^file:\/\//,''),root.current?.address || '',root.current?.restoring?'true':'false']
         stdout:StdioCollector{id:clientsOutput}
         onExited:code=>{
             if(code!==0){root.finish();return}
@@ -106,6 +113,14 @@ Singleton {
     // Locking stops scene presentation immediately. Never show cached content on a lock screen.
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
+    FileView {
+        id:buttonsFile;path:Quickshell.env('HOME')+'/.config/quickintosh/core/window-buttons';watchChanges:true
+        onFileChanged:buttonsFile.reload()
+        onLoaded:{root.buttonsEnabled=buttonsFile.text().trim()!=='false';controlsTheme.restart()}
+    }
+    Connections{target:Theme;function onIsDarkChanged(){controlsTheme.restart()}}
+    Timer{id:controlsTheme;interval:40;running:true;onTriggered:if(!controlsThemeProcess.running)controlsThemeProcess.running=true}
+    Process{id:controlsThemeProcess;command:['hyprctl','eval','if hl._quickintoshConfigureControls then hl._quickintoshConfigureControls('+(root.buttonsEnabled?'true':'false')+','+(Theme.isDark?'true':'false')+') end']}
     FileView {
         id:modeFile;path:Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-window-mode';watchChanges:true
         onFileChanged:modeFile.reload()

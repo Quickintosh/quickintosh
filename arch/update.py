@@ -229,7 +229,7 @@ def tree_contents(path):
 def restart_reasons(candidate, data):
     before, after = Path(data['bundle']), Path(candidate['bundle'])
     checks = [('runtime/bin/Hyprland', 'Compositor'), ('geometry', 'Compositor plugins'),
-              ('glass', 'Glass plugin'), ('runtime/bin/start-hyprland', 'Session launcher'),
+              ('glass', 'Glass plugin'), ('window-controls', 'Window controls plugin'), ('runtime/bin/start-hyprland', 'Session launcher'),
               ('runtime/libexec/xdg-desktop-portal-hyprland', 'Desktop portal'),
               ('runtime/lib/xdg-desktop-portal-hyprland', 'Desktop portal')]
     reasons = [label for part, label in checks

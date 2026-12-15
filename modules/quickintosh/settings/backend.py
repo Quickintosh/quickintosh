@@ -278,7 +278,7 @@ def keyboard_profile_path():
 
 
 def keyboard_profile():
-    return 'macos' if read(keyboard_profile_path()).strip() == 'macos' else 'legacy'
+    return 'legacy' if read(keyboard_profile_path()).strip() == 'legacy' else 'macos'
 
 
 def reload_shortcuts(check=True):
@@ -687,6 +687,22 @@ def action(name, args):
         return json.loads(run([cli, 'ipc', 'call', 'rice', 'state']))
     if name == 'shortcut-save':
         return save_shortcut(args)
+    if name == 'window-buttons':
+        enabled=args.get('enabled')
+        if not isinstance(enabled,bool):raise ValueError('Window buttons must be enabled or disabled.')
+        path=keyboard_profile_path().with_name('window-buttons')
+        previous=path.read_bytes() if path.exists() else None
+        path.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as target:
+            target.write(('true\n' if enabled else 'false\n').encode());temporary=Path(target.name)
+        temporary.replace(path)
+        try:
+            run(['hyprctl','eval','if hl._quickintoshConfigureControls then hl._quickintoshConfigureControls('+('true' if enabled else 'false')+') else error("Window controls unavailable") end'])
+        except Exception:
+            if previous is None:path.unlink(missing_ok=True)
+            else:path.write_bytes(previous)
+            raise
+        return {'enabled':enabled}
     if name == 'window-mode':
         mode=args.get('mode')
         if mode not in ('macos','tiled','canvas','scrolling'):

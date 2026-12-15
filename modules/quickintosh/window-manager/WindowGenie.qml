@@ -16,12 +16,10 @@ Scope {
     property real progress:request?.restoring ? 1:0
     readonly property var monitor:Hyprland.monitors.values.find(m=>m.id===client?.monitor)
     readonly property var screen:Quickshell.screens.find(s=>s.name===monitor?.name) || Quickshell.screens[0]
-    readonly property var frame:{const at=client?.at || [0,0],size=client?.size || [640,480];return Qt.rect(at[0]-(monitor?.x || 0),at[1]-(monitor?.y || 0),size[0],size[1])}
+    readonly property var frame:{const at=client?.at || [0,0],size=client?.size || [640,480],top=client?.quickintoshFrame?.top || 0;return Qt.rect(at[0]-(monitor?.x || 0),at[1]-(monitor?.y || 0)-top,size[0],size[1]+top)}
     readonly property var destination:target ? Qt.rect(target.x-(monitor?.x || 0),target.y-(monitor?.y || 0),target.width,target.height):Qt.rect((screen?.width || 800)/2-24,(screen?.height || 600)-58,48,48)
-    readonly property var captureSource:{
-        const handle=Hyprland.toplevels.values.find(w=>String(w.address).replace(/^0x/,'').toLowerCase()===String(client?.address || '').replace(/^0x/,'').toLowerCase())
-        return handle?.wayland || null
-    }
+    readonly property var captureSource:screen
+    readonly property real captureRadius:client?.quickintoshFrame?.radius || 0
     signal captured(var image)
     signal hidden()
     signal done(bool restoring)
@@ -30,7 +28,7 @@ Scope {
         if(prepared)return
         prepared=true
         if(request.restoring){captureFinished=true;motion.start();return}
-        copy.grabToImage(function(result){
+        captureFrame.grabToImage(function(result){
             if(root.captureFinished)return
             if(!result || !result.url.toString()){root.failed();return}
             root.captureFinished=true;root.snapshot=result;root.captured(result)
@@ -51,13 +49,17 @@ Scope {
         WlrLayershell.layer:WlrLayer.Overlay
         WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
         mask:Region{}
-        ScreencopyView {
-            id:copy
+        Item {
+            id:captureFrame
             x:root.frame.x;y:root.frame.y;width:root.frame.width;height:root.frame.height
-            captureSource:!root.request?.restoring && !root.snapshot ? root.captureSource:null
-            live:false
-            visible:!root.snapshot
-            onHasContentChanged:if(hasContent)settle.restart()
+            clip:true;visible:!root.snapshot
+            ScreencopyView {
+                id:copy
+                x:-root.frame.x;y:-root.frame.y;width:root.screen?.width || 1;height:root.screen?.height || 1
+                captureSource:!root.request?.restoring && !root.snapshot ? root.captureSource:null
+                live:false
+                onHasContentChanged:if(hasContent)settle.restart()
+            }
         }
         Image{id:snapshotImage;source:root.snapshot?.url || '';sourceSize:Qt.size(root.frame.width,root.frame.height);visible:false;cache:false}
         ShaderEffect {
@@ -67,6 +69,7 @@ Scope {
             property vector4d windowRect:Qt.vector4d(root.frame.x,root.frame.y,root.frame.width,root.frame.height)
             property vector4d dockRect:Qt.vector4d(root.destination.x,root.destination.y,root.destination.width,root.destination.height)
             property real progress:root.progress
+            property real radius:root.captureRadius
             property real direction:root.target?.position==='left' ? 1:root.target?.position==='right' ? 2:0
             mesh:GridMesh{resolution:Qt.size(36,56)}
             vertexShader:Qt.resolvedUrl('genie.vert.qsb')

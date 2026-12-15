@@ -4,7 +4,7 @@ Implementação de 15 de dezembro de 2026. A referência é a [lista oficial de 
 
 ## Perfil e teclas
 
-O perfil padrão é **Quickintosh clássico**. Em **Ajustes → Teclado → Atalhos de teclado → Perfil de atalhos**, é possível selecionar **macOS**. O perfil de atalhos é independente do modo macOS de gerenciamento de janelas. Trocar de perfil reinstala somente os bindings pertencentes ao Quickintosh, sem recarregar o compositor, monitores, plugins ou layout e sem encerrar os aplicativos. Se a recarga falhar, a escolha anterior é restaurada.
+O perfil padrão é **macOS**. Em **Ajustes → Teclado → Atalhos de teclado → Perfil de atalhos**, é possível selecionar **Quickintosh clássico**. O perfil de atalhos é independente do modo macOS de gerenciamento de janelas. Trocar de perfil reinstala somente os bindings pertencentes ao Quickintosh, sem recarregar o compositor, monitores, plugins ou layout e sem encerrar os aplicativos. Se a recarga falhar, a escolha anterior é restaurada.
 
 | Símbolo | Tecla no Quickintosh |
 |---|---|
