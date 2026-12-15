@@ -22,7 +22,8 @@ import QtQuick
 QtObject {
  property int corner:34
  property int avatarSize:64
- function s(key){return key==="radius" ? corner:key==="voiceAvatarSize" ? avatarSize:true}
+ property bool classic:true
+ function s(key){return key==="voiceClassic" ? classic:key==="radius" ? corner:key==="voiceAvatarSize" ? avatarSize:true}
  function on(key){return true}
 }''')
             (services/'VoiceCalls.qml').write_text('''pragma Singleton
@@ -55,7 +56,7 @@ Scope {
   VoiceView{id:pill;visible:false;width:implicitWidth+6;height:24}
   TestCase{id:mouse;when:false}
   property int phase:0
-  property int hoverStep:0
+  property int hoverStep:-1
   Timer{
    interval:140;running:true;repeat:true
    onTriggered:{
@@ -63,6 +64,23 @@ Scope {
     const server=mouse.findChild(view,"call-server")
     const timeLabel=mouse.findChild(view,"call-server-duration")
     const dm=mouse.findChild(view,"call-dm-duration")
+    if(win.hoverStep===-1){
+     pill.visible=true
+     pill.keepWave=true
+     const graph=pill.children.find(c=>c.received!==undefined)
+     const status=mouse.findChild(pill,"classic-call-status")
+     if(!status.visible || graph.live || pill.implicitWidth!==106 || avatar.width!==40)throw Error("Classic layout")
+     if(server.text!=="Amigos · In call · 00:12")throw Error("Classic duration: "+server.text)
+     VoiceCalls.selfMuted=true
+     if(status.text!=="󰍭")throw Error("Classic mute")
+     VoiceCalls.selfMuted=false
+     IslandConfig.classic=false
+     if(status.visible || !graph.live)throw Error("Style switch")
+     pill.keepWave=false
+     pill.visible=false
+     win.hoverStep++
+     return
+    }
     if(win.hoverStep<10){
      const step=win.hoverStep++
      if(step===0 || step===5){

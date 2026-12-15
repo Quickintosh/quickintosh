@@ -9,10 +9,13 @@ Item {
     property bool bubble: false
     property var person: VoiceCalls.speaker
     property bool keepWave: false
-    readonly property int avatarSize:Math.max(48, Math.min(80, IslandConfig.s("voiceAvatarSize")))
+    readonly property bool classic: IslandConfig.s("voiceClassic")
+    readonly property bool classicClock: classic && IslandConfig.s("voiceClock") && IslandConfig.on("clock")
+    readonly property bool compact: !expanded && !bubble
+    readonly property int avatarSize:classic ? 40 : Math.max(48, Math.min(80, IslandConfig.s("voiceAvatarSize")))
     readonly property string guild: IslandConfig.s("voiceGuild") ? VoiceCalls.call?.guild || "" : ""
     readonly property bool hasGuild: guild.length > 0
-    property real slide: expanded && photoHover.hovered && !VoiceCalls.incoming && IslandConfig.s("voiceDuration") ? 1 : 0
+    property real slide: !classic && expanded && photoHover.hovered && !VoiceCalls.incoming && IslandConfig.s("voiceDuration") ? 1 : 0
     Behavior on slide { NumberAnimation { duration:190; easing.type:Easing.OutCubic } }
 
     component DurationLabel: Text {
@@ -25,6 +28,7 @@ Item {
     }
     readonly property int meterGap: 15
     implicitWidth: expanded ? 500 : bubble ? 24
+        : classic ? (classicClock || IslandConfig.s("reserveClockSpace") ? 106 : 72)
         : 25 + meterGap + (VoiceCalls.incoming ? 0 : waveform.implicitWidth + meterGap) + Math.ceil(elapsed.implicitWidth)
     implicitHeight: expanded ? 68 : 24
     property real wantH: implicitHeight
@@ -45,17 +49,35 @@ Item {
         image:view.person ? view.person.avatar : VoiceCalls.image
         speaking:!!view.person && view.person.speaking && !view.person.muted; indicator:false
     }
+    SystemClock { id:clock; precision:SystemClock.Minutes; enabled:view.visible && view.compact && view.classicClock }
+    Text {
+        visible:view.compact && view.classicClock
+        anchors.centerIn:parent
+        text:visible ? Qt.formatDateTime(clock.date,"HH:mm") : ""
+        font.family:"SF Pro Text"; font.pixelSize:12; font.bold:true
+        font.features:{"tnum":1}
+        color:"white"
+    }
+    Text {
+        objectName:"classic-call-status"
+        visible:view.compact && view.classic
+        anchors.right:parent.right; anchors.rightMargin:4
+        anchors.verticalCenter:parent.verticalCenter
+        text:VoiceCalls.selfDeaf ? "󰟎" : VoiceCalls.selfMuted ? "󰍭" : "󰏲"
+        color:VoiceCalls.selfDeaf || VoiceCalls.selfMuted ? "#ed4245" : "#23a55a"
+        font.pixelSize:16
+    }
     VoiceWave {
         id:waveform
-        keepAlive:view.keepWave
-        visible:!view.expanded && !view.bubble && !VoiceCalls.incoming
+        keepAlive:!view.classic && view.keepWave
+        visible:view.compact && !view.classic && !VoiceCalls.incoming
         anchors.left:compactAvatar.right; anchors.leftMargin:view.meterGap
         anchors.verticalCenter:parent.verticalCenter
         height:Math.min(16,view.height)
     }
     Text {
         id:elapsed
-        visible:!view.expanded && !view.bubble
+        visible:view.compact && !view.classic
         anchors.right:parent.right; anchors.rightMargin:9
         anchors.verticalCenter:parent.verticalCenter
         text:VoiceCalls.incoming ? qsTr("Incoming") : IslandConfig.s("voiceDuration") ? VoiceCalls.duration : qsTr("In call")
@@ -69,8 +91,8 @@ Item {
         // The shell already supplies 12 px. Center the portrait and final
         // button on the two semicircle centers of the 88 px capsule.
         anchors.topMargin:-12; anchors.bottomMargin:-12
-        anchors.leftMargin:32 - view.avatarSize / 2
-        anchors.rightMargin:12
+        anchors.leftMargin:view.classic ? 22 : 32 - view.avatarSize / 2
+        anchors.rightMargin:view.classic ? 22 : 12
         spacing:view.width < 390 ? 8 : 12
         VoiceAvatar {
             id: portrait
@@ -86,9 +108,9 @@ Item {
         Item {
             id: labels
             Layout.fillWidth:true; Layout.minimumWidth:0
-            Layout.preferredHeight:45
+            Layout.preferredHeight:view.classic ? 38 : 45
             Layout.alignment:Qt.AlignVCenter
-            readonly property bool twoLines: view.hasGuild || VoiceCalls.incoming
+            readonly property bool twoLines: view.classic || view.hasGuild || VoiceCalls.incoming
             TapHandler { enabled:VoiceCalls.incoming; onTapped:VoiceCalls.dismissIncoming() }
             Text {
                 id: nameLabel
@@ -97,26 +119,29 @@ Item {
                 anchors.right:parent.right
                 anchors.rightMargin:dmTime.visible ? (dmTime.width+6)*view.slide : 0
                 y:labels.twoLines ? 0 : (parent.height-height)/2
-                height:labels.twoLines ? 24 : 30; verticalAlignment:Text.AlignVCenter
+                height:view.classic ? 20 : labels.twoLines ? 24 : 30; verticalAlignment:Text.AlignVCenter
                 text:VoiceCalls.title; textFormat:Text.PlainText; elide:Text.ElideRight
                 color:"#fafafa"
                 font.family:"SF Pro Display"; font.weight:Font.DemiBold
-                font.pixelSize:labels.twoLines ? 22 : view.width < 390 ? 21 : 25
+                font.pixelSize:view.classic ? 16 : labels.twoLines ? 22 : view.width < 390 ? 21 : 25
             }
             Item {
                 id: subtitle
                 visible:labels.twoLines
                 anchors.left:parent.left; anchors.right:parent.right
-                anchors.bottom:parent.bottom; height:22
+                anchors.bottom:parent.bottom; height:view.classic ? 16 : 22
                 clip:true
                 Text {
                     objectName:"call-server"
                     width:parent.width; height:parent.height
                     y:-height*view.slide
                     verticalAlignment:Text.AlignVCenter
-                    text:VoiceCalls.incoming ? qsTr("Incoming call") : view.guild
+                    text:view.classic
+                        ? (view.hasGuild ? view.guild + " · " : "") + (VoiceCalls.incoming ? qsTr("Incoming call") : qsTr("In call"))
+                          + (!VoiceCalls.incoming && IslandConfig.s("voiceDuration") ? " · " + VoiceCalls.duration : "")
+                        : VoiceCalls.incoming ? qsTr("Incoming call") : view.guild
                     textFormat:Text.PlainText; elide:Text.ElideRight
-                    font.family:"SF Pro Text"; font.pixelSize:16
+                    font.family:"SF Pro Text"; font.pixelSize:view.classic ? 12 : 16
                     color:"#aeaeb2"
                 }
                 DurationLabel {

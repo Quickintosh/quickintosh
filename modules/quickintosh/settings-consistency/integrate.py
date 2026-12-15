@@ -96,7 +96,7 @@ write('settingsapp/catalog.json', lambda _:json.dumps(pages,ensure_ascii=False,i
 write('settingsapp/SettingsContent.qml', lambda s:s.replace("nav('defaults'),nav('login')", "nav('defaults'),nav('login'),nav('games')"))
 
 # Advanced options must not duplicate dedicated forms above them.
-write('ui/settings/pages/RosaPage.qml', lambda s:s.replace('name!=="eatPopups" &&', 'name!=="eatPopups" && !["privacy","voiceDuration","reserveClockSpace","voiceLayout","enabled","idleAutoHide","idleHideSeconds","dashboardEnabled","dashboardCamera","dashboardWeatherLocation"].includes(name) &&'))
+write('ui/settings/pages/RosaPage.qml', lambda s:s.replace('name!=="eatPopups" &&', 'name!=="eatPopups" && !["privacy","voiceClassic","voiceDuration","reserveClockSpace","voiceLayout","enabled","idleAutoHide","idleHideSeconds","dashboardEnabled","dashboardCamera","dashboardWeatherLocation"].includes(name) &&'))
 
 # Legacy pages navigate within this window, preserving Back/Forward.
 for relative in ['ui/settings/pages/DockPage.qml','ui/settings/pages/RosaPage.qml','ui/settings/pages/WidgetsPage.qml']:

@@ -12,6 +12,7 @@ for directory,entry in [('services','singleton VoiceCalls VoiceCalls.qml'),('ove
  p=base/directory/'qmldir';p.write_text(p.read_text()+'\n'+entry+'\n')
 options={
  'voiceIncoming':('bool',True,'Expand incoming calls'),
+ 'voiceClassic':('bool',True,'Use classic call bubble'),
  'voiceLayout':('pick','auto','Call presentation'),
  'voiceBackground':('bool',True,'Minimize beside music or video'),
  'voiceClock':('bool',True,'Show clock beside minimized call'),

@@ -54,6 +54,7 @@ def island_page(s):
  # Frequently used and safety controls keep their own sections above Advanced.
  insertion='''    ContentSection{title:I18n.tr("Calls & Privacy")
         ConfigSwitch{text:I18n.tr("Show privacy indicator");checked:Rosa.IslandConfig.s("privacy");onToggled:value=>Rosa.IslandConfig.setStyle("privacy",value)}
+        ConfigSwitch{text:I18n.tr("Use classic call bubble");checked:Rosa.IslandConfig.s("voiceClassic");onToggled:value=>Rosa.IslandConfig.setStyle("voiceClassic",value)}
         ConfigSwitch{text:I18n.tr("Show call duration");checked:Rosa.IslandConfig.s("voiceDuration");onToggled:value=>Rosa.IslandConfig.setStyle("voiceDuration",value)}
         ConfigSwitch{text:I18n.tr("Reserve the clock space");checked:Rosa.IslandConfig.s("reserveClockSpace");onToggled:value=>Rosa.IslandConfig.setStyle("reserveClockSpace",value)}
         SettingsFormRow{Layout.fillWidth:true
