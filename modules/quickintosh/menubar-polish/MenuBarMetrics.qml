@@ -3,6 +3,12 @@ import QtQuick
 import qs.services
 
 QtObject {
+    readonly property var hideModes: ['always','desktop','fullscreen','never']
+    readonly property string hideMode: ShellConfig.options.menuBar.hideMode ||
+        (ShellConfig.options.menuBar.autoHide ? 'always' : 'never')
+    function hides(mode, fullscreen) {
+        return mode === 'always' || (fullscreen ? mode === 'fullscreen' : mode === 'desktop')
+    }
     readonly property int barHeight: 32
     readonly property int controlHeight: 26
     readonly property int controlPadding: 4

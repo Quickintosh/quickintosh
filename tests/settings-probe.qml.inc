@@ -45,3 +45,38 @@
    light:Theme.isLight,scale:SettingsPreferences.accessibility.textScale,
    reduced:SettingsPreferences.accessibility.reduceMotion,glass:window.nativeGlass})
  }
+ function testMenuModes():string{
+  const options=ShellConfig.options.menuBar
+  options.hideMode=''
+  options.autoHide=true
+  const before=MenuBarMetrics.hideMode
+  options.autoHide=false
+  const after=MenuBarMetrics.hideMode
+  return JSON.stringify([before,after,MenuBarMetrics.hideModes.map(mode=>[MenuBarMetrics.hides(mode,false),MenuBarMetrics.hides(mode,true)])])
+ }
+ function testDock(position:string,size:int,enabled:bool):void{
+  const options=ShellConfig.options.dockAppearance
+  options.enable=enabled
+  options.position=position
+  options.iconSize=size
+  options.magnificationEnabled=true
+  options.magnification=1.8
+ }
+ function testDockHover(hover:bool):real{
+  function find(node){
+   if(node.objectName==='dock-preview-icon-1')return node
+   for(const child of node.children || []){
+    const result=find(child)
+    if(result)return result
+   }
+   return null
+  }
+  const icon=find(loader.item)
+  if(!icon)return -1
+  if(hover)pointer.mouseMove(icon,icon.width/2,icon.height/2)
+  return icon.width
+ }
+ function testDisk(calculate:bool):string{
+  if(calculate)loader.item.apply({action:'storage-details'},null)
+  return JSON.stringify(SettingsState.data['storage-details']?.folders || [])
+ }

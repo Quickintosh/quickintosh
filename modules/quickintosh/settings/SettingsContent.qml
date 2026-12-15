@@ -326,6 +326,36 @@ ScrollView{
  ColumnLayout{
   id:column;width:root.availableWidth-48;x:24;y:12;spacing:22
   Loader{
+   Layout.fillWidth:true
+   active:root.pageId==='general'
+   visible:active
+   sourceComponent:SettingsCard{
+    ColumnLayout{
+     Layout.fillWidth:true;Layout.topMargin:12;Layout.bottomMargin:12;spacing:7
+     SettingsSidebarIcon{
+      Layout.alignment:Qt.AlignHCenter
+      Layout.preferredWidth:52;Layout.preferredHeight:52
+      source:Quickshell.shellDir+'/assets/icons/settings-png/general.png'
+     }
+     Text{
+      Layout.fillWidth:true;text:I18n.tr('General');horizontalAlignment:Text.AlignHCenter
+      font.family:'SF Pro Display';font.pixelSize:21;font.weight:Font.DemiBold;color:Theme.textPrimary
+     }
+     Text{
+      Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap
+      text:I18n.tr('Manage system updates, storage, language and startup settings.')
+      font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary
+     }
+    }
+   }
+  }
+  Loader{
+   Layout.fillWidth:true
+   visible:active
+   active:root.pageId==='storage'
+   sourceComponent:StorageBreakdown{disk:root.stateData['storage-details'] || root.stateData.storage || ({})}
+  }
+  Loader{
    Layout.fillWidth:true;Layout.preferredHeight:active ? 142:0;active:root.pageId==='appearance';visible:active
    sourceComponent:RowLayout{
     spacing:16
@@ -348,7 +378,7 @@ ScrollView{
   Loader{
    readonly property bool compactAccount:root.pageId==='account' && !item?.hasPhoto
    Layout.maximumHeight:compactAccount ? 108:Infinity
-   Layout.fillWidth:true;Layout.preferredHeight:active ? 160:0;active:['account','about','storage'].includes(root.pageId);visible:active
+   Layout.fillWidth:true;Layout.preferredHeight:active ? 160:0;active:['account','about'].includes(root.pageId);visible:active
    sourceComponent:Item{
     readonly property bool hasPhoto:accountPortrait.status===Image.Ready
     ColumnLayout{anchors.centerIn:parent;spacing:9
@@ -367,6 +397,7 @@ ScrollView{
      model:ScriptModel{values:section.modelData.rows;objectProp:'id'}
      delegate:SettingsRow{
       required property var modelData;required property int index
+      routeIcon:root.pageId==='general' && modelData.action==='navigate' ? SettingsCatalog.page(modelData.target)?.icon || '' : ''
       label:modelData.label;description:modelData.description || '';kind:modelData.kind;value:modelData.value || '';checked:!!modelData.checked
       maximumLength:modelData.maximumLength===undefined ? 32767:modelData.maximumLength
       choices:modelData.choices || [];selection:modelData.selection || 0;number:modelData.number || 0;minimum:modelData.minimum || 0;maximum:modelData.maximum===undefined ? 1:modelData.maximum;step:modelData.step || .01

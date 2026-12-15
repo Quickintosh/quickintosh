@@ -8,6 +8,7 @@ Item{
  id:root
  property bool groupSeparator:false
  property int iconIndex:-1
+ property string routeIcon:''
  property string label:''
  property string description:''
  property string value:''
@@ -46,6 +47,11 @@ Item{
  Rectangle{anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:root.groupSeparator ? 1:0;color:Theme.isLight ? '#10000000':'#18ffffff'}
  RowLayout{
   anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:10;spacing:14
+  SettingsSidebarIcon{
+   visible:!!root.routeIcon
+   Layout.preferredWidth:22;Layout.preferredHeight:22
+   source:visible ? Quickshell.shellDir+'/assets/icons/settings/'+root.routeIcon : ''
+  }
   Image{visible:root.iconIndex>=0;Layout.preferredWidth:22;Layout.preferredHeight:22;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(root.iconIndex===0 ? (Theme.isLight ? 'light-stageWidget.png':'stageWidget.png'):root.iconIndex===1 ? 'widgets.png':root.iconIndex===2 ? 'auto-lock.png':'backups.png');sourceSize:Qt.size(128,128);sourceClipRect:root.iconIndex===0 ? Qt.rect(38,35,56,54):Qt.rect(0,0,128,128);fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
 
   ColumnLayout{

@@ -157,3 +157,49 @@ s=s[:pos]+''' FileView{
   onLoadFailed:root.baselineTargets=[]
  }
 '''+s[pos:];save(n,s)
+
+# Respect existing boolean preferences until the user chooses a specific mode.
+edit('services/ShellConfig.qml', 'property bool autoHide: false',
+     'property bool autoHide: false\n                property string hideMode: ""')
+p=root/'shell.qml'
+s=p.read_text()
+start=s.index('            id: topBarWindow')
+end=s.index('                    onHoveredChanged:',start)
+end=s.index('                    }',s.index('_topBarHideTimer.restart()',end))
+panel=s[start:end].replace('ShellConfig.options.menuBar.autoHide','topBarWindow.hideBar')
+a=panel.index('            Connections {\n                target: ShellConfig.options.menuBar')
+b=panel.index('            Connections {\n                target: appRoot',a)
+panel=panel[:a]+'''            readonly property bool hideBar: MenuBarMetrics.hides(MenuBarMetrics.hideMode,
+                PrivacyPresentation.fullscreen(topBarWindow.screen?.name || ""))
+            onHideBarChanged: {
+                if (hideBar && !appRoot.anySubmenuOpened && !_topBarLeaveDetector.hovered)
+                    _topBarHideTimer.restart()
+                else {
+                    _topBarHideTimer.stop()
+                    _revealed = true
+                }
+            }
+
+'''+panel[b:]
+save('shell.qml',s[:start]+panel+s[end:])
+p=root/'ui/settings/pages/TopBarPage.qml'
+s=p.read_text()
+a=s.rindex('    ContentSection {',0,s.index('checked: ShellConfig.options.menuBar.autoHide'))
+b=s.index('\n    }',s.index('checked: ShellConfig.options.menuBar.autoHide'))+6
+s=s[:a]+s[b:]
+start=s.index('    ContentSection {')
+save('ui/settings/pages/TopBarPage.qml',s[:start]+'''    SettingsCard {
+        SettingsRow {
+            label: I18n.tr("Automatically hide and show the menu bar")
+            kind: "choice"
+            choices: [I18n.tr("Always"), I18n.tr("On Desktop Only"), I18n.tr("In Full Screen Only"), I18n.tr("Never")]
+            selection: MenuBarMetrics.hideModes.indexOf(MenuBarMetrics.hideMode)
+            onPicked: index => {
+                const mode = MenuBarMetrics.hideModes[index]
+                if (!mode) return
+                ShellConfig.options.menuBar.hideMode = mode
+                ShellConfig.options.menuBar.autoHide = mode === 'always' || mode === 'desktop'
+            }
+        }
+    }
+'''+s[start:])

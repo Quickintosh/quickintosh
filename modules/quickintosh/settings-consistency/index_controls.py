@@ -39,6 +39,14 @@ for page in pages:
 catalog.write_text(json.dumps(pages, ensure_ascii=False, indent=1)+'\n')
 
 messages = {
+    'Dock is hidden': ('Dock oculto','Dock oculto'),
+    'Manage system updates, storage, language and startup settings.': ('Gerencie atualizações, armazenamento, idioma e opções de início.', 'Gestiona las actualizaciones, el almacenamiento, el idioma y el inicio.'),
+    'Other used space': ('Outros arquivos e sistema', 'Otros archivos y sistema'),
+    'Reserved': ('Reservado','Reservado'),
+    'Language & Time': ('Idioma e hora','Idioma y hora'),
+    'Automatically hide and show the menu bar': ('Ocultar e mostrar a barra de menus automaticamente','Ocultar y mostrar la barra de menús automáticamente'),
+    'In Full Screen Only': ('Só em tela cheia', 'Solo en pantalla completa'),
+    'On Desktop Only': ('Só na mesa','Solo en el escritorio'),
     'Network information is unavailable. Check NetworkManager.': ('Dados de rede indisponíveis. Verifique o NetworkManager.', 'Datos de red no disponibles. Comprueba NetworkManager.'),
     'Audio devices are unavailable. Check PipeWire.': ('Dispositivos de áudio indisponíveis. Verifique o PipeWire.', 'Dispositivos de audio no disponibles. Comprueba PipeWire.'),
     'Device access information is unavailable. Check the audio and video services.': ('Não foi possível consultar o acesso aos dispositivos. Verifique os serviços de áudio e vídeo.', 'No se pudo consultar el acceso a los dispositivos. Comprueba los servicios de audio y vídeo.'),

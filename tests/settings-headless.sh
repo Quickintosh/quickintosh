@@ -25,7 +25,7 @@ test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
 source <(grep -E "^export (QML_IMPORT_PATH|QT_PLUGIN_PATH)=" "$bundle/runtime/bin/quickintosh")
 export PULSE_SERVER=unix:$HOME/none NO_COLOR=1
 app=(qs -p "$bundle/shell/settings.qml")
-if [[ ${1:-} == probe ]]; then
+if [[ ${1:-} == probe* ]]; then
   mkdir qa
   for entry in "$bundle/shell/"*; do
     [[ ${entry##*/} == settings.qml ]] || ln -s "$entry" qa/
@@ -38,8 +38,8 @@ app_pid=$!
 call() { "${app[@]}" ipc call settingsWindow "$@"; }
 for i in {1..60}; do if call state 2>/dev/null | grep -q '"general"'; then break; fi; sleep .15; done
 call state > "$out/initial.json"
-if [[ ${1:-} == probe ]]; then
-  python3 "$tests/settings-probe.py" "$out" "${app[@]}" >"$out/results" 2>&1
+if [[ ${1:-} == probe* ]]; then
+  python3 "$tests/settings-$1.py" "$out" "${app[@]}" >"$out/results" 2>&1
   kill "$app_pid"
   exit
 fi
