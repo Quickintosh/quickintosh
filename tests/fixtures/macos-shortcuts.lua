@@ -1,0 +1,88 @@
+-- Execute the production bindings against a deterministic compositor model.
+local root=assert(arg[1]);local profile=arg[2] or 'macos'
+local binds,dispatches={},{}
+local windows={
+ {address='0x1',pid=10,class='editor',workspace={id=1,name='1'},mapped=true},
+ {address='0x2',pid=11,class='editor',workspace={id=2,name='2'},mapped=true},
+ {address='0x3',pid=12,class='browser',workspace={id=1,name='1'},mapped=true},
+}
+local focused=windows[1]
+local function proxy(path)
+ return setmetatable({}, {__index=function(_,key)return proxy(path..'.'..key)end,
+ __call=function(_,args)return {kind=path,args=args}end})
+end
+hl={dsp=proxy('dsp'),plugin=proxy('plugin')}
+package.preload['noctalia']=function()return proxy('noctalia')end
+for _,name in ipairs({'env','exec_cmd','config','monitor','curve','animation','workspace_rule','window_rule','layer_rule','on'})do hl[name]=function()end end
+hl.get_windows=function()return windows end
+hl.get_active_window=function()return focused end
+hl.get_active_workspace=function()return {id=1,name='1'}end
+hl.get_workspaces=function()return {}end
+hl.get_workspace_windows=function()return {}end
+hl.bind=function(key,action,opts)
+ table.insert(binds,{key=key,action=action,description=opts.description,release=opts.release})
+end
+hl.dispatch=function(action)table.insert(dispatches,action)end
+local open=io.open
+local text=assert(open(root..'/modules/hyprland-lua/hyprland.lua')):read('*a')
+local cap={}
+for name in text:gmatch('["\']([%w%-]+)["\']')do cap[#cap+1]='["'..name..'"]=true' end
+local caps='return {'..table.concat(cap,',')..'}'
+io.open=function(path,mode)
+ if path:match('/keyboard%-profile$')then return {read=function()return profile end,close=function()end}end
+ if path:match('/shortcuts%.tsv$')then return nil end
+ if mode=='w' then return {write=function()end,close=function()end}end
+ return nil
+end
+io.popen=function()return {read=function()return caps end,close=function()end}end
+local originalDofile=dofile
+dofile=function(path)
+ if path:match('macos%-shortcuts.lua$')then return originalDofile(root..'/modules/hyprland-lua/macos-shortcuts.lua')end
+ if path:match('remember%-floating.lua$')then return {install=function()return {}end}end
+ return {}
+end
+os.rename=function()end
+originalDofile(root..'/modules/hyprland-lua/hyprland.lua')
+io.open=open
+local function signature(key)
+ local mods={};for p in key:gmatch('[^+]+') do mods[#mods+1]=p:match('^%s*(.-)%s*$'):lower() end
+ local last=table.remove(mods);table.sort(mods);return table.concat(mods,'+')..':'..last
+end
+local seen={}
+for _,b in ipairs(binds)do
+ local id=signature(b.key)..(b.release and ':release' or ':press')
+ if profile=='macos' then assert(not seen[id],'duplicate '..b.key..' '..b.description);seen[id]=b.description end
+end
+local function key(chord)
+ for _,b in ipairs(binds)do if signature(b.key)==signature(chord) and not b.release then return b end end
+end
+local function invoke(chord)
+ local b=assert(key(chord),'missing '..chord);assert(type(b.action)=='function',b.description);dispatches={};b.action();return dispatches
+end
+if profile=='legacy' then
+ assert(key('SUPER + C').description=='Control center')
+ assert(key('SUPER + SPACE').description=='Toggle infinite desktop')
+ assert(key('SUPER + TAB').description=='Next workspace')
+ print('PASS classic defaults')
+ return
+end
+assert(key('SUPER + C').description=='Command C')
+assert(key('SUPER + SPACE').description=='Spotlight')
+assert(key('SUPER + TAB').description=='Next application (Command)')
+assert(key('CTRL + SUPER + Q').description=='Lock screen')
+local copy=invoke('SUPER + C');assert(copy[1].kind=='dsp.send_shortcut' and copy[1].args.mods=='CTRL')
+assert(copy[1].args.window==nil,'Must retain focused layer surface')
+focused={address='0x9',class='kitty',pid=13,workspace={id=1}}
+copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL SHIFT')
+assert(#invoke('SUPER + Z')==0,'Terminal must not receive Ctrl+Z')
+focused=nil
+copy=invoke('SUPER + C');assert(copy[1].args.mods=='CTRL','Forward to shell fields')
+focused={address='0x9',class='org.gnome.Nautilus',pid=13,workspace={id=1}}
+assert(invoke('SUPER + up')[1].args.mods=='ALT')
+assert(invoke('SUPER + BackSpace')[1].args.key=='Delete')
+focused=windows[1]
+assert(#invoke('SUPER + Q')==2,'Quit only the active app windows')
+assert(#invoke('SUPER + H')==2,'Hide all active app windows')
+assert(#invoke('ALT + SUPER + H')==1,'Hide only other apps')
+assert(#invoke('SUPER + M')==1,'Minimize only active window')
+print('PASS '..#binds..' unique bindings, standard app translation, focused layers, terminal safety, Finder, quit/hide/minimize')

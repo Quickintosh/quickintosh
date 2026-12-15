@@ -6,7 +6,7 @@ spec=importlib.util.spec_from_file_location('settings',ROOT/'modules/quickintosh
 class Shortcuts(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
-  self.env=patch.dict(os.environ,{'XDG_CONFIG_HOME':str(self.root)});self.env.start()
+  self.env=patch.dict(os.environ,{'XDG_CONFIG_HOME':str(self.root),'QUICKINTOSH_ISOLATED':'0'});self.env.start()
   (self.root/'hypr').mkdir();(self.root/'hypr/quickintosh-shortcut-defaults.tsv').write_text('Close window\tSUPER + Q\nDefault browser\tSUPER + H\n')
   self.binds=[dict(description='Close window',dispatcher='HL.Dispatcher(close)',modmask=64,key='Q'),dict(description='Default browser',dispatcher='HL.Dispatcher(exec_cmd)',modmask=64,key='H')]
   self.calls=[]
@@ -39,4 +39,18 @@ class Shortcuts(unittest.TestCase):
   self.assertIn('Close window',backend.shortcut_overrides())
  def test_reset_unknown_is_rejected(self):
   with self.assertRaises(ValueError):backend.save_shortcut({'reset':True,'label':'fake'})
+ def test_profile_switch_preserves_custom_overrides(self):
+  backend.save_shortcut({'label':'Close window','value':'Super+J'})
+  backend.set_keyboard_profile('legacy')
+  self.assertEqual(backend.keyboard_profile(),'legacy')
+  self.assertEqual(backend.shortcut_overrides(),{'Close window':'SUPER + J'})
+  backend.set_keyboard_profile('macos')
+  self.assertEqual(backend.keyboard_profile(),'macos')
+ def test_profile_failure_restores_previous(self):
+  backend.set_keyboard_profile('legacy')
+  with patch.object(backend,'run',side_effect=RuntimeError('reload failed')):
+   with self.assertRaises(RuntimeError):backend.set_keyboard_profile('macos')
+  self.assertEqual(backend.keyboard_profile(),'legacy')
+ def test_invalid_profile_is_rejected(self):
+  with self.assertRaises(ValueError):backend.set_keyboard_profile('other')
 if __name__=='__main__':unittest.main()

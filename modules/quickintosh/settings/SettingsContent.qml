@@ -50,7 +50,7 @@ ScrollView{
  function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='sound')SettingsState.query('audio');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
  Component.onCompleted:refresh()
  onPageIdChanged:{selectedApp='';selectedPermissionApp='';Qt.callLater(root.refresh)}
- Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name==='printer-default')SettingsState.query('printers',true);if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save')SettingsState.query('shortcuts',true)}}
+ Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name==='printer-default')SettingsState.query('printers',true);if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save' || name==='keyboard-profile')SettingsState.query('shortcuts',true)}}
  Timer{interval:2000;repeat:true;running:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible;onTriggered:SettingsState.query('audio',true)}
  function build(){
   const sys=stateData.system || {},cap=sys.capabilities || {},result=[]
@@ -229,6 +229,10 @@ ScrollView{
    result.push(card('Profile',[button('Restore Input Settings','Restore Original Settings','input-reset')],'Input overrides are active only in Quickintosh and are restored when switching to another rice.'))
   }else if(pageId==='shortcuts'){
    const shortcuts=stateData.shortcuts?.items || []
+   result.push(card('Keyboard Shortcuts',[
+    choice('Shortcut Profile',['macOS','Quickintosh Classic'],stateData.shortcuts?.profile==='legacy' ? 1:0,'keyboard-profile'),
+    info('Command (⌘)','Super / Windows'),info('Option (⌥)','Alt')
+   ],'The macOS profile adds Command shortcuts for applications and moves conflicting desktop actions. Individual custom shortcuts take priority. Terminal editing keeps its native Control shortcuts.'))
    result.push(card('Screen sharing',[choice('Hide special workspaces',['Only the active workspace','All special workspaces'],SettingsPreferences.session.streamHideScope==='all' ? 1:0,'stream-hide-scope')]))
    result.push(card('Quickintosh',shortcuts.filter(item=>item.editable).map(item=>
     row(I18n.tr(item.name),'shortcut',{value:item.key,action:'shortcut-save',target:item.name,resetVisible:true,resetEnabled:!!item.customized}))
@@ -296,6 +300,7 @@ ScrollView{
   if(name==='usage-clear'){confirmAction='usage-clear';confirmText='Clear the locally recorded app activity?';confirmation.open();return}
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='storage-details'){SettingsState.query('storage-details',true);return}
+  if(name==='keyboard-profile'){SettingsState.change('keyboard-profile',{profile:value===1 ? 'legacy':'macos'});return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
   if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}
   if(name==='quickintosh-update-setup'){SettingsState.open(['kitty','--hold','--title','Quickintosh Update','-e','@PYTHON@','-I','@UPDATE_TOOL@','setup']);return}

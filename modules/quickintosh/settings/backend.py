@@ -273,6 +273,37 @@ def audio_info():
 SHORTCUT_MODIFIERS = [(64, 'Super'), (4, 'Ctrl'), (8, 'Alt'), (1, 'Shift')]
 
 
+def keyboard_profile_path():
+    return shortcut_path().with_name('keyboard-profile')
+
+
+def keyboard_profile():
+    return 'legacy' if read(keyboard_profile_path()).strip() == 'legacy' else 'macos'
+
+
+def set_keyboard_profile(profile):
+    if profile not in ('macos', 'legacy'):
+        raise ValueError('Unknown keyboard shortcut profile.')
+    path = keyboard_profile_path()
+    previous = path.read_bytes() if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as target:
+        target.write((profile+'\n').encode())
+        temporary = Path(target.name)
+    temporary.replace(path)
+    try:
+        if run(['hyprctl', 'reload']).strip() != 'ok':
+            raise RuntimeError('Hyprland did not reload the shortcuts.')
+    except Exception:
+        if previous is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_bytes(previous)
+        run(['hyprctl', 'reload'], check=False)
+        raise
+    return shortcuts_info()
+
+
 def shortcut_path():
     return Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'quickintosh/core/shortcuts.tsv'
 
@@ -296,7 +327,9 @@ EDITABLE_LUA_SHORTCUTS = {
 
 
 def shortcut_defaults():
-    path = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'hypr/quickintosh-shortcut-defaults.tsv'
+    config = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
+    directory = config / ('quickintosh/hypr' if os.environ.get('QUICKINTOSH_ISOLATED') == '1' else 'hypr')
+    path = directory / 'quickintosh-shortcut-defaults.tsv'
     return dict(line.split('\t', 1) for line in read(path).splitlines() if '\t' in line)
 
 
@@ -324,7 +357,7 @@ def shortcuts_info():
                          editable=counts[bind['description']]==1 and editable_shortcut(bind, defaults), customized=bind['description'] in overrides,
                          default=defaults.get(bind['description'],'')))
     return dict(items=sorted(rows, key=lambda row: (not row['editable'], row['name'].casefold())),
-                customized=bool(shortcut_overrides()))
+                customized=bool(shortcut_overrides()), profile=keyboard_profile())
 
 
 def shortcut_signature(chord):
@@ -647,6 +680,8 @@ def action(name, args):
         return json.loads(run([cli, 'ipc', 'call', 'rice', 'state']))
     if name == 'shortcut-save':
         return save_shortcut(args)
+    if name == 'keyboard-profile':
+        return set_keyboard_profile(args.get('profile'))
     if name == 'runtime':
         runtime(args.get('values', {}))
     elif name == 'runtime-restore':

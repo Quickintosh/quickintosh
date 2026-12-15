@@ -184,6 +184,26 @@ if shellActions["switcher-next"] then
         shortcuts:close()
     end
 end
+local shortcutProfile = "macos"
+local macShortcuts = nil
+if shellActions["switcher-next"] then
+    local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+    local file = io.open(config .. "/quickintosh/core/keyboard-profile", "r")
+    if file then shortcutProfile = file:read("*a"):match("^%s*(.-)%s*$"); file:close() end
+    if shortcutProfile ~= "legacy" then
+        macShortcuts = dofile(config .. "/hypr/macos-shortcuts.lua")
+        shortcutProfile = "macos"
+    end
+end
+local function chordId(value)
+    local tokens={}
+    for part in value:gmatch("[^+]+") do tokens[#tokens+1]=part:match("^%s*(.-)%s*$"):lower() end
+    local key=table.remove(tokens);table.sort(tokens)
+    return table.concat(tokens,"+")..":"..(key or "")
+end
+local claimedShortcuts = {}
+local customOwners = {}
+for label,key in pairs(shortcutOverrides) do customOwners[chordId(key)]=label end
 local nativeBind = hl._quickintoshNativeBind or hl.bind
 hl._quickintoshNativeBind = nativeBind
 local shortcutDefaults = {}
@@ -192,8 +212,16 @@ local function configurableBind(key, dispatcher, options)
     local label = options.description
     local editable = label and not options.mouse and not options.release and not key:find("mouse:",1,true)
         and label ~= "Action Ring" and label ~= "Action Ring release"
+    if macShortcuts and macShortcuts.defaults[label] then key=macShortcuts.defaults[label] end
     if editable then shortcutDefaults[label] = key end
-    nativeBind(editable and (shortcutOverrides[label] or key) or key, dispatcher, options)
+    if macShortcuts and label=="Toggle dock" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard dock") end
+    local selected=editable and (shortcutOverrides[label] or key) or key
+    local identity=chordId(selected)..(options.release and ":release" or ":press")
+    local owner=customOwners[chordId(selected)]
+    if label=="Action Ring release" and owner=="Action Ring" then owner=label end
+    if macShortcuts and ((owner and owner~=label) or claimedShortcuts[identity]) then return end
+    claimedShortcuts[identity]=label or true
+    nativeBind(selected, dispatcher, options)
 end
 hl.bind = configurableBind
 local function shellBind(key, action, options)
@@ -1005,6 +1033,8 @@ hl.window_rule({name="quickintosh-about",match={title="^(About Quickintosh|Sobre
 -- Native Quickintosh process inspector.
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("quickintosh-activity-monitor"), {description="Activity Monitor"})
 hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintosh.ActivityMonitor"},float=true,center=true,focus_on_activate=true})
+
+if macShortcuts then macShortcuts.install(hl, configurableBind, shellBind, rice) end
 
 -- Publish only default chords, never commands. Rebuilt atomically on config reload.
 if shellActions["switcher-next"] then

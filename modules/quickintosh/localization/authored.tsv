@@ -462,3 +462,20 @@ Update prepared. Sign out and back in when convenient. Applications can stay ope
 Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.|Atualiza o desktop Quickintosh completo e seus componentes. Atualizações compatíveis reiniciam a shell automaticamente. Mudanças no compositor são aplicadas no próximo login.|Actualiza todo el escritorio Quickintosh y sus componentes. Las actualizaciones compatibles reinician la shell automáticamente. Los cambios del compositor se aplican al iniciar sesión nuevamente.
 System integration prepared. Restart the computer to apply Quickintosh.|Integração do sistema preparada. Reinicie o computador para aplicar o Quickintosh.|Integración del sistema preparada. Reinicia el equipo para aplicar Quickintosh.
 The download is complete. Prepare the required NixOS system integration, then restart when convenient.|Download concluído. Prepare a integração necessária do NixOS e reinicie quando for conveniente.|Descarga completa. Prepara la integración necesaria de NixOS y reinicia cuando te convenga.
+Shortcut Profile|Perfil de atalhos|Perfil de atajos
+Quickintosh Classic|Quickintosh clássico|Quickintosh clásico
+Command (⌘)|Command (⌘)|Command (⌘)
+Option (⌥)|Option (⌥)|Option (⌥)
+The macOS profile adds Command shortcuts for applications and moves conflicting desktop actions. Individual custom shortcuts take priority. Terminal editing keeps its native Control shortcuts.|O perfil macOS adiciona atalhos Command aos aplicativos e realoca ações conflitantes do desktop. Os atalhos personalizados têm prioridade. O terminal mantém seus atalhos Control.|El perfil macOS añade atajos Command a las aplicaciones y reasigna acciones del escritorio en conflicto. Los atajos personalizados tienen prioridad. El terminal mantiene sus atajos Control.
+Quit application (close its windows)|Encerrar aplicativo (fechar suas janelas)|Salir de la aplicación (cerrar sus ventanas)
+Hide application|Ocultar aplicativo|Ocultar aplicación
+Hide other applications|Ocultar outros aplicativos|Ocultar otras aplicaciones
+Minimize window|Minimizar janela|Minimizar ventana
+Minimize all application windows|Minimizar todas as janelas do aplicativo|Minimizar todas las ventanas de la aplicación
+Close all application windows|Fechar todas as janelas do aplicativo|Cerrar todas las ventanas de la aplicación
+Next window of application|Próxima janela do aplicativo|Siguiente ventana de la aplicación
+Previous window of application|Janela anterior do aplicativo|Ventana anterior de la aplicación
+Next application (Command)|Próximo aplicativo (Command)|Siguiente aplicación (Command)
+Previous application (Command)|Aplicativo anterior (Command)|Aplicación anterior (Command)
+Show desktop|Mostrar mesa|Mostrar escritorio
+Application overview|Visão de aplicativos|Vista de aplicaciones
