@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""Quickintosh generations shared by the installer, Settings and login launcher."""
+import argparse
+from contextlib import contextmanager
+import datetime
+import fcntl
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HOME = Path.home()
+ROOT = HOME / '.local/share/quickintosh'
+STATE = HOME / '.local/state/quickintosh-arch'
+UPDATES = STATE / 'updates'
+RECORD = STATE / 'installation.json'
+REPOSITORY = 'https://github.com/Quickintosh/quickintosh.git'
+NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
+BUSY = ('checking', 'downloading', 'validating', 'applying')
+
+
+def read(path, default=None):
+    try:
+        return json.loads(Path(path).read_text())
+    except FileNotFoundError:
+        return {} if default is None else default
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as stream:
+        json.dump(value, stream)
+        stream.write('\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+        temporary = Path(stream.name)
+    temporary.chmod(0o600)
+    temporary.replace(path)
+
+
+def revision(value):
+    if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{40}', value):
+        raise ValueError('Invalid Quickintosh revision.')
+    return value
+
+
+def installed():
+    data = read(RECORD)
+    if data.get('platform') not in ('arch', 'nixos') or not data.get('bundle'):
+        raise RuntimeError('Install Quickintosh with the official installer first.')
+    return data
+
+
+def metadata(bundle):
+    return read(Path(bundle) / 'update.json')
+
+
+def phase(name, **values):
+    data = read(UPDATES / 'status.json')
+    data.update(phase=name, pid=os.getpid(), changedAt=time.time(), error='', **values)
+    write(UPDATES / 'status.json', data)
+    print(name, file=sys.stderr, flush=True)
+
+
+def status():
+    data = installed()
+    current = metadata(data['bundle'])
+    job = read(UPDATES / 'status.json')
+    if job.get('phase') in BUSY:
+        try:
+            os.kill(int(job['pid']), 0)
+        except (OSError, KeyError, ValueError):
+            job.update(phase='error', error='The update was interrupted. Try again.')
+    pending = read(UPDATES / 'pending.json')
+    check_error = read(UPDATES / 'check-error.json')
+    if check_error and job.get('phase') not in BUSY:
+        job['error'] = check_error['error']
+    return dict(provider='quickintosh', installed=current.get('revision') or data.get('revision', ''),
+                pending=pending, autoDownload=read(UPDATES / 'preferences.json').get('autoDownload', False),
+                supported=True, **job)
+
+
+def remote_revision():
+    # Public release source only. No local Git checkout or credentials are used.
+    request = urllib.request.Request('https://api.github.com/repos/Quickintosh/quickintosh/commits/main',
+                                     headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'Quickintosh-Updater'})
+    try:
+        with urllib.request.urlopen(request, timeout=12) as response:
+            return revision(json.load(response)['sha'])
+    except Exception:
+        result = subprocess.run(['git', '-c', 'credential.helper=', 'ls-remote', '--exit-code',
+                                 REPOSITORY, 'refs/heads/main'], capture_output=True, text=True, timeout=20,
+                                env=dict(os.environ, GIT_TERMINAL_PROMPT='0'))
+        if result.returncode == 0:
+            return revision(result.stdout.split()[0])
+        raise RuntimeError('Could not check Quickintosh. Check your connection and try again.')
+
+
+def check(force=False):
+    before = status()
+    if not force and time.time() - before.get('checkedAtEpoch', 0) < 300:
+        return before
+    try:
+        target = remote_revision()
+    except Exception as error:
+        write(UPDATES / 'check-error.json', dict(error=str(error), timestamp=time.time()))
+        raise
+    job = read(UPDATES / 'status.json')
+    job.update(available=target if target != before['installed'] else '',
+               checkedAt=datetime.datetime.now().isoformat(timespec='minutes'), checkedAtEpoch=time.time())
+    write(UPDATES / 'status.json', job)
+    (UPDATES / 'check-error.json').unlink(missing_ok=True)
+    return status()
+
+
+@contextmanager
+def guard():
+    (ROOT / 'builds').mkdir(parents=True, exist_ok=True)
+    with (ROOT / 'builds/install.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('Another Quickintosh installation or update is running.')
+        yield
+
+
+def module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+
+def run(args, **options):
+    return subprocess.run([str(arg) for arg in args], check=True, **options)
+
+
+def prepare(target):
+    target = revision(target)
+    data = installed()
+    stage = ROOT / 'updates' / target
+    saved = read(stage / 'candidate.json')
+    selection = {key: bool(data.get(key)) for key in ('graphics', 'ardia', 'discord')}
+    if (saved.get('selection') == selection and saved.get('bundle') and
+            all(Path(saved[key]).exists() for key in ('bundle','graphics','ardia','discord') if saved.get(key))):
+        return saved
+    phase('downloading', target=target)
+    ref = 'github:Quickintosh/quickintosh/' + target
+    packages = {'bundle': 'p.arch'}
+    for key, package in (('ardia', 'ardia'), ('discord', 'discord-client')):
+        if data.get(key):
+            packages[key] = 'p.' + package
+    nvidia = data.get('graphics') and Path('/proc/driver/nvidia/version').exists()
+    if data.get('graphics'):
+        packages['graphics'] = 'f.inputs.nixgl.packages.x86_64-linux.default' if nvidia else 'p.arch-mesa'
+    stage.mkdir(parents=True, exist_ok=True)
+    entries = ' '.join('{ name = "' + key + '"; path = ' + value + '; }' for key, value in packages.items())
+    expression = ('let f = builtins.getFlake "' + ref + '"; p = f.packages.x86_64-linux; in '
+                  'f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm "quickintosh-update" [ ' + entries + ' ]')
+    # One evaluation and one GC root cover the complete desktop and selected apps.
+    command = NIX + ['build', '--json', '--out-link', str(stage / 'closure'), '--no-write-lock-file',
+                     '--max-jobs', '2', '--cores', '2', '--expr', expression]
+    if nvidia:
+        command.append('--impure')
+    log = UPDATES / 'build.log'
+    log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with log.open('w') as stream:
+        stream.write('Quickintosh ' + target + '\n')
+        stream.flush()
+        try:
+            result = run(command, stdout=subprocess.PIPE, stderr=stream, text=True)
+        except subprocess.CalledProcessError as error:
+            tail = log.read_text(errors='replace')[-1800:]
+            raise RuntimeError('Quickintosh build failed. ' + tail + '\nLog: ' + str(log)) from error
+    outputs = json.loads(result.stdout)
+    if len(outputs) != 1 or (stage / 'closure').resolve().parent != Path('/nix/store'):
+        raise RuntimeError('Incomplete Quickintosh build result.')
+    candidate = dict(revision=target, selection=selection, **{key: str(stage / 'closure' / key) for key in packages})
+    if metadata(candidate['bundle']).get('revision') != target:
+        raise RuntimeError('The downloaded Quickintosh revision does not match the requested version.')
+    phase('validating')
+    bundle = Path(candidate['bundle']).resolve()
+    # This is the same validation used during the initial installation.
+    sys.path.insert(0, str(bundle / 'arch'))
+    standalone = module(bundle / 'arch/standalone.py', 'quickintosh_standalone')
+    standalone.validate(bundle, candidate.get('graphics'))
+    write(stage / 'candidate.json', candidate)
+    return candidate
+
+
+def session_running():
+    runtime = os.environ.get('XDG_RUNTIME_DIR')
+    if not runtime:
+        return False
+    with (Path(runtime) / 'quickintosh-session.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return False
+        except BlockingIOError:
+            return True
+
+
+def login_lock_held():
+    """Only the login supervisor can apply while holding the session lock."""
+    try:
+        fd = int(os.environ.get('QUICKINTOSH_LOGIN_LOCK_FD', '-1'))
+        expected = (Path(os.environ['XDG_RUNTIME_DIR']) / 'quickintosh-session.lock').stat()
+        actual = os.fstat(fd)
+        if (actual.st_dev, actual.st_ino) != (expected.st_dev, expected.st_ino):
+            return False
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except (OSError, KeyError, ValueError):
+        return False
+
+
+def tree_contents(path):
+    return {str(p.relative_to(path)): p.read_bytes() for p in path.rglob('*') if p.is_file()}
+
+
+def restart_reasons(candidate, data):
+    before, after = Path(data['bundle']), Path(candidate['bundle'])
+    checks = [('runtime/bin/Hyprland', 'Compositor'), ('geometry', 'Compositor plugins'),
+              ('glass', 'Glass plugin'), ('runtime/bin/start-hyprland', 'Session launcher'),
+              ('runtime/libexec/xdg-desktop-portal-hyprland', 'Desktop portal'),
+              ('runtime/lib/xdg-desktop-portal-hyprland', 'Desktop portal')]
+    reasons = [label for part, label in checks
+               if ((before / part).exists() or (after / part).exists())
+               and (before / part).resolve() != (after / part).resolve()]
+    if tree_contents(before / 'hypr') != tree_contents(after / 'hypr'):
+        reasons.append('Desktop configuration')
+    if candidate.get('graphics') and Path(candidate['graphics']).resolve() != Path(data.get('graphics') or candidate['graphics']).resolve():
+        reasons.append('Graphics wrapper')
+    return sorted(set(reasons))
+
+
+def system_setup_required(candidate, data):
+    """A changed NixOS login module requires administrator preparation."""
+    if data['platform'] != 'nixos':
+        return False
+    old = Path(data['bundle']) / 'arch/session.nix'
+    new = Path(candidate['bundle']) / 'arch/session.nix'
+    if old.read_bytes() == new.read_bytes():
+        return False
+    bundle = Path(candidate['bundle']).resolve()
+    result = subprocess.run([bundle/'runtime/bin/python3', '-I', bundle/'arch/standalone.py',
+                             '--check-registered'], timeout=15, stdout=subprocess.DEVNULL)
+    return result.returncode != 0
+
+
+def setup_system(candidate):
+    data = installed()
+    bundle = Path(candidate['bundle']).resolve(strict=True)
+    previous = (Path(data['bundle']) / 'arch/session.nix').resolve(strict=True)
+    sys.path.insert(0, str(bundle / 'arch'))
+    registration = module(bundle / 'arch/register.py', 'quickintosh_registration')
+    try:
+        config = registration.configuration(Path('/etc/nixos/configuration.nix'))
+    except PermissionError:
+        config = None
+    if config is not None and config.stat().st_uid == os.geteuid():
+        registration.nixos(config, STATE/'nixos-backups', previous=previous.read_text())
+    else:
+        run(['sudo', '--', bundle/'runtime/bin/python3', '-I', bundle/'arch/register.py', 'nixos', previous])
+    write(UPDATES/'pending.json', dict(candidate, systemSetup=True, rebootRequired=True, applyAt='login', reasons=['System integration']))
+    phase('ready', target=candidate['revision'], reasons=['System integration'])
+    print('Quickintosh system integration is prepared. Restart the computer when convenient.', flush=True)
+
+
+def install_login_hook(candidate):
+    """Bootstrap deferred updates even when the installed launcher predates them."""
+    data = installed()
+    bundle = Path(candidate['bundle']).resolve(strict=True)
+    activation_module = module(bundle/'arch/install.py', 'quickintosh_login_bootstrap')
+    activation = activation_module.Activation(HOME, data['platform'])
+    # Install the helper before its caller. Keep the selected desktop, compositor
+    # and all their paths unchanged until the next complete activation.
+    activation.put(ROOT/'update.py', (bundle/'arch/update.py').read_text(), True)
+    activation.put(ROOT/'launcher.py', (bundle/'arch/launcher.py').read_text(), True)
+
+
+def shell_state():
+    data = installed()
+    command = [ROOT / 'bin/quickintosh', 'ipc', 'call']
+    state = run(command + ['rice', 'status'], capture_output=True, text=True, timeout=8).stdout.strip()
+    if state != 'ready':
+        raise RuntimeError('Quickintosh is not ready.')
+    processes = json.loads(run([ROOT / 'bin/quickintosh', 'list', '--all', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    shell = (Path(data['bundle']) / 'shell/shell.qml').resolve()
+    mains = [p for p in processes if p['config_path'].endswith('/shell.qml') and '-quickintosh-source-' in p['config_path']]
+    if len(mains) != 1 or Path(mains[0]['config_path']).resolve() != shell:
+        raise RuntimeError('The selected Quickintosh generation is not running.')
+    monitors = json.loads(run([ROOT / 'bin/hyprctl', '-j', 'monitors'], capture_output=True, text=True, timeout=8).stdout)
+    video = json.loads(run(command + ['wallpaperVideo', 'state'], capture_output=True, text=True, timeout=8).stdout)
+    if video.get('busy') or video.get('error'):
+        raise RuntimeError('Wait for the wallpaper operation to finish before updating.')
+    config = read(HOME / '.config/quickintosh/shell-config.json').get('wallpaper', {})
+    return dict(monitors=sorted((x['name'], x['width'], x['height'], x['scale'], x['refreshRate']) for x in monitors),
+                wallpaper=config, streams=sorted((x['path'], x['frames']['width'], x['frames']['height']) for x in video['streams']))
+
+
+def restart_shell():
+    run([ROOT / 'bin/rice-shell', 'restart'], timeout=100)
+
+
+def activate(candidate, live=False):
+    data = installed()
+    revision(candidate['revision'])
+    bundle = Path(candidate['bundle']).resolve(strict=True)
+    if bundle.parent != Path('/nix/store'):
+        raise RuntimeError('Prepared Quickintosh package is no longer available.')
+    if metadata(bundle).get('revision') not in (None, candidate['revision']):
+        raise RuntimeError('Prepared Quickintosh revision changed.')
+    sys.path.insert(0, str(bundle / 'arch'))
+    activation_module = module(bundle / 'arch/install.py', 'quickintosh_activation')
+    activation = activation_module.Activation(HOME, data['platform'])
+    expected = shell_state() if live else None
+    original = RECORD.read_bytes()
+    backup = activation.backup
+    backup.mkdir(parents=True, exist_ok=True, mode=0o700)
+    (backup / 'installation.json').write_bytes(original)
+    config = HOME / '.config/quickintosh/shell-config.json'
+    if config.exists():
+        shutil.copy2(config, backup / config.name)
+    extras = {'QUICKINTOSH_ARDIA_PACKAGE': candidate.get('ardia', data.get('ardia', '')),
+              'QUICKINTOSH_DISCORD_PACKAGE': candidate.get('discord', data.get('discord', ''))}
+    def verify():
+        activation.data['revision'] = candidate['revision']
+        activation.save()
+        if not live:
+            return
+        restart_shell()
+        deadline = time.monotonic() + 50
+        while True:
+            try:
+                if shell_state() != expected:
+                    raise RuntimeError('Display or wallpaper changed during activation.')
+                break
+            except Exception:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(1)
+        time.sleep(2)
+        if shell_state() != expected:
+            raise RuntimeError('The updated shell is unstable.')
+    previous_env = {key: os.environ.get(key) for key in extras}
+    os.environ.update(extras)
+    phase('applying', target=candidate['revision'])
+    try:
+        activation.activate(bundle, Path(candidate['graphics']) if candidate.get('graphics') else None,
+                            finalize=verify, source=Path(candidate['bundle']))
+    except BaseException:
+        if live:
+            restart_shell()
+        raise
+    finally:
+        for key, value in previous_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+    (UPDATES / 'pending.json').unlink(missing_ok=True)
+    phase('installed', available='', target=candidate['revision'], reasons=[])
+    # New timer units are picked up without restarting host services or apps.
+    subprocess.run(['systemctl', '--user', 'daemon-reload'], check=False)
+    subprocess.run(['systemctl', '--user', 'start', 'quickintosh-update.timer'], check=False)
+    print('Quickintosh updated successfully.' if live else 'Quickintosh installed. The new version will start at login.', flush=True)
+
+
+def apply(candidate, next_login=False):
+    data = installed()
+    if system_setup_required(candidate, data):
+        install_login_hook(candidate)
+        previous = read(UPDATES/'pending.json')
+        prepared = previous.get('revision') == candidate['revision'] and previous.get('rebootRequired', False)
+        write(UPDATES/'pending.json', dict(candidate, systemSetup=True, rebootRequired=prepared, applyAt='login', reasons=['System integration']))
+        phase('ready', target=candidate['revision'], reasons=['System integration'])
+        print('Quickintosh is downloaded. Prepare system integration before applying it.', flush=True)
+        return
+    running = session_running()
+    reasons = restart_reasons(candidate, data) if running else []
+    own_session = os.environ.get('QUICKINTOSH_SESSION') == '1' and bool(os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'))
+    if next_login or reasons or running and not own_session:
+        install_login_hook(candidate)
+        write(UPDATES / 'pending.json', dict(candidate, reasons=reasons, applyAt='login'))
+        phase('ready', target=candidate['revision'], reasons=reasons)
+        print('Quickintosh is ready for your next login. Sign out when convenient. A full reboot is not required.', flush=True)
+        return
+    if running:
+        activate(candidate, live=True)
+    else:
+        # A login can begin while packages are downloading. Serialize the short
+        # activation, then let its launcher select the completed generation.
+        runtime = os.environ.get('XDG_RUNTIME_DIR')
+        if not runtime:
+            raise RuntimeError('A systemd login session is required to apply Quickintosh.')
+        with (Path(runtime) / 'quickintosh-session.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                install_login_hook(candidate)
+                write(UPDATES / 'pending.json', dict(candidate, reasons=[], applyAt='login'))
+                phase('ready', target=candidate['revision'])
+                return
+            activate(candidate)
+
+
+def perform(command, target=None):
+    with guard():
+        try:
+            if command == 'auto' and not status()['autoDownload']:
+                return
+            if command == 'login':
+                candidate = read(UPDATES / 'pending.json')
+                if candidate and (login_lock_held() or not session_running()) and not system_setup_required(candidate, installed()):
+                    activate(candidate)
+                return
+            if command in ('apply', 'setup'):
+                candidate = read(UPDATES / 'pending.json')
+                if not candidate:
+                    raise RuntimeError('No prepared Quickintosh update.')
+                if command == 'setup':
+                    setup_system(candidate)
+                    return
+            else:
+                if not target:
+                    phase('checking')
+                    target = check(True).get('available')
+                if not target or target == status()['installed']:
+                    phase('installed', available='')
+                    return
+                candidate = prepare(target)
+            apply(candidate, next_login=command in ('download', 'auto'))
+            pending = read(UPDATES/'pending.json')
+            if command == 'install' and sys.stdin.isatty() and pending.get('systemSetup') and not pending.get('rebootRequired'):
+                setup_system(candidate)
+        except BaseException as error:
+            phase('error')
+            job = read(UPDATES / 'status.json')
+            job['error'] = str(error) or 'The update was interrupted. Try again.'
+            write(UPDATES / 'status.json', job)
+            raise
+
+
+def launch(command):
+    if command not in ('download', 'install', 'apply'):
+        raise ValueError('Unknown update action.')
+    # This process survives the Settings window and the shell being restarted.
+    args = ['systemd-run', '--user', '--collect', '--unit=quickintosh-update-job',
+            '--property=Nice=10', '--property=CPUWeight=20', '--property=IOWeight=20']
+    for name in ('QUICKINTOSH_SESSION', 'HYPRLAND_INSTANCE_SIGNATURE', 'WAYLAND_DISPLAY',
+                 'DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR', 'PATH'):
+        if name in os.environ:
+            args.append('--setenv=' + name)
+    run(args + [sys.executable, '-I', str(Path(__file__).resolve()), command])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['status', 'check', 'download', 'install', 'apply', 'login', 'auto', 'configure', 'launch', 'setup'])
+    parser.add_argument('action', nargs='?')
+    parser.add_argument('--revision')
+    parser.add_argument('--json', action='store_true')
+    parser.add_argument('--auto-download', choices=['true', 'false'])
+    args = parser.parse_args(argv)
+    def interrupted(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, interrupted)
+    if os.geteuid() == 0:
+        raise RuntimeError('Run Quickintosh updates as your desktop user.')
+    if args.command == 'status':
+        result = status()
+    elif args.command == 'check':
+        result = check(True)
+    elif args.command == 'configure':
+        if args.auto_download is None:
+            parser.error('--auto-download is required')
+        write(UPDATES / 'preferences.json', dict(autoDownload=args.auto_download == 'true'))
+        result = status()
+    elif args.command == 'launch':
+        launch(args.action)
+        result = dict(started=True)
+    else:
+        perform(args.command, args.revision)
+        result = status()
+    if args.json:
+        print(json.dumps(result))
+    elif args.command in ('check', 'status', 'configure'):
+        print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main())
+    except (Exception, KeyboardInterrupt) as error:
+        print('Quickintosh update failed. ' + str(error), file=sys.stderr)
+        raise SystemExit(1)

@@ -483,20 +483,11 @@ def updates_info():
     generations = []
     for p in sorted(Path('/nix/var/nix/profiles').glob('system-*-link'), key=lambda p: p.stat().st_mtime, reverse=True)[:20]:
         generations.append(dict(name=p.name, path=str(p.resolve()), date=datetime.datetime.fromtimestamp(p.lstat().st_mtime).isoformat(timespec='minutes')))
-    cached = read_json(STATE/'updates.json')
-    kind = system_updates.provider()
-    return dict(current=str(Path('/run/current-system').resolve()), generations=generations,
-                config=str(system_updates.CONFIG.resolve()), system=system_info()['os'], provider=kind,
-                pending=system_updates.pending_build(),
-                check=cached if system_updates.reusable(cached) else {})
+    return dict(system_updates.status(), generations=generations)
 
 
 def check_updates():
-    cached = read_json(STATE/'updates.json')
-    result = system_updates.check(cached)
-    if result is not cached:
-        write_json(STATE/'updates.json', result)
-    return result
+    return system_updates.check()
 
 
 def permissions(app):
@@ -641,6 +632,10 @@ def action(name, args):
     active = read(Path(os.environ.get('RICE_SHELL_STATE_DIR',str(Path(os.environ.get('XDG_STATE_HOME', HOME/'.local/state'))/'nixos-rice')))/'active-shell')
     if name != 'runtime-restore' and active != 'quickintosh':
         raise RuntimeError('Select Quickintosh before applying these settings. Other desktop profiles are unchanged.')
+    if name == 'quickintosh-update':
+        return system_updates.start(args.get('action'))
+    if name == 'quickintosh-update-auto':
+        return system_updates.configure(args.get('enabled'))
     if name == 'game-mode':
         enabled = args.get('enabled')
         if not isinstance(enabled, bool):

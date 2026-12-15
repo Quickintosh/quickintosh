@@ -19,6 +19,8 @@ ScrollView{
   }
  }
 
+ Timer{interval:1500;repeat:true;running:root.pageId==='updates' && root.visible && SettingsState.ready;onTriggered:SettingsState.query('updates',true)}
+ Connections{target:SettingsState;function onCompleted(name,result){if(name==='quickintosh-update' || name==='quickintosh-update-auto')SettingsState.query('updates',true)}}
  property string selectedApp:''
  property string selectedPermissionApp:''
  property string serverName:''
@@ -64,18 +66,24 @@ ScrollView{
    result.push(card('Hardware',[info('Model',sys.model || sys.vendor),info('Processor',sys.cpu),info('Memory',SettingsState.bytes(sys.memory)),info('Architecture',sys.architecture)]))
    result.push(card('System',[info('Operating System',sys.os),info('Kernel',sys.kernel),info('Computer Name',sys.hostname),nav('updates'),nav('storage')]))
   }else if(pageId==='updates'){
-   const checked=stateData['update-check'] || stateData.updates?.check || {}
-   const arch=stateData.updates?.provider==='arch'
-   const pending=checked.pending ?? stateData.updates?.pending ?? false
-   const resume=pending && !checked.changes?.length
-   result.push(card('Software Update',[
-    info('Installed Version',stateData.updates?.system || sys.os),
-    info('Last Checked',checked.checkedAt || 'Not checked'),
-    info('Available Updates',checked.changes ? String(checked.changes.length)+(arch?' packages':' updated inputs'):'Check for updates to see available versions'),
-    button('Check for Updates',stateData && SettingsState.loading['update-check'] ? 'Checking…':'Check Now','check-updates',{available:!SettingsState.loading['update-check']}),
-    button(resume?'Prepare Current Configuration':'Install System Updates',resume?'Review Build…':'Review Update…',resume?'resume':'upgrade',{available:(resume || !!checked.changes?.length) && !SettingsState.loading['update-check']})
-   ],arch?'Review the full Arch system upgrade in the terminal.':resume?'The lock file is newer than the last system generation. Prepare it for the next boot without changing versions.':'Checks remote NixOS inputs. Updates take effect after restart.'))
-   if(checked.changes?.length)result.push(card('Available',checked.changes.map(item=>info(item.input,String(item.after ?? 'Removed').slice(0,12)))))
+   const update=stateData.updates || {}
+   const busy=['checking','downloading','validating','applying'].includes(update.phase) || !!SettingsState.loading['update-check']
+   const pending=!!update.pending?.bundle
+   const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:'Ready for next login',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
+   result.push(card('Quickintosh Update',[
+    info('Installed Version',update.installed ? update.installed.slice(0,12):'Local build'),
+    info('Last Checked',update.checkedAt || 'Not checked'),
+    info('Status',((update.available && !busy && update.phase!=='error' && !pending) ? 'Update available':labels[update.phase]) || (update.available ? 'Update available':'Check for updates to see available versions')),
+    ...(update.available ? [info('Available Version',update.available.slice(0,12))]:[]),
+    ...(pending ? [info('Prepared Version',update.pending.revision.slice(0,12))]:[]),
+    ...(update.error ? [info('Details',update.error)]:[]),
+    button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
+    button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available}),
+    button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available && !pending}),
+    ...(pending ? [button(update.pending.systemSetup ? 'System Integration':'Apply Prepared Update',update.pending.rebootRequired ? 'Restart Required':update.pending.systemSetup ? 'Prepare System…':'Apply Now',update.pending.systemSetup ? 'quickintosh-update-setup':'quickintosh-update-apply',{available:!busy && !update.pending.rebootRequired})]:[]),
+    toggle('Download Updates Automatically',!!update.autoDownload,'quickintosh-update-auto',{available:update.supported})
+   ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
+   if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,'Update prepared'))))
   }else if(pageId==='storage'){
    const disk=stateData['storage-details'] || stateData.storage || {}
    result.push(card('Storage',[info('Used',SettingsState.bytes(disk.used)),info('Available',SettingsState.bytes(disk.free)),info('Capacity',SettingsState.bytes(disk.total)),button('Storage Categories',SettingsState.loading['storage-details'] ? 'Calculating…':'Calculate Sizes','storage-details',{available:!SettingsState.loading['storage-details']})]))
@@ -289,8 +297,9 @@ ScrollView{
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='storage-details'){SettingsState.query('storage-details',true);return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
-  if(name==='resume'){confirmAction='resume';confirmText='Build your current NixOS configuration for the next boot? This includes local changes. Downloaded packages will be reused.';confirmation.open();return}
-  if(name==='upgrade'){confirmAction='upgrade';confirmText=stateData.updates?.provider==='arch'?'Review and install a full Arch system upgrade?':'Review and install updates for this NixOS system? All desktop profiles use the resulting system configuration.';confirmation.open();return}
+  if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}
+  if(name==='quickintosh-update-setup'){SettingsState.open(['kitty','--hold','--title','Quickintosh Update','-e','@PYTHON@','-I','@UPDATE_TOOL@','setup']);return}
+  if(name.startsWith('quickintosh-update-')){SettingsState.change('quickintosh-update',{action:name.slice('quickintosh-update-'.length)});return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
   if(name==='audio-output' || name==='audio-input'){const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs;SettingsState.change('audio-default',{id:list[value].id});return}
@@ -376,8 +385,7 @@ ScrollView{
      highlighted:true
      onClicked:{
       confirmation.close()
-      if(root.confirmAction==='upgrade' || root.confirmAction==='resume')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py',root.confirmAction==='resume'?'--resume':'--install'])
-      else SettingsState.change('usage-clear',{})
+      SettingsState.change('usage-clear',{})
      }
     }
    }

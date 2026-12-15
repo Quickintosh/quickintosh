@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[1]
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
 
 GRAPHICAL_TARGET = ('[Unit]\nDescription=Quickintosh graphical session\n'
-                    'BindsTo=graphical-session.target\nAfter=graphical-session.target\n')
+                    'BindsTo=graphical-session.target\nAfter=graphical-session.target\nWants=quickintosh-update.timer\n')
 
 
 def digest(path):
@@ -196,6 +196,9 @@ class Activation:
         self.put(self.root/'shells.json',(bundle/'config/shells.json').read_text().replace('"default":"noctalia"','"default":"quickintosh"'))
         self.put(self.root/'rices.json',(bundle/'config/rices.json').read_text())
         self.put(self.root/'launcher.py',(REPO/'arch/launcher.py').read_text(),True)
+        updater = REPO/'arch/update.py'
+        if updater.is_file():
+            self.put(self.root/'update.py',updater.read_text(),True)
         commands=['quickintosh','quickintosh-finder','quickintosh-quicklook',
                   'rice-shell','rice-file-manager','quickintosh-desktop-profile','quickintosh-session','quickintosh-doctor','quickintosh-auth-check',
                   'quickintosh-session-ready','quickintosh-cloud','quickintosh-discord-install','kitty','playerctl','hyprctl','noctalia-legacy','noctalia','caelestia','eqsh']
@@ -260,6 +263,15 @@ class Activation:
                 self.put(self.home/'.local/share/xdg-desktop-portal/portals/quickintosh-hyprland.portal',
                          descriptor.read_text().replace('UseIn=Hyprland;', 'UseIn=Quickintosh;'))
         self.put(self.home/'.config/systemd/user/quickintosh-graphical-session.target',GRAPHICAL_TARGET)
+        updater = shlex.quote(str(privatebin/'quickintosh'))
+        self.put(self.home/'.config/systemd/user/quickintosh-update.service',
+                 '[Unit]\nDescription=Prepare Quickintosh updates\n'
+                 '[Service]\nType=oneshot\nNice=10\nCPUWeight=20\nIOWeight=20\n'
+                 'ExecStart='+updater+' update auto\n')
+        self.put(self.home/'.config/systemd/user/quickintosh-update.timer',
+                 '[Unit]\nDescription=Check Quickintosh updates\nPartOf=quickintosh-graphical-session.target\n'
+                 '[Timer]\nOnStartupSec=5min\nOnUnitActiveSec=6h\nRandomizedDelaySec=2min\n'
+                 '[Install]\nWantedBy=quickintosh-graphical-session.target\n')
         self.install_portal_service(python)
         active=self.state/'rice/active-shell'
         if not active.exists():self.put(active,'quickintosh\n')

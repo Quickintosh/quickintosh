@@ -1,138 +1,196 @@
+"""Updates operate on Quickintosh generations and never on the host OS."""
+from pathlib import Path
+import importlib.util
+import io
 import json
 import os
-from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'modules/quickintosh/settings'))
-import system_updates as updates
+spec = importlib.util.spec_from_file_location('quickintosh_update_test', ROOT/'arch/update.py')
+u = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(u)
 
 
 class Updates(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
-        self.lock = self.root/'flake.lock'
-        (self.root/'flake.nix').touch()
-        self.nodes = {'root':{'inputs':{'src':'src','local':'local','git':'git','follows':['src']}},
-                      'local':{'original':{'type':'path','path':'/absent'}},
-                      'git':{'original':{'type':'git','url':'file:///other'}},
-                      'src':{'original':{'type':'github'},'locked':{'rev':'old'}}}
-        self.original = json.dumps({'nodes':self.nodes})
-        self.lock.write_text(self.original)
-        self.enterContext(patch.object(updates,'CONFIG',self.root))
-        self.enterContext(patch.dict(os.environ,QUICKINTOSH_PLATFORM='nixos'))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        (self.base/'runtime').mkdir()
+        self.enterContext(patch.dict(os.environ,XDG_RUNTIME_DIR=str(self.base/'runtime')))
+        self.enterContext(patch('sys.stderr',new_callable=io.StringIO))
+        for key, path in {'HOME':'home', 'ROOT':'home/.local/share/quickintosh',
+                          'STATE':'state', 'UPDATES':'state/updates', 'RECORD':'state/installation.json'}.items():
+            self.enterContext(patch.object(u, key, self.base/path))
+        self.bundle = self.base/'bundle'
+        self.bundle.mkdir()
+        (self.bundle/'arch').mkdir()
+        (self.bundle/'arch/session.nix').write_text('module')
+        u.write(self.bundle/'update.json', {'revision':'a'*40})
+        u.write(u.RECORD, dict(platform='nixos',bundle=str(self.bundle),files={}))
+        self.candidate = dict(revision='b'*40, bundle=str(self.base/'next'))
+        Path(self.candidate['bundle']).mkdir()
+        (Path(self.candidate['bundle'])/'arch').mkdir()
+        (Path(self.candidate['bundle'])/'arch/session.nix').write_text('module')
+        self.enterContext(patch('sys.stdout',new_callable=io.StringIO))
+        self.enterContext(patch.object(u,'install_login_hook'))
 
-    def test_preview_does_not_write_the_live_lock(self):
-        def check(command):
-            self.assertEqual(command[3:6],['flake','update','src'])
-            self.assertNotIn('--json',command)
-            self.assertNotIn('--all',command)
-            output=Path(command[command.index('--output-lock-file')+1])
-            self.assertNotEqual(output.parent,self.root)
-            self.nodes['src']['locked']['rev']='new'
-            output.write_text(json.dumps({'nodes':self.nodes}))
-        with patch.object(updates,'invoke',side_effect=check):
-            self.assertEqual(updates.check()['changes'],[dict(input='src',before='old',after='new')])
-        self.assertEqual(self.lock.read_text(),self.original)
+    def test_check_only_compares_quickintosh_revision(self):
+        with patch.object(u, 'remote_revision', return_value='b'*40):
+            result = u.check(True)
+        self.assertEqual(result['available'], 'b'*40)
+        self.assertEqual(result['installed'], 'a'*40)
+        self.assertNotIn('changes', result)
+        self.assertEqual(u.read(u.RECORD)['bundle'], str(self.bundle))
 
-    def test_local_only_never_means_update_all(self):
-        del self.nodes['root']['inputs']['src']
-        self.lock.write_text(json.dumps({'nodes':self.nodes}))
-        with patch.object(updates,'invoke') as invoke:
-            self.assertEqual(updates.check()['changes'],[])
-            invoke.assert_not_called()
-            with self.assertRaises(RuntimeError):
-                updates.install()
+    def test_unchanged_revision_and_local_build(self):
+        with patch.object(u,'remote_revision',return_value='a'*40):
+            self.assertEqual(u.check(True)['available'], '')
+        (self.bundle/'update.json').unlink()
+        with patch.object(u,'remote_revision',return_value='a'*40):
+            self.assertEqual(u.check(True)['available'], 'a'*40)
 
-    def test_helper_applies_only_remote_inputs(self):
-        with patch.object(updates,'provider',return_value='nix-helper'),patch.object(subprocess,'call') as call:
-            updates.install()
-            self.assertEqual(call.call_args.args[0],[updates.HELPER,'upgrade','src'])
-            self.assertEqual(call.call_args.kwargs['env']['NIX_HELPER_CONFIG_ROOT'],str(self.root))
+    def test_download_never_restarts_and_survives_login(self):
+        with patch.object(u,'session_running',return_value=True), patch.object(u,'activate') as activate:
+            u.apply(self.candidate, next_login=True)
+            activate.assert_not_called()
+        self.assertEqual(u.status()['pending']['revision'],'b'*40)
+        pending = u.status()['pending']
+        with patch.object(u,'session_running',return_value=False), patch.object(u,'activate') as activate:
+            u.perform('login')
+            activate.assert_called_once_with(pending)
 
-    def test_failed_native_boot_restores_lock(self):
-        def execute(command,**kwargs):
-            if command[0]==updates.BIN/'nix':
-                Path(command[-1]).write_text(json.dumps({'nodes':{}}))
-                return
-            self.assertIn('boot',command)
-            raise subprocess.CalledProcessError(1,command)
-        with patch.object(updates,'provider',return_value='flake'),patch.object(subprocess,'run',side_effect=execute):
-            with self.assertRaises(subprocess.CalledProcessError):
-                updates.install()
-        self.assertEqual(self.lock.read_text(),self.original)
+    def test_plugins_compositor_and_config_schedule_login(self):
+        for part in ['runtime/bin/Hyprland','geometry','glass','runtime/bin/start-hyprland']:
+            old = self.bundle/part
+            new = Path(self.candidate['bundle'])/part
+            old.parent.mkdir(parents=True,exist_ok=True)
+            new.parent.mkdir(parents=True,exist_ok=True)
+            old.write_text('old')
+            new.write_text('new')
+        for base in [self.bundle,Path(self.candidate['bundle'])]:
+            (base/'hypr').mkdir()
+            (base/'hypr/config.lua').write_text('same')
+        reasons = u.restart_reasons(self.candidate,u.installed())
+        self.assertIn('Compositor',reasons)
+        self.assertIn('Compositor plugins',reasons)
+        self.assertIn('Glass plugin',reasons)
+        self.assertNotIn('Desktop configuration',reasons)
+        with patch.object(u,'session_running',return_value=True), patch.object(u,'activate') as activate:
+            u.apply(self.candidate)
+            activate.assert_not_called()
+        self.assertIn('Compositor',u.status()['pending']['reasons'])
 
-        self.assertFalse(list(self.root.glob('.quickintosh-lock-*')))
+    def test_compatible_update_restarts_only_shell(self):
+        # Equal files copied to different bundles must remain compatible.
+        for base in [self.bundle,Path(self.candidate['bundle'])]:
+            (base/'hypr').mkdir()
+            (base/'hypr/config.lua').write_text('same')
+        self.assertEqual(u.restart_reasons(self.candidate,u.installed()),[])
+        with patch.object(u,'session_running',return_value=True),patch.object(u,'activate') as activate,patch.dict(os.environ,QUICKINTOSH_SESSION='1',HYPRLAND_INSTANCE_SIGNATURE='fixture'):
+            u.apply(self.candidate)
+            activate.assert_called_once_with(self.candidate,live=True)
 
-    def test_staged_update_and_concurrent_edit(self):
-        def fetch(command,**kwargs):
-            Path(command[-1]).write_text('{"nodes":{}}')
-        with patch.object(updates,'provider',return_value='flake'), patch.object(
-                subprocess,'run',side_effect=fetch), patch.object(updates,'prepare_boot',return_value=0):
-            self.assertEqual(updates.install(),0)
-            self.assertEqual(self.lock.read_text(),'{"nodes":{}}')
-        self.lock.write_text(self.original)
-        def edit(command,**kwargs):
-            fetch(command)
-            self.lock.write_text('manual')
-        with patch.object(updates,'provider',return_value='flake'),patch.object(subprocess,'run',side_effect=edit):
-            with self.assertRaises(RuntimeError):
-                updates.install()
-        self.assertEqual(self.lock.read_text(),'manual')
-        self.assertFalse(list(self.root.glob('.quickintosh-lock-*')))
+    def test_double_update_is_rejected(self):
+        with u.guard():
+            with self.assertRaisesRegex(RuntimeError,'Another Quickintosh'):
+                u.perform('download')
 
-    def test_arch_preview_and_install(self):
-        with patch.dict(os.environ,QUICKINTOSH_PLATFORM='arch'),patch.object(
-                updates,'invoke',return_value='kitty 1.2 -> 1.3\n'),patch.object(subprocess,'call') as call:
-            self.assertEqual(updates.check()['changes'],[dict(input='kitty',before='1.2',after='1.3')])
-            updates.install()
-            call.assert_called_once_with(['/usr/bin/sudo','--','/usr/bin/pacman','-Syu'])
+    def test_failed_download_keeps_installation_and_pending(self):
+        original = u.RECORD.read_bytes()
+        u.write(u.UPDATES/'pending.json',self.candidate)
+        with patch.object(u,'prepare',side_effect=RuntimeError('offline')):
+            with self.assertRaisesRegex(RuntimeError,'offline'):
+                u.perform('download','b'*40)
+        self.assertEqual(u.RECORD.read_bytes(),original)
+        self.assertEqual(u.status()['error'],'offline')
+        self.assertEqual(u.status()['pending'],self.candidate)
 
-    def test_fast_preview_uses_direct_heads_and_invalidates_cache(self):
-        self.nodes['src']['original'].update(owner='example',repo='project')
-        self.nodes['root']['inputs']['pinned']='pinned'
-        self.nodes['pinned']={'original':dict(type='github',rev='fixed')}
-        self.lock.write_text(json.dumps({'nodes':self.nodes}))
-        with patch.object(updates,'github_head',return_value='next') as head,patch.object(updates,'invoke') as invoke:
-            result=updates.check()
-            self.assertEqual(result['changes'],[dict(input='src',before='old',after='next')])
-            self.assertIs(updates.check(result),result)
-            self.assertEqual(head.call_count,1)
-            updates.check(dict(result,timestamp=0))
-            self.assertEqual(head.call_count,2)
-            self.lock.write_text(self.lock.read_text()+'\n')
-            updates.check(result)
-            self.assertEqual(head.call_count,3)
-            invoke.assert_not_called()
+    def test_automatic_download_is_opt_in(self):
+        with patch.object(u,'remote_revision') as remote:
+            u.perform('auto')
+            remote.assert_not_called()
 
-    def test_api_failure_uses_git_and_never_reports_false_success(self):
-        src=dict(owner='example',repo='project')
-        with patch.object(updates,'invoke',side_effect=RuntimeError('quota')),patch.object(subprocess,'run') as git:
-            git.return_value=subprocess.CompletedProcess([],0,'a'*40+'\tHEAD\n')
-            self.assertEqual(updates.github_head(src),'a'*40)
-            git.return_value=subprocess.CompletedProcess([],1,'')
-            with self.assertRaises(RuntimeError):updates.github_head(src)
+    def test_background_job_is_detached_and_whitelisted(self):
+        with patch.object(u,'run') as run:
+            u.launch('download')
+        command=run.call_args.args[0]
+        self.assertIn('--user',command)
+        self.assertIn('--collect',command)
+        self.assertEqual(command[-1],'download')
+        with self.assertRaises(ValueError):u.launch('reboot')
 
-    def test_pending_build_only_prepares_boot(self):
-        profile=self.root/'system'
-        profile.touch()
-        os.utime(profile,(1,1))
-        with patch.object(updates,'PROFILE',profile),patch.object(updates,'provider',return_value='flake'),patch.object(subprocess,'run') as run:
-            self.assertTrue(updates.pending_build())
-            updates.install(resume=True)
-            self.assertEqual(run.call_count,1)
-            command=run.call_args.args[0]
-            self.assertIn('boot',command)
-            self.assertNotIn('switch',command)
-            self.assertEqual(command[command.index('http2')+1],'false')
-            self.assertEqual(command[command.index('--max-jobs')+1],'1')
-            self.assertEqual(self.lock.read_text(),self.original)
-            os.utime(self.lock,(0,0))
-            with self.assertRaises(RuntimeError):updates.install(resume=True)
-            self.assertEqual(run.call_count,1)
+    def test_new_system_module_waits_for_preparation_and_boot(self):
+        (Path(self.candidate['bundle'])/'arch/session.nix').write_text('new-module')
+        with patch.object(u.subprocess,'run',return_value=subprocess.CompletedProcess([],1)),patch.object(u,'activate') as activate:
+            u.apply(self.candidate)
+            self.assertTrue(u.status()['pending']['systemSetup'])
+            u.perform('login')
+            activate.assert_not_called()
+        with patch.object(u.subprocess,'run',return_value=subprocess.CompletedProcess([],0)),patch.object(u,'activate') as activate,patch.object(u,'session_running',return_value=False):
+            u.perform('login')
+            activate.assert_called_once()
+
+    def test_owned_module_migrates_without_touching_host_edits(self):
+        spec = importlib.util.spec_from_file_location('register_test', ROOT/'arch/register.py')
+        registration=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(registration)
+        old='old module'
+        text=registration.insert_module('imports = [];\n# custom setting',old)
+        migrated=registration.insert_module(text,'new module',previous=old)
+        self.assertIn('new module',migrated)
+        self.assertIn('# custom setting',migrated)
+        with self.assertRaises(ValueError):
+            registration.insert_module(text.replace('old module','user edit'),'new module',previous=old)
+
+    def test_login_lock_is_inherited_only_by_the_supervisor(self):
+        import fcntl
+        runtime=self.base/'runtime'
+        with (runtime/'quickintosh-session.lock').open('a') as lock, patch.dict(os.environ,XDG_RUNTIME_DIR=str(runtime),QUICKINTOSH_LOGIN_LOCK_FD=str(lock.fileno())):
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            self.assertTrue(u.session_running())
+            self.assertTrue(u.login_lock_held())
+        self.assertFalse(u.login_lock_held())
+
+    def test_failed_activation_restores_real_files_and_manifest(self):
+        # Use the real Activation rollback, with only desktop probes stubbed.
+        from test_arch_installer import Install, mod
+        fixture=Install('test_private_hyprctl_preserves_arguments_without_python')
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        for key,path in {'HOME':fixture.home,'ROOT':fixture.home/'.local/share/quickintosh',
+                         'STATE':fixture.home/'.local/state/quickintosh-arch',
+                         'UPDATES':fixture.home/'.local/state/quickintosh-arch/updates',
+                         'RECORD':fixture.home/'.local/state/quickintosh-arch/installation.json'}.items():
+            self.enterContext(patch.object(u,key,path))
+        mod.Activation(fixture.home,'nixos').activate(fixture.bundle)
+        original=u.RECORD.read_bytes()
+        managed=u.ROOT/'scripts/test.sh'
+        previous=managed.read_bytes()
+        (fixture.bundle/'scripts/test.sh').write_text('#!/bin/sh\nupdated\n')
+        candidate=dict(bundle=str(fixture.bundle),revision='b'*40)
+        from pathlib import PosixPath
+        resolve=PosixPath.resolve
+        def immutable(path,*args,**kwargs):
+            if path==fixture.bundle:return Path('/nix/store/fixture-bundle')
+            return resolve(path,*args,**kwargs)
+        with patch.object(PosixPath,'resolve',immutable),patch.object(u,'module',return_value=mod),patch.object(u,'metadata',return_value={}),patch.object(u,'shell_state',side_effect=[{'ok':True},RuntimeError('failed')]),patch.object(u,'restart_shell') as restart,patch.object(u.time,'monotonic',side_effect=[0,100]):
+            # Activation still needs the fixture's contents at the resolved path.
+            with patch.object(mod.Activation,'_activate',autospec=True) as inner:
+                def update(a,bundle,graphics):
+                    a.put(managed,'changed',True)
+                    a.data['bundle']='new'
+                    a.save()
+                inner.side_effect=update
+                with self.assertRaisesRegex(RuntimeError,'failed'):
+                    u.activate(candidate,live=True)
+        self.assertEqual(managed.read_bytes(),previous)
+        self.assertEqual(json.loads(u.RECORD.read_text()),json.loads(original))
+        self.assertEqual(restart.call_count,2)
+
+
+if __name__=='__main__': unittest.main()

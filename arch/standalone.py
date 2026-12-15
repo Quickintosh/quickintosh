@@ -222,6 +222,8 @@ def main(target, source, gpu=None):
 
 if __name__ == '__main__':
     try:
+        if sys.argv[1:] == ['--check-registered']:
+            raise SystemExit(0 if registered() else 1)
         main(*sys.argv[1:])
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
         print(e,flush=True)

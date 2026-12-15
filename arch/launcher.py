@@ -127,12 +127,17 @@ def main(argv):
     if name=='quickintosh-finder' and args==['--gapplication-service']:
         own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh' or session_running()
     gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
-    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore'])
+    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
     if not own_session and data.get('platform') and name=='quickintosh' and args[:2]==['spotify-queue','--launch']:
         os.execvp('flatpak',['flatpak','run','com.spotify.Client',*args[2:]])
     if not own_session and ((name in gui and not inspect_only) or lifecycle or name=='quickintosh-session-ready'):
         raise RuntimeError('Enter the isolated Quickintosh session first; refusing to start/control a desktop inside another session')
+    if name=='quickintosh' and args[:1]==['update']:
+        updater=ROOT/'update.py'
+        if not updater.is_file():
+            updater=bundle/'arch/update.py'
+        os.execvpe(sys.executable,[sys.executable,'-I',str(updater),*args[1:]],env)
     if name=='quickintosh-doctor':
         if data.get('platform')=='nixos':
             pam_status={'ready':Path('/etc/pam.d/quickintosh-lock').is_file()}
@@ -166,6 +171,28 @@ def main(argv):
         lock=(runtime/'quickintosh-session.lock').open('a')
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise RuntimeError('Quickintosh is already running')
+        # Apply prepared packages before opening Hyprland. The inherited lock
+        # prevents another login or installer from observing partial activation.
+        updater=ROOT/'update.py'
+        if not updater.is_file():
+            updater=bundle/'arch/update.py'
+        if updater.is_file():
+            login_env=dict(env,QUICKINTOSH_LOGIN_LOCK_FD=str(lock.fileno()))
+            subprocess.run([str(bundle/'runtime/bin/python3'),'-I',str(updater),'login'],
+                           env=login_env,pass_fds=(lock.fileno(),),check=False)
+            data=json.loads((STATE/'installation.json').read_text())
+            bundle=Path(data['bundle']).resolve(strict=True)
+            env=environment(bundle)
+            if data.get('platform'):
+                env['QUICKINTOSH_ISOLATED']='1'
+                env['QUICKINTOSH_PLATFORM']=data['platform']
+                env['QUICKINTOSH_FONT_DIR']=str(bundle/'runtime/share/fonts')
+                env['KITTY_CONFIG_DIRECTORY']=str(HOME/'.config/quickintosh/kitty')
+            for key in ('ardia','discord'):
+                if data.get(key):
+                    env['PATH']=data[key]+'/bin:'+env['PATH']
+                    env['XDG_DATA_DIRS']=data[key]+'/share:'+env['XDG_DATA_DIRS']
+                    if key=='ardia':env['QUICKINTOSH_ARDIA_CLI']=data[key]+'/bin/ardia'
         ensure_user_bus(host,env)
         env['QUICKINTOSH_SESSION']='1'
         if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():

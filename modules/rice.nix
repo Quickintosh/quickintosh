@@ -312,7 +312,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert ${./quickintosh/finder/window_control.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3 ${../arch/update.py}
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-idle-hide}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-cleanup.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-polish}/integrate.py $out
@@ -507,6 +507,10 @@ let
       # IPC and registry inspection do not instantiate QML. Do not rerun config
       # migrations and font/plugin setup for every volume key or panel shortcut.
       case "''${1:-}" in
+        update)
+          shift
+          exec ${pkgs.python3}/bin/python3 -I ${../arch/update.py} "$@"
+          ;;
         brightness)
           shift
           exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/tools/brightness.py "$@"

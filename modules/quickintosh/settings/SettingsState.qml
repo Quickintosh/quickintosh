@@ -62,7 +62,7 @@ Singleton{
    if(request?.kind==='query'){const flags=Object.assign({},root.loading);delete flags[request.name];root.loading=flags}
    if(request?.kind==='action')root.changing=false
    if(event.type==='error'){root.error=event.message;return}
-   if(event.kind==='query'){const next=Object.assign({},root.data);next[event.name]=event.data;root.data=next;root.updated[event.name]=Date.now()}
+   if(event.kind==='query'){const next=Object.assign({},root.data);if(event.name==='update-check')next.updates=event.data;next[event.name]=event.data;root.data=next;root.updated[event.name]=Date.now()}
    else root.completed(event.name,event.data)
   }catch(error){console.warn('Settings response:',error)}}}
   onExited:code=>{root.ready=false;root.loading=({});root.changing=false;if(code!==0)root.error='The settings service stopped. Reopen Settings to reconnect.'}

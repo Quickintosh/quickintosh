@@ -425,3 +425,40 @@ Exit Full Screen|Sair da tela cheia|Salir de pantalla completa
 Open with %1|Abrir com %1|Abrir con %1
 Unmute audio|Ativar áudio|Activar audio
 Pause|Pausar|Pausar
+Quickintosh Update|Atualização do Quickintosh|Actualización de Quickintosh
+Checking for Quickintosh updates…|Buscando atualizações do Quickintosh…|Buscando actualizaciones de Quickintosh…
+Downloading Quickintosh…|Baixando Quickintosh…|Descargando Quickintosh…
+Verifying Quickintosh…|Verificando Quickintosh…|Verificando Quickintosh…
+Applying Quickintosh…|Aplicando Quickintosh…|Aplicando Quickintosh…
+Ready for next login|Pronto para o próximo login|Listo para el próximo inicio de sesión
+Quickintosh is up to date|O Quickintosh está atualizado|Quickintosh está actualizado
+Update failed|Falha na atualização|Error en la actualización
+Updater unavailable|Atualizador indisponível|Actualizador no disponible
+Update available|Atualização disponível|Actualización disponible
+Available Version|Versão disponível|Versión disponible
+Prepared Version|Versão preparada|Versión preparada
+Local build|Compilação local|Compilación local
+Update Quickintosh|Atualizar Quickintosh|Actualizar Quickintosh
+Update Now|Atualizar agora|Actualizar ahora
+Prepare for Next Login|Preparar para o próximo login|Preparar para el próximo inicio de sesión
+Download in Background|Baixar em segundo plano|Descargar en segundo plano
+Apply Prepared Update|Aplicar atualização preparada|Aplicar actualización preparada
+Apply Now|Aplicar agora|Aplicar ahora
+Download Updates Automatically|Baixar atualizações automaticamente|Descargar actualizaciones automáticamente
+Next Login|Próximo login|Próximo inicio de sesión
+Update prepared|Atualização preparada|Actualización preparada
+Compositor|Compositor|Compositor
+Compositor plugins|Plugins do compositor|Complementos del compositor
+Glass plugin|Plugin de vidro|Complemento de cristal
+Session launcher|Inicializador da sessão|Lanzador de sesión
+Desktop portal|Portal do desktop|Portal del escritorio
+Desktop configuration|Configuração do desktop|Configuración del escritorio
+Graphics wrapper|Integração do driver de vídeo|Integración del controlador gráfico
+System integration|Integração do sistema|Integración del sistema
+System Integration|Integração do sistema|Integración del sistema
+Prepare System…|Preparar sistema…|Preparar sistema…
+Restart Required|Reinicialização necessária|Reinicio necesario
+Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.|Atualização preparada. Saia e entre novamente quando for conveniente. Os aplicativos podem continuar abertos durante o download.|Actualización preparada. Cierra sesión y vuelve a entrar cuando te convenga. Las aplicaciones pueden seguir abiertas durante la descarga.
+Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.|Atualiza o desktop Quickintosh completo e seus componentes. Atualizações compatíveis reiniciam a shell automaticamente. Mudanças no compositor são aplicadas no próximo login.|Actualiza todo el escritorio Quickintosh y sus componentes. Las actualizaciones compatibles reinician la shell automáticamente. Los cambios del compositor se aplican al iniciar sesión nuevamente.
+System integration prepared. Restart the computer to apply Quickintosh.|Integração do sistema preparada. Reinicie o computador para aplicar o Quickintosh.|Integración del sistema preparada. Reinicia el equipo para aplicar Quickintosh.
+The download is complete. Prepare the required NixOS system integration, then restart when convenient.|Download concluído. Prepare a integração necessária do NixOS e reinicie quando for conveniente.|Descarga completa. Prepara la integración necesaria de NixOS y reinicia cuando te convenga.

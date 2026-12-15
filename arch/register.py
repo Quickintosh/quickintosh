@@ -29,7 +29,7 @@ DesktopNames=Quickintosh;Hyprland;
 """
 
 
-def insert_module(text, module):
+def insert_module(text, module, previous=None):
     # Inline in a tracked configuration to work with Git-backed flakes.
     block = BEGIN + '\n(' + module.rstrip() + '\n)\n' + END
     if BEGIN in text or END in text:
@@ -42,7 +42,8 @@ def insert_module(text, module):
             old = text[start:stop]
             if old.startswith(BEGIN + '\n(') and old.endswith(')\n' + END):
                 contents = old[len(BEGIN)+2:-(len(END)+2)]
-                if hashlib.sha256(contents.encode()).hexdigest() == '5ea9bb40626500bd97291b2573daf171c50a9dac1ca188723db28a28d52dd04e':
+                known = previous is not None and old == BEGIN + '\n(' + previous.rstrip() + '\n)\n' + END
+                if known or hashlib.sha256(contents.encode()).hexdigest() == '5ea9bb40626500bd97291b2573daf171c50a9dac1ca188723db28a28d52dd04e':
                     return text[:start] + block + text[stop:]
         raise ValueError('Preserving a modified Quickintosh module')
     matches = list(re.finditer(r'(?m)^[ \t]*imports\s*=\s*\[', text))
@@ -77,12 +78,12 @@ def configuration(path):
     return config
 
 
-def nixos(config, backups=Path("/var/backups/quickintosh")):
+def nixos(config, backups=Path("/var/backups/quickintosh"), previous=None):
     st = config.lstat()
     if not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid() or st.st_mode & 0o022:
         raise ValueError('Run configuration edits as the owner of '+str(config))
     original = config.read_bytes()
-    edited = insert_module(original.decode(), (HERE/'session.nix').read_text()).encode()
+    edited = insert_module(original.decode(), (HERE/'session.nix').read_text(), previous).encode()
     options = []
     if (config.parent/'flake.nix').is_file():
         hostname = socket.gethostname()
@@ -172,11 +173,17 @@ def arch():
 
 if __name__ == '__main__':
     os.environ['PATH']='/run/wrappers/bin:/run/current-system/sw/bin:/usr/bin:/bin'
-    if os.geteuid() or len(sys.argv) != 2 or not str(HERE).startswith('/nix/store/'):
+    if os.geteuid() or len(sys.argv) not in (2, 3) or not str(HERE).startswith('/nix/store/'):
         raise SystemExit('Requires the installed Nix bundle and administrator privileges')
     try:
         if sys.argv[1] == 'nixos' and Path('/etc/NIXOS').exists():
-            nixos(configuration(Path('/etc/nixos/configuration.nix')))
+            previous = None
+            if len(sys.argv) == 3:
+                old = Path(sys.argv[2]).resolve(strict=True)
+                if not str(old).startswith('/nix/store/') or old.name != 'session.nix':
+                    raise ValueError('Expected the previous immutable session module')
+                previous = old.read_text()
+            nixos(configuration(Path('/etc/nixos/configuration.nix')), previous=previous)
         elif sys.argv[1] == 'arch' and Path('/usr/bin/pacman').is_file():
             arch()
         else:

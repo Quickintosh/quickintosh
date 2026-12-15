@@ -25,7 +25,7 @@ for path in here.iterdir():
     if path.name=='TahoeSlider.qml':
         (root/'components'/path.name).write_text(path.read_text());continue
     target = root/'services'/path.name if path.name in {'SettingsPreferences.qml', 'SettingsCatalog.qml', 'SettingsState.qml','AudioFeedback.qml'} else destination/path.name
-    target.write_text(path.read_text().replace('@PYTHON@', python))
+    target.write_text(path.read_text().replace('@PYTHON@', python).replace('@UPDATE_TOOL@', sys.argv[3]))
 
 (destination/'qmldir').write_text('\n'.join(path.stem+' '+path.name for path in destination.glob('*.qml'))+'\n')
 p = root/'services/qmldir'

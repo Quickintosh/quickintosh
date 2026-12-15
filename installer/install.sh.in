@@ -245,7 +245,24 @@ main() {
     [[ $(uname -sm) == 'Linux x86_64' && -d /run/systemd/system ]] || fail "$(msg 'Requer Linux x86_64 com systemd.' 'Requires x86_64 Linux with systemd.' 'Requiere Linux x86_64 con systemd.')"
     [[ $EUID != 0 ]] || fail "$(msg 'Execute como usuário comum, sem sudo.' 'Run as your desktop user without sudo.' 'Ejecuta como usuario normal, sin sudo.')"
     [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail "$(msg 'Versão do instalador inválida.' 'Unpinned installer.' 'Versión del instalador no válida.')"
-    [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
+    # Existing installations use the same transactional updater as Settings.
+    # This also bootstraps installations older than the updater itself.
+    if [[ -f "$HOME/.local/state/quickintosh-arch/installation.json" ]]; then
+        local update_tool
+        update_tool=$(mktemp)
+        if ! curl -q -fsSL --proto '=https' --max-time 45 "https://raw.githubusercontent.com/Quickintosh/quickintosh/$revision/arch/update.py" -o "$update_tool"; then
+            rm -f "$update_tool"
+            fail "$(msg 'Não foi possível obter o atualizador.' 'Cannot download the updater.' 'No se pudo descargar el actualizador.')"
+        fi
+        local update_result=0
+        if [[ -r /dev/tty ]]; then
+            python3 -I "$update_tool" install --revision "$revision" </dev/tty || update_result=$?
+        else
+            python3 -I "$update_tool" install --revision "$revision" || update_result=$?
+        fi
+        rm -f "$update_tool"
+        return "$update_result"
+    fi
     command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
     command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
     : </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
