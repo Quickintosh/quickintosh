@@ -47,6 +47,14 @@ class ProcessIdentities:
             if not isinstance(client,dict):continue
             key=self.resolve(client.get('pid'))
             app=catalog.resolve(key,client.get('class'),client.get('initialClass'),client.get('cls'))
+            # Flatpak Steam owns the process namespace of its games.
+            for value in (client.get('class'),client.get('initialClass'),client.get('cls')):
+                if re.fullmatch(r'steam_app_\d+',str(value),re.I):
+                    game=catalog.resolve(value)
+                    if game:
+                        app=game
+                        key=game['key']
+                    break
             if not key and app:key=app['key']
             if not app and key not in NAMES:continue
             result[str(client['pid'])]={'key':key,'name':app.get('name') or NAMES.get(key,key),'icon':app.get('icon',''),'desktopId':app.get('desktopId','')}

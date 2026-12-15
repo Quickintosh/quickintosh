@@ -166,7 +166,7 @@ Scope {
   identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid,class:c.class || c.cls,initialClass:c.initialClass}))
   send({action:'identities',clients:identityClients})
  }
- onProcessIdentitiesChanged:{controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}
+ onProcessIdentitiesChanged:{AppRegistry.clients=processIdentities;controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}
  property bool workerReady:false
  property var stackPoint:Qt.point(0,0)
  readonly property var pinnedKeys:controller.pinnedApps.map(e=>controller.pinnedKey(e))

@@ -111,13 +111,26 @@ class AppCatalog:
                     if not appid.isdigit() or not fields.get('name'):continue
                     key='steam_app_'+appid
                     if key in aliases:continue
-                    icons=[]
-                    for steam in dict.fromkeys(bases):
-                        cache=steam/'appcache/librarycache'
-                        icons.extend(cache/(appid+'_icon.'+ext) for ext in ['jpg','png','ico']);icons.extend((cache/appid).glob('*icon*'))
-                    app={'key':key,'desktopId':key+'.desktop','name':fields['name'],'categories':['Game'],'icon':str(next((i for i in icons if i.is_file()),'')) or 'steam_icon_'+appid}
+                    app={'key':key,'desktopId':key+'.desktop','name':fields['name'],
+                         'categories':['Game'],'icon':'steam_icon_'+appid}
                     aliases[key]=app
                 except (OSError,ValueError):continue
+
+        # Desktop launchers may outlive the local ACF or use a remote library.
+        # Steam stores the square artwork by SHA-1 alongside rectangular covers.
+        for key,app in aliases.items():
+            match=re.fullmatch(r'steam_app_(\d+)',key)
+            if not match:continue
+            appid=match[1]
+            if app.get('icon') not in ('',None,'steam','steam_icon_'+appid):continue
+            icons=[home/'.local/share/icons/hicolor'/size/'apps'/('steam_icon_'+appid+'.png')
+                   for size in ('256x256','128x128','64x64')]
+            for steam in dict.fromkeys(bases):
+                cache=steam/'appcache/librarycache'
+                icons.extend(cache/(appid+'_icon.'+ext) for ext in ['png','jpg','ico'])
+                icons.extend(i for i in (cache/appid).glob('*')
+                             if re.fullmatch(r'(?:[a-fA-F0-9]{40}|.*icon.*)\.(jpg|png|ico)',i.name))
+            app['icon']=next((str(i) for i in icons if i.is_file()),'steam_icon_'+appid)
 
     def resolve(self, *values):
         self.refresh()

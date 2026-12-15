@@ -308,7 +308,10 @@ def shell_state():
 
 
 def restart_shell():
-    run([ROOT / 'bin/rice-shell', 'restart'], timeout=100)
+    # setsid alone leaves the desktop in the transient updater's cgroup.
+    # A scope inherits the live Wayland environment and outlives the launcher.
+    run(['systemd-run', '--user', '--scope', '--collect', '--quiet',
+         ROOT / 'bin/rice-shell', 'restart'], timeout=100)
 
 
 def activate(candidate, live=False):

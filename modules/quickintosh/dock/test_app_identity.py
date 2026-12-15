@@ -4,6 +4,15 @@ import unittest
 from app_identity import discord_key,ProcessIdentities
 
 class Identities(unittest.TestCase):
+ def test_steam_initial_class_overrides_flatpak_host(self):
+  from unittest.mock import Mock
+  catalog=Mock()
+  catalog.resolve.side_effect=[{'key':'steam'}, {'key':'game','name':'Game','icon':'game.png'}]
+  tracker=ProcessIdentities()
+  tracker.resolve=lambda pid:'com.valvesoftware.steam'
+  row=tracker.identify([{'pid':21,'class':'wine','initialClass':'steam_app_42'}],catalog)['21']
+  self.assertEqual((row['key'],row['icon']),('game','game.png'))
+
  def test_channels_do_not_collapse(self):
   for value,key in [('.Discord-wrapped','discord'),('.DiscordCanary-wrapped','discord-canary'),('discord-ptb','discord-ptb'),('com.discordapp.DiscordCanary','discord-canary'),('equibop','equibop')]:
    self.assertEqual(discord_key(value),key)

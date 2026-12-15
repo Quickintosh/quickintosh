@@ -282,9 +282,12 @@ def keyboard_profile():
 
 
 def reload_shortcuts(check=True):
-    result = run(['hyprctl', 'eval', 'if not hl._quickintoshReloadBindings then error("Install the new Quickintosh bindings first") end; hl._quickintoshReloadBindings()'], check=check)
-    if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
-        raise RuntimeError('Unable to reload keyboard bindings.')
+    try:
+        result = run(['hyprctl', 'eval', 'assert(hl._quickintoshReloadBindings, "missing shortcut bridge")()'], check=check)
+        if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
+            raise RuntimeError(result)
+    except RuntimeError as exc:
+        raise RuntimeError('Não foi possível aplicar os atalhos. Verifique a integração do Quickintosh com o Hyprland.') from exc
     return 'ok'
 
 
