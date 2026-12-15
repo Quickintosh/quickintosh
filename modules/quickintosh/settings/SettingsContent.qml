@@ -325,7 +325,12 @@ ScrollView{
   padding:20
   header:null
   footer:null
-  background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#292a30';border.width:1;border.color:Theme.panelRim}
+  background:Rectangle{
+   radius:18
+   color:Theme.isLight ? '#ffffff':'#2b2b2d'
+   border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
+   border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#12000000':'#10ffffff'
+  }
   contentItem:ColumnLayout{
    spacing:8
    Text{
@@ -352,7 +357,15 @@ ScrollView{
      Layout.fillWidth:true
      Layout.preferredWidth:1
      Layout.preferredHeight:36
+     id:cancelConfirmation
      text:I18n.tr('Cancel')
+     background:Rectangle{
+      radius:9
+      color:Theme.isLight ? (cancelConfirmation.down ? '#dedede':cancelConfirmation.hovered ? '#e8e8e8':'#f1f1f1')
+                          : (cancelConfirmation.down ? '#555557':cancelConfirmation.hovered ? '#48484a':'#3a3a3c')
+      border.width:cancelConfirmation.visualFocus || SettingsPreferences.accessibility.increaseContrast ? 2:1
+      border.color:cancelConfirmation.visualFocus ? Theme.accent:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#12000000':'#10ffffff'
+     }
      onClicked:confirmation.close()
     }
     TahoeButton{
