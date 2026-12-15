@@ -31,3 +31,16 @@ p.write_text(s)
 directory=p.parent/'qmldir'
 directory.chmod(directory.stat().st_mode|0o200)
 directory.write_text(directory.read_text()+'\nSearchEditMenu SearchEditMenu.qml\n')
+
+# Both modes expose a small prefix and use different usage priorities.
+s = 'import "ApplicationSearch.js" as ApplicationSearch\n' + p.read_text()
+for prefix, limit, arguments in [
+    ("? DesktopEntries.applications.values\n", 5, "tl, root.appUsage"),
+    ("return DesktopEntries.applications.values\n", 12, "t.toLowerCase(), null"),
+]:
+    start = s.index(prefix) + prefix.index("DesktopEntries")
+    end = s.index(f".slice(0, {limit})", start) + len(f".slice(0, {limit})")
+    assert s[start:end].count(".filter(") == s[start:end].count(".sort(") == 1
+    s = s[:start] + f"ApplicationSearch.matches(DesktopEntries.applications.values, {arguments}, {limit})" + s[end:]
+p.write_text(s)
+(p.parent / "ApplicationSearch.js").write_text((here / "ApplicationSearch.js").read_text())
