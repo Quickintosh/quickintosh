@@ -13,6 +13,27 @@ Item {
  readonly property int monthRows:Math.ceil((((new Date(monthDate.getFullYear(),monthDate.getMonth(),1).getDay()+6)%7)+new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate())/7)
  readonly property int preferredDetailHeight:detailView ? editing ? 540:listMode ? 320:120+Math.max(165,16+monthRows*32):0
  onPreferredDetailHeightChanged:if(detailView)requestDetailHeight(preferredDetailHeight)
+ readonly property string region: SettingsPreferences.holidayRegion!=='auto' ? SettingsPreferences.holidayRegion :
+   (ShellConfig.options.general.language==='auto' || !ShellConfig.options.general.language ? Qt.locale().name : I18n.localeName).split('_')[1] || 'US'
+ property var holidays:({})
+ readonly property string holidayKey:[region,I18n.lang,monthDate.getFullYear()].join('/')
+ onHolidayKeyChanged:{holidays=({});holidayTimer.restart()}
+ Timer{id:holidayTimer;interval:50;running:true;onTriggered:if(!loader.running)loader.running=true;else restart()}
+ Process{
+  id:loader
+  property string key
+  command:[ShelfState.pythonExecutable,Quickshell.shellPath('island-shelf/holiday_dates.py'),...root.holidayKey.split('/')]
+  onStarted:key=root.holidayKey
+  stdout:StdioCollector{onStreamFinished:if(loader.key===root.holidayKey && text.trim())root.holidays=JSON.parse(text)}
+ }
+ function dayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+ function goToday(){today=new Date();selectedDay=today;monthDate=new Date(today.getFullYear(),today.getMonth(),1)}
+ function refreshToday(){
+  const follow=isoDay===dayKey(today) && monthDate.getMonth()===today.getMonth() && monthDate.getFullYear()===today.getFullYear()
+  today=new Date()
+  if(follow && isoDay!==dayKey(today))goToday()
+ }
+ onVisibleChanged:if(visible)refreshToday()
  property date today:new Date()
  property date selectedDay:new Date()
  property date monthDate:new Date()
@@ -44,13 +65,16 @@ Item {
    return (!item.completed && item.day <= agendaDay) || (detailView && item.day === agendaDay)
   return item.day <= agendaDay && item.end_day >= agendaDay
  }
- readonly property var upcoming: localEntries.filter(item => belongsToAgenda(item))
+ readonly property var scheduled: localEntries.filter(item => belongsToAgenda(item))
   .map(item => Object.assign({}, item, {
    displayTime: item.all_day ? qsTr('All day') : item.kind === 'task' ? item.day : item.time+'–'+item.end_time
   })).concat(CalendarState.available
    ? CalendarState.events.filter(item => item.day === agendaDay && !root.managedEventUids.includes(item.uid)).map(item => Object.assign({},item,{external:true,displayTime:item.allDay ? qsTr('All day') : item.time})) : [])
+ readonly property string holiday:holidays[agendaDay] || ''
+ readonly property var upcoming:holiday && !scheduled.some(e=>String(e.title).trim().toLowerCase()===holiday.toLowerCase()) ?
+  [{external:true,kind:'holiday',title:holiday,displayTime:I18n.tr('Holiday'),color:'#ff858b'}].concat(scheduled):scheduled
  function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
- Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.today=new Date()}
+ Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.refreshToday()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10
   RowLayout{Layout.fillWidth:true;spacing:5
    ShelfButton{objectName:'calendar-add';implicitWidth:24;implicitHeight:24;flat:true;icon:'plus';accessibleLabel:qsTr('New calendar item');enabled:!worker.running;onClicked:root.begin(null)}
@@ -59,6 +83,15 @@ Item {
    Item{visible:!root.monthView;Layout.fillWidth:true}
    Text{text:Qt.formatDate(root.selectedDay,'ddd').toUpperCase();font.family:ShelfStyle.textFamily;font.pixelSize:18;font.weight:Font.DemiBold;color:'#ff5d69'}
    Text{text:root.selectedDay.getDate();font.family:ShelfStyle.textFamily;font.pixelSize:18;font.weight:Font.DemiBold;color:'white'}
+   Button{
+    id:todayButton
+    visible:root.detailView && root.monthView
+    text:I18n.tr('Today')
+    implicitHeight:24;implicitWidth:contentItem.implicitWidth+16
+    background:Rectangle{radius:8;color:todayButton.hovered ? '#44ffffff':'#20ffffff'}
+    contentItem:Text{text:todayButton.text;font.pixelSize:12;color:'white';horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+    onClicked:root.goToday()
+   }
    Text{text:'W'+root.week();font.family:ShelfStyle.textFamily;font.pixelSize:14;font.weight:Font.DemiBold;color:'#89444b'}
    Item{visible:root.monthView;Layout.fillWidth:true}
    ShelfButton{objectName:'calendar-previous-month';visible:root.detailView && root.monthView;implicitWidth:24;implicitHeight:24;flat:true;icon:'chevron-left';accessibleLabel:qsTr('Previous month');onClicked:root.monthDate=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()-1,1)}
@@ -80,15 +113,21 @@ Item {
     }
     ShelfButton{visible:modelData.kind==='task';anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;implicitWidth:28;implicitHeight:28;flat:true;icon:modelData.completed ? 'check-circle':'circle';accessibleLabel:qsTr('Toggle task completion');enabled:!worker.running;onClicked:root.mutate({operation:'complete',id:modelData.id,revision:modelData.revision,completed:!modelData.completed})}
    }
-   Text{anchors.centerIn:parent;width:parent.width;visible:!root.upcoming.length;text:qsTr('Nothing planned today');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:Text.WordWrap}
+   Text{anchors.centerIn:parent;width:parent.width;visible:!root.upcoming.length;text:root.agendaDay===root.dayKey(root.today) ? qsTr('Nothing planned today'):I18n.tr('No events');color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:13;wrapMode:Text.WordWrap}
   }
   GridLayout{objectName:'calendar-month-grid';visible:root.monthView;anchors.right:parent.right;anchors.top:parent.top;width:calendarBody.monthWidth;height:implicitHeight;columns:7;columnSpacing:6;rowSpacing:4
-   Repeater{model:['M','T','W','T','F','S','S'];delegate:Text{required property string modelData;Layout.fillWidth:true;Layout.minimumHeight:16;Layout.preferredHeight:16;Layout.maximumHeight:16;text:modelData;horizontalAlignment:Text.AlignHCenter;color:'#86868d';font.family:ShelfStyle.textFamily;font.pixelSize:10}}
+   Repeater{model:[1,2,3,4,5,6,7].map(d=>Qt.locale(I18n.localeName).dayName(d%7,Locale.ShortFormat).slice(0,1).toUpperCase());delegate:Text{required property string modelData;Layout.fillWidth:true;Layout.minimumHeight:16;Layout.preferredHeight:16;Layout.maximumHeight:16;text:modelData;horizontalAlignment:Text.AlignHCenter;color:'#86868d';font.family:ShelfStyle.textFamily;font.pixelSize:10}}
    Repeater{model:root.monthRows*7
     delegate:Item{required property int index;readonly property int number:index-((new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),1).getDay()+6)%7)+1;objectName:'calendar-day-'+number;readonly property bool valid:number>0 && number<=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth()+1,0).getDate();Layout.fillWidth:true;Layout.minimumHeight:28;Layout.preferredHeight:28;Layout.maximumHeight:28;implicitHeight:28;readonly property bool selected:valid && number===root.selectedDay.getDate() && root.monthDate.getMonth()===root.selectedDay.getMonth() && root.monthDate.getFullYear()===root.selectedDay.getFullYear()
-     Rectangle{objectName:'calendar-day-highlight';anchors.centerIn:parent;width:Math.min(parent.width,parent.height,26);height:width;radius:width/2;antialiasing:true;color:parent.selected ? '#ff5d69':'transparent'}
+     readonly property string dateKey:valid ? root.dayKey(new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),number)):''
+     readonly property bool current:valid && dateKey===root.dayKey(root.today)
+     readonly property bool festive:valid && !!root.holidays[dateKey]
+     readonly property bool busy:valid && (root.localEntries.some(e=>e.day<=dateKey && (e.end_day || e.day)>=dateKey && !e.completed) || (CalendarState.available && CalendarState.events.some(e=>e.day===dateKey)))
+     HoverHandler{id:over;enabled:parent.valid}
+     Rectangle{objectName:'calendar-day-highlight';anchors.centerIn:parent;width:Math.min(parent.width,parent.height,26);height:width;radius:width/2;antialiasing:true;color:parent.current ? '#ff5d69':parent.selected ? '#44ffffff':over.hovered ? '#26ffffff':'transparent';border.width:parent.selected && !parent.current ? 1:0;border.color:'#bbffffff'}
+     Rectangle{anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;width:4;height:4;radius:2;visible:parent.busy || parent.festive;color:parent.festive ? '#ffb779':'#73c8ff'}
      TapHandler{enabled:root.detailView && parent.valid;onTapped:root.selectedDay=new Date(root.monthDate.getFullYear(),root.monthDate.getMonth(),parent.number)}
-     Text{anchors.centerIn:parent;text:parent.valid ? parent.number:'';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:'white'}
+     Text{anchors.centerIn:parent;text:parent.valid ? parent.number:'';font.family:ShelfStyle.textFamily;font.pixelSize:11;color:parent.festive && !parent.current ? '#ffb779':'white'}
     }
    }
   }

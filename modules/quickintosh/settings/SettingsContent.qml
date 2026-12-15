@@ -98,6 +98,7 @@ ScrollView{
    result.push(card('Date & Time',[info('Current Date',stateData.datetime?.date),info('Time Zone',stateData.datetime?.Timezone),info('Automatic Time',stateData.datetime?.NTP==='yes' ? 'On':'Off'),info('Clock Synchronization',stateData.datetime?.NTPSynchronized==='yes' ? 'Synchronized':'Not synchronized')],'The system clock is managed by NixOS. Display formatting is configured separately for this shell.'))
    result.push(card('Clock Display',[choice('Date & Time Format',['Date and 24-hour time','Date and 12-hour time','24-hour time','12-hour time','Custom'],customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? 4:clockFormats.indexOf(ShellConfig.options.topbar.clockFormat),'clock-format-preset'),...(customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? [row('Custom Format','field',{value:ShellConfig.options.topbar.clockFormat,action:'clock-format',description:'Example: ddd d MMM HH:mm'})]:[]),nav('menubar')]))
   }else if(pageId==='language'){
+   result.push(card('Calendar',[choice('Holiday region',['Automatic','Brasil','United States','España','Portugal','México','United Kingdom','Canada'],['auto','BR','US','ES','PT','MX','GB','CA'].indexOf(SettingsPreferences.holidayRegion),'holiday-region')]))
    result.push(card('Preferred Language',[choice('Shell Language',['Automatic','English','Français','Español'],['auto','en','fr','es'].indexOf(ShellConfig.options.general.language),'language'),info('System Locale',stateData.datetime?.locale)],'The shell language is separate from the languages used by your applications.'))
   }else if(['network','vpn','sharing'].includes(pageId)){
    const network=stateData.network || {},profiles=network.profiles || [],vpn=profiles.filter(p=>['vpn','wireguard'].includes(p.type))
@@ -283,6 +284,7 @@ ScrollView{
   if(name==='folder'){SettingsState.open(['quickintosh-finder',row.target]);return}
   if(name==='clock-format-preset'){customClockFormat=value===4;if(value<4)ShellConfig.options.topbar.clockFormat=clockFormats[value];return}
   if(name==='clock-format'){ShellConfig.options.topbar.clockFormat=value;return}
+  if(name==='holiday-region'){SettingsPreferences.holidayRegion=['auto','BR','US','ES','PT','MX','GB','CA'][value];return}
   if(name==='language'){ShellConfig.options.general.language=['auto','en','fr','es'][value];return}
   if(name==='notification-app'){selectedApp=notificationApps[value];return}
   if(name==='app-rule'){SettingsPreferences.rule(notificationApp,row.key,value);return}

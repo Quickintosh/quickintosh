@@ -258,6 +258,10 @@ static void restore_renderer_environment(GtkWidget *widget,gpointer unused){
      * reset, extra frames or timer is necessary. */
     char *saved=g_strdup(parent);
     if(*saved)g_setenv("GSK_DEBUG",saved,TRUE);else g_unsetenv("GSK_DEBUG");
+    if(g_getenv("QUICKINTOSH_FINDER_TEMP_RENDERER")){
+        g_unsetenv("GSK_RENDERER");
+        g_unsetenv("QUICKINTOSH_FINDER_TEMP_RENDERER");
+    }
     g_unsetenv("QUICKINTOSH_FINDER_PARENT_GSK_DEBUG");g_free(saved);
 }
 static void windows_changed(GListModel *windows,guint position,guint removed,guint added,gpointer unused) {
@@ -293,10 +297,26 @@ static void windows_changed(GListModel *windows,guint position,guint removed,gui
         g_object_unref(window);
     }
 }
+static gboolean release_warm_service(gpointer data) {
+    g_application_release(G_APPLICATION(data));
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean install(gpointer unused) {
     (void)unused;
     GdkDisplay *display=gdk_display_get_default();
     if(!display)return G_SOURCE_CONTINUE;
+    if(g_getenv("QUICKINTOSH_FINDER_WARM")){
+        GApplication *app=g_application_get_default();
+        if(app && g_application_get_is_registered(app) && !g_application_get_is_remote(app)){
+            /* A service startup timeout may already be scheduled. Keep one
+             * bounded reference without changing normal window lifetime. */
+            g_application_hold(app);
+            g_timeout_add_seconds_full(G_PRIORITY_DEFAULT,300,release_warm_service,
+                                       g_object_ref(app),g_object_unref);
+        }
+        g_unsetenv("QUICKINTOSH_FINDER_WARM");
+    }
     provider=gtk_css_provider_new();
     stylesheet=g_build_filename(g_get_user_config_dir(),"gtk-4.0","quickintosh-live.css",NULL);
     gtk_style_context_add_provider_for_display(display,GTK_STYLE_PROVIDER(provider),GTK_STYLE_PROVIDER_PRIORITY_USER+1);

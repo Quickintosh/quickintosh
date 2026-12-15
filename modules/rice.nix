@@ -56,7 +56,7 @@ let
   quickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
   appleEmojiFont = import ./quickintosh/emoji/font.nix { inherit pkgs; };
   capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
-  shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
+  shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.holidays p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
   quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
   voicePython = pkgs.python3.withPackages (p: [ p.websockets ]);
   rosaIslandd = pkgs.rustPlatform.buildRustPackage {
@@ -162,6 +162,13 @@ let
     name = "quickintosh-finder";
     runtimeInputs = [ finderNautilus pkgs.gsettings-desktop-schemas pkgs.glib ];
     text = ''
+      if [[ $# == 0 || ( $# == 1 && "$1" == --new-window ) ]]; then
+        if ${pkgs.glib}/bin/gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.gnome.Nautilus | grep -q true; then
+          if ${pkgs.glib}/bin/gdbus call --session --dest org.gnome.Nautilus --object-path /org/gnome/Nautilus --method org.gtk.Actions.Activate new-window '[]' '{}' >/dev/null; then
+            exit 0
+          fi
+        fi
+      fi
       ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/finder_service.py}
       export XDG_DATA_DIRS="${tahoeGtk}/share:${tahoeIcons}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
@@ -182,6 +189,10 @@ let
       export GSK_DEBUG="''${GSK_DEBUG:+$GSK_DEBUG,}full-redraw"
       export G_RESOURCE_OVERLAYS="/org/gnome/nautilus/ui=${finderUi}''${G_RESOURCE_OVERLAYS:+:$G_RESOURCE_OVERLAYS}"
       if [[ "''${1:-}" == --gapplication-service ]]; then
+        export QUICKINTOSH_FINDER_WARM=1
+        if [[ -z "''${GSK_RENDERER:-}" ]]; then
+          export QUICKINTOSH_FINDER_TEMP_RENDERER=1 GSK_RENDERER=cairo
+        fi
         exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/locale.py} -- nautilus "$@"
       fi
       exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/locale.py} -- nautilus --new-window "$@"
@@ -467,7 +478,7 @@ let
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -545,6 +556,8 @@ let
         ""|--no-duplicate)
           mode="''${QUICKINTOSH_BOOT_STARTED:-}"
           unset QUICKINTOSH_BOOT_STARTED
+          # Delay the service until the desktop has had time to map.
+          (sleep 5; exec ${finder}/bin/quickintosh-finder --gapplication-service) </dev/null >/dev/null 2>&1 &
           if [[ -z "$mode" ]]; then
             mode="$("$0" boot-screen --spawn)"
           fi
