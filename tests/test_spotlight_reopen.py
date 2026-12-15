@@ -47,6 +47,18 @@ import qs.ui.topbar.statusarea.spotlight
 Scope {
     SpotlightWindow { id:spot; onCloseRequested:opened=false }
     property int step:0
+    property int retries:0
+    property double openedAt:0
+    property bool sent:false
+    Connections {
+        target:spot.surface?.contentItem?.Window.window ?? null
+        function onFrameSwapped() {
+            if(!sent && step%4===1 && spot.surface.testPanel.opacity>0) {
+                sent=true
+                console.log("FIRST_SWAP",step,Date.now()-openedAt)
+            }
+        }
+    }
     Timer {
         interval:700; running:true; repeat:true
         onTriggered:{
@@ -54,9 +66,17 @@ Scope {
             const w=spot.surface
             if(step===0 && w.visible && w.mask.height===0)return
             console.log("PHASE",step,w.visible,w.mask.height,w.testPanel.width,w.testPanel.opacity,w.testGrid.visible,w.testGrid.width,w.testGrid.height)
+            if(((step%4===1 && w.testPanel.opacity<0.99) || (step%4===0 && w.visible)) && retries<2) {
+                console.log("LATE_TRANSITION",step,Date.now()-openedAt,w.testPanel.opacity)
+                retries++
+                return
+            }
+            retries=0
             switch(step++%4){
             case 0:
                 if(w.visible || w.mask.height>0){Qt.exit(2);return}
+                openedAt=Date.now()
+                sent=false
                 spot.opened=true
                 break
             case 1:
@@ -86,6 +106,11 @@ Scope {
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30 + 4 * cycles)
             self.assertEqual(result.returncode, 0, "\n".join(l for l in result.stdout.splitlines() if "PHASE" in l or "ERROR" in l or "TypeError" in l))
             self.assertIn("SPOTLIGHT_REOPEN_OK", result.stdout)
+            swaps = [int(line.split()[-1]) for line in result.stdout.splitlines() if "FIRST_SWAP " in line]
+            self.assertEqual(len(swaps), cycles, result.stdout[-1200:])
+            print("Spotlight first swap ms", sorted(swaps)[len(swaps)//2], max(swaps))
+            late = [line for line in result.stdout.splitlines() if "LATE_TRANSITION " in line]
+            self.assertFalse(late, f"{len(late)} late transitions, first five {late[:5]}")
 
 
 if __name__ == "__main__":
