@@ -8,6 +8,14 @@
    gnome.mkenums(
      'nautilus-enum-types',
      c_template: 'nautilus-enum-types.c.template',
+@@ -318,6 +319,7 @@ nautilus = executable(
+   'nautilus',
+   'nautilus-main.c',
+   dependencies: libnautilus_dep,
++  link_args: ['-Wl,--no-as-needed'],
+   install: true
+ )
+ 
 --- a/src/nautilus-application.c
 +++ b/src/nautilus-application.c
 @@ -26,6 +26,7 @@

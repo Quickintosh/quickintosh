@@ -48,17 +48,23 @@ n='ui/topbar/menubar/globalmenu/GlobalMenuBar.qml'
 edit(n,'spacing: 16','spacing: MenuBarMetrics.controlGap')
 edit(n,'            text: modelData.label','''            text: modelData.label
             leftPadding:MenuBarMetrics.controlPadding;rightPadding:MenuBarMetrics.controlPadding
-            topPadding:5;bottomPadding:5
-            BarMenuHighlight{active:root.openIndex===menuLabel.index}''')
+            topPadding:0;bottomPadding:0
+            Layout.preferredHeight:MenuBarMetrics.barHeight
+            verticalAlignment:Text.AlignVCenter
+            BarMenuHighlight{width:parent.width;active:root.openIndex===menuLabel.index}''')
 edit(n,'import qs.services','import qs.components\nimport qs.services')
 edit(n,'        text: I18n.tr("··")','''        text: I18n.tr("··")
         leftPadding:MenuBarMetrics.controlPadding;rightPadding:MenuBarMetrics.controlPadding
-        topPadding:5;bottomPadding:5
-        BarMenuHighlight{active:root.openIndex===-2}''')
+        topPadding:0;bottomPadding:0
+        Layout.preferredHeight:MenuBarMetrics.barHeight
+        verticalAlignment:Text.AlignVCenter
+        BarMenuHighlight{width:parent.width;active:root.openIndex===-2}''')
 n='ui/topbar/menubar/MenuBar.qml'
 edit(n,'spacing: 16','spacing: MenuBarMetrics.controlGap')
-edit(n,'Layout.preferredHeight:logo.implicitHeight;Layout.preferredWidth:logo.implicitWidth','Layout.preferredHeight:MenuBarMetrics.controlHeight;Layout.preferredWidth:logo.implicitWidth+2*MenuBarMetrics.controlPadding')
-edit(n,'BarLogo {id:logo;anchors.fill:parent;opacity:menuBarRoot.appleActive ? 0.7 : 1}','BarMenuHighlight{active:menuBarRoot.appleActive}\n        BarLogo {id:logo;anchors.centerIn:parent}')
+edit(n,'    spacing: MenuBarMetrics.controlGap','''    spacing: MenuBarMetrics.controlGap
+    implicitHeight:MenuBarMetrics.barHeight''')
+edit(n,'Layout.preferredHeight:logo.implicitHeight;Layout.preferredWidth:logo.implicitWidth','Layout.preferredHeight:MenuBarMetrics.barHeight;Layout.preferredWidth:logo.implicitWidth+2*MenuBarMetrics.controlPadding')
+edit(n,'BarLogo {id:logo;anchors.fill:parent;opacity:menuBarRoot.appleActive ? 0.7 : 1}','BarMenuHighlight{active:menuBarRoot.appleActive}\n        BarLogo {id:logo;objectName:"menubar-apple-logo";anchors.centerIn:parent}')
 
 # Enlarge the status targets symmetrically; retain their original glyph sizes.
 n='ui/topbar/statusarea/StatusArea.qml';s=(root/n).read_text().replace('spacing: 15','spacing: MenuBarMetrics.controlGap')

@@ -1229,3 +1229,4 @@ Battery history will appear as data is collected.|O histórico da bateria aparec
 Connected Devices|Dispositivos conectados
 Collecting energy usage…|Calculando consumo de energia…
 No significant energy usage|Nenhum consumo significativo de energia
+Review and install a full Arch system upgrade?|Revisar e instalar a atualização completa do Arch Linux?

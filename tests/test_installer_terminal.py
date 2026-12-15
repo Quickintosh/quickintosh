@@ -21,12 +21,19 @@ class Terminal(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
 
-    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0):
+    def test_pipe_keeps_its_standard_input(self):
+        source=(ROOT/'installer/install.sh.in').read_text()
+        self.assertNotIn('exec </dev/tty',source)
+        self.assertEqual(source.count('read -r choice </dev/tty'),1)
+        self.assertEqual(source.count('read -r answer </dev/tty'),1)
+        self.assertEqual(source.count('xdg-user-dirs </dev/tty'),1)
+
+    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0, corrupt=False):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
         tools.mkdir()
-        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','uname'):
+        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','touch','uname'):
             (tools/program).symlink_to(shutil.which(program))
         for program in ('sudo','nixos-rebuild','python3','curl') + (('discord',) if discord else ()):
             path=tools/program
@@ -42,6 +49,9 @@ echo "verbose dependency details"
 case "$*" in *"store info"*) mkdir -p "$HOME/store"; exit 0;; esac
 while [ "$1" != --out-link ]; do shift; done
 if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
+if [ "$CORRUPT" = 1 ] && [ ! -e "$HOME/repaired" ]; then
+  touch "$HOME/repaired"; echo "libexample.so: file too short"; exit 1
+fi
 mkdir -p "$2/runtime/bin"
 cp "$HOME/bin/python3" "$2/runtime/bin/python3"
 echo "copying path example"
@@ -66,7 +76,8 @@ sleep "$DELAY"
         source=source.replace('os=/etc/os-release','os=$HOME/os-release')
         source=source.replace('-d /run/systemd/system','-d "$HOME"').replace('$EUID != 0','1 != 0')
         (self.home/'install.sh').write_text(source)
-        env=dict(DELAY=str(delay),HOME=str(self.home),TERM='xterm-256color',PATH=str(tools),LANG=locale,BROKEN=str(int(broken)),SHELL='/bin/sh')
+        env=dict(DELAY=str(delay),HOME=str(self.home),TERM='xterm-256color',PATH=str(tools),LANG=locale,
+                 BROKEN=str(int(broken)),CORRUPT=str(int(corrupt)),SHELL='/bin/sh')
         if plain:
             env['NO_COLOR']='1'
         result=subprocess.run([shutil.which('script'),'-qec','stty cols 24; cat "$HOME/install.sh" | bash','/dev/null'],
@@ -130,6 +141,13 @@ sleep "$DELAY"
         for number in range(1,5):
             self.assertIn(f'stage={number} seconds=',log)
 
+    def test_corrupt_store_is_repaired_once(self):
+        out=self.run_ui('arch','C',corrupt=True)
+        self.assertIn('Repairing the Nix store and retrying',out)
+        actions=(self.home/'actions').read_text()
+        self.assertEqual(actions.count('nix-store --verify --check-contents --repair'),1)
+        self.assertIn('[store-repair]',(self.home/'.local/share/quickintosh/builds/install.log').read_text())
+
     def test_narrow_plain_timer(self):
         out=self.run_ui('nixos','C',plain=True,delay=1.3)
         self.assertNotIn('\x1b',out)
@@ -168,6 +186,7 @@ sleep "$DELAY"
     def test_skip_optional_browser_with_enter(self):
         out=self.run_ui('arch','C',answers=b'1\n\n')
         self.assertIn('Also install Ardia Browser? [y/N]',out)
+        self.assertNotIn('Page corner plugin included',out)
         self.assertIn('Quickintosh installed',out)
         self.assertNotIn('#ardia',(self.home/'actions').read_text())
 
@@ -178,6 +197,15 @@ sleep "$DELAY"
         self.assertLess(out.index('Escolha uma opção'),out.index('Ardia'))
         self.assertLess(out.index('Instalar também o Ardia Browser?'),out.index('1/4'))
         self.assertEqual((self.home/'actions').read_text().count('#ardia'),1)
+        self.assertIn('Plugin de cantos incluído',out)
+
+    def test_ardia_requires_bundled_contour(self):
+        bundle=Path('/nix/store/test')
+        with patch.object(standalone,'HERE',bundle/'arch'), patch.object(standalone,'validate'), \
+             patch('os.geteuid',return_value=1000), patch.object(Path,'resolve',return_value=bundle), \
+             patch.dict(os.environ,{'QUICKINTOSH_INSTALL_LANG':'en','QUICKINTOSH_ARDIA_PACKAGE':'/nix/store/test-ardia'}):
+            with self.assertRaisesRegex(ValueError,'Ardia corner plugin'):
+                standalone.main('nixos',bundle)
 
     def test_plain_nixos(self):
         out=self.run_ui('nixos','es_ES.UTF-8',plain=True)

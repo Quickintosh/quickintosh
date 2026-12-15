@@ -1,5 +1,6 @@
 {
  "en": {
+  "Review and install a full Arch system upgrade?": "Review and install a full Arch system upgrade?",
   "Show Sound in Menu Bar": "Show Sound in Menu Bar",
   "\n\n## Custom instructions\n": "\n\n## Custom instructions\n",
   "\n\n## Instructions personnalisées\n": "\n\n## Custom instructions\n",
@@ -4573,6 +4574,7 @@
   "Utilitaires": "Utilities"
  },
  "pt_BR": {
+  "Review and install a full Arch system upgrade?": "Revisar e instalar a atualização completa do Arch Linux?",
   "Show Sound in Menu Bar": "Mostrar som na barra de menus",
   " <clé>": " <key>",
   " <key>": " <key>",
@@ -9146,6 +9148,7 @@
   "Utilitaires": "Utilitários"
  },
  "es": {
+  "Review and install a full Arch system upgrade?": "¿Quieres revisar e instalar la actualización completa de Arch Linux?",
   "Show Sound in Menu Bar": "Mostrar sonido en la barra de menús",
   "\n\n## Custom instructions\n": "\n\n## Instrucciones personalizadas\n",
   "\n\n## Instructions personnalisées\n": "\n\n## Instrucciones personalizadas\n",

@@ -176,6 +176,16 @@ build() {
     printf '[%s]\n' "$label" >>"$log"
     start_timer "$label"
     if ! "$@" >>"$log" 2>&1; then
+        if [[ $target == arch ]] && tail -n 80 "$log" | grep -Eqi \
+           'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
+            note "$(msg 'Reparando o store do Nix e tentando novamente' 'Repairing the Nix store and retrying' 'Reparando el store de Nix y reintentando')"
+            printf '[store-repair]\n' >>"$log"
+            sudo -n -- /usr/bin/nix-store --verify --check-contents --repair >>"$log" 2>&1 || :
+            if "$@" >>"$log" 2>&1; then
+                stop_timer
+                return
+            fi
+        fi
         stop_timer
         tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
         fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."
@@ -196,7 +206,14 @@ prefetch() {
         [[ -d $path ]] || missing=1
     done
     if (( ! missing )); then cache_result=local; return 0; fi
-    curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    if ! curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null; then
+        # Until this revision's cache is published, reuse only unchanged,
+        # signed outputs. Build the corrected geometry plugin from source.
+        url="https://github.com/Quickintosh/quickintosh/releases/download/arch-9a8c513756e5314cf61fac407e35270c3b39e5f8"
+        [[ ${outputs[0]} == /nix/store/*-quickintosh-geometry-* ]] || return 1
+        outputs=("${outputs[@]:1}")
+        curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+    fi
     sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
         --option extra-trusted-public-keys "$key" --option require-sigs true \
         --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
@@ -231,7 +248,7 @@ main() {
     [[ -z ${QUICKINTOSH_SESSION:-} ]] || fail "$(msg 'Saia do Quickintosh antes de atualizar.' 'Leave Quickintosh before changing the installed generation.' 'Sal de Quickintosh antes de actualizar.')"
     command -v sudo >/dev/null || fail "$(msg 'Instale o sudo para continuar.' 'sudo is required for system integration.' 'Instala sudo para continuar.')"
     command -v flock >/dev/null || fail "$(msg 'Instale o util-linux para usar flock.' 'flock is required.' 'Instala util-linux para usar flock.')"
-    exec </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
+    : </dev/tty || fail "$(msg 'Abra um terminal para instalar.' 'Open a terminal to install.' 'Abre una terminal para instalar.')"
     distro=$(sed -n 's/^NAME=//p' "$os" | head -n1 | tr -d '"[:cntrl:]')
     printf '\n  %s◆%s  %sQuickintosh%s  ·  %s  ·  %.8s\n' "$accent" "$reset" "$bold" "$reset" "${distro:-$target}" "$revision" >&2
     local choice answer include_ardia=0
@@ -245,7 +262,7 @@ main() {
     printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
     while true; do
         printf '  %s›%s  %s [0] ' "$accent" "$reset" "$(msg 'Escolha uma opção' 'Choose an option' 'Elige una opción')" >&2
-        read -r choice || choice=0
+        read -r choice </dev/tty || choice=0
         case $choice in
             1) break ;;
             0|'') cancel ;;
@@ -254,9 +271,10 @@ main() {
     done
     printf '\n  %s●%s●%s●%s  %sArdia Browser%s  ·  0.2.51\n' "$red" "$amber" "$green" "$reset" "$bold" "$reset" >&2
     note "$(msg 'Botões do macOS · perfil separado' 'macOS window buttons · separate profile' 'Botones de macOS · perfil separado')"
+    note "$(msg 'Inclui o plugin que corrige os cantos da página sem remover a margem.' 'Includes the plugin that fixes page corners while keeping the margin.' 'Incluye el complemento que corrige las esquinas de la página sin quitar el margen.')"
     while true; do
         printf '\n  %s›%s  %s ' "$accent" "$reset" "$(msg 'Instalar também o Ardia Browser? [s/N]' 'Also install Ardia Browser? [y/N]' '¿Instalar también Ardia Browser? [s/N]')" >&2
-        read -r answer || cancel
+        read -r answer </dev/tty || cancel
         case ${answer,,} in
             s|sim|sí|si|y|yes) include_ardia=1; break ;;
             n|não|nao|no|'') break ;;
@@ -285,7 +303,7 @@ main() {
         sudo -- pacman -Syu --needed --color "$pacman_color" nix python git pacman-contrib dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
             xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
-            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
+            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs </dev/tty
         sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
         export NIX_REMOTE=daemon
     else
@@ -376,7 +394,10 @@ main() {
     else
         note "$(msg 'Escolha Quickintosh no próximo login.' 'Select Quickintosh at your next login.' 'Elige Quickintosh al iniciar sesión.')"
     fi
-    if (( include_ardia )); then note 'Ardia (Quickintosh) · 0.2.51'; fi
+    if (( include_ardia )); then
+        note 'Ardia (Quickintosh) · 0.2.51'
+        note "$(msg 'Plugin de cantos incluído' 'Page corner plugin included' 'Complemento de esquinas incluido')"
+    fi
     printf '       TTY  %sstart-quickintosh%s\n\n' "$accent" "$reset" >&2
 }
 main "$@"

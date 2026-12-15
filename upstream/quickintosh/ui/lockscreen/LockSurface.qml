@@ -208,7 +208,7 @@ WlSessionLockSurface {
 
             readonly property var clockCfg: ShellConfig.options.lockscreen
             readonly property var clockStyle: LockClockStyle.styleAt(clockCfg.clockStyle)
-            readonly property int clockWeightQt: LockClockStyle.weightFor(clockCfg.clockWeight)
+            readonly property int clockWeightQt: LockClockStyle.weightFor(clockCfg.clockWeight, clockStyle.family)
 
             // Follow the Tahoe/Quickintosh lock-screen scale: the clock is a focal
             // element and should scale with display height, not stop at 92 px.

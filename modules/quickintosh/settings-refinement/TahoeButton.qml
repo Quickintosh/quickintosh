@@ -6,6 +6,14 @@ import Quickshell
 import qs.components.glass
 Button{
  id:control
+ function linearChannel(value) {
+  return value <= 0.04045 ? value/12.92 : Math.pow((value+0.055)/1.055,2.4)
+ }
+ readonly property color accentInk: {
+  const c = Theme.accent
+  const luminance = 0.2126*linearChannel(c.r)+0.7152*linearChannel(c.g)+0.0722*linearChannel(c.b)
+  return luminance > 0.179 ? 'black' : 'white'
+ }
  property bool glassStyle:false
  property int navigationDirection:0
  hoverEnabled:true
@@ -46,6 +54,6 @@ Button{
  contentItem:Item{
  scale:control.confirmationScale;transformOrigin:Item.Center
  Image{anchors.centerIn:parent;width:18;height:18;visible:control.navigationDirection!==0;source:Quickshell.shellDir+'/assets/icons/chevron-'+(control.navigationDirection<0 ? 'left':'right')+'-bold.svg';sourceSize:Qt.size(36,36);fillMode:Image.PreserveAspectFit;smooth:true;layer.enabled:visible;layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}}
- Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+ Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.highlighted && !control.settingsMaterial ? control.accentInk : control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
  }
 }
