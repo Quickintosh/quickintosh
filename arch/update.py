@@ -387,7 +387,7 @@ def apply(candidate, next_login=False):
         return
     running = session_running()
     reasons = restart_reasons(candidate, data) if running else []
-    own_session = os.environ.get('QUICKINTOSH_SESSION') == '1' and bool(os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'))
+    own_session = bool(os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and os.environ.get('WAYLAND_DISPLAY'))
     if next_login or reasons or running and not own_session:
         install_login_hook(candidate)
         write(UPDATES / 'pending.json', dict(candidate, reasons=reasons, applyAt='login'))
@@ -395,7 +395,17 @@ def apply(candidate, next_login=False):
         print('Quickintosh is ready for your next login. Sign out when convenient. A full reboot is not required.', flush=True)
         return
     if running:
-        activate(candidate, live=True)
+        # D-Bus launched terminals can lose QUICKINTOSH_SESSION. Exact shell
+        # generation and compositor probes below verify the active session.
+        previous = os.environ.get('QUICKINTOSH_SESSION')
+        os.environ['QUICKINTOSH_SESSION'] = '1'
+        try:
+            activate(candidate, live=True)
+        finally:
+            if previous is None:
+                os.environ.pop('QUICKINTOSH_SESSION', None)
+            else:
+                os.environ['QUICKINTOSH_SESSION'] = previous
     else:
         # A login can begin while packages are downloading. Serialize the short
         # activation, then let its launcher select the completed generation.

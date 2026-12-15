@@ -71,19 +71,19 @@ ScrollView{
    const pending=!!update.pending?.bundle
    const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:'Ready for next login',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
    result.push(card('Quickintosh Update',[
-    info('Installed Version',update.installed ? update.installed.slice(0,12):'Local build'),
-    info('Last Checked',update.checkedAt || 'Not checked'),
-    info('Status',((update.available && !busy && update.phase!=='error' && !pending) ? 'Update available':labels[update.phase]) || (update.available ? 'Update available':'Check for updates to see available versions')),
+    info('Installed Version',update.installed ? update.installed.slice(0,12):I18n.tr('Local build')),
+    info('Last Checked',update.checkedAt || I18n.tr('Not checked')),
+    info('Status',I18n.tr(((update.available && !busy && update.phase!=='error' && !pending) ? 'Update available':labels[update.phase]) || (update.available ? 'Update available':'Check for updates to see available versions'))),
     ...(update.available ? [info('Available Version',update.available.slice(0,12))]:[]),
     ...(pending ? [info('Prepared Version',update.pending.revision.slice(0,12))]:[]),
     ...(update.error ? [info('Details',update.error)]:[]),
     button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
     button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available}),
-    button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available && !pending}),
-    ...(pending ? [button(update.pending.systemSetup ? 'System Integration':'Apply Prepared Update',update.pending.rebootRequired ? 'Restart Required':update.pending.systemSetup ? 'Prepare System…':'Apply Now',update.pending.systemSetup ? 'quickintosh-update-setup':'quickintosh-update-apply',{available:!busy && !update.pending.rebootRequired})]:[]),
+    button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available && update.pending?.revision!==update.available}),
+    ...(pending ? [button(update.pending.systemSetup ? 'System Integration':'Apply Prepared Update',update.pending.rebootRequired ? 'Restart Required':update.pending.systemSetup ? 'Prepare System…':update.pending.reasons?.length ? 'Ready for next login':'Apply Now',update.pending.systemSetup ? 'quickintosh-update-setup':'quickintosh-update-apply',{available:!busy && !update.pending.rebootRequired && (update.pending.systemSetup || !update.pending.reasons?.length)})]:[]),
     toggle('Download Updates Automatically',!!update.autoDownload,'quickintosh-update-auto',{available:update.supported})
    ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
-   if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,'Update prepared'))))
+   if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,I18n.tr('Update prepared')))))
   }else if(pageId==='storage'){
    const disk=stateData['storage-details'] || stateData.storage || {}
    result.push(card('Storage',[info('Used',SettingsState.bytes(disk.used)),info('Available',SettingsState.bytes(disk.free)),info('Capacity',SettingsState.bytes(disk.total)),button('Storage Categories',SettingsState.loading['storage-details'] ? 'Calculating…':'Calculate Sizes','storage-details',{available:!SettingsState.loading['storage-details']})]))
