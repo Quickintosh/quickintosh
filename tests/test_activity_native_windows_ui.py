@@ -53,7 +53,7 @@ def main():
                    QUICKINTOSH_WINDOW_STATE=str(ROOT/'modules/quickintosh/window-controls/window_state.py'),
                    QUICKINTOSH_TRAFFIC_ASSETS=str(args.traffic_assets),
                    PYTHONPATH=str(args.source/'tahoedock'))
-        for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE', 'LD_PRELOAD',
+        for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE', 'QUICKINTOSH_CLI', 'LD_PRELOAD',
                     'LD_LIBRARY_PATH', 'GDK_SCALE', 'GDK_DPI_SCALE', 'QUICKINTOSH_THEME_LIVE_TEST', 'QT_SCALE_FACTOR']:
             env.pop(key, None)
         processes = []

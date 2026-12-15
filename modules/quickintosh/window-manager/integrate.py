@@ -8,9 +8,7 @@ for name in ('genie.vert','genie.frag'):
  subprocess.run([qsb,'--glsl','100 es,120,150','--hlsl','50','--msl','12','-o',str(root/'services'/(name+'.qsb')),str(here/name)],check=True)
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton WindowManager WindowManager.qml\nWindowGenie WindowGenie.qml\n')
 p=root/'shell.qml';s=p.read_text().replace('    id: appRoot','    id: appRoot\n    property var windowManager:WindowManager',1);p.write_text(s)
-p=root/'components/WindowControls.qml';s=p.read_text();anchor='    function minimize() {';assert anchor in s
-s=s.replace(anchor,anchor+'''\n        if(nativeClient){Quickshell.execDetached([Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh','ipc','call','windowManager','minimize',nativeClient.address]);return}
-''',1)
+p=root/'components/WindowControls.qml';s=p.read_text()
 s=s.replace('    function toggleMaximize() {','''    function toggleMaximize() {
         if(WindowManager.mode==='macos' && nativeClient){
             dispatcher.script='if hl._quickintoshWM then hl._quickintoshWM.zoom('+JSON.stringify(nativeClient.address)+',false) end'
@@ -63,6 +61,19 @@ s=s.replace('                        root.commit()\n                        even
 p.write_text(s)
 p=root/'ui/dock/Dock.qml'
 s=p.read_text().replace('wsName:       c.workspace', 'focusOrder: c.focusHistoryID ?? 999999, wsName:       c.workspace')
+anchor='    id: dockRoot'
+assert anchor in s
+s=s.replace(anchor,anchor+'''
+    // A click immediately after the animation must see the new workspace.
+    Connections { target: WindowManager; function onWindowStateChanged() { refreshMinimized.restart() } }
+    Timer {
+        id: refreshMinimized
+        interval: 40
+        onTriggered: {
+            if (_hyprClients.running) restart()
+            else _hyprClients.running = true
+        }
+    }''',1)
 s=s.replace('wsName:  c.wsName,','focusOrder:c.focusOrder, wsName:  c.wsName,')
 s=s.replace('ws: c.ws, wsName: c.wsName', 'ws: c.ws, focusOrder:c.focusOrder, wsName: c.wsName')
 p.write_text(s)

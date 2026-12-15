@@ -239,10 +239,6 @@ def restart_reasons(candidate, data):
     reasons = [label for part, label in checks
                if ((before / part).exists() or (after / part).exists())
                and (before / part).resolve() != (after / part).resolve()]
-    old_minimize=before/'window-frames/lib/quickintosh-minimize.so'
-    new_minimize=after/'window-frames/lib/quickintosh-minimize.so'
-    if old_minimize.is_file() and new_minimize.is_file() and old_minimize.read_bytes()!=new_minimize.read_bytes():
-        reasons.append('Native minimize integration')
     if tree_contents(before / 'hypr') != tree_contents(after / 'hypr'):
         reasons.append('Desktop configuration')
     if candidate.get('graphics') and Path(candidate['graphics']).resolve() != Path(data.get('graphics') or candidate['graphics']).resolve():
@@ -278,20 +274,48 @@ def partial_candidate(candidate, data):
         return dict(candidate,bundle=bundle)
 
 
-def sync_frame_plugin(before, after):
-    """This plugin owns an IPC command only; replacing it does not mutate rendering."""
-    old=Path(before)/'window-frames/lib/quickintosh-window-frames.so'
-    new=Path(after)/'window-frames/lib/quickintosh-window-frames.so'
-    if old.resolve()==new.resolve():return
-    cli=ROOT/'bin/hyprctl'
-    plugins=json.loads(run([cli,'plugins','list','-j'],capture_output=True,text=True,timeout=8).stdout)
-    loaded=any(p.get('name')=='quickintosh-window-frames' for p in plugins)
-    if loaded:
-        result=run([cli,'plugin','unload',str(old.resolve())],capture_output=True,text=True,timeout=8)
-        if result.stdout.strip()!='ok':raise RuntimeError('Unable to replace window frame plugin.')
-    if new.is_file():
-        result=run([cli,'plugin','load',str(new.resolve())],capture_output=True,text=True,timeout=8)
-        if result.stdout.strip()!='ok':raise RuntimeError('Unable to load window frame plugin.')
+def mapped_window_plugins(cli):
+    # Hyprland requires the exact load path. Older updaters sometimes left the
+    # minimize listener loaded from a previous, byte-identical Nix generation.
+    instances = json.loads(run([cli, 'instances', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    pid = next((i['pid'] for i in instances if i['instance'] == os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')), None)
+    if not pid:
+        return set()
+    try:
+        maps = Path('/proc', str(int(pid)), 'maps').read_text(errors='replace')
+    except OSError:
+        return set()
+    return {Path(line.split()[-1]) for line in maps.splitlines()
+            if '/nix/store/' in line and '-quickintosh-window-frames-' in line and line.endswith('.so')}
+
+
+def sync_window_plugins(before, after):
+    """Both the frame command and minimize listeners detach on plugin exit."""
+    old_dir, new_dir = [(Path(bundle)/'window-frames/lib').resolve() for bundle in (before, after)]
+    if old_dir == new_dir:
+        return
+    cli = ROOT/'bin/hyprctl'
+    plugins = json.loads(run([cli, 'plugins', 'list', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    loaded = {p['name'] for p in plugins}
+    mapped = mapped_window_plugins(cli)
+    for name in ('quickintosh-window-frames', 'quickintosh-minimize'):
+        old, new = old_dir/(name+'.so'), new_dir/(name+'.so')
+        if name in loaded:
+            paths = {p for p in mapped if p.name == old.name}
+            if paths == {new}:
+                continue
+            if old not in paths and len(paths) == 1:
+                actual = next(iter(paths))
+                if not old.is_file() or actual.read_bytes() != old.read_bytes():
+                    raise RuntimeError(f'Unexpected loaded version of {name}.')
+                old = actual
+            result = run([cli, 'plugin', 'unload', old], capture_output=True, text=True, timeout=8)
+            if result.stdout.strip() != 'ok':
+                raise RuntimeError(f'Unable to unload {name}.')
+        if new.is_file():
+            result = run([cli, 'plugin', 'load', new], capture_output=True, text=True, timeout=8)
+            if result.stdout.strip() != 'ok':
+                raise RuntimeError(f'Unable to load {name}.')
 
 
 def reload_desktop():
@@ -399,7 +423,7 @@ def activate(candidate, live=False, reload_config=False):
         if not live:
             return
         if reload_config:
-            sync_frame_plugin(Path(data['bundle']).resolve(),bundle)
+            sync_window_plugins(Path(data['bundle']).resolve(),bundle)
             reload_desktop()
         restart_shell()
         deadline = time.monotonic() + 50
@@ -424,7 +448,7 @@ def activate(candidate, live=False, reload_config=False):
     except BaseException:
         if live:
             if reload_config:
-                sync_frame_plugin(bundle,Path(data['bundle']).resolve())
+                sync_window_plugins(bundle,Path(data['bundle']).resolve())
                 reload_desktop()
             restart_shell()
         raise

@@ -35,6 +35,7 @@ class NativeActions(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.runtime = self.root/'r'; self.runtime.mkdir(mode=0o700)
         self.environment = patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime),
+                                      QUICKINTOSH_CLI='',
                                       XDG_STATE_HOME=str(self.root/'state'),
                                       QUICKINTOSH_WINDOW_STATE=str(ROOT/'modules/quickintosh/window-controls/window_state.py'))
         self.environment.start()
@@ -58,6 +59,24 @@ class NativeActions(unittest.TestCase):
             self.control.address = None
             with self.assertRaises(RuntimeError):
                 self.control.client()
+
+    def test_managed_minimize_and_reopen_keep_the_same_surface(self):
+        command = self.root/'quickintosh'
+        output = self.root/'calls'
+        command.write_text('#!'+sys.executable+'\nimport sys\nwith open('+repr(str(output))+
+                           ',"a") as log: print(*sys.argv[1:],file=log)\n')
+        command.chmod(0o700)
+        with patch.dict(os.environ, QUICKINTOSH_CLI=str(command)), patch.object(self.control, 'client', return_value=self.client):
+            self.control.minimize()
+            self.until(lambda: output.exists() and self.control.activation.state().value == 0)
+            self.client['workspace'] = {'name':'special:hidden_qimin_999_2'}
+            self.control.activate()
+            self.until(lambda: self.control.activation.state().value == 0)
+        self.assertEqual(output.read_text().splitlines(), ['ipc call windowManager minimize 0x123',
+                                                           'ipc call windowManager restore 0x123'])
+        self.assertTrue(self.window.isVisible())
+        self.assertFalse(self.control.server.isListening())
+        self.assertFalse(self.errors)
 
     def test_failed_remember_keeps_native_window_visible(self):
         helper = self.root/'fail.py'; helper.write_text('raise SystemExit("fixture registry failure")\n')

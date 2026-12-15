@@ -146,7 +146,7 @@ def main():
                    WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128', WLR_LIBINPUT_NO_DEVICES='1',
                    AQ_BACKEND='headless', HYPRLAND_NO_RT='1', HYPRLAND_NO_SD_NOTIFY='1',
                    PATH=str(args.bundle/'runtime/bin')+':'+os.environ['PATH'],QUICKINTOSH_QS=args.qs)
-        for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE',
+        for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE', 'QUICKINTOSH_CLI',
                     'QT_SCALE_FACTOR', 'LD_PRELOAD']:
             env.pop(key, None)
         processes = []

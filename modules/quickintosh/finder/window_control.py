@@ -53,16 +53,27 @@ def maximize(pid,title):
   result=command('eval','hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action="toggle",window='+json.dumps('address:'+address)+'}))')
  if 'error' in result.lower():raise RuntimeError('Compositor rejected Finder maximize')
 
-def minimize(pid,title):
+def minimize_target(pid,title):
  clients=json.loads(command('clients','-j'))
- own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus']
- candidates=[c for c in own if c.get('title')==title]
+ own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus'
+      and c.get('mapped') is not False and not c.get('hidden')
+      and not c.get('workspace',{}).get('name','').startswith('special:hidden_')]
+ matches=[c for c in own if c.get('title')==title] or own
  active=json.loads(command('activewindow','-j'))
- chosen=next((c for c in own if c['address']==active.get('address')),None)
- if chosen is None:
-  matches=candidates if candidates else own
-  if len(matches)!=1:raise ValueError('Cannot identify the Finder window unambiguously')
-  chosen=matches[0]
+ chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
+ if not chosen or not re.fullmatch(r'0x[0-9a-fA-F]+',chosen.get('address','')):
+  raise ValueError('Cannot identify the Finder window unambiguously')
+ return chosen
+
+def compositor_minimize(chosen):
+ cli=os.environ.get('QUICKINTOSH_CLI')
+ if not cli and current_window_mode()!='macos':return False
+ subprocess.run([cli or 'quickintosh','ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
+ return True
+
+def minimize(pid,title):
+ chosen=minimize_target(pid,title)
+ if compositor_minimize(chosen):return
  address=chosen['address'];workspace=chosen['workspace'];origin=workspace['id'] if workspace['id']>0 else workspace['name']
  path=registry();path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
  with path.with_suffix('.lock').open('w') as lock:
@@ -108,14 +119,8 @@ def forget(token):
 
 def remember(pid,title,token):
  if not re.fullmatch(r'[0-9]+-[0-9]+',token) or int(token.split('-')[0])!=pid:raise ValueError('Invalid Finder token')
- clients=json.loads(command('clients','-j'));active=json.loads(command('activewindow','-j'))
- own=[c for c in clients if c.get('pid')==pid and c.get('class','').lower()=='org.gnome.nautilus']
- matches=[c for c in own if c.get('title')==title]
- chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
- if chosen is None:raise ValueError('Cannot identify Finder window')
- mode=current_window_mode()
- if mode=='macos' or os.environ.get('QUICKINTOSH_CLI'):
-  subprocess.run([os.environ.get('QUICKINTOSH_CLI','quickintosh'),'ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
+ chosen=minimize_target(pid,title)
+ if compositor_minimize(chosen):
   raise SystemExit(10) # Keep the native window mapped; compositor owns this minimize.
  path=registry();path.parent.mkdir(parents=True,exist_ok=True)
  with path.with_suffix('.lock').open('w') as lock:

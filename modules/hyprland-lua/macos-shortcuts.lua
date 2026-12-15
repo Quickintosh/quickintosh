@@ -127,7 +127,8 @@ function M.install(hl, bind, shellBind, rice)
     bind('ALT + SUPER + H',function() eachApp(hide,true) end,{description='Hide other applications'})
     local function minimize(w)
         if w and w.workspace and not w.workspace.special and tostring(w.address):match('^0x%x+$') then
-            hl.exec_cmd('quickintosh ipc call windowManager minimize '..w.address)
+            if hl._quickintoshWM and hl._quickintoshWM.request then hl._quickintoshWM.request(w.address,false)
+            else hl.exec_cmd('quickintosh ipc call windowManager minimize '..w.address) end
         end
     end
     bind('SUPER + M',function() minimize(active()) end,{description='Minimize window'})

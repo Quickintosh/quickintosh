@@ -25,6 +25,7 @@ Scope {
             onClosed: root.closeRequested()
 
             AboutCard {
+                hostWindow: window
                 anchors.fill: parent
                 logo: Quickshell.shellDir + '/assets/branding/quickintosh.png'
                 facts: [{label:qsTr('Processor'),value:cpu.result},

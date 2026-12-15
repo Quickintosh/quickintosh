@@ -156,6 +156,7 @@ let
   '';
   finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
     export QUICKINTOSH_HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
+    export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
     exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/window_control.py} "$@"
   '';
   finder = pkgs.writeShellApplication {
@@ -488,6 +489,7 @@ let
       pkgs.power-profiles-daemon pkgs.hyprsunset pkgs.procps pkgs.coreutils
       pkgs.util-linux pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused ];
     text = ''
+      export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
       export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
       export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
       export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
@@ -632,6 +634,7 @@ let
     name = "quickintosh-calculator";
     runtimeInputs = [ quickintoshQs pkgs.wl-clipboard pkgs.hyprland ];
     text = ''
+      export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
       if [ "$#" -eq 0 ]; then
         if qs -p ${quickintoshRoot}/calculator.qml ipc call calculator open 2>/dev/null; then exit 0; fi
       else
@@ -711,6 +714,7 @@ let
     '';
   };
   activityMonitor = pkgs.writeShellScriptBin "quickintosh-activity-monitor" ''
+    export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
     export QUICKINTOSH_TRAFFIC_ASSETS=${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets
     export QUICKINTOSH_WINDOW_STATE=${quickintoshRoot}/window-controls/window_state.py
     exec ${activityMonitorPython}/bin/python3 ${./quickintosh/activity-monitor}/app.py "$@"

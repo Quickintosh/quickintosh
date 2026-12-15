@@ -135,6 +135,33 @@ class Updates(unittest.TestCase):
         self.assertEqual(plan['reasons'],[])
         self.assertTrue(plan['reloadConfig'])
 
+    def test_native_minimize_replaces_exact_loaded_generation(self):
+        name = 'quickintosh-minimize'
+        def library(root, text):
+            path = root/'window-frames/lib'/(name+'.so')
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+            return path
+        previous = library(self.base/'earlier', 'old')
+        library(self.bundle, 'old')
+        new = library(Path(self.candidate['bundle']), 'new')
+        plan = u.application_plan(self.candidate, u.installed())
+        self.assertEqual(plan, dict(reasons=[], reloadConfig=True, partial=False))
+        actions = []
+        def run(args, **kwargs):
+            if args[1] == 'plugins':
+                return MagicMock(stdout=json.dumps([{'name':name}]))
+            actions.append(args[1:])
+            return MagicMock(stdout='ok')
+        with patch.object(u, 'mapped_window_plugins', return_value={previous}), patch.object(u, 'run', side_effect=run):
+            u.sync_window_plugins(self.bundle, self.candidate['bundle'])
+            self.assertEqual(actions, [['plugin','unload',previous], ['plugin','load',new]])
+            actions.clear()
+            previous.write_text('unrecognized')
+            with self.assertRaisesRegex(RuntimeError, 'Unexpected loaded version'):
+                u.sync_window_plugins(self.bundle, self.candidate['bundle'])
+            self.assertEqual(actions, [])
+
     def test_partial_generation_preserves_running_native_files(self):
         new=Path(self.candidate['bundle'])
         for bundle,text in [(self.bundle,'old'),(new,'new')]:

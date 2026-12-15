@@ -1,6 +1,6 @@
 local root=assert(arg[1])
 local getenv=os.getenv
-os.getenv=function(key)if key=='XDG_RUNTIME_DIR' then return assert(arg[2]) end return getenv(key)end
+os.getenv=function(key)if key=='XDG_RUNTIME_DIR' then return assert(arg[2]) end;if key=='QUICKINTOSH_CLI' then return '/test/quickintosh' end return getenv(key)end
 local calls={}
 local events={}
 local ws={id=1,name='1',special=false}
@@ -37,7 +37,7 @@ mode='tiled'
 local command
 hl.exec_cmd=function(cmd)command=cmd end
 events['window.minimize'](w,true)
-assert(command=='quickintosh ipc call windowManager minimize 0xabc')
+assert(command=="'/test/quickintosh' ipc call windowManager minimize 0xabc")
 assert(wm.minimize(w.address),'Buttons also minimize tiled applications');assert(wm.restore(w.address))
 mode='macos';w.workspace={id=-2,name='special:right',special=true};assert(not wm.minimize(w.address))
 w.workspace=ws;calls={};wm.zoom(w.address,false)

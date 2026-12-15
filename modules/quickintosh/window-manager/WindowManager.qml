@@ -32,6 +32,7 @@ Singleton {
     property string mode: 'tiled'
     property string nativeCommand: ''
     property bool hideInFlight:false
+    signal windowStateChanged()
     property bool animationDone:false
     readonly property bool reduced: SettingsPreferences.accessibility.reduceMotion
     function registerTarget(address, rect, monitor, position) {
@@ -123,6 +124,7 @@ Singleton {
         id:native;command:['hyprctl','eval',root.nativeCommand]
         onExited:code=>{
             if(code!==0)console.warn('Window operation failed')
+            else root.windowStateChanged()
             if(root.hideInFlight){root.hideInFlight=false;if(code===0){scene.item?.start();return}}
             if(root.current?.restoring && code===0){restoreHandoff.start();return}
             scene.active=false

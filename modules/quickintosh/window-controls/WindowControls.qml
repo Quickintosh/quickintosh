@@ -33,7 +33,8 @@ Item {
         return candidates.length === 1 ? candidates[0] : null
     }
     readonly property bool maximized: _maxTarget !== null ? _maxTarget : nativeClient ? Number(nativeClient.fullscreen) === 1 : !hyprlandSession && !!window && window.maximized
-    readonly property bool minimized: _minimized || _minimizeRequested
+    readonly property bool compositorMinimized: String(nativeClient?.workspace?.name || '').startsWith('special:hidden_qimin_')
+    readonly property bool minimized: _minimized || _minimizeRequested || compositorMinimized
     readonly property bool hovered: closeButton.hovered || minimizeButton.hovered || maximizeButton.hovered
     signal closeRequested()
     implicitWidth: buttonSize * (showMaximize ? 3 : 2) + spacing * (showMaximize ? 2 : 1)
@@ -50,7 +51,10 @@ Item {
     Component.onDestruction: if (_inventoryHeld) GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers - 1)
     Connections { target: root.window; ignoreUnknownSignals: true
         function onVisibleChanged() {
-            if (!root.window.visible && !root._minimized) root._minimizeRequested = false
+            if (!root.window.visible) {
+                pendingMinimize.stop()
+                if (!root._minimized) root._minimizeRequested = false
+            }
             root.holdInventory(); if (root.window.visible) root.refresh()
         }
         function onBackingWindowVisibleChanged() { if (root.window.backingWindowVisible) root.refresh() }
@@ -68,15 +72,40 @@ Item {
                 _normalGeometry = JSON.parse(JSON.stringify(nativeClient))
         }
         fitInitialWindow(); applyPending()
+        if (pendingMinimize.running && nativeClient) {
+            pendingMinimize.stop()
+            minimize()
+        }
+    }
+    // The first click can arrive before the compositor inventory. Never pick
+    // another window by focus if two windows have the same title.
+    Timer {
+        id: pendingMinimize
+        interval: 200
+        onTriggered: if (root.window?.visible && !root.minimized) root.window.minimized = true
+    }
+    function requestWindow(action) {
+        Quickshell.execDetached([Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh',
+                                  'ipc', 'call', 'windowManager', action, nativeClient.address])
     }
     function minimize() {
-        if (!window || minimized || remember.running) return
+        if (!window?.visible || minimized || remember.running) return
+        if (hyprlandSession && Quickshell.env('QUICKINTOSH_CLI')) {
+            if (nativeClient) requestWindow('minimize')
+            else { pendingMinimize.start(); refresh() }
+            return
+        }
         _minimizeSnapshot = nativeClient ? JSON.parse(JSON.stringify(nativeClient)) : null
         _resizeRequest = null
         _minimizeRequested = true
         remember.running = true
     }
     function restore() {
+        pendingMinimize.stop()
+        if (compositorMinimized) {
+            requestWindow('restore')
+            return true
+        }
         const needsForget = minimized
         if (_minimized && _minimizeSnapshot)
             _restoreRequest = {client: _minimizeSnapshot, normal: _normalGeometry, serial: GlassTracker.snapshotSerial}
@@ -85,6 +114,7 @@ Item {
         if (window) window.minimized = false
         if (needsForget) removeRecord()
         holdInventory(); refresh()
+        return false
     }
     function removeRecord() {
         if (forget.running) _forgetAgain = true

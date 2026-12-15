@@ -5,6 +5,7 @@ Rectangle {
  id:root
  property url logo:''
  property var facts:[]
+ property var hostWindow:null
  signal moveRequested()
  signal closeRequested()
  signal moreRequested()
@@ -15,18 +16,9 @@ Rectangle {
  border.width:1
  border.color:Theme.isLight ? '#30000000':'#29ffffff'
  Accessible.name:qsTr('About Quickintosh')
- Row {
-  x:14;y:14;spacing:8
-  Repeater {
-   model:['#ff5f57','#808084','#808084']
-   Rectangle {
-    required property int index
-    required property string modelData
-    width:12;height:12;radius:6;color:modelData
-    Text{anchors.centerIn:parent;text:'×';visible:mouse.containsMouse && index===0;color:'#650000';font.pixelSize:12}
-    MouseArea{id:mouse;anchors.fill:parent;hoverEnabled:true;enabled:parent.index===0;onClicked:root.closeRequested()}
-   }
-  }
+ WindowControls {
+  x:14;y:8;buttonSize:12;window:root.hostWindow;showMaximize:false
+  onCloseRequested:root.closeRequested()
  }
  MouseArea {anchors.fill:parent;onPressed:root.moveRequested();z:-1}
  Image {

@@ -30,7 +30,7 @@ Scope {
  readonly property var categories:Object.keys(state.units || {}).concat(['Currency'])
  readonly property var units:category==='Currency' ? currencies:(state.units?.[category] || [])
  function tr(value){return I18n.tr(value)}
- function open(){const wasOpen=opened;windowControls.restore();opened=true;Qt.callLater(()=>keyboard.forceActiveFocus());if(wasOpen)windowControls.focusWindow()}
+ function open(){const wasOpen=opened,restoring=windowControls.restore();opened=true;Qt.callLater(()=>keyboard.forceActiveFocus());if(wasOpen && !restoring)windowControls.focusWindow()}
  function send(data){if(!ready){pending=pending.concat([data]);return}worker.write(JSON.stringify(data)+'\n')}
  function key(value){send({action:'key',key:value})}
  function changeMode(mode){converting=false;send({action:'mode',mode:mode});modeMenu.close();Qt.callLater(()=>keyboard.forceActiveFocus())}

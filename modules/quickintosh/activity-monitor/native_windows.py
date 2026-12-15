@@ -44,7 +44,7 @@ class NativeWindow(C.QObject):
         self.activation = C.QProcess(self)
         self.activation.finished.connect(self.activated)
         self.activation.errorOccurred.connect(lambda error: self.failed.emit(
-            'Cannot restore window: '+self.activation.errorString()) if error == C.QProcess.FailedToStart else None)
+            'Cannot start window action: '+self.activation.errorString()) if error == C.QProcess.FailedToStart else None)
         self.inventory = C.QProcess(self)
         self.inventory.finished.connect(self.inventory_ready)
         self.inventory_timeout = C.QTimer(self)
@@ -116,11 +116,20 @@ class NativeWindow(C.QObject):
             self.refresh_again = False
             self.refresh_maximized()
 
+    def request_window(self, action, client):
+        # Keep the surface mapped so the Dock can animate the actual window.
+        if self.activation.state() == C.QProcess.NotRunning:
+            self.activation.start(os.environ['QUICKINTOSH_CLI'],
+                                  ['ipc', 'call', 'windowManager', action, client['address']])
+
     def minimize(self):
         if self.hidden or self.pending or not self.window.isVisible():
             return
         try:
             client = self.client()
+            if os.environ.get('QUICKINTOSH_CLI'):
+                self.request_window('minimize', client)
+                return
             if not self.server.isListening() and not self.server.listen(self.socket_path()):
                 raise RuntimeError(self.server.errorString())
             if not self.helper.is_file():
@@ -188,12 +197,20 @@ class NativeWindow(C.QObject):
             if self.activation.state() == C.QProcess.NotRunning:
                 self.activation.start(sys.executable, [str(self.helper), 'restore-hidden',
                                                        'shell-minimized:'+self.token])
-        else:
-            self.restore()
+            return
+        if os.environ.get('QUICKINTOSH_CLI') and self.window.isVisible():
+            try:
+                client = self.client()
+                if client.get('workspace', {}).get('name', '').startswith('special:hidden_qimin_'):
+                    self.request_window('restore', client)
+                    return
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                self.failed.emit(str(error))
+        self.restore()
 
     def activated(self, code, status):
         if code != 0 or status != C.QProcess.NormalExit:
-            self.failed.emit('Cannot restore window: '+bytes(self.activation.readAllStandardError()).decode(errors='replace').strip())
+            self.failed.emit('Window action failed: '+bytes(self.activation.readAllStandardError()).decode(errors='replace').strip())
 
     def toggle_maximize(self):
         if self.hidden or self.pending:

@@ -21,6 +21,18 @@ class FinderWindowControl(unittest.TestCase):
    with self.assertRaises(SystemExit) as result:control.remember(123,"Files","123-1")
    self.assertEqual(result.exception.code,10)
    self.assertEqual(ipc.call_args.args[0][-3:],["windowManager","minimize","0x123"])
+ def test_minimize_entry_point_uses_quickintosh_when_installed(self):
+  client=self.client();other=self.client('0x456','Another folder')
+  with patch.dict(control.os.environ,QUICKINTOSH_CLI='/installed/quickintosh'),patch.object(control,'command',side_effect=[json.dumps([client,other]),json.dumps(other)]),patch.object(control.subprocess,'run') as ipc,patch.object(control,'move') as legacy:
+   control.minimize(123,'Files')
+   self.assertEqual(ipc.call_args.args[0],['/installed/quickintosh','ipc','call','windowManager','minimize','0x123'])
+   legacy.assert_not_called()
+ def test_button_ignores_minimized_sibling_with_same_name(self):
+  windows=[self.client(),self.client('0x456',workspace={'id':-3,'name':'special:hidden_qimin_200_2'})]
+  with patch.dict(control.os.environ,QUICKINTOSH_CLI='quickintosh'),patch.object(control,'command',side_effect=[json.dumps(windows),'{}']),patch.object(control.subprocess,'run') as ipc:
+   with self.assertRaises(SystemExit) as result:control.remember(123,'Files','123-3')
+   self.assertEqual(result.exception.code,10)
+   self.assertEqual(ipc.call_args.args[0][-1],'0x123')
  def test_green_targets_exact_pid_title_even_if_another_window_is_active(self):
   mine=self.client();other=self.client('0x456','Other');calls=[]
   def command(*args):

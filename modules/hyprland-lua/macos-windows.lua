@@ -6,9 +6,16 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
     local function selector(w)return 'address:'..w.address end
     local function window(address)for _,w in ipairs(hl.get_windows())do if w.address==address then return w end end end
     local function normal(w)return w and w.workspace and not w.workspace.special end
-    local function request(address,restore)
+    local cli=os.getenv('QUICKINTOSH_CLI')
+    if not cli or cli=='' then
+        local private=(os.getenv('HOME') or '')..'/.local/share/quickintosh/bin/quickintosh'
+        local file=io.open(private,'r')
+        if file then file:close();cli=private else cli='quickintosh' end
+    end
+    local ipc="'"..cli:gsub("'","'\\''").."' ipc call windowManager "
+    function wm.request(address,restore)
         if not tostring(address):match('^0x%x+$') then return end
-        hl.exec_cmd('quickintosh ipc call windowManager '..(restore and 'restore ' or 'minimize ')..address)
+        hl.exec_cmd(ipc..(restore and 'restore ' or 'minimize ')..address)
     end
     function wm.mode()
         local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
@@ -84,8 +91,8 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         end
     end
     hl.on('window.minimize',function(w,on)
-        if on and normal(w) then request(w.address,false) end
-        if not on and w and wm.minimized[w.address] then request(w.address,true) end
+        if on and normal(w) then wm.request(w.address,false) end
+        if not on and w and wm.minimized[w.address] then wm.request(w.address,true) end
     end)
     hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
     if managed then return wm end

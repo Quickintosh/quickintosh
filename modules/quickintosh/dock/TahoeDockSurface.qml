@@ -165,9 +165,25 @@ Scope {
  property bool clearRecentConfirm:false
  property var processIdentities:({})
  property var identityClients:[]
+ property var minimizedWindows:[]
  function identifyClients(clients){
+  // Capture these before Dock.qml filters out utilities such as Quick Look.
+  const hidden=clients.filter(c=>WindowManager.rank(c.workspace?.name)).map(c=>({
+   address:c.address,pid:c.pid,cls:c.class || c.initialClass,title:c.title,ws:-1,wsName:c.workspace.name,
+   w:c.size?.[0],h:c.size?.[1]
+  }))
+  if(JSON.stringify(hidden)!==JSON.stringify(minimizedWindows))minimizedWindows=hidden
   identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid,class:c.class || c.cls,initialClass:c.initialClass}))
   send({action:'identities',clients:identityClients})
+ }
+ function ungroupedMinimized(apps){
+  if(!minimizedWindows.length)return []
+  const covered=new Set()
+  for(const app of apps)for(const w of app.instances || [])covered.add(w.address)
+  return minimizedWindows.filter(w=>!covered.has(w.address)).map(w=>({
+   kind:'app',name:w.title || w.cls,key:'minimized-'+w.address,
+   icon:appIcon(w.cls) || DockIcons.byName('preferences-system'),running:false,instances:[w]
+  }))
  }
  onProcessIdentitiesChanged:{AppRegistry.clients=processIdentities;controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}
  property bool workerReady:false
@@ -250,11 +266,11 @@ Scope {
   }
   const recent=options.showRecentApps ? recentApps.filter(a=>!hiddenApp(a.key) && !hiddenApp(a.name) && !blocked(a.key) && !pinnedKeys.some(k=>same(k,a.key)) && !groups.some(g=>same(g.key,a.key))).slice(0,options.recentAppCount) : []
   if(recent.length){list.push({kind:'separator'});for(const a of recent)list.push({kind:'app',name:a.name,key:a.key,cmd:a.key,icon:appIcon(a.key) || a.icon,running:false,instances:[],recent:true})}
+  const minimized=ungroupedMinimized(list)
   if(!options.minimizeToAppIcon){
-   const minimized=[]
    for(const g of groups)for(const c of g.instances)if(WindowManager.rank(c.wsName) || /^(finder|shell)-minimized:/.test(c.address) || controller.hiddenDestinations[c.address])minimized.push({kind:'app',name:c.title || g.displayName,key:g.key,icon:g.iconPath,running:false,instances:[c]})
-   if(minimized.length){list.push({kind:'separator'});list=list.concat(minimized)}
   }
+  if(minimized.length){list.push({kind:'separator'});list=list.concat(minimized)}
   if(controller.pinnedFiles.length || options.showDownloads || options.showRecentFiles || options.showTrash)list.push({kind:'separator'})
   for(const f of controller.pinnedFiles)list.push({kind:f.isDir ? 'stack':'file',name:f.path.split('/').pop(),path:f.path,icon:controller.fileIconPath(f),stack:!!f.isDir})
   if(options.showRecentFiles)list.push({kind:'stack',name:I18n.tr('Recent Files'),path:'recent',stack:true,icon:themeIcon('folder')})

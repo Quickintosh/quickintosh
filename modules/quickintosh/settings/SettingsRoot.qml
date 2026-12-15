@@ -123,7 +123,7 @@ FloatingWindow{
  IpcHandler{
   target:'settingsWindow'
   function menu(action:string):void{if(action==='back')window.back();else if(action==='forward')window.forward();else if(action==='search')search.forceActiveFocus();else if(action==='close')window.visible=false;else if(action==='minimize')settingsWindowControls.minimize();else if(action==='about')window.navigate('about')}
-  function open(page:string):void{if(page)window.navigate(page);settingsWindowControls.restore();window.visible=false;Qt.callLater(()=>{window.visible=true;Qt.callLater(()=>settingsWindowControls.focusWindow())})}
+  function open(page:string):void{if(page)window.navigate(page);if(settingsWindowControls.restore())return;window.visible=false;Qt.callLater(()=>{window.visible=true;Qt.callLater(()=>settingsWindowControls.focusWindow())})}
   function navigate(page:string):void{window.navigate(page)}
   function state():string{return JSON.stringify({page:window.route,title:window.page?.title,history:window.history,position:window.historyIndex,search:window.query,loaded:loader.status===Loader.Ready,error:SettingsState.error,loadError:loader.status===Loader.Error,glassReady:window.nativeGlass,owner:SettingsState.ownerPid,pages:SettingsCatalog.pages.map(p=>p.id)})}
  }

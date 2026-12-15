@@ -32,3 +32,11 @@ test('unhide without restoring minimized siblings',()=>{
     assert.equal(calls.length,1)
     assert.match(calls[0][1],/unhide\("0xc"\)/)
 })
+test('a filtered utility stays restorable without duplicating an existing Dock item',()=>{
+    const context = {minimizedWindows:[], WindowManager:{rank}, send(){}, appIcon:()=>'/icon',
+        clients:[first,last,{address:'0xc',wsName:'1'}].map(w=>({...w,pid:1,workspace:{name:w.wsName}}))}
+    const tiles=vm.runInNewContext(dock.slice(dock.indexOf('function identifyClients('),dock.indexOf(' onProcessIdentitiesChanged:'))+
+        '\nidentifyClients(clients); ungroupedMinimized([{instances:[clients[0]]}])',context)
+    assert.equal(tiles.length,1)
+    assert.deepEqual(click(tiles[0].instances),[['restore','0xb',true]])
+})
