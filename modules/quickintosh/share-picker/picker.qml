@@ -66,6 +66,18 @@ ShellRoot {
       anchors.rightMargin:contentHeight>height ? scrollBar.width+4:0
       ScrollBar.vertical:ScrollBar{
        id:scrollBar;parent:grid.parent
+       width:12;padding:0;minimumSize:.08;hoverEnabled:true
+       background:Item{}
+       contentItem:Item{
+        Rectangle{
+         anchors.right:parent.right;height:parent.height
+         width:scrollBar.hovered || scrollBar.pressed ? 8:4
+         radius:width/2;antialiasing:true;color:'white'
+         opacity:scrollBar.hovered || scrollBar.pressed ? .75:.45
+         Behavior on width{NumberAnimation{duration:110}}
+         Behavior on opacity{NumberAnimation{duration:150}}
+        }
+       }
        anchors.top:parent.top;anchors.bottom:parent.bottom;anchors.right:parent.right
        policy:grid.visible && grid.contentHeight>grid.height ? ScrollBar.AlwaysOn:ScrollBar.AlwaysOff
       }
