@@ -295,7 +295,7 @@ main() {
         sudo -- pacman -Syu --needed --color "$pacman_color" nix python git pacman-contrib dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
             xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice \
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
-            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs
+            flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs </dev/tty
         sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
         export NIX_REMOTE=daemon
     else
