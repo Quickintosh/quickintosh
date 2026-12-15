@@ -302,6 +302,7 @@ let
       done
       # Keep the user's explicitly disabled power-profiles service optional.
       substituteInPlace $out/services/GameMode.qml \
+        --replace-fail 'border_size = 1,' 'border_size = 0,' \
         --replace-fail '["powerprofilesctl", "set", "performance"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set performance; fi"]' \
         --replace-fail '["powerprofilesctl", "set", "balanced"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set balanced; fi"]'
       ${pkgs.python3}/bin/python3 ${./quickintosh/optimize.py} $out
