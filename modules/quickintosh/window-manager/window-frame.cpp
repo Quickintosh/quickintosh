@@ -25,7 +25,7 @@ std::string frame(const IPC::Socket1::SRequest& request) {
   Config::Actions::alterZOrder("top",w);
   const auto pos=w->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT),size=w->size(Desktop::View::IGeometric::GEOMETRIC_CURRENT);
   static const CConfigValue<Config::INTEGER> range("decoration:shadow:range"),power("decoration:shadow:render_power");
-  static const CConfigValue<Vector2D> offset("decoration:shadow:offset");
+  static const CConfigValue<Config::VEC2> offset("decoration:shadow:offset");
   static const CConfigValue<Config::IComplexConfigValue> color("decoration:shadow:color"),inactive("decoration:shadow:color_inactive");
   auto* gradient=static_cast<Config::CGradientValueData*>(color.ptr());
   if(Desktop::focusState()->window()!=w && inactive.good()){

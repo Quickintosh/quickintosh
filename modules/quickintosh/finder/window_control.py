@@ -114,7 +114,7 @@ def remember(pid,title,token):
  chosen=matches[0] if len(matches)==1 else next((c for c in matches if c['address']==active.get('address')),None)
  if chosen is None:raise ValueError('Cannot identify Finder window')
  mode=current_window_mode()
- if mode=='macos':
+ if mode=='macos' or os.environ.get('QUICKINTOSH_CLI'):
   subprocess.run([os.environ.get('QUICKINTOSH_CLI','quickintosh'),'ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
   raise SystemExit(10) # Keep the native window mapped; compositor owns this minimize.
  path=registry();path.parent.mkdir(parents=True,exist_ok=True)

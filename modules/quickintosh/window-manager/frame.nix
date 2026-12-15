@@ -13,6 +13,7 @@ compiler.mkDerivation {
  dontConfigure = true;
  buildPhase = ''
    $CXX -std=c++26 -shared -fPIC -O2 $(pkg-config --cflags hyprland) ${./window-frame.cpp} -o quickintosh-window-frames.so
+   $CXX -std=c++26 -shared -fPIC -O2 $(pkg-config --cflags hyprland) ${./minimize.cpp} -o quickintosh-minimize.so
  '';
- installPhase = ''mkdir -p $out/lib;cp quickintosh-window-frames.so $out/lib/'';
+ installPhase = ''mkdir -p $out/lib;cp quickintosh-*.so $out/lib/'';
 }

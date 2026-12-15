@@ -19,7 +19,7 @@ Scope {
     readonly property var screen:Quickshell.screens.find(s=>s.name===monitor?.name) || Quickshell.screens[0]
     readonly property var frame:{const at=client?.at || [0,0],size=client?.size || [640,480];return Qt.rect(at[0]-(monitor?.x || 0),at[1]-(monitor?.y || 0),size[0],size[1])}
     readonly property real shadowRange:Math.max(0,client?.quickintoshFrame?.shadowRange || 0)
-    readonly property var shadowOffset:client?.quickintoshFrame?.shadowOffset || [0,0]
+    readonly property var shadowOffset:(client?.quickintoshFrame?.shadowOffset || [0,0]).map(v=>Number.isFinite(v) && Math.abs(v)<=128 ? v:0)
     readonly property real padding:shadowRange>0 ? Math.ceil(shadowRange+Math.max(Math.abs(shadowOffset[0]),Math.abs(shadowOffset[1]))+2):0
     readonly property var renderFrame:Qt.rect(frame.x-padding,frame.y-padding,frame.width+padding*2,frame.height+padding*2)
     readonly property var destination:target ? Qt.rect(target.x-(monitor?.x || 0),target.y-(monitor?.y || 0),target.width,target.height):Qt.rect((screen?.width || 800)/2-24,(screen?.height || 600)-58,48,48)
@@ -57,7 +57,7 @@ Scope {
         Item {
             id:captureFrame
             x:root.frame.x;y:root.frame.y;width:root.frame.width;height:root.frame.height
-            clip:true;visible:!root.snapshot
+            clip:true;visible:!root.snapshot && !root.request?.restoring
             ScreencopyView {
                 id:copy
                 x:-root.frame.x;y:-root.frame.y;width:root.screen?.width || 1;height:root.screen?.height || 1
@@ -66,7 +66,7 @@ Scope {
                 onHasContentChanged:if(hasContent)Qt.callLater(root.begin)
             }
         }
-        Image{id:snapshotImage;source:root.snapshot?.url || '';sourceSize:Qt.size(root.frame.width,root.frame.height);visible:false;cache:false}
+        Image{id:snapshotImage;source:root.snapshot?.url || '';visible:false;cache:false}
         ShaderEffect {
             anchors.fill:parent
             visible:!!root.snapshot && root.animationStarted
@@ -86,7 +86,7 @@ Scope {
     }
     NumberAnimation {
         id:motion;target:root;property:'progress';from:root.request?.restoring ? 1:0;to:root.request?.restoring ? 0:1
-        duration:root.request?.restoring ? 240:270;easing.type:Easing.InOutCubic
+        duration:root.request?.restoring ? 350:450;easing.type:Easing.Linear
         onFinished:{if(!root.emitted){root.emitted=true;root.done(!!root.request?.restoring)}}
     }
 }

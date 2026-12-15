@@ -20,7 +20,7 @@ local wm=dofile(root..'/modules/hyprland-lua/macos-windows.lua').install(hl,func
 assert(wm.mode()=='macos')
 assert(wm.minimize(w.address))
 assert(wm.minimized[w.address].workspace==1)
-assert(calls[2].args.workspace=='special:hidden_editor')
+assert(calls[2].args.workspace:match('^special:hidden_qimin_%d+_1$'))
 assert(wm.minimize(w.address)==false,'No double minimize')
 calls={};assert(wm.restore(w.address));assert(calls[2].args.workspace==1)
 assert(wm.minimized[w.address]==nil)
@@ -28,7 +28,12 @@ assert(wm.restoreTimers[w.address].opts.timeout==50)
 wm.restoreTimers[w.address].callback()
 assert(not wm.restore(w.address))
 wm.minimize(w.address);w.pid=46;assert(not wm.restore(w.address),'PID reuse must not restore a different client')
-mode='tiled';assert(wm.minimize(w.address),'Buttons also minimize tiled applications');assert(wm.restore(w.address))
+mode='tiled'
+local command
+hl.exec_cmd=function(cmd)command=cmd end
+events['window.minimize'](w,true)
+assert(command=='quickintosh ipc call windowManager minimize 0xabc')
+assert(wm.minimize(w.address),'Buttons also minimize tiled applications');assert(wm.restore(w.address))
 mode='macos';w.workspace={id=-2,name='special:right',special=true};assert(not wm.minimize(w.address))
 w.workspace=ws;calls={};wm.zoom(w.address,false)
 assert(calls[1].args.internal==1 and calls[1].args.client==0,'Maximize keeps client decorated')

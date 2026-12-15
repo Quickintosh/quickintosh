@@ -7,6 +7,24 @@ import qs.services
 import qs.components.glass
 Singleton {
     id: root
+    // Managed Rice sessions use a separate Lua entry point.
+    Process {
+        id: bootstrap
+        command: ['hyprctl','eval','if not hl._quickintoshWM then dofile('+JSON.stringify(Quickshell.shellPath('minimize.lua'))+').install(hl,function() return "tiled" end,nil,nil,true) end']
+        running: !!Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE')
+    }
+    function rank(name) {
+        const match=/^special:hidden_qimin_([0-9]+)_/.exec(name || '')
+        return match ? Number(match[1]) : 0
+    }
+    property bool macKeys:true
+    FileView {
+        id: keys
+        path:(Quickshell.env('XDG_CONFIG_HOME') || Quickshell.env('HOME')+'/.config')+'/quickintosh/core/keyboard-profile'
+        watchChanges:true
+        onFileChanged:reload()
+        onLoaded:root.macKeys=keys.text().trim()!=='legacy'
+    }
     property var targets: ({})
     property var cache: ({})
     property var pending: []
@@ -24,7 +42,9 @@ Singleton {
         const copy=Object.assign({},targets);copy[address]=value;targets=copy
     }
     function request(address, restoring) {
-        if (!/^0x[0-9a-f]+$/i.test(address) || current?.address===address || pending.some(p=>p.address===address)) return
+        if (!/^0x[0-9a-f]+$/i.test(address) || SettingsPreferences.locked) return
+        const last=pending.slice().reverse().find(p=>p.address===address) || current
+        if(last?.address===address && last.restoring===restoring)return
         pending=pending.concat([{address:address,restoring:restoring}]);advance()
     }
     function advance() {
@@ -33,10 +53,10 @@ Singleton {
         if(current.restoring){if(cache[current.address]){client=cache[current.address].client;animateOrApply()}else perform('restore',current.address)}else inventory.running=true
     }
     function finish() {
-        hideInFlight=false;animationDone=false;current=null;client=null;Qt.callLater(advance)
+        watchdog.stop();hideInFlight=false;animationDone=false;current=null;client=null;Qt.callLater(advance)
     }
     function perform(action, address) {
-        nativeCommand='if hl._quickintoshWM then hl._quickintoshWM.'+action+'('+JSON.stringify(address)+') end'
+        nativeCommand='assert(hl._quickintoshWM).'+action+'('+JSON.stringify(address)+')'
         native.running=true
     }
     function animateOrApply() {
@@ -44,7 +64,15 @@ Singleton {
         if (!request || !client) {finish();return}
         if (reduced || !request.restoring && !client.quickintoshFrame) {perform(request.restoring?'restore':'minimize',request.address);return}
         if (request.restoring && !cache[request.address]) {perform('restore',request.address);return}
-        scene.active=true
+        scene.active=true;watchdog.restart()
+    }
+    Timer {
+        id: watchdog
+        interval: 2500
+        onTriggered: if(root.current && !native.running){
+            scene.active=false
+            root.perform(root.current.restoring?'restore':'minimize',root.current.address)
+        }
     }
     function remember(address, image, geometry) {
         const copy=Object.assign({},cache)
@@ -68,6 +96,7 @@ Singleton {
         id:inventory;command:root.current?.restoring ? ['hyprctl','clients','-j']:['hyprctl','quickintosh:window-frame',root.current?.address || '']
         stdout:StdioCollector{id:clientsOutput}
         onExited:code=>{
+            if(!root.current){root.advance();return}
             if(code!==0){root.perform(root.current.restoring?'restore':'minimize',root.current.address);return}
             try {
                 const result=JSON.parse(clientsOutput.text)
@@ -76,7 +105,7 @@ Singleton {
                 root.client=root.current.restoring ? root.cache[address]?.client || live:live
                 if(!live?.address){root.perform(root.current.restoring?'restore':'minimize',address);return}
                 root.animateOrApply()
-            }catch(e){console.warn('Window animation:',e);root.finish()}
+            }catch(e){console.warn('Window animation:',e);root.perform('minimize',root.current.address)}
         }
     }
     Process {
@@ -104,7 +133,8 @@ Singleton {
     }
     // Locking stops scene presentation immediately. Never show cached content on a lock screen.
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
-    Connections{target:Hyprland;function onRawEvent(event){if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
+    Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')bootstrap.running=true
+        if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
     FileView {
         id:modeFile;path:Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-window-mode';watchChanges:true
         onFileChanged:modeFile.reload()

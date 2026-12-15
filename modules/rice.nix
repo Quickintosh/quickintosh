@@ -457,6 +457,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
+      cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
@@ -592,6 +593,7 @@ let
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-maximize-contour ${quickintoshGeometry}/lib/quickintosh-maximize-contour.so
       ''}
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-window-frames ${quickintoshWindowFrames}/lib/quickintosh-window-frames.so"}
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-minimize ${quickintoshWindowFrames}/lib/quickintosh-minimize.so"}
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./quickintosh/compositor/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so

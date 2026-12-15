@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'modules/quickintosh/finder/window_control.py');control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
 class FinderWindowControl(unittest.TestCase):
  def setUp(self):
+  self.enterContext(patch.dict(control.os.environ,{"QUICKINTOSH_CLI":""}))
   self.enterContext(patch.object(control,"current_window_mode",return_value="tiled"))
  def client(self,address='0x123',title='Files',workspace=None):
   return dict(address=address,title=title,pid=123,**{'class':'org.gnome.Nautilus','workspace':workspace or {'id':3,'name':'3'}})
@@ -15,6 +16,11 @@ class FinderWindowControl(unittest.TestCase):
    with self.assertRaises(SystemExit) as result:control.remember(123,'Files','123-1')
    self.assertEqual(result.exception.code,10)
    self.assertEqual(ipc.call_args.args[0][-3:],['windowManager','minimize','0x123'])
+ def test_managed_tiled_session_uses_shared_minimizer(self):
+  with patch.dict(control.os.environ,{"QUICKINTOSH_CLI":"quickintosh"}),patch.object(control,"command",return_value=json.dumps([self.client()])),patch.object(control.subprocess,"run") as ipc:
+   with self.assertRaises(SystemExit) as result:control.remember(123,"Files","123-1")
+   self.assertEqual(result.exception.code,10)
+   self.assertEqual(ipc.call_args.args[0][-3:],["windowManager","minimize","0x123"])
  def test_green_targets_exact_pid_title_even_if_another_window_is_active(self):
   mine=self.client();other=self.client('0x456','Other');calls=[]
   def command(*args):
