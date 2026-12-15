@@ -176,6 +176,16 @@ build() {
     printf '[%s]\n' "$label" >>"$log"
     start_timer "$label"
     if ! "$@" >>"$log" 2>&1; then
+        if [[ $target == arch ]] && tail -n 80 "$log" | grep -Eqi \
+           'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
+            note "$(msg 'Reparando o store do Nix e tentando novamente' 'Repairing the Nix store and retrying' 'Reparando el store de Nix y reintentando')"
+            printf '[store-repair]\n' >>"$log"
+            sudo -n -- /usr/bin/nix-store --verify --check-contents --repair >>"$log" 2>&1 || :
+            if "$@" >>"$log" 2>&1; then
+                stop_timer
+                return
+            fi
+        fi
         stop_timer
         tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
         fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."

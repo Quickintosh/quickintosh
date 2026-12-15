@@ -27,12 +27,12 @@ class Terminal(unittest.TestCase):
         self.assertEqual(source.count('read -r choice </dev/tty'),1)
         self.assertEqual(source.count('read -r answer </dev/tty'),1)
 
-    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0):
+    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0, corrupt=False):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
         tools.mkdir()
-        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','uname'):
+        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','touch','uname'):
             (tools/program).symlink_to(shutil.which(program))
         for program in ('sudo','nixos-rebuild','python3','curl') + (('discord',) if discord else ()):
             path=tools/program
@@ -48,6 +48,9 @@ echo "verbose dependency details"
 case "$*" in *"store info"*) mkdir -p "$HOME/store"; exit 0;; esac
 while [ "$1" != --out-link ]; do shift; done
 if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
+if [ "$CORRUPT" = 1 ] && [ ! -e "$HOME/repaired" ]; then
+  touch "$HOME/repaired"; echo "libexample.so: file too short"; exit 1
+fi
 mkdir -p "$2/runtime/bin"
 cp "$HOME/bin/python3" "$2/runtime/bin/python3"
 echo "copying path example"
@@ -72,7 +75,8 @@ sleep "$DELAY"
         source=source.replace('os=/etc/os-release','os=$HOME/os-release')
         source=source.replace('-d /run/systemd/system','-d "$HOME"').replace('$EUID != 0','1 != 0')
         (self.home/'install.sh').write_text(source)
-        env=dict(DELAY=str(delay),HOME=str(self.home),TERM='xterm-256color',PATH=str(tools),LANG=locale,BROKEN=str(int(broken)),SHELL='/bin/sh')
+        env=dict(DELAY=str(delay),HOME=str(self.home),TERM='xterm-256color',PATH=str(tools),LANG=locale,
+                 BROKEN=str(int(broken)),CORRUPT=str(int(corrupt)),SHELL='/bin/sh')
         if plain:
             env['NO_COLOR']='1'
         result=subprocess.run([shutil.which('script'),'-qec','stty cols 24; cat "$HOME/install.sh" | bash','/dev/null'],
@@ -135,6 +139,13 @@ sleep "$DELAY"
         self.assertIn('cache=release',log)
         for number in range(1,5):
             self.assertIn(f'stage={number} seconds=',log)
+
+    def test_corrupt_store_is_repaired_once(self):
+        out=self.run_ui('arch','C',corrupt=True)
+        self.assertIn('Repairing the Nix store and retrying',out)
+        actions=(self.home/'actions').read_text()
+        self.assertEqual(actions.count('nix-store --verify --check-contents --repair'),1)
+        self.assertIn('[store-repair]',(self.home/'.local/share/quickintosh/builds/install.log').read_text())
 
     def test_narrow_plain_timer(self):
         out=self.run_ui('nixos','C',plain=True,delay=1.3)
