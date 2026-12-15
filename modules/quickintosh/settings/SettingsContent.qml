@@ -449,14 +449,16 @@ ScrollView{
    }
   }
   Loader{
-   readonly property bool compactAccount:root.pageId==='account' && !item?.hasPhoto
-   Layout.maximumHeight:compactAccount ? 108:Infinity
    Layout.fillWidth:true;Layout.preferredHeight:active ? 160:0;active:['account','about'].includes(root.pageId);visible:active
    sourceComponent:Item{
-    readonly property bool hasPhoto:accountPortrait.status===Image.Ready
     ColumnLayout{anchors.centerIn:parent;spacing:9
-     ProfileAvatar{id:accountPortrait;visible:root.pageId==='account' && status===Image.Ready;Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:(SettingsPreferences.profile.avatar || root.stateData.system?.avatar) ? QuickLookState.urlFor(SettingsPreferences.profile.avatar || root.stateData.system.avatar):IconResolver.byName('avatar-default')}
-     Image{visible:root.pageId!=='account';Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:root.pageId==='account' && (SettingsPreferences.profile.avatar || root.stateData.system?.avatar) ? QuickLookState.urlFor(SettingsPreferences.profile.avatar || root.stateData.system.avatar):IconResolver.byName(root.pageId==='storage' ? 'drive-harddisk':root.pageId==='account' ? 'avatar-default':'computer');sourceSize:Qt.size(144,144);fillMode:Image.PreserveAspectFit;asynchronous:true}
+     AccountAvatar{
+      visible:root.pageId==='account'
+      Layout.alignment:Qt.AlignHCenter
+      Layout.preferredWidth:72
+      Layout.preferredHeight:72
+     }
+     Image{visible:root.pageId!=='account';Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:visible ? IconResolver.byName('computer'):'';sourceSize:Qt.size(144,144);fillMode:Image.PreserveAspectFit;asynchronous:true}
      Text{Layout.alignment:Qt.AlignHCenter;text:root.pageId==='storage' ? SettingsState.bytes(root.stateData.storage?.total):root.pageId==='account' ? SettingsPreferences.profile.displayName || root.stateData.system?.fullName || 'Your Account':root.stateData.system?.hostname || 'This Computer';font.family:'SF Pro Display';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
      Text{Layout.alignment:Qt.AlignHCenter;text:root.pageId==='storage' ? SettingsState.bytes(root.stateData.storage?.free)+' available':root.pageId==='account' ? 'Local Account':root.stateData.system?.os || '';font.pixelSize:12;color:Theme.textSecondary}
     }

@@ -86,16 +86,10 @@ ListView {
                     anchors.fill: parent
                     source: Quickshell.shellDir+'/assets/icons/settings/'+entry.modelData.icon
                 }
-                ProfileAvatar {
-                    visible: entry.profile && !avatar.visible
+                Loader {
                     anchors.fill: parent
-                    source: entry.profile ? Quickshell.shellDir+'/assets/icons/settings-png/account.png' : ''
-                }
-                ProfileAvatar {
-                    id: avatar
-                    anchors.fill: parent
-                    visible: entry.profile && status === Image.Ready
-                    source: entry.profile ? ProfileState.avatarUrl : ''
+                    active: entry.profile
+                    sourceComponent: AccountAvatar {}
                 }
             }
             ColumnLayout {
