@@ -1,11 +1,14 @@
 """Prepare optional wallpaper playback copies; never rewrite source media."""
 import fcntl, hashlib, json, os, subprocess, sys, tempfile
 from pathlib import Path
+if __name__ == "__main__" and not Path(__file__).with_name("wallpaper_cache.py").exists():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experience"))
+import wallpaper_cache
 
 HEIGHTS = (0, 720, 1080, 1440, 2160)
 RATES = (0, 15, 24, 30, 60, 120)
 
-def prepare(request, cache=None):
+def prepare(request, cache=None, maintenance=None):
     source = Path(request['source']).expanduser().resolve(strict=True)
     height, fps = int(request.get('height', 0)), int(request.get('fps', 0))
     if height not in HEIGHTS or fps not in RATES:
@@ -20,7 +23,7 @@ def prepare(request, cache=None):
     target = directory / (key+'.mp4')
     with (directory/(key+'.lock')).open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if target.exists() and target.stat().st_size:
+        if wallpaper_cache.hit(target) and target.stat().st_size:
             return str(target)
         probe = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,avg_frame_rate','-of','json',str(source)],capture_output=True,text=True,check=True,timeout=30)
         streams = json.loads(probe.stdout)['streams']
@@ -46,9 +49,13 @@ def prepare(request, cache=None):
             result = subprocess.run(args,capture_output=True,text=True)
             if result.returncode:
                 raise RuntimeError(result.stderr.strip()[-500:] or 'Video conversion failed')
+            wallpaper_cache.mark(temporary, target, source, f"{height}/{fps}")
             os.replace(temporary,target)
         finally:
             Path(temporary).unlink(missing_ok=True)
+    if maintenance is not None:
+        token = wallpaper_cache.family(source, f"{height}/{fps}")
+        maintenance[token] = target
     return str(target)
 
 def main():
@@ -58,12 +65,15 @@ def main():
         pass
     for line in sys.stdin:
         request = {}
+        maintenance = {}
         try:
             request = json.loads(line)
-            response = dict(request, path=prepare(request), error='')
+            response = dict(request, path=prepare(request, maintenance=maintenance), error='')
         except Exception as error:
             response = dict(request, path='', error=str(error))
         print(json.dumps(response),flush=True)
+        for token, target in maintenance.items():
+            wallpaper_cache.prune(target.parent, '.mp4', {token: target})
 
 if __name__ == '__main__':
     main()

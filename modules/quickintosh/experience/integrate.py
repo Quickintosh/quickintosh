@@ -19,6 +19,7 @@ for src, dst in [('WallpaperLibrary.qml', 'services/WallpaperLibrary.qml'),
                  ('WallpaperPage.qml', 'ui/settings/pages/WallpaperPage.qml'),
                  ('WidgetGallery.qml', 'ui/widgets/WidgetGallery.qml'),
                  ('WidgetSettings.qml', 'ui/widgets/WidgetSettings.qml'),
+                 ('wallpaper_cache.py', 'tools/wallpaper_cache.py'),
                  ('wallpapers.py', 'tools/wallpaper-library.py')]:
     (root / dst).write_text((here / src).read_text().replace('@PYTHON@', python))
 for name in ['TahoeButton', 'TahoeField', 'TahoeCombo']:

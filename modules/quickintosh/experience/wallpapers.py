@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import threading
+import wallpaper_cache
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.webp', '.avif', '.bmp', '.gif', '.tif', '.tiff'}
 VIDEOS = {'.mp4', '.webm', '.mkv', '.mov', '.m4v'}
@@ -38,7 +39,7 @@ def thumbnail_path(item, cache):
 
 def make_thumbnail(item, cache):
     target = thumbnail_path(item, cache)
-    if target.is_file():
+    if wallpaper_cache.hit(target):
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(f'.{os.getpid()}.{threading.get_ident()}.tmp')
@@ -55,6 +56,7 @@ def make_thumbnail(item, cache):
                 image.thumbnail((480, 320))
                 image = ImageOps.exif_transpose(image).convert('RGB')
                 image.save(temporary, format='JPEG', quality=82)
+        wallpaper_cache.mark(temporary, target, item['path'])
         temporary.replace(target)
         return target
     finally:
@@ -66,29 +68,8 @@ def emit(value):
         print(json.dumps(value, ensure_ascii=True), flush=True)
 
 
-def prune_cache(cache, limit=256 * 1024 * 1024):
-    """Only evict thumbnails created by this worker, never user originals."""
-    entries = []
-    for p in Path(cache).glob('*.jpg'):
-        if len(p.stem) != 64 or any(c not in '0123456789abcdef' for c in p.stem):
-            continue
-        try:
-            info = p.lstat()
-            entries.append((info.st_mtime_ns, p, info.st_size))
-        except OSError:
-            continue
-    total = 0
-    for _, path, size in sorted(entries, reverse=True):
-        total += size
-        if total > limit:
-            try:
-                path.unlink(missing_ok=True)
-            except OSError:
-                pass
-
-
 def worker(cache):
-    prune_cache(cache)
+    checked = False
     items = {}
     pending = set()
     lock = threading.Lock()
@@ -114,8 +95,16 @@ def worker(cache):
                     for item in entries:
                         items[item['path']] = item
                         thumb = thumbnail_path(item, cache)
-                        item['thumb'] = thumb.as_uri() if thumb.is_file() else ''
+                        item['thumb'] = thumb.as_uri() if wallpaper_cache.hit(thumb) else ''
                     emit({'type': 'inventory', 'group': request['group'], 'items': entries})
+                    # Both inventories have arrived by the first personal scan.
+                    # Defer building the replacement map until eviction is possible.
+                    if not checked and request['group'] == 'personal':
+                        checked = True
+                        def current():
+                            return {wallpaper_cache.family(i['path']): thumbnail_path(i, cache)
+                                    for i in items.values() if i['thumb']}
+                        wallpaper_cache.prune(cache, '.jpg', current)
                 elif request['action'] == 'thumbnails':
                     # Bound the queue to a viewport, so rapidly scrolling cannot
                     # enqueue the entire library and contend with shell rendering.
@@ -131,7 +120,7 @@ def worker(cache):
                                             'video': candidate.suffix.lower() in VIDEOS,
                                             'version': f'{info.st_mtime_ns}:{info.st_size}'}
                                     thumb = thumbnail_path(item, cache)
-                                    item['thumb'] = thumb.as_uri() if thumb.is_file() else ''
+                                    item['thumb'] = thumb.as_uri() if wallpaper_cache.hit(thumb) else ''
                                     items[path] = item
                                     emit({'type': 'asset', 'item': item})
                                 except (OSError, ValueError):
@@ -140,7 +129,8 @@ def worker(cache):
                             if path in pending:
                                 continue
                             item = items[path]
-                            if item['thumb'] and thumbnail_path(item, cache).is_file():
+                            thumb = thumbnail_path(item, cache)
+                            if item['thumb'] and wallpaper_cache.hit(thumb):
                                 emit({'type': 'thumbnail', 'path': path, 'version': item['version'],
                                       'url': item['thumb']})
                             elif len(pending) < 64:
