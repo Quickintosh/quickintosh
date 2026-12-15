@@ -39,6 +39,11 @@ for page in pages:
 catalog.write_text(json.dumps(pages, ensure_ascii=False, indent=1)+'\n')
 
 messages = {
+    'Energy': ('Energia','Energía'),
+    'Could not confirm the power profile.': ('Não foi possível confirmar o perfil de energia.', 'No se pudo confirmar el perfil de energía.'),
+    'Power profiles are unavailable.': ('Perfis de energia indisponíveis.', 'Perfiles de energía no disponibles.'),
+    'Custom schedule': ('Horário personalizado','Horario personalizado'),
+    'Display service unavailable. Check the Hyprland session.': ('Serviço de monitores indisponível. Verifique a sessão do Hyprland.', 'Servicio de pantallas no disponible. Comprueba la sesión de Hyprland.'),
     'Dock is hidden': ('Dock oculto','Dock oculto'),
     'Manage system updates, storage, language and startup settings.': ('Gerencie atualizações, armazenamento, idioma e opções de início.', 'Gestiona las actualizaciones, el almacenamiento, el idioma y el inicio.'),
     'Other used space': ('Outros arquivos e sistema', 'Otros archivos y sistema'),

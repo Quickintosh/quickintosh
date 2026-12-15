@@ -37,7 +37,32 @@ p=r/'services/ShellConfig.qml'
 s=p.read_text()
 a=s.index('    property var previousSample:')
 b=s.index('        _getProfileProc.running = true',a)
-p.write_text(s[:a]+(here/'EnergyMonitor.inc').read_text()+s[b:])
+s=s[:a]+(here/'EnergyMonitor.inc').read_text()+s[b:]
+a=s.index('    readonly property string powerProfile:')
+b=s.index('    property var energyObservers:',a)
+s=s[:a]+(here/'PowerProfile.inc').read_text()+s[b:]
+s=s.replace('property string powerProfile: ""','property string powerProfile: ""\n                property string lowPowerRule: ""')
+s=s.replace('property int nightTemperature: 4000','''property int nightTemperature: 4000
+                property bool nightSchedule: false
+                property string nightFrom: "21:00"
+                property string nightTo: "07:00"''')
+p.write_text(s)
+p=r/'services/BatteryHealthState.qml'
+s=p.read_text().replace('import QtQuick','import QtQuick\nimport Quickshell.Services.UPower',1)
+p.write_text(s[:s.index('    property string lowPowerRule:')]+(here/'PowerRule.inc').read_text())
+p=r/'services/NightShift.qml'
+s=p.read_text().replace('    function toggle()', '''    property bool runtimeOwner: false
+    function scheduledAt(now,start,end) {
+        if (start===end) return false
+        return start<end ? now>=start && now<end : now>=start || now<end
+    }
+    Connections {
+        target: ShellConfig.options.session
+        function onNightShiftChanged() { root._restore() }
+        function onNightTemperatureChanged() { root._restore() }
+    }
+    function toggle()''').replace('active: root.enabled && root.available','active: root.runtimeOwner && root.enabled && root.available')
+p.write_text(s)
 p=r/'services/BatteryHistoryState.qml'
 s=p.read_text().replace('"$HOME/.local/share/quickshell/battery-history.csv"',
                         'Quickshell.env("HOME") + "/.local/share/quickshell/battery-history.csv"')

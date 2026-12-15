@@ -24,6 +24,22 @@ for i in {1..60}; do [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && break; slee
 test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
 source <(grep -E "^export (QML_IMPORT_PATH|QT_PLUGIN_PATH)=" "$bundle/runtime/bin/quickintosh")
 export PULSE_SERVER=unix:$HOME/none NO_COLOR=1
+if [[ ${1:-} == probe3 ]]; then
+  mkdir "$HOME/mock"
+  export PATH="$HOME/mock:$PATH"
+  printf 'balanced\n' > "$HOME/profile"
+  cat > "$HOME/mock/powerprofilesctl" <<'MOCK'
+#!/bin/sh
+case "$1" in
+  get) cat "$HOME/profile";;
+  set)
+    if test -f "$HOME/refuse"; then exit 1; fi
+    if ! test -f "$HOME/ignore"; then echo "$2" > "$HOME/profile"; fi;;
+  *) exit 1;;
+esac
+MOCK
+  chmod 700 "$HOME/mock/powerprofilesctl"
+fi
 app=(qs -p "$bundle/shell/settings.qml")
 if [[ ${1:-} == probe* ]]; then
   mkdir qa

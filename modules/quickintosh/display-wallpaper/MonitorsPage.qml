@@ -343,6 +343,21 @@ ColumnLayout {
     }
    }
    ConfigSwitch {objectName:"night-shift";text:I18n.tr("Night Shift");enabled:NightShift.available;checked:NightShift.enabled;onToggled:v=>NightShift.enabled=v}
+   ConfigSwitch {
+    objectName:"night-schedule";text:I18n.tr("Custom schedule")
+    enabled:NightShift.available;checked:ShellConfig.options.session.nightSchedule
+    onToggled:v=>ShellConfig.options.session.nightSchedule=v
+   }
+   SettingsRow {
+    visible:ShellConfig.options.session.nightSchedule
+    label:I18n.tr("From");kind:"time";value:ShellConfig.options.session.nightFrom
+    onEdited:time=>ShellConfig.options.session.nightFrom=time
+   }
+   SettingsRow {
+    visible:ShellConfig.options.session.nightSchedule
+    label:I18n.tr("To");kind:"time";value:ShellConfig.options.session.nightTo
+    onEdited:time=>ShellConfig.options.session.nightTo=time
+   }
    ConfigSlider {
     objectName:"display-temperature";visible:NightShift.enabled;enabled:NightShift.available
     text:I18n.tr("Color temperature")
@@ -439,7 +454,7 @@ ColumnLayout {
    Caption {
     Layout.fillWidth:true;Layout.minimumWidth:40;wrapMode:Text.WordWrap;maximumLineCount:3
     color:MonitorState.error ? (Theme.isLight ? "#b82c23":"#ff8c83"):Theme.textPrimary
-    text:MonitorState.error || (MonitorState.pending ? I18n.tr("Keep these display settings?")+"  "+MonitorState.secondsLeft+" s":I18n.tr("Unsaved changes"))
+    text:MonitorState.error && /HYPRLAND_INSTANCE_SIGNATURE|hyprctl|socket/i.test(MonitorState.error) ? I18n.tr("Display service unavailable. Check the Hyprland session.") : MonitorState.error || (MonitorState.pending ? I18n.tr("Keep these display settings?")+"  "+MonitorState.secondsLeft+" s":I18n.tr("Unsaved changes"))
     font.weight:Font.Medium
    }
    RowLayout {

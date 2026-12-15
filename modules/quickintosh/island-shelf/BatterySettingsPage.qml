@@ -150,10 +150,18 @@ ContentPage {
     label:I18n.tr("Low Power Mode")
     description:root.mainBattery ? I18n.tr("Reduce energy use to extend battery life."):I18n.tr("Reduce energy use when connected to power.")
     kind:"choice"
+    available:ShellConfig.profileAvailable && !ShellConfig.profileBusy
     choices:[I18n.tr("Never"),I18n.tr("Always"),I18n.tr("Only on Battery"),I18n.tr("Only on Power Adapter")]
     selection:Math.max(0,["never","always","only-battery","only-ac"].indexOf(BatteryHealthState.lowPowerRule))
     onPicked:index=>BatteryHealthState.setLowPowerRule(["never","always","only-battery","only-ac"][index])
     separator:BatteryHealthState.energyFullDesign>0 || BatteryHealthState.chargeLimitSupported
+   }
+   SettingsRow {
+    visible:!ShellConfig.profileAvailable || !!ShellConfig.profileError
+    label:ShellConfig.profileError ? I18n.tr(ShellConfig.profileError) : I18n.tr("Power profiles are unavailable.")
+    kind:"button";buttonText:I18n.tr("Try Again")
+    available:!ShellConfig.profileBusy
+    onActivated:ShellConfig.verifyProfile()
    }
    SettingsRow {
     visible:BatteryHealthState.energyFullDesign>0;label:I18n.tr("Battery Health")

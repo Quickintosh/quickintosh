@@ -80,3 +80,18 @@
   if(calculate)loader.item.apply({action:'storage-details'},null)
   return JSON.stringify(SettingsState.data['storage-details']?.folders || [])
  }
+ function testPower(rule:string):string{
+  if(rule)BatteryHealthState.setLowPowerRule(rule)
+  return JSON.stringify({profile:ShellConfig.powerProfile,rule:ShellConfig.options.battery.lowPowerRule,
+    busy:ShellConfig.profileBusy,available:ShellConfig.profileAvailable,error:ShellConfig.profileError,
+    watching:ShellConfig.energyVisible,owner:NightShift.runtimeOwner})
+ }
+ function testBattery(present:bool):string{
+  SettingsCatalog.internalBattery=present
+  return SettingsCatalog.page('battery').title
+ }
+ function testSchedule():string{
+  return JSON.stringify([NightShift.scheduledAt(1260,1260,420),NightShift.scheduledAt(0,1260,420),
+   NightShift.scheduledAt(420,1260,420),NightShift.scheduledAt(600,420,1000),
+   NightShift.scheduledAt(1000,420,1000),NightShift.scheduledAt(400,0,0)])
+ }

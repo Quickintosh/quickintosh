@@ -2,10 +2,21 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 Singleton{
  id:root
  property var rawPages:[]
- readonly property var pages:rawPages.map(page=>Object.assign({},page,{title:I18n.tr(page.title)}))
+ readonly property bool hasBattery:!!UPower.displayDevice?.isLaptopBattery || internalBattery
+ property bool internalBattery:false
+ Process{
+  running:true
+  command:['sh','-c','for b in /sys/class/power_supply/*; do [ "$(cat "$b/type" 2>/dev/null)" = Battery ] && [ "$(cat "$b/scope" 2>/dev/null)" != Device ] && exit 0; done; exit 1']
+  onExited:code=>root.internalBattery=code===0
+ }
+ readonly property var pages:rawPages.map(page=>{
+  const desktop=page.id==='battery' && !hasBattery
+  return Object.assign({},page,{title:I18n.tr(desktop ? 'Energy' : page.title),icon:desktop ? '../settings-png/energy.png':page.icon})
+ })
  readonly property var groups:[
   ['account'],['wifi','bluetooth','network','vpn','battery'],
   ['general','accessibility','appearance','menubar','ai','desktop','displays','spotlight','wallpaper'],
