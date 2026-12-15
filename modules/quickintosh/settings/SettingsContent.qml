@@ -109,6 +109,7 @@ ScrollView{
    result.push(card('Date & Time',[info('Current Date',stateData.datetime?.date),info('Time Zone',stateData.datetime?.Timezone),info('Automatic Time',stateData.datetime?.NTP==='yes' ? 'On':'Off'),info('Clock Synchronization',stateData.datetime?.NTPSynchronized==='yes' ? 'Synchronized':'Not synchronized')],'The system clock is managed by NixOS. Display formatting is configured separately for this shell.'))
    result.push(card('Clock Display',[choice('Date & Time Format',['Date and 24-hour time','Date and 12-hour time','24-hour time','12-hour time','Custom'],customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? 4:clockFormats.indexOf(ShellConfig.options.topbar.clockFormat),'clock-format-preset'),...(customClockFormat || !clockFormats.includes(ShellConfig.options.topbar.clockFormat) ? [row('Custom Format','field',{value:ShellConfig.options.topbar.clockFormat,action:'clock-format',description:'Example: ddd d MMM HH:mm'})]:[]),nav('menubar')]))
   }else if(pageId==='language'){
+   result.push(card('Calendar',[choice('Holiday region',['Automatic','Brasil','United States','España','Portugal','México','United Kingdom','Canada'],['auto','BR','US','ES','PT','MX','GB','CA'].indexOf(SettingsPreferences.holidayRegion),'holiday-region')]))
    result.push(card('Preferred Language',[choice('Shell Language',['Automatic','English','Français','Español'],['auto','en','fr','es'].indexOf(ShellConfig.options.general.language),'language'),info('System Locale',stateData.datetime?.locale)],'The shell language is separate from the languages used by your applications.'))
   }else if(['network','vpn','sharing'].includes(pageId)){
    const network=stateData.network || {},profiles=network.profiles || [],vpn=profiles.filter(p=>['vpn','wireguard'].includes(p.type))
@@ -129,6 +130,7 @@ ScrollView{
     row('Input volume','slider',{number:source.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'input',available:!!source.available}),
     toggle('Mute microphone',source.muted,'audio-mute',{target:'input',available:!!source.available})
    ]))
+   result.push(card('',[nav('audio-share')]))
   }else if(pageId==='notifications'){
    result.push(card('Notification Settings',[
     pref('Allow Notification Banners','notifications','banners','switch'),
@@ -294,6 +296,7 @@ ScrollView{
   if(name==='folder'){SettingsState.open(['quickintosh-finder',row.target]);return}
   if(name==='clock-format-preset'){customClockFormat=value===4;if(value<4)ShellConfig.options.topbar.clockFormat=clockFormats[value];return}
   if(name==='clock-format'){ShellConfig.options.topbar.clockFormat=value;return}
+  if(name==='holiday-region'){SettingsPreferences.holidayRegion=['auto','BR','US','ES','PT','MX','GB','CA'][value];return}
   if(name==='language'){ShellConfig.options.general.language=['auto','en','fr','es'][value];return}
   if(name==='notification-app'){selectedApp=notificationApps[value];return}
   if(name==='app-rule'){SettingsPreferences.rule(notificationApp,row.key,value);return}
@@ -461,14 +464,16 @@ ScrollView{
    }
   }
   Loader{
-   readonly property bool compactAccount:root.pageId==='account' && !item?.hasPhoto
-   Layout.maximumHeight:compactAccount ? 108:Infinity
    Layout.fillWidth:true;Layout.preferredHeight:active ? 160:0;active:['account','about'].includes(root.pageId);visible:active
    sourceComponent:Item{
-    readonly property bool hasPhoto:accountPortrait.status===Image.Ready
     ColumnLayout{anchors.centerIn:parent;spacing:9
-     ProfileAvatar{id:accountPortrait;visible:root.pageId==='account' && status===Image.Ready;Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:(SettingsPreferences.profile.avatar || root.stateData.system?.avatar) ? QuickLookState.urlFor(SettingsPreferences.profile.avatar || root.stateData.system.avatar):IconResolver.byName('avatar-default')}
-     Image{visible:root.pageId!=='account';Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:root.pageId==='account' && (SettingsPreferences.profile.avatar || root.stateData.system?.avatar) ? QuickLookState.urlFor(SettingsPreferences.profile.avatar || root.stateData.system.avatar):IconResolver.byName(root.pageId==='storage' ? 'drive-harddisk':root.pageId==='account' ? 'avatar-default':'computer');sourceSize:Qt.size(144,144);fillMode:Image.PreserveAspectFit;asynchronous:true}
+     AccountAvatar{
+      visible:root.pageId==='account'
+      Layout.alignment:Qt.AlignHCenter
+      Layout.preferredWidth:72
+      Layout.preferredHeight:72
+     }
+     Image{visible:root.pageId!=='account';Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:72;Layout.preferredHeight:72;source:visible ? IconResolver.byName('computer'):'';sourceSize:Qt.size(144,144);fillMode:Image.PreserveAspectFit;asynchronous:true}
      Text{Layout.alignment:Qt.AlignHCenter;text:root.pageId==='storage' ? SettingsState.bytes(root.stateData.storage?.total):root.pageId==='account' ? SettingsPreferences.profile.displayName || root.stateData.system?.fullName || 'Your Account':root.stateData.system?.hostname || 'This Computer';font.family:'SF Pro Display';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
      Text{Layout.alignment:Qt.AlignHCenter;text:root.pageId==='storage' ? SettingsState.bytes(root.stateData.storage?.free)+' available':root.pageId==='account' ? 'Local Account':root.stateData.system?.os || '';font.pixelSize:12;color:Theme.textSecondary}
     }

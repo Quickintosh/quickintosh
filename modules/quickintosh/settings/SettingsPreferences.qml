@@ -16,6 +16,7 @@ Singleton{
  property alias inputOverrides:adapter.inputOverrides
  property alias defaultApps:adapter.defaultApps
  property alias servers:adapter.servers
+ property alias holidayRegion:adapter.holidayRegion
  property alias lastPage:adapter.lastPage
  function input(key,value){const next=Object.assign({},root.inputOverrides);if(value===null)delete next[key];else next[key]=value;root.inputOverrides=next}
  function appRule(name){return root.notifications.rules.find(rule=>rule.app===name) || {app:name,allowed:true,banners:true}}
@@ -30,6 +31,7 @@ Singleton{
   onAdapterUpdated:if(root.ready)save.restart()
   JsonAdapter{
    id:adapter
+   property string holidayRegion:'auto'
    property string lastPage:'general'
    property var inputOverrides:({})
    property var defaultApps:({})

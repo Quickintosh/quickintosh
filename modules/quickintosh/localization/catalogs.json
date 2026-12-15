@@ -4575,7 +4575,21 @@
   "Graphisme": "Graphics",
   "Jeux": "Games",
   "Science": "Science",
-  "Utilitaires": "Utilities"
+  "Utilitaires": "Utilities",
+  "Share audio through microphone": "Share audio through microphone",
+  "Holiday region": "Holiday region",
+  "Holiday": "Holiday",
+  "No events": "No events",
+  "Send to": "Send to",
+  "Start a call to choose a destination": "Start a call to choose a destination",
+  "Application audio": "Application audio",
+  "Sharing with": "Sharing with",
+  "Waiting for audio": "Waiting for audio",
+  "Audio routing unavailable": "Audio routing unavailable",
+  "Start sharing": "Start sharing",
+  "Stop sharing": "Stop sharing",
+  "Select": "Select",
+  "Your microphone stays connected. Only the selected app receives the mix.": "Your microphone stays connected. Only the selected app receives the mix."
  },
  "pt_BR": {
   "Wallpaper details": "Detalhes do papel de parede",
@@ -9153,7 +9167,21 @@
   "Graphisme": "Gráficos",
   "Jeux": "Jogos",
   "Science": "Ciência",
-  "Utilitaires": "Utilitários"
+  "Utilitaires": "Utilitários",
+  "Share audio through microphone": "Compartilhar áudio pelo microfone",
+  "Holiday region": "País dos feriados",
+  "Holiday": "Feriado",
+  "No events": "Nenhum evento",
+  "Send to": "Enviar para",
+  "Start a call to choose a destination": "Inicie uma chamada para escolher o destino",
+  "Application audio": "Áudio dos aplicativos",
+  "Sharing with": "Compartilhando com",
+  "Waiting for audio": "Aguardando áudio",
+  "Audio routing unavailable": "Roteamento de áudio indisponível",
+  "Start sharing": "Iniciar compartilhamento",
+  "Stop sharing": "Parar compartilhamento",
+  "Select": "Selecionar",
+  "Your microphone stays connected. Only the selected app receives the mix.": "Seu microfone continua conectado. Só o aplicativo selecionado recebe a mistura."
  },
  "es": {
   "Wallpaper details": "Detalles del fondo de pantalla",
@@ -13731,6 +13759,20 @@
   "Graphisme": "Gráficos",
   "Jeux": "Juegos",
   "Science": "Ciencia",
-  "Utilitaires": "Utilidades"
+  "Utilitaires": "Utilidades",
+  "Share audio through microphone": "Compartir audio por el micrófono",
+  "Holiday region": "País de los festivos",
+  "Holiday": "Festivo",
+  "No events": "Sin eventos",
+  "Send to": "Enviar a",
+  "Start a call to choose a destination": "Inicia una llamada para elegir el destino",
+  "Application audio": "Audio de aplicaciones",
+  "Sharing with": "Compartiendo con",
+  "Waiting for audio": "Esperando audio",
+  "Audio routing unavailable": "Enrutamiento de audio no disponible",
+  "Start sharing": "Empezar a compartir",
+  "Stop sharing": "Dejar de compartir",
+  "Select": "Seleccionar",
+  "Your microphone stays connected. Only the selected app receives the mix.": "El micrófono sigue conectado. Solo la aplicación seleccionada recibe la mezcla."
  }
 }

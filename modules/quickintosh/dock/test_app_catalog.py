@@ -8,6 +8,17 @@ class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
         (self.root/'applications').mkdir()
+    def test_steam_artwork_without_local_manifest(self):
+        cache=self.root/'.local/share/Steam/appcache/librarycache/42'
+        cache.mkdir(parents=True)
+        (cache/'header.jpg').touch()
+        square=cache/('a'*40+'.jpg')
+        square.touch()
+        aliases={'game':{'_launch_aliases':['steam_app_42'],'icon':'steam_icon_42'}}
+        with patch.object(Path,'home',return_value=self.root):
+            AppCatalog()._steam(aliases)
+        self.assertEqual(aliases['steam_app_42']['icon'],str(square))
+
     def tearDown(self):self.temp.cleanup()
     def desktop(self,name,extra=''):
         p=self.root/'applications'/(name+'.desktop')

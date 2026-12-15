@@ -8,7 +8,7 @@ photograph, diameter, layout and account-photo selection remain unchanged.
 
 Consumers reviewed and corrected:
 
-- Settings sidebar and Account page (`ProfileAvatar`).
+- Settings sidebar (36px) and Account page (72px) share `AccountAvatar`. It displays `default-avatar.png` over a theme-dependent matte until the profile photo is ready. Custom images retain their original alpha.
 - Dashboard profile photograph (`ProfilePhotoModule`).
 - Lock-screen account photograph, including its initial fallback.
 - Compact and expanded notification avatars in the island.
@@ -20,8 +20,8 @@ text masks and rectangular media-art styling are outside this circular-avatar
 change.
 
 `tests/test_profile_avatar_ui.py` renders the compiled components on a private
-headless compositor with a separate HOME/runtime. It checks 38/40/72/88px
-portraits at 100/125/150/200%, clear corners, circular pixel coverage, diameter,
+headless compositor with a separate HOME/runtime. It checks 36/38/40/72/88px
+portraits at 100/125/150/175/200%, clear corners, circular pixel coverage, diameter,
 missing-image transparency and recovery. It also instantiates the real Settings
 window, dashboard profile, both notification presentations and an extracted
 copy of the compiled lock-screen avatar block. It never activates the user's

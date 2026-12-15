@@ -282,9 +282,12 @@ def keyboard_profile():
 
 
 def reload_shortcuts(check=True):
-    result = run(['hyprctl', 'eval', 'if not hl._quickintoshReloadBindings then error("Install the new Quickintosh bindings first") end; hl._quickintoshReloadBindings()'], check=check)
-    if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
-        raise RuntimeError('Unable to reload keyboard bindings.')
+    try:
+        result = run(['hyprctl', 'eval', 'assert(hl._quickintoshReloadBindings, "missing shortcut bridge")()'], check=check)
+        if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
+            raise RuntimeError(result)
+    except RuntimeError as exc:
+        raise RuntimeError('Não foi possível aplicar os atalhos. Verifique a integração do Quickintosh com o Hyprland.') from exc
     return 'ok'
 
 
@@ -604,6 +607,11 @@ def runtime(values=None, restore=False):
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE/'runtime.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        # The session supervisor also restores files after start-hyprland exits.
+        # Its environment has no compositor. Leave per-instance state untouched.
+        if restore and not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE'):
+            restore_files()
+            return
         path = STATE/'runtime.json'
         instance = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
         record = read_json(path)

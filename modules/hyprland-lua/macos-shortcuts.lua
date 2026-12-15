@@ -84,6 +84,7 @@ function M.install(hl, bind, shellBind, rice)
     function state.restore(address)
         for _,w in ipairs(clients()) do
             if w.address==address then
+                if hidden(w) and tostring(w.workspace.name):match('^special:hidden_qimin_') then return end
                 if hidden(w) then
                     local previous=state.origins[address]
                     local current=hl.get_active_workspace()
@@ -95,6 +96,16 @@ function M.install(hl, bind, shellBind, rice)
                 return
             end
         end
+    end
+    function state.unhide(address)
+        local list=clients()
+        local target
+        for _,w in ipairs(list) do if w.address==address then target=w end end
+        if not target then return end
+        for _,w in ipairs(list) do
+            if class(w)==class(target) and state.origins[w.address] then state.restore(w.address) end
+        end
+        state.restore(address)
     end
     local function hide(w)
         if excluded(w) or hidden(w) or not w.workspace then return end
@@ -115,16 +126,16 @@ function M.install(hl, bind, shellBind, rice)
     bind('SUPER + H',function() eachApp(hide) end,{description='Hide application'})
     bind('ALT + SUPER + H',function() eachApp(hide,true) end,{description='Hide other applications'})
     local function minimize(w)
-        if w and hl._quickintoshWM and hl._quickintoshWM.mode()=='macos' and tostring(w.address):match('^0x%x+$') then
+        if w and w.workspace and not w.workspace.special and tostring(w.address):match('^0x%x+$') then
             hl.exec_cmd('quickintosh ipc call windowManager minimize '..w.address)
-        else hide(w) end
+        end
     end
     bind('SUPER + M',function() minimize(active()) end,{description='Minimize window'})
     bind('ALT + SUPER + M',function() eachApp(minimize) end,{description='Minimize all application windows'})
     local function cycle(direction)
         local w=active();if excluded(w) then return end
         local list={}
-        for _,c in ipairs(clients()) do if class(c)==class(w) then table.insert(list,c) end end
+        for _,c in ipairs(clients()) do if class(c)==class(w) and not hidden(c) then table.insert(list,c) end end
         table.sort(list,function(a,b)return a.address<b.address end)
         for i,c in ipairs(list) do if c.address==w.address then state.restore(list[(i-1+direction)%#list+1].address);return end end
     end

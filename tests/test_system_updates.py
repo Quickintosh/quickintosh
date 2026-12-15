@@ -85,6 +85,12 @@ class Updates(unittest.TestCase):
             activate.assert_not_called()
         self.assertIn('Compositor',u.status()['pending']['reasons'])
 
+    def test_restart_escapes_transient_update_service(self):
+        with patch.object(u,'run') as run:
+            u.restart_shell()
+        run.assert_called_once_with(['systemd-run','--user','--scope','--collect','--quiet',
+                                     u.ROOT/'bin/rice-shell','restart'],timeout=100)
+
     def test_compatible_update_restarts_only_shell(self):
         # Equal files copied to different bundles must remain compatible.
         for base in [self.bundle,Path(self.candidate['bundle'])]:

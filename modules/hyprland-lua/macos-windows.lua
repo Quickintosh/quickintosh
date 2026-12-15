@@ -1,6 +1,6 @@
 -- Floating desktop policy and reversible, compositor-owned minimize state.
 local M={}
-function M.install(hl, modeFor, applyMode, stateDirectory)
+function M.install(hl, modeFor, applyMode, stateDirectory, managed)
     local wm=hl._quickintoshWM or {minimized={}}
     hl._quickintoshWM=wm
     local function selector(w)return 'address:'..w.address end
@@ -38,7 +38,9 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         if not normal(w) or wm.minimized[address] then return false end
         wm.minimized[address]={workspace=w.workspace.id,pid=w.pid}
         hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value='1',window=selector(w)}))
-        local cls=(w.class or 'app'):lower():gsub('[^a-z0-9]','')
+        -- Persist order and original workspace across shell and Lua restarts.
+        wm.serial=math.max((wm.serial or 0)+1,os.time()*1000)
+        local cls='qimin_'..wm.serial..'_'..w.workspace.id
         hl.dispatch(hl.dsp.window.move({workspace='special:hidden_'..cls,window=selector(w),follow=false}))
         return true
     end
@@ -49,7 +51,8 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         if not saved then
             if not w.workspace or not tostring(w.workspace.name):match('^special:hidden_') then return false end
             local ws=hl.get_active_workspace();if not ws then return false end
-            saved={workspace=ws.id,pid=w.pid}
+            local origin=tostring(w.workspace.name):match('^special:hidden_qimin_%d+_(%d+)$')
+            saved={workspace=tonumber(origin) or ws.id,pid=w.pid}
         end
         hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value='1',window=selector(w)}))
         hl.dispatch(hl.dsp.window.move({workspace=saved.workspace,window=selector(w),follow=false}))
@@ -79,10 +82,11 @@ function M.install(hl, modeFor, applyMode, stateDirectory)
         end
     end
     hl.on('window.minimize',function(w,on)
-        if on and normal(w) and modeFor(w.workspace)=='macos' then request(w.address,false) end
+        if on and normal(w) then request(w.address,false) end
         if not on and w and wm.minimized[w.address] then request(w.address,true) end
     end)
     hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
+    if managed then return wm end
     hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end;wm.publish() end)
     local ws=hl.get_active_workspace()
     if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end

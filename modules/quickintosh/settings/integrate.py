@@ -22,6 +22,9 @@ def edit(name, before, after, count=1):
 for path in here.iterdir():
     if path.name in {'SettingsRoot.qml', 'integrate.py', 'test_backend.py', 'README.md', 'capture-classifier.js', 'MediaCaptureState.qml'} or path.is_dir():
         continue
+    if path.suffix == '.png':
+        (destination / path.name).write_bytes(path.read_bytes())
+        continue
     if path.name=='TahoeSlider.qml':
         (root/'components'/path.name).write_text(path.read_text());continue
     target = root/'services'/path.name if path.name in {'SettingsPreferences.qml', 'SettingsCatalog.qml', 'SettingsState.qml','AudioFeedback.qml'} else destination/path.name

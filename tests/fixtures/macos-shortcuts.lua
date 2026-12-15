@@ -120,5 +120,10 @@ focused=windows[1]
 assert(#invoke('SUPER + Q')==2,'Quit only the active app windows')
 assert(#invoke('SUPER + H')==2,'Hide all active app windows')
 assert(#invoke('ALT + SUPER + H')==1,'Hide only other apps')
-assert(#invoke('SUPER + M')==1,'Minimize only active window')
+local commands={}
+hl.exec_cmd=function(cmd)table.insert(commands,cmd)end
+invoke('SUPER + M')
+assert(#commands==1 and commands[1]=='quickintosh ipc call windowManager minimize 0x1')
+invoke('ALT + SUPER + M')
+assert(#commands==3 and commands[3]:match('minimize 0x2$'))
 print('PASS '..#binds..' unique bindings, standard app translation, focused layers, terminal safety, Finder, quit/hide/minimize')

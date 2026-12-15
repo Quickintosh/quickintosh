@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 Singleton {
  id:root
+ property var clients:({})
  property var entries:({})
  FileView {
   path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/quickintosh/app-identities.json'

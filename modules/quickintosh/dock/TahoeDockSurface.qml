@@ -13,7 +13,10 @@ Scope {
  function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
  function blocked(key){return options.recentAppBlacklist.some(item=>String(item.key || item).toLowerCase()===String(key).toLowerCase())}
  function removeRecent(key,name,permanent){if(permanent && !blocked(key))options.recentAppBlacklist=options.recentAppBlacklist.concat([{key:key,name:name || key}]);recentApps=recentApps.filter(app=>app.key!==key);send({action:'forget',key:key})}
- function focusWindow(address){send({action:'focusWindow',address:address})}
+ function focusWindow(address){
+  for(const entry of entries)for(const w of entry.instances || [])
+   if(w.address===address && WindowManager.rank(w.wsName)){WindowManager.request(address,true);return}
+  send({action:'focusWindow',address:address})}
  function requestEmptyTrash(){if(options.confirmEmptyTrash)trashConfirm=true;else send({action:'empty'})}
  Connections{target:DockDrag;function onStackDraggingChanged(){if(DockDrag.stackDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}function onDesktopDraggingChanged(){if(DockDrag.desktopDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}}
  required property var controller
@@ -166,7 +169,7 @@ Scope {
   identityClients=clients.filter(c=>Number(c.pid)>0).map(c=>({pid:c.pid,class:c.class || c.cls,initialClass:c.initialClass}))
   send({action:'identities',clients:identityClients})
  }
- onProcessIdentitiesChanged:{controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}
+ onProcessIdentitiesChanged:{AppRegistry.clients=processIdentities;controller._rebuildGroupedClients();const active=processIdentities[String(controller.activeClientPid)];if(active)controller.activeAppId=active.key}
  property bool workerReady:false
  property var stackPoint:Qt.point(0,0)
  readonly property var pinnedKeys:controller.pinnedApps.map(e=>controller.pinnedKey(e))
@@ -207,7 +210,18 @@ Scope {
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);openStack(entry.path,entry.name,Qt.point(p.x+root.origin.x,p.y+root.origin.y));return}
   if(entry.kind==='file'){send({action:'recent',path:entry.path});Quickshell.execDetached(['xdg-open',entry.path]);return}
   if((modifiers & Qt.ShiftModifier) && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchApplication(entry);return}
-  if(entry.instances && entry.instances.length){controller.cycleWindow(entry.key,entry.instances);return}
+  if(entry.instances && entry.instances.length){
+   const visible=entry.instances.filter(w=>w.ws>=0).sort((a,b)=>a.focusOrder-b.focusOrder)
+   if(visible.length){focusWindow(visible[0].address);return}
+   const hidden=entry.instances.filter(w=>!WindowManager.rank(w.wsName))
+   const appHidden=hidden.find(w=>/^0x[0-9a-f]+$/i.test(w.address) && String(w.wsName).startsWith('special:hidden_') && !controller.hiddenDestinations[w.address])
+   if(appHidden && WindowManager.macKeys){
+    Quickshell.execDetached(['hyprctl','eval','local s=hl._quickintoshMacState;if s and s.unhide then s.unhide('+JSON.stringify(appHidden.address)+') end'])
+    return
+   }
+   if(hidden.length){controller.cycleWindow(entry.key,hidden);return}
+   const latest=entry.instances.slice().sort((a,b)=>WindowManager.rank(b.wsName)-WindowManager.rank(a.wsName))[0]
+   WindowManager.request(latest.address,true);return}
   if(entry.cmd==='__launchpad__'){LauncherState.openApplications();return}
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
   root.launchApplication(entry)
@@ -238,7 +252,7 @@ Scope {
   if(recent.length){list.push({kind:'separator'});for(const a of recent)list.push({kind:'app',name:a.name,key:a.key,cmd:a.key,icon:appIcon(a.key) || a.icon,running:false,instances:[],recent:true})}
   if(!options.minimizeToAppIcon){
    const minimized=[]
-   for(const g of groups)for(const c of g.instances)if(c.wsName && c.wsName.indexOf('special:hidden_')===0)minimized.push({kind:'app',name:c.title || g.displayName,key:g.key,icon:g.iconPath,running:false,instances:[c]})
+   for(const g of groups)for(const c of g.instances)if(WindowManager.rank(c.wsName) || /^(finder|shell)-minimized:/.test(c.address) || controller.hiddenDestinations[c.address])minimized.push({kind:'app',name:c.title || g.displayName,key:g.key,icon:g.iconPath,running:false,instances:[c]})
    if(minimized.length){list.push({kind:'separator'});list=list.concat(minimized)}
   }
   if(controller.pinnedFiles.length || options.showDownloads || options.showRecentFiles || options.showTrash)list.push({kind:'separator'})

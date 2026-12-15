@@ -61,6 +61,21 @@ class BackendTests(unittest.TestCase):
    self.assertEqual(apply.call_args.args[0],{'input:repeat_delay':500})
    b.runtime(restore=True)
    self.assertFalse((b.STATE/'runtime.json').exists())
+ def test_restore_after_compositor_exit_only_restores_files(self):
+  target=self.home/'setting'
+  target.write_text('previous')
+  b.remember_file(target)
+  target.write_text('quickintosh')
+  current={'instance':'other','original':{},'applied':{}}
+  b.write_json(b.STATE/'runtime.json',current)
+  with patch.dict(os.environ,{},clear=True),patch.object(b,'run',side_effect=AssertionError('offline IPC')),patch.object(b,'apply_options') as apply:
+   b.runtime(restore=True)
+   b.runtime(restore=True)
+   apply.assert_not_called()
+  self.assertEqual(target.read_text(),'previous')
+  self.assertEqual(b.read_json(b.STATE/'runtime.json'),current)
+  b.activate_files()
+  self.assertEqual(target.read_text(),'quickintosh')
  def test_new_compositor_does_not_restore_old_input(self):
   b.write_json(b.STATE/'runtime.json',{'instance':'old','original':{'input:repeat_delay':500},'applied':{'input:repeat_delay':525}})
   with patch.dict(os.environ,HYPRLAND_INSTANCE_SIGNATURE='new'),patch.object(b,'apply_options') as apply:

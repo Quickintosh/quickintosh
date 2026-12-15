@@ -9,7 +9,7 @@ for name in ('genie.vert','genie.frag'):
 p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton WindowManager WindowManager.qml\nWindowGenie WindowGenie.qml\n')
 p=root/'shell.qml';s=p.read_text().replace('    id: appRoot','    id: appRoot\n    property var windowManager:WindowManager',1);p.write_text(s)
 p=root/'components/WindowControls.qml';s=p.read_text();anchor='    function minimize() {';assert anchor in s
-s=s.replace(anchor,anchor+'''\n        if(WindowManager.mode==='macos' && nativeClient){Quickshell.execDetached([Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh','ipc','call','windowManager','minimize',nativeClient.address]);return}
+s=s.replace(anchor,anchor+'''\n        if(nativeClient){Quickshell.execDetached([Quickshell.env('QUICKINTOSH_CLI') || 'quickintosh','ipc','call','windowManager','minimize',nativeClient.address]);return}
 ''',1)
 s=s.replace('    function toggleMaximize() {','''    function toggleMaximize() {
         if(WindowManager.mode==='macos' && nativeClient){
@@ -18,10 +18,6 @@ s=s.replace('    function toggleMaximize() {','''    function toggleMaximize() {
         }
 ''',1);p.write_text(s)
 p=root/'tahoedock/TahoeDockSurface.qml';s=p.read_text()
-s=s.replace(' function activate(entry,modifiers,tile){',''' function activate(entry,modifiers,tile){
-  const minimized=(entry.instances || []).find(w=>String(w.wsName || '').startsWith('special:hidden_') && !String(w.address).startsWith('finder-minimized:'))
-  if(minimized){WindowManager.request(minimized.address,true);return}
-''',1)
 s=s.replace('readonly property bool shown:','readonly property bool shown:(WindowManager.current && (WindowManager.targets[WindowManager.current.address]?.monitor===dock.screen?.name)) || ',1)
 anchor='       id:tile;entry:slot.modelData;';assert anchor in s
 s=s.replace(anchor,'''       Component.onCompleted:targetDelay.restart()
@@ -39,5 +35,34 @@ s=s.replace(anchor,'''       Component.onCompleted:targetDelay.restart()
        Connections{target:dock;function onShownChanged(){targetDelay.restart()}}
 '''+anchor,1);p.write_text(s)
 p=root/'ui/switcher/WindowSwitcher.qml';s=p.read_text()
-s=s.replace('                if (t.ws < 0) {','''                if (WindowManager.cache[t.addr] || (WindowManager.mode==='macos' && t.ws < 0)) {WindowManager.request(t.addr,true);return}
-                if (t.ws < 0) {''',1);p.write_text(s)
+s=s.replace('    property var pending: null','''    property var pending: null
+    property bool restoreOnCommit: false
+    property string logicalApp: ""''')
+s=s.replace('        var seen = {}','''        // Keep MRU order within each group, but prefer visible windows.
+        function rank(handle) {
+            return WindowManager.rank(root.hyprFor(handle)?.lastIpcObject?.workspace?.name)
+        }
+        order.sort((a,b)=>rank(a) && rank(b) ? rank(b)-rank(a) : Number(!!rank(a))-Number(!!rank(b)))
+        var seen = {}''')
+s=s.replace('                handle: t,','                minimized: rank(t)>0, handle: t,')
+s=s.replace('            root.index = 0','            root.index = Math.max(0,list.findIndex(a=>a.cls===root.logicalApp))',1)
+s=s.replace('function commit() {','function commit(restore=false) {\n        root.restoreOnCommit=restore',1)
+s=s.replace('                if (t.ws < 0) {','''                if (t.minimized) {
+                    root.logicalApp=t.cls
+                    if(root.restoreOnCommit || !WindowManager.macKeys) WindowManager.request(t.addr,true)
+                    return
+                }
+                root.logicalApp=""
+                if (t.ws < 0) {''',1)
+s=s.replace('if hl._quickintoshMacState then hl._quickintoshMacState.restore(', 'if hl._quickintoshMacState then (hl._quickintoshMacState.unhide or hl._quickintoshMacState.restore)(')
+s=s.replace('function onActiveToplevelChanged() { root.track()', 'function onActiveToplevelChanged() { root.logicalApp="";root.track()')
+s=s.replace('event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.commit()', 'event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.commit(!!(event.modifiers & Qt.AltModifier))')
+s=s.replace('                        root.commit()\n                        event.accepted', '''                        if(event.key===Qt.Key_Alt && (event.modifiers & Qt.MetaModifier)) return
+                        root.commit(event.key===Qt.Key_Meta && !!(event.modifiers & Qt.AltModifier))
+                        event.accepted''')
+p.write_text(s)
+p=root/'ui/dock/Dock.qml'
+s=p.read_text().replace('wsName:       c.workspace', 'focusOrder: c.focusHistoryID ?? 999999, wsName:       c.workspace')
+s=s.replace('wsName:  c.wsName,','focusOrder:c.focusOrder, wsName:  c.wsName,')
+s=s.replace('ws: c.ws, wsName: c.wsName', 'ws: c.ws, focusOrder:c.focusOrder, wsName: c.wsName')
+p.write_text(s)

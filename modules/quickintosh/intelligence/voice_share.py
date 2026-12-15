@@ -1,4 +1,5 @@
 """Opt-in per-capture microphone interceptor; never changes default devices."""
+from audio_graph import graph as read_graph, links
 import json,os,selectors,signal,subprocess,sys,time,shutil
 from stream_gain import owned_stream
 ROUTER_ID='org.quickintosh.Intelligence.AudioRouter'
@@ -37,7 +38,7 @@ def run(pid,share=True,listen=False):
    try:pactl('move-'+kind,stream,destination);return True
    except subprocess.CalledProcessError:return False
   def link_calls(captures,listening):
-   graph=json.loads(subprocess.check_output(['pw-dump'],text=True,timeout=3))
+   graph=read_graph()
    ports=[row for row in graph if row.get('type')=='PipeWire:Interface:Port']
    output_nodes={int(row.get('properties',{}).get('object.id',-1)) for row in rows('sink-inputs') if owned_stream(row,pid)}
    outputs=[row for row in ports if int(row.get('info',{}).get('props',{}).get('node.id',-1)) in output_nodes and row.get('info',{}).get('direction')=='output']
@@ -48,7 +49,7 @@ def run(pid,share=True,listen=False):
    nodes={int(row.get('properties',{}).get('object.id',-1)) for row in captures+listening}
    listening_nodes={int(row.get('properties',{}).get('object.id',-1)) for row in listening}
    inputs=[row for row in ports if int(row.get('info',{}).get('props',{}).get('node.id',-1)) in nodes and row.get('info',{}).get('direction')=='input']
-   existing={(row.get('info',{}).get('output-port-id'),row.get('info',{}).get('input-port-id')) for row in graph if row.get('type')=='PipeWire:Interface:Link'}
+   existing=links(graph)
    for target in inputs:
     outputs=system_outputs if int(target.get('info',{}).get('props',{}).get('node.id',-1)) in listening_nodes else voice_outputs
     channel=target.get('info',{}).get('props',{}).get('audio.channel')

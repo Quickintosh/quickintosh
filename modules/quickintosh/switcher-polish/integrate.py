@@ -30,6 +30,29 @@ s=s[:a]+'''                Text {
                     textFormat:Text.PlainText
                     TextMetrics{id:labelMetrics;font:selectedCaption.font;text:selectedCaption.text}
                 }''' +s[b:]
+change('import QtQuick\n','import QtQuick\nimport qs.tahoedock as Dock\n')
+# Start the asynchronous catalog read when the switcher is created.
+change('    id: root', '''    id: root
+    readonly property var appCatalog: AppRegistry.entries''')
+change('            var cls = t.appId || ""', r'''            var h = root.hyprFor(t)
+            var ipc = h && h.lastIpcObject ? h.lastIpcObject : {}
+            var game = [t.appId, ipc.class, ipc.initialClass].find(id => /^steam_app_\d+$/i.test(id || ""))
+            var process = AppRegistry.clients[String(ipc.pid)]
+            var cls = game || t.appId || ipc.class || ""
+            var steam = !!game || /^steam_app_/i.test(process?.key || "")''')
+a=s.index('            var entry = DesktopEntries.heuristicLookup(cls)')
+b=s.index('            seen[cls] = out.length',a)
+s=s[:a]+'''            var entry = (game && root.appCatalog[game.toLowerCase()]) || process || AppRegistry.lookup(cls)
+            var icon = Dock.DockIcons.forApp(entry)
+            if (!icon) icon = IconResolver.byName(cls) || IconResolver.byName(cls.toLowerCase())
+            var fallback = (steam && Dock.DockIcons.byName("steam")) || IconResolver.generic()
+            if (!icon) icon = fallback
+''' +s[b:]
+change('                icon: icon,','                icon: icon, fallback: fallback,')
+change('source: cellItem.modelData.icon','''property bool failed: false
+                                source: failed ? cellItem.modelData.fallback : cellItem.modelData.icon
+                                onStatusChanged: if (status === Image.Error) failed = true
+                                mipmap: true''')
 if p.is_symlink():p.unlink()
 else:p.chmod(p.stat().st_mode|0o200)
 p.write_text(s)

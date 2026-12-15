@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.tahoedock
 
 Rectangle {
     id: preview
@@ -11,17 +12,40 @@ Rectangle {
     readonly property var config: ShellConfig.options.dockAppearance
     readonly property bool vertical: config.position !== "bottom"
     readonly property bool onLeft: config.position === "left"
-    readonly property real edge: Math.min(14 + config.iconSize * .48, (width-52)/6)
+    property real edge: Math.min(14 + config.iconSize * .48, (width-52)/6)
+    Behavior on edge {
+        enabled: preview.motion
+        SmoothedAnimation { duration: 125; velocity: -1; reversingMode: SmoothedAnimation.Immediate }
+    }
     readonly property real zoom: config.magnificationEnabled ? config.magnification : 1
     readonly property bool motion: !SettingsPreferences.accessibility.reduceMotion
-    readonly property string appPath: Quickshell.shellDir + '/assets/icons_desktop/MacTahoe/apps/scalable/'
-    readonly property var icons: [Quickshell.shellDir+'/assets/pngs/launchpad.png',appPath+'file-manager.svg',
-                                  appPath+'utilities-terminal.svg',appPath+'preferences-system.svg']
+    // Stable delegates keep the hover animation alive while icon materials change.
+    readonly property var icons: ["launchpad", "system-file-manager", "kitty", "preferences-system"]
+    function iconSource(name) {
+        if (name === "launchpad")
+            return LayeredIcons.resolve("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png", name)
+        if (name === "preferences-system")
+            return LayeredIcons.resolve("", name, true)
+        return DockIcons.byName(name)
+    }
     implicitHeight: vertical ? Math.ceil(edge*6+42) : Math.ceil(edge*2+38)
     radius: 14
     clip: true
     color: Theme.isLight ? '#d5e2ef' : '#141b26'
     Accessible.name: I18n.tr('Dock')
+    // Keep hit testing independent of the tray that expands under the pointer.
+    Item {
+        id: track
+        readonly property real span: (preview.edge + 4) * preview.icons.length - 4
+        width: preview.vertical ? preview.edge : span
+        height: preview.vertical ? span : preview.edge
+        x: !preview.vertical ? (preview.width-width)/2 : preview.onLeft ? 20 : preview.width-width-20
+        y: preview.vertical ? (preview.height-height)/2 : preview.height-height-20
+        HoverHandler { id: hover; enabled: preview.config.enable; margin: 5 }
+        readonly property real pointer: preview.vertical ? hover.point.position.y : hover.point.position.x
+        readonly property real focusIndex: Math.max(0, Math.min(preview.icons.length-1,
+            (pointer-preview.edge/2)/(preview.edge+4)))
+    }
     Rectangle {
         id: tray
         visible: preview.config.enable
@@ -43,16 +67,21 @@ Rectangle {
                     id: slot
                     required property string modelData
                     required property int index
-                    readonly property real pointer: preview.vertical ? hover.point.position.y : hover.point.position.x
-                    readonly property real center: (preview.vertical ? y : x) + preview.edge/2
-                    readonly property real distance: Math.abs(pointer-center)/(preview.edge+4)
-                    readonly property real factor: hover.hovered ? 1+(preview.zoom-1)*Math.max(0,1-distance/1.45) : 1
+                    // A raised cosine has zero slope at the peak and at the falloff.
+                    readonly property real distance: Math.min(1, Math.abs(index-track.focusIndex)/1.65)
+                    property real factor: hover.hovered
+                        ? 1+(preview.zoom-1)*.5*(1+Math.cos(Math.PI*distance)) : 1
+                    Behavior on factor {
+                        enabled: preview.motion
+                        SmoothedAnimation { duration: 145; velocity: -1; reversingMode: SmoothedAnimation.Immediate }
+                    }
                     width: preview.vertical ? preview.edge : picture.width
                     height: preview.vertical ? picture.height : preview.edge
                     Image {
                         id: picture
                         objectName: 'dock-preview-icon-'+slot.index
-                        source: slot.modelData
+                        source: preview.iconSource(slot.modelData)
+                        fillMode: Image.PreserveAspectFit
                         sourceSize: Qt.size(192,192)
                         smooth: true
                         mipmap: true
@@ -60,7 +89,6 @@ Rectangle {
                         height: width
                         x: preview.vertical && !preview.onLeft ? preview.edge-width : 0
                         y: preview.vertical ? 0 : preview.edge-height
-                        Behavior on width { enabled: preview.motion; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                     }
                     Rectangle {
                         visible: preview.config.showIndicators && (slot.index===1 || slot.index===3)
@@ -71,7 +99,6 @@ Rectangle {
                 }
             }
         }
-        HoverHandler { id: hover; parent: grid }
     }
     Text {
         visible: !tray.visible

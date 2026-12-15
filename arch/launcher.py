@@ -194,6 +194,9 @@ def main(argv):
                     env['XDG_DATA_DIRS']=data[key]+'/share:'+env['XDG_DATA_DIRS']
                     if key=='ardia':env['QUICKINTOSH_ARDIA_CLI']=data[key]+'/bin/ardia'
         ensure_user_bus(host,env)
+        # Only Hyprland and its children know the new instance. A TTY can
+        # inherit a stale signature from the previous login.
+        env.pop('HYPRLAND_INSTANCE_SIGNATURE', None)
         env['QUICKINTOSH_SESSION']='1'
         if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
             subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
@@ -202,14 +205,22 @@ def main(argv):
         command=graphics_command([str(bundle/'runtime/bin/start-hyprland'),'--path',
                                   str(bundle/'runtime/bin/Hyprland'),'--no-nixgl','--',
                                   '--config',data['config']],data)
-        try:return subprocess.call(command,env=env)
+        try:
+            result=subprocess.call(command,env=env)
+            if result:
+                print(f'Quickintosh: start-hyprland exited with status {result} '
+                      f'(launcher: {Path(command[0]).name}). Check the compositor output above '
+                      'and ~/.cache/hyprland/ for crash reports.',file=sys.stderr)
         finally:
             subprocess.run([str(ROOT/'bin/rice-shell'),'stop'],env=env,check=False)
             if data.get('platform'):
                 # Logout can destroy the Wayland socket before the router stops.
-                subprocess.run([str(bundle/'runtime/bin/quickintosh-desktop-profile'),'leave'],env=env,check=True)
+                profile=subprocess.run([str(bundle/'runtime/bin/quickintosh-desktop-profile'),'leave'],env=env,check=False)
+                if profile.returncode:
+                    print(f'Quickintosh: desktop profile cleanup failed ({profile.returncode}).',file=sys.stderr)
             subprocess.run([host+'systemctl','--user','stop','quickintosh-portal-hyprland.service',
                             'quickintosh-graphical-session.target'],env=env,check=False)
+        return result or (profile.returncode if data.get('platform') else 0)
     if name=='quickintosh-session-ready':
         ensure_user_bus(host,env)
         subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=False)

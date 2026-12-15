@@ -51,7 +51,7 @@ def main():
     if sockets:break
     assert sw.poll() is None;time.sleep(.1)
    assert sockets;e['WAYLAND_DISPLAY']=sockets[0].name
-   for scale in [1,1.25,1.5,2]:
+   for scale in [1,1.25,1.5,1.75,2]:
     app=root/('app-'+str(scale));app.mkdir()
     for item in a.source.iterdir():
      if item.name!='shell.qml':(app/item.name).symlink_to(item)
@@ -72,7 +72,7 @@ ShellRoot {
  Component{id:settingsComponent;ReviewSettings{}}
  PanelWindow { id:win;anchors{top:true;left:true}implicitWidth:1000;implicitHeight:520;color:'#27282b'
   Row { id:gallery;x:20.25;y:20.25;spacing:24
-   Repeater {id:portraits;model:[38,40,72,88]
+   Repeater {id:portraits;model:[36,38,40,72,88]
     ProfileAvatar {required property int modelData;width:modelData;height:modelData;source:@WHITE@}
    }
    Voice.VoiceAvatar{id:voice;width:40;height:40;image:@WHITE@}
@@ -115,9 +115,9 @@ ShellRoot {
      else:raise AssertionError(logpath.read_text()[-4000:])
      ipc('capture',str(folder));subprocess.run(['grim',str(folder/'appearance.png')],env=e,check=True)
      for _ in range(60):
-      if len(list(folder.glob('profile-*.png')))==4 and (folder/'voice.png').exists():break
+      if len(list(folder.glob('profile-*.png')))==5 and (folder/'voice.png').exists():break
       time.sleep(.1)
-     rows={name:metrics(folder/(name+'.png')) for name in ['profile-38','profile-40','profile-72','profile-88','voice','clip']}
+     rows={name:metrics(folder/(name+'.png')) for name in ['profile-36','profile-38','profile-40','profile-72','profile-88','voice','clip']}
      if a.phase=='after':
       for name,m in rows.items():
        assert m['cornersClear'],(scale,name,m)
@@ -148,6 +148,6 @@ ShellRoot {
      if proc and proc.poll() is None:proc.terminate();proc.wait(timeout=5)
   finally:
    if sw.poll() is None:sw.terminate();sw.wait(timeout=5)
- (a.output/'result.json').write_text(json.dumps(report,indent=2));print('PASS',a.phase,'four avatar sizes, four DPI scales, profile/voice/clip masks and missing-image recovery')
+ (a.output/'result.json').write_text(json.dumps(report,indent=2));print('PASS',a.phase,'five avatar sizes, five DPI scales, profile/voice/clip masks and missing-image recovery')
 
 if __name__=='__main__':main()

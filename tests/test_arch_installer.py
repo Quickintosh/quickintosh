@@ -91,6 +91,22 @@ class Install(unittest.TestCase):
   self.assertIn('Restart=on-failure',unit)
   self.assertIn('PartOf=quickintosh-graphical-session.target',unit)
   self.assertIn('wait --session --timeout=10 org.freedesktop.impl.portal.desktop.hyprland',unit)
+ def test_failed_nvidia_session_keeps_exit_status_and_cleans_up_offline(self):
+  a=mod.Activation(self.home,'arch')
+  gpu=self.base/'gpu';(gpu/'bin').mkdir(parents=True)
+  (gpu/'bin/nixGLNvidia-590.00').touch()
+  a.activate(self.bundle,gpu)
+  env={'XDG_RUNTIME_DIR':str(self.base),'HYPRLAND_INSTANCE_SIGNATURE':'previous-login'}
+  def cleanup(cmd,**kwargs):
+   return subprocess.CompletedProcess(cmd,1 if cmd[-1]=='leave' else 0)
+  with patch.object(launcher,'STATE',a.state),patch.object(launcher,'ROOT',a.root),patch.object(launcher,'HOME',self.home),patch.dict(os.environ,env,clear=True),patch.object(launcher,'ensure_user_bus'),patch.object(subprocess,'call',return_value=42) as start,patch.object(subprocess,'run',side_effect=cleanup) as run,patch('sys.stderr') as err:
+   self.assertEqual(launcher.main(['quickintosh-session']),42)
+   self.assertEqual(Path(start.call_args.args[0][0]).name,'nixGLNvidia-590.00')
+   self.assertNotIn('HYPRLAND_INSTANCE_SIGNATURE',start.call_args.kwargs['env'])
+   stop=next(c for c in run.call_args_list if c.args[0][-1]=='stop')
+   self.assertNotIn('HYPRLAND_INSTANCE_SIGNATURE',stop.kwargs['env'])
+   self.assertIn('status 42',str(err.write.call_args_list))
+   self.assertEqual(run.call_args_list[-1].args[0][-1],'quickintosh-graphical-session.target')
  def test_session_target_before_portal_activation(self):
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
   target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'

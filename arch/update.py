@@ -239,6 +239,10 @@ def restart_reasons(candidate, data):
     reasons = [label for part, label in checks
                if ((before / part).exists() or (after / part).exists())
                and (before / part).resolve() != (after / part).resolve()]
+    old_minimize=before/'window-frames/lib/quickintosh-minimize.so'
+    new_minimize=after/'window-frames/lib/quickintosh-minimize.so'
+    if old_minimize.is_file() and new_minimize.is_file() and old_minimize.read_bytes()!=new_minimize.read_bytes():
+        reasons.append('Native minimize integration')
     if tree_contents(before / 'hypr') != tree_contents(after / 'hypr'):
         reasons.append('Desktop configuration')
     if candidate.get('graphics') and Path(candidate['graphics']).resolve() != Path(data.get('graphics') or candidate['graphics']).resolve():
@@ -362,7 +366,10 @@ def shell_state():
 
 
 def restart_shell():
-    run([ROOT / 'bin/rice-shell', 'restart'], timeout=100)
+    # setsid alone leaves the desktop in the transient updater's cgroup.
+    # A scope inherits the live Wayland environment and outlives the launcher.
+    run(['systemd-run', '--user', '--scope', '--collect', '--quiet',
+         ROOT / 'bin/rice-shell', 'restart'], timeout=100)
 
 
 def activate(candidate, live=False, reload_config=False):
