@@ -509,7 +509,7 @@ if shellActions["switcher-next"] then
     hl.window_rule({name="quickintosh-transform",match={title="^Quickintosh Transform$"},float=true,rounding=28,border_size=0,opacity="1.0 1.0",tag="+hyprglass_disabled"})
     hl.window_rule({name="quickintosh-floating-tray",match={title="^Quickintosh File Tray$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
-    hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
+    hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},rounding=24,float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-quick-look",match={title="^(Quickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
 end
@@ -987,7 +987,7 @@ if shellActions["switcher-next"] then
 end
 
 -- A regular movable About window, never a full-screen input layer.
-hl.window_rule({name="quickintosh-about",match={title="^About Quickintosh$"},float=true,center=true,focus_on_activate=true,opacity="1.0 1.0"})
+hl.window_rule({name="quickintosh-about",match={title="^(About Quickintosh|Sobre o Quickintosh|Acerca de Quickintosh)$"},rounding=18,float=true,center=true,focus_on_activate=true,opacity="1.0 1.0"})
 
 -- Native Quickintosh process inspector.
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("quickintosh-activity-monitor"), {description="Activity Monitor"})
