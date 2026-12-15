@@ -13,6 +13,19 @@ ContentPage {
     property string settingsFilter: ""
     property bool weatherLocationRevealed:false
     ContentSection {
+        title: I18n.tr("Command Center")
+        ConfigSwitch {
+            text: I18n.tr("Show media player")
+            checked: Rosa.IslandConfig.s("commandShowMedia")
+            onToggled: value => Rosa.IslandConfig.setStyle("commandShowMedia", value)
+        }
+        ConfigSwitch {
+            text: I18n.tr("Show clock and date")
+            checked: Rosa.IslandConfig.s("commandShowClock")
+            onToggled: value => Rosa.IslandConfig.setStyle("commandShowClock", value)
+        }
+    }
+    ContentSection {
         title: "Dashboard"
         Repeater {
             model: [
