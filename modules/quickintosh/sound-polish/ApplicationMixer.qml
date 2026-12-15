@@ -12,17 +12,7 @@ SettingsCard {
  property bool active:false
  readonly property var streams:active ? Pipewire.nodes.values.filter(n=>n.isStream && n.audio && n.isSink):[]
  PwObjectTracker{objects:root.streams}
- readonly property var groups:{
-  const result=[]
-  for(const node of streams){
-   if (/^(input|output)\.qi-send-/.test(node.name)) continue
-   const props=node.properties || {};const key=props['application.id'] || props['application.process.binary'] || props['application.name'] || node.name
-   let group=result.find(g=>g.key===key)
-   if(!group){group={key:key,name:props['application.name'] || node.description || node.name,app:key,binary:props['application.process.binary'],icon:props['application.icon-name'],node:node.name,nodes:[]};result.push(group)}
-   group.nodes.push(node)
-  }
-  return result
- }
+ readonly property var groups:AudioApps.groups(streams, true)
  Repeater{
   model:ScriptModel{values:root.groups;objectProp:'key'}
   delegate:RowLayout{

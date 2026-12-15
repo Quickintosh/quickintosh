@@ -497,3 +497,10 @@ The download is complete. Apply now without signing out.|O download terminou. Ap
 Applied Now|Aplicado agora|Aplicado ahora
 Shell and compatible components|Shell e componentes compatíveis|Shell y componentes compatibles
 Apply Compatible Components|Aplicar componentes compatíveis|Aplicar componentes compatibles
+Exclude|Excluir|Excluir
+Include|Incluir|Incluir
+Sharing audio|Compartilhando áudio|Compartiendo audio
+Your microphone stays connected. Each selected app receives its own mix.|Seu microfone continua conectado. Cada app selecionado recebe sua própria mixagem.|El micrófono sigue conectado. Cada app seleccionada recibe su propia mezcla.
+Switch to Add. Share only the apps you add.|Mudar para Adicionar. Compartilhar só os apps adicionados.|Cambiar a Añadir. Compartir solo las apps que añadas.
+Switch to Exclude. Share all current and new apps unless excluded.|Mudar para Excluir. Compartilhar todos os apps atuais e novos, exceto os excluídos.|Cambiar a Excluir. Compartir todas las apps actuales y nuevas salvo las excluidas.
+All apps, including new ones, are shared unless excluded.|O áudio de todos os apps, inclusive os novos, é compartilhado, exceto o dos excluídos.|Se comparte el audio de todas las apps, incluidas las nuevas, salvo las excluidas.

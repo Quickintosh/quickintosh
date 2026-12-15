@@ -1,11 +1,15 @@
-"""Session-only additive sends. Closing stdin removes all owned routes."""
+"""Session-only app sends. Closing stdin removes all owned routes."""
 import json
 import os
+import re
 import select
 import signal
 import subprocess
 import sys
 from audio_graph import graph, links
+
+
+SHELL = re.compile(r'\.?quickshell(?:-wrapped)?|org\.quickshell(?:\.quickshell)?|org\.quickintosh\.Shell', re.I)
 
 
 def streams(rows):
@@ -25,17 +29,51 @@ def streams(rows):
         name = props.get('application.name') or props.get('node.name')
         if not pid.isdigit() or not name or props.get('media.role') == 'filter':
             continue
-        if 'quickintosh_voice' in str(props.get('node.name')) or props.get('node.virtual') in (True,'true'):
+        node = str(props.get('node.name', ''))
+        if ('quickintosh_voice' in node or node.startswith(('input.qi-send-', 'output.qi-send-'))
+                or props.get('node.virtual') in (True, 'true')):
             continue
-        app = props.get('application.id') or props.get('application.process.binary') or name
+        binary = props.get('application.process.binary')
+        # A shared runtime is not an application identity.
+        fallback = name if binary in ('electron', 'python', 'python3', 'pw-cat', 'pw-play', 'pw-record') else binary
+        app = props.get('application.id') or props.get('pipewire.access.portal.app_id') or fallback or name
+        if any(SHELL.fullmatch(value) for value in (app, name, binary or '', node)):
+            name, app = 'Quickintosh', 'org.quickintosh.Shell'
         key = json.dumps([app, name, pid])
         item = result.setdefault(key, dict(key=key, name=name, pid=pid, app=app,
                                           icon=props.get('application.icon-name'),
-                                          binary=props.get('application.process.binary'),
+                                          binary=binary,
                                           node=props.get('node.name'),
                                           sources=[], targets=[]))
         item['sources' if kind == 'Stream/Output/Audio' else 'targets'].append(row['id'])
     return result
+
+
+def source_apps(apps, dest):
+    """Keep the capture tied to a process, but group playback by stable app ID."""
+    sources = {}
+    if not dest or not dest['targets']:
+        return sources
+    for app in apps.values():
+        if not app['sources'] or app['pid'] == dest['pid'] or app['app'] == dest['app']:
+            continue
+        key = 'app:' + app['app']
+        if key not in sources:
+            sources[key] = dict(key=key, name=app['name'], app=app['app'], binary=app['binary'],
+                                icon=app['icon'], node=app['node'], sources=[])
+        sources[key]['sources'].extend(app['sources'])
+    return sources
+
+
+def desired_levels(sources, config):
+    """Decide before creating links, including for streams that just appeared."""
+    keys = set(config.get('keys', []))
+    levels = config.get('levels', {})
+    mode = config.get('mode')
+    if mode not in ('add', 'exclude'):
+        return {}
+    return {key: levels.get(key, .5) for key in sources
+            if (key in keys) == (mode == 'add')}
 
 
 def connect(rows, outputs, inputs, existing):
@@ -67,7 +105,7 @@ class Send:
 
     def sync(self, rows, existing, sources, targets, gain):
         if self.proc.poll() is not None:
-            raise RuntimeError('PipeWire loopback stopped')
+            raise ChildProcessError('PipeWire loopback stopped')
         nodes = {r['info']['props'].get('node.name'):r['id'] for r in rows
                  if r['type'].endswith(':Node') and r.get('info')}
         left, right = nodes.get('input.'+self.name), nodes.get('output.'+self.name)
@@ -90,6 +128,34 @@ class Send:
             self.proc.wait()
 
 
+def sync_mixes(rows, destinations, apps, config, sends):
+    """One graph scan, with an independent loopback per (capture, app) pair."""
+    wanted, mixes = {}, {}
+    for target, policy in config.items():
+        dest = destinations[target]
+        sources = source_apps(apps, dest)
+        mixes[target] = dict(sources=list(sources.values()), active=[], failed=False)
+        for key, gain in desired_levels(sources, policy).items():
+            wanted[target, key] = sources[key]['sources'], dest['targets'], gain
+
+    # Disconnect deselected and excluded apps before starting any new sends.
+    for pair in sends.keys() - wanted.keys():
+        sends.pop(pair).close()
+    existing = links(rows)
+    for pair, route in wanted.items():
+        target, key = pair
+        if pair not in sends:
+            sends[pair] = Send()
+        try:
+            if sends[pair].sync(rows, existing, *route):
+                mixes[target]['active'].append(key)
+        except (ChildProcessError, subprocess.SubprocessError):
+            # Ports can disappear between pw-dump and pw-link. Retry only this app.
+            sends.pop(pair).close()
+            mixes[target]['failed'] = True
+    return mixes
+
+
 def main():
     signal.signal(signal.SIGTERM,lambda *_:sys.exit())
     sends, config = {}, {}
@@ -98,23 +164,10 @@ def main():
         while True:
             rows = graph()
             apps = streams(rows)
-            dest = apps.get(config.get('target'))
-            wanted = config.get('levels',{}) if dest and dest['targets'] else {}
-            active = []
-            existing = links(rows)
-            for key in set(sends) - set(wanted):
-                sends.pop(key).close()
-            for key, gain in wanted.items():
-                src = apps.get(key)
-                if not src or not src['sources'] or src['pid']==dest['pid'] or src['app']==dest['app']:
-                    if key in sends:
-                        sends.pop(key).close()
-                    continue
-                if key not in sends:
-                    sends[key] = Send()
-                if sends[key].sync(rows,existing,src['sources'],dest['targets'],gain):
-                    active.append(key)
-            print(json.dumps(dict(apps=list(apps.values()),active=active)),flush=True)
+            destinations = {key: app for key, app in apps.items() if app['targets']}
+            config = {key: policy for key, policy in config.items() if key in destinations}
+            mixes = sync_mixes(rows, destinations, apps, config, sends)
+            print(json.dumps(dict(destinations=list(destinations.values()), mixes=mixes)), flush=True)
             if select.select([sys.stdin],[],[],.5 if config else 1.5)[0]:
                 # Read the newest complete slider/selection update in this burst.
                 line = os.read(sys.stdin.fileno(), 65536)

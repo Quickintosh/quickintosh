@@ -65,8 +65,13 @@ p.write_text(s)
 shutil.copyfile(here/'wave.png',root/'settingsapp/wave.png')
 shutil.copyfile(here/'AudioAppIcon.qml',root/'settingsapp/AudioAppIcon.qml')
 shutil.copyfile(here/'AudioShare.qml',root/'settingsapp/AudioShare.qml')
+shutil.copyfile(here/'AudioShareDestination.qml',root/'settingsapp/AudioShareDestination.qml')
+for name in ('AudioApps', 'AudioShareSession'):
+    shutil.copyfile(here/f'{name}.qml',root/f'services/{name}.qml')
+    p=root/'services/qmldir'
+    p.write_text(p.read_text()+f'\nsingleton {name} {name}.qml\n')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
-p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nApplicationMixer ApplicationMixer.qml\n')
+p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nAudioShareDestination AudioShareDestination.qml\nApplicationMixer ApplicationMixer.qml\n')
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n   model:ScriptModel{values:root.sections;objectProp: id}'
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('\n }\n}')

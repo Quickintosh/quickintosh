@@ -14,6 +14,7 @@ Item {
         return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "")
     }
     readonly property var candidates: {
+        if (app.app === AudioApps.shellId) return [AudioApps.shellIcon]
         const ids = [...new Set([app.app, app.binary, app.icon, app.name, app.node].filter(Boolean))]
         const paths = []
         const names = new Set()
