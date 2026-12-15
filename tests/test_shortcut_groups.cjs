@@ -8,7 +8,9 @@ const group = vm.runInNewContext(script + '\nsections')
 const rows = [
     {name: 'Command S', key: 'Super+S', editable: true},
     {name: 'Command A', key: 'Super+Ctrl+A', editable: true},
+    {name: 'Shift Command P', key: 'Super+Shift+P', editable: true},
     {name: 'Toggle right scratchpad (slide from right)', key: 'Super+D', editable: true},
+    {name: 'Move window to scratchpad', key: 'Super+Alt+S', editable: true},
     {name: 'Toggle left scratchpad (slide from left)', key: 'Super+J', editable: true, customized: true},
     {name: 'Move window (mouse)', key: 'Super+mouse:272', editable: false},
     {name: 'My own action', key: 'Ctrl+5', editable: true},
@@ -22,6 +24,11 @@ assert.equal(section('espaco a')[0].items[0].key, 'Super+J')
 assert.equal(section('Super + J')[0].items[0].customized, true)
 assert.equal(section('select all')[0].items[0].name, 'Command A')
 assert.equal(section('Super + Ctrl + A')[0].items[0].caption, 'Select All')
+for (const query of ['Ctrl+Super+A', 'Control + Command + A', '⌃⌘A', 'cmd ctrl a'])
+    assert.equal(section(query)[0].items[0].caption, 'Select All', query)
+assert.equal(section('⌘D')[0].items[0].caption, 'Right space')
+assert.equal(section('command palette')[0].items[0].key, 'Super+Shift+P')
+assert.equal(section('Super+A').length, 0, 'An overridden shortcut must not match Super+Alt')
 assert.equal(section('missing').length, 0)
 assert.equal(section('mouse')[0].title, 'Hyprland')
 assert.equal(section('Command S', false)[0].items[0].caption, 'Command S')

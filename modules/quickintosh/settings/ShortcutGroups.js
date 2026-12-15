@@ -66,8 +66,19 @@ function normalized(value) {
     return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[ +]/g, "")
 }
 
+function chord(value) {
+    const keys = value.toLowerCase().replace(/⌘/g, "super+").replace(/⌃/g, "ctrl+")
+        .replace(/⇧/g, "shift+").replace(/⌥/g, "alt+").split(/[ +]+/).filter(Boolean)
+    const aliases = {cmd: "super", command: "super", win: "super", control: "ctrl", option: "alt",
+        "/": "slash", "←": "left", "→": "right", "↑": "up", "↓": "down", ",": "comma"}
+    return keys.map(key => aliases[key] || key).sort().join("+")
+}
+
 function sections(items, mac, search, translate) {
     const query = normalized(search)
+    const shortcut = chord(search)
+    const combination = shortcut.includes("+") && /(^|\+)(super|alt|ctrl|shift)(\+|$)/.test(shortcut)
+        && (/[+⌘⌃⇧⌥]/.test(search) || /\s\w$/i.test(search))
     const pending = items.slice()
     const result = []
     function take(title, captions, match) {
@@ -84,7 +95,9 @@ function sections(items, mac, search, translate) {
         const visible = []
         for (const item of rows) {
             const caption = translate(captions[item.name] || item.name)
-            if (!query || [translate(title), caption, item.name, item.key].some(text => normalized(text).includes(query)))
+            const matches = combination ? chord(item.key) === shortcut :
+                [translate(title), caption, item.name, item.key].some(text => normalized(text).includes(query))
+            if (!query || matches)
                 visible.push(Object.assign({}, item, {caption}))
         }
         if (visible.length) result.push({title, items: visible})

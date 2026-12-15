@@ -22,7 +22,9 @@ SettingsCard {
         for (const app of sources) apps[app.key] = app
         return Object.values(apps).sort((a, b) => a.name.localeCompare(b.name))
     }
-    readonly property real levelWidth: Math.max(106, Math.min(164, width - 296))
+    // Keep the same slider column for the mix and its sources. Leave room for
+    // the localized Deselect button and a full WebRTC client name.
+    readonly property real levelWidth: Math.max(106, Math.min(164, width - 228 - selectButton.implicitWidth))
     readonly property string identifier: {
         const peers = AudioShareSession.destinations.filter(app => app.name === destination.name)
         if (peers.length < 2) return ""
@@ -107,6 +109,9 @@ SettingsCard {
                 font.pixelSize: 12
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
+                HoverHandler { id: nameHover }
+                ToolTip.visible: truncated && nameHover.hovered
+                ToolTip.text: root.destinationLabel
             }
             RowLayout {
                 visible: !!root.mix
