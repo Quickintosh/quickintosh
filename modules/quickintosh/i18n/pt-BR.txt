@@ -1180,3 +1180,4 @@ Hide Desktop Items|Ocultar itens da área de trabalho
 Show Desktop Items|Mostrar itens da área de trabalho
 
 Show cursor in screenshots|Mostrar cursor nas capturas de tela
+Review and install a full Arch system upgrade?|Revisar e instalar a atualização completa do Arch Linux?

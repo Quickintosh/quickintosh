@@ -316,11 +316,58 @@ ScrollView{
  property string confirmAction:''
  property string confirmText:''
  Dialog{
-  id:confirmation;parent:Overlay.overlay;anchors.centerIn:parent;width:420;height:Math.max(180,confirmLabel.implicitHeight+120);modal:true;focus:true;padding:22;header:null
+  id:confirmation
+  parent:Overlay.overlay
+  anchors.centerIn:parent
+  width:Math.min(400,parent.width-32)
+  modal:true
+  focus:true
+  padding:20
+  header:null
+  footer:null
   background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#292a30';border.width:1;border.color:Theme.panelRim}
-  ColumnLayout{anchors.fill:parent;spacing:18
-   Text{id:confirmLabel;Layout.fillWidth:true;text:root.confirmText;color:Theme.textPrimary;font.pixelSize:13;wrapMode:Text.WordWrap}
-   RowLayout{Layout.alignment:Qt.AlignRight;TahoeButton{text:'Cancel';onClicked:confirmation.close()}TahoeButton{text:'Continue';highlighted:true;onClicked:{confirmation.close();if(root.confirmAction==='upgrade' || root.confirmAction==='resume')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py',root.confirmAction==='resume'?'--resume':'--install']);else SettingsState.change('usage-clear',{})}}}
+  contentItem:ColumnLayout{
+   spacing:8
+   Text{
+    visible:root.confirmAction==='upgrade' || root.confirmAction==='resume'
+    Layout.fillWidth:true
+    text:I18n.tr('Software Update')
+    color:Theme.textPrimary
+    font.pixelSize:16
+    font.weight:Font.DemiBold
+    wrapMode:Text.WordWrap
+   }
+   Text{
+    Layout.fillWidth:true
+    text:I18n.tr(root.confirmText)
+    color:Theme.textPrimary
+    font.pixelSize:13
+    wrapMode:Text.WordWrap
+   }
+   RowLayout{
+    Layout.fillWidth:true
+    Layout.topMargin:12
+    spacing:10
+    TahoeButton{
+     Layout.fillWidth:true
+     Layout.preferredWidth:1
+     Layout.preferredHeight:36
+     text:I18n.tr('Cancel')
+     onClicked:confirmation.close()
+    }
+    TahoeButton{
+     Layout.fillWidth:true
+     Layout.preferredWidth:1
+     Layout.preferredHeight:36
+     text:I18n.tr('Continue')
+     highlighted:true
+     onClicked:{
+      confirmation.close()
+      if(root.confirmAction==='upgrade' || root.confirmAction==='resume')SettingsState.open(['kitty','--hold','--title','Software Update','-e','@PYTHON@','-I',Quickshell.shellDir+'/settingsapp/system_updates.py',root.confirmAction==='resume'?'--resume':'--install'])
+      else SettingsState.change('usage-clear',{})
+     }
+    }
+   }
   }
  }
  ColumnLayout{
