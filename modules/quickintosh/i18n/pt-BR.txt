@@ -1213,3 +1213,19 @@ Keep these display settings?|Manter estes ajustes de tela?
 Unsaved changes|Alterações não salvas
 Keep Changes|Manter alterações
 Revert|Reverter
+Energy Usage|Consumo de energia
+Power Adapter|Adaptador de energia
+Connected to Power Adapter|Conectado ao adaptador de energia
+Fully Charged|Carga completa
+Reduce energy use to extend battery life.|Reduza o consumo para prolongar a duração da bateria.
+Reduce energy use when connected to power.|Reduza o consumo quando conectado à tomada.
+Only on Battery|Somente na bateria
+Only on Power Adapter|Somente na tomada
+Battery Health|Saúde da bateria
+Charge Limit|Limite de carga
+Battery Level|Nível da bateria
+Screen On Usage|Tempo de tela ligada
+Battery history will appear as data is collected.|O histórico da bateria aparecerá conforme os dados forem coletados.
+Connected Devices|Dispositivos conectados
+Collecting energy usage…|Calculando consumo de energia…
+No significant energy usage|Nenhum consumo significativo de energia

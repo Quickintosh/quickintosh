@@ -175,14 +175,7 @@ edit('services/ShellConfig.qml','    property var previousSample: ({})','''    p
         else delete next[id]
         root.energyObservers = next
     }
-    onEnergyVisibleChanged: {
-        if (energyVisible) { root.previousTimestamp = 0; _sampleProc.running = true; energyFirstSample.restart() }
-        else { energyFirstSample.stop(); _sampleProc.running = false }
-    }
-    Timer { id: energyFirstSample; interval: 1000; onTriggered: { if(root.energyVisible && !_sampleProc.running) _sampleProc.running = true } }
     property var previousSample: ({})''')
-edit('services/ShellConfig.qml','        interval: 3000\n        running: true','        interval: 3000\n        running: root.energyVisible')
-edit('services/ShellConfig.qml','        _sampleProc.running   = true','        // Process sampling is requested by visible energy views.')
 for name,identity in [('ui/settings/pages/BatteryPage.qml','battery-settings'),('ui/topbar/statusarea/battery/BatteryPanel.qml','battery-panel')]:
  p=root/name;s=p.read_text()
  if 'import Quickshell\n' not in s:s=s.replace('import QtQuick\n','import QtQuick\nimport Quickshell\n',1)
@@ -192,38 +185,6 @@ for name,identity in [('ui/settings/pages/BatteryPage.qml','battery-settings'),(
     Component.onDestruction: ShellConfig.watchEnergy("'''+identity+'''", false)''',1)
  p.write_text(s)
 
-# Replace hundreds of per-process shell forks with one /proc reader.
-(root/'tools/energy-usage/sample-processes.py').write_text(r'''import os
-import re
-from pathlib import Path
-exclude = re.compile(r"^(ps|awk|bash|sh|sleep|grep|cut|nproc|readlink|basename|cat|sort|head|find|dirname|mktemp|sample-processes\.sh|find-app-icon\.sh)$")
-rows = {}
-for entry in os.scandir('/proc'):
-    if not entry.name.isdigit(): continue
-    p = Path(entry.path)
-    try:
-        comm = (p/'comm').read_text().strip()
-        if exclude.fullmatch(comm): continue
-        fields = (p/'stat').read_text().rpartition(') ')[2].split()
-        ticks = int(fields[11]) + int(fields[12])
-        try: name = os.path.basename(os.readlink(p/'exe'))
-        except OSError: name = comm
-        name = name.removeprefix('.').removesuffix('-wrapped').removesuffix('.wrapped') or 'unknown'
-        if exclude.fullmatch(name): continue
-        try:
-            text = (p/'smaps_rollup').read_text()
-            memory = {line.split(':',1)[0]:int(line.split()[1]) for line in text.splitlines() if line.startswith(('Pss:', 'SwapPss:'))}
-            rss, swap = memory.get('Pss',0), memory.get('SwapPss',0)
-        except OSError:
-            text = (p/'status').read_text()
-            memory = {line.split(':',1)[0]:int(line.split()[1]) for line in text.splitlines() if line.startswith(('VmRSS:', 'VmSwap:'))}
-            rss, swap = memory.get('VmRSS',0), memory.get('VmSwap',0)
-        values = rows.setdefault(name, [0,0,0])
-        values[0] += ticks; values[1] += rss; values[2] += swap
-    except (OSError, ValueError, IndexError): continue
-for name, values in rows.items(): print(name+';'+ ';'.join(map(str, values)))
-''')
-edit('services/ShellConfig.qml', '["bash", Quickshell.shellDir + "/tools/energy-usage/sample-processes.sh"]', '["python3", Quickshell.shellDir + "/tools/energy-usage/sample-processes.py"]')
 # Native compositor shortcuts avoid spawning the shell router and IPC client per keypress.
 edit('services/LauncherState.qml', 'import Quickshell\n', 'import Quickshell\nimport Quickshell.Hyprland\n')
 edit('services/LauncherState.qml', '    signal requested()', '''    signal requested()
@@ -240,7 +201,6 @@ edit('services/LauncherState.qml', '    signal requested()', '''    signal reque
         onPressed: root.openApplications()
     }''')
 
-edit('services/ShellConfig.qml', '        onExited: function() {\n            var now = Date.now()', '        onExited: function() {\n            if (!root.energyVisible) { _sampleProc.pending = ({}); return }\n            var now = Date.now()')
 edit('ui/topbar/statusarea/spotlight/SpotlightWindow.qml', '    property var fileIndex:  []', '    property var fileIndex:  []\n    readonly property var lowercaseFileIndex: root.fileIndex.map(function(path) { return path.toLowerCase() })')
 edit('ui/topbar/statusarea/spotlight/SpotlightWindow.qml', 'root.fileIndex[i].toLowerCase().indexOf(q)', 'root.lowercaseFileIndex[i].indexOf(q)')
 # Reuse Settings instead of accumulating one full service stack per opening.
