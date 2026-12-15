@@ -39,6 +39,8 @@ class SpotlightReopen(unittest.TestCase):
                 readonly property var testPanel:bgPanel
 """, 1)
             (app / target).write_text(text)
+            cycles = int(os.environ.get("QUICKINTOSH_SPOTLIGHT_CYCLES", "3"))
+            self.assertGreater(cycles, 0)
             (app / "shell.qml").write_text("""import QtQuick
 import Quickshell
 import qs.ui.topbar.statusarea.spotlight
@@ -68,12 +70,12 @@ Scope {
                 break
             case 3:
                 if(w.testGrid.visible || w.testField.text!=="term"){Qt.exit(5);return}
-                if(step>=12){console.log("SPOTLIGHT_REOPEN_OK");Qt.quit();return}
+                if(step>=STEPS){console.log("SPOTLIGHT_REOPEN_OK");Qt.quit();return}
                 w.closeGracefully()
             }
         }
     }
-}""")
+}""".replace("STEPS", str(4 * cycles)))
             env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=str(home / ".config"),
                        XDG_CACHE_HOME=str(home / ".cache"), XDG_DATA_HOME=str(home / ".local/share"),
                        XDG_STATE_HOME=str(home / ".local/state"), XDG_RUNTIME_DIR=RUNTIME,
@@ -81,7 +83,7 @@ Scope {
                        QT_QPA_PLATFORM="wayland", DBUS_SYSTEM_BUS_ADDRESS="unix:path=" + directory + "/none")
             env.pop("DISPLAY", None)
             result = subprocess.run([QS, "-p", str(app)], env=env, text=True,
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=35)
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30 + 4 * cycles)
             self.assertEqual(result.returncode, 0, "\n".join(l for l in result.stdout.splitlines() if "PHASE" in l or "ERROR" in l or "TypeError" in l))
             self.assertIn("SPOTLIGHT_REOPEN_OK", result.stdout)
 
