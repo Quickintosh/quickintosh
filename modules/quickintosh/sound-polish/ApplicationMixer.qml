@@ -15,9 +15,10 @@ SettingsCard {
  readonly property var groups:{
   const result=[]
   for(const node of streams){
+   if (/^(input|output)\.qi-send-/.test(node.name)) continue
    const props=node.properties || {};const key=props['application.id'] || props['application.process.binary'] || props['application.name'] || node.name
    let group=result.find(g=>g.key===key)
-   if(!group){group={key:key,name:props['application.name'] || node.description || node.name,icon:props['application.icon-name'] || node.name,nodes:[]};result.push(group)}
+   if(!group){group={key:key,name:props['application.name'] || node.description || node.name,app:key,binary:props['application.process.binary'],icon:props['application.icon-name'],node:node.name,nodes:[]};result.push(group)}
    group.nodes.push(node)
   }
   return result
@@ -30,7 +31,7 @@ SettingsCard {
    Layout.fillWidth:true;spacing:12
    readonly property var nodes:modelData.nodes
    readonly property var first:nodes[0]
-   Image{Layout.preferredWidth:24;Layout.preferredHeight:24;source:IconResolver.forAppId(entry.modelData.icon);sourceSize:Qt.size(72,72);fillMode:Image.PreserveAspectFit}
+   AudioAppIcon{Layout.preferredWidth:24;Layout.preferredHeight:24;app:entry.modelData}
    Text{Layout.fillWidth:true;Layout.minimumWidth:60;text:entry.modelData.name;elide:Text.ElideRight;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13}
    Text{Layout.preferredWidth:42;text:Math.round(level.value*100)+'%';color:Theme.textSecondary;font.pixelSize:11;horizontalAlignment:Text.AlignRight}
    TahoeSlider{

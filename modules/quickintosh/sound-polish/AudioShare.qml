@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import Quickshell.Services.Pipewire
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -23,32 +23,18 @@ SettingsCard {
         (linked ? I18n.tr('Sharing with') + ' ' + destination?.name : I18n.tr('Waiting for audio')) :
         I18n.tr('Your microphone stays connected. Only the selected app receives the mix.')
 
-    function appIcon(app) {
-        const icon=IconResolver.forAppId(app.app) || IconResolver.forAppId(app.icon)
-        return icon && !String(icon).includes("image-missing") ? icon :
-            ""
+    // Coalesce node bursts while PipeWire registers the ports of a stream.
+    readonly property var liveNodes: active || sending ? Pipewire.nodes.values : []
+    onLiveNodesChanged: refresh.restart()
+    Timer {
+        id: refresh
+        interval: 40
+        onTriggered: root.send()
     }
-    component AppImage: Item {
-        required property var app
-        Layout.preferredWidth: 22
-        Layout.preferredHeight: 22
-        Image {
-            id: logo
-            anchors.fill: parent
-            source: root.appIcon(parent.app)
-            fillMode: Image.PreserveAspectFit
-        }
-        // Google Material Icons 3.0.1, device/2x_web/ic_graphic_eq_white_48dp.png (Apache-2.0)
-        Image {
-            anchors.centerIn: parent
-            width: 16
-            height: 16
-            visible: logo.status !== Image.Ready
-            source: "wave.png"
-            mipmap: true
-            layer.enabled: true
-            layer.effect: MultiEffect { colorization: 1; colorizationColor: Theme.accent }
-        }
+    function selectTarget(key) {
+        levels = {}
+        target = key === target ? "" : key
+        stop()
     }
     function send() {
         if (router.running) router.write(JSON.stringify(sending ? {target, levels} : {})+'\n')
@@ -64,7 +50,7 @@ SettingsCard {
         else next[key]=value
         levels=next
         if (!Object.keys(next).length) stop()
-        else if (sending) send()
+        else if (destination) { sending = true; send() }
     }
     Text {
         Layout.fillWidth: true
@@ -79,13 +65,16 @@ SettingsCard {
         stdinEnabled: true
         command: ['python3',Quickshell.shellPath('intelligence/share_audio.py')]
         onStarted: root.failed=false
-        onExited: (code,status) => {root.failed=code!==0 && root.active;root.sending=false;root.linked=false}
+        onExited: (code,status) => {root.failed=code!==0 && root.active;root.sending=false;root.linked=false;root.apps=[];root.target='';root.levels={}}
         stdout: SplitParser {
             onRead: line => {
                 const state=JSON.parse(line)
                 if (JSON.stringify(root.apps)!==JSON.stringify(state.apps)) root.apps=state.apps
-                if (!root.destination && root.target) {root.stop();root.target=''}
-                root.linked=root.sending && state.active.length>0
+                if (!root.destination && root.target) root.selectTarget('')
+                for (const key of Object.keys(root.levels)) {
+                    if (!root.sources.some(app => app.key === key)) root.level(key, -1)
+                }
+                root.linked=root.sending && state.active.some(key => root.levels[key] !== undefined)
             }
         }
     }
@@ -95,9 +84,9 @@ SettingsCard {
         delegate: RowLayout {
             required property var modelData
             Layout.fillWidth:true
-            AppImage {app: modelData}
+            AudioAppIcon {app: modelData}
             Text {Layout.fillWidth:true;color:Theme.textPrimary;text:modelData.name+(root.destinations.filter(a=>a.name===modelData.name).length>1 ? ' · '+modelData.pid : '');elide:Text.ElideRight}
-            TahoeButton {text:root.target===modelData.key ? I18n.tr('Selected'):I18n.tr('Select');enabled:!root.sending && root.target!==modelData.key;onClicked:{root.levels={};root.target=modelData.key}}
+            TahoeButton {text:root.target===modelData.key ? I18n.tr('Deselect'):I18n.tr('Select');onClicked:root.selectTarget(modelData.key)}
         }
     }
     Text {visible:!!root.destination;Layout.topMargin:8;font.weight:Font.DemiBold;color:Theme.textSecondary;text:root.sources.length ? I18n.tr('Application audio'):I18n.tr('No applications playing audio')}
@@ -108,17 +97,11 @@ SettingsCard {
             required property var modelData
             readonly property bool chosen:root.levels[modelData.key]!==undefined
             Layout.fillWidth:true
-            AppImage {app: row.modelData}
+            AudioAppIcon {app: row.modelData}
             Text {Layout.fillWidth:true;color:Theme.textPrimary;text:row.modelData.name;elide:Text.ElideRight}
             TahoeSlider {id:gain;visible:row.chosen;from:0;to:1;stepSize:.01;Layout.preferredWidth:120;value:root.levels[row.modelData.key] ?? .5;onMoved:root.level(row.modelData.key,value);Accessible.name:row.modelData.name}
             Text {visible:row.chosen;color:Theme.textSecondary;text:Math.round(gain.value*100)+'%'}
             TahoeButton {text:row.chosen ? I18n.tr('Remove'):I18n.tr('Add');onClicked:root.level(row.modelData.key,row.chosen ? -1:.5)}
         }
-    }
-    TahoeButton {
-        Layout.alignment: Qt.AlignRight
-        enabled:root.sending || (!!root.destination && root.sources.some(a=>root.levels[a.key]!==undefined))
-        text:root.sending ? I18n.tr('Stop sharing'):I18n.tr('Start sharing')
-        onClicked:if(root.sending)root.stop();else {root.sending=true;root.send()}
     }
 }

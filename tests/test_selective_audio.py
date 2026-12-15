@@ -36,6 +36,15 @@ class Audio(unittest.TestCase):
                         peers.append(line)
                     self.assertTrue(any('qa:monitor' in line for line in peers))
                     self.assertEqual(sum('qi-send-' in line for line in peers),2 if name=='Call' else 0)
+                # A slider update and deselection can arrive in a single read.
+                proc.stdin.write(json.dumps(dict(target=apps['Call'],levels={apps['Music']:.2}))+'\n{}\n')
+                proc.stdin.flush()
+                for _ in range(6):
+                    if not read()['active']:
+                        break
+                else:
+                    self.fail('Deselect did not stop the mix')
+                self.assertNotIn('qi-send-',subprocess.check_output(['pw-link','-l'],text=True))
             finally:
                 proc.stdin.close()
                 proc.wait(timeout=5)

@@ -63,9 +63,10 @@ s=s[:start]+'''        ConfigSwitch {
 p.write_text(s)
 
 shutil.copyfile(here/'wave.png',root/'settingsapp/wave.png')
+shutil.copyfile(here/'AudioAppIcon.qml',root/'settingsapp/AudioAppIcon.qml')
 shutil.copyfile(here/'AudioShare.qml',root/'settingsapp/AudioShare.qml')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
-p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioShare AudioShare.qml\nApplicationMixer ApplicationMixer.qml\n')
+p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nApplicationMixer ApplicationMixer.qml\n')
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n   model:ScriptModel{values:root.sections;objectProp: id}'
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('\n }\n}')

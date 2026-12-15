@@ -9,6 +9,8 @@ from audio_graph import graph, links
 
 
 def streams(rows):
+    clients = {r['id']: (r.get('info') or {}).get('props', {})
+               for r in rows if r['type'].endswith(':Client')}
     result = {}
     for row in rows:
         if not row['type'].endswith(':Node'):
@@ -17,7 +19,9 @@ def streams(rows):
         kind = props.get('media.class')
         if kind not in ('Stream/Output/Audio', 'Stream/Input/Audio'):
             continue
-        pid = str(props.get('application.process.id', ''))
+        client = clients.get(props.get('client.id'), {})
+        props = {**client, **props}
+        pid = str(props.get('application.process.id') or client.get('pipewire.sec.pid', ''))
         name = props.get('application.name') or props.get('node.name')
         if not pid.isdigit() or not name or props.get('media.role') == 'filter':
             continue
@@ -26,7 +30,9 @@ def streams(rows):
         app = props.get('application.id') or props.get('application.process.binary') or name
         key = json.dumps([app, name, pid])
         item = result.setdefault(key, dict(key=key, name=name, pid=pid, app=app,
-                                          icon=props.get('application.icon-name') or app,
+                                          icon=props.get('application.icon-name'),
+                                          binary=props.get('application.process.binary'),
+                                          node=props.get('node.name'),
                                           sources=[], targets=[]))
         item['sources' if kind == 'Stream/Output/Audio' else 'targets'].append(row['id'])
     return result
@@ -87,6 +93,7 @@ class Send:
 def main():
     signal.signal(signal.SIGTERM,lambda *_:sys.exit())
     sends, config = {}, {}
+    pending = b""
     try:
         while True:
             rows = graph()
@@ -109,10 +116,13 @@ def main():
                     active.append(key)
             print(json.dumps(dict(apps=list(apps.values()),active=active)),flush=True)
             if select.select([sys.stdin],[],[],.5 if config else 1.5)[0]:
-                line = sys.stdin.readline()
+                # Read the newest complete slider/selection update in this burst.
+                line = os.read(sys.stdin.fileno(), 65536)
                 if not line:
                     break
-                config = json.loads(line)
+                *updates, pending = (pending + line).split(b"\n")
+                if updates:
+                    config = json.loads(updates[-1])
     finally:
         for send in sends.values():
             send.close()
