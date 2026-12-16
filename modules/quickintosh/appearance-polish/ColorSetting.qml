@@ -22,7 +22,9 @@ RowLayout {
   id:chooser;objectName:'color-picker-window';property color chosen:root.value
   onChosenChanged:if(hex)hex.text=String(chosen)
   parentWindow:root.QsWindow.window
-  title:I18n.tr(root.label);visible:false;color:'transparent'
+  title:I18n.tr(root.label);visible:false
+  // The compositor clips this native window. Transparent corners expose the glass behind it.
+  color:Theme.isLight ? '#ffffff':'#2b2b2d'
   implicitWidth:360;implicitHeight:column.implicitHeight+44
   minimumSize:Qt.size(implicitWidth,implicitHeight);maximumSize:minimumSize
   function openFor(value){
@@ -33,7 +35,14 @@ RowLayout {
   function close(){visible=false}
   onClosed:close()
   Binding{target:chooser.contentItem.Window.window;property:'modality';value:Qt.WindowModal;when:!!target}
-  Rectangle{objectName:'color-picker-background';anchors.fill:parent;radius:18;antialiasing:true;color:Theme.isLight ? '#f5f5f7':'#28282b';border.width:1;border.color:Theme.cardRim}
+  Rectangle{
+   objectName:'color-picker-background'
+   anchors.fill:parent
+   color:chooser.color
+   radius:12
+   border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
+   border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#12000000':'#10ffffff'
+  }
   FocusScope{
    id:windowFocus;anchors.fill:parent;focus:true
    Keys.onEscapePressed:event=>{chooser.close();event.accepted=true}
