@@ -24,7 +24,19 @@ Item {
   visible:root.wide;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter;spacing:8
   Rectangle{width:36;height:36;radius:18;antialiasing:true;color:Theme.isLight ? '#10000000':'#16ffffff';GalleryPngIcon{foreground:root.foreground;anchors.centerIn:parent;size:26;iconName:root.glyph}}
   Column{width:Math.max(0,root.width-68);anchors.verticalCenter:parent.verticalCenter;spacing:2
-   Text{width:parent.width;text:root.info?.title || '';color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:12;minimumPixelSize:10;fontSizeMode:Text.HorizontalFit;font.weight:Font.DemiBold}
+   Text {
+    width: parent.width
+    text: root.info?.title || ''
+    color: Theme.textPrimary
+    font.family: 'SF Pro Text'
+    font.pixelSize: 12
+    font.weight: Font.DemiBold
+    minimumPixelSize: 10
+    maximumLineCount: root.info?.subtitle ? 1 : 2
+    wrapMode: Text.WordWrap
+    fontSizeMode: Text.HorizontalFit
+    elide: Text.ElideRight
+   }
    Text{width:parent.width;visible:!!text;text:root.info?.subtitle || '';color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight}
   }
  }
