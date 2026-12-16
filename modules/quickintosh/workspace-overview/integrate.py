@@ -58,7 +58,6 @@ icons.chmod(icons.stat().st_mode | 0o200)
 for name in ["workspacesWidget.png", "light-workspacesWidget.png"]:
     shutil.copyfile(here / "assets" / name, icons / name)
 edit("ui/settings/pages/ControlCenterPage.qml",
-     ("readonly property var symbolBounds:({", '"workspacesWidget.png": [33, 33, 62, 62], '),
      ("    readonly property var _widgets: [\n",
       '        { id: "workspacesWidget", name: I18n.tr("Workspaces"), icon: "settings-png/workspacesWidget.png", locked: false },\n'),
      ('{title:I18n.tr("Tools"),ids:[', '"workspacesWidget",'))
@@ -83,7 +82,6 @@ edit("services/ControlCatalog.qml",
       '        { id: "stageManagerWidget", title: "Stage Manager", icon: "settings-png/stageManagerWidget.png", category: "utilities", w: 1, h: 1, subtitle: "" },\n'))
 edit(controls + "ControlPreview.qml", ("readonly property var glyphs:({", "stageManagerWidget:'stageManager',"))
 edit("ui/settings/pages/ControlCenterPage.qml",
-     ("readonly property var symbolBounds:({", '"stageManagerWidget.png": [12, 26, 104, 76], '),
      ("    readonly property var _widgets: [\n",
       '        { id: "stageManagerWidget", name: "Stage Manager", icon: "settings-png/stageManagerWidget.png", locked: false },\n'),
      ('{title:I18n.tr("Tools"),ids:[', '"stageManagerWidget",'))

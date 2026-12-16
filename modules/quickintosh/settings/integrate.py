@@ -282,7 +282,8 @@ p.write_text(s)
 p=root/'ui/settings/pages/ControlCenterPage.qml'
 s=p.read_text();a=s.index('    readonly property var _widgets:');z=s.index('    ContentSection {',a)
 widgets=s[a:z]
-p.write_text('''import QtQuick
+p.write_text('''import Quickshell
+import QtQuick
 import QtQuick.Layouts
 import qs.services
 import qs.components
@@ -300,18 +301,34 @@ ContentPage {
   model:root.groups
   delegate:SettingsCard{
    id:group;required property var modelData;title:modelData.title
+   illustrated:true
+   Layout.topMargin:4
    Repeater{
     model:group.modelData.ids.map(id=>root._widgets.find(widget=>widget.id===id)).filter(Boolean)
-    delegate:RowLayout{
-     id:entry;required property var modelData;required property int index
-     Layout.fillWidth:true;spacing:12
-     Item{Layout.preferredWidth:24;Layout.preferredHeight:24
-      CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}
-      Text{anchors.centerIn:parent;visible:!entry.modelData.icon;text:entry.modelData.id==='calcWidget' ? '⌗':'◇';color:Theme.textPrimary;font.pixelSize:20}
+    delegate:Item{
+     id:entry
+     required property var modelData
+     Layout.fillWidth:true
+     implicitHeight:toggleRow.implicitHeight
+     HoverHandler{id:hover;enabled:toggleRow.available}
+     Rectangle{
+      anchors.fill:parent;anchors.leftMargin:-8;anchors.rightMargin:-8
+      radius:8;color:Theme.isLight ? '#0a000000':'#0fffffff'
+      opacity:hover.hovered ? 1:0
+      Behavior on opacity{NumberAnimation{duration:ShellMotion.fade(.5)}}
+     }
+     Image{
+      id:tile
+      anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter
+      width:26;height:26
+      source:Quickshell.shellDir+'/assets/icons/settings-png/'+(entry.modelData.id==='wifiWidget' ? 'wifi':'controls/'+entry.modelData.id)+'.png'
+      fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true
+      opacity:toggleRow.available ? 1:.5
      }
      SettingsRow{
-      Layout.fillWidth:true;label:entry.modelData.name;kind:'switch'
-      separator:entry.index<group.modelData.ids.length-1
+      id:toggleRow
+      anchors{left:tile.right;leftMargin:12;right:parent.right;verticalCenter:parent.verticalCenter}
+      label:entry.modelData.name;kind:'switch'
       checked:ShellConfig.ccWidgetVisible(entry.modelData.id)
       available:!entry.modelData.locked
       onToggled:value=>ShellConfig.setCcWidgetVisible(entry.modelData.id,value)
