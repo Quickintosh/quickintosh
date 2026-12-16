@@ -105,9 +105,9 @@
       "cell": 13
     },
     "sound": {
-      "sha256": "5650b79196b172dd628f5f5134814d10c76f9a6f661979b3652e21ad82eda22d",
-      "atlas": "30d5.png",
-      "cell": 1
+      "sha256": "4a3629b542edf2106bd8afac628a4d2733b921e7f62f626c64ba9c0216ffa2c4",
+      "atlas": "a6e5.png",
+      "cell": 0
     },
     "focus": {
       "sha256": "ac57b860605183549c64780c3b14086b70427781471d87115512a51c016230e5",

@@ -6,7 +6,7 @@ Sidebar assets: 256 px with a nominal 240px tile and transparent filtering margi
 
 ## Tahoe artwork
 
-The seven generated source sheets are in `tahoe/`. Each entry in
+The seven generated source sheets and standalone sound artwork (a6e5.png) are in `tahoe/`. Each entry in
 `sidebar-alpha-provenance.json` identifies its sheet, zero-based cell in row
 order and output hash. The 0ee4, 30d5, 7f67 and c94f sheets use two columns, the others use four.
 Energy replaces Battery on desktops. The original macos-sidebar atlas is
