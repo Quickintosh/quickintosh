@@ -58,7 +58,7 @@ ShellRoot{
   }
  }
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const hit=named(child,name);if(hit)return hit}return null}
- function ready(item){if(item.source!==undefined && item.status!==undefined && item.status!==Image.Ready)return false;for(const child of item.children || [])if(!ready(child))return false;return true}
+ function ready(item){if(item instanceof Image && item.status!==Image.Ready)return false;for(const child of item.children || [])if(!ready(child))return false;return true}
  IpcHandler{target:'sidebarIconQA'
   function state():string{return JSON.stringify({ready:ready(gallery),count:tiles.count})}
   function size(edge:int):void{for(let i=0;i<tiles.count;i++)tiles.itemAt(i).edge=edge}
