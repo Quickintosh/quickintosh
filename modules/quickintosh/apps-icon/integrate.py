@@ -5,7 +5,7 @@ import sys
 
 root = Path(sys.argv[1])
 here = Path(__file__).parent
-for name in ('apps.png', 'app-store.png', 'finder.png'):
+for name in ('apps.png', 'app-store.png', 'finder.png', 'finder-dark.png', 'finder-clear.png', 'finder-tinted.png'):
     shutil.copyfile(here / name, root / 'assets/icons' / name)
 
 

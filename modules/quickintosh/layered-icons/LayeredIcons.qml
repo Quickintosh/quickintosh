@@ -35,13 +35,14 @@ Singleton {
  onSignatureChanged:{root.selectionDirty=true;pump.restart()}
  FileView{path:Quickshell.shellDir+'/layered-icons/bank.json';onLoaded:{try{root.bank=JSON.parse(text())}catch(e){root.lastError=String(e)}}}
  function normalize(name){return String(name || '').toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-')}
- function lookup(mode,source,name){
+ function lookup(mode,source,name,style){
   const table=bank[mode] || ({})
   const match=IconAliases.lookup(table,source,name)
-  const finderNames=['finder','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
+  const finderNames=['finder','finder-dark','finder-clear','finder-tinted','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
   if((match && match===table.finder) || finderNames.includes(IconAliases.normalize(name)) ||
      finderNames.includes(IconAliases.normalize(source))){
-   return mode==='clear' ? '' : Quickshell.shellDir+'/assets/icons/finder.png'
+   const variant=style || mode
+   return Quickshell.shellDir+'/assets/icons/finder'+(variant==='light' ? '' : '-'+variant)+'.png'
   }
   if(!ShellConfig.options.appearance.classicAppsIcon &&
      ((match && match===table['app-store']) ||
@@ -59,13 +60,15 @@ Singleton {
   // System symbols/media previews must never become application tiles.
   if(/(?:-symbolic(?:\.|$|[?#])|\/(?:status|actions|panel|mimetypes|devices)\/)/.test(path))return source
   const mode=AppearanceState.iconDark ? 'dark':'light'
-  const native=lookup(mode,path,name)
+  const native=lookup(mode,path,name,appearance)
+  // Glass is finished artwork. Only the frost variant needs palette rendering.
+  if(native.endsWith('/finder-clear.png'))return 'file://'+native
   if((appearance==='light' || appearance==='dark') && (native || !application))return native ? 'file://'+native:source
   if(appearance==='tinted' && application && !native && path && !path.includes('/') && !path.includes(':'))
    path='image://icon/'+path
   const original=native ? 'file://'+native:path
   if(original.indexOf('image://icon/')!==0 && !/\.(svg|svgz|png|webp|ico|icns|xpm|jpg|jpeg|bmp|gif)$/i.test(original.split('?')[0].split('#')[0]))return source
-  const matte=lookup('clear',native || path,native ? '' : name)
+  const matte=native.endsWith('/finder-tinted.png') ? '' : lookup('clear',native || path,native ? '' : name)
   const fallback=!!application && !native
   const key=original+'|'+matte+'|'+(fallback ? 'app-tile|':'')+signature
   if(files[key])return 'file://'+files[key]
