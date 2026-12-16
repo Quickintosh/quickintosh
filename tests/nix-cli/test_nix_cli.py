@@ -17,10 +17,19 @@ SOURCE_ROOT = Path(
         str(Path(__file__).resolve().parents[2] / "scripts" / "nix-cli"),
     )
 )
-SPEC = importlib.util.spec_from_file_location("nix_cli", SOURCE_ROOT / "nix_cli.py")
-assert SPEC and SPEC.loader
-nix_cli = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(nix_cli)
+HELPER = SOURCE_ROOT / "nix_cli.py"
+nix_cli = None
+if HELPER.is_file():
+    SPEC = importlib.util.spec_from_file_location("nix_cli", HELPER)
+    assert SPEC and SPEC.loader
+    nix_cli = importlib.util.module_from_spec(SPEC)
+    SPEC.loader.exec_module(nix_cli)
+
+
+def setUpModule():
+    # The helper is not part of this repository; point NIX_HELPER_SOURCE at it.
+    if nix_cli is None:
+        raise unittest.SkipTest(f"{HELPER} not found; set NIX_HELPER_SOURCE")
 
 
 class RunHelperTests(unittest.TestCase):
