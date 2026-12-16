@@ -5,6 +5,8 @@ import vm from 'node:vm'
 
 // The production functions, with the compositor and the panel replaced.
 const source = readFileSync(new URL('../modules/quickintosh/window-manager/WindowSwitching.qml.inc',import.meta.url),'utf8')
+const dockSource = readFileSync(new URL('../modules/quickintosh/dock/DockIcons.qml',import.meta.url),'utf8')
+const windowIcons = dockSource.slice(dockSource.indexOf('function isStudio'),dockSource.lastIndexOf('}'))
 const wm = readFileSync(new URL('../modules/quickintosh/window-manager/WindowManager.qml',import.meta.url),'utf8')
 const functions = [...source.matchAll(/^    function [\s\S]*?^    }$/gm)].map(m=>m[0]).join('\n')
 const rank = vm.runInNewContext('('+wm.slice(wm.indexOf('function rank('),wm.indexOf('    property bool macKeys'))+')')
@@ -17,8 +19,8 @@ function shell(windows, active=windows[0]) {
     const context = {root,calls,console:{log(){}},
         ToplevelManager:{toplevels:{values:windows},activeToplevel:active},
         Hyprland:{refreshToplevels(){},toplevels:{values:windows.map(w=>({wayland:w,address:w.ipc.address.slice(2),lastIpcObject:w.ipc}))}},
-        WindowManager:{rank}, AppRegistry:{clients:{},lookup:id=>({name:id.toUpperCase()})},
-        Dock:{DockIcons:{forApp:()=>'icon',byName:()=>'icon'}}, IconResolver:{byName:()=>'icon',generic:()=>'icon'},
+        WindowManager:{rank}, StageManagerState:{selectAddress:()=>false}, AppRegistry:{clients:{},lookup:id=>({name:id.toUpperCase()})},
+        Dock:{DockIcons:{isStudio:vm.runInNewContext(windowIcons+';isStudio'),byName:()=>'icon'}}, IconResolver:{byName:()=>'icon',generic:()=>'icon'},
         Quickshell:{execDetached:args=>calls.push(args.at(-1))},
         revealTimer:timer('reveal'),idleTimer:timer('idle'),settleTimer:timer('settle'),expiryTimer:timer('expiry')}
     vm.createContext(context)
@@ -79,4 +81,24 @@ test('both directions wrap',()=>{
 test('choosing a window that closed before its address was known does nothing',()=>{
     const s=shell([A,C]);s.root.step(1);Object.assign(s.root.apps[1],{addr:'',handle:null})
     s.root.commit();assert.equal(s.root.opened,false);assert.deepEqual(s.activated(),[])
+})
+
+test('Studio under Vinegar wins over the Wine host identity',()=>{
+    const studio=win('0xd','wine','Project')
+    studio.ipc.class='RobloxStudioBeta.exe'
+    const s=shell([studio,A])
+    s.context.AppRegistry.clients['1']={name:'Wine',icon:'wine'}
+    s.root.step(1)
+    assert.equal(s.root.apps[0].name,'Roblox Studio')
+    assert.equal(s.root.apps[0].cls,'RobloxStudioBeta.exe')
+})
+test('window icons use the current material for Studio and absolute app paths',()=>{
+    const env={root:{icons:{'MacTahoe-dark:roblox':'dark.png','MacTahoe-light:roblox':'light.png'}},
+        AppearanceState:{iconDark:true},Quickshell:{shellDir:'/shell'},
+        AppRegistry:{lookup:()=>null},LayeredIcons:{resolve:(...args)=>args}}
+    const resolve=vm.runInNewContext(windowIcons+';forWindow',env)
+    assert.deepEqual(resolve('robloxstudiobeta.exe',{icon:'wine'}),['file:///shell/dark.png','roblox',true])
+    env.AppearanceState.iconDark=false
+    assert.deepEqual(resolve('RobloxStudioBeta.exe'),['file:///shell/light.png','roblox',true])
+    assert.deepEqual(resolve('org.vinegarhq.Sober',{icon:'/apps/sober.png'}),['file:///apps/sober.png','/apps/sober.png',true])
 })

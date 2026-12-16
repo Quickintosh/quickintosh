@@ -79,7 +79,7 @@ Item {
         spacing: 7
         Image {
             width: 18; height: 18
-            source: Dock.DockIcons.forAppId(root.client?.class ?? "") || IconResolver.generic()
+            source: Dock.DockIcons.forWindow(root.client?.class ?? "") || IconResolver.generic()
             sourceSize: Qt.size(36, 36)
             mipmap: true
         }

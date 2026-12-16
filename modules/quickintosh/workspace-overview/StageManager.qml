@@ -233,20 +233,31 @@ Scope {
                                     color: "#29292c"
                                     layer.enabled: rail.expanded
                                     layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: .45; shadowVerticalOffset: 3; shadowOpacity: .48 }
+                                    // Parked Studio surfaces can report a valid but empty XWayland frame.
+                                    readonly property bool studioTile: !!Model.origin(win || {}) && Dock.DockIcons.isStudio(win?.class)
                                     readonly property bool missing: fallback.visible && !fallback.captured
                                     readonly property int slot: rail.addresses.indexOf(win?.address)
                                     readonly property var frame: slot >= 0 && previews.count > slot ? previews.itemAt(slot) : null
                                     ShaderEffectSource {
                                         anchors.fill: parent
-                                        sourceItem: pane.frame?.address === pane.win?.address && pane.frame?.captured ? pane.frame : null
+                                        sourceItem: !pane.studioTile && pane.frame?.address === pane.win?.address && pane.frame?.captured ? pane.frame : null
                                         textureSize: Qt.size(Math.ceil(width*2),Math.ceil(height*2))
                                         visible: !!sourceItem
                                         smooth: true
                                     }
+                                    Image {
+                                        anchors.centerIn: parent
+                                        visible: pane.studioTile
+                                        width: Math.min(parent.width, parent.height) * .78
+                                        height: width
+                                        source: visible ? Dock.DockIcons.forWindow(pane.win?.class) : ""
+                                        mipmap: true
+                                        fillMode: Image.PreserveAspectFit
+                                    }
                                     WindowPreview {
                                         anchors.fill: parent
                                         id: fallback
-                                        visible: card.inView && (!pane.frame?.captured || pane.frame?.address !== pane.win?.address)
+                                        visible: card.inView && !pane.studioTile && (!pane.frame?.captured || pane.frame?.address !== pane.win?.address)
                                         address: visible ? pane.win?.address ?? "" : ""
                                         appId: pane.win?.class ?? ""
                                     }
@@ -255,10 +266,11 @@ Scope {
                         }
                         Image {
                             readonly property var face: panes.count ? panes.itemAt(0) : null
+                            visible: !face?.studioTile
                             x: tile.x - 9
                             y: card.height / 2 + ((face?.y ?? 0) + (face?.height ?? 86) - 46) * card.zoom - 21
                             width: 28; height: 28
-                            source: Dock.DockIcons.forAppId(card.client?.class || "") || IconResolver.generic()
+                            source: Dock.DockIcons.forWindow(card.client?.class || "") || IconResolver.generic()
                             mipmap: true; fillMode: Image.PreserveAspectFit
                         }
                         Text {

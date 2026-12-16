@@ -35,7 +35,10 @@ change('import QtQuick\n','import QtQuick\nimport qs.tahoedock as Dock\n')
 change('    id: root', '''    id: root
     readonly property var appCatalog: AppRegistry.entries''')
 change('source: cellItem.modelData.icon','''property bool failed: false
-                                source: failed ? cellItem.modelData.fallback : cellItem.modelData.icon
+                                // Keep asynchronous renders and theme changes live while switching.
+                                readonly property string candidate: cellItem.modelData.icon || Dock.DockIcons.forWindow(cellItem.modelData.cls, cellItem.modelData.entry)
+                                onCandidateChanged: failed = false
+                                source: failed || !candidate ? cellItem.modelData.fallback : candidate
                                 onStatusChanged: if (status === Image.Error) failed = true
                                 mipmap: true''')
 if p.is_symlink():p.unlink()

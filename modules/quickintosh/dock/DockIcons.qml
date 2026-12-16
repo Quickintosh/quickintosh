@@ -14,4 +14,21 @@ Singleton {
  }
  function forApp(app){return app && app.icon ? byName(app.icon) : ''}
  function forAppId(id){return forApp(DesktopEntries.heuristicLookup(id))}
+ // Wine exposes the executable instead of Vinegar's desktop ID.
+ function isStudio(id){
+  return /^(robloxstudiobeta(\.exe)?|org\.vinegarhq\.vinegar\.studio)$/i.test(id || '')
+ }
+ function forWindow(id,entry){
+  const studio=isStudio(id)
+  const app=studio ? AppRegistry.lookup('org.vinegarhq.Vinegar') : entry || AppRegistry.lookup(id)
+  const name=studio ? 'roblox' : app?.icon || id
+  if(!name)return ''
+  const theme=AppearanceState.iconDark ? 'MacTahoe-dark':'MacTahoe-light'
+  const path=root.icons[theme+':'+name.replace(/\.desktop$/i,'')]
+  const source=path ? 'file://'+Quickshell.shellDir+'/'+path
+      : /^(file:|image:|\/)/.test(name) ? name
+      : Quickshell.iconPath(name,true) || (studio && Quickshell.iconPath(app?.icon || 'org.vinegarhq.Vinegar',true)) || ''
+  const url=source.startsWith('/') ? 'file://'+source : source
+  return LayeredIcons.resolve(url,name,true) || IconResolver.byName(id)
+ }
 }

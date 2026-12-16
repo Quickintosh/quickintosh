@@ -27,7 +27,7 @@ Item {
         anchors.centerIn: parent
         visible: !root.captured
         width: Math.min(64, parent.width * .5, parent.height * .5); height: width
-        source: visible ? Dock.DockIcons.forAppId(root.appId) || IconResolver.generic() : ""
+        source: visible ? Dock.DockIcons.forWindow(root.appId) || IconResolver.generic() : ""
         sourceSize: Qt.size(128, 128)
         fillMode: Image.PreserveAspectFit
         mipmap: true

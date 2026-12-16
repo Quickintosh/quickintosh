@@ -34,16 +34,17 @@
             const ipc = native?.lastIpcObject || {}
             const game = [handle.appId, ipc.class, ipc.initialClass].find(id => /^steam_app_\d+$/i.test(id || ""))
             const process = AppRegistry.clients[String(ipc.pid)]
-            const cls = game || handle.appId || ipc.class || ""
+            const studio = [handle.appId, ipc.class, ipc.initialClass].find(id => Dock.DockIcons.isStudio(id))
+            const cls = game || studio || handle.appId || ipc.class || ""
             if (cls === "") continue
             const steam = !!game || /^steam_app_/i.test(process?.key || "")
             const entry = (game && root.appCatalog[game.toLowerCase()]) || process || AppRegistry.lookup(cls)
             const fallback = (steam && Dock.DockIcons.byName("steam")) || IconResolver.generic()
             list.push({
                 cls: cls,
-                name: entry?.name || cls,
+                name: studio && !game ? "Roblox Studio" : entry?.name || cls,
                 title: handle.title || "",
-                icon: Dock.DockIcons.forApp(entry) || IconResolver.byName(cls) || IconResolver.byName(cls.toLowerCase()) || fallback,
+                entry: entry,
                 fallback: fallback,
                 rank: WindowManager.rank(ipc.workspace?.name),
                 handle: handle,
