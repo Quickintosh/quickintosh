@@ -33,3 +33,16 @@ for original,png in [('control-center.svg','controlcenter-menubar.png'),('ai.svg
  s,count=re.subn(pattern,raster,s,flags=re.S)
  assert count==1,(original,count)
 write(p,s)
+
+# The native assistant uses the same mark in its composer and loading row.
+p=root/'ui/topbar/statusarea/ai/AiWindow.qml'
+s=p.read_text()
+pattern=r'VectorImage \{[^{}]*?/assets/icons/ai\.svg"\)\s*preferredRendererType: VectorImage\.CurveRenderer'
+def assistant_image(match):
+ return (match[0].replace('VectorImage {','Image {',1)
+         .replace('/assets/icons/ai.svg','/assets/icons/settings-png/assistant-menubar.png')
+         .replace('preferredRendererType: VectorImage.CurveRenderer',
+                  'fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true'))
+s,count=re.subn(pattern,assistant_image,s)
+assert count==2,count
+write(p,s)
