@@ -22,7 +22,6 @@ Item {
     readonly property string title: client?.title || client?.class || ""
     signal activated()
     signal closeRequested()
-    signal hovered()
     signal dragMoved(point position)
     signal dropped(point position)
 
@@ -105,7 +104,6 @@ Item {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onContainsMouseChanged: if (containsMouse) root.hovered()
         onPressed: event => {
             grab = Qt.point(event.x, event.y)
             origin = mapToItem(null, event.x, event.y)

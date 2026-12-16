@@ -81,7 +81,12 @@ Scope {
                 Connections {
                     target: root.state
                     function onOpenedChanged() {
-                        if (root.state.opened) { grow.stop(); zoom.sourceItem = null }
+                        if (root.state.opened) {
+                            grow.stop()
+                            zoom.sourceItem = null
+                            page.selectedAddress = ""
+                            pointer.previous = null
+                        }
                     }
                 }
                 readonly property bool expanded: entered && root.state.opened
@@ -109,6 +114,24 @@ Scope {
                 readonly property var windows: Model.spatial(shown?.windows ?? [])
                 readonly property var rects: Model.arrange(windows.map(client => client.size), stage.width, stage.height, 36, 40)
                 property string selectedAddress: ""
+                // Track movement in the stationary page, not the animated cards.
+                HoverHandler {
+                    id: pointer
+                    property var previous: null
+                    onPointChanged: {
+                        const pos = point.position
+                        const last = previous
+                        previous = Qt.point(pos.x, pos.y)
+                        if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
+                        const local = stage.mapFromItem(page, pos.x, pos.y)
+                        const card = stage.childAt(local.x, local.y)
+                        page.selectedAddress = card && !card.dragging ? (card.address ?? "") : ""
+                    }
+                    onHoveredChanged: if (!hovered) {
+                        previous = null
+                        page.selectedAddress = ""
+                    }
+                }
                 readonly property int selectedIndex: windows.findIndex(client => client.address === selectedAddress)
                 property string dropKey: ""
                 // After a drop the pointer rests on that tile; keep the view where it
@@ -360,7 +383,6 @@ Scope {
                             readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
                             readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
                             selected: page.selectedAddress === modelData
-                            onHovered: page.selectedAddress = modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
                             onDragMoved: position => page.dropKey = page.tileAt(position)

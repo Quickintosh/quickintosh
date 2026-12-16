@@ -532,12 +532,22 @@ def main():
             for title in ['Alpha', 'Beta']:
                 assert_color(color_at(*center('overview-window-' + address[title])), title)
             for title in spatial:
+                name = 'overview-window-' + address[title]
+                close = 'overview-close-' + address[title]
+                x, y = center(name)
+                at(x, y)
                 key('Escape')
                 closed()
                 lua('hl.dispatch(hl.dsp.focus({window="address:' + address[title] + '"}))')
                 wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address[title], 'focus fixture')
+                at(x, y)
                 ipc('workspaces', 'open')
-                opened()
+                initial = opened()['items']
+                assert not initial[name]['selected'] and close not in initial
+                at(x + 8, y)
+                wait(lambda: close in state()['items'], 'motion inside preview highlights it')
+                at(10, HEIGHT//2)
+                wait(lambda: close not in state()['items'], 'leaving clears highlight')
                 assert preview_order() == spatial
                 frames = state()['frames']
                 assert len(frames) >= 2, frames
