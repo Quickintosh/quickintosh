@@ -92,6 +92,17 @@ ColumnLayout {
                     readonly property var first: group[0]
                     readonly property bool device: !!modelData.device
                     property bool channelsOpen: false
+                    readonly property var gains: first?.audio?.volumes || []
+                    property bool paired: false
+                    readonly property bool synchronizedLevels: gains.length > 1 && gains.every(v=>Math.abs(v-gains[0]) < .001)
+                    onSynchronizedLevelsChanged: if (!synchronizedLevels) paired=false
+                    function setChannel(index, gain) {
+                        if (!root.nodes.includes(first) || !first.audio || index>=gains.length) return
+                        const values=gains.slice()
+                        if (paired) values.fill(gain)
+                        else values[index]=gain
+                        first.audio.volumes=values
+                    }
                     readonly property string valueIdentity: String(first?.id || 0)
                     readonly property real number: first?.audio?.volume || 0
                     objectName: device && first && first===(section.output ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)
@@ -102,7 +113,7 @@ ColumnLayout {
                     RowLayout {
                         Layout.fillWidth: true
                         SoundAction {
-                            visible: entry.device
+                            visible: entry.device && entry.gains.length>1
                             glyph: "chevron-down"
                             rotation: entry.channelsOpen ? 0 : -90
                             label: I18n.tr("Channels")+" · "+entry.modelData.name
@@ -171,21 +182,82 @@ ColumnLayout {
                                 target:dest?.id || 0,serial:dest ? root.identity(dest).serial : ''})
                         }
                     }
-                    Text {
-                        visible: entry.channelsOpen && entry.device && !!entry.first?.audio
+                    RowLayout {
+                        visible: entry.channelsOpen && entry.device && entry.gains.length>1
                         Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        color:Theme.textSecondary
-                        font.pixelSize:11
-                        text: visible ? entry.first.name+' · '+entry.first.audio.channels.map(c=>PwAudioChannel.toString(c)).join(' / ') : ''
-                    }
-                    Repeater {
-                        model: entry.channelsOpen && entry.device && !!entry.first?.audio ? entry.first.audio.volumes.length : 0
-                        delegate: SettingsRow {
-                            required property int index
-                            label: PwAudioChannel.toString(entry.first.audio.channels[index])
-                            kind:'slider';maximum:1.5;number:entry.first.audio.volumes[index]
-                            onCommitted: v => {const levels=entry.first.audio.volumes.slice();levels[index]=v;entry.first.audio.volumes=levels}
+                        Layout.leftMargin: 35
+                        Layout.bottomMargin: 6
+                        spacing: 10
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Repeater {
+                                model: entry.channelsOpen ? entry.gains.length : 0
+                                delegate: RowLayout {
+                                    id: channel
+                                    required property int index
+                                    readonly property string title: {
+                                        const name=PwAudioChannel.toString(entry.first.audio.channels[index])
+                                        if (entry.gains.length===2 && name==='Front Left') return I18n.tr('Left')
+                                        if (entry.gains.length===2 && name==='Front Right') return I18n.tr('Right')
+                                        return name
+                                    }
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Text {
+                                        Layout.preferredWidth: entry.gains.length===2 ? 65 : 105
+                                        text: channel.title
+                                        elide: Text.ElideRight
+                                        color: Theme.textSecondary
+                                        font.pixelSize: 12
+                                    }
+                                    TahoeSlider {
+                                        id: gain
+                                        objectName: 'audio-channel-'+channel.index
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 30
+                                        to: 1.5
+                                        fillColor: Theme.accent
+                                        Accessible.name: entry.modelData.name+' '+channel.title
+                                        Binding {
+                                            target: gain
+                                            property: 'value'
+                                            value: entry.gains[channel.index] || 0
+                                            when: !gain.pressed
+                                            restoreMode: Binding.RestoreNone
+                                        }
+                                        onMoved: entry.setChannel(channel.index,value)
+                                    }
+                                    Text {
+                                        Layout.preferredWidth: 36
+                                        horizontalAlignment: Text.AlignRight
+                                        text: Math.round(gain.value*100)+'%'
+                                        color: Theme.textSecondary
+                                        font.pixelSize: 11
+                                    }
+                                }
+                            }
+                        }
+                        SoundAction {
+                            id: pair
+                            objectName: 'audio-link-channels'
+                            glyph: 'link-2'
+                            help: true
+                            label: I18n.tr(entry.paired ? 'Unlink channels' : 'Sync and link channels')
+                            Accessible.checkable: true
+                            Accessible.checked: entry.paired
+                            icon.color: entry.paired ? Theme.accent : Theme.textSecondary
+                            background: Rectangle {
+                                radius: width/2
+                                color: Qt.alpha(Theme.accent,entry.paired ? .22 : pair.hovered ? .14 : .055)
+                                border.width: pair.visualFocus ? 2 : 0
+                                border.color: Theme.accent
+                            }
+                            onClicked: {
+                                entry.paired=!entry.paired
+                                // Matching the quietest channel avoids a sudden increase in volume.
+                                if (entry.paired) entry.setChannel(0,Math.min(...entry.gains))
+                            }
                         }
                     }
                 }
