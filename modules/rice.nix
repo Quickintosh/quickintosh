@@ -576,12 +576,20 @@ let
         ${pkgs.python3}/bin/python3 ${./rice/legacy_glass.py}
         ${pkgs.python3}/bin/python3 ${./rice/browser_bind.py}
       fi
+      # An isolated session moves wallpapers at login, outside live updates.
+      keep_wallpapers=
+      if [ "''${QUICKINTOSH_ISOLATED:-}" != 1 ] || [ ! -e "$HOME/.config/quickintosh/shell-config.json" ]; then
+        keep_wallpapers=1
+      fi
       ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       # Prepare the official Flatpak companion without blocking QML startup or
       # restarting music. The desktop launcher also repairs it after updates.
       ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
       ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      if [ -n "$keep_wallpapers" ]; then
+        ${pkgs.python3}/bin/python3 ${../arch/wallpapers.py} ${quickintoshRoot}/assets || true
+      fi
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"

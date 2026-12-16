@@ -84,6 +84,18 @@ def restore_displays(bundle,env):
         print('Quickintosh: display restore:',error,file=sys.stderr)
 
 
+def keep_wallpapers(bundle,env):
+    # Before the shell reads its settings, and never able to stop a login.
+    script=bundle/'arch/wallpapers.py'
+    if not script.is_file():
+        return
+    try:
+        subprocess.run([str(bundle/'runtime/bin/python3'),'-I','-B',str(script),str(bundle/'shell/assets')],
+                       env=env,timeout=20,check=False)
+    except (OSError,subprocess.SubprocessError) as error:
+        print('Quickintosh: wallpapers:',error,file=sys.stderr)
+
+
 def session_running():
     # Hyprland can overwrite the desktop names in the D-Bus activation environment.
     # Only the session supervisor holds this lock, and the file survives logout.
@@ -193,6 +205,7 @@ def main(argv):
                     env['PATH']=data[key]+'/bin:'+env['PATH']
                     env['XDG_DATA_DIRS']=data[key]+'/share:'+env['XDG_DATA_DIRS']
                     if key=='ardia':env['QUICKINTOSH_ARDIA_CLI']=data[key]+'/bin/ardia'
+        keep_wallpapers(bundle,env)
         ensure_user_bus(host,env)
         # Only Hyprland and its children know the new instance. A TTY can
         # inherit a stale signature from the previous login.

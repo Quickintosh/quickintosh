@@ -204,7 +204,7 @@ Item {
         padding:0
         required property var modelData
         readonly property var p:modelData
-        readonly property bool chosen:!!p.path && (root.currentPath===p.path || (root.activeTarget==="desktop" && root.current?.path===p.path) || (!!p.preview && root.currentPath===p.preview))
+        readonly property bool chosen:!!p.path && (WallpaperSettings.sameWallpaper(root.currentPath,p.path) || (root.activeTarget==="desktop" && root.current?.path===p.path) || (!!p.preview && root.currentPath===p.preview))
         readonly property bool favorite:!!p.path && root.prefs.favorites.includes(p.path)
         hoverEnabled:true
         Accessible.name:p.name
