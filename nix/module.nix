@@ -26,6 +26,8 @@ let cfg = config.quickintosh; in {
   ];
   config = lib.mkIf cfg.enable {
     assertions = [{ assertion = builtins.hasAttr cfg.user config.users.users; message = "Create quickintosh.user in users.users before enabling Quickintosh."; }];
+    nix.settings.extra-substituters = [ "https://quickintosh.cachix.org" ];
+    nix.settings.extra-trusted-public-keys = [ "quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=" ];
     services.dbus.enable = true;
     services.gvfs.enable = true;
     services.gnome.gnome-keyring.enable = true;

@@ -1,0 +1,32 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: |
+          for test in tests/test_binary_cache.py tests/test_installer_terminal.py tests/test_one_command.py \
+              tests/test_system_updates.py tests/test_arch_installer.py \
+              tests/nix-cli/test_rice_manager.py tests/nix-cli/test_rice_shell.py tests/nix-cli/test_nix_cli.py; do
+            echo "::group::$test"
+            python "$test"
+            echo "::endgroup::"
+          done
+      - name: Syntax checks
+        run: |
+          bash installer/render.sh | bash -n
+          bash -n arch/system-setup.sh
+          bash -n arch/install.sh
+          python -m compileall -q arch scripts

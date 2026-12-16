@@ -56,7 +56,7 @@ curl -fsSL https://quickintosh.github.io/install.sh | bash
 
 Choose **1** to install or press **0** or **Enter** to cancel. The next question lets you add Ardia with macOS window buttons and a separate profile.
 
-This installer uses Nix and requires x86_64, systemd and sudo. Allow tens of GB for the first build. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade. On NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
+This installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) from the Quickintosh cache instead of compiling. It only builds locally if the cache is unavailable. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade. On NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
 
 - [NixOS](docs/REPRODUCING.md)
 - [Arch Linux](docs/ARCH.md)

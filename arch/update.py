@@ -25,6 +25,22 @@ RECORD = STATE / 'installation.json'
 REPOSITORY = 'https://github.com/Quickintosh/quickintosh.git'
 NIX = ['nix', '--extra-experimental-features', 'nix-command flakes']
 BUSY = ('checking', 'downloading', 'validating', 'applying')
+CACHE_URL = 'https://quickintosh.cachix.org'
+CACHE_KEY = 'quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
+RELEASES = 'https://github.com/Quickintosh/quickintosh/releases/download/arch-'
+STORE = Path('/nix/store')
+NIX_CONF_DIR = Path('/etc/nix')
+NVIDIA_DRIVER = Path('/proc/driver/nvidia/version')
+# The trusted cache file, its include in nix.conf and a daemon reload, as root.
+CACHE_SCRIPT = '''set -eu
+dir=$1
+mkdir -p "$dir"
+printf '%s' "$2" >"$dir/quickintosh.conf.new"
+chmod 644 "$dir/quickintosh.conf.new"
+mv -f "$dir/quickintosh.conf.new" "$dir/quickintosh.conf"
+grep -qxF '!include quickintosh.conf' "$dir/nix.conf" 2>/dev/null || printf '\\n!include quickintosh.conf\\n' >>"$dir/nix.conf"
+systemctl try-restart nix-daemon.service || true
+'''
 
 
 def read(path, default=None):
@@ -108,6 +124,41 @@ def remote_revision():
         raise RuntimeError('Could not check Quickintosh. Check your connection and try again.')
 
 
+def pinned_outputs(target):
+    # CI publishes the exact store paths of each revision; any doubt means evaluation.
+    request = urllib.request.Request(RELEASES + revision(target) + '/outputs.json',
+                                     headers={'Accept': 'application/json', 'User-Agent': 'Quickintosh-Updater'})
+    try:
+        with urllib.request.urlopen(request, timeout=12) as response:
+            body = response.read(65537)
+        if len(body) > 65536:
+            return None
+        data = json.loads(body)
+        result = {key: data[key] for key in ('bundle', 'arch-mesa')}
+    except Exception:
+        return None
+    patterns = {'bundle': '/nix/store/[a-z0-9]{32}-quickintosh-arch-bundle', 'arch-mesa': '/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+'}
+    if not all(isinstance(result[key], str) and re.fullmatch(pattern, result[key]) for key, pattern in patterns.items()):
+        return None
+    return result
+
+
+def cache_config():
+    return 'extra-substituters = ' + CACHE_URL + '\nextra-trusted-public-keys = ' + CACHE_KEY + '\n'
+
+
+def ensure_binary_cache():
+    """Trust the Quickintosh cache on Arch. NixOS configures it in its module."""
+    if installed()['platform'] == 'nixos':
+        return
+    try:
+        if (NIX_CONF_DIR / 'quickintosh.conf').read_text() == cache_config():
+            return
+    except OSError:
+        pass
+    run(['sudo', '--', 'sh', '-c', CACHE_SCRIPT, 'quickintosh-cache', NIX_CONF_DIR, cache_config()])
+
+
 def check(force=False):
     before = status()
     if not force and time.time() - before.get('checkedAtEpoch', 0) < 300:
@@ -147,6 +198,13 @@ def run(args, **options):
     return subprocess.run([str(arg) for arg in args], check=True, **options)
 
 
+def remove(path):
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+    elif path.exists():
+        shutil.rmtree(path)
+
+
 def prepare(target):
     target = revision(target)
     data = installed()
@@ -162,31 +220,53 @@ def prepare(target):
     for key, package in (('ardia', 'ardia'), ('discord', 'discord-client')):
         if data.get(key):
             packages[key] = 'p.' + package
-    nvidia = data.get('graphics') and Path('/proc/driver/nvidia/version').exists()
+    nvidia = data.get('graphics') and NVIDIA_DRIVER.exists()
     if data.get('graphics'):
         packages['graphics'] = 'f.inputs.nixgl.packages.x86_64-linux.default' if nvidia else 'p.arch-mesa'
     stage.mkdir(parents=True, exist_ok=True)
-    entries = ' '.join('{ name = "' + key + '"; path = ' + value + '; }' for key, value in packages.items())
-    expression = ('let f = builtins.getFlake "' + ref + '"; p = f.packages.x86_64-linux; in '
-                  'f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm "quickintosh-update" [ ' + entries + ' ]')
-    # One evaluation and one GC root cover the complete desktop and selected apps.
-    command = NIX + ['build', '--json', '--out-link', str(stage / 'closure'), '--no-write-lock-file',
-                     '--max-jobs', '1', '--cores', str(max(1,min(4,(os.cpu_count() or 2)//2))), '--option', 'download-buffer-size', '67108864', '--expr', expression]
-    if nvidia:
-        command.append('--impure')
+    closure = stage / 'closure'
+    cores = str(max(1,min(4,(os.cpu_count() or 2)//2)))
+    pinned = None if nvidia or data.get('ardia') or data.get('discord') else pinned_outputs(target)
     log = UPDATES / 'build.log'
     log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with log.open('w') as stream:
         stream.write('Quickintosh ' + target + '\n')
         stream.flush()
-        try:
-            result = run(command, stdout=subprocess.PIPE, stderr=stream, text=True)
-        except subprocess.CalledProcessError as error:
-            tail = log.read_text(errors='replace')[-1800:]
-            raise RuntimeError('Quickintosh build failed. ' + tail + '\nLog: ' + str(log)) from error
-    outputs = json.loads(result.stdout)
-    if len(outputs) != 1 or (stage / 'closure').resolve().parent != Path('/nix/store'):
-        raise RuntimeError('Incomplete Quickintosh build result.')
+        if pinned:
+            # Exact paths from CI: substitute only, never build locally.
+            remove(closure)
+            closure.mkdir()
+            try:
+                for key in packages:
+                    path = pinned['arch-mesa' if key == 'graphics' else key]
+                    run(NIX + ['build', '--max-jobs', '0', '--out-link', str(closure / key), path], stdout=stream, stderr=stream)
+            except subprocess.CalledProcessError as error:
+                stream.write('Cached Quickintosh is unavailable (' + str(error) + '). Building from source.\n')
+                stream.flush()
+                remove(closure)
+                pinned = None
+            else:
+                if not all((closure / key).resolve().parent == STORE for key in packages):
+                    raise RuntimeError('Incomplete Quickintosh build result.')
+        if not pinned:
+            if closure.is_dir() and not closure.is_symlink():
+                shutil.rmtree(closure)
+            entries = ' '.join('{ name = "' + key + '"; path = ' + value + '; }' for key, value in packages.items())
+            expression = ('let f = builtins.getFlake "' + ref + '"; p = f.packages.x86_64-linux; in '
+                          'f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm "quickintosh-update" [ ' + entries + ' ]')
+            # One evaluation and one GC root cover the complete desktop and selected apps.
+            command = NIX + ['build', '--json', '--out-link', str(closure), '--no-write-lock-file',
+                             '--max-jobs', cores, '--cores', cores, '--option', 'download-buffer-size', '67108864', '--expr', expression]
+            if nvidia:
+                command.append('--impure')
+            try:
+                result = run(command, stdout=subprocess.PIPE, stderr=stream, text=True)
+            except subprocess.CalledProcessError as error:
+                tail = log.read_text(errors='replace')[-1800:]
+                raise RuntimeError('Quickintosh build failed. ' + tail + '\nLog: ' + str(log)) from error
+            outputs = json.loads(result.stdout)
+            if len(outputs) != 1 or closure.resolve().parent != STORE:
+                raise RuntimeError('Incomplete Quickintosh build result.')
     candidate = dict(revision=target, selection=selection, **{key: str(stage / 'closure' / key) for key in packages})
     if metadata(candidate['bundle']).get('revision') != target:
         raise RuntimeError('The downloaded Quickintosh revision does not match the requested version.')
@@ -555,6 +635,11 @@ def perform(command, target=None):
                 if not target or target == status()['installed']:
                     phase('installed', available='')
                     return
+                if command == 'install' and sys.stdin.isatty():
+                    try:
+                        ensure_binary_cache()
+                    except (OSError, subprocess.CalledProcessError) as error:
+                        print('Could not enable the Quickintosh binary cache (' + str(error) + '). The update will be slower.', file=sys.stderr, flush=True)
                 candidate = prepare(target)
             apply(candidate, next_login=command in ('download', 'auto'))
             pending = read(UPDATES/'pending.json')
