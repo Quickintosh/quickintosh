@@ -594,3 +594,6 @@ Left|Esquerdo|Izquierdo
 Right|Direito|Derecho
 Sync and link channels|Sincronizar e vincular canais|Sincronizar y vincular canales
 Unlink channels|Desvincular canais|Desvincular canales
+Hide during screen sharing|Ocultar ao compartilhar a tela|Ocultar al compartir pantalla
+Could not apply shortcuts. Check the Hyprland connection and try again.|Não foi possível aplicar os atalhos. Verifique a conexão com o Hyprland e tente novamente.|No se pudieron aplicar los atajos. Comprueba la conexión con Hyprland e inténtalo de nuevo.
+The shortcut service is unavailable. Sign out and back in to reconnect.|O serviço de atalhos está indisponível. Saia e entre na sessão novamente para reconectar.|El servicio de atajos no está disponible. Cierra la sesión y vuelve a iniciarla para reconectar.

@@ -51,6 +51,16 @@ class Shortcuts(unittest.TestCase):
   self.assertEqual(backend.shortcut_overrides(),{'Close window':'SUPER + J'})
   backend.set_keyboard_profile('macos')
   self.assertEqual(backend.keyboard_profile(),'macos')
+ def test_profile_recovers_from_transient_ipc_failure(self):
+  with patch.object(backend,'run',side_effect=[RuntimeError('disconnected'),'ok',json.dumps(self.binds)]):
+   result=backend.set_keyboard_profile('macos')
+  self.assertEqual(result['profile'],'macos')
+ def test_missing_bridge_reports_translatable_message_and_restores_profile(self):
+  backend.set_keyboard_profile('legacy')
+  with patch.object(backend,'run',side_effect=RuntimeError('missing shortcut bridge')):
+   with self.assertRaisesRegex(RuntimeError,'The shortcut service is unavailable'):
+    backend.set_keyboard_profile('macos')
+  self.assertEqual(backend.keyboard_profile(),'legacy')
  def test_profile_failure_restores_previous(self):
   backend.set_keyboard_profile('legacy')
   with patch.object(backend,'run',side_effect=RuntimeError('reload failed')):

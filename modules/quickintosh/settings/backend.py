@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import sys
 import threading
+import time
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from urllib.parse import urlsplit
@@ -270,14 +271,24 @@ def keyboard_profile():
     return 'legacy' if read(keyboard_profile_path()).strip() == 'legacy' else 'macos'
 
 
-def reload_shortcuts(check=True):
-    try:
-        result = run(['hyprctl', 'eval', 'assert(hl._quickintoshReloadBindings, "missing shortcut bridge")()'], check=check)
-        if check and any(token in result.lower() for token in ('error', 'failed', 'traceback')):
-            raise RuntimeError(result)
-    except RuntimeError as exc:
-        raise RuntimeError('Não foi possível aplicar os atalhos. Verifique a integração do Quickintosh com o Hyprland.') from exc
-    return 'ok'
+def reload_shortcuts(check=True, *, retry=False):
+    command = ['hyprctl', 'eval', 'assert(hl._quickintoshReloadBindings, "missing shortcut bridge")()']
+    for attempt in range(2):
+        try:
+            result = run(command, check=check)
+            if check and result.strip().lower() != 'ok':
+                raise RuntimeError(result)
+            return 'ok'
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+            print(f'Quickintosh shortcut reload: {exc}', file=sys.stderr)
+            if not check:
+                return
+            if 'missing shortcut bridge' in str(exc):
+                raise RuntimeError('The shortcut service is unavailable. Sign out and back in to reconnect.') from exc
+            if retry and not attempt:
+                time.sleep(.15)
+                continue
+            raise RuntimeError('Could not apply shortcuts. Check the Hyprland connection and try again.') from exc
 
 
 def set_keyboard_profile(profile):
@@ -291,8 +302,7 @@ def set_keyboard_profile(profile):
         temporary = Path(target.name)
     temporary.replace(path)
     try:
-        if reload_shortcuts().strip() != 'ok':
-            raise RuntimeError('Hyprland did not reload the shortcuts.')
+        reload_shortcuts(retry=True)
     except Exception:
         if previous is None:
             path.unlink(missing_ok=True)
@@ -445,8 +455,7 @@ def save_shortcut(args):
 
     write(desired)
     try:
-        if reload_shortcuts().strip() != 'ok':
-            raise RuntimeError('Hyprland did not reload the shortcuts.')
+        reload_shortcuts()
     except Exception:
         write(previous)
         reload_shortcuts(check=False)

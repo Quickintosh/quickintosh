@@ -27,7 +27,7 @@ Singleton{
  }
  function reportFailure(request,message){
   failedQuery=request?.kind==='query' ? request.name : ''
-  error=failedQuery ? failureLabel() : message
+  error=failedQuery ? failureLabel() : (request?.name==='keyboard-profile' || request?.name==='shortcut-save') ? I18n.tr(message) : message
  }
  function retry(){
   const name=failedQuery

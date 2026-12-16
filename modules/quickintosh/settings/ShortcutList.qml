@@ -18,7 +18,10 @@ ColumnLayout {
         const result = []
         for (const group of Groups.filterIndex(catalog, search.text.trim())) {
             result.push({header: group.title})
-            if (search.text || !folded[group.title]) result.push(...group.items)
+            if (!search.text && folded[group.title]) continue
+            result.push(...group.items)
+            if (group.title === 'Super Workspaces' && group.items.some(item => item.name.startsWith('Stream:')))
+                result.push({scope: true})
         }
         return result
     }
@@ -32,6 +35,7 @@ ColumnLayout {
     onDataSetChanged: { conflict = null; editing = null }
     SettingsRow {
         label: I18n.tr('Shortcut Profile')
+        available: !SettingsState.changing && !!page.dataSet.profile
         kind: 'choice'
         choices: ['macOS', I18n.tr('Quickintosh Classic')]
         selection: page.classic ? 1 : 0
@@ -89,8 +93,23 @@ ColumnLayout {
             id: entry
             required property var modelData
             width: list.width-12
-            height: 40
+            height: scope.active ? scope.implicitHeight : 40
+            Loader {
+                id: scope
+                active: !!entry.modelData.scope
+                visible: active
+                Layout.fillWidth: true
+                sourceComponent: SettingsRow {
+                    objectName: 'shortcut-stream-scope'
+                    label: I18n.tr('Hide during screen sharing')
+                    kind: 'choice'
+                    choices: [I18n.tr('Only the active workspace'),I18n.tr('All special workspaces')]
+                    selection: SettingsPreferences.session.streamHideScope === 'all' ? 1 : 0
+                    onPicked: i => SettingsPreferences.session.streamHideScope = i ? 'all':'active'
+                }
+            }
             AbstractButton {
+                visible: !scope.active
                 id: button
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -140,12 +159,5 @@ ColumnLayout {
                 onClicked: SettingsState.change('shortcut-save',{reset:true,label:entry.modelData.name})
             }
         }
-    }
-    SettingsRow {
-        label: I18n.tr('Hide special workspaces')
-        kind: 'choice'
-        choices: [I18n.tr('Only the active workspace'),I18n.tr('All special workspaces')]
-        selection: SettingsPreferences.session.streamHideScope === 'all' ? 1 : 0
-        onPicked: i => SettingsPreferences.session.streamHideScope = i ? 'all':'active'
     }
 }
