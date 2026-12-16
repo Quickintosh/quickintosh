@@ -14,6 +14,7 @@ let cfg = config.quickintosh; in {
     ({ config, lib, pkgs, ... }: lib.mkIf config.quickintosh.enable (import ../modules/rice.nix {
       inherit config lib pkgs;
       inherit (inputs) caelestia-shell noctalia-legacy-src rosa-src eqsh-src;
+      storePkgs = inputs.hyprland-src.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
       # A path input nested in this repository can inherit the parent Git rev.
       # Normalize its source so docs/installer commits don't rebuild all assets.
       quickintosh-src = {
@@ -30,6 +31,7 @@ let cfg = config.quickintosh; in {
     nix.settings.extra-trusted-public-keys = [ "quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=" ];
     services.dbus.enable = true;
     services.gvfs.enable = true;
+    services.flatpak.enable = true;
     services.gnome.gnome-keyring.enable = true;
     services.pipewire = { enable = true; pulse.enable = true; alsa.enable = true; wireplumber.enable = true; };
     security.rtkit.enable = true;

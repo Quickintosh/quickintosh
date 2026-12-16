@@ -1,0 +1,163 @@
+"""App Store: naming, per-user installs, Flathub setup, icon and Dock defaults."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+STORE = ROOT/'modules/quickintosh/app-store'
+APP = 'io.github.kolunmi.Bazaar'
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location('app_store_'+name, STORE/(name+'.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Branding(unittest.TestCase):
+    def setUp(self):
+        self.brand = load('brand')
+
+    def test_renames_product_but_keeps_upstream_credit(self):
+        text, changed = self.brand.rename('''
+            title: _("Bazaar");
+            label: _("_Quit Bazaar");
+            label: _("_Donate to Bazaar");
+            "developer-name", _ ("The Bazaar Contributors"),
+            id: "io.github.kolunmi.Bazaar";''')
+        self.assertIn('_("App Store")', text)
+        self.assertIn('_("_Quit App Store")', text)
+        self.assertIn('_("_Donate to Bazaar")', text)
+        self.assertIn('The Bazaar Contributors', text)
+        self.assertIn('"io.github.kolunmi.Bazaar"', text)
+        self.assertEqual(changed, {'Bazaar', '_Quit Bazaar'})
+
+    def test_renames_strings_split_over_lines(self):
+        text, changed = self.brand.rename('_ ("Flathub is missing. "\n   "Open Bazaar again.")')
+        self.assertEqual(text, '_ ("Flathub is missing. "\n   "Open App Store again.")')
+        self.assertEqual(changed, {'Flathub is missing. Open Bazaar again.'})
+
+    def test_translations_follow_renamed_messages_only(self):
+        po = ('msgid "_Quit Bazaar"\nmsgstr "_Sair do Bazaar"\n\n'
+              'msgid ""\n"Flathub is missing. "\n"Open Bazaar again."\nmsgstr "Abra o Bazaar."\n\n'
+              'msgid "_Donate to Bazaar"\nmsgstr "_Doar ao Bazaar"\n')
+        result = self.brand.translate(po, {'_Quit Bazaar', 'Flathub is missing. Open Bazaar again.'})
+        self.assertIn('msgid "_Quit App Store"\nmsgstr "_Sair do App Store"', result)
+        self.assertIn('"Open App Store again."\nmsgstr "Abra o App Store."', result)
+        self.assertIn('msgid "_Donate to Bazaar"\nmsgstr "_Doar ao Bazaar"', result)
+
+    def test_renamed_message_does_not_duplicate_an_existing_one(self):
+        po = 'msgid "Bazaar"\nmsgstr "Bazaar"\n\nmsgid "App Store"\nmsgstr "Loja de apps"\n'
+        result = self.brand.translate(po, {'Bazaar'})
+        self.assertEqual(result.count('msgid "App Store"'), 1)
+        self.assertIn('msgstr "App Store"', result)
+        self.assertNotIn('Loja de apps', result)
+
+    def test_changed_upstream_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.brand.once('nothing here', 'FLATPAK-SYSTEM::', 'FLATPAK-USER::', 'bz-entry.c')
+
+
+class Flathub(unittest.TestCase):
+    def setUp(self):
+        self.launch = load('launch')
+
+    def run_with(self, remotes, add=0):
+        calls = []
+
+        def run(args, **_):
+            calls.append(args)
+            if 'remotes' in args:
+                return subprocess.CompletedProcess(args, 0, stdout=remotes)
+            return subprocess.CompletedProcess(args, add)
+        with patch.object(self.launch.subprocess, 'run', side_effect=run):
+            self.launch.ensure_flathub('flatpak', '/store/flathub.flatpakrepo')
+        return calls
+
+    def test_adds_flathub_to_the_account(self):
+        calls = self.run_with('')
+        self.assertEqual(calls[1], ['flatpak', 'remote-add', '--user', '--if-not-exists', 'flathub',
+                                    '/store/flathub.flatpakrepo'])
+
+    def test_keeps_an_existing_remote(self):
+        self.assertEqual(len(self.run_with('fedora\nflathub\n')), 1)
+
+    def test_similar_remote_name_is_not_flathub(self):
+        self.assertEqual(len(self.run_with('flathub-beta\n')), 2)
+
+    def test_setup_failure_still_opens_the_store(self):
+        with patch.object(self.launch.subprocess, 'run', side_effect=OSError('broken')):
+            self.launch.ensure_flathub('flatpak', '/store/flathub.flatpakrepo')
+
+    def test_bundled_descriptor_is_signed_flathub(self):
+        text = (STORE/'flathub.flatpakrepo').read_text()
+        self.assertIn('Url=https://dl.flathub.org/repo/\n', text)
+        self.assertRegex(text, r'GPGKey=\S{500,}')
+
+
+class Desktop(unittest.TestCase):
+    def test_apple_icon_replaces_bazaar_everywhere(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for mode in ('Light', 'Dark'):
+                apps = work/'linux/prebuilt'/mode/'apps'
+                apps.mkdir(parents=True)
+                (apps/(APP+'.svg')).write_text('<svg/>')
+            for mode in ('Light', 'Dark', 'Clear'):
+                icons = work/'apple/macOS Tahoe 26/icons'/mode
+                icons.mkdir(parents=True)
+                (icons/'App Store.png').touch()
+            (work/'out/layered-icons').mkdir(parents=True)
+            rsvg = work/'rsvg'
+            rsvg.write_text('#!/bin/sh\n')
+            rsvg.chmod(0o755)
+            subprocess.run([sys.executable, ROOT/'modules/quickintosh/layered-icons/bank.py', work/'out',
+                            work/'apple', work/'linux', rsvg, work/'discord.png'], check=True)
+            bank = json.loads((work/'out/layered-icons/bank.json').read_text())
+            for mode in ('light', 'dark', 'clear'):
+                for key in ('app-store', APP.lower(), 'bazaar'):
+                    self.assertTrue(bank[mode][key].endswith('/App Store.png'), (mode, key))
+
+    def seed(self, home):
+        subprocess.run([sys.executable, ROOT/'modules/quickintosh/bootstrap.py', '/wallpaper.png'],
+                       env=dict(os.environ, HOME=str(home)), check=True)
+        return json.loads((home/'.config/quickintosh/shell-config.json').read_text())
+
+    def test_new_accounts_get_the_store_in_the_dock(self):
+        with tempfile.TemporaryDirectory() as home:
+            pinned = {app['name']: app for app in self.seed(Path(home))['dock']['pinnedApps']}
+            self.assertEqual(pinned['App Store']['cmd'], 'quickintosh-app-store')
+            self.assertEqual(pinned['App Store']['icon'], 'app-store')
+
+    def test_existing_dock_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp)/'.config/quickintosh/shell-config.json'
+            config.parent.mkdir(parents=True)
+            config.write_text(json.dumps({'dock': {'pinnedApps': [{'name': 'Terminal', 'cmd': 'kitty'}]}}))
+            self.assertEqual([a['name'] for a in self.seed(Path(tmp))['dock']['pinnedApps']], ['Terminal'])
+
+    def test_styles_stay_inside_the_store(self):
+        css = (STORE/'app-store.css').read_text()
+        import re
+        css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+        for selectors in re.findall(r'([^{}]+)\{', css):
+            for selector in selectors.split(','):
+                self.assertTrue(selector.strip().startswith('window.quickintosh-app-store'), selector)
+        self.assertIn('app-store.css', (ROOT/'modules/quickintosh/desktop-profile.py').read_text())
+
+    def test_every_install_route_provides_flatpak(self):
+        self.assertIn('services.flatpak.enable = true;', (ROOT/'nix/module.nix').read_text())
+        self.assertIn('services.flatpak.enable = true;', (ROOT/'arch/session.nix').read_text())
+        self.assertRegex((ROOT/'installer/install.sh.in').read_text(), r'(?m)^\s+flatpak ')
+        self.assertIn('quickintosh-app-store', (ROOT/'arch/standalone.py').read_text())
+
+
+if __name__ == '__main__':
+    unittest.main()

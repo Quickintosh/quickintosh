@@ -155,6 +155,7 @@ def apply(theme_root,icon_root,color,first_entry=False):
   if version=='gtk-4.0':
    material=(Path(__file__).with_name('finder-glass.css')).read_text().replace('@FINDER_WINDOW_ASSETS@',(Path(theme_root)/'share/themes/MacTahoe-Dark/gtk-4.0/windows-assets').as_uri())
    stylesheet+=material+'\n'+material.replace('window.nautilus-window','#NautilusFileChooser')
+   stylesheet+='\n'+Path(__file__).with_name('app-store.css').read_text()
   write(CONFIG/version/'gtk.css',stylesheet.encode())
   if version=='gtk-4.0':
    live=themed['css']

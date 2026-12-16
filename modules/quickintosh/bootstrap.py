@@ -18,6 +18,7 @@ if not config.exists():
         pass
     pinned = [
         ('Launchpad', '__launchpad__', ''), ('Finder', 'quickintosh-finder', 'system-file-manager'),
+        ('App Store', 'quickintosh-app-store', 'app-store'),
         ('Terminal', 'kitty', 'kitty'), ('Zen', 'zen', 'zen-browser'),
         ('Settings', '', 'preferences-system'),
     ]

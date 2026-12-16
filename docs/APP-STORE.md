@@ -1,0 +1,40 @@
+# App Store
+
+Open **App Store** from the Dock, Launchpad or Spotlight, or run
+`quickintosh-app-store`. It installs, updates and removes Flatpak apps from
+[Flathub](https://flathub.org). New accounts get it in the Dock; an existing Dock
+is never changed, so pin it yourself after updating.
+
+It does not manage pacman, AUR or Nix packages, or update Quickintosh. Flathub
+includes apps packaged by volunteers: the checkmark identifies those published by
+their verified developer.
+
+## How it is built
+
+The store is [Bazaar](https://gitlab.gnome.org/World/bazaar) 0.10.1
+(GPL-3.0-or-later), built from source with a small, build-checked adaptation in
+`modules/quickintosh/app-store`:
+
+- `brand.py` changes the product name, in every translation, and the icon. The
+  About window still credits Bazaar, and its donation links are untouched. If an
+  update moves an edited line the build stops instead of losing the change.
+- With Flathub configured for both the system and the account, installs go to the
+  account. They need no administrator password.
+- `launch.py` adds Flathub to the account when missing, using the bundled
+  `flathub.flatpakrepo` with its signing key. Existing remotes are preserved.
+- `app-store.css` is appended to the GTK 4 stylesheet and only matches this window.
+
+It uses the nixpkgs revision locked for Hyprland. Built against the older libraries
+in the desktop's own nixpkgs, 0.10.1 compiles but crashes on launch. Once that
+input is updated, `storePkgs` can be replaced with `pkgs`, which also removes the
+duplicated libraries (about 635 MB unpacked).
+
+## Flatpak on each distribution
+
+The installer provides Flatpak on Arch, CachyOS and EndeavourOS. On NixOS it is
+enabled by `arch/session.nix` (one-command installer) or `nix/module.nix` (flake).
+
+## Validation
+
+`python3 tests/test_app_store.py` covers naming, translations, Flathub setup, icon
+resolution, Dock defaults and stylesheet scope.

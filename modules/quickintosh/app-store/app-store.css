@@ -1,0 +1,22 @@
+/* MacTahoe's user stylesheet outranks the store's own rules. Restore the shapes
+ * it flattens, scoped to this window. Colors come from the active theme. */
+window.quickintosh-app-store,
+window.quickintosh-app-store:backdrop {
+  background-color: @view_bg_color;
+}
+window.quickintosh-app-store .card.app-tile,
+window.quickintosh-app-store .card.category-tile {
+  border-radius: 18px;
+  border: none;
+  background-color: alpha(currentColor, 0.06);
+  box-shadow: none;
+}
+window.quickintosh-app-store .card.app-tile:hover {
+  background-color: alpha(currentColor, 0.10);
+}
+window.quickintosh-app-store .card.app-tile:active {
+  background-color: alpha(currentColor, 0.14);
+}
+window.quickintosh-app-store .featured-carousel {
+  border-radius: 22px;
+}

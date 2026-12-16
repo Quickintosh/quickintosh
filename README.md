@@ -46,6 +46,10 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 [![Even a pause deserves care.](website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/en.html#lock)
 
+## <img src="upstream/quickintosh/assets/icons/dropdown/store.svg" width="26" alt=""> App Store
+
+Find, install and update apps from [Flathub](https://flathub.org) without a terminal or an administrator password. Based on [Bazaar](https://gitlab.gnome.org/World/bazaar). [Details](docs/APP-STORE.md)
+
 ## Installation & source
 
 On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal user.

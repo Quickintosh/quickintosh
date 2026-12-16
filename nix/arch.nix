@@ -10,7 +10,7 @@ let
       (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
       config.system.build.riceShell config.system.build.quickintoshClose (find "quickintosh-finder") (find "quickintosh-finder.desktop")
       (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
-      (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
+      (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-app-store") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
       (find "quickintosh-desktop-profile") (find "rice-file-manager")
       (find "quickintosh-discord-install") config.system.build.noctaliaLegacy
       config.system.build.eqsh pkgs.noctalia-shell

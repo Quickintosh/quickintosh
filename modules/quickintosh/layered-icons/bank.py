@@ -13,6 +13,7 @@ aliases={
  'Trash Empty':['user-trash','trash-empty'],'Trash Full':['user-trash-full','trash-full'],
  'folder':['folder','inode-directory'],'Folder download':['folder-download','folder-downloads'],
  'Terminal':['utilities-terminal'], 'Calculator':['accessories-calculator','org.gnome.calculator'],
+ 'App Store':['io.github.kolunmi.bazaar','bazaar'],
  'Calendar':['x-office-calendar','org.gnome.calendar'], 'Clock':['org.gnome.clocks'],
  'TextEdit':['accessories-text-editor','org.gnome.texteditor'], 'Preview':['document-preview'],
  'Spotify':['spotify','spotify-client'], 'Firefox':['firefox','firefox-nightly'],

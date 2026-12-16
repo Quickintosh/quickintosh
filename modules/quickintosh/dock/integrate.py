@@ -43,7 +43,7 @@ s=s[:start]+"""    function quitWindows() {
 
 start=s.index('    Loader {\n        active: true\n');end=s.index('    Loader {\n        active: dockRoot.menuVisible',start)
 s=s[:start]+'    TahoeDockSurface {id:tahoeSurface;controller:dockRoot}\n\n'+s[end:]
-s=s.replace('        return cmd\n', '        return cmd === \"quickintosh-finder\" ? \"org.gnome.nautilus\" : cmd\n',1)
+s=s.replace('        return cmd\n', '        return cmd === \"quickintosh-finder\" ? \"org.gnome.nautilus\" : cmd === \"quickintosh-app-store\" ? \"io.github.kolunmi.bazaar\" : cmd\n',1)
 s=s.replace('    property string menuGroupKey:', '    property string menuRecentKey: ""\n    property string menuGroupKey:',1)
 anchor='                        DockMenuItem {\n                            id: _optionsItem'
 assert s.count(anchor)==1

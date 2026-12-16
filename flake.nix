@@ -45,6 +45,8 @@
       arch-finder = builtins.head (builtins.filter
         (p: p.name == "quickintosh-finder" || (p.pname or "") == "quickintosh-finder")
         demo.config.environment.systemPackages);
+      app-store = builtins.head (builtins.filter
+        (p: p.name == "quickintosh-app-store") demo.config.environment.systemPackages);
       anima = builtins.head (builtins.filter
         (p: (p.pname or "") == "quickintosh-anima") demo.config.environment.systemPackages);
       workspace-scripts = builtins.head (builtins.filter

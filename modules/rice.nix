@@ -6,6 +6,7 @@
   quickintosh-src,
   rosa-src,
   eqsh-src,
+  storePkgs,
   pkgs,
   ...
 }:
@@ -102,6 +103,7 @@ let
     cp ${./quickintosh/wallpaper_theme.py} $out/wallpaper_theme.py
     cp ${./quickintosh/font_preferences.py} $out/font_preferences.py
     cp ${./quickintosh/finder-glass.css} $out/finder-glass.css
+    cp ${./quickintosh/app-store/app-store.css} $out/app-store.css
     cp ${./quickintosh/quicklook/mime_types.py} $out/quicklook/mime_types.py
   '';
   desktopProfile = pkgs.writeShellApplication {
@@ -700,6 +702,7 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
+  appStore = import ./quickintosh/app-store { inherit pkgs storePkgs; icons = tahoeDesignIcons; };
   intelligenceTunnelRuntime = import ./quickintosh/intelligence/tunnel-runtime.nix { inherit pkgs; };
   intelligenceAgentBrowser = pkgs.writeShellScript "quickintosh-agent-browser" ''
     exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland "$@"
@@ -771,13 +774,14 @@ let
     ln -s ${quickintoshShellPackage}/bin/quickintosh $out/bin/quickintosh
     ln -s ${finder}/bin/quickintosh-finder $out/bin/quickintosh-finder
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
+    ln -s ${appStore}/bin/quickintosh-app-store $out/bin/quickintosh-app-store
     # Keep the standalone Nix package as complete as the NixOS session.
     for package in ${musicRecognition} ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
       for command in "$package"/bin/*; do
         ln -s "$command" "$out/bin/$(basename "$command")"
       done
     done
-    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop}; do
+    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop} ${appStore}; do
       ln -s "$desktop"/share/applications/* $out/share/applications/
     done
   '';
@@ -1013,7 +1017,7 @@ in
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop appStore quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage
