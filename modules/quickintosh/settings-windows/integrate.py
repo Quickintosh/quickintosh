@@ -16,7 +16,7 @@ for page in ['components/HotCornersSettings','ui/settings/pages/AiSettingsPage']
     # Keep nested confirmations attached to their immediate parent.
     owner='' if page.endswith(('CloudConnectionSheet','CloudDriveDetails')) else 'owner:root;'
     s=re.sub(r'parent:\s*Overlay.overlay;?',owner,s)
-    s=s.replace('id:intelligenceDeleteChat;owner:root;', 'id:intelligenceDeleteChat;owner:intelligenceHistoryDetails.contentItem;')
+    s=s.replace('id:intelligenceDeleteChat;owner:root;', 'id:intelligenceDeleteChat;owner:intelligenceHistoryDetails.host.contentItem;')
     s=s.replace('sourceComponent:CloudConnectionSheet {','sourceComponent:CloudConnectionSheet { owner:root;')
     s=s.replace(' CloudDriveDetails {',' CloudDriveDetails { owner:root;')
     names='editor|picker|details|disconnectDialog|clearDialog|addQueue|confirmation|clearHistory|intelligence(?:ClearHistory|HarnessSetup|McpSetup|HistoryDetails|DeleteChat|TunnelGuide)'
