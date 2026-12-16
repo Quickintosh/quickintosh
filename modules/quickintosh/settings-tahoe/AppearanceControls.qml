@@ -43,7 +43,7 @@ ColumnLayout {
   implicitHeight:icon ? 84:92
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
-  Accessible.name:caption
+  Accessible.name:captionLabel.text
   Accessible.checked:selected
   Keys.onSpacePressed:picked()
   Keys.onReturnPressed:picked()
@@ -52,7 +52,7 @@ ColumnLayout {
    anchors.horizontalCenter:parent.horizontalCenter
    y:4;width:tile.icon ? 49:98;height:tile.icon ? 49:64
    radius:tile.icon ? 12:8
-   color:tile.icon ? (tile.mode==='dark' ? '#121315':tile.mode==='clear' ? '#c5c7ca':tile.mode==='tinted' ? tile.tint:'#2486e7'):'#2163c8'
+   color:tile.icon ? (tile.mode==='dark' ? '#121315':tile.mode==='clear' ? (Theme.isLight ? '#e0aeb4bd' : '#e0bec3ca'):tile.mode==='tinted' ? tile.tint:'#2486e7'):'#2163c8'
    clip:true
    border.width:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'
    Image{anchors.fill:parent;visible:!tile.icon;source:QuickLookState.urlFor(ShellConfig.options.wallpaper.path);sourceSize:Qt.size(196,128);fillMode:Image.PreserveAspectCrop;asynchronous:true}
@@ -69,17 +69,35 @@ ColumnLayout {
      Row{x:9;y:23;spacing:5;Repeater{model:['#ff6059','#ffbe2e','#2aca45'];delegate:Rectangle{required property string modelData;width:8;height:8;radius:4;color:modelData}}}
     }
    }
-   Image {
-    id:weatherArt;visible:tile.icon
-    anchors.fill:parent;anchors.margins:4
-    source:Quickshell.shellDir+'/rosa/overlays/assets/weather-partly.png'
-    sourceSize:Qt.size(100,100);fillMode:Image.PreserveAspectFit
-    layer.enabled:tile.mode==='clear' || tile.mode==='tinted'
-    layer.effect:MultiEffect{colorization:1;colorizationColor:tile.mode==='clear' ? '#f9f9fa':Qt.lighter(tile.tint,2.5);saturation:-1}
+   Item {
+    id:weatherArt
+    anchors.fill:parent;anchors.margins:7
+    visible:tile.icon
+    readonly property bool tinted:tile.mode==='tinted'
+    // Relative luminance selects a contrasting foreground even for saturated tints.
+    function linear(v){return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4)}
+    readonly property bool lightTint: 0.2126*linear(tile.tint.r)+0.7152*linear(tile.tint.g)+0.0722*linear(tile.tint.b)>0.179
+    Image {
+     anchors.fill:parent
+     source:!tile.icon || parent.tinted ? '' : Quickshell.shellDir+'/assets/appearance-previews/'+(tile.mode==='clear' ? 'clear' : 'color')+'.png'
+     smooth:true;mipmap:true
+    }
+    Repeater {
+     model:tile.icon && weatherArt.tinted ? ['sun','cloud'] : []
+     delegate:Image {
+      required property string modelData
+      anchors.fill:parent
+      source:Quickshell.shellDir+'/assets/appearance-previews/'+modelData+'.png'
+      smooth:true;mipmap:true
+      opacity:modelData==='sun' ? 1 : 0.84
+      layer.enabled:true
+      layer.effect:MultiEffect{colorization:1;colorizationColor:weatherArt.lightTint ? '#101116' : '#ffffff'}
+     }
+    }
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
-  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}text:I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
+  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
   MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:tile.picked()}
  }
  Card{
@@ -180,6 +198,7 @@ ColumnLayout {
     delegate:Tile{
      required property var modelData
      Layout.alignment:Qt.AlignHCenter
+     objectName:'widget-style-'+modelData.key
      caption:modelData.title;mode:modelData.key;icon:true
      selected:modelData.key==='auto' ? ['auto','color'].includes(WidgetState.widgetStyle):WidgetState.widgetStyle===modelData.key
      tint:AppearanceState.iconColor

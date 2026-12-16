@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil,sys,json
 root=Path(sys.argv[1]);source=Path(__file__).parent
+shutil.copytree(source/'previews', root/'assets/appearance-previews')
 shutil.copyfile(source/'AppearanceControls.qml',root/'ui/settings/pages/AppearanceControls.qml')
 p=root/'ui/settings/pages/LegacyAppearancePage.qml';s=p.read_text().replace('property bool advanced:false','readonly property bool advanced:appearanceControls.advanced')
 s=s.replace('AppearanceControls{}','AppearanceControls{id:appearanceControls}')

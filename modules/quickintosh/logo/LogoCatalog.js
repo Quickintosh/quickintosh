@@ -6,38 +6,33 @@ var SIZE = 512
 // "mono" marks are a single colour by design and follow the text around them.
 var presets = [
     {key: "apple", name: "Apple", file: "components/apple.png", mono: true},
-    {key: "claude", name: "Claude Code", file: "components/logo/claude.png"},
-    {key: "chatgpt", name: "ChatGPT", file: "components/logo/chatgpt.png", mono: true},
-    {key: "gemini", name: "Gemini", file: "components/logo/gemini.png"},
     {key: "linux", name: "Linux", file: "assets/pngs/linux-logo.png", mono: true}
 ]
 
-function preset(key) {
-    return presets.find(function(item) { return item.key === key }) || null
+function effectiveType(type) {
+    return type === "text" || type === "linux" ? type : "apple"
+}
+
+// Add a PNG here when a translated label starts with a different letter.
+function textIcon(label) {
+    const initial = String(label).trim().charAt(0).toUpperCase()
+    return ({T: "text-t.png"})[initial] || "text-t.png"
 }
 
 function url(path) {
     return "file://" + path.split("/").map(encodeURIComponent).join("/")
 }
 
-// Empty for text logos. Anything missing or unknown is the Apple logo.
-function source(options, shell, home) {
-    var type = options ? options.logoType : ""
+// Older choices resolve to Apple without modifying the stored source.
+function source(options, shell) {
+    const type = effectiveType(options && options.logoType)
     if (type === "text") return ""
-    if (type === "image" && options.logoSource) {
-        var path = String(options.logoSource)
-        return url(path.indexOf("~/") === 0 ? home + path.slice(1) : path)
-    }
-    return url(shell + "/" + (preset(type) || presets[0]).file)
+    return url(shell + "/" + presets.find(item => item.key === type).file)
 }
 
-// Empty means: keep the picture's own colours.
 function color(options, follow) {
-    var mode = options ? options.logoColorMode : ""
-    if (mode === "custom" && /^#[0-9a-f]{6}$/i.test(options.logoColor)) return options.logoColor
-    if (mode !== "original" || options.logoType === "text") return follow
-    var chosen = preset(options.logoType)
-    return chosen && chosen.mono ? follow : ""
+    if (options && options.logoColorMode === "custom" && /^#[0-9a-f]{6}$/i.test(options.logoColor)) return options.logoColor
+    return follow
 }
 
 // The startup screen is black; a colour that disappears on it becomes white.

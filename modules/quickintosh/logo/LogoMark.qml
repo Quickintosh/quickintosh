@@ -13,7 +13,7 @@ Item {
     property real size: 18
     property bool waitForPicture: false
     readonly property bool isText: !!options && options.logoType === "text"
-    readonly property string wanted: Catalog.source(options, Quickshell.shellDir, Quickshell.env("HOME"))
+    readonly property string wanted: Catalog.source(options, Quickshell.shellDir)
     property string broken: ""
     readonly property bool fallback: broken !== "" && broken === wanted
     readonly property bool apple: picture.source.toString().endsWith("/components/apple.png")
@@ -23,7 +23,7 @@ Item {
         id: picture
         anchors.fill: parent
         visible: !root.isText
-        source: root.fallback ? Catalog.source(null, Quickshell.shellDir, "") : root.wanted
+        source: root.fallback ? Catalog.source(null, Quickshell.shellDir) : root.wanted
         onStatusChanged: if (status === Image.Error && !root.fallback) Qt.callLater(() => root.broken = root.wanted)
         fillMode: Image.PreserveAspectFit
         // The Apple drawing is 200 pixels wide; the others have the full size.

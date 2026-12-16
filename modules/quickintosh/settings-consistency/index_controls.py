@@ -62,6 +62,7 @@ messages = {
     'The Quickintosh session is unavailable.': ('A sessão do Quickintosh está indisponível.', 'La sesión de Quickintosh no está disponible.'),
     'Unable to load these settings. Check the service and try again.': ('Não foi possível carregar estes ajustes. Verifique o serviço e tente novamente.', 'No se pudieron cargar estos ajustes. Comprueba el servicio e inténtalo de nuevo.'),
     'Clear': ('Limpar', 'Borrar'),
+    'style::Clear': ('Transparente', 'Transparente'),
     'No settings found': ('Nenhum ajuste encontrado', 'No se encontraron ajustes'),
 }
 for index, locale in enumerate(('pt_BR', 'es')):
