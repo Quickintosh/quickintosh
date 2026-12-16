@@ -283,8 +283,7 @@ def main():
                 wait(lambda: not state()['shown'], 'overview closed')
                 assert state()['users'] == idle_users, 'inventory subscription leaked'
 
-            # All test windows share one app ID. Split them to exercise parking.
-            ipc('qa', 'separate', 'true')
+            # Two tiled windows of the same app must work with fresh defaults.
             lua('hl.bind("SUPER + Tab",hl.dsp.global("quickintosh:stage-manager"))')
             lua('hl.bind("SUPER + SHIFT + Tab",hl.dsp.global("quickintosh:mission-control"))')
             keyboard = out/'workspace-keyboard'
@@ -299,9 +298,11 @@ def main():
             assert clients()['Epsilon']['workspace']['name'].startswith('special:hidden_')
             def reveal():
                 time.sleep(.6)
-                at(2, HEIGHT//2)
+                at(WIDTH//2, HEIGHT//2)
                 time.sleep(.4)
-                shot('stage-tilted')
+                preview = shot('stage-tilted')
+                expected = bytes.fromhex(COLORS[parked()[0]][1:])
+                assert all(abs(a-b)<15 for a,b in zip(preview.getpixel((56, HEIGHT//2)), expected)), 'rail hidden away from edge'
                 at(68, HEIGHT//2)
                 time.sleep(.35)
             reveal()

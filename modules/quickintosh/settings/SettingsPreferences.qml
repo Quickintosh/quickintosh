@@ -41,7 +41,7 @@ Singleton{
    property JsonObject stageManager:JsonObject {
     property bool enabled:false
     property bool recents:true
-    property bool together:true
+    property bool together:false
     property bool desktopItems:true
    }
    property JsonObject accessibility:JsonObject{

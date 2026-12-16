@@ -42,15 +42,14 @@ Scope {
             readonly property var groups: manager.state.groups(space)
             readonly property var parked: groups.filter(r => !r.active)
             readonly property var front: groups.find(r => r.active)
-            readonly property bool covered: !!front?.windows.some(c => c.fullscreen || c.at[0] < screen.x + 144)
-            readonly property bool expanded: hover.hovered || (manager.state.prefs.recents && !covered)
+            readonly property bool expanded: manager.state.prefs.recents || hover.hovered
             readonly property var members: (front?.windows.length ?? 0) > 1 ? front.windows : []
             anchors.left: true
             implicitWidth: 156
             implicitHeight: Math.max(1, Math.min(screen.height - 140, list.contentHeight + 32 + (members.length ? 52 : 0)))
             readonly property bool showing: space > 0 && (parked.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
+            exclusiveZone: showing && manager.state.prefs.recents ? implicitWidth : 0
             WlrLayershell.namespace: "quickintosh:stage-manager"
             WlrLayershell.layer: WlrLayer.Top
             mask: Region { width: !rail.showing ? 0 : rail.expanded ? 156 : 8; height: rail.height }
