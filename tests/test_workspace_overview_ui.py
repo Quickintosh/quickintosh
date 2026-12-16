@@ -95,7 +95,7 @@ ShellRoot {
   function settingsPage(page: string): void { qa.settings.navigate(page) }
   function lock(value: bool): void { SettingsPreferences.locked = value }
   function state(): string {
-   const items = {}, texts = [], captures = [], sizes = {}
+   const items = {}, texts = [], captures = [], sizes = {}, planes = {}
    for (const desktop of WorkspaceOverviewState.desktops) for (const client of desktop.windows) sizes[client.address] = client.size
    for (const win of [center.qaWindow, overview.qaWindow, gallery.qaWindow, qa.settings]) walk(win?.visible ? win.contentItem : null, item => {
     const name = item.label === I18n.tr('Workspaces') && item.kind === 'switch' ? 'settings-switch' : item.objectName
@@ -105,11 +105,12 @@ ShellRoot {
      items[name] = {x: p.x, y: p.y, width: end.x-p.x, height: end.y-p.y, text: item.text || '',
       caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
     }
+    if (name.startsWith("workspace-plane-")) planes[name] = item.status === Image.Ready
     if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
-    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures,
+    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
  }
@@ -195,6 +196,28 @@ def main():
             text = text.replace('    id: root\n', '    id: root\n    property var qaWindow: null\n', 1)
             path.write_text(text.replace(anchor, anchor + f' Component.onCompleted: root.qaWindow = {handle}\n', 1))
         expose('workspaceoverview/WorkspaceOverview.qml', '            id: win\n', 'win')
+        # Hold one real capture across a move, then block its replacement so even
+        # a single stale frame is observable without relying on scheduler timing.
+        capture = app/'workspaceoverview/capture'
+        native = capture.resolve()
+        capture.unlink()
+        capture.write_text(f'''#!/bin/sh
+set -eu
+cd "$XDG_RUNTIME_DIR"
+if [ "$1" = 1 ] && [ -e hold ]; then
+    if [ ! -e first ]; then
+        {shlex.quote(str(native))} "$@" > pending
+        touch first
+        while [ -e hold ] && [ ! -e release ]; do sleep .02; done
+        cat pending
+        exit
+    fi
+    touch second
+    while [ -e hold ]; do sleep .02; done
+fi
+exec {shlex.quote(str(native))} "$@"
+''')
+        capture.chmod(0o755)
         expose('ui/topbar/statusarea/controlcenter/ControlGallery.qml', '                id: win\n', 'win')
         (app/'ReviewSettings.qml').write_text((args.source/'settings.qml').read_text())
         registry = (app/'qmldir').read_text()
@@ -340,6 +363,22 @@ def main():
             def closed():
                 wait(lambda: not state()['shown'], 'overview closed')
                 assert state()['users'] == idle_users, 'inventory subscription leaked'
+
+            if not args.stage_count:
+                (runtime/'hold').touch()
+                ipc('workspaces', 'open')
+                wait(lambda: (runtime/'first').exists(), 'first thumbnail buffered')
+                place('Beta', 2)
+                wait(lambda: 'overview-window-' + address['Beta'] not in state()['items'], 'Beta left desktop 1')
+                (runtime/'release').touch()
+                wait(lambda: (runtime/'second').exists(), 'replacement thumbnail requested')
+                assert not state()['planes']['workspace-plane-1'], 'late thumbnail still contains Beta'
+                (runtime/'hold').unlink()
+                wait(lambda: state()['planes']['workspace-plane-1'], 'fresh thumbnail')
+                place('Beta', 1)
+                wait(lambda: 'overview-window-' + address['Beta'] in state()['items'], 'Beta restored')
+                ipc('workspaces', 'close')
+                closed()
 
             # Two tiled windows of the same app must work with fresh defaults.
             lua('hl.bind("SUPER + Tab",hl.dsp.global("quickintosh:stage-manager"))')

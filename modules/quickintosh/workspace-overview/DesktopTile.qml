@@ -12,7 +12,20 @@ Item {
     property var desktop: null
     property var monitor: null
     readonly property string revision: JSON.stringify(desktop?.windows.map(w => [w.address, w.at, w.size, w.floating]) ?? [])
-    onRevisionChanged: refresh.restart()
+    // A geometry change can reuse the last frame. A window that moved away
+    // must disappear immediately, even if its old capture is still in flight.
+    readonly property string membership: JSON.stringify([desktop?.key, desktop?.name,
+        desktop?.windows.map(w => w.address).sort() ?? []])
+    property int generation: 0
+    onMembershipChanged: {
+        plane.source = ""
+        invalidate()
+    }
+    onRevisionChanged: invalidate()
+    function invalidate() {
+        generation++
+        refresh.restart()
+    }
     Component.onCompleted: refresh.restart()
     Timer {
         id: refresh
@@ -20,15 +33,17 @@ Item {
         onTriggered: {
             if (!root.desktop?.windows.length) { plane.source = ""; return }
             if (capture.running) { restart(); return }
+            capture.generation = root.generation
             capture.running = true
         }
     }
     Process {
         id: capture
+        property int generation: -1
         command: [Quickshell.shellPath("workspaceoverview/capture"), String(root.desktop?.name ?? "")]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text.trim() && root.desktop?.windows.length)
+                if (capture.generation === root.generation && root.desktop?.windows.length && text.trim())
                     plane.source = "data:image/png;base64," + text.trim()
             }
         }
