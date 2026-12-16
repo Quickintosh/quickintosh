@@ -6,6 +6,7 @@ def save(n,s):
 for n in ['IconTreatment.qml','icon-style.frag']:(r/'components'/n).write_text((h/n).read_text())
 p=r/'components/qmldir';save('components/qmldir',p.read_text()+'\nIconTreatment IconTreatment.qml\n')
 p=r/'services/ShellConfig.qml';s=p.read_text().replace('property string iconTintMode:', '''property string iconAppearance:"auto"
+                property bool darkIconsAutomatic:false
                 property string iconPaletteRole:"primary"
                 property string iconLightColor:"#0061a4"
                 property string iconDarkColor:"#9ecaff"
@@ -13,15 +14,18 @@ p=r/'services/ShellConfig.qml';s=p.read_text().replace('property string iconTint
                 property string iconTintMode:''',1);save('services/ShellConfig.qml',s)
 p=r/'services/AppearanceState.qml';s=p.read_text();a=s.index(' readonly property color iconColor:');z=s.index(' function syncAccent',a)
 s=s[:a]+''' readonly property string iconStyle:WidgetState.widgetStyle
- readonly property bool iconDark:iconStyle==='dark' || options.iconAppearance==='dark' || (options.iconAppearance==='auto' && Theme.isDark)
+ readonly property bool iconDark:iconStyle==='tinted'
+     || (iconStyle==='dark' && (!options.darkIconsAutomatic || Theme.isDark))
+     || (iconStyle==='clear' && (options.iconAppearance==='dark' || (options.iconAppearance==='auto' && Theme.isDark)))
  readonly property var iconPalette:palette[iconDark ? 'dark':'light'] || ({})
  readonly property string paletteRole:options.iconPaletteRole || 'primary'
  readonly property color iconColor:options.iconTintMode==='auto' ? (iconPalette[paletteRole] || wallpaperAccent):(iconDark ? options.iconDarkColor:options.iconLightColor)
  readonly property bool tinted:iconStyle==='tinted'
- readonly property real treatment:tinted ? 3:iconStyle==='clear' ? 2:(iconStyle==='dark' || (['auto','color'].includes(iconStyle) && iconDark)) ? 1:0
+ readonly property real treatment:tinted ? 3:iconStyle==='clear' ? 2:iconDark ? 1:0
  readonly property real strength:options.iconTreatmentStrength
- readonly property color iconLow:tinted ? (options.iconTintMode==='auto' ? (iconPalette['on_'+paletteRole+'_container'] || iconColor):(iconDark ? iconColor:Qt.darker(iconColor,2.5))):(iconPalette.surface_container_high || (iconDark ? '#242428':'#e4e4e9'))
- readonly property color iconHigh:tinted ? (options.iconTintMode==='auto' ? (iconPalette[paletteRole+'_container'] || iconColor):(iconDark ? Qt.darker(iconColor,3.5):Qt.lighter(iconColor,2.5))):(iconPalette.on_surface || (iconDark ? '#eeeeef':'#202024'))
+ readonly property color tintInk:iconColor.hslLightness<0.61 ? Qt.hsla(iconColor.hslHue,iconColor.hslSaturation,0.68,1):iconColor
+ readonly property color iconLow:tinted ? tintInk:(iconDark ? '#242428':'#e4e4e9')
+ readonly property color iconHigh:tinted ? '#151519':(iconDark ? '#eeeeef':'#202024')
 '''+s[z:];s=s.replace('Theme.isDark','!Theme.isLight');save('services/AppearanceState.qml',s)
 p=r/'tahoedock/DockTile.qml';s=p.read_text();a=s.index('   layer.enabled:AppearanceState.');z=s.index('\n  }',a);s=s[:a]+'''   layer.enabled:AppearanceState.treatment>0
    layer.effect:IconTreatment{}'''+s[z:];save('tahoedock/DockTile.qml',('import qs.components\n' if 'import qs.components\n' not in s else '')+s)
@@ -50,7 +54,7 @@ s=s[:a]+'''  SettingsRow{label:'Style';kind:'choice';choices:['Automatic','Defau
 '''+s[z:];save('ui/settings/pages/AppearanceControls.qml',s)
 # Widget contrast follows independently selected light/dark icon appearance.
 p=r/'ui/widgets/WidgetPalette.qml';s=p.read_text();a=s.index('    readonly property bool light:');z=s.index('    readonly property color primary:',a);s=s[:a]+'''    property bool fixedGlass:false
-    readonly property bool light:root.theme==='light' || (!['light','dark'].includes(root.theme) && !AppearanceState.iconDark && !root.fixedGlass)
+    readonly property bool light:root.theme==='light' || (!['light','dark'].includes(root.theme) && !AppearanceState.iconDark && (!root.fixedGlass || root.theme==='clear'))
     readonly property bool dark:!light
     readonly property bool glass:root.theme==='glass' || root.theme==='clear'
 

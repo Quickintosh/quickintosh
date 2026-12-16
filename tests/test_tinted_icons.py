@@ -24,6 +24,8 @@ class TintedIcons(unittest.TestCase):
             stubs = {
                 "WidgetState": 'property string widgetStyle:"tinted"',
                 "AppearanceState": '''property bool iconDark:true
+                    property color iconLow:iconPalette.primary
+                    property color iconHigh:"#151519"
                     property var iconPalette:({primary:"#bbccee",surface_container_lowest:"#111122"})
                     property string paletteRole:"primary"
                     property real strength:1''',
@@ -80,4 +82,47 @@ Scope {
 ''')
             self.assertIn("RECOLORED", result)
             self.assertNotIn("Binding loop", result)
+            self.assertNotIn("ReferenceError", result)
+
+    def test_tahoe_modes(self):
+        state = (Path(SOURCE) / 'services/AppearanceState.qml').read_text()
+        bindings = state[state.index('readonly property string iconStyle:'):state.index('function syncAccent')]
+        bindings = bindings.replace('WidgetState.', 'widgets.').replace('Theme.', 'theme.')
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"HOME": directory}):
+            result = qml.Interface.run_qml(self, directory, '''
+import QtQuick
+import Quickshell
+Scope {
+    QtObject { id: widgets; property string widgetStyle:"auto" }
+    QtObject { id: theme; property bool isLight:false }
+    property var palette:({})
+    property color wallpaperAccent:"#123456"
+    property QtObject options:QtObject {
+        property bool darkIconsAutomatic:false
+        property string iconAppearance:"auto"
+        property string iconTintMode:"auto"
+        property real iconTreatmentStrength:1
+    }
+''' + bindings + '''
+    Timer { running:true; interval:10; onTriggered:{
+        const modes=[treatment]
+        widgets.widgetStyle="dark"
+        theme.isLight=true
+        modes.push(treatment)
+        options.darkIconsAutomatic=true
+        modes.push(treatment)
+        theme.isLight=false
+        modes.push(treatment)
+        widgets.widgetStyle="clear"
+        modes.push(treatment,iconDark)
+        options.iconAppearance="light"
+        modes.push(iconDark)
+        widgets.widgetStyle="tinted"
+        modes.push(treatment,iconDark)
+        console.log("MODES",modes.join(","))
+        Qt.quit()
+    }}
+}
+''')
+            self.assertIn("MODES 0,1,0,1,2,true,false,3,true", result)
             self.assertNotIn("ReferenceError", result)

@@ -18,7 +18,7 @@ ColumnLayout {
  ColorSetting{id:accentPicker;visible:false;label:I18n.tr('Custom color');value:Theme.accent;onPicked:value=>root.chooseAccent(value)}
  function chooseMode(mode){SettingsPreferences.profile.autoAppearance=mode==='auto';if(mode!=='auto')Theme.setMode(mode)}
  function chooseAccent(color){options.accentMode='manual';Theme.setAccent(String(color))}
- function chooseStyle(style){WidgetState.widgetStyle=style;if(style==='auto')options.iconAppearance='auto'}
+ function chooseStyle(style){WidgetState.widgetStyle=style}
  component Card:Rectangle {
   default property alias contents:body.data
   Layout.fillWidth:true
@@ -50,11 +50,11 @@ ColumnLayout {
   Rectangle{
    id:frame
    anchors.horizontalCenter:parent.horizontalCenter
-   y:4;width:tile.icon ? 49:98;height:tile.icon ? 49:64
-   radius:tile.icon ? 12:8
-   color:tile.icon ? (tile.mode==='dark' ? '#121315':tile.mode==='clear' ? (Theme.isLight ? '#e0aeb4bd' : '#e0bec3ca'):tile.mode==='tinted' ? tile.tint:'#2486e7'):'#2163c8'
+   y:4;width:tile.icon ? 52:98;height:tile.icon ? 52:64
+   radius:tile.icon ? 13:8
+   color:tile.icon ? 'transparent':'#2163c8'
    clip:true
-   border.width:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'
+   border.width:tile.icon ? 0:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'
    Image{anchors.fill:parent;visible:!tile.icon;source:QuickLookState.urlFor(ShellConfig.options.wallpaper.path);sourceSize:Qt.size(196,128);fillMode:Image.PreserveAspectCrop;asynchronous:true}
    Rectangle{visible:!tile.icon;x:0;y:0;width:tile.mode==='auto' ? parent.width/2:parent.width;height:parent.height;color:tile.mode==='light' || tile.mode==='auto' ? '#40ffffff':'#45000000'}
    Repeater{
@@ -69,22 +69,13 @@ ColumnLayout {
      Row{x:9;y:23;spacing:5;Repeater{model:['#ff6059','#ffbe2e','#2aca45'];delegate:Rectangle{required property string modelData;width:8;height:8;radius:4;color:modelData}}}
     }
    }
-   Item {
-    id:weatherArt
-    anchors.fill:parent;anchors.margins:7
-    visible:tile.icon
-    readonly property bool tinted:tile.mode==='tinted'
-    // Relative luminance selects a contrasting foreground even for saturated tints.
-    function linear(v){return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4)}
-    readonly property bool lightTint: 0.2126*linear(tile.tint.r)+0.7152*linear(tile.tint.g)+0.0722*linear(tile.tint.b)>0.179
-    Image {
-     anchors.fill:parent
-     readonly property string artwork:weatherArt.tinted ? 'tinted' : tile.mode==='clear' ? 'clear' : 'color'
-     source:tile.icon ? Quickshell.shellDir+'/assets/appearance-previews/'+artwork+'.png' : ''
-     smooth:true;mipmap:true
-     layer.enabled:tile.icon && weatherArt.tinted
-     layer.effect:MultiEffect{colorization:1;colorizationColor:weatherArt.lightTint ? '#101116' : '#ffffff'}
-    }
+   Image {
+    anchors.fill:parent
+    source:tile.icon ? Quickshell.shellDir+'/assets/appearance-previews/style-'+tile.mode+'.png' : ''
+    opacity:tile.mode==='clear' ? 0.8:1
+    smooth:true;mipmap:true
+    layer.enabled:tile.icon && tile.mode==='tinted'
+    layer.effect:MultiEffect{colorization:1;colorizationColor:tile.tint}
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
@@ -200,16 +191,16 @@ ColumnLayout {
      objectName:'widget-style-'+modelData.key
      caption:modelData.title;mode:modelData.key;icon:true
      selected:modelData.key==='auto' ? ['auto','color'].includes(WidgetState.widgetStyle):WidgetState.widgetStyle===modelData.key
-     tint:AppearanceState.iconColor
+     tint:AppearanceState.tintInk
      onPicked:root.chooseStyle(modelData.key)
     }
    }
   }
   Rule{}
-  SettingsRow{label:'Icon appearance';kind:'choice';choices:['Automatic','Light','Dark'];selection:['auto','light','dark'].indexOf(root.options.iconAppearance);separator:false;onPicked:index=>root.options.iconAppearance=['auto','light','dark'][index]}
+  SettingsRow{visible:WidgetState.widgetStyle==='dark';label:'Icon appearance';kind:'choice';choices:['Always','Automatic'];selection:root.options.darkIconsAutomatic ? 1:0;separator:false;onPicked:index=>root.options.darkIconsAutomatic=index===1}
+  SettingsRow{visible:WidgetState.widgetStyle==='clear';label:'Icon appearance';kind:'choice';choices:['Automatic','Light','Dark'];selection:['auto','light','dark'].indexOf(root.options.iconAppearance);separator:false;onPicked:index=>root.options.iconAppearance=['auto','light','dark'][index]}
   SettingsRow{visible:AppearanceState.tinted;label:'Tint color';kind:'choice';choices:['Matugen palette','Custom'];selection:root.options.iconTintMode==='auto' ? 0:1;onPicked:index=>root.options.iconTintMode=index===0 ? 'auto':'manual'}
   SettingsRow{visible:AppearanceState.tinted && root.options.iconTintMode==='auto';label:'Palette color';kind:'choice';choices:['Primary','Secondary','Tertiary'];selection:['primary','secondary','tertiary'].indexOf(root.options.iconPaletteRole);onPicked:index=>root.options.iconPaletteRole=['primary','secondary','tertiary'][index]}
-  ColorSetting{visible:AppearanceState.tinted && root.options.iconTintMode==='manual';label:'Light tint';value:root.options.iconLightColor;onPicked:value=>root.options.iconLightColor=String(value)}
   ColorSetting{visible:AppearanceState.tinted && root.options.iconTintMode==='manual';label:'Dark tint';value:root.options.iconDarkColor;onPicked:value=>root.options.iconDarkColor=String(value)}
  }
  SettingsCard{title:I18n.tr('Finder & GTK')

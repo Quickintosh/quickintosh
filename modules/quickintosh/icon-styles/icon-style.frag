@@ -18,6 +18,7 @@ void main(){
  if(treatment>2.5) styled=mix(lowColor.rgb,highColor.rgb,smoothstep(0.06,0.94,lum));
  else if(treatment>1.5) styled=mix(lowColor.rgb,highColor.rgb,lum);
  else if(treatment>0.5){float saturation=max(max(rgb.r,rgb.g),rgb.b)-min(min(rgb.r,rgb.g),rgb.b);styled=mix(rgb*0.82,mix(lowColor.rgb,highColor.rgb,lum*0.3),(1.0-smoothstep(0.02,0.20,saturation))*smoothstep(0.5,1.0,lum));}
- float alpha=pixel.a*((treatment>1.5 && treatment<2.5) ? 0.82:1.0);
+ float glassAlpha=mix(0.36,0.96,smoothstep(0.0,0.48,abs(lum-0.5)));
+ float alpha=pixel.a*((treatment>1.5 && treatment<2.5) ? mix(1.0,glassAlpha,strength):1.0);
  fragColor=vec4(mix(rgb,styled,strength)*alpha,alpha)*qt_Opacity;
 }

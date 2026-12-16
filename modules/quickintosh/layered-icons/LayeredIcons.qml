@@ -30,9 +30,7 @@ Singleton {
  property int lastRenderMs:0
  readonly property string style:WidgetState.widgetStyle
  readonly property string appearance:style==='clear' ? 'clear':style==='tinted' ? 'tinted':AppearanceState.iconDark ? 'dark':'light'
- readonly property var palette:AppearanceState.iconPalette
- readonly property string role:AppearanceState.paletteRole
- readonly property var colors:({container:ShellConfig.options.appearance.iconTintMode==='auto' ? (AppearanceState.iconDark ? (palette.surface_container_lowest || '#15151b'):(palette[role+'_container'] || '#eeeef2')):String(AppearanceState.iconHigh),ink:ShellConfig.options.appearance.iconTintMode==='auto' ? (AppearanceState.iconDark ? (palette[role] || '#eeeeef'):(palette['on_'+role+'_container'] || '#222228')):String(AppearanceState.iconLow)})
+ readonly property var colors:({container:String(AppearanceState.iconHigh),ink:String(AppearanceState.iconLow)})
  readonly property string signature:JSON.stringify({renderer:appearance==="tinted" ? 27 : 26,appearance:appearance,dark:AppearanceState.iconDark,colors:colors,strength:AppearanceState.strength})
  onSignatureChanged:{root.selectionDirty=true;pump.restart()}
  FileView{path:Quickshell.shellDir+'/layered-icons/bank.json';onLoaded:{try{root.bank=JSON.parse(text())}catch(e){root.lastError=String(e)}}}
