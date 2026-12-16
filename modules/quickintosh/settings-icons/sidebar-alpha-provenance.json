@@ -182,11 +182,11 @@
       "cell": 3
     },
     "ai": {
-      "sha256": "d09de697412d906f025a6a54c43f762c2aca2be38f312250ca5a7f02076934d8",
-      "logo": "../logo/artwork/quickintosh.png",
-      "logoSha256": "bf92a2146f0cd423882a451771bd2b86f264b1ae65b410bb8c21d5ec07584ccf",
-      "gradientSha256": "cdb3c842889ff651a16d77b7e5f1d14bd837d7f0dec6ba79807f1bffc8abd56c",
-      "baseSha256": "dd34f7db69c3f33a6b3da7e391b799cb7ffaa6be61ea9547b3013c0f69774c55"
+      "sha256": "7b73a06c7ea98fab23e5afc5c65b7879d702539ead4bad6ade8e0f709f7b8d42",
+      "atlasSha256": "259a3661735f51905f1670cbd2636baa1f71587966180e28dc828644462b4866",
+      "columns": 3,
+      "cell": 5,
+      "mouthCorrectionSha256": "4a57595db3b6deef27d465defcc9ec31429c1f3f8964bd2839ef3f71bfd543cc"
     },
     "games": {
       "sha256": "ca642a6115b1d72cfc940f35a171a91cc0fe15fd1eee39c43024a6f28e4bee51",
