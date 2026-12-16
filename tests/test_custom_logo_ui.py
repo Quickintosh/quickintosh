@@ -65,7 +65,7 @@ class Assembled(unittest.TestCase):
 
     @unittest.skipUnless(Image, "Pillow is required")
     def test_preview_pngs_are_transparent(self):
-        assets = [self.root / 'components/logo/text-t.png']
+        assets = [self.root / 'components/logo' / name for name in ('text-t.png', 'linux-preview.png')]
         assets.extend(self.root / 'assets/appearance-previews' / (name+'.png')
                       for name in ('tinted', 'color', 'clear'))
         for path in assets:

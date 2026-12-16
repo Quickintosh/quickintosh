@@ -14,7 +14,8 @@ target.mkdir()
 for name in ("LogoCatalog.js", "LogoMark.qml", "StartupLogo.qml"):
     shutil.copyfile(here / name, target / name)
 (target / "qmldir").write_text("LogoMark LogoMark.qml\nStartupLogo StartupLogo.qml\n")
-shutil.copyfile(here / "artwork/text-t.png", target / "text-t.png")
+for name in ("text-t.png", "linux-preview.png"):
+    shutil.copyfile(here / "artwork" / name, target / name)
 path = root / "assets/i18n/fr.json"
 if path.exists():
     table = json.loads(path.read_text())

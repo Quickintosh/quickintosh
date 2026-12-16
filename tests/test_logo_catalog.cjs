@@ -12,6 +12,7 @@ assert.deepEqual(keys, ['apple', 'linux']);
 const source = options => logo.source(options, '/shell', '/home/me');
 for (const preset of logo.presets)
   assert.equal(source({logoType: preset.key}), 'file:///shell/' + preset.file);
+assert.equal(source({logoType: 'linux', preview: true}), 'file:///shell/components/logo/linux-preview.png');
 assert.equal(source({logoType: 'text', logoText: 'Q'}), '');
 for (const label of ['Text', 'Texto', 'Texte']) assert.equal(logo.textIcon(label), 'text-t.png');
 for (const type of ['claude', 'chatgpt', 'gemini', 'image', 'future', undefined]) {

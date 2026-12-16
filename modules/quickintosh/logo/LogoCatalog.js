@@ -27,6 +27,7 @@ function url(path) {
 function source(options, shell) {
     const type = effectiveType(options && options.logoType)
     if (type === "text") return ""
+    if (type === "linux" && options.preview) return url(shell + "/components/logo/linux-preview.png")
     return url(shell + "/" + presets.find(item => item.key === type).file)
 }
 

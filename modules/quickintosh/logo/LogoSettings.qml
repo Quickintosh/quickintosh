@@ -26,7 +26,7 @@ SettingsCard {
                 readonly property bool selected: Catalog.effectiveType(root.options.logoType) === modelData.key
                 // Selected: exactly as configured. Others: in their own colours.
                 readonly property var shown: ({
-                    logoType: modelData.key,
+                    logoType: modelData.key, preview: true,
                     logoColorMode: selected ? root.options.logoColorMode : 'original', logoColor: root.options.logoColor
                 })
                 objectName: 'logo-choice-' + modelData.key
@@ -60,8 +60,10 @@ SettingsCard {
                         anchors.centerIn: parent
                         visible: tile.modelData.key === 'text'
                         source: visible ? Quickshell.shellDir + '/components/logo/' + Catalog.textIcon(caption.text) : ''
-                        width: 27
-                        height: 27
+                        // Balance the heavier crossbar in the 52 px tile.
+                        anchors.verticalCenterOffset: 1
+                        width: 28
+                        height: 28
                         smooth: true
                         mipmap: true
                     }
