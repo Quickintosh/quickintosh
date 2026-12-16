@@ -23,6 +23,11 @@ class Shortcuts(unittest.TestCase):
   backend.save_shortcut({'label':'Default browser','value':'Super+B'})
   backend.save_shortcut({'reset':True,'label':'Close window'})
   self.assertEqual(backend.shortcut_overrides(),{'Default browser':'SUPER + B'})
+ def test_swap_checks_both_owners(self):
+  backend.save_shortcut(dict(label='Close window',value='Super+H',swap='Default browser'))
+  self.assertEqual(backend.shortcut_overrides(),{'Close window':'SUPER + H','Default browser':'SUPER + Q'})
+  with self.assertRaises(ValueError):
+   backend.save_shortcut(dict(label='Close window',value='Super+N',swap='Default browser'))
  def test_conflict_preserves_file(self):
   with self.assertRaises(ValueError):backend.save_shortcut({'label':'Close window','value':'Super+H'})
   self.assertFalse(backend.shortcut_path().exists())

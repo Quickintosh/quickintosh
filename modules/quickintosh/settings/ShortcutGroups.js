@@ -75,10 +75,24 @@ function chord(value) {
 }
 
 function sections(items, mac, search, translate) {
+    return filterIndex(buildIndex(items, mac, translate), search)
+}
+
+function filterIndex(index, search) {
     const query = normalized(search)
-    const shortcut = chord(search)
-    const combination = shortcut.includes("+") && /(^|\+)(super|alt|ctrl|shift)(\+|$)/.test(shortcut)
+    if (!query) return index
+    const signature = chord(search)
+    const symbol = /^[⌘⌥⇧⌃]+$/.test(search)
+    const exact = signature.includes("+") && /(^|\+)(super|alt|ctrl|shift)(\+|$)/.test(signature)
         && (/[+⌘⌃⇧⌥]/.test(search) || /\s\w$/i.test(search))
+    const tokens = signature.split("+")
+    return index.map(group => ({title: group.title, items: group.items.filter(item =>
+        symbol ? tokens.every(t => item.tokens.includes(t)) :
+        exact ? item.signature === signature : item.search.includes(query))
+    })).filter(group => group.items.length)
+}
+
+function buildIndex(items, mac, translate) {
     const pending = items.slice()
     const result = []
     function take(title, captions, match) {
@@ -95,10 +109,9 @@ function sections(items, mac, search, translate) {
         const visible = []
         for (const item of rows) {
             const caption = translate(captions[item.name] || item.name)
-            const matches = combination ? chord(item.key) === shortcut :
-                [translate(title), caption, item.name, item.key].some(text => normalized(text).includes(query))
-            if (!query || matches)
-                visible.push(Object.assign({}, item, {caption}))
+            const signature = chord(item.key)
+            const search = [translate(title), title, caption, item.name, item.key].map(normalized).join("\n")
+            visible.push(Object.assign({}, item, {caption, signature, search, tokens: signature.split("+")}))
         }
         if (visible.length) result.push({title, items: visible})
     }

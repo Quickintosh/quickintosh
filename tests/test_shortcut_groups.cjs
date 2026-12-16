@@ -34,3 +34,13 @@ assert.equal(section('mouse')[0].title, 'Hyprland')
 assert.equal(section('Command S', false)[0].items[0].caption, 'Command S')
 assert.equal(section('My own action')[0].items[0].key, 'Ctrl+5')
 console.log('PASS shortcut groups, live overrides, classic, localized search and non-editable rows')
+const {buildIndex,filterIndex}=vm.runInNewContext(script+'\n({buildIndex,filterIndex})')
+const index=buildIndex(rows.concat(Array.from({length:240},(_,i)=>({name:'Workspace '+i,key:'Super+Alt+'+i,editable:true}))),true,x=>x)
+assert.equal(filterIndex(index,'⌥').flatMap(g=>g.items).length,241)
+const samples=Array.from({length:1000},(_,i)=>{
+    const t=performance.now()
+    filterIndex(index,['⌥','⌘⇧P','workspace','missing','⌃'][i%5])
+    return performance.now()-t
+}).sort((a,b)=>a-b)
+console.log('248 rows, filter p95 ms',samples[950], 'max',samples[999])
+assert.ok(samples[950]<50)

@@ -366,6 +366,8 @@ def shortcuts_info():
         rows.append(dict(name=bind['description'], key='+'.join(mods + [str(key)]),
                          editable=counts[bind['description']]==1 and editable_shortcut(bind, defaults), customized=bind['description'] in overrides,
                          default=defaults.get(bind['description'],'')))
+    for name in defaults.keys() - counts.keys():
+        rows.append(dict(name=name, key='', editable=True, customized=name in overrides, default=defaults[name]))
     return dict(items=sorted(rows, key=lambda row: (not row['editable'], row['name'].casefold())),
                 customized=bool(shortcut_overrides()), profile=keyboard_profile())
 
@@ -415,10 +417,26 @@ def save_shortcut(args):
         binds = json.loads(run(['hyprctl', 'binds', '-j']))
         defaults = shortcut_defaults()
         matches = [b for b in binds if b.get('description') == label]
-        if len(matches) != 1 or not editable_shortcut(matches[0], defaults):
+        if (matches or label not in defaults) and (len(matches) != 1 or not editable_shortcut(matches[0], defaults)):
             raise ValueError('This shortcut is managed by the Hyprland configuration.')
         mask, key_normalized, mods, key = shortcut_signature(args['value'])
-        check_shortcut_conflicts(label, args['value'], binds)
+        swap = args.get('swap')
+        if swap:
+            peers = [b for b in binds if b.get('description') == swap]
+            if not matches or swap == label or len(peers) != 1 or not editable_shortcut(peers[0], defaults):
+                raise ValueError('Shortcut cannot be swapped.')
+            peer = peers[0]
+            current = matches[0]
+            if (mask, key_normalized) != (peer['modmask'], peer.get('key', '').casefold()):
+                raise ValueError('Shortcut changed. Try again.')
+            parts = [name.upper() for bit, name in SHORTCUT_MODIFIERS if current['modmask'] & bit]
+            old = ' + '.join(parts + [current.get('key') or f"code:{current['keycode']}"])
+            exchange = {label: args['value'], swap: old}
+            check_shortcut_conflicts(swap, old, binds, exchange)
+            check_shortcut_conflicts(label, args['value'], binds, exchange)
+            desired[swap] = old
+        else:
+            check_shortcut_conflicts(label, args['value'], binds)
         desired[label] = ' + '.join([name for _, name in sorted(mods, reverse=True)] + [key])
 
     if args.get('reset'):
