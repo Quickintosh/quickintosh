@@ -24,8 +24,9 @@ assert tool.count('RSVG = "rsvg-convert"') == 1
 
 pages = root / "ui/settings/pages"
 (pages / "LogoSettings.qml").write_text((here / "LogoSettings.qml").read_text().replace("@PYTHON@", python))
+(pages / "AppIconSettings.qml").write_text((here / "AppIconSettings.qml").read_text().replace("@PYTHON@", python))
 with (pages / "qmldir").open("a") as file:
-    file.write("\nLogoSettings LogoSettings.qml\n")
+    file.write("\nLogoSettings LogoSettings.qml\nAppIconSettings AppIconSettings.qml\n")
 
 
 def edit(name, old, new):

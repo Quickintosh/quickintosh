@@ -6,6 +6,16 @@ import qs.services
 import "../layered-icons/IconAliases.js" as IconAliases
 Singleton {
  id:root
+ // Validate a saved image before switching away from the bundled PNG.
+ property Image appsImage: Image { source: root.importedIcon(ShellConfig.options.appearance.appsIconSource) }
+ property Image storeImage: Image { source: root.importedIcon(ShellConfig.options.appearance.appStoreIconSource) }
+ function importedIcon(path){
+  const folder=Quickshell.env("HOME")+"/.config/quickintosh/logo/"
+  return path && path.startsWith(folder) && /^[a-f0-9]{16}\.png$/.test(path.slice(folder.length)) ? "file://"+path : ""
+ }
+ readonly property bool customApps:appsImage.status===Image.Ready
+ readonly property string appsSymbol:customApps ? String(appsImage.source) : "file://"+Quickshell.shellDir+"/assets/icons/apps.png"
+ readonly property string customStore:storeImage.status===Image.Ready ? ShellConfig.options.appearance.appStoreIconSource : ""
  property var bank:({})
  property var files:({})
  property var origins:({})
@@ -47,11 +57,10 @@ Singleton {
    const file=mode==='dark' ? 'finder-dark.png' : 'finder.png'
    return Quickshell.shellDir+'/assets/icons/'+file
   }
-  const storeNames=['app-store','app-store-dark','app-store-clear','app-store-tinted',
+  const storeNames=['app-store','app-store-classic','app-store-dark','app-store-clear','app-store-tinted',
                     'io.github.kolunmi.bazaar','bazaar','quickintosh-app-store']
-  if(!ShellConfig.options.appearance.classicAppsIcon &&
-     ((match && match===table['app-store']) || storeNames.includes(IconAliases.normalize(name)) ||
-      storeNames.includes(IconAliases.normalize(source)))){
+  if(storeNames.includes(IconAliases.normalize(name)) || storeNames.includes(IconAliases.normalize(source))){
+   if(customStore)return customStore
    // Supply the new glyph's relief to the shared glass and tint renderer.
    const variant=mode==='clear' && style==='tinted' ? 'tinted' : mode
    return Quickshell.shellDir+'/assets/icons/app-store'+(variant==='light' ? '' : '-'+variant)+'.png'
@@ -66,6 +75,7 @@ Singleton {
   if(/(?:-symbolic(?:\.|$|[?#])|\/(?:status|actions|panel|mimetypes|devices)\/)/.test(path))return source
   const mode=AppearanceState.iconDark ? 'dark':'light'
   const native=lookup(mode,path,name)
+  if(customStore && native===customStore)return 'file://'+native
   if((appearance==='light' || appearance==='dark') && (native || !application))return native ? 'file://'+native:source
   if(appearance==='tinted' && application && !native && path && !path.includes('/') && !path.includes(':'))
    path='image://icon/'+path

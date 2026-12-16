@@ -4,12 +4,16 @@ const body=qml.slice(qml.indexOf(' function resolve('),qml.indexOf(' function re
 function setup(appearance,native='') {
  const jobs=[];
  const root={origins:{},requested:{},bank:{vectors:{}},lookup:()=>native,request:job=>jobs.push(job)};
- const scope={root,appearance,lookup:root.lookup,signature:'test',files:{},colors:{container:'#333333',ink:'#eeeeee'},
+ const scope={root,appearance,customStore:"",lookup:root.lookup,signature:'test',files:{},colors:{container:'#333333',ink:'#eeeeee'},
   AppearanceState:{iconDark:true,strength:1},Qt:{callLater:callback=>callback()}};
  vm.createContext(scope);vm.runInContext(body,scope);
  return {scope,jobs};
 }
 for(const mode of ['light','dark','tinted','clear']) {
+ const imported=setup(mode,'/user/icon.png');
+ imported.scope.customStore='/user/icon.png';
+ assert.equal(imported.scope.resolve('','app-store',true),'file:///user/icon.png');
+ assert.equal(imported.jobs.length,0);
  const {scope,jobs}=setup(mode);
  scope.resolve('file:///tmp/unmapped.png','unknown-app',true);
  assert.equal(jobs.length,1);assert.equal(jobs[0].applicationFallback,true);

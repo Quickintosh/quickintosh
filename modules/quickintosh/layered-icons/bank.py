@@ -1,6 +1,6 @@
 """Index pinned, downloaded renditions. Never synthesize light/dark artwork."""
 from pathlib import Path
-import json,sys,subprocess
+import json,sys,subprocess,shutil
 from concurrent.futures import ThreadPoolExecutor
 root,apple,fallback=map(Path,sys.argv[1:4]);bank={m:{} for m in ['light','dark','clear']}
 def norm(s):return s.lower().removesuffix('.desktop').removesuffix('.svg').removesuffix('.png').replace(' ','-').replace('_','-')
@@ -13,7 +13,6 @@ aliases={
  'Trash Empty':['user-trash','trash-empty'],'Trash Full':['user-trash-full','trash-full'],
  'folder':['folder','inode-directory'],'Folder download':['folder-download','folder-downloads'],
  'Terminal':['utilities-terminal'], 'Calculator':['accessories-calculator','org.gnome.calculator'],
- 'App Store':['io.github.kolunmi.bazaar','bazaar'],
  'Calendar':['x-office-calendar','org.gnome.calendar'], 'Clock':['org.gnome.clocks'],
  'TextEdit':['accessories-text-editor','org.gnome.texteditor'], 'Preview':['document-preview'],
  'Spotify':['spotify','spotify-client'], 'Firefox':['firefox','firefox-nightly'],
@@ -29,8 +28,13 @@ for mode in bank:
  for directory in [apple/'icon'/mode.title(),apple/'macOS Tahoe 26/icons'/mode.title()]:
   if not directory.exists():continue
   for p in sorted(directory.glob('*.png')):
+   if norm(p.stem)=='app-store':continue
+   # Copy only selected images so the runtime does not retain the whole archive.
+   dest=root/'layered-icons/design'/mode/p.name
+   dest.parent.mkdir(parents=True,exist_ok=True)
+   shutil.copyfile(p,dest)
    keys=[p.stem]+aliases.get(p.stem,[])
-   for key in keys:bank[mode][norm(key)]=str(p)
+   for key in keys:bank[mode][norm(key)]=str(dest)
 # No fabricated dark folder: share the provided light rendition when absent.
 for key in ['folder','inode-directory','folder-download','folder-downloads']:
  if key in bank['light']:bank['dark'].setdefault(key,bank['light'][key])

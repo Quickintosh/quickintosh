@@ -713,7 +713,7 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
-  appStore = import ./quickintosh/app-store { inherit pkgs storePkgs; icons = tahoeDesignIcons; };
+  appStore = import ./quickintosh/app-store { inherit pkgs storePkgs; };
   intelligenceTunnelRuntime = import ./quickintosh/intelligence/tunnel-runtime.nix { inherit pkgs; };
   intelligenceAgentBrowser = pkgs.writeShellScript "quickintosh-agent-browser" ''
     exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland "$@"

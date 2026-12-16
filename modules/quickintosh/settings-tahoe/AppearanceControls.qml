@@ -197,7 +197,7 @@ ColumnLayout {
    }
   }
   Rule{}
-  SettingsRow{label:'Use classic Apps and App Store icons';kind:'switch';checked:root.options.classicAppsIcon;onToggled:value=>root.options.classicAppsIcon=value}
+  AppIconSettings{}
   SettingsRow{visible:WidgetState.widgetStyle==='dark';label:'Icon appearance';kind:'choice';choices:['Always','Automatic'];selection:root.options.darkIconsAutomatic ? 1:0;separator:false;onPicked:index=>root.options.darkIconsAutomatic=index===1}
   SettingsRow{visible:WidgetState.widgetStyle==='clear';label:'Icon appearance';kind:'choice';choices:['Automatic','Light','Dark'];selection:['auto','light','dark'].indexOf(root.options.iconAppearance);separator:false;onPicked:index=>root.options.iconAppearance=['auto','light','dark'][index]}
   SettingsRow{visible:AppearanceState.tinted;label:'Tint color';kind:'choice';choices:['Matugen palette','Custom'];selection:root.options.iconTintMode==='auto' ? 0:1;onPicked:index=>root.options.iconTintMode=index===0 ? 'auto':'manual'}

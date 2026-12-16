@@ -9,6 +9,16 @@ It does not manage pacman, AUR or Nix packages, or update Quickintosh. Flathub
 includes apps packaged by volunteers: the checkmark identifies those published by
 their verified developer.
 
+## Choosing icons
+
+In **Settings → Appearance → Icon & widget style**, choose an image separately
+for Apps (menu and Spotlight controls) or App Store (Dock, launcher and the
+store's About dialog). The same importer as Logo saves a local PNG copy.
+Use PNG, JPEG or WebP up to 512 × 512 pixels, or SVG. Imported images retain
+their colors across appearances. Reopen the store to update its About dialog.
+**Restore icon** brings back the Quickintosh artwork and automatic theme changes.
+The old classic icon preference is ignored.
+
 ## How it is built
 
 The store is [Bazaar](https://gitlab.gnome.org/World/bazaar) 0.10.1

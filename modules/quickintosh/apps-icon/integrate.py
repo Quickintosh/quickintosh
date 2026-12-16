@@ -19,10 +19,11 @@ def edit(relative, old, new):
 
 
 anchor = 'property JsonObject appearance: JsonObject {'
-edit('services/ShellConfig.qml', anchor, anchor + '\n                property bool classicAppsIcon: false')
+edit('services/ShellConfig.qml', anchor, anchor + '\n                property string appsIconSource: ""\n                property string appStoreIconSource: ""')
 menu = 'ui/topbar/menubar/applemenu/AppleMenu.qml'
 edit(menu, 'icon: "dropdown/store.svg"',
-     'icon: ShellConfig.options.appearance.classicAppsIcon ? "dropdown/store.svg" : "apps.png"')
+     'icon: "apps.png"')
+edit(menu, 'source: _mr.icon !== "" ?', 'source: _mr.icon === "apps.png" ? LayeredIcons.appsSymbol : _mr.icon !== "" ?')
 edit(menu, 'sourceSize:Qt.size(32,32)\n            layer.enabled: true',
      '''sourceSize: _mr.icon === "apps.png" ? Qt.size(128,128) : Qt.size(32,32)
             smooth: true
@@ -30,16 +31,16 @@ edit(menu, 'sourceSize:Qt.size(32,32)\n            layer.enabled: true',
             layer.smooth: true
             layer.mipmap: _mr.icon === "apps.png"
             layer.textureSize: _mr.icon === "apps.png" ? Qt.size(96,96) : Qt.size(0,0)
-            layer.enabled: true''')
+            layer.enabled: _mr.icon !== "apps.png" || !LayeredIcons.customApps''')
 spot = 'ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
 # Leave the existing vector controls and their animations intact for all other actions.
 edit(spot, 'VectorImage { anchors.centerIn:parent;width:btn.iconSize;',
      '''Image {
-            visible: btn.action === "applications" && !ShellConfig.options.appearance.classicAppsIcon
+            visible: btn.action === "applications"
             anchors.centerIn: parent
             width: Math.round(btn.iconSize * 0.72)
             height: width
-            source: Quickshell.shellDir + "/assets/icons/apps.png"
+            source: LayeredIcons.appsSymbol
             smooth: true
             mipmap: true
             sourceSize: Qt.size(192,192)
@@ -47,7 +48,7 @@ edit(spot, 'VectorImage { anchors.centerIn:parent;width:btn.iconSize;',
             layer.mipmap: true
             layer.textureSize: Qt.size(96,96)
             opacity: actionVector.opacity
-            layer.enabled: true
+            layer.enabled: !LayeredIcons.customApps
             layer.effect: MultiEffect { colorization: 1; colorizationColor: btn.textColor }
             id: appsSymbol
         }
@@ -58,18 +59,23 @@ anchor = 'VectorImage {\n                                    anchors.verticalCen
 edit(spot, anchor, '''Image {
                                     id: appsFilter
                                     visible: win.selectedAction === "applications" && !searchField.text.startsWith(">")
-                                             && !ShellConfig.options.appearance.classicAppsIcon
                                     anchors.centerIn: filterVector
                                     width: 18; height: 18
-                                    source: Quickshell.shellDir + "/assets/icons/apps.png"
+                                    source: LayeredIcons.appsSymbol
                                     smooth: true
                                     mipmap: true
                                     sourceSize: Qt.size(192,192)
                                     layer.smooth: true
                                     layer.mipmap: true
                                     layer.textureSize: Qt.size(96,96)
-                                    layer.enabled: true
+                                    layer.enabled: !LayeredIcons.customApps
                                     layer.effect: MultiEffect { colorization: 1; colorizationColor: Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, 0.5) }
                                 }
 
                                 ''' + anchor + '\n                                    id: filterVector')
+
+edit(spot, 'iconSrc:Qt.resolvedUrl(Quickshell.shellDir+"/assets/icons/spotlight/applications.svg")', 'iconSrc:""')
+edit(spot, 'if (win.selectedAction === "applications") return b + "spotlight/applications.svg"',
+     'if (win.selectedAction === "applications") return ""')
+for retired in ('dropdown/store.svg', 'spotlight/applications.svg'):
+    (root / 'assets/icons' / retired).unlink(missing_ok=True)

@@ -69,7 +69,13 @@ def main(root):
         if name == 'bz-application.c':
             text = once(text, '"application-name", "Bazaar",',
                         f'"application-name", "{NAME}",\n      "comments", "Based on Bazaar, modified for Quickintosh.",', name)
-            text = once(text, '"application-icon", "io.github.kolunmi.Bazaar",', '"application-icon", g_getenv ("QUICKINTOSH_CLASSIC_APPS") ? "app-store-classic" : "app-store",', name)
+            startup = 'G_APPLICATION_CLASS (bz_application_parent_class)->startup (app);'
+            text = once(text, startup, startup + """
+  g_autofree char *icon_dir = g_build_filename (g_get_home_dir (), ".config", "quickintosh", "logo", NULL);
+  gtk_icon_theme_add_search_path (gtk_icon_theme_get_for_display (gdk_display_get_default ()), icon_dir);
+  gtk_window_set_default_icon_name (g_getenv ("QUICKINTOSH_STORE_ICON") ?: "app-store");""", name)
+            text = once(text, '"application-icon", "io.github.kolunmi.Bazaar",',
+                        '"application-icon", g_getenv ("QUICKINTOSH_STORE_ICON") ?: "app-store",', name)
         path.write_text(text)
     # With Flathub in both installations, prefer the one that needs no administrator.
     entry = source/'bz-entry.c'
