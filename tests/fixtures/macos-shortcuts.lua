@@ -20,7 +20,7 @@ hl.get_active_workspace=function()return {id=1,name='1'}end
 hl.get_workspaces=function()return {}end
 hl.get_workspace_windows=function()return {}end
 hl.bind=function(key,action,opts)
- local entry={key=key,action=action,description=opts.description,release=opts.release}
+ local entry={key=key,action=action,description=opts.description,release=opts.release,opts=opts}
  table.insert(binds,entry)
  return {unbind=function()for i,e in ipairs(binds) do if e==entry then table.remove(binds,i);return end end end}
 end
@@ -66,11 +66,23 @@ end
 local seen={}
 for _,b in ipairs(binds)do
  local id=signature(b.key)..(b.release and ':release' or ':press')
- if profile=='macos' then assert(not seen[id],'duplicate '..b.key..' '..b.description);seen[id]=b.description end
+ if profile=='macos' then assert(not seen[id],'duplicate '..b.key..' '..tostring(b.description));seen[id]=b.description end
 end
 local function key(chord)
  for _,b in ipairs(binds)do if signature(b.key)==signature(chord) and not b.release then return b end end
 end
+-- The switcher window may not hold the keyboard yet when a quick tap ends.
+local function releases(mod,symbol,needed)
+ for _,chord in ipairs({mod..' + '..symbol..'_L',mod..' + '..symbol..'_R',mod..' + SHIFT + '..symbol..'_L',mod..' + SHIFT + '..symbol..'_R'})do
+  local found
+  for _,b in ipairs(binds)do if b.release and signature(b.key)==signature(chord)then found=b end end
+  if needed then
+   assert(found and found.action.kind=='dsp.global' and found.action.args=='quickshell:switcher-release','missing release '..chord)
+   assert(found.opts.non_consuming and found.opts.transparent,'Applications must still see the modifier go up')
+  end
+ end
+end
+releases('ALT','Alt',true);releases('SUPER','Super',profile=='macos')
 local function invoke(chord)
  local b=assert(key(chord),'missing '..chord);assert(type(b.action)=='function',b.description);dispatches={};b.action();return dispatches
 end

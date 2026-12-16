@@ -33,31 +33,17 @@ s=s.replace(anchor,'''       Component.onCompleted:targetDelay.restart()
        Connections{target:dock;function onShownChanged(){targetDelay.restart()}}
 '''+anchor,1);p.write_text(s)
 p=root/'ui/switcher/WindowSwitcher.qml';s=p.read_text()
-s=s.replace('    property var pending: null','''    property var pending: null
-    property bool restoreOnCommit: false
-    property string logicalApp: ""''')
-s=s.replace('        var seen = {}','''        // Keep MRU order within each group, but prefer visible windows.
-        function rank(handle) {
-            return WindowManager.rank(root.hyprFor(handle)?.lastIpcObject?.workspace?.name)
-        }
-        order.sort((a,b)=>rank(a) && rank(b) ? rank(b)-rank(a) : Number(!!rank(a))-Number(!!rank(b)))
-        var seen = {}''')
-s=s.replace('                handle: t,','                minimized: rank(t)>0, handle: t,')
-s=s.replace('            root.index = 0','            root.index = Math.max(0,list.findIndex(a=>a.cls===root.logicalApp))',1)
-s=s.replace('function commit() {','function commit(restore=false) {\n        root.restoreOnCommit=restore',1)
-s=s.replace('                if (t.ws < 0) {','''                if (t.minimized) {
-                    root.logicalApp=t.cls
-                    if(root.restoreOnCommit || !WindowManager.macKeys) WindowManager.request(t.addr,true)
-                    return
-                }
-                root.logicalApp=""
-                if (t.ws < 0) {''',1)
-s=s.replace('if hl._quickintoshMacState then hl._quickintoshMacState.restore(', 'if hl._quickintoshMacState then (hl._quickintoshMacState.unhide or hl._quickintoshMacState.restore)(')
-s=s.replace('function onActiveToplevelChanged() { root.track()', 'function onActiveToplevelChanged() { root.logicalApp="";root.track()')
-s=s.replace('event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.commit()', 'event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.commit(!!(event.modifiers & Qt.AltModifier))')
-s=s.replace('                        root.commit()\n                        event.accepted', '''                        if(event.key===Qt.Key_Alt && (event.modifiers & Qt.MetaModifier)) return
-                        root.commit(event.key===Qt.Key_Meta && !!(event.modifiers & Qt.AltModifier))
-                        event.accepted''')
+# The whole switching policy lives in one file; the panel below it stays as polished.
+a=s.index('    property bool opened: false');b=s.index('    Loader {\n        active: root.opened',a)
+s=s[:a]+(here/'WindowSwitching.qml.inc').read_text()+s[b:]
+def change(before,after):
+ global s
+ assert before in s,before
+ s=s.replace(before,after,1)
+change('active: root.opened','active: root.shown')
+change('implicitWidth: Math.min(maxWidth,count * cell + 48)','implicitWidth: Math.min(maxWidth,Math.max(root.titled ? 420:0,count * cell + 48))')
+change('text:root.apps[root.index]?.name || ""','text:root.apps[root.index]?.caption || ""')
+change('if (event.key === Qt.Key_Alt || event.key === Qt.Key_Meta) {','if (event.key === Qt.Key_Alt || event.key === Qt.Key_Meta) {\n                        if(event.key===Qt.Key_Alt && (event.modifiers & Qt.MetaModifier)) return')
 p.write_text(s)
 p=root/'ui/dock/Dock.qml'
 s=p.read_text().replace('wsName:       c.workspace', 'focusOrder: c.focusHistoryID ?? 999999, wsName:       c.workspace')
@@ -76,4 +62,11 @@ s=s.replace(anchor,anchor+'''
     }''',1)
 s=s.replace('wsName:  c.wsName,','focusOrder:c.focusOrder, wsName:  c.wsName,')
 s=s.replace('ws: c.ws, wsName: c.wsName', 'ws: c.ws, focusOrder:c.focusOrder, wsName: c.wsName')
+# hyprctl lists windows by stacking, so raising one swapped the running icons
+# under the pointer. An app keeps the place it first got while it is running.
+for before,after in (('    property var groupedClients: []','    property var groupedClients: []\n    property var groupOrder: []'),
+ ('        var result = []\n        for (var j = 0; j < order.length; j++)','        order = stableOrder(dockRoot.groupOrder, order)\n        dockRoot.groupOrder = order\n        var result = []\n        for (var j = 0; j < order.length; j++)'),
+ ('    function _rebuildGroupedClients() {',(here/'DockOrder.qml.inc').read_text()+'\n    function _rebuildGroupedClients() {')):
+ assert s.count(before)==1,before
+ s=s.replace(before,after)
 p.write_text(s)

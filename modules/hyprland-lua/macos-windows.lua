@@ -40,9 +40,12 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 0 or 1}}) end
         wm.publish()
     end
+    local function raise(w)hl.dispatch(hl.dsp.window.alter_zorder({mode='top',window=selector(w)}))end
     function wm.minimize(address)
         local w=window(address)
-        if not normal(w) or wm.minimized[address] then return false end
+        -- The workspace is the truth: a record can outlive a window that another
+        -- route brought back, and must not block minimizing it again.
+        if not normal(w) then return false end
         wm.minimized[address]={workspace=w.workspace.id,pid=w.pid}
         hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value='1',window=selector(w)}))
         -- Persist order and original workspace across shell and Lua restarts.
@@ -51,7 +54,8 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         hl.dispatch(hl.dsp.window.move({workspace='special:hidden_'..cls,window=selector(w),follow=false}))
         return true
     end
-    function wm.restore(address)
+    -- focus=false: the user moved on to another window during the animation.
+    function wm.restore(address,focus)
         local w=window(address);local saved=wm.minimized[address]
         if not w then wm.minimized[address]=nil;return false end
         if saved and w.pid~=saved.pid then wm.minimized[address]=nil;return false end
@@ -75,8 +79,27 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
             end
             wm.restoreTimers[address]=nil
         end,{timeout=50,type='oneshot'})
-        hl.dispatch(hl.dsp.focus({workspace=destination.id}))
+        if focus~=false then
+            hl.dispatch(hl.dsp.focus({workspace=destination.id}))
+            hl.dispatch(hl.dsp.focus({window=selector(w)}))
+            raise(w)
+        end
+        return true
+    end
+    -- The one way to go to a window (switcher, Cmd+`). The state is read here, at
+    -- the moment of use: copies kept by the shell are late after a minimize.
+    function wm.activate(address)
+        local w=window(address)
+        if not w then return false end
+        local name=w.workspace and tostring(w.workspace.name) or ''
+        if name:match('^special:hidden_qimin_') then wm.request(address,true);return true end
+        if name:match('^special:hidden_') then
+            local mac=hl._quickintoshMacState
+            if mac and mac.unhide then mac.unhide(address);return true end
+            return wm.restore(address)
+        end
         hl.dispatch(hl.dsp.focus({window=selector(w)}))
+        raise(w)
         return true
     end
     function wm.zoom(address,fullscreen)
@@ -95,7 +118,33 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if not on and w and wm.minimized[w.address] then wm.request(w.address,true) end
     end)
     hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
+    -- An application can activate itself while minimized or hidden (a notification, a
+    -- link opened elsewhere). Hyprland then opens its parking workspace as an overlay
+    -- that keeps the focus, so return the window to the desktop. The timer leaves the
+    -- focus change that opened it finished first.
+    local function parked(space)return space and tostring(space.name):match('^special:hidden_') end
+    hl.on('workspace.special_active',function(space)
+        if not parked(space) then return end
+        hl.timer(function()
+            local open=hl.get_active_special_workspace()
+            if not parked(open) then return end
+            local focused=hl.get_active_window()
+            local target
+            for _,w in ipairs(hl.get_windows())do
+                if w.workspace and w.workspace.name==open.name and (not target or focused and w.address==focused.address) then target=w end
+            end
+            if not target then return end
+            local mac=hl._quickintoshMacState
+            if mac and mac.unhide and not tostring(open.name):match('^special:hidden_qimin_') then mac.unhide(target.address)
+            else wm.restore(target.address) end
+        end,{timeout=1,type='oneshot'})
+    end)
     if managed then return wm end
+    -- Hyprland focuses without raising, which left the chosen window typing from
+    -- behind another one. Focus only follows a click or a command in this mode.
+    hl.on('window.active',function(w)
+        if w and w.workspace and modeFor(w.workspace)=='macos' then raise(w) end
+    end)
     hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end;wm.publish() end)
     local ws=hl.get_active_workspace()
     if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end

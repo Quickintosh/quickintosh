@@ -41,7 +41,7 @@ def integrate_dock(root, python):
     path.write_text(text)
     path = root / 'tahoedock/backend.py'
     text = path.read_text()
-    text = replace_once(text, 'def focus_window(address):\n', '''def focus_window(address):
+    text = replace_once(text, 'def focus_window(address,candidates=()):\n', '''def focus_window(address,candidates=()):
  if isinstance(address,str) and address.startswith('shell-minimized:'):
   from window_state import restore_hidden
   address=restore_hidden(address)

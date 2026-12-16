@@ -24,8 +24,9 @@ scale, not an Apple-published exact component specification. Existing Linux app
 icons remain the user's installed theme. Pixel-identical macOS font rasterization
 or icon assets are not claimed.
 
-The app grouping, MRU order, Alt release commit, reverse cycling, cancel and
-focus behavior remain unchanged. No polling, new process or framebuffer is added.
+Entries, order and focus are not decided here: see
+`../window-manager/WindowSwitching.qml.inc`. Every window has its own entry. When
+an app has several, the caption shows the window title. No polling is added.
 
 `tests/check_tahoe_switcher_ui.py` exercises the actual component in private nested
 Hyprland with deterministic app entries: 1, 3, 12 and 40 applications, next/previous

@@ -184,12 +184,15 @@ def trashcount():
  try:return sum(1 for _ in (trash_root()/'files').iterdir())
  except OSError:return 0
 
-def focus_window(address):
+def focus_window(address,candidates=()):
  if isinstance(address,str) and address.startswith('finder-minimized:'):
   from finder_windows import restore_hidden
   address=restore_hidden(address)
  if not isinstance(address,str) or not address.startswith('0x') or any(c not in '0123456789abcdefABCDEF' for c in address[2:]):raise ValueError('Invalid window address')
  clients=json.loads(subprocess.check_output(['hyprctl','clients','-j'],text=True,timeout=3));client=next((c for c in clients if c.get('address','').lower()==address.lower()),None)
+ # The Dock list can be older than the last click. Choose by current use.
+ recent=[c for c in clients if c.get('address') in candidates]
+ if recent:client=min(recent,key=lambda c:c.get('focusHistoryID',999999));address=client['address']
  if not client:raise ValueError('The window has closed')
  from finder_windows import restore_window
  if restore_window(client):
@@ -204,6 +207,8 @@ def focus_window(address):
    else:dispatch('hl.dsp.workspace.toggle_special('+json.dumps(short,ensure_ascii=False)+')')
  elif wid>0:dispatch('hl.dsp.focus({workspace='+str(int(wid))+'})')
  dispatch('hl.dsp.focus({window='+json.dumps('address:'+address)+'})')
+ # Focusing alone leaves a floating window behind the ones above it.
+ dispatch('hl.dsp.window.alter_zorder({mode="top",window='+json.dumps('address:'+address)+'})')
  emit('focused',address=address,workspace=wid)
 
 def main():
@@ -261,7 +266,7 @@ def main():
     apps=apps[:24]
     if apps!=previous:
      tmp=history.with_suffix('.tmp');tmp.write_text(json.dumps(apps));tmp.replace(history);emit('apps',apps=apps)
-   elif action=='focusWindow':focus_window(r['address'])
+   elif action=='focusWindow':focus_window(r['address'],r.get('candidates',()))
    elif action=='focus':
     match=next((x for x in apps if x['key']==r['key']),None)
     if match and apps[0]!=match:

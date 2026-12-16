@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.services
 Singleton {
     id: root
@@ -29,6 +30,9 @@ Singleton {
     property var pending: []
     property var current: null
     property var client: null
+    // The window in front when the running restore began.
+    property var restoringOver: null
+    property bool superseded: false
     property string mode: 'tiled'
     property string nativeCommand: ''
     property bool hideInFlight:false
@@ -50,6 +54,7 @@ Singleton {
     function advance() {
         if(current || native.running || inventory.running || !pending.length)return
         current=pending[0];pending=pending.slice(1)
+        superseded=false;restoringOver=current.restoring ? ToplevelManager.activeToplevel:null
         if(current.restoring){if(cache[current.address]){client=restoreGeometry(cache[current.address].client);animateOrApply()}else perform('restore',current.address)}else inventory.running=true
     }
     function restoreGeometry(saved) {
@@ -67,8 +72,15 @@ Singleton {
     function finish() {
         watchdog.stop();hideInFlight=false;animationDone=false;current=null;client=null;Qt.callLater(advance)
     }
+    // Only with click-to-focus: in the other modes the pointer alone moves the focus.
+    function focusMoved() {
+        const active=ToplevelManager.activeToplevel
+        if(root.mode==='macos' && root.current?.restoring && !native.running && active && active!==root.restoringOver)root.superseded=true
+    }
     function perform(action, address) {
-        nativeCommand='assert(hl._quickintoshWM).'+action+'('+JSON.stringify(address)+')'
+        // A choice made during the animation wins over the window that is arriving.
+        const away=action==='restore' && superseded
+        nativeCommand='assert(hl._quickintoshWM).'+action+'('+JSON.stringify(address)+(away?',false':'')+')'
         native.running=true
     }
     function animateOrApply() {
@@ -158,6 +170,7 @@ Singleton {
     }
     // Locking stops scene presentation immediately. Never show cached content on a lock screen.
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
+    Connections{target:ToplevelManager;function onActiveToplevelChanged(){root.focusMoved()}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')bootstrap.running=true
         if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
     FileView {

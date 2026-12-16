@@ -150,13 +150,21 @@ function M.install(hl, bind, shellBind, rice)
         local list={}
         for _,c in ipairs(clients()) do if class(c)==class(w) and not hidden(c) then table.insert(list,c) end end
         table.sort(list,function(a,b)return a.address<b.address end)
-        for i,c in ipairs(list) do if c.address==w.address then state.restore(list[(i-1+direction)%#list+1].address);return end end
+        for i,c in ipairs(list) do if c.address==w.address then
+            local target=list[(i-1+direction)%#list+1].address
+            local wm=hl._quickintoshWM
+            if wm and wm.activate then wm.activate(target) else state.restore(target) end
+            return
+        end end
     end
     -- Physical key above Tab also works when us(intl) emits dead_grave.
     bind('SUPER + code:49',function()cycle(1)end,{description='Next window of application'})
     bind('SHIFT + SUPER + code:49',function()cycle(-1)end,{description='Previous window of application'})
     bind('SUPER + TAB',hl.dsp.global('quickshell:switcher-next'),{description='Next application (Command)'})
     bind('SUPER + SHIFT + TAB',hl.dsp.global('quickshell:switcher-prev'),{description='Previous application (Command)'})
+    for _,chord in ipairs({'SUPER + Super_L','SUPER + Super_R','SUPER + SHIFT + Super_L','SUPER + SHIFT + Super_R'}) do
+        bind(chord,hl.dsp.global('quickshell:switcher-release'),{release=true,non_consuming=true,transparent=true})
+    end
     shellBind('CTRL + SUPER + SHIFT + 3','screenshot-fullscreen',{description='Screenshot display (macOS)'})
     shellBind('CTRL + SUPER + SHIFT + 4','screenshot-region',{description='Screenshot selection (macOS)'})
     shellBind('CTRL + SUPER + SHIFT + 5','screenshot-region',{description='Screenshot and recording controls (macOS)'})

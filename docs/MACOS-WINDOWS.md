@@ -47,3 +47,16 @@ A captura usa uma fonte de textura oculta (`hideSource`), impedindo que a cópia
 Verificação visual desta revisão: minimização e restauração foram gravadas em Hyprland privado com os mesmos plugins de vidro e captura. Foram inspecionados os quadros em velocidade normal e em câmera lenta, incluindo o início, o funil, o destino e a troca de volta para a janela real. A captura fica fora da cena visível, sem cursor, e o primeiro quadro é apresentado antes de ocultar o cliente. A origem da Dock é congelada durante cada transição. O efeito aproxima a trajetória do Genie; não se afirma igualdade pixel a pixel com o compositor proprietário da Apple.
 
 Correção posterior: restaurar uma janela minimizada agora usa o workspace ativo no momento da abertura, mesmo que ela tenha sido minimizada em outro. A captura permanece posicionada fora da tela, além de oculta, e o shader só aparece com a textura pronta. A saída do shader é limitada a cores com alfa pré-multiplicado válido; o namespace da animação é excluído explicitamente do vidro a cada recarga de configuração.
+
+## Foco e alternância entre janelas
+
+- **Alt+Tab / ⌘Tab** mostram uma entrada por janela, da mais recente para a mais antiga, com as minimizadas no fim. Quando um aplicativo tem várias janelas, a legenda mostra o título. Escolher uma janela minimizada a restaura.
+- O painel só aparece depois de 100 ms. Um toque rápido troca de janela sem criar a superfície que captura o teclado. O compositor informa a soltura de Alt/Super (`switcher-release`), pois a superfície pode ainda não ter o teclado nesse momento. Depois de exibido, o foco espera o fechamento do painel: o Hyprland recusa foco de janela enquanto uma camada tem teclado exclusivo.
+- O Hyprland foca sem trazer para a frente. No modo macOS, `macos-windows.lua` eleva toda janela que recebe foco, venha ele da Dock, de ⌘`, de notificações ou de menus.
+- Passar o ponteiro sobre a área de trabalho não tira mais o teclado da janela ativa, e clicar nela sempre o devolve. A política fica em `quickintosh-capture-guard` (`focus-restore-policy.hpp`) e só vale com `follow_mouse=0`. Clicar na área de trabalho continua lhe dando o teclado.
+- A Dock escolhe a última janela usada pelo histórico atual do compositor. Os ícones em execução mantêm sua posição quando uma janela é elevada.
+- Escolher outra janela enquanto uma restauração ainda anima mantém o foco na escolhida; a restaurada volta sem tomar o teclado. A regra só vale no modo macOS, pois nos demais o ponteiro sozinho move o foco.
+- Um aplicativo que ativa a própria janela minimizada ou oculta (notificação, link) fazia o Hyprland abrir o workspace `special:hidden_*` como sobreposição, que prendia o foco. `macos-windows.lua` agora devolve a janela à área de trabalho.
+- O workspace atual da janela decide se ela está minimizada. O registro em memória guarda apenas a origem e não impede minimizar de novo uma janela trazida de volta por outro caminho.
+
+Testes: `tests/test_window_switcher.mjs`, `tests/test_minimize_dock.mjs`, `tests/test_dock_focus.py`, `tests/test_macos_windows.py`, `tests/test_macos_shortcuts.py` e `focus-restore-policy-test.cpp` (executado no build do plugin).

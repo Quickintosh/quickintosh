@@ -371,6 +371,10 @@ shellBind(m .. " + ALT + N", "notch-info", { description = "Notch information" }
 if shellActions["switcher-next"] then
     hl.bind("ALT + Tab", hl.dsp.global("quickshell:switcher-next"), { description = "Next application" })
     hl.bind("ALT + SHIFT + Tab", hl.dsp.global("quickshell:switcher-prev"), { description = "Previous application" })
+    -- A quick tap ends before the switcher window can receive the key release.
+    for _, chord in ipairs({ "ALT + Alt_L", "ALT + Alt_R", "ALT + SHIFT + Alt_L", "ALT + SHIFT + Alt_R" }) do
+        hl.bind(chord, hl.dsp.global("quickshell:switcher-release"), { release = true, non_consuming = true, transparent = true })
+    end
 end
 
 -- 5. Desktop & Display

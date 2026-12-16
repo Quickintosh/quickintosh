@@ -22,7 +22,7 @@ ShellRoot{
  WindowSwitcher{id:app}
  function find(item){if(!item)return null;if(item.objectName==='switcher-selected-label')return item;for(const c of item.children || []){const match=find(c);if(match)return match}return null}
  IpcHandler{target:'qa'
- function populate(value:string):void{const count=Number(value);const names=['Terminal','Finder','System Settings'];const icons=['utilities-terminal','system-file-manager','preferences-system'];const list=[];for(let i=0;i<count;i++)list.push({name:names[i%3],icon:Quickshell.shellPath('assets/icons_desktop/MacTahoe-light/apps/scalable/'+icons[i%3]+'.svg'),count:i+1,addr:'',handle:null});app.apps=list;app.index=Math.min(1,count-1);app.opened=true}
+ function populate(value:string):void{const count=Number(value);const names=['Terminal','Finder','System Settings'];const icons=['utilities-terminal','system-file-manager','preferences-system'];const list=[];for(let i=0;i<count;i++)list.push({name:names[i%3],caption:names[i%3],icon:Quickshell.shellPath('assets/icons_desktop/MacTahoe-light/apps/scalable/'+icons[i%3]+'.svg'),count:i+1,addr:'',handle:null});app.apps=list;app.index=Math.min(1,count-1);app.opened=true;app.shown=true}
  function next():void{app.step(1)}
  function prev():void{app.step(-1)}
  function cancel():void{app.cancel()}

@@ -8,6 +8,10 @@
 #include <hyprland/src/desktop/view/LayerSurface.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/desktop/state/ViewState.hpp>
+#include <hyprland/src/desktop/view/WLSurface.hpp>
+#include <hyprland/src/config/ConfigValue.hpp>
+#include <hyprland/src/managers/SeatManager.hpp>
+#include <hyprland/src/managers/SessionLockManager.hpp>
 #include <hyprland/src/desktop/rule/windowRule/WindowRuleApplicator.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
@@ -50,6 +54,64 @@ bool restoreVisibleFocus(CInputManager* input, PHLMONITOR monitor) {
     return reinterpret_cast<RestoreFocus>(restoreFocusHook->m_original)(input, monitor);
 }
 CHyprSignalListener focusListener;
+
+using SurfaceFocus = void (*)(Desktop::CFocusState*, SP<CWLSurfaceResource>, PHLWINDOW);
+CFunctionHook* surfaceFocusHook = nullptr;
+CHyprSignalListener pressListener;
+bool pressedLayer = false;
+
+bool clickToFocus() {
+    static auto followMouse = CConfigValue<Config::INTEGER>("input:follow_mouse");
+    return *followMouse == 0;
+}
+PHLLS layerOf(const SP<CWLSurfaceResource>& surface) {
+    if (!surface) return nullptr;
+    return Desktop::viewState()->query().type(Desktop::View::VIEW_TYPE_LAYER_SURFACE).surface(surface).runLayer();
+}
+auto interactivity(const PHLLS& layer) { return layer->m_layerSurface->m_current.keyboardInteractivity; }
+
+// Hyprland gives on-demand layers the keyboard on pointer motion, and only
+// returns it when another window is focused. Every gap between windows shows the
+// desktop layer, so with click-to-focus the active window silently lost typing.
+void surfaceFocus(Desktop::CFocusState* state, SP<CWLSurfaceResource> surface, PHLWINDOW owner) {
+    if (surface && !owner && clickToFocus()) {
+        const auto layer = layerOf(surface);
+        const auto window = state->window();
+        if (layer && layer->m_layerSurface && keepsWindowKeyboard({
+                .clickToFocus = true,
+                .belowWindows = layer->m_layer <= ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM,
+                .onDemand = interactivity(layer) == ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND,
+                .visibleWindow = window && window->m_workspace && window->m_workspace->visible(),
+                .pressed = pressedLayer}))
+            return;
+    }
+    reinterpret_cast<SurfaceFocus>(surfaceFocusHook->m_original)(state, surface, owner);
+}
+// A press decides who types: the desktop when it is clicked, and the window when
+// it is clicked again, even though it never stopped being the active window.
+void pressed(const IPointer::SButtonEvent& event) {
+    if (event.state != WL_POINTER_BUTTON_STATE_PRESSED || !clickToFocus() || g_pSessionLockManager->isSessionLocked() ||
+        !g_pInputManager->m_exclusiveKeyboardLSes.empty()) return;
+    const auto state = Desktop::focusState();
+    const auto target = g_pSeatManager->m_state.pointerFocus.lock();
+    const auto wrapped = target ? Desktop::View::CWLSurface::fromResource(target) : nullptr;
+    const auto view = wrapped ? wrapped->view() : nullptr;
+    if (!view) return;
+    if (view->type() == Desktop::View::VIEW_TYPE_WINDOW) {
+        const auto window = dynamicPointerCast<Desktop::View::CWindow>(view);
+        if (window && window == state->window() && layerOf(state->surface())) state->rawSurfaceFocus(target, window);
+        return;
+    }
+    const auto layer = layerOf(target);
+    if (!layer || !layer->m_layerSurface || layer->m_layer > ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM ||
+        interactivity(layer) != ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND) return;
+    // Pointer focus stays on the desktop while hovering an inactive window.
+    if (Desktop::viewState()->hitTest().windowAt(g_pInputManager->getMouseCoordsInternal(),
+            Desktop::View::ALLOW_FLOATING | Desktop::View::RESERVED_EXTENTS | Desktop::View::INPUT_EXTENTS)) return;
+    pressedLayer = true;
+    state->rawSurfaceFocus(target);
+    pressedLayer = false;
+}
 std::vector<SP<CHyprlandToplevelExportFrameV1>> rejected;
 
 void* captureBoundary() {
@@ -135,7 +197,16 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     if (restoreFunctions.size() != 1) { hook->unhook(); throw std::runtime_error("Quickintosh focus guard: restore boundary unavailable"); }
     restoreFocusHook = HyprlandAPI::createFunctionHook(handle, restoreFunctions[0].address, reinterpret_cast<void*>(&restoreVisibleFocus));
     if (!restoreFocusHook || !restoreFocusHook->hook()) { hook->unhook(); throw std::runtime_error("Quickintosh focus guard: hook failed"); }
-    try { StreamScene::start(handle); } catch (...) { restoreFocusHook->unhook(); hook->unhook(); throw; }
+    const auto unhookAll = [] {
+        for (auto** entry : {&surfaceFocusHook, &restoreFocusHook, &hook}) { if (*entry) (*entry)->unhook(); *entry = nullptr; }
+    };
+    const auto surfaceFunctions = HyprlandAPI::findFunctionsByName(handle, "rawSurfaceFocus");
+    const auto surfaceFunction = std::ranges::find_if(surfaceFunctions, [](const auto& f) { return f.demangled.contains("CFocusState::rawSurfaceFocus("); });
+    if (surfaceFunction == surfaceFunctions.end()) { unhookAll(); throw std::runtime_error("Quickintosh focus guard: surface focus unavailable"); }
+    surfaceFocusHook = HyprlandAPI::createFunctionHook(handle, surfaceFunction->address, reinterpret_cast<void*>(&surfaceFocus));
+    if (!surfaceFocusHook || !surfaceFocusHook->hook()) { unhookAll(); throw std::runtime_error("Quickintosh focus guard: surface focus hook failed"); }
+    try { StreamScene::start(handle); } catch (...) { unhookAll(); throw; }
+    pressListener = Event::bus()->m_events.input.mouse.button.listen([](IPointer::SButtonEvent event, Event::SCallbackInfo&) { pressed(event); });
     focusListener = Event::bus()->m_events.window.open.listen([](PHLWINDOW window) {
         if (!window || window->m_ruleApplicator->noFocus().valueOrDefault() ||
             window->m_ruleApplicator->static_.noInitialFocus.value_or(false)) return;
@@ -152,6 +223,9 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 APICALL EXPORT void PLUGIN_EXIT() {
     StreamScene::stop();
     focusListener.reset();
+    pressListener.reset();
+    if (surfaceFocusHook) surfaceFocusHook->unhook();
+    surfaceFocusHook = nullptr;
     if (restoreFocusHook) restoreFocusHook->unhook();
     restoreFocusHook = nullptr;
     if (hook) hook->unhook();

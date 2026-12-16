@@ -40,3 +40,27 @@ test('a filtered utility stays restorable without duplicating an existing Dock i
     assert.equal(tiles.length,1)
     assert.deepEqual(click(tiles[0].instances),[['restore','0xb',true]])
 })
+
+test('running icons keep their place when windows are raised, opened or closed',()=>{
+    const order=vm.runInNewContext('('+source('window-manager/DockOrder.qml.inc').trim()+')')
+    const plain=value=>Array.from(value)
+    assert.deepEqual(plain(order([],['a','b'])),['a','b'])
+    assert.deepEqual(plain(order(['a','b'],['b','a'])),['a','b'])
+    assert.deepEqual(plain(order(['a','b'],['c','b','a'])),['a','b','c'])
+    assert.deepEqual(plain(order(['a','b','c'],['c','a'])),['a','c'])
+})
+
+test('only a click made during the restore keeps the arriving window from taking focus',()=>{
+    const run=({mode='macos',restoring=true,next='other'})=>{
+        const context={root:{mode,current:{address:'0xa',restoring},restoringOver:'before',superseded:false},
+            native:{running:false},nativeCommand:'',ToplevelManager:{activeToplevel:next}}
+        const body=wm.slice(wm.indexOf('    function focusMoved('),wm.indexOf('    function animateOrApply('))
+        vm.runInNewContext('with(root){'+body+'\nfocusMoved();perform("'+(restoring?'restore':'minimize')+'","0xa")}',context)
+        return context.nativeCommand
+    }
+    assert.match(run({}),/restore\("0xa",false\)$/)
+    assert.match(run({next:'before'}),/restore\("0xa"\)$/)
+    assert.match(run({next:null}),/restore\("0xa"\)$/)
+    assert.match(run({mode:'tiled'}),/restore\("0xa"\)$/,'Focus that follows the pointer is not a choice')
+    assert.match(run({restoring:false}),/minimize\("0xa"\)$/)
+})

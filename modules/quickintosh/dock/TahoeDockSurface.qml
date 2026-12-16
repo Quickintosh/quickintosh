@@ -13,10 +13,10 @@ Scope {
  function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
  function blocked(key){return options.recentAppBlacklist.some(item=>String(item.key || item).toLowerCase()===String(key).toLowerCase())}
  function removeRecent(key,name,permanent){if(permanent && !blocked(key))options.recentAppBlacklist=options.recentAppBlacklist.concat([{key:key,name:name || key}]);recentApps=recentApps.filter(app=>app.key!==key);send({action:'forget',key:key})}
- function focusWindow(address){
+ function focusWindow(address,candidates){
   for(const entry of entries)for(const w of entry.instances || [])
    if(w.address===address && WindowManager.rank(w.wsName)){WindowManager.request(address,true);return}
-  send({action:'focusWindow',address:address})}
+  send({action:'focusWindow',address:address,candidates:candidates || []})}
  function requestEmptyTrash(){if(options.confirmEmptyTrash)trashConfirm=true;else send({action:'empty'})}
  Connections{target:DockDrag;function onStackDraggingChanged(){if(DockDrag.stackDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}function onDesktopDraggingChanged(){if(DockDrag.desktopDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}}
  required property var controller
@@ -228,7 +228,7 @@ Scope {
   if((modifiers & Qt.ShiftModifier) && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchApplication(entry);return}
   if(entry.instances && entry.instances.length){
    const visible=entry.instances.filter(w=>w.ws>=0).sort((a,b)=>a.focusOrder-b.focusOrder)
-   if(visible.length){focusWindow(visible[0].address);return}
+   if(visible.length){focusWindow(visible[0].address,visible.map(w=>w.address));return}
    const hidden=entry.instances.filter(w=>!WindowManager.rank(w.wsName))
    const appHidden=hidden.find(w=>/^0x[0-9a-f]+$/i.test(w.address) && String(w.wsName).startsWith('special:hidden_') && !controller.hiddenDestinations[w.address])
    if(appHidden && WindowManager.macKeys){
