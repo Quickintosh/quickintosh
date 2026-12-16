@@ -132,7 +132,7 @@ write('settingsapp/SettingsContent.qml',lambda s:s.replace("button('Restore Inpu
 
 
 
-translations={'File Servers':'Servidores de arquivos','App Activity':'Atividade de aplicativos','Login Items':'Itens de início','Not selected':'Não selecionado','No settings found':'Nenhum ajuste encontrado','Dismiss error':'Dispensar erro','Restore Keyboard Settings':'Restaurar ajustes do teclado','Restore Mouse Settings':'Restaurar ajustes do mouse','Restore Trackpad Settings':'Restaurar ajustes do trackpad','Enter a profile name.':'Digite um nome para o perfil.','Icons & Widgets':'Ícones e widgets'}
+translations={'File Servers':'Servidores de arquivos','App Activity':'Tempo de Uso','Login Items':'Itens de início','Not selected':'Não selecionado','No settings found':'Nenhum ajuste encontrado','Dismiss error':'Dispensar erro','Restore Keyboard Settings':'Restaurar ajustes do teclado','Restore Mouse Settings':'Restaurar ajustes do mouse','Restore Trackpad Settings':'Restaurar ajustes do trackpad','Enter a profile name.':'Digite um nome para o perfil.','Icons & Widgets':'Ícones e widgets'}
 write('assets/i18n/pt_BR.json',lambda s:json.dumps(dict(json.loads(s),**translations),ensure_ascii=False,indent=1)+'\n')
 # Same normalization in source assemblies created before the backend update.
 write('settingsapp/backend.py',lambda s:s.replace("values[key] = bool(value) if INPUTS[key][0] == 'bool' and value is not None else value", "values[key] = bool(value) if INPUTS[key][0] == 'bool' and value is not None else '' if value == '[[EMPTY]]' else value"))

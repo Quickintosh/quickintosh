@@ -25,9 +25,9 @@
       "cell": 2
     },
     "vpn": {
-      "sha256": "03e71e6f24929766a9758f0facea271b49e3269a4e10682ce9849284aeee0c77",
-      "atlas": "955b.png",
-      "cell": 10
+      "sha256": "fdd39f7fb44ec2c227a1ceecd76cc40f1c1128ba254630a9b974158467ebbedd",
+      "atlas": "7f67.png",
+      "cell": 0
     },
     "general": {
       "sha256": "4e6a2a783f3a6d96e757d11ee7746487e8c975e2f140c8798a4099cde8f72eb8",
@@ -40,9 +40,9 @@
       "cell": 0
     },
     "wallpaper": {
-      "sha256": "2e098a54b3dc7538ed62d2825c937d439735960f3ac278cfdef8aeef96dd8432",
-      "atlas": "30d5.png",
-      "cell": 0
+      "sha256": "dcd558007b40b24be097927e7b2ae53330dcf9176fdda74b52f453ae11ae4488",
+      "atlas": "7f67.png",
+      "cell": 2
     },
     "displays": {
       "sha256": "f1b67b69709047946dae5159eeed2cf5ff653bbe96275f6c2e84d67bb1d32683",
@@ -95,9 +95,9 @@
       "cell": 15
     },
     "compositor": {
-      "sha256": "ccd80d3758739936b200c5f0ef3032a856abd36d95df4fdf3bc824aff1ec29f1",
-      "atlas": "589c.png",
-      "cell": 0
+      "sha256": "f202e8e0dae7d1db0a1faabc567701389603f0779d3f26ed3ceb595cb858eebe",
+      "atlas": "7f67.png",
+      "cell": 3
     },
     "notifications": {
       "sha256": "48ff4bf2a797f112478998cbfd8d63273f9d6a2bcf9a8908d1dc6f8934514bb5",
@@ -115,9 +115,9 @@
       "cell": 15
     },
     "activity": {
-      "sha256": "377ed1934fb1a1b4c02a819845a1cd9e6e242151d34ad589b121ddf86d901de0",
-      "atlas": "955b.png",
-      "cell": 0
+      "sha256": "0fb65d59622f525d84cad847469638307511b14c03787c669b91ed696e1b58b2",
+      "atlas": "7f67.png",
+      "cell": 1
     },
     "lock": {
       "sha256": "1c4cc685f8927215b0aa4a579dfc0cdbb9afdc8c7d9038331631348fc68a6952",
