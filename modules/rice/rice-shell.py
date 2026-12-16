@@ -344,6 +344,53 @@ def stop_shell(name: str, *, leaving: bool = True) -> None:
         run(["quickintosh-desktop-profile", "leave"], check=True)
 
 
+def process_session(pid: int) -> str | None:
+    try:
+        for entry in (Path("/proc") / str(pid) / "environ").read_bytes().split(b"\0"):
+            if entry.startswith(b"HYPRLAND_INSTANCE_SIGNATURE="):
+                return os.fsdecode(entry.split(b"=", 1)[1])
+    except OSError:
+        pass
+    return None
+
+
+def close_stale_settings() -> None:
+    """Close a hidden Settings that belongs to an earlier version of the shell.
+
+    Settings stays warm across restarts, but a new version starts its own and
+    can no longer reach the old one. Keep anything the user could still see:
+    open or minimized windows, other sessions, and every case we cannot check.
+    """
+    try:
+        shells, settings = set(), []
+        for pid, _command, args in processes():
+            words = args.split()
+            shell = desktop_config(words)
+            if shell:
+                shells.add(str(shell.parent if shell.name == "shell.qml" else shell))
+            elif not {"ipc", "list", "log", "kill"}.intersection(words):
+                settings += [(pid, word.removesuffix("/settings.qml")) for word in words
+                             if word.endswith("/settings.qml") and "-quickintosh-source-" in word]
+        session = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+        stale = [pid for pid, source in settings
+                 if shells and source not in shells and session and process_session(pid) == session]
+        if not stale:
+            return
+        result = run(["hyprctl", "-j", "clients"], capture=True, timeout=2)
+        if result.returncode != 0:
+            return
+        shown = {client["pid"] for client in json.loads(result.stdout)}
+        state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state")))
+        for record in (state / "quickintosh/window-controls").glob("*.json"):
+            shown.add(json.loads(record.read_text())["pid"])
+        hidden = [pid for pid in stale if pid not in shown]
+        if hidden:
+            terminate_pids(hidden)
+    except (OSError, ValueError, KeyError, TypeError, RiceError, subprocess.SubprocessError):
+        # Leaving one idle process behind is better than failing a start.
+        return
+
+
 def stop_all() -> None:
     for name in VALID_SHELLS:
         stop_shell(name)
@@ -380,6 +427,7 @@ def restart_shell(name: str) -> None:
         run(["systemctl", "--user", "restart", "quickintosh-session.service"], check=True, timeout=30)
         if not wait_until_ready(name):
             raise RiceError("Quickintosh service restarted but did not become ready")
+        close_stale_settings()
         return
     # Restart only the selected shell; this is not leaving/switching the rice.
     # Preserve standalone Settings and the desktop/theme restoration snapshot.
@@ -415,6 +463,7 @@ def start_shell(name: str) -> None:
     if managed:
         run(["systemctl", "--user", "start", "quickintosh-session.service"], check=True, timeout=10)
         if wait_until_ready(name):
+            close_stale_settings()
             return
         raise RiceError(f"{name} service did not become ready")
     if name == "quickintosh":
@@ -438,6 +487,8 @@ def start_shell(name: str) -> None:
         log.flush()
         subprocess.Popen(runtime_command(command), env=dict(os.environ, QUICKINTOSH_BOOT_STARTED=mode) if name == "quickintosh" else None, stdout=log, stderr=log, start_new_session=True)
     if wait_until_ready(name):
+        if name == "quickintosh":
+            close_stale_settings()
         return
     raise RiceError(f"{name} did not start; inspect {LOG_FILE}")
 
