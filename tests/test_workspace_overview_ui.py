@@ -662,7 +662,14 @@ exec {shlex.quote(str(native))} "$@"
             wait(lambda: 'overview-window-' + address['Gamma'] in state()['items'], 'hover preview')
             assert active() == 1
             time.sleep(.4)
-            shot('overview-hover')
+            hover = shot('overview-hover')
+            # Opaque clients reach the straight edges with no extra white rim.
+            card = state()['items']['overview-window-' + address['Gamma']]
+            left, top = round(card['x']), round(card['y'])
+            mid_x, mid_y = round(left + card['width']/2), round(top + card['height']/2)
+            assert_color(hover.getpixel((mid_x, top)), 'Gamma')
+            assert_color(hover.getpixel((left, mid_y)), 'Gamma')
+            assert hover.getpixel((left, top)) != hover.getpixel((mid_x, mid_y)), 'square corner'
             click('overview-window-' + address['Gamma'])
             wait(lambda: active() == 2, 'window click switches workspace')
             wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address['Gamma'], 'window click focuses')

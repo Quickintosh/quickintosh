@@ -15,6 +15,7 @@ Item {
     property bool previewing: false
     property Item tiledLayer: null
     property Item backdrop: null
+    readonly property real cornerRadius: client?.fullscreen ? 0 : Math.min(20, width / 2, height / 2)
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
     // Small enough that the workspace under the pointer stays visible.
@@ -54,15 +55,13 @@ Item {
             active: root.previewing || root.dragging
             sourceComponent: Item {
                 id: material
-                readonly property real radius: root.client?.fullscreen ? 0 : Math.min(20, width / 2, height / 2)
-                readonly property bool glass: !!root.backdrop && radius > 0 && !root.dragging
+                readonly property bool glass: !!root.backdrop && root.cornerRadius > 0 && !root.dragging
                 RectangularShadow {
                     anchors.fill: parent
-                    visible: material.radius > 0 && RenderingState.shadows
-                    radius: material.radius
+                    visible: root.cornerRadius > 0 && RenderingState.shadows
+                    radius: root.cornerRadius
                     blur: 40
-                    offset.y: 6
-                    color: "#70000000"
+                    color: "#80000000"
                 }
                 // Keep the shader outside the clipping layer so its texture
                 // samples the scene below, independently of the window mask.
@@ -71,7 +70,7 @@ Item {
                     active: material.glass
                     sourceComponent: TahoeGlass {
                         backdrop: root.backdrop
-                        cornerRadius: material.radius
+                        cornerRadius: root.cornerRadius
                         // Limit the lens displacement on desktop-sized panes.
                         magnifyGlassStrength: Math.min(Theme.glassValue(element, "magnifyGlassStrength"),
                             4 / Math.max(1, Math.min(width, height)))
@@ -79,7 +78,7 @@ Item {
                 }
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: material.radius
+                    radius: root.cornerRadius
                     color: "transparent"
                     WindowPreview {
                         anchors.fill: parent
@@ -89,20 +88,12 @@ Item {
                         opacity: material.glass && captured && /chromium|helium|zen|discord/i.test(appId) ? .77 : 1
                     }
                 }
-                Rectangle {
-                    anchors.fill: parent
-                    visible: material.glass
-                    radius: material.radius
-                    color: "transparent"
-                    border.color: "#38ffffff"
-                    border.width: 1
-                }
             }
         }
         Rectangle {
             anchors.fill: parent
             anchors.margins: -4
-            radius: 16
+            radius: root.cornerRadius > 0 ? root.cornerRadius + 4 : 0
             color: "transparent"
             border.width: 3
             border.color: "#ffffff"
