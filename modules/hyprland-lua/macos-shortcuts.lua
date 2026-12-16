@@ -8,11 +8,11 @@ local tabbedEditors = {
 M.defaults = {
     -- Super+A/W/D always opens the same space, even when an editor has focus.
     -- Adding Control gives those three keys back to the application.
-    ['Command A']='CTRL + SUPER + A', ['Close window']='CTRL + SUPER + W',
-    ['Command D']='CTRL + SUPER + D', ['Toggle fullscreen']='CTRL + SUPER + F',
+    ['Command A']='SUPER + A', ['Close window']='SUPER + W',
+    ['Command D']='SUPER + D', ['Toggle fullscreen']='CTRL + SUPER + F',
     ['Next workspace']='CTRL + right', ['Previous workspace']='CTRL + left',
     ['Spotlight']='SUPER + SPACE', ['Clipboard history']='SUPER + SHIFT + V',
-    ['Toggle dock']='ALT + SUPER + D',
+    ['Toggle dock']='CTRL + SHIFT + SUPER + D',
     ['Emoji picker']='CTRL + SUPER + SPACE',
     ['Lock screen']='CTRL + SUPER + Q', ['Default browser']='SUPER + ALT + B',
     ['Open shell settings']='CTRL + SUPER + comma',
@@ -25,16 +25,16 @@ M.defaults = {
     ['Focus window up / pan by mode']='CTRL + ALT + SUPER + up',
     ['Focus window down / pan by mode']='CTRL + ALT + SUPER + down',
     ['Toggle scratchpad (special workspace)']='CTRL + SUPER + S',
-    ['Toggle stream scratchpad (top slide)']='SUPER + W',
-    ['Toggle right scratchpad (slide from right)']='SUPER + D',
-    ['Toggle left scratchpad (slide from left)']='SUPER + A',
-    ['Move window to right scratchpad']='CTRL + ALT + SUPER + D',
-    ['Move window to left scratchpad']='CTRL + ALT + SUPER + A',
-    ['Move window to stream scratchpad']='CTRL + ALT + SUPER + W',
+    ['Toggle stream scratchpad (top slide)']='CTRL + SUPER + W',
+    ['Toggle right scratchpad (slide from right)']='CTRL + SUPER + D',
+    ['Toggle left scratchpad (slide from left)']='CTRL + SUPER + A',
+    ['Move window to right scratchpad']='ALT + SUPER + D',
+    ['Move window to left scratchpad']='ALT + SUPER + A',
+    ['Move window to stream scratchpad']='ALT + SUPER + W',
     ['Stream: show special workspaces']='CTRL + SHIFT + SUPER + S',
     ['Notification center']='CTRL + SUPER + N',
     ['Toggle night light']='CTRL + SHIFT + SUPER + N', ['Toggle dark mode']='CTRL + SUPER + M',
-    ['Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)']='SHIFT + Print',
+    ['Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)']='SUPER + Print',
     ['Turn off monitors']='CTRL + ALT + SUPER + M',
     ['Center active window']='CTRL + SUPER + R',
     ['Zoom in']='CTRL + SUPER + equal', ['Zoom out']='CTRL + SUPER + minus',
@@ -54,8 +54,9 @@ M.defaults = {
     ['Color picker']='CTRL + SUPER + U',
 }
 for i=1,9 do
-    M.defaults['Workspace '..i]='CTRL + SUPER + '..i
-    M.defaults['Move window to workspace '..i]='CTRL + SHIFT + SUPER + '..i
+    M.defaults['Workspace '..i]='SUPER + '..i
+    M.defaults['Command '..i]='CTRL + SUPER + '..i
+    M.defaults['Move window to workspace '..i]='SHIFT + SUPER + '..i
 end
 
 function M.closeWindow(hl)
@@ -133,7 +134,7 @@ function M.install(hl, bind, shellBind, rice)
     end
     local function close(w) hl.dispatch(hl.dsp.window.close({window=selector(w)})) end
     bind('SUPER + Q',function() local w=active();if w and excluded(w) then hl.dispatch(hl.dsp.window.close({window=selector(w)})) else eachApp(close) end end,{description='Quit application (close its windows)'})
-    bind('ALT + SUPER + W',function() eachApp(close) end,{description='Close all application windows'})
+    bind('CTRL + SHIFT + SUPER + W',function() eachApp(close) end,{description='Close all application windows'})
     bind('SUPER + H',function() eachApp(hide) end,{description='Hide application'})
     bind('ALT + SUPER + H',function() eachApp(hide,true) end,{description='Hide other applications'})
     local function minimize(w)
@@ -156,9 +157,9 @@ function M.install(hl, bind, shellBind, rice)
     bind('SHIFT + SUPER + code:49',function()cycle(-1)end,{description='Previous window of application'})
     bind('SUPER + TAB',hl.dsp.global('quickshell:switcher-next'),{description='Next application (Command)'})
     bind('SUPER + SHIFT + TAB',hl.dsp.global('quickshell:switcher-prev'),{description='Previous application (Command)'})
-    shellBind('SUPER + SHIFT + 3','screenshot-fullscreen',{description='Screenshot display (macOS)'})
-    shellBind('SUPER + SHIFT + 4','screenshot-region',{description='Screenshot selection (macOS)'})
-    shellBind('SUPER + SHIFT + 5','screenshot-region',{description='Screenshot and recording controls (macOS)'})
+    shellBind('CTRL + SUPER + SHIFT + 3','screenshot-fullscreen',{description='Screenshot display (macOS)'})
+    shellBind('CTRL + SUPER + SHIFT + 4','screenshot-region',{description='Screenshot selection (macOS)'})
+    shellBind('CTRL + SUPER + SHIFT + 5','screenshot-region',{description='Screenshot and recording controls (macOS)'})
     shellBind('SUPER + SHIFT + Q','session',{description='Log out and session options (confirmation)'})
     bind('ALT + SUPER + Escape',hl.dsp.exec_cmd('quickintosh-activity-monitor'),{description='Force Quit review (Activity Monitor)'})
     local function showDesktop()

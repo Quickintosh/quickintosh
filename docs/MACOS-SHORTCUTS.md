@@ -6,23 +6,19 @@ Implementação de 15 de dezembro de 2026. A referência é a [lista oficial de 
 
 Use **Ctrl+Super+/** para abrir a busca de atalhos em Ajustes. Pesquise pelo nome da ação ou pelas teclas. A lista mostra as combinações ativas, inclusive as personalizadas.
 
-Os três espaços do Quickintosh ficam nas teclas direcionais A, W e D. Para essas três letras, acrescente Ctrl para usar a ação do app. Essa reserva é uma adaptação do Quickintosh. No [macOS](https://support.apple.com/pt-br/102650), Command+A seleciona tudo, Command+W fecha a janela e Command+D duplica a seleção no Finder.
+[Auditoria das 198 entradas](SHORTCUT-AUDIT.md)
 
-| Tecla | Super | Ctrl+Super | Ctrl+Alt+Super |
-|---|---|---|---|
-| A | Alternar espaço esquerdo | Selecionar tudo | Enviar janela à esquerda |
-| W | Alternar espaço superior, visível na transmissão | Fechar aba ou janela | Enviar janela para cima |
-| D | Alternar espaço direito | Duplicar no Finder ou encaminhar Ctrl+D ao app | Enviar janela à direita |
+Super+1–9 troca de workspace. Acrescente Shift para enviar a janela ou Ctrl para selecionar uma aba. Use Ctrl+Super+W/A/S/D para alternar os espaços superior, esquerdo, inferior e direito. Alt+Super com essas letras envia a janela ao espaço correspondente.
 
-Para salvar, use Super+S. O espaço inferior fica em Ctrl+Super+S. Os atalhos nativos Ctrl+A e Ctrl+W continuam disponíveis nos aplicativos que os aceitam. Em terminais reconhecidos, Ctrl+Super+W envia Ctrl+Shift+W e o perfil evita enviar Ctrl+D, que poderia encerrar a sessão.
+Para salvar, use Super+S. O espaço inferior fica em Ctrl+Super+S. Os atalhos nativos Ctrl+A e Ctrl+W continuam disponíveis nos aplicativos que os aceitam. Em terminais reconhecidos, Super+W envia Ctrl+Shift+W e o perfil evita enviar Ctrl+D, que poderia encerrar a sessão.
 
 | Fluxo | Atalhos mais úteis |
 |---|---|
 | Texto e código | Super+N para novo documento ou janela, Super+S para salvar, Super+Shift+S para Salvar como e Super+Shift+P para a paleta de comandos em editores compatíveis |
-| Navegador | Super+L para o endereço, Super+T para nova aba, Super+Shift+T para reabrir e Super+1–9 para selecionar abas |
-| Arquivos | Super+E abre o Finder, Super+Shift+N cria pasta e Ctrl+Super+D duplica a seleção em uma pasta gravável |
+| Navegador | Super+L para o endereço, Super+T para nova aba, Super+Shift+T para reabrir e Ctrl+Super+1–9 para selecionar abas |
+| Arquivos | Super+E abre o Finder, Super+Shift+N cria pasta e Super+D duplica a seleção em uma pasta gravável |
 | Multitarefa | Super+Tab alterna apps, Super+M minimiza e Ctrl+←/→ troca de espaço regular, como no [guia de Spaces da Apple](https://support.apple.com/pt-br/guide/mac-help/mh14112/mac) |
-| Captura e avisos | Super+Shift+3/4/5 para capturas, Shift+Print para seleção e Ctrl+Super+N para notificações |
+| Captura e avisos | Ctrl+Super+Shift+3/4/5 para capturas, Super+Print para seleção e Ctrl+Super+N para notificações |
 
 ## Perfil e teclas
 
@@ -47,7 +43,7 @@ Os atalhos são encaminhados pelo dispatcher nativo do Hyprland à superfície q
 | Atalho | Comportamento implementado |
 |---|---|
 | ⌘C / ⌘V / ⌘X | Copiar, colar e recortar, encaminhando Ctrl+C/V/X |
-| ⌃⌘A | Selecionar tudo |
+| ⌘A | Selecionar tudo |
 | ⌘Z / ⇧⌘Z | Desfazer / refazer com Ctrl+Z / Ctrl+Shift+Z |
 | ⌘F / ⌘G / ⇧⌘G | Buscar, próxima ocorrência e anterior, conforme o aplicativo |
 | ⌘S / ⇧⌘S | Salvar / salvar como, conforme o aplicativo |
@@ -69,9 +65,9 @@ No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos pr
 
 | Atalho | Comportamento |
 |---|---|
-| ⌃⌘W | Fechar a aba em navegadores, editores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
+| ⌘W | Fechar a aba em navegadores, editores reconhecidos e no Finder, ou a janela nos demais aplicativos. Terminais reconhecidos recebem Ctrl+Shift+W |
 | ⌘Q | Solicitar fechamento de todas as janelas do aplicativo ativo, agrupadas pela classe do aplicativo |
-| ⌥⌘W | Fechar as janelas do aplicativo ativo |
+| ⌃⇧⌘W | Fechar as janelas do aplicativo ativo |
 | ⌘H / ⌥⌘H | Ocultar o aplicativo ativo / os outros aplicativos |
 | ⌘M / ⌥⌘M | Minimizar a janela ativa / as janelas do aplicativo |
 | ⌘Tab / ⇧⌘Tab | Alternar aplicativos pelo seletor existente. Alt+Tab continua disponível |
@@ -83,7 +79,7 @@ No terminal, ⌘C/V usam Ctrl+Shift+C/V. ⌘F/N/T e zoom têm encaminhamentos pr
 | ⌃↓ | Circular pelas janelas do aplicativo atual como aproximação do App Exposé |
 | ⌘Espaço | Spotlight |
 | ⌃⌘Espaço | Seletor de emoji |
-| ⌥⌘D | Alternar a ocultação automática da Dock, mantendo a Dock habilitada |
+| ⌃⇧⌘D | Alternar a ocultação automática da Dock, mantendo a Dock habilitada |
 | ⌃⌘Q | Bloquear a tela |
 | ⇧⌘Q | Abrir as opções de sessão com confirmação |
 | ⌥⌘Esc | Abrir o Monitor de Atividade para revisar e encerrar aplicativos |
@@ -96,15 +92,15 @@ Ocultar e minimizar usam os workspaces especiais que a Dock já reconhece. A ori
 
 | Atalho | Comportamento |
 |---|---|
-| ⇧⌘3 | Capturar a tela sob o ponteiro com o mecanismo existente |
-| ⇧⌘4 / ⇧⌘5 | Abrir a seleção de captura e seus controles existentes |
+| ⌃⇧⌘3 | Capturar a tela sob o ponteiro com o mecanismo existente |
+| ⌃⇧⌘4 / ⌃⇧⌘5 | Abrir a seleção de captura e seus controles existentes |
 | ⌘↑ no Finder | Pasta superior, por Alt+↑ |
 | ⌘↓ no Finder | Abrir o item selecionado, por Return |
 | ⌘I no Finder | Informações/propriedades, por Alt+Return |
 | ⇧⌘N | Nova pasta por Ctrl+Shift+N |
 | ⇧⌘G no Finder | Campo de localização, por Ctrl+L |
 | ⇧⌘. no Finder | Mostrar/ocultar arquivos ocultos, por Ctrl+H |
-| ⌘1 / ⌘2 | Ícones/lista no Finder. Em navegadores, ⌘1–9 encaminha Ctrl+1–9 |
+| ⌃⌘1 / ⌃⌘2 | Ícones/lista no Finder. Em navegadores, ⌃⌘1–9 encaminha Ctrl+1–9 |
 | ⌘[ / ⌘] | Pasta anterior/seguinte |
 | ⌘⌫ no Finder | Enviar seleção à lixeira, sem exclusão permanente |
 | Espaço / ⌘Y no Finder | Quick Look. Na mesa, ⌘Y também usa a seleção existente |
@@ -129,10 +125,10 @@ As pastas pessoais usam as definições XDG. Esses atalhos de pasta abrem o Find
 | Fixar janela | ⌃⌘Z |
 | Foco direcional / pan por modo | ⌃⌥⌘setas |
 | Mover janela direcionalmente | ⌃⇧⌘setas |
-| Workspace 1–9 | ⌃⌘1–9 |
-| Mover janela ao workspace 1–9 | ⌃⇧⌘1–9 |
-| Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌘W / ⌘D / ⌘A |
-| Enviar janela ao scratchpad direito/esquerdo/stream | ⌃⌥⌘D / ⌃⌥⌘A / ⌃⌥⌘W |
+| Workspace 1–9 | ⌘1–9 |
+| Mover janela ao workspace 1–9 | ⇧⌘1–9 |
+| Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌃⌘W / ⌃⌘D / ⌃⌘A |
+| Enviar janela ao scratchpad direito/esquerdo/stream | ⌃⌃⇧⌘D / ⌃⌥⌘A / ⌃⌃⇧⌘W |
 | Mostrar workspaces especiais na transmissão | ⌃⇧⌘S |
 | Luz noturna / tema escuro | ⌃⇧⌘N / ⌃⌘M |
 | Desligar monitores | ⌃⌥⌘M |
@@ -152,12 +148,12 @@ O restante dos bindings anteriores é mantido quando não há conflito. Atalhos 
 - **Menus dos aplicativos** podem continuar mostrando Ctrl, mesmo quando o equivalente Command funciona. A tradução de teclas não altera os menus de aplicativos de terceiros.
 - **⌘Q** fecha janelas e não garante o encerramento de processos em bandeja ou serviços. Agrupamento por classe pode diferir da identidade de aplicativos no macOS. Não é enviado SIGKILL.
 - **Mission Control e App Exposé** não são reproduzidos. Os atalhos abrem o seletor ou circulam janelas. A ordem de ⌘` também não é a ordem recente do macOS.
-- **⌃⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia, Finder, Code, VSCodium, Cursor, Zed, Kate e GNOME Text Editor para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
+- **⌘W** reconhece Firefox, LibreWolf, Chromium/Chrome, Brave, Vivaldi, Edge, Ardia, Finder, Code, VSCodium, Cursor, Zed, Kate e GNOME Text Editor para fechar a aba. Em aplicativos não reconhecidos, fecha a janela pelo compositor. Aplicativos com abas próprias podem precisar de ajuste específico.
 - **Texto** depende do aplicativo. Home/End podem ter semântica diferente em editores, páginas e campos multilinha. Option+setas e Option+Delete mantêm os comportamentos Linux. Não há tradução geral da exclusão de linha por Command+Delete.
 - **Terminal** reconhece apenas as famílias listadas e preserva os atalhos de controle. Multiplexadores, shells e terminais personalizados podem exigir configuração própria.
-- **Finder** não recebe modos de colunas/galeria por ⌘3/4. Copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Para duplicar, use ⌃⌘D na mesa ou no Finder do Quickintosh. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
+- **Finder** não recebe modos de colunas/galeria por ⌃⌘3/4. Copiar e depois mover por ⌥⌘V, ejetar por ⌘E, AirDrop e atalhos de iCloud não foram implementados. Para duplicar, use ⌘D na mesa ou no Finder do Quickintosh. Recortar/colar pode ser usado para mover arquivos. ⌘E mantém o atalho anterior de abrir o Finder.
 - **Busca no Finder** por ⌥⌘Espaço abre a janela, sem iniciar automaticamente uma busca global. ⌘K usa o campo de localização, em vez de uma folha nativa de conexão do macOS.
-- **Capturas** não reproduzem todas as variantes Apple, como Ctrl para escolher exclusivamente clipboard, seleção de uma janela por Espaço e captura simultânea de todos os monitores por ⇧⌘3.
+- **Capturas** não reproduzem todas as variantes Apple, como Ctrl para escolher exclusivamente clipboard, seleção de uma janela por Espaço e captura simultânea de todos os monitores por ⌃⇧⌘3.
 - **Dock** e o seletor usam os workspaces do Hyprland. Fullscreen não cria automaticamente um Space dedicado com a semântica do macOS.
 - **Fn/Globe, Touch ID e teclas especiais Apple** dependem do driver e do hardware. Fn-E, Fn-Q, ditado, gestos e Control-clique não foram acrescentados. F3 e F11 podem exigir Fn ou ajustes de modo das teclas de função.
 - **Desligar e reiniciar por combinações de energia** não foram adicionados. As opções de sessão com confirmação ficam disponíveis pelo menu.
