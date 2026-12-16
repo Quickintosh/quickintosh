@@ -142,6 +142,7 @@ ShellRoot {
  IpcHandler {
   target: "qa"
   function pick(key: string): void { const tile = find(settings, "logo-choice-" + key); pointer.mouseClick(tile, tile.width / 2, 30) }
+  function setText(value: string): void { ShellConfig.options.topbar.logoText = value }
   function language(code: string): void { ShellConfig.options.general.language = code }
   function keyPick(key: string): void {
    const tile = find(settings, "logo-choice-" + key)
@@ -151,7 +152,7 @@ ShellRoot {
   function color(mode: string, value: string): void { ShellConfig.options.topbar.logoColorMode = mode; ShellConfig.options.topbar.logoColor = value }
   function state(): string {
    const o = ShellConfig.options.topbar
-   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, source: o.logoSource, mode: o.logoColorMode,
+   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, text: o.logoText, source: o.logoSource, mode: o.logoColorMode,
     label: find(settings, "logo-choice-text").Accessible.name,
     legacy: ["image","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
   }
@@ -204,8 +205,16 @@ class AppearanceControls(unittest.TestCase):
                 self.private.ipc("qa", "color", "custom", "#3366ff")
                 self.wait(lambda s: s["tint"] == "#3366ff")
                 self.assertIn((0x33, 0x66, 0xff), self.bar_colors())
+                self.assertEqual(state["text"], "")
+                self.private.ipc("qa", "setText", "\uf17c")
+                self.wait(lambda s: s["text"] == "\uf17c")
                 self.private.ipc("qa", "keyPick", "text")
-                self.wait(lambda s: s["type"] == "text" and not s['bar'])
+                self.wait(lambda s: s["type"] == "text" and not s['bar'] and not s['text'])
+                self.private.ipc("qa", "setText", "Q")
+                self.private.ipc("qa", "pick", "linux")
+                self.wait(lambda s: s["type"] == "linux")
+                self.private.ipc("qa", "pick", "text")
+                self.wait(lambda s: s["type"] == "text" and s["text"] == "Q")
                 for code, label in [('es','Texto'), ('en','Text'), ('pt_BR','Texto')]:
                     self.private.ipc("qa", "language", code)
                     self.wait(lambda s: s['label'] == label)

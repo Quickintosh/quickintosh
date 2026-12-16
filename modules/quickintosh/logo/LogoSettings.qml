@@ -11,7 +11,12 @@ SettingsCard {
     id: root
     title: I18n.tr('Logo')
     readonly property var options: ShellConfig.options.topbar
-    function choose(type) { options.logoType = type }
+    function choose(type) {
+        // Older installations initialized the text field with the Linux glyph.
+        if (type === 'text' && options.logoType !== 'text' && options.logoText === '\uf17c')
+            options.logoText = ''
+        options.logoType = type
+    }
 
     Flow {
         Layout.fillWidth: true

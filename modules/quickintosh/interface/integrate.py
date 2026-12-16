@@ -29,7 +29,7 @@ edit('services/ShellConfig.qml','            property JsonObject topbar: JsonObj
                 property bool logoVisible:true
                 property string logoType:"linux"
                 property string logoSource:""
-                property string logoText:""
+                property string logoText:""
                 property string logoColorMode:"follow"
                 property string logoColor:"#fafafa"
                 property int logoSize:18''')
