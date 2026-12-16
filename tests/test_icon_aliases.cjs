@@ -29,9 +29,11 @@ for(const selected of [false,true,false]){
     }
     for(const key of ['finder','quickintosh-finder','system-file-manager','org.gnome.Nautilus.desktop','nemo']){
         assert.equal(icons.lookup('light','',key),'/shell/assets/icons/finder.png');
-        for(const mode of ['dark','clear','tinted'])
-            assert.equal(icons.lookup(mode,'image://icon/'+key,''),'/shell/assets/icons/finder-'+mode+'.png');
+        assert.equal(icons.lookup('dark','image://icon/'+key,''),'/shell/assets/icons/finder-dark.png');
     }
-    assert.equal(icons.lookup('clear','/shell/assets/icons/finder.png',''),'/shell/assets/icons/finder-clear.png');
+    for(const source of ['finder.png','finder-dark.png','finder-tinted.png','finder-clear.png']){
+        assert.equal(icons.lookup('clear','/shell/assets/icons/'+source,''),'/shell/assets/icons/finder-material.png');
+        assert.equal(icons.lookup('clear','/shell/assets/icons/'+source,'','tinted'),'/shell/assets/icons/finder-tinted.png');
+    }
     assert.equal(icons.lookup('light','','folder'),'');
 }
