@@ -44,7 +44,7 @@ path = root / controls / "ControlCenter.qml"
 source = path.read_text()
 wifi = source.index('ControlCatalog.instancesOfType("wifiWidget")')
 start = source.rindex("                    Repeater {", 0, wifi)
-source = source[:start] + (here / "tile.qml.inc").read_text() + source[start:]
+source = source[:start] + (here / "stage-tile.qml.inc").read_text() + (here / "tile.qml.inc").read_text() + source[start:]
 path.write_text(source)
 edit(controls + "ControlCenter.qml",
      ("    signal closing()\n",
@@ -62,3 +62,59 @@ edit("ui/settings/pages/ControlCenterPage.qml",
      ("    readonly property var _widgets: [\n",
       '        { id: "workspacesWidget", name: I18n.tr("Workspaces"), icon: "settings-png/workspacesWidget.png", locked: false },\n'),
      ('{title:I18n.tr("Tools"),ids:[', '"workspacesWidget",'))
+
+# Stage Manager is separate from stageWidget, the existing capture-region tool.
+import json
+for name in ["StageManager.qml", "StageModel.js"]:
+    shutil.copyfile(here / name, module / name)
+with (module / "qmldir").open("a") as out:
+    out.write("StageManager StageManager.qml\n")
+shutil.copyfile(here / "StageManagerState.qml", root / "services/StageManagerState.qml")
+with qmldir.open("a") as out:
+    out.write("singleton StageManagerState StageManagerState.qml\n")
+edit("shell.qml", ("    WorkspaceOverview {}\n", "    StageManager {}\n"))
+for name in ["stageManagerWidget.png", "light-stageManagerWidget.png"]:
+    shutil.copyfile(here / "assets" / name, icons / name)
+gallery = root / "assets/control-gallery"
+gallery.chmod(gallery.stat().st_mode | 0o200)
+shutil.copyfile(here / "assets/stageManagerWidget.png", gallery / "stageManager.png")
+edit("services/ControlCatalog.qml",
+     ("readonly property var controls: ExtraControls.entries.concat([\n",
+      '        { id: "stageManagerWidget", title: "Stage Manager", icon: "settings-png/stageManagerWidget.png", category: "utilities", w: 1, h: 1, subtitle: "" },\n'))
+edit(controls + "ControlPreview.qml", ("readonly property var glyphs:({", "stageManagerWidget:'stageManager',"))
+edit("ui/settings/pages/ControlCenterPage.qml",
+     ("readonly property var symbolBounds:({", '"stageManagerWidget.png": [12, 26, 104, 76], '),
+     ("    readonly property var _widgets: [\n",
+      '        { id: "stageManagerWidget", name: "Stage Manager", icon: "settings-png/stageManagerWidget.png", locked: false },\n'),
+     ('{title:I18n.tr("Tools"),ids:[', '"stageManagerWidget",'))
+
+rows = [
+    ("enabled", "Stage Manager", "Stage Manager", "Stage Manager", "Stage Manager"),
+    ("recents", "Show recent apps", "Mostrar aplicativos recentes", "Mostrar apps recientes", "Afficher les apps récentes"),
+    ("together", "Show all windows of an app together", "Mostrar juntas as janelas de cada aplicativo", "Agrupar ventanas de cada app", "Regrouper les fenêtres de chaque app"),
+    ("desktopItems", "Show desktop items", "Mostrar itens da mesa", "Mostrar elementos del escritorio", "Afficher les éléments du bureau"),
+    ("reduceMotion", "Reduce motion", "Reduzir movimento", "Reducir movimiento", "Réduire les animations"),
+]
+section = '    ContentSection {\n        title: "Stage Manager"\n'
+for key, label, *_ in rows:
+    prop = "SettingsPreferences." + ("accessibility" if key == "reduceMotion" else "stageManager") + "." + key
+    section += f'''        ConfigSwitch {{
+            text: I18n.tr("{label}")
+            checked: {prop}
+            onToggled: v => {prop} = v
+        }}
+'''
+edit("ui/settings/pages/DockPage.qml", ("    DockSettingsPreview{}\n", section + "    }\n"))
+for i, lang in enumerate(["en", "pt_BR", "es", "fr"], 1):
+    file = root / "assets/i18n" / (lang + ".json")
+    data = json.loads(file.read_text())
+    for row in rows:
+        data.setdefault(row[1], row[i])
+    data["Remove Workspace"] = ["Remove Workspace", "Remover mesa", "Eliminar escritorio", "Supprimer le bureau"][i-1]
+    file.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+edit("ui/desktop/DesktopLayer.qml", ("model: WidgetState.showDesktopIcons", " && (!SettingsPreferences.stageManager.enabled || SettingsPreferences.stageManager.desktopItems)"))
+
+dock = root / "tahoedock/TahoeDockSurface.qml"
+text = dock.read_text().replace("namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top", "namespace:'quickshell:dock';WlrLayershell.layer:WorkspaceOverviewState.opened ? WlrLayer.Overlay : WlrLayer.Top")
+text = text.replace("function focusWindow(address,candidates){", "function focusWindow(address,candidates){\n  if (StageManagerState.selectAddress(address)) return")
+dock.write_text(text.replace("readonly property bool shown:", "readonly property bool shown:WorkspaceOverviewState.opened || "))

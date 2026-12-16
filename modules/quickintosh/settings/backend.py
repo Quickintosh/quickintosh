@@ -340,7 +340,12 @@ def shortcut_defaults():
     config = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
     directory = config / ('quickintosh/hypr' if os.environ.get('QUICKINTOSH_ISOLATED') == '1' else 'hypr')
     path = directory / 'quickintosh-shortcut-defaults.tsv'
-    return dict(line.split('\t', 1) for line in read(path).splitlines() if '\t' in line)
+    # Preserve a trailing tab for actions with no assigned default.
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return {}
+    return dict(line.split('\t', 1) for line in lines if '\t' in line)
 
 
 def editable_shortcut(bind, defaults=None):
@@ -390,6 +395,8 @@ def check_shortcut_conflicts(label, chord, binds, restoring=None):
         if other == label:
             continue
         if restoring and other in restoring:
+            if not restoring[other]:  # An unassigned default releases its chord.
+                continue
             other_mask, other_key, _, _ = shortcut_signature(restoring[other])
         else:
             other_mask = bind.get('modmask', 0)
@@ -444,6 +451,8 @@ def save_shortcut(args):
         defaults = shortcut_defaults()
         restoring = {label: defaults[label] for label in previous if label not in desired and label in defaults}
         for label, chord in restoring.items():
+            if not chord:
+                continue
             check_shortcut_conflicts(label, chord, binds, restoring)
 
     def write(entries):

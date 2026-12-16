@@ -7,6 +7,7 @@ Singleton{
  readonly property int displayNameLimit:32
  property bool ready:false
  property bool locked:false
+ property alias stageManager:adapter.stageManager
  property alias accessibility:adapter.accessibility
  property alias notifications:adapter.notifications
  property alias focus:adapter.focus
@@ -37,6 +38,12 @@ Singleton{
    property var defaultApps:({})
    property list<var> servers:[]
    property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool hideSystemAvatar:false;property bool autoAppearance:false;property bool showLockNetwork:true}
+   property JsonObject stageManager:JsonObject {
+    property bool enabled:false
+    property bool recents:true
+    property bool together:true
+    property bool desktopItems:true
+   }
    property JsonObject accessibility:JsonObject{
     property bool reduceMotion:false
     property bool reduceTransparency:false

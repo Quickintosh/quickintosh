@@ -83,3 +83,19 @@ assert.deepEqual(plain(overview.track(hints,'openwindow','x','DP-1')),hints);
 assert.deepEqual(plain(overview.track(hints,'moveworkspacev2','4,4,HDMI-A-1','DP-1')),{});
 assert.deepEqual(plain(overview.track(hints,'renameworkspace','4,mail','DP-1')),{});
 console.log('PASS workspace overview model');
+
+// A Stage Manager group is local to its original desktop. Other special
+// workspaces, minimized clients and sticky windows must never be adopted.
+const stageModel = load('workspace-overview/StageModel.js')
+const staged = [
+  client('0xa',1), client('0xb',1,{workspace:{id:-21,name:'special:qistage_1'}}),
+  client('0xc',2), client('0xd',1,{pinned:true}),
+  client('0xe',-2,{workspace:{id:-2,name:'special:hidden_qimin_10_1'}})
+]
+assert.equal(stageModel.groups(staged,1,{},true,[]).length,1)
+const split = stageModel.groups(staged,1,{},false,['0xb'])
+assert.equal(split.length,2)
+assert.equal(split[0].active,false)
+assert.equal(stageModel.origin(split[0].windows[0]),1)
+assert.equal(stageModel.groups(staged,1,{'0xb':'0xa'},false,[]).length,1)
+assert.equal(stageModel.groups(staged,2,{},false,[]).length,1)

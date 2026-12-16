@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs.components
 import qs.services
@@ -136,7 +137,7 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Close Window")
         Accessible.onPressAction: root.closeRequested()
-        CFVI { anchors.centerIn: parent; size: 11; icon: "x-bold.svg"; color: "#ffffff" }
+        Image { anchors.centerIn: parent; width: 13; height: 13; source: Quickshell.shellPath("island-shelf/icons/review/close.png"); mipmap: true }
         MouseArea {
             id: closeArea
             anchors.fill: parent

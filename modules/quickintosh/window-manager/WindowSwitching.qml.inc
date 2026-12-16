@@ -94,6 +94,7 @@
     }
 
     function activate(address) {
+        if (StageManagerState.selectAddress(address)) return
         const value = JSON.stringify(address), selector = JSON.stringify("address:" + address)
         // The plain dispatches serve a compositor still running an older policy.
         Quickshell.execDetached(["hyprctl", "eval",

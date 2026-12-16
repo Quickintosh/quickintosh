@@ -232,10 +232,11 @@ local function configurableBind(key, dispatcher, options)
     if macShortcuts and label=="Close window" then dispatcher=function() macShortcuts.closeWindow(hl) end end
     if label=="Action Ring" or label=="Action Ring release" then key=shortcutOverrides["Action Ring"] or (m.." + ALT + R") end
     local selected=editable and (shortcutOverrides[label] or key) or key
+    if selected=="" then return end
     local identity=chordId(selected)..(options.release and ":release" or ":press")
     local owner=customOwners[chordId(selected)]
     if label=="Action Ring release" and owner=="Action Ring" then owner=label end
-    if macShortcuts and ((owner and owner~=label) or claimedShortcuts[identity]) then return end
+    if (owner and owner~=label and editable) or (macShortcuts and claimedShortcuts[identity]) then return end
     claimedShortcuts[identity]=label or true
     bindingHandles[#bindingHandles+1]=nativeBind(selected, dispatcher, options)
 end
@@ -293,8 +294,9 @@ for i = 1, 9 do
     hl.bind(m .. " + " .. i, hl.dsp.focus({ workspace = i }), { description = "Workspace " .. i })
     hl.bind(m .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
 end
-hl.bind(m .. " + TAB",          hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
-hl.bind(m .. " + SHIFT + TAB",  hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
+local quickSpaces = shellActions["switcher-next"]
+hl.bind(m .. (quickSpaces and " + Next" or " + TAB"), hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
+hl.bind(m .. (quickSpaces and " + Prior" or " + SHIFT + TAB"), hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 -- On canvas workspaces hypr-canvas consumes the wheel for zoom.
 hl.bind(m .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace on this monitor (wheel)" })
 hl.bind(m .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace on this monitor (wheel)" })
@@ -1082,6 +1084,10 @@ hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintos
 
 local function installMacBindings()
     bindingReplay=true
+    if quickSpaces then
+        configurableBind(macShortcuts and "" or "SUPER + TAB", hl.dsp.exec_cmd("quickintosh ipc call stageManager toggle"), {description="Stage Manager"})
+        configurableBind(macShortcuts and "CTRL + up" or "SUPER + SHIFT + TAB", hl.dsp.exec_cmd("quickintosh ipc call workspaces toggle"), {description="Mission Control"})
+    end
     if macShortcuts then macShortcuts.install(hl,configurableBind,shellBind,rice) end
     bindingReplay=false
 end

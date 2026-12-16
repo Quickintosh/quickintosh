@@ -24,6 +24,9 @@ const everyday = {
     "Show keys": "Keyboard Shortcuts",
 }
 const windows = {
+    "Stage Manager": "Stage Manager",
+    "Mission Control": "Mission Control",
+    "Mission Control (F3)": "Mission Control (F3)",
     "Next application (Command)": "Next app",
     "Previous application (Command)": "Previous app",
     "Next window of application": "Next window of this app",

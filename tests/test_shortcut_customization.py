@@ -16,6 +16,13 @@ class Shortcuts(unittest.TestCase):
    return 'ok'
   self.mock=patch.object(backend,'run',run);self.mock.start()
  def tearDown(self):self.mock.stop();self.env.stop();self.tmp.cleanup()
+ def test_unassigned_stage_manager_can_be_set_and_reset(self):
+  with (self.root/'hypr/quickintosh-shortcut-defaults.tsv').open('a') as out:
+   out.write('Stage Manager\t\n')
+  backend.save_shortcut({'label':'Stage Manager','value':'Super+F9'})
+  self.assertEqual(backend.shortcut_overrides()['Stage Manager'],'SUPER + F9')
+  backend.save_shortcut({'reset':True,'label':'Stage Manager'})
+  self.assertNotIn('Stage Manager',backend.shortcut_overrides())
  def test_native_window_actions_are_editable(self):
   result=backend.shortcuts_info();self.assertTrue(all(r['editable'] for r in result['items']))
  def test_individual_reset_preserves_other_changes(self):

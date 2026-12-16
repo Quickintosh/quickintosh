@@ -92,7 +92,10 @@ if profile=='legacy' then
  assert(key('SUPER + SHIFT + S').description:match('Screenshot menu'))
  assert(key('SUPER + C').description=='Control center')
  assert(key('SUPER + SPACE').description=='Toggle infinite desktop')
- assert(key('SUPER + TAB').description=='Next workspace')
+ assert(key('SUPER + TAB').description=='Stage Manager')
+ assert(key('SUPER + SHIFT + TAB').description=='Mission Control')
+ assert(key('SUPER + Next').description=='Next workspace')
+ assert(key('SUPER + Prior').description=='Previous workspace')
  print('PASS classic defaults')
  return
 end
@@ -131,6 +134,8 @@ for i=1,9 do
 end
 assert(key('SUPER + SPACE').description=='Spotlight')
 assert(key('SUPER + TAB').description=='Next application (Command)')
+assert(key('CTRL + up').description=='Mission Control')
+assert(key('F3').description=='Mission Control (F3)')
 assert(key('CTRL + SUPER + Q').description=='Lock screen')
 assert(key('SUPER + Y').description=='Finder Quick Look')
 assert(key('SUPER + U').description=='Command U')

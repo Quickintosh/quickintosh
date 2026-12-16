@@ -40,7 +40,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "quickintosh:workspace-overview"
-            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: root.state.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Item {
@@ -145,11 +145,16 @@ Scope {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     layer.enabled: status === Image.Ready
-                    layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 48; autoPaddingEnabled: false }
+                    layer.effect: MultiEffect { blurEnabled: true; blur: .32; blurMax: 24; autoPaddingEnabled: false }
                 }
-                Rectangle { anchors.fill: parent; color: "#73000000" }
+                Rectangle { anchors.fill: parent; color: "#37000000" }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
+                Rectangle {
+                    width: parent.width
+                    height: strip.y + strip.height + 12
+                    color: "#40171f29"
+                }
                 Flickable {
                     id: strip
                     readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .125))
@@ -197,6 +202,8 @@ Scope {
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
                                 onHovered: if (page.quietKey !== modelData) page.preview(modelData)
                                 onDeparted: if (page.quietKey === modelData) page.quietKey = ""
+                                removable: page.desktops.length > 1 && desktop.id > 0 && !desktop.gaming
+                                onRemoved: root.state.removeDesktop(desktop)
                                 onActivated: page.show(desktop)
                             }
                         }
@@ -214,7 +221,7 @@ Scope {
                 Item {
                     id: stage
                     anchors { top: strip.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
-                        topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 40 }
+                        topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 102 }
                     scale: page.entered ? 1 : .96
                     Behavior on scale { NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic } }
                     Repeater {

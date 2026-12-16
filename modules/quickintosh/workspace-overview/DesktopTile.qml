@@ -18,7 +18,9 @@ Item {
     readonly property bool fresh: desktop === null
     readonly property var screenSize: monitor ? Model.logicalSize(monitor) : [16, 9]
     readonly property string caption: fresh ? I18n.tr("New Workspace")
-        : desktop.gaming ? I18n.tr("Gaming workspace") : I18n.tr("Workspace %1").arg(desktop.name)
+        : desktop.windows.find(c => c.fullscreen)?.class || (desktop.gaming ? I18n.tr("Gaming workspace") : I18n.tr("Workspace %1").arg(desktop.name))
+    property bool removable: false
+    signal removed()
     signal activated()
     signal hovered()
     signal departed()
@@ -111,6 +113,24 @@ Item {
         onClicked: root.activated()
         onContainsMouseChanged: if (containsMouse) dwell.restart(); else { dwell.stop(); root.departed() }
     }
+    Rectangle {
+        width: 22; height: 22; radius: 11
+        x: 4; y: 4
+        visible: root.removable && (area.containsMouse || removeArea.containsMouse || tileHover.hovered)
+        color: removeArea.containsMouse ? "#ff5f57" : "#c0202022"
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.tr("Remove Workspace")
+        Accessible.onPressAction: root.removed()
+        GalleryPngIcon { anchors.centerIn: parent; size: 14; iconName: "minus"; foreground: "#ffffff" }
+        MouseArea {
+            id: removeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.removed()
+        }
+    }
+    HoverHandler { id: tileHover }
     // Crossing the strip on the way to another workspace must not flash each one.
     Timer { id: dwell; interval: 140; onTriggered: root.hovered() }
 }

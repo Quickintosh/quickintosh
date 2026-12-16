@@ -96,6 +96,14 @@ Singleton {
         if (window) dispatch('hl.dsp.window.move({workspace=' + JSON.stringify(target) + ',window="' + window + '",follow=false})',
             'movetoworkspacesilent ' + target + ',' + window)
     }
+    function removeDesktop(row) {
+        // Hyprland disposes of an empty workspace when focus leaves it.
+        const targets = desktops.filter(d => d.id > 0 && d.key !== row.key)
+        const dest = targets.find(d => d.active) || targets[targets.length - 1]
+        if (!dest || !(row.id > 0)) return
+        for (const client of row.windows) moveWindow(client.address, dest.target)
+        if (row.active) showWorkspace(dest.target)
+    }
     function closeWindow(address) {
         const window = Model.selector(address)
         if (window) dispatch('hl.dsp.window.close({window="' + window + '"})', 'closewindow ' + window)

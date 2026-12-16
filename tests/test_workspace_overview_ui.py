@@ -31,12 +31,14 @@ ShellRoot {
  id: qa
  property bool cc: false
  ControlCenter { id: center; opened: qa.cc; onClosing: qa.cc = false }
+ StageManager {}
  WorkspaceOverview { id: overview }
  ControlGallery { id: gallery }
  property var settings: null
  Component { id: settingsComponent; ReviewSettings {} }
  function walk(item, visit) { if (!item) return; visit(item); for (const child of item.children || []) walk(child, visit) }
  IpcHandler { target: 'qa'
+  function separate(value: bool): void { SettingsPreferences.stageManager.together = !value }
   function cc(open: bool): void { qa.cc = open }
   function language(code: string): void { ShellConfig.options.general.language = code }
   function gallery(open: bool): void { ControlCatalog.galleryOpen = open }
@@ -280,6 +282,48 @@ def main():
                 wait(lambda: not state()['shown'], 'overview closed')
                 assert state()['users'] == idle_users, 'inventory subscription leaked'
 
+            # All test windows share one app ID. Split them to exercise parking.
+            ipc('qa', 'separate', 'true')
+            ipc('stageManager', 'enable')
+            def parked():
+                return [k for k,c in clients().items() if c['workspace']['name'] == 'special:qistage_1']
+            wait(lambda: len(parked()) == 1, 'stage parking')
+            assert parked()[0] in ('Alpha', 'Beta')
+            assert clients()['Epsilon']['workspace']['name'].startswith('special:hidden_')
+            def reveal():
+                time.sleep(.6)
+                at(2, HEIGHT//2)
+                time.sleep(.4)
+                at(68, HEIGHT//2)
+                time.sleep(.35)
+            reveal()
+            shot('stage-manager')
+            first = parked()[0]
+            send('down')
+            send('up')
+            wait(lambda: len(parked()) == 1 and first not in parked(), 'select stage', 4)
+            reveal()
+            send('down')
+            at(105, HEIGHT//2)
+            time.sleep(.12)
+            at(260, HEIGHT//2)
+            time.sleep(.12)
+            send('up')
+            wait(lambda: not parked(), 'group by dragging', 4)
+            time.sleep(.45)
+            assert not parked()
+            ipc('qa', 'separate', 'false')
+            time.sleep(.3)
+            ipc('qa', 'separate', 'true')
+            wait(lambda: len(parked()) == 1, 'split group')
+            ipc('workspaces', 'open')
+            wait(lambda: not parked(), 'overview restores groups')
+            ipc('workspaces', 'close')
+            wait(lambda: len(parked()) == 1, 'stage resumes')
+            ipc('stageManager', 'disable')
+            wait(lambda: not parked() and state()['users'] == idle_users, 'stage restores original desktop')
+            ipc('qa', 'separate', 'false')
+
             # Discoverable in Edit Controls, where one click adds it.
             ipc('qa', 'cc', 'true')
             time.sleep(.8)
@@ -427,6 +471,24 @@ def main():
                 assert title in opened()['texts'], state()['texts']
                 ipc('workspaces', 'close')
                 closed()
+
+            # Remove an occupied desktop without closing its windows.
+            ipc('workspaces', 'open')
+            opened()
+            tile = state()['items']['overview-workspace-4']
+            at(tile['x'] + 14, tile['y'] + 14)
+            time.sleep(.3)
+            send('down')
+            send('up')
+            wait(lambda: all(clients()[t]['workspace']['id'] == 1 for t in ('Delta', 'Beta')), 'remove desktop', 5)
+            ipc('workspaces', 'close')
+            closed()
+
+            # Restore the empty desktop so the tiled Settings fixture has its full height.
+            for title in ('Delta', 'Beta'):
+                place(title, 4)
+            wait(lambda: all(clients()[t]['workspace']['id'] == 4 for t in ('Delta', 'Beta')), 'restore fixture')
+            lua('hl.dispatch(hl.dsp.focus({workspace=1}))')
 
             # The same choice in Settings, in both directions.
             ipc('qa', 'language', 'en')
