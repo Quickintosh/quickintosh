@@ -188,7 +188,8 @@ Scope {
      break
     case 7:
      check(!footer.visible && !MonitorState.pending,"confirm")
-     get("display-refresh").clicked()
+     check(!find(page,"display-refresh"),"unexpected manual refresh")
+     MonitorState.refresh()
      break
     default:console.log("DISPLAYS_OK");Qt.quit()
     }

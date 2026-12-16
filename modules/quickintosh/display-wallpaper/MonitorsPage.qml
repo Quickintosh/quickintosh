@@ -6,6 +6,12 @@ import qs.components
 import qs.ui.settings.widgets
 ColumnLayout {
  id: root
+ function syncDisplays(){
+  if(visible && !MonitorState.loading && !MonitorState.pending && !MonitorState.dirty)
+   MonitorState.refresh()
+ }
+ Component.onCompleted:syncDisplays()
+ onVisibleChanged:if(visible)Qt.callLater(syncDisplays)
  spacing: 0
  property string selection: ""
  readonly property var chosen: MonitorState.drafts.find(s=>s.output===selection)
@@ -433,11 +439,7 @@ ColumnLayout {
     TahoeButton {objectName:"profile-save";text:I18n.tr("Save");enabled:!!root.chosen && !!profileName.text.trim();onClicked:MonitorState.saveProfile(profileName.text.trim())}
    }
   }
-  TahoeButton {
-   Layout.alignment:Qt.AlignRight;objectName:"display-refresh"
-   text:I18n.tr("Refresh");enabled:!MonitorState.loading && !MonitorState.pending && !MonitorState.dirty
-   onClicked:MonitorState.refresh()
-  }
+
  }
  Rectangle {
   id:footer
