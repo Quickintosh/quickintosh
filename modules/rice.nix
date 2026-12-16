@@ -385,6 +385,11 @@ let
       for material in GlyphGlass LiquidGlass SplitLiquidGlass; do
         qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/$material.frag.qsb $out/assets/shaders/liquidglass/$material.frag
       done
+      # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect
+      # was drawn when the driver (NVIDIA) gives Qt an OpenGL ES context.
+      for shader in cliprect.frag grxframe.vert; do
+        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./quickintosh/clip-shaders}/$shader
+      done
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-state-sync.py} $out
@@ -480,6 +485,7 @@ let
         --replace-fail '"hyprctl","activewindow","-j"' "$query"',"activewindow","-j"'
       substituteInPlace $out/services/PrivacyPresentation.qml \
         --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
+      ${pkgs.python3}/bin/python3 ${./quickintosh/clip-shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
     '';
   };
   settingsNetworkApplet = pkgs.networkmanagerapplet.overrideAttrs (old: {
