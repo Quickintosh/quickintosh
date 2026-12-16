@@ -23,9 +23,9 @@ set -u
 
 WORKSPACE="${1:-}"
 case "$WORKSPACE" in
-    special|public|left|right) ;;
+    special|public|left|right|supertop|superbottom|superleft|superright) ;;
     *)
-        echo "uso: $0 <special|public|left|right>" >&2
+        echo "uso: $0 <special|public|left|right|supertop|superbottom|superleft|superright>" >&2
         exit 1
         ;;
 esac
@@ -59,7 +59,15 @@ OUT_DELAY=$(awk -v s="$OUT_SPEED" 'BEGIN { printf "%.2f", s / 10 }')
 
 # Echoes "<in>|<out>" for a workspace name, empty if unknown.
 styles_for() {
-    printf '%s\n' "$ANIMATIONS" | awk -F'[:|]' -v key="$1" '$1 == key { print $2 "|" $3; exit }'
+    # Translate only the animation lookup. Dispatch the actual compositor name.
+    local key="$1"
+    case "$key" in
+        supertop) key=public ;;
+        superbottom) key=special ;;
+        superleft) key=left ;;
+        superright) key=right ;;
+    esac
+    printf '%s\n' "$ANIMATIONS" | awk -F'[:|]' -v key="$key" '$1 == key { print $2 "|" $3; exit }'
 }
 
 apply_leaf() {

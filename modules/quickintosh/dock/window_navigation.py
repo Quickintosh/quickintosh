@@ -2,7 +2,7 @@
 import json,re,subprocess,sys
 from pathlib import Path
 
-SPECIALS={'special','public','left','right'}
+SPECIALS={'special','public','left','right','supertop','superbottom','superleft','superright'}
 
 def query(kind):
  return json.loads(subprocess.check_output(['hyprctl',kind,'-j'],text=True,timeout=4))
