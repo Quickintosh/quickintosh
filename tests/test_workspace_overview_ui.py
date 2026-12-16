@@ -101,6 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['source', 'bundle', 'weston', 'output']:
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--stress-stage', action='store_true')
     parser.add_argument('--qs', default='qs')
     args = parser.parse_args()
     out = args.output.resolve()
@@ -300,11 +301,14 @@ def main():
                 time.sleep(.6)
                 at(2, HEIGHT//2)
                 time.sleep(.4)
+                shot('stage-tilted')
                 at(68, HEIGHT//2)
                 time.sleep(.35)
             reveal()
-            shot('stage-manager')
+            preview = shot('stage-manager')
             first = parked()[0]
+            expected = bytes.fromhex(COLORS[first][1:])
+            assert all(abs(a-b)<15 for a,b in zip(preview.getpixel((70, HEIGHT//2)), expected)), 'missing parked window content'
             send('down')
             send('up')
             wait(lambda: len(parked()) == 1 and first not in parked(), 'select stage', 4)
@@ -330,6 +334,33 @@ def main():
             wait(lambda: len(parked()) == 1, 'stage resumes')
             ipc('stageManager', 'disable')
             wait(lambda: not parked() and state()['users'] == idle_users, 'stage restores original desktop')
+            if args.stress_stage:
+                def rss():
+                    return int(re.search(r'VmRSS:\s+(\d+)', Path(f'/proc/{shell.pid}/status').read_text())[1])
+                def cycle(i):
+                    ipc('stageManager','enable')
+                    wait(lambda: len(parked()) == 1, 'park during stress', 5)
+                    if i % 10 == 0:
+                        ipc('workspaces','open')
+                        wait(lambda: not parked(), 'overview during stress', 5)
+                        ipc('workspaces','close')
+                        wait(lambda: len(parked()) == 1, 'resume during stress', 5)
+                    ipc('stageManager','disable')
+                    wait(lambda: not parked() and state()['users'] == idle_users, 'restore during stress', 5)
+                print('initial RSS KiB',rss(),flush=True)
+                for i in range(1,101):
+                    cycle(i)
+                    if i % 10 == 0:
+                        print('cycles',i,'RSS KiB',rss(),flush=True)
+                ipc('stageManager','enable')
+                lua('hl.dispatch(hl.dsp.window.close({window="address:' + address['Alpha'] + '"}))')
+                wait(lambda: 'Alpha' not in clients(), 'close while capturing')
+                time.sleep(.45)
+                ipc('stageManager','disable')
+                wait(lambda: not parked() and state()['users'] == idle_users, 'restore after client closed')
+                assert shell.poll() is None
+                print('PASS Stage Manager stress and client close',flush=True)
+                return
             ipc('qa', 'separate', 'false')
 
             # Discoverable in Edit Controls, where one click adds it.

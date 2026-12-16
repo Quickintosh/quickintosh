@@ -13,6 +13,7 @@ Item {
     readonly property var toplevel: Hyprland.toplevels.values.find(
         item => String(item.address).replace(/^0x/i, "") === root.address.replace(/^0x/i, ""))
     readonly property bool captured: view.hasContent
+    readonly property size frameSize: view.sourceSize
 
     Rectangle { anchors.fill: parent; color: "#2c2c2e"; visible: !root.captured }
     ScreencopyView {
