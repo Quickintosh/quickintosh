@@ -5,8 +5,39 @@
     property string preview: ""
     readonly property bool simulating: preview !== ""
     readonly property bool wifiAvailable: simulating || adapterPresent
-    // Settings and the panel can run in separate processes. Recheck the
-    // actual radio as a fallback for drivers that omit nmcli monitor events.
+    // nmcli monitor can miss radio changes when there is no Wi-Fi device.
+    // Both shell processes follow NetworkManager's system bus directly.
+    Process {
+        id: radioEvents
+        running: true
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.NetworkManager",
+                  "--object-path", "/org/freedesktop/NetworkManager"]
+        environment: ({ LC_ALL: "C" })
+        stdout: SplitParser {
+            onRead: line => {
+                if (root.simulating) return
+                if (line.includes("PropertiesChanged") && line.includes("'WirelessEnabled'")) {
+                    const value = line.match(/'WirelessEnabled': <(true|false)>/)
+                    if (value) root.radioEnabled = value[1] === "true"
+                    radioCheck.restart()
+                } else if (line.includes(" is owned by ")) radioCheck.restart()
+            }
+        }
+        onExited: radioReconnect.restart()
+    }
+    Timer {
+        id: radioReconnect
+        interval: 3000
+        onTriggered: radioEvents.running = true
+    }
+    Timer {
+        id: radioCheck
+        interval: 50
+        onTriggered: {
+            if (_wifiStatus.running) restart()
+            else _wifiStatus.running = true
+        }
+    }
     Timer {
         interval: 5000
         running: !root.simulating
