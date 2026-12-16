@@ -17,10 +17,31 @@ let
       test -x cli-bundled/current/bin/ardia
     '';
   };
+  # The sandbox replaces /usr, which hides the host's fonts and breaks Arch's
+  # /etc/fonts/conf.d links. Mount the fonts elsewhere and bring working rules.
+  # 50-user.conf in those rules still applies the Quickintosh SF Pro defaults.
+  fontsConf = pkgs.makeFontsConf {
+    fontDirectories = [ pkgs.liberation_ttf (import ../../modules/quickintosh/emoji/font.nix { inherit pkgs; }) ];
+    impureFontDirectories = [
+      "/.host-fonts" "/.host-local-fonts"
+      "~/.nix-profile/share/fonts" "/nix/var/nix/profiles/default/share/fonts"
+    ];
+    includes = [
+      ../../modules/quickintosh/emoji/fontconfig.conf
+      "${pkgs.fontconfig.out}/etc/fonts/conf.d"
+      "/etc/fonts/conf.d"
+    ];
+  };
   browser = pkgs.appimageTools.wrapAppImage {
     pname = "ardia-browser";
     inherit version contents src;
+    extraBwrapArgs = [
+      "--ro-bind-try /usr/share/fonts /.host-fonts"
+      "--ro-bind-try /usr/local/share/fonts /.host-local-fonts"
+    ];
     profile = ''
+      # Never inherit the shell's FONTCONFIG_FILE: it lists only widget fonts.
+      export FONTCONFIG_FILE=${fontsConf}
       export ARDIA_DATA_DIR="$HOME/.local/share/quickintosh/ardia-profile"
       config="$ARDIA_DATA_DIR/config/config.json"
       if [ ! -e "$config" ] && [ ! -L "$config" ]; then
