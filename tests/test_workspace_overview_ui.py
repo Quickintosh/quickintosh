@@ -325,8 +325,8 @@ def main():
                 time.sleep(.6)
                 shot('bottom')
                 rows = len(colors) - 1
-                pitch = max(60, min(116, (HEIGHT - 172) // rows))
-                at(65, (HEIGHT + min(HEIGHT - 172, pitch * rows) - pitch) // 2)
+                pitch = 116
+                at(65, (HEIGHT + min(6, rows) * pitch - pitch) // 2)
                 time.sleep(.15)
                 send('down')
                 send('up')

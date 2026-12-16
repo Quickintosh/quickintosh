@@ -55,8 +55,8 @@ Scope {
             // rows. Resizing the surface from contentHeight can clip the first card.
             implicitHeight: Math.max(1, screen.height - 140)
             readonly property int insetHeight: 32 + (members.length ? 52 : 0)
-            readonly property int rowHeight: Model.rowHeight(height - insetHeight, previewsToShow.length)
-            readonly property int capacity: Math.max(1, Math.floor((height - insetHeight) / rowHeight))
+            readonly property int rowHeight: Math.min(116, Math.max(1, height - insetHeight))
+            readonly property int capacity: Model.railCapacity(height - insetHeight, rowHeight)
             readonly property int stripHeight: Math.min(height, Math.min(capacity, previewsToShow.length) * rowHeight + insetHeight)
             readonly property bool showing: space > 0 && (previewsToShow.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"

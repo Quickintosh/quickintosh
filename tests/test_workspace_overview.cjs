@@ -113,9 +113,10 @@ for (const n of [5, 12, 30, 60]) {
   assert.deepEqual(plain(rows.map(r=>r.key)), recent)
   assert.deepEqual(plain(stageModel.snapshotAddresses(rows)), recent.slice(0,24).sort())
   assert.equal(stageModel.groups(windows,1,{},true,recent).length,1)
-  const pitch = stageModel.rowHeight(908,n-1)
-  assert.ok(pitch >= 60 && pitch <= 116)
-  if (n <= 12) assert.ok(pitch*(n-1) <= 908)
+  assert.equal(Math.min(rows.length-1,stageModel.railCapacity(908,116)), n === 5 ? 4 : 6)
   const moved = [recent.at(-1), ...recent.slice(0,-1)]
   assert.equal(stageModel.groups(windows,1,{},false,moved)[0].key,moved[0])
 }
+assert.equal(stageModel.railCapacity(548,116),4)
+assert.equal(stageModel.railCapacity(628,116),5)
+assert.equal(stageModel.railCapacity(1988,116),6)

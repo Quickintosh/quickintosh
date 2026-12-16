@@ -50,6 +50,6 @@ function snapshotAddresses(groups) {
     return addresses.sort()
 }
 
-function rowHeight(available, count) {
-    return Math.max(60, Math.min(116, Math.floor(available / Math.max(1, count))))
+function railCapacity(available, pitch) {
+    return Math.max(1, Math.min(6, Math.floor(available / pitch)))
 }
