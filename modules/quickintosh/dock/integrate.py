@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil,sys,json
+import re,shutil,sys,json
 root=Path(sys.argv[1]);here=Path(__file__).parent
 out=root/'tahoedock';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','integrate.py'))
 out.chmod(0o755)
@@ -44,21 +44,28 @@ s=s[:start]+"""    function quitWindows() {
 start=s.index('    Loader {\n        active: true\n');end=s.index('    Loader {\n        active: dockRoot.menuVisible',start)
 s=s[:start]+'    TahoeDockSurface {id:tahoeSurface;controller:dockRoot}\n\n'+s[end:]
 s=s.replace('        return cmd\n', '        return cmd === \"quickintosh-finder\" ? \"org.gnome.nautilus\" : cmd === \"quickintosh-app-store\" ? \"io.github.kolunmi.bazaar\" : cmd\n',1)
-s=s.replace('    property string menuGroupKey:', '    property string menuRecentKey: ""\n    property string menuGroupKey:',1)
-anchor='                        DockMenuItem {\n                            id: _optionsItem'
-assert s.count(anchor)==1
-s=s.replace(anchor,'''                        DockMenuItem {
-                            visible:dockRoot.menuRecentKey !== ""
-                            label:"Remove from Recents"
-                            onActivated:{tahoeSurface.removeRecent(dockRoot.menuRecentKey,dockRoot.menuAppName,false);dockRoot.closeContextMenu()}
-                        }
-                        DockMenuItem {
-                            visible:dockRoot.menuRecentKey !== ""
-                            label:"Never Show in Recents"
-                            onActivated:{tahoeSurface.removeRecent(dockRoot.menuRecentKey,dockRoot.menuAppName,true);dockRoot.closeContextMenu()}
-                        }
-                        DockMenuDivider {visible:dockRoot.menuRecentKey !== ""}
-'''+anchor,1)
+# One component owns the menu; its contents come from DockMenuModel.js.
+start=s.index('    Loader {\n        active: dockRoot.menuVisible || dockRoot.submenuVisible');end=s.index('    component DockIcon: Item {',start)
+s=s[:start]+'    DockMenu {controller:dockRoot;surface:tahoeSurface}\n\n'+s[end:]
+s=s.replace('    property string menuGroupKey:', '    property var menuEntry: null\n    property string menuGroupKey:',1)
+# A pin stores a command ("quickintosh-finder"); the menu knows the application
+# ("org.gnome.nautilus"). Compare identities, or unpinning adds a duplicate.
+for count,old in [(1,'            if (list[i].cmd.toLowerCase() === key) { idx = i; break }'),(1,'            if (list[i].cmd.toLowerCase() === key) {\n')]:
+ assert s.count(old)==count,old
+ s=s.replace(old,old.replace('list[i].cmd.toLowerCase()','dockRoot.pinnedKey(list[i])'))
+# Login items are opened by the shell itself, once for each compositor session.
+start=s.index('    function _syncAutostartFile() {');end=s.index('    function toggleAutostart() {',start)
+s=s[:start]+'''    Process {
+        id: _loginItems
+        command: ["sh", "-c", 'm="$XDG_RUNTIME_DIR/quickintosh-login-items-$HYPRLAND_INSTANCE_SIGNATURE"; [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && [ ! -e "$m" ] && : > "$m"']
+        onExited: code => { if (code === 0) for (const entry of dockRoot.pinnedApps) if (entry.autostart && !dockRoot.pinnedGroupInstances(entry).length) tahoeSurface.launchApplication(entry) }
+    }
+    // The first client inventory tells which of them are already open.
+    Timer { interval: 2500; running: dockRoot._stateLoaded; onTriggered: _loginItems.running = true }
+
+'''+s[end:]
+s,calls=re.subn(r'\n *dockRoot\._syncAutostartFile\(\)(?=\n)','',s)
+assert calls and '_syncAutostartFile' not in s
 s=s.replace('IconResolver.byName(', 'DockIcons.byName(').replace('IconResolver.forApp(', 'DockIcons.forApp(').replace('return IconResolver.forAppId(appId)','return DockIcons.forAppId(appId)')
 s=s.replace('    property bool pinned:', '    property string activeAppId: \"\"\n    property bool pinned:',1)
 s=s.replace('var d = JSON.parse(json)\n            var wasFullscreen', 'var d = JSON.parse(json)\n            dockRoot.activeAppId=String(d.initialClass || d.class || \"\").toLowerCase()\n            var wasFullscreen',1)
@@ -86,14 +93,36 @@ s=s.replace('    function hideWindows() {','''    function hideWindows() {
         dockRoot.hiddenDestinations=destinations;dockRoot.saveState()
 ''',1)
 
-s=s.replace('y: dockRoot.menuY - height - 45','y: Math.max(38,Math.min(parent.height-height-12,dockRoot.menuY-height-45))')
-anchor='                        DockMenuDivider { visible: dockRoot.menuMode === "trash" }'
-s=s.replace(anchor,'''                        DockMenuItem {
-                            visible:dockRoot.menuMode === "trash"
-                            label:"Remove from Dock"
-                            onActivated:{ShellConfig.options.dockAppearance.showTrash=false;dockRoot.closeContextMenu()}
-                        }
-'''+anchor)
+# Every window is shown by Mission Control, which the menu opens directly.
+start=s.index('    function showAllWindows() {');end=s.index('    function hiddenWorkspaceName(',start);s=s[:start]+s[end:]
+# Hyprland toggles on any action but "enable" and "disable". Only a floating window
+# can be pinned, so a tiled one floats for as long as it is on all desktops.
+for old,new in [('                pinned:  c.pinned\n','                pinned:  c.pinned,\n                floating: c.floating\n'),
+                ('w: c.w, h: c.h, pinned: c.pinned })','w: c.w, h: c.h, pinned: c.pinned, floating: c.floating })'),
+                ('                    pinned:       c.pinned === true','                    floating:     c.floating === true,\n                    pinned:       c.pinned === true')]:
+ assert s.count(old)==1,old
+ s=s.replace(old,new)
+start=s.index('    function assignAllDesktops() {');end=s.index('    TahoeDockSurface {',start)
+s=s[:start]+'''    property var floatedForDesktops: ({})
+    function setWindow(address, what, enabled) {
+        dockRoot.dispatchLua('hl.dsp.window.' + what + '({ action = "' + (enabled ? 'enable' : 'disable') + '", window = "address:' + address + '" })')
+    }
+    function assignAllDesktops() {
+        for (const inst of dockRoot.menuInstances.filter(w => !w.pinned && /^0x/.test(w.address))) {
+            if (!inst.floating) dockRoot.floatedForDesktops[inst.address] = true
+            dockRoot.setWindow(inst.address, 'float', true)
+            dockRoot.setWindow(inst.address, 'pin', true)
+        }
+    }
+    function assignThisDesktop() {
+        for (const inst of dockRoot.menuInstances.filter(w => w.pinned)) {
+            dockRoot.setWindow(inst.address, 'pin', false)
+            if (dockRoot.floatedForDesktops[inst.address]) dockRoot.setWindow(inst.address, 'float', false)
+            delete dockRoot.floatedForDesktops[inst.address]
+        }
+    }
+
+'''+s[end:]
 p.write_text(s)
 p=root/'services/ShellConfig.qml';s=p.read_text();anchor='            property JsonObject dockAppearance: JsonObject {';assert s.count(anchor)==1
 s=s.replace(anchor,anchor+'''

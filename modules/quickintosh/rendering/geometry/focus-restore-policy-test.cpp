@@ -15,5 +15,6 @@ int main() {
  static_assert(!keepsWindowKeyboard({.clickToFocus=true,.belowWindows=false,.onDemand=true,.visibleWindow=true,.pressed=false}));
  static_assert(!keepsWindowKeyboard({.clickToFocus=true,.belowWindows=true,.onDemand=false,.visibleWindow=true,.pressed=false}));
  static_assert(!keepsWindowKeyboard({.clickToFocus=true,.belowWindows=true,.onDemand=true,.visibleWindow=false,.pressed=false}));
+ static_assert(focusesOnClick(0) && focusesOnClick(2) && !focusesOnClick(1) && !focusesOnClick(3));
  return 0;
 }

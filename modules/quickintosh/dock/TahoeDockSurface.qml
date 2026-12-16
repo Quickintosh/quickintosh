@@ -20,6 +20,7 @@ Scope {
  function requestEmptyTrash(){if(options.confirmEmptyTrash)trashConfirm=true;else send({action:'empty'})}
  Connections{target:DockDrag;function onStackDraggingChanged(){if(DockDrag.stackDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}function onDesktopDraggingChanged(){if(DockDrag.desktopDragging){root.revealed=true;hideDelay.stop()}else if(root.options.hoverToReveal)hideDelay.restart()}}
  required property var controller
+ readonly property var menuScreen:dock.screen
  readonly property var options:ShellConfig.options.dockAppearance
  readonly property bool activeCall:MediaCaptureState.callActive
  readonly property bool vertical:options.position!=='bottom'
@@ -146,8 +147,12 @@ Scope {
  Timer{id:revealRecovery;interval:600;repeat:true;running:root.options.hoverToReveal && root.revealed && !!windowWatcher.item?.settledBlocked && !root.stackOpen && !root.stackPending && !root.controller.menuVisible && !root.dockDragging && !DockDrag.desktopDragging && !DockDrag.stackDragging;onTriggered:if(!cursorRecovery.running)cursorRecovery.running=true}
  Process{id:cursorRecovery;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text),r=windowWatcher.item?.dockRect,m=GlassTracker.monitorSnapshots.find(m=>m.name===dock.screen?.name),scale=Number(Quickshell.env('QT_SCALE_FACTOR') || 1);if(!r || !m)return;const x=m.x+r.x*scale,y=m.y+r.y*scale;if(p.x<x-8 || p.x>x+r.width*scale+8 || p.y<y-8 || p.y>y+r.height*scale+8){root.lensHovered=false;root.controller.hoverActive=false;root.hoveredIndex=-1;root.hoverLabel='';root.revealed=false}}catch(_){}}}}
 
+ // How far the magnified icon stands out of the plate: that part is still the icon.
+ readonly property real lensOverflow:Math.ceil(Math.max(0,(Math.max(1,...lensLayout.zooms)-1)*actualSize-(thickness-actualSize)/2+options.iconOverflow))
  property int hoveredIndex:-1
  property string hoverLabel:''
+ // The Dock's own default entries have translated names; everything else is named by its application.
+ function label(entry){return entry.pinned && ['Settings','Browser'].includes(entry.name) ? I18n.tr(entry.name):entry.name || ''}
  property var recentApps:[]
  property int trashCount:0
  property var files:[]
@@ -242,11 +247,15 @@ Scope {
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
   root.launchApplication(entry)
  }
- function menu(entry,tile){
+ function menu(entry,tile,index){
+  if(entry.kind==='pin' || entry.kind==='separator')return
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);folder=entry.path;stackTitle=entry.name;stackPoint=Qt.point(p.x+root.origin.x,p.y+root.origin.y);frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true;return}
-  const p=tile.mapToItem(dock.contentItem,tile.width/2,0)
-  controller.openContextMenu(p.x+root.origin.x,Math.max(100,p.y+root.origin.y+35),entry.name,entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon,entry.kind==='trash' ? 'trash' : entry.kind==='file' || entry.kind==='stack' ? 'file' : 'app')
-  controller.menuRecentKey=entry.recent ? entry.key : ''
+  // Anchor to the resting icon and plate: magnification settles as the menu opens.
+  const cell=lensBase.cells[index],length=lensBase.length,span=vertical ? dock.height:dock.width
+  const along=(span-length)/2+(cell ? cell.center:length/2),edge=options.position==='left' ? plate.x+plate.width:vertical ? plate.x:plate.y
+  hoverLabel=''
+  controller.menuEntry=entry
+  controller.openContextMenu(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge),entry.name,entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon,entry.kind)
  }
  readonly property var entries:{
   let list=[];const groups=controller.groupedClients.filter(group=>!hiddenApp(group.key) && !hiddenApp(group.displayName))
@@ -324,16 +333,21 @@ Scope {
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{bottom:!root.vertical;top:root.vertical;left:options.position==='left' || !root.vertical;right:options.position==='right' || !root.vertical}
   implicitHeight:root.vertical ? screen.height : root.thickness+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 64:0)
-  implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 252:0) : screen.width
+  // Beside the plate there is room for the widest label (280) and the call pill.
+  implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification)+300 : screen.width
   exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
   color:'transparent'
   // Only the plate is glass. Icons and labels retain their original alpha.
   BackgroundEffect.blurRegion:Region{item:plate}
   WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
   readonly property bool shown:resizeArea.resizing || root.dockDragging || root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
-  mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}}
+  mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}Region{item:dock.shown && root.lensOverflow>0 ? overflowRegion:null}}
+  Item{id:overflowRegion
+   x:plate.x+(root.vertical ? (options.position==='right' ? -root.lensOverflow:plate.width/2):0);y:plate.y-(root.vertical ? 0:root.lensOverflow)
+   width:root.vertical ? plate.width/2+root.lensOverflow:plate.width;height:root.vertical ? plate.height:plate.height/2+root.lensOverflow
+  }
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
-   HoverHandler{id:lensHover;parent:plate
+   HoverHandler{id:lensHover;parent:plate;margin:root.lensOverflow
     onHoveredChanged:{root.lensHovered=hovered;controller.hoverActive=hovered;if(hovered){root.revealed=true;hideDelay.stop()}else{if(!root.stackOpen && !root.stackPending)root.hoveredIndex=-1;root.hoverLabel='';if(options.hoverToReveal || controller.fullscreenActive)hideDelay.restart()}}
     onPointChanged:{if(root.stackPending || root.stackOpen || root.controller.menuVisible)return;const p=plate.mapToItem(dock.contentItem,point.position.x,point.position.y);root.lensPointer=root.vertical ? p.y:p.x}
    }
@@ -393,12 +407,12 @@ Scope {
       transform:Translate{x:root.vertical ? 0:root.lensLayout.offsets[slot.index] || 0;y:root.vertical ? root.lensLayout.offsets[slot.index] || 0:0}
       Rectangle{visible:slot.separator;anchors.centerIn:parent;width:root.vertical ? root.actualSize*.7 : 1;height:root.vertical ? 1 : root.actualSize*.7;color:'#50ffffff';radius:1}
       DockTile {
-       id:tile;entry:slot.modelData;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
+       id:tile;entry:slot.modelData;gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
-       onContextRequested:root.menu(entry,tile)
+       onContextRequested:root.menu(entry,tile,slot.index)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
        onDragFinished:(delta,outside)=>root.finishDrag(tile,outside)
       }
@@ -425,9 +439,13 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
        onDropped:drop=>{root.finishDragLens();if(drop.hasUrls && drop.urls.every(u=>String(u).startsWith('file://')) && (drop.supportedActions & Qt.MoveAction)!==0){root.send({action:'trash',urls:drop.urls.map(u=>u.toString())});if(drop.formats.indexOf('application/x-quickintosh-desktop')!==-1)DesktopFiles.clearSelection();drop.accept(Qt.MoveAction)}else drop.accepted=false}
       }
       Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:false}
-      DockTooltip{visible:!resizeArea.resizing && root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:slot.modelData.name || '';position:root.options.position
-       x:root.vertical ? (root.options.position==='right' ? -width-10:tile.width+10):(tile.width-width)/2
-       y:root.vertical ? (tile.height-height)/2:tile.height-8-root.actualSize*tile.zoom-height-12
+      DockTooltip{visible:!resizeArea.resizing && root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:root.label(slot.modelData);position:root.options.position;pointerX:width/2-shift
+       // Keep long names on the screen; the pointer stays over the icon.
+       readonly property real center:(dock.width-root.lensBase.length)/2+(root.lensBase.cells[slot.index]?.center || 0)+(root.lensLayout.offsets[slot.index] || 0)
+       readonly property real shift:root.vertical ? 0:Math.max(8-(center-width/2),Math.min(0,dock.width-8-center-width/2))
+       x:root.vertical ? (root.options.position==='right' ? Math.min(0,tile.width-8-root.actualSize*tile.zoom)-width-10:Math.max(tile.width,8+root.actualSize*tile.zoom)+10):(tile.width-width)/2+shift
+       // Above the icon, and clear of the plate when the icon is not magnified.
+       y:root.vertical ? (tile.height-height)/2:Math.min(tile.height-8-root.actualSize*tile.zoom,(tile.height-root.thickness)/2)-height-12
       }
      }
     }
@@ -438,7 +456,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    id:callPill
    z:900
    width:236;height:50
-   x:root.vertical ? (options.position==='right' ? 12:plate.x+plate.width+12):(plate.x+(plate.width-width)/2)
+   x:root.vertical ? (options.position==='right' ? plate.x-width-12:plate.x+plate.width+12):(plate.x+(plate.width-width)/2)
    y:root.vertical ? plate.y+(plate.height-height)/2:plate.y-height-10
    opacity:root.activeCall ? 1:0
    scale:root.activeCall ? 1:0.96

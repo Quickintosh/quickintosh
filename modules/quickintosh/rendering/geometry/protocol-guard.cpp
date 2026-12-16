@@ -62,7 +62,7 @@ bool pressedLayer = false;
 
 bool clickToFocus() {
     static auto followMouse = CConfigValue<Config::INTEGER>("input:follow_mouse");
-    return *followMouse == 0;
+    return focusesOnClick(*followMouse);
 }
 PHLLS layerOf(const SP<CWLSurfaceResource>& surface) {
     if (!surface) return nullptr;

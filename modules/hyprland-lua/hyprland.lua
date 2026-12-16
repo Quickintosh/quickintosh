@@ -1006,7 +1006,7 @@ end
 -- compositor animation and a redundant full-screen exit snapshot.
 hl.layer_rule({
     name = "quickintosh-panel-owned-animation",
-    match = { namespace = "^(quickshell:(applemenu|globalmenu|traymenu|statusmenu|cc|notifcenter|spotlight)|quickintosh:notification-banners)$" },
+    match = { namespace = "^(quickshell:(applemenu|globalmenu|traymenu|statusmenu|dockmenu|cc|notifcenter|spotlight)|quickintosh:notification-banners)$" },
     no_anim = true,
 })
 

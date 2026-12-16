@@ -1,0 +1,255 @@
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+import qs.components
+import "DockMenuModel.js" as Model
+
+// The menu of one Dock icon. Geometry comes from the resting Dock, because the
+// magnified icons settle back while the menu is open.
+Loader {
+    id: menu
+    required property var controller
+    required property var surface
+    readonly property var entry: controller.menuEntry
+    active: controller.menuVisible && !!entry
+    onActiveChanged: if (active) snapshot()
+
+    property var items: []
+    property var player: null
+    function desktopEntry() {
+        if (Model.appKind(entry.key) === 'launchpad') return null
+        // A pin may store a command ("brave") whose entry has another id ("brave-browser");
+        // its theme icon then carries the id.
+        for (const name of [entry.desktopId, entry.key, entry.cmd, pin()?.icon]) {
+            const found = name ? DesktopEntries.heuristicLookup(name) : null
+            if (found) return found
+        }
+        return null
+    }
+    // Looked up by identity: a minimized window's own tile is not marked as pinned.
+    function pin() { return controller.pinnedApps.find(p => controller.pinnedKey(p) === entry.key) || null }
+    function playerFor(application) {
+        const names = [entry.key, application?.id, application?.startupClass].filter(Boolean).map(v => String(v).toLowerCase())
+        return MprisState.players.find(p => names.includes(String(p.desktopEntry || '').toLowerCase())
+            || (!p.desktopEntry && String(p.identity || '').toLowerCase() === String(entry.name || '').toLowerCase())) || null
+    }
+    // Built once per opening: a title change must not move rows under the pointer.
+    function snapshot() {
+        const mode = entry.kind === 'trash' ? 'trash' : entry.kind === 'file' ? 'file' : 'app'
+        const application = mode === 'app' ? desktopEntry() : null
+        player = mode === 'app' ? playerFor(application) : null
+        items = Model.build({
+            mode: mode, key: entry.key, name: entry.name, pinned: !!pin(), recent: !!entry.recent,
+            windows: Array.from(entry.instances || []), trashCount: surface.trashCount,
+            autostart: !!pin()?.autostart,
+            desktopId: application?.id || '', newWindow: /TerminalEmulator/.test(String(application?.categories || '')),
+            actions: application ? Array.from(application.actions).map(a => ({id: a.id, name: a.name})) : [],
+            player: player ? {playing: player.isPlaying, canToggle: player.canTogglePlaying, canNext: player.canGoNext, canPrevious: player.canGoPrevious} : null,
+            settingsPages: SettingsCatalog.sidebar.map(p => ({id: p.id, title: p.title}))
+        })
+    }
+    function perform(row) {
+        const target = entry, application = target.kind === 'app' ? desktopEntry() : null, media = player
+        controller.closeContextMenu()
+        const value = row.value
+        switch (row.id) {
+        case 'window': surface.activate(Object.assign({}, target, {instances: Array.from(target.instances).filter(w => w.address === value)}), 0, null); break
+        case 'open': surface.activate(target, 0, null); break
+        case 'launch': surface.launchApplication(target); break
+        case 'action': {
+            const action = application ? Array.from(application.actions).find(a => a.id === value) : null
+            if (action) action.execute()
+            break
+        }
+        case 'finder': {
+            const places = {home: Quickshell.env('HOME'), desktop: DesktopFiles.dir, network: 'network:///'}
+            const names = {documents: 'DOCUMENTS', downloads: 'DOWNLOAD'}
+            if (names[value]) Quickshell.execDetached(['sh', '-c', 'exec rice-file-manager "$(xdg-user-dir "$1")"', '_', names[value]])
+            else Quickshell.execDetached(['rice-file-manager'].concat(places[value] ? [places[value]] : []))
+            break
+        }
+        case 'settings': SettingsLauncher.open(value); break
+        case 'calculator': Quickshell.execDetached(['quickintosh-calculator', value]); break
+        case 'ardia': Quickshell.execDetached([Quickshell.env('QUICKINTOSH_ARDIA_CLI') || Quickshell.env('HOME') + '/.local/bin/ardia', 'run', value]); break
+        case 'player':
+            if (!media) break
+            if (value === 'toggle') media.togglePlaying()
+            else if (value === 'next') media.next()
+            else media.previous()
+            break
+        case 'keep': controller.toggleKeepInDock(); break
+        case 'login': controller.toggleAutostart(); break
+        case 'reveal': Quickshell.execDetached(['sh', '-c', 'IFS=:; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" $XDG_DATA_DIRS; do f="$d/applications/$1.desktop"; [ -e "$f" ] && exec quickintosh-finder --select "$f"; done', '_', value]); break
+        case 'assign': if (value === 'all') controller.assignAllDesktops(); else controller.assignThisDesktop(); break
+        case 'forget': surface.removeRecent(target.key, target.name, false); break
+        case 'block': surface.removeRecent(target.key, target.name, true); break
+        case 'overview': WorkspaceOverviewState.open(); break
+        case 'hide': controller.hideWindows(); break
+        case 'show': controller.unhideWindows(); break
+        case 'quit': controller.quitWindows(); break
+        case 'trash-open': Quickshell.execDetached(['quickintosh-finder', 'trash:///']); break
+        case 'trash-remove': ShellConfig.options.dockAppearance.showTrash = false; break
+        case 'trash-empty': controller.emptyTrash(); break
+        case 'file-open': surface.activate(target, 0, null); break
+        case 'file-reveal': Quickshell.execDetached(['quickintosh-finder', '--select', target.path]); break
+        case 'file-copy': Quickshell.execDetached(['wl-copy', target.path]); break
+        case 'file-remove': controller.unpinFile(target.path); break
+        }
+    }
+
+    sourceComponent: PanelWindow {
+        id: win
+        screen: menu.surface.menuScreen
+        anchors { left: true; right: true; top: true; bottom: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: 'transparent'
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: 'quickshell:dockmenu'
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        property var openRow: null
+        property var openItem: null
+        function expand(row, entry) { openRow = row; openItem = entry }
+
+        BackgroundEffect.blurRegion: Region {
+            Region { item: MenuBarMetrics.glassEnabled ? main : null; radius: 12 }
+            Region { item: MenuBarMetrics.glassEnabled && sub.visible ? sub : null; radius: 12 }
+        }
+        Shortcut { sequence: 'Escape'; onActivated: menu.controller.closeContextMenu() }
+        // A full click: the release that follows the opening press must not close it.
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menu.controller.closeContextMenu() }
+
+        component Panel: Rectangle {
+            id: panel
+            property var rows: []
+            property bool nested: false
+            signal picked(var entry)
+            readonly property real scrollOffset: viewport.contentY
+            // Rows align their labels when any of them can carry a mark.
+            readonly property bool marks: rows.some(r => r.mark !== undefined || r.checked !== undefined)
+            width: Math.min(win.width - 16, MenuBarMetrics.menuWidth(column, 180, 340))
+            height: Math.min(win.height - MenuBarMetrics.panelTop - 16, column.height + 12)
+            radius: 12
+            color: MenuBarMetrics.menuFill
+            border { width: 1; color: MenuBarMetrics.menuBorder }
+            RectangularShadow {
+                visible: !MenuBarMetrics.glassEnabled
+                anchors.fill: parent; z: -1; radius: 12; blur: 22; offset.y: 6; color: '#59000000'
+            }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+            Flickable {
+                id: viewport
+                anchors { fill: parent; margins: 6 }
+                clip: true
+                contentWidth: width; contentHeight: column.height
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: column
+                    width: viewport.width
+                    Repeater {
+                        model: panel.rows
+                        delegate: Item {
+                            id: row
+                            required property var modelData
+                            objectName: 'dock-menu-' + (modelData.id || '')
+                            readonly property bool action: !modelData.separator && !modelData.header
+                            readonly property bool usable: action && modelData.enabled !== false
+                            readonly property bool expandable: !!modelData.submenu
+                            readonly property string caption: modelData.separator ? '' : modelData.literal ? modelData.label : I18n.tr(modelData.label, modelData.context || '')
+                            readonly property bool selected: usable && (area.containsMouse || win.openRow === row)
+                            width: column.width
+                            implicitWidth: label.implicitWidth + label.anchors.leftMargin + label.anchors.rightMargin
+                            height: modelData.separator ? 9 : MenuBarMetrics.menuRowHeight
+                            Accessible.role: Accessible.MenuItem
+                            Accessible.name: caption
+                            Rectangle {
+                                visible: !!row.modelData.separator
+                                anchors.centerIn: parent
+                                width: parent.width - 12; height: 1
+                                color: MenuBarMetrics.menuBorder
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 6
+                                color: row.selected ? MenuBarMetrics.menuHighlight : 'transparent'
+                            }
+                            GalleryPngIcon {
+                                anchors { left: parent.left; leftMargin: 7; verticalCenter: parent.verticalCenter }
+                                visible: row.modelData.mark === 'active' || row.modelData.checked === true
+                                iconName: 'check'; size: 13; foreground: label.color
+                            }
+                            Rectangle {
+                                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                                visible: row.modelData.mark === 'minimized'
+                                width: 6; height: 6; rotation: 45; antialiasing: true
+                                color: label.color
+                            }
+                            CFText {
+                                id: label
+                                anchors {
+                                    left: parent.left; leftMargin: panel.marks ? 25 : 10
+                                    right: parent.right; rightMargin: row.expandable ? 30 : 10
+                                    verticalCenter: parent.verticalCenter
+                                }
+                                text: row.caption
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font.pixelSize: row.modelData.header ? 11 : 13
+                                font.weight: row.modelData.header ? Font.DemiBold : Font.Normal
+                                color: row.selected ? 'white' : row.usable ? Theme.textPrimary : Theme.textSecondary
+                            }
+                            GalleryPngIcon {
+                                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                visible: row.expandable
+                                iconName: 'back'; size: 14; foreground: label.color
+                            }
+                            Timer {
+                                id: delay
+                                interval: 110
+                                onTriggered: if (area.containsMouse && !panel.nested) win.expand(row.expandable ? row : null, row.expandable ? row.modelData : null)
+                            }
+                            MouseArea {
+                                id: area
+                                anchors.fill: parent
+                                enabled: row.usable
+                                hoverEnabled: true
+                                onEntered: delay.restart()
+                                onExited: delay.stop()
+                                onClicked: {
+                                    delay.stop()
+                                    if (row.expandable) win.expand(row, row.modelData)
+                                    else panel.picked(row.modelData)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Panel {
+            id: main
+            objectName: 'dock-menu'
+            rows: menu.items
+            readonly property string side: menu.surface.options.position
+            readonly property real centerX: menu.controller.menuX
+            readonly property real centerY: menu.controller.menuY
+            x: Math.round(Math.max(8, Math.min(win.width - width - 8, side === 'left' ? centerX + 8 : side === 'right' ? centerX - width - 8 : centerX - width / 2)))
+            y: Math.round(Math.max(MenuBarMetrics.panelTop, Math.min(win.height - height - 8, side === 'bottom' ? centerY - height - 8 : centerY - height / 2)))
+            onPicked: entry => menu.perform(entry)
+        }
+        Panel {
+            id: sub
+            objectName: 'dock-submenu'
+            nested: true
+            visible: !!win.openItem
+            rows: win.openItem ? win.openItem.submenu : []
+            x: main.x + main.width + width + 6 <= win.width ? main.x + main.width - 2 : main.x - width + 2
+            // Beside its row, but never lower than the main panel: that would cover the Dock.
+            readonly property real lowest: main.side === 'bottom' ? main.y + main.height - height : win.height - height - 8
+            y: Math.round(Math.max(MenuBarMetrics.panelTop, Math.min(lowest, main.y + (win.openRow ? win.openRow.y - main.scrollOffset : 0))))
+            onPicked: entry => menu.perform(entry)
+        }
+    }
+}

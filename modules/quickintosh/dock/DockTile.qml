@@ -12,6 +12,8 @@ Item {
  Behavior on dropScale{NumberAnimation{duration:110;easing.type:Easing.OutCubic}}
  property real zoom:1
  property bool vertical:false
+ // Half of the space to each neighbour, so a click between two icons reaches one.
+ property real gap:0
  property bool indicators:true
  property bool animateLaunch:true
  property bool dragging:false
@@ -55,13 +57,16 @@ Item {
  }
  Rectangle {width:4;height:4;radius:2;color:Theme.textPrimary;visible:root.indicators && !!root.entry.running;x:root.vertical ? 1 : (parent.width-width)/2;y:root.vertical ? (parent.height-height)/2 : parent.height-3}
  MouseArea {
-  id:mouse;x:root.vertical ? -root.iconSize*(root.zoom-1)/2:-root.iconSize*(root.zoom-1)/2;y:root.vertical ? -root.iconSize*(root.zoom-1)/2:-root.iconSize*(root.zoom-1);width:root.width+root.iconSize*(root.zoom-1);height:root.height+root.iconSize*(root.zoom-1);hoverEnabled:true;acceptedButtons:Qt.LeftButton|Qt.RightButton;cursorShape:Qt.PointingHandCursor
+  id:mouse;x:-root.iconSize*(root.zoom-1)/2-(root.vertical ? 0:root.gap);y:root.vertical ? -root.iconSize*(root.zoom-1)/2-root.gap:-root.iconSize*(root.zoom-1);width:root.width+root.iconSize*(root.zoom-1)+(root.vertical ? 0:root.gap*2);height:root.height+root.iconSize*(root.zoom-1)+(root.vertical ? root.gap*2:0);hoverEnabled:true;acceptedButtons:Qt.LeftButton|Qt.RightButton;cursorShape:Qt.PointingHandCursor
   onEntered:root.hovered(true)
   onExited:root.hovered(false)
-  onPressed:m=>{const p=mouse.mapToItem(null,m.x,m.y);root.pressX=p.x;root.pressY=p.y;root.dragging=false;root.suppressClick=false}
-  onPositionChanged:m=>{const p=mouse.mapToItem(null,m.x,m.y);if(pressedButtons===Qt.LeftButton && (root.dragging || Math.hypot(p.x-root.pressX,p.y-root.pressY)>10)){root.dragSceneX=p.x;root.dragSceneY=p.y;root.dragging=true;root.dragMoved(root.vertical ? p.y-root.pressY:p.x-root.pressX,root.vertical ? Math.abs(p.x-root.pressX):Math.abs(p.y-root.pressY))}}
+  onPressed:m=>{const p=mouse.mapToItem(null,m.x,m.y);root.pressX=p.x;root.pressY=p.y;root.dragging=false;root.suppressClick=false
+   // Open on press, as macOS does: a finger that slides before the release of a
+   // touchpad click would otherwise lose the menu. Control-click is the same gesture.
+   if(m.button===Qt.RightButton || (m.button===Qt.LeftButton && (m.modifiers & Qt.ControlModifier))){root.suppressClick=true;root.contextRequested()}}
+  onPositionChanged:m=>{const p=mouse.mapToItem(null,m.x,m.y);if(pressedButtons===Qt.LeftButton && !root.suppressClick && (root.dragging || Math.hypot(p.x-root.pressX,p.y-root.pressY)>10)){root.dragSceneX=p.x;root.dragSceneY=p.y;root.dragging=true;root.dragMoved(root.vertical ? p.y-root.pressY:p.x-root.pressX,root.vertical ? Math.abs(p.x-root.pressX):Math.abs(p.y-root.pressY))}}
   onReleased:m=>{if(root.dragging){root.suppressClick=true;const p=mouse.mapToItem(null,m.x,m.y);root.dragFinished(root.vertical ? p.y-root.pressY : p.x-root.pressX,root.vertical ? Math.abs(p.x-root.pressX) : Math.abs(p.y-root.pressY));root.dragging=false}}
   onCanceled:{root.dragging=false;root.dragFinished(0,-1)}
-  onClicked:m=>{if(root.suppressClick){root.suppressClick=false;return}if(m.button===Qt.RightButton)root.contextRequested();else {root.launch();root.activated(m.modifiers)}}
+  onClicked:m=>{if(root.suppressClick){root.suppressClick=false;return}root.launch();root.activated(m.modifiers)}
  }
 }

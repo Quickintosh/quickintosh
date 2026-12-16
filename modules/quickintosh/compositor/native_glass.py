@@ -5,7 +5,7 @@ TARGETS=[
  {'id':'windows','label':'Application windows','namespaces':[]},
  {'id':'dock','label':'Dock','namespaces':['quickshell:dock'],'base':'quickintosh-dock','threshold':.015},
  {'id':'menubar','label':'Menu bar','namespaces':['quickshell']},
- {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickintosh-status-popover','quickintosh-sharing-panel','quickintosh:desktop-menu'],'threshold':.18},
+ {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','quickintosh-status-popover','quickintosh-sharing-panel','quickintosh:desktop-menu'],'threshold':.18},
  {'id':'cc','label':'Control Center','namespaces':['quickshell:cc']},
  {'id':'notifications','label':'Notification Center','namespaces':['quickshell:notifcenter']},
  {'id':'banners','label':'Notification banners','namespaces':['quickintosh:notification-banners']},

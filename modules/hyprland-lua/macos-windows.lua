@@ -28,6 +28,9 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         local file=io.open(path..'.tmp','w')
         if file then file:write(wm.mode()..'\n');file:close();os.rename(path..'.tmp',path) end
     end
+    -- follow_mouse 2: only a click moves the keyboard, but the pointer still belongs to
+    -- what is under it. With 0 nothing is told that the pointer left for another
+    -- window, so the Dock kept its icon magnified and labelled.
     function wm.select(mode)
         if mode~='macos' and mode~='tiled' and mode~='canvas' and mode~='scrolling' then error('Unknown window mode') end
         local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
@@ -37,7 +40,7 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         local file=assert(io.open(path..'.tmp','w'));file:write(mode..'\n');file:close();assert(os.rename(path..'.tmp',path))
         for _,w in ipairs(hl.get_workspace_windows(ws)) do applyMode(w,ws) end
         hl.workspace_rule({workspace=ws.special and ws.name or tostring(ws.id),layout=mode=='scrolling' and 'scrolling' or 'dwindle'})
-        if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 0 or 1}}) end
+        if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 2 or 1}}) end
         wm.publish()
     end
     local function raise(w)hl.dispatch(hl.dsp.window.alter_zorder({mode='top',window=selector(w)}))end
@@ -145,9 +148,9 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
     hl.on('window.active',function(w)
         if w and w.workspace and modeFor(w.workspace)=='macos' then raise(w) end
     end)
-    hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end;wm.publish() end)
+    hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 2 or 1}}) end;wm.publish() end)
     local ws=hl.get_active_workspace()
-    if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 0 or 1}}) end
+    if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 2 or 1}}) end
     hl.on('monitor.focused',wm.publish)
     wm.publish()
     return wm

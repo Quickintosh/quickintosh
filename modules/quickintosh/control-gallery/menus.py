@@ -22,29 +22,6 @@ edit('widgets/WidgetSettings',
  ("Theme.isLight ? '#ffffff':'#55555c'", "Qt.alpha(Theme.accent, Theme.isLight ? .22 : .32)"),
  ("radius:8;color:win.editorPage", "radius:8;antialiasing:true;border.width:1;border.color:win.editorPage===modelData.key ? Qt.alpha(Theme.accent,.48):'transparent';color:win.editorPage"))
 edit('widgets/EditorGroup',("color:Theme.isLight ? '#f5ffffff':'#f52d2d32'", "color:MenuBarMetrics.glassEnabled ? (Theme.isLight ? '#48ffffff':'#20ffffff') : (Theme.isLight ? '#f5ffffff':'#f52d2d32')"))
-edit('dock/Dock',
- ('mask: Region { item: _catcherArea }','''BackgroundEffect.blurRegion:Region{
-                    Region{item:MenuBarMetrics.glassEnabled ? _ctxMenu:null;radius:12}
-                    Region{item:MenuBarMetrics.glassEnabled && _ctxSubmenu.visible ? _ctxSubmenu:null;radius:12}
-                }
-                mask: Region { item: _catcherArea }'''),
- ('width:        204','width: MenuBarMetrics.menuWidth(_ctxCol,204,parent.width-8)'),
- ('width:        192','width: MenuBarMetrics.menuWidth(_subCol,192,parent.width-8)'),
- ('radius:       10\n                    color:        Theme.popup("#EE181818")\n                    border.color: "#33ffffff"', 'radius:12\n                    color:MenuBarMetrics.menuFill\n                    border.color:MenuBarMetrics.menuBorder'),
- ('id: menuItem\n','''id: menuItem
-        implicitWidth: labelMetrics.advanceWidth + 48
-        TextMetrics{id:labelMetrics;text:menuItem.label;font.pixelSize:13}
-        GalleryPngIcon{
-            anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter
-            visible:menuItem.checked;size:14;iconName:"check"
-            foreground:_mi.containsMouse ? "white":Theme.textPrimary
-        }
-'''),
- ('menuItem.hasSubmenu ? 24','menuItem.hasSubmenu || menuItem.checked ? 24'),
- ('(menuItem.checked ? "✓  " : "") + menuItem.label','menuItem.label'),
- ('"#3d5ea6ff"','MenuBarMetrics.menuHighlight'),
- ('menuItem.enabled ? (menuItem.destructive ? "#ff6b6b" : "#f2f2f2") : "#66ffffff"', 'menuItem.enabled ? (_mi.containsMouse ? "white":menuItem.destructive ? "#ff6b6b":Theme.textPrimary) : Theme.textSecondary'),
- ('Theme.pick(Theme.textSecondary, "#aaffffff")','_mi.containsMouse ? "white":Theme.textSecondary'))
 edit('widgets/WidgetContextMenu',
  ('import qs.services','import qs.services\nimport qs.components'),
  ('width: 210','width: 260'),
