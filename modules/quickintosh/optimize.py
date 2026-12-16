@@ -244,3 +244,74 @@ Singleton {
     }
 }
 ''')
+# The kernel announces both ways the keyboard light changes: a program writing
+# brightness, and the key handled by firmware through brightness_hw_changed.
+# Follow those files instead of starting a shell and two programs every 300 ms.
+# Drivers without the second file are still read on the timer, in process.
+osd='ui/osd/OSD.qml'
+s=(root/osd).read_text()
+a=s.index('    Process {\n        id: _kbdInitProc');b=s.index('    Component.onCompleted: {',a)
+(root/osd).write_text(s[:a]+'''    Process {
+        id: _kbdInitProc
+        command: ["sh", "-c", "name=$(ls /sys/class/leds/ | grep -i kbd | head -1); [ -n \\"$name\\" ] && echo \\"$name\\" && [ -e \\"/sys/class/leds/$name/brightness_hw_changed\\" ] && echo key"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\\n")
+                if (lines[0] === "") return
+                const folder = "/sys/class/leds/" + lines[0]
+                root._kbdNotifies = lines[1] === "key"
+                root._kbdMaxPath  = folder + "/max_brightness"
+                root._kbdPath     = folder + "/brightness"
+                root._kbdFound    = true
+            }
+        }
+    }
+
+    property bool _kbdNotifies: false
+    property real _kbdMax: 0
+    function _readKbd() {
+        const v = parseFloat(_kbdValue.text()) / root._kbdMax
+        if (!(root._kbdMax > 0) || isNaN(v)) return
+        if (root._lastKbdValue < 0) {
+            root._lastKbdValue = v
+            root.kbdBrtValue = v
+        } else if (Math.abs(v - root._lastKbdValue) > 0.01) {
+            root._kbdReady = true
+            root._lastKbdValue = v
+            root.kbdBrtValue = v
+        }
+    }
+
+    FileView {
+        path: root._kbdMaxPath
+        printErrors: false
+        onLoaded: { root._kbdMax = parseFloat(text()) || 0; root._readKbd() }
+    }
+
+    FileView {
+        id: _kbdValue
+        path: root._kbdPath
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root._readKbd()
+    }
+
+    // Reading this file fails until the key is first used; only its changes matter.
+    FileView {
+        path: root._kbdNotifies ? root._kbdPath.replace(/brightness$/, "brightness_hw_changed") : ""
+        preload: false
+        printErrors: false
+        watchChanges: true
+        onFileChanged: _kbdValue.reload()
+    }
+
+    Timer {
+        id: _kbdPoll
+        interval: 300
+        repeat:   true
+        running:  root._kbdFound && !root._kbdNotifies
+        onTriggered: _kbdValue.reload()
+    }
+
+'''+s[b:])
