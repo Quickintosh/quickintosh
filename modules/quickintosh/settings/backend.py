@@ -677,12 +677,34 @@ def usage_tick(app, seconds):
     return data
 
 
+def route_streams(args):
+    nodes = {row['id']:row['info']['props'] for row in json.loads(run(['pw-dump']))
+             if row['type'].endswith(':Node') and row.get('info')}
+    target = args['target']
+    direction = 'Sink' if args['output'] else 'Source'
+    kind = 'Stream/Output/Audio' if args['output'] else 'Stream/Input/Audio'
+    device = nodes.get(target, {})
+    if target and (device.get('media.class') not in ('Audio/'+direction, 'Audio/'+direction+'/Virtual')
+                   or str(device.get('object.serial')) != str(args['serial'])):
+        raise ValueError('Device unavailable')
+    for stream in args['streams']:
+        props = nodes.get(stream['id'], {})
+        if props.get('media.class') != kind or str(props.get('object.serial')) != str(stream['serial']):
+            raise ValueError('Stream unavailable')
+    for stream in args['streams']:
+        run(['pw-metadata', '-n', 'default', str(stream['id']), 'target.object',
+             str(device['object.serial']) if target else '-1', 'Spa:Id'])
+    return dict(target=target)
+
+
 def query(page, args=None):
     handlers = dict(system=system_info, storage=storage_info, network=network_info, input=input_info,
                     apps=applications, login=login_items, privacy=privacy_info, printers=printer_info,
                     users=users_info, datetime=datetime_info, updates=updates_info, audio=audio_info, shortcuts=shortcuts_info,
                     **{'update-check': check_updates},
                     usage=lambda: read_json(STATE/'usage.json'))
+    if page == 'audio-advanced':
+        return {kind:json.loads(run(['pactl','-f','json','list',kind])) for kind in ('cards','sinks','sources')}
     if page == 'main':
         return json.loads(run([os.environ.get('QUICKINTOSH_CLI','quickintosh'), 'ipc', 'call', 'rice', 'state']))
     if page == 'storage-details':
@@ -743,6 +765,18 @@ def action(name, args):
         if args['mime'] == 'x-scheme-handler/http':
             app.set_as_default_for_type('x-scheme-handler/https')
         return dict(mime=args['mime'],app=args['app'])
+    elif name == 'audio-route':
+        return route_streams(args)
+    elif name == 'audio-option':
+        kind = args['kind']
+        command, field = {'cards':('set-card-profile','profiles'), 'sinks':('set-sink-port','ports'),
+                          'sources':('set-source-port','ports')}[kind]
+        devices = json.loads(run(['pactl','-f','json','list',kind]))
+        device = next(d for d in devices if d['name'] == args['name'])
+        if args['option'] not in device[field]:
+            raise ValueError('Device option unavailable')
+        run(['pactl', command, device['name'], args['option']])
+        return {}
     elif name in {'audio-volume', 'audio-mute', 'audio-default'}:
         audio = audio_info()
         if name == 'audio-default':

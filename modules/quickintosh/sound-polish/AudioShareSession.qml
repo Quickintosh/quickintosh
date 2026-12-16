@@ -1,83 +1,58 @@
 pragma Singleton
-
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Pipewire
 
-// Settings can unload this page mid-call. Keep each capture's choices in memory
-// until it disappears, is deselected or the Settings process exits.
 Singleton {
     id: session
     property Item view: null
     readonly property bool viewing: !!view?.active
-    property bool failed: false
+    readonly property bool failed: !router.connected
     property var destinations: []
     property var mixes: ({})
     property var routes: ({})
-    readonly property bool running: viewing || Object.keys(mixes).length > 0
+    property double pending: 0
 
     function selectTarget(key) {
-        const next = Object.assign({}, mixes)
-        if (next[key]) delete next[key]
-        else next[key] = {mode: "add", master: 1, add: {apps: {}, levels: {}}, exclude: {apps: {}, levels: {}}}
-        mixes = next
-        send()
+        const mix = mixes[key]
+        const name = destinations.find(app => app.key === key).name
+        update(key, mix ? {enabled: !mix.enabled} : {
+            name, enabled: true, mode: "add", master: 1,
+            add: {apps: {}, levels: {}}, exclude: {apps: {}, levels: {}}
+        })
     }
-
     function update(key, fields) {
-        if (!mixes[key]) return
-        const next = Object.assign({}, mixes)
-        next[key] = Object.assign({}, next[key], fields)
-        mixes = next
-        send()
+        if (!router.connected) return
+        mixes = Object.assign({}, mixes, {[key]: Object.assign({}, mixes[key], fields)})
+        pending = Math.max(Date.now(), pending + 1)
+        router.write(JSON.stringify({mixes, revision: pending}) + "\n")
+        router.flush()
     }
-
-    function send() {
-        if (!router.running) return
-        const config = {}
-        for (const key of Object.keys(mixes)) {
-            const mix = mixes[key]
-            const selected = mix[mix.mode]
-            config[key] = {mode: mix.mode, master: mix.master, keys: Object.keys(selected.apps), levels: selected.levels}
-        }
-        router.write(JSON.stringify(config) + "\n")
-    }
-
-    // Coalesce node bursts while PipeWire registers the ports of a stream.
-    readonly property var liveNodes: running ? Pipewire.nodes.values : []
-    onLiveNodesChanged: refresh.restart()
+    onViewingChanged: router.connected = viewing
     Timer {
-        id: refresh
-        interval: 50
-        onTriggered: session.send()
+        interval: 1500
+        running: session.viewing && !router.connected
+        repeat: true
+        onTriggered: router.connected = true
     }
-
-    Process {
+    Socket {
         id: router
-        running: session.running
-        stdinEnabled: true
-        command: ["python3", Quickshell.shellPath("intelligence/share_audio.py")]
-        onStarted: session.failed = false
-        onExited: (code, status) => {
-            session.failed = code !== 0 && session.viewing
-            session.mixes = {}
+        path: Quickshell.env("XDG_RUNTIME_DIR")+"/quickintosh-audio-"+(Quickshell.env("WAYLAND_DISPLAY") || "default").split("/").pop()
+        onConnectedChanged: if (!connected) {
+            session.pending = 0
             session.routes = {}
+            session.mixes = {}
             session.destinations = []
         }
-        stdout: SplitParser {
+        parser: SplitParser {
             onRead: line => {
                 const state = JSON.parse(line)
-                if (JSON.stringify(session.destinations) !== JSON.stringify(state.destinations)) {
-                    session.destinations = state.destinations
-                    const remaining = Object.assign({}, session.mixes)
-                    for (const key of Object.keys(remaining)) {
-                        if (!state.destinations.some(app => app.key === key)) delete remaining[key]
-                    }
-                    session.mixes = remaining
-                }
-                if (JSON.stringify(session.routes) !== JSON.stringify(state.mixes))
-                    session.routes = state.mixes
+                if (session.pending && state.revision < session.pending) return
+                session.pending = 0
+                session.destinations = state.destinations
+                session.routes = state.mixes
+                if (JSON.stringify(session.mixes) !== JSON.stringify(state.preferences))
+                    session.mixes = state.preferences
             }
         }
     }

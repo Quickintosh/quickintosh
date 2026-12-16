@@ -28,6 +28,29 @@ class Policy(unittest.TestCase):
     def sources(self, *nodes):
         return audio.source_apps(audio.streams(self.calls + list(nodes)), self.destinations[self.first])
 
+    def test_stable_capture_variants_ambiguity_and_login(self):
+        def call(pid, variant='Discord'):
+            return stream(pid, variant, pid, True, **{'media.name':'WebRTC'})
+        first, = audio.captures(audio.streams([call(1)]))
+        self.assertIn(first, audio.captures(audio.streams([call(2)])))
+        calls = audio.captures(audio.streams([call(1),call(2),call(3,'Discord Canary'),
+            stream(4,'discord_capture',4,True)]))
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(calls[first]['ambiguous'])
+        send = Mock()
+        sends = {(first,'app:Music'):send}
+        audio.sync_mixes([],calls,{}, {first:dict(mode='exclude')},sends)
+        send.close.assert_called_once()
+        mix = dict(apps={}, levels={})
+        config = {first:dict(enabled=True, name='Discord', mode='add', add=mix, exclude=mix, master=1)}
+        self.assertIn(first, audio.policies(config))
+        self.assertEqual(audio.policies(audio.preferences(config)), {})
+
+    def test_extra_input_is_always_opt_in(self):
+        sources = {'input:mic':{}}
+        self.assertEqual(audio.desired_levels(sources, dict(mode='exclude')), {})
+        self.assertEqual(audio.desired_levels(sources, dict(mode='exclude',keys=['input:mic'])), {'input:mic':.5})
+
     def test_group_and_resume_after_restart(self):
         def spotify(node, pid, name):
             return stream(node, name, pid, **{'application.id': 'com.spotify.Client'})

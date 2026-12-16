@@ -90,3 +90,19 @@ p.write_text(s.replace(anchor, anchor+'\n    VolumeWheel { sink: root.sink; marg
 directory = volume_dir/'qmldir'
 directory.chmod(directory.stat().st_mode | 0o200)
 directory.write_text(directory.read_text().rstrip()+'\nVolumeWheel VolumeWheel.qml\n')
+
+# The shell owns the router lifetime. No login authorization is persisted.
+p = root/'shell.qml'
+s = p.read_text()
+anchor = 'id: appRoot'
+assert s.count(anchor) == 1
+p.write_text(s.replace(anchor, anchor+'''
+    Timer { id: retryAudio; interval: 5000; onTriggered: shareRouter.running = true }
+    Process {
+        id: shareRouter
+        command: ["python3", Quickshell.shellPath("intelligence/share_audio.py"), "--service"]
+        running: true
+        stdinEnabled: true
+        onExited: code => { if (code !== 0) retryAudio.restart() }
+    }
+'''))
