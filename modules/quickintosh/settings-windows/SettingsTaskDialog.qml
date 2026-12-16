@@ -9,6 +9,8 @@ Dialog {
     // Keep the dialog in the same native window throughout its lifetime.
     // Its layout still uses the original settings window's available size.
     parent: bounds
+    x: (bounds.width - width) / 2
+    y: (bounds.height - height) / 2
     dim: false
     required property Item owner
     property bool requested: false

@@ -15,7 +15,11 @@ for page in ['components/HotCornersSettings','ui/settings/pages/AiSettingsPage']
     if not count: raise ValueError(page)
     # Keep nested confirmations attached to their immediate parent.
     owner='' if page.endswith(('CloudConnectionSheet','CloudDriveDetails')) else 'owner:root;'
-    s=re.sub(r'parent:\s*Overlay.overlay;?',owner,s)
+    # Qt's popup positioner can dereference a destroyed item when its
+    # centerIn target belongs to the popup's own native window.
+    s,moved=re.subn(r'parent:\s*Overlay\.overlay;?\s*anchors\.centerIn:\s*parent;?',owner,s)
+    if not moved or re.search(r'parent:\s*Overlay\.overlay',s):
+        raise ValueError(f'Unconverted settings dialog in {page}')
     s=s.replace('id:intelligenceDeleteChat;owner:root;', 'id:intelligenceDeleteChat;owner:intelligenceHistoryDetails.host.contentItem;')
     s=s.replace('sourceComponent:CloudConnectionSheet {','sourceComponent:CloudConnectionSheet { owner:root;')
     s=s.replace(' CloudDriveDetails {',' CloudDriveDetails { owner:root;')
