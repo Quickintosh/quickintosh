@@ -128,6 +128,7 @@ Singleton {
         const targets = desktops.filter(d => d.id > 0 && d.key !== row.key)
         const dest = targets.find(d => d.active) || targets[targets.length - 1]
         if (!dest || !(row.id > 0)) return
+        WallpaperSettings.removeSpace(row.key)
         reserve(reserved.filter(id => id !== row.id))
         for (const client of row.windows) moveWindow(client.address, dest.target)
         if (row.active) showWorkspace(dest.target)

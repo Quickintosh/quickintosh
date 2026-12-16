@@ -102,36 +102,39 @@ Scope {
                     }
                 }
                 property var originals: ({})
-                function place(client, x, y, height) {
+                function place(client, x, y, width, height) {
                     const selector = Model.selector(client.address)
                     if (!selector) return
                     const window = JSON.stringify(selector)
-                    if (height !== client.size[1])
-                        root.state.dispatch('hl.dsp.window.resize({x=' + client.size[0] + ',y=' + height + ',window=' + window + '})',
-                            'resizewindowpixel exact ' + client.size[0] + ' ' + height + ',' + selector)
+                    if (width !== client.size[0] || height !== client.size[1])
+                        root.state.dispatch('hl.dsp.window.resize({x=' + width + ',y=' + height + ',window=' + window + '})',
+                            'resizewindowpixel exact ' + width + ' ' + height + ',' + selector)
                     root.state.dispatch('hl.dsp.window.move({x=' + x + ',y=' + y + ',window=' + window + '})',
                         'movewindowpixel exact ' + x + ' ' + y + ',' + selector)
                 }
                 function fitFloating() {
                     if (!root.state.opened || !monitor || !entered) return
-                    const top = monitor.y + Math.ceil(header.height) + 8
-                    const bottom = monitor.y + height - (monitor.reserved?.[3] ?? 0) - 8
+                    const top = monitor.y + Math.ceil(header.height + height * .045)
+                    const bottom = monitor.y + height - (monitor.reserved?.[3] ?? 0) - 14
                     if (bottom <= top) return
                     for (const c of desktops.find(d => d.active)?.windows ?? []) {
                         if (!c.floating || c.fullscreen || c.monitor !== monitor.id || !c.at || !c.size) continue
                         const original = originals[c.address] ?? c
-                        const h = Math.min(original.size[1], bottom - top)
+                        const scale = Math.min(1, (bottom - top) / original.size[1])
+                        const w = Math.max(1, Math.round(original.size[0] * scale))
+                        const h = Math.max(1, Math.round(original.size[1] * scale))
+                        const x = Math.round(original.at[0] + (original.size[0] - w) / 2)
                         const y = Math.max(top, Math.min(original.at[1], bottom - h))
                         if (y === c.at[1] && h === c.size[1]) continue
                         originals[c.address] = original
-                        place(c, original.at[0], y, h)
+                        place(c, x, y, w, h)
                     }
                 }
                 function restoreFloating() {
                     for (const c of GlassTracker.clientsSnapshot) {
                         const original = originals[c.address]
                         if (original && c.floating && c.monitor === original.monitor)
-                            place(c, original.at[0], original.at[1], original.size[1])
+                            place(c, original.at[0], original.at[1], original.size[0], original.size[1])
                     }
                     originals = ({})
                 }
@@ -149,7 +152,7 @@ Scope {
                 readonly property var monitors: GlassTracker.monitorSnapshots
                 readonly property var monitor: monitors.find(item => item.name === root.state.output) ?? null
                 readonly property string wallpaper: {
-                    const path = WallpaperSettings.pathFor(root.state.output) || GlassWallpaper.stillPath
+                    const path = WallpaperSettings.pictureFor(root.state.output, shown?.key) || GlassWallpaper.stillPath
                     return WallpaperSettings.isVideo(path) || !path.startsWith("/") ? "" : path
                 }
                 function createDesktop(address) {
@@ -266,7 +269,7 @@ Scope {
                         }
                         AnimatedBackdrop {
                             anchors.fill: parent
-                            path: WallpaperSettings.videoFor(root.state.output) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
+                            path: WallpaperSettings.itemFor(root.state.output, page.shown?.key).videoPath ?? (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
                             visible: hasFrame
                         }
                     }
@@ -280,15 +283,15 @@ Scope {
                     z: 1
                     width: parent.width
                     height: strip.y + strip.height + 6
-                    color: "#b31c2028"
+                    color: "#50132132"
                     MouseArea { anchors.fill: parent; onClicked: root.state.close() }
                 }
                 Flickable {
                     id: strip
                     z: 2
-                    readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .101))
-                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: Math.ceil(page.islandBottom) + 12; leftMargin: 84; rightMargin: 84 }
-                    height: tileHeight + 40
+                    readonly property real tileHeight: Math.max(52, Math.min(116, page.height * .078))
+                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: Math.ceil(page.islandBottom) + 6; leftMargin: 84; rightMargin: 84 }
+                    height: tileHeight + 32
                     clip: true
                     transform: Translate {
                         y: page.expanded ? 0 : 16
@@ -319,7 +322,7 @@ Scope {
                         id: tiles
                         x: (strip.contentWidth - width) / 2
                         y: 6
-                        spacing: 22
+                        spacing: 18
                         move: Transition { NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
                         Behavior on x { NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
                         Repeater {
@@ -345,7 +348,7 @@ Scope {
                                 // Keeps its last value while the delegate is being removed.
                                 desktop: page.desktops.find(item => item.key === modelData) ?? ({key: modelData, name: "", windows: [], active: false, gaming: false})
                                 monitor: page.monitors.find(item => item.id === desktop.windows[0]?.monitor) ?? page.monitor
-                                wallpaper: page.wallpaper
+                                wallpaper: WallpaperSettings.pictureFor(root.state.output, modelData) || GlassWallpaper.stillPath
                                 tileHeight: strip.tileHeight
                                 previewed: page.shown?.key === modelData && !desktop.active
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
@@ -373,7 +376,7 @@ Scope {
                     anchors.right: parent.right
                     anchors.rightMargin: 20
                     y: Math.round((strip.y + strip.height + 6 - height) / 2)
-                    width: 42; height: 42; radius: 21
+                    width: 34; height: 34; radius: 17
                     readonly property bool highlighted: addArea.containsMouse || page.dropKey === "new"
                     color: highlighted ? "#62ffffff" : "#24ffffff"
                     Behavior on color { ColorAnimation { duration: ShellMotion.duration(140) } }
@@ -388,7 +391,7 @@ Scope {
                         objectName: "overview-add-symbol"
                         anchors.centerIn: parent
                         iconName: "plus"
-                        size: 26
+                        size: 19
                         foreground: Theme.isLight ? "#101923" : "#f5f8ff"
                     }
                     MouseArea {

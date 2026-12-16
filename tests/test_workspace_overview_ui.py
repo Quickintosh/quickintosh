@@ -73,6 +73,10 @@ ShellRoot {
  Component { id: settingsComponent; ReviewSettings {} }
  function walk(item, visit) { if (!item) return; visit(item); for (const child of item.children || []) walk(child, visit) }
  IpcHandler { target: 'qa'
+  function setPicture(file: string): void {
+   WallpaperSettings.apply("", "desktop", {path: Quickshell.shellDir + "/assets/wallpapers/" + file, video: false})
+  }
+  function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
   function changeBackground(): void { qa.pulse = !qa.pulse }
   function island(height: int): void {
    Rosa.IslandBus.isleScreen = WorkspaceOverviewState.output
@@ -511,6 +515,8 @@ def main():
             wait(lambda: '2 windows' in state()['texts'], 'button window count')
             time.sleep(.5)
             shot('control-center')
+            ipc('qa', 'setPicture', 'daniel-leone.jpg')
+            wait(lambda: ipc('qa', 'picture') == 'daniel-leone.jpg', 'first desktop picture')
             original_layout = clients()
             click('control-workspaces')
             current = opened()
@@ -523,7 +529,7 @@ def main():
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
             # Exercise a taller activity pill and check the visual order after focus changes.
             ipc('qa', 'island', '46')
-            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 65, 'clear island outline')
+            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 62, 'clear island outline')
             ipc('qa', 'island', '26')
             time.sleep(.4)
             actual = clients()
@@ -536,12 +542,13 @@ def main():
                 circle, glyph = (items[k] for k in ('overview-workspace-new', 'overview-add-symbol'))
                 for axis, length in [('x','width'), ('y','height')]:
                     assert abs(circle[axis] + circle[length]/2 - glyph[axis] - glyph[length]/2) <= .5
-                assert circle['width'] == circle['height'] == 42
+                assert circle['width'] == circle['height'] == 34
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
             # The real clients fit between the header and Dock, with matching hit regions.
             items = state()['items']
             assert 'overview-preview-backdrop' not in items
+            assert .13 <= items['overview-header']['height'] / HEIGHT <= .16
             stage = items['overview-stage']
             assert [stage[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
             for title in spatial:
@@ -608,6 +615,9 @@ def main():
             wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address['Gamma'], 'window click focuses')
             closed()
 
+            ipc('qa', 'setPicture', 'jonatan.jpg')
+            wait(lambda: ipc('qa', 'picture') == 'jonatan.jpg', 'second desktop picture')
+
             # Workspace click, then the empty slot: the lowest unused number.
             ipc('workspaces', 'toggle')
             opened()
@@ -645,6 +655,7 @@ def main():
             opened()
             key('1')
             wait(lambda: active() == 1, 'number key')
+            wait(lambda: ipc('qa', 'picture') == 'daniel-leone.jpg', 'restore first desktop picture')
             closed()
             ipc('workspaces', 'toggle')
             opened()
@@ -770,7 +781,7 @@ def main():
             place('Beta', 1)
             selector = json.dumps('address:' + clients()[title]['address'])
             lua('hl.dispatch(hl.dsp.window.float({action="enable",window=' + selector + '}))')
-            lua('hl.dispatch(hl.dsp.window.resize({x=920,y=790,window='+selector+'}));hl.dispatch(hl.dsp.window.move({x=480,y=180,window='+selector+'}))')
+            lua('hl.dispatch(hl.dsp.window.resize({x=920,y=1050,window='+selector+'}));hl.dispatch(hl.dsp.window.move({x=480,y=180,window='+selector+'}))')
             time.sleep(.5)
             before_overview = clients()
             settings_users = state()["users"]
@@ -782,6 +793,9 @@ def main():
             views = state()['items']
             front = views['overview-window-' + geometry[title]['address']]
             back = views['overview-window-' + geometry['Beta']['address']]
+            w, h = before_overview[title]['size']
+            assert abs(front['width'] - front['height'] * w / h) <= 1, front
+            assert abs(front['x'] + front['width']/2 - before_overview[title]['at'][0] - w/2) <= 1
             for card, window in ((front, title), (back, 'Beta')):
                 assert card['y'] >= views['overview-header']['height'], card
                 assert card['y'] + card['height'] <= HEIGHT - 80

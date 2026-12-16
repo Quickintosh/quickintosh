@@ -57,7 +57,7 @@ Item {
     ClippingRectangle {
         id: face
         width: root.width; height: root.tileHeight
-        radius: 10
+        radius: 6
         color: root.fresh ? (area.containsMouse || root.dropTarget ? "#38ffffff" : "#1fffffff") : "#1c1c1e"
         scale: root.dropTarget ? 1.06 : area.pressed ? .98 : 1
         Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
@@ -89,7 +89,7 @@ Item {
         anchors.fill: face
         anchors.margins: -3
         scale: face.scale
-        radius: 13
+        radius: 9
         color: "transparent"
         border.width: 3
         border.color: root.dropTarget || root.previewed ? "#ffffff" : "#159bff"
@@ -97,7 +97,7 @@ Item {
     }
     Text {
         anchors.top: face.bottom
-        anchors.topMargin: 9
+        anchors.topMargin: 5
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(implicitWidth, root.width + 12)
         text: root.caption
@@ -106,7 +106,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         color: "#ffffff"
         font.family: "SF Pro Text"
-        font.pixelSize: 13
+        font.pixelSize: 12
         font.weight: !root.fresh && root.desktop.active ? Font.DemiBold : Font.Normal
     }
     MouseArea {
