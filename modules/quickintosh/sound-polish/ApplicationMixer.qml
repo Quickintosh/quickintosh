@@ -44,6 +44,10 @@ ColumnLayout {
                     readonly property var group: modelData.nodes
                     readonly property var first: group[0]
                     readonly property bool device: !!modelData.device
+                    readonly property string valueIdentity: String(first?.id || 0)
+                    readonly property real number: first?.audio?.volume || 0
+                    objectName: device && first && first===(section.output ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)
+                        ? 'settings-row-'+(section.output ? 'Output volume':'Input volume') : 'audio-node-'+valueIdentity
                     readonly property var linked: Pipewire.linkGroups.values.find(l => section.output ?
                         l.source===first && section.devices.includes(l.target) : l.target===first && section.devices.includes(l.source))
                     Layout.fillWidth: true
@@ -60,15 +64,24 @@ ColumnLayout {
                             HoverHandler { id: hover }
                             SettingsTip { visible: parent.truncated && hover.hovered; text: parent.text }
                         }
-                        Text { text: Math.round(level.value*100)+'%'; color:Theme.textSecondary; font.pixelSize:11; Layout.preferredWidth:36 }
+                        Text { objectName:"settings-slider-value"; text: Math.round(level.value*100)+'%'; color:Theme.textSecondary; font.pixelSize:11; Layout.preferredWidth:36 }
                         TahoeSlider {
                             id: level
+                            objectName: 'settings-slider-control'
+                            property bool pending: pressed
+                            property real lastDrag: 0
+                            function setGain(targets,gain) {
+                                for (const n of targets) if (root.nodes.includes(n) && n.audio) n.audio.volume=gain
+                            }
                             Layout.preferredWidth: Math.min(root.width*.32,180)
                             from:0; to:entry.device ? 1.5 : 2; stepSize:.01; fillColor:Theme.accent
                             property var gesture: []
                             Binding { target:level; property:'value'; value:entry.first?.audio?.volume || 0; when:!level.pressed; restoreMode:Binding.RestoreNone }
-                            onPressedChanged: gesture = pressed ? entry.group.slice() : []
-                            onMoved: { for (const n of (pressed ? gesture : entry.group)) if (root.nodes.includes(n) && n.audio) n.audio.volume=value }
+                            onPressedChanged: {
+                                if (pressed) { gesture=entry.group.slice(); lastDrag=value }
+                                else { setGain(gesture,lastDrag); gesture=[] }
+                            }
+                            onMoved: { lastDrag=value; setGain(pressed ? gesture : entry.group,value) }
                             Accessible.name: entry.modelData.name+' '+I18n.tr('Volume')
                         }
                         SoundAction {

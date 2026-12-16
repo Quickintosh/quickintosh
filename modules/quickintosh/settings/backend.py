@@ -162,20 +162,9 @@ def system_info():
                 uptime=float(read('/proc/uptime', '0').split()[0]))
 
 
-def storage_info(details=False):
-    total, used, free = shutil.disk_usage(HOME)
-    result = dict(total=total, used=used, free=free, location=str(HOME), folders=[])
-    if details:
-        for name in ['Desktop', 'Documents', 'Downloads', 'Pictures', 'Movies', 'Videos', 'Music', '.cache']:
-            folder = HOME / name
-            if not folder.is_dir():
-                continue
-            try:
-                size = int(run(['du', '-sx', '--block-size=1', '--', str(folder)], timeout=12).split()[0])
-            except (RuntimeError, subprocess.TimeoutExpired):
-                size = None
-            result['folders'].append(dict(name='Caches' if name == '.cache' else name, path=str(folder), size=size))
-    return result
+def storage_info():
+    total, used, free = shutil.disk_usage('/')
+    return dict(total=total, used=used, free=free, reserved=total-used-free, location='/', folders=[])
 
 
 def network_info():
@@ -692,7 +681,7 @@ def route_streams(args):
         if props.get('media.class') != kind or str(props.get('object.serial')) != str(stream['serial']):
             raise ValueError('Stream unavailable')
     for stream in args['streams']:
-        run(['pw-metadata', '-n', 'default', str(stream['id']), 'target.object',
+        run(['pw-metadata', '-n', 'default', '--', str(stream['id']), 'target.object',
              str(device['object.serial']) if target else '-1', 'Spa:Id'])
     return dict(target=target)
 
@@ -707,8 +696,6 @@ def query(page, args=None):
         return {kind:json.loads(run(['pactl','-f','json','list',kind])) for kind in ('cards','sinks','sources')}
     if page == 'main':
         return json.loads(run([os.environ.get('QUICKINTOSH_CLI','quickintosh'), 'ipc', 'call', 'rice', 'state']))
-    if page == 'storage-details':
-        return storage_info(True)
     if page == 'permissions':
         return permissions(args['app'])
     if page not in handlers:

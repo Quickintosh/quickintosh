@@ -16,9 +16,15 @@ organization, with actual Linux services and rice-local preferences.
   associations, login items, audio devices, notification policies, Focus schedules,
   accessibility, opt-in foreground-app activity, accounts, Flatpak permissions,
   keyboard/mouse/trackpad controls, printers, backups and file-server bookmarks.
-- Slow queries run in three background threads; mutations are serialized. Only
-  the visible Sound page polls devices. Storage scans and update checks require
-  explicit clicks. Activity tracking and idle locking are off by default.
+- The Sound page tracks PipeWire nodes and writes volume during a drag.
+  The shell owns the mix router. It stores choices in
+  `$XDG_CONFIG_HOME/quickintosh/audio-mixes.json`. A router restart requires
+  explicit reactivation. The router keeps listening when Settings closes.
+- Storage starts a worker per request. Scans require a click, use allocated
+  blocks and cache file metadata in `$XDG_CACHE_HOME/quickintosh/storage`.
+  A rescan checks the selected mount and updates changed rows in one transaction.
+  The worker skips other mounts, cloud folders, snapshots and symbolic links.
+  File and cleanup reviews expire after 15 minutes. The Finder manages Trash.
 
 ## Scope and limitations
 

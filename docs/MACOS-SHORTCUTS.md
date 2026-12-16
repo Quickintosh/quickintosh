@@ -128,7 +128,7 @@ As pastas pessoais usam as definições XDG. Esses atalhos de pasta abrem o Find
 | Workspace 1–9 | ⌘1–9 |
 | Mover janela ao workspace 1–9 | ⇧⌘1–9 |
 | Scratchpad / stream / direito / esquerdo | ⌃⌘S / ⌃⌘W / ⌃⌘D / ⌃⌘A |
-| Enviar janela ao scratchpad direito/esquerdo/stream | ⌃⌃⇧⌘D / ⌃⌥⌘A / ⌃⌃⇧⌘W |
+| Enviar janela ao scratchpad direito/esquerdo/stream | ⌥⌘D / ⌥⌘A / ⌥⌘W |
 | Mostrar workspaces especiais na transmissão | ⌃⇧⌘S |
 | Luz noturna / tema escuro | ⌃⇧⌘N / ⌃⌘M |
 | Desligar monitores | ⌃⌥⌘M |

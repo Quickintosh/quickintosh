@@ -96,9 +96,7 @@ ScrollView{
    ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
    if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,I18n.tr('Update prepared')))))
   }else if(pageId==='storage'){
-   const disk=stateData['storage-details'] || stateData.storage || {}
-   result.push(card('Storage',[info('Used',SettingsState.bytes(disk.used)),info('Available',SettingsState.bytes(disk.free)),info('Capacity',SettingsState.bytes(disk.total)),button('Storage Categories',SettingsState.loading['storage-details'] ? 'Calculating…':'Calculate Sizes','storage-details',{available:!SettingsState.loading['storage-details']})]))
-   if(disk.folders?.length)result.push(card('Documents & Files',disk.folders.map(item=>row(item.name,'navigate',{value:SettingsState.bytes(item.size),action:'folder',target:item.path})),'Select a category to open it in Finder.'))
+   // StoragePanel owns a cancellable worker independent of SettingsState.
   }else if(pageId==='defaults'){
    const labels={'x-scheme-handler/http':'Default web browser','x-scheme-handler/mailto':'Email','text/plain':'Text documents','application/pdf':'PDF documents','image/png':'PNG images','video/mp4':'MP4 videos','audio/mpeg':'MP3 audio'}
    result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],apps.map(a=>a.name),apps.findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:apps.length>0})), 'These application associations belong to the Quickintosh desktop profile.'))
@@ -300,7 +298,6 @@ ScrollView{
   if(name==='focus-duration'){const date=new Date();if(value===2)date.setHours(20,0,0,0);SettingsPreferences.focus.endAt=value===0 ? 0:value===1 ? Date.now()+3600000:Math.max(Date.now()+60000,date.getTime());return}
   if(name==='usage-clear'){confirmAction='usage-clear';confirmText='Clear the locally recorded app activity?';confirmation.open();return}
   if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
-  if(name==='storage-details'){SettingsState.query('storage-details',true);return}
   if(name==='keyboard-profile'){SettingsState.change('keyboard-profile',{profile:value===1 ? 'legacy':'macos'});return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
   if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}
@@ -428,7 +425,7 @@ ScrollView{
    Layout.fillWidth:true
    visible:active
    active:root.pageId==='storage'
-   sourceComponent:StorageBreakdown{disk:root.stateData['storage-details'] || root.stateData.storage || ({})}
+   sourceComponent:StoragePanel{}
   }
   Loader{
    Layout.fillWidth:true;Layout.preferredHeight:active ? 142:0;active:root.pageId==='appearance';visible:active

@@ -73,7 +73,7 @@ Toggle dark mode | CTRL + SUPER + M | CTRL + SUPER + M | Mantida | Sem conflito 
 Toggle night light | CTRL + SHIFT + SUPER + N | CTRL + SHIFT + SUPER + N | Mantida | Sem conflito com o novo mapa
 Turn off monitors | CTRL + ALT + SUPER + M | CTRL + ALT + SUPER + M | Mantida | Sem conflito com o novo mapa
 Edit desktop widgets | SUPER + SHIFT + E | SUPER + SHIFT + E | Mantida | Sem conflito com o novo mapa
-Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens) | SHIFT + Print | SUPER + Print | Remapeada | Liberar Shift+número para mover janelas
+Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens) | SHIFT + Print | SUPER + Print | Remapeada | Agrupar capturas na tecla Print
 Capture display under pointer (save + clipboard) | Print | Print | Mantida | Sem conflito com o novo mapa
 GPU Screen Recorder: start/stop recording | CTRL + ALT + SUPER + R | CTRL + ALT + SUPER + R | Mantida | Sem conflito com o novo mapa
 GPU Screen Recorder: save replay clip | CTRL + ALT + SUPER + C | CTRL + ALT + SUPER + C | Mantida | Sem conflito com o novo mapa
