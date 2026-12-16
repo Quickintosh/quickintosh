@@ -16,10 +16,10 @@ def load():
 
 
 class DockFocus(unittest.TestCase):
-    def run_focus(self, clients, *arguments):
+    def run_focus(self, clients, *arguments, visible=""):
         module, stub = load(); sent = []
         def output(command, **_):
-            return json.dumps(clients if command[1] == 'clients' else [])
+            return json.dumps(clients if command[1] == 'clients' else [{'focused': True, 'activeWorkspace': {'id': 1}, 'specialWorkspace': {'name': visible}}])
         with mock.patch.dict(sys.modules, {'finder_windows': stub}), \
                 mock.patch.object(module.subprocess, 'check_output', output), \
                 mock.patch.object(module.subprocess, 'run', lambda command, **_: sent.append(command[-1])), \
@@ -29,6 +29,22 @@ class DockFocus(unittest.TestCase):
 
     def client(self, address, order, workspace=1):
         return {'address': address, 'focusHistoryID': order, 'workspace': {'id': workspace, 'name': str(workspace)}}
+
+    def test_directional_transition_precedes_focus(self):
+        for name in ('public', 'special', 'left', 'right'):
+            with self.subTest(name=name):
+                client = self.client('0xa', 0, -3)
+                client['workspace']['name'] = 'special:' + name
+                sent = self.run_focus([client], '0xa')
+                self.assertEqual(sent[0], name)
+                self.assertIn('dsp.focus({window=', sent[1])
+                shown = self.run_focus([client], '0xa', visible='special:' + name)
+                self.assertIn('dsp.focus({window=', shown[0])
+
+    def test_return_closes_special_before_focusing_current_workspace(self):
+        sent = self.run_focus([self.client('0xa', 0)], '0xa', visible='special:public')
+        self.assertEqual(sent[0], 'public')
+        self.assertIn('dsp.focus({window=', sent[1])
 
     def test_focused_window_is_raised(self):
         sent = self.run_focus([self.client('0xa', 0)], '0xa')

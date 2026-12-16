@@ -5,6 +5,7 @@ from datetime import datetime
 from PIL import Image,ImageOps
 from pathlib import Path
 from app_catalog import AppCatalog
+from window_navigation import focus_client, dispatch
 from app_identity import ProcessIdentities
 HOME=Path.home();STATE=HOME/'.local/state/quickintosh/dock';STATE.mkdir(parents=True,exist_ok=True)
 
@@ -197,19 +198,10 @@ def focus_window(address,candidates=()):
  from finder_windows import restore_window
  if restore_window(client):
   clients=json.loads(subprocess.check_output(['hyprctl','clients','-j'],text=True,timeout=3));client=next(c for c in clients if c['address']==address)
- workspace=client.get('workspace',{});name=workspace.get('name','');wid=workspace.get('id',0)
- def dispatch(expression):subprocess.run(['hyprctl','eval','hl.dispatch('+expression+')'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=4)
- if name.startswith('special:'):
-  monitors=json.loads(subprocess.check_output(['hyprctl','monitors','-j'],text=True,timeout=3));shown=any(m.get('specialWorkspace',{}).get('name')==name for m in monitors)
-  if not shown:
-   short=name.split(':',1)[1];script=HOME/'scripts/special-toggle.sh'
-   if short in ['special','public','left','right'] and script.is_file():subprocess.run([str(script),short],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=5)
-   else:dispatch('hl.dsp.workspace.toggle_special('+json.dumps(short,ensure_ascii=False)+')')
- elif wid>0:dispatch('hl.dsp.focus({workspace='+str(int(wid))+'})')
- dispatch('hl.dsp.focus({window='+json.dumps('address:'+address)+'})')
+ focus_client(client)
  # Focusing alone leaves a floating window behind the ones above it.
  dispatch('hl.dsp.window.alter_zorder({mode="top",window='+json.dumps('address:'+address)+'})')
- emit('focused',address=address,workspace=wid)
+ emit('focused',address=address,workspace=client.get('workspace',{}).get('id',0))
 
 def main():
  signal.signal(signal.SIGTERM,lambda *_:sys.exit(0));ctypes.CDLL(None).prctl(1,signal.SIGTERM,0,0,0)

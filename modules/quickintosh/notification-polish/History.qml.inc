@@ -48,7 +48,7 @@
             property string windowAddress: ''
             property var senderWindow: null
             property var pendingAction: null
-            command: ['@NAVPYTHON@', Quickshell.shellPath('tools/notification-focus.py'), windowAddress]
+            command: ['@NAVPYTHON@', Quickshell.shellPath('tahoedock/window_navigation.py'), windowAddress]
             onExited: function(code, status) {
                 if (code !== 0 && senderWindow) {
                     console.warn('Notification workspace navigation failed', windowAddress)

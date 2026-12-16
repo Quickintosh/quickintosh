@@ -1,4 +1,4 @@
-"""Focus a notification sender through the existing workspace animation policy."""
+"""Focus a Dock or notification target through the existing workspace animation policy."""
 import json,re,subprocess,sys
 from pathlib import Path
 
@@ -12,7 +12,7 @@ def dispatch(expression):
 
 def toggle(name):
  if name in SPECIALS:
-  subprocess.run(['bash',str(Path(__file__).with_name('notification-special-toggle.sh')),name],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=6)
+  subprocess.run(['bash',str(Path(__file__).with_name('special-toggle.sh')),name],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=6)
  else:dispatch('hl.dsp.workspace.toggle_special('+json.dumps(name)+')')
 
 def normalize_address(address):
@@ -26,12 +26,15 @@ def focus_window(address):
  clients=query('clients');client=next((c for c in clients if normalize_address(c.get('address',''))==address),None)
  if client is None:raise ValueError('The notification sender window has closed')
  # Finder's normal restore path also understands legacy hidden workspaces.
- helpers=Path(__file__).resolve().parent.parent/'tahoedock'
+ helpers=Path(__file__).resolve().parent
  if (helpers/'finder_windows.py').exists():
-  sys.path.insert(0,str(helpers))
   from finder_windows import restore_window
   if restore_window(client):
    client=next(c for c in query('clients') if normalize_address(c.get('address',''))==address)
+ focus_client(client)
+
+def focus_client(client):
+ address=normalize_address(client['address'])
  monitors=query('monitors');focused=next((m for m in monitors if m.get('focused')),monitors[0] if monitors else {})
  workspace=client.get('workspace') or {};name=workspace.get('name','');wid=workspace.get('id',0)
  if name.startswith('special:'):

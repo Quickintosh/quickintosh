@@ -3,7 +3,7 @@ import importlib.util,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('notification_navigation',ROOT/'modules/quickintosh/notification-polish/window_navigation.py');nav=importlib.util.module_from_spec(spec);spec.loader.exec_module(nav)
+spec=importlib.util.spec_from_file_location('notification_navigation',ROOT/'modules/quickintosh/dock/window_navigation.py');nav=importlib.util.module_from_spec(spec);spec.loader.exec_module(nav)
 
 class Navigation(unittest.TestCase):
  def navigate(self,workspace,visible='',active=1,shown_elsewhere=False,address='0xabc'):
