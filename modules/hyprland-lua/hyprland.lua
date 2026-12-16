@@ -33,7 +33,9 @@ hl.config({
         kb_variant = "intl",
         kb_options = "compose:menu",
         follow_mouse = 1,
-        mouse_refocus = true, -- Restore pointer focus without requiring a boundary re-entry.
+        -- With hover focus, only entering another window moves the focus. Otherwise the next
+        -- pointer movement would undo a choice made in the Dock or the switcher.
+        mouse_refocus = false,
         touchpad = {
             natural_scroll = true,
             disable_while_typing = true,
@@ -45,6 +47,7 @@ hl.config({
     },
     cursor = {
         inactive_timeout = 3,
+        no_warps = true, -- Going to a window never moves the pointer.
     },
     general = {
         gaps_in = 5,
