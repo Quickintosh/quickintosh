@@ -26,10 +26,25 @@ import Quickshell.Io
 import qs.services
 import qs.components.glass
 import qs.workspaceoverview
+import qs.rosa.services as Rosa
 import qs.ui.topbar.statusarea.controlcenter
 ShellRoot {
  id: qa
  property bool cc: false
+ property var entryFrames: []
+ FrameAnimation {
+  running: WorkspaceOverviewState.opened
+  onRunningChanged: if (running) qa.entryFrames = []
+  onTriggered: {
+   if (elapsedTime > .65 || !overview.qaWindow) return
+   const frame = []
+   walk(overview.qaWindow.contentItem, item => {
+    if (item.objectName.startsWith('overview-window-') && item.animateGeometry)
+     frame.push([item.address, item.mapToItem(null, 0, 0).x, item.captured])
+   })
+   if (frame.length) qa.entryFrames.push(frame)
+  }
+ }
  ControlCenter { id: center; opened: qa.cc; onClosing: qa.cc = false }
  StageManager {}
  WorkspaceOverview { id: overview }
@@ -38,6 +53,11 @@ ShellRoot {
  Component { id: settingsComponent; ReviewSettings {} }
  function walk(item, visit) { if (!item) return; visit(item); for (const child of item.children || []) walk(child, visit) }
  IpcHandler { target: 'qa'
+  function island(height: int): void {
+   Rosa.IslandBus.isleScreen = WorkspaceOverviewState.output
+   Rosa.IslandBus.isleY = 4
+   Rosa.IslandBus.isleH = height
+  }
   function separate(value: bool): void { SettingsPreferences.stageManager.together = !value }
   function cc(open: bool): void { qa.cc = open }
   function language(code: string): void { ShellConfig.options.general.language = code }
@@ -62,7 +82,7 @@ ShellRoot {
     if (item.hasContent !== undefined && item.captureSource !== undefined) captures.push(item.hasContent)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
-   return JSON.stringify({ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
+   return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
     shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
@@ -477,6 +497,16 @@ def main():
             assert cards == {'overview-window-' + address[title] for title in ['Alpha', 'Beta']}, cards
             wait(lambda: all(state()['captures']) and len(state()['captures']) == 6, 'every preview captured')
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
+            # Exercise a taller activity pill and check the visual order after focus changes.
+            ipc('qa', 'island', '46')
+            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 65, 'clear island outline')
+            ipc('qa', 'island', '26')
+            time.sleep(.4)
+            actual = clients()
+            spatial = sorted(['Alpha', 'Beta'], key=lambda t: actual[t]['at'][0])
+            def preview_order():
+                return sorted(['Alpha', 'Beta'], key=lambda t: center('overview-window-' + address[t])[0])
+            assert preview_order() == spatial
             image = shot('overview')
 
             def color_at(x, y):
@@ -487,6 +517,19 @@ def main():
                 assert max(abs(a - b) for a, b in zip(pixel, expected)) < 12, (title, pixel, expected)
             for title in ['Alpha', 'Beta']:
                 assert_color(color_at(*center('overview-window-' + address[title])), title)
+            for title in spatial:
+                key('Escape')
+                closed()
+                lua('hl.dispatch(hl.dsp.focus({window="address:' + address[title] + '"}))')
+                wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address[title], 'focus fixture')
+                ipc('workspaces', 'open')
+                opened()
+                assert preview_order() == spatial
+                frames = state()['frames']
+                assert len(frames) >= 2, frames
+                for frame in frames:
+                    assert all(captured for _, _, captured in frame), frame
+                    assert [entry[0] for entry in sorted(frame, key=lambda entry: entry[1])] == [address[t] for t in spatial], frame
             # Workspaces that are not on screen still show their own windows.
             for title, number in [('Gamma', 2), ('Delta', 4)]:
                 x, y = center(f'overview-workspace-{number}')

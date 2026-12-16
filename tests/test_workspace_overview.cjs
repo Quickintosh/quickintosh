@@ -127,3 +127,9 @@ assert.deepEqual(pinned.map(row=>row.id),[1,2,3,4]);
 assert.deepEqual(pinned.map(row=>row.windows.length),[1,0,2,0]);
 assert.equal(overview.freeNumber(pinned),5);
 assert.deepEqual(plain(overview.desktops(clients,{id:1,name:'1'},[4])).map(row=>row.id),[1,3,4]);
+
+const left=client('0xbb',1,{at:[20,50],focusHistoryID:1});
+const right=client('0xaa',1,{at:[980,45],focusHistoryID:0});
+for (const order of [[right,left],[left,right]]) {
+  assert.deepEqual(plain(overview.spatial(order)).map(c=>c.address),['0xbb','0xaa']);
+}

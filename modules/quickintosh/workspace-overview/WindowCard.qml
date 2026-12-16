@@ -13,6 +13,8 @@ Item {
     property rect slot
     property bool selected: false
     property bool live: true
+    readonly property bool captured: preview.captured
+    property bool animateGeometry: true
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
     // Small enough that the workspace under the pointer stays visible.
@@ -37,10 +39,10 @@ Item {
     property bool settled: false
     Component.onCompleted: Qt.callLater(() => { root.settled = true })
     component Glide: NumberAnimation { duration: ShellMotion.duration(310); easing.type: Easing.OutCubic }
-    Behavior on x { enabled: root.settled && !root.dragging; Glide {} }
-    Behavior on y { enabled: root.settled && !root.dragging; Glide {} }
-    Behavior on width { enabled: root.settled; Glide {} }
-    Behavior on height { enabled: root.settled; Glide {} }
+    Behavior on x { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
+    Behavior on y { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
+    Behavior on width { enabled: root.animateGeometry && root.settled; Glide {} }
+    Behavior on height { enabled: root.animateGeometry && root.settled; Glide {} }
 
     Item {
         id: body
@@ -55,6 +57,7 @@ Item {
             radius: 12
             color: "transparent"
             WindowPreview {
+                id: preview
                 anchors.fill: parent
                 address: root.address
                 appId: root.client?.class ?? ""

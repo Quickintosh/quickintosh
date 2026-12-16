@@ -61,16 +61,17 @@ Singleton {
         ? Model.desktops(GlassTracker.workspaceInventory.clients, opened ? currentOn(output) : current, reserved) : []
     readonly property int windowCount: desktops.find(desktop => desktop.active)?.windows.length || 0
 
+    property int requestedSnapshot: 0
     function open() {
         if (opened || SettingsPreferences.locked || !Hyprland.focusedMonitor) return
         leave.stop()
         pending = null
         output = Hyprland.focusedMonitor.name
         Hyprland.refreshToplevels()
-        opened = true
         // The button may already be tracking; never start from its last poll.
         GlassTracker.clientsUpdated = 0
-        GlassTracker.captureSnapshot()
+        requestedSnapshot = GlassTracker.captureSnapshot()
+        opened = true
     }
     function targetOn(name) { return Model.desktops([], currentOn(name))[0]?.target }
     function close() {

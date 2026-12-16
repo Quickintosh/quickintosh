@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.components.glass
 import qs.services
+import qs.rosa.services as Rosa
 import qs.startup as Startup
 import "OverviewModel.js" as Model
 
@@ -54,9 +55,28 @@ Scope {
                 Component.onCompleted: {
                     shownKey = desktops.find(desktop => desktop.active)?.key ?? ""
                     forceActiveFocus()
-                    entry.start()
+                    Rosa.IslandBus.watch++
                 }
-                Timer { id: entry; interval: 16; onTriggered: page.entered = true }
+                Component.onDestruction: Rosa.IslandBus.watch--
+                readonly property real islandBottom: Rosa.IslandBus.isleScreen === root.state.output
+                    && Rosa.IslandBus.isleY < height / 2
+                    ? Math.max(32, Rosa.IslandBus.isleY + Rosa.IslandBus.isleH) : 32
+                // Prepare the native geometry and captures while the layer is transparent.
+                FrameAnimation {
+                    running: root.state.opened && !page.entered
+                    onTriggered: {
+                        if (elapsedTime < .25) {
+                            if (!page.monitor || GlassTracker.snapshotSerial < root.state.requestedSnapshot
+                                || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch
+                                || cards.count !== page.windows.length) return
+                            for (let i = 0; i < cards.count; ++i) {
+                                const card = cards.itemAt(i)
+                                if (!card?.captured || !card.original || !card.settled) return
+                            }
+                        }
+                        page.entered = true
+                    }
+                }
                 Connections {
                     target: root.state
                     function onOpenedChanged() {
@@ -85,7 +105,7 @@ Scope {
                 property string shownKey: ""
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
-                readonly property var windows: shown?.windows ?? []
+                readonly property var windows: Model.spatial(shown?.windows ?? [])
                 readonly property var rects: Model.arrange(windows.map(client => client.size), stage.width, stage.height, 36, 40)
                 property string selectedAddress: ""
                 readonly property int selectedIndex: windows.findIndex(client => client.address === selectedAddress)
@@ -185,11 +205,11 @@ Scope {
                 Flickable {
                     id: strip
                     readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .101))
-                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 18; leftMargin: 84; rightMargin: 84 }
+                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: Math.ceil(page.islandBottom) + 12; leftMargin: 84; rightMargin: 84 }
                     height: tileHeight + 40
                     clip: true
                     transform: Translate {
-                        y: page.expanded ? 0 : -strip.height
+                        y: page.expanded ? 0 : 16
                         Behavior on y { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
                     }
                     contentWidth: Math.max(width, tiles.width + 64)
@@ -265,7 +285,7 @@ Scope {
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
                     anchors.rightMargin: 36
-                    y: (strip.y + strip.height + 6 - height) / 2
+                    y: strip.y + (strip.tileHeight - height) / 2 + 6
                     width: 42; height: 42; radius: 21
                     color: addArea.containsMouse || page.dropKey === "new" ? "#80ffffff" : "#34ffffff"
                     border.color: "#85ffffff"
@@ -313,6 +333,7 @@ Scope {
                         topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 102 }
 
                     Repeater {
+                        id: cards
                         model: ScriptModel { values: page.windows.map(client => client.address) }
                         WindowCard {
                             id: card
@@ -324,6 +345,7 @@ Scope {
                             slot: !page.expanded && original ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
                                 : page.rects[position] ? Qt.rect(page.rects[position].x, page.rects[position].y,
                                 page.rects[position].width, page.rects[position].height) : Qt.rect(0, 0, 0, 0)
+                            animateGeometry: page.entered
                             live: root.presented
                             readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
                             readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null

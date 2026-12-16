@@ -97,3 +97,11 @@ function selector(address) {
     const match = /^(?:0x)?([0-9a-f]+)$/i.exec(String(address || ''))
     return match ? 'address:0x' + match[1] : ''
 }
+
+// Keep the miniature stacking order independent of the large spatial layout.
+function spatial(windows) {
+    return windows.slice().sort((a, b) =>
+        (a.at?.[0] ?? 0) - (b.at?.[0] ?? 0) ||
+        (a.at?.[1] ?? 0) - (b.at?.[1] ?? 0) ||
+        String(a.address).localeCompare(String(b.address)))
+}
