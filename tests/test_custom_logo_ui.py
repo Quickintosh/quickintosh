@@ -141,6 +141,7 @@ ShellRoot {
  IpcHandler {
   target: "qa"
   function pick(key: string): void { const tile = find(settings, "logo-choice-" + key); pointer.mouseClick(tile, tile.width / 2, 30) }
+  function dismiss(): void { pointer.findChild(settings, "custom-logo-picker").reject() }
   function resizeLogo(size: int): void { ShellConfig.options.topbar.logoSize = size }
   function load(path: string): void { settings.importPicture(path) }
   function language(code: string): void { ShellConfig.options.general.language = code }
@@ -153,6 +154,7 @@ ShellRoot {
   function state(): string {
    const o = ShellConfig.options.topbar
    return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, size: bar.size, problem: settings.problem, source: o.logoSource, mode: o.logoColorMode,
+    picking: pointer.findChild(settings, "custom-logo-picker").visible,
     plus: find(settings, "custom-logo-plus").visible,
     label: find(settings, "logo-choice-image").Accessible.name,
     legacy: ["text","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
@@ -223,8 +225,20 @@ class AppearanceControls(unittest.TestCase):
                 self.private.ipc("qa", "pick", "linux")
                 self.wait(lambda s: s["type"] == "linux")
                 self.private.ipc("qa", "keyPick", "image")
-                restored = self.wait(lambda s: s["type"] == "image" and s["source"] == image["source"])
-                self.assertTrue(restored["plus"])
+                self.assertEqual(self.wait(lambda s: s["picking"])["type"], "linux")
+                self.private.ipc("qa", "dismiss")
+                self.assertEqual(self.wait(lambda s: not s["picking"])["type"], "linux")
+                self.private.ipc("qa", "pick", "image")
+                self.assertTrue(self.wait(lambda s: s["picking"])["plus"])
+                self.private.ipc("qa", "dismiss")
+                self.wait(lambda s: not s["picking"])
+                Image.new("RGB", (64, 64), "blue").save(root / "replacement.png")
+                self.private.ipc("qa", "load", str(root / "replacement.png"))
+                replacement = self.wait(lambda s: s["type"] == "image" and s["source"] != image["source"])
+                self.private.ipc("qa", "pick", "image")
+                self.wait(lambda s: s["picking"])
+                self.private.ipc("qa", "dismiss")
+                self.assertEqual(self.wait(lambda s: not s["picking"])["source"], replacement["source"])
                 for code, label in [('es','Personalizado'), ('en','Custom'), ('pt_BR','Personalizada')]:
                     self.private.ipc("qa", "language", code)
                     self.wait(lambda s: s['label'] == label)

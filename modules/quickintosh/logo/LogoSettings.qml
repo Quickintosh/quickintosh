@@ -20,8 +20,13 @@ SettingsCard {
     function choose(type) {
         problem = ''
         note = ''
-        if (type === 'image' && !options.logoSource) picker.open()
-        else options.logoType = type
+        if (type === 'image') {
+            if (importer.running || picker.visible) return
+            picker.selectedFile = ''
+            picker.open()
+            return
+        }
+        options.logoType = type
     }
     function importPicture(path) {
         if (importer.running) return
@@ -50,6 +55,7 @@ SettingsCard {
 
     FileDialog {
         id: picker
+        objectName: "custom-logo-picker"
         title: I18n.tr('Choose Logo')
         nameFilters: [I18n.tr('Images') + ' (*.png *.webp *.jpg *.jpeg *.svg *.PNG *.WEBP *.JPG *.JPEG *.SVG)']
         onAccepted: root.importPicture(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, '')))
@@ -146,7 +152,7 @@ SettingsCard {
         kind: 'button'
         buttonText: 'Choose Image…'
         available: !importer.running
-        onActivated: picker.open()
+        onActivated: root.choose('image')
     }
     Text {
         id: message
