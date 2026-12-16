@@ -44,6 +44,29 @@ Scope {
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: root.state.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+            // A separate, input-transparent edge surface lets Hyprland reflow
+            // tiled clients while the full-output interaction layer stays fixed.
+            PanelWindow {
+                id: inset
+                screen: win.screen
+                anchors { top: true; left: true; right: true }
+                implicitHeight: 1
+                color: "transparent"
+                mask: Region {}
+                WlrLayershell.namespace: "quickintosh:overview-inset"
+                WlrLayershell.layer: WlrLayer.Top
+                exclusiveZone: root.state.opened ? Math.max(0, Math.ceil(header.height) - root.state.menuBarZone) : 0
+                onExclusiveZoneChanged: refreshBounds.restart()
+            }
+            Timer {
+                id: refreshBounds
+                interval: 90
+                onTriggered: if (root.state.opened) {
+                    GlassTracker.refreshMonitorSnapshot()
+                    GlassTracker.clientsUpdated = 0
+                    GlassTracker.captureSnapshot()
+                }
+            }
             Item {
                 id: page
                 objectName: "workspace-overview"
@@ -74,9 +97,48 @@ Scope {
                             pointer.previous = null
                             pointer.moved = false
                             page.shownKey = ""
-                        }
+                            fitTimer.restart()
+                        } else page.restoreFloating()
                     }
                 }
+                property var originals: ({})
+                function place(client, x, y, height) {
+                    const selector = Model.selector(client.address)
+                    if (!selector) return
+                    const window = JSON.stringify(selector)
+                    if (height !== client.size[1])
+                        root.state.dispatch('hl.dsp.window.resize({x=' + client.size[0] + ',y=' + height + ',window=' + window + '})',
+                            'resizewindowpixel exact ' + client.size[0] + ' ' + height + ',' + selector)
+                    root.state.dispatch('hl.dsp.window.move({x=' + x + ',y=' + y + ',window=' + window + '})',
+                        'movewindowpixel exact ' + x + ' ' + y + ',' + selector)
+                }
+                function fitFloating() {
+                    if (!root.state.opened || !monitor || !entered) return
+                    const top = monitor.y + Math.ceil(header.height) + 8
+                    const bottom = monitor.y + height - (monitor.reserved?.[3] ?? 0) - 8
+                    if (bottom <= top) return
+                    for (const c of desktops.find(d => d.active)?.windows ?? []) {
+                        if (!c.floating || c.fullscreen || c.monitor !== monitor.id || !c.at || !c.size) continue
+                        const original = originals[c.address] ?? c
+                        const h = Math.min(original.size[1], bottom - top)
+                        const y = Math.max(top, Math.min(original.at[1], bottom - h))
+                        if (y === c.at[1] && h === c.size[1]) continue
+                        originals[c.address] = original
+                        place(c, original.at[0], y, h)
+                    }
+                }
+                function restoreFloating() {
+                    for (const c of GlassTracker.clientsSnapshot) {
+                        const original = originals[c.address]
+                        if (original && c.floating && c.monitor === original.monitor)
+                            place(c, original.at[0], original.at[1], original.size[1])
+                    }
+                    originals = ({})
+                }
+                Timer { id: fitTimer; interval: 140; onTriggered: page.fitFloating() }
+                onMonitorChanged: fitTimer.restart()
+                onEnteredChanged: fitTimer.restart()
+                onWindowsChanged: if (entered && !previewing && !Object.keys(originals).length) fitTimer.restart()
                 readonly property bool expanded: entered && root.state.opened
                 opacity: expanded ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
@@ -118,10 +180,8 @@ Scope {
                         previous = Qt.point(pos.x, pos.y)
                         if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
                         moved = true
-                        if (pos.y <= header.height) { page.selectedAddress = ""; return }
-                        const local = stage.mapFromItem(page, pos.x, pos.y)
-                        const card = stage.childAt(local.x, local.y)
-                        page.selectedAddress = card && !card.dragging ? (card.address ?? "") : ""
+                        // Selection is keyboard-only. Hover still previews desktop tiles.
+                        page.selectedAddress = ""
                     }
                     onHoveredChanged: if (!hovered) {
                         previous = null
@@ -215,6 +275,7 @@ Scope {
 
                 Rectangle {
                     id: header
+                    onHeightChanged: fitTimer.restart()
                     objectName: "overview-header"
                     z: 1
                     width: parent.width
@@ -357,7 +418,6 @@ Scope {
                             readonly property var geometry: page.rects[position]
                             slot: geometry ? Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height) : Qt.rect(0, 0, 0, 0)
                             previewing: page.previewing
-                            headerHeight: header.height
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)

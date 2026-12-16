@@ -40,6 +40,17 @@ ShellRoot {
   exclusionMode: ExclusionMode.Ignore
   color: qa.pulse ? "#144474" : "#744414"
  }
+ // Simulate the permanent menu bar and a Dock revealed during overview.
+ PanelWindow {
+  anchors { top: true; left: true; right: true }
+  id: menuBar
+  color: "transparent"; implicitHeight: 32; exclusiveZone: 32
+  Binding { target: WorkspaceOverviewState; property: "menuBarZone"; value: menuBar.exclusiveZone }
+ }
+ PanelWindow {
+  anchors { bottom: true; left: true; right: true }
+  color: "transparent"; implicitHeight: 80; exclusiveZone: WorkspaceOverviewState.opened ? 80 : 0
+ }
  property var entryFrames: []
  FrameAnimation {
   running: WorkspaceOverviewState.opened
@@ -500,6 +511,7 @@ def main():
             wait(lambda: '2 windows' in state()['texts'], 'button window count')
             time.sleep(.5)
             shot('control-center')
+            original_layout = clients()
             click('control-workspaces')
             current = opened()
             assert not current['cc'], 'Control Center stays open behind the overview'
@@ -527,14 +539,16 @@ def main():
                 assert circle['width'] == circle['height'] == 42
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
-            # The header overlays the native clients, without scaling their hit regions.
+            # The real clients fit between the header and Dock, with matching hit regions.
             items = state()['items']
             assert 'overview-preview-backdrop' not in items
             stage = items['overview-stage']
             assert [stage[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
             for title in spatial:
                 card = items['overview-window-' + address[title]]
-                assert card['y'] < items['overview-header']['height']
+                assert card['y'] >= items['overview-header']['height'], (card, items['overview-header'])
+                assert card['y'] + card['height'] <= HEIGHT - 80
+                assert [card['x'], card['width']] == [original_layout[title]['at'][0], original_layout[title]['size'][0]]
                 assert [card[k] for k in ('x', 'y', 'width', 'height')] == actual[title]['at'] + actual[title]['size']
             image = shot('overview')
             at(*center('overview-workspace-new'))
@@ -566,7 +580,10 @@ def main():
                 initial = opened()['items']
                 assert not initial[name]['selected'] and close not in initial
                 at(x + 8, y)
-                wait(lambda: close in state()['items'], 'motion inside preview highlights it')
+                time.sleep(.2)
+                hovered = state()['items']
+                assert close not in hovered and not hovered[name]['selected']
+                assert hovered[name]['y'] >= hovered['overview-header']['height'], hovered[name]
                 at(10, HEIGHT//2)
                 wait(lambda: close not in state()['items'], 'leaving clears highlight')
                 assert preview_order() == spatial
@@ -672,10 +689,11 @@ def main():
             time.sleep(.45)
             assert 'overview-workspace-5' in state()['items']
 
-            # Close button appears on the pointed window only.
+            # Middle click closes without showing a close control.
             at(*center('overview-window-' + address['Alpha']))
-            wait(lambda: 'overview-close-' + address['Alpha'] in state()['items'], 'close button')
-            click('overview-close-' + address['Alpha'])
+            assert 'overview-close-' + address['Alpha'] not in state()['items']
+            send('middledown')
+            send('middleup')
             wait(lambda: 'Alpha' not in clients(), 'window closed')
             wait(lambda: not any(k.startswith('overview-window-') for k in state()['items']), 'empty after close')
 
@@ -765,6 +783,8 @@ def main():
             front = views['overview-window-' + geometry[title]['address']]
             back = views['overview-window-' + geometry['Beta']['address']]
             for card, window in ((front, title), (back, 'Beta')):
+                assert card['y'] >= views['overview-header']['height'], card
+                assert card['y'] + card['height'] <= HEIGHT - 80
                 assert [card[k] for k in ('x', 'y', 'width', 'height')] == geometry[window]['at'] + geometry[window]['size']
             ipc('workspaces','close')
             wait(lambda: not state()["shown"] and state()["users"] == settings_users, "restore Settings subscriptions")

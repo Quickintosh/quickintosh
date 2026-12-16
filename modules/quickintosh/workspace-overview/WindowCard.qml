@@ -1,8 +1,5 @@
 import QtQuick
 import Quickshell
-import qs.components
-import qs.services
-import qs.tahoedock as Dock
 
 // Transparent input over real windows. Capture only for another desktop or a drag.
 Item {
@@ -12,7 +9,6 @@ Item {
     property rect slot
     property bool selected: false
     property bool previewing: false
-    property real headerHeight: 0
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
     // Small enough that the workspace under the pointer stays visible.
@@ -60,28 +56,6 @@ Item {
             visible: root.selected && !root.dragging
         }
     }
-    Row {
-        visible: root.selected && !root.dragging
-        y: Math.max(root.headerHeight + 8 - root.y, Math.min(root.height + 10, root.parent.height - root.y - 112))
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 7
-        Image {
-            width: 18; height: 18
-            source: Dock.DockIcons.forWindow(root.client?.class ?? "") || IconResolver.generic()
-            sourceSize: Qt.size(36, 36)
-            mipmap: true
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, Math.max(40, root.width - 25))
-            text: root.title
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: "#ffffff"
-            font.family: "SF Pro Text"
-            font.pixelSize: 13
-        }
-    }
     MouseArea {
         id: area
         property point grab
@@ -115,23 +89,5 @@ Item {
             root.dropped(releasePoint)
         }
         onCanceled: { root.dragging = false; root.dragOffset = Qt.point(0, 0) }
-    }
-    Rectangle {
-        objectName: "overview-close-" + root.address
-        x: Math.max(8, 8 - root.x); y: Math.max(8, root.headerHeight + 8 - root.y)
-        width: 26; height: 26; radius: 13
-        visible: root.selected && !root.dragging && y + height <= root.height
-        color: closeArea.containsMouse ? "#ff5f57" : "#b3000000"
-        Accessible.role: Accessible.Button
-        Accessible.name: I18n.tr("Close Window")
-        Accessible.onPressAction: root.closeRequested()
-        Image { anchors.centerIn: parent; width: 13; height: 13; source: Quickshell.shellPath("island-shelf/icons/review/close.png"); mipmap: true }
-        MouseArea {
-            id: closeArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.closeRequested()
-        }
     }
 }

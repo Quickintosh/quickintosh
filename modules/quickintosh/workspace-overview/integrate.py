@@ -29,6 +29,9 @@ qmldir = root / "services/qmldir"
 qmldir.write_text(qmldir.read_text() + "\nsingleton WorkspaceOverviewState WorkspaceOverviewState.qml\n")
 
 edit("shell.qml",
+     ("            exclusiveZone: topBarWindow.hideBar ? 0 : barHeight\n",
+      '            Binding { target: WorkspaceOverviewState; property: "menuBarZone"; '
+      'when: topBarWindow.screen?.name === WorkspaceOverviewState.output; value: topBarWindow.exclusiveZone }\n'),
      ("import qs.ui.switcher\n", "import qs.workspaceoverview\n"),
      ("    WindowSwitcher {}\n", "    WorkspaceOverview {}\n"))
 
@@ -115,4 +118,7 @@ edit("ui/desktop/DesktopLayer.qml", ("model: WidgetState.showDesktopIcons", " &&
 dock = root / "tahoedock/TahoeDockSurface.qml"
 text = dock.read_text().replace("namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top", "namespace:'quickshell:dock';WlrLayershell.layer:WorkspaceOverviewState.opened ? WlrLayer.Overlay : WlrLayer.Top")
 text = text.replace("function focusWindow(address,candidates){", "function focusWindow(address,candidates){\n  if (StageManagerState.selectAddress(address)) return")
+zone = "exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8"
+assert text.count(zone) == 1
+text = text.replace(zone, "exclusiveZone:WorkspaceOverviewState.opened && screen.name === WorkspaceOverviewState.output ? root.thickness+8 : (options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8)")
 dock.write_text(text.replace("readonly property bool shown:", "readonly property bool shown:WorkspaceOverviewState.opened || "))

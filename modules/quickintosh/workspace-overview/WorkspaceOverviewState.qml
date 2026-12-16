@@ -37,6 +37,7 @@ Singleton {
     }
     // The output is fixed while open, so focus changes cannot move the overview.
     property string output: ""
+    property int menuBarZone: 0
     property bool tileShown: false
 
     readonly property bool tracking: opened || tileShown
