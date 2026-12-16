@@ -507,7 +507,21 @@ def main():
             def preview_order():
                 return sorted(['Alpha', 'Beta'], key=lambda t: center('overview-window-' + address[t])[0])
             assert preview_order() == spatial
+            def check_add_alignment():
+                items = state()['items']
+                circle, glyph = (items[k] for k in ('overview-workspace-new', 'overview-add-symbol'))
+                for axis, length in [('x','width'), ('y','height')]:
+                    assert abs(circle[axis] + circle[length]/2 - glyph[axis] - glyph[length]/2) <= .5
+                assert circle['width'] == circle['height'] == 42
+                assert WIDTH - circle['x'] - circle['width'] == 20
+            check_add_alignment()
             image = shot('overview')
+            at(*center('overview-workspace-new'))
+            time.sleep(.22)
+            shot('overview-add-hover')
+            at(10, HEIGHT//2)
+            time.sleep(.22)
+            check_add_alignment()
 
             def color_at(x, y):
                 return image.getpixel((round(x), round(y)))

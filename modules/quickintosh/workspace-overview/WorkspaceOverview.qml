@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.components
 import qs.components.glass
 import qs.services
 import qs.rosa.services as Rosa
@@ -248,7 +249,12 @@ Scope {
                                 transform: Translate { id: slideIn }
                                 ParallelAnimation {
                                     id: arrive
-                                    NumberAnimation { target: slideIn; property: "x"; from: desktopTile.width * .55; to: 0; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
+                                    NumberAnimation {
+                                        target: slideIn; property: "x"
+                                        from: Math.max(0, addButton.x + addButton.width / 2 - strip.x
+                                            + strip.contentX - tiles.x - desktopTile.x - desktopTile.width / 2)
+                                        to: 0; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic
+                                    }
                                     NumberAnimation { target: desktopTile; property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(220) }
                                     NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
                                 }
@@ -284,21 +290,25 @@ Scope {
                     id: addButton
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
-                    anchors.rightMargin: 36
-                    y: strip.y + (strip.tileHeight - height) / 2 + 6
+                    anchors.rightMargin: 20
+                    y: Math.round((strip.y + strip.height + 6 - height) / 2)
                     width: 42; height: 42; radius: 21
-                    color: addArea.containsMouse || page.dropKey === "new" ? "#80ffffff" : "#34ffffff"
-                    border.color: "#85ffffff"
-                    scale: addArea.pressed ? .92 : addArea.containsMouse || page.dropKey === "new" ? 1.12 : 1
-                    Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140) } }
+                    readonly property bool highlighted: addArea.containsMouse || page.dropKey === "new"
+                    color: highlighted ? "#62ffffff" : "#24ffffff"
+                    Behavior on color { ColorAnimation { duration: ShellMotion.duration(140) } }
+                    border.color: "#86ffffff"
+                    scale: addArea.pressed ? .92 : highlighted ? 1.06 : 1
+                    Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
                     Accessible.role: Accessible.Button
                     readonly property string caption: I18n.tr("New Workspace")
                     Accessible.name: caption
                     Accessible.onPressAction: page.createDesktop("")
-                    Image {
+                    GalleryPngIcon {
+                        objectName: "overview-add-symbol"
                         anchors.centerIn: parent
-                        width: 23; height: 23; mipmap: true
-                        source: Quickshell.shellPath("island-shelf/icons/review/plus.png")
+                        iconName: "plus"
+                        size: 26
+                        foreground: Theme.isLight ? "#101923" : "#f5f8ff"
                     }
                     MouseArea {
                         id: addArea
