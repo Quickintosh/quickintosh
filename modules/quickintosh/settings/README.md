@@ -79,3 +79,17 @@ panel or Control Center is open, clears previous audio feedback on opening, and
 absorbs late audio events for 450 ms after closing. Settings audio actions also
 notify the same gate before applying changes. The Dock input mask and hover
 handler follow its visible rounded plate, without an invisible halo above it.
+
+### Printing and scanning
+
+Opening Printers & Scanners checks service state without waking CUPS. Start
+Printing requests the system CUPS service when installed. Otherwise Quickintosh
+starts a private user scheduler with a Unix socket, no TCP listener or browsing,
+and a ten-minute idle timeout. Stop Printing is available for that scheduler
+when the queue is empty. Private queues are available in Settings only. Add a
+PDF-capable IPP Everywhere printer by name and URI, then choose a PDF to print.
+The system print dialog continues using the system server.
+
+Search runs SANE discovery once. Open Scanner launches Document Scanner.
+Hardware support depends on the installed drivers and device permissions.
+No scanner daemon is required.

@@ -57,6 +57,8 @@ def serve():
     daemon = Path(shutil.which('cupsd')).resolve()
     files = ROOT/'cups-files.conf'
     config = ROOT/'cupsd.conf'
+    # IPP devices advertising PDF can consume it without a conversion filter.
+    (ROOT/"quickintosh.convs").write_text("application/pdf application/vnd.cups-pdf 0 -\n")
     files.write_text(f"""ServerRoot {ROOT}
 ServerBin {daemon.parent.parent}/lib/cups
 StateDir {ROOT}/state
