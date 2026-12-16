@@ -5,22 +5,22 @@
   "method": "Tahoe generated atlas, exterior matte removal and transparent inset",
   "icons": {
     "account": {
-      "sha256": "93aa60984338e23b335380d2db7c43e5f7df0a34c1d0149568cb379decb776ad",
+      "sha256": "8ada7ffa2b1b7d1bb266e7b8ac325926651233455e21db2d3b91a81b70ebc142",
       "atlas": "589c.png",
       "cell": 1
     },
     "wifi": {
-      "sha256": "277987f741e0dec3b9fb643e01356a2faf51f05808713e5b6776ed9738d81d74",
+      "sha256": "0cf3be6650e63d0c72f43dc5af45beed24b33276a76653b1527547e34e0dc999",
       "atlas": "903b.png",
       "cell": 0
     },
     "bluetooth": {
-      "sha256": "70daf189ce6e33dd2ba0188ef39bae17c5b913910e249476c6c6557f5b6be90a",
+      "sha256": "c2a0cfd225fa544a800024db760647037413c1f8f41dda9969b6f8d1ecf1d1e8",
       "atlas": "903b.png",
       "cell": 1
     },
     "network": {
-      "sha256": "18d0a8ca0c56184b828b34edd55d2d075bbd67191e506cfc424ddcac92ceeb03",
+      "sha256": "0661f8581e0b37254896ea35fa23e483f4be34e42631d326d5ba7e72ce74fbb2",
       "atlas": "903b.png",
       "cell": 2
     },
@@ -30,177 +30,177 @@
       "cell": 10
     },
     "general": {
-      "sha256": "264e990a993ddaea72dae1d8f0a11f0b93fad1c077b68203b06ad8fa0fe52ccc",
+      "sha256": "4e6a2a783f3a6d96e757d11ee7746487e8c975e2f140c8798a4099cde8f72eb8",
       "atlas": "903b.png",
       "cell": 4
     },
     "appearance": {
-      "sha256": "34c78bcfc0d407ec3a1d13a0bfa2fdb45b504868827e835db47b876e37626d9d",
+      "sha256": "d02926f8f4b0278539588c948113c9f27f2b3ea39b3a2f9fd0989e56bf8503a8",
       "atlas": "c94f.png",
       "cell": 0
     },
     "wallpaper": {
-      "sha256": "fd7e2d67fa5a83754127e9b526f54282eb4dfc28f6960d3ae7a5ec97f9308cf3",
+      "sha256": "a202f626ba07c5fe003b8fda6fda7f2db80859bfa6ba555ddf587d9e2a83a3f1",
       "atlas": "903b.png",
       "cell": 12
     },
     "displays": {
-      "sha256": "afc7ed3b9bf184acb4e2b942811120c1ec87a7408f512c55ec30be5979f7012a",
+      "sha256": "f1b67b69709047946dae5159eeed2cf5ff653bbe96275f6c2e84d67bb1d32683",
       "atlas": "903b.png",
       "cell": 10
     },
     "battery": {
-      "sha256": "0753437cae346c42406b179ae94c6d2fac333116141e0e9fb6bbc80fa9f37de3",
+      "sha256": "0cc86ce651647d3f7003e3f5ef006168e20500716161b537fd20f5c1cb5fef60",
       "atlas": "903b.png",
       "cell": 3
     },
     "accessibility": {
-      "sha256": "f85d3bf831f8a9a7f7337eaf9c4dccbe9a8c1f8531c88a1e6ca6d419fc02121a",
+      "sha256": "c0c0032ca71e921efde6084c2a7470a1baf3635873bfe263ecddcf39a46490ba",
       "atlas": "903b.png",
       "cell": 5
     },
     "desktop": {
-      "sha256": "ed60317e518425975356e310023564722abd18b18ac8e9b2859cfdc8d8ac218a",
+      "sha256": "c45593850bd36145c1282ea152cfe766a84f23b2b9dc31c4c63244f9cf98218d",
       "atlas": "903b.png",
       "cell": 9
     },
     "menubar": {
-      "sha256": "12ed0dcb1c73075de9265d7a6bce2a1948bd9db1adc6f170b83c0ab892749ac9",
+      "sha256": "7735e62a1b663d0bb80c5fa003c39238c41a30eecbb4b5f1660220a5b4303b51",
       "atlas": "c94f.png",
       "cell": 3
     },
     "controlcenter": {
-      "sha256": "2bb79bc3e612fce19bae1295d4c77a1995d0a6857e4a5873b58171a11e372081",
+      "sha256": "dd5873c57ecc405d0aea3e866b65641cefe34e55dcc594a3ebbb24308faa2f11",
       "atlas": "955b.png",
       "cell": 12
     },
     "widgets": {
-      "sha256": "32f399d785046ce1feeccbf3b1455e5a284201691fd7ffd149005493c680b18e",
+      "sha256": "98950a0d16d638116dceed00acbaceaf31573a62b4b370cd947011f473ada306",
       "atlas": "955b.png",
       "cell": 13
     },
     "island": {
-      "sha256": "24301f916d152ead5e85908d64d8a666ce2ad56cb92e0f563314f291e90d5e17",
+      "sha256": "56e340a248f46cfdb8e8108d2ab4f8ce40d046c8c84ba697c50b62f4418f76b1",
       "atlas": "c94f.png",
       "cell": 2
     },
     "spotlight": {
-      "sha256": "55660a2c85bd8e77749bf252d39e6cbc9482ca3d08548bcb521e41b100b288d9",
+      "sha256": "dcf113241eafb08805abed915c21b3558ce5e65de85268e88fee66e0e169e682",
       "atlas": "903b.png",
       "cell": 11
     },
     "capture": {
-      "sha256": "c35e29b7dc3507fbaeb6ce88a95cfd15624c3f635be15bb548e661c3cbd8a051",
+      "sha256": "883975b1ed2e4f6d8282e99a43947c6b2574e5a353b45b8d5eb464f11f9e0fe8",
       "atlas": "955b.png",
       "cell": 15
     },
     "compositor": {
-      "sha256": "21e1c7f90bdd3ad9923978303cbab6e37136c0b77e3f7f649b2e6cc3f2889045",
+      "sha256": "ccd80d3758739936b200c5f0ef3032a856abd36d95df4fdf3bc824aff1ec29f1",
       "atlas": "589c.png",
       "cell": 0
     },
     "notifications": {
-      "sha256": "fef38c40d5acbf462e6a7f802c8f5c511436c0d3ef32f8fd2dde1deffd7ff9aa",
+      "sha256": "48ff4bf2a797f112478998cbfd8d63273f9d6a2bcf9a8908d1dc6f8934514bb5",
       "atlas": "903b.png",
       "cell": 13
     },
     "sound": {
-      "sha256": "78251bfcf4b47ce6afe45d872199b270743a5be491d62ad6ea702c88b50dba19",
+      "sha256": "28dedf58604268c56e0b4f3ee79e0f2a913c7eff101d48feb5a8f8807aa4a10d",
       "atlas": "903b.png",
       "cell": 14
     },
     "focus": {
-      "sha256": "abce5d73857aa65911c46511e04b8094e3ef24561ea721120e4d6288a666ac9e",
+      "sha256": "ac57b860605183549c64780c3b14086b70427781471d87115512a51c016230e5",
       "atlas": "903b.png",
       "cell": 15
     },
     "activity": {
-      "sha256": "dc9b9a2c69078fd010d48b8c356d0749b7f08fee8d74ab298b55b6a29f0730c1",
+      "sha256": "377ed1934fb1a1b4c02a819845a1cd9e6e242151d34ad589b121ddf86d901de0",
       "atlas": "955b.png",
       "cell": 0
     },
     "lock": {
-      "sha256": "fe15cd6c260744bdabdc4861dcc4ca7ea02c550154c25219f801017e67959f44",
+      "sha256": "1c4cc685f8927215b0aa4a579dfc0cdbb9afdc8c7d9038331631348fc68a6952",
       "atlas": "955b.png",
       "cell": 1
     },
     "privacy": {
-      "sha256": "75e928a89d2c044e550ec06745a74c6b407576af65a511a6c22bf24dd8744992",
+      "sha256": "8eab950dce8e3ba4234ff14d063b5d3554cd50a288b357880acac66863522df3",
       "atlas": "955b.png",
       "cell": 2
     },
     "users": {
-      "sha256": "91463382b70e6685faf82bdb9623c301a14de7a2a2532a10a32e0f1371dc12fc",
+      "sha256": "1541fda067f5da129ab04180700f0e3bc4e4990432418ee587c80a295269f231",
       "atlas": "955b.png",
       "cell": 4
     },
     "passwords": {
-      "sha256": "78f26fe373384d6a9f10d270df13b1eb89dec739ded942b9277fb855cd93b9fc",
+      "sha256": "35b96e696cc231af7b87f406f2761bf449a2704ae64e213730859db6fcfd5706",
       "atlas": "955b.png",
       "cell": 3
     },
     "accounts": {
-      "sha256": "b4f98327345f6a199024247ee8866ff66c108afb7999c6048b215610518bcaea",
+      "sha256": "a406ee3a0d3cc0c3fa0224d39fc5d6a19f575ad78bb1171e128eb823a509585b",
       "atlas": "955b.png",
       "cell": 5
     },
     "keyboard": {
-      "sha256": "337e6efdf30c67db7f5fc52e6dc911f53f2d2a7a0f84e260f82566112350958b",
+      "sha256": "ae89bb8c8d6c610f97ec5820a43c9362c59ef440dc664a5e88cc16a0924c9e8d",
       "atlas": "955b.png",
       "cell": 6
     },
     "mouse": {
-      "sha256": "499e1dc018ec8d67c33f522e15ea0868056c465f6aef28873f5b8dc30428d704",
+      "sha256": "7ba83cc58fc68aef34de3e4d2ef80c1286ee309b9edaad61dd4d086f3f42c605",
       "atlas": "955b.png",
       "cell": 7
     },
     "trackpad": {
-      "sha256": "b84b0697d9e3789dd57ab6c2f3aee6777133d6dadf2551edf9ac43d0caba3454",
+      "sha256": "cd33aa604c1d2a419118772e74fd0f652e32b8c12fde22124d77aa37e9a0cefa",
       "atlas": "955b.png",
       "cell": 8
     },
     "printers": {
-      "sha256": "0eb007d6e70538feb7ceadc46c0a63f083f3a8bfabdca58204111cc86380c47a",
+      "sha256": "31c14e270f34525010269710b75d1ca96f1124cc8198614e1d2180a335ec87de",
       "atlas": "955b.png",
       "cell": 9
     },
     "defaults": {
-      "sha256": "f4dbf3b2c300bf85f0492cf0ed6a77734a5314d86e30e8af5bd64aff9d47f753",
+      "sha256": "d5e3a6daab70c86f2382b7046210bd0439da4374da52358110264b6044cb83ac",
       "atlas": "589c.png",
       "cell": 2
     },
     "login": {
-      "sha256": "708a49c2230657d0455053f0b08daf2f3b757b33f8184e6c8d17931e42446d9a",
+      "sha256": "b79295ce888618a0607f54cae80b6c447ecaacd9f4c6251618212b850e24c2fb",
       "atlas": "589c.png",
       "cell": 3
     },
     "ai": {
-      "sha256": "36f6b2012fcde864165ea6982ab0d7df060dffeaf402844ec120821acbf43328",
+      "sha256": "3d8a8b46b5d19c8d77479bf24560e0bf140256ecf4a059a9faa79a66e87b5fd6",
       "atlas": "903b.png",
       "cell": 8
     },
     "games": {
-      "sha256": "bf23484a9ba482684de7fc8bdc38256c89b60754bdf876408b432a3225a30da6",
+      "sha256": "ca642a6115b1d72cfc940f35a171a91cc0fe15fd1eee39c43024a6f28e4bee51",
       "atlas": "589c.png",
       "cell": 4
     },
     "about": {
-      "sha256": "296f933d6844e3e45705e093f3b2ce0015d5d002c47c817d4159e6eb64a767a9",
+      "sha256": "1717589d4231e76fc08cf04b819c731dffe0809098650b54efb00bda5f0aaeab",
       "atlas": "589c.png",
       "cell": 5
     },
     "updates": {
-      "sha256": "479d9c659842d0078e37d1abb011bec6164e84612317a430939447ea1d69296a",
+      "sha256": "43f0570540d7481305307c4d4aa9a6982c2ade0521fbe3d358e7ec92192847eb",
       "atlas": "589c.png",
       "cell": 6
     },
     "storage": {
-      "sha256": "2fddcd490e001114fb6f786a7f4789b29b174a871b634415b64dbe558f6f730b",
+      "sha256": "9bd8aadb361d31946d9a7438b8e306676248d47cdd49e1046625f179765dcdfa",
       "atlas": "589c.png",
       "cell": 7
     },
     "datetime": {
-      "sha256": "13a270459337e7b1f5cf1c4ba9056e0e6beb1d584d67673f08a4ecda54240a7c",
+      "sha256": "05edbbd321d829453725b48b1100d0181de7b4a36c2f1a03f938e2f9cf92015b",
       "atlas": "589c.png",
       "cell": 8
     },
@@ -215,27 +215,27 @@
       "cell": 10
     },
     "backups": {
-      "sha256": "76603caca52a4f5688b360444df4d2ebd3db5ed38a5863e40f51b627dc4852c1",
+      "sha256": "250a750863fd06549d110173e3d5c3e38e32b5ce2bbcd1e4d1b0a32da56656eb",
       "atlas": "589c.png",
       "cell": 11
     },
     "shortcuts": {
-      "sha256": "054883e2c25119b4058e095d7ba19c65093e37c952463d2c14162b46898c5d80",
+      "sha256": "d4b6b519a8ee8337c98f263b06f327ff0e7eceb43d760db09c563849f40aec1f",
       "atlas": "589c.png",
       "cell": 12
     },
     "app-permissions": {
-      "sha256": "f16932536f0ab384711c26cc02d33d5dc727362f6ba9b2d7a8393d58752840a8",
+      "sha256": "66c09abae362393ed2e72115062735c3277098275a56034e26f4e7391e4b2f74",
       "atlas": "589c.png",
       "cell": 13
     },
     "auto-lock": {
-      "sha256": "83a7375321e64f466920294c4e8cf3e8f450813f6eae485fccb7acfe813121d1",
+      "sha256": "af72b65fe2c003515f0534b3faa8a5021f9266003513272d1d3b41dd3630f338",
       "atlas": "589c.png",
       "cell": 14
     },
     "weather": {
-      "sha256": "6690c4a6e192500293ff3b7b77c3f5d34d1cfeedfb8cf6de8292702a8cc6970d",
+      "sha256": "56dcb0210e634577bc173aba428a38a3d117028f3e595fc53d754304039a5541",
       "atlas": "589c.png",
       "cell": 15
     },
@@ -248,6 +248,6 @@
   "desktopEnergy": {
     "atlas": "955b.png",
     "cell": 11,
-    "sha256": "07213db105f514d728799aff8038c491bd13fcc56e9e1178123bd28f6b592083"
+    "sha256": "7d3c1473554d38a84c7a41f204176b792d6cc712f71cdc43db3a888bd1d9fec9"
   }
 }
