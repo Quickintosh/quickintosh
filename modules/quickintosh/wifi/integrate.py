@@ -44,6 +44,27 @@ for method, action in {
 }.items():
     key = '    function ' + method + ' {'
     s = replace(s, key, key + '\n        if (simulating) return ' + action)
+s = replace(s, 'if (simulating) return selectPreview(enabled ? "Casa_5G" : "off")',
+            'if (simulating) return selectPreview(enabled ? "Casa_5G" : "off")\n        if (!adapterPresent || _enableWifi.running) return')
+path.write_text(s)
+
+# The compact tile and expanded switch must never maintain separate radio states.
+path = bar / 'controlcenter/ControlCenter.qml'
+s = path.read_text()
+a = s.index('    property bool   wifiOn:')
+b = s.index('    readonly property string musicTitle:', a)
+s = s[:a] + """    readonly property bool wifiOn: NetworkManager.wifiEnabled
+    readonly property string wifiSSID: !NetworkManager.wifiAvailable
+        ? NetworkManager.emptyMessage : !wifiOn ? I18n.tr("Wi-Fi désactivé")
+        : NetworkManager.active?.ssid || I18n.tr("Non connecté")
+
+""" + s[b:]
+a = s.index('enabled: !root.wifiOpened', s.index('id: wifiWidget'))
+b = s.index('                                        onPressAndHold:', a)
+s = s[:a] + """enabled: !root.wifiOpened && NetworkManager.wifiAvailable
+                                        pressAndHoldInterval: 300
+                                        onClicked: NetworkManager.enableWifi(!root.wifiOn)
+""" + s[b:]
 path.write_text(s)
 
 for icon in here.glob('*.png'):

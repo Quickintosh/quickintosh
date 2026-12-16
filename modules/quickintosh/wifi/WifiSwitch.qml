@@ -11,7 +11,7 @@ AbstractButton {
     signal ethernetRequested()
     property bool bluetooth: false
     readonly property bool powered: ethernet ? !!Wired.first?.connected : bluetooth ? BluetoothState.enabled : NetworkManager.wifiEnabled
-    enabled: bluetooth ? !!BluetoothState.adapter : NetworkManager.simulating || NetworkManager.adapterPresent
+    enabled: bluetooth ? !!BluetoothState.adapter : ethernet || NetworkManager.wifiAvailable
     opacity: enabled ? 1 : 0.55
     activeFocusOnTab: true
     Accessible.name: ethernet ? "Ethernet" : bluetooth ? "Bluetooth" : "Wi-Fi"
