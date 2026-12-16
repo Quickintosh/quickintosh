@@ -1,7 +1,6 @@
 import "../island-shelf"
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Controls.impl as ControlsImpl
 import QtQuick.Layouts
 import qs.settingsapp
 import qs.services
@@ -33,24 +32,10 @@ Item {
     SettingsCard{SettingsRow{label:I18n.tr('Enable Hot Corners');kind:'switch';checked:root.cfg.hotCorners;onToggled:value=>root.cfg.hotCorners=value}}
     Item {
      Layout.fillWidth:true;Layout.preferredHeight:260
-     Item {
-      id:monitor
-      anchors.centerIn:parent
-      width:Math.min(176,parent.width*.27);height:width
-      readonly property string wallpaper:WallpaperSettings.previewPath('','desktop')
-      onWallpaperChanged:if(wallpaper && WallpaperSettings.isVideo(wallpaper))WallpaperLibrary.request(wallpaper)
-      Image {
-       x:monitor.width*30/256;y:monitor.height*47/256
-       width:monitor.width*196/256;height:monitor.height*122/256
-       source:!monitor.wallpaper ? '':WallpaperSettings.isVideo(monitor.wallpaper) ? (WallpaperLibrary.thumbnails[monitor.wallpaper] || ''):QuickLookState.urlFor(monitor.wallpaper)
-       asynchronous:true;sourceSize:Qt.size(480,320);fillMode:Image.PreserveAspectCrop;clip:true
-      }
-      ControlsImpl.IconImage {
-       anchors.fill:parent
-       source:"../assets/control-gallery/monitor.png"
-       color:Theme.isLight ? "#57585d" : "#98999e"
-       mipmap:true
-      }
+     Rectangle {
+      width:160;height:100;anchors.centerIn:parent;radius:8;color:Theme.fillControl;border.width:2;border.color:Theme.textSecondary
+      Rectangle{anchors.fill:parent;anchors.margins:6;radius:5;gradient:Gradient{GradientStop{position:0;color:Theme.accent}GradientStop{position:1;color:Theme.fillControl}}}
+      Rectangle{width:42;height:5;radius:2.5;color:Theme.textSecondary;anchors{top:parent.bottom;topMargin:7;horizontalCenter:parent.horizontalCenter}}
      }
      Repeater {
       model:['topLeft','topRight','bottomLeft','bottomRight']
