@@ -33,7 +33,20 @@ edit("shell.qml",
       '            Binding { target: WorkspaceOverviewState; property: "menuBarZone"; '
       'when: topBarWindow.screen?.name === WorkspaceOverviewState.output; value: topBarWindow.exclusiveZone }\n'),
      ("import qs.ui.switcher\n", "import qs.workspaceoverview\n"),
-     ("    WindowSwitcher {}\n", "    WorkspaceOverview {}\n"))
+     ("    WindowSwitcher {}\n", "    WorkspaceOverview { id: missionControl }\n"),
+     ("            id: topBarWindow\n",
+      "            readonly property bool overviewVisible: missionControl.presented && screen?.name === WorkspaceOverviewState.output\n"),
+     ("                anchors.fill:_topBarItem\n", "                overviewVisible: topBarWindow.overviewVisible\n"),
+     ("                id: _topBarItem\n", "                overviewVisible: topBarWindow.overviewVisible\n"))
+
+edit("components/MenuBarBackground.qml",
+     (" property bool fullscreen:false\n", " property bool overviewVisible:false\n"),
+     ("\n visible:", "!root.overviewVisible && "))
+# Hide only the menu/status row. Keep the island, layer and reserved height intact.
+edit("ui/topbar/TopBar.qml",
+     ("    id: root\n", "    property bool overviewVisible: false\n"),
+     ("        opacity: NotchState.expanded || root.rosaTakeover ? 0 : 1\n",
+      "        visible: !root.overviewVisible\n"))
 
 edit("services/ControlCatalog.qml",
      ("readonly property var controls: ExtraControls.entries.concat([\n",
@@ -74,7 +87,7 @@ with (module / "qmldir").open("a") as out:
 shutil.copyfile(here / "StageManagerState.qml", root / "services/StageManagerState.qml")
 with qmldir.open("a") as out:
     out.write("singleton StageManagerState StageManagerState.qml\n")
-edit("shell.qml", ("    WorkspaceOverview {}\n", "    StageManager {}\n"))
+edit("shell.qml", ("    WorkspaceOverview { id: missionControl }\n", "    StageManager {}\n"))
 for name in ["stageManagerWidget.png", "light-stageManagerWidget.png"]:
     shutil.copyfile(here / "assets" / name, icons / name)
 gallery = root / "assets/control-gallery"
