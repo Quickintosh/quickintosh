@@ -642,3 +642,107 @@ No VPN profile configured|Nenhum perfil de VPN configurado|Ningún perfil de VPN
 New Workspace|Nova área de trabalho|Nuevo espacio de trabajo
 Show All Workspaces|Mostrar todas as áreas de trabalho|Mostrar todos los espacios de trabajo
 No windows in this workspace|Nenhuma janela nesta área de trabalho|No hay ventanas en este espacio de trabajo
+# Settings menus, applications and device states
+Activity Monitor|Monitor de Atividade|Monitor de Actividad
+Manually|Manualmente|Manualmente
+In 1 Hour|Daqui a 1 hora|Dentro de 1 hora
+This Evening|Hoje à noite|Esta noche
+Adaptive|Adaptável|Adaptativo
+App Activity is turned off|A atividade dos apps está desativada|La actividad de las apps está desactivada
+Change Password|Alterar senha|Cambiar contraseña
+Check for updates to see available versions|Busque atualizações para ver as versões disponíveis|Busca actualizaciones para ver las versiones disponibles
+Choose a Hyprimate shader manifest|Escolha um manifesto de shader do Hyprimate|Elige un manifiesto de shader de Hyprimate
+Choose a depth image|Escolha uma imagem de profundidade|Elige una imagen de profundidad
+Closing|Fechamento|Cierre
+Cube|Cubo|Cubo
+Current User|Usuário atual|Usuario actual
+Custom File|Arquivo personalizado|Archivo personalizado
+Custom Format|Formato personalizado|Formato personalizado
+Custom Shader|Shader personalizado|Shader personalizado
+Date and 12-hour time|Data e hora (12 h)|Fecha y hora (12 h)
+Date and 24-hour time|Data e hora (24 h)|Fecha y hora (24 h)
+12-hour time|Hora (12 h)|Hora (12 h)
+24-hour time|Hora (24 h)|Hora (24 h)
+Deep|Profundo|Profundo
+Depth image|Imagem de profundidade|Imagen de profundidad
+Depth images (*.png)|Imagens de profundidade (*.png)|Imágenes de profundidad (*.png)
+Edges|Bordas|Bordes
+Enter a server address without a password.|Digite o endereço do servidor sem a senha.|Introduce la dirección del servidor sin contraseña.
+Enter a supported server address.|Digite um endereço de servidor compatível.|Introduce una dirección de servidor compatible.
+Enter a valid hexadecimal color.|Digite uma cor hexadecimal válida.|Introduce un color hexadecimal válido.
+Focus on click|Focar ao clicar|Enfocar al hacer clic
+Focus without raising|Focar sem trazer à frente|Enfocar sin traer al frente
+Follow global|Usar ajuste global|Usar ajuste global
+Front Left|Frontal esquerdo|Frontal izquierdo
+Front Right|Frontal direito|Frontal derecho
+Frosted|Fosco|Esmerilado
+High Contrast|Alto contraste|Alto contraste
+High contrast|Alto contraste|Alto contraste
+Images (*.png *.jpg *.jpeg *.webp *.avif)|Imagens (*.png *.jpg *.jpeg *.webp *.avif)|Imágenes (*.png *.jpg *.jpeg *.webp *.avif)
+MP3 audio|Áudio MP3|Audio MP3
+MP4 videos|Vídeos MP4|Videos MP4
+Make Default|Definir como padrão|Establecer como predeterminado
+Moving|Movimentação|Movimiento
+No activity recorded yet|Nenhuma atividade registrada até agora|Aún no hay actividad registrada
+No camera detected|Nenhuma câmera detectada|No se detectó ninguna cámara
+No glass|Sem efeito de vidro|Sin efecto de vidrio
+No sandboxed application is installed|Nenhum app isolado instalado|No hay apps aisladas instaladas
+Opening|Abertura|Apertura
+Opening (FaceTime)|Abertura (FaceTime)|Apertura (FaceTime)
+PDF documents|Documentos PDF|Documentos PDF
+PNG images|Imagens PNG|Imágenes PNG
+Panel background frame limit (shared)|Limite de quadros do fundo dos painéis (compartilhado)|Límite de fotogramas del fondo de los paneles (compartido)
+Reflection|Reflexo|Reflejo
+Resizing|Redimensionamento|Cambio de tamaño
+Restart required|É necessário reiniciar|Es necesario reiniciar
+Restart the application after changing sandbox permissions.|Reinicie o app após alterar as permissões de isolamento.|Reinicia la app después de cambiar los permisos de aislamiento.
+Saved Connections|Conexões salvas|Conexiones guardadas
+Scrolling|Rolagem|Desplazamiento
+Shader duration|Duração do shader|Duración del shader
+Shader manifest|Manifesto de shader|Manifiesto de shader
+Shader manifests (*.json)|Manifestos de shader (*.json)|Manifiestos de shader (*.json)
+Shader parameters (JSON)|Parâmetros do shader (JSON)|Parámetros del shader (JSON)
+Slide and Fade|Deslizar e esmaecer|Deslizar y desvanecer
+Soft|Suave|Suave
+Subtle|Sutil|Sutil
+Text documents|Documentos de texto|Documentos de texto
+United Kingdom|Reino Unido|Reino Unido
+United States|Estados Unidos|Estados Unidos
+Canada|Canadá|Canadá
+España|Espanha|España
+VPN Configurations|Configurações de VPN|Configuraciones de VPN
+Vertical Slide|Deslizar na vertical|Deslizamiento vertical
+Vertical Slide and Fade|Deslizar na vertical e esmaecer|Deslizar en vertical y desvanecer
+Window background frame limit|Limite de quadros do fundo das janelas|Límite de fotogramas del fondo de las ventanas
+Window closing|Fechamento de janelas|Cierre de ventanas
+Window opening|Abertura de janelas|Apertura de ventanas
+Credentials remain in the system keyring. Quickintosh does not copy or display saved passwords.|As credenciais ficam no chaveiro do sistema. O Quickintosh não copia nem exibe senhas salvas.|Las credenciales permanecen en el llavero del sistema. Quickintosh no copia ni muestra contraseñas guardadas.
+Game Mode uses the shell’s existing performance controls.|O Modo Jogo usa os controles de desempenho da interface.|El modo de juego usa los controles de rendimiento de la interfaz.
+Input overrides are active only in Quickintosh and are restored when switching to another rice.|Os ajustes de entrada valem apenas no Quickintosh. Ao trocar de ambiente, os ajustes anteriores são restaurados.|Los ajustes de entrada solo se aplican en Quickintosh. Al cambiar de entorno se restauran los anteriores.
+Network connections are shared by this computer.|As conexões de rede são compartilhadas neste computador.|Las conexiones de red se comparten en este equipo.
+Sharing services and the computer name are managed by your NixOS configuration.|A configuração do NixOS controla os serviços de compartilhamento e o nome do computador.|La configuración de NixOS controla los servicios compartidos y el nombre del equipo.
+System accounts and administrator membership are managed by NixOS.|O NixOS gerencia as contas do sistema e os privilégios de administrador.|NixOS gestiona las cuentas del sistema y los privilegios de administrador.
+The system clock is managed by NixOS. Display formatting is configured separately for this shell.|O NixOS gerencia o relógio do sistema. O formato de exibição é configurado separadamente nesta interface.|NixOS gestiona el reloj del sistema. El formato se configura por separado en esta interfaz.
+These accessibility preferences apply to this shell.|Estas preferências de acessibilidade se aplicam a esta interface.|Estas preferencias de accesibilidad se aplican a esta interfaz.
+These application associations belong to the Quickintosh desktop profile.|Estas associações de apps fazem parte do perfil do Quickintosh.|Estas asociaciones de apps forman parte del perfil de Quickintosh.
+This timer applies while Quickintosh is running. Any independent system idle policy still applies.|Este temporizador funciona enquanto o Quickintosh está em execução. As regras de inatividade do sistema continuam valendo.|Este temporizador funciona mientras se ejecuta Quickintosh. Las reglas de inactividad del sistema siguen vigentes.
+Use the backup manager to choose folders, an archive location and a backup schedule.|Use o gerenciador de backups para escolher as pastas, o destino e a frequência das cópias.|Usa el gestor de copias para elegir las carpetas, el destino y la frecuencia.
+User overrides are isolated to the Quickintosh rice and restored when leaving it.|Os ajustes pessoais valem apenas no Quickintosh. Ao sair, os ajustes anteriores são restaurados.|Los ajustes personales solo se aplican a Quickintosh. Al salir se restauran los anteriores.
+Your local Linux account is used here. Apple Account and iCloud sign-in require macOS.|Aqui você usa sua conta local do Linux. Para iniciar sessão na Conta Apple e no iCloud, é necessário o macOS.|Aquí se usa tu cuenta local de Linux. Para iniciar sesión en la cuenta de Apple y en iCloud se necesita macOS.
+Job %1|Trabalho %1|Trabajo %1
+Remove %1|Remover %1|Eliminar %1
+Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.|Conecte-se a servidores SFTP, SMB ou WebDAV pelo Finder. O gerenciador de arquivos cuida da autenticação.|Conéctate a servidores SFTP, SMB o WebDAV desde Finder. El gestor de archivos se encarga de la autenticación.
+Hold Super+Alt+R and release over an action, or tap and click. Esc cancels.|Segure Super+Alt+R e solte sobre uma ação ou pressione o atalho e clique. Esc cancela.|Mantén Super+Alt+R y suelta sobre una acción o pulsa el atajo y haz clic. Esc cancela.
+Ring %1|Anel %1|Anillo %1
+Newest|Mais recentes|Más recientes
+Playlist|Lista de reprodução|Lista de reproducción
+Normal|Normal|Normal
+Finder|Finder|Finder
+ipp://printer.local/ipp/print|ipp://printer.local/ipp/print|ipp://printer.local/ipp/print
+focus::Sleep|Sono|Descanso
+Flash and notification|Clarão e notificação|Destello y notificación
+Flash only|Apenas clarão|Solo destello
+Tahoe-inspired|Inspirado no Tahoe|Inspirado en Tahoe
+Up|Para cima|Arriba
+Down|Para baixo|Abajo
+Install Quickintosh with the official installer first.|Primeiro, instale o Quickintosh com o instalador oficial.|Primero instala Quickintosh con el instalador oficial.

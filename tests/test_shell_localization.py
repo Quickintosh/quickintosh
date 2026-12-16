@@ -12,6 +12,10 @@ def catalogs():
   key,pt,es=[v.replace('\\n','\n').replace('\\s',' ') for v in line.split('|')];data['pt_BR'][key]=pt;data['es'][key]=es;data['en'].setdefault(key,key.split('::',1)[-1])
  return data
 class Catalogs(unittest.TestCase):
+ def test_settings_choice_labels_in_brazilian_portuguese(self):
+  pt=catalogs()["pt_BR"]
+  for key,expected in {"Manually":"Manualmente","In 1 Hour":"Daqui a 1 hora","This Evening":"Hoje à noite","Activity Monitor":"Monitor de Atividade","focus::Sleep":"Sono"}.items():
+   self.assertEqual(pt[key],expected)
  def test_languages_cover_same_presentation_keys(self):
   c=catalogs()
   for lang in ['pt_BR','es']:

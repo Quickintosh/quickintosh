@@ -88,7 +88,7 @@ ScrollView{
     info('Status',I18n.tr(((update.available && !busy && update.phase!=='error' && !pending) ? 'Update available':labels[update.phase]) || (update.available ? 'Update available':'Check for updates to see available versions'))),
     ...(update.available ? [info('Available Version',update.available.slice(0,12))]:[]),
     ...(pending ? [info('Prepared Version',update.pending.revision.slice(0,12))]:[]),
-    ...(update.error ? [info('Details',update.error)]:[]),
+    ...(update.error ? [info('Details',I18n.tr(update.error))]:[]),
     button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
     ...(!pending ? [button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available})]:[]),
     ...(!pending ? [button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available})]:[]),
@@ -145,9 +145,11 @@ ScrollView{
    ]))
   }else if(pageId==='focus'){
    const p=FocusState.profile
+   const presetNames={dnd:'Do Not Disturb',work:'Work',personal:'Personal',sleep:'Sleep'}
+   const profileName=profile=>presetNames[profile.id]===profile.name ? I18n.tr(profile.name,'focus'):profile.name
    result.push(card('Focus',[
-    choice('Profile',FocusState.profiles.map(p=>p.name),FocusState.profiles.findIndex(item=>item.id===p.id),'focus-profile'),
-    row('Name','field',{value:p.name,action:'focus-edit',key:'name'}),
+    choice('Profile',FocusState.profiles.map(profileName),FocusState.profiles.findIndex(item=>item.id===p.id),'focus-profile'),
+    row('Name','field',{value:profileName(p),action:'focus-edit',key:'name'}),
     toggle('Enable Focus',ShellConfig.options.session.focus,'dnd'),
     choice('Turn Off',['Manually','In 1 Hour','This Evening'],SettingsPreferences.focus.endAt>0 ? 1:0,'focus-duration'),
     button('New Profile','Add…','focus-add'),button('Delete Profile','Remove','focus-remove',{available:FocusState.profiles.length>1})
@@ -182,12 +184,12 @@ ScrollView{
    ],'Only application identifiers and durations are stored locally. Window titles and browsing history are not recorded.'))
    const today=Qt.formatDate(new Date(),'yyyy-MM-dd'),usage=stateData.usage?.[today] || {}
    result.push(card('Today',Object.keys(usage).sort((a,b)=>usage[b]-usage[a]).map(app=>info(app,Math.round(usage[app]/60)+' min'))))
-   if(!Object.keys(usage).length)result.push(card('Activity',[info('Today',SettingsPreferences.activity.enabled ? 'No activity recorded yet':'App Activity is turned off')]))
+   if(!Object.keys(usage).length)result.push(card('Activity',[info('Today',SettingsPreferences.activity.enabled ? I18n.tr('No activity recorded yet'):I18n.tr('App Activity is turned off'))]))
   }else if(pageId==='users'){
-   result.push(card('Users',(stateData.users?.users || []).map(user=>row(user.fullName || user.name,'info',{value:user.current ? 'Current User':user.name,description:user.name+' · '+user.home})), 'System accounts and administrator membership are managed by NixOS.'))
+   result.push(card('Users',(stateData.users?.users || []).map(user=>row(user.fullName || user.name,'info',{value:user.current ? I18n.tr('Current User'):user.name,description:user.name+' · '+user.home})), 'System accounts and administrator membership are managed by NixOS.'))
    result.push(card('Your Account',[nav('account'),button('Login Password','Change Password…','password')]))
   }else if(pageId==='privacy'){
-   result.push(card('Privacy',[nav('app-permissions'),nav('passwords'),info('Camera Devices',(stateData.privacy?.cameras || []).join(', ') || 'No camera detected')]))
+   result.push(card('Privacy',[nav('app-permissions'),nav('passwords'),info('Camera Devices',(stateData.privacy?.cameras || []).join(', ') || I18n.tr('No camera detected'))]))
    result.push(card('Active Media Access',(stateData.privacy?.streams || []).map(stream=>info(stream.name,stream.media)), 'Audio and screen permissions are provided by PipeWire, portals and each application.'))
    result.push(card('Security',[nav('auto-lock'),nav('updates')]))
   }else if(pageId==='app-permissions'){
@@ -199,11 +201,11 @@ ScrollView{
     toggle('Home Folder',!!stateData.permissions?.grants?.home,'permission',{permission:'home',target:id}),
     toggle('Downloads Folder',!!stateData.permissions?.grants?.downloads,'permission',{permission:'downloads',target:id})
    ],'Restart the application after changing sandbox permissions.'))
-   else result.push(card('Applications',[info('Flatpak','No sandboxed application is installed')]))
+   else result.push(card('Applications',[info('Flatpak',I18n.tr('No sandboxed application is installed'))]))
   }else if(pageId==='passwords'){
    result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. Quickintosh does not copy or display saved passwords.'))
   }else if(pageId==='accounts'){
-   result.push(card('Connected Servers',Array.from(SettingsPreferences.servers).reduce((rows,server,index)=>rows.concat([row(server.name,'navigate',{action:'server-open',target:server.url,value:server.url}),button('Remove '+server.name,'Remove','server-remove',{target:index})]),[]), 'Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.'))
+   result.push(card('Connected Servers',Array.from(SettingsPreferences.servers).reduce((rows,server,index)=>rows.concat([row(server.name,'navigate',{action:'server-open',target:server.url,value:server.url}),button(I18n.tr('Remove %1').arg(server.name),'Remove','server-remove',{target:index})]),[]), 'Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.'))
    result.push(card('Add a Server',[
     row('Name','field',{value:serverName,action:'server-name'}),row('Server Address','field',{value:serverAddress,action:'server-address',description:'sftp://host, smb://host/share or davs://host/folder'}),
     button('Connect','Connect…','server-add',{available:!!serverAddress})
@@ -262,7 +264,7 @@ ScrollView{
       button('Print a PDF','Choose PDF…','choose-pdf',{target:queue.name,available:ready})
      ]))
     }
-    if(devices.jobs.length)result.push(card('Print Queue',devices.jobs.map((job,index)=>info('Job '+(index+1),job))))
+    if(devices.jobs.length)result.push(card('Print Queue',devices.jobs.map((job,index)=>info(I18n.tr('Job %1').arg(index+1),job))))
    }
    const scanRows=[button('Find Scanners','Search','scanner-search',{available:ready && devices.canScan})]
    if(scanners!==null){
