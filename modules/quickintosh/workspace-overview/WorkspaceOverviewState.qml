@@ -1,0 +1,103 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import qs.services
+import qs.components.glass
+import "../workspaceoverview/OverviewModel.js" as Model
+
+// Shared by the Control Center button and the full-screen overview.
+Singleton {
+    id: root
+    property bool opened: false
+    // The output is fixed while open, so focus changes cannot move the overview.
+    property string output: ""
+    property bool tileShown: false
+
+    readonly property bool tracking: opened || tileShown
+    onTrackingChanged: GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers + (tracking ? 1 : -1))
+
+    property var hints: ({})
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            const next = Model.track(root.hints, event.name, event.data, Hyprland.focusedMonitor?.name)
+            if (next !== root.hints) root.hints = next
+        }
+    }
+    function currentOn(name) {
+        return hints[name] || Hyprland.monitors.values.find(monitor => monitor.name === name)?.activeWorkspace || null
+    }
+    readonly property var current: currentOn(Hyprland.focusedMonitor?.name)
+    readonly property string label: Model.label(current)
+    readonly property bool gaming: !!current && current.name === "gaming"
+
+    readonly property var desktops: tracking
+        ? Model.desktops(GlassTracker.workspaceInventory.clients, opened ? currentOn(output) : current) : []
+    readonly property int windowCount: desktops.find(desktop => desktop.active)?.windows.length || 0
+
+    function open() {
+        if (opened || SettingsPreferences.locked || !Hyprland.focusedMonitor) return
+        leave.stop()
+        pending = null
+        output = Hyprland.focusedMonitor.name
+        Hyprland.refreshToplevels()
+        opened = true
+        // The button may already be tracking; never start from its last poll.
+        GlassTracker.clientsUpdated = 0
+        GlassTracker.captureSnapshot()
+    }
+    function targetOn(name) { return Model.desktops([], currentOn(name))[0]?.target }
+    function close() {
+        if (!opened) return
+        // After the last window of a workspace is closed here, Hyprland focuses one
+        // elsewhere as the overview leaves. Dismissing must not change workspace.
+        const name = output, stay = targetOn(name)
+        leaveThen(() => { if (stay !== undefined && targetOn(name) !== stay) focusWorkspace(stay) })
+    }
+    function toggle() { if (opened) close(); else open() }
+    Connections {
+        target: SettingsPreferences
+        function onLockedChanged() { if (SettingsPreferences.locked) root.close() }
+    }
+
+    function dispatch(lua, legacy) { Hyprland.dispatch(Hyprland.usingLua ? lua : legacy) }
+    // Closing a layer returns keyboard focus to the previous window, which would
+    // undo a switch made too early. Leave first, then change workspace or window.
+    property var pending: null
+    Timer {
+        id: leave
+        interval: 60
+        onTriggered: {
+            const action = root.pending
+            root.pending = null
+            if (action) action()
+        }
+    }
+    function leaveThen(action) {
+        pending = action
+        opened = false
+        leave.restart()
+    }
+    function focusWorkspace(target) {
+        dispatch('hl.dsp.focus({workspace=' + JSON.stringify(target) + '})', 'workspace ' + target)
+    }
+    function showWorkspace(target) { leaveThen(() => focusWorkspace(target)) }
+    function showWindow(address) {
+        const window = Model.selector(address)
+        if (!window) return
+        leaveThen(() => {
+            dispatch('hl.dsp.focus({window="' + window + '"})', 'focuswindow ' + window)
+            dispatch('hl.dsp.window.bring_to_top()', 'bringactivetotop')
+        })
+    }
+    function moveWindow(address, target) {
+        const window = Model.selector(address)
+        if (window) dispatch('hl.dsp.window.move({workspace=' + JSON.stringify(target) + ',window="' + window + '",follow=false})',
+            'movetoworkspacesilent ' + target + ',' + window)
+    }
+    function closeWindow(address) {
+        const window = Model.selector(address)
+        if (window) dispatch('hl.dsp.window.close({window="' + window + '"})', 'closewindow ' + window)
+    }
+}

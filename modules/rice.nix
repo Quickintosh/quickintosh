@@ -457,6 +457,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/cc-navigation}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
+      ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-overview}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-windows}/integrate.py $out

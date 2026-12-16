@@ -1,0 +1,480 @@
+"""Workspace button and overview with real windows on a private nested Hyprland.
+
+Runs the compiled Control Center and overview, native pointer and keyboard input,
+and checks the compositor's own state. Never touches the user's session.
+"""
+from pathlib import Path
+import argparse
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import tempfile
+import time
+
+from PIL import Image
+
+REPO = Path(__file__).resolve().parents[1]
+WIDTH, HEIGHT = 1920, 1200
+COLORS = {'Alpha': '#c0392b', 'Beta': '#27ae60', 'Gamma': '#2980b9', 'Delta': '#f39c12', 'Epsilon': '#8e44ad'}
+
+SHELL = '''import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+import qs.components.glass
+import qs.workspaceoverview
+import qs.ui.topbar.statusarea.controlcenter
+ShellRoot {
+ id: qa
+ property bool cc: false
+ ControlCenter { id: center; opened: qa.cc; onClosing: qa.cc = false }
+ WorkspaceOverview { id: overview }
+ ControlGallery { id: gallery }
+ property var settings: null
+ Component { id: settingsComponent; ReviewSettings {} }
+ function walk(item, visit) { if (!item) return; visit(item); for (const child of item.children || []) walk(child, visit) }
+ IpcHandler { target: 'qa'
+  function cc(open: bool): void { qa.cc = open }
+  function language(code: string): void { ShellConfig.options.general.language = code }
+  function gallery(open: bool): void { ControlCatalog.galleryOpen = open }
+  function search(text: string): void { walk(gallery.qaWindow.contentItem, item => { if (item.objectName === 'control-gallery-search') item.text = text }) }
+  function settings(open: bool): void {
+   if (open) { qa.settings = settingsComponent.createObject(null); qa.settings.visible = true }
+   else { qa.settings.destroy(); qa.settings = null }
+  }
+  function settingsPage(page: string): void { qa.settings.navigate(page) }
+  function lock(value: bool): void { SettingsPreferences.locked = value }
+  function state(): string {
+   const items = {}, texts = [], captures = [], sizes = {}
+   for (const desktop of WorkspaceOverviewState.desktops) for (const client of desktop.windows) sizes[client.address] = client.size
+   for (const win of [center.qaWindow, overview.qaWindow, gallery.qaWindow, qa.settings]) walk(win?.visible ? win.contentItem : null, item => {
+    const name = item.label === I18n.tr('Workspaces') && item.kind === 'switch' ? 'settings-switch' : item.objectName
+    if (/^(control-workspace|control-preview-workspaces|overview-|settings-switch)/.test(name) && item.visible) {
+     const p = item.mapToItem(null, 0, 0)
+     items[name] = {x: p.x, y: p.y, width: item.width, height: item.height, text: item.text || '',
+      caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
+    }
+    if (item.hasContent !== undefined && item.captureSource !== undefined) captures.push(item.hasContent)
+    if (typeof item.text === 'string' && item.visible) texts.push(item.text)
+   })
+   return JSON.stringify({ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
+    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures,
+    layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
+  }
+ }
+}'''
+
+WINDOWS = 'import QtQuick\nimport Quickshell\nShellRoot {\n' + '\n'.join(
+    f" FloatingWindow {{ visible: true; title: '{name}'; implicitWidth: 900; implicitHeight: 600; color: '{color}' }}"
+    for name, color in COLORS.items()) + '\n}'
+
+
+def wait(predicate, description, timeout=15):
+    deadline, last = time.monotonic() + timeout, None
+    while time.monotonic() < deadline:
+        try:
+            last = predicate()
+            if last:
+                return last
+        except (ValueError, KeyError, subprocess.SubprocessError) as error:
+            last = repr(error)
+        time.sleep(.05)
+    raise AssertionError((description, last))
+
+
+def build_pointer(output):
+    """The existing private pointer fixture, with its protocol description."""
+    source = (REPO/'tests/test_finder_focus_drop_ui.py').read_text()
+    start = source.index("    protocol = args.output/'virtual-pointer.xml'")
+    code = source[start:source.index('    reports = []', start)]
+    scope = dict(args=argparse.Namespace(output=output), subprocess=subprocess, shlex=shlex, REPO=REPO)
+    exec('\n'.join(line[4:] for line in code.splitlines()), scope)
+    return scope['pointer_binary']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ['source', 'bundle', 'weston', 'output']:
+        parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--qs', default='qs')
+    args = parser.parse_args()
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    pointer_binary = build_pointer(out)
+    shim = out/'weston-core-v6.so'
+    subprocess.run(['cc', '-shared', '-fPIC', '-O2', str(REPO/'tests/fixtures/weston_compositor_v6.c'), '-o', str(shim), '-ldl'], check=True)
+    wrapper = (args.bundle/'runtime/bin/quickintosh').read_text()
+    imports = {key: ':'.join(re.sub(r'\$\{[^}]+\}', '', value).strip(':')
+                             for value in re.findall('export ' + key + r'="([^"\n]+)"', wrapper))
+               for key in ['QML_IMPORT_PATH', 'QT_PLUGIN_PATH']}
+    processes = []
+    # Hyprland's signature consumes most of sockaddr_un's 108-byte budget.
+    with tempfile.TemporaryDirectory(prefix='qwo-', dir='/tmp') as temp:
+        root = Path(temp)
+        runtime, app = root/'r', root/'app'
+        runtime.mkdir(mode=0o700)
+        app.mkdir()
+        for item in args.source.iterdir():
+            if item.name != 'shell.qml':
+                (app/item.name).symlink_to(item)
+        (app/'shell.qml').write_text(SHELL)
+
+        def expose(name, anchor, handle):
+            """Give the test a handle to a lazily created window, in this copy only."""
+            path = app/name
+            for parent in reversed(path.parents):
+                if parent.is_relative_to(app) and parent.is_symlink():
+                    original = parent.resolve()
+                    parent.unlink()
+                    parent.mkdir()
+                    for child in original.iterdir():
+                        (parent/child.name).symlink_to(child)
+            text = path.read_text()
+            path.unlink()
+            assert text.count(anchor) == 1 and '    id: root\n' in text
+            text = text.replace('    id: root\n', '    id: root\n    property var qaWindow: null\n', 1)
+            path.write_text(text.replace(anchor, anchor + f' Component.onCompleted: root.qaWindow = {handle}\n', 1))
+        expose('workspaceoverview/WorkspaceOverview.qml', '            id: win\n', 'win')
+        expose('ui/topbar/statusarea/controlcenter/ControlGallery.qml', '                id: win\n', 'win')
+        (app/'ReviewSettings.qml').write_text((args.source/'settings.qml').read_text())
+        registry = (app/'qmldir').read_text()
+        (app/'qmldir').unlink()
+        (app/'qmldir').write_text(registry + '\nReviewSettings ReviewSettings.qml\n')
+        expose('ui/topbar/statusarea/controlcenter/ControlCenter.qml', '                id: ccWindow\n', 'ccWindow')
+
+        config = root/'.config/quickintosh'
+        config.mkdir(parents=True)
+        # The layout of a new installation, plus a control the user added.
+        saved = json.loads((REPO/'defaults/shell-config.json').read_text())
+        saved['controlCenter']['items'].append({'type': 'extra_clipboard', 'uid': 'extra_clipboard_1'})
+        saved['wallpaper'] = {'path': str(next((args.source/'assets/wallpapers').glob('*.*')))}
+        (config/'shell-config.json').write_text(json.dumps(saved))
+        windows = root/'windows'
+        windows.mkdir()
+        (windows/'shell.qml').write_text(WINDOWS)
+        (root/'hyprland.lua').write_text(
+            f'hl.monitor({{output="",mode="{WIDTH}x{HEIGHT}@60",position="auto",scale=1}})\n'
+            'hl.config({misc={disable_hyprland_logo=true,disable_splash_rendering=true},animations={enabled=false},xwayland={enabled=false}})\n')
+
+        env = dict(os.environ, **imports, HOME=temp, XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=temp+'/.config',
+                   XDG_STATE_HOME=temp+'/state', XDG_CACHE_HOME=temp+'/cache', XDG_DATA_HOME=temp+'/data',
+                   DBUS_SESSION_BUS_ADDRESS='unix:path='+temp+'/bus', DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',
+                   QT_QPA_PLATFORM='wayland', QT_QPA_PLATFORMTHEME='', HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_RT='1',
+                   PATH=str(args.bundle/'runtime/bin')+':'+os.environ['PATH'])
+        for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE', 'QT_SCALE_FACTOR', 'QUICKINTOSH_ISOLATED',
+                    'LD_PRELOAD', 'LD_LIBRARY_PATH', 'XDG_CURRENT_DESKTOP']:
+            env.pop(key, None)
+
+        def start(argv, log, **extra):
+            with (out/log).open('w') as stream:
+                process = subprocess.Popen(list(map(str, argv)), env=dict(env, **extra), stdout=stream,
+                                           stderr=subprocess.STDOUT, start_new_session=True)
+            processes.append(process)
+            return process
+
+        def ctl(*argv):
+            return subprocess.check_output(['hyprctl', *argv], env=env, text=True, timeout=5)
+
+        def lua(code):
+            result = ctl('eval', code)
+            assert 'error' not in result.lower(), result
+
+        def clients():
+            return {client['title']: client for client in json.loads(ctl('-j', 'clients'))}
+
+        def active():
+            return json.loads(ctl('-j', 'activeworkspace'))['id']
+
+        def ipc(target, method, *argv):
+            return subprocess.check_output([args.qs, '-p', str(app), 'ipc', 'call', target, method, *map(str, argv)],
+                                           env=env, text=True, stderr=subprocess.DEVNULL, timeout=5).strip()
+
+        def state():
+            return json.loads(ipc('qa', 'state'))
+
+        def shot(name):
+            path = out/(name + '.png')
+            subprocess.run(['grim', str(path)], env=env, check=True, timeout=10, stderr=subprocess.DEVNULL)
+            return Image.open(path).convert('RGB')
+
+        try:
+            start(['dbus-daemon', '--session', '--nofork', '--address=' + env['DBUS_SESSION_BUS_ADDRESS']], 'bus.log')
+            start([args.weston, '--backend=headless', '--renderer=gl', f'--width={WIDTH}', f'--height={HEIGHT}',
+                   '--socket=wayland-outer', '--idle-time=0', '--no-config'], 'weston.log', LD_PRELOAD=str(shim))
+            wait(lambda: (runtime/'wayland-outer').is_socket(), 'parent compositor')
+            start([args.bundle/'runtime/bin/start-hyprland', '--no-nixgl', '--path', args.bundle/'runtime/bin/Hyprland', '--',
+                   '--config', root/'hyprland.lua'], 'hyprland.log', WAYLAND_DISPLAY='wayland-outer')
+            env['WAYLAND_DISPLAY'] = wait(lambda: next((path.name for path in runtime.glob('wayland-*')
+                if path.is_socket() and path.name != 'wayland-outer'), None), 'private Hyprland')
+            env['HYPRLAND_INSTANCE_SIGNATURE'] = wait(lambda: next((path.parent.name for path in runtime.glob('hypr/*/.socket.sock')), None), 'Hyprland IPC')
+            time.sleep(.5)
+            if not json.loads(ctl('-j', 'monitors')):
+                ctl('output', 'create', 'wayland')
+            name = wait(lambda: json.loads(ctl('-j', 'monitors')), 'output')[0]['name']
+            lua(f'hl.monitor({{output="{name}",mode="{WIDTH}x{HEIGHT}@60",position="0x0",scale=1}})')
+            wait(lambda: json.loads(ctl('-j', 'monitors'))[0]['width'] == WIDTH, 'output size')
+            assert not ctl('configerrors').strip(), ctl('configerrors')
+            ctl('seterror', 'disable')
+
+            # Headless seats lose their keyboard whenever a virtual device exits.
+            start(['wtype', '-s', '600000'], 'keyboard.log')
+            start([args.qs, '-p', windows], 'windows.log')
+            wait(lambda: set(clients()) >= set(COLORS), 'fixture windows')
+            address = {title: client['address'] for title, client in clients().items()}
+
+            def place(title, workspace):
+                lua(f'hl.dispatch(hl.dsp.window.move({{workspace={json.dumps(workspace)},window="address:{address[title]}",follow=false}}))')
+            for title, workspace in [('Alpha', 1), ('Beta', 1), ('Gamma', 2), ('Delta', 4), ('Epsilon', 'special:hidden_qimin_1')]:
+                place(title, workspace)
+            lua('hl.dispatch(hl.dsp.focus({workspace=1}))')
+
+            shell = start([args.qs, '-p', app], 'qml.log')
+            wait(lambda: state()['ready'], 'shell')
+            time.sleep(1.8)  # The Control Center preloads its panel after startup.
+
+            # Opt-in: neither a new installation nor an update places the button.
+            def kinds():
+                return [item['type'] for item in state()['saved']]
+            original = [item['type'] for item in saved['controlCenter']['items']]
+            assert 'workspacesWidget' not in original and kinds() == original, kinds()
+            idle_users = state()['users']
+
+            # The number follows the compositor, including an empty workspace.
+            for number in [2, 7, 4, 1]:
+                lua(f'hl.dispatch(hl.dsp.focus({{workspace={number}}}))')
+                wait(lambda: state()['label'] == str(number), f'label {number}', 3)
+
+            pointer = subprocess.Popen([str(pointer_binary)], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, start_new_session=True)
+            processes.append(pointer)
+
+            def send(command):
+                pointer.stdin.write(command + '\n')
+                pointer.stdin.flush()
+                assert pointer.stdout.readline().strip() == 'ok', command
+
+            def at(x, y):
+                send(f'at {round(x * 1920 / WIDTH)} {round(y * 1080 / HEIGHT)}')
+
+            def center(name):
+                item = state()['items'][name]
+                return item['x'] + item['width'] / 2, item['y'] + item['height'] / 2
+
+            def click(name):
+                at(*center(name))
+                time.sleep(.08)
+                send('down')
+                send('up')
+
+            def key(*keys):
+                subprocess.run(['wtype', *[part for name in keys for part in ('-k', name)]], env=env, check=True, timeout=5)
+
+            def opened():
+                current = wait(lambda: (s := state())['opened'] and s['items'].get('overview-workspace-1') and s, 'overview open')
+                time.sleep(.45)
+                return current and state()
+
+            def closed():
+                wait(lambda: not state()['shown'], 'overview closed')
+                assert state()['users'] == idle_users, 'inventory subscription leaked'
+
+            # Discoverable in Edit Controls, where one click adds it.
+            ipc('qa', 'cc', 'true')
+            time.sleep(.8)
+            assert 'control-workspaces' not in state()['items']
+            shot('control-center-default')
+            ipc('qa', 'gallery', 'true')
+            wait(lambda: state()['texts'], 'gallery')
+            time.sleep(.4)
+            ipc('qa', 'search', 'Workspaces')
+            wait(lambda: 'control-preview-workspacesWidget' in state()['items'], 'gallery entry')
+            time.sleep(.4)
+            shot('edit-controls')
+            click('control-preview-workspacesWidget')
+            wait(lambda: kinds() == original + ['workspacesWidget'], 'added by Edit Controls')
+            ipc('qa', 'gallery', 'false')
+            ipc('qa', 'cc', 'false')
+            time.sleep(.6)
+
+            # Real click on the Control Center button.
+            ipc('qa', 'cc', 'true')
+            wait(lambda: state()['items'].get('control-workspace-number', {}).get('text') == '1', 'button number')
+            wait(lambda: '2 windows' in state()['texts'], 'button window count')
+            time.sleep(.5)
+            shot('control-center')
+            click('control-workspaces')
+            current = opened()
+            assert not current['cc'], 'Control Center stays open behind the overview'
+            names = [name for name in current['items'] if name.startswith('overview-workspace-')]
+            assert names == ['overview-workspace-1', 'overview-workspace-2', 'overview-workspace-4', 'overview-workspace-new'], names
+            cards = {name for name in current['items'] if name.startswith('overview-window-')}
+            assert cards == {'overview-window-' + address[title] for title in ['Alpha', 'Beta']}, cards
+            wait(lambda: all(state()['captures']) and len(state()['captures']) == 6, 'every preview captured')
+            assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
+            image = shot('overview')
+
+            def color_at(x, y):
+                return image.getpixel((round(x), round(y)))
+
+            def assert_color(pixel, title):
+                expected = tuple(int(COLORS[title][i:i+2], 16) for i in (1, 3, 5))
+                assert max(abs(a - b) for a, b in zip(pixel, expected)) < 12, (title, pixel, expected)
+            for title in ['Alpha', 'Beta']:
+                assert_color(color_at(*center('overview-window-' + address[title])), title)
+            # Workspaces that are not on screen still show their own windows.
+            for title, number in [('Gamma', 2), ('Delta', 4)]:
+                x, y = center(f'overview-workspace-{number}')
+                assert_color(color_at(x, y - 14), title)
+
+            # Hover previews without switching; a click on the window goes there.
+            at(*center('overview-workspace-2'))
+            wait(lambda: 'overview-window-' + address['Gamma'] in state()['items'], 'hover preview')
+            assert active() == 1
+            time.sleep(.4)
+            shot('overview-hover')
+            click('overview-window-' + address['Gamma'])
+            wait(lambda: active() == 2, 'window click switches workspace')
+            wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address['Gamma'], 'window click focuses')
+            closed()
+
+            # Workspace click, then the empty slot: the lowest unused number.
+            ipc('workspaces', 'toggle')
+            opened()
+            click('overview-workspace-4')
+            wait(lambda: active() == 4, 'workspace click')
+            closed()
+            ipc('workspaces', 'toggle')
+            opened()
+            click('overview-workspace-new')
+            wait(lambda: active() == 3, 'new workspace')
+            closed()
+            ipc('workspaces', 'toggle')
+            current = opened()
+            assert 'No windows in this workspace' in current['texts'], current['texts']
+            assert 'overview-workspace-3' in current['items'], 'empty current workspace is listed'
+            shot('overview-empty')
+
+            # Keyboard: preview the next workspace, choose a window, go.
+            key('Tab')
+            wait(lambda: 'overview-window-' + address['Delta'] in state()['items'], 'Tab previews workspace 4')
+            assert active() == 3
+            key('Right', 'Return')
+            wait(lambda: json.loads(ctl('-j', 'activewindow')).get('address') == address['Delta'], 'keyboard activation')
+            closed()
+            ipc('workspaces', 'toggle')
+            opened()
+            key('1')
+            wait(lambda: active() == 1, 'number key')
+            closed()
+            ipc('workspaces', 'toggle')
+            opened()
+            key('Escape')
+            closed()
+            assert active() == 1
+
+            # Drag a window onto another workspace; the overview stays open.
+            ipc('workspaces', 'toggle')
+            opened()
+            x, y = center('overview-window-' + address['Beta'])
+            tx, ty = center('overview-workspace-4')
+            at(x, y)
+            send('down')
+            for step in range(1, 13):
+                at(x + (tx - x) * step / 12, y + (ty - y) * step / 12)
+                time.sleep(.02)
+            shot('overview-drag')
+            send('up')
+            wait(lambda: clients()['Beta']['workspace']['id'] == 4, 'drag moves window')
+            wait(lambda: 'overview-window-' + address['Beta'] not in state()['items'], 'preview leaves')
+            assert state()['opened'] and active() == 1
+            # The pointer still rests on workspace 4, but the view must not jump there.
+            time.sleep(.4)
+            assert 'overview-window-' + address['Alpha'] in state()['items'], state()['items'].keys()
+
+            # Close button appears on the pointed window only.
+            at(*center('overview-window-' + address['Alpha']))
+            wait(lambda: 'overview-close-' + address['Alpha'] in state()['items'], 'close button')
+            click('overview-close-' + address['Alpha'])
+            wait(lambda: 'Alpha' not in clients(), 'window closed')
+            wait(lambda: 'No windows in this workspace' in state()['texts'], 'empty after close')
+
+            # Closing the last window must not carry the user to another workspace.
+            key('Escape')
+            closed()
+            time.sleep(.5)
+            assert active() == 1, active()
+
+            # Locking always removes it, and it cannot be opened while locked.
+            ipc('workspaces', 'open')
+            opened()
+            ipc('qa', 'lock', 'true')
+            closed()
+            ipc('workspaces', 'open')
+            assert not state()['opened']
+            ipc('qa', 'lock', 'false')
+
+            for code, title in [('pt_BR', 'Nova área de trabalho'), ('es', 'Nuevo espacio de trabajo')]:
+                ipc('qa', 'language', code)
+                wait(lambda: state()['lang'] == code, code)
+                ipc('qa', 'cc', 'true')
+                wait(lambda: 'control-workspaces' in state()['items'], 'button')
+                time.sleep(.6)
+                shot('control-center-' + code)
+                ipc('qa', 'cc', 'false')
+                ipc('workspaces', 'open')
+                assert title in opened()['texts'], state()['texts']
+                ipc('workspaces', 'close')
+                closed()
+
+            # The same choice in Settings, in both directions.
+            ipc('qa', 'language', 'en')
+            wait(lambda: state()['lang'] == 'en', 'English')
+            before = set(clients())
+            ipc('qa', 'settings', 'true')
+            title = wait(lambda: next(iter(set(clients()) - before), None), 'Settings window')
+            time.sleep(1)  # Its page catalog loads with the window.
+            ipc('qa', 'settingsPage', 'controlcenter')
+            wait(lambda: 'settings-switch' in state()['items'], 'Settings switch')
+            time.sleep(1)
+            for present in [False, True]:
+                item, origin = state()['items']['settings-switch'], clients()[title]['at']
+                assert item['checked'] is not present, item
+                shot('settings-' + ('off' if present else 'on'))
+                at(origin[0] + item['x'] + item['width'] - 24, origin[1] + item['y'] + item['height'] / 2)
+                time.sleep(.1)
+                send('down')
+                send('up')
+                wait(lambda: ('workspacesWidget' in kinds()) is present, f'Settings switch {present}')
+                time.sleep(.4)
+            wait(lambda: any(item['type'] == 'workspacesWidget' for item in
+                 json.loads((config/'shell-config.json').read_text())['controlCenter']['items']), 'choice persisted')
+
+            os.killpg(shell.pid, signal.SIGTERM)
+            shell.wait(timeout=8)
+            errors = [line for line in (out/'qml.log').read_text().splitlines() if any(text in line for text in
+                      ['ReferenceError', 'TypeError', 'Cannot assign', 'is not a type', 'Binding loop', 'workspaceoverview/'])]
+            assert not errors, errors[:20]
+            print('PASS live number, opt-in through Edit Controls and Settings, previews, hover, switching, new workspace, keyboard, drag, close, lock and languages')
+        except BaseException:
+            try:
+                (out/'failure.json').write_text(json.dumps(dict(state(), workspace=active(), clients=clients()), indent=1))
+                shot('failure')
+            except Exception as error:
+                print('No failure state:', error)
+            raise
+        finally:
+            # Whole groups: start-hyprland can exit and leave its compositor behind.
+            for process in reversed(processes):
+                for stop in [signal.SIGTERM, signal.SIGKILL]:
+                    try:
+                        os.killpg(process.pid, stop)
+                        process.wait(timeout=8)
+                    except (ProcessLookupError, subprocess.TimeoutExpired):
+                        pass
+                    time.sleep(.1)
+
+
+if __name__ == '__main__':
+    main()

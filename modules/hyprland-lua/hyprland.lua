@@ -1117,5 +1117,7 @@ end
 
 -- The Genie already contains composed material; never reapply glass or a layer animation.
 hl.layer_rule({name="quickintosh-window-genie",match={namespace="^quickintosh:window-genie$"},no_anim=true,blur=false})
+-- The workspace overview fades itself in and draws its own blurred wallpaper.
+hl.layer_rule({name="quickintosh-workspace-overview",match={namespace="^quickintosh:workspace-overview$"},no_anim=true,blur=false})
 
 if hl.plugin.hyprglass then hl.plugin.hyprglass.layer("quickintosh:window-genie",{exclude=true}) end

@@ -1,0 +1,99 @@
+.pragma library
+.import "../island-shelf/WorkspacePolicy.js" as Policy
+
+// Which workspaces exist is decided by the island indicators' policy, so the
+// dots, the Control Center number and the overview can never disagree.
+function desktops(clients, current) {
+    const rows = Policy.model(Policy.occupied(clients), current)
+    for (const row of rows) {
+        row.windows = (clients || []).filter(client => !client.hidden && client.mapped !== false
+                && client.workspace && Policy.same(client.workspace, row))
+            .sort((a, b) => a.focusHistoryID - b.focusHistoryID)
+    }
+    return rows
+}
+
+function freeNumber(rows) {
+    const used = {}
+    for (const row of rows) used[row.id] = true
+    let number = 1
+    while (used[number]) number++
+    return number
+}
+
+function label(workspace) {
+    const name = Policy.nameOf(workspace)
+    return /^\d+$/.test(name) ? name : name.charAt(0).toUpperCase()
+}
+
+function track(hints, name, data, output) {
+    // A moved or renamed workspace leaves hints behind for the wrong output.
+    if (/^(moveworkspace|renameworkspace)/.test(name)) return {}
+    return Policy.workspaceEvent(hints, name, data, output)
+}
+
+// Rows of previews at one common scale, choosing the row count that shows them
+// largest. `caption` is the room each row reserves below its previews.
+function arrange(sizes, width, height, gap, caption) {
+    const count = sizes.length
+    if (!count) return []
+    const items = sizes.map(size => size[0] > 0 && size[1] > 0 ? size : [800, 600])
+    let best = null
+    for (let rowCount = 1; rowCount <= count; rowCount++) {
+        const perRow = Math.ceil(count / rowCount), rows = []
+        for (let i = 0; i < count; i += perRow) rows.push(items.slice(i, i + perRow))
+        let natural = 0, scale = 1
+        for (const row of rows) {
+            natural += Math.max(...row.map(size => size[1]))
+            scale = Math.min(scale, (width - gap * (row.length - 1)) / row.reduce((sum, size) => sum + size[0], 0))
+        }
+        scale = Math.min(scale, (height - gap * (rows.length - 1) - caption * rows.length) / natural)
+        if (scale > 0 && (!best || scale > best.scale)) best = {scale: scale, rows: rows, natural: natural}
+    }
+    if (!best) return items.map(() => ({x: 0, y: 0, width: 0, height: 0}))
+    const out = [], scale = best.scale
+    let y = (height - best.natural * scale - gap * (best.rows.length - 1) - caption * best.rows.length) / 2
+    for (const row of best.rows) {
+        const rowHeight = Math.max(...row.map(size => size[1])) * scale
+        let x = (width - row.reduce((sum, size) => sum + size[0], 0) * scale - gap * (row.length - 1)) / 2
+        for (const size of row) {
+            out.push({x: x, y: y + (rowHeight - size[1] * scale) / 2, width: size[0] * scale, height: size[1] * scale})
+            x += size[0] * scale + gap
+        }
+        y += rowHeight + caption + gap
+    }
+    return out
+}
+
+function logicalSize(monitor) {
+    const turned = (monitor.transform || 0) % 2 === 1, scale = monitor.scale || 1
+    return turned ? [monitor.height / scale, monitor.width / scale] : [monitor.width / scale, monitor.height / scale]
+}
+
+function miniature(client, monitor, width, height) {
+    const size = logicalSize(monitor), sx = width / size[0], sy = height / size[1]
+    return {x: (client.at[0] - monitor.x) * sx, y: (client.at[1] - monitor.y) * sy,
+        width: client.size[0] * sx, height: client.size[1] * sy}
+}
+
+function move(rects, index, dx, dy) {
+    if (!rects.length) return -1
+    const from = rects[index]
+    if (!from) return 0
+    const x = from.x + from.width / 2, y = from.y + from.height / 2
+    let best = index, distance = Infinity
+    rects.forEach((rect, i) => {
+        const ox = rect.x + rect.width / 2 - x, oy = rect.y + rect.height / 2 - y
+        const along = ox * dx + oy * dy
+        if (i === index || along <= 1) return
+        // Staying on the same row or column matters more than raw distance.
+        const cost = along + 2 * Math.abs(ox * dy + oy * dx)
+        if (cost < distance) { distance = cost; best = i }
+    })
+    return best
+}
+
+function selector(address) {
+    const match = /^(?:0x)?([0-9a-f]+)$/i.exec(String(address || ''))
+    return match ? 'address:0x' + match[1] : ''
+}
