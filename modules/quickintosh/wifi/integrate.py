@@ -182,6 +182,10 @@ path = root / 'ui/settings/pages/BluetoothPage.qml'
 s = path.read_text()
 a = s.index('        ConfigSwitch {')
 b = s.index('    }\n\n    ContentSection', a)
+# Match SettingsRow typography instead of inheriting CFText's display face.
+row = row.replace('CFText { text: "Bluetooth" }',
+                  'Text { text: "Bluetooth"; font.family: "SF Pro Text"; font.pixelSize: 13; color: Theme.textPrimary }')
+row = row.replace('CFText {', 'Text {').replace('gray: true', 'font.family: "SF Pro Text"; color: Theme.textSecondary')
 s = s[:a] + row + s[b:]
 s = s.replace('rowHeight: 52', 'rowHeight: 44')
 path.write_text(s)
