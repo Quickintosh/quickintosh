@@ -30,9 +30,3 @@ for page in ['components/HotCornersSettings','ui/settings/pages/AiSettingsPage']
     if 'Cloud' in page:
         s=s.replace("'#f5f5f7':'#29292e'","'#ffffff':'#2b2b2d'").replace('border.color:Theme.panelRim',"border.color:Theme.isLight ? '#12000000':'#10ffffff'")
     p.write_text(s)
-page=root/'ui/settings/pages/ControlCenterPage.qml'
-source=page.read_text()
-anchor="Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/settings-png/'"
-assert source.count(anchor)==1
-page.write_text(source.replace(anchor,'''Image{anchors.fill:parent;visible:entry.modelData.id==='timerWidget';source:Quickshell.shellDir+"/assets/control-gallery/widget-timer.png";mipmap:true}
-      Image{anchors.fill:parent;visible:entry.modelData.id!=='timerWidget';source:Quickshell.shellDir+'/assets/icons/settings-png/' '''))
