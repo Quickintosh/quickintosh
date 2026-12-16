@@ -70,10 +70,10 @@ SettingsCard {
                 id: tile
                 required property var modelData
                 readonly property bool selected: Catalog.effectiveType(root.options.logoType) === modelData.key
-                readonly property bool empty: modelData.key === 'image' && !root.options.logoSource
+                readonly property bool custom: modelData.key === 'image'
                 // Selected: exactly as configured. Others: in their own colours.
                 readonly property var shown: ({
-                    logoType: modelData.key, logoSource: root.options.logoSource, preview: true,
+                    logoType: modelData.key, preview: true,
                     logoColorMode: selected ? root.options.logoColorMode : 'original', logoColor: root.options.logoColor
                 })
                 objectName: 'logo-choice-' + modelData.key
@@ -98,15 +98,16 @@ SettingsCard {
                     border.color: Theme.isLight ? '#20000000' : '#30ffffff'
                     LogoMark {
                         anchors.centerIn: parent
-                        visible: !tile.empty
-                        size: tile.modelData.key === 'linux' ? 36 : tile.modelData.key === 'image' ? 32 : 46
-                        options: tile.shown
+                        visible: !tile.custom
+                        size: tile.modelData.key === 'linux' ? 36 : 46
+                        options: tile.custom ? null : tile.shown
                         tint: Catalog.startupColor(tile.shown)
                     }
                     Image {
                         anchors.centerIn: parent
-                        visible: tile.empty
-                        source: Quickshell.shellDir + '/assets/appearance-previews/accent-add.png'
+                        objectName: tile.custom ? "custom-logo-plus" : ""
+                        visible: tile.custom
+                        source: tile.custom ? Quickshell.shellDir + '/assets/appearance-previews/accent-add.png' : ''
                         width: 18
                         height: 18
                         mipmap: true

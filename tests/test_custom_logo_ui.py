@@ -153,6 +153,7 @@ ShellRoot {
   function state(): string {
    const o = ShellConfig.options.topbar
    return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, size: bar.size, problem: settings.problem, source: o.logoSource, mode: o.logoColorMode,
+    plus: find(settings, "custom-logo-plus").visible,
     label: find(settings, "logo-choice-image").Accessible.name,
     legacy: ["text","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
   }
@@ -215,12 +216,15 @@ class AppearanceControls(unittest.TestCase):
                 Image.new("RGB", (64, 64), "green").save(root / "custom.png")
                 self.private.ipc("qa", "load", str(root / "custom.png"))
                 image = self.wait(lambda s: s["type"] == "image" and s['mode'] == 'original')
+                self.assertTrue(image['plus'])
+                self.assertEqual(image['bar'], Path(image['source']).as_uri())
                 self.assertEqual(image['tint'], '')
                 self.assertTrue(Path(image['source']).exists())
                 self.private.ipc("qa", "pick", "linux")
                 self.wait(lambda s: s["type"] == "linux")
                 self.private.ipc("qa", "keyPick", "image")
-                self.wait(lambda s: s["type"] == "image" and s["source"] == image["source"])
+                restored = self.wait(lambda s: s["type"] == "image" and s["source"] == image["source"])
+                self.assertTrue(restored["plus"])
                 for code, label in [('es','Personalizado'), ('en','Custom'), ('pt_BR','Personalizada')]:
                     self.private.ipc("qa", "language", code)
                     self.wait(lambda s: s['label'] == label)
