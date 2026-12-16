@@ -132,12 +132,17 @@ Scope {
    bus=subprocess.Popen(['dbus-daemon','--config-file='+str(config),'--nofork','--print-address=1'],stdout=subprocess.PIPE,text=True)
    try:
     address=bus.stdout.readline().strip()
+    # The shell root owns the server; run its own block against this service.
+    shell=(Path(SOURCE)/'shell.qml').read_text();start=shell.index('    NotificationServer {')
+    server=shell[start:shell.index('\n    }\n',start)+7].replace('NotifService.','service.')
     with patch.dict(os.environ,{'DBUS_SESSION_BUS_ADDRESS':address}):
      output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Notifications
 Scope {
  NotifService{id:service}
+'''+server+'''
  property int phase:0
  property string notificationId:''
  Process {
