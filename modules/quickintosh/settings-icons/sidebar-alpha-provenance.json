@@ -73,9 +73,10 @@
       "cell": 3
     },
     "controlcenter": {
-      "sha256": "dd5873c57ecc405d0aea3e866b65641cefe34e55dcc594a3ebbb24308faa2f11",
+      "sha256": "8ed15a7e457a9ab98920323b43099f0a3bd4174f094a290604ebc350ffc24777",
       "atlas": "955b.png",
-      "cell": 12
+      "cell": 12,
+      "lowerSwitchSourceSha256": "94b29112a146a5ae01904a34edec3fea5e3f7d3cb5600103cc2b0e3e52451061"
     },
     "widgets": {
       "sha256": "98950a0d16d638116dceed00acbaceaf31573a62b4b370cd947011f473ada306",
