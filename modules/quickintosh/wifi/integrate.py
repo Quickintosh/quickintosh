@@ -58,6 +58,13 @@ s = s[:a] + """    readonly property bool wifiOn: NetworkManager.wifiEnabled
         : NetworkManager.active?.ssid || I18n.tr("Non connecté")
 
 """ + s[b:]
+# Fit translated status labels while retaining normal elision for long SSIDs.
+a = s.index('text: root.wifiSSID')
+b = s.index('elide: Text.ElideRight', a)
+s = s[:a] + replace(s[a:b], 'width: root.box * 2 + root.boxMargin - 11 - 38 - 9 - 14',
+                    """width: root.box * 2 + root.boxMargin - 11 - 38 - 9 - 6
+                                                fontSizeMode: root.wifiOn && NetworkManager.active?.ssid ? Text.FixedSize : Text.HorizontalFit
+                                                minimumPixelSize: 9""") + s[b:]
 a = s.index('enabled: !root.wifiOpened', s.index('id: wifiWidget'))
 b = s.index('                                        onPressAndHold:', a)
 s = s[:a] + """enabled: !root.wifiOpened
