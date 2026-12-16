@@ -92,6 +92,7 @@ ShellRoot {
    if (open) { qa.settings = settingsComponent.createObject(null); qa.settings.visible = true }
    else { qa.settings.destroy(); qa.settings = null }
   }
+  function glassSidebar(): void { qa.settings.nativeGlassAvailable = true }
   function settingsPage(page: string): void { qa.settings.navigate(page) }
   function lock(value: bool): void { SettingsPreferences.locked = value }
   function state(): string {
@@ -859,6 +860,29 @@ exec {shlex.quote(str(native))} "$@"
             for window in (title, 'Beta'):
                 for field in ('at', 'size', 'floating', 'workspace'):
                     assert restored[window][field] == before_overview[window][field], (window, field)
+            # The headless compositor has no HyprGlass plugin. Request the
+            # transparent Settings sidebar and straddle the two colored clients.
+            ipc('qa', 'glassSidebar')
+            place('Delta', 1)
+            lua('hl.dispatch(hl.dsp.window.resize({x=840,y=680,window='+selector+'}));hl.dispatch(hl.dsp.window.move({x=840,y=240,window='+selector+'}))')
+            lua('hl.dispatch(hl.dsp.focus({workspace=7}))')
+            wait(lambda: active() == 7, 'empty workspace')
+            ipc('workspaces', 'open')
+            opened()
+            at(10, HEIGHT//2)
+            time.sleep(.2)
+            at(*center('overview-workspace-1'))
+            wait(lambda: 'overview-window-' + geometry[title]['address'] in state()['items'], 'glass preview')
+            time.sleep(.8)
+            preview = shot('workspace-glass')
+            assert active() == 7
+            # The sidebar must show both colors with a softened edge, not a
+            # sharp copy of the gap between the windows behind it.
+            row = [preview.getpixel((x, 284)) for x in range(920, 1001)]
+            assert abs(row[0][0] - row[-1][0]) > 50, (row[0], row[-1])
+            assert max(abs(a[0] - b[0]) for a, b in zip(row, row[1:])) < 30, row
+            ipc('workspaces', 'close')
+            wait(lambda: not state()['shown'], 'glass preview closed')
             os.killpg(shell.pid, signal.SIGTERM)
             shell.wait(timeout=8)
             errors = [line for line in (out/'qml.log').read_text().splitlines() if any(text in line for text in

@@ -1,5 +1,9 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
+import qs.components.glass
+import qs.services
 
 // Transparent input over real windows. Capture only for another desktop or a drag.
 Item {
@@ -9,6 +13,8 @@ Item {
     property rect slot
     property bool selected: false
     property bool previewing: false
+    property Item tiledLayer: null
+    property Item backdrop: null
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
     // Small enough that the workspace under the pointer stays visible.
@@ -30,7 +36,13 @@ Item {
 
     Item {
         id: body
-        anchors.fill: parent
+        // Keep the hit targets in spatial order and composite only their visuals.
+        parent: root.previewing && !root.client?.floating && !root.dragging ? root.tiledLayer : root
+        x: parent === root ? 0 : root.x
+        y: parent === root ? 0 : root.y
+        width: root.width
+        height: root.height
+        z: parent === root ? 0 : root.z
         scale: root.dragging ? root.dragScale : 1
         opacity: root.dragging ? .85 : 1
         transformOrigin: Item.TopLeft
@@ -40,10 +52,51 @@ Item {
             id: preview
             anchors.fill: parent
             active: root.previewing || root.dragging
-            sourceComponent: WindowPreview {
-                address: root.address
-                appId: root.client?.class ?? ""
-                live: true
+            sourceComponent: Item {
+                id: material
+                readonly property real radius: root.client?.fullscreen ? 0 : Math.min(20, width / 2, height / 2)
+                readonly property bool glass: !!root.backdrop && radius > 0 && !root.dragging
+                RectangularShadow {
+                    anchors.fill: parent
+                    visible: material.radius > 0 && RenderingState.shadows
+                    radius: material.radius
+                    blur: 40
+                    offset.y: 6
+                    color: "#70000000"
+                }
+                // Keep the shader outside the clipping layer so its texture
+                // samples the scene below, independently of the window mask.
+                Loader {
+                    anchors.fill: parent
+                    active: material.glass
+                    sourceComponent: TahoeGlass {
+                        backdrop: root.backdrop
+                        cornerRadius: material.radius
+                        // Limit the lens displacement on desktop-sized panes.
+                        magnifyGlassStrength: Math.min(Theme.glassValue(element, "magnifyGlassStrength"),
+                            4 / Math.max(1, Math.min(width, height)))
+                    }
+                }
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: material.radius
+                    color: "transparent"
+                    WindowPreview {
+                        anchors.fill: parent
+                        address: root.address
+                        appId: root.client?.class ?? ""
+                        live: true
+                        opacity: material.glass && captured && /chromium|helium|zen|discord/i.test(appId) ? .77 : 1
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: material.glass
+                    radius: material.radius
+                    color: "transparent"
+                    border.color: "#38ffffff"
+                    border.width: 1
+                }
             }
         }
         Rectangle {

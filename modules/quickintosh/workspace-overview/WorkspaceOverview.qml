@@ -253,7 +253,16 @@ Scope {
                 }
 
                 // Never cover the current output with a still or a copy of its windows.
+                // Build the preview in two layers. Glass can only sample the
+                // selected desktop, never the active output or its own surface.
+                Item {
+                    id: tiledScene
+                    anchors.fill: parent
+                }
                 Loader {
+                    id: wallpaperLayer
+                    parent: tiledScene
+                    z: -1000000
                     objectName: "overview-preview-backdrop"
                     anchors.fill: parent
                     active: page.previewing
@@ -273,6 +282,43 @@ Scope {
                             visible: hasFrame
                         }
                     }
+                }
+                // Cards can outlive the source texture during a workspace change.
+                // Keep their full-screen sampling interface alive until page teardown.
+                component PreviewBackdrop: Loader {
+                    id: sampler
+                    property Item scene
+                    visible: false
+                    readonly property string element: ""
+                    readonly property size screenSize: Qt.size(page.width, page.height)
+                    readonly property point windowPosition: Qt.point(0, 0)
+                    readonly property bool ready: !!item?.captureSettled
+                    readonly property bool captureSettled: ready
+                    readonly property bool instantReveal: true
+                    readonly property bool captureWindows: false
+                    readonly property Item blurSource: item?.blurSource ?? null
+                    // The region is always the whole preview, independent of its cards.
+                    function registerQuad(quad) {}
+                    function unregisterQuad(quad) {}
+                    function invalidateRegion() {}
+                    sourceComponent: LiquidGlassBackdrop {
+                        frozenSource: sampler.scene
+                        screenSize: sampler.screenSize
+                        blurRadius: Theme.glassValue(element, "blurRadius") * 2.5
+                        captureWindows: false
+                        showDesktopItems: false
+                        showDesktopWidgets: false
+                    }
+                }
+                PreviewBackdrop {
+                    id: tiledGlass
+                    active: page.previewing && RenderingState.glassEnabled && page.windows.some(c => !c.floating && !c.fullscreen)
+                    scene: wallpaperLayer
+                }
+                PreviewBackdrop {
+                    id: floatingGlass
+                    active: page.previewing && RenderingState.glassEnabled && page.windows.some(c => c.floating && !c.fullscreen)
+                    scene: tiledScene
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
@@ -421,6 +467,8 @@ Scope {
                             readonly property var geometry: page.rects[position]
                             slot: geometry ? Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height) : Qt.rect(0, 0, 0, 0)
                             previewing: page.previewing
+                            tiledLayer: tiledScene
+                            backdrop: !RenderingState.glassEnabled ? null : client?.floating ? floatingGlass : tiledGlass
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
