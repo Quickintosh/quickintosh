@@ -517,6 +517,18 @@ def main():
                 assert circle['width'] == circle['height'] == 42
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
+            # The wallpaper remains full size. Only the two windows move, with
+            # a visible gap between them and no change to Hyprland's layout.
+            items = state()['items']
+            wallpaper, stage = items['overview-wallpaper'], items['overview-stage']
+            assert [wallpaper[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
+            assert stage['width'] >= WIDTH - 64 and stage['y'] > 0, stage
+            left, right = [items['overview-window-' + address[t]] for t in spatial]
+            assert right['x'] - left['x'] - left['width'] >= 20, (left, right)
+            for card, title in zip((left, right), spatial):
+                assert card['y'] >= stage['y'] and card['y'] + card['height'] <= HEIGHT - 90
+                assert clients()[title]['size'] == actual[title]['size']
+                assert clients()[title]['at'] == actual[title]['at']
             image = shot('overview')
             at(*center('overview-workspace-new'))
             time.sleep(.22)
@@ -724,12 +736,13 @@ def main():
             wait(lambda: any(item['type'] == 'workspacesWidget' for item in
                  json.loads((config/'shell-config.json').read_text())['controlCenter']['items']), 'choice persisted')
 
-            # Settings floats above the same desktop, without repacking the lower window.
+            # Overlapping clients separate in the overview and keep their native geometry.
             place('Beta', 1)
             selector = json.dumps('address:' + clients()[title]['address'])
             lua('hl.dispatch(hl.dsp.window.float({action="enable",window=' + selector + '}))')
             lua('hl.dispatch(hl.dsp.window.resize({x=920,y=790,window='+selector+'}));hl.dispatch(hl.dsp.window.move({x=480,y=180,window='+selector+'}))')
             time.sleep(.5)
+            before_overview = clients()
             settings_users = state()["users"]
             ipc('workspaces','open')
             opened()
@@ -739,10 +752,15 @@ def main():
             views = state()['items']
             front = views['overview-window-' + geometry[title]['address']]
             back = views['overview-window-' + geometry['Beta']['address']]
-            assert back['x'] < front['x'] + front['width'] and front['x'] < back['x'] + back['width']
+            assert (back['x'] + back['width'] <= front['x'] or front['x'] + front['width'] <= back['x']
+                    or back['y'] + back['height'] <= front['y'] or front['y'] + front['height'] <= back['y']), (front, back)
             assert abs(front['width']/geometry[title]['size'][0] - back['width']/geometry['Beta']['size'][0]) < .005
             ipc('workspaces','close')
             wait(lambda: not state()["shown"] and state()["users"] == settings_users, "restore Settings subscriptions")
+            restored = clients()
+            for window in (title, 'Beta'):
+                for field in ('at', 'size', 'floating', 'workspace'):
+                    assert restored[window][field] == before_overview[window][field], (window, field)
             os.killpg(shell.pid, signal.SIGTERM)
             shell.wait(timeout=8)
             errors = [line for line in (out/'qml.log').read_text().splitlines() if any(text in line for text in

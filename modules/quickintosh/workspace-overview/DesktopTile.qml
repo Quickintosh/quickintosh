@@ -9,10 +9,8 @@ import "OverviewModel.js" as Model
 // One workspace in the strip: wallpaper, miniature windows and its number.
 Item {
     id: root
-    property alias surface: face
     property var desktop: null
     property var monitor: null
-    readonly property string snapshot: plane.source
     readonly property string revision: JSON.stringify(desktop?.windows.map(w => [w.address, w.at, w.size, w.floating]) ?? [])
     onRevisionChanged: refresh.restart()
     Component.onCompleted: refresh.restart()

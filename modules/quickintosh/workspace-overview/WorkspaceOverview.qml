@@ -66,7 +66,7 @@ Scope {
                 FrameAnimation {
                     running: root.state.opened && !page.entered
                     onTriggered: {
-                        if (elapsedTime < .65) {
+                        if (elapsedTime < .3) {
                             if (!page.monitor || GlassTracker.snapshotSerial < root.state.requestedSnapshot
                                 || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch
                                 || cards.count !== page.windows.length) return
@@ -82,15 +82,13 @@ Scope {
                     target: root.state
                     function onOpenedChanged() {
                         if (root.state.opened) {
-                            grow.stop()
-                            zoom.sourceItem = null
                             page.selectedAddress = ""
                             pointer.previous = null
                         }
                     }
                 }
                 readonly property bool expanded: entered && root.state.opened
-                opacity: expanded || zoom.sourceItem ? 1 : 0
+                opacity: expanded ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
 
                 // Frozen on dismissal, so the content does not collapse while fading out.
@@ -112,11 +110,8 @@ Scope {
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
                 readonly property var windows: Model.spatial(shown?.windows ?? [])
-                readonly property var rects: windows.map(client => {
-                    const owner = monitors.find(m => m.id === client.monitor) ?? monitor
-                    return owner && client.at ? Model.miniature(client, owner, stage.width, stage.height) : null
-                })
-                readonly property var shownTile: tiles.children.find(t => t.dropKey === shown?.key) ?? null
+                readonly property var rects: Model.arrange(windows.map(client => client.size),
+                    stage.width, stage.height, 24, 32)
                 property string selectedAddress: ""
                 // Track movement in the stationary page, not the animated cards.
                 HoverHandler {
@@ -157,13 +152,6 @@ Scope {
                     preview(desktops[(index + step + desktops.length) % desktops.length].key)
                 }
                 function show(desktop) {
-                    const tile = tiles.children.find(t => t.dropKey === desktop.key)
-                    if (tile && root.state.transitionMs > 0) {
-                        const origin = tile.surface.mapToItem(page, 0, 0)
-                        zoom.startRect = Qt.rect(origin.x, origin.y, tile.width, tile.tileHeight)
-                        zoom.sourceItem = tile.surface
-                        grow.start()
-                    }
                     if (desktop.active) root.state.close()
                     else root.state.showWorkspace(desktop.target)
                 }
@@ -207,6 +195,7 @@ Scope {
                 Rectangle { anchors.fill: parent; color: "#1c1c1e" }
                 Image {
                     id: backdrop
+                    objectName: "overview-wallpaper"
                     anchors.fill: parent
                     source: page.wallpaper ? "file://" + page.wallpaper : ""
                     sourceSize.width: Math.ceil(page.width)
@@ -347,51 +336,16 @@ Scope {
                     }
                 }
 
-                ShaderEffectSource {
-                    id: zoom
-                    z: 20
-                    visible: !!sourceItem
-                    property rect startRect
-                    property real progress: 0
-                    x: startRect.x * (1 - progress)
-                    y: startRect.y * (1 - progress)
-                    width: startRect.width + (page.width - startRect.width) * progress
-                    height: startRect.height + (page.height - startRect.height) * progress
-                    NumberAnimation on progress {
-                        id: grow
-                        running: false
-                        from: 0; to: 1
-                        duration: root.state.transitionMs
-                        easing.type: Easing.OutCubic
-                    }
-                }
+                // Only individual windows move. The wallpaper stays in output coordinates.
                 Item {
                     id: stage
+                    objectName: "overview-stage"
                     enabled: page.expanded
-                    width: page.width
-                    height: page.height
-                    readonly property real sceneTop: strip.y + strip.height + 26
-                    readonly property real room: Math.max(1, page.height - sceneTop - 102)
-                    transformOrigin: Item.TopLeft
-                    readonly property real fit: Math.min(room / height, (width - 80) / width)
-                    property real progress: page.expanded ? 1 : 0
-                    scale: 1 + (fit - 1) * progress
-                    x: (page.width - width * scale) / 2
-                    y: (sceneTop + (room - height * fit) / 2) * progress
-                    Behavior on progress { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
-                    Image {
-                        anchors.fill: parent
-                        source: backdrop.source
-                        fillMode: Image.PreserveAspectCrop
-                        z: -1000001
-                    }
-                    Image {
-                        id: scene
-                        anchors.fill: parent
-                        source: page.shownTile?.snapshot ?? ""
-                        cache: false
-                        mipmap: true
-                        z: -1000000
+                    anchors {
+                        top: strip.bottom; bottom: parent.bottom
+                        left: parent.left; right: parent.right
+                        topMargin: 22; bottomMargin: 92
+                        leftMargin: 24; rightMargin: 24
                     }
                     Repeater {
                         id: cards
@@ -403,10 +357,14 @@ Scope {
                             objectName: "overview-window-" + modelData
                             address: modelData
                             client: page.windows[position] ?? null
-                            readonly property var original: page.rects[position]
-                            slot: original ? Qt.rect(original.x, original.y, original.width, original.height) : Qt.rect(0,0,0,0)
+                            readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
+                            readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
+                            readonly property var targetRect: page.rects[position]
+                            slot: !page.expanded && original
+                                ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
+                                : targetRect ? Qt.rect(targetRect.x, targetRect.y, targetRect.width, targetRect.height) : Qt.rect(0, 0, 0, 0)
                             animateGeometry: page.entered
-                            captured: scene.status === Image.Ready
+                            live: root.presented
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
