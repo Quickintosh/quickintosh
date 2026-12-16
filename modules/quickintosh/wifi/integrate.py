@@ -54,10 +54,11 @@ s = path.read_text()
 a = s.index('    property bool   wifiOn:')
 b = s.index('    readonly property string musicTitle:', a)
 s = s[:a] + """    readonly property bool wifiOn: NetworkManager.wifiEnabled
-    readonly property string wifiSSID: !wifiOn ? I18n.tr("Wi-Fi désactivé")
-        : NetworkManager.active?.ssid || I18n.tr("Non connecté")
+    readonly property string wifiSSID: wifiOn ? (NetworkManager.active?.ssid || "") : ""
 
 """ + s[b:]
+s = replace(s, 'text: root.wifiSSID',
+            'text: root.wifiSSID\n                                                visible: text.length > 0')
 a = s.index('enabled: !root.wifiOpened', s.index('id: wifiWidget'))
 b = s.index('                                        onPressAndHold:', a)
 s = s[:a] + """enabled: !root.wifiOpened
