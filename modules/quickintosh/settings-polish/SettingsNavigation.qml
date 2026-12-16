@@ -16,6 +16,11 @@ Item {
  Rectangle{anchors.fill:parent;radius:height/2;border.width:1;border.color:Theme.isLight ? '#28000000':'#24ffffff'
   gradient:Gradient{GradientStop{position:0;color:Theme.isLight ? '#eedadada':'#eb4b4b4d'}GradientStop{position:1;color:Theme.isLight ? '#e8bdbdbd':'#eb303032'}}
  }
+ Rectangle {
+  anchors.centerIn:parent
+  width:1;height:18;radius:0.5
+  color:Theme.isLight ? "#22000000" : "#32ffffff"
+ }
  Row{
   anchors.centerIn:parent;spacing:2
   Repeater{model:[false,true]
