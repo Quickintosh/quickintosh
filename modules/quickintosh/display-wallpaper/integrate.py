@@ -8,7 +8,7 @@ def write(name,s):
  p.write_text(s.replace('};','}\n') if name.endswith('.qml') else s)
 def edit(name,a,b):
  s=(r/name).read_text();assert a in s,(name,a[:70]);write(name,s.replace(a,b))
-for a,b in [('MonitorState.qml','services/MonitorState.qml'),('MonitorsPage.qml','ui/settings/pages/MonitorsPage.qml'),('WallpaperSettings.qml','services/WallpaperSettings.qml'),('displays.py','tools/display-manager.py')]:write(b,(here/a).read_text().replace('@PYTHON@',sys.executable))
+for a,b in [('MonitorState.qml','services/MonitorState.qml'),('DisplayLayout.js','services/DisplayLayout.js'),('MonitorsPage.qml','ui/settings/pages/MonitorsPage.qml'),('WallpaperSettings.qml','services/WallpaperSettings.qml'),('displays.py','tools/display-manager.py')]:write(b,(here/a).read_text().replace('@PYTHON@',sys.executable))
 write('services/qmldir',(r/'services/qmldir').read_text()+'\nsingleton WallpaperSettings WallpaperSettings.qml\n')
 edit('services/ShellConfig.qml','            property JsonObject wallpaper: JsonObject {','''            property JsonObject wallpaper: JsonObject {
                 property var folders:[]

@@ -22,6 +22,11 @@ class Displays(unittest.TestCase):
    with self.assertRaises(OSError):d.command({'action':'preview','specs':self.specs})
    apply.assert_not_called()
    self.assertFalse((d.ROOT/'pending.json').exists())
+ def test_all_displays_change_in_one_evaluation(self):
+  self.specs.append(dict(self.specs[0],output='DP-2',disabled=True));self.specs.reverse()
+  with patch.object(d,'ctl') as ctl:d.apply(self.specs)
+  ctl.assert_called_once();action,code=ctl.call_args.args
+  self.assertEqual(action,'eval');self.assertEqual(code.count('hl.monitor('),3);self.assertTrue(code.endswith('disabled=true})'))
  def test_expired_preview_cannot_be_saved_while_watchdog_is_waiting(self):
   with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply'),patch.object(d.subprocess,'Popen'):
    pending=d.command({'action':'preview','specs':self.specs})['pending']

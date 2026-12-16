@@ -98,7 +98,7 @@ ColumnLayout {
    Item {
     id:map
     Layout.fillWidth:true
-    Layout.preferredHeight:root.multiple ? 174:144
+    Layout.preferredHeight:root.multiple ? 230:144
     readonly property var screens:MonitorState.drafts.filter(s=>!s.disabled && !s.mirror)
     readonly property var bounds:{
      let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity
@@ -108,7 +108,8 @@ ColumnLayout {
      }
      return screens.length ? {x:l,y:t,w:r-l,h:b-t}:{x:0,y:0,w:1,h:1}
     }
-    readonly property real factor:Math.max(0,Math.min((width-48)/bounds.w,(height-32)/bounds.h))
+    // Spare room around the group lets a display be dragged to any side.
+    readonly property real factor:Math.max(0,Math.min((width-(root.multiple ? 96:48))/bounds.w,(height-(root.multiple ? 72:32))/bounds.h))
     Repeater {
      model:map.screens
      delegate:Rectangle {
@@ -173,22 +174,27 @@ ColumnLayout {
        id:dragArea
        anchors.fill:parent;enabled:root.multiple && MonitorState.editable
        hoverEnabled:true
+       // The page scrolls; without this it takes over the drag after a few pixels.
+       preventStealing:true
        cursorShape:map.screens.length>1 ? (pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor):Qt.PointingHandCursor
        property point start
-       onPressed:mouse=>{root.selection=screenCard.modelData.output;start=mapToItem(map,mouse.x,mouse.y)}
+       property var target:null
+       onPressed:mouse=>{target=null;root.selection=screenCard.modelData.output;start=mapToItem(map,mouse.x,mouse.y)}
        onPositionChanged:mouse=>{
-        if(!pressed || map.screens.length<2)return
+        if(!pressed || map.screens.length<2 || !map.factor)return
         const p=mapToItem(map,mouse.x,mouse.y)
-        screenCard.offset=Qt.point(p.x-start.x,p.y-start.y)
+        const dx=p.x-start.x,dy=p.y-start.y
+        if(!target && Math.hypot(dx,dy)<4)return
+        const pos=screenCard.pos,f=map.factor
+        target=MonitorState.magnet(screenCard.modelData.output,pos.x+dx/f,pos.y+dy/f,10/f)
+        screenCard.offset=Qt.point((target.x-pos.x)*f,(target.y-pos.y)*f)
        }
-       onCanceled:screenCard.offset=Qt.point(0,0)
+       onCanceled:{target=null;screenCard.offset=Qt.point(0,0)}
        onReleased:{
-        const delta=screenCard.offset
+        const drop=target
+        target=null
         screenCard.offset=Qt.point(0,0)
-        if(Math.hypot(delta.x,delta.y)<4 || !map.factor)return
-        const x=Math.round(screenCard.pos.x+delta.x/map.factor)
-        const y=Math.round(screenCard.pos.y+delta.y/map.factor)
-        root.update({position:x+"x"+y})
+        if(drop)root.update({position:drop.x+"x"+drop.y})
        }
       }
      }

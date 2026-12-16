@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.services
+import "DisplayLayout.js" as DisplayLayout
 Singleton{
  id:root
  property var monitors:[]
@@ -37,11 +38,35 @@ Singleton{
  function update(output,patch){
   if(!editable)return
   error=""
-  setDrafts(drafts.map(s=>{
+  setDrafts(arrange(output,patch,drafts.map(s=>{
    if(s.output===output)return Object.assign({},s,patch)
    if(s.disabled && s.mirror===output && (patch.disabled || patch.mirror))return Object.assign({},s,{mirror:""})
    return s
-  }))
+  })))
+ }
+ function box(s){return Object.assign({id:s.output},position(s),dimensions(s))}
+ function extended(list){return list.filter(s=>!s.disabled && !s.mirror)}
+ // Keep extended displays from covering each other after any geometry change.
+ function arrange(output,patch,next){
+  if(!["position","mode","scale","transform","disabled","mirror"].some(key=>key in patch))return next
+  const changed=extended(next).find(s=>s.output===output)
+  if(!changed)return next
+  const before=extended(drafts),target=box(changed)
+  let boxes
+  if("position" in patch || !before.some(s=>s.output===output)){
+   const others=extended(next).filter(s=>s.output!==output).map(box)
+   boxes=[Object.assign({},target,DisplayLayout.separate(target,others))]
+  }else boxes=DisplayLayout.resize(before.map(box),output,target.w,target.h)
+  return next.map(s=>{
+   const placed=boxes.find(b=>b.id===s.output)
+   if(!placed)return s
+   const was=position(s)
+   return placed.x===was.x && placed.y===was.y ? s:Object.assign({},s,{position:Math.round(placed.x)+"x"+Math.round(placed.y)})
+  })
+ }
+ function magnet(output,x,y,reach){
+  const list=extended(drafts),moving=list.find(s=>s.output===output)
+  return DisplayLayout.magnet(Object.assign(box(moving),{x:x,y:y}),list.filter(s=>s!==moving).map(box),reach)
  }
  function apply(){if(editable && dirty)send({action:'preview',specs:drafts})}
  function confirm(){if(pending)send({action:'confirm',token:pending.token})}
@@ -56,7 +81,7 @@ Singleton{
   }
   error=''
   setDrafts(baseline.map(s=>Object.assign({},s,saved.find(p=>p.output===s.output))))}
- function dimensions(s){const m=String(s.mode || "preferred").match(/^(\d+)x(\d+)/),raw=monitors.find(m=>m.name===s.output);let w=m ? Number(m[1]):(raw?.width || 1920),h=m ? Number(m[2]):(raw?.height || 1080);if(s.transform%2){const swap=w;w=h;h=swap}return {w:w/s.scale,h:h/s.scale}}
+ function dimensions(s){const m=String(s.mode || "preferred").match(/^(\d+)x(\d+)/),raw=monitors.find(m=>m.name===s.output);let w=m ? Number(m[1]):(raw?.width || 1920),h=m ? Number(m[2]):(raw?.height || 1080);const scale=DisplayLayout.effectiveScale(w,h,s.scale);if(s.transform%2){const swap=w;w=h;h=swap}return {w:Math.round(w/scale),h:Math.round(h/scale)}}
  function position(s){const m=String(s.position || "0x0").match(/^(-?\d+)x(-?\d+)$/);return {x:m ? Number(m[1]):0,y:m ? Number(m[2]):0}}
  function beside(output,other,direction){const a=drafts.find(s=>s.output===output),b=drafts.find(s=>s.output===other);if(!a || !b)return;const p=position(b),ad=dimensions(a),bd=dimensions(b);update(output,{position:Math.round(p.x+(direction==='right' ? bd.w:direction==='left' ? -ad.w:0))+'x'+Math.round(p.y+(direction==='below' ? bd.h:direction==='above' ? -ad.h:0))})}
  Process{

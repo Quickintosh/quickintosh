@@ -58,8 +58,10 @@ def already_active(saved,current):
 
 def apply(specs):
  # Enable independent screens before mirrors; disable outputs last.
- for s in sorted(specs,key=lambda s:(bool(s.get('disabled')),bool(s.get('mirror')))):
-  ctl('eval',lua(s))
+ # One evaluation means one layout pass: applied separately, displays cover
+ # each other until the last one has moved.
+ ordered=sorted(specs,key=lambda s:(bool(s.get('disabled')),bool(s.get('mirror'))))
+ ctl('eval','\n'.join(lua(s) for s in ordered))
 def revert_pending(token=None):
  with locked():
   pending=read(ROOT/'pending.json')

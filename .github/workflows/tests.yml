@@ -18,12 +18,14 @@ jobs:
       - name: Unit tests
         run: |
           for test in tests/test_binary_cache.py tests/test_installer_terminal.py tests/test_one_command.py \
-              tests/test_system_updates.py tests/test_wallpaper_files.py tests/test_arch_installer.py tests/test_gpu_wrapper.py tests/test_app_store.py \
+              tests/test_system_updates.py tests/test_wallpaper_files.py tests/test_arch_installer.py tests/test_gpu_wrapper.py tests/test_app_store.py tests/test_display_transactions.py \
               tests/nix-cli/test_rice_manager.py tests/nix-cli/test_rice_shell.py tests/nix-cli/test_nix_cli.py; do
             echo "::group::$test"
             python "$test"
             echo "::endgroup::"
           done
+      - name: Display arrangement
+        run: node tests/test_display_layout.cjs
       - name: Logo tests
         run: |
           python -m pip install --quiet pillow
