@@ -105,12 +105,12 @@ ShellRoot {
      items[name] = {x: p.x, y: p.y, width: end.x-p.x, height: end.y-p.y, text: item.text || '',
       caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
     }
-    if (name.startsWith("workspace-plane-")) planes[name] = item.status === Image.Ready
+    if (name.startsWith("workspace-plane-")) planes[name] = item.status === Image.Ready ? item.sourceSize.height : 0
     if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
-    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes,
+    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
  }
@@ -377,6 +377,19 @@ exec {shlex.quote(str(native))} "$@"
                 wait(lambda: state()['planes']['workspace-plane-1'], 'fresh thumbnail')
                 place('Beta', 1)
                 wait(lambda: 'overview-window-' + address['Beta'] in state()['items'], 'Beta restored')
+                height = wait(lambda: state()['planes']['workspace-plane-1'], 'restored thumbnail')
+                assert 0 < height <= 232, height
+                ipc('workspaces', 'close')
+                closed()
+
+                # Reopening should already show the matching frame while the
+                # compositor is still preparing its replacement.
+                (runtime/'second').unlink()
+                (runtime/'hold').touch()
+                ipc('workspaces', 'open')
+                wait(lambda: (runtime/'second').exists(), 'fresh capture held on reopen')
+                assert state()['planes']['workspace-plane-1'] == height
+                (runtime/'hold').unlink()
                 ipc('workspaces', 'close')
                 closed()
 
@@ -758,6 +771,7 @@ exec {shlex.quote(str(native))} "$@"
             opened()
             ipc('qa', 'lock', 'true')
             closed()
+            assert state()['cached'] == 0
             ipc('workspaces', 'open')
             assert not state()['opened']
             ipc('qa', 'lock', 'false')

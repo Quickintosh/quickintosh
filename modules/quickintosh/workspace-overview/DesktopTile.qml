@@ -17,34 +17,40 @@ Item {
     readonly property string membership: JSON.stringify([desktop?.key, desktop?.name,
         desktop?.windows.map(w => w.address).sort() ?? []])
     property int generation: 0
+    property bool pending: false
     onMembershipChanged: {
-        plane.source = ""
-        invalidate()
-    }
-    onRevisionChanged: invalidate()
-    function invalidate() {
         generation++
-        refresh.restart()
+        plane.source = ""
+        scheduleCapture()
     }
-    Component.onCompleted: refresh.restart()
-    Timer {
-        id: refresh
-        interval: 20
-        onTriggered: {
-            if (!root.desktop?.windows.length) { plane.source = ""; return }
-            if (capture.running) { restart(); return }
-            capture.generation = root.generation
-            capture.running = true
-        }
+    onRevisionChanged: scheduleCapture()
+    Component.onCompleted: {
+        if (desktop?.windows.length)
+            plane.source = WorkspaceOverviewState.thumbnail(membership)
+        scheduleCapture()
+    }
+    function scheduleCapture() {
+        pending = true
+        Qt.callLater(startCapture)
+    }
+    function startCapture() {
+        if (!pending || capture.running) return
+        pending = false
+        if (!desktop?.windows.length || !WorkspaceOverviewState.opened) return
+        capture.generation = generation
+        capture.running = true
     }
     Process {
         id: capture
         property int generation: -1
+        onExited: if (root.pending) Qt.callLater(root.startCapture)
         command: [Quickshell.shellPath("workspaceoverview/capture"), String(root.desktop?.name ?? "")]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (capture.generation === root.generation && root.desktop?.windows.length && text.trim())
-                    plane.source = "data:image/png;base64," + text.trim()
+                if (capture.generation !== root.generation || !root.desktop?.windows.length || !text.trim()) return
+                const source = "data:image/png;base64," + text.trim()
+                plane.source = source
+                WorkspaceOverviewState.remember(root.membership, source)
             }
         }
     }

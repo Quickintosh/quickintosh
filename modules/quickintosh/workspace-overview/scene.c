@@ -159,6 +159,23 @@ int main(int argc, char **argv) {
       format == WL_SHM_FORMAT_ARGB8888 ? CAIRO_FORMAT_ARGB32
                                        : CAIRO_FORMAT_RGB24,
       width, height, width * 4);
+  // The strip is at most 116 logical pixels tall. Downsample before PNG
+  // compression, IPC and decoding, keeping a 2x texture for high-DPI outputs.
+  if (height > 232) {
+    const unsigned w = MAX(1u, (width * 232 + height / 2) / height);
+    cairo_surface_t *tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, 232);
+    cairo_t *cr = cairo_create(tile);
+    cairo_scale(cr, (double)w / width, 232.0 / height);
+    cairo_set_source_surface(cr, image, 0, 0);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+    cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
+    cairo_paint(cr);
+    if (cairo_status(cr) != CAIRO_STATUS_SUCCESS)
+      return 1;
+    cairo_destroy(cr);
+    cairo_surface_destroy(image);
+    image = tile;
+  }
   GByteArray *png = g_byte_array_new();
   if (cairo_surface_write_to_png_stream(image, append, png))
     return 1;

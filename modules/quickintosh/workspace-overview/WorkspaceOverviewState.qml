@@ -43,10 +43,26 @@ Singleton {
     readonly property bool tracking: opened || tileShown
     onTrackingChanged: GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers + (tracking ? 1 : -1))
 
+    // Only retain small strip images in memory between nearby openings.
+    // No compositor captures or polling while the overview is closed.
+    property var thumbnails: []
+    function thumbnail(key) {
+        return thumbnails.find(entry => entry.key === key)?.source ?? ""
+    }
+    function remember(key, source) {
+        if (!opened || SettingsPreferences.locked) return
+        thumbnails = [{key, source}].concat(thumbnails.filter(entry => entry.key !== key).slice(0, 7))
+        expireThumbnails.restart()
+    }
+    Timer { id: expireThumbnails; interval: 30000; onTriggered: root.thumbnails = [] }
+
     property var hints: ({})
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            // A cached inventory can briefly predate the compositor event.
+            if (/^(openwindow|closewindow|movewindow|moveworkspace|renameworkspace|minimized|pin)/.test(event.name))
+                root.thumbnails = []
             const next = Model.track(root.hints, event.name, event.data, Hyprland.focusedMonitor?.name)
             if (next !== root.hints) root.hints = next
         }
@@ -85,7 +101,12 @@ Singleton {
     function toggle() { if (opened) close(); else open() }
     Connections {
         target: SettingsPreferences
-        function onLockedChanged() { if (SettingsPreferences.locked) root.close() }
+        function onLockedChanged() {
+            if (SettingsPreferences.locked) {
+                root.thumbnails = []
+                root.close()
+            }
+        }
     }
 
     function dispatch(lua, legacy) { Hyprland.dispatch(Hyprland.usingLua ? lua : legacy) }
