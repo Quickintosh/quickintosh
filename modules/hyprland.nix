@@ -102,7 +102,6 @@ in
     hyprpicker
     zbar
     translate-shell
-    linux-wallpaperengine
     espeak-ng
     pulseaudio
     kdePackages.breeze-icons
