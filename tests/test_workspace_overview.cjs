@@ -99,3 +99,9 @@ assert.equal(split[0].active,false)
 assert.equal(stageModel.origin(split[0].windows[0]),1)
 assert.equal(stageModel.groups(staged,1,{'0xb':'0xa'},false,[]).length,1)
 assert.equal(stageModel.groups(staged,2,{},false,[]).length,1)
+for (const bad of [[1,1028],[940,1],[0,0],[NaN,600],[32,4000]]) {
+  assert.equal(stageModel.frameRatio(...bad),0)
+  assert.equal(stageModel.cardRatio(0,bad),4/3)
+}
+assert.equal(stageModel.cardRatio(940/1028,[1,1028]),940/1028)
+assert.equal(stageModel.cardRatio(0,[940,1028]),940/1028)

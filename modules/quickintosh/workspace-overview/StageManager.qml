@@ -1,4 +1,5 @@
 import QtQuick
+import "StageModel.js" as Model
 import QtQuick.Effects
 import Quickshell.Widgets
 import Quickshell
@@ -50,13 +51,20 @@ Scope {
             readonly property var members: (front?.windows.length ?? 0) > 1 ? front.windows : []
             anchors.left: true
             implicitWidth: 156
-            implicitHeight: Math.max(1, Math.min(screen.height - 140, list.contentHeight + 32 + (members.length ? 52 : 0)))
+            // Keep the Wayland surface stable while the list goes through zero
+            // rows. Resizing the surface from contentHeight can clip the first card.
+            implicitHeight: Math.max(1, screen.height - 140)
+            readonly property int stripHeight: Math.min(height, previewsToShow.length * 116 + 32 + (members.length ? 52 : 0))
             readonly property bool showing: space > 0 && (previewsToShow.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"
             exclusiveZone: showing && manager.state.prefs.recents ? implicitWidth : 0
             WlrLayershell.namespace: "quickintosh:stage-manager"
             WlrLayershell.layer: WlrLayer.Top
-            mask: Region { width: !rail.showing ? 0 : rail.expanded ? 156 : 8; height: rail.height }
+            mask: Region {
+                y: strip.y
+                width: !rail.showing ? 0 : rail.expanded ? 156 : 8
+                height: rail.stripHeight
+            }
             // One compositor source per address survives parking and reordering.
             // Keep the last delivered frame on the GPU. No JS grab callbacks
             // can outlive a delegate, and closing the rail releases the textures.
@@ -64,19 +72,72 @@ Scope {
             Repeater {
                 id: previews
                 model: ScriptModel { values: rail.addresses }
-                WindowPreview {
+                ShaderEffectSource {
+                    id: frozen
                     required property string modelData
-                    address: modelData
-                    x: -400; y: -400
-                    readonly property var client: manager.state.clients.find(c => c.address === modelData)
-                    readonly property real ratio: frameSize.width > 0 && frameSize.height > 0
-                        ? frameSize.width / frameSize.height
-                        : (client?.size[0] || 4) / (client?.size[1] || 3)
-                    width: 264; height: Math.max(1, Math.min(640, Math.round(width / ratio)))
+                    readonly property string address: modelData
+                    readonly property var client: manager.state.clients.find(c => c.address === address)
+                    readonly property bool onDesk: client?.workspace?.id === rail.space
+                    property real ratio: 0
+                    property bool captured: false
+                    property int attempts: 0
+                    width: 264; height: Math.round(width / Model.cardRatio(ratio,client?.size))
+                    x: -512; y: -512
                     live: false
+                    hideSource: true
+                    smooth: true
+                    // Freeze the actual pixels before parking, independently of
+                    // the lifetime of the compositor's DMA buffer.
+                    sourceItem: ScreencopyView {
+                        id: capture
+                        width: frozen.width; height: frozen.height
+                        readonly property var handle: Hyprland.toplevels.values.find(
+                            w => String(w.address).replace(/^0x/i,"") === frozen.address.replace(/^0x/i,""))?.wayland
+                        captureSource: frozen.onDesk && !retry.resetting ? handle ?? null : null
+                        live: false
+                        paintCursor: false
+                        onHasContentChanged: if (hasContent) freeze.restart()
+                        onSourceSizeChanged: if (hasContent) freeze.restart()
+                    }
+                    Timer {
+                        id: freeze
+                        interval: 16
+                        onTriggered: {
+                            const aspect = Model.frameRatio(capture.sourceSize.width, capture.sourceSize.height)
+                            if (!frozen.onDesk || !capture.hasContent || !aspect) return
+                            frozen.ratio = aspect
+                            frozen.scheduleUpdate()
+                            retry.stop()
+                        }
+                    }
+                    onScheduledUpdateCompleted: if (ratio && capture.hasContent) captured = true
+                    Timer {
+                        id: retry
+                        property bool resetting: false
+                        interval: resetting ? 16 : 85
+                        onTriggered: {
+                            if (!frozen.onDesk) return
+                            resetting = !resetting
+                            if (resetting) frozen.attempts++
+                            if (resetting || frozen.attempts < 3) restart()
+                        }
+                    }
+                    function refresh() {
+                        retry.stop()
+                        retry.resetting = false
+                        attempts = 0
+                        if (onDesk) retry.restart()
+                    }
+                    onOnDeskChanged: refresh()
+                    Component.onCompleted: refresh()
                 }
             }
-            Item { anchors.fill: parent
+            Item {
+                id: strip
+                width: rail.width
+                height: rail.stripHeight
+                y: Math.round((rail.height - height)/2)
+                clip: true
                 visible: rail.showing
                 HoverHandler { id: hover }
                 // Drag a member of the current group back to the left edge.
@@ -108,13 +169,13 @@ Scope {
                     id: list
                     y: 16
                     width: 156
-                    height: Math.max(0, rail.height - 32 - (rail.members.length ? 52 : 0))
+                    height: Math.max(0, rail.stripHeight - 32 - (rail.members.length ? 52 : 0))
                     x: rail.expanded ? 0 : -156
                     Behavior on x { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
                     boundsBehavior: Flickable.StopAtBounds
                     model: ScriptModel { values: rail.previewsToShow.map(r => r.key) }
                     add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(180) } }
-                    displaced: Transition { NumberAnimation { property: "y"; duration: ShellMotion.duration(190) } }
+                    onCountChanged: if (count <= 1) positionViewAtBeginning()
                     delegate: Item {
                         id: card
                         required property string modelData
@@ -142,7 +203,7 @@ Scope {
                                 readonly property real t: tile.tilt
                                 readonly property real depth: .0024 * t
                                 readonly property real horizon: Math.max(-115, Math.min(207,
-                                    46 + rail.height/2 - card.y + list.contentY - 74))
+                                    46 + rail.stripHeight/2 - card.y + list.contentY - 74))
                                 matrix: Qt.matrix4x4(1 - .04*t, 0, 0, 0,
                                                      horizon*depth, 1, 0, 0,
                                                      0, 0, 1, 0,
@@ -155,14 +216,14 @@ Scope {
                                     id: pane
                                     required property int index
                                     readonly property var win: card.row?.windows[index]
-                                    readonly property real ratio: frame?.ratio ?? ((win?.size[0] || 4) / (win?.size[1] || 3))
+                                    readonly property real ratio: Model.cardRatio(frame?.ratio, win?.size)
                                     width: Math.min(118, 86 * ratio)
                                     height: width / ratio
                                     x: index*5
                                     y: (92-height)/2 - index*4
                                     z: -index
                                     radius: 6
-                                    color: "transparent"
+                                    color: "#29292c"
                                     layer.enabled: rail.expanded
                                     layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: .45; shadowVerticalOffset: 3; shadowOpacity: .48 }
                                     readonly property int slot: rail.addresses.indexOf(win?.address)

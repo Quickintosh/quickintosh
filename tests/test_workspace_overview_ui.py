@@ -364,6 +364,14 @@ def main():
                         wait(lambda: not parked(), 'overview during stress', 5)
                         ipc('workspaces','close')
                         wait(lambda: len(parked()) == 1, 'resume during stress', 5)
+                    # Detect a collapsed texture even when the app badge is visible.
+                    sample = out/'stage-sample.png'
+                    expected = bytes.fromhex(COLORS[parked()[0]][1:])
+                    def valid_frame():
+                        subprocess.run(['grim','-g',f'36,{HEIGHT//2-14} 32x28',str(sample)],env=env,check=True,timeout=5)
+                        with Image.open(sample) as image:
+                            return all(abs(a-b)<15 for a,b in zip(image.convert('RGB').resize((1,1)).getpixel((0,0)),expected))
+                    wait(valid_frame, f'window content during cycle {i}', 2)
                     ipc('stageManager','disable')
                     wait(lambda: not parked() and state()['users'] == idle_users, 'restore during stress', 5)
                 print('initial RSS KiB',rss(),flush=True)

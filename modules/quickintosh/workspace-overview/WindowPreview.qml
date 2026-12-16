@@ -19,7 +19,7 @@ Item {
     ScreencopyView {
         id: view
         anchors.fill: parent
-        captureSource: root.toplevel?.wayland ?? null
+        captureSource: WorkspaceOverviewState.closing.includes(root.address) ? null : root.toplevel?.wayland ?? null
         live: root.live
         paintCursor: false
     }

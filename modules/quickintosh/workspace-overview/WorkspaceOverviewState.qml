@@ -104,8 +104,32 @@ Singleton {
         for (const client of row.windows) moveWindow(client.address, dest.target)
         if (row.active) showWorkspace(dest.target)
     }
+    // Disconnect both preview streams before Hyprland destroys their source.
+    // If an app asks to save a document, allow its preview to resume.
+    property var pendingCloses: []
+    property var closing: []
     function closeWindow(address) {
-        const window = Model.selector(address)
-        if (window) dispatch('hl.dsp.window.close({window="' + window + '"})', 'closewindow ' + window)
+        if (!Model.selector(address) || closing.includes(address)) return
+        closing = closing.concat([address])
+        pendingCloses = pendingCloses.concat([address])
+        if (!releaseFrames.running) releaseFrames.start()
+    }
+    Timer {
+        id: releaseFrames
+        interval: 80
+        onTriggered: {
+            for (const address of root.pendingCloses) {
+                const window = Model.selector(address)
+                if (!window || !root.desktops.some(d => d.windows.some(c => c.address === address))) continue
+                root.dispatch('hl.dsp.window.close({window="' + window + '"})', 'closewindow ' + window)
+            }
+            root.pendingCloses = []
+            resumeFrames.restart()
+        }
+    }
+    Timer {
+        id: resumeFrames
+        interval: 750
+        onTriggered: root.closing = root.pendingCloses
     }
 }
