@@ -182,11 +182,8 @@
       "cell": 3
     },
     "ai": {
-      "sha256": "7b73a06c7ea98fab23e5afc5c65b7879d702539ead4bad6ade8e0f709f7b8d42",
-      "atlasSha256": "259a3661735f51905f1670cbd2636baa1f71587966180e28dc828644462b4866",
-      "columns": 3,
-      "cell": 5,
-      "mouthCorrectionSha256": "4a57595db3b6deef27d465defcc9ec31429c1f3f8964bd2839ef3f71bfd543cc"
+      "sha256": "e0224411c7750e003f64885da0727a0049b4517a748bd9707313cc7f82aa24df",
+      "sourceSha256": "cb7ef456024afd4f441f12afd5865a66d48753eb58c6e7894c5ee4d740339612"
     },
     "games": {
       "sha256": "ca642a6115b1d72cfc940f35a171a91cc0fe15fd1eee39c43024a6f28e4bee51",
