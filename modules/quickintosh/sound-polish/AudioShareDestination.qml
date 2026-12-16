@@ -188,9 +188,10 @@ SettingsCard {
         Layout.topMargin: 4
         Button {
             id: mode
+            Layout.leftMargin: -10
             objectName: "audio-share-mode-" + root.targetKey
             display: AbstractButton.IconOnly
-            implicitWidth: 26
+            implicitWidth: 30
             implicitHeight: 28
             padding: 4
             hoverEnabled: true
