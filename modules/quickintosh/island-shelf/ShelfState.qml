@@ -24,6 +24,9 @@ Singleton {
  Component.onDestruction:if(preparationHeld)GlassPrewarm.activePanels=Math.max(0,GlassPrewarm.activePanels-1)
 
  readonly property string pythonExecutable:'@PYTHON@'
+ // Settings loads this service too, to read and save preferences. Only the shell
+ // claims the desktop duties: watching, polling, reminders and cleanup.
+ property bool desktop:false
  property var statisticsOwners:({})
  property var statisticsReadouts:({})
  readonly property bool statisticsReadoutMonitoring:Object.keys(statisticsReadouts).length>0 && !IslandBus.locked && !Native.GameMode.enabled
@@ -71,7 +74,7 @@ Singleton {
  property bool selectionOpen:false
  property bool selectionHovered:false
  function clearSelection(){selectionOpen=false;selectionText=''}
- Process{id:selectionWatch;onStarted:root.selectionError='';command:['wl-paste','--primary','--type','text','--watch',root.pythonExecutable,Quickshell.shellPath('island-shelf/selection_bridge.py')];running:root.utilityPreferences.selectionActionsEnabled===true && !IslandBus.locked
+ Process{id:selectionWatch;onStarted:root.selectionError='';command:['wl-paste','--primary','--type','text','--watch',root.pythonExecutable,Quickshell.shellPath('island-shelf/selection_bridge.py')];running:root.desktop && root.utilityPreferences.selectionActionsEnabled===true && !IslandBus.locked
   stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);root.selectionText=e.text;if(!e.text.trim())root.clearSelection();else selectionQuiet.restart()}catch(_){}}}
   onExited:code=>{if(code!==0 && root.utilityPreferences.selectionActionsEnabled)root.selectionError=qsTr('Primary selection is unavailable on this session.')}
  }
@@ -155,7 +158,7 @@ Singleton {
  property point basketPosition:Qt.point(0,0)
  property bool basketOpen:false
  readonly property bool trayShakeEnabled:IslandConfig.s('trayShakeEnabled')!==false
- Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded'){Quickshell.execDetached([root.pythonExecutable,Quickshell.shellPath('island-shelf/ensure_ring_shortcut.py')]);return}if(event.name==="quickintosh-drag-end"){basketDismiss.restart();return}if(event.name!=="quickintosh-drag-shake" || !root.trayShakeEnabled || IslandBus.locked)return;const point=event.data.split(",");root.basketPosition=Qt.point(Number(point[0]),Number(point[1]));root.basketOpen=true}}
+ Connections{target:Hyprland;enabled:root.desktop;function onRawEvent(event){if(event.name==='configreloaded'){Quickshell.execDetached([root.pythonExecutable,Quickshell.shellPath('island-shelf/ensure_ring_shortcut.py')]);return}if(event.name==="quickintosh-drag-end"){basketDismiss.restart();return}if(event.name!=="quickintosh-drag-shake" || !root.trayShakeEnabled || IslandBus.locked)return;const point=event.data.split(",");root.basketPosition=Qt.point(Number(point[0]),Number(point[1]));root.basketOpen=true}}
  Timer{id:basketDismiss;interval:300;onTriggered:root.basketOpen=false}
  property bool transformOpen:false
  property var transformPaths:[]
@@ -165,14 +168,14 @@ Singleton {
  signal vaultUpdate(string name,string text,string modified)
  property var breakState:({counts:{},goals:{},remaining:{},pending:''})
  property string shownBreak:''
- readonly property bool breakCapture:VoiceCalls.active || Native.MediaCaptureState.detected.some(entry=>['mic','camera'].includes(entry.kind))
- function updateBreaks(operation,kind){if(!root.ready)return;root.send({action:'breather',operation:operation || 'tick',kind:kind || '',locked:IslandBus.locked,capturing:root.breakCapture,idle:breakIdle.isIdle,quiet:Dnd.active})}
- IdleMonitor{id:breakIdle;enabled:root.utilityPreferences.breaksEnabled===true;timeout:20;respectInhibitors:false;onIsIdleChanged:root.updateBreaks()}
+ readonly property bool breakCapture:desktop && (VoiceCalls.active || Native.MediaCaptureState.detected.some(entry=>['mic','camera'].includes(entry.kind)))
+ function updateBreaks(operation,kind){if(!root.desktop || !root.ready)return;root.send({action:'breather',operation:operation || 'tick',kind:kind || '',locked:IslandBus.locked,capturing:root.breakCapture,idle:breakIdle.isIdle,quiet:Dnd.active})}
+ IdleMonitor{id:breakIdle;enabled:root.desktop && root.utilityPreferences.breaksEnabled===true;timeout:20;respectInhibitors:false;onIsIdleChanged:root.updateBreaks()}
  readonly property bool breakQuiet:Dnd.active
  onBreakQuietChanged:root.updateBreaks()
  onBreakCaptureChanged:root.updateBreaks()
- Timer{interval:1000;repeat:true;running:root.ready && root.breakState.pending==='eyes';onTriggered:root.updateBreaks()}
- Timer{interval:15000;repeat:true;running:root.ready && root.utilityPreferences.breaksEnabled===true && root.breakState.pending!=='eyes';onTriggered:root.updateBreaks()}
+ Timer{interval:1000;repeat:true;running:root.desktop && root.ready && root.breakState.pending==='eyes';onTriggered:root.updateBreaks()}
+ Timer{interval:15000;repeat:true;running:root.desktop && root.ready && root.utilityPreferences.breaksEnabled===true && root.breakState.pending!=='eyes';onTriggered:root.updateBreaks()}
  function consumeBreaks(value){
   root.breakState=value
   const next=value.pending || ''
@@ -210,8 +213,8 @@ Singleton {
  function applyCleanup(paths){if(cleanupBusy || !paths.length)return;cleanupError='';cleanupEvent={action:'cleanupApply',confirmed:true,token:cleanupReview.token,paths:paths};cleanupJob.running=true}
  function scheduleCleanup(enabled,paths){if(cleanupBusy)return;cleanupError='';cleanupEvent={action:'cleanupSchedule',enabled:enabled,confirmed:true,token:cleanupReview.token,paths:paths};cleanupJob.running=true}
  function pollCleanup(){if(cleanupBusy)return;cleanupEvent={action:'cleanupTick'};cleanupJob.running=true}
- Timer{interval:60000;repeat:true;running:root.ready && root.cleanupSchedule.enabled && !IslandBus.locked;onTriggered:root.pollCleanup()}
- Timer{interval:1500;running:true;onTriggered:root.pollCleanup()}
+ Timer{interval:60000;repeat:true;running:root.desktop && root.ready && root.cleanupSchedule.enabled && !IslandBus.locked;onTriggered:root.pollCleanup()}
+ Timer{interval:1500;running:root.desktop;onTriggered:root.pollCleanup()}
  signal applicationSuggested(string id)
  property var storageInfo:({total:0,used:0,free:0,cache:0})
  property bool fileBusy:false
@@ -263,7 +266,7 @@ Singleton {
  }
  function pollMarket(){if(marketMonitoring && !IslandBus.locked && !marketWorker.running){marketJobAction='query';marketWorker.running=true}}
  Timer{id:marketStart;interval:3000;onTriggered:root.pollMarket()}
- Timer{interval:1;running:true;onTriggered:root.reloadMarketMonitoring()}
+ Timer{interval:1;running:root.desktop;onTriggered:root.reloadMarketMonitoring()}
  Timer{interval:root.marketPollSeconds*1000;repeat:true;running:root.marketMonitoring && !IslandBus.locked;onTriggered:root.pollMarket()}
  Process{
   id:marketWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
@@ -282,7 +285,7 @@ Singleton {
  property bool salesConfigPending:false
  property bool salesQueryAfterConfig:false
  property var salesData:({})
- readonly property bool salesScreenSharing:(MediaCaptureState.detected || []).some(entry=>entry.kind==='screen')
+ readonly property bool salesScreenSharing:desktop && (MediaCaptureState.detected || []).some(entry=>entry.kind==='screen')
  signal salesUpdated(var data)
  function consumeSalesData(data){
   salesMonitoring=data.monitoring===true;salesData=data;salesUpdated(data)
@@ -301,7 +304,7 @@ Singleton {
  }
  function pollSales(){if(salesMonitoring && !IslandBus.locked && !salesWorker.running){salesJobAction='query';salesWorker.running=true}}
  Timer{id:salesStart;interval:3500;onTriggered:root.pollSales()}
- Timer{interval:1;running:true;onTriggered:root.reloadSalesMonitoring()}
+ Timer{interval:1;running:root.desktop;onTriggered:root.reloadSalesMonitoring()}
  Timer{interval:root.salesPollSeconds*1000;repeat:true;running:root.salesMonitoring && !IslandBus.locked;onTriggered:root.pollSales()}
  Process{
   id:salesWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
@@ -320,7 +323,7 @@ Singleton {
  property string aiReceiptError:''
  function reloadAiReceipts(){if(aiReceiptWorker.running){aiReceiptReloadPending=true;return}aiReceiptAction='configuration';aiReceiptWorker.running=true}
  function pollAiReceipt(){if(aiReceiptEnabled && !IslandBus.locked && !aiReceiptWorker.running){aiReceiptAction='dueReceipt';aiReceiptWorker.running=true}}
- Timer{interval:1;running:true;onTriggered:root.reloadAiReceipts()}
+ Timer{interval:1;running:root.desktop;onTriggered:root.reloadAiReceipts()}
  Timer{interval:60000;repeat:true;running:root.aiReceiptEnabled && !IslandBus.locked;onTriggered:root.pollAiReceipt()}
  Process{id:aiReceiptWorker;stdinEnabled:true;command:[root.pythonExecutable,Quickshell.shellPath('island-shelf/dashboard_tools.py')]
   onStarted:write(JSON.stringify({tool:'aiStats',action:root.aiReceiptAction})+'\n')
@@ -419,7 +422,7 @@ Singleton {
   repeat: true
   onTriggered: root.tickActivities(Date.now())
  }
- Timer{interval:3000;repeat:true;running:root.items.some(item=>item.tracked);onTriggered:root.send({action:'scanTracked'})}
+ Timer{interval:3000;repeat:true;running:root.desktop && root.items.some(item=>item.tracked);onTriggered:root.send({action:'scanTracked'})}
  Timer{id:retry;interval:1500;onTriggered:worker.running=true}
  Timer {interval:5000;running:root.notice!=='';onTriggered:root.notice=''}
 }

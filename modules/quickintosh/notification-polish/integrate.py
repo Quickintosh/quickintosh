@@ -233,3 +233,20 @@ import shutil
 shutil.copyfile(sys.argv[2],r/'tahoedock/special-toggle.sh')
 s=(r/p).read_text().replace('import Quickshell.Wayland\n','import Quickshell.Wayland\nimport Quickshell.Hyprland\nimport Quickshell.Io\n',1).replace('@NAVPYTHON@',sys.argv[3])
 write(p,s)
+# The shell root already owns a notification server. Deliver from there, so
+# programs that only read Do Not Disturb, such as Settings, do not try to own
+# the desktop's notification name as well.
+s=(r/p).read_text()
+a=s.index('    NotificationServer {\n        id: _server');b=s.index('\n    }\n',a)+len('\n    }\n');server=s[a:b]
+handler='        onNotification: function(notification) {\n'
+assert server.count(handler)==1
+body=server[server.index(handler)+len(handler):server.rindex('        }\n    }\n')]
+lines='\n'.join(line[4:] for line in body.splitlines() if line.strip())
+s=s[:a]+'    // Called by the notification server in shell.qml.\n    function receive(notification) {\n'+lines+'\n    }\n'+s[b:]
+assert s.count('    readonly property var server: _server\n')==1
+s=s.replace('    readonly property var server: _server\n\n','',1)
+write(p,s)
+p='shell.qml';s=(r/p).read_text()
+assert s.count('        id: _globalNotifServer\n')==1
+s=s.replace('        id: _globalNotifServer\n','        id: _globalNotifServer\n        onNotification: notification => NotifService.receive(notification)\n',1)
+write(p,s)

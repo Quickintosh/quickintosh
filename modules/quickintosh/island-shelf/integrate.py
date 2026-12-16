@@ -7,7 +7,8 @@ shutil.copytree(source,root/'island-shelf',ignore=shutil.ignore_patterns('test_*
 for p in (root/'island-shelf').rglob('*'):p.chmod(0o755 if p.is_dir() else 0o644)
 if len(sys.argv)>4:
  p=root/'island-shelf/spotify_flatpak.py';p.write_text(p.read_text().replace('@SPICETIFY@',sys.argv[4]))
-p=root/'island-shelf/ShelfState.qml';(root/'services/ShelfState.qml').write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
+for name in ('ShelfState.qml','ShelfRuntime.qml'):
+ p=root/'island-shelf'/name;(root/'services'/name).write_text(p.read_text().replace('@PYTHON@',sys.argv[2]));p.unlink()
 keep=root/'services/KeepAwake.qml'
 if keep.is_symlink():keep.unlink()
 keep.write_text((source/'KeepAwake.qml.in').read_text().replace('@PYTHON@',sys.argv[2]))
@@ -36,9 +37,12 @@ desktop.write_text(text)
 main=root/'shell.qml';text=main.read_text();anchor='active: appRoot.interfaceShown && !GameMode.enabled; DesktopLayer {}'
 if text.count(anchor)!=1:raise ValueError('Main desktop lifecycle anchor changed')
 text=text.replace(anchor,'active: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {}',1)
+anchor='Component.onCompleted: appRoot.decideStartup()'
+if text.count(anchor)!=1:raise ValueError('Shell start anchor changed')
+text=text.replace(anchor,'Component.onCompleted: { ShelfState.desktop=true; appRoot.decideStartup() }',1)
 if main.is_symlink():main.unlink()
 main.write_text(text)
-p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\n')
+p=root/'services/qmldir';p.write_text(p.read_text()+'\nsingleton ShelfState ShelfState.qml\nsingleton ShelfRuntime ShelfRuntime.qml\n')
 (root/'island-shelf/qmldir').write_text('singleton ShelfStyle ShelfStyle.qml\n'+'\n'.join(name+' '+name+'.qml' for name in ['MediaTransport','MediaSeek','SkipGlyph','CalendarEditor','ShelfArtworkTint','ShelfScrollBar','OpenRouterCard','AiOptions','AiReceipt','SalesOptions','SalesReport','StockCards','BreatherRings','DashboardToolShelf','ShelfMedia','ShelfFocus','ShelfNotes','ShelfPlayback','ShelfForecast','ShelfStats','ShelfCamera','ShelfIcon','ShelfButton','ShelfCalendar','ShelfWeather','ShelfWeatherIcon','ShelfHome','FileTray','ClipboardShelf','LyricsShelf','AudioShelf','WidgetLibrary','ActivitiesShelf','FloatingMusic','ShelfChoice','ShelfMarkdownFormat','ShelfSlider','StayAwakeShelf','NotificationShelf','FloatingTray','ShelfAppearance'])+'\n')
 # Preserve normal LRC while exposing provider-supplied word timestamps.
 p=root/'services/LyricsState.qml';s=p.read_text()

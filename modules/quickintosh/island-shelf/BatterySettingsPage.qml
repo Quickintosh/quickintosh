@@ -26,7 +26,7 @@ ContentPage {
  Timer {interval:30000;repeat:true;running:root.watching;onTriggered:if(!inventory.running)inventory.running=true}
  Process {
   id:inventory
-  command:[ShelfState.pythonExecutable,Quickshell.shellPath("island-shelf/battery_backend.py")]
+  command:[ShelfRuntime.python,Quickshell.shellPath("island-shelf/battery_backend.py")]
   stdout:StdioCollector {
    onStreamFinished:{
     try {
