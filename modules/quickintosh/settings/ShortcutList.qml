@@ -126,7 +126,7 @@ ColumnLayout {
                         font.pixelSize: 13
                         font.weight: entry.modelData.header ? Font.DemiBold : Font.Normal
                         color: entry.modelData.header ? Theme.textSecondary : Theme.textPrimary
-                        text: entry.modelData.header ? ((page.folded[entry.modelData.header] && !search.text ? '›  ':'⌄  ')+I18n.tr(entry.modelData.header)) : entry.modelData.caption
+                        text: entry.modelData.header ? ((page.folded[entry.modelData.header] && !search.text ? '›  ':'⌄  ')+I18n.tr(entry.modelData.header)) : entry.modelData.caption || ''
                         SettingsTip { visible: caption.truncated && button.hovered && !button.down && !list.moving; text: caption.text }
                     }
                     Repeater {
@@ -155,7 +155,7 @@ ColumnLayout {
             TahoeButton {
                 visible: !!entry.modelData.customized
                 text: '↶'
-                Accessible.name: I18n.tr('Restore Defaults')+' '+entry.modelData.caption
+                Accessible.name: I18n.tr('Restore Defaults')+' '+(entry.modelData.caption || '')
                 onClicked: SettingsState.change('shortcut-save',{reset:true,label:entry.modelData.name})
             }
         }
