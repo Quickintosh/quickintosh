@@ -36,6 +36,8 @@ hl.config({
         -- With hover focus, only entering another window moves the focus. Otherwise the next
         -- pointer movement would undo a choice made in the Dock or the switcher.
         mouse_refocus = false,
+        -- Nor may going from a tiled to a floating window, or back, land on the one under it.
+        float_switch_override_focus = 0,
         touchpad = {
             natural_scroll = true,
             disable_while_typing = true,
