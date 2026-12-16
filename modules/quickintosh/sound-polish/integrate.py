@@ -63,6 +63,8 @@ s=s[:start]+'''        ConfigSwitch {
 p.write_text(s)
 
 shutil.copyfile(here/'wave.png',root/'settingsapp/wave.png')
+for asset in ('checkbox-checked.png', 'checkbox-unchecked.png','checkbox-LICENSE'):
+    shutil.copyfile(here/asset,root/'settingsapp'/asset)
 shutil.copyfile(here/'AudioAppIcon.qml',root/'settingsapp/AudioAppIcon.qml')
 shutil.copyfile(here/'AudioShare.qml',root/'settingsapp/AudioShare.qml')
 shutil.copyfile(here/'AudioShareDestination.qml',root/'settingsapp/AudioShareDestination.qml')

@@ -253,14 +253,29 @@ SettingsCard {
             gain: root.levels[row.key] ?? .5
             onAdjusted: level => root.setLevel(row.key, level)
         }
-        SoundAction {
+        CheckBox {
+
+            id: choice
             objectName: "audio-share-choice-" + root.targetKey + "-" + row.key
-            readonly property bool exclude: root.excluding
-            glyph: exclude ? (row.chosen ? "x-circle" : "check-circle") :
-                (row.chosen ? "minus-circle" : "plus-circle")
-            label: I18n.tr(exclude ? (row.chosen ? "Include" : "Exclude") :
-                (row.chosen ? "Remove" : "Add")) + " " + row.modelData.name
-            help: exclude
+            implicitWidth: 32
+            implicitHeight: 32
+            padding: 0
+            checked: row.showGain
+            nextCheckState: () => choice.checkState
+            Accessible.name: I18n.tr("Sharing audio") + " · " + root.sourceLabel(row.modelData)
+            indicator: Image {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                source: choice.checked ? "checkbox-checked.png" : "checkbox-unchecked.png"
+                opacity: choice.down ? 0.65 : 1
+            }
+            background: Rectangle {
+                radius: 7
+                color: choice.hovered ? "#20a0a6b0" : "transparent"
+                border.width: choice.visualFocus ? 2 : 0
+                border.color: Theme.accent
+            }
             onClicked: root.toggle(row.modelData)
         }
     }
