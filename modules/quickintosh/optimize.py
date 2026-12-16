@@ -244,3 +244,12 @@ Singleton {
     }
 }
 ''')
+# Search reads the complete index from disk in its own process. The shell only
+# lists the newest files for an empty query: 150 rows, after skipping at most
+# 150 recent files that are already listed. Keep that much, not every path.
+edit(spot,'    function applyIndexOutput(text) {','''    readonly property int fileIndexHead: 300
+    function applyIndexOutput(text) {''')
+edit(spot,'root.fileIndex = fresh.concat(kept)','root.fileIndex = fresh.concat(kept).slice(0, root.fileIndexHead)')
+edit(spot,r'''[ -s \"$idx\" ] && cat \"$idx\" || echo __EMPTY__''',r'''[ -s \"$idx\" ] && head -n " + root.fileIndexHead + " \"$idx\" || echo __EMPTY__''')
+edit(spot,r'''cut -d' ' -f2- | tee \"$idx\""''',r'''cut -d' ' -f2- > \"$idx\"; head -n " + root.fileIndexHead + " \"$idx\""''')
+edit(spot,r'''"printf '%s\\n' \"$new\"; " +''',r'''"head -n " + root.fileIndexHead + " \"$idx\"; " +''')
