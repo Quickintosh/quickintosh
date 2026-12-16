@@ -18,23 +18,21 @@ SettingsCard {
     readonly property var sources: route?.sources ?? []
     readonly property var appRows: {
         if (!mix) return []
-        const apps = Object.assign({}, choices)
+        const apps = {}
+        for (const key of Object.keys(choices)) apps[key] = Object.assign({}, choices[key], {key})
         for (const app of sources) apps[app.key] = app
         return Object.values(apps).sort((a, b) => a.name.localeCompare(b.name))
     }
-    // Keep the same slider column for the mix and its sources. Leave room for
-    // the localized Deselect button and a full WebRTC client name.
-    readonly property real levelWidth: Math.max(106, Math.min(164, width - 228 - selectButton.implicitWidth))
-    readonly property string identifier: {
-        const peers = AudioShareSession.destinations.filter(app => app.name === destination.name)
-        if (peers.length < 2) return ""
-        const distinguish = destination.binary && peers.filter(app => app.binary === destination.binary).length === 1
-        return distinguish ? destination.binary : destination.pid
-    }
-    readonly property string destinationLabel: destination.name + (identifier ? " · " + identifier : "")
-    readonly property bool sharing: !!route?.active.length && !route?.failed && mix?.master > 0
-    readonly property string status: route?.failed ? I18n.tr("Audio routing unavailable") :
-        mix?.master === 0 ? I18n.tr("App audio muted") :
+    property bool expanded: true
+    readonly property bool open: expanded && !!mix
+    readonly property real levelWidth: Math.min(160, width*.31)
+    readonly property string destinationLabel: destination.name
+    readonly property bool sharing: !!mix?.enabled && !!route?.active.length && !route.failed && mix.master>0
+    readonly property string status: destination.ambiguous || route?.failed ? I18n.tr("Device unavailable") :
+        mix && mix.enabled === undefined ? I18n.tr("Reactivation required") :
+        !destination.connected ? I18n.tr("Waiting for call") :
+        !mix?.enabled ? I18n.tr("Connected") :
+        mix.master === 0 ? I18n.tr("App audio muted") :
         sharing ? I18n.tr("Sharing audio") : I18n.tr("Waiting for audio")
 
     function sourceLabel(app) {
@@ -45,7 +43,8 @@ SettingsCard {
     }
 
     function toggle(app) {
-        const apps = Object.assign({}, choices)
+        const apps = {}
+        for (const key of Object.keys(choices)) apps[key] = Object.assign({}, choices[key], {key})
         const gains = Object.assign({}, levels)
         if (apps[app.key]) {
             delete apps[app.key]
@@ -81,9 +80,7 @@ SettingsCard {
             fillColor: control.master || !Theme.isGlass ? Theme.accent : "#f5f5f7"
             onMoved: control.adjusted(value)
             Accessible.name: control.label
-            ToolTip.visible: control.master && !pressed && (hovered || visualFocus)
-            ToolTip.delay: 700
-            ToolTip.text: I18n.tr("Mix volume")
+
         }
         Text {
             Layout.preferredWidth: 38
@@ -96,6 +93,13 @@ SettingsCard {
 
     RowLayout {
         Layout.fillWidth: true
+        SoundAction {
+            visible: !!root.mix
+            glyph: 'chevron-down'
+            rotation: root.open ? 0 : -90
+            label: root.destinationLabel+' '+I18n.tr('Application audio')
+            onClicked: root.expanded = !root.expanded
+        }
         AudioAppIcon { app: root.destination }
         ColumnLayout {
             spacing: 2
@@ -110,11 +114,10 @@ SettingsCard {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 HoverHandler { id: nameHover }
-                ToolTip.visible: truncated && nameHover.hovered
-                ToolTip.text: root.destinationLabel
+                SettingsTip { visible: parent.truncated && nameHover.hovered; text: root.destinationLabel }
             }
             RowLayout {
-                visible: !!root.mix
+                visible: true
                 Layout.fillWidth: true
                 spacing: 5
                 Rectangle {
@@ -125,37 +128,36 @@ SettingsCard {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: root.identifier || root.status
+                    text: root.status
                     textFormat: Text.PlainText
                     color: Theme.textSecondary
                     font.pixelSize: 11
                     elide: Text.ElideRight
-                    Accessible.name: root.identifier + " " + root.status
-                    HoverHandler { id: detailHover }
-                    ToolTip.visible: detailHover.hovered
-                    ToolTip.text: root.status
+                    Accessible.name: root.status
+
                 }
             }
         }
         MixLevel {
             visible: !!root.mix
             Layout.preferredWidth: root.levelWidth
-            sliderName: "audio-share-master-" + root.destination.pid
+            sliderName: "audio-share-master-" + root.targetKey
             label: root.destinationLabel + " " + I18n.tr("Mix volume")
             master: true
             gain: root.mix?.master ?? 1
             onAdjusted: level => AudioShareSession.update(root.targetKey, {master: level})
         }
-        TahoeButton {
+        CFSwitch {
             id: selectButton
-            objectName: "audio-destination-" + root.destination.pid
-            text: root.mix ? I18n.tr("Deselect") : I18n.tr("Select")
-            Accessible.name: text + " " + root.destinationLabel
+            objectName: "audio-destination-" + root.targetKey
+            checked: !!root.mix?.enabled
+            enabled: checked || !root.destination.ambiguous
+            Accessible.name: root.destinationLabel+" "+root.status
             onClicked: AudioShareSession.selectTarget(root.targetKey)
         }
     }
     RowLayout {
-        visible: !!root.mix
+        visible: root.open
         Layout.fillWidth: true
         Layout.topMargin: 4
         Text {
@@ -166,7 +168,7 @@ SettingsCard {
         }
         Button {
             id: mode
-            objectName: "audio-share-mode-" + root.destination.pid
+            objectName: "audio-share-mode-" + root.targetKey
             display: AbstractButton.IconOnly
             implicitWidth: 32
             implicitHeight: 28
@@ -179,9 +181,7 @@ SettingsCard {
             icon.color: root.excluding ? (Theme.isLight ? "#bb4900" : "#ffb363") : Theme.accent
             Accessible.name: root.excluding ? I18n.tr("Switch to Add. Share only the apps you add.") :
                 I18n.tr("Switch to Exclude. Share all current and new apps unless excluded.")
-            ToolTip.visible: hovered || visualFocus
-            ToolTip.delay: 350
-            ToolTip.text: Accessible.name
+            SettingsTip { visible: mode.hovered && !mode.down; text: mode.Accessible.name }
             background: Rectangle {
                 radius: 8
                 color: mode.down ? "#40a0a6b0" : mode.hovered ? "#30a0a6b0" : "transparent"
@@ -193,7 +193,7 @@ SettingsCard {
     }
     Text {
         Layout.fillWidth: true
-        visible: !!root.mix && root.excluding
+        visible: root.open && root.excluding
         text: I18n.tr("All apps, including new ones, are shared unless excluded.")
         wrapMode: Text.WordWrap
         color: Theme.textSecondary
@@ -201,20 +201,21 @@ SettingsCard {
     }
     Text {
         Layout.fillWidth: true
-        visible: !!root.mix && !root.appRows.length
+        visible: root.open && !root.appRows.length
         text: I18n.tr("No applications playing audio")
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
     }
     Repeater {
-        model: ScriptModel { values: root.appRows; objectProp: "key" }
+        model: ScriptModel { values: root.open ? root.appRows : []; objectProp: "key" }
         delegate: RowLayout {
             id: row
             required property var modelData
             readonly property string key: modelData.key
             readonly property bool chosen: !!root.choices[key]
             readonly property bool playing: root.sources.some(app => app.key === key)
-            readonly property bool showGain: root.excluding ? !chosen : chosen
+            readonly property bool input: key.startsWith("input:")
+            readonly property bool showGain: root.excluding && !input ? !chosen : chosen
             Layout.fillWidth: true
             AudioAppIcon { app: row.modelData; opacity: row.playing ? 1 : .55 }
             Text {
@@ -227,17 +228,19 @@ SettingsCard {
             MixLevel {
                 visible: row.showGain
                 Layout.preferredWidth: root.levelWidth
-                sliderName: "audio-share-volume-" + root.destination.pid + "-" + row.key
+                sliderName: "audio-share-volume-" + root.targetKey + "-" + row.key
                 label: row.modelData.name + " " + I18n.tr("Volume")
                 gain: root.levels[row.key] ?? .5
                 onAdjusted: level => root.setLevel(row.key, level)
             }
-            TahoeButton {
-                objectName: "audio-share-choice-" + root.destination.pid + "-" + row.key
-                Layout.minimumWidth: selectButton.implicitWidth
-                text: root.excluding ? (row.chosen ? I18n.tr("Include") : I18n.tr("Exclude")) :
-                    (row.chosen ? I18n.tr("Remove") : I18n.tr("Add"))
-                Accessible.name: text + " " + row.modelData.name
+            SoundAction {
+                objectName: "audio-share-choice-" + root.targetKey + "-" + row.key
+                readonly property bool exclude: root.excluding && !row.input
+                glyph: exclude ? (row.chosen ? "x-circle" : "check-circle") :
+                    (row.chosen ? "minus-circle" : "plus-circle")
+                label: I18n.tr(exclude ? (row.chosen ? "Include" : "Exclude") :
+                    (row.chosen ? "Remove" : "Add")) + " " + row.modelData.name
+                help: exclude
                 onClicked: root.toggle(row.modelData)
             }
         }

@@ -69,3 +69,17 @@ for locale,words in {'pt_BR':{'Choose Apps…':'Escolher aplicativos…'},'es':{
     p=root/'assets/i18n'/f'{locale}.json';catalog=json.loads(p.read_text());catalog.update(words);p.write_text(json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')
 
 p=root/'components/ColorSetting.qml';s=p.read_text().replace(" property string label:"," property bool compact:false\n property string label:",1).replace("Text{Layout.fillWidth:true;text:root.label;", "Text{visible:!root.compact;Layout.fillWidth:true;text:root.label;",1);p.write_text(s)
+
+for key, pt, es in [
+    ('Swap','Trocar','Intercambiar'), ('Already used by','Já usado por','Ya usado por'),
+    ('Reactivation required','Reativação necessária','Reactivación necesaria'),
+    ('Waiting for call','Aguardando chamada','Esperando llamada'),
+    ('Device unavailable','Dispositivo indisponível','Dispositivo no disponible'),
+    ('System Default','Padrão do sistema','Predeterminado del sistema'),
+    ('Advanced','Avançado','Avanzado'),
+]:
+    for locale, translation in [('pt_BR',pt), ('es',es)]:
+        p=root/'assets/i18n'/f'{locale}.json'
+        catalog=json.loads(p.read_text())
+        catalog[key]=translation
+        p.write_text(json.dumps(catalog,ensure_ascii=False,indent=1)+'\n')

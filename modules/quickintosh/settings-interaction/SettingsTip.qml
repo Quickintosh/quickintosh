@@ -3,7 +3,18 @@ import QtQuick.Controls.Basic
 import qs.services
 ToolTip {
  id: root
- delay: 450
+ delay: 900
+ readonly property var scroller: {
+  for (let item=parent;item;item=item.parent)
+   if (item instanceof Flickable) return item
+  return null
+ }
+ Connections {
+  target: root.scroller
+  function onMovementStarted() { root.close() }
+  function onContentYChanged() { if (root.visible) root.close() }
+ }
+ TapHandler { parent:root.parent; onPressedChanged:if(pressed)root.close() }
  timeout: 5000
  padding: 9
  leftPadding: 11

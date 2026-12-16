@@ -47,7 +47,7 @@ ScrollView{
  function pref(label,group,key,kind,extra){const value=SettingsPreferences[group][key];return row(label,kind,Object.assign({action:'pref',group:group,key:key,checked:value,value:String(value),number:Number(value)},extra || {}))}
  function input(label,key,kind,extra){const value=SettingsPreferences.inputOverrides[key]===undefined ? stateData.input?.values?.[key]:SettingsPreferences.inputOverrides[key];return row(label,kind,Object.assign({action:'input',key:key,number:Number(value),checked:!!value,value:value===undefined ? '':String(value),available:value!==undefined},extra || {}))}
  function permissionSelection(){if(pageId!=='app-permissions')return;const id=selectedPermissionApp || stateData.privacy?.flatpaks?.[0]?.id;if(id && stateData.permissions?.app!==id)SettingsState.query('permissions',false,{app:id})}
- function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='sound')SettingsState.query('audio');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
+ function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
  Component.onCompleted:refresh()
  onPageIdChanged:{selectedApp='';selectedPermissionApp='';Qt.callLater(root.refresh)}
  Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name==='printer-default')SettingsState.query('printers',true);if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save' || name==='keyboard-profile')SettingsState.query('shortcuts',true)}}
@@ -122,13 +122,9 @@ ScrollView{
    const audio=stateData.audio || {},out=audio.output || {},source=audio.input || {},outputs=audio.outputs || [],inputs=audio.inputs || []
    result.push(card('Output',[
     choice('Select a device for sound output',outputs.map(n=>n.name),outputs.findIndex(n=>n.id===out.id),'audio-output',{available:outputs.length>0}),
-    row('Output volume','slider',{number:out.volume || 0,value:Math.round((out.volume || 0)*100)+'%',minimum:0,maximum:1,step:.01,action:'audio-volume',target:'output',available:!!out.available}),
-    toggle('Mute',out.muted,'audio-mute',{target:'output',available:!!out.available})
    ]))
    result.push(card('Input',[
     choice('Select a device for sound input',inputs.map(n=>n.name),inputs.findIndex(n=>n.id===source.id),'audio-input',{available:inputs.length>0}),
-    row('Input volume','slider',{number:source.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'input',available:!!source.available}),
-    toggle('Mute microphone',source.muted,'audio-mute',{target:'input',available:!!source.available})
    ]))
    result.push(card('',[nav('audio-share')]))
   }else if(pageId==='notifications'){
