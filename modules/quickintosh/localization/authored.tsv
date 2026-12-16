@@ -624,3 +624,12 @@ That printer name is already in use.|Esse nome de impressora já está em uso.|E
 Choose a PDF document.|Escolha um documento PDF.|Elige un documento PDF.
 Printing failed. Check the printer address, connection and permissions.|A impressão falhou. Verifique o endereço da impressora, a conexão e as permissões.|No se pudo imprimir. Comprueba la dirección de la impresora, la conexión y los permisos.
 The device did not respond. Check the connection and try again.|O dispositivo não respondeu. Verifique a conexão e tente novamente.|El dispositivo no respondió. Comprueba la conexión e inténtalo de nuevo.
+Choose Logo|Escolher logotipo|Elegir logotipo
+Choose Image…|Escolher imagem…|Elegir imagen…
+Change…|Alterar…|Cambiar…
+Up to %1 pixels, with a transparent background for the best look. Smaller images are enlarged to this size.|Até %1 pixels, com fundo transparente para um resultado melhor. Imagens menores são ampliadas até esse tamanho.|Hasta %1 píxeles, con fondo transparente para un mejor resultado. Las imágenes más pequeñas se amplían hasta ese tamaño.
+This image is %1 × %2 pixels. Choose one up to %3 pixels.|Esta imagem tem %1 × %2 pixels. Escolha uma de até %3 pixels.|Esta imagen tiene %1 × %2 píxeles. Elige una de hasta %3 píxeles.
+This image could not be read. Choose a PNG, WebP, JPEG or SVG file.|Não foi possível ler esta imagem. Escolha um arquivo PNG, WebP, JPEG ou SVG.|No se pudo leer esta imagen. Elige un archivo PNG, WebP, JPEG o SVG.
+This image has no transparent background, so its original colors are used.|Esta imagem não tem fundo transparente, então são usadas as cores originais.|Esta imagen no tiene fondo transparente, así que se usan sus colores originales.
+The image was enlarged to %1 pixels.|A imagem foi ampliada para %1 pixels.|La imagen se amplió a %1 píxeles.
+The logo also appears while Quickintosh starts.|O logotipo também aparece enquanto o Quickintosh inicia.|El logotipo también aparece mientras se inicia Quickintosh.

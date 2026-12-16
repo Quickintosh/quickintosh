@@ -16,6 +16,7 @@ A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação d
 | eqSh | https://github.com/eq-desktop/eqsh | Licença do input fixado |
 | Darling | https://github.com/darlinghq/darling/releases/tag/v0.1.20260608 | GPL-3.0-or-later e licenças de cada componente Darwin; avisos dos pacotes oficiais preservados na derivação |
 | GTK Tahoe | https://github.com/vinceliuice/MacTahoe-gtk-theme | GPL-3.0; baixado pela receita Nix |
+| Logotipos opcionais (Claude Code, ChatGPT, Gemini) | Desenhos em `modules/quickintosh/logo/artwork`; o do ChatGPT vem do ícone `openai.svg` do MacTahoe-icon-theme | Marcas de Anthropic, OpenAI e Google, sem vínculo com este projeto |
 | Ícones adicionais | https://github.com/MiaowCham/macOS_Tahoe_Themes_for_MDF e https://github.com/Scrimas/MacOS-Like | Consulte licenças/avisos das fontes; assets não são re-licenciados pelo GPL do código |
 | Quickshell, Nautilus, Matugen, Equicord e demais dependências | Inputs/Nixpkgs fixados em flake.lock | Cada dependência conserva sua licença |
 | Ícones Lucide do Quickshot | modules/quickintosh/capture/assets | Lucide-LICENSE incluída |

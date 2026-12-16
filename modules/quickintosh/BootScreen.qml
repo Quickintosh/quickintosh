@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "components/logo"
 Scope {
  id: boot
  readonly property bool restarting: Quickshell.env("QUICKINTOSH_SPLASH_MODE") === "restart"
@@ -27,7 +28,7 @@ Scope {
    Rectangle {
     color: "black"
     anchors.fill: parent
-    Text { anchors.centerIn:parent; anchors.verticalCenterOffset:-30; text:"\uf179"; color:"white"; font.family:"JetBrainsMono Nerd Font"; font.pixelSize:66 }
+    StartupLogo { anchors.centerIn:parent; anchors.verticalCenterOffset:-30; size:112 }
     Rectangle {
      anchors.horizontalCenter:parent.horizontalCenter
      anchors.verticalCenter:parent.verticalCenter

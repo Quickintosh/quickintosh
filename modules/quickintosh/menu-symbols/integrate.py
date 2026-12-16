@@ -39,7 +39,7 @@ edit(status, anchor + "24", anchor + "16 + 2 * MenuBarMetrics.controlPadding")
 # Keep the shared half-height radius. Give the Apple mark a wider capsule
 # without changing the layout of custom text and image logos.
 edit(menus / "MenuBar.qml", "Layout.preferredWidth:logo.implicitWidth+2*MenuBarMetrics.controlPadding",
-     "Layout.preferredWidth:logo.options.logoType === 'apple' ? 48 : logo.implicitWidth+2*MenuBarMetrics.controlPadding")
+     "Layout.preferredWidth:!logo.isText ? 48 : logo.implicitWidth+2*MenuBarMetrics.controlPadding")
 edit(menus / "applemenu/AppleMenu.qml", "let width=260", "let width=MenuBarMetrics.actionMenuWidth")
 popup = menus / "globalmenu/PopupMenu.qml"
 edit(popup, "let width=300", "let width=MenuBarMetrics.actionMenuWidth")
