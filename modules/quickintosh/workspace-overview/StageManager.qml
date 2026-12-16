@@ -19,7 +19,6 @@ Scope {
         onPressed: {
             if (SettingsPreferences.locked) return
             manager.state.prefs.enabled = !manager.state.prefs.enabled
-            feedback.restart()
         }
     }
     GlobalShortcut {
@@ -27,48 +26,6 @@ Scope {
         name: "mission-control"
         description: "Mission Control"
         onPressed: WorkspaceOverviewState.toggle()
-    }
-    // Special workspaces and empty desktops may have no eligible windows.
-    // Always acknowledge a keyboard toggle, even when no rail is rendered.
-    Timer { id: feedback; interval: 1500 }
-    Loader {
-        active: feedback.running && !SettingsPreferences.locked
-        sourceComponent: PanelWindow {
-            screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
-            anchors.top: true
-            margins.top: 56
-            implicitWidth: message.implicitWidth + 38
-            implicitHeight: 46
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            mask: Region {}
-            WlrLayershell.namespace: "quickintosh:stage-feedback"
-            WlrLayershell.layer: WlrLayer.Overlay
-            Rectangle {
-                anchors.fill: parent
-                radius: 23
-                color: "#ed29292d"
-                border.color: "#35ffffff"
-                Row {
-                    id: message
-                    anchors.centerIn: parent
-                    spacing: 10
-                    Image {
-                        width: 26; height: 26
-                        source: Quickshell.shellPath("assets/control-gallery/stageManager.png")
-                        mipmap: true
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Stage Manager · " + I18n.tr(manager.state.enabled ? "Enabled" : "Disabled")
-                        font.family: "SF Pro Text"
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
-                        color: "white"
-                    }
-                }
-            }
-        }
     }
     IpcHandler {
         target: "stageManager"

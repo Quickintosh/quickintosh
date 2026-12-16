@@ -289,19 +289,21 @@ def main():
             keyboard = out/'workspace-keyboard'
             subprocess.run(['cc', str(REPO/'tests/fixtures/workspace-keyboard.c'), '-o', str(keyboard),
                             '-lwayland-client', '-lxkbcommon'], check=True)
-            # A single normal client still needs feedback and a usable rail.
+            # A single normal client keeps its rail without a status overlay.
             place('Beta', 2)
             wait(lambda: clients()['Beta']['workspace']['id'] == 2, 'one window')
             def layers():
                 return {layer['namespace'] for mon in json.loads(ctl('-j','layers')).values()
                         for level in mon['levels'].values() for layer in level}
             subprocess.run([keyboard],env=env,check=True,timeout=5)
-            wait(lambda: {'quickintosh:stage-feedback','quickintosh:stage-manager'} <= layers(), 'single window feedback', 3)
+            wait(lambda: 'quickintosh:stage-manager' in layers(), 'single window rail', 3)
+            assert 'quickintosh:stage-feedback' not in layers()
             time.sleep(.45)
             preview = shot('stage-single')
             assert all(abs(a-b)<15 for a,b in zip(preview.getpixel((56, HEIGHT//2)), bytes.fromhex(COLORS['Alpha'][1:]))), 'single window missing'
             subprocess.run([keyboard],env=env,check=True,timeout=5)
             wait(lambda: ipc('stageManager','status') == 'disabled' and 'quickintosh:stage-manager' not in layers(), 'toggle off')
+            assert 'quickintosh:stage-feedback' not in layers()
             place('Beta', 1)
             wait(lambda: clients()['Beta']['workspace']['id'] == 1, 'restore pair')
             time.sleep(.5)
