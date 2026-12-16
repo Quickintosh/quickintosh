@@ -54,7 +54,10 @@ Scope {
             // Keep the Wayland surface stable while the list goes through zero
             // rows. Resizing the surface from contentHeight can clip the first card.
             implicitHeight: Math.max(1, screen.height - 140)
-            readonly property int stripHeight: Math.min(height, previewsToShow.length * 116 + 32 + (members.length ? 52 : 0))
+            readonly property int insetHeight: 32 + (members.length ? 52 : 0)
+            readonly property int rowHeight: Model.rowHeight(height - insetHeight, previewsToShow.length)
+            readonly property int capacity: Math.max(1, Math.floor((height - insetHeight) / rowHeight))
+            readonly property int stripHeight: Math.min(height, Math.min(capacity, previewsToShow.length) * rowHeight + insetHeight)
             readonly property bool showing: space > 0 && (previewsToShow.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"
             exclusiveZone: showing && manager.state.prefs.recents ? implicitWidth : 0
@@ -68,7 +71,7 @@ Scope {
             // One compositor source per address survives parking and reordering.
             // Keep the last delivered frame on the GPU. No JS grab callbacks
             // can outlive a delegate, and closing the rail releases the textures.
-            readonly property var addresses: groups.reduce((a,g) => a.concat(g.windows.map(w => w.address)), []).sort().slice(0, 24)
+            readonly property var addresses: Model.snapshotAddresses(groups)
             Repeater {
                 id: previews
                 model: ScriptModel { values: rail.addresses }
@@ -172,6 +175,8 @@ Scope {
                     height: Math.max(0, rail.stripHeight - 32 - (rail.members.length ? 52 : 0))
                     x: rail.expanded ? 0 : -156
                     Behavior on x { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
+                    clip: true
+                    snapMode: ListView.SnapToItem
                     boundsBehavior: Flickable.StopAtBounds
                     model: ScriptModel { values: rail.previewsToShow.map(r => r.key) }
                     add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(180) } }
@@ -182,7 +187,9 @@ Scope {
                         readonly property var row: rail.previewsToShow.find(r => r.key === modelData)
                         readonly property var client: row?.windows[0]
                         width: 156
-                        height: 116
+                        height: rail.rowHeight
+                        readonly property real zoom: height / 116
+                        readonly property bool inView: y + height > list.contentY && y < list.contentY + list.height
                         Accessible.role: Accessible.Button
                         Accessible.name: client?.title || client?.class || ""
                         Accessible.onPressAction: manager.state.activate(rail.space, row, false)
@@ -190,11 +197,11 @@ Scope {
                             id: tile
                             readonly property bool inspecting: pointer.hovered && pointer.point.position.x > 14
                             x: 22 + Math.min(22, Math.max(0, drag.activeTranslation.x / 4))
-                            y: 8
+                            y: (card.height - height) / 2
                             width: 122
                             height: 92
                             transformOrigin: Item.Left
-                            scale: inspecting ? 1.07 : 1
+                            scale: card.zoom * (inspecting ? 1.07 : 1)
                             Behavior on scale { NumberAnimation { duration: ShellMotion.duration(130) } }
                             // Project the far edge towards the screen horizon.
                             property real tilt: inspecting ? .18 : 1
@@ -203,7 +210,7 @@ Scope {
                                 readonly property real t: tile.tilt
                                 readonly property real depth: .0024 * t
                                 readonly property real horizon: Math.max(-115, Math.min(207,
-                                    46 + rail.stripHeight/2 - card.y + list.contentY - 74))
+                                    list.height/2 - card.y + list.contentY - card.height/2))
                                 matrix: Qt.matrix4x4(1 - .04*t, 0, 0, 0,
                                                      horizon*depth, 1, 0, 0,
                                                      0, 0, 1, 0,
@@ -226,6 +233,7 @@ Scope {
                                     color: "#29292c"
                                     layer.enabled: rail.expanded
                                     layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: .45; shadowVerticalOffset: 3; shadowOpacity: .48 }
+                                    readonly property bool missing: fallback.visible && !fallback.captured
                                     readonly property int slot: rail.addresses.indexOf(win?.address)
                                     readonly property var frame: slot >= 0 && previews.count > slot ? previews.itemAt(slot) : null
                                     ShaderEffectSource {
@@ -237,7 +245,8 @@ Scope {
                                     }
                                     WindowPreview {
                                         anchors.fill: parent
-                                        visible: !pane.frame?.captured || pane.frame?.address !== pane.win?.address
+                                        id: fallback
+                                        visible: card.inView && (!pane.frame?.captured || pane.frame?.address !== pane.win?.address)
                                         address: visible ? pane.win?.address ?? "" : ""
                                         appId: pane.win?.class ?? ""
                                     }
@@ -247,10 +256,25 @@ Scope {
                         Image {
                             readonly property var face: panes.count ? panes.itemAt(0) : null
                             x: tile.x - 9
-                            y: tile.y + (face?.y ?? 0) + (face?.height ?? 86) - 21
+                            y: card.height / 2 + ((face?.y ?? 0) + (face?.height ?? 86) - 46) * card.zoom - 21
                             width: 28; height: 28
                             source: Dock.DockIcons.forAppId(card.client?.class || "") || IconResolver.generic()
                             mipmap: true; fillMode: Image.PreserveAspectFit
+                        }
+                        Text {
+                            readonly property var face: panes.count ? panes.itemAt(0) : null
+                            visible: card.zoom < 0.75 || !!face?.missing
+                            x: card.zoom < 0.75 ? 84 : 42
+                            width: card.width - x - 6
+                            y: card.zoom < 0.75 ? (card.height - height) / 2 : card.height - height - 6
+                            text: card.client?.title || card.client?.class || ""
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: "white"
+                            style: Text.Outline
+                            styleColor: "#cc101014"
+                            elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
                         }
                         HoverHandler { id: pointer; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
@@ -264,6 +288,18 @@ Scope {
                             onActiveChanged: if (!active && !card.row?.active && persistentTranslation.x > 55) manager.state.activate(rail.space,card.row,true)
                         }
                     }
+                }
+                Text {
+                    visible: rail.expanded && list.contentHeight > list.height
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+                    text: (Math.floor((list.contentY - list.originY) / rail.rowHeight) + 1)
+                          + "–" + Math.min(list.count, Math.ceil((list.contentY - list.originY + list.height) / rail.rowHeight))
+                          + " / " + list.count
+                    color: "white"
+                    style: Text.Outline
+                    styleColor: "#cc101014"
+                    font.pixelSize: 11
                 }
             }
         }

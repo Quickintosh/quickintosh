@@ -36,3 +36,20 @@ function cardRatio(aspect, size) {
     const value = aspect || frameRatio(size?.[0], size?.[1]) || 4/3
     return Math.max(.66, Math.min(2.15, value))
 }
+
+// Reserve one snapshot per recent card before filling grouped stacks.
+// Sort only after selection so reordering does not recreate frozen textures.
+function snapshotAddresses(groups) {
+    const addresses = []
+    for (let layer = 0; layer < 3; ++layer) {
+        for (const group of groups) {
+            if (group.windows[layer]) addresses.push(group.windows[layer].address)
+            if (addresses.length === 24) return addresses.sort()
+        }
+    }
+    return addresses.sort()
+}
+
+function rowHeight(available, count) {
+    return Math.max(60, Math.min(116, Math.floor(available / Math.max(1, count))))
+}

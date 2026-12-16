@@ -69,9 +69,10 @@ ShellRoot {
  }
 }'''
 
-WINDOWS = 'import QtQuick\nimport Quickshell\nShellRoot {\n' + '\n'.join(
-    f" FloatingWindow {{ visible: true; title: '{name}'; implicitWidth: 900; implicitHeight: 600; color: '{color}' }}"
-    for name, color in COLORS.items()) + '\n}'
+def fixture_windows(colors):
+    return 'import QtQuick\nimport Quickshell\nShellRoot {\n' + '\n'.join(
+        f" FloatingWindow {{ visible: true; title: '{name}'; implicitWidth: 900; implicitHeight: 600; color: '{color}' }}"
+        for name, color in colors.items()) + '\n}'
 
 
 def wait(predicate, description, timeout=15):
@@ -103,7 +104,14 @@ def main():
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--stress-stage', action='store_true')
     parser.add_argument('--qs', default='qs')
+    parser.add_argument('--stage-count', type=int, choices=[5, 12, 30, 60])
+    parser.add_argument('--stage-layout', choices=['scrolling', 'dwindle', 'master'], default='scrolling')
     args = parser.parse_args()
+    global HEIGHT
+    colors = dict(COLORS)
+    if args.stage_count:
+        HEIGHT = 1080
+        colors.update({f'App{i}': '#3498db' for i in range(args.stage_count - len(colors))})
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     pointer_binary = build_pointer(out)
@@ -157,7 +165,7 @@ def main():
         (config/'shell-config.json').write_text(json.dumps(saved))
         windows = root/'windows'
         windows.mkdir()
-        (windows/'shell.qml').write_text(WINDOWS)
+        (windows/'shell.qml').write_text(fixture_windows(colors))
         (root/'hyprland.lua').write_text(
             f'hl.monitor({{output="",mode="{WIDTH}x{HEIGHT}@60",position="auto",scale=1}})\n'
             'hl.config({misc={disable_hyprland_logo=true,disable_splash_rendering=true},animations={enabled=false},xwayland={enabled=false}})\n')
@@ -224,8 +232,11 @@ def main():
 
             # Headless seats lose their keyboard whenever a virtual device exits.
             start(['wtype', '-s', '600000'], 'keyboard.log')
+            if args.stage_count:
+                lua('hl.config({general={layout="' + args.stage_layout + '"}})')
+                assert args.stage_layout in ctl('getoption', 'general:layout')
             start([args.qs, '-p', windows], 'windows.log')
-            wait(lambda: set(clients()) >= set(COLORS), 'fixture windows')
+            wait(lambda: set(clients()) >= set(colors), 'fixture windows')
             address = {title: client['address'] for title, client in clients().items()}
 
             def place(title, workspace):
@@ -289,6 +300,49 @@ def main():
             keyboard = out/'workspace-keyboard'
             subprocess.run(['cc', str(REPO/'tests/fixtures/workspace-keyboard.c'), '-o', str(keyboard),
                             '-lwayland-client', '-lxkbcommon'], check=True)
+            if args.stage_count:
+                ipc('qa', 'separate', 'true')
+                for title in colors:
+                    place(title, 1)
+
+                def front():
+                    return [k for k, c in clients().items() if c['workspace'].get('id') == 1]
+
+                wait(lambda: len(front()) == len(colors), 'restore fixtures')
+                time.sleep(.8)
+                if args.stage_layout == 'scrolling':
+                    assert any(c['at'][0] >= WIDTH or c['at'][0] + c['size'][0] <= 0 for c in clients().values())
+                subprocess.run([keyboard], env=env, check=True, timeout=5)
+                wait(lambda: len(front()) == 1, 'stage parking', 8)
+                time.sleep(1)
+                first = front()[0]
+                shot('rail')
+                at(70, HEIGHT // 2)
+                time.sleep(.3)
+                for _ in range(len(colors)):
+                    send('wheel 0 60')
+                    time.sleep(.025)
+                time.sleep(.6)
+                shot('bottom')
+                rows = len(colors) - 1
+                pitch = max(60, min(116, (HEIGHT - 172) // rows))
+                at(65, (HEIGHT + min(HEIGHT - 172, pitch * rows) - pitch) // 2)
+                time.sleep(.15)
+                send('down')
+                send('up')
+                wait(lambda: len(front()) == 1 and first not in front(), 'select last card')
+                time.sleep(.8)
+                assert len(front()) == 1 and first not in front()
+                assert len(clients()) == len(colors)
+                # Closing the active window should promote another card.
+                closed_title = front()[0]
+                lua('hl.dispatch(hl.dsp.window.close({window="address:' + address[closed_title] + '"}))')
+                wait(lambda: closed_title not in clients() and len(front()) == 1, 'promote after close')
+                colors.pop(closed_title)
+                ipc('stageManager', 'disable')
+                wait(lambda: set(front()) == set(colors), 'restore all windows', 8)
+                print('PASS Stage Manager', args.stage_layout, args.stage_count, out, flush=True)
+                return
             # A single normal client keeps its rail without a status overlay.
             place('Beta', 2)
             wait(lambda: clients()['Beta']['workspace']['id'] == 2, 'one window')

@@ -105,3 +105,17 @@ for (const bad of [[1,1028],[940,1],[0,0],[NaN,600],[32,4000]]) {
 }
 assert.equal(stageModel.cardRatio(940/1028,[1,1028]),940/1028)
 assert.equal(stageModel.cardRatio(0,[940,1028]),940/1028)
+
+for (const n of [5, 12, 30, 60]) {
+  const windows = Array.from({length:n}, (_,i) => client('0x'+(100+i),1,{at:[i*1900,42]}))
+  const recent = windows.map(w=>w.address).reverse()
+  const rows = stageModel.groups(windows,1,{},false,recent)
+  assert.deepEqual(plain(rows.map(r=>r.key)), recent)
+  assert.deepEqual(plain(stageModel.snapshotAddresses(rows)), recent.slice(0,24).sort())
+  assert.equal(stageModel.groups(windows,1,{},true,recent).length,1)
+  const pitch = stageModel.rowHeight(908,n-1)
+  assert.ok(pitch >= 60 && pitch <= 116)
+  if (n <= 12) assert.ok(pitch*(n-1) <= 908)
+  const moved = [recent.at(-1), ...recent.slice(0,-1)]
+  assert.equal(stageModel.groups(windows,1,{},false,moved)[0].key,moved[0])
+}
