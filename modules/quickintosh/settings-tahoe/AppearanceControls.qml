@@ -162,7 +162,15 @@ ColumnLayout {
    Item{
     implicitWidth:32;implicitHeight:38;Layout.alignment:Qt.AlignHCenter
     Rectangle{anchors.centerIn:parent;width:27;height:27;radius:14;color:Theme.isLight ? '#18000000':'#20ffffff';border.width:1;border.color:Theme.textSecondary
-     CFVI{objectName:'custom-accent-add-icon';x:(parent.width-width)/2;y:(parent.height-height)/2;icon:'notch/plus.svg';size:14;color:Theme.textPrimary}
+     Image {
+      objectName:'custom-accent-add-icon'
+      anchors.centerIn:parent
+      width:11;height:11
+      source:Quickshell.shellDir+'/assets/appearance-previews/accent-add.png'
+      smooth:true;mipmap:true
+      layer.enabled:true
+      layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}
+     }
     }
     Accessible.name:I18n.tr('Custom color');Accessible.role:Accessible.Button
     activeFocusOnTab:true
