@@ -5,12 +5,18 @@ let
   store = storePkgs.bazaar.overrideAttrs (old: {
     pname = "quickintosh-bazaar";
     version = "0.10.1";
-    src = storePkgs.fetchFromGitLab {
-      domain = "gitlab.gnome.org";
-      owner = "World";
-      repo = "bazaar";
-      tag = "v0.10.1";
+    # Verified copy of the exact upstream source, available when GNOME rejects
+    # archive requests with HTTP 406. Restore the NAR and verify its tree hash.
+    src = storePkgs.fetchurl {
+      name = "source";
+      url = "https://quickintosh.cachix.org/nar/380c332a-7918-411e-b98d-2bc8a59c6001.nar.zst";
       hash = "sha256-Pt3fhGyvshGnPNLPYNk/btYTz6D4sftJpCJuwFcbkbs=";
+      recursiveHash = true;
+      downloadToTemp = true;
+      postFetch = ''
+        ${storePkgs.zstd}/bin/zstd -dc "$downloadedFile" |
+          ${storePkgs.nix}/bin/nix-store --restore "$out"
+      '';
     };
     postPatch = (old.postPatch or "") + ''
       ${pkgs.python3}/bin/python3 ${./brand.py} .

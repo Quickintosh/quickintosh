@@ -38,3 +38,8 @@ enabled by `arch/session.nix` (one-command installer) or `nix/module.nix` (flake
 
 `python3 tests/test_app_store.py` covers naming, translations, Flathub setup, icon
 resolution, Dock defaults and stylesheet scope.
+
+The Bazaar source is restored from a pinned Quickintosh cache archive and checked
+against the original upstream source tree SHA-256. This avoids GNOME GitLab
+HTTP 406 failures without changing the source version or bypassing verification.
+The App Store is part of the shared installer and updater runtime on both platforms.
