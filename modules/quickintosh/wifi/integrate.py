@@ -349,3 +349,54 @@ update(path, '''                text:           I18n.tr("Paramètres Bluetooth�
                 color: Theme.ink(parent, false)''', '''                text: I18n.lang === "pt_BR" ? "Ajustes de Bluetooth…" : I18n.tr("Paramètres Bluetooth…")
                 font.pixelSize: 14
                 gray: true''')
+
+# Both Wi-Fi panels stay loaded while closed. nmcli asks the radio for a scan
+# when its list is older than 30 seconds, so reading at that pace keeps a
+# closed panel as fresh as reading every second did. Once open, read at once
+# and then every second.
+path = bar / 'controlcenter/panels/CCWifiPanel.qml'
+s = path.read_text()
+s = replace(s, '''    Timer {
+        interval: 1000
+        running:  true
+''', '''    property bool opened: false
+    onOpenedChanged: if (opened && !NetworkManager.busy) NetworkManager.refresh()
+
+    Timer {
+        interval: root.opened ? 1000 : 30000
+        running:  NetworkManager.wifiEnabled && NetworkManager.wifiAvailable
+''')
+path.write_text(s)
+update(root / 'shell.qml', 'CCWifiPanel {}', 'CCWifiPanel { opened: appRoot.wifiOpened }')
+update(bar / 'controlcenter/ControlCenter.qml', '''                                            CCWifiPanel {
+''', '''                                            CCWifiPanel {
+                                                opened: root.wifiOpened
+''')
+
+# Closing Settings only hides its window.
+path = root / 'ui/settings/pages/WifiPage.qml'
+s = path.read_text()
+s = replace(s, '''    Timer {
+        interval: 4000
+        running:  true
+''', '''    readonly property bool watching: visible && !!QsWindow.window && QsWindow.window.visible
+
+    Timer {
+        interval: 4000
+        running:  root.watching
+''')
+if 'import Quickshell\n' not in s:
+    s = s.replace('import QtQuick\n', 'import QtQuick\nimport Quickshell\n', 1)
+path.write_text(s)
+
+# The menu bar no longer depends on those reads. The network daemon already
+# reports every signal change; keep the list as its fallback.
+path = bar / 'wifi/Wifi.qml'
+s = path.read_text()
+s = replace(s, 'readonly property int networkStrength: NetworkManager.active?.strength || 0', '''readonly property int networkStrength: {
+        const network = NetworkManager.active
+        if (!network) return 0
+        return !NetworkManager.simulating && Rosa.Network.connected && Rosa.Network.ssid === network.ssid
+            ? Rosa.Network.strength : network.strength
+    }''')
+path.write_text('import qs.rosa.services as Rosa\n' + s)
