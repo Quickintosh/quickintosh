@@ -66,10 +66,21 @@ ShellRoot{
   function settings():void{settingsObject=settingsComponent.createObject(null);win.visible=false}
   function hover(key:string):string{const item=named(settingsObject.contentItem,'settings-sidebar-icon-'+key);if(!item)return 'missing';pointer.mouseMove(item,item.width/2,item.height/2);return 'hovered'}
   function select(key:string):string{const item=named(settingsObject.contentItem,'settings-sidebar-icon-'+key);if(!item)return 'missing';pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton);return 'selected'}
+  function theme(mode:string):void{Theme.setMode(mode)}
+  function historyAction(key:string,action:string):string{
+   const item=named(settingsObject.contentItem,'settings-'+key)
+   if(!item || !item.enabled)return 'disabled'
+   const x=item.width/2,y=item.height/2
+   if(action==='hover')pointer.mouseMove(item,x,y)
+   if(action==='press')pointer.mousePress(item,x,y,Qt.LeftButton)
+   if(action==='release')pointer.mouseRelease(item,x,y,Qt.LeftButton)
+   if(action==='click')pointer.mouseClick(item,x,y,Qt.LeftButton)
+   return 'ok'
+  }
   function route():string{return settingsObject?.route || ''}
  }
 }'''.replace('@NAMES@',json.dumps(names)).replace('@ICON@',icon).replace('@SCALE@',str(scale))
-    (app/'shell.qml').write_text(qml);e['QT_SCALE_FACTOR']=str(scale);proc=None;logpath=folder/'qml.log';qs=e['QUICKINTOSH_TEST_QS']
+    (app/'shell.qml').write_text(qml);e['QUICKINTOSH_PAGE']='wifi';e['QT_SCALE_FACTOR']=str(scale);proc=None;logpath=folder/'qml.log';qs=e['QUICKINTOSH_TEST_QS']
     try:
      with logpath.open('w') as log:proc=subprocess.Popen([qs,'-p',str(app)],env=e,stdout=log,stderr=log)
      def ipc(*args):return subprocess.check_output([qs,'-p',str(app),'ipc','call','sidebarIconQA',*map(str,args)],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5).strip()
@@ -94,6 +105,22 @@ ShellRoot{
      subprocess.run(['grim',str(folder/'gallery.png')],env=e,check=True)
      ipc('settings');time.sleep(.7);assert ipc('hover','appearance')=='hovered';subprocess.run(['grim',str(folder/'hover.png')],env=e,check=True)
      assert ipc('select','appearance')=='selected';time.sleep(.4);assert ipc('route')=='appearance';subprocess.run(['grim',str(folder/'selected.png')],env=e,check=True)
+     if a.phase=='after':
+      assert ipc('historyAction','forward','hover')=='disabled'
+      for mode in ['light','dark']:
+       ipc('theme',mode);time.sleep(.35)
+       def snapshot(state):
+        time.sleep(.2)
+        subprocess.run(['grim',str(folder/(mode+'-'+state+'.png'))],env=e,check=True)
+       snapshot('rest')
+       for action in ['hover','press','release']:
+        assert ipc('historyAction','back',action)=='ok'
+        snapshot(action)
+       assert ipc('route')!='appearance'
+       assert ipc('historyAction','forward','click')=='ok'
+       time.sleep(.35)
+       assert ipc('route')=='appearance'
+       ipc('hover','appearance')
      text=logpath.read_text()
      for term in ['ReferenceError:','TypeError:','Binding loop','Cannot assign','Failed to load configuration']:assert term not in text,text[-5000:]
     finally:

@@ -13,26 +13,68 @@ Item {
  required property int position
  signal jump(int index)
  implicitWidth:74;implicitHeight:36
- Rectangle{anchors.fill:parent;radius:height/2;border.width:1;border.color:Theme.isLight ? '#28000000':'#24ffffff'
-  gradient:Gradient{GradientStop{position:0;color:Theme.isLight ? '#eedadada':'#eb4b4b4d'}GradientStop{position:1;color:Theme.isLight ? '#e8bdbdbd':'#eb303032'}}
+ readonly property bool animate: !SettingsPreferences.accessibility.reduceMotion
+ readonly property bool solid: SettingsPreferences.accessibility.reduceTransparency
+ Rectangle {
+  anchors.fill: parent
+  radius: height/2
+  color: Theme.isLight ? (root.solid ? '#ffffff' : '#faffffff') : (root.solid ? '#2c2c2c' : '#ed2c2c2c')
+  border.width: 1
+  border.color: Theme.isLight ? '#c0ffffff' : '#29ffffff'
+  layer.enabled: !root.solid
+  layer.effect: MultiEffect {
+   shadowEnabled: true
+   shadowOpacity: Theme.isLight ? .055 : .16
+   shadowBlur: .55
+   shadowVerticalOffset: 2
+   blurMax: 16
+  }
  }
  Rectangle {
-  anchors.centerIn:parent
-  width:1;height:18;radius:0.5
-  color:Theme.isLight ? "#22000000" : "#32ffffff"
+  anchors.centerIn: parent
+  width: 1; height: 20
+  color: Theme.isLight ? '#10000000' : '#1affffff'
  }
- Row{
-  anchors.centerIn:parent;spacing:2
+ Row {
+  anchors.fill: parent
   Repeater{model:[false,true]
    delegate:AbstractButton{
     id:button
     required property bool modelData
     objectName:modelData ? 'settings-forward':'settings-back'
-    width:32;height:32;focusPolicy:Qt.TabFocus
+    width:root.width/2; height:root.height
+    focusPolicy:Qt.TabFocus
+    hoverEnabled:true
     enabled:modelData ? root.canForward:root.canBack
     Accessible.name:modelData ? I18n.tr('Forward'):I18n.tr('Back')
-    background:Rectangle{radius:16;color:button.down ? Theme.fillControl:button.hovered ? Theme.fillHover:'transparent';border.width:button.visualFocus ? 1:0;border.color:Theme.accent}
-    contentItem:Item{Image{anchors.centerIn:parent;width:8;height:14;source:Quickshell.shellDir+'/assets/settings-polish/lock-controls.png';sourceClipRect:Qt.rect(485,250,125,220);fillMode:Image.PreserveAspectFit;mirror:!button.modelData;smooth:true;opacity:button.enabled ? 1:.3;scale:button.down ? .86:1;layer.enabled:Theme.isLight;layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}}}
+    background: Item {
+     Rectangle {
+      anchors.fill: parent
+      anchors.margins: 2
+      radius: height/2
+      border.width: button.visualFocus ? 2 : 0
+      border.color: Theme.accent
+      color: !button.enabled ? 'transparent' : button.down
+        ? (Theme.isLight ? '#25000000' : '#36ffffff')
+        : button.hovered ? (Theme.isLight ? '#10000000' : '#1bffffff') : 'transparent'
+      Behavior on color {
+       enabled: root.animate && button.enabled
+       ColorAnimation { duration: button.down ? 80 : button.hovered ? 120 : 150; easing.type: Easing.OutCubic }
+      }
+     }
+    }
+    contentItem: Item {
+     Image {
+      anchors.centerIn: parent
+      width: 9; height: 15
+      source: Quickshell.shellDir+'/assets/icons/settings-png/history-chevron.png'
+      mirror: button.modelData
+      smooth: true
+      opacity: button.enabled ? 1 : (Theme.isLight ? .36 : .3)
+      layer.enabled: Theme.isLight
+      layer.effect: MultiEffect { colorization: 1; colorizationColor: '#505050' }
+     }
+    }
     property bool held:false
     onPressed:held=false
     onPressAndHold:{held=true;choices.open()}

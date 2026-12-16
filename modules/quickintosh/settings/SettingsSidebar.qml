@@ -64,6 +64,7 @@ ListView {
         rightPadding: 5
         focusPolicy: Qt.NoFocus
         Accessible.name: caption.text
+        hoverEnabled: true
         onClicked: list.chosen(modelData)
         background: Rectangle {
             y: entry.topPadding
@@ -71,6 +72,10 @@ ListView {
             width: entry.width
             radius: 8
             color: entry.selected ? Theme.accent : entry.down ? Theme.fillControl : entry.hovered ? Theme.fillHover : 'transparent'
+            Behavior on color {
+                enabled: !SettingsPreferences.accessibility.reduceMotion && !entry.selected
+                ColorAnimation { duration: entry.down ? 80 : entry.hovered ? 120 : 150; easing.type: Easing.OutCubic }
+            }
             border.width: list.activeFocus && entry.ListView.isCurrentItem ? 2 : 0
             border.color: entry.selected ? 'white' : Theme.accent
         }

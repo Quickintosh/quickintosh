@@ -4,26 +4,23 @@ Original AI-generated PNG artwork, authored as a consistent family using the App
 
 Sidebar assets: 256 px with a nominal 240px tile and transparent filtering margin, rendered at the configured 19/23/27 px. Control symbols: 128 px, rendered at 24 px. Preserve transparent padding, use smooth sampling and mipmaps. Inspect at the actual display sizes before accepting changes.
 
-## Sidebar edge coverage
+## Tahoe artwork
 
-The sidebar's original PNGs contained disconnected atlas noise and touched the
-texture boundaries. Loading them into a 64px texture could expose a hard edge
-when downsampled. The normalization pass isolates the existing tile silhouette,
-removes stray alpha, extends valid edge colors into the antialias band and adds
-transparent margin. It keeps the reviewed symbols, including the unoutlined
-island pill and the opposite-facing Control Center switches. No symbols, tile
-paths or replacement SVGs are drawn by the cleanup tool.
+The four generated source sheets are in `tahoe/`. Each entry in
+`sidebar-alpha-provenance.json` identifies its sheet, zero-based cell in row
+order and output hash. The c94f sheet uses two columns, the others use four.
+Energy replaces Battery on desktops. The original macos-sidebar atlas is
+retained for legacy assets. The chevron is extracted from the supplied light
+toolbar screenshot and mirrored for Forward.
 
-`SettingsSidebarIcon` keeps the nominal optical size by compensating for that
-margin. It uses DPI-aware PNG decoding, smooth sampling and mipmaps without
-another masking layer. The icon remains inside the existing row's safe area.
-`sidebar-alpha-provenance.json` records original/output hashes; run
-`tools/normalize-settings-icon-alpha.py` only on the original files, never on
-already-normalized assets. Its Pillow/NumPy/SciPy dependencies are development
-tools, not new runtime requirements.
+The exported tiles have their exterior background removed, with a soft alpha
+edge and an 8 px transparent inset. SettingsSidebarIcon compensates for that
+margin and decodes at the current screen density. Sidebar colors are baked
+into the artwork. Keep these files out of legacy normalization passes.
 
-Validation: `tests/test_settings_icon_alpha.py` checks all 48 shipping PNGs;
-`tests/test_settings_sidebar_icons_ui.py` captures their three configured sizes
-at 100/125/150/200% and checks four-sided clearance. It also loads the real
-Settings window and exercises hover, selection and navigation. Tests use a
-private compositor and HOME; captures are not embedded in the repository.
+## Validation
+
+Run `tests/test_settings_icon_alpha.py` to check dimensions, alpha and hashes.
+The private compositor test in `tests/test_settings_sidebar_icons_ui.py`
+checks 48 catalog tiles at three sizes and four scales. It captures both
+toolbar themes at rest, hover, press and release, and exercises both directions.
