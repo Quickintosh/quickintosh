@@ -11,6 +11,7 @@ import tempfile
 
 START = time.monotonic()
 HERE = Path(__file__).resolve().parent
+NVIDIA_DRIVER = Path('/proc/driver/nvidia/version')
 sys.path.insert(0, str(HERE))
 import register as registration
 from install import Activation
@@ -55,6 +56,24 @@ def activity(label):
         print('\r' + ' ' * min(width, len(label) + 10) + '\r', end='', file=sys.stderr, flush=True)
 
 
+def check_graphics(bundle, graphics, env):
+    """Hyprland --version never opens a card, so try each one through the wrapper."""
+    if not graphics:
+        return
+    libgbm = Path(graphics)/'lib/libgbm.so.1'
+    if not libgbm.exists():
+        if NVIDIA_DRIVER.exists():
+            # Updaters from before the host-driver wrapper still build the old one.
+            raise ValueError('This update needs a new NVIDIA integration. Run the Quickintosh installer again.')
+        return
+    command = graphics_command([str(bundle/'runtime/bin/python3'),'-I','-B',str(HERE/'gpu_check.py'),str(libgbm)],
+                               {'graphics':graphics})
+    probe = subprocess.run(command, env=env, timeout=60, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(probe.stdout.decode(errors='replace'), flush=True)
+    if probe.returncode:
+        raise ValueError('The NVIDIA card could not start with its driver. Restart the computer and try again. Details are in the log.')
+
+
 def validate(bundle, graphics):
     runtime = bundle/'runtime'
     commands = ('Hyprland start-hyprland xdg-user-dirs-update hyprctl quickintosh rice-shell rice-file-manager quickintosh-finder '
@@ -91,6 +110,7 @@ def validate(bundle, graphics):
                                stderr=subprocess.STDOUT)
         print(probe.stdout.decode(errors='replace'), flush=True)
         probe.check_returncode()
+        check_graphics(bundle, graphics, env)
 
 
 def companions(bundle):

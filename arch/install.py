@@ -363,8 +363,8 @@ def build_and_activate(activation, generation, args):
     graphics=None
     if args.graphics!='none':
         graphics=generation/'graphics'
-        command=NIX+['build',str(REPO)+'#arch-'+args.graphics,'--out-link',str(graphics)]
-        if args.graphics=='nvidia':command=NIX+['build','--impure','--expr', '(builtins.getFlake '+json.dumps(str(REPO))+').inputs.nixgl.packages.x86_64-linux.default','--out-link',str(graphics)]
+        # The same wrapper serves Mesa and the host's NVIDIA driver.
+        command=NIX+['build',str(REPO)+'#arch-mesa','--out-link',str(graphics)]
         subprocess.run(command,check=True)
     activation.activate(bundle,graphics)
     return 0

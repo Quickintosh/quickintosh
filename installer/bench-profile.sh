@@ -2,8 +2,8 @@
 # Benchmark only validation and user activation. Requires existing store paths.
 set -euo pipefail
 bundle=$(realpath -e "${1:?provide the arch bundle}")
-graphics=$(realpath -e "${2:?provide nixGLIntel}")
-[[ $bundle == /nix/store/*-quickintosh-arch-bundle && $graphics == /nix/store/*-nixGLIntel ]]
+graphics=$(realpath -e "${2:?provide the GPU wrapper}")
+[[ $bundle == /nix/store/*-quickintosh-arch-bundle && $graphics == /nix/store/*-nixGL* ]]
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 for revision in 1794e3ed HEAD; do
