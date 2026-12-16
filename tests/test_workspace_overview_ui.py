@@ -284,7 +284,13 @@ def main():
 
             # All test windows share one app ID. Split them to exercise parking.
             ipc('qa', 'separate', 'true')
-            ipc('stageManager', 'enable')
+            lua('hl.bind("SUPER + Tab",hl.dsp.global("quickintosh:stage-manager"))')
+            lua('hl.bind("SUPER + SHIFT + Tab",hl.dsp.global("quickintosh:mission-control"))')
+            keyboard = out/'workspace-keyboard'
+            subprocess.run(['cc', str(REPO/'tests/fixtures/workspace-keyboard.c'), '-o', str(keyboard),
+                            '-lwayland-client', '-lxkbcommon'], check=True)
+            subprocess.run([keyboard],env=env,check=True,timeout=5)
+            wait(lambda: ipc('stageManager','status') == 'enabled', 'Super+Tab', 4)
             def parked():
                 return [k for k,c in clients().items() if c['workspace']['name'] == 'special:qistage_1']
             wait(lambda: len(parked()) == 1, 'stage parking')
@@ -316,7 +322,9 @@ def main():
             time.sleep(.3)
             ipc('qa', 'separate', 'true')
             wait(lambda: len(parked()) == 1, 'split group')
-            ipc('workspaces', 'open')
+
+            subprocess.run([keyboard,'shift'],env=env,check=True,timeout=5)
+            wait(lambda: state()['opened'], 'Super+Shift+Tab', 4)
             wait(lambda: not parked(), 'overview restores groups')
             ipc('workspaces', 'close')
             wait(lambda: len(parked()) == 1, 'stage resumes')

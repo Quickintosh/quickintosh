@@ -188,7 +188,7 @@ function M.install(hl, bind, shellBind, rice)
     end
     bind('F11',showDesktop,{description='Show desktop'})
     bind('SUPER + F3',showDesktop,{description='Show desktop (Command Mission Control)'})
-    bind('F3',hl.dsp.exec_cmd('quickintosh ipc call workspaces toggle'),{description='Mission Control (F3)'})
+    bind('F3',hl.dsp.global('quickintosh:mission-control'),{description='Mission Control (F3)'})
     bind('CTRL + down',function()cycle(1)end,{description='Cycle windows of current application'})
     bind('ALT + SUPER + SPACE',hl.dsp.exec_cmd('rice-file-manager --new-window'),{description='Open Finder window (Command Option Space)'})
     for _,spec in ipairs({{'ALT + XF86AudioRaiseVolume','sound'},{'ALT + XF86AudioLowerVolume','sound'},{'ALT + XF86AudioMute','sound'},{'ALT + XF86MonBrightnessUp','displays'},{'ALT + XF86MonBrightnessDown','displays'}}) do

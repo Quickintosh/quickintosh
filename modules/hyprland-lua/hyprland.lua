@@ -1085,8 +1085,8 @@ hl.window_rule({name="quickintosh-activity-monitor",match={class="org.quickintos
 local function installMacBindings()
     bindingReplay=true
     if quickSpaces then
-        configurableBind(macShortcuts and "" or "SUPER + TAB", hl.dsp.exec_cmd("quickintosh ipc call stageManager toggle"), {description="Stage Manager"})
-        configurableBind(macShortcuts and "CTRL + up" or "SUPER + SHIFT + TAB", hl.dsp.exec_cmd("quickintosh ipc call workspaces toggle"), {description="Mission Control"})
+        configurableBind(macShortcuts and "" or "SUPER + TAB", hl.dsp.global("quickintosh:stage-manager"), {description="Stage Manager"})
+        configurableBind(macShortcuts and "CTRL + up" or "SUPER + SHIFT + TAB", hl.dsp.global("quickintosh:mission-control"), {description="Mission Control"})
     end
     if macShortcuts then macShortcuts.install(hl,configurableBind,shellBind,rice) end
     bindingReplay=false

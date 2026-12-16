@@ -12,6 +12,18 @@ Scope {
     id: manager
     readonly property var state: StageManagerState
     Binding { target: manager.state; property: "overview"; value: WorkspaceOverviewState.opened }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "stage-manager"
+        description: "Stage Manager"
+        onPressed: if (!SettingsPreferences.locked) manager.state.prefs.enabled = !manager.state.prefs.enabled
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "mission-control"
+        description: "Mission Control"
+        onPressed: WorkspaceOverviewState.toggle()
+    }
     IpcHandler {
         target: "stageManager"
         function enable(): void { manager.state.prefs.enabled = true }
