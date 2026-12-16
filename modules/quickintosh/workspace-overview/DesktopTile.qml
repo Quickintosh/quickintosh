@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Io
 import qs.components
 import qs.services
 import "OverviewModel.js" as Model
@@ -11,7 +12,29 @@ Item {
     property alias surface: face
     property var desktop: null
     property var monitor: null
-    property var monitors: []
+    readonly property string snapshot: plane.source
+    readonly property string revision: JSON.stringify(desktop?.windows.map(w => [w.address, w.at, w.size, w.floating]) ?? [])
+    onRevisionChanged: refresh.restart()
+    Component.onCompleted: refresh.restart()
+    Timer {
+        id: refresh
+        interval: 20
+        onTriggered: {
+            if (!root.desktop?.windows.length) { plane.source = ""; return }
+            if (capture.running) { restart(); return }
+            capture.running = true
+        }
+    }
+    Process {
+        id: capture
+        command: [Quickshell.shellPath("workspaceoverview/capture"), String(root.desktop?.name ?? "")]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() && root.desktop?.windows.length)
+                    plane.source = "data:image/png;base64," + text.trim()
+            }
+        }
+    }
     property string wallpaper: ""
     property real tileHeight: 110
     property bool previewed: false
@@ -49,30 +72,12 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
         }
-        Repeater {
-            // Least recently used first, so the latest window is painted on top.
-            // Keyed by address: a title change must not restart every capture.
-            model: ScriptModel { values: root.fresh ? [] : root.desktop.windows.map(client => client.address).reverse() }
-            delegate: Item {
-                id: miniature
-                required property string modelData
-                readonly property var client: root.desktop?.windows.find(item => item.address === modelData) ?? null
-                readonly property var owner: root.monitors.find(item => item.id === client?.monitor) ?? root.monitor
-                readonly property var frame: client && owner
-                    ? Model.miniature(client, owner, root.width, root.tileHeight) : ({x: 0, y: 0, width: 0, height: 0})
-                x: frame.x; y: frame.y; width: frame.width; height: frame.height
-                WindowPreview {
-                    // Reduced through mipmaps: text would shimmer at this size.
-                    width: miniature.width * 4; height: miniature.height * 4
-                    scale: .25
-                    transformOrigin: Item.TopLeft
-                    layer.enabled: width > 0 && height > 0
-                    layer.smooth: true
-                    layer.mipmap: true
-                    address: miniature.modelData
-                    appId: miniature.client?.class ?? ""
-                }
-            }
+        Image {
+            id: plane
+            objectName: "workspace-plane-" + root.desktop?.key
+            anchors.fill: parent
+            mipmap: true
+            cache: false
         }
         GalleryPngIcon {
             visible: root.fresh

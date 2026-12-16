@@ -36,7 +36,7 @@ ShellRoot {
   running: WorkspaceOverviewState.opened
   onRunningChanged: if (running) qa.entryFrames = []
   onTriggered: {
-   if (elapsedTime > .65 || !overview.qaWindow) return
+   if (elapsedTime > 1.1 || !overview.qaWindow) return
    const frame = []
    walk(overview.qaWindow.contentItem, item => {
     if (item.objectName.startsWith('overview-window-') && item.animateGeometry)
@@ -76,10 +76,11 @@ ShellRoot {
     const name = item.label === I18n.tr('Workspaces') && item.kind === 'switch' ? 'settings-switch' : item.objectName
     if (/^(control-workspace|control-preview-workspaces|overview-|settings-switch)/.test(name) && item.visible) {
      const p = item.mapToItem(null, 0, 0)
-     items[name] = {x: p.x, y: p.y, width: item.width, height: item.height, text: item.text || '',
+     const end = item.mapToItem(null, item.width, item.height)
+     items[name] = {x: p.x, y: p.y, width: end.x-p.x, height: end.y-p.y, text: item.text || '',
       caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
     }
-    if (item.hasContent !== undefined && item.captureSource !== undefined) captures.push(item.hasContent)
+    if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
@@ -307,7 +308,8 @@ def main():
 
             def opened():
                 current = wait(lambda: (s := state())['opened'] and s['items'].get('overview-workspace-1') and s, 'overview open')
-                time.sleep(.45)
+                wait(lambda: all(state()['captures']), 'workspace planes loaded')
+                time.sleep(.4)
                 return current and state()
 
             def closed():
@@ -495,7 +497,7 @@ def main():
             assert names == ['overview-workspace-1', 'overview-workspace-2', 'overview-workspace-4', 'overview-workspace-new'], names
             cards = {name for name in current['items'] if name.startswith('overview-window-')}
             assert cards == {'overview-window-' + address[title] for title in ['Alpha', 'Beta']}, cards
-            wait(lambda: all(state()['captures']) and len(state()['captures']) == 6, 'every preview captured')
+            wait(lambda: all(state()['captures']) and len(state()["captures"]) == 3, 'every preview captured')
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
             # Exercise a taller activity pill and check the visual order after focus changes.
             ipc('qa', 'island', '46')
@@ -722,6 +724,25 @@ def main():
             wait(lambda: any(item['type'] == 'workspacesWidget' for item in
                  json.loads((config/'shell-config.json').read_text())['controlCenter']['items']), 'choice persisted')
 
+            # Settings floats above the same desktop, without repacking the lower window.
+            place('Beta', 1)
+            selector = json.dumps('address:' + clients()[title]['address'])
+            lua('hl.dispatch(hl.dsp.window.float({action="enable",window=' + selector + '}))')
+            lua('hl.dispatch(hl.dsp.window.resize({x=920,y=790,window='+selector+'}));hl.dispatch(hl.dsp.window.move({x=480,y=180,window='+selector+'}))')
+            time.sleep(.5)
+            settings_users = state()["users"]
+            ipc('workspaces','open')
+            opened()
+            time.sleep(.5)
+            shot('workspace-overlap')
+            geometry = clients()
+            views = state()['items']
+            front = views['overview-window-' + geometry[title]['address']]
+            back = views['overview-window-' + geometry['Beta']['address']]
+            assert back['x'] < front['x'] + front['width'] and front['x'] < back['x'] + back['width']
+            assert abs(front['width']/geometry[title]['size'][0] - back['width']/geometry['Beta']['size'][0]) < .005
+            ipc('workspaces','close')
+            wait(lambda: not state()["shown"] and state()["users"] == settings_users, "restore Settings subscriptions")
             os.killpg(shell.pid, signal.SIGTERM)
             shell.wait(timeout=8)
             errors = [line for line in (out/'qml.log').read_text().splitlines() if any(text in line for text in

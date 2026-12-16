@@ -5,15 +5,14 @@ import qs.components
 import qs.services
 import qs.tahoedock as Dock
 
-// A large live preview: click to focus, drag to a workspace, × to close.
+// Transparent hit region over the compositor plane. Only the drag proxy needs a separate view.
 Item {
     id: root
     property var client: null
     property string address: ""
     property rect slot
     property bool selected: false
-    property bool live: true
-    readonly property bool captured: preview.captured
+    property bool captured: false
     property bool animateGeometry: true
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
@@ -29,20 +28,14 @@ Item {
     y: slot.y + dragOffset.y
     width: slot.width
     height: slot.height
-    z: dragging ? 10 : 0
+    z: dragging ? 1000000 : (client?.floating ? 100000 : 0) - (client?.focusHistoryID ?? 0)
     Accessible.role: Accessible.Button
     Accessible.name: title
     Accessible.onPressAction: activated()
 
-    // Neighbours glide into place after a window leaves; first layout is instant.
+    // The workspace parent owns all geometry transitions.
     property bool settled: false
     Component.onCompleted: Qt.callLater(() => { root.settled = true })
-    component Glide: NumberAnimation { duration: ShellMotion.duration(310); easing.type: Easing.OutCubic }
-    Behavior on x { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
-    Behavior on y { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
-    Behavior on width { enabled: root.animateGeometry && root.settled; Glide {} }
-    Behavior on height { enabled: root.animateGeometry && root.settled; Glide {} }
-
     Item {
         id: body
         anchors.fill: parent
@@ -51,16 +44,12 @@ Item {
         transformOrigin: Item.TopLeft
         // Shrink around the grab point rather than the window's corner.
         transform: Translate { x: root.dragging ? area.grab.x * (1 - root.dragScale) : 0; y: root.dragging ? area.grab.y * (1 - root.dragScale) : 0 }
-        ClippingRectangle {
+        Loader {
             anchors.fill: parent
-            radius: 12
-            color: "transparent"
-            WindowPreview {
-                id: preview
-                anchors.fill: parent
+            active: root.dragging
+            sourceComponent: WindowPreview {
                 address: root.address
                 appId: root.client?.class ?? ""
-                live: root.live
             }
         }
         Rectangle {
@@ -114,7 +103,7 @@ Item {
             const offset = Qt.point(position.x - origin.x, position.y - origin.y)
             if (!root.dragging && Math.hypot(offset.x, offset.y) < 10) return
             root.dragging = true
-            root.dragOffset = offset
+            root.dragOffset = Qt.point(offset.x / root.parent.scale, offset.y / root.parent.scale)
             root.dragMoved(position)
         }
         onReleased: event => {
@@ -123,9 +112,10 @@ Item {
                 else if (containsMouse) root.activated()
                 return
             }
+            const releasePoint = mapToItem(null, event.x, event.y)
             root.dragging = false
             root.dragOffset = Qt.point(0, 0)
-            root.dropped(mapToItem(null, event.x, event.y))
+            root.dropped(releasePoint)
         }
         onCanceled: { root.dragging = false; root.dragOffset = Qt.point(0, 0) }
     }

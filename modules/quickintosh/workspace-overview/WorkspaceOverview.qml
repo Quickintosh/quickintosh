@@ -66,7 +66,7 @@ Scope {
                 FrameAnimation {
                     running: root.state.opened && !page.entered
                     onTriggered: {
-                        if (elapsedTime < .25) {
+                        if (elapsedTime < .65) {
                             if (!page.monitor || GlassTracker.snapshotSerial < root.state.requestedSnapshot
                                 || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch
                                 || cards.count !== page.windows.length) return
@@ -112,7 +112,11 @@ Scope {
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
                 readonly property var windows: Model.spatial(shown?.windows ?? [])
-                readonly property var rects: Model.arrange(windows.map(client => client.size), stage.width, stage.height, 36, 40)
+                readonly property var rects: windows.map(client => {
+                    const owner = monitors.find(m => m.id === client.monitor) ?? monitor
+                    return owner && client.at ? Model.miniature(client, owner, stage.width, stage.height) : null
+                })
+                readonly property var shownTile: tiles.children.find(t => t.dropKey === shown?.key) ?? null
                 property string selectedAddress: ""
                 // Track movement in the stationary page, not the animated cards.
                 HoverHandler {
@@ -228,6 +232,7 @@ Scope {
                 }
                 Flickable {
                     id: strip
+                    z: 2
                     readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .101))
                     anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: Math.ceil(page.islandBottom) + 12; leftMargin: 84; rightMargin: 84 }
                     height: tileHeight + 40
@@ -286,13 +291,12 @@ Scope {
                                 objectName: "overview-workspace-" + modelData
                                 // Keeps its last value while the delegate is being removed.
                                 desktop: page.desktops.find(item => item.key === modelData) ?? ({key: modelData, name: "", windows: [], active: false, gaming: false})
-                                monitors: page.monitors
                                 monitor: page.monitors.find(item => item.id === desktop.windows[0]?.monitor) ?? page.monitor
                                 wallpaper: page.wallpaper
                                 tileHeight: strip.tileHeight
                                 previewed: page.shown?.key === modelData && !desktop.active
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
-                                onHovered: if (page.quietKey !== modelData) page.preview(modelData)
+                                onHovered: if (!page.dropKey && page.quietKey !== modelData) page.preview(modelData)
                                 onDeparted: if (page.quietKey === modelData) page.quietKey = ""
                                 removable: page.desktops.length > 1 && desktop.id > 0 && !desktop.gaming
                                 onRemoved: exitTile.start()
@@ -311,6 +315,7 @@ Scope {
                 }
                 Rectangle {
                     id: addButton
+                    z: 2
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
                     anchors.rightMargin: 20
@@ -362,9 +367,32 @@ Scope {
                 }
                 Item {
                     id: stage
-                    anchors { top: strip.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
-                        topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 102 }
-
+                    enabled: page.expanded
+                    width: page.width
+                    height: page.height
+                    readonly property real sceneTop: strip.y + strip.height + 26
+                    readonly property real room: Math.max(1, page.height - sceneTop - 102)
+                    transformOrigin: Item.TopLeft
+                    readonly property real fit: Math.min(room / height, (width - 80) / width)
+                    property real progress: page.expanded ? 1 : 0
+                    scale: 1 + (fit - 1) * progress
+                    x: (page.width - width * scale) / 2
+                    y: (sceneTop + (room - height * fit) / 2) * progress
+                    Behavior on progress { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
+                    Image {
+                        anchors.fill: parent
+                        source: backdrop.source
+                        fillMode: Image.PreserveAspectCrop
+                        z: -1000001
+                    }
+                    Image {
+                        id: scene
+                        anchors.fill: parent
+                        source: page.shownTile?.snapshot ?? ""
+                        cache: false
+                        mipmap: true
+                        z: -1000000
+                    }
                     Repeater {
                         id: cards
                         model: ScriptModel { values: page.windows.map(client => client.address) }
@@ -375,13 +403,10 @@ Scope {
                             objectName: "overview-window-" + modelData
                             address: modelData
                             client: page.windows[position] ?? null
-                            slot: !page.expanded && original ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
-                                : page.rects[position] ? Qt.rect(page.rects[position].x, page.rects[position].y,
-                                page.rects[position].width, page.rects[position].height) : Qt.rect(0, 0, 0, 0)
+                            readonly property var original: page.rects[position]
+                            slot: original ? Qt.rect(original.x, original.y, original.width, original.height) : Qt.rect(0,0,0,0)
                             animateGeometry: page.entered
-                            live: root.presented
-                            readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
-                            readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
+                            captured: scene.status === Image.Ready
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
