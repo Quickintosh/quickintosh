@@ -38,6 +38,11 @@ Singleton {
  function lookup(mode,source,name){
   const table=bank[mode] || ({})
   const match=IconAliases.lookup(table,source,name)
+  const finderNames=['finder','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
+  if((match && match===table.finder) || finderNames.includes(IconAliases.normalize(name)) ||
+     finderNames.includes(IconAliases.normalize(source))){
+   return mode==='clear' ? '' : Quickshell.shellDir+'/assets/icons/finder.png'
+  }
   if(!ShellConfig.options.appearance.classicAppsIcon &&
      ((match && match===table['app-store']) ||
       ['app-store','io.github.kolunmi.bazaar','bazaar','quickintosh-app-store'].includes(IconAliases.normalize(name)) ||

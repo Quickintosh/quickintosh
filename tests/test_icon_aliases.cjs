@@ -27,5 +27,10 @@ for(const selected of [false,true,false]){
         assert.equal(icons.lookup('light','',key),selected ? classic.bazaar:'/shell/assets/icons/app-store.png');
         assert.equal(icons.lookup('clear','',key),selected ? classic.bazaar:'');
     }
-    assert.equal(icons.lookup('light','','finder'),classic.finder);
+    for(const key of ['finder','quickintosh-finder','system-file-manager','org.gnome.Nautilus.desktop','nemo']){
+        assert.equal(icons.lookup('light','',key),'/shell/assets/icons/finder.png');
+        assert.equal(icons.lookup('dark','image://icon/'+key,''),'/shell/assets/icons/finder.png');
+    }
+    assert.equal(icons.lookup('clear','/shell/assets/icons/finder.png',''),'');
+    assert.equal(icons.lookup('light','','folder'),'');
 }
