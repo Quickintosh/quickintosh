@@ -125,10 +125,11 @@ Scope {
                         Item {
                             id: tile
                             readonly property bool inspecting: pointer.hovered && pointer.point.position.x > 14
-                            x: 14 + Math.min(22, Math.max(0, drag.activeTranslation.x / 4))
+                            x: 22 + Math.min(22, Math.max(0, drag.activeTranslation.x / 4))
                             y: 8
                             width: 122
                             height: 92
+                            transformOrigin: Item.Left
                             scale: inspecting ? 1.07 : 1
                             Behavior on scale { NumberAnimation { duration: ShellMotion.duration(130) } }
                             // Project the far edge towards the screen horizon.
@@ -139,7 +140,7 @@ Scope {
                                 readonly property real depth: .0024 * t
                                 readonly property real horizon: Math.max(-115, Math.min(207,
                                     46 + rail.height/2 - card.y + list.contentY - 74))
-                                matrix: Qt.matrix4x4(1 - .04*t, 0, 0, 3*t,
+                                matrix: Qt.matrix4x4(1 - .04*t, 0, 0, 0,
                                                      horizon*depth, 1, 0, 0,
                                                      0, 0, 1, 0,
                                                      depth, 0, 0, 1)
@@ -154,7 +155,7 @@ Scope {
                                     readonly property real ratio: frame?.ratio ?? ((win?.size[0] || 4) / (win?.size[1] || 3))
                                     width: Math.min(118, 86 * ratio)
                                     height: width / ratio
-                                    x: (122-width)/2 + index*5
+                                    x: index*5
                                     y: (92-height)/2 - index*4
                                     z: -index
                                     radius: 6
@@ -181,7 +182,7 @@ Scope {
                         }
                         Image {
                             readonly property var face: panes.count ? panes.itemAt(0) : null
-                            x: Math.max(6, tile.x + (face?.x ?? 0) - 9)
+                            x: tile.x - 9
                             y: tile.y + (face?.y ?? 0) + (face?.height ?? 86) - 21
                             width: 28; height: 28
                             source: Dock.DockIcons.forAppId(card.client?.class || "") || IconResolver.generic()
