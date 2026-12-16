@@ -14,6 +14,7 @@ target.mkdir()
 for name in ("LogoCatalog.js", "LogoMark.qml", "StartupLogo.qml"):
     shutil.copyfile(here / name, target / name)
 (target / "qmldir").write_text("LogoMark LogoMark.qml\nStartupLogo StartupLogo.qml\n")
+shutil.copyfile(here / "artwork/quickintosh.png", target / "quickintosh.png")
 for image in (here / "artwork").glob("linux-*.png"):
     shutil.copyfile(image, target / image.name)
 

@@ -205,7 +205,7 @@ class AppearanceControls(unittest.TestCase):
                 self.private.shell(app)
                 self.wait(lambda s: s["ready"])
                 self.private.ipc("qa", "resizeLogo", "28")
-                for key in ("linux", "apple"):
+                for key in ("linux", "quickintosh"):
                     self.private.ipc("qa", "pick", key)
                     state = self.wait(lambda s: s["type"] == key)
                     self.assertEqual(state['size'], 20 if key == 'linux' else 28)
@@ -218,7 +218,7 @@ class AppearanceControls(unittest.TestCase):
                 self.assertIn((0x33, 0x66, 0xff), self.bar_colors())
                 Image.new("RGB", (600, 600), "red").save(root / "large.png")
                 self.private.ipc("qa", "load", str(root / "large.png"))
-                self.assertEqual(self.wait(lambda s: s["problem"])["type"], "apple")
+                self.assertEqual(self.wait(lambda s: s["problem"])["type"], "quickintosh")
                 Image.new("RGB", (64, 64), "green").save(root / "custom.png")
                 self.private.ipc("qa", "load", str(root / "custom.png"))
                 image = self.wait(lambda s: s["type"] == "image" and s['mode'] == 'original')

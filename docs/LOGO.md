@@ -1,7 +1,7 @@
 # Logo
 
-Settings → Appearance → Logo selects the logo of the menu bar and of the startup
-screen: Apple, Claude Code, ChatGPT, Gemini, Linux, a text or symbol, or a custom
+screen. Choose Quickintosh, Linux or a custom image. The Menu Bar page controls
+visibility and size. Existing Apple selections automatically use Quickintosh.
 image. The Menu Bar page keeps only its visibility and size.
 
 A custom image is PNG, WebP, JPEG or SVG, up to 512 × 512 pixels, preferably with a
@@ -16,13 +16,13 @@ The accepted copy is stored in `~/.config/quickintosh/logo`, named after its con
 so the original file can be moved or deleted.
 
 Logo color follows the menu bar text, keeps the original colors, or uses a chosen
-color. Apple, ChatGPT and Linux are single-color marks, so "original" follows the
+color. Quickintosh and Linux are single-color marks, so "original" follows the
 text. The startup screen is black: following colors, and custom colors too dark to be
 seen there, become white.
 
 `components/logo` draws both places. It must not import shell services: the startup
 screen runs before the shell and only reads `shell-config.json`. A missing or broken
-image shows the Apple logo.
+image shows the Quickintosh logo.
 
 Tests: `tests/test_logo_import.py`, `tests/test_logo_catalog.cjs` and
 `tests/test_custom_logo_ui.py`. The last one needs a built shell
