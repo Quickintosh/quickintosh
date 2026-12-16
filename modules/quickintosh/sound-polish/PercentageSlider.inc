@@ -14,7 +14,10 @@
     }
     Binding{target:control;property:'value';value:root.number;when:!root.livePercentage || (!control.pressed && !control.pending);restoreMode:Binding.RestoreNone}
     onPressedChanged:{if(pressed){gestureIdentity=root.valueIdentity;pending=root.livePercentage;settle.stop()}else finish(true)}
-    onMoved:if(root.livePercentage && !pressed){pending=true;settle.restart()}
+    onMoved:{
+     if(pressed && root.liveVolume && gestureIdentity===root.valueIdentity)root.committed(value)
+     if(root.livePercentage && !pressed){pending=true;settle.restart()}
+    }
     Keys.onReleased:event=>{if([Qt.Key_Left,Qt.Key_Right,Qt.Key_Home,Qt.Key_End,Qt.Key_Up,Qt.Key_Down,Qt.Key_PageUp,Qt.Key_PageDown].includes(event.key))finish(false)}
     Connections{target:root
      function onNumberChanged(){if(!control.pressed && control.pending && Math.abs(root.number-control.value)<=Math.max(.001,root.step/2)){control.pending=false;settle.stop()}}

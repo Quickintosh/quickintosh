@@ -13,8 +13,13 @@ Singleton {
             if (/^(input|output)\.qi-send-/.test(node.name)) continue
             const props = node.properties || {}
             const binary = props["application.process.binary"]
-            const name = props["application.name"] || node.description || node.name
-            const app = props["application.id"] || props["pipewire.access.portal.app_id"] || binary || name
+            let name = props["application.name"] || node.description || node.name
+            let app = props["application.id"] || props["pipewire.access.portal.app_id"] || binary || name
+            const identity = [app,name,binary,node.name].join(" ")
+            if (/discord/i.test(identity)) {
+                name = /canary/i.test(identity) ? "Discord Canary" : /ptb/i.test(identity) ? "Discord PTB" : "Discord"
+                app = name.toLowerCase().replace(" ", "-")
+            }
             const shell = [app, name, binary, node.name].some(value =>
                 /^(\.?quickshell(-wrapped)?|org\.quickshell(\.quickshell)?|org\.quickintosh\.Shell)$/i.test(value))
             const key = shell ? shellId : byApp ? app : node.id

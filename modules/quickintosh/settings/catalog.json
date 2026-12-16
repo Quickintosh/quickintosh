@@ -335,6 +335,13 @@
   "keywords": "flatpak network home downloads permissions sandbox"
  },
  {
+  "id": "sound-advanced",
+  "title": "Advanced Sound",
+  "icon": "../../../settingsapp/wave.png",
+  "parent": "sound",
+  "keywords": "mixer apps volume devices input output channels profiles ports"
+ },
+ {
   "id": "audio-share",
   "title": "Share audio through microphone",
   "icon": "../../../settingsapp/wave.png",

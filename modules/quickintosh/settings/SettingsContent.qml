@@ -120,11 +120,17 @@ ScrollView{
    const audio=stateData.audio || {},out=audio.output || {},source=audio.input || {},outputs=audio.outputs || [],inputs=audio.inputs || []
    result.push(card('Output',[
     choice('Select a device for sound output',outputs.map(n=>n.name),outputs.findIndex(n=>n.id===out.id),'audio-output',{available:outputs.length>0}),
+    row('Output volume','slider',{number:out.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'output',available:!!out.available}),
+    toggle('Mute',out.muted,'audio-mute',{target:'output',available:!!out.available})
    ]))
    result.push(card('Input',[
     choice('Select a device for sound input',inputs.map(n=>n.name),inputs.findIndex(n=>n.id===source.id),'audio-input',{available:inputs.length>0}),
+    row('Input volume','slider',{number:source.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'input',available:!!source.available}),
+    toggle('Mute microphone',source.muted,'audio-mute',{target:'input',available:!!source.available})
    ]))
-   result.push(card('',[nav('audio-share')]))
+   result.push(card('',[nav('audio-share'),nav('sound-advanced')]))
+   // The notification and ringtone adapters prepend their own sections.
+   result.unshift(...result.splice(-3))
   }else if(pageId==='notifications'){
    result.push(card('Notification Settings',[
     pref('Allow Notification Banners','notifications','banners','switch'),
@@ -307,7 +313,14 @@ ScrollView{
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
   if(name==='audio-output' || name==='audio-input'){const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs;SettingsState.change('audio-default',{id:list[value].id});return}
-  if(name==='audio-volume' || name==='audio-mute'){SettingsState.change(name,{target:row.target,value:value});return}
+  if(name==='audio-volume' || name==='audio-mute'){
+   const node=row.target==='output' ? liveAudio.sink : liveAudio.source
+   if(node?.audio){
+    if(name==='audio-volume')node.audio.volume=value
+    else node.audio.muted=value
+   }
+   return
+  }
   if(name==='permission-app'){selectedPermissionApp=stateData.privacy.flatpaks[value].id;SettingsState.query('permissions',true,{app:selectedPermissionApp});return}
   if(name==='permission'){SettingsState.change('flatpak-permission',{app:row.target,permission:row.permission,enabled:value});return}
   if(name==='printer-default'){SettingsState.change(name,{name:row.target});return}

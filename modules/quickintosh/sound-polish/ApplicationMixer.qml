@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
@@ -9,7 +10,52 @@ import qs.settingsapp
 ColumnLayout {
     id: root
     property bool active: false
-    property bool advanced: false
+    property int tab: 0
+    readonly property bool advanced: active && tab===3
+    spacing: 16
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 32
+        radius: 9
+        color: Qt.alpha(Theme.textPrimary, .075)
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 3
+            spacing: 2
+            Repeater {
+                model: ["Output","Input","Applications","Profiles and ports"]
+                delegate: AbstractButton {
+                    id: segment
+                    required property int index
+                    required property string modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: implicitContentWidth+16
+                    Layout.fillHeight: true
+                    hoverEnabled: true
+                    checked: root.tab===index
+                    Accessible.name: I18n.tr(modelData)
+                    Accessible.role: Accessible.PageTab
+                    onClicked: root.tab=index
+                    contentItem: Text {
+                        text: segment.Accessible.name
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        font.weight: segment.checked ? Font.Medium : Font.Normal
+                        color: Theme.textPrimary
+                    }
+                    background: Rectangle {
+                        radius: 7
+                        color: segment.checked ? (Theme.isLight ? "white" : "#56565b") :
+                            segment.hovered ? Qt.alpha(Theme.textPrimary,.055) : "transparent"
+                        border.width: segment.visualFocus ? 2 : 0
+                        border.color: Theme.accent
+                    }
+                }
+            }
+        }
+    }
     readonly property var nodes: active ? Pipewire.nodes.values.filter(n => n.audio && !/^(input|output)\.qi-send-/.test(n.name)) : []
     PwObjectTracker { objects: root.nodes }
     readonly property var endpoints: nodes.filter(n => !n.isStream)
@@ -25,7 +71,7 @@ ColumnLayout {
     function label(node) { return node.description || node.nickname || node.name }
     function identity(node) { return {id:node.id,serial:String(node.properties['object.serial'])} }
     Repeater {
-        model: [true,false]
+        model: root.tab===2 ? [true,false] : root.tab===3 ? [] : [root.tab===0]
         delegate: SettingsCard {
             id: section
             required property bool modelData
@@ -33,9 +79,10 @@ ColumnLayout {
             readonly property var devices: root.endpoints.filter(n=>n.isSink===output)
             readonly property var apps: AudioApps.groups(root.streams.filter(n=>n.isSink===output),true)
             title: I18n.tr(output ? 'Output' : 'Input')
+            readonly property var mixerRows: root.tab===2 ? apps : devices.map(n=>({key:'device:'+n.id,name:root.label(n),nodes:[n],device:true}))
             Repeater {
                 model: ScriptModel {
-                    values: section.devices.map(n=>({key:'device:'+n.id,name:root.label(n),nodes:[n],device:true})).concat(section.apps)
+                    values: section.mixerRows
                     objectProp: 'key'
                 }
                 delegate: ColumnLayout {
@@ -44,6 +91,7 @@ ColumnLayout {
                     readonly property var group: modelData.nodes
                     readonly property var first: group[0]
                     readonly property bool device: !!modelData.device
+                    property bool channelsOpen: false
                     readonly property string valueIdentity: String(first?.id || 0)
                     readonly property real number: first?.audio?.volume || 0
                     objectName: device && first && first===(section.output ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)
@@ -53,6 +101,13 @@ ColumnLayout {
                     Layout.fillWidth: true
                     RowLayout {
                         Layout.fillWidth: true
+                        SoundAction {
+                            visible: entry.device
+                            glyph: "chevron-down"
+                            rotation: entry.channelsOpen ? 0 : -90
+                            label: I18n.tr("Channels")+" · "+entry.modelData.name
+                            onClicked: entry.channelsOpen=!entry.channelsOpen
+                        }
                         AudioAppIcon { visible: !entry.device; app:entry.modelData }
                         Text {
                             Layout.fillWidth: true
@@ -117,7 +172,7 @@ ColumnLayout {
                         }
                     }
                     Text {
-                        visible: root.advanced && entry.device
+                        visible: entry.channelsOpen && entry.device && !!entry.first?.audio
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         color:Theme.textSecondary
@@ -125,7 +180,7 @@ ColumnLayout {
                         text: visible ? entry.first.name+' · '+entry.first.audio.channels.map(c=>PwAudioChannel.toString(c)).join(' / ') : ''
                     }
                     Repeater {
-                        model: root.advanced && entry.device ? entry.first.audio.volumes.length : 0
+                        model: entry.channelsOpen && entry.device && !!entry.first?.audio ? entry.first.audio.volumes.length : 0
                         delegate: SettingsRow {
                             required property int index
                             label: PwAudioChannel.toString(entry.first.audio.channels[index])
@@ -135,14 +190,21 @@ ColumnLayout {
                     }
                 }
             }
-            Text { visible:!section.devices.length; text:I18n.tr('Device unavailable'); color:Theme.textSecondary }
+            Text { visible:!section.mixerRows.length; text:I18n.tr(root.tab===2 ? 'No active applications' : 'Device unavailable'); color:Theme.textSecondary }
         }
     }
-    SettingsRow { label:I18n.tr('Advanced'); kind:'switch'; checked:root.advanced; onToggled:v=>root.advanced=v }
+    Text {
+        visible: root.advanced && !SettingsState.loading['audio-advanced'] &&
+            !['cards','sinks','sources'].some(k=>(root.details[k] || []).some(d=>Object.keys(d.profiles || d.ports || {}).length))
+        color: Theme.textSecondary
+        text: I18n.tr('No profiles or ports available')
+    }
     Repeater {
         model: root.advanced ? ['cards','sinks','sources'] : []
-        delegate: ColumnLayout {
+        delegate: SettingsCard {
             id: options
+            visible: (root.details[modelData] || []).some(d=>Object.keys(d.profiles || d.ports || {}).length)
+            title: I18n.tr(({cards:'Profiles',sinks:'Output',sources:'Input'})[modelData])
             required property string modelData
             Layout.fillWidth:true
             Repeater {

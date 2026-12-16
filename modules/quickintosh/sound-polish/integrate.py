@@ -26,7 +26,7 @@ p=root/'services/ShellConfig.qml';s=p.read_text();anchor='property bool batteryV
 p=root/'ui/topbar/statusarea/StatusArea.qml';s=p.read_text();start=s.index('objectName:"menubar-target-volumeOpened"');end=s.index('        Volume {',start);block=s[start:end];assert block.count('visible:true')==1;s=s[:start]+block.replace('visible:true','visible:ShellConfig.options.topbar.volumeVisible',1)+s[end:];p.write_text(s)
 shutil.copyfile(here/'LiveSettingsAudio.qml',root/'settingsapp/LiveSettingsAudio.qml')
 p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nLiveSettingsAudio LiveSettingsAudio.qml\n')
-p=root/'settingsapp/SettingsRow.qml';s=p.read_text().replace(" property string value:''"," property string value:''\n property bool livePercentage:false\n property string valueIdentity:''",1)
+p=root/'settingsapp/SettingsRow.qml';s=p.read_text().replace(" property string value:''"," property string value:''\n property bool liveVolume:false\n property bool livePercentage:false\n property string valueIdentity:''",1)
 a=s.index(' Component{id:slider;Item{');s=s[:a]+(here/'PercentageSlider.inc').read_text()+'}\n';p.write_text(s)
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text()
 s=s.replace(" property string pageId:'general'"," property string pageId:'general'\n LiveSettingsAudio{id:liveAudio;active:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible}",1)
@@ -34,7 +34,7 @@ s,n=re.subn(r" Timer\{interval:2000;repeat:true;running:root.pageId==='sound'.*?
 s=s.replace('const audio=stateData.audio || {}','const audio=liveAudio.snapshot',1)
 s=s.replace("const list=name==='audio-output' ? stateData.audio.outputs:stateData.audio.inputs", "const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs")
 anchor='      label:modelData.label;';assert s.count(anchor)==1
-s=s.replace(anchor,"      objectName:'settings-row-'+modelData.id\n      livePercentage:modelData.action==='audio-volume' || (modelData.action==='pref' && modelData.group==='notifications' && modelData.key==='soundVolume')\n      valueIdentity:modelData.action==='audio-volume' ? String(modelData.target==='output' ? liveAudio.snapshot.output.id:liveAudio.snapshot.input.id):modelData.id\n"+anchor,1)
+s=s.replace(anchor,"      objectName:'settings-row-'+modelData.id\n      liveVolume:modelData.action==='audio-volume'\n      livePercentage:liveVolume || (modelData.action==='pref' && modelData.group==='notifications' && modelData.key==='soundVolume')\n      valueIdentity:modelData.action==='audio-volume' ? String(modelData.target==='output' ? liveAudio.snapshot.output.id:liveAudio.snapshot.input.id):modelData.id\n"+anchor,1)
 p.write_text(s)
 
 # Visibility belongs beside the other Menu Bar items, not in Sound/Appearance.
@@ -77,7 +77,7 @@ p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n  
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('  Repeater{',0,s.index('values:root.sections'))
 assert pos>=0
-s=s[:pos]+"\n  AudioShare{visible:root.pageId==='audio-share';active:visible && !!QsWindow.window?.visible}\n  ApplicationMixer{Layout.fillWidth:true;visible:root.pageId==='sound';active:visible && root.visible && !!QsWindow.window?.visible}\n"+s[pos:]
+s=s[:pos]+"\n  AudioShare{visible:root.pageId==='audio-share';active:visible && !!QsWindow.window?.visible}\n  Loader{Layout.fillWidth:true;active:root.pageId==='sound-advanced';visible:active;sourceComponent:ApplicationMixer{active:visible && !!QsWindow.window?.visible}}\n"+s[pos:]
 p.write_text(s)
 
 # Cover the speaker and its percentage without taking over either click.
