@@ -71,8 +71,7 @@ FocusScope {
                 hoverEnabled: true; activeFocusOnTab: true
                 Accessible.name: modelData.label; Accessible.role: Accessible.RadioButton; Accessible.checked: picked
                 onClicked: {
-                    SettingsPreferences.profile.autoAppearance = false
-                    Theme.setMode(modelData.mode)
+                    AppearanceState.chooseAppearance(modelData.mode)
                 }
                 background: Rectangle {
                     radius: 14; antialiasing: true

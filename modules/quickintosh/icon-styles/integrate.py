@@ -13,8 +13,36 @@ p=r/'services/ShellConfig.qml';s=p.read_text().replace('property string iconTint
                 property real iconTreatmentStrength:1.0
                 property string iconTintMode:''',1);save('services/ShellConfig.qml',s)
 p=r/'services/AppearanceState.qml';s=p.read_text();a=s.index(' readonly property color iconColor:');z=s.index(' function syncAccent',a)
-s=s[:a]+''' readonly property string iconStyle:WidgetState.widgetStyle
- readonly property bool iconDark:iconStyle==='tinted'
+s=s[:a]+''' function applyAppearance(mode) {
+     if (mode!=='light' && mode!=='dark') return
+     if (Theme.mode!==mode) Theme.setMode(mode)
+     const style=mode==='dark' ? 'dark':'auto'
+     if (WidgetState.widgetStyle!==style) WidgetState.widgetStyle=style
+ }
+ function updateSchedule(time,dawn,dusk,force) {
+     const mode=time>=dawn && time<dusk ? 'light':'dark'
+     // A manual icon choice lasts until the next actual day/night change.
+     if (force || Theme.mode!==mode) applyAppearance(mode)
+ }
+ function followSun(time,force) {
+     const minutes=(value,fallback)=>{
+         const parts=String(value || '').split(':')
+         const h=Number(parts[0]), m=Number(parts[1])
+         return h>=0 && h<24 && m>=0 && m<60 ? h*60+m:fallback
+     }
+     const dawn=WeatherState.available ? minutes(WeatherState.sunrise,420):420
+     const dusk=WeatherState.available ? minutes(WeatherState.sunset,1140):1140
+     updateSchedule(time,dawn,dusk,force)
+ }
+ function chooseAppearance(mode) {
+     SettingsPreferences.profile.autoAppearance=mode==='auto'
+     if (mode==='auto') {
+         const now=new Date()
+         followSun(now.getHours()*60+now.getMinutes(),true)
+     } else applyAppearance(mode)
+ }
+ readonly property string iconStyle:WidgetState.widgetStyle
+ readonly property bool iconDark:iconStyle==='tinted' || (iconStyle==='auto' && Theme.isDark)
      || (iconStyle==='dark' && (!options.darkIconsAutomatic || Theme.isDark))
      || (iconStyle==='clear' && (options.iconAppearance==='dark' || (options.iconAppearance==='auto' && Theme.isDark)))
  readonly property var iconPalette:palette[iconDark ? 'dark':'light'] || ({})

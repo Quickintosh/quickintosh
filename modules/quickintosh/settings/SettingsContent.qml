@@ -360,7 +360,7 @@ ScrollView{
   if(name==='server-open'){SettingsState.change('open-server',{url:row.target});return}
   if(name==='server-add'){const authority=serverAddress.split('://')[1]?.split('/')[0] || '';if(authority.includes('@') && authority.split('@')[0].includes(':')){SettingsState.error='Enter a server address without a password.';return}if(!/^(sftp|smb|davs?|ftp):\/\/[^\s]+$/.test(serverAddress)){SettingsState.error='Enter a supported server address.';return}SettingsPreferences.servers=SettingsPreferences.servers.concat([{name:serverName || serverAddress,url:serverAddress}]);SettingsState.change('open-server',{url:serverAddress});return}
   if(name==='game-mode'){SettingsState.open(['quickintosh','ipc','call','rice','gameMode']);return}
-  if(name==='appearance'){SettingsPreferences.profile.autoAppearance=value===2;if(value<2)Theme.setMode(value===0 ? 'light':'dark');return}
+  if(name==='appearance'){AppearanceState.chooseAppearance(['light','dark','auto'][value]);return}
   if(name==='glass-look'){Theme.setGlassParam('*','tintAlpha',value===0 ? .12:.62);return}
   if(name==='accent'){if(/^#[0-9a-fA-F]{6}$/.test(value))Theme.setAccent(value);else SettingsState.error='Enter a valid hexadecimal color.';return}
   if(name==='widget-style'){WidgetState.widgetStyle=['auto','color','clear','tinted'][value];return}
