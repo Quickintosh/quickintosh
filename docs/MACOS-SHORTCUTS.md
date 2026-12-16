@@ -14,11 +14,11 @@ Para salvar, use Super+S. O espaço inferior fica em Ctrl+Super+S. Os atalhos na
 
 | Fluxo | Atalhos mais úteis |
 |---|---|
-| Texto e código | Super+N para novo documento ou janela, Super+S para salvar, Super+Shift+S para Salvar como e Super+Shift+P para a paleta de comandos em editores compatíveis |
+| Texto e código | Super+N para novo documento ou janela, Super+S para salvar, Ctrl+Shift+S para Salvar como e Super+Shift+P para a paleta de comandos em editores compatíveis |
 | Navegador | Super+L para o endereço, Super+T para nova aba, Super+Shift+T para reabrir e Ctrl+Super+1–9 para selecionar abas |
 | Arquivos | Super+E abre o Finder, Super+Shift+N cria pasta e Super+D duplica a seleção em uma pasta gravável |
 | Multitarefa | Super+Tab alterna apps, Super+M minimiza e Ctrl+←/→ troca de espaço regular, como no [guia de Spaces da Apple](https://support.apple.com/pt-br/guide/mac-help/mh14112/mac) |
-| Captura e avisos | Ctrl+Super+Shift+3/4/5 para capturas, Super+Print para seleção e Ctrl+Super+N para notificações |
+| Captura e avisos | Ctrl+Super+Shift+3/4/5 para capturas, Super+Shift+S para seleção e Ctrl+Super+N para notificações |
 
 ## Perfil e teclas
 

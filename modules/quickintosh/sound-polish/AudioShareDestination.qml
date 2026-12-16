@@ -215,7 +215,7 @@ SettingsCard {
             font.weight: Font.DemiBold
             color: Theme.textSecondary
             font.pixelSize: 12
-            text: I18n.tr("Application audio")
+            text: I18n.tr(root.excluding ? "Exclude Application Audio" : "Add Application Audio")
         }
     }
     Text {

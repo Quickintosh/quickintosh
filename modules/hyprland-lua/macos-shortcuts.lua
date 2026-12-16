@@ -34,7 +34,7 @@ M.defaults = {
     ['Stream: show special workspaces']='CTRL + SHIFT + SUPER + S',
     ['Notification center']='CTRL + SUPER + N',
     ['Toggle night light']='CTRL + SHIFT + SUPER + N', ['Toggle dark mode']='CTRL + SUPER + M',
-    ['Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)']='SUPER + Print',
+    ['Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)']='SUPER + SHIFT + S',
     ['Turn off monitors']='CTRL + ALT + SUPER + M',
     ['Center active window']='CTRL + SUPER + R',
     ['Zoom in']='CTRL + SUPER + equal', ['Zoom out']='CTRL + SUPER + minus',
@@ -221,7 +221,7 @@ function M.install(hl, bind, shellBind, rice)
     for _,spec in ipairs(translations) do
         bind('SUPER + '..spec[1],function() forward(spec[2],spec[3],spec[4],spec[5]) end,{description='Command '..spec[1]})
     end
-    for _,spec in ipairs({{'Z','z','CTRL SHIFT'},{'S','s','CTRL SHIFT'},{'N','n','CTRL SHIFT'},{'T','t','CTRL SHIFT'},
+    for _,spec in ipairs({{'Z','z','CTRL SHIFT'},{'N','n','CTRL SHIFT'},{'T','t','CTRL SHIFT'},
                           {'P','p','CTRL SHIFT'},
                           {'left','Home','SHIFT'},{'right','End','SHIFT'},{'up','Home','CTRL SHIFT'},{'down','End','CTRL SHIFT'},
                           {'G','g','CTRL SHIFT',nil,{'l','CTRL'}},{'period','h','CTRL',nil,{'h','CTRL'}}}) do

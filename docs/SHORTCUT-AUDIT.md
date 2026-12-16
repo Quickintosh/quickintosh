@@ -73,7 +73,7 @@ Toggle dark mode | CTRL + SUPER + M | CTRL + SUPER + M | Mantida | Sem conflito 
 Toggle night light | CTRL + SHIFT + SUPER + N | CTRL + SHIFT + SUPER + N | Mantida | Sem conflito com o novo mapa
 Turn off monitors | CTRL + ALT + SUPER + M | CTRL + ALT + SUPER + M | Mantida | Sem conflito com o novo mapa
 Edit desktop widgets | SUPER + SHIFT + E | SUPER + SHIFT + E | Mantida | Sem conflito com o novo mapa
-Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens) | SHIFT + Print | SUPER + Print | Remapeada | Agrupar capturas na tecla Print
+Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens) | SHIFT + Print | SUPER + SHIFT + S | Remapeada | Abrir o menu de captura
 Capture display under pointer (save + clipboard) | Print | Print | Mantida | Sem conflito com o novo mapa
 GPU Screen Recorder: start/stop recording | CTRL + ALT + SUPER + R | CTRL + ALT + SUPER + R | Mantida | Sem conflito com o novo mapa
 GPU Screen Recorder: save replay clip | CTRL + ALT + SUPER + C | CTRL + ALT + SUPER + C | Mantida | Sem conflito com o novo mapa
@@ -183,7 +183,7 @@ Command 7 | SUPER + 7 | CTRL + SUPER + 7 | Remapeada | Reservar números para wo
 Command 8 | SUPER + 8 | CTRL + SUPER + 8 | Remapeada | Reservar números para workspaces e Shift para mover
 Command 9 | SUPER + 9 | CTRL + SUPER + 9 | Remapeada | Reservar números para workspaces e Shift para mover
 Shift Command Z | SHIFT + SUPER + Z | SHIFT + SUPER + Z | Contextual | Respeitar aplicativo e foco
-Shift Command S | SHIFT + SUPER + S | SHIFT + SUPER + S | Contextual | Respeitar aplicativo e foco
+Salvar como | SHIFT + SUPER + S | CTRL + SHIFT + S | Aplicativo | Usar a combinação nativa
 Shift Command N | SHIFT + SUPER + N | SHIFT + SUPER + N | Contextual | Respeitar aplicativo e foco
 Shift Command T | SHIFT + SUPER + T | SHIFT + SUPER + T | Contextual | Respeitar aplicativo e foco
 Shift Command P | SHIFT + SUPER + P | SHIFT + SUPER + P | Contextual | Respeitar aplicativo e foco

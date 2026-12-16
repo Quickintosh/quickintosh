@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import system_updates
+import printing
 
 HOME = Path.home()
 STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickintosh/settings'
@@ -500,21 +501,6 @@ def privacy_info():
                 secretManager=bool(shutil.which('seahorse')), backupManager=bool(shutil.which('pika-backup')))
 
 
-def printer_info():
-    output = run(['lpstat', '-p', '-d'], check=False) if shutil.which('lpstat') else ''
-    printers = []
-    default = ''
-    for line in output.splitlines():
-        if line.startswith('printer '):
-            parts = line.split(' ', 2)
-            printers.append(dict(name=parts[1], status=parts[2] if len(parts) > 2 else ''))
-        elif 'destination:' in line:
-            default = line.split(':', 1)[1].strip()
-    jobs = run(['lpstat', '-o'], check=False).splitlines() if shutil.which('lpstat') else []
-    return dict(printers=printers, default=default, jobs=jobs,
-                available=run(['systemctl', 'is-active', 'cups.service'], check=False) == 'active')
-
-
 def users_info():
     # NSS enumeration can be incomplete even when direct UID lookup succeeds.
     current_uid = os.getuid()
@@ -697,7 +683,7 @@ def route_streams(args):
 
 def query(page, args=None):
     handlers = dict(system=system_info, storage=storage_info, network=network_info, input=input_info,
-                    apps=applications, login=login_items, privacy=privacy_info, printers=printer_info,
+                    apps=applications, login=login_items, privacy=privacy_info, printers=printing.info,
                     users=users_info, datetime=datetime_info, updates=updates_info, audio=audio_info, shortcuts=shortcuts_info,
                     **{'update-check': check_updates},
                     usage=lambda: read_json(STATE/'usage.json'))
@@ -817,11 +803,11 @@ def action(name, args):
         if target.is_symlink():
             target.unlink()
         target.write_text(buffer.getvalue())
-    elif name == 'printer-default':
-        if args['name'] not in {p['name'] for p in printer_info()['printers']}:
-            raise ValueError('Unknown printer.')
-        remember_file(HOME/'.cups/lpoptions')
-        run(['lpoptions', '-d', args['name']])
+    elif name.startswith('printer-') or name == 'scanner-search':
+        try:
+            return printing.action(name,args,remember_file)
+        except (OSError,subprocess.TimeoutExpired) as exc:
+            raise RuntimeError('The device did not respond. Check the connection and try again.') from exc
     elif name == 'flatpak-permission':
         permissions(args['app'])
         choices = {'network': ('--share=network', '--unshare=network'),

@@ -18,7 +18,6 @@ const everyday = {
     "Command T": "New Tab",
     "Shift Command T": "Reopen closed tab",
     "Command S": "Save",
-    "Shift Command S": "Save As",
     "Command F": "Find",
     "Command comma": "App settings",
     "Spotlight": "Spotlight",

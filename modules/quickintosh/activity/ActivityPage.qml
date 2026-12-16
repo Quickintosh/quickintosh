@@ -11,6 +11,56 @@ ScrollView {
     id: root
     clip: true
     contentWidth: availableWidth
+    component MoreRow: AbstractButton {
+        id: more
+        required property int total
+        required property int limit
+        signal resizeList(int count)
+        visible: total > 15
+        Layout.fillWidth: true
+        Layout.topMargin: 4
+        implicitHeight: 36
+        hoverEnabled: true
+        readonly property bool expanded: limit >= total
+        text: I18n.tr(expanded ? 'Show Less' : 'Show More')
+        onClicked: resizeList(expanded ? 15 : limit + 20)
+        background: Rectangle {
+            radius: 8
+            color: more.down ? Theme.fillControl : more.hovered ? Theme.fillHover : 'transparent'
+            border.width: more.visualFocus ? 2 : 0
+            border.color: Theme.accent
+            Rectangle {
+                anchors.top: parent.top
+                width: parent.width
+                height: 1
+                color: Qt.alpha(Theme.textPrimary,.09)
+                visible: !more.hovered && !more.visualFocus
+            }
+        }
+        contentItem: Item {
+          Row {
+            anchors.centerIn: parent
+            spacing: 6
+            Text {
+                id: title
+                anchors.verticalCenter: parent.verticalCenter
+                text: more.text
+                font.family: 'SF Pro Text'
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                color: Theme.accent
+            }
+            Text {
+                id: arrow
+                anchors.verticalCenter: parent.verticalCenter
+                text: '›'
+                rotation: more.expanded ? -90 : 90
+                font.pixelSize: 18
+                color: Theme.accent
+            }
+          }
+        }
+    }
     property int period: 0
     property date anchor: new Date()
     property string selectedApp: ""
@@ -196,7 +246,7 @@ spacing:4
                         }
                     }
                     Text{visible:!root.applications.length;text:I18n.tr('No apps recorded');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;Layout.topMargin:16;Layout.bottomMargin:12}
-                    TahoeButton{visible:root.applications.length>root.appLimit;text:I18n.tr('Show More');onClicked:root.appLimit+=20;Layout.alignment:Qt.AlignHCenter}
+                    MoreRow { total: root.applications.length; limit: root.appLimit; onResizeList: count => root.appLimit=count }
                 }
             }
             SettingsRow{visible:!!root.selectedApp;label:I18n.tr('Category');kind:'choice';choices:['work','communication','entertainment','other'].map(root.categoryName);selection:root.categoryIndex(root.prefs.categories[root.selectedApp] || root.applications.find(app=>app.app===root.selectedApp)?.category || 'other');onPicked:index=>{const next=Object.assign({},root.prefs.categories);next[root.selectedApp]=['work','communication','entertainment','other'][index];root.prefs.categories=next;root.privacyChanged()}}
@@ -218,7 +268,7 @@ separator:false}
                         }
                     }}
                     Text{visible:!(root.stats.timeline || []).length;text:I18n.tr('Sessions will appear here as you use apps.');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;wrapMode:Text.WordWrap;Layout.fillWidth:true;Layout.topMargin:8;Layout.bottomMargin:8}
-                    TahoeButton{visible:(root.stats.timeline || []).length>root.sessionLimit;text:I18n.tr('Show More');onClicked:root.sessionLimit+=20;Layout.alignment:Qt.AlignHCenter}
+                    MoreRow { total: (root.stats.timeline || []).length; limit: root.sessionLimit; onResizeList: count => root.sessionLimit=count }
                     Text{visible:root.stats.timelineLimited || false;text:I18n.tr('Showing the latest 200 sessions. Export to see all events.');font.family:'SF Pro Text';font.pixelSize:11;color:Theme.textSecondary;wrapMode:Text.WordWrap;Layout.fillWidth:true}
                 }
             }

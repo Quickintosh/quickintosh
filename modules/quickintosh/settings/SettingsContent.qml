@@ -50,7 +50,7 @@ ScrollView{
  function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
  Component.onCompleted:refresh()
  onPageIdChanged:{selectedApp='';selectedPermissionApp='';Qt.callLater(root.refresh)}
- Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name==='printer-default')SettingsState.query('printers',true);if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save' || name==='keyboard-profile')SettingsState.query('shortcuts',true)}}
+ Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name.startsWith('printer-'))SettingsState.query('printers',true);if(name==='scanner-search')root.scanners=result;if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save' || name==='keyboard-profile')SettingsState.query('shortcuts',true)}}
  Timer{interval:2000;repeat:true;running:root.pageId==='sound' && root.visible && !!QsWindow.window?.visible;onTriggered:SettingsState.query('audio',true)}
  function build(){
   const sys=stateData.system || {},cap=sys.capabilities || {},result=[]
@@ -243,10 +243,34 @@ ScrollView{
   }else if(pageId==='shortcuts'){
    // A dedicated viewport owns the search field and recycled delegates.
   }else if(pageId==='printers'){
-   result.push(card('Printers',(stateData.printers?.printers || []).map(printer=>button(printer.name,printer.name===stateData.printers.default ? 'Default':'Make Default','printer-default',{target:printer.name,description:printer.status,available:printer.name!==stateData.printers.default}))))
-   if(!stateData.printers?.printers?.length)result.push(card('Printers',[info('Printers',stateData.printers?.available ? 'No printer has been added':'The printing service is not running')]))
-   result.push(card('Print & Scan',[button('Manage Printers','Open Printing…','printing',{available:!!stateData.printers?.available}),button('Scan Documents','Open Scanner…','scanner',{available:cap.scanner})]))
-   if(stateData.printers?.jobs?.length)result.push(card('Print Queue',stateData.printers.jobs.map((job,index)=>info('Job '+(index+1),job))))
+   const devices=stateData.printers
+   if(!devices)return result
+   const running=devices.available, local=devices.mode==='private', ready=!SettingsState.changing
+   const controls=[]
+   if(!running)controls.push(button(local ? 'Local printing':'Printing service','Start Printing','printer-start',{available:ready && devices.canStart}))
+   else {
+    if(local)controls.push(button('Local printing','Stop Printing','printer-stop',{available:ready && !devices.jobs.length}))
+    else controls.push(button('Manage Printers','Open Printing…','printing'))
+    controls.push(button('IPP Everywhere','Add Printer…','add-queue',{available:ready}))
+   }
+   result.push(card('Printing',controls,local ? 'Local printing stops after 10 minutes without jobs. Print a PDF here using an IPP printer.' : ''))
+   if(running){
+    for(const queue of devices.printers){
+     const current=queue.name===devices.default
+     result.push(card(queue.name,[
+      button('Default Printer',current ? 'Default':'Make Default','printer-default',{available:ready && !current,target:queue.name,description:queue.status}),
+      button('Print a PDF','Choose PDF…','choose-pdf',{target:queue.name,available:ready})
+     ]))
+    }
+    if(devices.jobs.length)result.push(card('Print Queue',devices.jobs.map((job,index)=>info('Job '+(index+1),job))))
+   }
+   const scanRows=[button('Find Scanners','Search','scanner-search',{available:ready && devices.canScan})]
+   if(scanners!==null){
+    if(!scanners.length)scanRows.push(info('Scanners',I18n.tr('No scanners found')))
+    scanners.forEach((device,i)=>scanRows.push(info('Scanner '+(i+1),device)))
+   }
+   scanRows.push(button('Scan Documents','Open Scanner…','scanner',{available:devices.scanner}))
+   result.push(card('Scanners',scanRows))
   }else if(pageId==='backups'){
    result.push(card('Back Up Files',[button('File Backups','Set Up Backup…','backups',{available:cap.backups})], 'Use the backup manager to choose folders, an archive location and a backup schedule.'))
    result.push(card('System Generations',(stateData.updates?.generations || []).map(generation=>info(generation.name,generation.date)), 'NixOS generations restore system configuration. They are separate from backups of your personal files.'))
@@ -323,7 +347,11 @@ ScrollView{
   }
   if(name==='permission-app'){selectedPermissionApp=stateData.privacy.flatpaks[value].id;SettingsState.query('permissions',true,{app:selectedPermissionApp});return}
   if(name==='permission'){SettingsState.change('flatpak-permission',{app:row.target,permission:row.permission,enabled:value});return}
-  if(name==='printer-default'){SettingsState.change(name,{name:row.target});return}
+  if(name==='add-queue'){addQueue.open();return}
+  if(name==='choose-pdf'){pdfPicker.queue=row.target;pdfPicker.open();return}
+  if(name==='printer-default' || name==='printer-start' || name==='printer-stop' || name==='scanner-search'){
+   SettingsState.change(name,{name:row.target || ''});return
+  }
   if(name==='server-name'){serverName=value;return}
   if(name==='server-address'){serverAddress=value;return}
   if(name==='server-remove'){SettingsPreferences.servers=SettingsPreferences.servers.filter((item,index)=>index!==row.target);return}
@@ -338,6 +366,48 @@ ScrollView{
   const commands={password:['kitty','--title','Change Password','-e','passwd'],passwords:['seahorse'],backups:['pika-backup'],scanner:['simple-scan'],'network-editor':['nm-connection-editor'],steam:['steam']}
   if(commands[name]){SettingsState.open(commands[name]);return}
   if(name==='printing')Qt.openUrlExternally('http://localhost:631/printers/')
+ }
+ property var scanners:null
+ Timer{
+  interval:15000
+  repeat:true
+  running:root.pageId==='printers' && root.visible && !!root.stateData.printers?.available
+  onTriggered:SettingsState.query('printers',true)
+ }
+ AccountDialogs.FileDialog{
+  id:pdfPicker
+  property string queue:''
+  title:I18n.tr('Print a PDF')+' · '+queue
+  nameFilters:['PDF (*.pdf *.PDF)']
+  onAccepted:SettingsState.change('printer-pdf',{name:queue,file:decodeURIComponent(selectedFile.toString().replace(/^file:../,''))})
+ }
+ Dialog{
+  id:addQueue
+  parent:Overlay.overlay
+  anchors.centerIn:parent
+  width:Math.min(400,parent.width-32)
+  modal:true
+  focus:true
+  padding:20
+  header:null
+  footer:null
+  background:Rectangle{radius:16;color:Theme.isLight ? '#ffffff':'#2b2b2d'}
+  contentItem:ColumnLayout{
+   spacing:12
+   Text{text:I18n.tr('Add Printer');font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary}
+   TahoeField{id:queueName;Layout.fillWidth:true;maximumLength:63;placeholderText:I18n.tr('Printer name');Accessible.name:placeholderText}
+   TahoeField{id:queueUri;Layout.fillWidth:true;placeholderText:'ipp://printer.local/ipp/print';Accessible.name:I18n.tr('Printer address')}
+   RowLayout{
+    Layout.alignment:Qt.AlignRight
+    TahoeButton{text:I18n.tr('Cancel');onClicked:addQueue.close()}
+    TahoeButton{
+     text:I18n.tr('Add Printer')
+     highlighted:true
+     enabled:queueName.text.trim().length>0 && queueUri.text.trim().length>0
+     onClicked:{SettingsState.change('printer-add',{name:queueName.text,uri:queueUri.text});addQueue.close()}
+    }
+   }
+  }
  }
  property string confirmAction:''
  property string confirmText:''

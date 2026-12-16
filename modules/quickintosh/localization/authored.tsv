@@ -597,3 +597,30 @@ Unlink channels|Desvincular canais|Desvincular canales
 Hide during screen sharing|Ocultar ao compartilhar a tela|Ocultar al compartir pantalla
 Could not apply shortcuts. Check the Hyprland connection and try again.|Não foi possível aplicar os atalhos. Verifique a conexão com o Hyprland e tente novamente.|No se pudieron aplicar los atajos. Comprueba la conexión con Hyprland e inténtalo de nuevo.
 The shortcut service is unavailable. Sign out and back in to reconnect.|O serviço de atalhos está indisponível. Saia e entre na sessão novamente para reconectar.|El servicio de atajos no está disponible. Cierra la sesión y vuelve a iniciarla para reconectar.
+Add Application Audio|Adicionar áudio de aplicativos|Añadir audio de aplicaciones
+Exclude Application Audio|Excluir áudio de aplicativos|Excluir audio de aplicaciones
+Show Less|Mostrar menos|Mostrar menos
+Local printing|Impressão local|Impresión local
+Printing service|Serviço de impressão|Servicio de impresión
+Start Printing|Iniciar impressão|Iniciar impresión
+Stop Printing|Parar impressão|Detener impresión
+Printing|Impressão|Impresión
+Add Printer…|Adicionar impressora…|Añadir impresora…
+Add Printer|Adicionar impressora|Añadir impresora
+Printer name|Nome da impressora|Nombre de impresora
+Printer address|Endereço da impressora|Dirección de impresora
+Local printing stops after 10 minutes without jobs. Print a PDF here using an IPP printer.|A impressão local para após 10 minutos sem trabalhos. Imprima um PDF aqui com uma impressora IPP.|La impresión local se detiene tras 10 minutos sin trabajos. Imprime aquí un PDF con una impresora IPP.
+Default Printer|Impressora padrão|Impresora predeterminada
+Print a PDF|Imprimir um PDF|Imprimir un PDF
+Choose PDF…|Escolher PDF…|Elegir PDF…
+Scanners|Scanners|Escáneres
+Find Scanners|Buscar scanners|Buscar escáneres
+No scanners found|Nenhum scanner encontrado|No se encontraron escáneres
+Could not start printing. Check service permissions and try again.|Não foi possível iniciar a impressão. Verifique as permissões do serviço e tente novamente.|No se pudo iniciar la impresión. Comprueba los permisos del servicio e inténtalo de nuevo.
+Scanner search failed. Check the connection and permissions.|A busca de scanners falhou. Verifique a conexão e as permissões.|Falló la búsqueda de escáneres. Comprueba la conexión y los permisos.
+Wait for print jobs to finish.|Aguarde a conclusão das impressões.|Espera a que terminen los trabajos de impresión.
+Enter a printer name and an ipp:// or ipps:// address.|Informe o nome da impressora e um endereço ipp:// ou ipps://.|Introduce un nombre de impresora y una dirección ipp:// o ipps://.
+That printer name is already in use.|Esse nome de impressora já está em uso.|Ese nombre de impresora ya está en uso.
+Choose a PDF document.|Escolha um documento PDF.|Elige un documento PDF.
+Printing failed. Check the printer address, connection and permissions.|A impressão falhou. Verifique o endereço da impressora, a conexão e as permissões.|No se pudo imprimir. Comprueba la dirección de la impresora, la conexión y los permisos.
+The device did not respond. Check the connection and try again.|O dispositivo não respondeu. Verifique a conexão e tente novamente.|El dispositivo no respondió. Comprueba la conexión e inténtalo de nuevo.

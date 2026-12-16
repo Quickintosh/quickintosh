@@ -101,9 +101,13 @@ ListView {
                     text: entry.profile ? ProfileState.displayName || I18n.tr('Your Account') : entry.child ? I18n.tr(entry.modelData.term) : entry.modelData.title
                     font.family: 'SF Pro Text'
                     font.pixelSize: entry.child ? 12 : AppearanceState.sidebarFontSize
-                    font.weight: entry.profile || entry.selected || (list.query && !entry.child) ? Font.DemiBold : Font.Normal
+                    font.weight: entry.profile || (list.query && !entry.child) ? Font.DemiBold : Font.Normal
                     color: entry.ink
-                    wrapMode: Text.Wrap
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideRight
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 11
+                    SettingsTip { visible: caption.truncated && entry.hovered; text: caption.text }
                 }
                 Text {
                     visible: entry.profile
