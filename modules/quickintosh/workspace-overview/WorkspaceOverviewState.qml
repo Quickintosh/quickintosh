@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.services
 import qs.components.glass
 import "../workspaceoverview/OverviewModel.js" as Model
@@ -10,6 +11,30 @@ import "../workspaceoverview/OverviewModel.js" as Model
 Singleton {
     id: root
     property bool opened: false
+    property var reserved: []
+    // Hyprland discards empty workspaces. Keep explicit additions across shell reloads.
+    FileView {
+        id: session
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickintosh-desktops-" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        printErrors: false
+        onLoaded: {
+            try {
+                const ids = JSON.parse(text())
+                if (Array.isArray(ids)) root.reserved = ids.filter(id => Number.isSafeInteger(id) && id > 0)
+            } catch (_) { root.reserved = [] }
+        }
+    }
+    function reserve(ids) {
+        reserved = ids
+        session.setText(JSON.stringify(ids))
+    }
+    readonly property int transitionMs: ShellMotion.duration(320)
+    function addDesktop(address) {
+        const id = Model.freeNumber(desktops.concat(Hyprland.workspaces.values))
+        reserve(reserved.concat([id]))
+        if (address) moveWindow(address, id)
+        return String(id)
+    }
     // The output is fixed while open, so focus changes cannot move the overview.
     property string output: ""
     property bool tileShown: false
@@ -33,7 +58,7 @@ Singleton {
     readonly property bool gaming: !!current && current.name === "gaming"
 
     readonly property var desktops: tracking
-        ? Model.desktops(GlassTracker.workspaceInventory.clients, opened ? currentOn(output) : current) : []
+        ? Model.desktops(GlassTracker.workspaceInventory.clients, opened ? currentOn(output) : current, reserved) : []
     readonly property int windowCount: desktops.find(desktop => desktop.active)?.windows.length || 0
 
     function open() {
@@ -67,7 +92,7 @@ Singleton {
     property var pending: null
     Timer {
         id: leave
-        interval: 60
+        interval: root.transitionMs + 30
         onTriggered: {
             const action = root.pending
             root.pending = null
@@ -101,6 +126,7 @@ Singleton {
         const targets = desktops.filter(d => d.id > 0 && d.key !== row.key)
         const dest = targets.find(d => d.active) || targets[targets.length - 1]
         if (!dest || !(row.id > 0)) return
+        reserve(reserved.filter(id => id !== row.id))
         for (const client of row.windows) moveWindow(client.address, dest.target)
         if (row.active) showWorkspace(dest.target)
     }

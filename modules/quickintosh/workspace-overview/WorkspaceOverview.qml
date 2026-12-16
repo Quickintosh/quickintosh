@@ -29,7 +29,7 @@ Scope {
             else vanish.restart()
         }
     }
-    Timer { id: vanish; interval: ShellMotion.duration(140); onTriggered: root.presented = false }
+    Timer { id: vanish; interval: root.state.transitionMs + 16; onTriggered: root.presented = false }
 
     Loader {
         active: root.presented && !Startup.Gate.pending
@@ -54,10 +54,18 @@ Scope {
                 Component.onCompleted: {
                     shownKey = desktops.find(desktop => desktop.active)?.key ?? ""
                     forceActiveFocus()
-                    entered = true
+                    entry.start()
                 }
-                opacity: entered && root.state.opened ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
+                Timer { id: entry; interval: 16; onTriggered: page.entered = true }
+                Connections {
+                    target: root.state
+                    function onOpenedChanged() {
+                        if (root.state.opened) { grow.stop(); zoom.sourceItem = null }
+                    }
+                }
+                readonly property bool expanded: entered && root.state.opened
+                opacity: expanded || zoom.sourceItem ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
 
                 // Frozen on dismissal, so the content does not collapse while fading out.
                 property var desktops: []
@@ -68,7 +76,10 @@ Scope {
                     const path = WallpaperSettings.pathFor(root.state.output) || GlassWallpaper.stillPath
                     return WallpaperSettings.isVideo(path) || !path.startsWith("/") ? "" : path
                 }
-                readonly property int nextNumber: Model.freeNumber(desktops)
+                function createDesktop(address) {
+                    const key = root.state.addDesktop(address)
+                    Qt.callLater(() => strip.reveal(key))
+                }
 
                 // The previewed workspace follows the pointer without switching to it.
                 property string shownKey: ""
@@ -84,7 +95,7 @@ Scope {
                 property string quietKey: ""
 
                 function preview(key) {
-                    if (shown?.key === key) return
+                    if (!root.state.opened || shown?.key === key) return
                     shownKey = key
                     selectedAddress = ""
                 }
@@ -98,11 +109,21 @@ Scope {
                     preview(desktops[(index + step + desktops.length) % desktops.length].key)
                 }
                 function show(desktop) {
+                    const tile = tiles.children.find(t => t.dropKey === desktop.key)
+                    if (tile && root.state.transitionMs > 0) {
+                        const origin = tile.surface.mapToItem(page, 0, 0)
+                        zoom.startRect = Qt.rect(origin.x, origin.y, tile.width, tile.tileHeight)
+                        zoom.sourceItem = tile.surface
+                        grow.start()
+                    }
                     if (desktop.active) root.state.close()
                     else root.state.showWorkspace(desktop.target)
                 }
                 // Scene position -> workspace under a dragged window; "new" is the extra slot.
                 function tileAt(position) {
+                    const local = addButton.mapFromItem(null, position.x, position.y)
+                    if (addButton.contains(local)) return "new"
+                    if (!strip.contains(strip.mapFromItem(null, position.x, position.y))) return ""
                     const point = strip.contentItem.mapFromItem(null, position.x, position.y)
                     const tile = tiles.childAt(point.x - tiles.x, point.y - tiles.y)
                     return tile?.dropKey ?? ""
@@ -111,7 +132,7 @@ Scope {
                     const key = tileAt(position)
                     dropKey = ""
                     quietKey = key
-                    if (key === "new") root.state.moveWindow(address, nextNumber)
+                    if (key === "new") createDesktop(address)
                     else if (key && key !== shown?.key)
                         root.state.moveWindow(address, desktops.find(desktop => desktop.key === key).target)
                 }
@@ -140,33 +161,44 @@ Scope {
                     id: backdrop
                     anchors.fill: parent
                     source: page.wallpaper ? "file://" + page.wallpaper : ""
-                    // The result is blurred; a small decode is indistinguishable.
-                    sourceSize.width: 960
+                    sourceSize.width: Math.ceil(page.width)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
-                    layer.enabled: status === Image.Ready
-                    layer.effect: MultiEffect { blurEnabled: true; blur: .32; blurMax: 24; autoPaddingEnabled: false }
                 }
-                Rectangle { anchors.fill: parent; color: "#37000000" }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
                 Rectangle {
                     width: parent.width
-                    height: strip.y + strip.height + 12
-                    color: "#40171f29"
+                    height: strip.y + strip.height + 6
+                    clip: true
+                    ShaderEffectSource {
+                        anchors.fill: parent
+                        sourceItem: backdrop
+                        sourceRect: Qt.rect(0, 0, width, height)
+                        live: true
+                        layer.enabled: true
+                        layer.effect: MultiEffect { blurEnabled: true; blur: .65; blurMax: 32; autoPaddingEnabled: false }
+                    }
+                    color: "#38132638"
+                    Rectangle { anchors.fill: parent; color: "#33112639" }
                 }
                 Flickable {
                     id: strip
-                    readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .125))
-                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 36 }
+                    readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .101))
+                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 18; leftMargin: 84; rightMargin: 84 }
                     height: tileHeight + 40
+                    clip: true
+                    transform: Translate {
+                        y: page.expanded ? 0 : -strip.height
+                        Behavior on y { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
+                    }
                     contentWidth: Math.max(width, tiles.width + 64)
                     contentHeight: height
                     flickableDirection: Flickable.HorizontalFlick
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: contentWidth > width
-                    function reveal() {
-                        const tile = tiles.children.find(item => item.dropKey === page.shown?.key)
+                    function reveal(key) {
+                        const tile = tiles.children.find(item => item.dropKey === (key || page.shown?.key))
                         if (!tile || !interactive) return
                         const left = tiles.x + tile.x - 32, right = left + tile.width + 64
                         contentX = Math.max(0, Math.min(contentWidth - width, left < contentX ? left : Math.max(contentX, right - width)))
@@ -186,9 +218,20 @@ Scope {
                         x: (strip.contentWidth - width) / 2
                         y: 6
                         spacing: 22
+                        move: Transition { NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
+                        Behavior on x { NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
                         Repeater {
                             model: ScriptModel { values: page.desktops.map(desktop => desktop.key) }
                             DesktopTile {
+                                id: desktopTile
+                                Component.onCompleted: if (page.entered && root.state.reserved.includes(desktop.id)) arrive.start()
+                                transform: Translate { id: slideIn }
+                                ParallelAnimation {
+                                    id: arrive
+                                    NumberAnimation { target: slideIn; property: "x"; from: desktopTile.width * .55; to: 0; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
+                                    NumberAnimation { target: desktopTile; property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(220) }
+                                    NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
+                                }
                                 required property string modelData
                                 readonly property string dropKey: modelData
                                 objectName: "overview-workspace-" + modelData
@@ -203,27 +246,72 @@ Scope {
                                 onHovered: if (page.quietKey !== modelData) page.preview(modelData)
                                 onDeparted: if (page.quietKey === modelData) page.quietKey = ""
                                 removable: page.desktops.length > 1 && desktop.id > 0 && !desktop.gaming
-                                onRemoved: root.state.removeDesktop(desktop)
+                                onRemoved: exitTile.start()
+                                SequentialAnimation {
+                                    id: exitTile
+                                    ParallelAnimation {
+                                        NumberAnimation { target: desktopTile; property: "opacity"; to: 0; duration: ShellMotion.duration(180) }
+                                        NumberAnimation { target: desktopTile; property: "scale"; to: .68; duration: ShellMotion.duration(180) }
+                                    }
+                                    ScriptAction { script: root.state.removeDesktop(desktopTile.desktop) }
+                                }
                                 onActivated: page.show(desktop)
                             }
                         }
-                        DesktopTile {
-                            readonly property string dropKey: "new"
-                            objectName: "overview-workspace-new"
-                            monitor: page.monitor
-                            tileHeight: strip.tileHeight
-                            dropTarget: page.dropKey === "new"
-                            onActivated: root.state.showWorkspace(page.nextNumber)
-                        }
+                    }
+                }
+                Rectangle {
+                    id: addButton
+                    objectName: "overview-workspace-new"
+                    anchors.right: parent.right
+                    anchors.rightMargin: 36
+                    y: (strip.y + strip.height + 6 - height) / 2
+                    width: 42; height: 42; radius: 21
+                    color: addArea.containsMouse || page.dropKey === "new" ? "#80ffffff" : "#34ffffff"
+                    border.color: "#85ffffff"
+                    scale: addArea.pressed ? .92 : addArea.containsMouse || page.dropKey === "new" ? 1.12 : 1
+                    Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140) } }
+                    Accessible.role: Accessible.Button
+                    readonly property string caption: I18n.tr("New Workspace")
+                    Accessible.name: caption
+                    Accessible.onPressAction: page.createDesktop("")
+                    Image {
+                        anchors.centerIn: parent
+                        width: 23; height: 23; mipmap: true
+                        source: Quickshell.shellPath("island-shelf/icons/review/plus.png")
+                    }
+                    MouseArea {
+                        id: addArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: page.createDesktop("")
                     }
                 }
 
+                ShaderEffectSource {
+                    id: zoom
+                    z: 20
+                    visible: !!sourceItem
+                    property rect startRect
+                    property real progress: 0
+                    x: startRect.x * (1 - progress)
+                    y: startRect.y * (1 - progress)
+                    width: startRect.width + (page.width - startRect.width) * progress
+                    height: startRect.height + (page.height - startRect.height) * progress
+                    NumberAnimation on progress {
+                        id: grow
+                        running: false
+                        from: 0; to: 1
+                        duration: root.state.transitionMs
+                        easing.type: Easing.OutCubic
+                    }
+                }
                 Item {
                     id: stage
                     anchors { top: strip.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
                         topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 102 }
-                    scale: page.entered ? 1 : .96
-                    Behavior on scale { NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic } }
+
                     Repeater {
                         model: ScriptModel { values: page.windows.map(client => client.address) }
                         WindowCard {
@@ -233,9 +321,12 @@ Scope {
                             objectName: "overview-window-" + modelData
                             address: modelData
                             client: page.windows[position] ?? null
-                            slot: page.rects[position] ? Qt.rect(page.rects[position].x, page.rects[position].y,
+                            slot: !page.expanded && original ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
+                                : page.rects[position] ? Qt.rect(page.rects[position].x, page.rects[position].y,
                                 page.rects[position].width, page.rects[position].height) : Qt.rect(0, 0, 0, 0)
-                            live: root.state.opened
+                            live: root.presented
+                            readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
+                            readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
                             selected: page.selectedAddress === modelData
                             onHovered: page.selectedAddress = modelData
                             onActivated: root.state.showWindow(modelData)

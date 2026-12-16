@@ -3,8 +3,8 @@
 
 // Which workspaces exist is decided by the island indicators' policy, so the
 // dots, the Control Center number and the overview can never disagree.
-function desktops(clients, current) {
-    const rows = Policy.model(Policy.occupied(clients), current)
+function desktops(clients, current, reserved = []) {
+    const rows = Policy.model(Policy.occupied(clients), current, reserved)
     for (const row of rows) {
         row.windows = (clients || []).filter(client => !client.hidden && client.mapped !== false
                 && client.workspace && Policy.same(client.workspace, row))

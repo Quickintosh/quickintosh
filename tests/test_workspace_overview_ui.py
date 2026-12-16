@@ -512,6 +512,10 @@ def main():
             ipc('workspaces', 'toggle')
             opened()
             click('overview-workspace-new')
+            wait(lambda: 'overview-workspace-3' in state()['items'], 'new desktop remains in overview')
+            assert active() == 4
+            time.sleep(.4)
+            click('overview-workspace-3')
             wait(lambda: active() == 3, 'new workspace')
             closed()
             ipc('workspaces', 'toggle')
@@ -557,6 +561,24 @@ def main():
             time.sleep(.4)
             assert 'overview-window-' + address['Alpha'] in state()['items'], state()['items'].keys()
 
+            # The empty desktop created earlier survives. Dropping on + reserves another.
+            assert 'overview-workspace-3' in state()['items']
+            x, y = center('overview-window-' + address['Alpha'])
+            tx, ty = center('overview-workspace-new')
+            assert tx > WIDTH * .94
+            at(x, y)
+            send('down')
+            for step in range(1, 13):
+                at(x + (tx - x) * step / 12, y + (ty - y) * step / 12)
+                time.sleep(.025)
+            send('up')
+            wait(lambda: clients()['Alpha']['workspace']['id'] == 5, 'drag to plus')
+            assert state()['opened'] and active() == 1
+            place('Alpha', 1)
+            wait(lambda: 'overview-window-' + address['Alpha'] in state()['items'], 'window restored')
+            time.sleep(.45)
+            assert 'overview-workspace-5' in state()['items']
+
             # Close button appears on the pointed window only.
             at(*center('overview-window-' + address['Alpha']))
             wait(lambda: 'overview-close-' + address['Alpha'] in state()['items'], 'close button')
@@ -588,7 +610,7 @@ def main():
                 shot('control-center-' + code)
                 ipc('qa', 'cc', 'false')
                 ipc('workspaces', 'open')
-                assert title in opened()['texts'], state()['texts']
+                assert opened()['items']['overview-workspace-new']['caption'] == title
                 ipc('workspaces', 'close')
                 closed()
 

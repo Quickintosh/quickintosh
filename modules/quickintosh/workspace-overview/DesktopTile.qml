@@ -8,6 +8,7 @@ import "OverviewModel.js" as Model
 // One workspace in the strip: wallpaper, miniature windows and its number.
 Item {
     id: root
+    property alias surface: face
     property var desktop: null
     property var monitor: null
     property var monitors: []
@@ -88,7 +89,7 @@ Item {
         radius: 13
         color: "transparent"
         border.width: 3
-        border.color: root.dropTarget || root.previewed ? "#ffffff" : Theme.accent
+        border.color: root.dropTarget || root.previewed ? "#ffffff" : "#159bff"
         visible: root.dropTarget || root.previewed || (!root.fresh && root.desktop.active)
     }
     Text {

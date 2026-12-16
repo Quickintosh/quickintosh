@@ -36,7 +36,7 @@ Item {
     // Neighbours glide into place after a window leaves; first layout is instant.
     property bool settled: false
     Component.onCompleted: Qt.callLater(() => { root.settled = true })
-    component Glide: NumberAnimation { duration: ShellMotion.duration(220); easing.type: Easing.OutCubic }
+    component Glide: NumberAnimation { duration: ShellMotion.duration(310); easing.type: Easing.OutCubic }
     Behavior on x { enabled: root.settled && !root.dragging; Glide {} }
     Behavior on y { enabled: root.settled && !root.dragging; Glide {} }
     Behavior on width { enabled: root.settled; Glide {} }
@@ -72,7 +72,7 @@ Item {
         }
     }
     Row {
-        visible: !root.dragging
+        visible: root.selected && !root.dragging
         anchors.top: parent.bottom
         anchors.topMargin: 10
         anchors.horizontalCenter: parent.horizontalCenter

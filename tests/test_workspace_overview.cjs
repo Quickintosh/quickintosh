@@ -120,3 +120,10 @@ for (const n of [5, 12, 30, 60]) {
 assert.equal(stageModel.railCapacity(548,116),4)
 assert.equal(stageModel.railCapacity(628,116),5)
 assert.equal(stageModel.railCapacity(1988,116),6)
+
+// Explicitly created desktops survive focus changes and occupied IDs merge once.
+const pinned = plain(overview.desktops(clients,{id:1,name:'1'},[2,3,4]));
+assert.deepEqual(pinned.map(row=>row.id),[1,2,3,4]);
+assert.deepEqual(pinned.map(row=>row.windows.length),[1,0,2,0]);
+assert.equal(overview.freeNumber(pinned),5);
+assert.deepEqual(plain(overview.desktops(clients,{id:1,name:'1'},[4])).map(row=>row.id),[1,3,4]);

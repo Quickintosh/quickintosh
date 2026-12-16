@@ -9,12 +9,14 @@ function same(a, b) {
     if (a.id > 0 && b.id > 0) return Number(a.id) === Number(b.id)
     return nameOf(a) !== '' && nameOf(a) === nameOf(b)
 }
-function model(workspaces, current) {
+function model(workspaces, current, reserved = []) {
+    const extras = reserved.map(id => ({id, name: String(id), count: 0}))
+    workspaces = (workspaces || []).concat(extras)
     const rows = [], seen = {}
     for (const workspace of workspaces || []) {
         const name = nameOf(workspace)
         if (!name || gaming(workspace) || name.startsWith('special:') || workspace.type === 'special') continue
-        if (!(workspace.count > 0) && !same(workspace, current)) continue
+        if (!(workspace.count > 0) && !reserved.includes(workspace.id) && !same(workspace, current)) continue
         const target = workspace.id > 0 ? Number(workspace.id) : 'name:' + name
         const key = String(target)
         if (seen[key]) continue
