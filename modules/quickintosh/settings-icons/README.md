@@ -6,9 +6,9 @@ Sidebar assets: 256 px with a nominal 240px tile and transparent filtering margi
 
 ## Tahoe artwork
 
-The four generated source sheets are in `tahoe/`. Each entry in
+The six generated source sheets are in `tahoe/`. Each entry in
 `sidebar-alpha-provenance.json` identifies its sheet, zero-based cell in row
-order and output hash. The c94f sheet uses two columns, the others use four.
+order and output hash. The 0ee4, 30d5 and c94f sheets use two columns, the others use four.
 Energy replaces Battery on desktops. The original macos-sidebar atlas is
 retained for legacy assets. The chevron is extracted from the supplied light
 toolbar screenshot and mirrored for Forward.
