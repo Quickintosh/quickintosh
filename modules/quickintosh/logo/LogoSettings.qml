@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import Quickshell
@@ -14,6 +15,7 @@ SettingsCard {
     title: I18n.tr('Logo')
     readonly property var options: ShellConfig.options.topbar
     readonly property string format: Catalog.SIZE + ' × ' + Catalog.SIZE
+    property var picker: null
     property string problem: ''
     property string note: ''
 
@@ -21,8 +23,9 @@ SettingsCard {
         problem = ''
         note = ''
         if (type === 'image') {
-            if (importer.running || picker.visible) return
-            picker.selectedFile = ''
+            if (importer.running || picker) return
+            // Each request starts without the previous file selection.
+            picker = pickerComponent.createObject(root)
             picker.open()
             return
         }
@@ -53,12 +56,25 @@ SettingsCard {
         } else if (answer.enlarged) note = I18n.tr('The image was enlarged to %1 pixels.').arg(format)
     }
 
-    FileDialog {
-        id: picker
-        objectName: "custom-logo-picker"
-        title: I18n.tr('Choose Logo')
-        nameFilters: [I18n.tr('Images') + ' (*.png *.webp *.jpg *.jpeg *.svg *.PNG *.WEBP *.JPG *.JPEG *.SVG)']
-        onAccepted: root.importPicture(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, '')))
+    Component {
+        id: pickerComponent
+        FileDialog {
+            objectName: "custom-logo-picker"
+            parentWindow: root.Window.window
+            modality: Qt.WindowModal
+            options: FileDialog.DontUseNativeDialog
+            title: I18n.tr('Choose Logo')
+            nameFilters: [I18n.tr('Images') + ' (*.png *.webp *.jpg *.jpeg *.svg *.PNG *.WEBP *.JPG *.JPEG *.SVG)']
+            function releasePicker() {
+                root.picker = null
+                destroy()
+            }
+            onAccepted: {
+                root.importPicture(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, '')))
+                releasePicker()
+            }
+            onRejected: releasePicker()
+        }
     }
     Process {
         id: importer
