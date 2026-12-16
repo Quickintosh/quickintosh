@@ -102,6 +102,7 @@ jobs:
         run: |
           python3 tests/test_installer_terminal.py
           python3 tests/test_binary_cache.py
+          python3 tests/test_gpu_wrapper.py
       - name: Build the complete bundle
         run: |
           nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa

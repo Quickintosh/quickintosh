@@ -30,7 +30,6 @@ CACHE_KEY = 'quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6
 RELEASES = 'https://github.com/Quickintosh/quickintosh/releases/download/arch-'
 STORE = Path('/nix/store')
 NIX_CONF_DIR = Path('/etc/nix')
-NVIDIA_DRIVER = Path('/proc/driver/nvidia/version')
 # The trusted cache file, its include in nix.conf and a daemon reload, as root.
 CACHE_SCRIPT = '''set -eu
 dir=$1
@@ -220,13 +219,12 @@ def prepare(target):
     for key, package in (('ardia', 'ardia'), ('discord', 'discord-client')):
         if data.get(key):
             packages[key] = 'p.' + package
-    nvidia = data.get('graphics') and NVIDIA_DRIVER.exists()
     if data.get('graphics'):
-        packages['graphics'] = 'f.inputs.nixgl.packages.x86_64-linux.default' if nvidia else 'p.arch-mesa'
+        packages['graphics'] = 'p.arch-mesa'
     stage.mkdir(parents=True, exist_ok=True)
     closure = stage / 'closure'
     cores = str(max(1,min(4,(os.cpu_count() or 2)//2)))
-    pinned = None if nvidia or data.get('ardia') or data.get('discord') else pinned_outputs(target)
+    pinned = None if data.get('ardia') or data.get('discord') else pinned_outputs(target)
     log = UPDATES / 'build.log'
     log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with log.open('w') as stream:
@@ -257,8 +255,6 @@ def prepare(target):
             # One evaluation and one GC root cover the complete desktop and selected apps.
             command = NIX + ['build', '--json', '--out-link', str(closure), '--no-write-lock-file',
                              '--max-jobs', cores, '--cores', cores, '--option', 'download-buffer-size', '67108864', '--expr', expression]
-            if nvidia:
-                command.append('--impure')
             try:
                 result = run(command, stdout=subprocess.PIPE, stderr=stream, text=True)
             except subprocess.CalledProcessError as error:

@@ -379,13 +379,9 @@ main() {
     if [[ $target == arch ]]; then
         if [[ -r /proc/driver/nvidia/version ]]; then
             note "${amber}NVIDIA · experimental$reset"
-            build NVIDIA "${nix[@]}" build --impure --out-link "$generation/graphics" --expr \
-                "(builtins.getFlake \"$ref\").inputs.nixgl.packages.x86_64-linux.default"
-            gpu=("$generation/graphics")
-        else
-            extras+=(arch-mesa)
-            names+=(graphics)
         fi
+        extras+=(arch-mesa)
+        names+=(graphics)
     else
         note "$(msg 'Driver de vídeo do NixOS' 'NixOS graphics driver' 'Controlador gráfico de NixOS')"
     fi

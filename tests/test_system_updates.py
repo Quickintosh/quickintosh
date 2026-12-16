@@ -289,7 +289,7 @@ class Cache(unittest.TestCase):
         self.enterContext(patch('sys.stderr',new_callable=io.StringIO))
         self.enterContext(patch('sys.stdout',new_callable=io.StringIO))
         for key, path in {'HOME':'home', 'ROOT':'home/.local/share/quickintosh', 'STATE':'state', 'UPDATES':'state/updates',
-                          'RECORD':'state/installation.json', 'STORE':'store', 'NIX_CONF_DIR':'etc/nix', 'NVIDIA_DRIVER':'no-nvidia'}.items():
+                          'RECORD':'state/installation.json', 'STORE':'store', 'NIX_CONF_DIR':'etc/nix'}.items():
             self.enterContext(patch.object(u, key, self.base/path))
         u.STORE.mkdir()
         self.target = 'c'*40
@@ -373,17 +373,14 @@ class Cache(unittest.TestCase):
         self.assertEqual(jobs, cores)
         self.assertNotEqual(jobs, '0')
 
-    def test_selected_apps_and_nvidia_evaluate_the_flake(self):
-        for values in (dict(ardia=True), dict(discord=True), dict(nvidia=True)):
+    def test_selected_apps_evaluate_the_flake(self):
+        for values in (dict(ardia=True), dict(discord=True)):
             with self.subTest(values=values):
                 self.calls.clear()
                 shutil.rmtree(u.ROOT/'updates', ignore_errors=True)
-                self.record(**{k: v for k, v in values.items() if k != 'nvidia'})
-                if values.get('nvidia'):
-                    u.NVIDIA_DRIVER.write_text('driver')
+                self.record(**values)
                 with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix():
                     u.prepare(self.target)
-                u.NVIDIA_DRIVER.unlink(missing_ok=True)
                 self.assertTrue(all('getFlake' in ' '.join(c) for c in self.calls))
                 self.assertFalse(any(c[c.index('--max-jobs')+1] == '0' for c in self.calls))
 

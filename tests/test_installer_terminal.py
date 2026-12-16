@@ -118,12 +118,18 @@ sleep "$DELAY"
             self.assertIn('path = p.'+name,actions)
         self.assertIn('optimized-bundle/graphics',actions)
 
-    def test_nvidia_not_in_pure_group(self):
+    def test_nvidia_uses_the_same_pure_group(self):
         self.run_ui('arch','C',answers=b'1\ny\n',nvidia=True,discord=False)
         actions=(self.home/'actions').read_text()
-        self.assertIn('--impure',actions)
-        self.assertIn('linkFarm',actions)
-        self.assertNotIn('arch-mesa',actions)
+        self.assertNotIn('--impure',actions)
+        self.assertNotIn('nixgl',actions)
+        self.assertIn('path = p.arch-mesa',actions)
+
+    def test_nvidia_downloads_the_pinned_wrapper(self):
+        self.run_ui('arch','C',nvidia=True,outputs='valid')
+        actions=self.actions()
+        self.assertRegex(actions,r'build --max-jobs 0 --out-link \S+/graphics '+MESA+r'\n')
+        self.assertNotIn('--impure',actions)
 
     def actions(self):
         return (self.home/'actions').read_text()

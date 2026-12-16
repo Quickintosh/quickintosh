@@ -60,7 +60,7 @@
       arch-qs = (inputs.caelestia-shell.inputs.quickshell.packages.${system}.default.override {
         withX11 = false; withI3 = false;
       }).unwrapped;
-      arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
+      arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
     # Store paths pinned by installer/render.sh and published as outputs.json.

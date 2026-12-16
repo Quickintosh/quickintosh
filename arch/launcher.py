@@ -38,9 +38,9 @@ def environment(bundle):
 def graphics_command(command, data):
     if not data.get('graphics'):return command
     directory=Path(data['graphics'])/'bin'
-    choices=[directory/name for name in ['nixGLIntel','nixGLNvidia','nixGL'] if (directory/name).is_file()]
+    choices=[directory/name for name in ['nixGL','nixGLIntel','nixGLNvidia'] if (directory/name).is_file()]
     if not choices:choices=list(directory.glob('nixGLNvidia-*'))
-    if not choices:raise RuntimeError('GPU wrapper missing; reinstall with --graphics mesa/nvidia, or diagnose before choosing none')
+    if not choices:raise RuntimeError('GPU wrapper missing; run the installer again')
     return [str(choices[0]),*command]
 
 def ensure_user_bus(host, env):
@@ -200,7 +200,7 @@ def main(argv):
         env['QUICKINTOSH_SESSION']='1'
         if data.get('platform') and not (HOME/'.config/user-dirs.dirs').exists():
             subprocess.run([bundle/'runtime/bin/xdg-user-dirs-update'],env=env,check=False)
-        # nixGL is selected once by the installer. Keep the watchdog and the
+        # The wrapper adds the host's NVIDIA driver at launch. Keep the watchdog and the
         # compositor on the same graphics stack and the same pinned version.
         command=graphics_command([str(bundle/'runtime/bin/start-hyprland'),'--path',
                                   str(bundle/'runtime/bin/Hyprland'),'--no-nixgl','--',

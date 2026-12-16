@@ -40,7 +40,7 @@ Para atualizar uma instalação Arch existente, antes de bloquear a tela:
 ```sh
 git pull --ff-only
 sudo /usr/bin/python3 arch/pam_setup.py
-./arch/install.sh install --graphics mesa   # mantenha nvidia se já usa nvidia
+./arch/install.sh install
 ~/.local/bin/quickintosh-doctor
 ~/.local/bin/quickintosh-auth-check
 ```
@@ -70,16 +70,19 @@ Se já usa Nix/serviços equivalentes e prefere instalação manual, consulte o 
 
 ```sh
 ./arch/install.sh doctor
-./arch/install.sh install --graphics mesa
+./arch/install.sh install
 ```
 
-`mesa` é a escolha para Intel/AMD com Mesa. Para NVIDIA proprietário:
+O mesmo wrapper atende Intel, AMD, NVIDIA e computadores híbridos (`--graphics nvidia` continua aceito e produz o mesmo resultado). O Mesa vem do Nix. O driver NVIDIA vem do host: a cada início, o wrapper liga as bibliotecas do `nvidia-utils` que correspondem ao módulo do kernel carregado. Nada da NVIDIA é baixado, compilado ou enviado ao cache. Depois de atualizar o driver pelo pacman, basta reiniciar o computador. Até lá, o wrapper avisa no terminal e usa somente o Mesa.
+
+Para verificar as placas sem abrir uma sessão, a partir do repositório:
 
 ```sh
-./arch/install.sh install --graphics nvidia
+gpu=$(python3 -c 'import json,os; print(os.path.realpath(json.load(open(os.path.expanduser("~/.local/state/quickintosh-arch/installation.json")))["graphics"]))')
+"$gpu/bin/nixGL" python3 arch/gpu_check.py "$gpu/lib/libgbm.so.1"
 ```
 
-NVIDIA usa a detecção impura do nixGL para o driver instalado no host. Se ela falhar ou o computador usar GPU híbrida, pare no diagnóstico e ajuste a configuração de GPU antes de iniciar a sessão. A versão do driver do kernel e as bibliotecas de usuário precisam ser compatíveis. `--graphics none` existe para máquinas em que a integração gráfica do Nix já esteja configurada; não use como solução cega para uma falha de driver.
+Uma placa NVIDIA com driver proprietário deve aparecer como `nvidia -> NVIDIA`. O instalador de um comando e o atualizador fazem essa verificação e param se ela falhar. `--graphics none` existe para máquinas em que a integração gráfica do Nix já esteja configurada; não use como solução cega para uma falha de driver.
 
 O build usa os inputs fixados na flake; não exige habilitar flakes globalmente, pois o instalador passa as opções necessárias em cada chamada. Não instale a rice inteira como root: os arquivos pertencem ao usuário da sessão.
 
@@ -181,10 +184,10 @@ Atualização, sem trocar de sessão automaticamente:
 ```sh
 cd ~/quickintosh
 git pull
-./arch/install.sh install --graphics mesa # ou nvidia, conforme a instalação
+./arch/install.sh install
 ```
 
-Reentre na sessão para usar a nova geração do compositor. Não faça reload de um plugin novo no compositor antigo. Se atualizar o driver NVIDIA do Arch, reconstrua o wrapper gráfico correspondente.
+Reentre na sessão para usar a nova geração do compositor. Não faça reload de um plugin novo no compositor antigo. Depois de atualizar o driver NVIDIA do Arch, reinicie o computador; o wrapper gráfico não precisa ser reconstruído.
 
 Para remover, saia da Quickintosh e entre na sessão anterior/TTY:
 

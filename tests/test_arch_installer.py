@@ -107,6 +107,13 @@ class Install(unittest.TestCase):
    self.assertNotIn('HYPRLAND_INSTANCE_SIGNATURE',stop.kwargs['env'])
    self.assertIn('status 42',str(err.write.call_args_list))
    self.assertEqual(run.call_args_list[-1].args[0][-1],'quickintosh-graphical-session.target')
+ def test_every_graphics_choice_builds_the_same_pure_wrapper(self):
+  for choice in ('mesa','nvidia'):
+   with patch.object(mod.subprocess,'run') as run:
+    mod.build_and_activate(unittest.mock.Mock(),self.base,unittest.mock.Mock(bundle=self.bundle,graphics=choice))
+   command=run.call_args.args[0]
+   self.assertIn(str(mod.REPO)+'#arch-mesa',command)
+   self.assertNotIn('--impure',command)
  def test_session_target_before_portal_activation(self):
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
   target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'
