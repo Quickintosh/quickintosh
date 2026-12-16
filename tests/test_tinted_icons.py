@@ -106,8 +106,9 @@ Scope {
 ''' + bindings + '''
     Timer { running:true; interval:10; onTriggered:{
         const modes=[treatment]
-        widgets.widgetStyle="dark"
         theme.isLight=true
+        modes.push(treatment)
+        widgets.widgetStyle="dark"
         modes.push(treatment)
         options.darkIconsAutomatic=true
         modes.push(treatment)
@@ -124,5 +125,5 @@ Scope {
     }}
 }
 ''')
-            self.assertIn("MODES 0,1,0,1,2,true,false,3,true", result)
+            self.assertIn("MODES 1,0,1,0,1,2,true,false,3,true", result)
             self.assertNotIn("ReferenceError", result)

@@ -47,12 +47,14 @@ Singleton {
    const file=mode==='dark' ? 'finder-dark.png' : 'finder.png'
    return Quickshell.shellDir+'/assets/icons/'+file
   }
+  const storeNames=['app-store','app-store-dark','app-store-clear','app-store-tinted',
+                    'io.github.kolunmi.bazaar','bazaar','quickintosh-app-store']
   if(!ShellConfig.options.appearance.classicAppsIcon &&
-     ((match && match===table['app-store']) ||
-      ['app-store','io.github.kolunmi.bazaar','bazaar','quickintosh-app-store'].includes(IconAliases.normalize(name)) ||
-      IconAliases.normalize(source)==='app-store')){
-   // A classic clear mask would put the old glyph back on the new tile.
-   return mode==='clear' ? '' : Quickshell.shellDir+'/assets/icons/app-store.png'
+     ((match && match===table['app-store']) || storeNames.includes(IconAliases.normalize(name)) ||
+      storeNames.includes(IconAliases.normalize(source)))){
+   // Supply the new glyph's relief to the shared glass and tint renderer.
+   const variant=mode==='clear' && style==='tinted' ? 'tinted' : mode
+   return Quickshell.shellDir+'/assets/icons/app-store'+(variant==='light' ? '' : '-'+variant)+'.png'
   }
   return match
  }

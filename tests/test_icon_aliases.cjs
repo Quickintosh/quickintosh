@@ -19,13 +19,22 @@ console.log('13 ICON_ALIAS_CASES_OK');
 const service=fs.readFileSync('modules/quickintosh/layered-icons/LayeredIcons.qml','utf8');
 const appearance={classicAppsIcon:false};
 const classic={'app-store':'/Light/App Store.png',bazaar:'/Light/App Store.png',finder:'/Light/Finder.png'};
-const icons={IconAliases:scope,bank:{light:classic,clear:classic},ShellConfig:{options:{appearance}},Quickshell:{shellDir:'/shell'}};
+const icons={IconAliases:scope,bank:{light:classic,dark:classic,clear:classic},ShellConfig:{options:{appearance}},Quickshell:{shellDir:'/shell'}};
 vm.runInNewContext(service.slice(service.indexOf('function lookup('),service.indexOf('function resolve(')),icons);
 for(const selected of [false,true,false]){
     appearance.classicAppsIcon=selected;
     for(const key of ['app-store','bazaar','io.github.kolunmi.Bazaar.desktop']){
         assert.equal(icons.lookup('light','',key),selected ? classic.bazaar:'/shell/assets/icons/app-store.png');
-        assert.equal(icons.lookup('clear','',key),selected ? classic.bazaar:'');
+        assert.equal(icons.lookup('clear','',key),selected ? classic.bazaar:'/shell/assets/icons/app-store-clear.png');
+    }
+    for(const key of ['app-store','bazaar','io.github.kolunmi.Bazaar.desktop','quickintosh-app-store']){
+        for(const mode of ['light','dark','clear','tinted']){
+            const file='/shell/assets/icons/app-store'+(mode==='light' ? '' : '-'+mode)+'.png';
+            const bankMode=mode==='tinted' ? 'clear' : mode;
+            const expected=selected ? scope.lookup(classic,'',key) : file;
+            assert.equal(icons.lookup(bankMode,'image://icon/'+key,'',mode),expected);
+            if(!selected) assert.equal(icons.lookup(bankMode,'file:///shell/assets/icons/app-store-dark.png','',mode),file);
+        }
     }
     for(const key of ['finder','quickintosh-finder','system-file-manager','org.gnome.Nautilus.desktop','nemo']){
         assert.equal(icons.lookup('light','',key),'/shell/assets/icons/finder.png');
