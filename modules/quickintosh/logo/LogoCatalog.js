@@ -10,13 +10,7 @@ var presets = [
 ]
 
 function effectiveType(type) {
-    return type === "text" || type === "linux" ? type : "apple"
-}
-
-// Add a PNG here when a translated label starts with a different letter.
-function textIcon(label) {
-    const initial = String(label).trim().charAt(0).toUpperCase()
-    return ({T: "text-t.png"})[initial] || "text-t.png"
+    return type === "image" || type === "linux" ? type : "apple"
 }
 
 function url(path) {
@@ -28,15 +22,24 @@ function maxBarSize(type) {
 }
 
 // Older choices resolve to Apple without modifying the stored source.
-function source(options, shell, inBar = false) {
+function source(options, shell, inBar = false, pixels = 0, home = "") {
     const type = effectiveType(options && options.logoType)
-    if (type === "text") return ""
+    if (type === "image" && options.logoSource) {
+        const path = String(options.logoSource)
+        return url(path.startsWith("~/") ? home + path.slice(1) : path)
+    }
+    if (type === "linux" && (inBar || options.preview) && pixels > 0) {
+        const sizes = [12,14,16,18,20,24,25,30,32,36,40,45,48,54,64,72]
+        const edge = sizes.find(n => n >= pixels)
+        if (edge) return url(shell + "/components/logo/linux-" + edge + ".png")
+    }
     if (type === "linux" && (inBar || options.preview)) return url(shell + "/components/logo/linux-preview.png")
-    return url(shell + "/" + presets.find(item => item.key === type).file)
+    return url(shell + "/" + (presets.find(item => item.key === type) || presets[0]).file)
 }
 
 function color(options, follow) {
     if (options && options.logoColorMode === "custom" && /^#[0-9a-f]{6}$/i.test(options.logoColor)) return options.logoColor
+    if (options && options.logoType === "image" && options.logoSource && options.logoColorMode === "original") return ""
     return follow
 }
 

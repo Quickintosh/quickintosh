@@ -16,9 +16,10 @@ const source = options => logo.source(options, '/shell');
 for (const preset of logo.presets)
   assert.equal(source({logoType: preset.key}), 'file:///shell/' + preset.file);
 assert.equal(source({logoType: 'linux', preview: true}), 'file:///shell/components/logo/linux-preview.png');
-assert.equal(source({logoType: 'text', logoText: 'Q'}), '');
-for (const label of ['Text', 'Texto', 'Texte']) assert.equal(logo.textIcon(label), 'text-t.png');
-for (const type of ['claude', 'chatgpt', 'gemini', 'image', 'future', undefined]) {
+assert.equal(source({logoType: 'image', logoSource: '/a b/#.png'}), 'file:///a%20b/%23.png');
+assert.equal(logo.source({logoType:'linux'}, '/shell', true, 20), 'file:///shell/components/logo/linux-20.png');
+assert.equal(logo.color({logoType:'image', logoSource:'/a',logoColorMode:'original'},'#fff'),'');
+for (const type of ['claude', 'chatgpt', 'gemini', 'text', 'future', undefined]) {
   const saved = {logoType:type, logoSource:'/saved/photo.png'};
   assert.equal(logo.effectiveType(type), 'apple');
   assert.equal(source(saved), 'file:///shell/components/apple.png');

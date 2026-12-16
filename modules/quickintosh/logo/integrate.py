@@ -2,10 +2,10 @@
 from pathlib import Path
 import re
 import shutil
-import json
 import sys
 
 root = Path(sys.argv[1])
+python, rsvg = sys.argv[2:4]
 here = Path(__file__).parent
 
 # A small folder of its own: the startup screen imports only this one.
@@ -14,16 +14,15 @@ target.mkdir()
 for name in ("LogoCatalog.js", "LogoMark.qml", "StartupLogo.qml"):
     shutil.copyfile(here / name, target / name)
 (target / "qmldir").write_text("LogoMark LogoMark.qml\nStartupLogo StartupLogo.qml\n")
-for name in ("text-t.png", "linux-preview.png"):
-    shutil.copyfile(here / "artwork" / name, target / name)
-path = root / "assets/i18n/fr.json"
-if path.exists():
-    table = json.loads(path.read_text())
-    table["Text"] = "Texte"
-    path.write_text(json.dumps(table, ensure_ascii=False, indent=1) + '\n')
+for image in (here / "artwork").glob("linux-*.png"):
+    shutil.copyfile(image, target / image.name)
+
+tool = (here / "logo_import.py").read_text()
+assert tool.count('RSVG = "rsvg-convert"') == 1
+(root / "tools/logo-import.py").write_text(tool.replace('RSVG = "rsvg-convert"', f'RSVG = "{rsvg}"'))
 
 pages = root / "ui/settings/pages"
-shutil.copyfile(here / "LogoSettings.qml", pages / "LogoSettings.qml")
+(pages / "LogoSettings.qml").write_text((here / "LogoSettings.qml").read_text().replace("@PYTHON@", python))
 with (pages / "qmldir").open("a") as file:
     file.write("\nLogoSettings LogoSettings.qml\n")
 

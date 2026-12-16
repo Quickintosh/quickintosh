@@ -1,6 +1,8 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.components
 import qs.services
 import qs.settingsapp
@@ -11,11 +13,50 @@ SettingsCard {
     id: root
     title: I18n.tr('Logo')
     readonly property var options: ShellConfig.options.topbar
+    readonly property string format: Catalog.SIZE + ' × ' + Catalog.SIZE
+    property string problem: ''
+    property string note: ''
+
     function choose(type) {
-        // Older installations initialized the text field with the Linux glyph.
-        if (type === 'text' && options.logoType !== 'text' && options.logoText === '\uf17c')
-            options.logoText = ''
-        options.logoType = type
+        problem = ''
+        note = ''
+        if (type === 'image' && !options.logoSource) picker.open()
+        else options.logoType = type
+    }
+    function importPicture(path) {
+        if (importer.running) return
+        problem = ''
+        note = ''
+        importer.command = ['@PYTHON@', Quickshell.shellDir + '/tools/logo-import.py', path]
+        importer.running = true
+    }
+    function finish(text) {
+        let answer = null
+        try { answer = JSON.parse(text) } catch (error) {}
+        if (!answer || !answer.ok) {
+            problem = answer && answer.error === 'too-large'
+                ? I18n.tr('This image is %1 × %2 pixels. Choose one up to %3 pixels.').arg(answer.width).arg(answer.height).arg(format)
+                : I18n.tr('This image could not be read. Choose a PNG, WebP, JPEG or SVG file.')
+            return
+        }
+        options.logoSource = answer.path
+        options.logoType = 'image'
+        options.logoColorMode = 'original'
+        if (!answer.transparent) {
+            // A single colour would turn an opaque picture into a plain square.
+            note = I18n.tr('This image has no transparent background, so its original colors are used.')
+        } else if (answer.enlarged) note = I18n.tr('The image was enlarged to %1 pixels.').arg(format)
+    }
+
+    FileDialog {
+        id: picker
+        title: I18n.tr('Choose Logo')
+        nameFilters: [I18n.tr('Images') + ' (*.png *.webp *.jpg *.jpeg *.svg *.PNG *.WEBP *.JPG *.JPEG *.SVG)']
+        onAccepted: root.importPicture(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, '')))
+    }
+    Process {
+        id: importer
+        stdout: StdioCollector { onStreamFinished: root.finish(text) }
     }
 
     Flow {
@@ -24,14 +65,15 @@ SettingsCard {
         Layout.bottomMargin: 4
         spacing: 6
         Repeater {
-            model: Catalog.presets.concat([{key: 'text', name: 'Text'}])
+            model: Catalog.presets.concat([{key: 'image', name: 'Custom'}])
             delegate: Item {
                 id: tile
                 required property var modelData
                 readonly property bool selected: Catalog.effectiveType(root.options.logoType) === modelData.key
+                readonly property bool empty: modelData.key === 'image' && !root.options.logoSource
                 // Selected: exactly as configured. Others: in their own colours.
                 readonly property var shown: ({
-                    logoType: modelData.key, preview: true,
+                    logoType: modelData.key, logoSource: root.options.logoSource, preview: true,
                     logoColorMode: selected ? root.options.logoColorMode : 'original', logoColor: root.options.logoColor
                 })
                 objectName: 'logo-choice-' + modelData.key
@@ -56,20 +98,17 @@ SettingsCard {
                     border.color: Theme.isLight ? '#20000000' : '#30ffffff'
                     LogoMark {
                         anchors.centerIn: parent
-                        visible: tile.modelData.key !== 'text'
-                        size: tile.modelData.key === 'linux' ? 32 : 46
+                        visible: !tile.empty
+                        size: tile.modelData.key === 'linux' ? 36 : tile.modelData.key === 'image' ? 32 : 46
                         options: tile.shown
                         tint: Catalog.startupColor(tile.shown)
                     }
                     Image {
                         anchors.centerIn: parent
-                        visible: tile.modelData.key === 'text'
-                        source: visible ? Quickshell.shellDir + '/components/logo/' + Catalog.textIcon(caption.text) : ''
-                        // Balance the heavier crossbar in the 52 px tile.
-                        anchors.verticalCenterOffset: 1
-                        width: 28
-                        height: 28
-                        smooth: true
+                        visible: tile.empty
+                        source: Quickshell.shellDir + '/assets/appearance-previews/accent-add.png'
+                        width: 18
+                        height: 18
                         mipmap: true
                     }
                 }
@@ -99,11 +138,25 @@ SettingsCard {
         }
     }
     SettingsRow {
-        visible: root.options.logoType === 'text'
-        label: I18n.tr('Text or symbol')
-        kind: 'field'
-        value: root.options.logoText
-        onEdited: value => root.options.logoText = value
+        // The message below belongs to this row.
+        readonly property bool suppressSeparatorAfter: message.visible
+        label: I18n.tr('Custom image')
+        description: I18n.tr('Up to %1 pixels, with a transparent background for the best look. Smaller images are enlarged to this size.').arg(root.format)
+        kind: 'button'
+        buttonText: 'Choose Image…'
+        available: !importer.running
+        onActivated: picker.open()
+    }
+    Text {
+        id: message
+        objectName: 'logo-message'
+        Layout.fillWidth: true
+        visible: text !== ''
+        text: root.problem || root.note
+        color: root.problem ? (Theme.isLight ? '#c4141c' : '#ff6961') : Theme.textSecondary
+        font.family: 'SF Pro Text'
+        font.pixelSize: 12
+        wrapMode: Text.WordWrap
     }
     SettingsRow {
         label: I18n.tr('Logo color')

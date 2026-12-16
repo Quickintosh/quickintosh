@@ -14,8 +14,8 @@ Item {
     property bool inBar: false
     readonly property bool compactLinux: options?.logoType === "linux" && (inBar || !!options.preview)
     property bool waitForPicture: false
-    readonly property bool isText: !!options && options.logoType === "text"
-    readonly property string wanted: Catalog.source(options, Quickshell.shellDir, inBar)
+    readonly property bool isText: false
+    readonly property string wanted: Catalog.source(options, Quickshell.shellDir, inBar, picture.physicalSize, Quickshell.env("HOME"))
     property string broken: ""
     readonly property bool fallback: broken !== "" && broken === wanted
     readonly property bool apple: picture.source.toString().endsWith("/components/apple.png")
@@ -30,7 +30,7 @@ Item {
         fillMode: Image.PreserveAspectFit
         // The Apple drawing is 200 pixels wide; the others have the full size.
         readonly property int physicalSize: Math.round(root.size * Screen.devicePixelRatio)
-        sourceSize: root.compactLinux ? Qt.size(physicalSize, physicalSize) : root.apple ? Qt.size(200, 200) : Qt.size(Catalog.SIZE, Catalog.SIZE)
+        sourceSize: root.compactLinux ? Qt.size(-1, -1) : root.apple ? Qt.size(200, 200) : Qt.size(Catalog.SIZE, Catalog.SIZE)
         asynchronous: !root.waitForPicture
         cache: true
         smooth: true
@@ -48,14 +48,5 @@ Item {
             property color tint: root.tint || "#ffffff"
             fragmentShader: Quickshell.shellDir + "/components/bar-tint.frag.qsb"
         }
-    }
-    Text {
-        anchors.centerIn: parent
-        visible: root.isText
-        text: root.isText ? root.options.logoText || "" : ""
-        textFormat: Text.PlainText
-        color: root.tint || "#ffffff"
-        font.family: "Symbols Nerd Font Mono"
-        font.pixelSize: root.size
     }
 }

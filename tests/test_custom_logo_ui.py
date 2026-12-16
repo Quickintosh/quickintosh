@@ -24,11 +24,10 @@ class Wiring(unittest.TestCase):
         self.assertIn("StartupLogo", screen)
         self.assertNotIn("uf179", screen)
 
-    def test_text_tile_uses_a_png(self):
-        self.assertTrue((LOGO / "artwork/text-t.png").is_file())
+    def test_custom_image_replaces_text(self):
         text = (LOGO / "LogoSettings.qml").read_text()
-        self.assertIn("Catalog.textIcon(caption.text)", text)
-        self.assertNotIn("FileDialog", text)
+        self.assertIn("FileDialog", text)
+        self.assertNotIn("logoText", text)
 
 
 @unittest.skipUnless(SOURCE, "Set QUICKINTOSH_TEST_SOURCE to a built shell")
@@ -65,7 +64,7 @@ class Assembled(unittest.TestCase):
 
     @unittest.skipUnless(Image, "Pillow is required")
     def test_preview_pngs_are_transparent(self):
-        assets = [self.root / 'components/logo' / name for name in ('text-t.png', 'linux-preview.png')]
+        assets = [self.root / 'components/logo' / name for name in ('linux-preview.png',)]
         assets.extend(self.root / 'assets/appearance-previews' / (name+'.png')
                       for name in ('tinted', 'color', 'clear'))
         for path in assets:
@@ -143,7 +142,7 @@ ShellRoot {
   target: "qa"
   function pick(key: string): void { const tile = find(settings, "logo-choice-" + key); pointer.mouseClick(tile, tile.width / 2, 30) }
   function resizeLogo(size: int): void { ShellConfig.options.topbar.logoSize = size }
-  function setText(value: string): void { ShellConfig.options.topbar.logoText = value }
+  function load(path: string): void { settings.importPicture(path) }
   function language(code: string): void { ShellConfig.options.general.language = code }
   function keyPick(key: string): void {
    const tile = find(settings, "logo-choice-" + key)
@@ -153,9 +152,9 @@ ShellRoot {
   function color(mode: string, value: string): void { ShellConfig.options.topbar.logoColorMode = mode; ShellConfig.options.topbar.logoColor = value }
   function state(): string {
    const o = ShellConfig.options.topbar
-   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, size: bar.size, text: o.logoText, source: o.logoSource, mode: o.logoColorMode,
-    label: find(settings, "logo-choice-text").Accessible.name,
-    legacy: ["image","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
+   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, size: bar.size, problem: settings.problem, source: o.logoSource, mode: o.logoColorMode,
+    label: find(settings, "logo-choice-image").Accessible.name,
+    legacy: ["text","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
   }
  }
 }
@@ -204,23 +203,25 @@ class AppearanceControls(unittest.TestCase):
                     state = self.wait(lambda s: s["type"] == key)
                     self.assertEqual(state['size'], 20 if key == 'linux' else 28)
                     if key == 'linux':
-                        self.assertTrue(state['bar'].endswith('/linux-preview.png'))
+                        self.assertTrue(state['bar'].endswith('/linux-20.png'))
                     self.assertFalse(state['legacy'])
                     self.assertTrue(state["bar"].endswith(".png"))
                 self.private.ipc("qa", "color", "custom", "#3366ff")
                 self.wait(lambda s: s["tint"] == "#3366ff")
                 self.assertIn((0x33, 0x66, 0xff), self.bar_colors())
-                self.assertEqual(state["text"], "")
-                self.private.ipc("qa", "setText", "\uf17c")
-                self.wait(lambda s: s["text"] == "\uf17c")
-                self.private.ipc("qa", "keyPick", "text")
-                self.wait(lambda s: s["type"] == "text" and not s['bar'] and not s['text'])
-                self.private.ipc("qa", "setText", "Q")
+                Image.new("RGB", (600, 600), "red").save(root / "large.png")
+                self.private.ipc("qa", "load", str(root / "large.png"))
+                self.assertEqual(self.wait(lambda s: s["problem"])["type"], "apple")
+                Image.new("RGB", (64, 64), "green").save(root / "custom.png")
+                self.private.ipc("qa", "load", str(root / "custom.png"))
+                image = self.wait(lambda s: s["type"] == "image" and s['mode'] == 'original')
+                self.assertEqual(image['tint'], '')
+                self.assertTrue(Path(image['source']).exists())
                 self.private.ipc("qa", "pick", "linux")
                 self.wait(lambda s: s["type"] == "linux")
-                self.private.ipc("qa", "pick", "text")
-                self.wait(lambda s: s["type"] == "text" and s["text"] == "Q")
-                for code, label in [('es','Texto'), ('en','Text'), ('pt_BR','Texto')]:
+                self.private.ipc("qa", "keyPick", "image")
+                self.wait(lambda s: s["type"] == "image" and s["source"] == image["source"])
+                for code, label in [('es','Personalizado'), ('en','Custom'), ('pt_BR','Personalizada')]:
                     self.private.ipc("qa", "language", code)
                     self.wait(lambda s: s['label'] == label)
                 if os.environ.get("QUICKINTOSH_TEST_OUTPUT"):
