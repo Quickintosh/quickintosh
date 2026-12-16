@@ -36,7 +36,16 @@ Singleton {
  FileView{path:Quickshell.shellDir+'/layered-icons/bank.json';onLoaded:{try{root.bank=JSON.parse(text())}catch(e){root.lastError=String(e)}}}
  function normalize(name){return String(name || '').toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-')}
  function lookup(mode,source,name){
-  return IconAliases.lookup(bank[mode] || ({}),source,name)
+  const table=bank[mode] || ({})
+  const match=IconAliases.lookup(table,source,name)
+  if(!ShellConfig.options.appearance.classicAppsIcon &&
+     ((match && match===table['app-store']) ||
+      ['app-store','io.github.kolunmi.bazaar','bazaar','quickintosh-app-store'].includes(IconAliases.normalize(name)) ||
+      IconAliases.normalize(source)==='app-store')){
+   // A classic clear mask would put the old glyph back on the new tile.
+   return mode==='clear' ? '' : Quickshell.shellDir+'/assets/icons/app-store.png'
+  }
+  return match
  }
  function resolve(source,name,application){
   if(!source && !name)return ''

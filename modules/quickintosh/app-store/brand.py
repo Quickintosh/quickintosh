@@ -69,7 +69,7 @@ def main(root):
         if name == 'bz-application.c':
             text = once(text, '"application-name", "Bazaar",',
                         f'"application-name", "{NAME}",\n      "comments", "Based on Bazaar, modified for Quickintosh.",', name)
-            text = once(text, '"application-icon", "io.github.kolunmi.Bazaar",', '"application-icon", "app-store",', name)
+            text = once(text, '"application-icon", "io.github.kolunmi.Bazaar",', '"application-icon", g_getenv ("QUICKINTOSH_CLASSIC_APPS") ? "app-store-classic" : "app-store",', name)
         path.write_text(text)
     # With Flathub in both installations, prefer the one that needs no administrator.
     entry = source/'bz-entry.c'

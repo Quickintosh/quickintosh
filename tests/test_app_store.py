@@ -69,6 +69,16 @@ class Flathub(unittest.TestCase):
     def setUp(self):
         self.launch = load('launch')
 
+    def test_apps_icon_preference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)/'shell-config.json'
+            self.assertFalse(self.launch.classic_apps(config))
+            for data in ('{}', '{', 'null', '{"appearance":{"classicAppsIcon":false}}'):
+                config.write_text(data)
+                self.assertFalse(self.launch.classic_apps(config))
+            config.write_text('{"appearance":{"classicAppsIcon":true}}')
+            self.assertTrue(self.launch.classic_apps(config))
+
     def run_with(self, remotes, add=0):
         calls = []
 
@@ -103,7 +113,7 @@ class Flathub(unittest.TestCase):
 
 
 class Desktop(unittest.TestCase):
-    def test_apple_icon_replaces_bazaar_everywhere(self):
+    def test_classic_app_store_artwork_is_available_for_all_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             for mode in ('Light', 'Dark'):
