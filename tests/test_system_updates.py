@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -278,6 +279,177 @@ class Updates(unittest.TestCase):
         self.assertEqual(managed.read_bytes(),previous)
         self.assertEqual(json.loads(u.RECORD.read_text()),json.loads(original))
         self.assertEqual(restart.call_count,2)
+
+class Cache(unittest.TestCase):
+    """Pinned Cachix outputs replace local evaluation and compilation."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.enterContext(patch('sys.stderr',new_callable=io.StringIO))
+        self.enterContext(patch('sys.stdout',new_callable=io.StringIO))
+        for key, path in {'HOME':'home', 'ROOT':'home/.local/share/quickintosh', 'STATE':'state', 'UPDATES':'state/updates',
+                          'RECORD':'state/installation.json', 'STORE':'store', 'NIX_CONF_DIR':'etc/nix', 'NVIDIA_DRIVER':'no-nvidia'}.items():
+            self.enterContext(patch.object(u, key, self.base/path))
+        u.STORE.mkdir()
+        self.target = 'c'*40
+        self.outputs = {'bundle':'/nix/store/'+'a'*32+'-quickintosh-arch-bundle', 'arch-mesa':'/nix/store/'+'b'*32+'-nixGLIntel'}
+        self.record(platform='arch')
+        self.enterContext(patch.object(u,'metadata',return_value={'revision':self.target}))
+        self.enterContext(patch.object(u,'module'))
+        self.calls = []
+
+    def record(self, **values):
+        u.write(u.RECORD, dict(dict(platform='arch',bundle=str(self.base/'bundle'),graphics=True), **values))
+
+    def run_nix(self, fail_fast=False):
+        def run(args, **kwargs):
+            args = [str(arg) for arg in args]
+            self.calls.append(args)
+            link = Path(args[args.index('--out-link')+1])
+            if '--max-jobs' in args and args[args.index('--max-jobs')+1] == '0':
+                if fail_fast:
+                    link.symlink_to(u.STORE/'partial')
+                    raise subprocess.CalledProcessError(1, args)
+                (u.STORE/Path(args[-1]).name).mkdir(exist_ok=True)
+                link.symlink_to(u.STORE/Path(args[-1]).name)
+                return subprocess.CompletedProcess(args, 0)
+            (u.STORE/'farm').mkdir(exist_ok=True)
+            link.symlink_to(u.STORE/'farm')
+            return subprocess.CompletedProcess(args, 0, stdout='[{}]')
+        return patch.object(u,'run',side_effect=run)
+
+    def response(self, body):
+        stream = MagicMock()
+        stream.__enter__.return_value = io.BytesIO(body if isinstance(body, bytes) else json.dumps(body).encode())
+        return stream
+
+    def test_pinned_outputs_are_validated(self):
+        with patch.object(u.urllib.request,'urlopen',return_value=self.response(self.outputs)) as urlopen:
+            self.assertEqual(u.pinned_outputs(self.target), self.outputs)
+        request = urlopen.call_args.args[0]
+        self.assertIn('/releases/download/arch-'+self.target+'/outputs.json', request.full_url)
+        self.assertIn('timeout', urlopen.call_args.kwargs)
+        wrong = dict(self.outputs, bundle='/nix/store/short-quickintosh-arch-bundle')
+        injected = dict(self.outputs, **{'arch-mesa':self.outputs['arch-mesa']+"'; rm -rf ~"})
+        for body in (b'not json', b'[]', json.dumps(wrong).encode(), json.dumps(injected).encode(),
+                     json.dumps({'bundle':self.outputs['bundle']}).encode(), b' '*(1<<17)):
+            with self.subTest(body=body[:40]), patch.object(u.urllib.request,'urlopen',return_value=self.response(body)):
+                self.assertIsNone(u.pinned_outputs(self.target))
+        import urllib.error
+        for error in (urllib.error.URLError('offline'), urllib.error.HTTPError('x',404,'missing',{},None), TimeoutError()):
+            with self.subTest(error=error), patch.object(u.urllib.request,'urlopen',side_effect=error):
+                self.assertIsNone(u.pinned_outputs(self.target))
+
+    def test_prepare_substitutes_pinned_paths_without_evaluation(self):
+        with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix():
+            candidate = u.prepare(self.target)
+        self.assertTrue(self.calls)
+        self.assertFalse(any('getFlake' in ' '.join(c) for c in self.calls))
+        stage = u.ROOT/'updates'/self.target
+        self.assertIn(['--max-jobs','0','--out-link',str(stage/'closure/bundle'),self.outputs['bundle']], [c[4:9] for c in self.calls])
+        self.assertIn(self.outputs['arch-mesa'], [c[-1] for c in self.calls])
+        self.assertEqual(candidate['bundle'], str(stage/'closure/bundle'))
+        self.assertEqual(candidate['graphics'], str(stage/'closure/graphics'))
+        self.assertEqual(u.read(stage/'candidate.json'), candidate)
+
+    def test_failed_substitution_falls_back_to_evaluation(self):
+        with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix(fail_fast=True):
+            candidate = u.prepare(self.target)
+        self.assertIn('--max-jobs', self.calls[0])
+        self.assertEqual(self.calls[0][self.calls[0].index('--max-jobs')+1], '0')
+        self.assertIn('getFlake', ' '.join(self.calls[1]))
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(candidate['bundle'], str(u.ROOT/'updates'/self.target/'closure/bundle'))
+        self.assertIn('Quickintosh '+self.target, (u.UPDATES/'build.log').read_text())
+
+    def test_evaluation_without_pinned_outputs_uses_a_parallel_budget(self):
+        with patch.object(u,'pinned_outputs',return_value=None), self.run_nix():
+            u.prepare(self.target)
+        self.assertEqual(len(self.calls), 1)
+        command = self.calls[0]
+        self.assertIn('getFlake', ' '.join(command))
+        jobs, cores = command[command.index('--max-jobs')+1], command[command.index('--cores')+1]
+        self.assertEqual(jobs, cores)
+        self.assertNotEqual(jobs, '0')
+
+    def test_selected_apps_and_nvidia_evaluate_the_flake(self):
+        for values in (dict(ardia=True), dict(discord=True), dict(nvidia=True)):
+            with self.subTest(values=values):
+                self.calls.clear()
+                shutil.rmtree(u.ROOT/'updates', ignore_errors=True)
+                self.record(**{k: v for k, v in values.items() if k != 'nvidia'})
+                if values.get('nvidia'):
+                    u.NVIDIA_DRIVER.write_text('driver')
+                with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix():
+                    u.prepare(self.target)
+                u.NVIDIA_DRIVER.unlink(missing_ok=True)
+                self.assertTrue(all('getFlake' in ' '.join(c) for c in self.calls))
+                self.assertFalse(any(c[c.index('--max-jobs')+1] == '0' for c in self.calls))
+
+    def test_revision_mismatch_is_rejected(self):
+        for pinned in (self.outputs, None):
+            with self.subTest(pinned=bool(pinned)), patch.object(u,'pinned_outputs',return_value=pinned), self.run_nix(), \
+                    patch.object(u,'metadata',return_value={'revision':'d'*40}):
+                shutil.rmtree(u.ROOT/'updates', ignore_errors=True)
+                with self.assertRaisesRegex(RuntimeError,'does not match'):
+                    u.prepare(self.target)
+
+    def test_store_paths_must_be_immutable(self):
+        def run(args, **kwargs):
+            args = [str(arg) for arg in args]
+            (self.base/'mutable').mkdir(exist_ok=True)
+            Path(args[args.index('--out-link')+1]).symlink_to(self.base/'mutable')
+            return subprocess.CompletedProcess(args, 0, stdout='[{}]')
+        with patch.object(u,'pinned_outputs',return_value=self.outputs), patch.object(u,'run',side_effect=run):
+            with self.assertRaisesRegex(RuntimeError,'Incomplete'):
+                u.prepare(self.target)
+
+    def test_arch_trusts_the_cache_once(self):
+        expected = 'extra-substituters = '+u.CACHE_URL+'\nextra-trusted-public-keys = '+u.CACHE_KEY+'\n'
+        with patch.object(u,'run') as run:
+            u.ensure_binary_cache()
+        command = run.call_args.args[0]
+        self.assertEqual(command[:4], ['sudo','--','sh','-c'])
+        script = ' '.join(str(part) for part in command)
+        for text in ('extra-substituters = '+u.CACHE_URL, 'extra-trusted-public-keys = '+u.CACHE_KEY,
+                     '!include quickintosh.conf', 'nix.conf', 'try-restart nix-daemon.service', str(u.NIX_CONF_DIR)):
+            self.assertIn(text, script)
+        self.assertIn(expected, command)
+        u.NIX_CONF_DIR.mkdir(parents=True)
+        (u.NIX_CONF_DIR/'quickintosh.conf').write_text(expected)
+        with patch.object(u,'run') as run:
+            u.ensure_binary_cache()
+            run.assert_not_called()
+        (u.NIX_CONF_DIR/'quickintosh.conf').write_text(expected.replace(u.CACHE_KEY, 'other'))
+        with patch.object(u,'run') as run:
+            u.ensure_binary_cache()
+            run.assert_called_once()
+
+    def test_nixos_configures_the_cache_declaratively(self):
+        self.record(platform='nixos')
+        with patch.object(u,'run') as run:
+            u.ensure_binary_cache()
+            run.assert_not_called()
+
+    def test_only_the_interactive_installer_asks_for_sudo(self):
+        for command, tty, expected in (('install', True, 1), ('install', False, 0), ('download', True, 0)):
+            with self.subTest(command=command, tty=tty), patch('sys.stdin') as stdin, \
+                    patch.object(u,'ensure_binary_cache') as ensure, patch.object(u,'prepare',return_value={}) as prepare, \
+                    patch.object(u,'apply'), patch.object(u,'status',return_value={'installed':'a'*40,'autoDownload':True}):
+                stdin.isatty.return_value = tty
+                u.perform(command, self.target)
+                self.assertEqual(ensure.call_count, expected)
+                prepare.assert_called_once_with(self.target)
+
+    def test_failed_sudo_only_warns(self):
+        with patch('sys.stdin') as stdin, patch.object(u,'run',side_effect=subprocess.CalledProcessError(1,'sudo')), \
+                patch.object(u,'prepare',return_value={}) as prepare, patch.object(u,'apply'), \
+                patch.object(u,'status',return_value={'installed':'a'*40,'autoDownload':True}):
+            stdin.isatty.return_value = True
+            u.perform('install', self.target)
+            prepare.assert_called_once_with(self.target)
+        self.assertIn('slower', __import__('sys').stderr.getvalue())
 
 
 if __name__=='__main__': unittest.main()

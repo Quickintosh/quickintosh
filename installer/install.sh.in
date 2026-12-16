@@ -2,8 +2,11 @@
 # Published with a full, immutable Quickintosh source revision.
 set -euo pipefail
 revision='@REVISION@'
-cache_key='@CACHE_KEY@'
-cache_paths='@CACHE_PATHS@'
+# CI uploads every revision's bundle to Cachix; these are its store paths.
+bundle_path='@BUNDLE_PATH@'
+mesa_path='@MESA_PATH@'
+cache_url=https://quickintosh.cachix.org
+cache_key=quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=
 
 # Keep the same layout in narrow terminals and plain-text transcripts.
 accent='' bold='' green='' amber='' red='' reset='' ticker='' log=''
@@ -170,56 +173,63 @@ start_timer() {
     ) &
     ticker=$!
 }
-build() {
+repaired=0
+# Returns nonzero instead of exiting, so a download can fall back to a build.
+attempt() {
     local label=$1
     shift
     printf '[%s]\n' "$label" >>"$log"
     start_timer "$label"
-    if ! "$@" >>"$log" 2>&1; then
-        if [[ $target == arch ]] && tail -n 80 "$log" | grep -Eqi \
-           'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
-            note "$(msg 'Reparando o store do Nix e tentando novamente' 'Repairing the Nix store and retrying' 'Reparando el store de Nix y reintentando')"
-            printf '[store-repair]\n' >>"$log"
-            sudo -n -- /usr/bin/nix-store --verify --check-contents --repair >>"$log" 2>&1 || :
-            if "$@" >>"$log" 2>&1; then
-                stop_timer
-                return
-            fi
-        fi
+    if "$@" >>"$log" 2>&1; then
         stop_timer
+        return 0
+    fi
+    if [[ $target == arch ]] && (( ! repaired )) && tail -n 80 "$log" | grep -Eqi \
+       'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
+        repaired=1
+        note "$(msg 'Reparando o store do Nix e tentando novamente' 'Repairing the Nix store and retrying' 'Reparando el store de Nix y reintentando')"
+        printf '[store-repair]\n' >>"$log"
+        sudo -n -- /usr/bin/nix-store --verify --check-contents --repair >>"$log" 2>&1 || :
+        if "$@" >>"$log" 2>&1; then
+            stop_timer
+            return 0
+        fi
+    fi
+    stop_timer
+    return 1
+}
+build() {
+    local label=$1
+    if ! attempt "$@"; then
         tail -n 1 "$log" | tr -d '[:cntrl:]' | cut -c 1-120 | sed 's/^/       /' >&2
         fail "$(msg 'Falha ao preparar' 'Could not prepare' 'Error al preparar') $label."
     fi
-    stop_timer
 }
-# Release assets are a flat Nix binary cache. Only the pinned flake
-# outputs can be requested. The root process never evaluates the flake.
-prefetch() {
-    local key=$cache_key url path missing=0
-    local -a outputs
-    [[ $key =~ ^quickintosh-1:[A-Za-z0-9+/]{43}=$ ]] || { echo cache=disabled; return 0; }
-    url="https://github.com/Quickintosh/quickintosh/releases/download/arch-$revision"
-    read -ra outputs <<<"$cache_paths"
-    (( ${#outputs[@]} == 8 )) || return 1
-    for path in "${outputs[@]}"; do
-        [[ $path =~ ^/nix/store/[a-z0-9]{32}-(quickintosh-geometry|hyprglass|hyprland|quickshell|noctalia)-[a-zA-Z0-9._+=-]+$ ]] || return 1
-        [[ -d $path ]] || missing=1
-    done
-    if (( ! missing )); then cache_result=local; return 0; fi
-    if ! curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null; then
-        # Until this revision's cache is published, reuse only unchanged,
-        # signed outputs. Build the corrected geometry plugin from source.
-        url="https://github.com/Quickintosh/quickintosh/releases/download/arch-9a8c513756e5314cf61fac407e35270c3b39e5f8"
-        [[ ${outputs[0]} == /nix/store/*-quickintosh-geometry-* ]] || return 1
-        outputs=("${outputs[@]:1}")
-        curl -fsSL --max-time 6 "$url/nix-cache-info" >/dev/null || return 1
+# Download a pinned store path. Nothing is evaluated or compiled.
+fetch() {
+    local label=$1 link=$2 path=$3
+    if attempt "$label" "${nix[@]}" build --max-jobs 0 --out-link "$link" "$path"; then return 0; fi
+    printf 'cachix: %s unavailable, building from source\n' "$path" >>"$log"
+    if [[ -L $link ]]; then unlink "$link"; fi
+    note "$(msg 'Cache indisponível · compilando localmente' 'Cache unavailable · building locally' 'Caché no disponible · compilando localmente')"
+    return 1
+}
+# The daemon only substitutes from caches root trusts.
+configure_cache() {
+    local conf=/etc/nix/quickintosh.conf main=/etc/nix/nix.conf changed=0 content
+    content="extra-substituters = $cache_url
+extra-trusted-public-keys = $cache_key"
+    if [[ ! -f $conf || $(<"$conf") != "$content" ]]; then
+        printf '%s\n' "$content" | sudo -- install -Dm644 /dev/stdin "$conf"
+        changed=1
     fi
-    sudo -n -- /usr/bin/nix-store --store local --max-jobs 0 \
-        --option extra-trusted-public-keys "$key" --option require-sigs true \
-        --option max-substitution-jobs "$downloads" --option http-connections "$((downloads+8))" \
-        --option connect-timeout 8 --option extra-substituters "$url" \
-        --realise "${outputs[@]}" || return 1
-    cache_result=release
+    if ! grep -qxF '!include quickintosh.conf' "$main" 2>/dev/null; then
+        local line='!include quickintosh.conf'
+        if [[ -s $main && -n $(tail -c 1 "$main") ]]; then line=$'\n'$line; fi
+        printf '%s\n' "$line" | sudo -- tee -a "$main" >/dev/null
+        changed=1
+    fi
+    if (( changed )); then sudo -- systemctl try-restart nix-daemon.service; fi
 }
 platform() {
     local key value id='' like=''
@@ -274,7 +284,11 @@ main() {
     else
         note "$(msg 'Backup da configuração · sessão no próximo boot' 'Configuration backup · session at next boot' 'Copia de la configuración · sesión en el próximo arranque')"
     fi
-    note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
+    if [[ -n $bundle_path ]]; then
+        note "$(msg 'Binários prontos · sem compilação' 'Prebuilt binaries · no compilation' 'Binarios listos · sin compilación')"
+    else
+        note "$(msg 'A primeira compilação pode levar horas.' 'The first build may take hours.' 'La primera compilación puede tardar horas.')"
+    fi
     printf '\n  %s1%s    %s Quickintosh\n' "$accent" "$reset" "$(msg Instalar Install Instalar)" >&2
     printf '  %s0%s    %s\n\n' "$accent" "$reset" "$(msg Cancelar Cancel Cancelar)" >&2
     while true; do
@@ -322,6 +336,7 @@ main() {
             upower bluez bluez-utils networkmanager ddcutil brightnessctl kdeconnect gvfs-smb gvfs-mtp \
             flatpak pavucontrol xorg-xwayland gsettings-desktop-schemas dconf xdg-user-dirs </dev/tty
         sudo -- systemctl enable --now nix-daemon.socket bluetooth.service
+        configure_cache
         export NIX_REMOTE=daemon
     else
         command -v nixos-rebuild >/dev/null || fail "$(msg 'Não encontrei nixos-rebuild.' 'Missing nixos-rebuild.' 'No se encontró nixos-rebuild.')"
@@ -344,13 +359,20 @@ main() {
     bundle=$generation/bundle
     ref="github:Quickintosh/quickintosh/$revision"
     step 2 "$(msg 'Ambiente gráfico' 'Desktop' 'Escritorio')"
-    if [[ $target == arch && -n $cache_key && $cache_key != @* ]]; then
-        printf '[cache]\n' >>"$log"
-        start_timer "$(msg 'Verificando cache' 'Checking cache' 'Verificando caché')"
-        prefetch >>"$log" 2>&1 || cache_result=fallback
-        stop_timer
+    if [[ $bundle_path =~ ^/nix/store/[a-z0-9]{32}-quickintosh-arch-bundle$ ]]; then
+        cache_result=fallback
+        if [[ $target == nixos ]]; then
+            # The desktop user may not be trusted to add a substituter.
+            printf '[cachix-root]\n' >>"$log"
+            sudo -n -- /run/current-system/sw/bin/nix-store --realise "$bundle_path" \
+                --option extra-substituters "$cache_url" --option extra-trusted-public-keys "$cache_key" \
+                --option require-sigs true --max-jobs 0 >>"$log" 2>&1 </dev/null || :
+        fi
+        if fetch Quickintosh "$bundle" "$bundle_path"; then cache_result=cachix; fi
     fi
-    build Quickintosh "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    if [[ $cache_result != cachix ]]; then
+        build Quickintosh "${nix[@]}" build --no-write-lock-file --out-link "$bundle" "$ref#arch"
+    fi
     step 3 "$(msg 'Vídeo e aplicativos' 'Graphics and apps' 'Gráficos y aplicaciones')"
     gpu=()
     local extras=() names=() farm='' i
@@ -385,7 +407,10 @@ main() {
             "let f = builtins.getFlake \"$ref\"; p = f.packages.x86_64-linux; in
              f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm \"quickintosh-extras\" [ $farm ]"
     elif (( ${#extras[@]} )); then
-        build "${extras[0]}" "${nix[@]}" build --no-write-lock-file --out-link "$root/${names[0]}" "$ref#${extras[0]}"
+        if ! [[ ${extras[0]} == arch-mesa && $mesa_path =~ ^/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+$ ]] ||
+           ! fetch "${extras[0]}" "$root/graphics" "$mesa_path"; then
+            build "${extras[0]}" "${nix[@]}" build --no-write-lock-file --out-link "$root/${names[0]}" "$ref#${extras[0]}"
+        fi
     fi
     for i in "${names[@]}"; do
         case $i in

@@ -45,6 +45,8 @@
       arch-finder = builtins.head (builtins.filter
         (p: p.name == "quickintosh-finder" || (p.pname or "") == "quickintosh-finder")
         demo.config.environment.systemPackages);
+      anima = builtins.head (builtins.filter
+        (p: (p.pname or "") == "quickintosh-anima") demo.config.environment.systemPackages);
       workspace-scripts = builtins.head (builtins.filter
         (p: p.name == "infinite-desktop-scripts") demo.config.environment.systemPackages);
       hyprland-config = builtins.head (builtins.filter
@@ -61,12 +63,11 @@
       arch-mesa = inputs.nixgl.packages.${system}.nixGLIntel;
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
     };
-    archCachePaths = let p = self.packages.${system}; in
-      builtins.unsafeDiscardStringContext (builtins.concatStringsSep " " (map toString [
-        p.geometry-plugin p.glass-plugin p.hyprland p.hyprland.dev p.hyprland.man
-        p.arch-qs-legacy p.arch-qs p.arch-noctalia
-      ]));
-    archLegacySources = inputs.noctalia-legacy-src.inputs.noctalia-qs.outPath;
+    # Store paths pinned by installer/render.sh and published as outputs.json.
+    archOutputs = let p = self.packages.${system}; in {
+      bundle = p.arch.outPath;
+      "arch-mesa" = p.arch-mesa.outPath;
+    };
     checks.${system}.configuration = demo.config.system.build.toplevel;
   };
 }

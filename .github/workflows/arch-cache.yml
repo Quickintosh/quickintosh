@@ -1,20 +1,53 @@
-name: Arch binary cache
+name: Binary cache
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'website/**'
+      - 'site/**'
+      - '**.md'
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: arch-cache
+concurrency:
+  group: binary-cache-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  build:
-    if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+  credential:
+    if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 5
+    environment: arch-release
+    outputs:
+      upload: ${{ steps.check.outputs.upload }}
+    steps:
+      - id: check
+        name: Check the Cachix credential
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [[ -n $CACHIX_AUTH_TOKEN ]]; then
+            echo upload=true >> "$GITHUB_OUTPUT"
+          else
+            echo upload=false >> "$GITHUB_OUTPUT"
+            echo "::warning::CACHIX_AUTH_TOKEN is not set; builds run without uploading and no release is created."
+          fi
+  build:
+    needs: credential
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
     environment: arch-release
     strategy:
       fail-fast: false
       matrix:
-        group: [compositor, shell, noctalia]
+        group: [compositor, shell, noctalia, apps]
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -22,46 +55,73 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-            trusted-users = root runner
-      - name: Test and compile
+      # Without a token the action only reads from the cache.
+      - uses: cachix/cachix-action@v15
+        with:
+          name: quickintosh
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          # Discord is proprietary: never redistribute it.
+          pushFilter: '-discord(-ptb|-canary|-development)?-[0-9]'
+      - name: Build ${{ matrix.group }}
         env:
           GROUP: ${{ matrix.group }}
-          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
+        run: |
+          case $GROUP in
+            compositor) targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*') ;;
+            shell) targets=(.#arch-qs-legacy .#arch-qs) ;;
+            noctalia) targets=(.#arch-noctalia) ;;
+            apps) targets=(.#arch-finder .#anima) ;;
+            *) echo "Unknown group $GROUP" >&2; exit 1 ;;
+          esac
+          nix build --no-write-lock-file --no-link -L "${targets[@]}"
+          df -h /
+  bundle:
+    needs: [credential, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: arch-release
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: cachix/cachix-action@v15
+        with:
+          name: quickintosh
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          pushFilter: '-discord(-ptb|-canary|-development)?-[0-9]'
+      - name: Test
         run: |
           python3 tests/test_installer_terminal.py
-          installer/render.sh > "$RUNNER_TEMP/install.sh"
-          bash -n "$RUNNER_TEMP/install.sh"
-          if [[ $GROUP == compositor ]]; then
-            # arch-finder rebuilds the patched Nautilus used by the complete
-            # bundle. This catches direct-link regressions before publication.
-            targets=(.#geometry-plugin .#glass-plugin '.#hyprland^*' .#arch-finder)
-          elif [[ $GROUP == shell ]]; then
-            targets=(.#arch-qs-legacy .#arch-qs)
-          else
-            targets=(.#arch-noctalia)
-          fi
-          nix build --cores 2 --max-jobs 2 --no-write-lock-file "${targets[@]}"
-      - name: Sign and verify selected paths
-        env:
-          CACHE_SIGNING_KEY: ${{ secrets.CACHE_SIGNING_KEY }}
-          CACHE_PUBLIC_KEY: ${{ vars.CACHE_PUBLIC_KEY }}
-          GROUP: ${{ matrix.group }}
+          python3 tests/test_binary_cache.py
+      - name: Build the complete bundle
         run: |
-          installer/cache.sh "$GROUP"
-          if [[ $GROUP == compositor ]]; then
-            cp "$RUNNER_TEMP/install.sh" release/
-          else
-            rm release/nix-cache-info
-          fi
+          nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa
+          df -h /
+      - name: Render the pinned installer
+        run: |
+          mkdir release
+          CACHE_OUTPUTS=1 installer/render.sh > release/install.sh
+          bash -n release/install.sh
+          nix eval --json --no-write-lock-file .#archOutputs > release/outputs.json
+          cat release/outputs.json
       - uses: actions/upload-artifact@v4
         with:
-          name: cache-${{ matrix.group }}
+          name: arch-installer
           path: release/
           if-no-files-found: error
           retention-days: 1
-          compression-level: 0
   release:
-    needs: build
+    needs: [credential, bundle]
+    if: needs.credential.outputs.upload == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -69,15 +129,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: cache-*
-          merge-multiple: true
+          name: arch-installer
           path: release/
-      - name: Publish immutable revision
+      - name: Publish the revision installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          du -sh release
-          (( $(du -sb release | cut -f1) < 201326592 )) || { echo "Release exceeds 192 MiB" >&2; exit 1; }
-          gh release create "arch-$GITHUB_SHA" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --latest=false --title "Arch binaries · $GITHUB_SHA" \
-            --notes "Linux x86_64. Geometry (GPL, source in this revision), Hyprglass (BSD, pinned source and patches under modules/quickintosh/compositor), Hyprland, Quickshell, Noctalia and ABI dependencies (sources, credits and licenses in the three source archives, build definitions pinned by flake.lock)."
+          if gh release view "arch-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release arch-$GITHUB_SHA already exists"
+            exit 0
+          fi
+          gh release create "arch-$GITHUB_SHA" release/install.sh release/outputs.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest=false --title "Arch installer · $GITHUB_SHA" \
+            --notes "Linux x86_64 installer pinned to this revision. Binaries come from https://quickintosh.cachix.org, signed by quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=. Sources and build definitions are pinned by flake.lock. Discord is never uploaded. outputs.json lists the pinned store paths."

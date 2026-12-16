@@ -11,6 +11,11 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE_URL = 'https://quickintosh.cachix.org'
+CACHE_KEY = 'quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
+BUNDLE = '/nix/store/' + 'a'*32 + '-quickintosh-arch-bundle'
+MESA = '/nix/store/' + 'b'*32 + '-nixGLIntel'
+DROP_IN = 'extra-substituters = '+CACHE_URL+'\nextra-trusted-public-keys = '+CACHE_KEY+'\n'
 sys.path.insert(0, str(ROOT/'arch'))
 import standalone
 
@@ -28,26 +33,34 @@ class Terminal(unittest.TestCase):
         self.assertEqual(source.count('read -r answer </dev/tty'),1)
         self.assertEqual(source.count('xdg-user-dirs </dev/tty'),1)
 
-    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, cache=False, cache_status=0, corrupt=False):
+    def run_ui(self, target, locale, plain=False, broken=False, answers=b'1\nn\n', cancelled=False, nvidia=False, discord=True, delay=0.1, outputs=False, pinned_fail=False, corrupt=False, nix_conf=None):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
         tools = self.home/'bin'
         tools.mkdir()
-        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','touch','uname'):
+        for program in ('stty','nproc','ln','grep','unlink','rmdir','mv','cat','bash','flock','mkdir','mktemp','sed','tr','head','tail','cut','sleep','touch','uname','install','tee'):
             (tools/program).symlink_to(shutil.which(program))
         for program in ('sudo','nixos-rebuild','python3','curl') + (('discord',) if discord else ()):
             path=tools/program
-            path.write_text('#!/bin/sh\necho "$@" >>"$HOME/actions"\n')
+            path.write_text('#!/bin/sh\nprintf \'%s\\n\' "$*" >>"$HOME/actions"\n')
             if program=='sudo':
+                # Only file writes run for real; they land in the redirected /etc/nix.
                 with path.open('a') as f:
-                    f.write('case "$*" in *nix-store*) exit '+str(cache_status)+' ;; esac\n')
+                    f.write('case "$*" in *nix-store*--realise*) exit '+str(int(pinned_fail))+' ;; *nix-store*) exit 0 ;; esac\n'
+                            '[ "$1" = -n ] && shift\n[ "$1" = -- ] && shift\n'
+                            'case "$1" in install|tee) exec "$@" ;; esac\n')
             path.chmod(0o700)
+        if nix_conf is not None:
+            (self.home/'etc/nix').mkdir(parents=True)
+            for name, content in nix_conf.items():
+                (self.home/'etc/nix'/name).write_text(content)
         nix=tools/'nix'
         nix.write_text('''#!/bin/sh
 echo "$@" >>"$HOME/actions"
 echo "verbose dependency details"
 case "$*" in *"store info"*) mkdir -p "$HOME/store"; exit 0;; esac
 while [ "$1" != --out-link ]; do shift; done
+case "$3" in /nix/store/*) if [ "$PINNED_FAIL" = 1 ]; then echo "not substitutable"; exit 1; fi;; esac
 if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
 if [ "$CORRUPT" = 1 ] && [ ! -e "$HOME/repaired" ]; then
   touch "$HOME/repaired"; echo "libexample.so: file too short"; exit 1
@@ -62,22 +75,15 @@ sleep "$DELAY"
         (self.home/'os-release').write_text('NAME="Test OS"\nID='+target+'\n')
         source=(ROOT/'installer/install.sh.in').read_text().replace('@REVISION@','a'*40)
         source=source.replace('/proc/driver/nvidia/version', '/dev/null' if nvidia else '/nonexistent')
-        if cache:
-            if cache=='valid':
-                paths='/nix/store/'+'a'*32+'-quickintosh-geometry-1.0 /nix/store/'+'b'*32+'-hyprglass-1.0'
-                paths+=''.join(' /nix/store/'+letter*32+'-hyprland-0.57+date=2026-11-09_11cbc6c'+suffix
-                               for letter,suffix in zip('cde',['','-dev','-man']))
-                paths+=''.join(' /nix/store/'+letter*32+'-quickshell-0.3.1' for letter in 'fg')
-                paths+=' /nix/store/'+'h'*32+'-noctalia-5.2.1'
-                source=source.replace('@CACHE_PATHS@',paths)
-            source=source.replace('@CACHE_KEY@','quickintosh-1:'+'a'*43+'=')
+        source=source.replace('@BUNDLE_PATH@',BUNDLE if outputs else '').replace('@MESA_PATH@',MESA if outputs else '')
+        source=source.replace('/etc/nix/','$HOME/etc/nix/')
         source=source.replace('/run/current-system/sw/bin/nix','$HOME/bin/nix')
         source=source.replace('! -d /nix/store', '! -d "$HOME/store"')
         source=source.replace('os=/etc/os-release','os=$HOME/os-release')
         source=source.replace('-d /run/systemd/system','-d "$HOME"').replace('$EUID != 0','1 != 0')
         (self.home/'install.sh').write_text(source)
         env=dict(DELAY=str(delay),HOME=str(self.home),TERM='xterm-256color',PATH=str(tools),LANG=locale,
-                 BROKEN=str(int(broken)),CORRUPT=str(int(corrupt)),SHELL='/bin/sh')
+                 BROKEN=str(int(broken)),CORRUPT=str(int(corrupt)),PINNED_FAIL=str(int(pinned_fail)),SHELL='/bin/sh')
         if plain:
             env['NO_COLOR']='1'
         result=subprocess.run([shutil.which('script'),'-qec','stty cols 24; cat "$HOME/install.sh" | bash','/dev/null'],
@@ -119,27 +125,99 @@ sleep "$DELAY"
         self.assertIn('linkFarm',actions)
         self.assertNotIn('arch-mesa',actions)
 
-    def test_cache_fallback(self):
-        self.run_ui('arch','C',cache=True)
-        self.assertIn('cache=fallback',(self.home/'.local/share/quickintosh/builds/install.log').read_text())
-        self.assertNotIn('/usr/bin/nix-store',(self.home/'actions').read_text())
+    def actions(self):
+        return (self.home/'actions').read_text()
 
-    def test_cache_import_failure(self):
-        self.run_ui('arch','C',cache='valid',cache_status=1)
-        actions=(self.home/'actions').read_text()
-        self.assertIn('--option require-sigs true',actions)
-        self.assertIn('--max-jobs 0',actions)
-        self.assertEqual(actions.count('--option max-substitution-jobs'),1)
-        self.assertIn('--option http-connections',next(line for line in actions.splitlines() if 'nix-store' in line))
-        self.assertIn('cache=fallback',(self.home/'.local/share/quickintosh/builds/install.log').read_text())
-        self.assertIn('#arch',actions)
+    def log(self):
+        return (self.home/'.local/share/quickintosh/builds/install.log').read_text()
 
-    def test_cache_summary(self):
-        self.run_ui('arch','C',cache='valid')
-        log=(self.home/'.local/share/quickintosh/builds/install.log').read_text()
-        self.assertIn('cache=release',log)
+    def test_pinned_bundle_is_downloaded(self):
+        self.run_ui('arch','C',outputs='valid')
+        actions=self.actions()
+        self.assertRegex(actions,r'build --max-jobs 0 --out-link \S+/bundle '+BUNDLE+r'\n')
+        self.assertNotIn('#arch',actions)
+        log=self.log()
+        self.assertIn('cache=cachix',log)
         for number in range(1,5):
             self.assertIn(f'stage={number} seconds=',log)
+
+    def test_welcome_promises_a_download_when_pinned(self):
+        output=self.run_ui('arch','C',outputs='valid',plain=True)
+        self.assertIn('Prebuilt binaries · no compilation',output)
+        self.assertNotIn('may take hours',output)
+
+    def test_welcome_promises_a_download_in_portuguese(self):
+        output=self.run_ui('arch','pt_BR.UTF-8',outputs='valid',plain=True)
+        self.assertIn('Binários prontos · sem compilação',output)
+
+    def test_welcome_warns_about_building_when_unpinned(self):
+        output=self.run_ui('arch','C',plain=True)
+        self.assertIn('The first build may take hours.',output)
+        self.assertNotIn('Prebuilt binaries',output)
+
+    def test_pinned_failure_falls_back_to_source(self):
+        self.run_ui('arch','C',outputs='valid',pinned_fail=True)
+        actions=self.actions()
+        self.assertIn(BUNDLE,actions)
+        self.assertLess(actions.index(BUNDLE),actions.index('#arch\n'))
+        self.assertIn('#arch-mesa',actions)
+        self.assertIn('cache=fallback',self.log())
+
+    def test_unpinned_builds_from_the_flake(self):
+        self.run_ui('arch','C')
+        self.assertIn('#arch\n',self.actions())
+        self.assertNotIn('--max-jobs 0',self.actions())
+        self.assertIn('cache=disabled',self.log())
+
+    def test_arch_trusts_the_cache(self):
+        self.run_ui('arch','C',nix_conf={'nix.conf':'build-users-group = nixbld'})
+        conf=self.home/'etc/nix'
+        self.assertEqual((conf/'quickintosh.conf').read_text(),DROP_IN)
+        self.assertEqual((conf/'nix.conf').read_text(),'build-users-group = nixbld\n!include quickintosh.conf\n')
+        actions=self.actions()
+        self.assertIn('systemctl try-restart nix-daemon.service',actions)
+        self.assertLess(actions.index('enable --now nix-daemon.socket'),actions.index('try-restart'))
+
+    def test_cache_configuration_is_idempotent(self):
+        main='build-users-group = nixbld\n!include quickintosh.conf\n'
+        self.run_ui('arch','C',nix_conf={'nix.conf':main,'quickintosh.conf':DROP_IN})
+        self.assertEqual((self.home/'etc/nix/nix.conf').read_text(),main)
+        actions=self.actions()
+        self.assertNotIn('try-restart',actions)
+        self.assertNotIn('tee',actions)
+        self.assertNotIn('install -D',actions)
+
+    def test_pinned_mesa_alone(self):
+        self.run_ui('arch','C',outputs='valid')
+        actions=self.actions()
+        self.assertRegex(actions,r'build --max-jobs 0 --out-link \S+/graphics '+MESA+r'\n')
+        self.assertNotIn('arch-mesa',actions)
+
+    def test_pinned_mesa_skipped_in_a_group(self):
+        self.run_ui('arch','C',outputs='valid',discord=False)
+        actions=self.actions()
+        self.assertNotIn(MESA,actions)
+        self.assertIn('path = p.arch-mesa',actions)
+        self.assertIn('linkFarm',actions)
+
+    def test_nixos_realises_as_root_first(self):
+        self.run_ui('nixos','C',outputs='valid')
+        actions=self.actions()
+        realise=next(line for line in actions.splitlines() if 'nix-store --realise' in line)
+        self.assertTrue(realise.startswith('-n -- '),realise)
+        self.assertIn(BUNDLE,realise)
+        for option in ('--option require-sigs true','--option extra-substituters '+CACHE_URL,
+                       '--option extra-trusted-public-keys '+CACHE_KEY,'--max-jobs 0'):
+            self.assertIn(option,realise)
+        self.assertLess(actions.index('nix-store --realise'),actions.index('build --max-jobs 0'))
+        self.assertNotIn('#arch',actions)
+        self.assertIn('cache=cachix',self.log())
+        self.assertFalse((self.home/'etc/nix/quickintosh.conf').exists())
+
+    def test_nixos_falls_back(self):
+        self.run_ui('nixos','C',outputs='valid',pinned_fail=True)
+        self.assertIn('#arch\n',self.actions())
+        self.assertIn('cache=fallback',self.log())
 
     def test_corrupt_store_is_repaired_once(self):
         out=self.run_ui('arch','C',corrupt=True)
