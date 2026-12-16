@@ -54,9 +54,16 @@
   SettingsRow{label:I18n.tr('Save local conversation history');kind:'switch';checked:IntelligenceState.features.history;onToggled:value=>IntelligenceState.updateFeatures({history:value})}
   TahoeField{Layout.fillWidth:true;Layout.topMargin:8;Layout.bottomMargin:8;placeholderText:I18n.tr('Search conversations');onTextEdited:{intelligenceHistorySearch.query=text;intelligenceHistorySearch.restart()}}
   SettingsRow{label:I18n.tr('New conversation');kind:'button';buttonText:I18n.tr('New…');onActivated:IntelligenceState.newChat()}
-  SettingsRow{label:I18n.tr('Show archived conversations');kind:'switch';checked:IntelligenceState.historyArchived;onToggled:value=>{IntelligenceState.historyArchived=value;IntelligenceState.refreshHistory()}}
+  SettingsRow{label:I18n.tr('Show archived conversations');kind:'switch';checked:IntelligenceState.historyArchived;onToggled:value=>{IntelligenceState.historyArchived=value;IntelligenceState.refreshHistory(IntelligenceState.historyQuery)}}
   Repeater{model:IntelligenceState.chats;delegate:SettingsRow{required property var modelData;label:modelData.title || I18n.tr('New conversation');kind:'button';buttonText:I18n.tr('Open…');onActivated:{intelligenceHistoryDetails.chat=modelData;IntelligenceState.loadMessages(modelData.id);intelligenceHistoryDetails.open()}}}
-  RowLayout{Layout.fillWidth:true;Layout.bottomMargin:8;Item{Layout.fillWidth:true}TahoeButton{text:I18n.tr('Previous');enabled:IntelligenceState.historyOffset>0;onClicked:IntelligenceState.historyPage(-1)}TahoeButton{text:I18n.tr('Next');enabled:IntelligenceState.chats.length===50;onClicked:IntelligenceState.historyPage(1)}}
+  RowLayout{
+   visible:IntelligenceState.historyOffset>0 || IntelligenceState.historyHasNext
+   Layout.fillWidth:true
+   Layout.bottomMargin:8
+   Item{Layout.fillWidth:true}
+   TahoeButton{text:I18n.tr('Previous');enabled:IntelligenceState.historyOffset>0;onClicked:IntelligenceState.historyPage(-1)}
+   TahoeButton{text:I18n.tr('Next');enabled:IntelligenceState.historyHasNext;onClicked:IntelligenceState.historyPage(1)}
+  }
   SettingsRow{label:I18n.tr('Context budget');kind:'choice';choices:['32,000','64,000','90,000','120,000'];selection:Math.max(0,[32000,64000,90000,120000].indexOf(IntelligenceState.features.contextBudget));onPicked:index=>IntelligenceState.updateFeatures({contextBudget:[32000,64000,90000,120000][index]})}
   SettingsRow{label:I18n.tr('Delete all local conversations');kind:'button';buttonText:I18n.tr('Delete…');onActivated:intelligenceClearHistory.open()}
   Text{visible:!!IntelligenceState.exportedPath;Layout.fillWidth:true;text:I18n.tr('Export saved to')+': '+IntelligenceState.exportedPath;wrapMode:Text.Wrap;color:Theme.textSecondary;font.pixelSize:12}
