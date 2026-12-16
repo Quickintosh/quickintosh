@@ -151,3 +151,11 @@ edit(spot,'item.source = Qt.binding(function() { return bgWin.screenVideo })',''
                             enginePlayer.failedVideo=enginePlayer.selectedPath
                     })
                     item.source = Qt.binding(function() { return bgWin.screenVideo })''')
+
+# Desktop widgets are the only glass on the desktop layer, and its window is
+# always visible. Keep its backdrop live only while a widget is there or being
+# placed; otherwise every wallpaper frame repaints an empty full-screen layer.
+backdrop='components/glass/GlassBackdrop.qml'
+edit(backdrop,'    property bool preload:false','    property bool needed:true\n    property bool preload:false')
+edit(backdrop,'    ready: !root.nativeOverride','    ready: root.needed && !root.nativeOverride')
+edit('ui/desktop/DesktopLayer.qml','id:desktopWidgetBackdrop; element:"widgets"','id:desktopWidgetBackdrop; element:"widgets"\n            needed:WidgetState.desktop.length>0 || WidgetState.galleryZone!=="" || WidgetState.galleryDrag!==null || WidgetState.resizingId!==""')
