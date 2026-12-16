@@ -46,10 +46,11 @@ class Policy(unittest.TestCase):
         self.assertIn(first, audio.policies(config))
         self.assertEqual(audio.policies(audio.preferences(config)), {})
 
-    def test_extra_input_is_always_opt_in(self):
+    def test_saved_extra_inputs_never_create_hidden_routes(self):
         sources = {'input:mic':{}}
         self.assertEqual(audio.desired_levels(sources, dict(mode='exclude')), {})
-        self.assertEqual(audio.desired_levels(sources, dict(mode='exclude',keys=['input:mic'])), {'input:mic':.5})
+        for mode in ('add','exclude'):
+            self.assertEqual(audio.desired_levels(sources, dict(mode=mode,keys=['input:mic'])), {})
 
     def test_group_and_resume_after_restart(self):
         def spotify(node, pid, name):

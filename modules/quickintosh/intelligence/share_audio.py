@@ -90,7 +90,7 @@ def desired_levels(sources, config):
     # Only the app loopbacks are scaled. The microphone stays on its own link.
     master = min(1, max(0, config.get('master', 1)))
     return {key: master * levels.get(key, .5) for key in sources
-            if ((key in keys) if key.startswith("input:") else (key in keys) == (mode == "add"))}
+            if key.startswith("app:") and (key in keys) == (mode == "add")}
 
 
 def connect(rows, outputs, inputs, existing):
@@ -164,7 +164,6 @@ def sync_mixes(rows, destinations, apps, config, sends):
         if not dest or len(dest['targets']) != 1:
             continue
         sources = source_apps(apps, dest)
-        sources.update(extra_inputs(rows, dest['targets'][0]))
         mixes[target] = dict(sources=list(sources.values()), active=[], failed=False)
         for key, gain in desired_levels(sources, policy).items():
             wanted[target, key] = sources[key]['sources'], dest['targets'], gain
@@ -230,39 +229,6 @@ def captures(apps):
         item['connected'] = len(item['targets']) == 1
         item['ambiguous'] = not item['connected']
     return result
-
-
-def extra_inputs(rows, target):
-    # Exclude the microphone already linked to the call, monitor ports and
-    # virtual sources fed by the call. Only explicit input opt-ins are sent.
-    edges = {}
-    props = {}
-    for row in rows:
-        info = row.get('info') or {}
-        if row['type'].endswith(':Link'):
-            edges.setdefault(info.get('output-node-id'), set()).add(info.get('input-node-id'))
-        if row['type'].endswith(':Node'):
-            props[row['id']] = info.get('props', {})
-    blocked = {target}
-    for node, data in props.items():
-        if 'qi-send-' in str(data.get('node.name')):
-            blocked.add(node)
-    while True:
-        more = set().union(*(edges.get(i, set()) for i in blocked)) - blocked
-        if not more:
-            break
-        blocked.update(more)
-    inputs = {}
-    for node, data in props.items():
-        name = data.get('node.name')
-        if (data.get('media.class') not in ('Audio/Source', 'Audio/Source/Virtual')
-                or not name or node in blocked or target in edges.get(node, set())
-                or name.endswith('.monitor') or 'quickintosh_voice' in name):
-            continue
-        key = 'input:' + name
-        inputs.setdefault(key, dict(key=key, name=data.get('node.description') or name,
-                                    node=name, app=name, sources=[]))['sources'].append(node)
-    return {k:v for k,v in inputs.items() if len(v['sources']) == 1}
 
 
 def preferences(mixes):

@@ -506,7 +506,6 @@ Allow volume above 100%|Permitir volume acima de 100%|Permitir volumen superior 
 Your microphone stays connected. Each selected app receives its own mix.|Seu microfone continua conectado. Cada app selecionado recebe sua própria mixagem.|El micrófono sigue conectado. Cada app seleccionada recibe su propia mezcla.
 Switch to Add. Share only the apps you add.|Mudar para Adicionar. Compartilhar só os apps adicionados.|Cambiar a Añadir. Compartir solo las apps que añadas.
 Switch to Exclude. Share all current and new apps unless excluded.|Mudar para Excluir. Compartilhar todos os apps atuais e novos, exceto os excluídos.|Cambiar a Excluir. Compartir todas las apps actuales y nuevas salvo las excluidas.
-All apps, including new ones, are shared unless excluded.|O áudio de todos os apps, inclusive os novos, é compartilhado, exceto o dos excluídos.|Se comparte el audio de todas las apps, incluidas las nuevas, salvo las excluidas.
 Super is Command (⌘). Alt is Option (⌥).|Super equivale a Command (⌘). Alt equivale a Option (⌥).|Super equivale a Comando (⌘). Alt equivale a Opción (⌥).
 No matching shortcuts|Nenhum atalho encontrado|No se encontraron atajos
 Search by action or shortcut|Buscar por ação ou atalho|Buscar por acción o atajo
@@ -586,8 +585,6 @@ Remote|Remoto|Remoto
 External|Externo|Externo
 No results|Nenhum resultado|Sin resultados
 Advanced Sound|Som avançado|Sonido avanzado
-Additional inputs|Entradas adicionais|Entradas adicionales
-Only selected inputs are shared.|Somente as entradas selecionadas são compartilhadas.|Solo se comparten las entradas seleccionadas.
 Profiles and ports|Perfis e portas|Perfiles y puertos
 Channels|Canais|Canales
 No active applications|Nenhum aplicativo ativo|No hay aplicaciones activas

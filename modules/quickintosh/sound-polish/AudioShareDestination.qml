@@ -17,19 +17,16 @@ SettingsCard {
     readonly property var choices: policy?.apps ?? ({})
     readonly property var levels: policy?.levels ?? ({})
     readonly property var sources: route?.sources ?? []
-    readonly property var sourceRows: {
+    readonly property var appRows: {
         if (!mix) return []
         const apps = {}
         for (const key of Object.keys(choices)) apps[key] = Object.assign({}, choices[key], {key})
         for (const app of sources) apps[app.key] = app
-        return Object.values(apps).sort((a, b) => a.name.localeCompare(b.name))
+        return Object.values(apps).filter(app => app.key.startsWith("app:")).sort((a, b) => a.name.localeCompare(b.name))
     }
-    readonly property var appRows: sourceRows.filter(app => app.key.startsWith("app:"))
-    readonly property var inputs: sourceRows.filter(app => app.key.startsWith("input:"))
     readonly property bool selected: !!mix?.enabled
-    property bool showInputs: false
     property bool expanded: true
-    onSelectedChanged: { expanded = true; showInputs = false }
+    onSelectedChanged: expanded = true
     readonly property bool open: expanded && selected
     readonly property real levelWidth: Math.min(160, width*.31)
     readonly property string destinationLabel: destination.name
@@ -223,14 +220,6 @@ SettingsCard {
     }
     Text {
         Layout.fillWidth: true
-        visible: root.open && root.excluding
-        text: I18n.tr("All apps, including new ones, are shared unless excluded.")
-        wrapMode: Text.WordWrap
-        color: Theme.textSecondary
-        font.pixelSize: 12
-    }
-    Text {
-        Layout.fillWidth: true
         visible: root.open && !root.appRows.length
         text: I18n.tr("No applications playing audio")
         color: Theme.textSecondary
@@ -240,53 +229,13 @@ SettingsCard {
         model: ScriptModel { values: root.open ? root.appRows : []; objectProp: "key" }
         delegate: SourceRow {}
     }
-    AbstractButton {
-        id: inputToggle
-        visible: root.open && root.inputs.length > 0
-        Layout.fillWidth: true
-        implicitHeight: 30
-        hoverEnabled: true
-        Accessible.name: I18n.tr("Additional inputs")
-        Accessible.description: I18n.tr("Only selected inputs are shared.")
-        onClicked: root.showInputs = !root.showInputs
-        background: Rectangle {
-            radius: 7
-            color: inputToggle.hovered || inputToggle.visualFocus ? Qt.alpha(Theme.accent,.10) : "transparent"
-        }
-        contentItem: RowLayout {
-            Text {
-                Layout.preferredWidth: 26
-                horizontalAlignment: Text.AlignHCenter
-                text: root.showInputs ? "⌄" : "›"
-                color: Theme.textSecondary
-            }
-            Text {
-                Layout.fillWidth: true
-                text: I18n.tr("Additional inputs")
-                color: Theme.textSecondary
-                font.weight: Font.DemiBold
-                font.pixelSize: 12
-            }
-            Text {
-                readonly property int count: root.inputs.filter(app=>!!root.choices[app.key]).length
-                visible: count>0
-                text: count
-                color: Theme.accent
-            }
-        }
-    }
-    Repeater {
-        model: ScriptModel { values: root.open && root.showInputs ? root.inputs : []; objectProp: "key" }
-        delegate: SourceRow {}
-    }
     component SourceRow: RowLayout {
         id: row
         required property var modelData
         readonly property string key: modelData.key
         readonly property bool chosen: !!root.choices[key]
         readonly property bool playing: root.sources.some(app => app.key === key)
-        readonly property bool input: key.startsWith("input:")
-        readonly property bool showGain: root.excluding && !input ? !chosen : chosen
+        readonly property bool showGain: root.excluding ? !chosen : chosen
         Layout.fillWidth: true
         AudioAppIcon { app: row.modelData; opacity: row.playing ? 1 : .55 }
         Text {
@@ -306,7 +255,7 @@ SettingsCard {
         }
         SoundAction {
             objectName: "audio-share-choice-" + root.targetKey + "-" + row.key
-            readonly property bool exclude: root.excluding && !row.input
+            readonly property bool exclude: root.excluding
             glyph: exclude ? (row.chosen ? "x-circle" : "check-circle") :
                 (row.chosen ? "minus-circle" : "plus-circle")
             label: I18n.tr(exclude ? (row.chosen ? "Include" : "Exclude") :
