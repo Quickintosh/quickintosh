@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.components.glass
@@ -56,25 +55,22 @@ Item {
             sourceComponent: Item {
                 id: material
                 readonly property bool glass: !!root.backdrop && root.cornerRadius > 0 && !root.dragging
-                RectangularShadow {
+                // Composite the material behind the captured client. Its alpha
+                // controls where the bevel is visible, just like on the desktop.
+                ShaderEffect {
                     anchors.fill: parent
-                    visible: root.cornerRadius > 0 && RenderingState.shadows
-                    radius: root.cornerRadius
-                    blur: 40
-                    color: "#80000000"
-                }
-                // Keep the shader outside the clipping layer so its texture
-                // samples the scene below, independently of the window mask.
-                Loader {
-                    anchors.fill: parent
-                    active: material.glass
-                    sourceComponent: TahoeGlass {
-                        backdrop: root.backdrop
-                        cornerRadius: root.cornerRadius
-                        // Limit the lens displacement on desktop-sized panes.
-                        magnifyGlassStrength: Math.min(Theme.glassValue(element, "magnifyGlassStrength"),
-                            4 / Math.max(1, Math.min(width, height)))
-                    }
+                    anchors.margins: -margin
+                    visible: root.cornerRadius > 0 && (glass > 0 || margin > 0)
+                    property real margin: RenderingState.shadows ? 40 : 0
+                    property real radius: root.cornerRadius
+                    property real glass: material.glass && root.backdrop?.captureSettled ? 1 : 0
+                    property real light: Theme.isLight ? 1 : 0
+                    property vector2d extent: Qt.vector2d(root.width, root.height)
+                    property vector2d origin: Qt.vector2d(root.x, root.y)
+                    property vector2d screenSize: Qt.vector2d(root.backdrop?.screenSize.width ?? 1,
+                        root.backdrop?.screenSize.height ?? 1)
+                    property variant scene: root.backdrop?.blurSource ?? null
+                    fragmentShader: Qt.resolvedUrl("WorkspaceGlass.frag.qsb")
                 }
                 ClippingRectangle {
                     anchors.fill: parent

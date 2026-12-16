@@ -883,6 +883,14 @@ exec {shlex.quote(str(native))} "$@"
             time.sleep(.8)
             preview = shot('workspace-glass')
             assert active() == 7
+            # The native glass bevel peaks just inside the transparent sidebar.
+            # Its shadow darkens the client below. Opaque content masks the bevel.
+            def brightness(x, y):
+                return sum(preview.getpixel((x, y))) / 3
+            assert brightness(910, 241) > brightness(910, 240) + 5
+            assert brightness(910, 241) > brightness(910, 246) + 15
+            assert brightness(910, 239) < brightness(910, 220) * .75
+            assert abs(brightness(1200, 241) - brightness(1200, 246)) < 5
             # The sidebar must show both colors with a softened edge, not a
             # sharp copy of the gap between the windows behind it.
             row = [preview.getpixel((x, 284)) for x in range(920, 1001)]

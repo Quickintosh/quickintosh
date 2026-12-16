@@ -283,27 +283,13 @@ Scope {
                         }
                     }
                 }
-                // Cards can outlive the source texture during a workspace change.
-                // Keep their full-screen sampling interface alive until page teardown.
                 component PreviewBackdrop: Loader {
                     id: sampler
                     property Item scene
                     visible: false
-                    readonly property string element: ""
-                    readonly property size screenSize: Qt.size(page.width, page.height)
-                    readonly property point windowPosition: Qt.point(0, 0)
-                    readonly property bool ready: !!item?.captureSettled
-                    readonly property bool captureSettled: ready
-                    readonly property bool instantReveal: true
-                    readonly property bool captureWindows: false
-                    readonly property Item blurSource: item?.blurSource ?? null
-                    // The region is always the whole preview, independent of its cards.
-                    function registerQuad(quad) {}
-                    function unregisterQuad(quad) {}
-                    function invalidateRegion() {}
                     sourceComponent: LiquidGlassBackdrop {
                         frozenSource: sampler.scene
-                        screenSize: sampler.screenSize
+                        screenSize: Qt.size(page.width, page.height)
                         blurRadius: Theme.glassValue(element, "blurRadius") * 2.5
                         captureWindows: false
                         showDesktopItems: false
@@ -468,7 +454,7 @@ Scope {
                             slot: geometry ? Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height) : Qt.rect(0, 0, 0, 0)
                             previewing: page.previewing
                             tiledLayer: tiledScene
-                            backdrop: !RenderingState.glassEnabled ? null : client?.floating ? floatingGlass : tiledGlass
+                            backdrop: client?.floating ? floatingGlass.item : tiledGlass.item
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
