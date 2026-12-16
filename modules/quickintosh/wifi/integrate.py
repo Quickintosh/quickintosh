@@ -45,7 +45,7 @@ for method, action in {
     key = '    function ' + method + ' {'
     s = replace(s, key, key + '\n        if (simulating) return ' + action)
 s = replace(s, 'if (simulating) return selectPreview(enabled ? "Casa_5G" : "off")',
-            'if (simulating) return selectPreview(enabled ? "Casa_5G" : "off")\n        if (!adapterPresent || _enableWifi.running) return')
+            'if (simulating) return selectPreview(enabled ? "Casa_5G" : "off")\n        if (_enableWifi.running) return')
 path.write_text(s)
 
 # The compact tile and expanded switch must never maintain separate radio states.
@@ -54,8 +54,7 @@ s = path.read_text()
 a = s.index('    property bool   wifiOn:')
 b = s.index('    readonly property string musicTitle:', a)
 s = s[:a] + """    readonly property bool wifiOn: NetworkManager.wifiEnabled
-    readonly property string wifiSSID: !NetworkManager.wifiAvailable
-        ? NetworkManager.emptyMessage : !wifiOn ? I18n.tr("Wi-Fi désactivé")
+    readonly property string wifiSSID: !wifiOn ? I18n.tr("Wi-Fi désactivé")
         : NetworkManager.active?.ssid || I18n.tr("Non connecté")
 
 """ + s[b:]
@@ -63,13 +62,7 @@ a = s.index('enabled: !root.wifiOpened', s.index('id: wifiWidget'))
 b = s.index('                                        onPressAndHold:', a)
 s = s[:a] + """enabled: !root.wifiOpened
                                         pressAndHoldInterval: 300
-                                        onClicked: {
-                                            if (NetworkManager.wifiAvailable) NetworkManager.enableWifi(!root.wifiOn)
-                                            else {
-                                                root.closing()
-                                                SettingsLauncher.open("wifi")
-                                            }
-                                        }
+                                        onClicked: NetworkManager.enableWifi(!root.wifiOn)
 """ + s[b:]
 path.write_text(s)
 
@@ -116,7 +109,6 @@ s = path.read_text()
 a = s.index('            CFSwitch {')
 b = s.index('            }', a)
 s = s[:a] + '''            WifiSwitch {
-                onClicked: if (!NetworkManager.wifiAvailable) root.closeRequested()
                 anchors.right: parent.right
                 anchors.rightMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
@@ -172,7 +164,7 @@ s = s[:a] + '''        SettingsFormRow {
         }
 
 ''' + s[b:]
-path.write_text(replace(s, 'WifiSwitch {}', 'WifiSwitch { settingsPage: true }'))
+path.write_text(s)
 
 # Use the same settings row and native state binding in both pages.
 row = s[s.index('        SettingsFormRow {'):s.index('        SettingsFormRow {', s.index('        SettingsFormRow {') + 1)]

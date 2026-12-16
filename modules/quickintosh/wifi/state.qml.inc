@@ -9,17 +9,17 @@
     // actual radio as a fallback for drivers that omit nmcli monitor events.
     Timer {
         interval: 5000
-        running: !root.simulating && root.adapterPresent
+        running: !root.simulating
         repeat: true
         onTriggered: if (!_wifiStatus.running) _wifiStatus.running = true
     }
-    readonly property bool wifiEnabled: simulating ? preview !== "off" : adapterPresent && radioEnabled
-    readonly property list<AccessPoint> networks: !wifiEnabled ? [] : simulating ? samples : realNetworks
-    readonly property list<AccessPoint> networksKnown: !wifiEnabled ? [] : simulating ? samples : realKnown
+    readonly property bool wifiEnabled: simulating ? preview !== "off" : radioEnabled
+    readonly property list<AccessPoint> networks: !wifiEnabled || !wifiAvailable ? [] : simulating ? samples : realNetworks
+    readonly property list<AccessPoint> networksKnown: !wifiEnabled || !wifiAvailable ? [] : simulating ? samples : realKnown
     readonly property string emptyMessage: {
         const pt = I18n.lang === "pt_BR"
-        if (!wifiAvailable) return I18n.tr("Aucune carte Wi-Fi disponible")
         if (!wifiEnabled) return I18n.tr("Wi-Fi désactivé")
+        if (!wifiAvailable) return I18n.tr("Aucune carte Wi-Fi disponible")
         if (scanning) return pt ? "Procurando redes…" : "Scanning…"
         return pt ? "Nenhuma rede encontrada" : "No networks found"
     }
