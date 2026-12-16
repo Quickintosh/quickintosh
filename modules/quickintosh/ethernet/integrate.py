@@ -96,7 +96,10 @@ shell = root / 'shell.qml'
 s = shell.read_text()
 a = s.index('    StatusSubMenuWindow {\n        opened: appRoot.wifiOpened')
 b = s.index('    StatusSubMenuWindow {', a+10)
-s = s[:b] + s[a:b].replace('wifi','ethernet').replace('CCWifiPanel {}','EthernetPanel {}') + s[b:]
+menu = s[a:b].replace('wifi','ethernet')
+panel = 'CCWifiPanel { opened: appRoot.ethernetOpened }'
+assert menu.count(panel) == 1
+s = s[:b] + menu.replace(panel, 'EthernetPanel {}') + s[b:]
 s = s.replace('wifiOpened:appRoot.wifiOpened,','wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,')
 s = s.replace('appRoot.wifiOpened=false;', 'appRoot.wifiOpened=false;appRoot.ethernetOpened=false;')
 s = s.replace('wifiOpened || bluetoothOpened', 'wifiOpened || ethernetOpened || bluetoothOpened')
