@@ -34,7 +34,7 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function colorOp
    const p=header.mapToItem(win.contentItem,0,0);let clipped=[],texts=[]
    qa.inspectText(win.contentItem,clipped)
    function collect(item){if(item.text && item.font)texts.push(item.text);for(const c of item.children || [])collect(c)}collect(win.contentItem)
-   return JSON.stringify({visible:win.visible,title:win.title,width:win.width,height:win.height,background:String(qa.find(win.contentItem,'color-picker-background').color),chosen:String(win.chosen),selected:String(qa.selectedColor),hex:field.text,valid:field.acceptableInput,enabled:button.enabled,scale:button.confirmationScale,backgroundScale:button.background.scale,textScale:button.contentItem.scale,buttonWidth:button.width,buttonHeight:button.height,parented:win.parentWindow===colorHost,native:String(native),header:{x:p.x,y:p.y,width:header.width,height:header.height},clipped:clipped,texts:texts})
+   return JSON.stringify({visible:win.visible,title:win.title,width:win.width,height:win.height,surface:String(win.color),background:String(qa.find(win.contentItem,'color-picker-background').color),chosen:String(win.chosen),selected:String(qa.selectedColor),hex:field.text,valid:field.acceptableInput,enabled:button.enabled,scale:button.confirmationScale,backgroundScale:button.background.scale,textScale:button.contentItem.scale,buttonWidth:button.width,buttonHeight:button.height,parented:win.parentWindow===colorHost,native:String(native),header:{x:p.x,y:p.y,width:header.width,height:header.height},clipped:clipped,texts:texts})
   }
   function focusRetention()''',1)
 
@@ -63,7 +63,7 @@ checks='''    def colorWait(predicate):
       ipc('colorTheme',mode);ipc('colorReset');ipc('colorOpen')
       state=colorWait(lambda s:s.get('visible') and s.get('width',0)>0)
       assert state['parented'] and not state['clipped'],state
-      assert state['background']==('#28282b' if mode=='dark' else '#f5f5f7'),state
+      assert state['surface']==state['background']==('#2b2b2d' if mode=='dark' else '#ffffff'),state
       expected={'en':['Hue','Saturation','Brightness'],'pt_BR':['Matiz','Saturação','Brilho'],'es':['Matiz','Saturación','Brillo']}[lang]
       assert all(text in state['texts'] for text in expected),(expected,state)
       native=state['native'];ipc('colorHex','#ff8040');ipc('colorOpen');assert json.loads(ipc('colorState'))['native']==native

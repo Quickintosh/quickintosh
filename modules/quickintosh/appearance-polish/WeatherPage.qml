@@ -14,7 +14,7 @@ ContentPage {
  SettingsCard{title:'Location'
   RowLayout{Layout.fillWidth:true;implicitHeight:48
    Text{Layout.fillWidth:true;text:'Weather location';color:Theme.textPrimary;font.pixelSize:13}
-   TahoeButton{text:root.revealed ? 'Hide location':'Edit location…';onClicked:root.revealed=!root.revealed}
+   TahoeButton{text:root.revealed ? I18n.tr('Hide location'):I18n.tr('Edit location…');onClicked:root.revealed=!root.revealed}
   }
   TahoeField{visible:root.revealed;Layout.fillWidth:true;text:root.revealed ? Rosa.Prefs.weatherPlace:'';placeholderText:'City or city,country';onEditingFinished:if(root.revealed)Rosa.Prefs.set('weatherPlace',text.trim())}
  }

@@ -15,6 +15,8 @@ Singleton {
  readonly property var currentEfforts:currentModel?.efforts || []
  property var harness:({configured:false,active:false})
  property int historyOffset:0
+ readonly property int historyPageSize:50
+ property bool historyHasNext:false
  property bool historyArchived:false
  property string historyQuery:''
  property var chats:[]
@@ -40,9 +42,9 @@ Singleton {
  function refreshModels(){run('web-catalog',undefined,'refresh')}
  function selectModel(index){const model=catalog.models[index];if(model)updateFeatures({agentModel:model.id,agentEffort:model.defaultEffort})}
  function configureHarness(tunnel,key){run('harness-configure',{tunnelId:tunnel,key:key});run('harness-connect',{})}
- function refreshHistory(search){if(search!==undefined)historyOffset=0;historyQuery=search===undefined?historyQuery:search;run('history-list',{search:historyQuery,archived:historyArchived,limit:50,offset:historyOffset})}
- function historyPage(direction){historyOffset=Math.max(0,historyOffset+direction*50);refreshHistory()}
- function newChat(){run('history-create',{});run('history-list',{})}
+ function refreshHistory(search){if(search!==undefined)historyOffset=0;historyQuery=search===undefined?historyQuery:search;run('history-list',{search:historyQuery,archived:historyArchived,limit:historyPageSize+1,offset:historyOffset})}
+ function historyPage(direction){historyOffset=Math.max(0,historyOffset+direction*historyPageSize);refreshHistory()}
+ function newChat(){run('history-create',{});refreshHistory(historyQuery)}
  function selectChat(id){run('history-select',undefined,id)}
  function loadMessages(id,before){run('history-messages',{id:id,before:before});}
  function olderMessages(id){if(messages.length)run('history-messages',{id:id,before:messages[0].created,older:true})}
@@ -50,7 +52,7 @@ Singleton {
  function archiveChat(id,value){run('history-update',{id:id,archived:value});refreshHistory()}
  function deleteChat(id){run('history-delete',{id:id});refreshHistory()}
  function exportChat(id){run('history-export',undefined,id)}
- function clearHistory(){run('history-clear',{});refreshHistory()}
+ function clearHistory(){run('history-clear',{});refreshHistory(historyQuery)}
  function saveMcp(value){const list=features.mcp.filter(item=>item.id!==value.id);list.push(value);updateFeatures({mcp:list})}
  function removeMcp(id){updateFeatures({mcp:features.mcp.filter(item=>item.id!==id)})}
  Process {
@@ -71,7 +73,15 @@ Singleton {
    else if(action==='web-catalog')root.catalog=data
    else if(action==='features')root.features=data
    else if(action==='harness-status' || action==='harness-cancel' || action==='harness-connect')root.harness=data
-   else if(action==='history-list')root.chats=data.chats || []
+   else if(action==='history-list'){
+    const rows=data.chats || []
+    const request=root.current.data
+    if(request.offset===root.historyOffset && request.search===root.historyQuery && request.archived===root.historyArchived){
+     root.historyHasNext=rows.length>root.historyPageSize
+     root.chats=rows.slice(0,root.historyPageSize)
+     if(!rows.length && root.historyOffset>0)root.historyPage(-1)
+    }
+   }
    else if(action==='history-messages')root.messages=root.current.data?.older?(data.messages || []).concat(root.messages).slice(0,500):data.messages || []
    else if(action==='history-export')root.exportedPath=data.path || ''
   }catch(error){root.error=I18n.tr('Unable to connect to ChatGPT. Please try again.')}}}

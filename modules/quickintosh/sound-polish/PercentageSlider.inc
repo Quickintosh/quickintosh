@@ -1,7 +1,7 @@
  Component{id:slider;Item{
   implicitHeight:32
   RowLayout{anchors.fill:parent;spacing:10
-   Text{objectName:'settings-slider-value';visible:root.livePercentage || !!root.value;Layout.preferredWidth:visible ? 34:0;text:root.livePercentage ? Math.round(control.value*100)+'%':root.value;color:Theme.textSecondary;font.pixelSize:11;horizontalAlignment:Text.AlignRight;elide:Text.ElideRight}
+   Text{objectName:'settings-slider-value';visible:root.livePercentage || !!root.value;Layout.preferredWidth:visible ? Math.max(44,implicitWidth):0;text:root.livePercentage ? Math.round(control.value*100)+'%':root.value;color:Theme.textSecondary;font.pixelSize:11;horizontalAlignment:Text.AlignRight;elide:Text.ElideRight}
    TahoeSlider{
     id:control;objectName:'settings-slider-control';Layout.fillWidth:true;fillColor:Theme.accent;from:root.minimum;to:root.maximum;stepSize:root.step
     property bool pending:false

@@ -116,7 +116,8 @@ FloatingWindow {
    else if(event.key===Qt.Key_Minus){window.zoom=Math.max(.25,window.zoom-.25);event.accepted=true}
   }
   Rectangle{
-   id:surface;anchors.fill:parent;anchors.margins:window.fullscreen ? 0:1;radius:window.fullscreen ? 0:24; border.width:1;border.color:window.hairline
+   // Cover the native glass surface. Hyprland clips its outer corners.
+   id:surface;anchors.fill:parent
    color:window.glassReady && !Theme.plainSurfaces ? (Theme.isLight ? '#dcf6f6f8' : '#dc202023') : (Theme.isLight ? '#f6f6f8' : '#202023')
    opacity:window.imageDragging ? .4 : 1
    Rectangle{

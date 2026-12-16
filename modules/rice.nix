@@ -459,6 +459,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-windows}/integrate.py $out
       cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       patchShebangs $out/tools $out/rosa/helpers
@@ -480,10 +481,16 @@ let
         --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
     '';
   };
+  settingsNetworkApplet = pkgs.networkmanagerapplet.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      sed '/initialize_treeview (list);/r ${./quickintosh/settings-windows/header.c}' -i src/connection-editor/nm-connection-list.c
+      substituteInPlace src/connection-editor/nm-connection-list.c --replace-fail '@CLOSE_PNG@' '${./quickintosh/settings-windows/close.png}'
+    '';
+  });
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
     runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
-      desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup pkgs.networkmanagerapplet pkgs.simple-scan pkgs.sane-backends
+      desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup settingsNetworkApplet pkgs.simple-scan pkgs.sane-backends
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
       pkgs.pipewire pkgs.wireplumber pkgs.networkmanager pkgs.bluez pkgs.upower

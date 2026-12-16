@@ -19,7 +19,7 @@ Item {
   parent:Overlay.overlay;anchors.centerIn:parent
   width:Math.min(700,parent.width-48);height:Math.min(650,parent.height-48)
   modal:true;dim:false;focus:true;padding:20
-  background:Rectangle{radius:18;color:Theme.isLight ? '#fafafa':'#1c1c1e';border.width:1;border.color:Theme.cardRim}
+  background:Rectangle{radius:18;color:Theme.isLight ? "#ffffff":"#2b2b2d";border.width:1;border.color:Theme.cardRim}
   header:Item {
    implicitHeight:58
    Text{anchors{left:parent.left;leftMargin:20;verticalCenter:parent.verticalCenter}text:I18n.tr('Hot Corners');color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:20;font.weight:Font.DemiBold}
@@ -32,10 +32,19 @@ Item {
     SettingsCard{SettingsRow{label:I18n.tr('Enable Hot Corners');kind:'switch';checked:root.cfg.hotCorners;onToggled:value=>root.cfg.hotCorners=value}}
     Item {
      Layout.fillWidth:true;Layout.preferredHeight:260
-     Rectangle {
-      width:160;height:100;anchors.centerIn:parent;radius:8;color:Theme.fillControl;border.width:2;border.color:Theme.textSecondary
-      Rectangle{anchors.fill:parent;anchors.margins:6;radius:5;gradient:Gradient{GradientStop{position:0;color:Theme.accent}GradientStop{position:1;color:Theme.fillControl}}}
-      Rectangle{width:42;height:5;radius:2.5;color:Theme.textSecondary;anchors{top:parent.bottom;topMargin:7;horizontalCenter:parent.horizontalCenter}}
+     Image {
+      id:monitor
+      anchors.centerIn:parent
+      width:Math.min(184,parent.width*.29);height:width
+      source:"monitor.png";mipmap:true
+      readonly property string wallpaper:WallpaperSettings.previewPath('','desktop')
+      onWallpaperChanged:if(wallpaper && WallpaperSettings.isVideo(wallpaper))WallpaperLibrary.request(wallpaper)
+      Image {
+       x:monitor.width*21/256;y:monitor.height*30/256
+       width:monitor.width*214/256;height:monitor.height*139/256
+       source:!monitor.wallpaper ? '':WallpaperSettings.isVideo(monitor.wallpaper) ? (WallpaperLibrary.thumbnails[monitor.wallpaper] || ''):QuickLookState.urlFor(monitor.wallpaper)
+       asynchronous:true;sourceSize:Qt.size(480,320);fillMode:Image.PreserveAspectCrop;clip:true
+      }
      }
      Repeater {
       model:['topLeft','topRight','bottomLeft','bottomRight']

@@ -114,7 +114,7 @@ ScrollView{
    if(pageId==='sharing')result.push(card('Sharing',[info('Computer Name',network.hostname),button('Network Folders','Open Finder…','folder',{target:'network:///'})],'Sharing services and the computer name are managed by your NixOS configuration.'))
    else if(pageId==='network')result.push(card('Network Services',(network.devices || []).filter(d=>d.type!=='loopback').map(d=>info(d.device,d.state+' · '+d.connection))))
    if(pageId!=='sharing')result.push(card(pageId==='vpn' ? 'VPN Configurations':'Saved Connections',(pageId==='vpn' ? vpn:profiles).map(p=>toggle(p.name,!!p.device && p.device!=='--','network-profile',{target:p.uuid,description:p.type})), 'Network connections are shared by this computer.'))
-   if(pageId==='vpn' && !vpn.length)result.push(card('VPN',[info('Configurations','No VPN profile configured')]))
+   if(pageId==='vpn' && !vpn.length)result.push(card('VPN',[info('Configurations',I18n.tr('No VPN profile configured'))]))
    result.push(card('Configuration',[button('Connections','Edit Connections…','network-editor',{available:cap.networkEditor})]))
   }else if(pageId==='sound'){
    const audio=stateData.audio || {},out=audio.output || {},source=audio.input || {},outputs=audio.outputs || [],inputs=audio.inputs || []
