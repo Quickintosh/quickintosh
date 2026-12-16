@@ -11,9 +11,11 @@ Item {
     // Empty keeps the picture's own colours.
     property string tint: ""
     property real size: 18
+    property bool inBar: false
+    readonly property bool compactLinux: options?.logoType === "linux" && (inBar || !!options.preview)
     property bool waitForPicture: false
     readonly property bool isText: !!options && options.logoType === "text"
-    readonly property string wanted: Catalog.source(options, Quickshell.shellDir)
+    readonly property string wanted: Catalog.source(options, Quickshell.shellDir, inBar)
     property string broken: ""
     readonly property bool fallback: broken !== "" && broken === wanted
     readonly property bool apple: picture.source.toString().endsWith("/components/apple.png")
@@ -27,7 +29,8 @@ Item {
         onStatusChanged: if (status === Image.Error && !root.fallback) Qt.callLater(() => root.broken = root.wanted)
         fillMode: Image.PreserveAspectFit
         // The Apple drawing is 200 pixels wide; the others have the full size.
-        sourceSize: root.apple ? Qt.size(200, 200) : Qt.size(Catalog.SIZE, Catalog.SIZE)
+        readonly property int physicalSize: Math.round(root.size * Screen.devicePixelRatio)
+        sourceSize: root.compactLinux ? Qt.size(physicalSize, physicalSize) : root.apple ? Qt.size(200, 200) : Qt.size(Catalog.SIZE, Catalog.SIZE)
         asynchronous: !root.waitForPicture
         cache: true
         smooth: true
@@ -35,7 +38,7 @@ Item {
         layer.enabled: root.tint !== "" || root.fallback
         layer.smooth: true
         layer.mipmap: false
-        layer.textureSize: Qt.size(Math.max(64, Math.ceil(width * Screen.devicePixelRatio * 3)), Math.max(64, Math.ceil(height * Screen.devicePixelRatio * 3)))
+        layer.textureSize: root.compactLinux ? Qt.size(physicalSize, physicalSize) : Qt.size(Math.max(64, Math.ceil(width * Screen.devicePixelRatio * 3)), Math.max(64, Math.ceil(height * Screen.devicePixelRatio * 3)))
         // At 28 physical pixels the lower notch falls between sample rows.
         // Shift the texture within its transparent padding, keeping the slot centered.
         layer.sourceRect: root.apple && Math.round(height * Screen.devicePixelRatio) === 28

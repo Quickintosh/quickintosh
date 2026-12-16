@@ -57,7 +57,7 @@ SettingsCard {
                     LogoMark {
                         anchors.centerIn: parent
                         visible: tile.modelData.key !== 'text'
-                        size: tile.modelData.key === 'linux' ? 36 : 46
+                        size: tile.modelData.key === 'linux' ? 32 : 46
                         options: tile.shown
                         tint: Catalog.startupColor(tile.shown)
                     }

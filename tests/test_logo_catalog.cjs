@@ -6,10 +6,13 @@ vm.createContext(logo);
 vm.runInContext(fs.readFileSync(file, 'utf8').replace(/^\.pragma library$/m, ''), logo);
 
 assert.equal(logo.SIZE, 512);
+assert.equal(logo.maxBarSize('linux'), 20);
+for (const key of ['apple','text']) assert.equal(logo.maxBarSize(key), 28);
+assert.equal(logo.source({logoType:'linux'}, '/shell', true), 'file:///shell/components/logo/linux-preview.png');
 const keys = Array.from(logo.presets, p => p.key);
 assert.deepEqual(keys, ['apple', 'linux']);
 
-const source = options => logo.source(options, '/shell', '/home/me');
+const source = options => logo.source(options, '/shell');
 for (const preset of logo.presets)
   assert.equal(source({logoType: preset.key}), 'file:///shell/' + preset.file);
 assert.equal(source({logoType: 'linux', preview: true}), 'file:///shell/components/logo/linux-preview.png');

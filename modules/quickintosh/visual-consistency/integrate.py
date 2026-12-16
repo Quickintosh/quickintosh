@@ -11,10 +11,10 @@ s=s[:a]+'''    SettingsCard{title:"Menu bar logo"
         SettingsRow{visible:ShellConfig.options.topbar.logoType==="image";label:"Image path";kind:"field";value:ShellConfig.options.topbar.logoSource;onEdited:value=>ShellConfig.options.topbar.logoSource=value}
         SettingsRow{label:"Logo color";kind:"choice";choices:["Follow text and icons","Custom color","Original image colors"];selection:["follow","custom","original"].indexOf(ShellConfig.options.topbar.logoColorMode);separator:false;onPicked:index=>ShellConfig.options.topbar.logoColorMode=["follow","custom","original"][index]}
         ColorSetting{visible:ShellConfig.options.topbar.logoColorMode==="custom";label:"Custom color";value:ShellConfig.options.topbar.logoColor;onPicked:value=>ShellConfig.options.topbar.logoColor=String(value)}
-        ConfigSlider{Layout.topMargin:10;Layout.bottomMargin:10;text:"Logo size";from:12;to:28;value:ShellConfig.options.topbar.logoSize;onMoved:value=>ShellConfig.options.topbar.logoSize=Math.round(value)}
+        ConfigSlider{Layout.topMargin:10;Layout.bottomMargin:10;text:"Logo size";from:12;to:LogoCatalog.maxBarSize(ShellConfig.options.topbar.logoType);value:Math.min(to,ShellConfig.options.topbar.logoSize);onMoved:value=>ShellConfig.options.topbar.logoSize=Math.round(value)}
     }'''+s[z:]
 if 'import qs.settingsapp' not in s:s='import qs.settingsapp\n'+s
-write('ui/settings/pages/TopBarPage.qml',s)
+write('ui/settings/pages/TopBarPage.qml', 'import "../../../components/logo/LogoCatalog.js" as LogoCatalog\n'+s)
 # Fixed purple was independent of the configured accent/matugen palette.
 for name in ['components/GalleryFrame.qml','ui/topbar/statusarea/controlcenter/ControlGallery.qml']:
  s=(root/name).read_text().replace('"#a35cf0"','Theme.accent');write(name,s)

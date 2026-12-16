@@ -142,6 +142,7 @@ ShellRoot {
  IpcHandler {
   target: "qa"
   function pick(key: string): void { const tile = find(settings, "logo-choice-" + key); pointer.mouseClick(tile, tile.width / 2, 30) }
+  function resizeLogo(size: int): void { ShellConfig.options.topbar.logoSize = size }
   function setText(value: string): void { ShellConfig.options.topbar.logoText = value }
   function language(code: string): void { ShellConfig.options.general.language = code }
   function keyPick(key: string): void {
@@ -152,7 +153,7 @@ ShellRoot {
   function color(mode: string, value: string): void { ShellConfig.options.topbar.logoColorMode = mode; ShellConfig.options.topbar.logoColor = value }
   function state(): string {
    const o = ShellConfig.options.topbar
-   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, text: o.logoText, source: o.logoSource, mode: o.logoColorMode,
+   return JSON.stringify({ready: ShellConfig.ready, type: o.logoType, size: bar.size, text: o.logoText, source: o.logoSource, mode: o.logoColorMode,
     label: find(settings, "logo-choice-text").Accessible.name,
     legacy: ["image","claude","chatgpt","gemini"].some(k => !!find(settings,"logo-choice-"+k)), bar: String(bar.wanted), tint: bar.tint})
   }
@@ -197,9 +198,13 @@ class AppearanceControls(unittest.TestCase):
             with screen.PrivateScreen(root, "560x700") as self.private:
                 self.private.shell(app)
                 self.wait(lambda s: s["ready"])
+                self.private.ipc("qa", "resizeLogo", "28")
                 for key in ("linux", "apple"):
                     self.private.ipc("qa", "pick", key)
                     state = self.wait(lambda s: s["type"] == key)
+                    self.assertEqual(state['size'], 20 if key == 'linux' else 28)
+                    if key == 'linux':
+                        self.assertTrue(state['bar'].endswith('/linux-preview.png'))
                     self.assertFalse(state['legacy'])
                     self.assertTrue(state["bar"].endswith(".png"))
                 self.private.ipc("qa", "color", "custom", "#3366ff")

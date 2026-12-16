@@ -23,11 +23,15 @@ function url(path) {
     return "file://" + path.split("/").map(encodeURIComponent).join("/")
 }
 
+function maxBarSize(type) {
+    return type === "linux" ? 20 : 28
+}
+
 // Older choices resolve to Apple without modifying the stored source.
-function source(options, shell) {
+function source(options, shell, inBar = false) {
     const type = effectiveType(options && options.logoType)
     if (type === "text") return ""
-    if (type === "linux" && options.preview) return url(shell + "/components/logo/linux-preview.png")
+    if (type === "linux" && (inBar || options.preview)) return url(shell + "/components/logo/linux-preview.png")
     return url(shell + "/" + presets.find(item => item.key === type).file)
 }
 
