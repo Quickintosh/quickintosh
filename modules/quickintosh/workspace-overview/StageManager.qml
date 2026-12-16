@@ -16,13 +16,59 @@ Scope {
         appid: "quickintosh"
         name: "stage-manager"
         description: "Stage Manager"
-        onPressed: if (!SettingsPreferences.locked) manager.state.prefs.enabled = !manager.state.prefs.enabled
+        onPressed: {
+            if (SettingsPreferences.locked) return
+            manager.state.prefs.enabled = !manager.state.prefs.enabled
+            feedback.restart()
+        }
     }
     GlobalShortcut {
         appid: "quickintosh"
         name: "mission-control"
         description: "Mission Control"
         onPressed: WorkspaceOverviewState.toggle()
+    }
+    // Special workspaces and empty desktops may have no eligible windows.
+    // Always acknowledge a keyboard toggle, even when no rail is rendered.
+    Timer { id: feedback; interval: 1500 }
+    Loader {
+        active: feedback.running && !SettingsPreferences.locked
+        sourceComponent: PanelWindow {
+            screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+            anchors.top: true
+            margins.top: 56
+            implicitWidth: message.implicitWidth + 38
+            implicitHeight: 46
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            mask: Region {}
+            WlrLayershell.namespace: "quickintosh:stage-feedback"
+            WlrLayershell.layer: WlrLayer.Overlay
+            Rectangle {
+                anchors.fill: parent
+                radius: 23
+                color: "#ed29292d"
+                border.color: "#35ffffff"
+                Row {
+                    id: message
+                    anchors.centerIn: parent
+                    spacing: 10
+                    Image {
+                        width: 26; height: 26
+                        source: Quickshell.shellPath("assets/control-gallery/stageManager.png")
+                        mipmap: true
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Stage Manager · " + I18n.tr(manager.state.enabled ? "Enabled" : "Disabled")
+                        font.family: "SF Pro Text"
+                        font.pixelSize: 14
+                        font.weight: Font.Medium
+                        color: "white"
+                    }
+                }
+            }
+        }
     }
     IpcHandler {
         target: "stageManager"
@@ -40,14 +86,15 @@ Scope {
             readonly property var monitor: Hyprland.monitors.values.find(m => m.name === modelData.name)
             readonly property int space: monitor?.activeWorkspace?.id ?? 0
             readonly property var groups: manager.state.groups(space)
-            readonly property var parked: groups.filter(r => !r.active)
+            readonly property var previewsToShow: groups.length === 1 && groups[0].windows.length === 1
+                ? groups : groups.filter(r => !r.active)
             readonly property var front: groups.find(r => r.active)
             readonly property bool expanded: manager.state.prefs.recents || hover.hovered
             readonly property var members: (front?.windows.length ?? 0) > 1 ? front.windows : []
             anchors.left: true
             implicitWidth: 156
             implicitHeight: Math.max(1, Math.min(screen.height - 140, list.contentHeight + 32 + (members.length ? 52 : 0)))
-            readonly property bool showing: space > 0 && (parked.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
+            readonly property bool showing: space > 0 && (previewsToShow.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"
             exclusiveZone: showing && manager.state.prefs.recents ? implicitWidth : 0
             WlrLayershell.namespace: "quickintosh:stage-manager"
@@ -108,13 +155,13 @@ Scope {
                     x: rail.expanded ? 0 : -156
                     Behavior on x { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
                     boundsBehavior: Flickable.StopAtBounds
-                    model: ScriptModel { values: rail.parked.map(r => r.key) }
+                    model: ScriptModel { values: rail.previewsToShow.map(r => r.key) }
                     add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(180) } }
                     displaced: Transition { NumberAnimation { property: "y"; duration: ShellMotion.duration(190) } }
                     delegate: Item {
                         id: card
                         required property string modelData
-                        readonly property var row: rail.parked.find(r => r.key === modelData)
+                        readonly property var row: rail.previewsToShow.find(r => r.key === modelData)
                         readonly property var client: row?.windows[0]
                         width: 156
                         height: 116
@@ -196,7 +243,7 @@ Scope {
                             target: null
                             yAxis.enabled: false
                             onGrabChanged: (transition,point) => { if (transition === PointerDevice.GrabExclusive) persistentTranslation = Qt.vector2d(0,0) }
-                            onActiveChanged: if (!active && persistentTranslation.x > 55) manager.state.activate(rail.space,card.row,true)
+                            onActiveChanged: if (!active && !card.row?.active && persistentTranslation.x > 55) manager.state.activate(rail.space,card.row,true)
                         }
                     }
                 }
