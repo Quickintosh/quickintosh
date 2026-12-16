@@ -70,9 +70,11 @@ class Session:
                 "Expected a single shell on the selected generation")
         ipc = [self.qs, "-p", shell, "ipc", "call"]
         require(output(*ipc, "rice", "status") == "ready", "Shell not ready")
-        video = json.loads(output(*ipc, "wallpaperVideo", "state"))
-        require(not video["busy"] and not video["error"], "Wallpaper engine unavailable or busy")
-        streams = sorted((s["path"], s["frames"]["width"], s["frames"]["height"]) for s in video["streams"])
+        # The video service loads on demand, and frame sizes exist only while measuring.
+        reply = output(*ipc, "wallpaperVideo", "state")
+        video = {"busy": False, "streams": []} if reply == "Target not found." else json.loads(reply)
+        require(not video["busy"], "Wallpaper engine busy")
+        streams = sorted(s["path"] for s in video["streams"])
         displays = json.loads(output(self.private / "hyprctl", "-j", "monitors"))
         geometry = sorted((s["name"], s["width"], s["height"], s["scale"], s["refreshRate"]) for s in displays)
         require(geometry, "No active display")

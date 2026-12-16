@@ -353,7 +353,7 @@ def partial_candidate(candidate, data):
 def mapped_window_plugins(cli):
     # Hyprland requires the exact load path. Older updaters sometimes left the
     # minimize listener loaded from a previous, byte-identical Nix generation.
-    instances = json.loads(run([cli, 'instances', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    instances = query([cli, 'instances', '-j'])
     pid = next((i['pid'] for i in instances if i['instance'] == os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')), None)
     if not pid:
         return set()
@@ -371,7 +371,7 @@ def sync_window_plugins(before, after):
     if old_dir == new_dir:
         return
     cli = ROOT/'bin/hyprctl'
-    plugins = json.loads(run([cli, 'plugins', 'list', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    plugins = query([cli, 'plugins', 'list', '-j'])
     loaded = {p['name'] for p in plugins}
     mapped = mapped_window_plugins(cli)
     for name in ('quickintosh-window-frames', 'quickintosh-minimize'):
@@ -445,24 +445,49 @@ def install_login_hook(candidate):
     activation.put(ROOT/'launcher.py', (bundle/'arch/launcher.py').read_text(), True)
 
 
+def query(args, missing=None):
+    """JSON from a desktop command. Clients can report errors on stdout and exit 0."""
+    reply = run(args, capture_output=True, text=True, timeout=8).stdout.strip()
+    if missing is not None and reply == 'Target not found.':
+        return missing
+    try:
+        return json.loads(reply)
+    except ValueError:
+        raise RuntimeError('Unexpected reply from ' + ' '.join([Path(args[0]).name, *args[1:]]) + ': ' + (reply[:200] or 'empty'))
+
+
+def wallpaper_state(command):
+    """The wallpaper the user chose, without what changes on its own."""
+    config = read(HOME / '.config/quickintosh/shell-config.json').get('wallpaper', {})
+    choices = ['lockscreenPath', 'videoHeight', 'videoFps']
+    displays = config.get('perDisplay') or {}
+    slideshow = config.get('shuffleEnabled') or any(x.get('cycling') for x in (config, *displays.values()))
+    if not slideshow:
+        choices += ['path', 'pathLight', 'pathDark', 'videoPath', 'perDisplay', 'engine']
+    # A new version can write its default options. Only choices are compared.
+    wallpaper = {key: config[key] for key in choices if config.get(key)}
+    # The shell loads its video service on demand, so a still image has none.
+    video = query(command + ['wallpaperVideo', 'state'], missing={'streams': []})
+    # A failed conversion keeps playing the original file and needs no waiting.
+    if video.get('busy'):
+        raise RuntimeError('Wait for the wallpaper operation to finish before updating.')
+    return dict(wallpaper=wallpaper, streams=[] if slideshow else sorted(x['path'] for x in video['streams']))
+
+
 def shell_state():
     data = installed()
     command = [ROOT / 'bin/quickintosh', 'ipc', 'call']
     state = run(command + ['rice', 'status'], capture_output=True, text=True, timeout=8).stdout.strip()
     if state != 'ready':
         raise RuntimeError('Quickintosh is not ready.')
-    processes = json.loads(run([ROOT / 'bin/quickintosh', 'list', '--all', '-j'], capture_output=True, text=True, timeout=8).stdout)
+    processes = query([ROOT / 'bin/quickintosh', 'list', '--all', '-j'])
     shell = (Path(data['bundle']) / 'shell/shell.qml').resolve()
     mains = [p for p in processes if p['config_path'].endswith('/shell.qml') and '-quickintosh-source-' in p['config_path']]
     if len(mains) != 1 or Path(mains[0]['config_path']).resolve() != shell:
         raise RuntimeError('The selected Quickintosh generation is not running.')
-    monitors = json.loads(run([ROOT / 'bin/hyprctl', '-j', 'monitors'], capture_output=True, text=True, timeout=8).stdout)
-    video = json.loads(run(command + ['wallpaperVideo', 'state'], capture_output=True, text=True, timeout=8).stdout)
-    if video.get('busy') or video.get('error'):
-        raise RuntimeError('Wait for the wallpaper operation to finish before updating.')
-    config = read(HOME / '.config/quickintosh/shell-config.json').get('wallpaper', {})
+    monitors = query([ROOT / 'bin/hyprctl', '-j', 'monitors'])
     return dict(monitors=sorted((x['name'], x['width'], x['height'], x['scale'], x['refreshRate']) for x in monitors),
-                wallpaper=config, streams=sorted((x['path'], x['frames']['width'], x['frames']['height']) for x in video['streams']))
+                **wallpaper_state(command))
 
 
 def restart_shell():

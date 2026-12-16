@@ -280,6 +280,95 @@ class Updates(unittest.TestCase):
         self.assertEqual(json.loads(u.RECORD.read_text()),json.loads(original))
         self.assertEqual(restart.call_count,2)
 
+class ShellState(unittest.TestCase):
+    """The live check compares what the user chose, for every kind of wallpaper."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        for key, path in {'HOME':'home', 'ROOT':'home/.local/share/quickintosh', 'RECORD':'state/installation.json'}.items():
+            self.enterContext(patch.object(u, key, self.base/path))
+        source = self.base/'hash-quickintosh-source-test'
+        source.mkdir()
+        (source/'shell.qml').touch()
+        (self.base/'bundle').mkdir()
+        (self.base/'bundle/shell').symlink_to(source)
+        u.write(u.RECORD, dict(platform='arch', bundle=str(self.base/'bundle')))
+        self.replies = {
+            'status': 'ready\n',
+            'list': json.dumps([{'config_path':str(source/name)} for name in ('shell.qml','settings.qml')]),
+            'monitors': json.dumps([dict(name='eDP-1',width=1920,height=1200,scale=1,refreshRate=165.0)]),
+            'wallpaperVideo': self.video(),
+        }
+        self.configure(path='/pictures/a.jpg')
+        def run(args, **kwargs):
+            reply = next(value for key, value in self.replies.items() if key in [str(arg) for arg in args])
+            return subprocess.CompletedProcess(args, 0, stdout=reply)
+        self.enterContext(patch.object(u, 'run', side_effect=run))
+
+    def video(self, *streams, busy=False, error=''):
+        return json.dumps(dict(measuring=False, busy=busy, error=error, streams=list(streams)))
+
+    def configure(self, **wallpaper):
+        u.write(u.HOME/'.config/quickintosh/shell-config.json', dict(wallpaper=wallpaper))
+
+    def test_static_wallpaper_does_not_need_the_video_service(self):
+        # The service only loads with a video. The IPC client reports a missing target on stdout and exits 0.
+        loaded = u.shell_state()
+        self.replies['wallpaperVideo'] = 'Target not found.\n'
+        self.assertEqual(u.shell_state(), loaded)
+
+    def test_failed_video_conversion_does_not_block_updates(self):
+        self.replies['wallpaperVideo'] = self.video(error='Video preparation stopped')
+        u.shell_state()
+        self.replies['wallpaperVideo'] = self.video(busy=True)
+        with self.assertRaisesRegex(RuntimeError, 'Wait for the wallpaper'):
+            u.shell_state()
+
+    def test_video_is_compared_without_measurements(self):
+        # Frame sizes exist only while diagnostics are measuring, which a restart stops.
+        self.replies['wallpaperVideo'] = self.video(dict(path='/a.mp4', frames=dict(width=3840, height=2160)))
+        measured = u.shell_state()
+        for stream in (dict(path='/a.mp4', frames=dict(width=-1, height=-1)), dict(path='/a.mp4')):
+            self.replies['wallpaperVideo'] = self.video(stream)
+            self.assertEqual(u.shell_state(), measured)
+        self.replies['wallpaperVideo'] = 'Target not found.'
+        self.assertNotEqual(u.shell_state(), measured)
+
+    def test_new_default_options_are_not_a_wallpaper_change(self):
+        before = u.shell_state()
+        self.configure(path='/pictures/a.jpg', videoPath='', perDisplay={}, addedInThisRelease=True)
+        self.assertEqual(u.shell_state(), before)
+        for change in (dict(path='/pictures/b.jpg'), dict(path='/pictures/a.jpg', lockscreenPath='/b.jpg'),
+                       dict(path='/pictures/a.jpg', perDisplay={'eDP-1':{'path':'/b.jpg'}}), {}):
+            with self.subTest(change=change):
+                self.configure(**change)
+                self.assertNotEqual(u.shell_state(), before)
+
+    def test_slideshow_may_advance_during_the_update(self):
+        for rotation in (dict(shuffleEnabled=True), dict(cycling=True), dict(perDisplay={'eDP-1':{'cycling':True}})):
+            with self.subTest(rotation=rotation):
+                self.configure(path='/a.jpg', lockscreenPath='/lock.jpg', **rotation)
+                self.replies['wallpaperVideo'] = 'Target not found.'
+                before = u.shell_state()
+                self.configure(path='/b.jpg', lockscreenPath='/lock.jpg', **rotation)
+                self.replies['wallpaperVideo'] = self.video(dict(path='/b.mp4'))
+                self.assertEqual(u.shell_state(), before)
+                self.configure(path='/b.jpg', lockscreenPath='/other.jpg', **rotation)
+                self.assertNotEqual(u.shell_state(), before)
+
+    def test_display_changes_are_still_detected(self):
+        before = u.shell_state()
+        self.replies['monitors'] = self.replies['monitors'].replace('165.0', '60.0')
+        self.assertNotEqual(u.shell_state(), before)
+
+    def test_unreadable_reply_names_the_command(self):
+        for key in ('list', 'monitors', 'wallpaperVideo'):
+            with self.subTest(key=key), patch.dict(self.replies, {key:'Unexpected text'}):
+                with self.assertRaisesRegex(RuntimeError, key+'.*Unexpected text'):
+                    u.shell_state()
+
+
 class Cache(unittest.TestCase):
     """Pinned Cachix outputs replace local evaluation and compilation."""
     def setUp(self):

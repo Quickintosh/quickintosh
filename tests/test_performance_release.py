@@ -34,6 +34,27 @@ class Release(unittest.TestCase):
         release.switch(self.record, b"original", b"candidate", restart or self.restart,
                        verify or self.verify)
 
+    def test_health_accepts_every_wallpaper(self):
+        shell = self.home/"hash-quickintosh-source-test"
+        shell.mkdir()
+        (self.home/"bundle").mkdir()
+        (self.home/"bundle/shell").symlink_to(shell)
+        self.record.write_text(json.dumps({"bundle": str(self.home/"bundle")}))
+        self.session.config.parent.mkdir(parents=True)
+        self.session.config.write_text(json.dumps({"wallpaper": {"path": "/a.jpg"}}))
+        display = dict(name="eDP-1", width=1920, height=1200, scale=1, refreshRate=165.0)
+        playing = dict(busy=False, error="Video preparation stopped", streams=[dict(path="/a.mp4")])
+        for video, streams in (("Target not found.", []), (json.dumps(playing), ["/a.mp4"])):
+            def output(*command, **_):
+                if "list" in command:
+                    return json.dumps([dict(pid=7, config_path=str(shell/"shell.qml"))])
+                if "monitors" in command:
+                    return json.dumps([display])
+                return video if "wallpaperVideo" in command else "ready"
+            with self.subTest(video=video), patch.object(release, "output", side_effect=output):
+                pid, state = self.session.health()
+                self.assertEqual((pid, state[2]), (7, streams))
+
     def test_success_restarts_once(self):
         self.switch()
         self.assertEqual(self.events, [("restart", b"candidate"), ("verify", b"candidate")])
