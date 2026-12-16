@@ -289,7 +289,7 @@ class ReloadLifecycleTests(unittest.TestCase):
             sleep.assert_not_called()
 
     def test_managed_restart_is_one_service_transaction(self):
-        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=True), mock.patch.object(rice_shell,'wait_until_ready',return_value=True), mock.patch.object(rice_shell,'run') as run, mock.patch.object(rice_shell,'stop_shell') as stop:
+        with mock.patch.object(rice_shell,'managed_quickintosh',return_value=True), mock.patch.object(rice_shell,'wait_until_ready',return_value=True), mock.patch.object(rice_shell,'close_stale_settings',create=True), mock.patch.object(rice_shell,'run') as run, mock.patch.object(rice_shell,'stop_shell') as stop:
             rice_shell.restart_shell('quickintosh')
             run.assert_called_once_with(['systemctl','--user','restart','quickintosh-session.service'],check=True,timeout=30)
             stop.assert_not_called()
@@ -308,6 +308,83 @@ class ReloadLifecycleTests(unittest.TestCase):
             self.assertIn(mock.call(['systemctl','--user','start','quickintosh-session.service'],check=True,timeout=10),run.call_args_list)
             detached.assert_not_called()
             self.assertNotIn(mock.call(['quickintosh-desktop-profile','enter'],check=True),run.call_args_list)
+
+class StaleSettingsTests(unittest.TestCase):
+    """Settings stays warm across restarts, but only the running version is reachable."""
+    OLD = '/nix/store/old-quickintosh-source-1'
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(); self.addCleanup(temporary.cleanup)
+        source = Path(temporary.name)/'new-quickintosh-source-2'; source.mkdir(); (source/'shell.qml').touch()
+        self.NEW = str(source)
+
+    def close(self, *, settings, shells=None, clients=(), hyprctl=0, records=(), sessions=None):
+        import json, subprocess
+        rows = [(10+i, 'quickshell', f'/bin/quickshell -p {path} --no-duplicate') for i, path in enumerate(shells if shells is not None else [self.NEW])]
+        rows += [(pid, 'quickshell', f'/bin/quickshell -p {path}/settings.qml {extra}') for pid, path, extra in settings]
+        def run(command, **_):
+            self.assertEqual(command, ['hyprctl', '-j', 'clients'])
+            return subprocess.CompletedProcess(command, hyprctl, json.dumps([{'pid': pid} for pid in clients]), '')
+        with tempfile.TemporaryDirectory() as state:
+            folder = Path(state)/'quickintosh/window-controls'; folder.mkdir(parents=True)
+            for index, pid in enumerate(records):
+                (folder/f'{index}.json').write_text(json.dumps({'pid': pid}))
+            environment = {'XDG_STATE_HOME': state, 'HYPRLAND_INSTANCE_SIGNATURE': 'mine'}
+            with mock.patch.dict(os.environ, environment), mock.patch.object(rice_shell, 'processes', return_value=rows), \
+                 mock.patch.object(rice_shell, 'run', side_effect=run), \
+                 mock.patch.object(rice_shell, 'process_session', side_effect=lambda pid: (sessions or {}).get(pid, 'mine')), \
+                 mock.patch.object(rice_shell, 'terminate_pids') as stop:
+                rice_shell.close_stale_settings()
+        return [pid for call in stop.call_args_list for pid in call.args[0]]
+
+    def test_hidden_settings_of_an_earlier_version_is_closed(self):
+        self.assertEqual(self.close(settings=[(50, self.OLD, ''), (51, self.NEW, '')]), [50])
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], shells=[self.NEW+'/shell.qml']), [50])
+
+    def test_current_settings_stays_warm(self):
+        self.assertEqual(self.close(settings=[(51, self.NEW, '')]), [])
+
+    def test_open_or_minimized_settings_is_never_closed(self):
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], clients=[50]), [])
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], records=[50]), [])
+
+    def test_other_sessions_programs_and_clients_are_left_alone(self):
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], sessions={50: 'another'}), [])
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], sessions={50: None}), [])
+        self.assertEqual(self.close(settings=[(50, '/home/me/other', ''), (52, self.OLD, 'ipc call settingsWindow open general')]), [])
+
+    def test_unknown_window_state_closes_nothing(self):
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], hyprctl=1), [])
+        self.assertEqual(self.close(settings=[(50, self.OLD, '')], shells=[]), [])
+
+    def test_cleanup_failure_never_fails_a_start(self):
+        with mock.patch.object(rice_shell, 'processes', side_effect=OSError('ps')):
+            rice_shell.close_stale_settings()
+
+    def test_session_is_read_from_the_process_itself(self):
+        import subprocess, sys
+        child = subprocess.Popen([sys.executable, '-c', 'import time;print(1,flush=True);time.sleep(20)'], stdout=subprocess.PIPE,
+                                 env=dict(os.environ, HYPRLAND_INSTANCE_SIGNATURE='abc'))
+        try:
+            child.stdout.readline(); self.assertEqual(rice_shell.process_session(child.pid), 'abc')
+        finally:
+            child.kill(); child.wait(); child.stdout.close()
+        self.assertIsNone(rice_shell.process_session(child.pid))
+
+    def test_runs_after_every_successful_start_and_restart(self):
+        import subprocess
+        done = subprocess.CompletedProcess([], 0, '', '')
+        for managed in (True, False):
+            for function in (rice_shell.start_shell, rice_shell.restart_shell):
+                with self.subTest(managed=managed, function=function.__name__), tempfile.TemporaryDirectory() as tmp, \
+                     mock.patch.object(rice_shell, 'STATE_DIR', Path(tmp)), mock.patch.object(rice_shell, 'LOG_FILE', Path(tmp)/'log'), \
+                     mock.patch.object(rice_shell, 'managed_quickintosh', return_value=managed), mock.patch.object(rice_shell, 'is_ready', return_value=False), \
+                     mock.patch.object(rice_shell, 'is_running', return_value=False), mock.patch.object(rice_shell, 'shell_pids', return_value=[]), \
+                     mock.patch.object(rice_shell, 'run', return_value=done), mock.patch.object(rice_shell.subprocess, 'Popen'), \
+                     mock.patch.object(rice_shell, 'wait_until_ready', return_value=True) as ready, \
+                     mock.patch.object(rice_shell, 'close_stale_settings', side_effect=lambda: self.assertTrue(ready.called)) as close:
+                    function('quickintosh'); close.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()
