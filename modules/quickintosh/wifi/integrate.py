@@ -61,9 +61,15 @@ s = s[:a] + """    readonly property bool wifiOn: NetworkManager.wifiEnabled
 """ + s[b:]
 a = s.index('enabled: !root.wifiOpened', s.index('id: wifiWidget'))
 b = s.index('                                        onPressAndHold:', a)
-s = s[:a] + """enabled: !root.wifiOpened && NetworkManager.wifiAvailable
+s = s[:a] + """enabled: !root.wifiOpened
                                         pressAndHoldInterval: 300
-                                        onClicked: NetworkManager.enableWifi(!root.wifiOn)
+                                        onClicked: {
+                                            if (NetworkManager.wifiAvailable) NetworkManager.enableWifi(!root.wifiOn)
+                                            else {
+                                                root.closing()
+                                                SettingsLauncher.open("wifi")
+                                            }
+                                        }
 """ + s[b:]
 path.write_text(s)
 
@@ -110,6 +116,7 @@ s = path.read_text()
 a = s.index('            CFSwitch {')
 b = s.index('            }', a)
 s = s[:a] + '''            WifiSwitch {
+                onClicked: if (!NetworkManager.wifiAvailable) root.closeRequested()
                 anchors.right: parent.right
                 anchors.rightMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
@@ -165,7 +172,7 @@ s = s[:a] + '''        SettingsFormRow {
         }
 
 ''' + s[b:]
-path.write_text(s)
+path.write_text(replace(s, 'WifiSwitch {}', 'WifiSwitch { settingsPage: true }'))
 
 # Use the same settings row and native state binding in both pages.
 row = s[s.index('        SettingsFormRow {'):s.index('        SettingsFormRow {', s.index('        SettingsFormRow {') + 1)]
