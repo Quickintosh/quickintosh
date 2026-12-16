@@ -27,6 +27,8 @@ class Wiring(unittest.TestCase):
     def test_custom_image_replaces_text(self):
         text = (LOGO / "LogoSettings.qml").read_text()
         self.assertIn("FileDialog", text)
+        self.assertNotIn("DontUseNativeDialog", text)
+        self.assertIn("parentWindow: root.Window.window", text)
         self.assertNotIn("logoText", text)
 
 

@@ -62,7 +62,7 @@ SettingsCard {
             objectName: "custom-logo-picker"
             parentWindow: root.Window.window
             modality: Qt.WindowModal
-            options: FileDialog.DontUseNativeDialog
+            // Keep the native Finder portal attached to the Settings window.
             title: I18n.tr('Choose Logo')
             nameFilters: [I18n.tr('Images') + ' (*.png *.webp *.jpg *.jpeg *.svg *.PNG *.WEBP *.JPG *.JPEG *.SVG)']
             function releasePicker() {
