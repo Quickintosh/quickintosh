@@ -67,7 +67,7 @@ class Assembled(unittest.TestCase):
     def test_preview_pngs_are_transparent(self):
         assets = [self.root / 'components/logo/text-t.png']
         assets.extend(self.root / 'assets/appearance-previews' / (name+'.png')
-                      for name in ('cloud', 'sun', 'color', 'clear'))
+                      for name in ('tinted', 'color', 'clear'))
         for path in assets:
             with Image.open(path) as image:
                 self.assertEqual((image.size, image.mode), ((256, 256), "RGBA"), path)

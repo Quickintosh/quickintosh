@@ -79,20 +79,11 @@ ColumnLayout {
     readonly property bool lightTint: 0.2126*linear(tile.tint.r)+0.7152*linear(tile.tint.g)+0.0722*linear(tile.tint.b)>0.179
     Image {
      anchors.fill:parent
-     source:!tile.icon || parent.tinted ? '' : Quickshell.shellDir+'/assets/appearance-previews/'+(tile.mode==='clear' ? 'clear' : 'color')+'.png'
+     readonly property string artwork:weatherArt.tinted ? 'tinted' : tile.mode==='clear' ? 'clear' : 'color'
+     source:tile.icon ? Quickshell.shellDir+'/assets/appearance-previews/'+artwork+'.png' : ''
      smooth:true;mipmap:true
-    }
-    Repeater {
-     model:tile.icon && weatherArt.tinted ? ['sun','cloud'] : []
-     delegate:Image {
-      required property string modelData
-      anchors.fill:parent
-      source:Quickshell.shellDir+'/assets/appearance-previews/'+modelData+'.png'
-      smooth:true;mipmap:true
-      opacity:modelData==='sun' ? 1 : 0.84
-      layer.enabled:true
-      layer.effect:MultiEffect{colorization:1;colorizationColor:weatherArt.lightTint ? '#101116' : '#ffffff'}
-     }
+     layer.enabled:tile.icon && weatherArt.tinted
+     layer.effect:MultiEffect{colorization:1;colorizationColor:weatherArt.lightTint ? '#101116' : '#ffffff'}
     }
    }
   }
