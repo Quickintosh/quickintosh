@@ -4,7 +4,7 @@ import re, shutil, sys
 root=Path(sys.argv[1])
 here=Path(__file__).parent
 components=root/'components'
-for name in ('SettingsTaskDialog.qml','monitor.png','monitor-LICENSE','close-LICENSE'):
+for name in ('SettingsTaskDialog.qml','close-LICENSE'):
     shutil.copyfile(here/name,components/name)
 with (components/'qmldir').open('a') as out:
     out.write('\nSettingsTaskDialog SettingsTaskDialog.qml\n')
