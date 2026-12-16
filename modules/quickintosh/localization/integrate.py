@@ -149,6 +149,8 @@ englishTable=json.loads((root/'assets/i18n/en.json').read_text())
 for code in ['pt_BR','es']:
  p=root/'assets/i18n'/f'{code}.json';data=json.loads(p.read_text())
  for key in list(data):
+  # Contextual labels are deliberate overrides, not legacy aliases.
+  if '::' in key:continue
   english=englishTable.get(key,key)
   if key!=english and english in data:data[key]=data[english]
  p.write_text(json.dumps(data,ensure_ascii=False,indent=1)+'\n')
