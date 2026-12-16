@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -10,7 +9,7 @@ import qs.rosa.services as Rosa
 import qs.startup as Startup
 import "OverviewModel.js" as Model
 
-// Every workspace in a strip, with the windows of one of them shown large.
+// Every workspace in a strip, over the actual desktop. Only inactive workspaces need a preview.
 Scope {
     id: root
     readonly property var state: WorkspaceOverviewState
@@ -54,7 +53,7 @@ Scope {
 
                 property bool entered: false
                 Component.onCompleted: {
-                    shownKey = desktops.find(desktop => desktop.active)?.key ?? ""
+                    shownKey = ""
                     forceActiveFocus()
                     Rosa.IslandBus.watch++
                 }
@@ -62,21 +61,10 @@ Scope {
                 readonly property real islandBottom: Rosa.IslandBus.isleScreen === root.state.output
                     && Rosa.IslandBus.isleY < height / 2
                     ? Math.max(32, Rosa.IslandBus.isleY + Rosa.IslandBus.isleH) : 32
-                // Prepare the native geometry and captures while the layer is transparent.
+                // No capture or snapshot barrier: the active desktop is already on screen.
                 FrameAnimation {
                     running: root.state.opened && !page.entered
-                    onTriggered: {
-                        if (elapsedTime < .3) {
-                            if (!page.monitor || GlassTracker.snapshotSerial < root.state.requestedSnapshot
-                                || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch
-                                || cards.count !== page.windows.length) return
-                            for (let i = 0; i < cards.count; ++i) {
-                                const card = cards.itemAt(i)
-                                if (!card?.captured || !card.original || !card.settled) return
-                            }
-                        }
-                        page.entered = true
-                    }
+                    onTriggered: page.entered = true
                 }
                 Connections {
                     target: root.state
@@ -84,6 +72,8 @@ Scope {
                         if (root.state.opened) {
                             page.selectedAddress = ""
                             pointer.previous = null
+                            pointer.moved = false
+                            page.shownKey = ""
                         }
                     }
                 }
@@ -110,18 +100,25 @@ Scope {
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
                 readonly property var windows: Model.spatial(shown?.windows ?? [])
-                readonly property var rects: Model.arrange(windows.map(client => client.size),
-                    stage.width, stage.height, 24, 32)
+                readonly property bool previewing: !!shown && !shown.active
+                readonly property var rects: windows.map(client => {
+                    const owner = monitors.find(m => m.id === client.monitor) ?? monitor
+                    return owner && client.at ? Model.miniature(client, owner, page.width, page.height)
+                        : {x: 0, y: 0, width: 0, height: 0}
+                })
                 property string selectedAddress: ""
                 // Track movement in the stationary page, not the animated cards.
                 HoverHandler {
                     id: pointer
                     property var previous: null
+                    property bool moved: false
                     onPointChanged: {
                         const pos = point.position
                         const last = previous
                         previous = Qt.point(pos.x, pos.y)
                         if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
+                        moved = true
+                        if (pos.y <= header.height) { page.selectedAddress = ""; return }
                         const local = stage.mapFromItem(page, pos.x, pos.y)
                         const card = stage.childAt(local.x, local.y)
                         page.selectedAddress = card && !card.dragging ? (card.address ?? "") : ""
@@ -192,32 +189,38 @@ Scope {
                     event.accepted = true
                 }
 
-                Rectangle { anchors.fill: parent; color: "#1c1c1e" }
-                Image {
-                    id: backdrop
-                    objectName: "overview-wallpaper"
+                // Never cover the current output with a still or a copy of its windows.
+                Loader {
+                    objectName: "overview-preview-backdrop"
                     anchors.fill: parent
-                    source: page.wallpaper ? "file://" + page.wallpaper : ""
-                    sourceSize.width: Math.ceil(page.width)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                    active: page.previewing
+                    visible: active
+                    sourceComponent: Rectangle {
+                        color: "#1c1c1e"
+                        Image {
+                            anchors.fill: parent
+                            source: page.wallpaper ? "file://" + page.wallpaper : ""
+                            sourceSize.width: Math.ceil(page.width)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        AnimatedBackdrop {
+                            anchors.fill: parent
+                            path: WallpaperSettings.videoFor(root.state.output) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
+                            visible: hasFrame
+                        }
+                    }
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
                 Rectangle {
+                    id: header
+                    objectName: "overview-header"
+                    z: 1
                     width: parent.width
                     height: strip.y + strip.height + 6
-                    clip: true
-                    ShaderEffectSource {
-                        anchors.fill: parent
-                        sourceItem: backdrop
-                        sourceRect: Qt.rect(0, 0, width, height)
-                        live: true
-                        layer.enabled: true
-                        layer.effect: MultiEffect { blurEnabled: true; blur: .65; blurMax: 32; autoPaddingEnabled: false }
-                    }
-                    color: "#38132638"
-                    Rectangle { anchors.fill: parent; color: "#33112639" }
+                    color: "#b31c2028"
+                    MouseArea { anchors.fill: parent; onClicked: root.state.close() }
                 }
                 Flickable {
                     id: strip
@@ -285,7 +288,7 @@ Scope {
                                 tileHeight: strip.tileHeight
                                 previewed: page.shown?.key === modelData && !desktop.active
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
-                                onHovered: if (!page.dropKey && page.quietKey !== modelData) page.preview(modelData)
+                                onHovered: if (pointer.moved && !page.dropKey && page.quietKey !== modelData) page.preview(modelData)
                                 onDeparted: if (page.quietKey === modelData) page.quietKey = ""
                                 removable: page.desktops.length > 1 && desktop.id > 0 && !desktop.gaming
                                 onRemoved: exitTile.start()
@@ -336,17 +339,11 @@ Scope {
                     }
                 }
 
-                // Only individual windows move. The wallpaper stays in output coordinates.
                 Item {
                     id: stage
                     objectName: "overview-stage"
                     enabled: page.expanded
-                    anchors {
-                        top: strip.bottom; bottom: parent.bottom
-                        left: parent.left; right: parent.right
-                        topMargin: 22; bottomMargin: 92
-                        leftMargin: 24; rightMargin: 24
-                    }
+                    anchors.fill: parent
                     Repeater {
                         id: cards
                         model: ScriptModel { values: page.windows.map(client => client.address) }
@@ -357,14 +354,10 @@ Scope {
                             objectName: "overview-window-" + modelData
                             address: modelData
                             client: page.windows[position] ?? null
-                            readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
-                            readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
-                            readonly property var targetRect: page.rects[position]
-                            slot: !page.expanded && original
-                                ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
-                                : targetRect ? Qt.rect(targetRect.x, targetRect.y, targetRect.width, targetRect.height) : Qt.rect(0, 0, 0, 0)
-                            animateGeometry: page.entered
-                            live: root.presented
+                            readonly property var geometry: page.rects[position]
+                            slot: geometry ? Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height) : Qt.rect(0, 0, 0, 0)
+                            previewing: page.previewing
+                            headerHeight: header.height
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
@@ -374,7 +367,7 @@ Scope {
                     }
                     Text {
                         anchors.centerIn: parent
-                        visible: !page.windows.length
+                        visible: page.previewing && !page.windows.length
                         text: I18n.tr("No windows in this workspace")
                         color: "#b3ffffff"
                         font.family: "SF Pro Text"

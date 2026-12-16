@@ -23,6 +23,7 @@ COLORS = {'Alpha': '#c0392b', 'Beta': '#27ae60', 'Gamma': '#2980b9', 'Delta': '#
 SHELL = '''import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.services
 import qs.components.glass
 import qs.workspaceoverview
@@ -31,6 +32,14 @@ import qs.ui.topbar.statusarea.controlcenter
 ShellRoot {
  id: qa
  property bool cc: false
+ // A changing background layer reveals any frozen fullscreen replacement.
+ property bool pulse: false
+ PanelWindow {
+  anchors { top: true; bottom: true; left: true; right: true }
+  WlrLayershell.layer: WlrLayer.Background
+  exclusionMode: ExclusionMode.Ignore
+  color: qa.pulse ? "#144474" : "#744414"
+ }
  property var entryFrames: []
  FrameAnimation {
   running: WorkspaceOverviewState.opened
@@ -39,8 +48,8 @@ ShellRoot {
    if (elapsedTime > 1.1 || !overview.qaWindow) return
    const frame = []
    walk(overview.qaWindow.contentItem, item => {
-    if (item.objectName.startsWith('overview-window-') && item.animateGeometry)
-     frame.push([item.address, item.mapToItem(null, 0, 0).x, item.captured])
+    if (item.objectName.startsWith('overview-window-') && item.width > 0)
+     frame.push([item.address, item.mapToItem(null, 0, 0).x, item.previewing])
    })
    if (frame.length) qa.entryFrames.push(frame)
   }
@@ -53,6 +62,7 @@ ShellRoot {
  Component { id: settingsComponent; ReviewSettings {} }
  function walk(item, visit) { if (!item) return; visit(item); for (const child of item.children || []) walk(child, visit) }
  IpcHandler { target: 'qa'
+  function changeBackground(): void { qa.pulse = !qa.pulse }
   function island(height: int): void {
    Rosa.IslandBus.isleScreen = WorkspaceOverviewState.output
    Rosa.IslandBus.isleY = 4
@@ -517,18 +527,15 @@ def main():
                 assert circle['width'] == circle['height'] == 42
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
-            # The wallpaper remains full size. Only the two windows move, with
-            # a visible gap between them and no change to Hyprland's layout.
+            # The header overlays the native clients, without scaling their hit regions.
             items = state()['items']
-            wallpaper, stage = items['overview-wallpaper'], items['overview-stage']
-            assert [wallpaper[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
-            assert stage['width'] >= WIDTH - 64 and stage['y'] > 0, stage
-            left, right = [items['overview-window-' + address[t]] for t in spatial]
-            assert right['x'] - left['x'] - left['width'] >= 20, (left, right)
-            for card, title in zip((left, right), spatial):
-                assert card['y'] >= stage['y'] and card['y'] + card['height'] <= HEIGHT - 90
-                assert clients()[title]['size'] == actual[title]['size']
-                assert clients()[title]['at'] == actual[title]['at']
+            assert 'overview-preview-backdrop' not in items
+            stage = items['overview-stage']
+            assert [stage[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
+            for title in spatial:
+                card = items['overview-window-' + address[title]]
+                assert card['y'] < items['overview-header']['height']
+                assert [card[k] for k in ('x', 'y', 'width', 'height')] == actual[title]['at'] + actual[title]['size']
             image = shot('overview')
             at(*center('overview-workspace-new'))
             time.sleep(.22)
@@ -566,7 +573,7 @@ def main():
                 frames = state()['frames']
                 assert len(frames) >= 2, frames
                 for frame in frames:
-                    assert all(captured for _, _, captured in frame), frame
+                    assert not any(preview for _, _, preview in frame), frame
                     assert [entry[0] for entry in sorted(frame, key=lambda entry: entry[1])] == [address[t] for t in spatial], frame
             # Workspaces that are not on screen still show their own windows.
             for title, number in [('Gamma', 2), ('Delta', 4)]:
@@ -601,9 +608,14 @@ def main():
             closed()
             ipc('workspaces', 'toggle')
             current = opened()
-            assert 'No windows in this workspace' in current['texts'], current['texts']
+            assert 'overview-preview-backdrop' not in current['items']
+            assert not any(k.startswith('overview-window-') for k in current['items'])
             assert 'overview-workspace-3' in current['items'], 'empty current workspace is listed'
-            shot('overview-empty')
+            def background_pixel():
+                return shot('overview-empty').getpixel((WIDTH//2, HEIGHT//2))
+            first_pixel = background_pixel()
+            ipc("qa", "changeBackground")
+            wait(lambda: background_pixel() != first_pixel, 'animated background still visible', 5)
 
             # Keyboard: preview the next workspace, choose a window, go.
             key('Tab')
@@ -665,7 +677,7 @@ def main():
             wait(lambda: 'overview-close-' + address['Alpha'] in state()['items'], 'close button')
             click('overview-close-' + address['Alpha'])
             wait(lambda: 'Alpha' not in clients(), 'window closed')
-            wait(lambda: 'No windows in this workspace' in state()['texts'], 'empty after close')
+            wait(lambda: not any(k.startswith('overview-window-') for k in state()['items']), 'empty after close')
 
             # Closing the last window must not carry the user to another workspace.
             key('Escape')
@@ -736,7 +748,7 @@ def main():
             wait(lambda: any(item['type'] == 'workspacesWidget' for item in
                  json.loads((config/'shell-config.json').read_text())['controlCenter']['items']), 'choice persisted')
 
-            # Overlapping clients separate in the overview and keep their native geometry.
+            # Floating windows retain their original overlap and exact bounds.
             place('Beta', 1)
             selector = json.dumps('address:' + clients()[title]['address'])
             lua('hl.dispatch(hl.dsp.window.float({action="enable",window=' + selector + '}))')
@@ -752,9 +764,8 @@ def main():
             views = state()['items']
             front = views['overview-window-' + geometry[title]['address']]
             back = views['overview-window-' + geometry['Beta']['address']]
-            assert (back['x'] + back['width'] <= front['x'] or front['x'] + front['width'] <= back['x']
-                    or back['y'] + back['height'] <= front['y'] or front['y'] + front['height'] <= back['y']), (front, back)
-            assert abs(front['width']/geometry[title]['size'][0] - back['width']/geometry['Beta']['size'][0]) < .005
+            for card, window in ((front, title), (back, 'Beta')):
+                assert [card[k] for k in ('x', 'y', 'width', 'height')] == geometry[window]['at'] + geometry[window]['size']
             ipc('workspaces','close')
             wait(lambda: not state()["shown"] and state()["users"] == settings_users, "restore Settings subscriptions")
             restored = clients()

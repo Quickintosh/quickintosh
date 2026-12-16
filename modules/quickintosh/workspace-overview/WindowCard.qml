@@ -1,20 +1,18 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.components
 import qs.services
 import qs.tahoedock as Dock
 
-// A large live preview: click to focus, drag to a workspace, × to close.
+// Transparent input over real windows. Capture only for another desktop or a drag.
 Item {
     id: root
     property var client: null
     property string address: ""
     property rect slot
     property bool selected: false
-    property bool live: true
-    readonly property bool captured: preview.captured
-    property bool animateGeometry: true
+    property bool previewing: false
+    property real headerHeight: 0
     property bool dragging: false
     property point dragOffset: Qt.point(0, 0)
     // Small enough that the workspace under the pointer stays visible.
@@ -34,15 +32,6 @@ Item {
     Accessible.name: title
     Accessible.onPressAction: activated()
 
-    // Neighbours glide into place after a window leaves; first layout is instant.
-    property bool settled: false
-    Component.onCompleted: Qt.callLater(() => { root.settled = true })
-    component Glide: NumberAnimation { duration: WorkspaceOverviewState.transitionMs; easing.type: Easing.OutCubic }
-    Behavior on x { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
-    Behavior on y { enabled: root.animateGeometry && root.settled && !root.dragging; Glide {} }
-    Behavior on width { enabled: root.animateGeometry && root.settled; Glide {} }
-    Behavior on height { enabled: root.animateGeometry && root.settled; Glide {} }
-
     Item {
         id: body
         anchors.fill: parent
@@ -51,16 +40,14 @@ Item {
         transformOrigin: Item.TopLeft
         // Shrink around the grab point rather than the window's corner.
         transform: Translate { x: root.dragging ? area.grab.x * (1 - root.dragScale) : 0; y: root.dragging ? area.grab.y * (1 - root.dragScale) : 0 }
-        ClippingRectangle {
+        Loader {
+            id: preview
             anchors.fill: parent
-            radius: 12
-            color: "transparent"
-            WindowPreview {
-                id: preview
-                anchors.fill: parent
+            active: root.previewing || root.dragging
+            sourceComponent: WindowPreview {
                 address: root.address
                 appId: root.client?.class ?? ""
-                live: root.live
+                live: true
             }
         }
         Rectangle {
@@ -75,8 +62,7 @@ Item {
     }
     Row {
         visible: root.selected && !root.dragging
-        anchors.top: parent.bottom
-        anchors.topMargin: 10
+        y: Math.max(root.headerHeight + 8 - root.y, Math.min(root.height + 10, root.parent.height - root.y - 112))
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 7
         Image {
@@ -132,9 +118,9 @@ Item {
     }
     Rectangle {
         objectName: "overview-close-" + root.address
-        x: 8; y: 8
+        x: Math.max(8, 8 - root.x); y: Math.max(8, root.headerHeight + 8 - root.y)
         width: 26; height: 26; radius: 13
-        visible: root.selected && !root.dragging
+        visible: root.selected && !root.dragging && y + height <= root.height
         color: closeArea.containsMouse ? "#ff5f57" : "#b3000000"
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Close Window")
