@@ -64,7 +64,7 @@ s=s.replace(anchor,'''    function importUrls(urls,operation) {
     }
 '''+anchor,1);p.write_text(s)
 
-p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text().replace('    function formatName(winClass, winTitle) {','    function formatName(winClass, winTitle) {\n        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("Quickintosh Quick Look"))return "Finder"',1);p.write_text(s)
+p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text().replace('    function formatName(winClass, winTitle) {','    function formatName(winClass, winTitle) {\n        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("Quickintosh Quick Look"))return "Filer"',1);p.write_text(s)
 
 # Native windows move in compositor coordinates, without changing local QML x/y.
 # Refresh shader coordinates explicitly instead of waiting for a Qt animation frame.

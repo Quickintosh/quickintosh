@@ -10,6 +10,10 @@ for line in (here/'authored.tsv').read_text().splitlines():
  catalogs['pt_BR'][key]=pt;catalogs['es'][key]=es;catalogs['en'].setdefault(key,key.split('::',1)[-1])
 for code,entries in catalogs.items():
  p=root/'assets/i18n'/f'{code}.json';base=json.loads(p.read_text()) if p.exists() else {};base.update(entries)
+ # Preserve the stable menu and shortcut keys used by action dispatch.
+ for key,value in base.items():
+  if isinstance(value,str) and 'Finder' in value:
+   base[key]=re.sub(r'\bFinder\b','Filer',value)
  p.chmod(p.stat().st_mode|0o200) if p.exists() else None;p.write_text(json.dumps(base,ensure_ascii=False,indent=1)+'\n')
 # Expose additions from the final authored review in every language.
 for key in set(catalogs['pt_BR'])|set(catalogs['es']):catalogs['en'].setdefault(key,key.split('::',1)[-1])

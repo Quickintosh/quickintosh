@@ -63,7 +63,7 @@ class AppCatalog:
                     launch=' '.join(command)
                     ids=re.findall(r'(?:steam://(?:rungameid|run)/|(?:^|\s)-applaunch\s+)(\d+)',launch)
                     app['_launch_aliases']=['steam_app_'+appid for appid in ids]
-                    if identity(key)=='org.gnome.nautilus':app['name']='Finder'
+                    if identity(key)=='org.gnome.nautilus':app['name']='Filer'
                     names=[key,entry.get('StartupWMClass',''),entry.get('X-Flatpak','')]
                     if Path(executable).name not in {'flatpak','env','bwrap','mullvad-exclude'}:names.append(Path(executable).name)
                     channel=discord_key(Path(executable).name+' '+entry.get('Name','')+' '+key)

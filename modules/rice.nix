@@ -211,7 +211,7 @@ let
   };
   finderDesktop = pkgs.makeDesktopItem {
     name = "quickintosh-finder";
-    desktopName = "Finder";
+    desktopName = "Filer";
     genericName = "Quickintosh File Manager";
     exec = "${finder}/bin/quickintosh-finder %U";
     icon = "system-file-manager";
@@ -303,7 +303,7 @@ let
       substituteInPlace $out/ui/dock/Dock.qml \
         --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
       substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
-        --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
+        --replace-fail '"Finder"' '"Filer"' --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
       # The desktop configuration owns opacity, blur and window rules.
       substituteInPlace $out/services/Theme.qml \
         --replace-fail 'property bool applyToCompositor: true' 'property bool applyToCompositor: false'

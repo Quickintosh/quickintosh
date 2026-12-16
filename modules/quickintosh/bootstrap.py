@@ -17,7 +17,7 @@ if not config.exists():
     except (OSError, ValueError, TypeError):
         pass
     pinned = [
-        ('Launchpad', '__launchpad__', ''), ('Finder', 'quickintosh-finder', 'system-file-manager'),
+        ('Launchpad', '__launchpad__', ''), ('Filer', 'quickintosh-finder', 'system-file-manager'),
         ('App Store', 'quickintosh-app-store', 'app-store'),
         ('Terminal', 'kitty', 'kitty'), ('Zen', 'zen', 'zen-browser'),
         ('Settings', '', 'preferences-system'),
@@ -60,7 +60,7 @@ for path in [config,home/'.config/quickintosh/dock/dock-state.json']:
     data=json.loads(path.read_text()); changed=False
     apps=data.get('dock',{}).get('pinnedApps',[]) if path==config else data.get('pinnedApps',[])
     for app in apps:
-        if (app.get('cmd'), app.get('name')) in {('dolphin','Finder'), ('dolphin','Dolphin'), ('lickintosh-finder','Finder')}:
-            app.update(name='Finder',cmd='quickintosh-finder');changed=True
+        if (app.get('cmd'), app.get('name')) in {('dolphin','Finder'), ('dolphin','Dolphin'), ('lickintosh-finder','Finder'), ('quickintosh-finder','Finder')}:
+            app.update(name='Filer',cmd='quickintosh-finder');changed=True
     if changed:
         temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(data,ensure_ascii=False,indent=2));temporary.chmod(0o600);temporary.replace(path)
