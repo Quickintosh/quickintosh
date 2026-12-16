@@ -98,8 +98,8 @@ SettingsCard {
         Layout.fillWidth: true
         SoundAction {
             visible: root.selected
-            glyph: 'chevron-down'
-            rotation: root.open ? 0 : -90
+            glyph: 'chevron'
+            expanded: root.open
             label: root.destinationLabel+' '+I18n.tr('Application audio')
             onClicked: root.expanded = !root.expanded
         }
@@ -194,8 +194,7 @@ SettingsCard {
             implicitHeight: 28
             padding: 4
             hoverEnabled: true
-            icon.source: Quickshell.shellPath(root.excluding ?
-                "assets/icons/notch/minus-circle.svg" : "assets/icons/notch/plus-circle.svg")
+            icon.source: Qt.resolvedUrl("../island-shelf/icons/review/" + (root.excluding ? "minus.png" : "plus.png"))
             icon.width: 18
             icon.height: 18
             icon.color: root.excluding ? (Theme.isLight ? "#bb4900" : "#ffb363") : Theme.accent

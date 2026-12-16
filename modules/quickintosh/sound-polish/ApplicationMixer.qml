@@ -114,8 +114,8 @@ ColumnLayout {
                         Layout.fillWidth: true
                         SoundAction {
                             visible: entry.device && entry.gains.length>1
-                            glyph: "chevron-down"
-                            rotation: entry.channelsOpen ? 0 : -90
+                            glyph: "chevron"
+                            expanded: entry.channelsOpen
                             label: I18n.tr("Channels")+" · "+entry.modelData.name
                             onClicked: entry.channelsOpen=!entry.channelsOpen
                         }
@@ -152,7 +152,7 @@ ColumnLayout {
                         }
                         SoundAction {
                             readonly property bool muted: !!entry.first?.audio?.muted
-                            glyph: section.output ? (muted ? 'volume-x':'volume-2') : (muted ? 'mic-off':'mic')
+                            glyph: section.output ? (muted ? 'volume-muted':'volume') : (muted ? 'mic-off':'microphone')
                             label: I18n.tr(muted ? 'Unmute':'Mute')+' '+entry.modelData.name
                             onClicked: {
                                 const next = !muted
@@ -241,18 +241,12 @@ ColumnLayout {
                         SoundAction {
                             id: pair
                             objectName: 'audio-link-channels'
-                            glyph: 'link-2'
+                            glyph: 'link'
                             help: true
                             label: I18n.tr(entry.paired ? 'Unlink channels' : 'Sync and link channels')
                             Accessible.checkable: true
                             Accessible.checked: entry.paired
                             icon.color: entry.paired ? Theme.accent : Theme.textSecondary
-                            background: Rectangle {
-                                radius: width/2
-                                color: Qt.alpha(Theme.accent,entry.paired ? .22 : pair.hovered ? .14 : .055)
-                                border.width: pair.visualFocus ? 2 : 0
-                                border.color: Theme.accent
-                            }
                             onClicked: {
                                 entry.paired=!entry.paired
                                 // Matching the quietest channel avoids a sudden increase in volume.
