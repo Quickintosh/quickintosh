@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
-import QtQuick.Controls.impl as Impl
 import Quickshell
 import qs.components
 import qs.services
@@ -20,11 +19,10 @@ SettingsTaskDialog {
     closePolicy: Popup.CloseOnEscape
     font.family: "SF Pro Text"
     font.pixelSize: 13
-    dragArea.width: width - 60
     dragArea.height: 54
     background: Rectangle {
         radius: 18
-        color: Theme.isLight ? "#f5f5f7" : "#29292e"
+        color: Theme.isLight ? "#f5f5f7" : "#1c1c1e"
         border.color: SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : Theme.panelRim
     }
     contentItem: Flickable {
@@ -38,36 +36,15 @@ SettingsTaskDialog {
             id: form
             width: viewport.width
             spacing: 16
-            RowLayout {
+            Text {
                 Layout.fillWidth: true
-                Text {
-                    Layout.fillWidth: true
-                    text: dialog.title
-                    font.family: "SF Pro Display"
-                    font.pixelSize: 20
-                    font.weight: Font.DemiBold
-                    color: Theme.textPrimary
-                }
-                Button {
-                    objectName: "stage-dismiss"
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    Accessible.name: I18n.tr("Close")
-                    onClicked: dialog.reject()
-                    background: Rectangle {
-                        radius: width / 2
-                        color: parent.hovered ? Theme.fillHover : Theme.fillRow
-                    }
-                    contentItem: Item {
-                        Impl.IconImage {
-                            anchors.centerIn: parent
-                            source: "../assets/control-gallery/close.png"
-                            width: 14
-                            height: 14
-                            color: Theme.textPrimary
-                        }
-                    }
-                }
+                Layout.minimumHeight: 26
+                verticalAlignment: Text.AlignVCenter
+                text: dialog.title
+                font.family: "SF Pro Display"
+                font.pixelSize: 20
+                font.weight: Font.DemiBold
+                color: Theme.textPrimary
             }
             Loader {
                 id: previewLoader

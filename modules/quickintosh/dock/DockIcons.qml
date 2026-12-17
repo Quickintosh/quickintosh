@@ -2,10 +2,29 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "AppIdentity.js" as AppIdentity
 Singleton {
  id:root
  property var icons:({})
  FileView {path:Quickshell.shellDir+'/tahoedock/icons.json';onLoaded:{try{root.icons=JSON.parse(text())}catch(e){console.warn('Dock icons:',e)}}}
+ function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
+ function pinnedPng(app){
+  const command=String(app.cmd || '').toLowerCase()
+  const key=AppIdentity.discordKey(command) || AppIdentity.discordKey(app.name)
+      || (command==='quickintosh-finder' ? 'org.gnome.nautilus'
+          : command==='quickintosh-app-store' ? 'io.github.kolunmi.bazaar'
+          : command==='__launchpad__' ? 'launchpad'
+          : command==='__settings-app__' || (!command && app.name==='Settings') ? 'settings-app' : command)
+  const custom=overrideFor(key)
+  if(custom)return custom
+  if(key==='launchpad')return 'file://'+Quickshell.shellDir+'/assets/pngs/launchpad.png'
+  if(key==='settings-app')return LayeredIcons.resolve('', 'preferences-system', true)
+  const path=byName(app.icon || '') || forAppId(key) || app.iconPath || ''
+  if(/\.png$/i.test(path))return path.startsWith('/') ? 'file://'+path:path
+  if(!path)return ''
+  const tile=LayeredIcons.resolve(path,key,true)
+  return /\.png$/i.test(tile) ? tile:''
+ }
  function byName(name){
   const theme=Theme.isLight ? 'MacTahoe-light':'MacTahoe-dark'
   let path=root.icons[theme+':'+name]

@@ -1010,6 +1010,13 @@ exec {shlex.quote(str(native))} "$@"
             wait(lambda: 'customize-stage' in state()['items'], 'desktop options')
             time.sleep(.5)
             shot('desktop-options')
+            dock_state = config/'dock/dock-state.json'
+            dock_state.parent.mkdir(exist_ok=True)
+            pins = [dict(name='Launchpad', cmd='__launchpad__'),
+                    dict(name='Finder', cmd='quickintosh-finder', icon='system-file-manager'),
+                    dict(name='Terminal', cmd='kitty', icon='kitty'),
+                    dict(name='Settings', cmd='__settings-app__')]
+            dock_state.write_text(json.dumps(dict(pinnedApps=pins)))
             def open_stage():
                 item, origin = state()['items']['customize-stage'], clients()[title]['at']
                 at(origin[0]+item['x']+item['width']/2, origin[1]+item['y']+item['height']/2)
@@ -1023,7 +1030,14 @@ exec {shlex.quote(str(native))} "$@"
             assert stage['floating'] and stage['size'][0] == 448
             x, y = stage['at']
             sample = (x + stage['size'][0] // 2, y + 72)
-            still = shot('stage-options').getpixel(sample)
+            initial_stage = shot('stage-options')
+            still = initial_stage.getpixel(sample)
+            dock_box = (x+154, y+186, x+294, y+210)
+            dock_state.write_text(json.dumps(dict(pinnedApps=list(reversed(pins)))))
+            time.sleep(.5)
+            reordered = shot('stage-reordered')
+            assert initial_stage.crop(dock_box).tobytes() != reordered.crop(dock_box).tobytes(), 'stale Dock'
+            dock_state.write_text(json.dumps(dict(pinnedApps=pins)))
             ipc('qa', 'videoPreview', 'true')
             time.sleep(.45)
             assert shot('stage-video').getpixel(sample) != still, 'video poster missing'
@@ -1059,9 +1073,6 @@ exec {shlex.quote(str(native))} "$@"
             assert state()['stagePrefs'] == [not v for v in prefs]
             key('Escape')
             wait(lambda: 'Stage Manager' not in clients(), 'stage Escape')
-            stage = open_stage()
-            stage_click(35, stage['size'][1]-35)
-            wait(lambda: 'Stage Manager' not in clients(), 'stage close button')
             ipc('qa', 'settingsPage', 'controlcenter')
             wait(lambda: 'settings-switch' in state()['items'], 'Settings switch')
             time.sleep(1)

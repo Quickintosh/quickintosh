@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Io
+import qs.tahoedock
 import qs.services
 import qs.components.glass
 
@@ -18,8 +20,24 @@ ClippingRectangle {
     }
     readonly property real unit: Math.min(width / 232, height / 130)
     readonly property string assets: "file://" + Quickshell.shellDir + "/assets/"
-    readonly property var apps: ["icons/finder.png", "pngs/launchpad.png", "icons/settings-png/weather.png",
-        "icons/settings-png/musicWidget.png", "icons/app-store.png", "icons/settings-png/general.png"]
+    readonly property var recentIcons: ["weather", "musicWidget", "wallpaper", "appearance"]
+    // Settings runs separately from the Dock. Observe its saved order while this preview is open.
+    property var pins: ShellConfig.pinnedApps
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/quickintosh/dock/dock-state.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const saved = JSON.parse(text()).pinnedApps
+                if (Array.isArray(saved)) desk.pins = saved
+            } catch (error) {
+                // Keep the previous icons if a write is still in progress.
+            }
+        }
+    }
+    readonly property var pinnedIcons: pins.filter(app => app && !DockIcons.hiddenApp(app.cmd)
+        && !DockIcons.hiddenApp(app.name)).slice(0, 6).map(app => DockIcons.pinnedPng(app))
     radius: 9
     color: Theme.panel
     component Fade: NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic }
@@ -74,7 +92,7 @@ ClippingRectangle {
                     Image {
                         anchors.fill: parent
                         anchors.margins: 2 * desk.unit
-                        source: desk.assets + "icons/settings-png/" + ["weather", "musicWidget", "wallpaper", "appearance"][recent.index] + ".png"
+                        source: desk.assets + "icons/settings-png/" + desk.recentIcons[recent.index] + ".png"
                         sourceSize: Qt.size(96, 96)
                         fillMode: Image.PreserveAspectCrop
                         opacity: .75
@@ -83,18 +101,10 @@ ClippingRectangle {
                 Art {
                     x: 17 * desk.unit
                     y: 11 * desk.unit
-                    source: desk.assets + desk.apps[recent.index + 2]
+                    source: desk.assets + "icons/settings-png/" + desk.recentIcons[recent.index] + ".png"
                 }
             }
         }
-    }
-    Column {
-        anchors { right: parent.right; top: parent.top; margins: 9 * desk.unit }
-        spacing: 7 * desk.unit
-        opacity: desk.prefs.desktopItems ? 1 : 0
-        Behavior on opacity { Fade {} }
-        Art { source: desk.assets + "icons/settings-png/storage.png" }
-        Art { source: desk.assets + "icons/settings-png/wallpaper.png" }
     }
     Repeater {
         model: 2
@@ -109,7 +119,7 @@ ClippingRectangle {
             Behavior on opacity { Fade {} }
             Behavior on x { Fade {} }
             Behavior on y { Fade {} }
-            color: Theme.isLight ? "#f7f7fa" : "#29292e"
+            color: Theme.isLight ? "#f7f7fa" : "#2b2b2d"
             border.color: Theme.panelRim
             layer.enabled: RenderingState.shadows
             layer.effect: MultiEffect {
@@ -118,20 +128,12 @@ ClippingRectangle {
                 shadowBlur: .35
                 shadowVerticalOffset: 3
             }
-            Art {
-                anchors { left: parent.left; top: parent.top; margins: 3 * desk.unit }
-                width: 9 * desk.unit
-                source: desk.assets + "icons/settings-png/wallpaper.png"
-            }
-            ClippingRectangle {
-                anchors { fill: parent; margins: 3 * desk.unit; topMargin: 15 * desk.unit }
-                radius: 4 * desk.unit
-                Image {
-                    anchors.fill: parent
-                    source: desk.assets + "wallpapers/" + (index ? "daniel-leone.jpg" : "jonatan.jpg")
-                    sourceSize: Qt.size(280, 180)
-                    fillMode: Image.PreserveAspectCrop
-                }
+            Rectangle {
+                anchors { top: parent.top; left: parent.left; right: parent.right }
+                height: 12 * desk.unit
+                topLeftRadius: parent.radius
+                topRightRadius: parent.radius
+                color: Theme.isLight ? "#e7e7e9" : "#3a3a3c"
             }
         }
     }
@@ -139,8 +141,9 @@ ClippingRectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 3 * desk.unit
+        visible: dock.width > 0
         width: dock.width + 9 * desk.unit
-        height: 18 * desk.unit
+        height: 20 * desk.unit
         radius: 6 * desk.unit
         color: Theme.isLight ? "#aaffffff" : "#99313136"
         border.color: "#55ffffff"
@@ -149,8 +152,15 @@ ClippingRectangle {
             anchors.centerIn: parent
             spacing: 3 * desk.unit
             Repeater {
-                model: desk.apps
-                Art { required property string modelData; source: desk.assets + modelData }
+                model: desk.pinnedIcons
+                Art {
+                    required property string modelData
+                    required property int index
+                    objectName: "stage-pin-" + index
+                    width: 14 * desk.unit
+                    source: modelData
+                    visible: status === Image.Ready
+                }
             }
         }
     }

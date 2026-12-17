@@ -14,11 +14,11 @@ Reorganizar as configurações existentes em Ajustes do Sistema → Mesa e Dock,
 
 - Interruptor principal para ativar e desativar o Stage Manager.
 - Botão Personalizar… que abre uma janela modal centralizada e móvel pelo cabeçalho.
-- Prévia proporcional da mesa ativa com o papel de parede, o Dock e janelas de exemplo. Para vídeos, usar um quadro estático.
+- Prévia da mesa ativa com o papel de parede, quatro miniaturas inclinadas à esquerda e janelas lisas. O Dock mostra até seis aplicativos fixados na ordem original. Para vídeos, usar um quadro estático.
 - Interruptor Aplicativos recentes.
 - Interruptor Itens da mesa.
 - Seletor Mostrar janelas de um aplicativo, com as opções Todas de uma vez e Uma por vez.
-- Botão OK com destaque do tema para concluir. Escape e o botão de fechar preservam as mudanças já aplicadas.
+- Fechar por OK ou Escape, preservando as mudanças já aplicadas. No modo escuro, usar fundo `#1C1C1E` e cartão `#2B2B2D`.
 
 Sincronizar as alterações imediatamente com a Central de Controle e preservar as preferências existentes.
 
