@@ -28,6 +28,36 @@ Scope {
         description: "Mission Control"
         onPressed: WorkspaceOverviewState.toggle()
     }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "app-expose"
+        description: "Show application windows"
+        onPressed: WorkspaceOverviewState.openApp([])
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "space-next"
+        description: "Next workspace"
+        onPressed: WorkspaceOverviewState.step(1)
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "space-previous"
+        description: "Previous workspace"
+        onPressed: WorkspaceOverviewState.step(-1)
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "mission-open"
+        description: "Open Mission Control"
+        onPressed: WorkspaceOverviewState.open()
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "mission-close"
+        description: "Close Mission Control"
+        onPressed: WorkspaceOverviewState.close()
+    }
     IpcHandler {
         target: "stageManager"
         function enable(): void { manager.state.prefs.enabled = true }

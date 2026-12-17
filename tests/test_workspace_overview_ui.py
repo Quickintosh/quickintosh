@@ -49,7 +49,18 @@ ShellRoot {
  }
  PanelWindow {
   anchors { bottom: true; left: true; right: true }
-  color: "transparent"; implicitHeight: 80; exclusiveZone: WorkspaceOverviewState.opened ? 80 : 0
+  color: "transparent"; implicitHeight: 1; exclusiveZone: 80
+  mask: Region {}
+ }
+ PanelWindow {
+  anchors { bottom: true; left: true; right: true }
+  visible: !WorkspaceOverviewState.opened || WorkspaceOverviewState.raiseDock
+  WlrLayershell.layer: WorkspaceOverviewState.opened ? WlrLayer.Overlay : WlrLayer.Top
+  color: "transparent"; implicitHeight: 80; exclusionMode: ExclusionMode.Ignore
+  Rectangle {
+   anchors.centerIn: parent; width: 160; height: 40; radius: 12
+   visible: WorkspaceOverviewState.opened; color: "#8055db"
+  }
  }
  property var entryFrames: []
  FrameAnimation {
@@ -83,6 +94,14 @@ ShellRoot {
    Rosa.IslandBus.isleY = 4
    Rosa.IslandBus.isleH = height
   }
+  function appearance(light: bool): void {
+   ShellConfig.options.appearance.mode = light ? "light" : "dark"
+   SettingsPreferences.accessibility.reduceTransparency = light
+   SettingsPreferences.accessibility.reduceMotion = light
+  }
+  function app(address: string): void { WorkspaceOverviewState.openApp([address]) }
+  function assign(name: string, value: string): void { WorkspaceOverviewState.assign(name, value, []) }
+  function step(delta: int): void { WorkspaceOverviewState.step(delta) }
   function separate(value: bool): void { SettingsPreferences.stageManager.together = !value }
   function cc(open: bool): void { qa.cc = open }
   function language(code: string): void { ShellConfig.options.general.language = code }
@@ -100,14 +119,14 @@ ShellRoot {
    for (const desktop of WorkspaceOverviewState.desktops) for (const client of desktop.windows) sizes[client.address] = client.size
    for (const win of [center.qaWindow, overview.qaWindow, gallery.qaWindow, qa.settings]) walk(win?.visible ? win.contentItem : null, item => {
     const name = item.label === I18n.tr('Workspaces') && item.kind === 'switch' ? 'settings-switch' : item.objectName
-    if (/^(control-workspace|control-preview-workspaces|overview-|settings-switch)/.test(name) && item.visible) {
+    if (/^(control-workspace|control-preview-workspaces|overview-|customize-stage|desktop-browser|settings-switch)/.test(name) && item.visible) {
      const p = item.mapToItem(null, 0, 0)
      const end = item.mapToItem(null, item.width, item.height)
      items[name] = {x: p.x, y: p.y, width: end.x-p.x, height: end.y-p.y, text: item.text || '',
-      caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
+      dialog: item.dialogVisible || false, caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
     }
     if (name.startsWith("workspace-plane-")) planes[name] = item.status === Image.Ready ? item.sourceSize.height : 0
-    if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && d.windows.length)) captures.push(item.status === Image.Ready)
+    if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && !d.hasFull && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
@@ -150,6 +169,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['source', 'bundle', 'weston', 'output']:
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--tahoe', action='store_true', help='Focused Spaces, full screen and accessibility checks')
     parser.add_argument('--stress-stage', action='store_true')
     parser.add_argument('--qs', default='qs')
     parser.add_argument('--stage-count', type=int, choices=[5, 12, 30, 60])
@@ -157,6 +177,8 @@ def main():
     args = parser.parse_args()
     global HEIGHT
     colors = dict(COLORS)
+    if args.tahoe:
+        HEIGHT = 1080
     if args.stage_count:
         HEIGHT = 1080
         colors.update({f'App{i}': '#3498db' for i in range(args.stage_count - len(colors))})
@@ -179,7 +201,11 @@ def main():
         for item in args.source.iterdir():
             if item.name != 'shell.qml':
                 (app/item.name).symlink_to(item)
-        (app/'shell.qml').write_text(SHELL)
+        harness = SHELL
+        if args.tahoe:
+            start_dock = harness.index(' PanelWindow {\n  anchors { bottom:')
+            harness = 'import qs.ui.dock\n' + harness[:start_dock] + ' Dock {}\n' + harness[harness.index(' property var entryFrames:', start_dock):]
+        (app/'shell.qml').write_text(harness)
 
         def expose(name, anchor, handle):
             """Give the test a handle to a lazily created window, in this copy only."""
@@ -231,12 +257,15 @@ exec {shlex.quote(str(native))} "$@"
         # The layout of a new installation, plus a control the user added.
         saved = json.loads((REPO/'defaults/shell-config.json').read_text())
         saved['controlCenter']['items'].append({'type': 'extra_clipboard', 'uid': 'extra_clipboard_1'})
-        saved['wallpaper'] = {'path': str(next((args.source/'assets/wallpapers').glob('*.*')))}
+        saved['wallpaper'] = {'path': str(args.source/'assets/wallpapers/jonatan.jpg')}
         (config/'shell-config.json').write_text(json.dumps(saved))
         windows = root/'windows'
         windows.mkdir()
         (windows/'shell.qml').write_text(fixture_windows(colors))
+        layer_rule = next(line for line in (REPO/'modules/hyprland-lua/hyprland.lua').read_text().splitlines()
+                          if line.startswith('hl.layer_rule({name="quickintosh-workspace-overview"'))
         (root/'hyprland.lua').write_text(
+            layer_rule + '\n' +
             f'hl.monitor({{output="",mode="{WIDTH}x{HEIGHT}@60",position="auto",scale=1}})\n'
             'hl.config({misc={disable_hyprland_logo=true,disable_splash_rendering=true},animations={enabled=false},xwayland={enabled=false}})\n')
 
@@ -355,8 +384,16 @@ exec {shlex.quote(str(native))} "$@"
             def key(*keys):
                 subprocess.run(['wtype', *[part for name in keys for part in ('-k', name)]], env=env, check=True, timeout=5)
 
+            def expand():
+                at(16, HEIGHT//2)
+                time.sleep(.25)
+                at(16, 12)
+                wait(lambda: state()['items']['overview-header']['height'] > 115, 'expanded strip')
+                time.sleep(.25)
+
             def opened():
                 current = wait(lambda: (s := state())['opened'] and s['items'].get('overview-workspace-1') and s, 'overview open')
+                expand()
                 wait(lambda: all(state()['captures']), 'workspace planes loaded')
                 time.sleep(.4)
                 return current and state()
@@ -365,9 +402,107 @@ exec {shlex.quote(str(native))} "$@"
                 wait(lambda: not state()['shown'], 'overview closed')
                 assert state()['users'] == idle_users, 'inventory subscription leaked'
 
+            if args.tahoe:
+                gesture_source = (REPO/'modules/hyprland-lua/hyprland.lua').read_text()
+                start_gesture = gesture_source.index('if quickSpaces and macShortcuts and hl.gesture')
+                lua('local quickSpaces,macShortcuts=true,true; ' + gesture_source[start_gesture:gesture_source.index('\nend',start_gesture)+4])
+                assert not ctl('configerrors').strip(), ctl('configerrors')
+                ipc('qa', 'appearance', 'true')
+                ipc('qa', 'app', address['Beta'])
+                current = opened()
+                assert [k for k in current['items'] if k.startswith('overview-window-')] == ['overview-window-'+address['Beta']]
+                shot('application-light')
+                key('Escape')
+                closed()
+                ipc('workspaces', 'open')
+                opened()
+                def reorder(source, destination):
+                    x,y = center('overview-workspace-'+str(source))
+                    tx,ty = center('overview-workspace-'+str(destination))
+                    at(x,y)
+                    time.sleep(.06)
+                    send('down')
+                    at(x+(tx-x)*.4,y)
+                    time.sleep(.1)
+                    at(tx,ty)
+                    time.sleep(.1)
+                    send('up')
+                    time.sleep(.3)
+                reorder(4,2)
+                assert center('overview-workspace-4')[0] < center('overview-workspace-2')[0]
+                ipc('workspaces', 'close')
+                closed()
+                ipc('qa','step','1')
+                wait(lambda: active() == 4, 'follow reordered spaces')
+                ipc('qa','step','-1')
+                wait(lambda: active() == 1, 'return to first space')
+                ipc('qa', 'appearance', 'false')
+                lua('hl.dispatch(hl.dsp.window.fullscreen_state({internal=2,client=2,action="set",layout_aware=false,window="address:' + address['Beta'] + '"}))')
+                wait(lambda: clients()['Beta']['fullscreen'] & 2, 'fullscreen client')
+                time.sleep(.4)
+                ipc('workspaces','open')
+                opened()
+                full = 'overview-workspace-full:' + address['Beta']
+                wait(lambda: full in state()['items'], 'fullscreen space')
+                time.sleep(.5)
+                full_shot = shot('fullscreen-space')
+                assert json.loads(ipc('dock','state'))['presented']
+                dock_band = full_shot.crop((WIDTH//2-140,HEIGHT-60,WIDTH//2+140,HEIGHT-10))
+                assert len(dock_band.getcolors(20000)) > 200, 'missing Dock artwork'
+                assert full_shot.getpixel((20,20)) != full_shot.getpixel((WIDTH//2,HEIGHT//2)), 'fullscreen obscured strip'
+                tile = state()['items'][full]
+                at(tile['x']+5, tile['y']+5)
+                time.sleep(.3)
+                send('down')
+                send('up')
+                wait(lambda: not clients()['Beta']['fullscreen'], 'exit full screen')
+                ipc('workspaces','close')
+                closed()
+                for _ in range(3):
+                    ipc('workspaces','open')
+                    time.sleep(.08)
+                    ipc('workspaces','close')
+                closed()
+                assert active() == 1
+                # Exercise real openwindow events using only private test clients.
+                app_class = clients()['Beta']['class']
+                ipc('qa','assign',app_class,'this')
+                prefs = config/'core/settings-preferences.json'
+                wait(lambda: prefs.exists() and 1 in json.loads(prefs.read_text()).get('spaceAssignments',{}).values(),
+                     'persist app assignment')
+                lua('hl.dispatch(hl.dsp.focus({workspace=2}))')
+                wait(lambda: active() == 2, 'other workspace')
+                def launch_fixture(name):
+                    fixture = root/name
+                    fixture.mkdir()
+                    (fixture/'shell.qml').write_text(fixture_windows({name:'#148f77'}))
+                    start([args.qs,'-p',fixture], name+'.log')
+                    wait(lambda: name in clients(), 'launch '+name)
+                launch_fixture('Assigned')
+                wait(lambda: clients()['Assigned']['workspace']['id'] == 1, 'assignment on launch', 5)
+                address['Assigned'] = clients()['Assigned']['address']
+                place('Assigned',4)
+                time.sleep(.5)
+                assert clients()['Assigned']['workspace']['id'] == 4
+                ipc('qa','assign',app_class,'all')
+                launch_fixture('Everywhere')
+                wait(lambda: clients()['Everywhere']['pinned'], 'pin future windows', 5)
+                ipc('qa','assign',app_class,'none')
+                wait(lambda: not json.loads(prefs.read_text()).get('spaceAssignments'), 'forget assignment')
+                errors = [line for line in (out/'qml.log').read_text().splitlines() if any(
+                    marker in line for marker in ('ReferenceError', 'TypeError', 'Cannot assign', 'Binding loop', 'is not a type'))]
+                assert not errors, errors[:10]
+                print('PASS gestures registered, app filter, reordering, navigation, fullscreen, Dock, interruptions and assignments')
+                return
+
             if not args.stage_count:
                 (runtime/'hold').touch()
                 ipc('workspaces', 'open')
+                wait(lambda: state()['opened'] and state()['items'].get('overview-header'), 'collapsed')
+                time.sleep(.4)
+                assert state()['items']['overview-header']['height'] < 80
+                shot('overview-compact')
+                expand()
                 wait(lambda: (runtime/'first').exists(), 'first thumbnail buffered')
                 place('Beta', 2)
                 wait(lambda: 'overview-window-' + address['Beta'] not in state()['items'], 'Beta left desktop 1')
@@ -388,6 +523,8 @@ exec {shlex.quote(str(native))} "$@"
                 (runtime/'second').unlink()
                 (runtime/'hold').touch()
                 ipc('workspaces', 'open')
+                time.sleep(.45)
+                expand()
                 wait(lambda: (runtime/'second').exists(), 'fresh capture held on reopen')
                 assert state()['planes']['workspace-plane-1'] == height
                 (runtime/'hold').unlink()
@@ -582,7 +719,7 @@ exec {shlex.quote(str(native))} "$@"
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
             # Exercise a taller activity pill and check the visual order after focus changes.
             ipc('qa', 'island', '46')
-            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 62, 'clear island outline')
+            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 26, 'clear island outline')
             ipc('qa', 'island', '26')
             time.sleep(.4)
             actual = clients()
@@ -598,18 +735,20 @@ exec {shlex.quote(str(native))} "$@"
                 assert circle['width'] == circle['height'] == 34
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
-            # The real clients fit between the header and Dock, with matching hit regions.
+            # The previews fit between the header and Dock without changing real bounds.
             items = state()['items']
-            assert 'overview-preview-backdrop' not in items
-            assert .13 <= items['overview-header']['height'] / HEIGHT <= .16
+            assert 'overview-preview-backdrop' in items
+            assert .12 <= items['overview-header']['height'] / HEIGHT <= .16
             stage = items['overview-stage']
             assert [stage[k] for k in ('x', 'y', 'width', 'height')] == [0, 0, WIDTH, HEIGHT]
             for title in spatial:
                 card = items['overview-window-' + address[title]]
                 assert card['y'] >= items['overview-header']['height'], (card, items['overview-header'])
                 assert card['y'] + card['height'] <= HEIGHT - 80
-                assert [card['x'], card['width']] == [original_layout[title]['at'][0], original_layout[title]['size'][0]]
-                assert [card[k] for k in ('x', 'y', 'width', 'height')] == actual[title]['at'] + actual[title]['size']
+                for field in ('at', 'size'):
+                    assert actual[title][field] == original_layout[title][field]
+                w, h = actual[title]['size']
+                assert abs(card['width'] - card['height'] * w / h) < 1
             image = shot('overview')
             at(*center('overview-workspace-new'))
             time.sleep(.22)
@@ -650,9 +789,10 @@ exec {shlex.quote(str(native))} "$@"
                 frames = state()['frames']
                 assert len(frames) >= 2, frames
                 for frame in frames:
-                    assert not any(preview for _, _, preview in frame), frame
+                    assert all(preview for _, _, preview in frame), frame
                     assert [entry[0] for entry in sorted(frame, key=lambda entry: entry[1])] == [address[t] for t in spatial], frame
             # Workspaces that are not on screen still show their own windows.
+            expand()
             for title, number in [('Gamma', 2), ('Delta', 4)]:
                 x, y = center(f'overview-workspace-{number}')
                 assert_color(color_at(x, y - 14), title)
@@ -801,11 +941,11 @@ exec {shlex.quote(str(native))} "$@"
             ipc('workspaces', 'open')
             opened()
             tile = state()['items']['overview-workspace-4']
-            at(tile['x'] + 14, tile['y'] + 14)
+            at(tile['x'] + 5, tile['y'] + 5)
             time.sleep(.3)
             send('down')
             send('up')
-            wait(lambda: all(clients()[t]['workspace']['id'] == 1 for t in ('Delta', 'Beta')), 'remove desktop', 5)
+            wait(lambda: all(clients()[t]['workspace']['id'] == 3 for t in ('Delta', 'Beta')), 'remove desktop', 5)
             ipc('workspaces', 'close')
             closed()
 
@@ -822,6 +962,18 @@ exec {shlex.quote(str(native))} "$@"
             ipc('qa', 'settings', 'true')
             title = wait(lambda: next(iter(set(clients()) - before), None), 'Settings window')
             time.sleep(1)  # Its page catalog loads with the window.
+            ipc('qa', 'settingsPage', 'desktop')
+            wait(lambda: 'customize-stage' in state()['items'], 'desktop options')
+            time.sleep(.5)
+            shot('desktop-options')
+            item, origin = state()['items']['customize-stage'], clients()[title]['at']
+            at(origin[0]+item['x']+item['width']/2, origin[1]+item['y']+item['height']/2)
+            send('down')
+            send('up')
+            wait(lambda: state()['items']['customize-stage']['dialog'], 'stage modal')
+            time.sleep(.25)
+            shot('stage-options')
+            key('Escape')
             ipc('qa', 'settingsPage', 'controlcenter')
             wait(lambda: 'settings-switch' in state()['items'], 'Settings switch')
             time.sleep(1)
@@ -856,11 +1008,14 @@ exec {shlex.quote(str(native))} "$@"
             back = views['overview-window-' + geometry['Beta']['address']]
             w, h = before_overview[title]['size']
             assert abs(front['width'] - front['height'] * w / h) <= 1, front
-            assert abs(front['x'] + front['width']/2 - before_overview[title]['at'][0] - w/2) <= 1
+            def separated(a,b):
+                return a['x'] + a['width'] <= b['x'] or a['y'] + a['height'] <= b['y']
+            assert separated(front,back) or separated(back,front)
             for card, window in ((front, title), (back, 'Beta')):
                 assert card['y'] >= views['overview-header']['height'], card
                 assert card['y'] + card['height'] <= HEIGHT - 80
-                assert [card[k] for k in ('x', 'y', 'width', 'height')] == geometry[window]['at'] + geometry[window]['size']
+                assert geometry[window]['at'] == before_overview[window]['at']
+                assert geometry[window]['size'] == before_overview[window]['size']
             ipc('workspaces','close')
             wait(lambda: not state()["shown"] and state()["users"] == settings_users, "restore Settings subscriptions")
             restored = clients()
@@ -878,24 +1033,20 @@ exec {shlex.quote(str(native))} "$@"
             opened()
             at(10, HEIGHT//2)
             time.sleep(.2)
+            expand()
             at(*center('overview-workspace-1'))
             wait(lambda: 'overview-window-' + geometry[title]['address'] in state()['items'], 'glass preview')
             time.sleep(.8)
             preview = shot('workspace-glass')
             assert active() == 7
-            # The native glass bevel peaks just inside the transparent sidebar.
-            # Its shadow darkens the client below. Opaque content masks the bevel.
-            def brightness(x, y):
-                return sum(preview.getpixel((x, y))) / 3
-            assert brightness(910, 241) > brightness(910, 240) + 5
-            assert brightness(910, 241) > brightness(910, 246) + 15
-            assert brightness(910, 239) < brightness(910, 220) * .75
-            assert abs(brightness(1200, 241) - brightness(1200, 246)) < 5
-            # The sidebar must show both colors with a softened edge, not a
-            # sharp copy of the gap between the windows behind it.
-            row = [preview.getpixel((x, 284)) for x in range(920, 1001)]
-            assert abs(row[0][0] - row[-1][0]) > 50, (row[0], row[-1])
-            assert max(abs(a[0] - b[0]) for a, b in zip(row, row[1:])) < 30, row
+            # Sample the actual scaled preview, which no longer overlaps its neighbors.
+            views = state()['items']
+            glass = views['overview-window-' + geometry[title]['address']]
+            for other in ('Beta','Delta'):
+                card = views['overview-window-' + geometry[other]['address']]
+                assert separated(glass, card) or separated(card, glass)
+            x, y = round(glass['x'] + glass['width']/2), round(glass['y'])
+            assert preview.getpixel((x,y-8)) != preview.getpixel((x,y+12))
             ipc('workspaces', 'close')
             wait(lambda: not state()['shown'], 'glass preview closed')
             os.killpg(shell.pid, signal.SIGTERM)

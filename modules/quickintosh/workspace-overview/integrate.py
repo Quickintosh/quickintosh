@@ -102,36 +102,64 @@ edit("ui/settings/pages/ControlCenterPage.qml",
       '        { id: "stageManagerWidget", name: "Stage Manager", icon: "settings-png/stageManagerWidget.png", locked: false },\n'),
      ('{title:I18n.tr("Tools"),ids:[', '"stageManagerWidget",'))
 
+for name in ["close.png", "expand_more.png"]:
+    shutil.copyfile(here / "assets" / name, gallery / name)
+section = (here / "DesktopOptions.qml.inc").read_text()
+edit("ui/settings/pages/DockPage.qml", ("import QtQuick\n", "import qs.tahoedock as Dock\n"),
+     ("    DockSettingsPreview{}\n", section))
 rows = [
-    ("enabled", "Stage Manager", "Stage Manager", "Stage Manager", "Stage Manager"),
-    ("recents", "Show recent apps", "Mostrar aplicativos recentes", "Mostrar apps recientes", "Afficher les apps récentes"),
-    ("together", "Show all windows of an app together", "Mostrar juntas as janelas de cada aplicativo", "Agrupar ventanas de cada app", "Regrouper les fenêtres de chaque app"),
-    ("desktopItems", "Show desktop items", "Mostrar itens da mesa", "Mostrar elementos del escritorio", "Afficher les éléments du bureau"),
-    ("reduceMotion", "Reduce motion", "Reduzir movimento", "Reducir movimiento", "Réduire les animations"),
+    ("", "Desktop %1", "Mesa %1", "Escritorio %1", "Bureau %1"),
+    ("", "Windows & Apps", "Janelas e Apps", "Ventanas y apps", "Fenêtres et apps"),
+    ("", "Customize…", "Personalizar…", "Personalizar…", "Personnaliser…"),
+    ("", "Recent applications", "Aplicativos recentes", "Aplicaciones recientes", "Applications récentes"),
+    ("", "Desktop items", "Itens da mesa", "Ítems del escritorio", "Éléments du bureau"),
+    ("", "Show windows from an application", "Mostrar janelas de um aplicativo", "Mostrar ventanas de una aplicación", "Afficher les fenêtres d’une application"),
+    ("", "One at a Time", "Uma por vez", "De una en una", "Une à la fois"),
+    ("", "All at Once", "Todas de uma vez", "Todas a la vez", "Toutes à la fois"),
+    ("", "Default web browser", "Navegador padrão", "Navegador por omisión", "Navigateur par défaut"),
+    ("", "None", "Nenhuma", "Ninguna", "Aucune"),
+    ("", "Assign To", "Atribuir a", "Asignar a", "Attribuer à"),
+    ("", "All Desktops", "Todas as Mesas", "Todos los escritorios", "Tous les bureaux"),
+    ("", "This Desktop", "Esta Mesa", "Este escritorio", "Ce bureau"),
+    ("", "Show windows of this app", "Mostrar janelas deste app", "Mostrar ventanas de esta app", "Afficher les fenêtres de cette app"),
 ]
-section = '    ContentSection {\n        title: "Stage Manager"\n'
-for key, label, *_ in rows:
-    prop = "SettingsPreferences." + ("accessibility" if key == "reduceMotion" else "stageManager") + "." + key
-    section += f'''        ConfigSwitch {{
-            text: I18n.tr("{label}")
-            checked: {prop}
-            onToggled: v => {prop} = v
-        }}
-'''
-edit("ui/settings/pages/DockPage.qml", ("    DockSettingsPreview{}\n", section + "    }\n"))
 for i, lang in enumerate(["en", "pt_BR", "es", "fr"], 1):
     file = root / "assets/i18n" / (lang + ".json")
     data = json.loads(file.read_text())
     for row in rows:
-        data.setdefault(row[1], row[i])
+        data[row[1]] = row[i]
     data["Remove Workspace"] = ["Remove Workspace", "Remover mesa", "Eliminar escritorio", "Supprimer le bureau"][i-1]
     file.write_text(json.dumps(data, ensure_ascii=False, indent=2))
 edit("ui/desktop/DesktopLayer.qml", ("model: WidgetState.showDesktopIcons", " && (!SettingsPreferences.stageManager.enabled || SettingsPreferences.stageManager.desktopItems)"))
 
 dock = root / "tahoedock/TahoeDockSurface.qml"
-text = dock.read_text().replace("namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top", "namespace:'quickshell:dock';WlrLayershell.layer:WorkspaceOverviewState.opened ? WlrLayer.Overlay : WlrLayer.Top")
-text = text.replace("function focusWindow(address,candidates){", "function focusWindow(address,candidates){\n  if (StageManagerState.selectAddress(address)) return")
+edit("tahoedock/TahoeDockSurface.qml",
+     ("function focusWindow(address,candidates){", """
+  if (WorkspaceOverviewState.opened && /^0x[0-9a-f]+$/i.test(address)) {
+   WorkspaceOverviewState.showWindow(address)
+   return
+  }
+  if (StageManagerState.selectAddress(address)) return"""),
+     ("  id:dock\n", """  readonly property bool inOverview:WorkspaceOverviewState.opened && screen?.name === WorkspaceOverviewState.output
+  visible:!inOverview || WorkspaceOverviewState.raiseDock
+"""),
+     ("readonly property bool shown:", "dock.inOverview || "))
+# Keep the reserved edge alive while remapping the visible surface above the
+# overview. A layer change alone doesn't bring an existing surface to front.
+text = dock.read_text()
 zone = "exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8"
-assert text.count(zone) == 1
-text = text.replace(zone, "exclusiveZone:WorkspaceOverviewState.opened && screen.name === WorkspaceOverviewState.output ? root.thickness+8 : (options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8)")
-dock.write_text(text.replace("readonly property bool shown:", "readonly property bool shown:WorkspaceOverviewState.opened || "))
+anchor = " PanelWindow {\n  id:dock"
+assert text.count(zone) == 1 and text.count(anchor) == 1
+text = text.replace(zone, "exclusionMode:ExclusionMode.Ignore")
+text = text.replace(anchor, """ PanelWindow {
+  screen:dock.screen
+  anchors{bottom:!root.vertical;top:root.vertical;left:options.position==='left' || !root.vertical;right:options.position==='right' || !root.vertical}
+  implicitWidth:1;implicitHeight:1
+  color:"transparent"
+  mask:Region{}
+  WlrLayershell.namespace:"quickintosh:dock-inset"
+  exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
+ }
+""" + anchor)
+dock.write_text(text.replace("namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top",
+                             "namespace:'quickshell:dock';WlrLayershell.layer:dock.inOverview ? WlrLayer.Overlay : WlrLayer.Top"))

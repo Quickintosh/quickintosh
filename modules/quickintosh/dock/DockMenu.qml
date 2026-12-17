@@ -43,6 +43,8 @@ Loader {
         items = Model.build({
             mode: mode, key: entry.key, name: entry.name, pinned: !!pin(), recent: !!entry.recent,
             windows: Array.from(entry.instances || []), trashCount: surface.trashCount,
+            assignment: SettingsPreferences.spaceAssignments[WorkspaceOverviewState.assignmentKey(application?.id || entry.key)],
+            currentSpace: WorkspaceOverviewState.current?.id,
             autostart: !!pin()?.autostart,
             desktopId: application?.id || '', newWindow: /TerminalEmulator/.test(String(application?.categories || '')),
             actions: application ? Array.from(application.actions).map(a => ({id: a.id, name: a.name})) : [],
@@ -82,10 +84,14 @@ Loader {
         case 'keep': controller.toggleKeepInDock(); break
         case 'login': controller.toggleAutostart(); break
         case 'reveal': Quickshell.execDetached(['sh', '-c', 'IFS=:; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" $XDG_DATA_DIRS; do f="$d/applications/$1.desktop"; [ -e "$f" ] && exec quickintosh-finder --select "$f"; done', '_', value]); break
-        case 'assign': if (value === 'all') controller.assignAllDesktops(); else controller.assignThisDesktop(); break
+        case 'assign':
+            if (value === 'all') controller.assignAllDesktops()
+            else controller.assignThisDesktop()
+            WorkspaceOverviewState.assign(application?.id || target.key, value, Array.from(target.instances || []))
+            break
         case 'forget': surface.removeRecent(target.key, target.name, false); break
         case 'block': surface.removeRecent(target.key, target.name, true); break
-        case 'overview': WorkspaceOverviewState.open(); break
+        case 'overview': WorkspaceOverviewState.openApp(Array.from(target.instances || []).map(w => w.address)); break
         case 'hide': controller.hideWindows(); break
         case 'show': controller.unhideWindows(); break
         case 'quit': controller.quitWindows(); break

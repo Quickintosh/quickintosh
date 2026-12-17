@@ -4,7 +4,7 @@ import Quickshell.Widgets
 import qs.components.glass
 import qs.services
 
-// Transparent input over real windows. Capture only for another desktop or a drag.
+// Input and capture share the same animated rectangle.
 Item {
     id: root
     property var client: null
@@ -23,6 +23,7 @@ Item {
     signal activated()
     signal closeRequested()
     signal dragMoved(point position)
+    signal dragCanceled()
     signal dropped(point position)
 
     x: slot.x + dragOffset.x
@@ -96,6 +97,25 @@ Item {
             visible: root.selected && !root.dragging
         }
     }
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(root.width, label.implicitWidth + 24)
+        height: 28
+        radius: 8
+        visible: (area.containsMouse || root.selected) && !root.dragging && !!root.title
+        color: Theme.isLight ? "#eaf6f7fa" : "#e32b2c30"
+        Text {
+            id: label
+            anchors.centerIn: parent
+            width: Math.max(0, parent.width - 20)
+            textFormat: Text.PlainText
+            text: root.title
+            color: Theme.textPrimary
+            font.family: "SF Pro Text"
+            font.pixelSize: 13
+            elide: Text.ElideRight
+        }
+    }
     MouseArea {
         id: area
         property point grab
@@ -128,6 +148,6 @@ Item {
             root.dragOffset = Qt.point(0, 0)
             root.dropped(releasePoint)
         }
-        onCanceled: { root.dragging = false; root.dragOffset = Qt.point(0, 0) }
+        onCanceled: { root.dragCanceled(); root.dragging = false; root.dragOffset = Qt.point(0, 0) }
     }
 }

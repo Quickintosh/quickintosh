@@ -30,6 +30,7 @@ ScrollView{
  signal navigate(string page)
  readonly property var current:SettingsCatalog.page(pageId)
  readonly property var stateData:SettingsState.data
+ function handlers(mime){return mime==='x-scheme-handler/http' ? apps.filter(a=>a.browser) : apps}
  readonly property var apps:stateData.apps?.apps || []
  readonly property var notificationApps:Array.from(new Set(SettingsPreferences.notifications.appNames.concat(apps.map(app=>app.name)))).sort((a,b)=>a.localeCompare(b))
  readonly property string notificationApp:selectedApp || notificationApps[0] || ''
@@ -99,7 +100,7 @@ ScrollView{
    // StoragePanel owns a cancellable worker independent of SettingsState.
   }else if(pageId==='defaults'){
    const labels={'x-scheme-handler/http':'Default web browser','x-scheme-handler/mailto':'Email','text/plain':'Text documents','application/pdf':'PDF documents','image/png':'PNG images','video/mp4':'MP4 videos','audio/mpeg':'MP3 audio'}
-   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],apps.map(a=>a.name),apps.findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:apps.length>0})), 'These application associations belong to the Quickintosh desktop profile.'))
+   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],handlers(mime).map(a=>a.name),handlers(mime).findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:handlers(mime).length>0})), 'These application associations belong to the Quickintosh desktop profile.'))
   }else if(pageId==='login'){
    result.push(card('Open at Login',(stateData.login?.items || []).map(item=>toggle(item.name,item.enabled,'login-toggle',{target:item.id,description:item.description})), 'Choose which applications start when you sign in. The original login-item preferences are restored when leaving this rice.'))
    if(!stateData.login?.items?.length)result.push(card('Login Items',[info('Applications','No desktop autostart entries found')]))
@@ -329,7 +330,7 @@ ScrollView{
   if(name==='dnd'){ShellConfig.options.session.focus=value;if(!value)SettingsPreferences.focus.endAt=0;return}
   if(name==='focus-duration'){const date=new Date();if(value===2)date.setHours(20,0,0,0);SettingsPreferences.focus.endAt=value===0 ? 0:value===1 ? Date.now()+3600000:Math.max(Date.now()+60000,date.getTime());return}
   if(name==='usage-clear'){confirmAction='usage-clear';confirmText='Clear the locally recorded app activity?';confirmation.open();return}
-  if(name==='default-app'){const app=apps[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
+  if(name==='default-app'){const app=handlers(row.mime)[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='keyboard-profile'){SettingsState.change('keyboard-profile',{profile:value===1 ? 'legacy':'macos'});return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
   if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}

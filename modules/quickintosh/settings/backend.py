@@ -230,15 +230,38 @@ def input_info():
     return dict(layouts=keyboard_layouts(), values=input_values(key for key in INPUTS if key.startswith(('input:', 'cursor:'))), devices=json.loads(run(['hyprctl', 'devices', '-j'])))
 
 
+def set_defaults(gio, app, types):
+    previous = {mime: gio.AppInfo.get_default_for_type(mime, False) for mime in types}
+    try:
+        for mime in types:
+            if not app.set_as_default_for_type(mime):
+                raise ValueError('Could not set default application.')
+        for mime in types:
+            actual = gio.AppInfo.get_default_for_type(mime, False)
+            if not actual or actual.get_id() != app.get_id():
+                raise ValueError('Could not verify default application.')
+    except Exception:
+        for mime, old in previous.items():
+            if old:
+                old.set_as_default_for_type(mime)
+        raise
+
+
 def applications():
     from gi.repository import Gio
-    apps = [dict(id=a.get_id(), name=a.get_display_name(), icon=a.get_icon().to_string() if a.get_icon() else '')
+    handlers = [{a.get_id() for a in Gio.AppInfo.get_all_for_type('x-scheme-handler/' + scheme)}
+                for scheme in ('http', 'https')]
+    browsers = handlers[0] & handlers[1]
+    apps = [dict(id=a.get_id(), name=a.get_display_name(), browser=a.get_id() in browsers, icon=a.get_icon().to_string() if a.get_icon() else '')
             for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id()]
     types = ['x-scheme-handler/http', 'x-scheme-handler/mailto', 'text/plain', 'application/pdf', 'image/png', 'video/mp4', 'audio/mpeg']
     defaults = {}
     for mime in types:
         app = Gio.AppInfo.get_default_for_type(mime, False)
         defaults[mime] = app.get_id() if app else ''
+    secure = Gio.AppInfo.get_default_for_type('x-scheme-handler/https', False)
+    if not secure or secure.get_id() != defaults['x-scheme-handler/http']:
+        defaults['x-scheme-handler/http'] = ''
     return dict(apps=sorted(apps, key=lambda a: a['name'].casefold()), defaults=defaults)
 
 
@@ -752,9 +775,14 @@ def action(name, args):
         if args['mime'] not in allowed['defaults'] or args['app'] not in {a['id'] for a in allowed['apps']}:
             raise ValueError('Invalid application association.')
         app = Gio.DesktopAppInfo.new(args['app'])
-        app.set_as_default_for_type(args['mime'])
+        if not app:
+            raise ValueError('Application is no longer installed.')
+        types = [args['mime']]
         if args['mime'] == 'x-scheme-handler/http':
-            app.set_as_default_for_type('x-scheme-handler/https')
+            if not any(a['id'] == args['app'] and a['browser'] for a in allowed['apps']):
+                raise ValueError('Browser must support HTTP and HTTPS.')
+            types.append('x-scheme-handler/https')
+        set_defaults(Gio, app, types)
         return dict(mime=args['mime'],app=args['app'])
     elif name == 'audio-route':
         return route_streams(args)

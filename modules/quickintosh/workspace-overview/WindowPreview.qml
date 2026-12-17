@@ -15,11 +15,25 @@ Item {
     readonly property bool captured: view.hasContent
     readonly property size frameSize: view.sourceSize
 
+    // A compositor transition can invalidate the first buffer. Reconnect a
+    // bounded number of times and release every source on dismissal.
+    property int attempts: 0
+    property bool resetting: false
+    onAddressChanged: attempts = 0
+    Timer {
+        interval: root.resetting ? 16 : 125
+        running: !!root.address && !root.captured && (root.resetting || root.attempts < 3)
+        repeat: true
+        onTriggered: {
+            root.resetting = !root.resetting
+            if (root.resetting) root.attempts++
+        }
+    }
     Rectangle { anchors.fill: parent; color: "#2c2c2e"; visible: !root.captured }
     ScreencopyView {
         id: view
         anchors.fill: parent
-        captureSource: WorkspaceOverviewState.closing.includes(root.address) ? null : root.toplevel?.wayland ?? null
+        captureSource: root.resetting || WorkspaceOverviewState.closing.includes(root.address) ? null : root.toplevel?.wayland ?? null
         live: root.live
         paintCursor: false
     }

@@ -74,11 +74,13 @@ function optionItems(kind, context) {
     const groups = [result];
     const movable = context.windows.filter(native);
     if (movable.length) {
-        const everywhere = movable.every(w => w.pinned === true);
+        const everywhere = context.assignment === 'all' || (!context.assignment && movable.every(w => w.pinned === true));
+        const here = Number.isInteger(context.assignment) && context.assignment === context.currentSpace;
         groups.push([
             {header: true, label: 'Assign To'},
             item('assign', 'All Desktops', {value: 'all', checked: everywhere}),
-            item('assign', 'This Desktop', {value: 'this', checked: !everywhere})
+            item('assign', 'This Desktop', {value: 'this', checked: here}),
+            item('assign', 'None', {value: 'none', checked: !everywhere && !context.assignment})
         ]);
     }
     if (context.recent) groups.push([item('forget', 'Remove from Recents'), item('block', 'Never Show in Recents')]);

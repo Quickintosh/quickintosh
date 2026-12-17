@@ -69,3 +69,11 @@ function workspaceEvent(previous, eventName, data, focusedOutput) {
     next[output] = workspace
     return next
 }
+
+// Ordering is independent of Hyprland IDs, wallpaper keys and assignment targets.
+function ordered(rows, order) {
+    const rank = new Map((order || []).map((key, index) => [key, index]))
+    if (!rank.size) return rows
+    return rows.slice().sort((a,b) => Number(!!b.gaming) - Number(!!a.gaming)
+        || (rank.get(a.key) ?? rank.size) - (rank.get(b.key) ?? rank.size) || rows.indexOf(a) - rows.indexOf(b))
+}

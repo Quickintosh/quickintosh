@@ -40,7 +40,7 @@ const windows = {
     "Close all application windows": "Close all windows",
     "Quit application (close its windows)": "Quit application",
     "Application overview": "Application overview",
-    "Cycle windows of current application": "Cycle windows of this app",
+    "Cycle windows of current application": "Show windows of this app",
     "Show desktop": "Show desktop",
 }
 const editing = {
