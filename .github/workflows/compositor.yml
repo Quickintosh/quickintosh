@@ -1,5 +1,6 @@
 name: Compositor
-# Compiles compositor plugin changes on a branch, before they can reach main.
+# Compiles compositor plugin and island helper changes on a branch, before they
+# can reach main.
 # What it uploads is reused there, so nothing is compiled twice.
 on:
   push:
@@ -8,6 +9,7 @@ on:
       - 'modules/quickintosh/compositor/**'
       - 'modules/hyprland-0.57-*.patch'
       - 'nix/overlay.nix'
+      - 'modules/quickintosh/islandd-*.patch'
       - '.github/workflows/compositor.yml'
 permissions:
   contents: read
