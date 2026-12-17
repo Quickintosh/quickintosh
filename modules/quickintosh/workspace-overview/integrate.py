@@ -42,7 +42,19 @@ edit("shell.qml",
 edit("components/MenuBarBackground.qml",
      (" property bool fullscreen:false\n", " property bool overviewVisible:false\n"),
      ("\n visible:", "!root.overviewVisible && "))
-# Hide only the menu/status row. Keep the island, layer and reserved height intact.
+# Remap the Island above the overview on its own monitor, just like the Dock.
+# Measure the pill itself, not the much larger transparent input surface.
+edit("rosa/overlays/IslandWindow.qml",
+     ("    id: win\n", """    readonly property bool overviewOutput: win.modelData.name === NativeSettings.WorkspaceOverviewState.output
+    Binding {
+        target: NativeSettings.WorkspaceOverviewState
+        property: "islandBottom"
+        when: win.overviewOutput && win.atTop && win.presentationWanted && !idleVisibility.fullyHidden
+        value: stage.y + stage.height
+    }
+"""),
+     ("    visible: win.presentationProgress>0.001", " && (!win.overviewOutput || !NativeSettings.WorkspaceOverviewState.opened || NativeSettings.WorkspaceOverviewState.raiseDock)"))
+# Hide only the menu/status row. Keep its reserved height intact.
 edit("ui/topbar/TopBar.qml",
      ("    id: root\n", "    property bool overviewVisible: false\n"),
      ("        opacity: NotchState.expanded || root.rosaTakeover ? 0 : 1\n",

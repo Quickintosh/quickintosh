@@ -52,6 +52,8 @@ Fundo — Papel de parede reconhecível, preservando cores e luminosidade
 - Expandir automaticamente durante o arraste de janelas.
 - Recolher quando o ponteiro sair da região e nenhuma operação estiver em andamento.
 - Manter o botão de criação acessível nos dois estados.
+- Manter a Dynamic Island visível acima dos nomes, das miniaturas e do botão de criação.
+- Destacar a miniatura sob o ponteiro em branco, preservando as janelas e o papel de parede da mesa atual. Tab permite pré-visualizar outra mesa pelo teclado.
 
 ### Organização e animações
 

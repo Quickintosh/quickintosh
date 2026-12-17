@@ -61,6 +61,7 @@ Item {
     property string wallpaper: ""
     property real tileHeight: 110
     property bool previewed: false
+    readonly property bool highlighted: previewed || (!fresh && !desktop.active && tileHover.hovered && !area.sorting)
     property bool dropTarget: false
     readonly property bool fresh: desktop === null
     readonly property var screenSize: monitor ? Model.logicalSize(monitor) : [16, 9]
@@ -69,8 +70,6 @@ Item {
     property bool removable: false
     signal removed()
     signal activated()
-    signal hovered()
-    signal departed()
 
     width: Math.max(78, Math.round(tileHeight * screenSize[0] / screenSize[1]))
     height: tileHeight + 28
@@ -135,8 +134,8 @@ Item {
         radius: 9
         color: "transparent"
         border.width: 3
-        border.color: root.dropTarget || root.previewed ? "#ffffff" : "#159bff"
-        visible: face.visible && (root.dropTarget || root.previewed || (!root.fresh && root.desktop.active))
+        border.color: root.dropTarget || root.highlighted ? "#ffffff" : "#159bff"
+        visible: face.visible && (root.dropTarget || root.highlighted || (!root.fresh && root.desktop.active))
     }
     Rectangle {
         width: parent.width; height: 22; radius: 5
@@ -169,7 +168,6 @@ Item {
         onPositionChanged: event => {
             if (!pressed || root.desktop?.gaming || (!sorting && Math.abs(event.x - startX) < 8)) return
             sorting = true
-            dwell.stop()
             root.sorting(mapToItem(null, event.x, event.y))
         }
         onReleased: event => {
@@ -177,7 +175,6 @@ Item {
             else if (containsMouse) root.activated()
         }
         onCanceled: if (sorting) root.sorted(Qt.point(-1,-1))
-        onContainsMouseChanged: if (containsMouse) dwell.restart(); else { dwell.stop(); root.departed() }
     }
     Rectangle {
         width: 22; height: 22; radius: 11
@@ -198,5 +195,4 @@ Item {
     }
     HoverHandler { id: tileHover }
     // Crossing the strip on the way to another workspace must not flash each one.
-    Timer { id: dwell; interval: 140; onTriggered: root.hovered() }
 }

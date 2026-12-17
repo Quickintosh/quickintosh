@@ -27,7 +27,6 @@ import Quickshell.Wayland
 import qs.services
 import qs.components.glass
 import qs.workspaceoverview
-import qs.rosa.services as Rosa
 import qs.ui.topbar.statusarea.controlcenter
 ShellRoot {
  id: qa
@@ -90,9 +89,7 @@ ShellRoot {
   function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
   function changeBackground(): void { qa.pulse = !qa.pulse }
   function island(height: int): void {
-   Rosa.IslandBus.isleScreen = WorkspaceOverviewState.output
-   Rosa.IslandBus.isleY = 4
-   Rosa.IslandBus.isleH = height
+   WorkspaceOverviewState.islandBottom = 4 + height
   }
   function appearance(light: bool): void {
    ShellConfig.options.appearance.mode = light ? "light" : "dark"
@@ -123,14 +120,14 @@ ShellRoot {
      const p = item.mapToItem(null, 0, 0)
      const end = item.mapToItem(null, item.width, item.height)
      items[name] = {x: p.x, y: p.y, width: end.x-p.x, height: end.y-p.y, text: item.text || '',
-      dialog: item.dialogVisible || false, caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
+      highlighted: item.highlighted || false, dialog: item.dialogVisible || false, caption: item.caption || '', selected: item.selected || false, checked: item.checked || false}
     }
     if (name.startsWith("workspace-plane-")) planes[name] = item.status === Image.Ready ? item.sourceSize.height : 0
     if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && !d.hasFull && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
-    shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
+    islandBottom: WorkspaceOverviewState.islandBottom, shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
  }
@@ -204,7 +201,7 @@ def main():
         harness = SHELL
         if args.tahoe:
             start_dock = harness.index(' PanelWindow {\n  anchors { bottom:')
-            harness = 'import qs.ui.dock\n' + harness[:start_dock] + ' Dock {}\n' + harness[harness.index(' property var entryFrames:', start_dock):]
+            harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var entryFrames:', start_dock):]
         (app/'shell.qml').write_text(harness)
 
         def expose(name, anchor, handle):
@@ -411,7 +408,10 @@ exec {shlex.quote(str(native))} "$@"
                 ipc('qa', 'app', address['Beta'])
                 current = opened()
                 assert [k for k in current['items'] if k.startswith('overview-window-')] == ['overview-window-'+address['Beta']]
-                shot('application-light')
+                image = shot('application-light')
+                bottom = current['islandBottom']
+                assert bottom > 0 and current['items']['overview-workspace-1']['y'] >= bottom + 9, bottom
+                assert min(sum(image.getpixel((x, round(bottom / 2)))) for x in range(WIDTH//2-40, WIDTH//2+40)) < 150, 'Island covered by overview'
                 key('Escape')
                 closed()
                 ipc('workspaces', 'open')
@@ -719,7 +719,8 @@ exec {shlex.quote(str(native))} "$@"
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
             # Exercise a taller activity pill and check the visual order after focus changes.
             ipc('qa', 'island', '46')
-            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 26, 'clear island outline')
+            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 59, 'clear island outline')
+            assert state()['items']['overview-workspace-new']['y'] >= 50
             ipc('qa', 'island', '26')
             time.sleep(.4)
             actual = clients()
@@ -797,12 +798,19 @@ exec {shlex.quote(str(native))} "$@"
                 x, y = center(f'overview-workspace-{number}')
                 assert_color(color_at(x, y - 14), title)
 
-            # Hover previews without switching; a click on the window goes there.
+            # Hover highlights the tile without replacing the current windows.
             at(*center('overview-workspace-2'))
-            wait(lambda: 'overview-window-' + address['Gamma'] in state()['items'], 'hover preview')
+            time.sleep(.4)
+            hovered = state()['items']
+            assert hovered['overview-workspace-2']['highlighted']
+            assert all('overview-window-' + address[name] in hovered for name in ('Alpha', 'Beta'))
+            assert 'overview-window-' + address['Gamma'] not in hovered
+            shot('overview-hover')
+            key('Tab')
+            wait(lambda: 'overview-window-' + address['Gamma'] in state()['items'], 'keyboard preview')
             assert active() == 1
             time.sleep(.4)
-            hover = shot('overview-hover')
+            hover = shot('overview-keyboard-preview')
             # Opaque clients reach the straight edges with no extra white rim.
             card = state()['items']['overview-window-' + address['Gamma']]
             left, top = round(card['x']), round(card['y'])
@@ -1034,7 +1042,7 @@ exec {shlex.quote(str(native))} "$@"
             at(10, HEIGHT//2)
             time.sleep(.2)
             expand()
-            at(*center('overview-workspace-1'))
+            key('Tab')
             wait(lambda: 'overview-window-' + geometry[title]['address'] in state()['items'], 'glass preview')
             time.sleep(.8)
             preview = shot('workspace-glass')

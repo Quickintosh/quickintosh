@@ -11,6 +11,7 @@ import "../workspaceoverview/OverviewModel.js" as Model
 Singleton {
     id: root
     property bool opened: false
+    property real islandBottom: 0
     property bool raiseDock: false
     onOpenedChanged: if (!opened) raiseDock = false
     property var reserved: []

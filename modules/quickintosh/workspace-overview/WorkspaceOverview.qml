@@ -6,7 +6,6 @@ import Quickshell.Wayland
 import qs.components
 import qs.components.glass
 import qs.services
-import qs.rosa.services as Rosa
 import qs.startup as Startup
 import "OverviewModel.js" as Model
 
@@ -56,18 +55,13 @@ Scope {
                 Component.onCompleted: {
                     shownKey = ""
                     forceActiveFocus()
-                    Rosa.IslandBus.watch++
                 }
-                Component.onDestruction: Rosa.IslandBus.watch--
-                readonly property real islandBottom: Rosa.IslandBus.isleScreen === root.state.output
-                    && Rosa.IslandBus.isleY < height / 2
-                    ? Math.max(32, Rosa.IslandBus.isleY + Rosa.IslandBus.isleH) : 32
 
                 FrameAnimation {
                     running: root.state.opened && !page.entered
                     onTriggered: {
                         page.entered = true
-                        // Raise the Dock after the fullscreen layer has mapped.
+                        // Raise the Dock and Island after the fullscreen layer has mapped.
                         raiseDock.restart()
                     }
                 }
@@ -78,7 +72,6 @@ Scope {
                         if (root.state.opened) {
                             page.selectedAddress = ""
                             pointer.previous = null
-                            pointer.moved = false
                             page.nearTop = false
                             page.shownKey = ""
                             page.entered = false
@@ -94,9 +87,10 @@ Scope {
                 property string reordering: ""
                 property bool nearTop: false
                 readonly property bool spread: draggingWindow || !!reordering || nearTop
-                readonly property real reservedTop: Math.max(0, islandBottom - 32)
-                property real band: reservedTop + 40 + (spread ? strip.tileHeight : 0)
-                Behavior on band { NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic } }
+                readonly property real reservedTop: Math.ceil(Math.max(0, root.state.islandBottom))
+                readonly property real band: reservedTop + stripHeight
+                property real stripHeight: 40 + (spread ? strip.tileHeight : 0)
+                Behavior on stripHeight { NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic } }
                 readonly property bool expanded: entered && root.state.opened
                 opacity: expanded ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
@@ -115,7 +109,7 @@ Scope {
                     Qt.callLater(() => strip.reveal(key))
                 }
 
-                // The previewed workspace follows the pointer without switching to it.
+                // Only keyboard navigation previews another workspace before activation.
                 property string shownKey: ""
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
@@ -146,15 +140,12 @@ Scope {
                 HoverHandler {
                     id: pointer
                     property var previous: null
-                    property bool moved: false
                     onPointChanged: {
                         const pos = point.position
                         const last = previous
                         previous = Qt.point(pos.x, pos.y)
                         if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
-                        moved = true
                         page.nearTop = pos.y <= header.height + 8
-                        // Selection is keyboard-only. Hover still previews desktop tiles.
                         page.selectedAddress = ""
                     }
                     onHoveredChanged: if (!hovered) {
@@ -165,10 +156,6 @@ Scope {
                 }
                 readonly property int selectedIndex: windows.findIndex(client => client.address === selectedAddress)
                 property string dropKey: ""
-                // After a drop the pointer rests on that tile; keep the view where it
-                // was so several windows can be moved in a row.
-                property string quietKey: ""
-
                 function preview(key) {
                     if (!root.state.opened || shown?.key === key) return
                     shownKey = key
@@ -201,7 +188,6 @@ Scope {
                     const key = tileAt(position)
                     draggingWindow = false
                     dropKey = ""
-                    quietKey = key
                     const target = desktops.find(d => d.key === key)
                     if (key !== "new" && (!target || target.full || key === shown?.key)) return
                     if (shown?.full) root.state.exitFull(address)
@@ -392,8 +378,6 @@ Scope {
                                 }
                                 previewed: page.shown?.key === modelData && !desktop.active
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
-                                onHovered: if (pointer.moved && !page.draggingWindow && !page.reordering && !page.dropKey && page.quietKey !== modelData) page.preview(modelData)
-                                onDeparted: if (page.quietKey === modelData) page.quietKey = ""
                                 removable: !!desktop.full || !!Model.neighbor(page.desktops, modelData)
                                 onRemoved: exitTile.start()
                                 SequentialAnimation {
@@ -415,7 +399,7 @@ Scope {
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
                     anchors.rightMargin: 20
-                    y: Math.round((header.height - height) / 2)
+                    y: Math.round(strip.y + (strip.height - height) / 2)
                     enabled: root.state.canAdd
                     opacity: enabled ? 1 : .4
                     width: 34; height: 34; radius: 17
