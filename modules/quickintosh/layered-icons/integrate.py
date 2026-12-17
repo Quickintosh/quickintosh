@@ -16,7 +16,7 @@ for name in ['tahoedock/DockTile.qml','ui/desktop/DesktopIcon.qml','ui/dock/Dock
  if name=='tahoedock/DockTile.qml':
   anchor="readonly property string candidate:root.entry.icon || ''"
   assert s.count(anchor)==1
-  s=s.replace(anchor,"readonly property string candidate:root.entry.kind==='app' ? DockIcons.overrideFor(root.entry.key) || (LayeredIcons.appearance==='tinted' ? LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,true) : root.entry.icon || '') : root.entry.icon || ''",1)
+  s=s.replace(anchor,"readonly property string candidate:root.entry.kind==='app' ? DockIcons.appArtwork(root.entry.key,root.entry.name,root.entry.icon) : root.entry.icon || ''",1)
  if name=='ui/dock/Dock.qml':s=s.replace('source:          iconItem.appIconPath','source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName,true)')
  save(name,s)
 p=r/'services/IconResolver.qml';s=p.read_text().replace('var value = root.retheme(Quickshell.iconPath(name, true))','var value = root.retheme(Quickshell.iconPath(name, true))');s=s.replace('return root.iconCache[key]','return LayeredIcons.resolve(root.iconCache[key],name)').replace('        return value\n','        return LayeredIcons.resolve(value,name)\n');save('services/IconResolver.qml',s)

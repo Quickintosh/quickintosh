@@ -20,7 +20,6 @@ ClippingRectangle {
     }
     readonly property real unit: Math.min(width / 232, height / 130)
     readonly property string assets: "file://" + Quickshell.shellDir + "/assets/"
-    readonly property var recentIcons: ["weather", "musicWidget", "wallpaper", "appearance"]
     // Settings runs separately from the Dock. Observe its saved order while this preview is open.
     property var pins: ShellConfig.pinnedApps
     FileView {
@@ -89,19 +88,18 @@ ClippingRectangle {
                                             0, 0, 1, 0,
                                             depth, 0, 0, 1)
                     }
-                    Image {
-                        anchors.fill: parent
-                        anchors.margins: 2 * desk.unit
-                        source: desk.assets + "icons/settings-png/" + desk.recentIcons[recent.index] + ".png"
-                        sourceSize: Qt.size(96, 96)
-                        fillMode: Image.PreserveAspectCrop
-                        opacity: .75
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        height: 4 * desk.unit
+                        topLeftRadius: parent.radius
+                        topRightRadius: parent.radius
+                        color: Theme.isLight ? "#e7e7e9" : "#545459"
                     }
                 }
                 Art {
                     x: 17 * desk.unit
                     y: 11 * desk.unit
-                    source: desk.assets + "icons/settings-png/" + desk.recentIcons[recent.index] + ".png"
+                    source: desk.pinnedIcons[recent.index] || ""
                 }
             }
         }
@@ -134,6 +132,20 @@ ClippingRectangle {
                 topLeftRadius: parent.radius
                 topRightRadius: parent.radius
                 color: Theme.isLight ? "#e7e7e9" : "#3a3a3c"
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4 * desk.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2 * desk.unit
+                    Repeater {
+                        model: ["close", "minimize", "maximize"]
+                        Art {
+                            required property string modelData
+                            width: 5 * desk.unit
+                            source: desk.assets + "window-controls/titlebutton-" + modelData + "-dark@2.png"
+                        }
+                    }
+                }
             }
         }
     }

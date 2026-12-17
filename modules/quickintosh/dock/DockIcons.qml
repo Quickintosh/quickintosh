@@ -8,6 +8,10 @@ Singleton {
  property var icons:({})
  FileView {path:Quickshell.shellDir+'/tahoedock/icons.json';onLoaded:{try{root.icons=JSON.parse(text())}catch(e){console.warn('Dock icons:',e)}}}
  function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
+ function appArtwork(key,name,icon){
+  return overrideFor(key) || (LayeredIcons.appearance==='tinted'
+      ? LayeredIcons.resolve(icon || '',key || name,true) : icon || '')
+ }
  function pinnedPng(app){
   const command=String(app.cmd || '').toLowerCase()
   const key=AppIdentity.discordKey(command) || AppIdentity.discordKey(app.name)
@@ -15,11 +19,10 @@ Singleton {
           : command==='quickintosh-app-store' ? 'io.github.kolunmi.bazaar'
           : command==='__launchpad__' ? 'launchpad'
           : command==='__settings-app__' || (!command && app.name==='Settings') ? 'settings-app' : command)
-  const custom=overrideFor(key)
-  if(custom)return custom
-  if(key==='launchpad')return 'file://'+Quickshell.shellDir+'/assets/pngs/launchpad.png'
-  if(key==='settings-app')return LayeredIcons.resolve('', 'preferences-system', true)
-  const path=byName(app.icon || '') || forAppId(key) || app.iconPath || ''
+  const icon=key==='launchpad' ? LayeredIcons.resolve('file://'+Quickshell.shellDir+'/assets/pngs/launchpad.png','launchpad')
+      : key==='settings-app' ? LayeredIcons.resolve('', 'preferences-system', true)
+      : byName(app.icon || '') || forAppId(key) || app.iconPath || ''
+  const path=appArtwork(key,app.name,icon)
   if(/\.png$/i.test(path))return path.startsWith('/') ? 'file://'+path:path
   if(!path)return ''
   const tile=LayeredIcons.resolve(path,key,true)

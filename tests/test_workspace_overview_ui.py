@@ -92,6 +92,7 @@ ShellRoot {
    WallpaperSettings.apply("", "desktop", {path: Quickshell.shellDir + "/assets/wallpapers/" + file, video: false})
   }
   function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
+  function iconStyle(style: string): void { WidgetState.widgetStyle = style }
   function videoPreview(enabled: bool): void {
    const output = Quickshell.screens[0].name
    const assets = Quickshell.shellDir + "/assets/wallpapers/"
@@ -1037,7 +1038,18 @@ exec {shlex.quote(str(native))} "$@"
             time.sleep(.5)
             reordered = shot('stage-reordered')
             assert initial_stage.crop(dock_box).tobytes() != reordered.crop(dock_box).tobytes(), 'stale Dock'
+            rail_box = (x+110, y+84, x+148, y+181)
+            assert initial_stage.crop(rail_box).tobytes() != reordered.crop(rail_box).tobytes(), 'stale recent icons'
             dock_state.write_text(json.dumps(dict(pinnedApps=pins)))
+            ipc('qa', 'iconStyle', 'light')
+            time.sleep(.5)
+            light_icons = shot('stage-light-icons')
+            ipc('qa', 'iconStyle', 'dark')
+            time.sleep(.5)
+            dark_icons = shot('stage-dark-icons')
+            for box in (dock_box, rail_box):
+                assert light_icons.crop(box).tobytes() != dark_icons.crop(box).tobytes(), 'stale icon theme'
+            ipc('qa', 'iconStyle', 'auto')
             ipc('qa', 'videoPreview', 'true')
             time.sleep(.45)
             assert shot('stage-video').getpixel(sample) != still, 'video poster missing'
