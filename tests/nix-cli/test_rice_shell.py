@@ -426,6 +426,15 @@ class StaleSettingsTests(unittest.TestCase):
         self.assertEqual(self.close(settings=[(50, self.OLD, '')], hyprctl=1), [])
         self.assertEqual(self.close(settings=[(50, self.OLD, '')], shells=[]), [])
 
+    def test_closing_the_window_later_also_cleans_up(self):
+        # An update can arrive while Settings is open, which keeps it alive.
+        with tempfile.TemporaryDirectory() as state, mock.patch.object(rice_shell, 'STATE_DIR', Path(state)), \
+             mock.patch.object(rice_shell, 'LOCK_FILE', Path(state)/'lock'), mock.patch.object(rice_shell, 'close_stale_settings') as close:
+            self.assertEqual(rice_shell.main(['settings-closed']), 0)
+        close.assert_called_once_with()
+        window = (SOURCE_ROOT.parent/'quickintosh/settings/SettingsRoot.qml').read_text()
+        self.assertIn("['rice-shell','settings-closed']", window)
+
     def test_cleanup_failure_never_fails_a_start(self):
         with mock.patch.object(rice_shell, 'processes', side_effect=OSError('ps')):
             rice_shell.close_stale_settings()

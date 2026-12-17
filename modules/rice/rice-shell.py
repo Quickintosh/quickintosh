@@ -898,6 +898,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("reload")
     sub.add_parser("toggle")
     sub.add_parser("browser")
+    sub.add_parser("settings-closed")
     action_parser = sub.add_parser("action")
     action_parser.add_argument("name")
     return value
@@ -913,6 +914,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         actions = sorted(supported_actions(selected()))
         entries = ('["' + name + '"]=' + json.dumps(direct_command(name) or True) for name in actions)
         print("return {" + ",".join(entries) + "}" if args.lua else json.dumps(actions))
+        return 0
+
+    if args.command == "settings-closed":
+        close_stale_settings()
         return 0
 
     if args.command == "browser":

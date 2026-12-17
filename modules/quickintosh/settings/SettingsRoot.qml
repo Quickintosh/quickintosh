@@ -13,6 +13,10 @@ import qs.settingsapp
 FloatingWindow{
  id:window
  visible:true
+ // Stay warm for the next opening, unless an update replaced this version while
+ // the window was open: the new shell starts its own and cannot reach this one.
+ onVisibleChanged:if(visible)closed.stop();else closed.restart()
+ Timer{id:closed;interval:5000;onTriggered:Quickshell.execDetached(['rice-shell','settings-closed'])}
  title:I18n.tr('Settings')
  readonly property real screenWidth:Math.max(320,(screen?.width || 800)-40)
  readonly property real screenHeight:Math.max(240,(screen?.height || 720)-40)
