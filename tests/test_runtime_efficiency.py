@@ -15,6 +15,8 @@ class Efficiency(unittest.TestCase):
    (services/'Hyprland.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property int calls:0;property var toplevels:({values:[]});property var monitors:({values:[]});function refreshToplevels(){calls++}function refreshMonitors(){}signal rawEvent(var event)}')
    source=(Path(SOURCE)/'components/glass/GlassTracker.qml').read_text().replace('pragma Singleton','',1).replace('Singleton {','Scope {',1).replace('import Quickshell.Hyprland','import qs.services')
    (root/'Tracker.qml').write_text(source)
+   # Outside a bundled session its reads use the command, here a counting hyprctl.
+   (root/'CompositorQuery.qml').write_text((Path(SOURCE)/'services/CompositorQuery.qml').read_text().replace('import Quickshell.Hyprland','import qs.services'))
    with patch.dict(os.environ,{'QUICKINTOSH_ISOLATED':'0','PATH':str(bin)+':'+os.environ['PATH']}):
     return qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell

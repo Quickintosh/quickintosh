@@ -16,6 +16,7 @@ class DesktopPolish(unittest.TestCase):
             root=Path(directory);services=root/'services';services.mkdir()
             names=['WidgetState','PrivacyPresentation']
             for name in names:shutil.copyfile(Path(SOURCE)/'services'/f'{name}.qml',services/f'{name}.qml')
+            shutil.copyfile(Path(SOURCE)/'services/CompositorQuery.qml',services/'CompositorQuery.qml')
             stubs={
                 'SettingsPreferences':'property bool locked:false',
                 'DesktopFiles':'property var layout:[];property bool desktopFocused:true',
@@ -25,7 +26,7 @@ class DesktopPolish(unittest.TestCase):
             }
             for name,body in stubs.items():
                 (services/f'{name}.qml').write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
-            (services/'qmldir').write_text('module qs.services\n'+''.join(f'singleton {n} {n}.qml\n' for n in [*names,*stubs]))
+            (services/'qmldir').write_text('module qs.services\n'+''.join(f'singleton {n} {n}.qml\n' for n in [*names,*stubs])+'CompositorQuery CompositorQuery.qml\n')
             # WidgetState's persistence belongs to this temporary directory.
             p=services/'WidgetState.qml';p.write_text(p.read_text().replace('Quickshell.env("HOME")',repr(directory)))
             (root/'.config/quickintosh/core').mkdir(parents=True)

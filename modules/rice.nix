@@ -501,6 +501,8 @@ let
         --replace-fail '"hyprctl","activewindow","-j"' "$query"',"activewindow","-j"'
       substituteInPlace $out/services/PrivacyPresentation.qml \
         --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
+      # The commands above stay as the fallback of reads over the socket.
+      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/compositor_query.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/clip-shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
     '';
   };

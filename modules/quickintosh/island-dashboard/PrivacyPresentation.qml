@@ -23,10 +23,11 @@ Singleton {
   return !!root.focused[name]
  }
  function setCorner(screenName,show){}
- Process {
+ CompositorQuery {
   id:query
+  queries:['activewindow','monitors']
   command:['hyprctl','-j','--batch','activewindow;monitors']
-  stdout:StdioCollector{onStreamFinished:{try{
+  onFinished:text=>{try{
    const parts=JSON.parse('['+text.trim().replace(/}\s*\[/,'},[')+']')
    const w=parts[0],monitors=parts[1],next={}
    if(w.address && w.address!=='0x0' && Number(w.fullscreen)===2){
@@ -35,7 +36,7 @@ Singleton {
    }
    if(JSON.stringify(next)!==JSON.stringify(root.focused))root.focused=next
    root.initialized=true;root.epoch++
-  }catch(error){console.warn('Fullscreen focus:',error)}}}
+  }catch(error){console.warn('Fullscreen focus:',error)}}
   onExited:if(root.again){root.again=false;Qt.callLater(root.refresh)}
  }
  Connections{target:Hyprland
