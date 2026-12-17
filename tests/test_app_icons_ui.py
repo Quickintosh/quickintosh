@@ -28,7 +28,9 @@ PROBE = """
   function inspectIcons():string {
    const list=locate(loader.item,"app-icons-list")
    const app=loader.item.entries.find(e=>e.key==="app:org.test.alpha")
-   return JSON.stringify({count:list.count,icon:LayeredIcons.customIcon("org.test.Alpha.desktop"),
+   const qt=loader.item.entries.find(e=>e.key==="app:qt6ct")
+   const calculators=loader.item.entries.filter(e=>e.key.endsWith(".calculator")).map(e=>e.name)
+   return JSON.stringify({calculators,qt:IconResolver.forApp(qt.entry),count:list.count,icon:LayeredIcons.customIcon("org.test.Alpha.desktop"),
     other:LayeredIcons.customIcon("org.test.beta"),preview:IconResolver.forApp(app.entry),
     dock:DockIcons.overrideFor(app.id),notice:LayeredIcons.notificationIcon({desktopEntry:app.id}),
     saved:ShellConfig.options.appearance.applicationIcons,problem:loader.item.problem})
@@ -59,6 +61,13 @@ class AppIcons(unittest.TestCase):
                 (apps / f"org.test.{key}.desktop").write_text(
                     f"[Desktop Entry]\nType=Application\nName=Teste Ágil {key}\nExec=/bin/true\n"
                     f"Icon={source}/assets/icons/finder.png\n")
+            for app_id, name, icon in [
+                ("qt6ct", "Qt6 Settings", "preferences-desktop-theme"),
+                ("org.gnome.Calculator", "Calculadora", "org.gnome.Calculator"),
+                ("org.quickintosh.Calculator", "Calculator", "accessories-calculator"),
+            ]:
+                (apps / f"{app_id}.desktop").write_text(
+                    f"[Desktop Entry]\nType=Application\nName={name}\nExec=/bin/true\nIcon={icon}\n")
             with private_screen.PrivateScreen(home, "1100x820", {
                 "QT_QUICK_BACKEND":"software", "XDG_DATA_DIRS":str(apps.parent)
             }) as screen:
@@ -85,7 +94,9 @@ class AppIcons(unittest.TestCase):
                     return process
 
                 process = start()
-                wait(lambda: state().get("count", 0) >= 19)
+                wait(lambda: state().get("count", 0) >= 22)
+                self.assertCountEqual(state()["calculators"], ["Calculadora (GNOME)", "Calculadora (Quickintosh)"])
+                self.assertTrue(state()["qt"].endswith("/settings-png/appearance.png"), state()["qt"])
                 for query, count in [("agil", 17), ("org.test.alpha", 1), ("nonexistent-id", 0)]:
                     call("filterIcons", query)
                     self.assertEqual(state()["count"], count)

@@ -65,3 +65,11 @@ console.log('APPLICATION_FALLBACK_FLOW_OK');
  assert.equal(scope.customIcon('org.test.Editor'),'');
  assert.equal(jobs.length,0);
 }
+
+for(const mode of ['light','dark','clear','tinted']) {
+ const {scope,jobs}=setup(mode);
+ scope.Quickshell={shellDir:'/shell'};
+ for(const source of ['', 'image://icon/image-missing', 'image://icon/image-missing?size=100'])
+  assert.equal(scope.resolve(source,'unavailable',true),'file:///shell/assets/icons/settings-png/launchpad.png');
+ assert.equal(jobs.length,0);
+}

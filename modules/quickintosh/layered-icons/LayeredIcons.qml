@@ -84,6 +84,9 @@ Singleton {
  function normalize(name){return String(name || '').toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-')}
  function lookup(mode,source,name,style){
   const table=bank[mode] || ({})
+  // qt6ct requests a theme alias that Qt may resolve to image-missing.
+  if(mode!=='clear' && ['qt6ct','preferences-desktop-theme'].includes(IconAliases.normalize(name)))
+   return Quickshell.shellDir+'/assets/icons/settings-png/appearance.png'
   const match=IconAliases.lookup(table,source,name)
   const finderNames=['finder','finder-dark','finder-material','finder-clear','finder-tinted','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
   if((match && match===table.finder) || finderNames.includes(IconAliases.normalize(name)) ||
@@ -117,6 +120,9 @@ Singleton {
   if(/(?:-symbolic(?:\.|$|[?#])|\/(?:status|actions|panel|mimetypes|devices)\/)/.test(path))return source
   const mode=AppearanceState.iconDark ? 'dark':'light'
   const native=lookup(mode,path,name)
+  // Never cache the icon provider's checkerboard as application artwork.
+  if(application && !native && (!path || /^image:\/\/icon\/image-missing(?:[?#]|$)/.test(path)))
+   return 'file://'+Quickshell.shellDir+'/assets/icons/settings-png/launchpad.png'
   if(customStore && native===customStore)return 'file://'+native
   if((appearance==='light' || appearance==='dark') && (native || !application))return native ? 'file://'+native:source
   if(appearance==='tinted' && application && !native && path && !path.includes('/') && !path.includes(':'))

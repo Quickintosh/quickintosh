@@ -76,7 +76,10 @@ ColumnLayout {
             const key = LayeredIcons.applicationKey(app.id)
             if (!app.id || app.noDisplay || seen.has(key) || key === "app:io.github.kolunmi.bazaar") continue
             seen.add(key)
-            rows.push({key, name:app.name || app.id, id:app.id, entry:app})
+            let name = app.name || app.id
+            if (key === "app:org.gnome.calculator") name = I18n.tr("Calculator") + " (GNOME)"
+            if (key === "app:org.quickintosh.calculator") name = I18n.tr("Calculator") + " (Quickintosh)"
+            rows.push({key, name, id:app.id, entry:app})
         }
         return rows.slice(0,2).concat(rows.slice(2).sort((a,b)=>a.name.localeCompare(b.name)))
     }
