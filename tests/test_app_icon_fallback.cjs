@@ -3,7 +3,7 @@ const qml=fs.readFileSync('modules/quickintosh/layered-icons/LayeredIcons.qml','
 const body=qml.slice(qml.indexOf(' function resolve('),qml.indexOf(' function request('));
 function setup(appearance,native='') {
  const jobs=[];
- const root={origins:{},requested:{},bank:{vectors:{}},lookup:()=>native,request:job=>jobs.push(job)};
+ const root={customIcon:()=>'',importedIcon:()=>'',origins:{},requested:{},bank:{vectors:{}},lookup:()=>native,request:job=>jobs.push(job)};
  const scope={root,appearance,customStore:"",lookup:root.lookup,signature:'test',files:{},colors:{container:'#333333',ink:'#eeeeee'},
   AppearanceState:{iconDark:true,strength:1},Qt:{callLater:callback=>callback()}};
  vm.createContext(scope);vm.runInContext(body,scope);
@@ -41,4 +41,27 @@ console.log('APPLICATION_FALLBACK_FLOW_OK');
  scope.root.origins[cached]='file:///tmp/logo.svg?v=42';
  scope.files[jobs[1].key]='/tmp/icon-materials-v2/current.png';
  assert.equal(scope.resolve(cached,'custom',true),'file:///tmp/icon-materials-v2/current.png');
+}
+
+// Overrides follow desktop IDs, even for empty or symbolic theme icons. A
+// removed or replaced file must not keep winning while Qt retires its image.
+{
+ const {scope,jobs}=setup('tinted');
+ const key=qml.slice(qml.indexOf(' function applicationKey('),qml.indexOf(' readonly property var overrides:'));
+ const custom=qml.slice(qml.indexOf(' function customIcon('),qml.indexOf(' function notificationIcon('));
+ const app='app:org.test.editor';
+ scope.overrides={[app]:'/logo.png'};
+ scope.validIcons={[app]:'file:///logo.png'};
+ scope.importedIcon=path=>'file://'+path;
+ vm.runInContext(key+custom,scope);
+ scope.root.customIcon=scope.customIcon;
+ assert.equal(scope.resolve('','org.test.Editor.desktop',true),'file:///logo.png');
+ assert.equal(scope.resolve('image://icon/editor-symbolic','org.test.Editor',true),'file:///logo.png');
+ assert.equal(scope.resolve('image://icon/editor-symbolic','org.test.Editor',false),'image://icon/editor-symbolic');
+ assert.equal(scope.customIcon('org.test.Editor2'),'');
+ scope.overrides[app]='/replacement.png';
+ assert.equal(scope.customIcon('org.test.Editor'),'');
+ delete scope.overrides[app];
+ assert.equal(scope.customIcon('org.test.Editor'),'');
+ assert.equal(jobs.length,0);
 }

@@ -5,12 +5,15 @@ ScrollBar{
  id:control
  orientation:Qt.Vertical
  policy:ShellConfig.options.appearance.scrollbarVisibility==='always' ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded
+ visible:size<1
  minimumSize:.08
- implicitWidth:12
- verticalPadding:3
+ implicitWidth:horizontal ? 32:12
+ implicitHeight:horizontal ? 12:32
+ verticalPadding:horizontal ? inset:3
  property bool sidebar:false
- horizontalPadding:hovered || pressed ? (sidebar ? 3:2) : (sidebar ? 4:3)
- Behavior on horizontalPadding {
+ horizontalPadding:horizontal ? 3:inset
+ property real inset:hovered || pressed ? (sidebar ? 3:2) : (sidebar ? 4:3)
+ Behavior on inset {
   NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:140}
  }
  hoverEnabled:true

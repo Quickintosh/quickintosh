@@ -12,7 +12,12 @@ Singleton {
   if(!path && name && name.endsWith('.desktop'))path=root.icons[theme+':'+name.slice(0,-8)]
   return path ? 'file://'+Quickshell.shellDir+'/'+path : IconResolver.byName(name)
  }
- function forApp(app){return app && app.icon ? byName(app.icon) : ''}
+ function overrideFor(id){
+  if(!id || !Object.keys(LayeredIcons.validIcons).length)return ''
+  const app=AppRegistry.lookup(id)
+  return LayeredIcons.customIcon(app?.desktopId || app?.id || id) || LayeredIcons.customIcon(id)
+ }
+ function forApp(app){return LayeredIcons.customIcon(app?.desktopId || app?.id) || (app && app.icon ? byName(app.icon) : '')}
  function forAppId(id){return forApp(DesktopEntries.heuristicLookup(id))}
  // Wine exposes the executable instead of Vinegar's desktop ID.
  function isStudio(id){

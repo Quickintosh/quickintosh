@@ -408,7 +408,7 @@ Item {
                         height:count ? tileWidth*.625+32:0
                         orientation:ListView.Horizontal;clip:true;model:section.modelData.items
                         boundsBehavior:Flickable.StopAtBounds
-                        ScrollBar.horizontal:ScrollBar {policy: ScrollBar.AsNeeded; height:4}
+                        ScrollBar.horizontal:Settings.SettingsScrollBar {orientation:Qt.Horizontal;sidebar:true}
                         WheelHandler {
                             acceptedDevices:PointerDevice.Mouse
                             onWheel:event=>{

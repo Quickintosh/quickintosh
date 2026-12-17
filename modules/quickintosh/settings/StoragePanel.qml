@@ -220,7 +220,7 @@ ColumnLayout {
             clip:true
             reuseItems:true
             model:panel.filtered
-            ScrollBar.vertical:ScrollBar {}
+            ScrollBar.vertical: SettingsScrollBar { sidebar: true }
             delegate:RowLayout {
                 id:item
                 required property var modelData

@@ -11,11 +11,48 @@ Singleton {
  property Image storeImage: Image { source: root.importedIcon(ShellConfig.options.appearance.appStoreIconSource) }
  function importedIcon(path){
   const folder=Quickshell.env("HOME")+"/.config/quickintosh/logo/"
-  return path && path.startsWith(folder) && /^[a-f0-9]{16}\.png$/.test(path.slice(folder.length)) ? "file://"+path : ""
+  return typeof path==='string' && path.startsWith(folder) && /^[a-f0-9]{16}\.png$/.test(path.slice(folder.length)) ? "file://"+path : ""
  }
  readonly property bool customApps:appsImage.status===Image.Ready
  readonly property string appsSymbol:customApps ? String(appsImage.source) : "file://"+Quickshell.shellDir+"/assets/icons/apps.png"
  readonly property string customStore:storeImage.status===Image.Ready ? ShellConfig.options.appearance.appStoreIconSource : ""
+ // Validate each imported PNG before replacing the default, including after a restart.
+ function applicationKey(id){return 'app:'+String(id || '').toLowerCase().replace(/\.desktop$/,'')}
+ readonly property var overrides:ShellConfig.options.appearance.applicationIcons
+ property Instantiator validation:Instantiator {
+  model:Object.keys(root.overrides)
+  delegate:Image {
+   required property string modelData
+   source:root.importedIcon(root.overrides[modelData])
+   sourceSize:Qt.size(32,32)
+   visible:false
+  }
+ }
+ readonly property var validIcons:{
+  const next={}
+  for(let i=0;i<validation.count;i++){
+   const image=validation.objectAt(i)
+   if(image && image.status===Image.Ready)next[image.modelData]=String(image.source)
+  }
+  return next
+ }
+ function customIcon(id){
+  const key=applicationKey(id)
+  const path=overrides[key]
+  return path && validIcons[key]===importedIcon(path) ? validIcons[key] : ''
+ }
+ function notificationIcon(notice){
+  if(!notice)return ''
+  const id=notice.desktopEntry || notice.hints?.['desktop-entry'] || notice.appName || ''
+  const custom=customIcon(id)
+  if(custom)return custom
+  if(id && Object.keys(overrides).length){
+   const app=AppRegistry.lookup(id)
+   const resolved=customIcon(app?.desktopId || app?.id)
+   if(resolved)return resolved
+  }
+  return notice.appIcon || ''
+ }
  property var bank:({})
  property var files:({})
  property var origins:({})
@@ -69,6 +106,11 @@ Singleton {
  }
  function resolve(source,name,application){
   if(!source && !name)return ''
+  if(application){
+   const custom=root.customIcon(name)
+   if(custom)return custom
+   if(root.importedIcon(String(source || '').replace(/^file:\/\//,'')))return source
+  }
   let path=String(source || '')
   if(path.indexOf('/icon-materials-v2/')>=0)path=root.origins[path] || path
   // System symbols/media previews must never become application tiles.

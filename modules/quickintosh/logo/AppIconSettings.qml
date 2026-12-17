@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Controls.Basic
+import qs.settingsapp
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import Quickshell
@@ -9,7 +11,8 @@ import qs.components
 
 ColumnLayout {
     id: root
-    Layout.fillWidth: true
+    anchors.fill: parent
+    anchors.margins: 20
     spacing: 8
     readonly property var options: ShellConfig.options.appearance
     property string target: ""
@@ -26,7 +29,7 @@ ColumnLayout {
         let result
         try { result = JSON.parse(text) } catch (e) {}
         if (result && result.ok) {
-            options[target] = result.path
+            save(target, result.path)
             return
         }
         problem = result && result.error === "too-large"
@@ -52,45 +55,116 @@ ColumnLayout {
             onRejected: destroy()
         }
     }
-    Repeater {
-        model: ["appsIconSource", "appStoreIconSource"]
+    function save(key, path) {
+        problem = ""
+        if (key === "appsIconSource" || key === "appStoreIconSource") {
+            options[key] = path
+            return
+        }
+        const next = Object.assign({}, options.applicationIcons)
+        if (path) next[key] = path
+        else delete next[key]
+        options.applicationIcons = next
+    }
+    readonly property var entries: {
+        const rows = [
+            {key:"appsIconSource", name:I18n.tr("Apps"), id:"apps"},
+            {key:"appStoreIconSource", name:"App Store", id:"io.github.kolunmi.Bazaar"}
+        ]
+        const seen = new Set()
+        for (const app of DesktopEntries.applications.values) {
+            const key = LayeredIcons.applicationKey(app.id)
+            if (!app.id || app.noDisplay || seen.has(key) || key === "app:io.github.kolunmi.bazaar") continue
+            seen.add(key)
+            rows.push({key, name:app.name || app.id, id:app.id, entry:app})
+        }
+        return rows.slice(0,2).concat(rows.slice(2).sort((a,b)=>a.name.localeCompare(b.name)))
+    }
+    TahoeField {
+        id: search
+        objectName: "app-icons-search"
+        Layout.fillWidth: true
+        placeholderText: I18n.tr("Search apps")
+        Accessible.name: placeholderText
+        onTextChanged: list.positionViewAtBeginning()
+    }
+    ListView {
+        id: list
+        objectName: "app-icons-list"
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        clip: true
+        reuseItems: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: {
+            const query = SettingsCatalog.fold(search.text.trim())
+            return root.entries.filter(row=>SettingsCatalog.fold(row.name+" "+row.id).includes(query))
+        }
+        ScrollBar.vertical: SettingsScrollBar {}
+        Text {
+            anchors.centerIn: parent
+            visible: !list.count
+            text: I18n.tr("No apps found")
+            color: Theme.textSecondary
+        }
         delegate: RowLayout {
             id: row
-            required property string modelData
-            readonly property bool store: modelData === "appStoreIconSource"
-            Layout.fillWidth: true
+            required property var modelData
+            readonly property string key: modelData.key
+            readonly property bool apps: key === "appsIconSource"
+            readonly property bool store: key === "appStoreIconSource"
+            width: list.width - 16
+            height: 56
             spacing: 10
             Rectangle {
-                implicitWidth: 36
-                implicitHeight: 36
+                Layout.preferredWidth: 36
+                Layout.preferredHeight: 36
                 radius: 9
-                color: row.store || LayeredIcons.customApps ? "transparent" : "#26272b"
+                color: row.apps && !LayeredIcons.customApps ? "#26272b" : "transparent"
                 Image {
                     anchors.centerIn: parent
-                    width: row.store || LayeredIcons.customApps ? 36 : 25
+                    width: row.apps && !LayeredIcons.customApps ? 25 : 36
                     height: width
                     mipmap: true
-                    source: row.store ? LayeredIcons.resolve("", "app-store", true) : LayeredIcons.appsSymbol
+                    fillMode: Image.PreserveAspectFit
+                    source: row.apps ? LayeredIcons.appsSymbol : row.store ? LayeredIcons.resolve("", "app-store", true)
+                        : IconResolver.forApp(row.modelData.entry) || IconResolver.generic()
                 }
             }
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: row.store ? I18n.tr('App Store icon') : I18n.tr('Apps icon')
-                color: Theme.textPrimary
-                font.pixelSize: 13
-                wrapMode: Text.WordWrap
+                Layout.minimumWidth: 0
+                spacing: 2
+                Text {
+                    Layout.fillWidth: true
+                    text: row.modelData.name
+                    textFormat: Text.PlainText
+                    color: Theme.textPrimary
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: !row.apps && !row.store
+                    text: row.modelData.id
+                    textFormat: Text.PlainText
+                    color: Theme.textSecondary
+                    font.pixelSize: 11
+                    elide: Text.ElideMiddle
+                }
             }
             TahoeButton {
-                visible: !!root.options[row.modelData]
+                objectName: "restore-" + row.key
+                visible: !!(row.apps || row.store ? root.options[row.key] : root.options.applicationIcons[row.key])
                 enabled: !importer.running
                 text: I18n.tr('Restore icon')
-                onClicked: { root.options[row.modelData] = ""; root.problem = "" }
+                onClicked: root.save(row.key, "")
             }
             TahoeButton {
-                objectName: "choose-" + row.modelData
+                objectName: "choose-" + row.key
                 enabled: !importer.running
                 text: I18n.tr('Choose Image…')
-                onClicked: picker.createObject(root, {key: row.modelData}).open()
+                onClicked: picker.createObject(root, {key: row.key}).open()
             }
         }
     }

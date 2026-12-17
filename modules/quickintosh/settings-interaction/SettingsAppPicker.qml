@@ -30,7 +30,7 @@ TahoeButton {
     delegate: CheckDelegate {
      id: option
      required property var modelData
-     width:ListView.view.width
+     width:ListView.view.width-12
      height:36
      checked:picker.draft.includes(modelData.id)
      onToggled: { const next=picker.draft.filter(v=>v!==modelData.id);if(checked)next.push(modelData.id);picker.draft=next }
@@ -40,7 +40,7 @@ TahoeButton {
       Text {anchors.centerIn:parent;text:'✓';visible:option.checked;color:'white';font.pixelSize:13}
      }
     }
-    ScrollIndicator.vertical:ScrollIndicator {}
+    ScrollBar.vertical: SettingsScrollBar { sidebar: true }
    }
    RowLayout {Layout.alignment:Qt.AlignRight
     TahoeButton{text:I18n.tr('Cancel');onClicked:picker.close()}

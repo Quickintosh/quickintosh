@@ -16,7 +16,7 @@ for name in ['tahoedock/DockTile.qml','ui/desktop/DesktopIcon.qml','ui/dock/Dock
  if name=='tahoedock/DockTile.qml':
   anchor="readonly property string candidate:root.entry.icon || ''"
   assert s.count(anchor)==1
-  s=s.replace(anchor,"readonly property string candidate:root.entry.kind==='app' && LayeredIcons.appearance==='tinted' ? LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,true) : (root.entry.icon || '')",1)
+  s=s.replace(anchor,"readonly property string candidate:root.entry.kind==='app' ? DockIcons.overrideFor(root.entry.key) || (LayeredIcons.appearance==='tinted' ? LayeredIcons.resolve(root.entry.icon || '',root.entry.key || root.entry.name,true) : root.entry.icon || '') : root.entry.icon || ''",1)
  if name=='ui/dock/Dock.qml':s=s.replace('source:          iconItem.appIconPath','source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName,true)')
  save(name,s)
 p=r/'services/IconResolver.qml';s=p.read_text().replace('var value = root.retheme(Quickshell.iconPath(name, true))','var value = root.retheme(Quickshell.iconPath(name, true))');s=s.replace('return root.iconCache[key]','return LayeredIcons.resolve(root.iconCache[key],name)').replace('        return value\n','        return LayeredIcons.resolve(value,name)\n');save('services/IconResolver.qml',s)
@@ -47,16 +47,15 @@ save('services/IconResolver.qml',s)
 # their own geometry. Every app surface uses this shared resolution path.
 p=r/'services/IconResolver.qml';s=p.read_text()
 s=s.replace('return entry && entry.icon ? root.byName(entry.icon) : ""',
-            'return entry && entry.icon ? LayeredIcons.resolve(root.byName(entry.icon), entry.id || entry.name, true) : ""')
+            'return entry ? LayeredIcons.resolve(entry.icon ? root.byName(entry.icon) : "", entry.desktopId || entry.id || entry.name, true) : ""')
 save('services/IconResolver.qml',s)
 p=r/'ui/topbar/statusarea/spotlight/SpotlightResults.qml';s=p.read_text()
 s=s.replace('if (row.isApp) return IconResolver.byName(row.modelData.icon)',
             'if (row.isApp) return IconResolver.forApp(row.modelData)')
-# Spotlight's vector overlay is for action symbols. App SVGs must display
-# the same rendered PNG as the app grid when Tinted is selected.
+# App artwork, including replacements for SVGs, always comes from IconResolver.
 for old,new in [
- ('visible:  !row.modelData.icon ||', 'visible:  (row.isApp && LayeredIcons.appearance==="tinted") || !row.modelData.icon ||'),
- ('visible: !!(row.modelData.icon &&', 'visible: !(row.isApp && LayeredIcons.appearance==="tinted") && !!(row.modelData.icon &&')]:
+ ('visible:  !row.modelData.icon ||', 'visible:  row.isApp || !row.modelData.icon ||'),
+ ('visible: !!(row.modelData.icon &&', 'visible: !row.isApp && !!(row.modelData.icon &&')]:
  assert s.count(old)==1,old
  s=s.replace(old,new,1)
 save('ui/topbar/statusarea/spotlight/SpotlightResults.qml',s)
@@ -64,3 +63,10 @@ p=r/'ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml';s=p.read_text()
 s=s.replace('return IconResolver.byName(tile.modelData.icon || "image-x-generic")',
             'return root.mode === "apps" ? IconResolver.forApp(tile.modelData) : IconResolver.byName(tile.modelData.icon || "image-x-generic")')
 save('ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml',s)
+
+# Preserve desktop identity when Launchpad groups applications by category.
+spotlight='ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
+s=(r/spotlight).read_text()
+anchor='return { name: entry.name, icon: entry.icon, _category: cat'
+assert s.count(anchor)==1
+save(spotlight,s.replace(anchor,'return { id: entry.id, name: entry.name, icon: entry.icon, _category: cat'))

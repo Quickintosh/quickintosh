@@ -19,7 +19,7 @@ def edit(relative, old, new):
 
 
 anchor = 'property JsonObject appearance: JsonObject {'
-edit('services/ShellConfig.qml', anchor, anchor + '\n                property string appsIconSource: ""\n                property string appStoreIconSource: ""')
+edit('services/ShellConfig.qml', anchor, anchor + '\n                property var applicationIcons: ({})\n                property string appsIconSource: ""\n                property string appStoreIconSource: ""')
 menu = 'ui/topbar/menubar/applemenu/AppleMenu.qml'
 edit(menu, 'icon: "dropdown/store.svg"',
      'icon: "apps.png"')
