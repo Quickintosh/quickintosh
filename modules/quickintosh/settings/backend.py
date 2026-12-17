@@ -247,13 +247,46 @@ def set_defaults(gio, app, types):
         raise
 
 
+def browser_png(icon, desktop_id, roots):
+    """Resolve installed PNG artwork even when the Qt theme returns an icon provider URL."""
+    if hasattr(icon, 'get_file'):
+        path = icon.get_file().get_path()
+        if path and path.lower().endswith('.png') and Path(path).is_file():
+            return Path(path).as_uri()
+    names = list(icon.get_names()) if hasattr(icon, 'get_names') else []
+    names.append(desktop_id.removesuffix('.desktop'))
+    for name in dict.fromkeys(names):
+        if not name or '/' in name:
+            continue
+        filename = name.removesuffix('.png') + '.png'
+        for base in roots:
+            for size in (48, 64, 128, 256, 512, 96, 32, 24, 16):
+                path = base / 'icons/hicolor' / f'{size}x{size}' / 'apps' / filename
+                if path.is_file():
+                    return path.as_uri()
+            path = base / 'pixmaps' / filename
+            if path.is_file():
+                return path.as_uri()
+    return ''
+
+
 def applications():
-    from gi.repository import Gio
+    from gi.repository import Gio, GLib
+    roots = list(dict.fromkeys(Path(d) for d in (GLib.get_user_data_dir(), *GLib.get_system_data_dirs(), '/usr/share') if os.path.isabs(d)))
     handlers = [{a.get_id() for a in Gio.AppInfo.get_all_for_type('x-scheme-handler/' + scheme)}
                 for scheme in ('http', 'https')]
     browsers = handlers[0] & handlers[1]
-    apps = [dict(id=a.get_id(), name=a.get_display_name(), browser=a.get_id() in browsers, icon=a.get_icon().to_string() if a.get_icon() else '')
-            for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id()]
+    apps = []
+    for entry in Gio.AppInfo.get_all():
+        ident = entry.get_id()
+        if not ident or not entry.should_show():
+            continue
+        icon = entry.get_icon()
+        app = dict(id=ident, name=entry.get_display_name(), browser=ident in browsers,
+                   icon=icon.to_string() if icon else '')
+        if app['browser']:
+            app['iconPng'] = browser_png(icon, ident, roots)
+        apps.append(app)
     types = ['x-scheme-handler/http', 'x-scheme-handler/mailto', 'text/plain', 'application/pdf', 'image/png', 'video/mp4', 'audio/mpeg']
     defaults = {}
     for mime in types:

@@ -44,54 +44,6 @@
                 verticalAlignment: Text.AlignVCenter
             }
         }
-        component Choice: ComboBox {
-            id: choice
-            implicitHeight: 28
-            implicitWidth: Math.min(230, Math.max(114, display.implicitWidth + 40))
-            font.family: "SF Pro Text"; font.pixelSize: 13
-            leftPadding: 8; rightPadding: 28
-            background: Rectangle {
-                color: choice.hovered || choice.popup.visible ? Theme.fillHover : "transparent"
-                radius: 6; border.color: choice.visualFocus ? Theme.accent : "transparent"
-            }
-            contentItem: Text {
-                id: display
-                text: choice.displayText; font: choice.font
-                textFormat: Text.PlainText; elide: Text.ElideRight
-                verticalAlignment: Text.AlignVCenter; color: Theme.textPrimary
-            }
-            indicator: GalleryPngIcon {
-                x: choice.width - width - 5; anchors.verticalCenter: parent.verticalCenter
-                iconName: "expand_more"; size: 16
-            }
-            delegate: ItemDelegate {
-                id: option
-                required property int index
-                width: choice.popup.width - 8; height: 28
-                highlighted: choice.highlightedIndex === index
-                background: Rectangle { radius: 5; color: option.highlighted ? Theme.accent : "transparent" }
-                contentItem: RowLayout {
-                    GalleryPngIcon { iconName: "check"; size: 13; opacity: option.index === choice.currentIndex ? 1 : 0; foreground: option.highlighted ? "white" : Theme.textPrimary }
-                    Text {
-                        text: choice.textAt(option.index); textFormat: Text.PlainText
-                        Layout.fillWidth: true; elide: Text.ElideRight; font: choice.font
-                        color: option.highlighted ? "white" : Theme.textPrimary
-                    }
-                }
-            }
-            popup: Popup {
-                y: choice.height
-                width: Math.max(choice.width, 184); padding: 4
-                implicitHeight: Math.min(260, options.contentHeight + 8)
-                margins: 8
-                background: Rectangle { radius: 9; color: Theme.isLight ? "#f9f9fb" : "#29292c"; border.color: "#40808080" }
-                contentItem: ListView {
-                    id: options
-                    clip: true; model: choice.popup.visible ? choice.delegateModel : null
-                    currentIndex: choice.highlightedIndex
-                }
-            }
-        }
         RowLayout {
             Layout.fillWidth: true
             ConfigSwitch {
@@ -109,15 +61,14 @@
         RowLayout {
             Layout.fillWidth: true
             CFText { text: I18n.tr("Default web browser"); Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 13 }
-            Image {
-                readonly property var browser: desktopOptions.browsers[desktopOptions.browserIndex]
-                readonly property string iconPath: browser ? Dock.DockIcons.byName(browser.icon || browser.id) : ""
-                source: /\.png$/i.test(iconPath) ? iconPath : "file://" + Quickshell.shellDir + "/assets/icons/settings-png/network.png"
-                visible: !!browser
-                Layout.preferredWidth: 18; Layout.preferredHeight: 18
-                sourceSize: Qt.size(36,36); fillMode: Image.PreserveAspectFit
-            }
-            Choice {
+            TahoeCombo {
+                Layout.maximumWidth: 230
+                iconSources: desktopOptions.browsers.map(browser => {
+                    const custom = Dock.DockIcons.overrideFor(browser.id)
+                    if (custom || browser.iconPng) return custom || browser.iconPng
+                    const path = Dock.DockIcons.forApp(browser)
+                    return /\.png$/i.test(path) ? path : ""
+                })
                 objectName: "desktop-browser"
                 model: desktopOptions.browsers.map(a => a.name)
                 currentIndex: desktopOptions.browserIndex
@@ -126,7 +77,6 @@
                 onActivated: i => {
                     const browser = desktopOptions.browsers[i]
                     if (browser) SettingsState.change("default-app", {mime: desktopOptions.http, app: browser.id})
-                    currentIndex = Qt.binding(() => desktopOptions.browserIndex)
                 }
             }
         }
@@ -197,7 +147,7 @@
                 RowLayout {
                     Layout.fillWidth: true
                     CFText { Layout.fillWidth: true; text: I18n.tr("Show windows from an application"); font.pixelSize: 13; wrapMode: Text.WordWrap }
-                    Choice {
+                    TahoeCombo {
                         model: [I18n.tr("All at Once"), I18n.tr("One at a Time")]
                         currentIndex: desktopOptions.prefs.together ? 0 : 1
                         onActivated: i => desktopOptions.prefs.together = i === 0

@@ -26,7 +26,8 @@ Sincronizar as alterações imediatamente com a Central de Controle e preservar 
 
 Adicionar a opção Navegador padrão, seguindo a imagem 2.
 
-- Exibir o ícone PNG e o nome do navegador selecionado.
+- Exibir o ícone PNG de cada navegador no campo e na lista do seletor compartilhado com Posição na tela e Stage Manager.
+- Destacar a opção sob o ponteiro ou o foco do teclado com a cor principal do papel de parede. Manter a marca à direita da opção selecionada e ajustar o contraste do texto e da marca.
 - Listar os navegadores instalados compatíveis com HTTP e HTTPS.
 - Aplicar a escolha às associações reais do sistema.
 - Sincronizar com os ajustes de aplicativos padrão e o atalho de navegador existentes.

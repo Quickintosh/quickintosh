@@ -1,9 +1,23 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl as Impl
 import qs.services
 import "NumericChoiceOrder.js" as NumericChoices
 ComboBox{
  id:control
+ property var iconSources:[]
+ readonly property color highlightColor:AppearanceState.wallpaperAccent
+ // Use the higher contrast of black and white on the current palette.
+ function linear(channel){
+  return channel<=.04045 ? channel/12.92:Math.pow((channel+.055)/1.055,2.4)
+ }
+ readonly property color highlightText:.2126*linear(highlightColor.r)+.7152*linear(highlightColor.g)+.0722*linear(highlightColor.b)>.179 ? "black":"white"
+ component AppIcon:Image {
+  width:18;height:18;anchors.verticalCenter:parent.verticalCenter
+  sourceSize:Qt.size(36,36);fillMode:Image.PreserveAspectFit
+  visible:status===Image.Ready
+  readonly property int inset:visible ? width+6:0
+ }
  readonly property var popupOrder:{const source=model;const labels=[];for(let i=0;i<count;i++)labels.push(textAt(i));return NumericChoices.order(labels)}
  // Temporarily override selection, then restore a caller's binding. With
  // RestoreBinding an unbound control retains its new value rather than reverting.
@@ -24,11 +38,21 @@ ComboBox{
  property bool openBelow:false
  property string emptyText:""
  readonly property int optionHeight:openBelow ? 34:26
- implicitHeight:26;implicitWidth:Math.max(76,display.implicitWidth+44)
+ implicitHeight:26;implicitWidth:Math.max(76,display.implicitWidth+fieldIcon.inset+44)
  leftPadding:8;rightPadding:indicator.width+20;font.family:'SF Pro Text';font.pixelSize:13
  background:Rectangle{radius:6;color:control.hovered || control.popup.visible ? Theme.fillHover:'transparent'}
- contentItem:Text{id:display;text:control.displayText;font:control.font;color:Theme.textPrimary;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignLeft;elide:Text.ElideRight}
- indicator:Text{x:control.width-width-10;anchors.verticalCenter:parent.verticalCenter;text:'⌄';color:Theme.textSecondary;font.pixelSize:17}
+ contentItem:Item {
+  AppIcon{id:fieldIcon;objectName:"choice-current-icon";source:control.iconSources[control.currentIndex] || ""}
+  Text {
+   id:display;x:fieldIcon.inset;width:Math.max(0,parent.width-x);height:parent.height
+   text:control.displayText;font:control.font;color:Theme.textPrimary;textFormat:Text.PlainText
+   verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight
+  }
+ }
+ indicator:Impl.IconImage {
+  x:control.width-width-10;anchors.verticalCenter:parent.verticalCenter
+  width:14;height:14;source:"../assets/control-gallery/expand_more.png";color:Theme.textSecondary
+ }
  delegate:ItemDelegate{
   id:option
   required property int index
@@ -42,10 +66,18 @@ ComboBox{
   onHoveredChanged:if(hovered)optionList.currentIndex=index
   onClicked:control.choosePosition(index)
   contentItem:Item{
-   Text{anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter;text:'✓';visible:option.sourceIndex===control.currentIndex;color:option.highlighted ? 'white':Theme.textPrimary;font.family:control.font.family;font.pixelSize:12;font.bold:true}
-   Text{x:8;anchors.verticalCenter:parent.verticalCenter;width:parent.width-38;text:option.text;font:control.font;color:option.highlighted ? 'white':Theme.textPrimary;elide:Text.ElideRight}
+   AppIcon{id:appIcon;x:8;objectName:"choice-icon-"+option.sourceIndex;source:control.iconSources[option.sourceIndex] || ""}
+   Impl.IconImage {
+    anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter
+    width:13;height:13;source:"../assets/control-gallery/check.png"
+    visible:option.sourceIndex===control.currentIndex;color:option.highlighted ? control.highlightText:Theme.textPrimary
+   }
+   Text {
+    x:8+appIcon.inset;anchors.verticalCenter:parent.verticalCenter;width:Math.max(0,parent.width-x-30)
+    text:option.text;textFormat:Text.PlainText;font:control.font;color:option.highlighted ? control.highlightText:Theme.textPrimary;elide:Text.ElideRight
+   }
   }
-  background:Rectangle{radius:6;color:option.highlighted ? '#0a74e8':'transparent';Behavior on color{ColorAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:90}}}
+  background:Rectangle{radius:6;color:option.highlighted ? control.highlightColor:'transparent';Behavior on color{ColorAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:90}}}
  }
 
  popup:Popup{
