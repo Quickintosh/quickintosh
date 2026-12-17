@@ -54,14 +54,17 @@ remove the preset's extra black tint and contrast boost, and lower only the
 Dock's contour threshold to 0.015 so the lighter surface still defines a complete
 pane. The native path has no external client shadow to include in this contour.
 
-Stationary window live glass: disable `windows.background_cache`, keep
-`windows.live_resample` enabled and its FPS limit at zero. This ensures every
-rendered window frame samples the current background instead of retaining the
-sample until a move/resize. This trades cached blur reuse during redraws for
-reliable live content; it does not enable a forced continuous render loop.
-Applied through both the first-boot loader and Lua reload configuration.
+Stationary window live glass: `windows.background_cache` is on again, with
+`windows.live_resample` on and its FPS limit at zero. It had been disabled because
+stationary windows kept an old background. The cause was in the plugin: Hyprland
+hands out the damage of a GPU buffer once, and its own commit handler takes it
+first, so the plugin saw no change. `hyprglass-background-changes.patch` treats
+such a commit as a change of the whole surface (as HyprGlass 1.1.1 does). It also
+stops a window from refreshing the glass of windows drawn below it. Only
+`hyprland.lua` enables the cache, because it is installed together with its plugin.
+`tests/test_glass_cache.py` covers both, in a private compositor.
 
-Validation: a stationary transparent window over an animated background in the
+Earlier validation, with the cache off: a stationary transparent window over an animated background in the
 isolated compositor produced 159 fresh glass samples and zero cache hits;
 center-region pixel differences across four captures were 158, 196 and 182
 (summed mean RGB absolute differences), confirming background updates without

@@ -25,7 +25,7 @@ ScrollView {
  function global(key,value){SettingsPreferences.input(key,value)}
  function current(key,fallback){return SettingsPreferences.inputOverrides[key] ?? data.values?.[key] ?? fallback}
  function refresh(){SettingsState.query('native-glass',true)}
- function reset(all){const next=Object.assign({},SettingsPreferences.inputOverrides);for(const k of Object.keys(next)){if(k.startsWith(all ? prefix:prefix+target+':') || (all && k.startsWith('plugin:hyprglass:')))delete next[k]}if(all){Object.assign(next,{'plugin:hyprglass:windows:background_cache':false,'plugin:hyprglass:windows:live_resample':true,'plugin:hyprglass:windows:live_resample_fps':0,'plugin:hyprglass:layers:enabled':true,'plugin:hyprglass:layers:live_resample_fps':0,'plugin:hyprglass:enabled':true})}SettingsPreferences.inputOverrides=next;if(all){RenderingState.applyPreset('native');ShellConfig.options.performance.glassEnabled=true}refreshDelay.restart()}
+ function reset(all){const next=Object.assign({},SettingsPreferences.inputOverrides);for(const k of Object.keys(next)){if(k.startsWith(all ? prefix:prefix+target+':') || (all && k.startsWith('plugin:hyprglass:')))delete next[k]}if(all){Object.assign(next,{'plugin:hyprglass:windows:live_resample':true,'plugin:hyprglass:windows:live_resample_fps':0,'plugin:hyprglass:layers:enabled':true,'plugin:hyprglass:layers:live_resample_fps':0,'plugin:hyprglass:enabled':true})}SettingsPreferences.inputOverrides=next;if(all){RenderingState.applyPreset('native');ShellConfig.options.performance.glassEnabled=true}refreshDelay.restart()}
  function rgba(value){const n=Number(value);return Qt.rgba(Math.floor(n/16777216)%256/255,Math.floor(n/65536)%256/255,Math.floor(n/256)%256/255,n%256/255)}
  readonly property bool customized:Object.keys(SettingsPreferences.inputOverrides).some(k=>k.startsWith(prefix+target+':'))
  Component.onCompleted:refresh()
@@ -77,8 +77,8 @@ ScrollView {
   SettingsCard {
    visible:root.tab==='Performance'
    title:I18n.tr('Live background')
-   SettingsRow{label:I18n.tr('Update background in real time');kind:'switch';checked:root.value('live_resample',true);onToggled:value=>{root.set('live_resample',value);if(root.target==='windows')root.global('plugin:hyprglass:windows:background_cache',!value)}}
-   SettingsRow{label:I18n.tr('Cache static window backgrounds');visible:root.target==='windows';kind:'switch';checked:root.current('plugin:hyprglass:windows:background_cache',false);onToggled:value=>root.global('plugin:hyprglass:windows:background_cache',value)}
+   SettingsRow{label:I18n.tr('Update background in real time');kind:'switch';checked:root.value('live_resample',true);onToggled:value=>{root.set('live_resample',value);if(!value && root.target==='windows')root.global('plugin:hyprglass:windows:background_cache',true)}}
+   SettingsRow{label:I18n.tr('Cache static window backgrounds');visible:root.target==='windows';kind:'switch';checked:root.current('plugin:hyprglass:windows:background_cache',true);onToggled:value=>root.global('plugin:hyprglass:windows:background_cache',value)}
    SettingsRow{label:I18n.tr(root.target==='windows' ? 'Window background frame limit':'Panel background frame limit (shared)');kind:'choice';choices:[I18n.tr('Unlimited'),'15 FPS','30 FPS','60 FPS','120 FPS','144 FPS','240 FPS','360 FPS'];selection:Math.max(0,[0,15,30,60,120,144,240,360].indexOf(root.current(root.target==='windows' ? 'plugin:hyprglass:windows:live_resample_fps':'plugin:hyprglass:layers:live_resample_fps',0)));onPicked:index=>root.global(root.target==='windows' ? 'plugin:hyprglass:windows:live_resample_fps':'plugin:hyprglass:layers:live_resample_fps',[0,15,30,60,120,144,240,360][index]);separator:false}
   }
   SettingsCard {

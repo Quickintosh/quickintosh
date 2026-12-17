@@ -89,7 +89,7 @@ def commands(api,values,previous=()):
  for t in TARGETS:
   target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
   if p is None:
-   if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true,background_cache=false}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
+   if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
    continue
   definition={'inherits':p.get('preset',base)};definition.update({k:v for k,v in p.items() if k not in ('preset','enabled','live_resample')})
   if target=='menubar':definition.update(refraction_strength=0,lens_distortion=0,chromatic_aberration=0,fresnel_strength=0,specular_strength=0,bevel_strength=0)

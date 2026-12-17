@@ -9,6 +9,13 @@ class Api:
   if isinstance(v,bool):return 'true' if v else 'false'
   return json.dumps(v)
 class GlassTests(unittest.TestCase):
+ def test_only_the_desktop_configuration_enables_the_window_cache(self):
+  # The shell can run beside the plugin of the previous version until the next login.
+  root=Path(__file__).resolve().parents[1]
+  self.assertIn('background_cache=true',(root/'modules/hyprland-lua/hyprland.lua').read_text())
+  for name in ('load-plugin.py','native_glass.py'):
+   self.assertNotRegex((root/'modules/quickintosh/compositor'/name).read_text(),'background_cache *=')
+  self.assertNotIn("background_cache':",(root/'modules/quickintosh/compositor/NativeGlassPage.qml').read_text())
  def test_background_source_is_typed_and_persistent(self):
   for xray in [False,True]:
    values={'native-glass:windows:xray':xray}
@@ -50,7 +57,8 @@ class GlassTests(unittest.TestCase):
   self.assertEqual(next(t for t in glass.TARGETS if t['id']=='island')['base'],'quickintosh-island')
  def test_removing_windows_profile_restores_live_default(self):
   cmd=glass.commands(Api,{},['windows','menus'])
-  self.assertIn('background_cache=false',cmd)
+  self.assertIn('live_resample=true',cmd)
+  self.assertNotIn('background_cache',cmd)
   self.assertIn('"quickshell:dock"',cmd)
   self.assertNotIn('quickintosh-ui-menus',cmd)
  def test_color_preserves_full_rgba(self):
