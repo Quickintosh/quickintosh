@@ -55,6 +55,8 @@ for file,target in [('shell-config.json',home/'.config/quickintosh/shell-config.
     if file=='shell-config.json':
         data['topbar'].update(hardware_indicators())
         data['wallpaper']={'path':sys.argv[2]}
+        if len(sys.argv)>3:
+            data['wallpaper'].update(videoPath=sys.argv[3],videoEnabled=True)
         data['capture']['directory']='~/Desktop'
         data['dock']={'pinnedApps':[
             {'name':name,'cmd':cmd,'icon':icon,'iconPath':'','autostart':False}

@@ -287,6 +287,7 @@ let
         fi
       done
       chmod -R u+w $out
+      cp ${./quickintosh/wallpapers}/* $out/assets/wallpapers/
       cp ${pkgs.writeText "quickintosh-shell.qml" (builtins.replaceStrings
         [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
         [ ("    id: appRoot\n" + builtins.readFile ./quickintosh/ipc.qml)
@@ -609,12 +610,12 @@ let
       if [ "''${QUICKINTOSH_ISOLATED:-}" != 1 ] || [ ! -e "$HOME/.config/quickintosh/shell-config.json" ]; then
         keep_wallpapers=1
       fi
-      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/1760340810.jpg ${quickintoshRoot}/assets/wallpapers/1760340810.mp4
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       # Prepare the official Flatpak companion without blocking QML startup or
       # restarting music. The desktop launcher also repairs it after updates.
       ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
-      ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/1760340810.jpg
       if [ -n "$keep_wallpapers" ]; then
         ${pkgs.python3}/bin/python3 ${../arch/wallpapers.py} ${quickintoshRoot}/assets || true
       fi
