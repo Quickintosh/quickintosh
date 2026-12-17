@@ -439,6 +439,10 @@ def install_login_hook(candidate):
     bundle = Path(candidate['bundle']).resolve(strict=True)
     activation_module = module(bundle/'arch/install.py', 'quickintosh_login_bootstrap')
     activation = activation_module.Activation(HOME, data['platform'])
+    # The new launcher may need this unit before the first full activation.
+    target = HOME/'.config/systemd/user/quickintosh-graphical-session.target'
+    if not target.exists() and not target.is_symlink() and hasattr(activation_module, 'GRAPHICAL_TARGET'):
+        activation.put(target, activation_module.GRAPHICAL_TARGET)
     # Install the helper before its caller. Keep the selected desktop, compositor
     # and all their paths unchanged until the next complete activation.
     activation.put(ROOT/'update.py', (bundle/'arch/update.py').read_text(), True)

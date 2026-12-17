@@ -38,7 +38,23 @@ class Updates(unittest.TestCase):
         (Path(self.candidate['bundle'])/'arch').mkdir()
         (Path(self.candidate['bundle'])/'arch/session.nix').write_text('module')
         self.enterContext(patch('sys.stdout',new_callable=io.StringIO))
+        self.install_hook = u.install_login_hook
         self.enterContext(patch.object(u,'install_login_hook'))
+
+    def test_login_hook_installs_missing_target_without_switching_bundle(self):
+        arch = Path(self.candidate['bundle'])/'arch'
+        for name in ('install.py', 'launcher.py', 'update.py'):
+            shutil.copy2(ROOT/'arch'/name, arch/name)
+        record = u.HOME/'.local/state/quickintosh-arch/installation.json'
+        u.write(record, u.read(u.RECORD))
+        target = u.HOME/'.config/systemd/user/quickintosh-graphical-session.target'
+        self.install_hook(self.candidate)
+        self.assertIn('BindsTo=graphical-session.target', target.read_text())
+        self.assertIn(str(target), u.read(record)['files'])
+        self.assertEqual(u.read(record)['bundle'], str(self.bundle))
+        target.write_text('custom')
+        self.install_hook(self.candidate)
+        self.assertEqual(target.read_text(), 'custom')
 
     def test_check_only_compares_quickintosh_revision(self):
         with patch.object(u, 'remote_revision', return_value='b'*40):

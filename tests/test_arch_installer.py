@@ -118,10 +118,29 @@ class Install(unittest.TestCase):
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
   target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'
   self.assertIn('BindsTo=graphical-session.target',target.read_text())
-  with patch.object(launcher,'STATE',a.state),patch.object(launcher,'HOME',self.home),patch.dict(os.environ,QUICKINTOSH_SESSION='1'),patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0)) as run,patch.object(subprocess,'Popen'):
+  with patch.object(launcher,'STATE',a.state),patch.object(launcher,'HOME',self.home),patch.dict(os.environ,QUICKINTOSH_SESSION='1',XDG_CONFIG_HOME=str(self.home/'.config')),patch.object(subprocess,'run',return_value=subprocess.CompletedProcess([],0)) as run,patch.object(subprocess,'Popen'):
    launcher.main(['quickintosh-session-ready'])
    calls=[call.args[0][-1] for call in run.call_args_list]
    self.assertLess(calls.index(target.name),calls.index('xdg-desktop-portal.service'))
+ def test_repair_missing_session_target_before_reload(self):
+  a=mod.Activation(self.home,'arch');a.activate(self.bundle)
+  target=self.home/'.config/systemd/user/quickintosh-graphical-session.target'
+  target.unlink()
+  def run(cmd,**kwargs):
+   if cmd[-1]=='daemon-reload':
+    self.assertEqual(target.read_text(),mod.GRAPHICAL_TARGET)
+    self.assertTrue(kwargs['check'])
+   return subprocess.CompletedProcess(cmd,0)
+  with patch.object(launcher,'STATE',a.state),patch.object(launcher,'HOME',self.home),patch.dict(os.environ,QUICKINTOSH_SESSION='1',XDG_CONFIG_HOME=str(self.home/'.config')),patch.object(subprocess,'run',side_effect=run),patch.object(subprocess,'Popen'):
+   launcher.main(['quickintosh-session-ready'])
+   self.assertEqual(target.read_text(),mod.GRAPHICAL_TARGET)
+   target.write_text('custom')
+   launcher.ensure_session_target()
+   self.assertEqual(target.read_text(),'custom')
+   target.unlink()
+   target.symlink_to('/dev/null')
+   launcher.ensure_session_target()
+   self.assertTrue(target.is_symlink())
  def test_finder_dbus_after_hyprland_overwrites_desktop(self):
   (self.bundle/'runtime/bin/quickintosh-finder').touch()
   a=mod.Activation(self.home,'nixos');a.activate(self.bundle)
