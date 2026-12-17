@@ -10,6 +10,7 @@ import qs.services
 Item {
  id:root
  property bool fullscreen:false
+ property bool overviewVisible:false
  readonly property var cfg:ShellConfig.options.topbar
  readonly property real cornerRadius:ShellConfig.options.edges.roundMenuBackground && !(fullscreen && ShellConfig.options.edges.hideCornersFullscreen) ? ShellConfig.options.edges.menuCornerRadius:0
  readonly property color paint:cfg.backgroundEnabled ? cfg.backgroundColor:'#000000'
@@ -18,7 +19,8 @@ Item {
  // when the color tint is transparent. Never fade the entire material away.
  readonly property color surfacePaint:Qt.rgba(paint.r,paint.g,paint.b,Math.max(paint.a*paintOpacity,cfg.blurEnabled ? 0.02:0))
  visible:(cfg.backgroundEnabled || cfg.blurEnabled) && root.y+root.height>0
- opacity:1
+ opacity:root.overviewVisible ? 0 : 1
+ Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
  // Match only edge-maximized clients to the cutout radius. A named rule restores
  // their normal decoration automatically when the maximize tag is removed.
  readonly property bool matchCorners:ShellConfig.options.edges.roundMenuBackground && (cfg.backgroundEnabled || cfg.blurEnabled)

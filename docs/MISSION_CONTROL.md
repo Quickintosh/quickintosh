@@ -52,7 +52,9 @@ Fundo — Papel de parede reconhecível, preservando cores e luminosidade
 - Expandir automaticamente durante o arraste de janelas.
 - Recolher quando o ponteiro sair da região e nenhuma operação estiver em andamento.
 - Manter o botão de criação acessível nos dois estados.
-- Manter a Dynamic Island visível acima dos nomes, das miniaturas e do botão de criação.
+- Ocultar a Dynamic Island no monitor do Mission Control e restaurá-la ao sair.
+- Centralizar o botão de criação na altura da faixa e o ícone PNG dentro do círculo.
+- Usar uma transição reversível de 280 ms para expandir e 240 ms para recolher. Escalar as miniaturas proporcionalmente a partir do topo e mover os nomes e as janelas em sincronia.
 - Destacar a miniatura sob o ponteiro em branco, preservando as janelas e o papel de parede da mesa atual. Tab permite pré-visualizar outra mesa pelo teclado.
 
 ### Organização e animações

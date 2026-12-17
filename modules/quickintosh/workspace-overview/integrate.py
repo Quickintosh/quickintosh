@@ -39,26 +39,24 @@ edit("shell.qml",
      ("                anchors.fill:_topBarItem\n", "                overviewVisible: topBarWindow.overviewVisible\n"),
      ("                id: _topBarItem\n", "                overviewVisible: topBarWindow.overviewVisible\n"))
 
-edit("components/MenuBarBackground.qml",
-     (" property bool fullscreen:false\n", " property bool overviewVisible:false\n"),
-     ("\n visible:", "!root.overviewVisible && "))
-# Remap the Island above the overview on its own monitor, just like the Dock.
-# Measure the pill itself, not the much larger transparent input surface.
+# Fade the whole Island surface, then unmap it so it cannot intercept input.
 edit("rosa/overlays/IslandWindow.qml",
-     ("    id: win\n", """    readonly property bool overviewOutput: win.modelData.name === NativeSettings.WorkspaceOverviewState.output
-    Binding {
-        target: NativeSettings.WorkspaceOverviewState
-        property: "islandBottom"
-        when: win.overviewOutput && win.atTop && win.presentationWanted && !idleVisibility.fullyHidden
-        value: stage.y + stage.height
+     ("    id: win\n", """    readonly property bool inOverview: NativeSettings.WorkspaceOverviewState.opened
+        && win.modelData.name === NativeSettings.WorkspaceOverviewState.output
+    property real overviewOpacity: inOverview ? 0 : 1
+    Behavior on overviewOpacity {
+        NumberAnimation {
+            duration: NativeSettings.ShellMotion.duration(win.inOverview ? 150 : 220)
+            easing.type: Easing.OutCubic
+        }
     }
+    Binding { target: win.contentItem; property: "opacity"; value: win.overviewOpacity }
 """),
-     ("    visible: win.presentationProgress>0.001", " && (!win.overviewOutput || !NativeSettings.WorkspaceOverviewState.opened || NativeSettings.WorkspaceOverviewState.raiseDock)"))
+     ("    visible: win.presentationProgress>0.001", " && win.overviewOpacity > 0"))
 # Hide only the menu/status row. Keep its reserved height intact.
 edit("ui/topbar/TopBar.qml",
      ("    id: root\n", "    property bool overviewVisible: false\n"),
-     ("        opacity: NotchState.expanded || root.rosaTakeover ? 0 : 1\n",
-      "        visible: !root.overviewVisible\n"))
+     ("        opacity: NotchState.expanded || ", "root.overviewVisible || "))
 
 edit("services/ControlCatalog.qml",
      ("readonly property var controls: ExtraControls.entries.concat([\n",

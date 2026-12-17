@@ -61,7 +61,7 @@ Scope {
                     running: root.state.opened && !page.entered
                     onTriggered: {
                         page.entered = true
-                        // Raise the Dock and Island after the fullscreen layer has mapped.
+                        // Raise the Dock after the fullscreen layer has mapped.
                         raiseDock.restart()
                     }
                 }
@@ -87,10 +87,16 @@ Scope {
                 property string reordering: ""
                 property bool nearTop: false
                 readonly property bool spread: draggingWindow || !!reordering || nearTop
-                readonly property real reservedTop: Math.ceil(Math.max(0, root.state.islandBottom))
-                readonly property real band: reservedTop + stripHeight
-                property real stripHeight: 40 + (spread ? strip.tileHeight : 0)
-                Behavior on stripHeight { NumberAnimation { duration: ShellMotion.duration(200); easing.type: Easing.OutCubic } }
+                // One reversible timeline drives the strip, tiles and window layout.
+                property real revealProgress: spread ? 1 : 0
+                Behavior on revealProgress {
+                    NumberAnimation {
+                        id: revealMotion
+                        duration: ShellMotion.duration(page.spread ? 280 : 240)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                readonly property real band: 40 + strip.tileHeight * revealProgress
                 readonly property bool expanded: entered && root.state.opened
                 opacity: expanded ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
@@ -306,11 +312,11 @@ Scope {
                     id: strip
                     z: 2
                     readonly property real tileHeight: Math.max(52, Math.min(116, page.height * .092))
-                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: page.reservedTop; leftMargin: 84; rightMargin: 84 }
-                    height: header.height - y
+                    anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 84; rightMargin: 84 }
+                    height: header.height
                     clip: true
                     transform: Translate {
-                        y: page.expanded ? 0 : 16
+                        y: page.expanded ? 0 : -16
                         Behavior on y { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
                     }
                     contentWidth: Math.max(width, tiles.width + 64)
@@ -339,8 +345,8 @@ Scope {
                         x: (strip.contentWidth - width) / 2
                         y: 9
                         spacing: 18
-                        move: Transition { NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
-                        Behavior on x { NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
+                        move: Transition { enabled: !revealMotion.running; NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
+                        Behavior on x { enabled: !revealMotion.running; NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
                         Repeater {
                             model: ScriptModel { values: page.desktops.map(desktop => desktop.key) }
                             DesktopTile {
@@ -353,10 +359,10 @@ Scope {
                                         target: slideIn; property: "x"
                                         from: Math.max(0, addButton.x + addButton.width / 2 - strip.x
                                             + strip.contentX - tiles.x - desktopTile.x - desktopTile.width / 2)
-                                        to: 0; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic
+                                        to: 0; duration: ShellMotion.duration(300); easing.type: Easing.OutCubic
                                     }
                                     NumberAnimation { target: desktopTile; property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(220) }
-                                    NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
+                                    NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(300); easing.type: Easing.OutCubic }
                                 }
                                 required property string modelData
                                 readonly property string dropKey: modelData
@@ -365,8 +371,9 @@ Scope {
                                 desktop: page.desktops.find(item => item.key === modelData) ?? ({key: modelData, name: "", windows: [], active: false, gaming: false})
                                 monitor: page.monitors.find(item => item.id === desktop.windows[0]?.monitor) ?? page.monitor
                                 wallpaper: WallpaperSettings.pictureFor(root.state.output, desktop.owner || modelData) || GlassWallpaper.stillPath
-                                tileHeight: Math.max(0, strip.height - 40)
-                                expanded: page.spread
+                                tileHeight: strip.tileHeight
+                                reveal: page.revealProgress
+                                expanded: page.spread || page.revealProgress > 0
                                 onSorting: pos => {
                                     page.reordering = modelData
                                     page.dropKey = page.tileAt(pos)
@@ -383,8 +390,8 @@ Scope {
                                 SequentialAnimation {
                                     id: exitTile
                                     ParallelAnimation {
-                                        NumberAnimation { target: desktopTile; property: "opacity"; to: 0; duration: ShellMotion.duration(180) }
-                                        NumberAnimation { target: desktopTile; property: "scale"; to: .68; duration: ShellMotion.duration(180) }
+                                        NumberAnimation { target: desktopTile; property: "opacity"; to: 0; duration: ShellMotion.duration(220) }
+                                        NumberAnimation { target: desktopTile; property: "scale"; to: .68; duration: ShellMotion.duration(220) }
                                     }
                                     ScriptAction { script: root.state.removeDesktop(desktopTile.desktop) }
                                 }
@@ -399,7 +406,7 @@ Scope {
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
                     anchors.rightMargin: 20
-                    y: Math.round(strip.y + (strip.height - height) / 2)
+                    anchors.verticalCenter: header.verticalCenter
                     enabled: root.state.canAdd
                     opacity: enabled ? 1 : .4
                     width: 34; height: 34; radius: 17
@@ -417,7 +424,7 @@ Scope {
                         objectName: "overview-add-symbol"
                         anchors.centerIn: parent
                         iconName: "plus"
-                        size: 19
+                        size: 20
                         foreground: Theme.isLight ? "#101923" : "#f5f8ff"
                     }
                     MouseArea {

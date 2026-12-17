@@ -60,6 +60,8 @@ Item {
     }
     property string wallpaper: ""
     property real tileHeight: 110
+    property real reveal: 1
+    readonly property real tileWidth: tileHeight * screenSize[0] / screenSize[1]
     property bool previewed: false
     readonly property bool highlighted: previewed || (!fresh && !desktop.active && tileHover.hovered && !area.sorting)
     property bool dropTarget: false
@@ -71,8 +73,8 @@ Item {
     signal removed()
     signal activated()
 
-    width: Math.max(78, Math.round(tileHeight * screenSize[0] / screenSize[1]))
-    height: tileHeight + 28
+    width: 78 + (Math.max(78, tileWidth) - 78) * reveal
+    height: tileHeight * reveal + 28
     Accessible.role: Accessible.Button
     Accessible.name: caption
     Accessible.selected: !fresh && desktop.active
@@ -80,7 +82,12 @@ Item {
 
     ClippingRectangle {
         id: face
-        visible: height > 1
+        objectName: "workspace-face-" + root.desktop?.key
+        // Scale the whole scene about its top edge, including fullscreen clients.
+        anchors.horizontalCenter: parent.horizontalCenter
+        transformOrigin: Item.Top
+        visible: root.reveal > 0
+        opacity: root.reveal
         Repeater {
             model: root.expanded && root.desktop?.hasFull && !root.desktop.full && root.monitor ? root.desktop.windows : []
             WindowPreview {
@@ -97,11 +104,12 @@ Item {
             visible: !!root.desktop?.full && root.expanded
             address: visible ? root.desktop.full : ""
         }
-        width: root.width; height: root.tileHeight
+        width: root.tileWidth; height: root.tileHeight
         radius: 6
         color: root.fresh ? (area.containsMouse || root.dropTarget ? "#38ffffff" : "#1fffffff") : "#1c1c1e"
-        scale: root.dropTarget ? 1.06 : area.pressed ? .98 : 1
-        Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
+        property real emphasis: root.dropTarget ? 1.06 : area.pressed ? .98 : 1
+        scale: root.reveal * emphasis
+        Behavior on emphasis { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
 
         Image {
             anchors.fill: parent
@@ -128,9 +136,13 @@ Item {
         }
     }
     Rectangle {
-        anchors.fill: face
-        anchors.margins: -3
+        anchors.horizontalCenter: face.horizontalCenter
+        width: face.width + 6
+        height: face.height + 6
+        transformOrigin: Item.Top
+        y: face.y - 3 * face.scale
         scale: face.scale
+        opacity: face.opacity
         radius: 9
         color: "transparent"
         border.width: 3
@@ -139,12 +151,12 @@ Item {
     }
     Rectangle {
         width: parent.width; height: 22; radius: 5
-        visible: !face.visible && !!root.desktop?.active
+        visible: !!root.desktop?.active
+        opacity: 1 - root.reveal
         color: "#5082bfff"
     }
     Text {
-        anchors.top: face.bottom
-        anchors.topMargin: face.visible ? 5 : 3
+        y: root.tileHeight * root.reveal + 3 + 2 * root.reveal
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(implicitWidth, root.width + 12)
         text: root.caption
@@ -178,8 +190,9 @@ Item {
     }
     Rectangle {
         width: 22; height: 22; radius: 11
-        x: -7; y: -7
-        visible: root.expanded && face.visible && root.removable && (area.containsMouse || removeArea.containsMouse || tileHover.hovered)
+        x: (root.width - face.width * face.scale) / 2 - 7; y: -7
+        opacity: root.reveal
+        visible: root.reveal > .9 && root.removable && (area.containsMouse || removeArea.containsMouse || tileHover.hovered)
         color: removeArea.containsMouse ? "#ffffff" : "#e6ffffff"
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Remove Workspace")
@@ -194,5 +207,4 @@ Item {
         }
     }
     HoverHandler { id: tileHover }
-    // Crossing the strip on the way to another workspace must not flash each one.
 }

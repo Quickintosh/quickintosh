@@ -61,14 +61,19 @@ ShellRoot {
    visible: WorkspaceOverviewState.opened; color: "#8055db"
   }
  }
+ property var stripFrames: []
  property var entryFrames: []
  FrameAnimation {
   running: WorkspaceOverviewState.opened
-  onRunningChanged: if (running) qa.entryFrames = []
+  onRunningChanged: if (running) { qa.entryFrames = []; qa.stripFrames = [] }
   onTriggered: {
    if (elapsedTime > 1.1 || !overview.qaWindow) return
    const frame = []
    walk(overview.qaWindow.contentItem, item => {
+    if (item.objectName === 'workspace-face-1' && item.scale > 0 && item.scale < 1) {
+     const a = item.mapToItem(null, 0, 0), b = item.mapToItem(null, item.width, item.height)
+     qa.stripFrames.push([b.x - a.x, b.y - a.y, a.y])
+    }
     if (item.objectName.startsWith('overview-window-') && item.width > 0)
      frame.push([item.address, item.mapToItem(null, 0, 0).x, item.previewing])
    })
@@ -88,9 +93,6 @@ ShellRoot {
   }
   function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
   function changeBackground(): void { qa.pulse = !qa.pulse }
-  function island(height: int): void {
-   WorkspaceOverviewState.islandBottom = 4 + height
-  }
   function appearance(light: bool): void {
    ShellConfig.options.appearance.mode = light ? "light" : "dark"
    SettingsPreferences.accessibility.reduceTransparency = light
@@ -127,7 +129,7 @@ ShellRoot {
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
    return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
-    islandBottom: WorkspaceOverviewState.islandBottom, shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
+    stripFrames: qa.stripFrames, shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
  }
@@ -201,7 +203,7 @@ def main():
         harness = SHELL
         if args.tahoe:
             start_dock = harness.index(' PanelWindow {\n  anchors { bottom:')
-            harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var entryFrames:', start_dock):]
+            harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var stripFrames:', start_dock):]
         (app/'shell.qml').write_text(harness)
 
         def expose(name, anchor, handle):
@@ -408,12 +410,15 @@ exec {shlex.quote(str(native))} "$@"
                 ipc('qa', 'app', address['Beta'])
                 current = opened()
                 assert [k for k in current['items'] if k.startswith('overview-window-')] == ['overview-window-'+address['Beta']]
-                image = shot('application-light')
-                bottom = current['islandBottom']
-                assert bottom > 0 and current['items']['overview-workspace-1']['y'] >= bottom + 9, bottom
-                assert min(sum(image.getpixel((x, round(bottom / 2)))) for x in range(WIDTH//2-40, WIDTH//2+40)) < 150, 'Island covered by overview'
+                shot('application-light')
+                def island_visible():
+                    return any(layer['namespace'] == 'qs-island' for monitor in json.loads(ctl('-j', 'layers')).values()
+                               for level in monitor['levels'].values() for layer in level)
+                assert not island_visible()
+                assert current['items']['overview-workspace-1']['y'] == 9
                 key('Escape')
                 closed()
+                wait(island_visible, 'Island restored')
                 ipc('workspaces', 'open')
                 opened()
                 def reorder(source, destination):
@@ -717,12 +722,21 @@ exec {shlex.quote(str(native))} "$@"
             assert cards == {'overview-window-' + address[title] for title in ['Alpha', 'Beta']}, cards
             wait(lambda: all(state()['captures']) and len(state()["captures"]) == 3, 'every preview captured')
             assert state()['sizes'] == {client['address']: client['size'] for title, client in clients().items() if title != 'Epsilon'}
-            # Exercise a taller activity pill and check the visual order after focus changes.
-            ipc('qa', 'island', '46')
-            wait(lambda: state()['items']['overview-workspace-1']['y'] >= 59, 'clear island outline')
-            assert state()['items']['overview-workspace-new']['y'] >= 50
-            ipc('qa', 'island', '26')
-            time.sleep(.4)
+            frames = state()['stripFrames']
+            assert frames, 'no intermediate thumbnail frames'
+            for w, h, y in frames:
+                assert abs(w / h - WIDTH / HEIGHT) < .01 and abs(y - 9) < 1, (w, h, y)
+            # Reverse twice before settling in the expanded state.
+            at(16, HEIGHT//2)
+            time.sleep(.095)
+            at(16, 12)
+            time.sleep(.075)
+            at(16, HEIGHT//2)
+            time.sleep(.35)
+            compact = state()['items']
+            assert compact['overview-header']['height'] == 40
+            assert compact['overview-workspace-new']['y'] == 3
+            expand()
             actual = clients()
             spatial = sorted(['Alpha', 'Beta'], key=lambda t: actual[t]['at'][0])
             def preview_order():
@@ -733,6 +747,7 @@ exec {shlex.quote(str(native))} "$@"
                 circle, glyph = (items[k] for k in ('overview-workspace-new', 'overview-add-symbol'))
                 for axis, length in [('x','width'), ('y','height')]:
                     assert abs(circle[axis] + circle[length]/2 - glyph[axis] - glyph[length]/2) <= .5
+                assert abs(circle['y'] + circle['height']/2 - items['overview-header']['height']/2) <= .5
                 assert circle['width'] == circle['height'] == 34
                 assert WIDTH - circle['x'] - circle['width'] == 20
             check_add_alignment()
