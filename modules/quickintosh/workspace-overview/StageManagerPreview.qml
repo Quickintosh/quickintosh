@@ -41,34 +41,49 @@ ClippingRectangle {
         cache: false
     }
     Column {
-        x: (desk.prefs.recents ? 7 : -34) * desk.unit
+        x: (desk.prefs.recents ? 7 : -36) * desk.unit
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8 * desk.unit
+        spacing: 4 * desk.unit
         opacity: desk.prefs.recents ? 1 : 0
         Behavior on opacity { Fade {} }
         Behavior on x { Fade {} }
         Repeater {
-            model: 3
-            Rectangle {
+            model: 4
+            Item {
+                id: recent
                 required property int index
-                width: 29 * desk.unit
+                width: 32 * desk.unit
                 height: 21 * desk.unit
-                radius: 3 * desk.unit
-                color: Qt.tint(Theme.isLight ? "#f9f9fc" : "#28282c", Qt.alpha(AppearanceState.wallpaperAccent, .12 + index * .14))
-                border.color: "#58ffffff"
-                Image {
+                // Project each window toward the same horizon as the live Stage Manager rail.
+                Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 2 * desk.unit
-                    source: desk.assets + "icons/settings-png/" + ["weather", "musicWidget", "wallpaper"][parent.index] + ".png"
-                    sourceSize: Qt.size(64, 64)
-                    fillMode: Image.PreserveAspectCrop
-                    opacity: .75
+                    radius: 3 * desk.unit
+                    color: Theme.isLight ? "#f9f9fc" : "#363740"
+                    border.color: "#70ffffff"
+                    layer.enabled: true
+                    layer.smooth: true
+                    layer.textureSize: Qt.size(96, 63)
+                    transform: Matrix4x4 {
+                        readonly property real depth: .30 / Math.max(1, recent.width)
+                        readonly property real horizon: recent.height * .5 + (1.5 - recent.index) * recent.height * .8
+                        matrix: Qt.matrix4x4(.96, 0, 0, 0,
+                                            horizon * depth, 1, 0, 0,
+                                            0, 0, 1, 0,
+                                            depth, 0, 0, 1)
+                    }
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 2 * desk.unit
+                        source: desk.assets + "icons/settings-png/" + ["weather", "musicWidget", "wallpaper", "appearance"][recent.index] + ".png"
+                        sourceSize: Qt.size(96, 96)
+                        fillMode: Image.PreserveAspectCrop
+                        opacity: .75
+                    }
                 }
                 Art {
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.margins: -2 * desk.unit
-                    source: desk.assets + desk.apps[index + 2]
+                    x: 17 * desk.unit
+                    y: 11 * desk.unit
+                    source: desk.assets + desk.apps[recent.index + 2]
                 }
             }
         }
