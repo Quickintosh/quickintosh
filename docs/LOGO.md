@@ -1,8 +1,10 @@
 # Logo
 
-screen. Choose Quickintosh, Linux or a custom image. The Menu Bar page controls
-visibility and size. Existing Apple selections automatically use Quickintosh.
-image. The Menu Bar page keeps only its visibility and size.
+Choose Quickintosh, Linux or a custom image in **Settings → Desktop & Dock → Logo**.
+The size slider adjusts the menu bar logo from 12 to 28 pixels (20 for Linux).
+The startup screen uses the same artwork at its own size. The Menu Bar page
+controls visibility and links to Desktop & Dock.
+Existing Apple selections automatically use Quickintosh.
 
 A custom image is PNG, WebP, JPEG or SVG, up to 512 × 512 pixels, preferably with a
 transparent background. `tools/logo-import.py` checks it before anything changes:

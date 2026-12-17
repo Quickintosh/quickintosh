@@ -37,12 +37,16 @@ class Assembled(unittest.TestCase):
     def setUp(self):
         self.root = Path(SOURCE)
 
-    def test_appearance_page_offers_the_logo(self):
+    def test_desktop_page_offers_the_logo(self):
         page = (self.root / "ui/settings/pages/AppearanceControls.qml").read_text()
+        self.assertNotIn("LogoSettings{", page)
+        page = (self.root / "ui/settings/pages/DockPage.qml").read_text()
         self.assertEqual(page.count("LogoSettings{"), 1)
         catalog = json.loads((self.root / "settingsapp/catalog.json").read_text())
-        terms = next(p for p in catalog if p["id"] == "appearance")["terms"]
+        terms = next(p for p in catalog if p["id"] == "desktop")["terms"]
         self.assertIn("Logo", terms)
+        self.assertIn("Logo size", terms)
+        self.assertNotIn("Logo", next(p for p in catalog if p["id"] == "appearance")["terms"])
 
     def test_clear_style_is_not_a_clear_action(self):
         for locale, action in [('pt_BR', 'Limpar'), ('es', 'Borrar')]:
@@ -57,8 +61,8 @@ class Assembled(unittest.TestCase):
         page = (self.root / "ui/settings/pages/TopBarPage.qml").read_text()
         self.assertNotIn("logoSource", page)
         self.assertIn("logoVisible", page)
-        self.assertIn("logoSize", page)
-        self.assertIn("navigate('appearance')", page)
+        self.assertNotIn("logoSize", page)
+        self.assertIn("navigate('desktop')", page)
 
     def test_every_picture_uses_the_same_slot_in_the_bar(self):
         bar = (self.root / "ui/topbar/menubar/MenuBar.qml").read_text()
@@ -144,7 +148,10 @@ ShellRoot {
   target: "qa"
   function pick(key: string): void { const tile = find(settings, "logo-choice-" + key); pointer.mouseClick(tile, tile.width / 2, 30) }
   function dismiss(): void { settings.picker.reject() }
-  function resizeLogo(size: int): void { ShellConfig.options.topbar.logoSize = size }
+  function resizeLogo(larger: bool): void {
+   const slider = find(settings, "logo-size")
+   pointer.mouseClick(slider, larger ? slider.width-1 : 1, slider.height/2)
+  }
   function load(path: string): void { settings.importPicture(path) }
   function language(code: string): void { ShellConfig.options.general.language = code }
   function keyPick(key: string): void {
@@ -204,7 +211,10 @@ class AppearanceControls(unittest.TestCase):
             with screen.PrivateScreen(root, "560x700") as self.private:
                 self.private.shell(app)
                 self.wait(lambda s: s["ready"])
-                self.private.ipc("qa", "resizeLogo", "28")
+                self.private.ipc("qa", "resizeLogo", "false")
+                self.wait(lambda s: s["size"] == 12)
+                self.private.ipc("qa", "resizeLogo", "true")
+                self.wait(lambda s: s["size"] == 28)
                 for key in ("linux", "quickintosh"):
                     self.private.ipc("qa", "pick", key)
                     state = self.wait(lambda s: s["type"] == key)
@@ -291,7 +301,7 @@ class AppearanceControls(unittest.TestCase):
                 private.shell(app / "settings.qml")
                 wait("menubar")
                 self.assertEqual(private.ipc("settingsWindow", "pressLogo"), "true")
-                wait("appearance")
+                wait("desktop")
 
 
 if __name__ == "__main__":
