@@ -1,0 +1,62 @@
+name: Wallpaper engine
+# Compiles and tests engine changes on a branch, before they can reach main.
+# What it uploads is reused there, so nothing is compiled twice.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'packages/wallpaper-engine/**'
+      - 'packages/wallpaper-engine.nix'
+      - 'modules/quickintosh/engine/**'
+      - 'modules/quickintosh/rendering/native/**'
+      - 'tests/test_wallpaper_engine*.py'
+      - '.github/workflows/wallpaper-engine.yml'
+permissions:
+  contents: read
+concurrency:
+  group: wallpaper-engine-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'Quickintosh/quickintosh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    environment: arch-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: engine
+            targets: .#wallpaper-engine-core
+          - name: bundle
+            targets: .#shell-source .#quickintosh .#arch
+    name: ${{ matrix.name }}
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: cachix/cachix-action@v15
+        with:
+          name: quickintosh
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          # Discord is proprietary: never redistribute it.
+          pushFilter: '-discord(-ptb|-canary|-development)?-[0-9]'
+      - name: Build
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: |
+          read -ra targets <<< "$TARGETS"
+          nix build --no-write-lock-file --print-out-paths -L -o result "${targets[@]}"
+      - name: Run the real engine on a private screen
+        if: matrix.name == 'engine'
+        run: |
+          QUICKINTOSH_TEST_ENGINE=$PWD/result nix develop --no-write-lock-file .#wallpaper-engine-test \
+            --command python3 tests/test_wallpaper_engine_demand.py -v
