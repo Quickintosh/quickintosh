@@ -114,6 +114,10 @@ edit("ui/settings/pages/ControlCenterPage.qml",
 
 for name in ["close.png", "expand_more.png"]:
     shutil.copyfile(here / "assets" / name, gallery / name)
+for view in ("StageManagerDialog", "StageManagerPreview"):
+    shutil.copyfile(here / (view + ".qml"), root / "settingsapp" / (view + ".qml"))
+    with (root / "settingsapp/qmldir").open("a") as out:
+        out.write(f"\n{view} {view}.qml\n")
 section = (here / "DesktopOptions.qml.inc").read_text()
 edit("ui/settings/pages/DockPage.qml", ("import QtQuick\n", "import qs.tahoedock as Dock\n"),
      ("    DockSettingsPreview{}\n", section))

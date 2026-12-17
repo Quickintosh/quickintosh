@@ -25,25 +25,6 @@
             ignoreUnknownSignals: true
             function onApplicationsChanged() { desktopOptions.refresh() }
         }
-        component ActionButton: Button {
-            id: action
-            property bool primary: false
-            implicitHeight: 26
-            implicitWidth: Math.max(68, contentItem.implicitWidth + 24)
-            background: Rectangle {
-                radius: 6
-                color: action.primary ? Theme.accent : action.hovered ? Theme.fillHover : Theme.fillRow
-                border.color: action.visualFocus ? Theme.accent : "#26808080"
-                opacity: action.down ? .7 : 1
-            }
-            contentItem: Text {
-                text: action.text
-                font.family: "SF Pro Text"; font.pixelSize: 13
-                color: action.primary ? "white" : Theme.textPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
         RowLayout {
             Layout.fillWidth: true
             ConfigSwitch {
@@ -51,11 +32,11 @@
                 checked: desktopOptions.prefs.enabled
                 onToggled: v => desktopOptions.prefs.enabled = v
             }
-            ActionButton {
+            TahoeButton {
                 objectName: "customize-stage"
                 property bool dialogVisible: customize.visible
                 text: I18n.tr("Customize…")
-                onClicked: customize.open()
+                onClicked: customize.present()
             }
         }
         RowLayout {
@@ -80,84 +61,8 @@
                 }
             }
         }
-        Popup {
+        StageManagerDialog {
             id: customize
-            objectName: "stage-customization"
-            parent: Overlay.overlay
-            anchors.centerIn: parent
-            width: Math.min(448, parent.width - 24)
-            padding: 18
-            implicitHeight: contentItem.implicitHeight + 36
-            modal: true; focus: true
-            closePolicy: Popup.CloseOnEscape
-            Overlay.modal: Rectangle { color: "#66000000" }
-            background: Rectangle {
-                radius: 15
-                color: Theme.isLight ? "#f5f5f7" : "#23252b"
-                border.color: Theme.isLight ? "#28000000" : "#32ffffff"
-            }
-            contentItem: ColumnLayout {
-                spacing: 14
-                Rectangle {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 184; Layout.preferredHeight: 112
-                    radius: 5; color: "#385aaa"
-                    Image {
-                        anchors { top: parent.top; right: parent.right; topMargin: 9; rightMargin: 5 }
-                        source: desktopOptions.prefs.desktopItems ? "file://" + Quickshell.shellDir + "/assets/control-gallery/stageManager.png" : ""
-                        fillMode: Image.PreserveAspectFit; sourceSize: Qt.size(28,28)
-                        width: 16; height: 16
-                    }
-                    Repeater {
-                        model: 3
-                        Rectangle {
-                            required property int index
-                            x: desktopOptions.prefs.recents ? 7 : -2
-                            y: 12 + index * 30; width: 25; height: 21; radius: 3
-                            color: ["#99c6ee","#c0a4e9","#97ddc9"][index]
-                            opacity: desktopOptions.prefs.recents ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180) } }
-                            Behavior on x { NumberAnimation { duration: ShellMotion.duration(180) } }
-                        }
-                    }
-                    Repeater {
-                        model: 2
-                        Rectangle {
-                            required property int index
-                            x: (desktopOptions.prefs.recents ? 43 : 29) + index * 12
-                            y: 10 + index * 10; width: 102; height: 76; radius: 5
-                            color: index ? "#202d56" : "#a1b3e8"
-                            border.color: "#48ffffff"
-                            opacity: index || desktopOptions.prefs.together ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180) } }
-                            Behavior on x { NumberAnimation { duration: ShellMotion.duration(180) } }
-                        }
-                    }
-                }
-                ConfigSwitch {
-                    text: I18n.tr("Recent applications")
-                    checked: desktopOptions.prefs.recents
-                    onToggled: v => desktopOptions.prefs.recents = v
-                }
-                ConfigSwitch {
-                    text: I18n.tr("Desktop items")
-                    checked: desktopOptions.prefs.desktopItems
-                    onToggled: v => desktopOptions.prefs.desktopItems = v
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    CFText { Layout.fillWidth: true; text: I18n.tr("Show windows from an application"); font.pixelSize: 13; wrapMode: Text.WordWrap }
-                    TahoeCombo {
-                        model: [I18n.tr("All at Once"), I18n.tr("One at a Time")]
-                        currentIndex: desktopOptions.prefs.together ? 0 : 1
-                        onActivated: i => desktopOptions.prefs.together = i === 0
-                    }
-                }
-                ActionButton {
-                    Layout.alignment: Qt.AlignRight
-                    primary: true; text: I18n.tr("OK")
-                    onClicked: customize.close()
-                }
-            }
+            owner: desktopOptions
         }
     }

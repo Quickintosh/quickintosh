@@ -92,6 +92,12 @@ ShellRoot {
    WallpaperSettings.apply("", "desktop", {path: Quickshell.shellDir + "/assets/wallpapers/" + file, video: false})
   }
   function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
+  function videoPreview(enabled: bool): void {
+   const output = Quickshell.screens[0].name
+   const assets = Quickshell.shellDir + "/assets/wallpapers/"
+   WallpaperSettings.shareVideo(output, enabled ? assets + "1760340810.mp4" : "")
+   WallpaperSettings.frame(output, enabled ? assets + "1760340810.jpg" : "")
+  }
   function changeBackground(): void { qa.pulse = !qa.pulse }
   function appearance(light: bool): void {
    ShellConfig.options.appearance.mode = light ? "light" : "dark"
@@ -128,7 +134,7 @@ ShellRoot {
     if (name.startsWith("workspace-plane-") && WorkspaceOverviewState.desktops.some(d => "workspace-plane-" + d.key === name && !d.hasFull && d.windows.length)) captures.push(item.status === Image.Ready)
     if (typeof item.text === 'string' && item.visible) texts.push(item.text)
    })
-   return JSON.stringify({frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
+   return JSON.stringify({stagePrefs: [SettingsPreferences.stageManager.recents, SettingsPreferences.stageManager.desktopItems, SettingsPreferences.stageManager.together], frames: qa.entryFrames, ready: ShellConfig.ready, lang: I18n.lang, cc: qa.cc, opened: WorkspaceOverviewState.opened, label: WorkspaceOverviewState.label,
     stripFrames: qa.stripFrames, shown: overview.presented, sizes: sizes, users: GlassTracker.inventoryUsers, items: items, texts: texts, captures: captures, planes: planes, cached: WorkspaceOverviewState.thumbnails.length,
     layout: ControlCatalog.packedLayout, saved: ShellConfig.options.controlCenter.items})
   }
@@ -1004,14 +1010,58 @@ exec {shlex.quote(str(native))} "$@"
             wait(lambda: 'customize-stage' in state()['items'], 'desktop options')
             time.sleep(.5)
             shot('desktop-options')
-            item, origin = state()['items']['customize-stage'], clients()[title]['at']
-            at(origin[0]+item['x']+item['width']/2, origin[1]+item['y']+item['height']/2)
+            def open_stage():
+                item, origin = state()['items']['customize-stage'], clients()[title]['at']
+                at(origin[0]+item['x']+item['width']/2, origin[1]+item['y']+item['height']/2)
+                send('down')
+                send('up')
+                wait(lambda: 'Stage Manager' in clients() and state()['items']['customize-stage']['dialog'], 'stage window')
+                time.sleep(.35)
+                return clients()['Stage Manager']
+
+            stage = open_stage()
+            assert stage['floating'] and stage['size'][0] == 448
+            x, y = stage['at']
+            sample = (x + stage['size'][0] // 2, y + 72)
+            still = shot('stage-options').getpixel(sample)
+            ipc('qa', 'videoPreview', 'true')
+            time.sleep(.45)
+            assert shot('stage-video').getpixel(sample) != still, 'video poster missing'
+            ipc('qa', 'videoPreview', 'false')
+            time.sleep(.35)
+            at(x+135, y+26)
             send('down')
+            time.sleep(.12)
+            at(x+90, y+60)
+            time.sleep(.12)
+            at(x+35, y+90)
             send('up')
-            wait(lambda: state()['items']['customize-stage']['dialog'], 'stage modal')
-            time.sleep(.25)
-            shot('stage-options')
+            wait(lambda: clients()['Stage Manager']['at'] != [x,y], 'drag Stage Manager')
+            def stage_click(right, bottom):
+                window = clients()['Stage Manager']
+                at(*(a+b-c for a,b,c in zip(window['at'],window['size'],(right,bottom))))
+                send('down')
+                send('up')
+            prefs = state()['stagePrefs']
+            for i, bottom in enumerate((192,144)):
+                stage_click(56, bottom)
+                wait(lambda: state()['stagePrefs'][i] != prefs[i], 'stage switch')
+            stage_click(74, 96)
+            time.sleep(.2)
+            shot('stage-choose')
+            stage_click(74, 96 + (-26 if prefs[2] else 26))
+            wait(lambda: state()['stagePrefs'][2] != prefs[2], 'stage choice')
+            time.sleep(.3)
+            shot('stage-changed')
+            stage_click(55, 38)
+            wait(lambda: 'Stage Manager' not in clients(), 'stage OK')
+            open_stage()
+            assert state()['stagePrefs'] == [not v for v in prefs]
             key('Escape')
+            wait(lambda: 'Stage Manager' not in clients(), 'stage Escape')
+            stage = open_stage()
+            stage_click(35, stage['size'][1]-35)
+            wait(lambda: 'Stage Manager' not in clients(), 'stage close button')
             ipc('qa', 'settingsPage', 'controlcenter')
             wait(lambda: 'settings-switch' in state()['items'], 'Settings switch')
             time.sleep(1)

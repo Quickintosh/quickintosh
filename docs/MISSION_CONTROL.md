@@ -13,12 +13,12 @@ Analisei os capítulos e as prévias visuais do vídeo enviado (https://www.yout
 Reorganizar as configurações existentes em Ajustes do Sistema → Mesa e Dock, seguindo a imagem 1.
 
 - Interruptor principal para ativar e desativar o Stage Manager.
-- Botão Personalizar… que abre uma janela modal centralizada.
-- Prévia visual animada demonstrando o efeito das configurações.
+- Botão Personalizar… que abre uma janela modal centralizada e móvel pelo cabeçalho.
+- Prévia proporcional da mesa ativa com o papel de parede, o Dock e janelas de exemplo. Para vídeos, usar um quadro estático.
 - Interruptor Aplicativos recentes.
 - Interruptor Itens da mesa.
 - Seletor Mostrar janelas de um aplicativo, com as opções Todas de uma vez e Uma por vez.
-- Botão azul OK para concluir.
+- Botão OK com destaque do tema para concluir. Escape e o botão de fechar preservam as mudanças já aplicadas.
 
 Sincronizar as alterações imediatamente com a Central de Controle e preservar as preferências existentes.
 
