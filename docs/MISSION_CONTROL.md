@@ -61,7 +61,7 @@ Fundo — Papel de parede reconhecível, preservando cores e luminosidade
 
 - Distribuir as janelas aproveitando a área disponível e preservando suas proporções e posições relativas.
 - Evitar sobreposições, cortes e espaços excessivos.
-- Exibir o nome da janela durante o hover.
+- Ao passar o ponteiro sobre uma janela, exibir o nome e destacar o contorno com a cor principal do papel de parede. Ocultar o contorno durante o arraste.
 - Animar cada janela desde sua posição real até sua posição no Mission Control.
 - Fazer a transição inversa ao sair.
 - Respeitar as configurações de redução de movimento e transparência.

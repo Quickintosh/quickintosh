@@ -93,8 +93,9 @@ Item {
             radius: root.cornerRadius > 0 ? root.cornerRadius + 4 : 0
             color: "transparent"
             border.width: 3
-            border.color: "#ffffff"
-            visible: root.selected && !root.dragging
+            objectName: "overview-outline-" + root.address
+            border.color: area.containsMouse ? AppearanceState.wallpaperAccent : "#ffffff"
+            visible: (area.containsMouse || root.selected) && !root.dragging
         }
     }
     Rectangle {

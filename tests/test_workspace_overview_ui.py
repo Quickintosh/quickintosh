@@ -195,6 +195,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix='qwo-', dir='/tmp') as temp:
         root = Path(temp)
         runtime, app = root/'r', root/'app'
+        palette = root/'.local/state/quickintosh/theming/palette.json'
+        palette.parent.mkdir(parents=True, exist_ok=True)
+        def set_palette(color):
+            palette.write_text(json.dumps({mode: {'primary': color} for mode in ('light', 'dark')}))
+        set_palette('#eb54af')
         runtime.mkdir(mode=0o700)
         app.mkdir()
         for item in args.source.iterdir():
@@ -799,8 +804,18 @@ exec {shlex.quote(str(native))} "$@"
                 hovered = state()['items']
                 assert close not in hovered and not hovered[name]['selected']
                 assert hovered[name]['y'] >= hovered['overview-header']['height'], hovered[name]
+                outline = 'overview-outline-' + address[title]
+                assert outline in hovered
+                edge = (round(x), round(hovered[name]['y']) - 3)
+                def edge_matches(color):
+                    pixel = shot('window-hover-' + title).getpixel(edge)
+                    return max(abs(a-b) for a,b in zip(pixel, bytes.fromhex(color))) < 10
+                if title == spatial[0]:
+                    assert edge_matches('eb54af')
+                    set_palette('#39d7df')
+                wait(lambda: edge_matches('39d7df'), 'hover tracks wallpaper palette', 4)
                 at(10, HEIGHT//2)
-                wait(lambda: close not in state()['items'], 'leaving clears highlight')
+                wait(lambda: outline not in state()['items'], 'leaving clears highlight')
                 assert preview_order() == spatial
                 frames = state()['frames']
                 assert len(frames) >= 2, frames
