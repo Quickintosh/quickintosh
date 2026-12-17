@@ -249,7 +249,13 @@ local function configurableBind(key, dispatcher, options)
 end
 hl.bind = configurableBind
 local function shellBind(key, action, options)
-    if shellActions[action] then configurableBind(key, riceAction(action), options) end
+    local direct = shellActions[action]
+    if not direct then return end
+    -- A command here already is the whole action; the usual route only follows
+    -- if its program is gone after an update.
+    local dispatcher = type(direct) == "string"
+        and hl.dsp.exec_cmd(direct .. "; exec " .. rice .. " action " .. action) or riceAction(action)
+    configurableBind(key, dispatcher, options)
 end
 
 -- The shared binding value keeps press/release paired when customized.

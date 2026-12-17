@@ -3,6 +3,9 @@ from __future__ import annotations
 import importlib.util
 import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -33,6 +36,72 @@ class IsolatedStartupTests(unittest.TestCase):
                 self.assertEqual(router.ensure_running(), "quickintosh")
                 start.assert_called_once_with("quickintosh")
                 self.assertEqual(router.VALID_SHELLS, ("quickintosh",))
+
+
+class DirectKeyTests(unittest.TestCase):
+    """Volume and brightness keys skip the launcher and this program."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        for name in ("wpctl", "brightnessctl", "ddcutil"):
+            path = self.root / name
+            path.write_text(f'#!/bin/sh\necho "{name} $*" >>"{self.root}/log"\n')
+            path.chmod(0o700)
+
+    def capabilities(self, isolated="1", path=None):
+        environment = dict(os.environ, QUICKINTOSH_ISOLATED=isolated, RICE_SHELL_STATE_DIR=str(self.root / "state"),
+                           RICE_SHELL_MANIFEST=str(self.root / "shells.json"),
+                           PATH=f"{path or self.root}:{os.environ['PATH']}")
+        (self.root / "shells.json").write_text('{"default":"quickintosh","shells":{}}')
+        return subprocess.run([sys.executable, str(SOURCE_ROOT / "rice-shell.py"), "capabilities", "--lua"],
+                              env=environment, capture_output=True, text=True, check=True).stdout
+
+    def press(self, action):
+        """Run the production binding code and then the command Hyprland would receive."""
+        source = (SOURCE_ROOT.parent / "hyprland-lua/hyprland.lua").read_text()
+        binding = source[source.index("local function riceAction"):source.index("local capabilities =")]
+        binding += source[source.index("local function shellBind"):source.index("-- The shared binding value")]
+        command = subprocess.run(["lua", "-"], text=True, capture_output=True, check=True, input=f"""
+local rice = "{self.root}/rice-shell"
+local hl = {{dsp={{exec_cmd=function(command) return command end}}}}
+local configurableBind = function(_, command) print(command) end
+{binding}
+shellActions = load([==[{self.capabilities()}]==])()
+shellBind("key", "{action}", {{}})""").stdout.strip()
+        (self.root / "rice-shell").write_text(f'#!/bin/sh\necho "rice-shell $*" >>"{self.root}/log"\n')
+        (self.root / "rice-shell").chmod(0o700)
+        (self.root / "log").unlink(missing_ok=True)
+        subprocess.run(["/bin/sh", "-c", command], check=True, env={"PATH": os.environ["PATH"]})
+        return (self.root / "log").read_text().splitlines()
+
+    @unittest.skipUnless(shutil.which("lua"), "lua required")
+    def test_volume_key_runs_only_the_mixer(self):
+        self.assertEqual(self.press("volume-up"), ["wpctl set-volume --limit 1.5 @DEFAULT_AUDIO_SINK@ 5%+"])
+        self.assertEqual(self.press("volume-down"), ["wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"])
+        self.assertEqual(self.press("volume-mute"), ["wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"])
+
+    @unittest.skipUnless(shutil.which("lua"), "lua required")
+    def test_other_keys_keep_their_route(self):
+        self.assertEqual(self.press("launcher"), ["rice-shell action launcher"])
+
+    @unittest.skipUnless(shutil.which("lua"), "lua required")
+    def test_removed_program_falls_back_to_the_old_route(self):
+        capabilities = self.capabilities()
+        self.capabilities = lambda: capabilities
+        (self.root / "wpctl").unlink()
+        self.assertEqual(self.press("volume-up"), ["rice-shell action volume-up"])
+
+    def test_brightness_finds_its_tools_without_the_wrapper(self):
+        command = self.capabilities().split('["brightness-up"]=', 1)[1].split('",["', 1)[0]
+        self.assertIn(str(self.root), command)
+        self.assertIn("brightness.py change 5", command)
+        # Both the interpreter and the script may go away with an old version.
+        self.assertIn(f"[ -e {Path(sys.executable)} ] && [ -e ", command)
+
+    def test_other_desktops_still_decide_at_press_time(self):
+        self.assertNotIn("wpctl", self.capabilities(isolated="0"))
 
 
 class RiceShellLegacyActionTests(unittest.TestCase):

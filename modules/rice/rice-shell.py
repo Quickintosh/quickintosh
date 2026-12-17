@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import signal
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -689,6 +690,29 @@ def supported_actions(shell: str) -> set[str]:
     return actions
 
 
+def direct_command(name: str) -> str | None:
+    """Shell command that a held volume or brightness key can run by itself.
+
+    An isolated session has one shell, so there is nothing to decide per press.
+    If an update removed the program meanwhile, the command does nothing and the
+    binding continues with the normal route.
+    """
+    helpers = {"volume-up": (), "volume-down": (), "volume-mute": (),
+               "brightness-up": ("brightnessctl", "ddcutil"), "brightness-down": ("brightnessctl", "ddcutil")}
+    if not ISOLATED or name not in helpers:
+        return None
+    program, *arguments = QUICKINTOSH_ACTIONS[name]
+    program = shutil.which(program)
+    if not program:
+        return None
+    # This program's wrapper provides the helpers; the compositor may not.
+    directories = dict.fromkeys(str(Path(found).parent) for found in map(shutil.which, helpers[name]) if found)
+    path = "PATH=" + shlex.quote(":".join(directories)) + ':"$PATH" ' if directories else ""
+    files = [part for part in (program, *arguments) if part.startswith("/")]
+    present = " && ".join(f"[ -e {shlex.quote(file)} ]" for file in files)
+    return f"if {present}; then {path}exec {shlex.join([program, *arguments])}; fi"
+
+
 def choose_with_fuzzel(lines: list[str], prompt: str) -> str:
     completed = run(["fuzzel", "--dmenu", "--prompt", prompt], capture=True, input_text="\n".join(lines) + "\n")
     return completed.stdout.strip() if completed.returncode == 0 else ""
@@ -887,7 +911,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "capabilities":
         actions = sorted(supported_actions(selected()))
-        print("return {" + ",".join('["' + a + '"]=true' for a in actions) + "}" if args.lua else json.dumps(actions))
+        entries = ('["' + name + '"]=' + json.dumps(direct_command(name) or True) for name in actions)
+        print("return {" + ",".join(entries) + "}" if args.lua else json.dumps(actions))
         return 0
 
     if args.command == "browser":
