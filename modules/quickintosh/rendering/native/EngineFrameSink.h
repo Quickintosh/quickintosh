@@ -13,13 +13,16 @@
 #include <memory>
 #include <mutex>
 #include <vector>
+#include <fcntl.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 // One reader per output. QVideoFrame shares the resulting image between glass
 // surfaces. Never map a file in the GUI process that a renderer can truncate.
 // A glass surface is a consumer while its relay is connected to the frame
-// signal. Without one the reader sleeps and keeps no picture.
+// signal. Without one the reader sleeps and keeps no picture, and the engine
+// is not asked to copy any.
 class EngineFrameSink : public QVideoSink {
     Q_OBJECT
     QML_ELEMENT
@@ -34,12 +37,14 @@ public:
         });
         connect(&timer, &QTimer::timeout, this, &EngineFrameSink::sample);
     }
+    ~EngineFrameSink() override { release(); }
     QString output() const { return name; }
     void setOutput(const QString &value) {
         if (name == value) return;
         name = value;
         ++generation;
         timer.stop();
+        release();
         inode = sequence = 0;
         setVideoFrame({});
         if (!name.isEmpty())
@@ -61,12 +66,32 @@ private:
     void start() {
         if (timer.isActive() || name.isEmpty()) return;
         timer.start();
+        ask();
         // Glass is about to be drawn: take the newest picture now instead of
         // showing the still until a worker answers. The renderer may overtake
         // one read, so allow a second attempt.
         for (int attempt = 0; attempt < 2 && !videoFrame().isValid(); ++attempt)
             accept(readFrame(path,generation,0,0,scaler));
     }
+    // The engine copies frames only while someone holds this shared lock. The
+    // kernel drops it with the process. A restarted player makes a new file.
+    void ask() {
+        if (name.isEmpty()) return;
+        const QByteArray file=QFile::encodeName(path.chopped(5)+QStringLiteral(".demand"));
+        struct stat now{};
+        if (stat(file.constData(),&now)) { release(); return; }
+        if (demand>=0 && now.st_ino==demandFile.st_ino && now.st_dev==demandFile.st_dev) return;
+        release();
+        demand=open(file.constData(),O_RDONLY|O_CLOEXEC);
+        // The engine's own check lasts an instant; the next tick tries again.
+        if (demand>=0 && (fstat(demand,&demandFile) || flock(demand,LOCK_SH|LOCK_NB))) release();
+    }
+    void release() {
+        if (demand>=0) ::close(demand);
+        demand=-1;
+    }
+    int demand=-1;
+    struct stat demandFile{};
     struct Header {
         quint32 magic, version, width, height, stride, slotsCount;
         quint64 frame;
@@ -89,11 +114,13 @@ private:
     void sample() {
         if (!isSignalConnected(frameSignal)) {
             timer.stop();
+            release();
             ++generation;
             inode = sequence = 0;
             setVideoFrame({});
             return;
         }
+        ask();
         // Never queue a backlog. A slow reader skips directly to the newest frame.
         if (pending || name.isEmpty()) return;
         pending=true;

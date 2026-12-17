@@ -23,6 +23,12 @@ python3 -m unittest discover -s tests -p 'test_wallpaper*.py'
 node --test tests/workshop.test.cjs
 ```
 
-A integração usa o [motor genérico 0.9.13](https://github.com/WallpaperEngineLover/linux-wallpaperengine-kde/releases/tag/v0.9.13), a distribuição [Steamworks do WE Manager](https://github.com/WallpaperEngineLover/we_manager/tree/dc17ad38bf2c875f37fa072aaf281efaeb484c1e/patches/steamworks-vote) e o padrão de prévia estática do [shell de referência](https://github.com/dhrruvsharma/shell). As duas transferências de binários têm hashes fixos em Nix. O pacote opcional não inclui o conteúdo comercial do Wallpaper Engine.
+O motor é o [linux-wallpaperengine-kde](https://github.com/WallpaperEngineLover/linux-wallpaperengine-kde), compilado da sua própria receita Nix com um acréscimo: `packages/wallpaper-engine/frame-demand.patch`. O motor original copia todos os quadros para o vidro do shell. Com o patch, ele só copia enquanto alguém segura um `flock` compartilhado no arquivo `demand` da saída. Sem interessados, publica um quadro por segundo e o último antes de uma pausa. O bloqueio some com o processo, então uma falha do shell não deixa cópias ativas.
+
+O computador do usuário nunca compila o motor. O CI compila e publica `.#wallpaper-engine-core` no Cachix, e `prepare.py` apenas o baixa. Se o cache não responder, o motor já instalado continua em uso ou a versão pronta do projeto original é baixada. Ela mostra o mesmo resultado, mas copia todos os quadros. Uma versão nova chega em segundo plano e vale na próxima inicialização do shell.
+
+A atualização é automática. O workflow `wallpaper-engine-update.yml` procura uma versão nova todos os dias, altera `packages/wallpaper-engine/pin.json`, compila com o patch, executa `tests/test_wallpaper_engine_demand.py` e só então envia a mudança e pede uma nova publicação. Se algo falhar, a versão anterior continua e uma issue é aberta.
+
+A distribuição [Steamworks do WE Manager](https://github.com/WallpaperEngineLover/we_manager/tree/dc17ad38bf2c875f37fa072aaf281efaeb484c1e/patches/steamworks-vote) é montada no computador do usuário e não vai para o cache. O padrão de prévia estática vem do [shell de referência](https://github.com/dhrruvsharma/shell). O pacote opcional não inclui o conteúdo comercial do Wallpaper Engine.
 
 O arquivo `status-<saída>.json` no cache registra a confirmação ou falha do renderizador. O cache persistente guarda até 32 quadros de referência para prévias e cores. A atualização contínua do vidro usa memória da sessão. Uma miniatura válida não garante compatibilidade de scripts, efeitos ou áudio. O conteúdo das pastas Steam permanece inalterado durante a leitura e a reprodução.

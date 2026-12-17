@@ -117,6 +117,8 @@ def command(binary, project, options, screen, work, mailbox=None):
         # Bound GPU readbacks, even when a project runs at high refresh rates.
         args[args.index('--screenshot-delay')+1] = str(max(1,(int(options.get('fps',30))+29)//30))
         args += ['--screenshot-repeat','--screenshot-mailbox',str(mailbox)]
+        if (binary.parent/'share/quickintosh-frame-demand').exists():
+            args += ['--screenshot-demand',str(work/'demand')]
     if web:
         args += ['--web-frames','shm']
     if project.get('assets'):
@@ -203,6 +205,10 @@ def run(screen, work):
     attempts = 0
     deadline = 0
     mailbox = work/'glass.lwfm'
+    # The engine copies frames while someone holds this lock: glass, or the
+    # player until it has saved the first picture.
+    demand = (work/'demand').open('w')
+    asking = False
     minimum = 1
     earliest = 0
     selector = selectors.DefaultSelector()
@@ -210,6 +216,9 @@ def run(screen, work):
     buffer = b''
     try:
         while True:
+            if asking != bool(deadline):
+                asking = bool(deadline)
+                fcntl.flock(demand,fcntl.LOCK_SH if asking else fcntl.LOCK_UN)
             if selector.select(0 if pending and not deadline else .12 if deadline else 1):
                 chunk = os.read(sys.stdin.fileno(),65536)
                 if not chunk:
@@ -317,7 +326,7 @@ def run(screen, work):
                     # The renderer is the child of bubblewrap's PID namespace supervisor.
                     pid = child.pid
                     for _ in range(3):
-                        if Path(f'/proc/{pid}/exe').resolve().name=='linux-wallpaperengine.bin':
+                        if Path(f'/proc/{pid}/exe').resolve().name in ('linux-wallpaperengine','linux-wallpaperengine.bin'):
                             os.kill(pid,signal.SIGUSR2)
                             break
                         pid = int(Path(f'/proc/{pid}/task/{pid}/children').read_text().split()[0])
@@ -326,6 +335,7 @@ def run(screen, work):
                 paused = desired
     finally:
         stop(child)
+        demand.close()
 
 
 if __name__=='__main__':
@@ -339,16 +349,19 @@ if __name__=='__main__':
     prefix = Path(lock.name).stem+'-'
     runtime = Path(os.getenv('XDG_RUNTIME_DIR',tempfile.gettempdir()))/('quickintosh-engine' if os.getenv('XDG_RUNTIME_DIR') else 'quickintosh-engine-'+str(os.getuid()))
     runtime.mkdir(mode=0o700,parents=True,exist_ok=True)
-    link = runtime/(quote(screen,safe='')+'.lwfm')
-    link.unlink(missing_ok=True)
+    links = {runtime/(quote(screen,safe='')+suffix):name for suffix,name in (('.lwfm','glass.lwfm'),('.demand','demand'))}
+    for link in links:
+        link.unlink(missing_ok=True)
     for previous in runtime.glob(prefix+'*'):
         if previous.is_dir() and not previous.is_symlink():
             shutil.rmtree(previous,ignore_errors=True)
     with tempfile.TemporaryDirectory(dir=runtime,prefix=prefix) as temp:
         try:
-            link.symlink_to(Path(temp)/'glass.lwfm')
+            for link,name in links.items():
+                link.symlink_to(Path(temp)/name)
             run(screen,Path(temp))
         except (ValueError,OSError) as exc:
             emit(error=str(exc),ready=False)
         finally:
-            link.unlink(missing_ok=True)
+            for link in links:
+                link.unlink(missing_ok=True)

@@ -28,7 +28,9 @@
   in {
     nixosModules.default = import ./nix/module.nix { inherit inputs; };
     packages.${system} = {
-      wallpaper-engine = import ./packages/wallpaper-engine.nix { pkgs = import nixpkgs { inherit system; }; };
+      # The compiled part is public and cached by CI; the package adds Steam's own files.
+      wallpaper-engine-core = import ./packages/wallpaper-engine/engine.nix { pkgs = import nixpkgs { inherit system; }; };
+      wallpaper-engine = import ./packages/wallpaper-engine.nix { pkgs = import nixpkgs { inherit system; }; engine = self.packages.${system}.wallpaper-engine-core; };
       darling = import ./packages/mac-apps.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       darling-experimental = import ./packages/darling-experimental.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
       darling-language = import ./packages/darling-language.nix { pkgs = import nixpkgs { inherit system; config.allowUnfree = true; }; };
@@ -64,6 +66,13 @@
       }).unwrapped;
       arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
+    };
+    # A private compositor and software rendering for tests/test_wallpaper_engine_demand.py.
+    devShells.${system}.wallpaper-engine-test = let pkgs = import nixpkgs { inherit system; }; in pkgs.mkShellNoCC {
+      packages = [ pkgs.sway-unwrapped pkgs.ffmpeg-headless pkgs.grim (pkgs.python3.withPackages (p: [ p.pillow ])) ];
+      GBM_BACKENDS_PATH = "${pkgs.mesa}/lib/gbm";
+      LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
+      __EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
     };
     # Store paths pinned by installer/render.sh and published as outputs.json.
     archOutputs = let p = self.packages.${system}; in {

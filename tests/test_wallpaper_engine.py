@@ -115,6 +115,84 @@ class WorkshopTests(unittest.TestCase):
         path.write_bytes(header+pixels)
         self.assertIsNone(player.live_frame(path,0))
 
+    def test_frames_are_copied_on_demand_only_by_engines_that_can(self):
+        folder=self.workshop/'118'
+        self.create(folder,type='video',file='movie.mp4')
+        (folder/'movie.mp4').write_bytes(b'media')
+        project=catalog.scan(home=self.home)[0]
+        package=self.home/'package'
+        (package/'bin').mkdir(parents=True)
+        build=lambda:player.command(package/'bin',project,{},'DP-1',self.home,self.home/'glass.lwfm')
+        self.assertNotIn('--screenshot-demand',build())
+        (package/'share').mkdir()
+        (package/'share/quickintosh-frame-demand').touch()
+        cmd=build()
+        self.assertEqual(cmd[cmd.index('--screenshot-demand')+1],str(self.home/'demand'))
+        self.assertIn('--screenshot-repeat',cmd)
+
+    def test_player_asks_for_frames_only_until_the_first_picture(self):
+        """The first picture is saved for theming; afterwards only glass may ask."""
+        import fcntl, time
+        folder=self.workshop/'119'
+        self.create(folder,type='scene',file='scene.json')
+        (folder/'scene.pkg').touch()
+        project=catalog.scan(home=self.home)[0]
+        cache=self.home/'.cache'
+        package=cache/'quickintosh/engine/package'
+        (package/'bin').mkdir(parents=True)
+        (package/'share').mkdir()
+        (package/'share/quickintosh-frame-demand').touch()
+        engine=package/'bin/linux-wallpaperengine'
+        # Publishes only while asked, like the real one between its idle pictures.
+        engine.write_text('#!'+sys.executable+"""
+import fcntl,signal,struct,sys,time
+signal.signal(signal.SIGUSR1,signal.SIG_IGN)
+box=sys.argv[sys.argv.index('--screenshot-mailbox')+1];file=open(sys.argv[sys.argv.index('--screenshot-demand')+1],'r+')
+n=0
+while True:
+    try:fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB);fcntl.flock(file,fcntl.LOCK_UN)
+    except BlockingIOError:
+        n+=1;open(box,'wb').write(struct.pack('<4s5IQ32x',b'LWFM',1,64,40,256,3,n)+bytes(range(256))*40*3)
+    time.sleep(.02)
+""")
+        engine.chmod(0o700)
+        runtime=self.home/'runtime'
+        runtime.mkdir()
+        env=dict(os.environ,XDG_RUNTIME_DIR=str(runtime),XDG_CACHE_HOME=str(cache),WAYLAND_DISPLAY='none')
+        proc=subprocess.Popen([sys.executable,str(ENGINE/'player.py'),'DP-1'],stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,env=env,text=True)
+        self.addCleanup(proc.stdout.close)
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.stdin.close)
+        def send(target):
+            proc.stdin.write(json.dumps({'project':target,'options':{},'paused':False})+'\n')
+            proc.stdin.flush()
+        def ready():
+            while True:
+                event=json.loads(proc.stdout.readline())
+                self.assertNotIn('error',event)
+                if event['ready']:
+                    return event
+        def wanted():
+            with (runtime/'quickintosh-engine/DP-1.demand').open('r+') as file:
+                try:
+                    fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    return False
+                except BlockingIOError:
+                    return True
+        send(project)
+        self.assertTrue(Path(ready()['still']).is_file())
+        time.sleep(.3)
+        self.assertFalse(wanted())
+        # A change of wallpaper needs a new picture, so it asks again.
+        other=self.workshop/'120'
+        self.create(other,type='scene',file='scene.json')
+        (other/'scene.pkg').touch()
+        send(next(p for p in catalog.scan(home=self.home) if p['id']=='120'))
+        self.assertEqual(ready()['path'],str(other))
+        time.sleep(.3)
+        self.assertFalse(wanted())
+
     def test_control_line_boundaries(self):
         values=player.properties({'values':{'message':'a\npath=/other','on':True}})
         self.assertEqual(values,['message=a path=/other','on=true'])

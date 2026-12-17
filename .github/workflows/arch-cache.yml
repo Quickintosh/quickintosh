@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [compositor, shell, noctalia, apps]
+        group: [compositor, shell, noctalia, apps, wallpaper]
     steps:
       - name: Free disk space
         run: |
@@ -71,6 +71,7 @@ jobs:
             shell) targets=(.#arch-qs-legacy .#arch-qs) ;;
             noctalia) targets=(.#arch-noctalia) ;;
             apps) targets=(.#arch-finder .#anima) ;;
+            wallpaper) targets=(.#wallpaper-engine-core) ;;
             *) echo "Unknown group $GROUP" >&2; exit 1 ;;
           esac
           nix build --no-write-lock-file --no-link -L "${targets[@]}"

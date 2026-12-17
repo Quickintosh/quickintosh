@@ -13,6 +13,10 @@ tools.mkdir(exist_ok=True)
 for name in ('steam-host.cjs','catalog.py','player.py','prepare.py'):
     shutil.copyfile(here/name,tools/name)
 shutil.copyfile(sys.argv[2],tools/'engine.nix')
+(tools/'wallpaper-engine').mkdir(exist_ok=True)
+shutil.copyfile(Path(sys.argv[3])/'pin.json',tools/'wallpaper-engine/pin.json')
+# Only the name: the engine is downloaded when a wallpaper first needs it.
+(tools/'engine.json').write_text(json.dumps({'path':sys.argv[4]}))
 
 
 def edit(path, old, new):

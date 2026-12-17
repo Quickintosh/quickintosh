@@ -1,0 +1,75 @@
+name: Wallpaper engine update
+# Follows the engine's releases: compile with our patch, test, then deliver it
+# with the next Quickintosh release. Until that works, the old version stays.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wallpaper-engine-update
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    environment: arch-release
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Look for a new release
+        id: look
+        run: |
+          version=$(python3 scripts/update-wallpaper-engine.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "${version:-The pinned version is the newest.}"
+      - name: Free disk space
+        if: steps.look.outputs.version
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+      - uses: cachix/cachix-action@v15
+        if: steps.look.outputs.version
+        with:
+          name: quickintosh
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+      - name: Compile and test
+        if: steps.look.outputs.version
+        run: |
+          nix build --no-write-lock-file -L -o engine .#wallpaper-engine-core
+          python3 tests/test_update_wallpaper_engine.py
+          python3 tests/test_wallpaper_engine_package.py
+          QUICKINTOSH_TEST_ENGINE=$PWD/engine nix develop --no-write-lock-file .#wallpaper-engine-test \
+            --command python3 tests/test_wallpaper_engine_demand.py
+      - name: Deliver
+        if: steps.look.outputs.version
+        env:
+          VERSION: ${{ steps.look.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update the wallpaper engine to $VERSION" packages/wallpaper-engine/pin.json
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # A push made with this token starts no other workflow, so ask for the release.
+          gh workflow run arch-cache.yml --ref main
+      - name: Report a version that does not work yet
+        if: failure() && steps.look.outputs.version
+        env:
+          VERSION: ${{ steps.look.outputs.version }}
+        run: |
+          title="Wallpaper engine $VERSION does not build or pass its tests"
+          if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --body "Laptops keep the working version. Log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

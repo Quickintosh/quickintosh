@@ -9,6 +9,7 @@
 #include <cstring>
 #include <memory>
 #include <vector>
+#include <sys/file.h>
 
 namespace {
 struct Mailbox {
@@ -39,6 +40,11 @@ qint64 bytesRead(){
 }
 void spin(int ms){QElapsedTimer t;t.start();while(t.elapsed()<ms)QCoreApplication::processEvents(QEventLoop::AllEvents,5);}
 template<class F> bool until(F done,int ms=2000){QElapsedTimer t;t.start();while(!done()){if(t.elapsed()>ms)return false;QCoreApplication::processEvents(QEventLoop::AllEvents,5);}return true;}
+// What the wallpaper engine asks before copying a frame.
+bool wanted(const QString& path){
+ QFile file(path);if(!file.open(QIODevice::ReadWrite))qFatal("demand");
+ return flock(file.handle(),LOCK_EX|LOCK_NB)!=0;
+}
 bool shows(QVideoSink& sink,const Mailbox& box){
  const auto got=sink.videoFrame().toImage().convertToFormat(QImage::Format_RGB32),want=box.expected();
  if(got.size()!=want.size())return false;
@@ -101,5 +107,28 @@ int main(int argc,char** argv){
  CHECK(14,bytesRead()-before<large.bytes()*6/10)
  sink.setOutput("");
  CHECK(15,!again.videoFrame().isValid())
+
+ // The engine copies frames only while glass asks for them.
+ const auto folder=runtime.path()+"/quickintosh-engine/";
+ const auto demand=folder+"D.demand",neighbour=folder+"E.demand";
+ for(const auto& file:{demand,neighbour}){QFile made(file);CHECK(16,made.open(QIODevice::WriteOnly))}
+ Mailbox live(path("D"),1920,1080),next(path("E"),1920,1080);live.publish();next.publish();
+ EngineFrameSink source;source.setOutput("D");spin(60);
+ CHECK(17,!wanted(demand))
+ QVideoSink glass;auto user=std::make_unique<VideoFrameRelay>();user->setDestination(&glass);user->setSource(&source);
+ CHECK(18,wanted(demand))
+ CHECK(19,shows(glass,live))
+ source.setOutput("E");
+ CHECK(20,!wanted(demand)&&wanted(neighbour))
+ // A restarted player replaces the file.
+ CHECK(21,QFile::remove(neighbour))
+ {QFile made(neighbour);CHECK(22,made.open(QIODevice::WriteOnly))}
+ CHECK(23,until([&]{return wanted(neighbour);}))
+ user.reset();
+ CHECK(24,until([&]{return !wanted(neighbour);}))
+ // Engines without the option have no such file.
+ source.setOutput("D");CHECK(25,QFile::remove(demand))
+ user=std::make_unique<VideoFrameRelay>();user->setDestination(&glass);user->setSource(&source);live.publish();
+ CHECK(26,until([&]{return shows(glass,live);}))
  return 0;
 }

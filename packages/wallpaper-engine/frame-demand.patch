@@ -1,0 +1,155 @@
+diff --git c/src/WallpaperEngine/Application/ApplicationArguments.cpp i/src/WallpaperEngine/Application/ApplicationArguments.cpp
+--- c/src/WallpaperEngine/Application/ApplicationArguments.cpp
++++ i/src/WallpaperEngine/Application/ApplicationArguments.cpp
+@@ -1236,6 +1236,14 @@ void ApplicationContext::addScreenshotArguments (argparse::ArgumentParser& progr
+ 	.default_value ("")
+ 	.action ([this] (const std::string& value) -> void { this->settings.screenshot.mailbox = value; });
+ 
++    screenshotGroup.add_argument ("--screenshot-demand")
++	.help (
++	    "With --screenshot-repeat: takes the pictures only while another process holds a shared flock on this file, "
++	    "one per second without it and the last one before a pause (see Render/FrameDemand.h)"
++	)
++	.default_value ("")
++	.action ([this] (const std::string& value) -> void { this->settings.screenshot.demand = value; });
++
+     screenshotGroup.add_argument ("--screenshot-dmabuf-fd")
+ 	.help (
+ 	    "With --screenshot-repeat: a connected unix socket (SOCK_SEQPACKET) descriptor inherited from the parent; "
+diff --git c/src/WallpaperEngine/Application/ApplicationContext.h i/src/WallpaperEngine/Application/ApplicationContext.h
+--- c/src/WallpaperEngine/Application/ApplicationContext.h
++++ i/src/WallpaperEngine/Application/ApplicationContext.h
+@@ -319,6 +319,7 @@ public:
+ 	    bool sequence;
+ 	    uint32_t count;
+ 	    std::filesystem::path mailbox;
++	    std::filesystem::path demand {};
+ 	    int dmabufFd;
+ 	} screenshot;
+     } settings = {
+diff --git c/src/WallpaperEngine/Application/WallpaperApplication.cpp i/src/WallpaperEngine/Application/WallpaperApplication.cpp
+--- c/src/WallpaperEngine/Application/WallpaperApplication.cpp
++++ i/src/WallpaperEngine/Application/WallpaperApplication.cpp
+@@ -2007,6 +2007,11 @@ bool WallpaperApplication::enterPauseIfNeeded () {
+ 	this->m_isPaused = true;
+ 	this->m_pauseStart = std::chrono::steady_clock::now ();
+ 
++	if (this->m_frameDemand != nullptr && this->m_frameDemand->behind (this->m_videoDriver->getFrameCounter ())) {
++	    this->takeScreenshot (this->m_context.settings.screenshot.path);
++	    this->m_frameDemand->taken (this->m_pauseStart, this->m_videoDriver->getFrameCounter ());
++	}
++
+ 	m_renderContext->setPause (true);
+ 	return true;
+     }
+@@ -2056,6 +2061,20 @@ void WallpaperApplication::takeScheduledScreenshot () {
+ 	return;
+     }
+ 
++    if (shot.repeat && !shot.sequence && !shot.demand.empty ()) {
++	const auto now = std::chrono::steady_clock::now ();
++
++	if (this->m_frameDemand == nullptr) {
++	    this->m_frameDemand = std::make_unique<Render::FrameDemand> (shot.demand);
++	}
++
++	if (!this->m_frameDemand->due (now)) {
++	    return;
++	}
++
++	this->m_frameDemand->taken (now, this->m_videoDriver->getFrameCounter ());
++    }
++
+     auto target = shot.path;
+ 
+     if (shot.sequence) {
+diff --git c/src/WallpaperEngine/Application/WallpaperApplication.h i/src/WallpaperEngine/Application/WallpaperApplication.h
+--- c/src/WallpaperEngine/Application/WallpaperApplication.h
++++ i/src/WallpaperEngine/Application/WallpaperApplication.h
+@@ -12,6 +12,7 @@
+ #include "WallpaperEngine/Render/Drivers/Detectors/FullScreenDetector.h"
+ #include "WallpaperEngine/Render/Drivers/GLFWOpenGLDriver.h"
+ #include "WallpaperEngine/Render/Drivers/Output/GLFWWindowOutput.h"
++#include "WallpaperEngine/Render/FrameDemand.h"
+ #include "WallpaperEngine/Render/FrameDmabufExporter.h"
+ #include "WallpaperEngine/Render/FrameMailbox.h"
+ #include "WallpaperEngine/Render/RenderContext.h"
+@@ -316,6 +317,7 @@ private:
+     mutable std::jthread m_screenshotWriter;
+     mutable std::shared_ptr<Render::FrameMailboxWriter> m_frameMailbox;
+     mutable std::unique_ptr<Render::FrameDmabufExporter> m_dmabufExporter;
++    std::unique_ptr<Render::FrameDemand> m_frameDemand;
+ 
+ #if DEMOMODE
+     struct {
+diff --git c/src/WallpaperEngine/Render/FrameDemand.h i/src/WallpaperEngine/Render/FrameDemand.h
+new file mode 100644
+--- /dev/null
++++ i/src/WallpaperEngine/Render/FrameDemand.h
+@@ -0,0 +1,66 @@
++#pragma once
++
++#include <cerrno>
++#include <chrono>
++#include <cstdint>
++#include <filesystem>
++
++#include <fcntl.h>
++#include <sys/file.h>
++#include <unistd.h>
++
++namespace WallpaperEngine::Render {
++/**
++ * Decides whether a repeated picture is worth taking (`--screenshot-demand`). Reading a frame back and converting it
++ * costs far more than drawing it, so a reader says that it wants pictures by holding a shared flock on a file. The
++ * kernel drops the lock with the reader, a crash cannot leave the demand behind.
++ *
++ * Without a reader one picture per IDLE_INTERVAL stays recent enough to open with.
++ */
++class FrameDemand {
++public:
++    static constexpr std::chrono::milliseconds IDLE_INTERVAL { 1000 };
++
++    explicit FrameDemand (const std::filesystem::path& path) :
++	m_file (path.empty () ? -1 : ::open (path.c_str (), O_RDWR | O_CREAT | O_CLOEXEC, 0600)) { }
++
++    ~FrameDemand () {
++	if (m_file >= 0) {
++	    ::close (m_file);
++	}
++    }
++
++    FrameDemand (const FrameDemand&) = delete;
++    FrameDemand& operator= (const FrameDemand&) = delete;
++
++    /** Is the picture of this frame due? Without a usable file every one is, as without the option. */
++    [[nodiscard]] bool due (std::chrono::steady_clock::time_point now) const {
++	return m_file < 0 || !m_taken || now - m_last >= IDLE_INTERVAL || wanted ();
++    }
++
++    void taken (std::chrono::steady_clock::time_point now, uint32_t frame) {
++	m_taken = true;
++	m_last = now;
++	m_frame = frame;
++    }
++
++    /** A paused wallpaper draws nothing more: does the last picture show an older frame than the screen? */
++    [[nodiscard]] bool behind (uint32_t frame) const { return m_file >= 0 && m_taken && m_frame != frame; }
++
++private:
++    [[nodiscard]] bool wanted () const {
++	if (::flock (m_file, LOCK_EX | LOCK_NB) == 0) {
++	    ::flock (m_file, LOCK_UN);
++
++	    return false;
++	}
++
++	return errno == EWOULDBLOCK;
++    }
++
++    int m_file;
++    bool m_taken = false;
++    uint32_t m_frame = 0;
++    std::chrono::steady_clock::time_point m_last;
++};
++}

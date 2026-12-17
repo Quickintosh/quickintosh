@@ -7,6 +7,7 @@
   rosa-src,
   eqsh-src,
   storePkgs,
+  enginePkgs,
   pkgs,
   ...
 }:
@@ -227,6 +228,7 @@ let
 
   quickintoshWindowFrames = pkgs.callPackage ./quickintosh/window-manager/frame.nix {};
   quickintoshGeometry = pkgs.callPackage ./quickintosh/rendering/geometry {};
+  wallpaperEngine = import ../packages/wallpaper-engine/engine.nix { pkgs = enginePkgs; };
   quickintoshRendering = pkgs.callPackage ./quickintosh/rendering/native {};
   quickintoshAnima = pkgs.callPackage ./quickintosh/live-backdrop/anima {};
   quickintoshQuery = pkgs.runCommand "quickintosh-query" {
@@ -457,7 +459,7 @@ let
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
       test -s $out/intelligence/edge-glow.frag.qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
-      ${quickLookPython}/bin/python3 ${./quickintosh/engine}/integrate.py $out ${../packages/wallpaper-engine.nix}
+      ${quickLookPython}/bin/python3 ${./quickintosh/engine}/integrate.py $out ${../packages/wallpaper-engine.nix} ${../packages/wallpaper-engine} ${builtins.unsafeDiscardStringContext wallpaperEngine.outPath}
       ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/menus.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/ethernet}/integrate.py $out
