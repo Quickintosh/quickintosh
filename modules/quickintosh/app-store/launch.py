@@ -1,5 +1,8 @@
 """Open the App Store with Flathub available to the current account."""
+import json
 import os
+import re
+from pathlib import Path
 import subprocess
 import sys
 
@@ -17,7 +20,19 @@ def ensure_flathub(flatpak, descriptor):
         print('Flathub setup failed.', error, file=sys.stderr)
 
 
+def custom_icon(config):
+    try:
+        path = Path(json.loads(config.read_text())['appearance']['appStoreIconSource'])
+        if (path.parent == config.parent/'logo' and re.fullmatch(r'[0-9a-f]{16}\.png', path.name)
+                and path.is_file() and not path.is_symlink()):
+            return path.stem
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return 'app-store'
+
+
 if __name__ == '__main__':
+    os.environ['QUICKINTOSH_STORE_ICON'] = custom_icon(Path.home()/'.config/quickintosh/shell-config.json')
     flatpak, descriptor, store, *args = sys.argv[1:]
     ensure_flathub(flatpak, descriptor)
     os.execv(store, [store, *args])

@@ -230,15 +230,71 @@ def input_info():
     return dict(layouts=keyboard_layouts(), values=input_values(key for key in INPUTS if key.startswith(('input:', 'cursor:'))), devices=json.loads(run(['hyprctl', 'devices', '-j'])))
 
 
+def set_defaults(gio, app, types):
+    previous = {mime: gio.AppInfo.get_default_for_type(mime, False) for mime in types}
+    try:
+        for mime in types:
+            if not app.set_as_default_for_type(mime):
+                raise ValueError('Could not set default application.')
+        for mime in types:
+            actual = gio.AppInfo.get_default_for_type(mime, False)
+            if not actual or actual.get_id() != app.get_id():
+                raise ValueError('Could not verify default application.')
+    except Exception:
+        for mime, old in previous.items():
+            if old:
+                old.set_as_default_for_type(mime)
+        raise
+
+
+def browser_png(icon, desktop_id, roots):
+    """Resolve installed PNG artwork even when the Qt theme returns an icon provider URL."""
+    if hasattr(icon, 'get_file'):
+        path = icon.get_file().get_path()
+        if path and path.lower().endswith('.png') and Path(path).is_file():
+            return Path(path).as_uri()
+    names = list(icon.get_names()) if hasattr(icon, 'get_names') else []
+    names.append(desktop_id.removesuffix('.desktop'))
+    for name in dict.fromkeys(names):
+        if not name or '/' in name:
+            continue
+        filename = name.removesuffix('.png') + '.png'
+        for base in roots:
+            for size in (48, 64, 128, 256, 512, 96, 32, 24, 16):
+                path = base / 'icons/hicolor' / f'{size}x{size}' / 'apps' / filename
+                if path.is_file():
+                    return path.as_uri()
+            path = base / 'pixmaps' / filename
+            if path.is_file():
+                return path.as_uri()
+    return ''
+
+
 def applications():
-    from gi.repository import Gio
-    apps = [dict(id=a.get_id(), name=a.get_display_name(), icon=a.get_icon().to_string() if a.get_icon() else '')
-            for a in Gio.AppInfo.get_all() if a.should_show() and a.get_id()]
+    from gi.repository import Gio, GLib
+    roots = list(dict.fromkeys(Path(d) for d in (GLib.get_user_data_dir(), *GLib.get_system_data_dirs(), '/usr/share') if os.path.isabs(d)))
+    handlers = [{a.get_id() for a in Gio.AppInfo.get_all_for_type('x-scheme-handler/' + scheme)}
+                for scheme in ('http', 'https')]
+    browsers = handlers[0] & handlers[1]
+    apps = []
+    for entry in Gio.AppInfo.get_all():
+        ident = entry.get_id()
+        if not ident or not entry.should_show():
+            continue
+        icon = entry.get_icon()
+        app = dict(id=ident, name=entry.get_display_name(), browser=ident in browsers,
+                   icon=icon.to_string() if icon else '')
+        if app['browser']:
+            app['iconPng'] = browser_png(icon, ident, roots)
+        apps.append(app)
     types = ['x-scheme-handler/http', 'x-scheme-handler/mailto', 'text/plain', 'application/pdf', 'image/png', 'video/mp4', 'audio/mpeg']
     defaults = {}
     for mime in types:
         app = Gio.AppInfo.get_default_for_type(mime, False)
         defaults[mime] = app.get_id() if app else ''
+    secure = Gio.AppInfo.get_default_for_type('x-scheme-handler/https', False)
+    if not secure or secure.get_id() != defaults['x-scheme-handler/http']:
+        defaults['x-scheme-handler/http'] = ''
     return dict(apps=sorted(apps, key=lambda a: a['name'].casefold()), defaults=defaults)
 
 
@@ -752,9 +808,14 @@ def action(name, args):
         if args['mime'] not in allowed['defaults'] or args['app'] not in {a['id'] for a in allowed['apps']}:
             raise ValueError('Invalid application association.')
         app = Gio.DesktopAppInfo.new(args['app'])
-        app.set_as_default_for_type(args['mime'])
+        if not app:
+            raise ValueError('Application is no longer installed.')
+        types = [args['mime']]
         if args['mime'] == 'x-scheme-handler/http':
-            app.set_as_default_for_type('x-scheme-handler/https')
+            if not any(a['id'] == args['app'] and a['browser'] for a in allowed['apps']):
+                raise ValueError('Browser must support HTTP and HTTPS.')
+            types.append('x-scheme-handler/https')
+        set_defaults(Gio, app, types)
         return dict(mime=args['mime'],app=args['app'])
     elif name == 'audio-route':
         return route_streams(args)

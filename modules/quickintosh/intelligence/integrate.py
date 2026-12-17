@@ -1,7 +1,10 @@
 from pathlib import Path
 import shutil,sys,json
 r=Path(sys.argv[1]);here=Path(__file__).parent;python=sys.argv[2]
-out=r/'intelligence';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','node_modules'))
+out=r/'intelligence';shutil.copytree(here,out,ignore=shutil.ignore_patterns('__pycache__','test_*','node_modules','siri.png'))
+# Use the same PNG for the web composer and the menu bar.
+out.chmod(0o755)
+shutil.copyfile(r/'assets/icons/settings-png/assistant-menubar.png',out/'siri.png')
 shutil.copyfile(here/'IntelligenceEdgeGlow.qml',r/'components/IntelligenceEdgeGlow.qml')
 p=r/'components/qmldir';p.write_text(p.read_text()+'\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
 p=r/'services/IntelligenceState.qml';p.write_text((here/'IntelligenceState.qml').read_text().replace('@PYTHON@',json.dumps(python)))

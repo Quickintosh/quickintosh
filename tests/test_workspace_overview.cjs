@@ -133,3 +133,16 @@ const right=client('0xaa',1,{at:[980,45],focusHistoryID:0});
 for (const order of [[right,left],[left,right]]) {
   assert.deepEqual(plain(overview.spatial(order)).map(c=>c.address),['0xbb','0xaa']);
 }
+
+// A fullscreen client gets its own destination. Maximize remains a normal window.
+const spaces = plain(overview.spaces([client('0xa',1,{fullscreen:2}),client('0xb',1,{fullscreen:1})],
+    {id:1,name:'1'},[2,3],['3','1','full:0xa','2']))
+assert.deepEqual(spaces.map(r=>r.key),['3','1','full:0xa','2'])
+assert.deepEqual(spaces.filter(r=>r.active).map(r=>r.key),['full:0xa'])
+assert.deepEqual(spaces[1].windows.map(w=>w.address),['0xb'])
+assert.equal(spaces[2].owner,'1')
+assert.deepEqual(plain(overview.reorder(spaces,'2','1')),['3','2','1','full:0xa'])
+assert.equal(overview.neighbor(spaces,'2').key,'1')
+assert.equal(overview.neighbor(spaces,'3').key,'1')
+assert.equal(overview.neighbor(spaces.slice(1,3),'1'),null)
+assert.equal(overview.identity('Org.Browser.desktop'),'org.browser')

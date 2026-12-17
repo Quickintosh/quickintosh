@@ -7,6 +7,27 @@ HOME=Path.home()
 ROOT=HOME/'.local/share/quickintosh'
 STATE=HOME/'.local/state/quickintosh-arch'
 
+def ensure_session_target():
+    """Older installs can receive this standalone launcher before a full activation."""
+    import tempfile
+    target = HOME/'.config/systemd/user/quickintosh-graphical-session.target'
+    if target.exists() or target.is_symlink():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Publish only complete units, without replacing a concurrent install or mask.
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.quickintosh-') as tmp:
+        tmp.write(b'[Unit]\nDescription=Quickintosh graphical session\n'
+                  b'BindsTo=graphical-session.target\nAfter=graphical-session.target\n'
+                  b'Wants=quickintosh-update.timer\n')
+        tmp.flush()
+        os.fchmod(tmp.fileno(), 0o644)
+        try:
+            os.link(tmp.name, target)
+        except FileExistsError:
+            return
+    print('Quickintosh: restored missing '+target.name, file=sys.stderr)
+
+
 def environment(bundle):
     env=dict(os.environ)
     env['PATH']=str(ROOT/'bin')+':'+str(bundle/'runtime/bin')+':'+env.get('PATH','/usr/bin:/bin')
@@ -236,7 +257,8 @@ def main(argv):
         return result or (profile.returncode if data.get('platform') else 0)
     if name=='quickintosh-session-ready':
         ensure_user_bus(host,env)
-        subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=False)
+        ensure_session_target()
+        subprocess.run([host+'systemctl','--user','daemon-reload'],env=env,check=True)
         subprocess.run([host+'dbus-update-activation-environment','--systemd','WAYLAND_DISPLAY','XDG_CURRENT_DESKTOP','XDG_SESSION_DESKTOP','XDG_SESSION_TYPE','HYPRLAND_INSTANCE_SIGNATURE','PATH','XDG_DATA_DIRS'],env=env,check=False)
         # graphical-session.target refuses a direct start. Bring it up via our
         # own target before any portal with Requisite=graphical-session.target.

@@ -68,6 +68,15 @@
   "keywords": "light dark accent color liquid glass tint theme"
  },
  {
+  "id": "app-icons",
+  "title": "Application Icons",
+  "icon": "appearance.svg",
+  "parent": "appearance",
+  "group": 2,
+  "keywords": "apps desktop icons ícones aplicativos personalizar",
+  "legacy": "AppIconSettings"
+ },
+ {
   "id": "menubar",
   "title": "Menu Bar",
   "icon": "menu bar.svg",

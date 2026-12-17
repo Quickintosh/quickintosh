@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 STORE = '/nix/store'
-SLOTS = ('path', 'pathLight', 'pathDark', 'lockscreenPath')
+SLOTS = ('path', 'videoPath', 'pathLight', 'pathDark', 'lockscreenPath')
 
 
 def copy(source, folder):

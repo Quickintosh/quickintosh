@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Controls.impl as ControlsImpl
 import qs.components
 import qs.services
 Item{
@@ -76,7 +77,7 @@ Item{
  MouseArea{anchors.fill:parent;enabled:root.available && root.kind==='navigate';hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.activated()}
  Component{id:info;RowLayout{spacing:9;implicitHeight:30
   Text{Layout.maximumWidth:260;text:root.value;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;elide:Text.ElideMiddle;horizontalAlignment:Text.AlignRight}
-  Text{text:'›';visible:root.kind==='navigate';font.pixelSize:23;color:Theme.textSecondary}
+  ControlsImpl.IconImage{visible:root.kind==='navigate';source:Quickshell.shellDir+'/assets/icons/settings-png/history-chevron.png';mirror:true;Layout.preferredWidth:12;Layout.preferredHeight:12;fillMode:Image.PreserveAspectFit;mipmap:true;color:Theme.textSecondary}
  }}
  Component{id:button;TahoeButton{text:root.buttonText;onClicked:root.activated()}}
  Component{id:field;TahoeField{maximumLength:root.maximumLength;text:root.value;selectByMouse:true;onEditingFinished:if(text!==root.value)root.edited(text)}}

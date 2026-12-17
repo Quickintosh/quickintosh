@@ -5,12 +5,12 @@ var SIZE = 512
 
 // "mono" marks are a single colour by design and follow the text around them.
 var presets = [
-    {key: "apple", name: "Apple", file: "components/apple.png", mono: true},
+    {key: "quickintosh", name: "Quickintosh", file: "components/logo/quickintosh.png", mono: true},
     {key: "linux", name: "Linux", file: "assets/pngs/linux-logo.png", mono: true}
 ]
 
 function effectiveType(type) {
-    return type === "image" || type === "linux" ? type : "apple"
+    return type === "image" || type === "linux" ? type : "quickintosh"
 }
 
 function url(path) {
@@ -21,7 +21,7 @@ function maxBarSize(type) {
     return type === "linux" ? 20 : 28
 }
 
-// Older choices resolve to Apple without modifying the stored source.
+// Older choices resolve to Quickintosh without modifying the stored source.
 function source(options, shell, inBar = false, pixels = 0, home = "") {
     const type = effectiveType(options && options.logoType)
     if (type === "image" && options.logoSource) {

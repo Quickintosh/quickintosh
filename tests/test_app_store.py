@@ -69,6 +69,21 @@ class Flathub(unittest.TestCase):
     def setUp(self):
         self.launch = load('launch')
 
+    def test_only_an_imported_png_can_replace_the_store_icon(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)/'shell-config.json'
+            for data in ('{}', '{', 'null', '{"appearance":{"classicAppsIcon":true}}'):
+                config.write_text(data)
+                self.assertEqual(self.launch.custom_icon(config), 'app-store')
+            icon = Path(temp)/'logo'/'0123456789abcdef.png'
+            icon.parent.mkdir()
+            config.write_text(json.dumps({'appearance': {'appStoreIconSource': str(icon)}}))
+            self.assertEqual(self.launch.custom_icon(config), 'app-store')
+            icon.write_bytes((STORE.parent/'apps-icon/app-store.png').read_bytes())
+            self.assertEqual(self.launch.custom_icon(config), icon.stem)
+            config.write_text(json.dumps({'appearance': {'appStoreIconSource': '/tmp/icon.png'}}))
+            self.assertEqual(self.launch.custom_icon(config), 'app-store')
+
     def run_with(self, remotes, add=0):
         calls = []
 
@@ -103,7 +118,7 @@ class Flathub(unittest.TestCase):
 
 
 class Desktop(unittest.TestCase):
-    def test_apple_icon_replaces_bazaar_everywhere(self):
+    def test_classic_app_store_artwork_is_excluded_from_all_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             for mode in ('Light', 'Dark'):
@@ -114,6 +129,7 @@ class Desktop(unittest.TestCase):
                 icons = work/'apple/macOS Tahoe 26/icons'/mode
                 icons.mkdir(parents=True)
                 (icons/'App Store.png').touch()
+                (icons/'Calendar.png').write_bytes(b'calendar')
             (work/'out/layered-icons').mkdir(parents=True)
             rsvg = work/'rsvg'
             rsvg.write_text('#!/bin/sh\n')
@@ -122,8 +138,11 @@ class Desktop(unittest.TestCase):
                             work/'apple', work/'linux', rsvg, work/'discord.png'], check=True)
             bank = json.loads((work/'out/layered-icons/bank.json').read_text())
             for mode in ('light', 'dark', 'clear'):
+                self.assertEqual(Path(bank[mode]['calendar']).read_bytes(), b'calendar')
+                self.assertFalse(list((work/'out').rglob('App Store.png')))
+                self.assertNotIn(str(work/'apple'), json.dumps(bank[mode]))
                 for key in ('app-store', APP.lower(), 'bazaar'):
-                    self.assertTrue(bank[mode][key].endswith('/App Store.png'), (mode, key))
+                    self.assertFalse(bank[mode].get(key, '').endswith('/App Store.png'), (mode, key))
 
     def seed(self, home):
         subprocess.run([sys.executable, ROOT/'modules/quickintosh/bootstrap.py', '/wallpaper.png'],

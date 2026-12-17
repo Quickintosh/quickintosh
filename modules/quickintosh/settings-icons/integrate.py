@@ -14,17 +14,6 @@ for entry in catalog:
  if entry['id'] in ('effects','windows','windows-effects','window-effects'):stem='effects'
  if (target/(stem+'.png')).exists():entry['icon']='../settings-png/'+stem+'.png'
 write(p,json.dumps(catalog,ensure_ascii=False,indent=2))
-p=root/'ui/settings/pages/ControlCenterPage.qml';s=p.read_text()
-bounds=json.loads((Path(__file__).parent/'symbol-bounds.json').read_text())
-s=s.replace('id:root','id:root\n readonly property var symbolBounds:('+json.dumps(bounds)+')',1)
-s=s.replace('Item{Layout.preferredWidth:24;Layout.preferredHeight:24','Item{Layout.preferredWidth:28;Layout.preferredHeight:28')
-
-mapping={'calcWidget':'calculator','gameModeWidget':'game'}
-s=re.sub(r'(id:\s*"([^"]+)"[^\n]*?icon:\s*)"[^"]*"',lambda m:m[1]+'"settings-png/'+mapping.get(m[2],m[2])+'.png"',s)
-s=s.replace('CFVI{anchors.fill:parent;visible:!!entry.modelData.icon;icon:entry.modelData.icon;gray:true}',"Image{anchors.fill:parent;source:Quickshell.shellDir+'/assets/icons/settings-png/'+(Theme.isLight ? 'light-':'')+entry.modelData.icon.split('/').pop();sourceSize:Qt.size(128,128);sourceClipRect:{const b=root.symbolBounds[entry.modelData.icon.split('/').pop()];return b ? Qt.rect(b[0],b[1],b[2],b[3]):Qt.rect(0,0,128,128)}\n      fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}")
-s=re.sub(r"\s*Text\{[^\n]*visible:!entry.modelData.icon[^\n]*\}",'',s)
-if 'import Quickshell\n' not in s:s='import Quickshell\n'+s
-write(p,s)
 p=root/'settingsapp/AppearanceControls.qml'
 if not p.exists():
  matches=list(root.rglob('AppearanceControls.qml'));p=matches[0]
@@ -43,4 +32,17 @@ for original,png in [('control-center.svg','controlcenter-menubar.png'),('ai.svg
   return value
  s,count=re.subn(pattern,raster,s,flags=re.S)
  assert count==1,(original,count)
+write(p,s)
+
+# The native assistant uses the same mark in its composer and loading row.
+p=root/'ui/topbar/statusarea/ai/AiWindow.qml'
+s=p.read_text()
+pattern=r'VectorImage \{[^{}]*?/assets/icons/ai\.svg"\)\s*preferredRendererType: VectorImage\.CurveRenderer'
+def assistant_image(match):
+ return (match[0].replace('VectorImage {','Image {',1)
+         .replace('/assets/icons/ai.svg','/assets/icons/settings-png/assistant-menubar.png')
+         .replace('preferredRendererType: VectorImage.CurveRenderer',
+                  'fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true'))
+s,count=re.subn(pattern,assistant_image,s)
+assert count==2,count
 write(p,s)

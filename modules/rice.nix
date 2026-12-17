@@ -12,6 +12,14 @@
   ...
 }:
 let
+  workspaceCapture = pkgs.runCommand "quickintosh-workspace-capture" {
+    nativeBuildInputs = [ pkgs.stdenv.cc pkgs.pkg-config pkgs.wayland-scanner ];
+    buildInputs = [ pkgs.wayland pkgs.glib pkgs.cairo ];
+  } ''
+    cp ${./quickintosh/workspace-overview}/{scene.c,workspace.xml,build.sh} .
+    protocols=${pkgs.wayland-protocols}/share/wayland-protocols bash build.sh
+    install -Dm755 capture $out/bin/capture
+  '';
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ./quickintosh/finder/locale-native.patch ./quickintosh/finder/favorites.patch ];
     postPatch = (old.postPatch or "") + ''
@@ -204,7 +212,7 @@ let
   };
   finderDesktop = pkgs.makeDesktopItem {
     name = "quickintosh-finder";
-    desktopName = "Finder";
+    desktopName = "Filer";
     genericName = "Quickintosh File Manager";
     exec = "${finder}/bin/quickintosh-finder %U";
     icon = "system-file-manager";
@@ -281,6 +289,7 @@ let
         fi
       done
       chmod -R u+w $out
+      cp ${./quickintosh/wallpapers}/* $out/assets/wallpapers/
       cp ${pkgs.writeText "quickintosh-shell.qml" (builtins.replaceStrings
         [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
         [ ("    id: appRoot\n" + builtins.readFile ./quickintosh/ipc.qml)
@@ -297,7 +306,7 @@ let
       substituteInPlace $out/ui/dock/Dock.qml \
         --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
       substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
-        --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
+        --replace-fail '"Finder"' '"Filer"' --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
       # The desktop configuration owns opacity, blur and window rules.
       substituteInPlace $out/services/Theme.qml \
         --replace-fail 'property bool applyToCompositor: true' 'property bool applyToCompositor: false'
@@ -452,6 +461,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
+      ${pkgs.python3}/bin/python3 ${./quickintosh/apps-icon}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/menus.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/file-menu}/integrate.py $out ${fileActions}
@@ -467,6 +477,8 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-overview}/integrate.py $out
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceGlass.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceGlass.frag
+      ln -s ${workspaceCapture}/bin/capture $out/workspaceoverview/capture
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-windows}/integrate.py $out
@@ -600,12 +612,12 @@ let
       if [ "''${QUICKINTOSH_ISOLATED:-}" != 1 ] || [ ! -e "$HOME/.config/quickintosh/shell-config.json" ]; then
         keep_wallpapers=1
       fi
-      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      ${pkgs.python3}/bin/python3 ${../scripts/setup-defaults.py} ${quickintoshRoot}/quickintosh-defaults ${quickintoshRoot}/assets/wallpapers/1760340810.jpg ${quickintoshRoot}/assets/wallpapers/1760340810.mp4
       mkdir -p "$HOME/.config/quickintosh/core" "$HOME/.config/quickintosh/rosa" "$HOME/.local/state/quickintosh/emoji"
       # Prepare the official Flatpak companion without blocking QML startup or
       # restarting music. The desktop launcher also repairs it after updates.
       ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/spotify_flatpak.py --auto --register "$0" >> "$HOME/.local/state/quickintosh/spotify-queue-setup.log" 2>&1 &
-      ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/daniel-leone.jpg
+      ${pkgs.python3}/bin/python3 ${./quickintosh/bootstrap.py} ${quickintoshRoot}/assets/wallpapers/1760340810.jpg
       if [ -n "$keep_wallpapers" ]; then
         ${pkgs.python3}/bin/python3 ${../arch/wallpapers.py} ${quickintoshRoot}/assets || true
       fi
@@ -704,7 +716,7 @@ let
     keywords = [ "calculadora" "calculatrice" "math" "calculator" "convert" ];
     startupWMClass = "org.quickintosh.Calculator";
   };
-  appStore = import ./quickintosh/app-store { inherit pkgs storePkgs; icons = tahoeDesignIcons; };
+  appStore = import ./quickintosh/app-store { inherit pkgs storePkgs; };
   intelligenceTunnelRuntime = import ./quickintosh/intelligence/tunnel-runtime.nix { inherit pkgs; };
   intelligenceAgentBrowser = pkgs.writeShellScript "quickintosh-agent-browser" ''
     exec ${pkgs.chromium}/bin/chromium --ozone-platform=wayland "$@"

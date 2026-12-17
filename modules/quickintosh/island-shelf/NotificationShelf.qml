@@ -69,7 +69,7 @@ Item {
         anchors.fill:parent;radius:20;color:'#636366'
         Text{anchors.centerIn:parent;text:card.summary.slice(0,2).toUpperCase();textFormat:Text.PlainText;font.family:ShelfStyle.textFamily;font.pixelSize:16;color:'white'}
        }
-       NotifIcon{anchors.fill:parent;icon:card.modelData.appIcon || '';appName:card.modelData.appName || '';size:40;visible:!!resolvedSource}
+       NotifIcon{anchors.fill:parent;icon:LayeredIcons.notificationIcon(card.modelData);appName:card.modelData.appName || '';size:40;visible:!!resolvedSource}
        TapHandler{onTapped:card.open()}
       }
       ColumnLayout {

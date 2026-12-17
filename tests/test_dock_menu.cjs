@@ -75,3 +75,10 @@ for (const key of keys) for (const list of [[], windows]) for (const recent of [
     check(items);
 }
 console.log('PASS dock menu');
+
+for (const [assignment,expected] of [[null,'none'],[3,'this'],['all','all']]) {
+    const result = build({key:'kitty',windows,assignment,currentSpace:3})
+    const choices = find(result,'options').submenu.filter(i=>i.id==='assign')
+    assert.deepEqual(choices.map(i=>i.value),['all','this','none'])
+    assert.deepEqual(choices.filter(i=>i.checked).map(i=>i.value),[expected])
+}

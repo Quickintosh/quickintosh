@@ -26,6 +26,7 @@ Item {
   }
   contentItem:ScrollView {
    clip:true;contentWidth:availableWidth
+   ScrollBar.vertical:SettingsScrollBar{}
    ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
    ColumnLayout {
     width:parent.width;spacing:16

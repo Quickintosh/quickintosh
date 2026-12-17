@@ -11,6 +11,7 @@ menus.SHIM = menus.SHIM.replace('import json,os,sys', 'import json,os,sys,time')
   if delay:time.sleep(delay)
   print(data)''')
 menus.QML = menus.QML.replace('import qs.services', '''import qs.components
+import qs.ui.widgets as Widgets
 import qs.components.glass
 import qs.ui.topbar.statusarea.controlcenter.panels as Panels
 import qs.ui.topbar.statusarea.controlcenter as CC
@@ -18,6 +19,9 @@ import "island-shelf" as Shelf
 import qs.services''', 1)
 menus.QML = menus.QML.replace(' id:qa', ''' id:qa
  property bool appearanceOpen:true
+ Widgets.WidgetView { id:desktopTest; visible:false; widgetData:({id:"sync", type:"clock", size:"s", theme:"auto"}) }
+ Widgets.WidgetSnapshot { id:galleryTest; visible:false; widgetData:({id:"preview", type:"clock", size:"s", theme:"auto"}) }
+ Widgets.WidgetSnapshot { id:customTest; visible:false; widgetData:({id:"custom", type:"clock", size:"s", theme:"light"}) }
  property bool recording:false
  property var frames:[]
  CC.ControlCenter{id:actualCenter}
@@ -39,6 +43,8 @@ menus.QML = menus.QML.replace('  function focusRetention()', '''  function appea
   function actualBack():void{const button=qa.find(actualCenter.qaWindow.contentItem,'appearance-back');pointer.mouseClick(button,button.width/2,button.height/2)}
   function actualState():string{const surface=actualCenter.qaWindow ? qa.find(actualCenter.qaWindow.contentItem,'appearance-surface'):null;const p=surface ? surface.mapToItem(actualCenter.qaWindow.contentItem,0,0):Qt.point(0,0);return JSON.stringify({ready:!!actualCenter.qaWindow,open:actualCenter.opened,theme:actualCenter.themeOpened,height:actualCenter._visibleGridHeight,expected:actualCenter.themePanelHeight,glass:surface?.glassEnabled,tint:surface?.tintAlpha,top:p.y,barHeight:MenuBarMetrics.barHeight,gap:MenuBarMetrics.panelGap})}
   function appearanceSelect(mode:string):void{const button=qa.find(fan,'appearance-option-'+mode);pointer.mouseClick(button,button.width/2,button.height/2)}
+  function schedule(time:int,force:bool):void{AppearanceState.updateSchedule(time,360,1200,force)}
+  function customStyle(style:string):void{WidgetState.widgetStyle=style}
   function appearanceAutomatic(value:bool):void{SettingsPreferences.profile.autoAppearance=value}
   function appearanceCustomBar():void{ShellConfig.options.topbar.backgroundEnabled=false;ShellConfig.options.topbar.backgroundColor='#ff00ff';ShellConfig.options.topbar.foregroundMode='auto'}
   function material(kind:string):void{ShellConfig.options.performance.glassEnabled=kind!=='off';SettingsPreferences.accessibility.reduceTransparency=kind==='reduced'}
@@ -48,7 +54,7 @@ menus.QML = menus.QML.replace('  function focusRetention()', '''  function appea
   function appearanceState():string{
    let clipped=[],pngs=[],labels=[];qa.inspectText(fan,clipped)
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({status:item.status,source:String(item.source)});if(typeof item.text==='string' && item.text)labels.push(item.text);for(const c of item.children || [])collect(c)}collect(fan)
-   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,barEnabled:ShellConfig.options.topbar.backgroundEnabled,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
+   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,style:WidgetState.widgetStyle,iconsDark:AppearanceState.iconDark,desktop:desktopTest.style,gallery:galleryTest.style,custom:customTest.style,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,barEnabled:ShellConfig.options.topbar.backgroundEnabled,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
   }
   function workspaceEvent(id:int):void{GlassTracker.workspaceEpoch++;selector.consumeWorkspaceEvent('workspacev2',id+','+id,selector.output.name)}
   function workspaceRequest():void{GlassTracker.clientsUpdated=0;GlassTracker.captureSnapshot()}
@@ -70,6 +76,17 @@ source = source.replace("  for key in ['DISPLAY'", "  e['GIO_USE_VFS']='local';e
 source = source.replace('output * mode 1600x1000\\n', 'output * mode 2560x1600\\ndefault_border none\\ndefault_floating_border none\\nfor_window [title="Appearance QA"] floating enable, move position 900 300\\nfor_window [title="Workspace QA"] floating enable, move position 200 300\\n', 1)
 a = source.index('    for lang,help,clear in '); b = source.index('    os.killpg(proc.pid', a)
 checks = '''    def panel():return json.loads(ipc('appearanceState'))
+    def synced(mode):
+     s=panel()
+     assert s['mode']==s['desktop']==s['gallery']==mode and s['custom']=='light',s
+     assert s['iconsDark']==(mode=='dark') and s['style']==('dark' if mode=='dark' else 'auto'),s
+    ipc('schedule',359,'true');synced('dark')
+    ipc('schedule',360,'false');synced('light')
+    for style in ('tinted','clear','transparent'):
+     ipc('customStyle',style);ipc('schedule',1199,'false')
+     assert panel()['style']==style
+    ipc('schedule',1200,'false');synced('dark')
+    ipc('customStyle','clear');ipc('schedule',1201,'true');synced('dark')
     def workspace():return json.loads(ipc('workspaceState'))
     def awaitWorkspace(predicate):
      until=time.monotonic()+8
@@ -119,6 +136,7 @@ checks = '''    def panel():return json.loads(ipc('appearanceState'))
      ipc('language',lang);wait(lambda s:s['lang']==lang)
      for mode in ['light','dark']:
       ipc('appearanceCustomBar');ipc('appearanceShow');time.sleep(.2);ipc('appearanceAutomatic','true');ipc('appearanceSelect',mode);time.sleep(.25)
+      synced(mode)
       state=panel();assert state['open'] and state['mode']==mode and not state['auto'],state
       assert state['picked']==([True,False] if mode=='light' else [False,True]),state
       top,bottom=state['rows'];assert top['height']>=46 and bottom['height']>=46 and abs(bottom['y']-top['y']-top['height']-10)<1 and top['width']==bottom['width'],state

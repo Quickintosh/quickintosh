@@ -105,3 +105,38 @@ function spatial(windows) {
         (a.at?.[1] ?? 0) - (b.at?.[1] ?? 0) ||
         String(a.address).localeCompare(String(b.address)))
 }
+
+// Hyprland uses bit 1 for maximize and bit 2 for actual fullscreen.
+function spaces(clients, current, reserved, order) {
+    const rows = []
+    for (const row of desktops(clients, current, reserved)) {
+        rows.push(row)
+        if (!(row.id > 0)) continue
+        const full = row.windows.filter(c => c.fullscreen === true || (c.fullscreen & 2))
+        row.hasFull = full.length > 0
+        row.windows = row.windows.filter(c => !full.includes(c))
+        for (const c of full) {
+            rows.push(Object.assign({}, row, {key: 'full:' + c.address, owner: row.key, full: c.address,
+                name: c.class || c.title, windows: [c], active: row.active && c.focusHistoryID === 0}))
+        }
+        if (full.some(c => c.focusHistoryID === 0)) row.active = false
+    }
+    return Policy.ordered(rows, order)
+}
+
+function reorder(rows, source, target) {
+    const keys = rows.filter(r => !r.gaming).map(r => r.key)
+    const from = keys.indexOf(source), to = keys.indexOf(target)
+    if (from >= 0 && to >= 0) keys.splice(to, 0, keys.splice(from, 1)[0])
+    return keys
+}
+
+function neighbor(rows, key) {
+    const ordinary = rows.filter(r => r.id > 0 && !r.full)
+    const index = ordinary.findIndex(r => r.key === key)
+    return index < 0 ? null : ordinary[index - 1] || ordinary[index + 1] || null
+}
+
+function identity(name) {
+    return String(name || '').trim().toLowerCase().replace(/\.desktop$/, '')
+}

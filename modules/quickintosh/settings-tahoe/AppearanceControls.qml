@@ -12,13 +12,14 @@ ColumnLayout {
  id:root
  Layout.fillWidth:true
  spacing:22
+ signal navigate(string page)
  property bool advanced:false
  readonly property var options:ShellConfig.options.appearance
  readonly property var accentColors:['#007aff','#af52de','#ff2d82','#ff3b30','#ff9500','#ffcc00','#34c759','#8e8e93']
  ColorSetting{id:accentPicker;visible:false;label:I18n.tr('Custom color');value:Theme.accent;onPicked:value=>root.chooseAccent(value)}
- function chooseMode(mode){SettingsPreferences.profile.autoAppearance=mode==='auto';if(mode!=='auto')Theme.setMode(mode)}
+ function chooseMode(mode){AppearanceState.chooseAppearance(mode)}
  function chooseAccent(color){options.accentMode='manual';Theme.setAccent(String(color))}
- function chooseStyle(style){WidgetState.widgetStyle=style}
+ function chooseStyle(style){WidgetState.widgetStyle=style==='auto' ? 'color':style}
  component Card:Rectangle {
   default property alias contents:body.data
   Layout.fillWidth:true
@@ -190,13 +191,14 @@ ColumnLayout {
      Layout.alignment:Qt.AlignHCenter
      objectName:'widget-style-'+modelData.key
      caption:modelData.title;mode:modelData.key;icon:true
-     selected:modelData.key==='auto' ? ['auto','color'].includes(WidgetState.widgetStyle):WidgetState.widgetStyle===modelData.key
+     selected:modelData.key===(WidgetState.widgetStyle==='auto' && Theme.isDark ? 'dark':WidgetState.widgetStyle==='color' ? 'auto':WidgetState.widgetStyle)
      tint:AppearanceState.tintInk
      onPicked:root.chooseStyle(modelData.key)
     }
    }
   }
   Rule{}
+  SettingsRow{objectName:'app-icons-navigation';label:I18n.tr('Application Icons');kind:'navigate';separator:false;onActivated:root.navigate('app-icons')}
   SettingsRow{visible:WidgetState.widgetStyle==='dark';label:'Icon appearance';kind:'choice';choices:['Always','Automatic'];selection:root.options.darkIconsAutomatic ? 1:0;separator:false;onPicked:index=>root.options.darkIconsAutomatic=index===1}
   SettingsRow{visible:WidgetState.widgetStyle==='clear';label:'Icon appearance';kind:'choice';choices:['Automatic','Light','Dark'];selection:['auto','light','dark'].indexOf(root.options.iconAppearance);separator:false;onPicked:index=>root.options.iconAppearance=['auto','light','dark'][index]}
   SettingsRow{visible:AppearanceState.tinted;label:'Tint color';kind:'choice';choices:['Matugen palette','Custom'];selection:root.options.iconTintMode==='auto' ? 0:1;onPicked:index=>root.options.iconTintMode=index===0 ? 'auto':'manual'}

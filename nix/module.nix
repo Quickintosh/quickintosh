@@ -20,7 +20,12 @@ let cfg = config.quickintosh; in {
       # A path input nested in this repository can inherit the parent Git rev.
       # Normalize its source so docs/installer commits don't rebuild all assets.
       quickintosh-src = {
-        outPath = builtins.path { path = inputs.quickintosh-src.outPath; name = "quickintosh-upstream"; };
+        outPath = builtins.path {
+          path = inputs.quickintosh-src.outPath;
+          name = "quickintosh-upstream";
+          filter = path: _: !(lib.hasSuffix "/assets/icons/dropdown/store.svg" path
+            || lib.hasSuffix "/assets/icons/spotlight/applications.svg" path);
+        };
         rev = (builtins.fromJSON (builtins.readFile ../upstream/SOURCES.json)).quickintosh.revision;
       };
     }))

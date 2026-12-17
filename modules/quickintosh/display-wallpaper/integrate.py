@@ -14,6 +14,7 @@ edit('services/ShellConfig.qml','            property JsonObject wallpaper: Json
                 property var folders:[]
                 property var favorites:[]
                 property var perDisplay:({})
+                property var perWorkspace:({})
                 property string fit:'fill'
                 property string backgroundColor:'#000000'
                 property real dim:0

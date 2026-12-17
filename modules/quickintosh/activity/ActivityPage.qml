@@ -11,6 +11,13 @@ ScrollView {
     id: root
     clip: true
     contentWidth: availableWidth
+    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+    ScrollBar.vertical: SettingsScrollBar {
+        parent: root
+        x: root.width - width
+        height: root.height
+        z: 20
+    }
     component MoreRow: AbstractButton {
         id: more
         required property int total

@@ -232,6 +232,8 @@ local function configurableBind(key, dispatcher, options)
         and label ~= "Action Ring" and label ~= "Action Ring release"
     if macShortcuts and macShortcuts.defaults[label] then key=macShortcuts.defaults[label] end
     if editable then shortcutDefaults[label] = key end
+    if macShortcuts and label=="Next workspace" then dispatcher=hl.dsp.global("quickintosh:space-next") end
+    if macShortcuts and label=="Previous workspace" then dispatcher=hl.dsp.global("quickintosh:space-previous") end
     if macShortcuts and label=="Toggle dock" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard dock") end
     if macShortcuts and label=="Show keys" then dispatcher=hl.dsp.exec_cmd("quickintosh ipc call macKeyboard settings shortcuts") end
     if macShortcuts and label=="Close window" then dispatcher=function() macShortcuts.closeWindow(hl) end end
@@ -300,6 +302,13 @@ for i = 1, 9 do
     hl.bind(m .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
 end
 local quickSpaces = shellActions["switcher-next"]
+if quickSpaces and macShortcuts and hl.gesture then
+    for direction, shortcut in pairs({up="mission-open", down="mission-close", left="space-next", right="space-previous"}) do
+        hl.gesture({fingers=3, direction=direction, action=function()
+            hl.dispatch(hl.dsp.global("quickintosh:" .. shortcut))
+        end})
+    end
+end
 hl.bind(m .. (quickSpaces and " + Next" or " + TAB"), hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
 hl.bind(m .. (quickSpaces and " + Prior" or " + SHIFT + TAB"), hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
 -- On canvas workspaces hypr-canvas consumes the wheel for zoom.
@@ -1132,7 +1141,7 @@ end
 
 -- The Genie already contains composed material; never reapply glass or a layer animation.
 hl.layer_rule({name="quickintosh-window-genie",match={namespace="^quickintosh:window-genie$"},no_anim=true,blur=false})
--- The workspace overview fades itself in and draws its own blurred wallpaper.
+-- Keep the overview below Dock and menu overlays, even over fullscreen clients.
 hl.layer_rule({name="quickintosh-workspace-overview",match={namespace="^quickintosh:workspace-overview$"},no_anim=true,blur=false})
 
 if hl.plugin.hyprglass then hl.plugin.hyprglass.layer("quickintosh:window-genie",{exclude=true}) end

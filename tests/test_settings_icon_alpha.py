@@ -17,4 +17,21 @@ class SidebarAlpha(unittest.TestCase):
     self.assertGreater(np.count_nonzero((alpha>0)&(alpha<255)),200)
     labels,count=nd.label(alpha>16);sizes=np.bincount(labels.ravel())[1:];self.assertEqual(np.count_nonzero(sizes>32),1,'Disconnected atlas noise')
     self.assertEqual(hashlib.sha256((ROOT/'assets'/(name+'.png')).read_bytes()).hexdigest(),entry['sha256'])
+
+class ControlTiles(unittest.TestCase):
+ def test_control_center_tiles(self):
+  controls=ROOT/'assets'/'controls'
+  names='bt ad share music volume display dark focus stageManager workspaces stage calc gameMode timer alarm stopwatch'.split()
+  tiles={controls/(name+'Widget.png') for name in names}
+  self.assertEqual(set(controls.glob('*.png')),tiles)
+  for path in tiles|{ROOT/'assets'/'wifi.png'}:
+   with self.subTest(tile=path.name),Image.open(path) as image:
+    self.assertEqual(image.size,(256,256))
+    self.assertEqual(image.mode,'RGBA')
+    pixels=np.asarray(image)
+    alpha=pixels[:,:,3]
+    self.assertFalse(alpha[[0,-1],:].any() or alpha[:,[0,-1]].any())
+    self.assertGreater(np.mean(alpha>128),0.70)
+    self.assertFalse(np.any((pixels[:,:,0]<40)&(pixels[:,:,1]>225)&(pixels[:,:,2]<40)&(alpha>128)))
+
 if __name__=='__main__':unittest.main()

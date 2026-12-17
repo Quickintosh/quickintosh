@@ -27,7 +27,7 @@ edit(base+'PopupMenu.qml','    function trigger(modelData) {','''    function tr
         if(GlobalMenuService.desktopMode && modelData.desktopAction){root.subIndex=-1;root.closeRequested();FinderMenus.execute(modelData.desktopAction);return}''')
 name='ui/topbar/menubar/activewindows/ActiveWindow.qml'
 edit(name,'import QtQuick\n','import QtQuick\nimport qs.ui.topbar.menubar.globalmenu\nimport qs.ui.topbar.menubar.globalmenu.data\n')
-edit(name,'property string appName: formatName(currentAppId, currentTitle)','''property string appName:GlobalMenuService.desktopMode ? "Finder":formatName(currentAppId, currentTitle)
+edit(name,'property string appName: formatName(currentAppId, currentTitle)','''property string appName:GlobalMenuService.desktopMode ? "Filer":formatName(currentAppId, currentTitle)
     property bool appMenuOpen:false
     function closeMenus(){appMenuOpen=false}
     onAppMenuOpenChanged:if(!appMenuOpen)MenuCoordinator.release(activeWindowText)

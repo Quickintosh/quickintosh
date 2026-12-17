@@ -10,6 +10,36 @@ spec=importlib.util.spec_from_file_location('settings_backend',Path(__file__).wi
 b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
 
 class BackendTests(unittest.TestCase):
+ def test_browser_png(self):
+  class Icon:
+   def get_names(self): return ['missing', 'test-browser']
+  png=self.home/'icons/hicolor/256x256/apps/test-browser.png'
+  png.parent.mkdir(parents=True)
+  png.touch()
+  self.assertEqual(b.browser_png(Icon(), 'other.desktop', [self.home]), png.as_uri())
+  self.assertEqual(b.browser_png(None, 'test-browser.desktop', [self.home]), png.as_uri())
+  png.unlink()
+  self.assertEqual(b.browser_png(Icon(), 'other.desktop', [self.home]), '')
+ def test_browser_rollback(self):
+  defaults = {}
+  class App:
+   def __init__(self, name): self.name = name
+   def get_id(self): return self.name
+   def set_as_default_for_type(self, mime):
+    if self.name == 'new' and mime == 'https': return False
+    defaults[mime] = self
+    return True
+  class Gio:
+   class AppInfo:
+    @staticmethod
+    def get_default_for_type(mime, fallback): return defaults.get(mime)
+  old = App('old')
+  defaults.update(http=old, https=old)
+  with self.assertRaises(ValueError):
+   b.set_defaults(Gio, App('new'), ['http', 'https'])
+  self.assertEqual(defaults, dict(http=old, https=old))
+  b.set_defaults(Gio, App('other'), ['http', 'https'])
+  self.assertEqual([app.name for app in defaults.values()], ['other','other'])
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.home=Path(self.temp.name)
   self.patches=[patch.object(b,'HOME',self.home),patch.object(b,'STATE',self.home/'state')]

@@ -8,10 +8,14 @@ class NumericChoices(unittest.TestCase):
  def test_order_click_and_keyboard(self):
   root=ROOT
   with tempfile.TemporaryDirectory(prefix='qi-numeric-') as directory:
-   test=Path(directory);(test/'runtime').mkdir(mode=0o700)
+   test=Path(directory)/'components';test.mkdir();(test/'runtime').mkdir(mode=0o700)
    services=test/'qs/services';services.mkdir(parents=True)
-   (services/'qmldir').write_text('module qs.services\nsingleton Theme 1.0 Theme.qml\nsingleton SettingsPreferences 1.0 SettingsPreferences.qml\nsingleton I18n 1.0 I18n.qml\n')
+   (services/'qmldir').write_text('module qs.services\nsingleton Theme 1.0 Theme.qml\nsingleton AppearanceState 1.0 AppearanceState.qml\nsingleton SettingsPreferences 1.0 SettingsPreferences.qml\nsingleton I18n 1.0 I18n.qml\n')
    (services/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";property color fillHover:"#333333"}')
+   (services/'AppearanceState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property color wallpaperAccent:"#201061"}')
+   gallery=test.parent/'assets/control-gallery';gallery.mkdir(parents=True)
+   shutil.copyfile(root/'modules/quickintosh/control-gallery/assets/check.png',gallery/'check.png')
+   shutil.copyfile(root/'modules/quickintosh/workspace-overview/assets/expand_more.png',gallery/'expand_more.png')
    (services/'I18n.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{function tr(value){return String(value)}}')
    (services/'SettingsPreferences.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var accessibility:({reduceMotion:true})}')
    component_root=Path(os.environ.get('QUICKINTOSH_TEST_TAHOE_COMPONENTS',str(root/'modules/quickintosh/experience')))

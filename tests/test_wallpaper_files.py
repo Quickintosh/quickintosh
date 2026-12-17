@@ -45,6 +45,22 @@ class Wallpapers(unittest.TestCase):
         self.assertEqual(self.config.stat().st_mode & 0o777, 0o600)
         return data['wallpaper']
 
+    def test_installer_seeds_and_keeps_animated_wallpaper(self):
+        assets = ROOT/'modules/quickintosh/wallpapers'
+        files = ['1760340810.jpg', '1760340810.mp4']
+        for name in files:
+            (self.new/'wallpapers'/name).symlink_to(assets/name)
+        command = ['python3', ROOT/'scripts/setup-defaults.py', ROOT/'defaults',
+                   *(self.new/'wallpapers'/name for name in files)]
+        subprocess.run(command, env={'HOME': str(self.home)}, check=True)
+        self.w.keep(self.home, self.new)
+        subprocess.run(command, env={'HOME': str(self.home)}, check=True)
+        wallpaper = json.loads(self.config.read_text())['wallpaper']
+        self.assertTrue(wallpaper['videoEnabled'])
+        for key, name in zip(('path', 'videoPath'), files):
+            self.assertEqual(wallpaper[key], str(self.kept/name))
+            self.assertEqual((self.kept/name).stat().st_size, (assets/name).stat().st_size)
+
     def test_every_slot_moves_out_of_the_store(self):
         result = self.keep(path=str(self.old/'wallpapers/a.jpg'), lockscreenPath=str(self.old/'wallpapers/a.jpg'),
                            pathDark=str(self.new/'colors/222222.png'), fit='fill',

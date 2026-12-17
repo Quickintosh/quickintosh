@@ -5,7 +5,7 @@ button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;appearanc
 #composer{height:40px;width:344px;display:flex;align-items:center;gap:0;border-radius:21px;background:rgba(25,28,36,.19);border:1px solid #ffffff14;padding:0 7px 0 10px;overflow:hidden;isolation:isolate;position:relative}
 #composer::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:linear-gradient(110deg,#dca8e3a6,#abc7f49c,#b8e9e3ad,#e8afc7b0);background-size:200% 100%;transition:opacity 180ms}
 body[data-mode="voice"] #composer{background:rgba(17,20,27,.18)}body[data-mode="voice"] #composer::before{opacity:.015}body[data-state="listening"] #composer::before,body[data-state="speaking"] #composer::before{animation:voice-light 3s ease-in-out infinite alternate}
-#identity{flex:0 0 22px;width:22px;height:28px;display:grid;place-items:center;background:transparent;padding:0;margin-right:7px;cursor:default}#identity img{width:16px;height:16px;object-fit:contain;pointer-events:none}
+#identity{flex:0 0 22px;width:22px;height:28px;display:grid;place-items:center;background:transparent;padding:0;margin-right:7px;cursor:default}#identity img{width:20px;height:20px;object-fit:contain;pointer-events:none}
 #input{border:0;appearance:none;-webkit-appearance:none;min-width:0;flex:1;background:transparent;padding:0;height:32px;line-height:32px;caret-color:#076af0;font-size:14px;letter-spacing:-.1px}
 #input::placeholder{color:#eef1f7b8;opacity:1}
 .icon-button{flex:0 0 26px;height:26px;width:26px;border-radius:50%;display:grid;place-items:center;padding:0;background:transparent;transition:background 120ms,transform 120ms;color:#f2f4f8}

@@ -30,19 +30,22 @@
       "cell": 0
     },
     "general": {
-      "sha256": "4e6a2a783f3a6d96e757d11ee7746487e8c975e2f140c8798a4099cde8f72eb8",
-      "atlas": "903b.png",
-      "cell": 4
-    },
-    "appearance": {
-      "sha256": "7d04e4fd71bf828eaf723649e07bc3ae6e52f88d5a233dea4b2c75b0db1b2718",
-      "atlas": "0ee4.png",
+      "sha256": "1db5cff40baec13f58492e5c85191bb696c9ce1184415b4b09356b8293c011f5",
+      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
+      "columns": 3,
       "cell": 0
     },
+    "appearance": {
+      "sha256": "a2355873d468e54ef98fed3b15d79cbb77d1471cc6cf18bdd4781ff12b90725c",
+      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
+      "columns": 3,
+      "cell": 1
+    },
     "wallpaper": {
-      "sha256": "dcd558007b40b24be097927e7b2ae53330dcf9176fdda74b52f453ae11ae4488",
-      "atlas": "7f67.png",
-      "cell": 2
+      "sha256": "9f3df0add62600e25473af64a6dcdd098be0e6c3215f7e9533ac50535b2ca0b0",
+      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
+      "columns": 3,
+      "cell": 3
     },
     "displays": {
       "sha256": "f1b67b69709047946dae5159eeed2cf5ff653bbe96275f6c2e84d67bb1d32683",
@@ -70,9 +73,10 @@
       "cell": 3
     },
     "controlcenter": {
-      "sha256": "dd5873c57ecc405d0aea3e866b65641cefe34e55dcc594a3ebbb24308faa2f11",
+      "sha256": "8ed15a7e457a9ab98920323b43099f0a3bd4174f094a290604ebc350ffc24777",
       "atlas": "955b.png",
-      "cell": 12
+      "cell": 12,
+      "lowerSwitchSourceSha256": "94b29112a146a5ae01904a34edec3fea5e3f7d3cb5600103cc2b0e3e52451061"
     },
     "widgets": {
       "sha256": "98950a0d16d638116dceed00acbaceaf31573a62b4b370cd947011f473ada306",
@@ -100,9 +104,10 @@
       "cell": 3
     },
     "notifications": {
-      "sha256": "48ff4bf2a797f112478998cbfd8d63273f9d6a2bcf9a8908d1dc6f8934514bb5",
-      "atlas": "903b.png",
-      "cell": 13
+      "sha256": "1d4fb6c4871fd9a9b8fa83ce158a23eeee4f19dd313d3b21e7051a96549e583b",
+      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
+      "columns": 3,
+      "cell": 6
     },
     "sound": {
       "sha256": "4a3629b542edf2106bd8afac628a4d2733b921e7f62f626c64ba9c0216ffa2c4",
@@ -120,14 +125,16 @@
       "cell": 1
     },
     "lock": {
-      "sha256": "1c4cc685f8927215b0aa4a579dfc0cdbb9afdc8c7d9038331631348fc68a6952",
-      "atlas": "955b.png",
-      "cell": 1
+      "sha256": "32a7db7760a4063b2596a3abc7d811f35b5f10b5103b8dc9ffd1c9af078a0c18",
+      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
+      "columns": 3,
+      "cell": 0
     },
     "privacy": {
-      "sha256": "8eab950dce8e3ba4234ff14d063b5d3554cd50a288b357880acac66863522df3",
-      "atlas": "955b.png",
-      "cell": 2
+      "sha256": "1a53406addc1dda3de5bcea20393921d4af8cd5cf37dad92ac7f376b2c217f06",
+      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
+      "columns": 3,
+      "cell": 5
     },
     "users": {
       "sha256": "1541fda067f5da129ab04180700f0e3bc4e4990432418ee587c80a295269f231",
@@ -175,9 +182,8 @@
       "cell": 3
     },
     "ai": {
-      "sha256": "3d8a8b46b5d19c8d77479bf24560e0bf140256ecf4a059a9faa79a66e87b5fd6",
-      "atlas": "903b.png",
-      "cell": 8
+      "sha256": "e0224411c7750e003f64885da0727a0049b4517a748bd9707313cc7f82aa24df",
+      "sourceSha256": "cb7ef456024afd4f441f12afd5865a66d48753eb58c6e7894c5ee4d740339612"
     },
     "games": {
       "sha256": "ca642a6115b1d72cfc940f35a171a91cc0fe15fd1eee39c43024a6f28e4bee51",

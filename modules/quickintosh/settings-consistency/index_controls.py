@@ -31,6 +31,7 @@ for page in pages:
         text = source.read_text()
         if key == 'appearance':
             text += (source.parent/'AppearanceControls.qml').read_text()
+        if key == 'desktop':
             text += (source.parent/'LogoSettings.qml').read_text()
         labels = caption.findall(text)
     else:

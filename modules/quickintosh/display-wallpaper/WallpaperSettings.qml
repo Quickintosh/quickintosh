@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.services
 Singleton{
  id:root
@@ -41,7 +42,28 @@ Singleton{
     }else delete selected[key]
     set(name,'engine',selected)
  }
- function itemFor(name){return perDisplay[name] || {}}
+ // Keep pre-existing monitor preferences as the fallback for untouched spaces.
+ function workspaceKey(name){
+    const monitor=name ? Hyprland.monitors.values.find(m=>m.name===name):Hyprland.focusedMonitor
+    const ws=monitor?.activeWorkspace
+    if(!ws || !ws.name || ws.name.startsWith("special:"))return ""
+    return ws.id>0 ? String(ws.id):"name:"+ws.name
+ }
+ function itemFor(name,key=workspaceKey(name)){
+    const space=options.perWorkspace?.[key]
+    const choice=space?.[name] || space?.[""]
+    return choice ? Object.assign({},perDisplay[name] || {},choice):(perDisplay[name] || {})
+ }
+ function pictureFor(name,key){
+    const c=itemFor(name,key)
+    return (Theme.isDark ? c.pathDark:c.pathLight) || c.path || (Theme.isDark ? options.pathDark:options.pathLight) || options.path || ""
+ }
+ function removeSpace(key){
+    if(!options.perWorkspace?.[key])return
+    const all=Object.assign({},options.perWorkspace)
+    delete all[key]
+    options.perWorkspace=all
+ }
  function pathFor(name){const c=itemFor(name);return frames[name] || (Theme.isDark ? c.pathDark:c.pathLight) || c.path || ''}
  function videoFor(name){if(sharedVideos[name])return sharedVideos[name];const c=itemFor(name);return (Theme.isDark ? c.pathDark:c.pathLight) ? '' : (c.videoPath || '')}
  function isVideo(path){return /\.(mp4|webm|mkv|mov|m4v)$/i.test(path || '')}
@@ -50,7 +72,7 @@ Singleton{
  function sameWallpaper(a,b){return !!a && (a===b || !!bundledName(a) && bundledName(a)===bundledName(b))}
  function previewPath(name,target){
   if(target==='lockscreen')return options.lockscreenPath || ''
-  const c=name ? itemFor(name):options
+  const c=name || options.perWorkspace?.[workspaceKey("")]?.[""] ? itemFor(name):options
   const themed=target==='desktopLight' ? c.pathLight:target==='desktopDark' ? c.pathDark:(Theme.isDark ? c.pathDark:c.pathLight)
   return themed || c.videoPath || c.path || (name ? previewPath('',target):'')
  }
@@ -59,6 +81,17 @@ Singleton{
   const key=target==='lockscreen' ? 'lockscreenPath':target==='desktopLight' ? 'pathLight':target==='desktopDark' ? 'pathDark':'path'
   const path=item.renderer!==undefined ? item.preview:item.path
   if(key==='lockscreenPath'){options.lockscreenPath=path;return}
+  const space=workspaceKey(name)
+  if(space && key==="path"){
+    const all=Object.assign({},options.perWorkspace)
+    const choices=name ? Object.assign({},all[space]):{}
+    const engine={}
+    if(item.renderer!==undefined)engine.path=Object.assign({},item)
+    choices[name]={path:item.video ? pictureFor(name,space):path,videoPath:item.video ? path:"",pathLight:"",pathDark:"",engine:engine}
+    all[space]=choices
+    options.perWorkspace=all
+    return
+  }
   selectProject(name,key,item)
   if(key!=='path' && item.renderer!==undefined)set(name,'videoPath','')
   if(item.video){set(name,'videoPath',item.path);set(name,'pathLight','');set(name,'pathDark','')}
@@ -76,7 +109,17 @@ Singleton{
     const jump=c.randomize ? 1+Math.floor(Math.random()*(list.length-1)):1
     apply(name,"desktop",list[(current+jump)%list.length])
  }
- function inherit(name){const all=Object.assign({},perDisplay);delete all[name];options.perDisplay=all}
+ function inherit(name){
+    const key=workspaceKey(name)
+    if(options.perWorkspace?.[key]?.[name]){
+        const spaces=Object.assign({},options.perWorkspace)
+        const entries=Object.assign({},spaces[key])
+        delete entries[name]
+        spaces[key]=entries
+        options.perWorkspace=spaces
+        return
+    }
+    const all=Object.assign({},perDisplay);delete all[name];options.perDisplay=all}
  function favorite(path){options.favorites=favorites.includes(path) ? favorites.filter(p=>p!==path):favorites.concat([path])}
  function addFolder(path){if(!folders.includes(path))options.folders=folders.concat([path])}
  function removeFolder(path){options.folders=folders.filter(p=>p!==path)}

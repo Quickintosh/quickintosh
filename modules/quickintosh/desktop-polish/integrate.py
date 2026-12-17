@@ -92,7 +92,7 @@ for name in ['ui/widgets/WidgetView.qml','ui/widgets/WidgetSnapshot.qml']:
  s=s.replace('readonly property string style:', 'readonly property string requestedStyle:')
  anchor='    readonly property bool muted:'
  i=s.index(anchor)
- s=s[:i]+'''    readonly property string style:root.requestedStyle==='auto' ? 'color':
+ s=s[:i]+'''    readonly property string style:root.requestedStyle==='auto' ? (Theme.isLight ? 'light':'dark'):
         root.requestedStyle==='dark' && root.widgetData.theme!=='dark' && !AppearanceState.iconDark ? 'light':root.requestedStyle
     readonly property string material:root.widgetData.material || (['glass','clear','transparent'].includes(root.style) ? (root.style==='transparent' ? 'transparent':'glass'):['dark','light','tinted'].includes(root.style) ? 'solid':WidgetState.widgetMaterial)
 '''+s[i:]

@@ -1,14 +1,16 @@
 # macOS-inspired settings icon family
 
-Original AI-generated PNG artwork, authored as a consistent family using the Apple HIG and generate-icons design guidance. Sidebar: colored continuous-corner tiles with simple white pictograms; Control Center: white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Source atlases are retained for review. Each shipping PNG is extracted from generated artwork, never drawn by application code.
+Original AI-generated PNG artwork, authored as a consistent family using the Apple HIG and generate-icons design guidance. Sidebar: colored continuous-corner tiles with simple white pictograms; Control Center: white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. Each shipping PNG is extracted from generated artwork, never drawn by application code.
 
 Sidebar assets: 256 px with a nominal 240px tile and transparent filtering margin, rendered at the configured 19/23/27 px. Control symbols: 128 px, rendered at 24 px. Preserve transparent padding, use smooth sampling and mipmaps. Inspect at the actual display sizes before accepting changes.
 
 ## Tahoe artwork
 
-The seven generated source sheets and standalone sound artwork (a6e5.png) are in `tahoe/`. Each entry in
-`sidebar-alpha-provenance.json` identifies its sheet, zero-based cell in row
-order and output hash. The 0ee4, 30d5, 7f67 and c94f sheets use two columns, the others use four.
+The seven generated source sheets and standalone sound artwork (a6e5.png) are in `tahoe/`. The manifest `sidebar-alpha-provenance.json` records each output hash.
+For sheets stored here, `atlas` names the file. For later selections,
+`atlasSha256` identifies the original generated sheet without bundling rejected
+variants. Cells are zero-based in row order. The later sheets use `columns`
+to record their grid width. The 0ee4, 30d5, 7f67 and c94f sheets use two columns, the others use four.
 Energy replaces Battery on desktops. The original macos-sidebar atlas is
 retained for legacy assets. The chevron is extracted from the supplied light
 toolbar screenshot and mirrored for Forward.

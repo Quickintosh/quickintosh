@@ -6,11 +6,10 @@ import Quickshell.Wayland
 import qs.components
 import qs.components.glass
 import qs.services
-import qs.rosa.services as Rosa
 import qs.startup as Startup
 import "OverviewModel.js" as Model
 
-// Every workspace in a strip, with the windows of one of them shown large.
+// Composite client previews without moving or resizing the underlying windows.
 Scope {
     id: root
     readonly property var state: WorkspaceOverviewState
@@ -42,7 +41,7 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.namespace: "quickintosh:workspace-overview"
-            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: root.state.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             Item {
@@ -54,43 +53,52 @@ Scope {
 
                 property bool entered: false
                 Component.onCompleted: {
-                    shownKey = desktops.find(desktop => desktop.active)?.key ?? ""
+                    shownKey = ""
                     forceActiveFocus()
-                    Rosa.IslandBus.watch++
                 }
-                Component.onDestruction: Rosa.IslandBus.watch--
-                readonly property real islandBottom: Rosa.IslandBus.isleScreen === root.state.output
-                    && Rosa.IslandBus.isleY < height / 2
-                    ? Math.max(32, Rosa.IslandBus.isleY + Rosa.IslandBus.isleH) : 32
-                // Prepare the native geometry and captures while the layer is transparent.
+
                 FrameAnimation {
                     running: root.state.opened && !page.entered
                     onTriggered: {
-                        if (elapsedTime < .25) {
-                            if (!page.monitor || GlassTracker.snapshotSerial < root.state.requestedSnapshot
-                                || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch
-                                || cards.count !== page.windows.length) return
-                            for (let i = 0; i < cards.count; ++i) {
-                                const card = cards.itemAt(i)
-                                if (!card?.captured || !card.original || !card.settled) return
-                            }
-                        }
                         page.entered = true
+                        // Raise the Dock after the fullscreen layer has mapped.
+                        raiseDock.restart()
                     }
                 }
+                Timer { id: raiseDock; interval: 50; onTriggered: if (root.state.opened) root.state.raiseDock = true }
                 Connections {
                     target: root.state
                     function onOpenedChanged() {
                         if (root.state.opened) {
-                            grow.stop()
-                            zoom.sourceItem = null
                             page.selectedAddress = ""
                             pointer.previous = null
+                            page.nearTop = false
+                            page.shownKey = ""
+                            page.entered = false
+                        } else {
+                            page.entered = false
+                            page.draggingWindow = false
+                            page.dropKey = ""
+                            page.reordering = ""
                         }
                     }
                 }
+                property bool draggingWindow: false
+                property string reordering: ""
+                property bool nearTop: false
+                readonly property bool spread: draggingWindow || !!reordering || nearTop
+                // One reversible timeline drives the strip, tiles and window layout.
+                property real revealProgress: spread ? 1 : 0
+                Behavior on revealProgress {
+                    NumberAnimation {
+                        id: revealMotion
+                        duration: ShellMotion.duration(page.spread ? 280 : 240)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                readonly property real band: 40 + strip.tileHeight * revealProgress
                 readonly property bool expanded: entered && root.state.opened
-                opacity: expanded || zoom.sourceItem ? 1 : 0
+                opacity: expanded ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
 
                 // Frozen on dismissal, so the content does not collapse while fading out.
@@ -99,7 +107,7 @@ Scope {
                 readonly property var monitors: GlassTracker.monitorSnapshots
                 readonly property var monitor: monitors.find(item => item.name === root.state.output) ?? null
                 readonly property string wallpaper: {
-                    const path = WallpaperSettings.pathFor(root.state.output) || GlassWallpaper.stillPath
+                    const path = WallpaperSettings.pictureFor(root.state.output, shown?.owner || shown?.key) || GlassWallpaper.stillPath
                     return WallpaperSettings.isVideo(path) || !path.startsWith("/") ? "" : path
                 }
                 function createDesktop(address) {
@@ -107,12 +115,32 @@ Scope {
                     Qt.callLater(() => strip.reveal(key))
                 }
 
-                // The previewed workspace follows the pointer without switching to it.
+                // Only keyboard navigation previews another workspace before activation.
                 property string shownKey: ""
                 readonly property var shown: desktops.find(desktop => desktop.key === shownKey)
                     ?? desktops.find(desktop => desktop.active) ?? null
-                readonly property var windows: Model.spatial(shown?.windows ?? [])
-                readonly property var rects: Model.arrange(windows.map(client => client.size), stage.width, stage.height, 36, 40)
+                readonly property var windows: Model.spatial((shown?.windows ?? []).filter(c =>
+                    (!root.state.filterClass || c.class === root.state.filterClass)
+                    && (!root.state.filterAddresses.length || root.state.filterAddresses.includes(c.address))))
+                readonly property bool previewing: !!shown && !shown.active
+                property real progress: expanded ? 1 : 0
+                Behavior on progress { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
+                readonly property var dock: ShellConfig.options.dockAppearance
+                readonly property real dockExtent: (dock.iconSize || 48) + 48
+                readonly property real leftInset: dock.position === "left" ? dockExtent : 20
+                readonly property real rightInset: dock.position === "right" ? dockExtent : 20
+                readonly property real bottomInset: Math.max(dock.position === "bottom" ? dockExtent : 8, monitor?.reserved?.[3] ?? 0) + 12
+                readonly property var arranged: Model.arrange(windows.map(c => c.size || [800,600]),
+                    width - leftInset - rightInset, Math.max(1, height - band - bottomInset - 16), 18, 0)
+                readonly property var rects: windows.map((client,i) => {
+                    const owner = monitors.find(m => m.id === client.monitor) ?? monitor
+                    const start = owner && client.at ? Model.miniature(client, owner, page.width, page.height)
+                        : {x: 0, y: 0, width: 0, height: 0}
+                    const end = arranged[i] || start
+                    const t = previewing ? 1 : progress
+                    return {x: start.x*(1-t) + (end.x+leftInset)*t, y: start.y*(1-t) + (end.y+band+16)*t,
+                        width: start.width*(1-t) + end.width*t, height: start.height*(1-t) + end.height*t}
+                })
                 property string selectedAddress: ""
                 // Track movement in the stationary page, not the animated cards.
                 HoverHandler {
@@ -123,21 +151,17 @@ Scope {
                         const last = previous
                         previous = Qt.point(pos.x, pos.y)
                         if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
-                        const local = stage.mapFromItem(page, pos.x, pos.y)
-                        const card = stage.childAt(local.x, local.y)
-                        page.selectedAddress = card && !card.dragging ? (card.address ?? "") : ""
+                        page.nearTop = pos.y <= header.height + 8
+                        page.selectedAddress = ""
                     }
                     onHoveredChanged: if (!hovered) {
                         previous = null
+                        page.nearTop = false
                         page.selectedAddress = ""
                     }
                 }
                 readonly property int selectedIndex: windows.findIndex(client => client.address === selectedAddress)
                 property string dropKey: ""
-                // After a drop the pointer rests on that tile; keep the view where it
-                // was so several windows can be moved in a row.
-                property string quietKey: ""
-
                 function preview(key) {
                     if (!root.state.opened || shown?.key === key) return
                     shownKey = key
@@ -153,32 +177,28 @@ Scope {
                     preview(desktops[(index + step + desktops.length) % desktops.length].key)
                 }
                 function show(desktop) {
-                    const tile = tiles.children.find(t => t.dropKey === desktop.key)
-                    if (tile && root.state.transitionMs > 0) {
-                        const origin = tile.surface.mapToItem(page, 0, 0)
-                        zoom.startRect = Qt.rect(origin.x, origin.y, tile.width, tile.tileHeight)
-                        zoom.sourceItem = tile.surface
-                        grow.start()
-                    }
                     if (desktop.active) root.state.close()
-                    else root.state.showWorkspace(desktop.target)
+                    else root.state.selectDesktop(desktop)
                 }
                 // Scene position -> workspace under a dragged window; "new" is the extra slot.
                 function tileAt(position) {
                     const local = addButton.mapFromItem(null, position.x, position.y)
-                    if (addButton.contains(local)) return "new"
+                    if (addButton.enabled && addButton.contains(local)) return "new"
                     if (!strip.contains(strip.mapFromItem(null, position.x, position.y))) return ""
                     const point = strip.contentItem.mapFromItem(null, position.x, position.y)
                     const tile = tiles.childAt(point.x - tiles.x, point.y - tiles.y)
                     return tile?.dropKey ?? ""
                 }
                 function drop(address, position) {
+                    if (!root.state.opened) return
                     const key = tileAt(position)
+                    draggingWindow = false
                     dropKey = ""
-                    quietKey = key
+                    const target = desktops.find(d => d.key === key)
+                    if (key !== "new" && (!target || target.full || key === shown?.key)) return
+                    if (shown?.full) root.state.exitFull(address)
                     if (key === "new") createDesktop(address)
-                    else if (key && key !== shown?.key)
-                        root.state.moveWindow(address, desktops.find(desktop => desktop.key === key).target)
+                    else root.state.moveWindow(address, target.target)
                 }
 
                 Keys.onPressed: event => {
@@ -200,40 +220,103 @@ Scope {
                     event.accepted = true
                 }
 
-                Rectangle { anchors.fill: parent; color: "#1c1c1e" }
-                Image {
-                    id: backdrop
+
+                // Build the preview in two layers. Glass can only sample the
+                // selected desktop, never the active output or its own surface.
+                Item {
+                    id: tiledScene
                     anchors.fill: parent
-                    source: page.wallpaper ? "file://" + page.wallpaper : ""
-                    sourceSize.width: Math.ceil(page.width)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                }
+                Loader {
+                    id: wallpaperLayer
+                    parent: tiledScene
+                    z: -1000000
+                    objectName: "overview-preview-backdrop"
+                    anchors.fill: parent
+                    active: page.windows.length > 0 || page.previewing
+                    visible: active
+                    sourceComponent: Rectangle {
+                        color: "#1c1c1e"
+                        Image {
+                            anchors.fill: parent
+                            source: page.wallpaper ? "file://" + page.wallpaper : ""
+                            sourceSize.width: Math.ceil(page.width)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        AnimatedBackdrop {
+                            anchors.fill: parent
+                            path: WallpaperSettings.itemFor(root.state.output, page.shown?.owner || page.shown?.key).videoPath ?? (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
+                            visible: hasFrame
+                        }
+                    }
+                }
+                component PreviewBackdrop: Loader {
+                    id: sampler
+                    property Item scene
+                    visible: false
+                    sourceComponent: LiquidGlassBackdrop {
+                        frozenSource: sampler.scene
+                        screenSize: Qt.size(page.width, page.height)
+                        blurRadius: Theme.glassValue(element, "blurRadius") * 2.5
+                        captureWindows: false
+                        showDesktopItems: false
+                        showDesktopWidgets: false
+                    }
+                }
+                PreviewBackdrop {
+                    id: tiledGlass
+                    active: !SettingsPreferences.accessibility.reduceTransparency && RenderingState.glassEnabled && page.windows.some(c => !c.floating && !c.fullscreen)
+                    scene: wallpaperLayer
+                }
+                PreviewBackdrop {
+                    id: floatingGlass
+                    active: !SettingsPreferences.accessibility.reduceTransparency && RenderingState.glassEnabled && page.windows.some(c => c.floating && !c.fullscreen)
+                    scene: tiledScene
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
-                Rectangle {
-                    width: parent.width
-                    height: strip.y + strip.height + 6
+                Loader {
+                    z: 1
+                    width: header.width
+                    height: header.height
                     clip: true
-                    ShaderEffectSource {
-                        anchors.fill: parent
-                        sourceItem: backdrop
-                        sourceRect: Qt.rect(0, 0, width, height)
-                        live: true
-                        layer.enabled: true
-                        layer.effect: MultiEffect { blurEnabled: true; blur: .65; blurMax: 32; autoPaddingEnabled: false }
+                    active: wallpaperLayer.active && !SettingsPreferences.accessibility.reduceTransparency
+                    sourceComponent: MultiEffect {
+                        source: ShaderEffectSource {
+                            sourceItem: wallpaperLayer
+                            sourceRect: Qt.rect(0, 0, page.width, header.height)
+                            textureSize: Qt.size(Math.ceil(page.width / 3), Math.ceil(header.height / 3))
+                            live: true
+                        }
+                        blurEnabled: true
+                        blur: .85
+                        blurMax: 32
+                        autoPaddingEnabled: false
+                        saturation: .18
                     }
-                    color: "#38132638"
-                    Rectangle { anchors.fill: parent; color: "#33112639" }
+                }
+                Rectangle {
+                    id: header
+                    objectName: "overview-header"
+                    z: 1
+                    width: parent.width
+                    height: page.band
+                    color: SettingsPreferences.accessibility.reduceTransparency ? Theme.isLight ? "#e7ebf1" : "#272b34"
+                        : Theme.isLight ? "#48e8f5ff" : "#56112339"
+                    border.width: 1
+                    border.color: "#26ffffff"
+                    MouseArea { anchors.fill: parent; onClicked: root.state.close() }
                 }
                 Flickable {
                     id: strip
-                    readonly property real tileHeight: Math.max(72, Math.min(150, page.height * .101))
-                    anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: Math.ceil(page.islandBottom) + 12; leftMargin: 84; rightMargin: 84 }
-                    height: tileHeight + 40
+                    z: 2
+                    readonly property real tileHeight: Math.max(52, Math.min(116, page.height * .092))
+                    anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 84; rightMargin: 84 }
+                    height: header.height
                     clip: true
                     transform: Translate {
-                        y: page.expanded ? 0 : 16
+                        y: page.expanded ? 0 : -16
                         Behavior on y { NumberAnimation { duration: root.state.transitionMs; easing.type: Easing.OutCubic } }
                     }
                     contentWidth: Math.max(width, tiles.width + 64)
@@ -260,10 +343,10 @@ Scope {
                     Row {
                         id: tiles
                         x: (strip.contentWidth - width) / 2
-                        y: 6
-                        spacing: 22
-                        move: Transition { NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
-                        Behavior on x { NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
+                        y: 9
+                        spacing: 18
+                        move: Transition { enabled: !revealMotion.running; NumberAnimation { properties: "x"; duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
+                        Behavior on x { enabled: !revealMotion.running; NumberAnimation { duration: ShellMotion.duration(260); easing.type: Easing.OutCubic } }
                         Repeater {
                             model: ScriptModel { values: page.desktops.map(desktop => desktop.key) }
                             DesktopTile {
@@ -276,31 +359,39 @@ Scope {
                                         target: slideIn; property: "x"
                                         from: Math.max(0, addButton.x + addButton.width / 2 - strip.x
                                             + strip.contentX - tiles.x - desktopTile.x - desktopTile.width / 2)
-                                        to: 0; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic
+                                        to: 0; duration: ShellMotion.duration(300); easing.type: Easing.OutCubic
                                     }
                                     NumberAnimation { target: desktopTile; property: "opacity"; from: 0; to: 1; duration: ShellMotion.duration(220) }
-                                    NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(290); easing.type: Easing.OutCubic }
+                                    NumberAnimation { target: desktopTile; property: "scale"; from: .65; to: 1; duration: ShellMotion.duration(300); easing.type: Easing.OutCubic }
                                 }
                                 required property string modelData
                                 readonly property string dropKey: modelData
                                 objectName: "overview-workspace-" + modelData
                                 // Keeps its last value while the delegate is being removed.
                                 desktop: page.desktops.find(item => item.key === modelData) ?? ({key: modelData, name: "", windows: [], active: false, gaming: false})
-                                monitors: page.monitors
                                 monitor: page.monitors.find(item => item.id === desktop.windows[0]?.monitor) ?? page.monitor
-                                wallpaper: page.wallpaper
+                                wallpaper: WallpaperSettings.pictureFor(root.state.output, desktop.owner || modelData) || GlassWallpaper.stillPath
                                 tileHeight: strip.tileHeight
+                                reveal: page.revealProgress
+                                expanded: page.spread || page.revealProgress > 0
+                                onSorting: pos => {
+                                    page.reordering = modelData
+                                    page.dropKey = page.tileAt(pos)
+                                }
+                                onSorted: pos => {
+                                    if (page.reordering) root.state.reorder(modelData, page.tileAt(pos))
+                                    page.reordering = ""
+                                    page.dropKey = ""
+                                }
                                 previewed: page.shown?.key === modelData && !desktop.active
                                 dropTarget: page.dropKey === modelData && page.shown?.key !== modelData
-                                onHovered: if (page.quietKey !== modelData) page.preview(modelData)
-                                onDeparted: if (page.quietKey === modelData) page.quietKey = ""
-                                removable: page.desktops.length > 1 && desktop.id > 0 && !desktop.gaming
+                                removable: !!desktop.full || !!Model.neighbor(page.desktops, modelData)
                                 onRemoved: exitTile.start()
                                 SequentialAnimation {
                                     id: exitTile
                                     ParallelAnimation {
-                                        NumberAnimation { target: desktopTile; property: "opacity"; to: 0; duration: ShellMotion.duration(180) }
-                                        NumberAnimation { target: desktopTile; property: "scale"; to: .68; duration: ShellMotion.duration(180) }
+                                        NumberAnimation { target: desktopTile; property: "opacity"; to: 0; duration: ShellMotion.duration(220) }
+                                        NumberAnimation { target: desktopTile; property: "scale"; to: .68; duration: ShellMotion.duration(220) }
                                     }
                                     ScriptAction { script: root.state.removeDesktop(desktopTile.desktop) }
                                 }
@@ -311,11 +402,14 @@ Scope {
                 }
                 Rectangle {
                     id: addButton
+                    z: 2
                     objectName: "overview-workspace-new"
                     anchors.right: parent.right
                     anchors.rightMargin: 20
-                    y: Math.round((strip.y + strip.height + 6 - height) / 2)
-                    width: 42; height: 42; radius: 21
+                    anchors.verticalCenter: header.verticalCenter
+                    enabled: root.state.canAdd
+                    opacity: enabled ? 1 : .4
+                    width: 34; height: 34; radius: 17
                     readonly property bool highlighted: addArea.containsMouse || page.dropKey === "new"
                     color: highlighted ? "#62ffffff" : "#24ffffff"
                     Behavior on color { ColorAnimation { duration: ShellMotion.duration(140) } }
@@ -330,7 +424,7 @@ Scope {
                         objectName: "overview-add-symbol"
                         anchors.centerIn: parent
                         iconName: "plus"
-                        size: 26
+                        size: 20
                         foreground: Theme.isLight ? "#101923" : "#f5f8ff"
                     }
                     MouseArea {
@@ -342,29 +436,11 @@ Scope {
                     }
                 }
 
-                ShaderEffectSource {
-                    id: zoom
-                    z: 20
-                    visible: !!sourceItem
-                    property rect startRect
-                    property real progress: 0
-                    x: startRect.x * (1 - progress)
-                    y: startRect.y * (1 - progress)
-                    width: startRect.width + (page.width - startRect.width) * progress
-                    height: startRect.height + (page.height - startRect.height) * progress
-                    NumberAnimation on progress {
-                        id: grow
-                        running: false
-                        from: 0; to: 1
-                        duration: root.state.transitionMs
-                        easing.type: Easing.OutCubic
-                    }
-                }
                 Item {
                     id: stage
-                    anchors { top: strip.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
-                        topMargin: 24; leftMargin: 64; rightMargin: 64; bottomMargin: 102 }
-
+                    objectName: "overview-stage"
+                    enabled: page.expanded
+                    anchors.fill: parent
                     Repeater {
                         id: cards
                         model: ScriptModel { values: page.windows.map(client => client.address) }
@@ -375,23 +451,22 @@ Scope {
                             objectName: "overview-window-" + modelData
                             address: modelData
                             client: page.windows[position] ?? null
-                            slot: !page.expanded && original ? Qt.rect(original.x - stage.x, original.y - stage.y, original.width, original.height)
-                                : page.rects[position] ? Qt.rect(page.rects[position].x, page.rects[position].y,
-                                page.rects[position].width, page.rects[position].height) : Qt.rect(0, 0, 0, 0)
-                            animateGeometry: page.entered
-                            live: root.presented
-                            readonly property var owner: page.monitors.find(m => m.id === client?.monitor) ?? page.monitor
-                            readonly property var original: client?.at && owner ? Model.miniature(client, owner, page.width, page.height) : null
+                            readonly property var geometry: page.rects[position]
+                            slot: geometry ? Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height) : Qt.rect(0, 0, 0, 0)
+                            previewing: true
+                            tiledLayer: tiledScene
+                            backdrop: client?.floating ? floatingGlass.item : tiledGlass.item
                             selected: page.selectedAddress === modelData
                             onActivated: root.state.showWindow(modelData)
                             onCloseRequested: root.state.closeWindow(modelData)
-                            onDragMoved: position => page.dropKey = page.tileAt(position)
+                            onDragMoved: position => { page.draggingWindow = true; page.dropKey = page.tileAt(position) }
+                            onDragCanceled: { page.draggingWindow = false; page.dropKey = "" }
                             onDropped: position => page.drop(modelData, position)
                         }
                     }
                     Text {
                         anchors.centerIn: parent
-                        visible: !page.windows.length
+                        visible: page.previewing && !page.windows.length
                         text: I18n.tr("No windows in this workspace")
                         color: "#b3ffffff"
                         font.family: "SF Pro Text"

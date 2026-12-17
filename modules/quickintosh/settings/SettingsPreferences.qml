@@ -7,6 +7,8 @@ Singleton{
  readonly property int displayNameLimit:32
  property bool ready:false
  property bool locked:false
+ property alias spaceOrder:adapter.spaceOrder
+ property alias spaceAssignments:adapter.spaceAssignments
  property alias stageManager:adapter.stageManager
  property alias accessibility:adapter.accessibility
  property alias notifications:adapter.notifications
@@ -35,6 +37,8 @@ Singleton{
    property string holidayRegion:'auto'
    property string lastPage:'general'
    property var inputOverrides:({})
+   property var spaceOrder:[]
+   property var spaceAssignments:({})
    property var defaultApps:({})
    property list<var> servers:[]
    property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool hideSystemAvatar:false;property bool autoAppearance:false;property bool showLockNetwork:true}

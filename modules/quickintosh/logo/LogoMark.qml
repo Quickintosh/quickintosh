@@ -18,7 +18,6 @@ Item {
     readonly property string wanted: Catalog.source(options, Quickshell.shellDir, inBar, picture.physicalSize, Quickshell.env("HOME"))
     property string broken: ""
     readonly property bool fallback: broken !== "" && broken === wanted
-    readonly property bool apple: picture.source.toString().endsWith("/components/apple.png")
     implicitWidth: size
     implicitHeight: size
     Image {
@@ -28,9 +27,8 @@ Item {
         source: root.fallback ? Catalog.source(null, Quickshell.shellDir) : root.wanted
         onStatusChanged: if (status === Image.Error && !root.fallback) Qt.callLater(() => root.broken = root.wanted)
         fillMode: Image.PreserveAspectFit
-        // The Apple drawing is 200 pixels wide; the others have the full size.
         readonly property int physicalSize: Math.round(root.size * Screen.devicePixelRatio)
-        sourceSize: root.compactLinux ? Qt.size(-1, -1) : root.apple ? Qt.size(200, 200) : Qt.size(Catalog.SIZE, Catalog.SIZE)
+        sourceSize: root.compactLinux ? Qt.size(-1, -1) : Qt.size(Catalog.SIZE, Catalog.SIZE)
         asynchronous: !root.waitForPicture
         cache: true
         smooth: true
@@ -39,10 +37,6 @@ Item {
         layer.smooth: true
         layer.mipmap: false
         layer.textureSize: root.compactLinux ? Qt.size(physicalSize, physicalSize) : Qt.size(Math.max(64, Math.ceil(width * Screen.devicePixelRatio * 3)), Math.max(64, Math.ceil(height * Screen.devicePixelRatio * 3)))
-        // At 28 physical pixels the lower notch falls between sample rows.
-        // Shift the texture within its transparent padding, keeping the slot centered.
-        layer.sourceRect: root.apple && Math.round(height * Screen.devicePixelRatio) === 28
-            ? Qt.rect(0, -0.45 / Screen.devicePixelRatio, width, height) : Qt.rect(0, 0, width, height)
         layer.effect: ShaderEffect {
             property var source
             property color tint: root.tint || "#ffffff"

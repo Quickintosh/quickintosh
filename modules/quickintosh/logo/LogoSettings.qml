@@ -181,6 +181,39 @@ SettingsCard {
         font.pixelSize: 12
         wrapMode: Text.WordWrap
     }
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.minimumHeight: 40
+        spacing: 10
+        Text {
+            id: sizeLabel
+            Layout.fillWidth: true
+            text: I18n.tr('Logo size')
+            font.family: 'SF Pro Text'
+            font.pixelSize: 13
+            color: Theme.textPrimary
+            wrapMode: Text.WordWrap
+        }
+        Text {
+            text: Math.round(sizeSlider.value) + ' px'
+            font.family: 'SF Pro Text'
+            font.pixelSize: 11
+            color: Theme.textSecondary
+        }
+        TahoeSlider {
+            id: sizeSlider
+            objectName: 'logo-size'
+            Accessible.name: sizeLabel.text
+            Layout.preferredWidth: 150
+            fillColor: Theme.accent
+            from: 12
+            to: Catalog.maxBarSize(root.options.logoType)
+            stepSize: 1
+            snapMode: TahoeSlider.SnapAlways
+            value: Math.max(from, Math.min(to, root.options.logoSize))
+            onMoved: root.options.logoSize = Math.round(value)
+        }
+    }
     SettingsRow {
         label: I18n.tr('Logo color')
         description: I18n.tr('The logo also appears while Quickintosh starts.')

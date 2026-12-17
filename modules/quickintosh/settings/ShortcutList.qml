@@ -87,7 +87,7 @@ ColumnLayout {
         clip: true
         reuseItems: true
         model: page.rows
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: SettingsScrollBar { sidebar: true }
         Text { anchors.centerIn: parent; visible: !list.count; text: I18n.tr('No matching shortcuts'); color: Theme.textSecondary }
         delegate: RowLayout {
             id: entry

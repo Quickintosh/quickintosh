@@ -65,7 +65,7 @@ BoxGlass{
 spacing:8
   RowLayout{Layout.fillWidth:true;spacing:10
    Item{objectName:'notification-card-icon';Layout.minimumWidth:28;Layout.maximumWidth:28;Layout.preferredHeight:28;Layout.alignment:Qt.AlignVCenter
-    NotifIcon{id:appIcon;anchors.fill:parent;icon:root.notification?.appIcon || '';appName:root.app;size:28}
+    NotifIcon{id:appIcon;anchors.fill:parent;icon:LayeredIcons.notificationIcon(root.notification);appName:root.app;size:28}
     Rectangle{anchors.fill:parent;radius:8;color:Theme.themed(root) ? Theme.fillControl:'#18ffffff';visible:!appIcon.resolvedSource;Text{anchors.centerIn:parent;text:root.app.charAt(0).toUpperCase();color:Theme.ink(root, false);font.pixelSize:15;font.weight:Font.DemiBold}}
    }
    ColumnLayout{objectName:'notification-card-text';Layout.fillWidth:true;Layout.minimumWidth:0;spacing:2

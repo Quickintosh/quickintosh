@@ -1,6 +1,6 @@
 # storePkgs is the newer nixpkgs already locked for Hyprland: current Bazaar
 # releases crash when built against the libraries in the desktop's own nixpkgs.
-{ pkgs, storePkgs, icons }:
+{ pkgs, storePkgs }:
 let
   store = storePkgs.bazaar.overrideAttrs (old: {
     pname = "quickintosh-bazaar";
@@ -24,8 +24,8 @@ let
     # Replaced below by an entry that also prepares Flathub.
     postInstall = (old.postInstall or "") + ''
       rm $out/share/applications/io.github.kolunmi.Bazaar.desktop
-      install -Dm644 "${icons}/macOS Tahoe 26/icons/Light/App Store.png" \
-        $out/share/icons/hicolor/256x256/apps/app-store.png
+      install -Dm644 ${../apps-icon/app-store.png} \
+        $out/share/icons/hicolor/512x512/apps/app-store.png
     '';
     # Interface languages on distributions without Nix locale data.
     preFixup = ''
