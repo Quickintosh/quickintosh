@@ -33,7 +33,9 @@ Item {
   today=new Date()
   if(follow && isoDay!==dayKey(today))goToday()
  }
- onVisibleChanged:if(visible)refreshToday()
+ // The dashboard is built ahead: its pages count as visible in a closed window.
+ readonly property bool shown:visible && !!QsWindow.window?.visible
+ onShownChanged:if(shown){refreshToday();refresh()}
  property date today:new Date()
  property date selectedDay:new Date()
  property date monthDate:new Date()
@@ -56,7 +58,7 @@ Item {
   stdout:StdioCollector{onStreamFinished:{try{const result=JSON.parse(text);if(result.error){root.error=result.error;return}root.managedEventUids=result.managedEventUids || [];root.canSync=result.canSync;if(root.request.operation==='sync')CalendarState.refresh();root.localEntries=result.entries;root.lists=result.lists;root.error='';if(root.request.operation==='save' || root.request.operation==='delete')root.editing=false;if(root.request.operation==='capture'){quickTask.clear();if(result.capturedDay){const parts=result.capturedDay.split('-').map(Number);root.selectedDay=new Date(parts[0],parts[1]-1,parts[2]);root.monthDate=new Date(parts[0],parts[1]-1,1)}}}catch(_){root.error=qsTr('Calendar is unavailable')}}}
  }
  Component.onCompleted:{refresh();if(detailView)requestDetailHeight(preferredDetailHeight)}
- Timer{interval:30000;repeat:true;running:root.visible;onTriggered:root.refresh()}
+ Timer{interval:30000;repeat:true;running:root.shown;onTriggered:root.refresh()}
 
  readonly property bool monthView:width>440 && !editing && !listMode
  readonly property string agendaDay: detailView ? isoDay : Qt.formatDate(today,'yyyy-MM-dd')
@@ -74,7 +76,7 @@ Item {
  readonly property var upcoming:holiday && !scheduled.some(e=>String(e.title).trim().toLowerCase()===holiday.toLowerCase()) ?
   [{external:true,kind:'holiday',title:holiday,displayTime:I18n.tr('Holiday'),color:'#ff858b'}].concat(scheduled):scheduled
  function week(){const d=new Date(Date.UTC(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay() || 7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000+1)/7)}
- Timer{interval:60000;repeat:true;running:root.visible;onTriggered:root.refreshToday()}
+ Timer{interval:60000;repeat:true;running:root.shown;onTriggered:root.refreshToday()}
  ColumnLayout{visible:!root.editing && !root.listMode;anchors.fill:parent;anchors.bottomMargin:errorLabel.visible ? errorLabel.height+8:0;spacing:10
   RowLayout{Layout.fillWidth:true;spacing:5
    ShelfButton{objectName:'calendar-add';implicitWidth:24;implicitHeight:24;flat:true;icon:'plus';accessibleLabel:qsTr('New calendar item');enabled:!worker.running;onClicked:root.begin(null)}

@@ -74,7 +74,7 @@ let
     version = "0.1.0-${builtins.substring 0 8 rosa-src.rev}";
     src = rosa-src + "/src/islandd";
     cargoLock.lockFile = rosa-src + "/src/islandd/Cargo.lock";
-    patches = [ ./quickintosh/islandd-downloads.patch ];
+    patches = [ ./quickintosh/islandd-downloads.patch ./quickintosh/islandd-nvidia.patch ];
     nativeBuildInputs = [ pkgs.pkg-config ];
     buildInputs = [ pkgs.dbus pkgs.libpulseaudio ];
   };

@@ -4,9 +4,11 @@
     property bool adapterPresent: false
     property string preview: ""
     readonly property bool simulating: preview !== ""
+    onSimulatingChanged: if (!simulating) radioCheck.restart() // signals were ignored meanwhile
     readonly property bool wifiAvailable: simulating || adapterPresent
     // nmcli monitor can miss radio changes when there is no Wi-Fi device.
-    // Both shell processes follow NetworkManager's system bus directly.
+    // Both shell processes follow NetworkManager's system bus directly. The
+    // monitor also reports the service itself when either of them restarts.
     Process {
         id: radioEvents
         running: true
@@ -37,12 +39,6 @@
             if (_wifiStatus.running) restart()
             else _wifiStatus.running = true
         }
-    }
-    Timer {
-        interval: 5000
-        running: !root.simulating
-        repeat: true
-        onTriggered: if (!_wifiStatus.running) _wifiStatus.running = true
     }
     readonly property bool wifiEnabled: simulating ? preview !== "off" : radioEnabled
     readonly property list<AccessPoint> networks: !wifiEnabled || !wifiAvailable ? [] : simulating ? samples : realNetworks

@@ -1,0 +1,337 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -6,6 +6,7 @@
+ mod mount;
+ mod mouse;
+ mod net;
++mod nvml;
+ mod print;
+ mod remind;
+ mod session;
+--- a/src/nvml.rs
++++ b/src/nvml.rs
+@@ -0,0 +1,256 @@
++//! NVIDIA readings from the driver's own library, instead of one nvidia-smi per sample.
++use crate::util::{read_str, sorted_dir};
++use std::ffi::{c_int, c_uint, c_ulonglong, c_void, CStr};
++use std::path::{Path, PathBuf};
++
++pub struct Reading {
++    pub util: f64,
++    pub used_mib: f64,
++    pub total_mib: f64,
++    pub temp: f64,
++}
++
++pub enum Sample {
++    Awake(Reading),
++    Asleep,
++    Failed,
++}
++
++type Device = *mut c_void;
++
++#[repr(C)]
++#[derive(Default)]
++struct Utilization {
++    gpu: c_uint,
++    memory: c_uint,
++}
++
++// nvmlMemory_v2_t: like nvidia-smi, its "used" leaves out what the driver reserves.
++#[repr(C)]
++#[derive(Default)]
++struct Memory {
++    version: c_uint,
++    total: c_ulonglong,
++    reserved: c_ulonglong,
++    free: c_ulonglong,
++    used: c_ulonglong,
++}
++const MEMORY_VERSION: c_uint = std::mem::size_of::<Memory>() as c_uint | 2 << 24;
++const TEMPERATURE_GPU: c_uint = 0;
++
++struct Library {
++    init: unsafe extern "C" fn() -> c_int,
++    shutdown: unsafe extern "C" fn() -> c_int,
++    device: unsafe extern "C" fn(c_uint, *mut Device) -> c_int,
++    utilization: unsafe extern "C" fn(Device, *mut Utilization) -> c_int,
++    memory: unsafe extern "C" fn(Device, *mut Memory) -> c_int,
++    temperature: unsafe extern "C" fn(Device, c_uint, *mut c_uint) -> c_int,
++}
++
++impl Library {
++    fn open(names: &[&CStr]) -> Option<Library> {
++        // Never closed: the driver keeps state of its own until the process ends.
++        let handle = names
++            .iter()
++            .map(|name| unsafe { libc::dlopen(name.as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL) })
++            .find(|handle| !handle.is_null())?;
++        // Each field below has the signature that nvml.h gives for its symbol.
++        unsafe fn symbol<T: Copy>(handle: *mut c_void, name: &CStr) -> Option<T> {
++            let address = libc::dlsym(handle, name.as_ptr());
++            (!address.is_null()).then(|| std::mem::transmute_copy::<*mut c_void, T>(&address))
++        }
++        unsafe {
++            Some(Library {
++                init: symbol(handle, c"nvmlInit_v2")?,
++                shutdown: symbol(handle, c"nvmlShutdown")?,
++                device: symbol(handle, c"nvmlDeviceGetHandleByIndex_v2")?,
++                utilization: symbol(handle, c"nvmlDeviceGetUtilizationRates")?,
++                memory: symbol(handle, c"nvmlDeviceGetMemoryInfo_v2")?,
++                temperature: symbol(handle, c"nvmlDeviceGetTemperature")?,
++            })
++        }
++    }
++
++    fn read(&self, device: Device) -> Option<Reading> {
++        let mut utilization = Utilization::default();
++        let mut memory = Memory { version: MEMORY_VERSION, ..Default::default() };
++        let mut temp: c_uint = 0;
++        let ok = unsafe {
++            (self.utilization)(device, &mut utilization) == 0
++                && (self.memory)(device, &mut memory) == 0
++                && (self.temperature)(device, TEMPERATURE_GPU, &mut temp) == 0
++        };
++        ok.then(|| Reading {
++            util: utilization.gpu as f64,
++            used_mib: (memory.used >> 20) as f64,
++            total_mib: (memory.total >> 20) as f64,
++            temp: temp as f64,
++        })
++    }
++}
++
++/// The first NVIDIA graphics device, which is also the first one of nvidia-smi.
++fn find_card(devices: &Path) -> Option<PathBuf> {
++    sorted_dir(devices, "").into_iter().find(|dir| {
++        read_str(&dir.join("vendor")).as_deref() == Some("0x10de")
++            && read_str(&dir.join("class")).is_some_and(|class| class.starts_with("0x03"))
++    })
++}
++
++fn asleep(card: &Path) -> bool {
++    read_str(&card.join("power/runtime_status")).as_deref() == Some("suspended")
++}
++
++fn drives_display(card: &Path) -> bool {
++    sorted_dir(&card.join("drm"), "card").iter().any(|node| {
++        sorted_dir(node, "card")
++            .iter()
++            .any(|connector| read_str(&connector.join("status")).as_deref() == Some("connected"))
++    })
++}
++
++pub struct Card {
++    library: Library,
++    path: Option<PathBuf>,
++    device: Option<Device>,
++}
++
++impl Card {
++    pub fn open() -> Option<Card> {
++        let library = Library::open(&[
++            c"libnvidia-ml.so.1",
++            c"/run/opengl-driver/lib/libnvidia-ml.so.1",
++            c"/usr/lib/libnvidia-ml.so.1",
++            c"/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1",
++        ])?;
++        Some(Card { library, path: find_card(Path::new("/sys/bus/pci/devices")), device: None })
++    }
++
++    pub fn sample(&mut self) -> Sample {
++        // Asking a sleeping card wakes it up, and it is not doing anything.
++        if self.path.as_deref().is_some_and(asleep) {
++            self.close();
++            return Sample::Asleep;
++        }
++        if self.device.is_none() {
++            let mut device: Device = std::ptr::null_mut();
++            unsafe {
++                if (self.library.init)() != 0 {
++                    return Sample::Failed;
++                }
++                if (self.library.device)(0, &mut device) != 0 {
++                    (self.library.shutdown)();
++                    return Sample::Failed;
++                }
++            }
++            self.device = Some(device);
++        }
++        let reading = self.device.and_then(|device| self.library.read(device));
++        // An open handle keeps the card awake. That changes nothing while it
++        // drives a screen; otherwise let it go to sleep between samples.
++        if reading.is_none() || self.path.as_deref().is_some_and(|path| !drives_display(path)) {
++            self.close();
++        }
++        reading.map_or(Sample::Failed, Sample::Awake)
++    }
++
++    fn close(&mut self) {
++        if self.device.take().is_some() {
++            unsafe { (self.library.shutdown)() };
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::fs;
++
++    fn tree(name: &str, files: &[(&str, &str)]) -> PathBuf {
++        let root = std::env::temp_dir().join(format!("islandd-nvml-{}-{name}", std::process::id()));
++        let _ = fs::remove_dir_all(&root);
++        for (path, text) in files {
++            let path = root.join(path);
++            fs::create_dir_all(path.parent().unwrap()).unwrap();
++            fs::write(path, format!("{text}\n")).unwrap();
++        }
++        root
++    }
++
++    #[test]
++    fn finds_the_graphics_function_of_the_first_card() {
++        let root = tree("find", &[
++            ("0000:00:02.0/vendor", "0x8086"), ("0000:00:02.0/class", "0x030000"),
++            ("0000:01:00.0/vendor", "0x10de"), ("0000:01:00.0/class", "0x030200"),
++            ("0000:01:00.1/vendor", "0x10de"), ("0000:01:00.1/class", "0x040300"),
++            ("0000:02:00.0/vendor", "0x10de"), ("0000:02:00.0/class", "0x030000"),
++        ]);
++        assert_eq!(find_card(&root), Some(root.join("0000:01:00.0")));
++        assert_eq!(find_card(&root.join("missing")), None);
++    }
++
++    #[test]
++    fn knows_a_sleeping_card() {
++        let root = tree("sleep", &[("a/power/runtime_status", "suspended"), ("b/power/runtime_status", "active")]);
++        assert!(asleep(&root.join("a")));
++        assert!(!asleep(&root.join("b")));
++        assert!(!asleep(&root.join("missing")));
++    }
++
++    #[test]
++    fn knows_a_card_with_a_screen() {
++        let root = tree("screen", &[
++            ("on/drm/card1/card1-DP-1/status", "disconnected"), ("on/drm/card1/card1-eDP-1/status", "connected"),
++            ("off/drm/card0/card0-DP-2/status", "disconnected"), ("off/drm/renderD128/dev", "226:128"),
++        ]);
++        assert!(drives_display(&root.join("on")));
++        assert!(!drives_display(&root.join("off")));
++        assert!(!drives_display(&root.join("missing")));
++    }
++
++    #[test]
++    fn sleeping_card_is_never_asked() {
++        unsafe extern "C" fn never() -> c_int { panic!("asked a sleeping card") }
++        unsafe extern "C" fn device(_: c_uint, _: *mut Device) -> c_int { panic!() }
++        unsafe extern "C" fn utilization(_: Device, _: *mut Utilization) -> c_int { panic!() }
++        unsafe extern "C" fn memory(_: Device, _: *mut Memory) -> c_int { panic!() }
++        unsafe extern "C" fn temperature(_: Device, _: c_uint, _: *mut c_uint) -> c_int { panic!() }
++        let root = tree("never", &[("power/runtime_status", "suspended")]);
++        let library = Library { init: never, shutdown: never, device, utilization, memory, temperature };
++        let mut card = Card { library, path: Some(root), device: None };
++        assert!(matches!(card.sample(), Sample::Asleep));
++    }
++
++    #[test]
++    fn handle_stays_open_only_for_a_card_with_a_screen() {
++        use std::sync::atomic::{AtomicI32, Ordering::SeqCst};
++        static OPEN: AtomicI32 = AtomicI32::new(0);
++        static STARTS: AtomicI32 = AtomicI32::new(0);
++        unsafe extern "C" fn init() -> c_int { OPEN.fetch_add(1, SeqCst); STARTS.fetch_add(1, SeqCst); 0 }
++        unsafe extern "C" fn shutdown() -> c_int { OPEN.fetch_sub(1, SeqCst); 0 }
++        unsafe extern "C" fn device(_: c_uint, _: *mut Device) -> c_int { 0 }
++        unsafe extern "C" fn utilization(_: Device, out: *mut Utilization) -> c_int { (*out).gpu = 35; 0 }
++        unsafe extern "C" fn memory(_: Device, out: *mut Memory) -> c_int {
++            assert_eq!((*out).version, 40 | 2 << 24);
++            ((*out).used, (*out).total) = (3035 << 20 | 720896, 8151 << 20);
++            0
++        }
++        unsafe extern "C" fn temperature(_: Device, _: c_uint, out: *mut c_uint) -> c_int { *out = 72; 0 }
++        for (status, starts, open) in [("connected", 1, 1), ("disconnected", 3, 0)] {
++            (OPEN.store(0, SeqCst), STARTS.store(0, SeqCst));
++            let root = tree(status, &[("drm/card1/card1-eDP-1/status", status)]);
++            let library = Library { init, shutdown, device, utilization, memory, temperature };
++            let mut card = Card { library, path: Some(root), device: None };
++            for _ in 0..3 {
++                let Sample::Awake(r) = card.sample() else { panic!("no reading") };
++                assert_eq!((r.util, r.used_mib, r.total_mib, r.temp), (35.0, 3035.0, 8151.0, 72.0));
++            }
++            assert_eq!((STARTS.load(SeqCst), OPEN.load(SeqCst)), (starts, open), "{status}");
++        }
++    }
++
++    #[test]
++    fn missing_library_is_not_an_error() {
++        assert!(Library::open(&[c"/nonexistent/libnvidia-ml.so.1"]).is_none());
++    }
++}
+--- a/src/sys.rs
++++ b/src/sys.rs
+@@ -1,3 +1,4 @@
++use crate::nvml;
+ use crate::util::{emit, hwmon_by_name, monotonic, read_i64, read_str, round_to, sorted_dir};
+ use serde_json::{json, Map, Value};
+ use std::fs;
+@@ -171,7 +172,12 @@
+         return blank;
+     };
+     let v: Vec<f64> = line.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+-    let [util, used, total, temp] = v[..] else { return blank };
++    let [util, used_mib, total_mib, temp] = v[..] else { return blank };
++    nvidia_map(nvml::Reading { util, used_mib, total_mib, temp })
++}
++
++fn nvidia_map(r: nvml::Reading) -> Map<String, Value> {
++    let nvml::Reading { util, used_mib: used, total_mib: total, temp } = r;
+     let mut m = Map::new();
+     m.insert("gpu".into(), json!(util / 100.0));
+     m.insert("gpu_label".into(), json!(format!("{util:.0}%")));
+@@ -186,7 +192,7 @@
+ 
+ enum Gpu {
+     Amd(PathBuf),
+-    Nvidia,
++    Nvidia(Option<nvml::Card>),
+     None,
+ }
+ 
+@@ -198,13 +204,25 @@
+         let has_smi = std::env::var_os("PATH").is_some_and(|p| {
+             std::env::split_paths(&p).any(|d| d.join("nvidia-smi").is_file())
+         });
+-        if has_smi { Gpu::Nvidia } else { Gpu::None }
++        if has_smi { Gpu::Nvidia(nvml::Card::open()) } else { Gpu::None }
+     }
+ 
+-    fn sample(&self) -> Map<String, Value> {
++    fn sample(&mut self) -> Map<String, Value> {
+         match self {
+             Gpu::Amd(d) => amdgpu(d),
+-            Gpu::Nvidia => nvidia(),
++            Gpu::Nvidia(card) => match card.as_mut().map(nvml::Card::sample) {
++                Some(nvml::Sample::Awake(reading)) => nvidia_map(reading),
++                Some(nvml::Sample::Asleep) => {
++                    let mut m = blank_gpu();
++                    m.insert("gpu".into(), json!(0.0));
++                    m.insert("gpu_label".into(), json!("0%"));
++                    m
++                }
++                Some(nvml::Sample::Failed) | None => {
++                    *card = None;
++                    nvidia()
++                }
++            },
+             Gpu::None => blank_gpu(),
+         }
+     }
+@@ -353,7 +371,7 @@
+ 
+ pub fn run() {
+     let temps = temp_candidates();
+-    let gpu = Gpu::detect();
++    let mut gpu = Gpu::detect();
+     let mut power = Power::new(&gpu);
+     let dev = disk_device();
+     let nvme = hwmon_by_name("nvme");
