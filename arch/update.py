@@ -497,7 +497,9 @@ def shell_state():
 def restart_shell():
     # setsid alone leaves the desktop in the transient updater's cgroup.
     # A scope inherits the live Wayland environment and outlives the launcher.
-    run(['systemd-run', '--user', '--scope', '--collect', '--quiet',
+    # The default app.slice lets systemd-oomd kill the whole desktop when memory
+    # runs out; session.slice is where systemd keeps the session's own parts.
+    run(['systemd-run', '--user', '--scope', '--slice=session.slice', '--collect', '--quiet',
          ROOT / 'bin/rice-shell', 'restart'], timeout=100)
 
 

@@ -105,7 +105,8 @@ class Updates(unittest.TestCase):
     def test_restart_escapes_transient_update_service(self):
         with patch.object(u,'run') as run:
             u.restart_shell()
-        run.assert_called_once_with(['systemd-run','--user','--scope','--collect','--quiet',
+        # Not app.slice: systemd-oomd may kill a whole scope there, desktop included.
+        run.assert_called_once_with(['systemd-run','--user','--scope','--slice=session.slice','--collect','--quiet',
                                      u.ROOT/'bin/rice-shell','restart'],timeout=100)
 
     def test_compatible_update_restarts_only_shell(self):

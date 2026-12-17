@@ -114,7 +114,7 @@ s = s.replace('  const name=row.action', '''  const name=row.action
   if(name==='shell-scale'){ShellConfig.options.general.shellScale=[.75,.9,1,1.1,1.25,1.5,1.75,2][value];return}
   if(name==='apply-shell-scale'){
    if(SettingsPreferences.locked){return}
-   Quickshell.execDetached(['systemd-run','--user','--collect','--unit=quickintosh-scale-'+Date.now(),'--','sh','-c','sleep 0.7; rice-shell restart']);return
+   Quickshell.execDetached(['systemd-run','--user','--scope','--slice=session.slice','--collect','--quiet','--','sh','-c','sleep 0.7; rice-shell restart']);return
   }''')
 p.write_text(s)
 p = root / 'services/I18n.qml'
@@ -139,7 +139,7 @@ scale_section = """
             }
             TahoeButton {
                 text: I18n.tr("Apply & Reload")
-                onClicked: Quickshell.execDetached(["systemd-run","--user","--collect","--unit=quickintosh-scale-"+Date.now(),"--","sh","-c","sleep 0.7; rice-shell restart"])
+                onClicked: Quickshell.execDetached(["systemd-run","--user","--scope","--slice=session.slice","--collect","--quiet","--","sh","-c","sleep 0.7; rice-shell restart"])
             }
         }
     }
