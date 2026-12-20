@@ -11,24 +11,23 @@ import qs.ui.settings.widgets
 ColumnLayout {
  id:root
  Layout.fillWidth:true
- spacing:22
+ spacing:16
  signal navigate(string page)
  property bool advanced:false
  readonly property var options:ShellConfig.options.appearance
  readonly property var accentColors:['#007aff','#af52de','#ff2d82','#ff3b30','#ff9500','#ffcc00','#34c759','#8e8e93']
- ColorSetting{id:accentPicker;visible:false;label:I18n.tr('Custom color');value:Theme.accent;onPicked:value=>root.chooseAccent(value)}
  function chooseMode(mode){AppearanceState.chooseAppearance(mode)}
  function chooseAccent(color){options.accentMode='manual';Theme.setAccent(String(color))}
  function chooseStyle(style){WidgetState.widgetStyle=style==='auto' ? 'color':style}
  component Card:Rectangle {
   default property alias contents:body.data
   Layout.fillWidth:true
-  implicitHeight:body.implicitHeight+28
+  implicitHeight:body.implicitHeight+20
   radius:14
   color:Theme.isLight ? '#ffffff':'#2b2b2d'
   border.width:SettingsPreferences.accessibility.increaseContrast ? 1:0
   border.color:Theme.textSecondary
-  ColumnLayout{id:body;anchors{left:parent.left;right:parent.right;top:parent.top;margins:14}spacing:12}
+  ColumnLayout{id:body;anchors{left:parent.left;right:parent.right;top:parent.top;margins:10}spacing:6}
  }
  component Rule:Rectangle{Layout.fillWidth:true;implicitHeight:1;color:Theme.isLight ? '#14000000':'#12ffffff'}
  component Label:Text{color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;Layout.fillWidth:true}
@@ -40,8 +39,8 @@ ColumnLayout {
   property string mode:'light'
   property color tint:Theme.accent
   signal picked()
-  implicitWidth:icon ? Math.max(72,captionLabel.implicitWidth+16):106
-  implicitHeight:icon ? 84:92
+  implicitWidth:icon ? Math.max(48,captionLabel.implicitWidth+6):78
+  implicitHeight:icon ? 66:72
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
   Accessible.name:captionLabel.text
@@ -51,23 +50,23 @@ ColumnLayout {
   Rectangle{
    id:frame
    anchors.horizontalCenter:parent.horizontalCenter
-   y:4;width:tile.icon ? 52:98;height:tile.icon ? 52:64
-   radius:tile.icon ? 13:8
+   y:4;width:tile.icon ? 34:70;height:tile.icon ? 34:44
+   radius:tile.icon ? 9:7
    color:tile.icon ? 'transparent':'#2163c8'
    clip:true
    border.width:tile.icon ? 0:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'
-   Image{anchors.fill:parent;visible:!tile.icon;source:QuickLookState.urlFor(ShellConfig.options.wallpaper.path);sourceSize:Qt.size(196,128);fillMode:Image.PreserveAspectCrop;asynchronous:true}
+   Image{anchors.fill:parent;visible:!tile.icon;source:!tile.icon && ShellConfig.options.wallpaper.path ? QuickLookState.urlFor(ShellConfig.options.wallpaper.path) : "";sourceSize:Qt.size(196,128);fillMode:Image.PreserveAspectCrop;asynchronous:true}
    Rectangle{visible:!tile.icon;x:0;y:0;width:tile.mode==='auto' ? parent.width/2:parent.width;height:parent.height;color:tile.mode==='light' || tile.mode==='auto' ? '#40ffffff':'#45000000'}
    Repeater{
     model:tile.icon ? 0:2
     delegate:Rectangle {
      required property int index
      readonly property bool dark:tile.mode==='dark' || (tile.mode==='auto' && index===1)
-     x:index===0 ? -5:37;y:index===0 ? 10:32;width:78;height:53;radius:5
+     x:index===0 ? -4:26;y:index===0 ? 7:20;width:58;height:39;radius:5
      color:dark ? '#292a30':'#ececf0';border.width:1;border.color:'#40000000'
      Rectangle{x:0;y:0;width:parent.width;height:12;radius:4;color:parent.dark ? '#383a42':'#d9d9df'}
      Rectangle{x:7;y:4;width:56;height:4;radius:1;color:'#3985f6'}
-     Row{x:9;y:23;spacing:5;Repeater{model:['#ff6059','#ffbe2e','#2aca45'];delegate:Rectangle{required property string modelData;width:8;height:8;radius:4;color:modelData}}}
+     Row{x:7;y:16;spacing:3;Repeater{model:['#ff6059','#ffbe2e','#2aca45'];delegate:Rectangle{required property string modelData;width:6;height:6;radius:3;color:modelData}}}
     }
    }
    Image {
@@ -86,8 +85,8 @@ ColumnLayout {
  Card{
   GridLayout{
    id:modes
-   columns:(root.width-32)>=455 ? 4 : (root.width-32)>=340 ? 3 : 2
-   Layout.fillWidth:true;columnSpacing:10;rowSpacing:8
+   columns:(root.width-32)>=342 ? 4 : (root.width-32)>=340 ? 3 : 2
+   Layout.fillWidth:true;columnSpacing:5;rowSpacing:8
    Label{text:I18n.tr('Appearance');Layout.columnSpan:modes.columns===4 ? 1:modes.columns;Layout.alignment:Qt.AlignTop;Layout.topMargin:6}
    Repeater{
     model:[{key:'auto',title:'Auto'},{key:'light',title:'Light'},{key:'dark',title:'Dark'}]
@@ -101,45 +100,33 @@ ColumnLayout {
    }
   }
  }
- Card{
-  SettingsRow{label:'Liquid Glass';kind:'choice';choices:['Clear','Tinted'];selection:Theme.glassValue('*','tintAlpha')>.45 ? 1:0;separator:false;onPicked:index=>Theme.setGlassParam('*','tintAlpha',index===1 ? .62:.12)}
-  Rule{}
-  SettingsRow{
-   label:I18n.tr("Glass background")
-   kind:"choice"
-   choices:[I18n.tr("Windows behind"),I18n.tr("Desktop wallpaper")]
-   selection:SettingsPreferences.inputOverrides['native-glass:windows:xray']===true ? 1:0
-   onPicked:index=>SettingsPreferences.input('native-glass:windows:xray',index===1)
-   separator:false
-  }
- }
- Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.bottomMargin:-15;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
+ Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.bottomMargin:-9;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
  Card{
   GridLayout{
    id:colors
    Layout.fillWidth:true
-   columns:(root.width-32)>=468 ? 11 : (root.width-32)>=354 ? 10 : (root.width-32)>=178 ? 5 : 3
-   rowSpacing:2;columnSpacing:3
-   Label{text:I18n.tr('Color');Layout.columnSpan:colors.columns===11 ? 1:colors.columns}
+   columns:(root.width-32)>=388 ? 11 : (root.width-32)>=354 ? 10 : (root.width-32)>=178 ? 5 : 3
+   rowSpacing:2;columnSpacing:1
+   Label{Layout.bottomMargin:16;text:I18n.tr('Color');Layout.columnSpan:colors.columns===11 ? 1:colors.columns}
 
    Item{
-    implicitWidth:34;implicitHeight:38;Layout.alignment:Qt.AlignHCenter
-    Rectangle{anchors.centerIn:parent;width:27;height:27;radius:14;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#ff527d'}GradientStop{position:.25;color:'#ffdc51'}GradientStop{position:.5;color:'#4bc866'}GradientStop{position:.75;color:'#36aff7'}GradientStop{position:1;color:'#a05ce6'}}}
-    Rectangle{anchors.centerIn:parent;width:35;height:35;radius:18;color:'transparent';border.width:root.options.accentMode==='auto' ? 2:0;border.color:Theme.accent}
-    Accessible.name:I18n.tr('Wallpaper');Accessible.role:Accessible.Button
+    implicitWidth:32;implicitHeight:38;Layout.bottomMargin:16;Layout.alignment:Qt.AlignHCenter
+    Rectangle{anchors.centerIn:parent;width:24;height:24;radius:14;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#ff527d'}GradientStop{position:.25;color:'#ffdc51'}GradientStop{position:.5;color:'#4bc866'}GradientStop{position:.75;color:'#36aff7'}GradientStop{position:1;color:'#a05ce6'}}}
+    Rectangle{anchors.centerIn:parent;width:35;height:35;radius:18;color:'transparent';border.width:root.options.accentMode==='multicolor' ? 2:0;border.color:Theme.accent}
+    Accessible.name:I18n.tr('Multicolor');Accessible.role:Accessible.Button
     activeFocusOnTab:true
     Keys.onReturnPressed:selectColor()
     Keys.onSpacePressed:selectColor()
     Accessible.onPressAction:selectColor()
-    function selectColor(){root.options.accentMode='auto'}
+    function selectColor(){root.options.accentMode='multicolor';Theme.setAccent('#007aff')}
     Rectangle{anchors.fill:parent;radius:8;color:'transparent';border.width:parent.activeFocus ? 1:0;border.color:Theme.textPrimary}
-    MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:root.options.accentMode='auto'}
+    MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:parent.selectColor()}
    }
    Repeater{model:root.accentColors
     delegate:Item{
      required property string modelData
-     implicitWidth:32;implicitHeight:38;Layout.alignment:Qt.AlignHCenter
-     Rectangle{anchors.centerIn:parent;width:27;height:27;radius:14;color:parent.modelData}
+     implicitWidth:32;implicitHeight:38;Layout.bottomMargin:16;Layout.alignment:Qt.AlignHCenter
+     Rectangle{anchors.centerIn:parent;width:24;height:24;radius:14;color:parent.modelData}
      Rectangle{anchors.centerIn:parent;width:35;height:35;radius:18;color:'transparent';border.width:root.options.accentMode==='manual' && String(Theme.accent).toLowerCase()===parent.modelData ? 2:0;border.color:Theme.accent}
      Accessible.name:modelData;Accessible.role:Accessible.Button
      activeFocusOnTab:true
@@ -152,26 +139,20 @@ ColumnLayout {
     }
    }
    Item{
-    implicitWidth:32;implicitHeight:38;Layout.alignment:Qt.AlignHCenter
-    Rectangle{anchors.centerIn:parent;width:27;height:27;radius:14;color:Theme.isLight ? '#18000000':'#20ffffff';border.width:1;border.color:Theme.textSecondary
-     Image {
-      objectName:'custom-accent-add-icon'
-      anchors.centerIn:parent
-      width:11;height:11
-      source:Quickshell.shellDir+'/assets/appearance-previews/accent-add.png'
-      smooth:true;mipmap:true
-      layer.enabled:true
-      layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}
-     }
-    }
-    Accessible.name:I18n.tr('Custom color');Accessible.role:Accessible.Button
+    implicitWidth:42;implicitHeight:52;Layout.alignment:Qt.AlignHCenter
+    Accessible.name:I18n.tr('This PC');Accessible.role:Accessible.RadioButton
+    Accessible.checked:root.options.accentMode==='auto'
     activeFocusOnTab:true
     Keys.onReturnPressed:selectColor()
     Keys.onSpacePressed:selectColor()
     Accessible.onPressAction:selectColor()
-    function selectColor(){accentPicker.open()}
-    Rectangle{anchors.fill:parent;radius:8;color:'transparent';border.width:parent.activeFocus ? 1:0;border.color:Theme.textPrimary}
-    MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:accentPicker.open()}
+    function selectColor(){root.options.accentMode='auto';AppearanceState.syncAccent()}
+    Rectangle{anchors.horizontalCenter:parent.horizontalCenter;y:1;width:33;height:33;radius:17;color:'transparent'
+     border.width:parent.activeFocus || parent.Accessible.checked ? 2:0;border.color:Theme.accent
+     Rectangle{anchors.centerIn:parent;width:25;height:25;radius:13;color:AppearanceState.wallpaperAccent}
+    }
+    Text{anchors.horizontalCenter:parent.horizontalCenter;y:36;text:I18n.tr('This PC');font.pixelSize:10;color:Theme.textSecondary}
+    MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:parent.selectColor()}
    }
   }
   Rule{}
@@ -181,7 +162,7 @@ ColumnLayout {
  Card{
   GridLayout{
    id:styles
-   columns:(root.width-32)>=490 ? 5 : (root.width-32)>=348 ? 4 : 2
+   columns:(root.width-32)>=418 ? 5 : (root.width-32)>=348 ? 4 : 2
    Layout.fillWidth:true;columnSpacing:4;rowSpacing:8
    Label{text:I18n.tr('Icon & widget style');Layout.columnSpan:styles.columns===5 ? 1:styles.columns;Layout.alignment:Qt.AlignTop;Layout.topMargin:6}
    Repeater{
@@ -204,6 +185,18 @@ ColumnLayout {
   SettingsRow{visible:AppearanceState.tinted;label:'Tint color';kind:'choice';choices:['Matugen palette','Custom'];selection:root.options.iconTintMode==='auto' ? 0:1;onPicked:index=>root.options.iconTintMode=index===0 ? 'auto':'manual'}
   SettingsRow{visible:AppearanceState.tinted && root.options.iconTintMode==='auto';label:'Palette color';kind:'choice';choices:['Primary','Secondary','Tertiary'];selection:['primary','secondary','tertiary'].indexOf(root.options.iconPaletteRole);onPicked:index=>root.options.iconPaletteRole=['primary','secondary','tertiary'][index]}
   ColorSetting{visible:AppearanceState.tinted && root.options.iconTintMode==='manual';label:'Dark tint';value:root.options.iconDarkColor;onPicked:value=>root.options.iconDarkColor=String(value)}
+ }
+ Card{
+  SettingsRow{label:'Liquid Glass';kind:'choice';choices:['Clear','Tinted'];selection:Theme.glassValue('*','tintAlpha')>.45 ? 1:0;separator:false;onPicked:index=>Theme.setGlassParam('*','tintAlpha',index===1 ? .62:.12)}
+  Rule{}
+  SettingsRow{
+   label:I18n.tr("Glass background")
+   kind:"choice"
+   choices:[I18n.tr("Windows behind"),I18n.tr("Desktop wallpaper")]
+   selection:SettingsPreferences.inputOverrides['native-glass:windows:xray']===true ? 1:0
+   onPicked:index=>SettingsPreferences.input('native-glass:windows:xray',index===1)
+   separator:false
+  }
  }
  SettingsCard{title:I18n.tr('Finder & GTK')
   SettingsRow{label:'Wallpaper colors in Finder and GTK apps';kind:'switch';checked:root.options.wallpaperGtk;onToggled:value=>root.options.wallpaperGtk=value}

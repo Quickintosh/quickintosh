@@ -8,8 +8,8 @@ Scope {
     id: root
     property bool opened: false
     signal closeRequested()
-    readonly property int winWidth: 340
-    readonly property int winHeight: 420
+    readonly property int winWidth: 315
+    readonly property int winHeight: 523
 
     Loader {
         active: root.opened
@@ -27,11 +27,13 @@ Scope {
             AboutCard {
                 hostWindow: window
                 anchors.fill: parent
-                logo: Quickshell.shellDir + '/assets/branding/quickintosh.png'
+                logo: Quickshell.shellDir + '/assets/branding/computer.png'
+                modelName: device.fields[0] || 'Quickintosh'
+                subtitle: device.fields[1] || 'Linux'
                 facts: [{label:qsTr('Processor'),value:cpu.result},
-                        {label:qsTr('Graphics'),value:gpu.result},
                         {label:qsTr('Memory'),value:ram.result},
-                        {label:qsTr('Kernel'),value:kernel.result}]
+                        {label:qsTr('Serial number'),value:device.fields[2]},
+                        {label:qsTr('System'),value:device.fields[3] || 'Linux'}]
                 onMoveRequested: window.startSystemMove()
                 onCloseRequested: root.closeRequested()
                 onMoreRequested: {SettingsLauncher.open('about');root.closeRequested()}
@@ -44,25 +46,18 @@ Scope {
                 stdout: StdioCollector {onStreamFinished: cpu.result = text.trim()}
             }
             Process {
-                id: gpu
-                property string result: ''
-                command: ['sh','-c',"lspci 2>/dev/null | grep -i 'vga\\|3d\\|display' | head -1 | sed 's/.*: //' | sed 's/ (rev [0-9a-f]*//' "]
+                id: device
+                property var fields: []
+                command: ['sh','-c',"(cat /sys/class/dmi/id/product_name 2>/dev/null || hostname); uname -m; (cat /sys/class/dmi/id/product_serial 2>/dev/null || echo); . /etc/os-release; echo \"$PRETTY_NAME\""]
                 running: true
-                stdout: StdioCollector {onStreamFinished: gpu.result = text.trim()}
+                stdout: StdioCollector {onStreamFinished: device.fields = text.trim().split('\n').map(v => /^(default string|unknown|system product name|to be filled by o.e.m.)$/i.test(v) ? '' : v)}
             }
             Process {
                 id: ram
                 property string result: ''
-                command: ['sh','-c',"free -h | awk '/^Mem:/{print $2}'"]
+                command: ['sh','-c',"LC_ALL=C free -h | awk '/^Mem:/{print $2}'"]
                 running: true
                 stdout: StdioCollector {onStreamFinished: ram.result = text.trim()}
-            }
-            Process {
-                id: kernel
-                property string result: ''
-                command: ['uname','-r']
-                running: true
-                stdout: StdioCollector {onStreamFinished: kernel.result = text.trim()}
             }
         }
     }

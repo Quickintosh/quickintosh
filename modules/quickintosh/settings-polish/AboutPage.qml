@@ -13,11 +13,11 @@ ContentPage {
  Component.onCompleted:SettingsState.query('system')
  SettingsCard{
   Item{
-   Layout.fillWidth:true;implicitHeight:174
+   Layout.fillWidth:true;implicitHeight:220
    ColumnLayout{
     anchors.centerIn:parent;spacing:8
-    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:62;Layout.preferredHeight:62;source:Quickshell.shellDir+'/assets/branding/quickintosh.png';layer.enabled:false;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
-    Text{Layout.alignment:Qt.AlignHCenter;text:'Quickintosh';font.family:'SF Pro Text';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
+    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:204;Layout.preferredHeight:116;source:Quickshell.shellDir+'/assets/branding/computer.png';layer.enabled:false;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
+    Text{Layout.alignment:Qt.AlignHCenter;text:root.system.model || 'Quickintosh';Layout.maximumWidth:root.width-60;elide:Text.ElideRight;font.family:'SF Pro Text';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
     Text{Layout.alignment:Qt.AlignHCenter;text:root.system.os || 'Linux';font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary}
    }
   }

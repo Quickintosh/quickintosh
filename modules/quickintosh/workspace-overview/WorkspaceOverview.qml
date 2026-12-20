@@ -411,9 +411,8 @@ Scope {
                     opacity: enabled ? 1 : .4
                     width: 34; height: 34; radius: 17
                     readonly property bool highlighted: addArea.containsMouse || page.dropKey === "new"
-                    color: highlighted ? "#62ffffff" : "#24ffffff"
-                    Behavior on color { ColorAnimation { duration: ShellMotion.duration(140) } }
-                    border.color: "#86ffffff"
+                    color: "transparent"
+                    border.width: 0
                     scale: addArea.pressed ? .92 : highlighted ? 1.06 : 1
                     Behavior on scale { NumberAnimation { duration: ShellMotion.duration(140); easing.type: Easing.OutCubic } }
                     Accessible.role: Accessible.Button
@@ -424,8 +423,8 @@ Scope {
                         objectName: "overview-add-symbol"
                         anchors.centerIn: parent
                         iconName: "plus"
-                        size: 20
-                        foreground: Theme.isLight ? "#101923" : "#f5f8ff"
+                        size: 17
+                        foreground: "#ffffff"
                     }
                     MouseArea {
                         id: addArea

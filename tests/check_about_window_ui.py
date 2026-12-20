@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix='qi-real-about-') as folder:
              function state():string{let labels=[],values=[];function visit(item){if(item.objectName==='about-fact-label')labels.push({y:item.mapToItem(card,0,0).y,height:item.height});if(item.objectName==='about-fact-value')values.push({y:item.mapToItem(card,0,0).y,height:item.height,text:item.text});for(let child of item.children || [])visit(child)}visit(card);return JSON.stringify({width:window.width,height:window.height,minWidth:window.minimumSize.width,maxWidth:window.maximumSize.width,labels:labels,values:values,moveCount:window.moveCount,moreCount:window.moreCount})}
              function save(path:string):void{card.grabToImage(image=>image.saveToFile(path))}
              function moveGesture():void{pointer.mousePress(card,200,20,Qt.LeftButton);pointer.mouseRelease(card,200,20,Qt.LeftButton)}
-             function more():void{pointer.mouseClick(card,card.width/2,card.height-36,Qt.LeftButton)}
+             function more():void{pointer.mouseClick(card,card.width/2,420,Qt.LeftButton)}
              function close():void{pointer.mouseClick(card,20,20,Qt.LeftButton)}
             }
 ''',1).replace('import QtQuick\n','import QtQuick\nimport QtTest\n',1).replace('AboutCard {','AboutCard {\n                id:card',1).replace('onMoveRequested: window.startSystemMove()','onMoveRequested:{window.moveCount++;window.startSystemMove()}').replace("onMoreRequested: {SettingsLauncher.open('about');root.closeRequested()}","onMoreRequested: window.moreCount++")
@@ -60,7 +60,7 @@ ShellRoot{
    if app.poll() is not None:raise RuntimeError((out/'ui.log').read_text())
    try:state=json.loads(call('state'));break
    except RuntimeError:time.sleep(.1)
-  time.sleep(.4);state=json.loads(call('state'));assert state['width']==340 and state['height']==420 and state['minWidth']==state['maxWidth']==340,state
+  time.sleep(.4);state=json.loads(call('state'));assert state['width']==315 and state['height']==523 and state['minWidth']==state['maxWidth']==315,state
   assert len(state['labels'])==4 and len(state['values'])==4,state
   assert all(a['y']==b['y'] for a,b in zip(state['labels'],state['values'])),state
   n=native();assert n and n['shell']=='xdg_shell',n

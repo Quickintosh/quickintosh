@@ -4,6 +4,7 @@ import shutil,sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
 assets=root/'assets/branding';assets.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(here/'assets/quickintosh.png',assets/'quickintosh.png')
+shutil.copyfile(here/'assets/computer.png',assets/'computer.png')
 p=root/'components/AboutCard.qml'
 if p.is_symlink():p.unlink()
 elif p.exists():p.chmod(p.stat().st_mode|0o200)

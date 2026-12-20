@@ -27,11 +27,11 @@ Rectangle {
  RowLayout{
   anchors.fill:parent;spacing:0
   Rectangle{
-   Layout.preferredWidth:220;Layout.fillHeight:true;Layout.margins:10
+   Layout.preferredWidth:Math.min(240,Math.max(182,root.width*0.30));Layout.fillHeight:true;Layout.margins:10
    radius:16;antialiasing:true;color:root.surface
    ColumnLayout{
     anchors.fill:parent;anchors.margins:12;spacing:10
-    Item{Layout.fillWidth:true;implicitHeight:32
+    Item{Layout.fillWidth:true;implicitHeight:16
      MouseArea{objectName:'control-gallery-sidebar-drag';anchors.right:parent.right;width:parent.width;height:parent.height;cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor;onPressed:if(root.window)root.window.beginGalleryMove(this,mouse.x,mouse.y);onPositionChanged:if(pressed && root.window)root.window.moveGallery(this,mouse.x,mouse.y)}
     }
     GallerySearchField{
@@ -41,19 +41,20 @@ Rectangle {
      GalleryPngIcon{iconName:'search';size:16;x:9;anchors.verticalCenter:parent.verticalCenter;foreground:Theme.textSecondary}
     }
     Flickable{
+     ScrollBar.vertical:GalleryScrollBar{objectName:"control-category-scroll"}
      Layout.fillWidth:true;Layout.fillHeight:true;contentWidth:width;contentHeight:categoryColumn.implicitHeight;clip:true;boundsBehavior:Flickable.StopAtBounds
      Column{
-      id:categoryColumn;width:parent.width;spacing:3
+      id:categoryColumn;width:parent.width;spacing:1
       Repeater{
        model:root.categories
        delegate:Rectangle{
         id:entry;required property var modelData
         objectName:'control-category-'+modelData.key
-        width:categoryColumn.width;height:36;radius:9;antialiasing:true
-        color:root.category===modelData.key ? root.accent:entryArea.containsMouse ? Theme.isLight ? '#10000000':'#12ffffff':'transparent'
+        width:categoryColumn.width-13;height:46;radius:9;antialiasing:true
+        color:root.category===modelData.key ? (Theme.isLight ? "#20000000":"#32ffffff"):entryArea.containsMouse ? Theme.isLight ? '#10000000':'#12ffffff':'transparent'
         RowLayout{anchors.fill:parent;anchors.leftMargin:8;anchors.rightMargin:8;spacing:9
          GalleryPngIcon{iconName:'category-'+entry.modelData.key;size:26;colored:true}
-         Text{Layout.fillWidth:true;text:entry.modelData.title;color:root.category===entry.modelData.key ? 'white':Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight}
+         Text{Layout.fillWidth:true;text:entry.modelData.title;color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight}
         }
         MouseArea{id:entryArea;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.category=entry.modelData.key}
        }
@@ -62,6 +63,7 @@ Rectangle {
     }
    }
   }
+  Rectangle{Layout.fillHeight:true;Layout.topMargin:18;Layout.bottomMargin:18;implicitWidth:1;color:Theme.isLight ? "#20000000":"#30ffffff"}
   ColumnLayout{
    Layout.fillWidth:true;Layout.fillHeight:true;spacing:0
    ScrollView{

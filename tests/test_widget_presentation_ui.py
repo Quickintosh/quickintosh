@@ -68,12 +68,12 @@ QtObject{
    put('EditWidgetsButton.qml','import QtQuick\nimport qs.services\n'+edit)
    put('NotificationGrid.js',(source/'ui/topbar/statusarea/notifcenter/NotificationGrid.js').read_text())
    put('NotificationFixture.qml','import "NotificationGrid.js" as GridSlots\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport qs.services\nItem{id:panel;width:344;height:450\nFlickable{id:notificationScroll;readonly property real cardWidth:width;objectName:"test-notification-scroll";anchors.fill:parent;anchors.rightMargin:16;contentWidth:width;contentHeight:_col.implicitHeight;clip:true;'+scrollbar+'\nColumnLayout{id:_col;width:parent.width;'+flow.replace('id: _widgetFlow','id: _widgetFlow;objectName:"test-notification-flow"')+'} }}')
-   gallery=(source/'ui/widgets/WidgetGallery.qml').read_text().replace('import Quickshell.Wayland','').replace('Scope {','Item {',1).replace('sourceComponent:PanelWindow{','sourceComponent:Item{',1)
+   gallery=(source/'ui/widgets/WidgetGallery.qml').read_text().replace('import qs.startup as Startup','').replace('Binding on visible { when: Startup.Gate.pending; value: false }','').replace('import Quickshell.Wayland','').replace('Scope {','Item {',1).replace('sourceComponent:PanelWindow{','sourceComponent:Item{',1)
    gallery=gallery.replace("id:win;visible:","id:win;objectName:'test-gallery-window';width:1366;height:900;readonly property Item contentItem:win;property var screen:({name:'test',height:900,width:1366});visible:",1)
    gallery=re.sub(r'   anchors\{left:true;right:true;top:true;bottom:true\}\n','',gallery)
    gallery=gallery.replace("color:'transparent';exclusiveZone:-1",'')
    gallery='\n'.join(line for line in gallery.splitlines() if not line.strip().startswith(('WlrLayershell.','mask:Region{')))
-   gallery=gallery.replace('id:panel;opacity:',"id:panel;objectName:'test-gallery-panel';opacity:",1)
+   gallery=gallery.replace('id:panel',"id:panel;objectName:'test-gallery-panel'",1)
    put('WidgetGallery.qml',gallery)
    put('tst_widgets.qml','''import QtQuick
 import QtQuick.Controls

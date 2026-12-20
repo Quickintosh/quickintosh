@@ -20,8 +20,8 @@ FloatingWindow{
  title:I18n.tr('Settings')
  readonly property real screenWidth:Math.max(320,(screen?.width || 800)-40)
  readonly property real screenHeight:Math.max(240,(screen?.height || 720)-40)
- implicitWidth:Math.min(screenWidth,Math.round(760*Math.max(1,SettingsPreferences.accessibility.textScale)))
- implicitHeight:Math.min(screenHeight,Math.round(680*SettingsPreferences.accessibility.textScale))
+ implicitWidth:Math.min(screenWidth,Math.round(715*Math.max(1,SettingsPreferences.accessibility.textScale)))
+ implicitHeight:Math.min(screenHeight,Math.round(750*SettingsPreferences.accessibility.textScale))
  minimumSize:Qt.size(Math.min(640*Math.max(1,SettingsPreferences.accessibility.textScale),screenWidth),Math.min(420,screenHeight))
  color:'transparent'
  property string route:'general'
