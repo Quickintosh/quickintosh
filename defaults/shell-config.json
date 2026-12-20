@@ -35,7 +35,7 @@
     "mode": "dark",
     "panelOpacity": 0.85,
     "reduceMotion": false,
-    "scrollbarVisibility": "automatic",
+    "scrollbarVisibility": "always",
     "sidebarSize": "medium",
     "wallpaperGtk": false,
     "wallpaperFileIcons": false
@@ -63,69 +63,75 @@
         "y": 0
       },
       {
-        "type": "btWidget",
-        "uid": "btWidget",
+        "type": "musicWidget",
+        "uid": "musicWidget",
         "x": 2,
         "y": 0
       },
       {
-        "type": "adWidget",
-        "uid": "adWidget",
-        "x": 3,
-        "y": 0
+        "type": "btWidget",
+        "uid": "btWidget",
+        "x": 0,
+        "y": 1
       },
       {
-        "type": "musicWidget",
-        "uid": "musicWidget",
-        "x": 0,
+        "type": "adWidget",
+        "uid": "adWidget",
+        "x": 1,
         "y": 1
       },
       {
         "type": "focusWidget",
         "uid": "focusWidget",
-        "x": 2,
-        "y": 1
-      },
-      {
-        "type": "stageWidget",
-        "uid": "stageWidget",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "type": "shareWidget",
-        "uid": "shareWidget",
-        "x": 3,
-        "y": 2
-      },
-      {
-        "type": "darkWidget",
-        "uid": "darkWidget",
         "x": 0,
-        "y": 3
+        "y": 2
       },
       {
-        "type": "calcWidget",
-        "uid": "calcWidget",
+        "type": "stageManagerWidget",
+        "uid": "stageManagerWidget",
         "x": 2,
-        "y": 3
+        "y": 2
       },
       {
-        "type": "gameModeWidget",
-        "uid": "gameModeWidget",
+        "type": "mirrorWidget",
+        "uid": "mirrorWidget",
         "x": 3,
-        "y": 3
+        "y": 2
       },
       {
         "type": "displayWidget",
         "uid": "displayWidget",
         "x": 0,
-        "y": 4
+        "y": 3
       },
       {
         "type": "volumeWidget",
         "uid": "volumeWidget",
         "x": 0,
+        "y": 4
+      },
+      {
+        "type": "darkWidget",
+        "uid": "darkWidget",
+        "x": 0,
+        "y": 5
+      },
+      {
+        "type": "calcWidget",
+        "uid": "calcWidget",
+        "x": 1,
+        "y": 5
+      },
+      {
+        "type": "timerWidget",
+        "uid": "timerWidget",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "type": "shareWidget",
+        "uid": "shareWidget",
+        "x": 3,
         "y": 5
       }
     ],

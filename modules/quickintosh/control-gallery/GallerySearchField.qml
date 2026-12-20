@@ -1,9 +1,27 @@
 import QtQuick
 import qs.services
+import QtQuick.Controls
 TahoeField {
     id: control
     objectName: 'gallery-search-field'
     readonly property bool glassEnabled: RenderingState.glassEnabled && !Theme.compositorBlur && !Theme.gameMode
+    rightPadding: 30
+    ToolButton {
+        objectName: "clear-gallery-search"
+        visible: control.length > 0
+        width: 26; height: 26; padding: 6
+        anchors.right: parent.right
+        anchors.rightMargin: 2
+        anchors.verticalCenter: parent.verticalCenter
+        Accessible.name: I18n.tr("Clear")
+        contentItem: GalleryPngIcon { iconName: "cancel"; size: 14; foreground: Theme.textSecondary }
+        background: Rectangle { radius: 13; color: parent.hovered ? Theme.fillHover : "transparent" }
+        onClicked: {
+            control.clear()
+            control.textEdited()
+            control.forceActiveFocus()
+        }
+    }
     background: Rectangle {
         objectName: 'gallery-search-background'
         radius: 9; antialiasing: true

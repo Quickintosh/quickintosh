@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as temp:
         time.sleep(.25)
         capture("display")
         final=state()
-        assert final["height"]==68 and final["width"]==300 and final["x"]==150,final
+        assert final["height"]>=180 and final["width"]==312 and final["x"]==144,final
         select("audio")
         select("display")
         select("audio")

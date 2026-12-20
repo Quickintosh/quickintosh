@@ -258,8 +258,8 @@ Scope {
 ''')
 
     def test_phone_unavailable_and_failed_launch(self):
-        for script, expected in [(None, 'KDE Connect is not installed.'),
-                                 ('exit 1', 'Could not open KDE Connect. Please try again.')]:
+        for script, expected in [(None, 'No nearby sharing service available'),
+                                 ('exit 1', 'Could not open nearby sharing.')]:
             with self.subTest(script=script):
                 self.run_qml('''
  Connections { target: actions; function onPhoneErrorChanged() {

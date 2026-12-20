@@ -345,7 +345,7 @@ edit(area, 'assistant-menubar.png")\n                sourceSize: Qt.size(256,256
                 sourceSize: Qt.size(128,128)''')
 edit(area, '        BTDeviceTray {', '''        Item {
             objectName: "menubar-target-brightness"
-            visible: ShellConfig.options.topbar.brightnessVisible && BrightnessController.available
+            visible: ShellConfig.options.topbar.brightnessVisible
             onVisibleChanged: if (!visible) StatusMenuState.brightnessOpened=false
             implicitWidth: 17 + 2 * MenuBarMetrics.controlPadding
             implicitHeight: MenuBarMetrics.controlHeight
@@ -355,7 +355,7 @@ edit(area, '        BTDeviceTray {', '''        Item {
             function toggle(){StatusMenuState.openBrightness(mapToItem(null,width/2,0).x)}
             Accessible.onPressAction: toggle()
             GalleryPngIcon {
-                anchors.centerIn: parent; iconName: "monitor"; size: 16
+                anchors.centerIn: parent; iconName: "desktop_mac"; size: 19
                 foreground: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
             }
             MouseArea {anchors.fill:parent;onClicked:parent.toggle()}
@@ -382,3 +382,255 @@ edit('shell.qml', '    StatusSubMenuWindow {\n        opened: appRoot.wifiOpened
     }
     StatusSubMenuWindow {
         opened: appRoot.wifiOpened''')
+
+# Apply last so that the host and the standalone Settings process use the
+# same catalogue and the same compiled palette.
+import json
+for symbol in (here/'symbols').glob('*.png'):
+    shutil.copyfile(symbol, root/'assets/control-gallery'/symbol.name)
+for folder in ['settingsapp','ui/settings']:
+    for path in (root/folder).rglob('*.qml'):
+        before = path.read_text()
+        after = re.sub(r"""(['"])#(?:ffffff|f5f5f7|f7f7fa)\1\s*:\s*(['"])#(?:2b2b2d|29292e)\2""",
+                       "'#f2f2f4':'#19191b'", before)
+        after = after.replace('ShelfButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou")',
+                              'ShelfButton{Layout.alignment:Qt.AlignRight;Layout.rightMargin:10;text:I18n.tr("Réinitialiser le flou")')
+        if after != before:
+            save(path.relative_to(root), after)
+spot = 'ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
+save(spot, (root/spot).read_text().replace('return "Spotlight Search"', '''return "Spotlight " + I18n.tr("Search")'''))
+for kind in ('Switch','Slider'):
+    edit('ui/settings/widgets/Config'+kind+'.qml', ' id:root', ' id:root\n property alias routeIcon:control.routeIcon')
+edit('components/ColorSetting.qml', ' property bool compact:false', ''' property bool compact:false
+ property string routeIcon:""
+ Image{visible:!!root.routeIcon;Layout.preferredWidth:22;Layout.preferredHeight:22;source:visible ? Quickshell.shellDir+"/assets/icons/settings/"+root.routeIcon : "";mipmap:true}''')
+page='ui/settings/pages/TopBarPage.qml'
+icons = iter('menubar bluetooth wifi network displays sound controlcenter menubar controlcenter ai spotlight datetime calendar notifications battery battery-status battery wallpaper appearance appearance corners general effects effects appearance appearance menubar menubar'.split())
+def decorate(match):
+    icon = next(icons)
+    if icon=='calendar': icon='datetime'
+    if icon=='corners': icon='desktop'
+    if not (root/'assets/icons/settings-png'/(icon+'.png')).is_file():
+        raise ValueError('Missing menu art '+icon)
+    source='../settings-png/'+icon+'.png'
+    if match[1]=='SettingsFormRow':
+        return match[0]+'''\n            SettingsSidebarIcon{Layout.preferredWidth:22;Layout.preferredHeight:22;source:Quickshell.shellDir+"/assets/icons/settings/'''+source+'"}'
+    return match[0]+' routeIcon:"'+source+'";'
+decorated = re.sub(r'\b(SettingsRow|ConfigSwitch|ConfigSlider|ColorSetting|SettingsFormRow)\s*\{',decorate,(root/page).read_text())
+assert next(icons,None) is None
+save(page,decorated)
+
+defaults=json.loads((root/'quickintosh-defaults/shell-config.json').read_text())
+config='services/ShellConfig.qml'
+text=(root/config).read_text()
+start=text.index('property list<var> items: [',text.index('property JsonObject controlCenter:'))
+end=text.index(']',start)+1
+save(config,text[:start]+'property list<var> items: '+json.dumps(defaults['controlCenter']['items'])+text[end:])
+catalog='services/ControlCatalog.qml'
+edit(catalog,'    readonly property var controls: ExtraControls.entries.concat([','''    readonly property var controls: ExtraControls.entries.concat([
+        {id:"mirrorWidget",title:I18n.tr("Screen Mirroring"),icon:"settings-png/shareWidget.png",category:"screen",w:1,h:1,subtitle:""},''')
+edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"stageManagerWidget:'stageManager'", "mirrorWidget:'share',stageManagerWidget:'stageManager'")
+cc='ui/topbar/statusarea/controlcenter/ControlCenter.qml'
+edit(cc,'color: (boxbutton.hoverFx &&', 'color: boxbutton.isPressed && !boxbutton.editing ? "#990078ff" : (boxbutton.hoverFx &&')
+edit(cc,'color: root.wifiOn ? Theme.accent : "#fff"', 'color: root.wifiOn ? "#007aff" : "#fff"')
+edit(cc,'color: btWidget.enabled ? Theme.accent : "#fff"', 'color: btWidget.btOn ? "#007aff" : "#fff"')
+edit(cc,"size: 30; iconName: 'phone'","size: 30; iconName: 'wifi_tethering'")
+edit(cc,'values: ControlCatalog.instancesOfType("shareWidget")','''values: ControlCatalog.instancesOfType("mirrorWidget")
+                            objectProp: "uid"
+                        }
+                        delegate: BoxButton {
+                            id: mirrorButton
+                            required property var modelData
+                            widgetId: modelData.uid
+                            xPos: root.packedX(widgetId)
+                            yPos: root.packedY(widgetId)
+                            width: root.box; height: root.box; radius: width/2
+                            hideCause: root.subOpened || root.playerExpanded || root.playerClosing
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.tr("Screen Mirroring")
+                            function openOutputs() {
+                                root.closing()
+                                SettingsLauncher.open("displays")
+                            }
+                            Accessible.onPressAction: openOutputs()
+                            GalleryPngIcon { anchors.centerIn: parent; size: 30; iconName: "mirror"; foreground: "white" }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: mirrorButton.openOutputs()
+                                onPressed: mirrorButton.isPressed=true
+                                onReleased: mirrorButton.isPressed=false
+                                onCanceled: mirrorButton.isPressed=false
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: ScriptModel {
+                            values: ControlCatalog.instancesOfType("shareWidget")''')
+page='ui/settings/pages/ControlCenterPage.qml'
+edit(page,'{ id: "stageManagerWidget",','''{ id:"mirrorWidget",name:I18n.tr("Screen Mirroring"),icon:"settings-png/shareWidget.png",locked:false },
+        { id: "stageManagerWidget",''')
+edit(page,'ids:["wifiWidget","btWidget","adWidget","shareWidget"]','ids:["wifiWidget","btWidget","adWidget","mirrorWidget","shareWidget"]')
+edit(page,'I18n.tr("Partage d\'écran")','I18n.tr("Capture Monitor")')
+edit('ui/topbar/statusarea/ScreenSharingIndicator.qml','source: Qt.resolvedUrl("sharing-display.svg")','''source: Quickshell.shellDir + "/assets/control-gallery/screen_share.png"
+        layer.enabled:true
+        layer.effect:ColorOverlay{color:"white"}''')
+edit('ui/topbar/statusarea/ScreenSharingIndicator.qml','import QtQuick.Controls','import QtQuick.Controls\nimport Qt5Compat.GraphicalEffects')
+
+# Add presentations to existing widget types. Stored ids, editor options and
+# the user's weather provider stay intact.
+shutil.copyfile(here/'ZoneDial.qml',root/'ui/widgets/types/ZoneDial.qml')
+registry='services/WidgetRegistry.qml'
+edit(registry, "if(type==='clock')return [", """if(type==='worldclock')return [
+            {size:'m',variant:'',label:I18n.tr('World Clock')},
+            {size:'l',variant:'',label:I18n.tr('World Clock')},
+            {size:'s',variant:'cityNumbers',label:I18n.tr('City')+' I'},
+            {size:'m',variant:'cityNumbers',label:I18n.tr('City')+' I'},
+            {size:'s',variant:'cityIndices',label:I18n.tr('City')+' II'},
+            {size:'m',variant:'cityIndices',label:I18n.tr('City')+' II'},
+            {size:'s',variant:'cityQuarter',label:I18n.tr('City')+' III'},
+            {size:'s',variant:'cityDigital',label:I18n.tr('Digital')}
+        ]
+        if(type==='clock')return [
+            {type:'clock',size:'s',variant:'numbered',label:I18n.tr('Clock')+' I'},
+            {type:'clock',size:'s',variant:'indices',label:I18n.tr('Clock')+' II'},
+            {type:'clock',size:'s',variant:'quarter',label:I18n.tr('Clock')+' III'},
+            {type:'personalclock',size:'m',variant:'glass',label:I18n.tr('Liquid Glass')},""")
+edit(registry,'file: "WorldClockWidget", sizes: ["m", "l"]','file: "WorldClockWidget", sizes: ["s", "m", "l"]')
+edit('ui/widgets/types/ClockWidget.qml','visible: root.variant !== "digital"', '''visible: root.variant==="analog" || !root.variant''')
+edit('ui/widgets/types/ClockWidget.qml','    id: root','''    id: root
+    Loader {
+        anchors.fill: parent
+        active: ["numbered","indices","quarter"].includes(root.variant)
+        sourceComponent: ZoneDial {localClock:true;face:root.variant;ink:root.look?.primary || Theme.textPrimary}
+    }''')
+world='ui/widgets/types/WorldClockWidget.qml'
+edit(world,'readonly property var shown:root.cities.slice(0,root.isLarge ? 6:3)', '''property string variant:""
+    readonly property bool dials: variant.startsWith("city")
+    readonly property var shown:root.cities.slice(0,dials ? (size==="s" || variant==="cityQuarter" || variant==="cityDigital" ? 1:4) : root.isLarge ? 6:3)
+    Row {
+        anchors.fill:parent
+        Repeater {
+            model:root.dials ? root.shown:[]
+            delegate: ZoneDial {
+                required property var modelData
+                width:root.width/Math.max(1,root.shown.length)
+                height:root.height
+                face:root.variant;ink:root.fg
+                city:modelData.name
+                reading:root.times[modelData.tz] || null
+            }
+        }
+    }''')
+edit(world,'    ColumnLayout {\n        anchors.fill: parent','    ColumnLayout {\n        visible:!root.dials\n        anchors.fill: parent')
+edit('ui/widgets/types/PersonalClock.qml',"clockEffect || 'solid'", "clockEffect || (composition==='glass' ? 'glass':'solid')")
+edit('settingsapp/SettingsContent.qml',"return row(page.title,'navigate'", "return row(page?.title || id,'navigate'")
+# Compact appearance tile leaves space for all four bottom-row actions.
+text=(root/catalog).read_text()
+line=next(row for row in text.splitlines() if 'id: "darkWidget"' in row)
+edit(catalog,line,line.replace('w: 2','w: 1'))
+text=(root/cc).read_text()
+i=text.index('width: root.box*2+root.boxMargin',text.index('id: themeWidget'))
+j=text.index('MouseArea {',i)
+text=text[:i]+'''width: root.box
+                                height: root.box
+                                hoverFx: !root.themeOpened
+                                hideCause: root.subOpened || root.playerExpanded || root.playerClosing || root.themeClosing
+                                Accessible.role: Accessible.Button
+                                Accessible.name: I18n.tr("Theme")
+                                GalleryPngIcon { anchors.centerIn: parent; iconName:"contrast"; size:27; foreground:"white" }
+                                '''+text[j:]
+text=text.replace("size: 26; iconName: 'monitor'", "size: 27; iconName: 'snapshot'")
+text=text.replace('property bool isPressed: false','''property bool isPressed: false
+                        objectName: "control-item-"+widgetId''',1)
+save(cc,text)
+edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"adWidget:'phone'","adWidget:'wifi_tethering'")
+edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"shareWidget:'share'","shareWidget:'capture'")
+types='ui/widgets/types/qmldir'
+save(types,(root/types).read_text().rstrip()+'\nZoneDial ZoneDial.qml\n')
+
+edit(config,'property bool clockVisible:', 'property bool weatherVisible:false\n                property bool clockVisible:')
+edit(area,'        Item {\n            id: _clockWrap','''        Row {
+            objectName:"menubar-weather"
+            visible:ShellConfig.options.topbar.weatherVisible
+            spacing:4
+            Layout.alignment:Qt.AlignVCenter
+            Image { source:Quickshell.shellDir+"/assets/icons/settings-png/weather.png";width:18;height:18;mipmap:true }
+            Text {
+                text:WeatherState.available ? Math.round(WeatherState.tempC)+"°" : "—"
+                color:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
+                font.pixelSize:13;anchors.verticalCenter:parent.verticalCenter
+            }
+            HoverHandler{id:weatherHover}
+            ToolTip.visible:weatherHover.hovered
+            ToolTip.text: WeatherState.available ? WeatherState.city+" · "+WeatherState.description:I18n.tr("Weather")
+        }
+        Item {
+            id: _clockWrap''')
+if 'import QtQuick.Controls\n' not in (root/area).read_text():
+    edit(area,'import QtQuick.Layouts\n','import QtQuick.Layouts\nimport QtQuick.Controls\n')
+edit('ui/settings/pages/TopBarPage.qml','        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";','''        ConfigSwitch {
+            routeIcon:"../settings-png/weather.png"
+            text:I18n.tr("Show weather in menu bar")
+            checked:ShellConfig.options.topbar.weatherVisible
+            onToggled:value=>ShellConfig.options.topbar.weatherVisible=value
+        }
+        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";''')
+text=(root/cc).read_text()
+i=text.index('Item {',text.index('id: calcWidget'))
+j=text.index('MouseArea {',i)
+text=text[:i]+'''GalleryPngIcon {anchors.centerIn:parent;size:29;iconName:"keypad";foreground:"white"}
+                                '''+text[j:]
+for path,glyph,active,size in [('wifi/nm-signal-100-symbolic.svg','wifi','root.wifiOn',26),
+                              ('bluetooth/bluetooth.svg','bluetooth','btWidget.btOn',29),
+                              ('notch/moon.svg','moon','root.focusOn',25)]:
+    pos=text.index('icon: "'+path+'"',text.index('id: wifiWidget'))
+    i=text.rindex('CFVI {',0,pos)
+    j=text.index('\n',text.index('}',text.index('color:',pos)))
+    if glyph=='bluetooth':
+        j=text.index('\n',text.index('}',j))
+    color='root.focusOn ? "#7662e8" : "#5b5b60"' if glyph=='moon' else active+' ? "#007aff":"#fff"'
+    glyph={'wifi':'nearby_wifi','bluetooth':'nearby_bt','moon':'quiet'}[glyph]
+    text=text[:i]+f'''GalleryPngIcon {{anchors.centerIn:parent;size:{size};iconName:"{glyph}";foreground:{color}}}'''+text[j:]
+text=text.replace('iconName: "stageManager"', 'iconName: "spaces"').replace("iconName: 'timer'", "iconName: 'countdown'")
+save(cc,text)
+edit(catalog,'title: I18n.tr("KDE Connect")','title: I18n.tr("Nearby sharing")')
+edit(cc,"value: root.brtValue","enabled: BrightnessController.available\n                                    value: enabled ? root.brtValue : 0")
+shutil.copyfile(here/'monitor_light.py',root/'tools/monitor_light.py')
+# A loader initially binds the default size before the chosen variant. Queue
+# a fresh zone lookup when the city count changes during a running lookup.
+edit(world, 'onShownChanged:if(!refresh.running)refresh.running=true','''property bool repeatLookup:false
+    function refreshZones() {
+        if (refresh.running) repeatLookup=true
+        else refresh.running=true
+    }
+    onShownChanged: Qt.callLater(refreshZones)''')
+edit(world, 'root.times = map','''root.times = map
+            if (root.repeatLookup) {
+                root.repeatLookup=false
+                Qt.callLater(root.refreshZones)
+            }''')
+edit(world,'    onSizeChanged: refresh.running = true','')
+edit(world,'    Connections{target:root;function onWidgetDataChanged(){if(!refresh.running)refresh.running=true}}','''    Connections {target:root;function onWidgetDataChanged(){Qt.callLater(root.refreshZones)}}''')
+edit(world,'            model: root.shown','            model: root.dials ? [] : root.shown')
+edit('ui/widgets/types/MediaLibraryWidget.qml',' Component.onCompleted:request(playlist.path)', ''' TapHandler {
+  enabled:root.allowed && !playlist.video && playlist.path.startsWith("/") && !WidgetState.galleryZone
+  onTapped:Qt.openUrlExternally(QuickLookState.urlFor(playlist.path))
+ }
+ Component.onCompleted:request(playlist.path)''')
+# Keep controls legible during backdrop warmup and on compositors without
+# native glass. Leave the existing capture and shader pipeline untouched.
+edit(cc, 'HoverHandler { id: tileHoverHandler }', '''HoverHandler { id: tileHoverHandler }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Math.min(width/2,height/2,boxbutton.radius)
+                            visible: !ccBackdrop.glassReady && !ccBackdrop.nativeOverride && !Theme.plainSurfaces && !boxbutton.forceTransparentRim
+                            color: "#550e3558"
+                            border.color: "#3cffffff"
+                        }''')
+edit(cc,'MprisState.trackTitle || "Not Playing"','MprisState.trackTitle || I18n.tr("Not Playing")')
+edit(cc,'color: boxbutton.isPressed && !boxbutton.editing ? "#990078ff"', 'color: boxbutton.isPressed && !boxbutton.editing ? "#c00078ff"')
+edit(cc,'duration:RenderPolicy.ShellMotion.duration(320); easing.type: Easing.OutCubic } }\n                        }\n\n                        Rectangle {',
+        'duration:RenderPolicy.ShellMotion.duration(boxbutton.isPressed ? 55:150); easing.type: Easing.OutCubic } }\n                        }\n\n                        Rectangle {')
+text=(root/cc).read_text()
+text=text.replace('text: root.musicTitle\n','text: root.musicTitle\n                                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10\n',1)
+save(cc,text)

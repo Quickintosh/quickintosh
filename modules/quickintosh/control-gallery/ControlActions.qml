@@ -48,13 +48,13 @@ Scope {
         id: phone
         // The shell always starts, so a missing optional executable has an exit
         // status too. No backgrounding: launch failures remain observable.
-        command: ['sh', '-c', 'command -v kdeconnect-app >/dev/null 2>&1 || exit 127; exec kdeconnect-app']
+        command: ['sh', '-c', 'for app in localsend_app localsend kdeconnect-app; do if command -v "$app" >/dev/null 2>&1; then exec "$app"; fi; done; exit 127']
         stderr: StdioCollector {
-            onStreamFinished: if (text.trim()) console.warn('KDE Connect:', text.trim())
+            onStreamFinished: if (text.trim()) console.warn('Nearby sharing:', text.trim())
         }
         onExited: (code, status) => {
-            if (code === 127) root.phoneError = 'KDE Connect is not installed.'
-            else if (code !== 0 || status !== 0) root.phoneError = 'Could not open KDE Connect. Please try again.'
+            if (code === 127) root.phoneError = 'No nearby sharing service available'
+            else if (code !== 0 || status !== 0) root.phoneError = 'Could not open nearby sharing.'
         }
     }
 }

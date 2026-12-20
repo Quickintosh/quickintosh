@@ -12,7 +12,9 @@ def clocks(entries,twelve=False):
  for entry in entries[:8]:
   zone=str(entry.get('tz',''))
   try:
-   now=datetime.now(ZoneInfo(zone));result[zone]={'time':now.strftime('%I:%M %p' if twelve else '%H:%M').lstrip('0') if twelve else now.strftime('%H:%M'),'day':now.strftime('%a'),'valid':True}
+   now=datetime.now(ZoneInfo(zone))
+   delta=(now.utcoffset()-now.astimezone().utcoffset()).total_seconds()/3600
+   result[zone]={'hour':now.hour,'minute':now.minute,'offset':f'{delta:+g} h','time':now.strftime('%I:%M %p' if twelve else '%H:%M').lstrip('0') if twelve else now.strftime('%H:%M'),'day':now.strftime('%a'),'valid':True}
   except (ZoneInfoNotFoundError,ValueError):result[zone]={'time':'—','day':'Invalid time zone','valid':False}
  return result
 if __name__=='__main__':

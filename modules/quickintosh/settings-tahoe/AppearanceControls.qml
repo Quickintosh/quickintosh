@@ -48,7 +48,7 @@ ColumnLayout {
   property string mode:'light'
   property color tint:Theme.accent
   signal picked()
-  implicitWidth:icon ? Math.max(45,captionLabel.implicitWidth+4):78
+  implicitWidth:icon ? 73:78
   implicitHeight:icon ? 58:66
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
@@ -88,7 +88,7 @@ ColumnLayout {
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
-  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
+  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}width:tile.icon ? 76:82;horizontalAlignment:Text.AlignHCenter;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9;text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
   MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:tile.picked()}
  }
  Card{
@@ -105,6 +105,58 @@ ColumnLayout {
      caption:modelData.title;mode:modelData.key
      selected:modelData.key==='auto' ? SettingsPreferences.profile.autoAppearance:!SettingsPreferences.profile.autoAppearance && (Theme.isLight ? modelData.key==='light':modelData.key==='dark')
      onPicked:root.chooseMode(modelData.key)
+    }
+   }
+  }
+  Rule{}
+  GridLayout {
+   Layout.fillWidth:true
+   columns:root.width>385 ? 2:1
+   ColumnLayout {
+    Layout.fillWidth:true
+    Layout.alignment:Qt.AlignTop
+    Label{text:I18n.tr("Liquid Glass")}
+    Item { Layout.fillHeight:true }
+    TahoeButton {
+     objectName:"open-window-effects"
+     highlighted:true
+     text:I18n.tr("Advanced settings…")
+     onClicked:root.navigate("compositor")
+    }
+   }
+   ColumnLayout {
+    Layout.alignment:Qt.AlignRight;Layout.preferredWidth:200;Layout.maximumWidth:200
+    spacing:2
+    Rectangle {
+     Layout.fillWidth:true; Layout.preferredHeight:104
+     radius:10;clip:true;color:Theme.accent
+     Image {
+      anchors.fill:parent
+      source:ShellConfig.options.wallpaper.path ? QuickLookState.urlFor(ShellConfig.options.wallpaper.path):Quickshell.shellDir+'/assets/wallpapers/daniel-leone.jpg'
+      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(400,240);asynchronous:true
+     }
+     Row {
+      x:8;y:9;spacing:6
+      Repeater {
+       model:['share','clipboard','search']
+       delegate:Rectangle {
+        required property string modelData
+        width:modelData==='search' ? 102:28;height:28;radius:14
+        color:Qt.rgba(Theme.isLight ? 1:0,Theme.isLight ? 1:0,Theme.isLight ? 1:0,.12+glassTint.value*.84)
+        border.width:1;border.color:'#50ffffff'
+        GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:Theme.textPrimary}
+        Text{visible:modelData==='search';x:25;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:Theme.textPrimary}
+       }
+      }
+     }
+    }
+    TahoeSlider {
+     id:glassTint;to:.9
+     Layout.fillWidth:true
+     objectName:"glass-tint-preview"
+     Accessible.name:I18n.tr("Liquid Glass")
+     value:Theme.glassValue('*','tintAlpha')
+     onMoved:Theme.setGlassParam('*','tintAlpha',value)
     }
    }
   }
@@ -171,7 +223,7 @@ ColumnLayout {
  Card{
   GridLayout{
    id:styles
-   columns:(root.width-32)>=374 ? 5 : (root.width-32)>=348 ? 4 : 2
+   columns:root.width>=448 ? 5 : root.width>=335 ? 4 : 2
    Layout.fillWidth:true;columnSpacing:4;rowSpacing:8
    Label{text:I18n.tr('Icon & widget style');Layout.columnSpan:styles.columns===5 ? 1:styles.columns;Layout.alignment:Qt.AlignTop;Layout.topMargin:6}
    Repeater{
@@ -250,7 +302,7 @@ ColumnLayout {
  }
 
 
- TahoeButton{text:I18n.tr(root.advanced ? 'Hide advanced settings':'Advanced settings…');onClicked:root.advanced=!root.advanced}
+ TahoeButton{text:I18n.tr(root.advanced ? 'Hide advanced settings':'Rendering and widgets');onClicked:root.advanced=!root.advanced}
  ColumnLayout{
   Layout.fillWidth:true;visible:root.advanced;spacing:20
   SettingsCard{title:I18n.tr('Icons & Widgets')

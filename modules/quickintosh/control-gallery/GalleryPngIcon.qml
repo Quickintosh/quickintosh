@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Window
-import QtQuick.Effects
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import qs.services
 Item {
@@ -19,6 +19,6 @@ Item {
   fillMode:Image.PreserveAspectFit;smooth:true;mipmap:false
   layer.enabled:!root.colored
   layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*Screen.devicePixelRatio)),Math.max(1,Math.ceil(height*Screen.devicePixelRatio)))
-  layer.effect:MultiEffect{colorization:1;colorizationColor:root.foreground}
+  layer.effect:ColorOverlay{color:root.foreground}
  }
 }

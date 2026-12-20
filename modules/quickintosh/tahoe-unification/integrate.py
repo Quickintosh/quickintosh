@@ -6,7 +6,7 @@ def save(name,s):
 p=root/'services/ShellConfig.qml';s=p.read_text().replace('property JsonObject appearance: JsonObject {','''property JsonObject appearance: JsonObject {
                 property string highlightMode:"accent"
                 property string highlightColor:"#0a84ff"
-                property string scrollbarVisibility:"automatic"
+                property string scrollbarVisibility:"always"
                 property string sidebarSize:"medium"''',1);save('services/ShellConfig.qml',s)
 p=root/'services/AppearanceState.qml';s=p.read_text().replace(' property var palette:', ''' readonly property color highlight:options.highlightMode==='custom' ? options.highlightColor:Theme.accent
  readonly property int sidebarIconSize:options.sidebarSize==='small' ? 19:options.sidebarSize==='large' ? 27:23

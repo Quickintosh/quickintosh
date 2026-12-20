@@ -15,7 +15,7 @@ Singleton{
  }
  readonly property var pages:rawPages.map(page=>{
   const desktop=page.id==='battery' && !hasBattery
-  return Object.assign({},page,{title:I18n.tr(desktop ? 'Energy' : page.title),icon:desktop ? '../settings-png/energy.png':page.icon})
+  return Object.assign({},page,{parent:page.id==='compositor' ? 'appearance':page.parent,title:I18n.tr(desktop ? 'Energy' : page.title),icon:desktop ? '../settings-png/energy.png':page.icon})
  })
  readonly property var groups:[
   ['account'],['wifi','bluetooth','network','vpn','battery'],

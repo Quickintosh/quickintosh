@@ -144,7 +144,9 @@ FloatingWindow{
     radius:16;Layout.margins:5;Layout.rightMargin:0
     Layout.preferredWidth:6+Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29))
     Layout.fillHeight:true
-    color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0
+    color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326')
+     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
+     border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : Theme.isLight ? '#21000000':'#26ffffff'
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
@@ -187,7 +189,8 @@ FloatingWindow{
        Accessible.name:I18n.tr('Clear')
        onClicked:{search.clear();search.forceActiveFocus()}
        background:Rectangle{radius:12;color:clearButton.hovered ? Theme.fillHover:'transparent'}
-       contentItem:Text{text:'×';font.pixelSize:16;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+       padding:5
+       contentItem:GalleryPngIcon{iconName:'cancel';size:14;foreground:Theme.textSecondary}
       }
      }
      SettingsSidebar{

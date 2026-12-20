@@ -173,6 +173,10 @@ checks='''    def galleryWait(predicate):
      if dragState.get('ready'):break
      time.sleep(.05)
     assert dragState.get('ready'),dragState
+    # Each scale shares the saved layout. Remove the previous drop before testing another addition.
+    if any(item['type']=='extra_microphone' for item in dragState['items']):
+     ipc('galleryClick','extra_microphone')
+     galleryWait(lambda s:all(item['type']!='extra_microphone' for item in s['items']))
     time.sleep(.3);dragState=json.loads(ipc('controlDragState'));before=len(dragState['items']);src=dragState['source'];dst=dragState['target']
     def windowRect(title):
      data=json.loads(subprocess.check_output([swaymsg,'-t','get_tree','-r'],env=env,text=True))
