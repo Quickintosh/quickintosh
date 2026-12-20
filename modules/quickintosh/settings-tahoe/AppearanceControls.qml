@@ -1,6 +1,7 @@
 import "../../../island-shelf"
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Fusion as Fusion
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
@@ -19,12 +20,20 @@ ColumnLayout {
  function chooseMode(mode){AppearanceState.chooseAppearance(mode)}
  function chooseAccent(color){options.accentMode='manual';Theme.setAccent(String(color))}
  function chooseStyle(style){WidgetState.widgetStyle=style==='auto' ? 'color':style}
+ component Option: Fusion.RadioButton {
+  padding:0
+  font.pixelSize:13
+  palette.windowText:Theme.textPrimary
+  palette.text:Theme.textPrimary
+  palette.base:checked ? Theme.accent : Theme.isLight ? "#e5e5e9" : "#323236"
+  palette.highlight:Theme.accent
+ }
  component Card:Rectangle {
   default property alias contents:body.data
   Layout.fillWidth:true
   implicitHeight:body.implicitHeight+20
-  radius:14
-  color:Theme.isLight ? '#ffffff':'#2b2b2d'
+  radius:12
+  color:Theme.isLight ? '#f2f2f4':'#19191b'
   border.width:SettingsPreferences.accessibility.increaseContrast ? 1:0
   border.color:Theme.textSecondary
   ColumnLayout{id:body;anchors{left:parent.left;right:parent.right;top:parent.top;margins:10}spacing:6}
@@ -39,8 +48,8 @@ ColumnLayout {
   property string mode:'light'
   property color tint:Theme.accent
   signal picked()
-  implicitWidth:icon ? Math.max(48,captionLabel.implicitWidth+6):78
-  implicitHeight:icon ? 66:72
+  implicitWidth:icon ? Math.max(45,captionLabel.implicitWidth+4):78
+  implicitHeight:icon ? 58:66
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
   Accessible.name:captionLabel.text
@@ -50,7 +59,7 @@ ColumnLayout {
   Rectangle{
    id:frame
    anchors.horizontalCenter:parent.horizontalCenter
-   y:4;width:tile.icon ? 34:70;height:tile.icon ? 34:44
+   y:4;width:tile.icon ? 30:68;height:tile.icon ? 30:44
    radius:tile.icon ? 9:7
    color:tile.icon ? 'transparent':'#2163c8'
    clip:true
@@ -100,7 +109,7 @@ ColumnLayout {
    }
   }
  }
- Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.bottomMargin:-9;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;color:Theme.textSecondary}
+ Text{text:I18n.tr('Theme');Layout.fillWidth:true;Layout.bottomMargin:-9;Layout.topMargin:0;Layout.leftMargin:4;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary}
  Card{
   GridLayout{
    id:colors
@@ -162,7 +171,7 @@ ColumnLayout {
  Card{
   GridLayout{
    id:styles
-   columns:(root.width-32)>=418 ? 5 : (root.width-32)>=348 ? 4 : 2
+   columns:(root.width-32)>=374 ? 5 : (root.width-32)>=348 ? 4 : 2
    Layout.fillWidth:true;columnSpacing:4;rowSpacing:8
    Label{text:I18n.tr('Icon & widget style');Layout.columnSpan:styles.columns===5 ? 1:styles.columns;Layout.alignment:Qt.AlignTop;Layout.topMargin:6}
    Repeater{
@@ -171,7 +180,7 @@ ColumnLayout {
      required property var modelData
      Layout.alignment:Qt.AlignHCenter
      objectName:'widget-style-'+modelData.key
-     caption:modelData.title;mode:modelData.key;icon:true
+     caption:modelData.key==='clear' ? I18n.tr('Clear','style') : modelData.title;mode:modelData.key;icon:true
      selected:modelData.key===(WidgetState.widgetStyle==='auto' && Theme.isDark ? 'dark':WidgetState.widgetStyle==='color' ? 'auto':WidgetState.widgetStyle)
      tint:AppearanceState.tintInk
      onPicked:root.chooseStyle(modelData.key)
@@ -179,12 +188,50 @@ ColumnLayout {
    }
   }
   Rule{}
-  SettingsRow{objectName:'app-icons-navigation';label:I18n.tr('Application Icons');kind:'navigate';separator:false;onActivated:root.navigate('app-icons')}
-  SettingsRow{visible:WidgetState.widgetStyle==='dark';label:'Icon appearance';kind:'choice';choices:['Always','Automatic'];selection:root.options.darkIconsAutomatic ? 1:0;separator:false;onPicked:index=>root.options.darkIconsAutomatic=index===1}
+  RowLayout{
+   visible:WidgetState.widgetStyle==='dark' || (WidgetState.widgetStyle==='auto' && Theme.isDark)
+   Layout.alignment:Qt.AlignRight
+   spacing:10
+   Repeater{
+    model:[I18n.tr('Always'),I18n.tr('Automatic')]
+    delegate:Option{
+     required property string modelData
+     required property int index
+     text:modelData
+     checked:(WidgetState.widgetStyle==='auto' || root.options.darkIconsAutomatic)===(index===1)
+     onClicked:{root.options.darkIconsAutomatic=index===1;WidgetState.widgetStyle='dark'}
+    }
+   }
+  }
   SettingsRow{visible:WidgetState.widgetStyle==='clear';label:'Icon appearance';kind:'choice';choices:['Automatic','Light','Dark'];selection:['auto','light','dark'].indexOf(root.options.iconAppearance);separator:false;onPicked:index=>root.options.iconAppearance=['auto','light','dark'][index]}
   SettingsRow{visible:AppearanceState.tinted;label:'Tint color';kind:'choice';choices:['Matugen palette','Custom'];selection:root.options.iconTintMode==='auto' ? 0:1;onPicked:index=>root.options.iconTintMode=index===0 ? 'auto':'manual'}
   SettingsRow{visible:AppearanceState.tinted && root.options.iconTintMode==='auto';label:'Palette color';kind:'choice';choices:['Primary','Secondary','Tertiary'];selection:['primary','secondary','tertiary'].indexOf(root.options.iconPaletteRole);onPicked:index=>root.options.iconPaletteRole=['primary','secondary','tertiary'][index]}
   ColorSetting{visible:AppearanceState.tinted && root.options.iconTintMode==='manual';label:'Dark tint';value:root.options.iconDarkColor;onPicked:value=>root.options.iconDarkColor=String(value)}
+  SettingsRow{visible:!AppearanceState.tinted;label:'Folder color';kind:'choice';choices:['Automatic','Desktop wallpaper'];selection:root.options.wallpaperFileIcons ? 1:0;separator:false;onPicked:index=>root.options.wallpaperFileIcons=index===1}
+ }
+ Text{text:I18n.tr('Windows','appearance');Layout.fillWidth:true;Layout.bottomMargin:-8;Layout.leftMargin:4;font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary}
+ Card{
+   SettingsRow{label:'Sidebar icon size';kind:'choice';choices:['Small','Medium','Large'];selection:['small','medium','large'].indexOf(root.options.sidebarSize);onPicked:index=>root.options.sidebarSize=['small','medium','large'][index]}
+  }
+ Card{
+  Label{text:I18n.tr('Show scroll bars')}
+  ButtonGroup{id:scrollModes}
+  Repeater{
+   model:[{key:'automatic',label:I18n.tr('Automatically based on mouse or trackpad')},
+          {key:'scrolling',label:I18n.tr('When scrolling')},{key:'always',label:I18n.tr('Always')}]
+   delegate:Option{
+    required property var modelData
+    objectName:'scroll-mode-'+modelData.key
+    Layout.fillWidth:true
+    ButtonGroup.group:scrollModes
+    text:modelData.label
+    checked:root.options.scrollbarVisibility===modelData.key
+    onClicked:root.options.scrollbarVisibility=modelData.key
+   }
+  }
+  }
+ Card{
+  SettingsRow{objectName:'app-icons-navigation';label:I18n.tr('Application Icons');kind:'navigate';separator:false;onActivated:root.navigate('app-icons')}
  }
  Card{
   SettingsRow{label:'Liquid Glass';kind:'choice';choices:['Clear','Tinted'];selection:Theme.glassValue('*','tintAlpha')>.45 ? 1:0;separator:false;onPicked:index=>Theme.setGlassParam('*','tintAlpha',index===1 ? .62:.12)}
@@ -200,7 +247,6 @@ ColumnLayout {
  }
  SettingsCard{title:I18n.tr('Finder & GTK')
   SettingsRow{label:'Wallpaper colors in Finder and GTK apps';kind:'switch';checked:root.options.wallpaperGtk;onToggled:value=>root.options.wallpaperGtk=value}
-  SettingsRow{label:'Wallpaper colors for folders and file icons';kind:'switch';checked:root.options.wallpaperFileIcons || WidgetState.widgetStyle==='tinted';available:WidgetState.widgetStyle!=='tinted';separator:false;onToggled:value=>root.options.wallpaperFileIcons=value}
  }
 
 
@@ -214,9 +260,5 @@ ColumnLayout {
   }
   RenderingSettings{showReset:false}
   CornerSettings{}
-  SettingsCard{title:I18n.tr('Interface')
-   SettingsRow{label:'Sidebar size';kind:'choice';choices:['Small','Medium','Large'];selection:['small','medium','large'].indexOf(root.options.sidebarSize);onPicked:index=>root.options.sidebarSize=['small','medium','large'][index]}
-   SettingsRow{label:'Show scroll bars';kind:'choice';choices:['Automatically','When scrolling','Always'];selection:['automatic','scrolling','always'].indexOf(root.options.scrollbarVisibility);separator:false;onPicked:index=>root.options.scrollbarVisibility=['automatic','scrolling','always'][index]}
-  }
  }
 }

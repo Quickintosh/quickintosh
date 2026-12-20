@@ -141,12 +141,12 @@ FloatingWindow{
   RowLayout{
    anchors.fill:parent;spacing:0
    Rectangle{
-    // Keep the tint flush with the window. Only the controls need an inset.
+    radius:16;Layout.margins:5;Layout.rightMargin:0
     Layout.preferredWidth:6+Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29))
     Layout.fillHeight:true
     color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:14;anchors.rightMargin:8;spacing:6
+     anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
@@ -155,7 +155,7 @@ FloatingWindow{
      TahoeField{
       id:search
       Layout.fillWidth:true
-      implicitHeight:30
+      implicitHeight:26
       leftPadding:28
       rightPadding:26
       placeholderText:I18n.tr('Search')
@@ -168,7 +168,7 @@ FloatingWindow{
       Keys.onDownPressed:sidebar.incrementCurrentIndex()
       Keys.onUpPressed:sidebar.decrementCurrentIndex()
       background:Rectangle{
-       radius:height/2
+       radius:8
        color:Theme.isLight ? '#14000000':'#18ffffff'
        border.width:search.activeFocus ? 2:0
        border.color:Theme.accent

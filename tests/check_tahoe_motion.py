@@ -19,10 +19,21 @@ import qs.components
 import qs.services
 import qs.ui.topbar.statusarea as Status
 import qs.ui.desktop as Desktop
+import qs.ui.topbar.statusarea.volume as Audio
+import qs.ui.widgets as Widgets
 
 ShellRoot {
     id: fixture
     Desktop.DesktopLayer {id: desktop}
+    Widgets.WidgetGallery { id: gallery }
+    function find(item,name) {
+        if (!item || item.objectName===name) return item
+        for (const child of item.children) {
+            const hit=find(child,name)
+            if (hit) return hit
+        }
+        return null
+    }
     TestCase {id: input; when: false}
     PanelWindow {
         anchors {top: true; left: true}
@@ -32,32 +43,39 @@ ShellRoot {
     Status.StatusSubMenuWindow {
         id: audio; xPos: 500
         onCloseRequested: opened=false
-        contentComponent: Component {Item{signal closeRequested();implicitHeight:160}}
+        contentComponent: Component {Audio.VolumePanel {}}
     }
     Status.StatusSubMenuWindow {
         id: brightness; xPos: 300
         onCloseRequested: opened=false
-        contentComponent: Component {Item{signal closeRequested();implicitHeight:74;property int panelWidth:292}}
+        contentComponent: Component {DisplayPanel {}}
     }
     IpcHandler {
         target: "motionQA"
         function select(which:string):void {
-            if (which==="audio") audio.opened=true
+            if (which==="reduce") SettingsPreferences.accessibility.reduceMotion=true
+            else if (which==="audio") audio.opened=true
             else if (which==="display") brightness.opened=true
             else if (which==="close") { audio.opened=false;brightness.opened=false }
             else if (which==="press") input.mousePress(toggle,10,12)
             else if (which==="move") input.mouseMove(toggle,34,12,20)
             else if (which==="release") input.mouseRelease(toggle,43,12)
-            else if (which==="add") {
+            else if (which==="gallery") {
                 WidgetState.desktop=[]
-                WidgetState.addWidget("desktop","clock","s","","auto",{x:690,y:550,scale:.66,screen:Quickshell.screens[0].name})
-            }
+                WidgetState.openGallery("desktop")
+            } else if (which==="add") {
+                const face=fixture.find(gallery.qaWindow.contentItem,"widget-add-symbol").parent.parent
+                input.mouseClick(face,face.width/2,face.height/2)
+            } else if (which==="done") WidgetState.closeGallery()
         }
         function status():string {
             const menu=StatusMenuState.activeMenu
             return JSON.stringify({audio:audio.opened,display:brightness.opened,x:menu?.surface?.x,
                 height:menu?.surface?.height,width:menu?.surface?.width,progress:menu?.progress,
                 checked:toggle.checked,down:toggle.down,position:toggle.visualPosition,
+                windowVisible:gallery.qaWindow?.visible,zone:WidgetState.galleryZone,editing:WidgetState.editingId,ww:gallery.qaWindow?.width,
+                brightnessVisible:ShellConfig.options.topbar.brightnessVisible,
+                flying:!!fixture.find(gallery.qaWindow?.contentItem,"qa-flight"),
                 widgets:WidgetState.desktop.length,pending:Object.keys(WidgetState.insertOrigins).length})
         }
     }
@@ -68,6 +86,19 @@ with tempfile.TemporaryDirectory() as temp:
     for p in shell.iterdir():
         if p.name != "shell.qml":
             (app / p.name).symlink_to(p)
+    # Expose the gallery window in the isolated fixture only.
+    for folder in [app/"ui", app/"ui/widgets"]:
+        source=folder.resolve()
+        folder.unlink()
+        folder.mkdir()
+        for child in source.iterdir():
+            (folder/child.name).symlink_to(child)
+    gallery=app/"ui/widgets/WidgetGallery.qml"
+    content=gallery.read_text()
+    gallery.unlink()
+    gallery.write_text(content.replace(" id:root"," id:root\n property var qaWindow:null",1)
+                       .replace("id:win;visible:", "id:win;Component.onCompleted:root.qaWindow=win;visible:")
+                       .replace("required property var ownerSlot",'objectName:"qa-flight";required property var ownerSlot'))
     (app / "shell.qml").write_text(qml)
     with (out / "qml.log").open("w") as log:
         proc = subprocess.Popen([qs, "-p", app], stdout=log, stderr=log)
@@ -88,6 +119,7 @@ with tempfile.TemporaryDirectory() as temp:
             except subprocess.CalledProcessError:
                 time.sleep(.1)
         time.sleep(1)
+        assert not state()["brightnessVisible"]
         select("press")
         assert state()["down"]
         select("move")
@@ -97,26 +129,42 @@ with tempfile.TemporaryDirectory() as temp:
         assert state()["checked"]
         select("audio")
         time.sleep(.3)
+        capture("volume")
         select("display")
         midpoint=state()
         assert midpoint["display"] and not midpoint["audio"] and 0 < midpoint["progress"] < 1,midpoint
         capture("transition")
         time.sleep(.25)
+        capture("display")
         final=state()
-        assert final["height"]==74 and final["width"]==292 and final["x"]==280,final
+        assert final["height"]==68 and final["width"]==300 and final["x"]==150,final
         select("audio")
         select("display")
         select("audio")
         time.sleep(.3)
         assert state()["audio"] and not state()["display"]
         select("close")
+        select("gallery")
+        time.sleep(3)
+        assert state()["windowVisible"] and state()["zone"]=="desktop"
+        capture("gallery")
         select("add")
-        time.sleep(.08)
+        time.sleep(.15)
+        assert state()["flying"],state()
         capture("arrival")
         after=state()
         assert after["widgets"]==1 and after["pending"]==0,after
         time.sleep(.45)
+        assert not state()["flying"]
+        select("done")
+        time.sleep(.3)
         capture("settled")
+        select("reduce")
+        select("audio")
+        select("display")
+        reduced=state()
+        assert reduced["progress"]==1 and reduced["display"] and not reduced["audio"],reduced
+        select("close")
         print("PASS",midpoint,final,after)
     finally:
         proc.terminate()

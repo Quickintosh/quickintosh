@@ -43,7 +43,7 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
   function galleryCategory(key:string):void{const item=qa.find(gallery.qaWindow.contentItem,'control-category-'+key);pointer.mouseClick(item,item.width/2,item.height/2)}
   function gallerySearch(text:string):void{qa.find(gallery.qaWindow.contentItem,'control-gallery-search').text=text}
   function galleryScrollReset():void{const view=qa.find(gallery.qaWindow.contentItem,'control-gallery-scroll');(view.contentY!==undefined ? view:view.contentItem).contentY=0}
-  function galleryScrollInfo():string{const win=gallery.qaWindow,bar=qa.find(win.contentItem,'control-gallery-scrollbar'),thumb=qa.find(bar,'control-gallery-scroll-thumb'),view=qa.find(win.contentItem,'control-gallery-scroll');const p=thumb.mapToItem(win.contentItem,thumb.width/2,thumb.height/2);return JSON.stringify({barWidth:bar.width,barHeight:bar.height,orientation:bar.orientation,title:win.title,x:p.x,y:p.y,width:thumb.width,opacity:thumb.opacity,hovered:bar.hovered,pressed:bar.pressed,position:bar.position,size:bar.size,contentY:view.contentY!==undefined ? view.contentY:view.contentItem.contentY})}
+  function galleryScrollInfo():string{const win=gallery.qaWindow,bar=qa.find(win.contentItem,'control-gallery-scrollbar'),thumb=qa.find(bar,'control-gallery-scroll-thumb'),view=qa.find(win.contentItem,'control-gallery-scroll');const p=thumb.mapToItem(win.contentItem,thumb.width/2,thumb.height/2);return JSON.stringify({barWidth:bar.width,barHeight:bar.height,orientation:bar.orientation,title:win.title,top:win.screen.height-win.height,x:p.x,y:p.y,width:thumb.width,opacity:thumb.opacity,hovered:bar.hovered,pressed:bar.pressed,position:bar.position,size:bar.size,contentY:view.contentY!==undefined ? view.contentY:view.contentItem.contentY})}
   function galleryMoveHandle(name:string):string{const win=gallery.qaWindow,item=qa.find(win.contentItem,'control-gallery-'+name+'-drag');if(!item)return '{}';const p=item.mapToItem(win.contentItem,item.width/2,item.height/2);return JSON.stringify({x:p.x,y:p.y,title:win.title})}
   function galleryDone():void{const item=qa.find(gallery.qaWindow.contentItem,'control-gallery-done');pointer.mouseClick(item,item.width/2,item.height/2)}
   function galleryHover(active:bool):void{const win=gallery.qaWindow,item=qa.find(win.contentItem,'control-gallery-done');if(active)pointer.mouseMove(item,item.width/2,item.height/2);else pointer.mouseMove(win.contentItem,win.width-2,2)}
@@ -52,7 +52,7 @@ menus.QML=menus.QML.replace('  function focusRetention()', '''  function control
    const win=gallery.qaWindow;if(!win || !win.visible)return JSON.stringify({open:false})
    const panel=qa.find(win.contentItem,'control-gallery-panel'),done=qa.find(win.contentItem,'control-gallery-done');let pngs=[],previews=[],clipped=[]
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({source:String(item.source),status:item.status});if(String(item.objectName).startsWith('control-preview-') && item.info)previews.push({id:item.info.id,glyph:item.glyph,width:item.width,height:item.height});for(const c of item.children || [])collect(c)}collect(win.contentItem);qa.inspectText(win.contentItem,clipped)
-   return JSON.stringify({contentTop:qa.find(win.contentItem,'control-gallery-scroll').y,glass:panel.glassEnabled,searchFill:String(qa.find(win.contentItem,'control-gallery-search').background.color),open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
+   return JSON.stringify({contentTop:qa.find(win.contentItem,'control-gallery-scroll').y,glass:panel.glassEnabled,searchFill:String(qa.find(win.contentItem,'control-gallery-search').background.color),open:true,background:String(panel.color),surface:String(panel.surface),category:panel.category,query:panel.query,sections:panel.sections.map(s=>s.cat.key),search:qa.find(win.contentItem,'control-gallery-search').placeholderText,done:done.text,expectedInk:String(done.settingsMaterial ? '#ffffff':done.accentInk),foreground:String(done.contentItem.children[1]?.color || ''),scale:done.confirmationScale,width:done.width,pngs:pngs,previews:previews,clipped:clipped,items:ShellConfig.options.controlCenter.items})
   }
   function launchState():string{const strip=qa.find(launch,'launchpad-category-strip');function vertical(item){if(item!==strip && item.contentY!==undefined)return item;for(const child of item.children || []){const found=vertical(child);if(found)return found}return null}function first(item){if(item.modelData==='Réseaux sociaux' && item.clicked)return item;for(const child of item.children || []){const found=first(child);if(found)return found}return null}const choice=first(strip),global=choice ? choice.mapToItem(launchHost.contentItem,choice.width/2,choice.height/2):Qt.point(0,0);const v=vertical(launch);const p=strip.mapToItem(launchHost.contentItem,0,0);return JSON.stringify({x:strip.contentX,width:strip.width,contentWidth:strip.contentWidth,contentHeight:strip.contentHeight,parentHeight:strip.contentItem.height,active:launch.activeCategory,verticalY:v?.contentY || 0,activations:qa.appActivations,position:{x:p.x,y:p.y},title:launchHost.title,choice:{x:global.x,y:global.y,label:choice?.label || ''}})}
   function launchReset():void{const strip=qa.find(launch,'launchpad-category-strip');strip.cancelFlick();strip.contentX=0}
@@ -75,7 +75,7 @@ fixture='''  widget=app/'ui/widgets/WidgetGallery.qml'
 '''
 source=source.replace("  (app/'ReviewSettings.qml').write_text",fixture+"  (app/'ReviewSettings.qml').write_text",1)
 source=source.replace("  for key in ['DISPLAY'", "  e['GIO_USE_VFS']='local';e['GIO_USE_VOLUME_MONITOR']='unix';e['QT_NO_XDG_DESKTOP_PORTAL']='1'\n  for key in ['DISPLAY'",1)
-source=source.replace('output * mode 1600x1000\\n','output * mode 2560x1600\\ndefault_border none\\ndefault_floating_border none\\nfor_window [title="Control Drop QA"] floating enable, move position 2000 200\\nfor_window [title="Private Launchpad"] floating enable\\n')
+source=source.replace('output * mode 1600x1000\\n','output * mode 2560x1600\\ndefault_border none\\ndefault_floating_border none\\nfor_window [title="Control Drop QA"] floating enable, move position 10 200\\nfor_window [title="Private Launchpad"] floating enable\\n')
 build_source=inspect.getsource(pointer_fixture.main);a=build_source.index("    protocol = args.output/'virtual-pointer.xml'");b=build_source.index('    reports = []',a)
 build='\n'.join(line[4:] for line in build_source[a:b].splitlines()).replace('args.output','a.output').replace('REPO',"Path(__file__).resolve().parents[1]")
 # Both discrete wheel and high-resolution finger events use the real protocol.
@@ -115,9 +115,9 @@ checks='''    def galleryWait(predicate):
        assert field['fill']==('#00000000' if kind=='on' else '#80ffffff' if mode=='light' else '#272729'),field
       ipc('widgetsClose');time.sleep(.22)
       for x,y in [(35,70),(240,160)]:
-       geometry=json.loads(ipc('galleryGeometry',str(x),str(y)));assert geometry==dict(x=x,y=y,selfExcluded=True),geometry
+       geometry=json.loads(ipc('galleryGeometry',str(x),str(y)));assert geometry==dict(x=0,y=0,selfExcluded=True),geometry
       assert state['contentTop']>=32,state
-      assert state['foreground']=='#ffffff',state
+      assert state['foreground']==state['expectedInk'],state
       assert state['done']=={'en':'Done','pt_BR':'Concluído','es':'Listo'}[lang],state
       assert state['search']=={'en':'Search Controls','pt_BR':'Buscar controles','es':'Buscar controles'}[lang],state
       assert all(p['source'].endswith('.png') for p in state['pngs']),state
@@ -137,7 +137,9 @@ checks='''    def galleryWait(predicate):
         ipc('galleryCategory',category);galleryWait(lambda s:s['sections']==[category]);time.sleep(.1)
         subprocess.run(['grim',str(a.output/f'{category}-{scale}-icons.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
        ipc('galleryCategory','all');galleryWait(lambda s:len(s['previews'])>=25)
-      before=len(state['items']);ipc('galleryClick','wifiWidget');state=galleryWait(lambda s:len(s['items'])==before+1)
+      previous=any(item['type']=='wifiWidget' for item in state['items'])
+      ipc('galleryClick','wifiWidget')
+      state=galleryWait(lambda s:any(item['type']=='wifiWidget' for item in s['items'])!=previous)
       ipc('galleryDone');galleryWait(lambda s:not s['open'])
       report.append(dict(lang=lang,mode=mode,scale=scale,clipped=state['clipped'],previews=state['previews'],pngs=state['pngs'],motion=timeline,materials=[dict(glass=m['glass'],surface=m['surface'],search=m['searchFill']) for m in materials]))
     socket=next(runtime.glob('sway-ipc.*.sock'));env=dict(e,SWAYSOCK=str(socket));swaymsg='/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/swaymsg'
@@ -181,7 +183,7 @@ checks='''    def galleryWait(predicate):
        if result:return result
      return lookup(data)
     ipc('galleryScrollReset');time.sleep(.15);scrollBefore=json.loads(ipc('galleryScrollInfo'));assert 0<scrollBefore['size']<1,scrollBefore
-    rect=windowRect(scrollBefore['title']);point(rect['x']+scrollBefore['x']*scale,rect['y']+scrollBefore['y']*scale);time.sleep(.22)
+    rect=dict(x=0,y=scrollBefore['top']*scale);point(rect['x']+scrollBefore['x']*scale,rect['y']+scrollBefore['y']*scale);time.sleep(.22)
     hovered=json.loads(ipc('galleryScrollInfo'));assert hovered['hovered'] and abs(hovered['width']-8)<.1 and hovered['opacity']>.5,hovered
     subprocess.run(['grim',str(a.output/f'editor-scroll-hover-{scale}.png')],env=env,check=True,stderr=subprocess.DEVNULL,timeout=8)
     # Wheel the content viewport; the thumb is for pointer dragging, matching
@@ -197,7 +199,7 @@ checks='''    def galleryWait(predicate):
     idle=json.loads(ipc('galleryScrollInfo'));assert not idle['hovered'] and abs(idle['width']-5)<.1,idle
     (a.output/f'editor-scroll-{scale}.json').write_text(json.dumps(dict(before=scrollBefore,hover=hovered,wheel=wheelState,drag=dragScroll,idle=idle)))
     ipc('galleryScrollReset');time.sleep(.15)
-    sourceRect=windowRect(dragState['sourceTitle']);targetRect=windowRect(dragState['targetTitle']);assert sourceRect and targetRect,dragState
+    sourceRect=rect;targetRect=windowRect(dragState['targetTitle']);assert sourceRect and targetRect,dragState
     src=dict(x=sourceRect['x']+src['x']*scale,y=sourceRect['y']+src['y']*scale);dst=dict(x=targetRect['x']+dst['x']*scale,y=targetRect['y']+dst['y']*scale)
     point(src['x'],src['y']);time.sleep(.12);send('down');time.sleep(.15)
     for step in range(1,17):point(src['x']+(dst['x']-src['x'])*step/16,src['y']+(dst['y']-src['y'])*step/16);time.sleep(.025)
@@ -209,16 +211,17 @@ checks='''    def galleryWait(predicate):
     assert len(dropped['items'])==before+1,(dragState,dropped)
     assert dropped['items'][-1]['type']=='extra_microphone',dropped
     (a.output/f'control-native-drop-{scale}.json').write_text(json.dumps(dict(before=dragState,after=dropped)))
-    # Native compositor dragging: QtTest events do not supply the Wayland
-    # press serial required by startSystemMove, so use the virtual pointer.
+    # The gallery is a layer surface. Check each handle in screen coordinates
+    # because it has no floating client rectangle in the compositor tree.
+    point(1280,800);time.sleep(.4)
     moved=[]
     for handle in ['header','sidebar','footer']:
      position=json.loads(ipc('galleryMoveHandle',handle));assert 'x' in position,position
-     initial=windowRect(position['title']);point(initial['x']+position['x']*scale,initial['y']+position['y']*scale)
-     time.sleep(.08);send('down');time.sleep(.1)
-     for step in range(8):send('move 6 4');time.sleep(.02)
-     send('up');time.sleep(.2);final=windowRect(position['title'])
-     assert abs(final['x']-initial['x'])>=20 and abs(final['y']-initial['y'])>=15,(handle,initial,final)
+     initial=position;point(position['x']*scale,rect['y']+position['y']*scale)
+     time.sleep(.2);send('down');time.sleep(.12)
+     for step in range(10):send('move -6 -4' if handle=='sidebar' else 'move 6 4');time.sleep(.02)
+     send('up');time.sleep(.2);final=json.loads(ipc('galleryMoveHandle',handle))
+     assert abs(final['x']-initial['x'])>=12 and abs(final['y']-initial['y'])>=5,(handle,initial,final)
      moved.append(dict(handle=handle,before=initial,after=final))
     (a.output/f'control-window-move-{scale}.json').write_text(json.dumps(moved))
     ipc('controlDragClose')

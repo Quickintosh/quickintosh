@@ -1,18 +1,23 @@
 import QtQuick
 import QtQuick.Window
+import Quickshell
 import qs.services
 import Qt5Compat.GraphicalEffects as Effects
 
 // Transparent PNG overscan keeps filtering away from the texture boundaries.
-// Optical tile size remains the sidebar's configured 19/23/27 logical pixels.
+// Masking is shared between the sidebar and page headers.
 Item {
     id: root
     property alias source: picture.source
     readonly property string key: String(source).split("/").pop().replace(".png","")
-    readonly property bool treated: padded && key !== "ai" && (!Theme.isLight || AppearanceState.iconDark || AppearanceState.iconStyle === "clear" || AppearanceState.tinted)
+    // These PNGs have dark symbols or status colours that a luminance
+    // conversion loses (for example the green privacy indicator).
+    readonly property bool preserveColor: ["ai","island","passwords","privacy-indicators"].includes(key)
+    readonly property bool treated: padded && !preserveColor &&
+        (!Theme.isLight || AppearanceState.iconDark || AppearanceState.iconStyle === "clear" || AppearanceState.tinted)
     readonly property color ink: {
         if (AppearanceState.tinted) return AppearanceState.iconLow
-        if (AppearanceState.iconStyle === "clear") return Theme.textPrimary
+        if (AppearanceState.iconStyle === "clear") return AppearanceState.iconDark ? "#f4f4f6" : "#242428"
         if (["battery","energy","privacy"].includes(key)) return "#54d868"
         if (["sound","notifications","volume"].includes(key)) return "#ff5866"
         if (["focus","activity"].includes(key)) return "#ae91ff"
@@ -21,38 +26,60 @@ Item {
     }
     readonly property alias status: picture.status
     readonly property bool padded: String(source).includes('/settings-png/')
+    // Use the alpha of an existing, clean PNG tile. Overscan removes
+    // capture fringes before the final downsample, including in light mode.
     Image {
         id: picture
-        objectName: 'settings-sidebar-icon-image'
+        objectName: "settings-sidebar-icon-image"
         anchors.centerIn: parent
-        width: root.width * (root.padded ? 256/240 : 1)
-        height: root.height * (root.padded ? 256/240 : 1)
-        // Decode close to physical display size. Loading the full atlas tile
-        // then blending widely separated mip levels softens tiny white symbols.
-        sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio),
-                            Math.ceil(height * Screen.devicePixelRatio))
+        width: root.width * (root.padded ? 1.055 : 1)
+        height: root.height * (root.padded ? 1.055 : 1)
+        sourceSize: Qt.size(128,128)
         fillMode: Image.PreserveAspectFit
-        visible: !root.treated
+        visible: !root.padded
         asynchronous: true
         smooth: true
         mipmap: true
     }
-    // Adjust the PNG's existing colour channels, keeping its edges and alpha.
     Loader {
-        anchors.fill: picture
-        active: root.treated
+        anchors.fill: parent
+        active: root.padded
         sourceComponent: Component {
             Item {
-                Effects.Desaturate { id: luminance; anchors.fill: parent; source: picture; desaturation: 1; visible: false }
+                Image {
+                    id: mask
+                    anchors.fill: parent
+                    source: Quickshell.shellDir + "/assets/icons/sidebar-mask.png"
+                    visible: false
+                    smooth: true
+                    mipmap: true
+                }
+                Effects.Desaturate {
+                    id: luminance
+                    anchors.fill: parent
+                    source: picture
+                    desaturation: 1
+                    visible: false
+                }
                 Effects.LevelAdjust {
+                    id: toned
                     anchors.fill: parent
                     source: luminance
+                    visible: false
+                    readonly property bool clear: AppearanceState.iconStyle === "clear"
                     readonly property color base: AppearanceState.tinted ? AppearanceState.iconHigh :
-                        AppearanceState.iconStyle === "clear" && Theme.isLight ? "#e1e2e6" : "#16171b"
+                        clear && !AppearanceState.iconDark ? "#eeeeef" : "#161619"
                     minimumOutput: Qt.rgba(base.r,base.g,base.b,0)
                     maximumOutput: root.ink
-                    gamma: Qt.vector3d(0.26,0.26,0.26)
-                    opacity: AppearanceState.iconStyle === "clear" ? 0.8 : 1
+                    minimumInput: Qt.rgba(.32,.32,.32,0)
+                    maximumInput: Qt.rgba(.92,.92,.92,1)
+                    gamma: Qt.vector3d(.45,.45,.45)
+                }
+                Effects.OpacityMask {
+                    anchors.fill: parent
+                    source: root.treated ? toned : picture
+                    maskSource: mask
+                    opacity: toned.clear && root.treated ? .8 : 1
                 }
             }
         }

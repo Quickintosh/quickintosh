@@ -4,7 +4,21 @@ import qs.services
 ScrollBar{
  id:control
  orientation:Qt.Vertical
- policy:ShellConfig.options.appearance.scrollbarVisibility==='always' ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded
+ readonly property string preference:ShellConfig.options.appearance.scrollbarVisibility
+ // Pixel deltas are typical of high-resolution touchpads. A conventional
+ // wheel offers no persistent indication of scrollable content.
+ property bool preciseInput:false
+ WheelHandler {
+  target:null
+  parent:control.parent
+  acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
+  blocking:false
+  onWheel:event=>{
+   control.preciseInput=event.device.type===PointerDevice.TouchPad || event.pixelDelta.y!==0 || event.pixelDelta.x!==0
+   event.accepted=false
+  }
+ }
+ policy:preference==='always' || (preference==='automatic' && !preciseInput) ? ScrollBar.AlwaysOn:ScrollBar.AsNeeded
  visible:size<1
  minimumSize:.08
  implicitWidth:horizontal ? 32:12
@@ -20,7 +34,7 @@ ScrollBar{
  contentItem:Rectangle{
   implicitWidth:6;implicitHeight:32;radius:width/2;antialiasing:true
   color:Theme.textSecondary
-  opacity:control.pressed || control.hovered ? .9:ShellConfig.options.appearance.scrollbarVisibility==='always' || control.active ? .65:0
+  opacity:control.pressed || control.hovered ? .9:control.policy===ScrollBar.AlwaysOn || control.active ? .65:0
   Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:150}}
  }
  background:Rectangle{

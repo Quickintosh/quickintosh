@@ -22,7 +22,7 @@ ShellRoot{
   Settings.SettingsNavigation{id:nav;history:['general','about','sound'];position:1;anchors.centerIn:parent;canBack:true;canForward:true;property int backs:0;property int forwards:0;onBack:backs++;onForward:forwards++}
   TestCase{id:input;name:'HistoryControl';when:false}
  }
- function button(forward){return nav.children[1].children[forward ? 1:0]}
+ function button(forward){for(const row of nav.children)for(const item of row.children)if(item.objectName===(forward?'settings-forward':'settings-back'))return item}
  IpcHandler{target:'navigationQA'
   function state():string{const b=button(false),f=button(true);return JSON.stringify({w:nav.width,h:nav.height,back:[b.x,b.y,b.width,b.height],forward:[f.x,f.y,f.width,f.height],row:[b.parent.x,b.parent.y],backs:nav.backs,forwards:nav.forwards,focus:[b.visualFocus,f.visualFocus],enabled:[b.enabled,f.enabled],light:Theme.isLight})}
   function enabled(back:bool,forward:bool):void{nav.canBack=back;nav.canForward=forward}
@@ -38,6 +38,7 @@ ShellRoot{
    with (out/'qml.log').open('w') as log:app=subprocess.Popen([qs,'-p',tmp],env=env,stdout=log,stderr=log)
    def ipc(*args):return subprocess.check_output([qs,'-p',tmp,'ipc','call','navigationQA',*args],env=env,text=True,stderr=subprocess.DEVNULL,timeout=5)
    def state():return json.loads(ipc('state'))
+   s={}
    for _ in range(150):
     assert app.poll() is None,(out/'qml.log').read_text()
     try:
@@ -45,8 +46,8 @@ ShellRoot{
      if s['w']==74:break
     except (ValueError,subprocess.SubprocessError):pass
     time.sleep(.1)
-   assert s['w']==74 and s['h']==36,s
-   assert s['row']==[4,2] and s['back']==[0,0,32,32] and s['forward']==[34,0,32,32],s
+   assert s.get('w')==74 and s['h']==36,s
+   assert s['row']==[0,0] and s['back']==[0,0,37,36] and s['forward']==[37,0,37,36],s
    def capture(name):
     target=out/(name+'.png');target.unlink(missing_ok=True);ipc('capture',str(target));deadline=time.monotonic()+5
     while not target.exists() and time.monotonic()<deadline:time.sleep(.05)
@@ -60,7 +61,7 @@ ShellRoot{
    ipc('hover','false');capture('hover')
    (out/'result.json').write_text(json.dumps(s,indent=2));log=(out/'qml.log').read_text()
    assert not any(error in log for error in ['TypeError','ReferenceError','Binding loop','Cannot assign']),log
-   print('PASS compiled 88x44 history: equal 32px buttons, symmetric 8px outer gaps, click/disabled/Tab-Space and light/dark captures')
+   print('PASS compiled 74x36 history with two equal 37px buttons, click/disabled/Tab-Space and light/dark captures')
   finally:
    if app and app.poll() is None:app.terminate();app.wait(timeout=5)
 

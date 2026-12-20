@@ -55,7 +55,7 @@ ListView {
         readonly property bool profile: modelData.id === 'account' && !list.query
         readonly property bool child: !!modelData.term
         readonly property bool selected: list.query ? ListView.isCurrentItem : SettingsCatalog.parentPage(list.route) === modelData.id
-        readonly property color ink: selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary
+        readonly property color ink: selected && !Theme.isLight ? "white" : selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary
         width: Math.max(0, list.width - 14)
         height: topPadding + Math.max(profile ? 50 : child ? 26 : 31, contentItem.implicitHeight + 6)
         padding: 0
@@ -71,7 +71,7 @@ ListView {
             height: entry.height - y
             width: entry.width
             radius: 8
-            color: entry.selected ? Theme.accent : entry.down ? Theme.fillControl : entry.hovered ? Theme.fillHover : 'transparent'
+            color: entry.selected ? (Theme.isLight ? Theme.accent : Qt.tint("#323241", Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,.62))) : entry.down ? Theme.fillControl : entry.hovered ? Theme.fillHover : 'transparent'
             Behavior on color {
                 enabled: !SettingsPreferences.accessibility.reduceMotion && !entry.selected
                 ColorAnimation { duration: entry.down ? 80 : entry.hovered ? 120 : 150; easing.type: Easing.OutCubic }
@@ -80,10 +80,10 @@ ListView {
             border.color: entry.selected ? 'white' : Theme.accent
         }
         contentItem: RowLayout {
-            spacing: 7
+            spacing: 6
             Item {
                 visible: !entry.child
-                Layout.preferredWidth: entry.profile ? 36 : AppearanceState.sidebarIconSize
+                Layout.preferredWidth: entry.profile ? 36 : Math.round(AppearanceState.sidebarIconSize * .87)
                 Layout.preferredHeight: width
                 SettingsSidebarIcon {
                     objectName: 'settings-sidebar-icon-' + entry.modelData.id

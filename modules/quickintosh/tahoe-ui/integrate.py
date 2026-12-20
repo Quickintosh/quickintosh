@@ -37,7 +37,8 @@ def import_controls(name):
     save(name, text[:i] + 'import qs.components as Tahoe\n' + text[i:])
 
 
-for component in ('TahoeIndicator', 'TahoeSwitch'):
+shutil.copyfile(here / 'sidebar-mask.png', root / 'assets/icons/sidebar-mask.png')
+for component in ('TahoeIndicator', 'TahoeSwitch', 'DisplayPanel'):
     shutil.copyfile(here / (component + '.qml'), root / 'components' / (component + '.qml'))
     with (root / 'components/qmldir').open('a') as f:
         f.write(f'\n{component} {component}.qml\n')
@@ -177,17 +178,44 @@ edit(state, 'function addWidget(zone, type, size, variant, theme) {', '''propert
     }
     Timer { id: expireOrigins; interval: 900; onTriggered: root.insertOrigins = ({}) }
     function addWidget(zone, type, size, variant, theme, origin) {''')
-edit(state, 'entry.x = p.x', 'root.recordOrigin(entry.id, origin)\n            entry.x = p.x')
+edit(state, 'entry.x = p.x', '''const dims = root.sizeOf(size)
+            if (p.x+dims.w>root.areaWidth || p.y+dims.h>root.areaHeight ||
+                root.collides(list, "", p.x, p.y, dims.w, dims.h)) return
+            root.recordOrigin(entry.id, origin)
+            entry.x = p.x''')
 edit(state, 'list.push({ id: "w_" + Date.now(), type:', '''const newId = "w_" + Date.now()
         root.recordOrigin(newId, root.galleryDrag)
         list.push({ id: newId, type:''')
+# The gallery is an overlay window. A desktop-only translation would
+# travel behind it. Mirror the moving slot above the gallery until landing.
+edit(gallery, '   id:win;visible:', '''   Component {
+    id: flight
+    WidgetView {
+     required property var ownerSlot
+     enabled:false
+     z:999
+     widgetData:ownerSlot ? Object.assign({},ownerSlot.spec,{id:"preview"}) : ({type:"clock",size:"s",id:"preview"})
+     scale:ownerSlot ? ownerSlot.scale:1
+     x:ownerSlot ? ownerSlot.landing.x-width/2+(1-ownerSlot.arrival)*ownerSlot.originX:0
+     y:ownerSlot ? ownerSlot.landing.y-height/2+(1-ownerSlot.arrival)*ownerSlot.originY:0
+    }
+   }
+   id:win;visible:''')
 edit(gallery, 'else WidgetState.addWidget(...args)', '''else {
                  const p=face.mapToItem(win.contentItem,face.width/2,face.height/2)
-                 WidgetState.addWidget(...args.concat([{x:p.x,y:p.y,screen:win.screen.name,scale:tile.previewScale}]))
+                 WidgetState.addWidget(...args.concat([{x:p.x,y:p.y,screen:win.screen.name,scale:tile.previewScale,overlay:win.contentItem,factory:flight}]))
                 }''')
 desktop = 'ui/desktop/DesktopLayer.qml'
 edit(desktop, 'id: slot\n', '''id: slot
                     property real arrival: 1
+                    property point landing
+                    property Item flightView:null
+                    opacity: flightView ? 0 : 1
+                    function finishFlight() {
+                        if (flightView) flightView.destroy()
+                        flightView=null
+                    }
+                    Component.onDestruction: finishFlight()
                     property real originX: 0
                     property real originY: 0
                     property real initialScale: 1
@@ -198,17 +226,23 @@ edit(desktop, 'id: slot\n', '''id: slot
                     NumberAnimation {
                         id: appear
                         target: slot; property: "arrival"; from: 0; to: 1
-                        duration: ShellMotion.duration(370)
-                        easing.type: Easing.OutCubic
+                        duration: ShellMotion.duration(460)
+                        onFinished: slot.finishFlight()
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: [0.24,0.05,0.18,1.06,1,1]
                     }
                     Component.onCompleted: {
                         const point=WidgetState.insertOrigins[slot.spec.id]
                         if (!point || !QsWindow.window || point.screen!==QsWindow.window.screen.name) return
                         delete WidgetState.insertOrigins[slot.spec.id]
                         const center=slot.mapToItem(QsWindow.window.contentItem,slot.width/2,slot.height/2)
+                        if (appear.duration===0) return
+                        landing=center
                         originX=point.x-center.x
                         originY=point.y-center.y
                         initialScale=point.scale || .93
+                        if (point.factory && point.overlay)
+                            flightView=point.factory.createObject(point.overlay,{ownerSlot:slot})
                         appear.start()
                     }
 ''')
@@ -248,15 +282,31 @@ edit(panel, 'property int xPos: 0', '''property int xPos: 0
     }''')
 section(panel, '                    x:      Math.min(Math.max(root.xPos', '                    Behavior on height', '''                    Component.onCompleted: root.surface=menuContainer
                     readonly property real targetWidth:Math.min(screen.width-20,loader.item?.panelWidth || 320)
-                    readonly property real targetX:Math.min(Math.max(root.xPos-20,10),screen.width-targetWidth-10)
+                    readonly property real targetX:Math.min(Math.max(root.xPos-targetWidth/2,10),screen.width-targetWidth-10)
                     readonly property real targetHeight:loader.item ? loader.item.implicitHeight : 0
                     function mix(start,end){return start+(end-start)*root.progress}
-                    x: root.origin ? mix(root.origin.x,targetX) : targetX
+                    // A departing menu carries only its content. Follow the
+                    // live destination to avoid two offset panel outlines.
+                    readonly property var successor: !root.opened && StatusMenuState.switching &&
+                        StatusMenuState.activeMenu !== root ? StatusMenuState.activeMenu : null
+                    readonly property var follow: successor ? successor.surface : null
+                    // A Wayland surface can lag its sibling by one frame.
+                    // Stop painting the old contents once the new panel has appeared.
+                    visible: !successor || successor.progress < .32
+                    x: follow ? follow.x : root.origin ? mix(root.origin.x,targetX) : targetX
                     y: MenuBarMetrics.panelTop
-                    width: root.origin ? mix(root.origin.w,targetWidth) : targetWidth
-                    height: root.origin ? mix(root.origin.h,targetHeight) : targetHeight
-                    clip: glide.running
+                    width: follow ? follow.width : root.origin ? mix(root.origin.w,targetWidth) : targetWidth
+                    height: follow ? follow.height : root.origin ? mix(root.origin.h,targetHeight) : targetHeight
+                    clip: glide.running || !!successor
 ''')
+edit(panel, 'color:MenuBarMetrics.menuFill;border.width:1;',
+     'color:successor ? "transparent" : MenuBarMetrics.menuFill;border.width:successor ? 0:1;')
+edit(panel, 'visible:!root.glassEnabled;', 'visible:!root.glassEnabled && !menuContainer.successor;')
+edit(panel, 'item:root.glassEnabled ? menuContainer:null',
+     'item:root.glassEnabled && root.opened ? menuContainer:null')
+edit(panel, 'radius:      12', 'radius: Math.min(21, height/2)')
+edit(panel, 'duration:ShellMotion.duration(160); easing.type:root.opened',
+     'duration:menuContainer.successor ? ShellMotion.duration(125) : root.opened && root.origin ? 0 : ShellMotion.duration(160); easing.type:root.opened')
 edit(panel, 'enabled: root.opened && panel.entered', 'enabled: !glide.running && root.opened && panel.entered')
 edit(panel, 'property: "width"\n                        value:    menuContainer.width', '''property: "width"
                         value:    menuContainer.targetWidth
@@ -264,12 +314,39 @@ edit(panel, 'property: "width"\n                        value:    menuContainer.
                     Binding {
                         target: loader.item
                         property: "opacity"
-                        value: root.opened ? (root.origin ? root.progress : 1) : 0
+                        value: menuContainer.successor ? Math.max(0,1-menuContainer.successor.progress/.32) :
+                               root.opened && root.origin ? root.progress : 1
                         when: !!loader.item''')
+edit('services/ShellConfig.qml', 'property bool volumeVisible:true',
+     'property bool brightnessVisible:false\n                property bool volumeVisible:true')
+edit('ui/settings/pages/TopBarPage.qml', '        ConfigSwitch {\n            objectName: "menubar-volume-visibility"', '''        ConfigSwitch {
+            objectName: "menubar-brightness-visibility"
+            text: I18n.tr("Show Display in Menu Bar")
+            checked: ShellConfig.options.topbar.brightnessVisible
+            onToggled: value => ShellConfig.options.topbar.brightnessVisible = value
+        }
+
+        ConfigSwitch {
+            objectName: "menubar-volume-visibility"''')
+volume = 'ui/topbar/statusarea/volume/VolumePanel.qml'
+edit(volume, 'id: volSlider', 'id: volSlider; autoHideHandle:true')
+edit(volume, 'font.pixelSize: 15', 'font.pixelSize: 13')
+edit(volume, '        Rectangle {\n            Layout.fillWidth: true\n            height: 1\n            color: "#20ffffff"\n        }\n\n        ColumnLayout {', '''        Rectangle {
+            visible: root.outputs.length > 1
+            Layout.fillWidth: true
+            height: 1
+            color: "#20ffffff"
+        }
+
+        ColumnLayout {
+            visible: root.outputs.length > 1''')
 area = 'ui/topbar/statusarea/StatusArea.qml'
+edit(area, 'assistant-menubar.png")\n                sourceSize: Qt.size(256,256)', '''assistant-menubar.png")
+                sourceSize: Qt.size(128,128)''')
 edit(area, '        BTDeviceTray {', '''        Item {
             objectName: "menubar-target-brightness"
-            visible: BrightnessController.available
+            visible: ShellConfig.options.topbar.brightnessVisible && BrightnessController.available
+            onVisibleChanged: if (!visible) StatusMenuState.brightnessOpened=false
             implicitWidth: 17 + 2 * MenuBarMetrics.controlPadding
             implicitHeight: MenuBarMetrics.controlHeight
             Layout.alignment: Qt.AlignVCenter
@@ -278,7 +355,7 @@ edit(area, '        BTDeviceTray {', '''        Item {
             function toggle(){StatusMenuState.openBrightness(mapToItem(null,width/2,0).x)}
             Accessible.onPressAction: toggle()
             GalleryPngIcon {
-                anchors.centerIn: parent; iconName: "sun"; size: 16
+                anchors.centerIn: parent; iconName: "monitor"; size: 16
                 foreground: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
             }
             MouseArea {anchors.fill:parent;onClicked:parent.toggle()}
@@ -301,23 +378,7 @@ edit('shell.qml', '    StatusSubMenuWindow {\n        opened: appRoot.wifiOpened
         opened: StatusMenuState.brightnessOpened
         xPos: StatusMenuState.brightnessX
         onCloseRequested: StatusMenuState.brightnessOpened=false
-        contentComponent: Component {
-            Item {
-                signal closeRequested()
-                readonly property int panelWidth: 292
-                implicitHeight: 74
-                Text {
-                    x:16;y:11;text:I18n.tr("Display")
-                    font.pixelSize:13;font.weight:Font.DemiBold;color:Theme.textPrimary
-                }
-                TahoeSlider {
-                    x:16;y:32;width:parent.width-32
-                    value: BrightnessController.value
-                    enabled: BrightnessController.available
-                    onMoved: BrightnessController.set(value)
-                }
-            }
-        }
+        contentComponent: Component { DisplayPanel {} }
     }
     StatusSubMenuWindow {
         opened: appRoot.wifiOpened''')
