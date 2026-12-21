@@ -17,7 +17,7 @@ if not config.exists():
     except (OSError, ValueError, TypeError):
         pass
     pinned = [
-        ('Launchpad', '__launchpad__', ''), ('Filer', 'quickintosh-finder', 'system-file-manager'),
+        ('Launchpad', '__launchpad__', ''), ('Finder', 'quickintosh-finder', 'system-file-manager'),
         ('App Store', 'quickintosh-app-store', 'app-store'),
         ('Terminal', 'kitty', 'kitty'), ('Zen', 'zen', 'zen-browser'),
         ('Settings', '', 'preferences-system'),
@@ -59,8 +59,16 @@ for path in [config,home/'.config/quickintosh/dock/dock-state.json']:
     if not path.exists(): continue
     data=json.loads(path.read_text()); changed=False
     apps=data.get('dock',{}).get('pinnedApps',[]) if path==config else data.get('pinnedApps',[])
+    # The old Filer pin identifies an upgrade, so a subsequent choice of
+    # Quickintosh is left alone. Preserve custom colors, imports and Linux.
+    if path == config and any(app.get('cmd') == 'quickintosh-finder' and app.get('name') == 'Filer' for app in apps):
+        topbar = data.get('topbar')
+        if (isinstance(topbar, dict) and topbar.get('logoType') == 'quickintosh'
+                and not topbar.get('logoSource') and topbar.get('logoColorMode', 'follow') == 'follow'):
+            topbar['logoType'] = 'mac'
+            changed = True
     for app in apps:
-        if (app.get('cmd'), app.get('name')) in {('dolphin','Finder'), ('dolphin','Dolphin'), ('lickintosh-finder','Finder'), ('quickintosh-finder','Finder')}:
-            app.update(name='Filer',cmd='quickintosh-finder');changed=True
+        if (app.get('cmd'), app.get('name')) in {('dolphin','Finder'), ('dolphin','Dolphin'), ('lickintosh-finder','Finder'), ('quickintosh-finder','Filer')}:
+            app.update(name='Finder',cmd='quickintosh-finder');changed=True
     if changed:
         temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(data,ensure_ascii=False,indent=2));temporary.chmod(0o600);temporary.replace(path)

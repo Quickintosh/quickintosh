@@ -215,7 +215,7 @@ class AppearanceControls(unittest.TestCase):
                 self.wait(lambda s: s["size"] == 12)
                 self.private.ipc("qa", "resizeLogo", "true")
                 self.wait(lambda s: s["size"] == 28)
-                for key in ("linux", "quickintosh"):
+                for key in ("mac", "linux", "quickintosh"):
                     self.private.ipc("qa", "pick", key)
                     state = self.wait(lambda s: s["type"] == key)
                     self.assertEqual(state['size'], 20 if key == 'linux' else 28)

@@ -65,19 +65,14 @@ ColumnLayout {
    color:tile.icon ? 'transparent':'#2163c8'
    clip:true
    border.width:tile.icon ? 0:1;border.color:Theme.isLight ? '#20000000':'#30ffffff'
-   Image{anchors.fill:parent;visible:!tile.icon;source:!tile.icon && ShellConfig.options.wallpaper.path ? QuickLookState.urlFor(ShellConfig.options.wallpaper.path) : "";sourceSize:Qt.size(196,128);fillMode:Image.PreserveAspectCrop;asynchronous:true}
-   Rectangle{visible:!tile.icon;x:0;y:0;width:tile.mode==='auto' ? parent.width/2:parent.width;height:parent.height;color:tile.mode==='light' || tile.mode==='auto' ? '#40ffffff':'#45000000'}
-   Repeater{
-    model:tile.icon ? 0:2
-    delegate:Rectangle {
-     required property int index
-     readonly property bool dark:tile.mode==='dark' || (tile.mode==='auto' && index===1)
-     x:index===0 ? -4:26;y:index===0 ? 7:20;width:58;height:39;radius:5
-     color:dark ? '#292a30':'#ececf0';border.width:1;border.color:'#40000000'
-     Rectangle{x:0;y:0;width:parent.width;height:12;radius:4;color:parent.dark ? '#383a42':'#d9d9df'}
-     Rectangle{x:7;y:4;width:56;height:4;radius:1;color:'#3985f6'}
-     Row{x:7;y:16;spacing:3;Repeater{model:['#ff6059','#ffbe2e','#2aca45'];delegate:Rectangle{required property string modelData;width:6;height:6;radius:3;color:modelData}}}
-    }
+   Image {
+    anchors.fill:parent
+    visible:!tile.icon
+    layer.enabled:!tile.icon
+    layer.effect:PreviewFX.OpacityMask{maskSource:Image{width:68;height:44;source:Quickshell.shellDir+"/assets/icons/sidebar-mask.png";smooth:true;mipmap:true}}
+    source:tile.icon ? "" : Quickshell.shellDir+"/assets/icons/settings-png/tahoe-appearance.png"
+    sourceClipRect:Qt.rect(tile.mode==='auto' ? 1029 : tile.mode==='light' ? 1193 : 1357,207,134,88)
+    smooth:true;mipmap:true
    }
    Image {
     anchors.fill:parent
@@ -293,7 +288,10 @@ ColumnLayout {
 
    Item{
     implicitWidth:32;implicitHeight:38;Layout.bottomMargin:16;Layout.alignment:Qt.AlignHCenter
-    Rectangle{anchors.centerIn:parent;width:24;height:24;radius:14;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#ff527d'}GradientStop{position:.25;color:'#ffdc51'}GradientStop{position:.5;color:'#4bc866'}GradientStop{position:.75;color:'#36aff7'}GradientStop{position:1;color:'#a05ce6'}}}
+    Image{anchors.centerIn:parent;width:24;height:24;source:Quickshell.shellDir+"/assets/icons/settings-png/tahoe-appearance.png";sourceClipRect:Qt.rect(875,485,46,46);smooth:true;mipmap:true
+     layer.enabled:true
+     layer.effect:PreviewFX.OpacityMask{maskSource:Image{width:24;height:24;source:Quickshell.shellDir+"/assets/icons/settings-png/assistant-menubar.png";smooth:true;mipmap:true}}
+    }
     Rectangle{anchors.centerIn:parent;width:35;height:35;radius:18;color:'transparent';border.width:root.options.accentMode==='multicolor' ? 2:0;border.color:Theme.accent}
     Accessible.name:I18n.tr('Multicolor');Accessible.role:Accessible.Button
     activeFocusOnTab:true

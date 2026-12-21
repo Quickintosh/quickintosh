@@ -2,7 +2,7 @@
 
 The Settings PNGs combine macOS screen captures and generated artwork. The sidebar uses full-color tiles in Standard and graphite tiles with bright colored symbols in Dark. Control Center uses white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. The application loads PNGs directly.
 
-Sidebar assets are 256 px with a nominal 240 px tile and transparent filtering margin. The sidebar renders them at 17, 20 or 23 logical pixels and settings rows at 22 px. Control symbols are 128 px, rendered at 24 px. Preserve transparent padding and smooth sampling. Inspect at the actual display sizes before accepting changes.
+The light Tahoe-Icones-v2 sidebar PNGs are 128 px with a shared rounded alpha mask. Other sidebar assets are 256 px with a nominal 240 px tile and a transparent filtering margin. The sidebar renders them at 17, 20 or 23 logical pixels and settings rows at 22 px. Control symbols are 128 px, rendered at 24 px. Preserve transparent padding and smooth sampling. Inspect at the actual display sizes before accepting changes.
 
 ## Tahoe artwork
 
@@ -15,7 +15,7 @@ Energy replaces Battery on desktops. The original macos-sidebar atlas is
 retained for legacy assets. The chevron is extracted from the supplied light
 toolbar screenshot and mirrored for Forward.
 
-The exported tiles have their exterior background removed, with a soft alpha
+The 256 px tiles have their exterior background removed, with a soft alpha
 edge and an 8 px transparent inset. SettingsSidebarIcon compensates for that
 margin and decodes at the current screen density. Sidebar colors are baked
 into the artwork. Keep these files out of legacy normalization passes.
@@ -29,6 +29,8 @@ sun. The Menu Bar Siri control has its own orb, separate from Intelligence
 & Assistant in the sidebar.
 
 ### Sources and scope
+
+The light sidebar crops and the Appearance previews use the Tahoe capture collection credited below. The previews load only the three appearance swatches and the multicolor button from `tahoe-appearance.png`.
 
 The `sources` and `dark` sections in `settings-artwork.json` record source
 digests, pixel crops and final PNG hashes. Coordinates refer to the original

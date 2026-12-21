@@ -25,7 +25,7 @@ class GlassFilters(unittest.TestCase):
                            ('es','Ocultar configuración avanzada')]:
             table = json.loads((source/'assets/i18n'/f'{lang}.json').read_text())
             self.assertEqual(table['Hide advanced settings'], hide)
-            self.assertIn(table['Finder'], ('Filer', 'Finder'))
+            self.assertEqual(table['Finder'], 'Finder')
             self.assertIn(table['Finder'], table['Finder & GTK'])
             catalogs[lang] = table
         self.assertEqual(catalogs['pt_BR']['Notification banners'], 'Faixas de notificação')

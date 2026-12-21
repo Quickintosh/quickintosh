@@ -10,57 +10,54 @@
       "cell": 1
     },
     "wifi": {
-      "sha256": "0cf3be6650e63d0c72f43dc5af45beed24b33276a76653b1527547e34e0dc999",
-      "atlas": "903b.png",
-      "cell": 0
+      "sha256": "eec4044d1c668397ebba89d2397402543368239dcf3e43360b11bf25e9b6179d",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "bluetooth": {
-      "sha256": "c2a0cfd225fa544a800024db760647037413c1f8f41dda9969b6f8d1ecf1d1e8",
-      "atlas": "903b.png",
-      "cell": 1
+      "sha256": "864a265a6eec56be4e99c2a01a114c649d15729ae5e9a6580a6120b466580bf7",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "network": {
-      "sha256": "0661f8581e0b37254896ea35fa23e483f4be34e42631d326d5ba7e72ce74fbb2",
-      "atlas": "903b.png",
-      "cell": 2
+      "sha256": "7ccb12163d9fbb9f797a2bfea3b72f67255d5b116f575eef2fdaad580d82c09b",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "vpn": {
-      "sha256": "fdd39f7fb44ec2c227a1ceecd76cc40f1c1128ba254630a9b974158467ebbedd",
-      "atlas": "7f67.png",
-      "cell": 0
+      "sha256": "2ffe7326a2c7d7bf74ed5c60d4fd7503e31cfa5add8ae2ed9033d5fc17f1776a",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "general": {
-      "sha256": "1db5cff40baec13f58492e5c85191bb696c9ce1184415b4b09356b8293c011f5",
-      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
-      "columns": 3,
-      "cell": 0
+      "sha256": "9eb017c4c86938780027d3acd1b7e0fbbfde295ba10e16fdb6d972cfb14cd7de",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "appearance": {
-      "sha256": "a2355873d468e54ef98fed3b15d79cbb77d1471cc6cf18bdd4781ff12b90725c",
-      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
-      "columns": 3,
-      "cell": 1
+      "sha256": "6175172e1b3390cb248dd957025df0b471c75ccc441c1354881e07e2f2d82395",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "wallpaper": {
-      "sha256": "9f3df0add62600e25473af64a6dcdd098be0e6c3215f7e9533ac50535b2ca0b0",
-      "atlasSha256": "93690f170bc87d06bc95d701f06c38313cf32ba00e594a5106af706772a9dd9b",
-      "columns": 3,
-      "cell": 3
+      "sha256": "e507bc698d00221da0a44c3533f509737e4c5d60e3af91620a91ec96629befab",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "displays": {
-      "sha256": "f1b67b69709047946dae5159eeed2cf5ff653bbe96275f6c2e84d67bb1d32683",
-      "atlas": "903b.png",
-      "cell": 10
+      "sha256": "b610b45415defe8c442949d70417eabcf0e3e79124766cfcd4883e801e9de686",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "battery": {
-      "sha256": "0cc86ce651647d3f7003e3f5ef006168e20500716161b537fd20f5c1cb5fef60",
-      "atlas": "903b.png",
-      "cell": 3
+      "sha256": "d87abbf4797dfcc1c496912758f48ee4bf27d920f74e5fb6e624010f4b426fc1",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "accessibility": {
-      "sha256": "c0c0032ca71e921efde6084c2a7470a1baf3635873bfe263ecddcf39a46490ba",
-      "atlas": "903b.png",
-      "cell": 5
+      "sha256": "81b4a051741ec209b3bca8842a79d2146f4b4d6bf148257db583fafd5fdbcc27",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "desktop": {
       "sha256": "ecdc11ca8cd3dbdbdfd06d1dd7ba8864d21f179ddb7d4c0936367034cf371bd5",
@@ -69,9 +66,9 @@
       "cell": 0
     },
     "menubar": {
-      "sha256": "b4ff1bb68d9a0abfcdcbf0be29aeb6f1fbe45884f55ab919eaff4999912fe065",
-      "atlas": "0ee4.png",
-      "cell": 3
+      "sha256": "bfd883d6b65d7e15f1d7d6b07ace86b97acf8ade73de5a62ebdfc9df6b8fc5ad",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "controlcenter": {
       "sha256": "8ed15a7e457a9ab98920323b43099f0a3bd4174f094a290604ebc350ffc24777",
@@ -90,9 +87,9 @@
       "cell": 2
     },
     "spotlight": {
-      "sha256": "8c4d3f6dfd330920a1175c09434eef99c9956f0607a830e9bae554945a0d4841",
-      "atlas": "0ee4.png",
-      "cell": 2
+      "sha256": "89ae6850571d43e5468cfb1d297743b60f353f57e1e405309946f50293a914e7",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "capture": {
       "sha256": "883975b1ed2e4f6d8282e99a43947c6b2574e5a353b45b8d5eb464f11f9e0fe8",
@@ -105,47 +102,44 @@
       "cell": 3
     },
     "notifications": {
-      "sha256": "1d4fb6c4871fd9a9b8fa83ce158a23eeee4f19dd313d3b21e7051a96549e583b",
-      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
-      "columns": 3,
-      "cell": 6
+      "sha256": "7711cb1d19b44ae9561c90589e40cfdaa65ce22460f7fe2ea2988f5fd0d2b7d2",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "sound": {
-      "sha256": "4a3629b542edf2106bd8afac628a4d2733b921e7f62f626c64ba9c0216ffa2c4",
-      "atlas": "a6e5.png",
-      "cell": 0
+      "sha256": "90c19897d6ee55fd7680a1c9e8c770f90133d62c7d55997e8ddc22c954e067aa",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "focus": {
-      "sha256": "ac57b860605183549c64780c3b14086b70427781471d87115512a51c016230e5",
-      "atlas": "903b.png",
-      "cell": 15
+      "sha256": "54eaf7c5623295051a8a44f17620e0a0dc966f121996b594f011ce32f517ed09",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "activity": {
-      "sha256": "0fb65d59622f525d84cad847469638307511b14c03787c669b91ed696e1b58b2",
-      "atlas": "7f67.png",
-      "cell": 1
+      "sha256": "bbb16c6293cbf8cee28cdf6c0e9dcf64e4c179939ed3a70f85b16758c050b08a",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "lock": {
-      "sha256": "32a7db7760a4063b2596a3abc7d811f35b5f10b5103b8dc9ffd1c9af078a0c18",
-      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
-      "columns": 3,
-      "cell": 0
+      "sha256": "8383aecab3a4bb3141114312c28e6eaaf703f92895d65c1046abb10b299cc37c",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "privacy": {
-      "sha256": "1a53406addc1dda3de5bcea20393921d4af8cd5cf37dad92ac7f376b2c217f06",
-      "atlasSha256": "d335b6f1d40176e30165222f9fad5f915ee62677379ac62743f1206b13b9f65d",
-      "columns": 3,
-      "cell": 5
+      "sha256": "96220be5671a4ad673986ad10109ae29321ff2e3bb58bdd1164dd8d624c87175",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "users": {
-      "sha256": "1541fda067f5da129ab04180700f0e3bc4e4990432418ee587c80a295269f231",
-      "atlas": "955b.png",
-      "cell": 4
+      "sha256": "13f289fe1db3638fd19e797ae2c084e040bed41dcc9aa3568d50b4b2b3c8a887",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "passwords": {
-      "sha256": "35b96e696cc231af7b87f406f2761bf449a2704ae64e213730859db6fcfd5706",
-      "atlas": "955b.png",
-      "cell": 3
+      "sha256": "b94cc00d2fb5a29417578ab14ebedf0081f9eb15c59e838775d1c5b80dfc1f91",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "accounts": {
       "sha256": "a406ee3a0d3cc0c3fa0224d39fc5d6a19f575ad78bb1171e128eb823a509585b",
@@ -153,24 +147,24 @@
       "cell": 5
     },
     "keyboard": {
-      "sha256": "fddf02abad15fa8d7311e0c7c93036ade74959b8f870a0868937022ea6611938",
-      "atlas": "30d5.png",
-      "cell": 2
+      "sha256": "ac58ccc29300135e20e2612063de76bf44623d6b3c08f780cdb6ef6b48d98adb",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "mouse": {
-      "sha256": "7ba83cc58fc68aef34de3e4d2ef80c1286ee309b9edaad61dd4d086f3f42c605",
-      "atlas": "955b.png",
-      "cell": 7
+      "sha256": "0cbd52083740f9bc69a667081c23753688a5080936b6c18730f4cd5bd8d2f9c4",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "trackpad": {
-      "sha256": "4269cc4a5d3b92f9815f8e17ba8286da88a7e16f37d407a28f01a57fface2242",
-      "atlas": "30d5.png",
-      "cell": 3
+      "sha256": "3ee57e622e4490597d541908831868499beb4f8ed4bbadfdfc8d083c206a0472",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "printers": {
-      "sha256": "31c14e270f34525010269710b75d1ca96f1124cc8198614e1d2180a335ec87de",
-      "atlas": "955b.png",
-      "cell": 9
+      "sha256": "12cf1630d814222beead9b8fc209c059313b33569720fbaf1d891b71e9bc6436",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "defaults": {
       "sha256": "d5e3a6daab70c86f2382b7046210bd0439da4374da52358110264b6044cb83ac",
@@ -183,38 +177,39 @@
       "cell": 3
     },
     "ai": {
-      "sha256": "e0224411c7750e003f64885da0727a0049b4517a748bd9707313cc7f82aa24df",
-      "sourceSha256": "cb7ef456024afd4f441f12afd5865a66d48753eb58c6e7894c5ee4d740339612"
+      "sha256": "503cc9f32c2aa765c139989d25ec2d2ef3f46cee3e62c948a3bb79ab3acee094",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "games": {
-      "sha256": "ca642a6115b1d72cfc940f35a171a91cc0fe15fd1eee39c43024a6f28e4bee51",
-      "atlas": "589c.png",
-      "cell": 4
+      "sha256": "22dc1ec8f2f002935482ad92fd23b16e2824b6ee3ecb40d463c80ae1bd440d85",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "about": {
-      "sha256": "1717589d4231e76fc08cf04b819c731dffe0809098650b54efb00bda5f0aaeab",
-      "atlas": "589c.png",
-      "cell": 5
+      "sha256": "bcbca4602587103c80b6506e8202d2e5897131919610df9ab92b7ce66d3344f6",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "updates": {
-      "sha256": "43f0570540d7481305307c4d4aa9a6982c2ade0521fbe3d358e7ec92192847eb",
-      "atlas": "589c.png",
-      "cell": 6
+      "sha256": "0314c4ded82201f2aa18ce654af6d576440296ed9d0a642d21a05c900339b8da",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "storage": {
-      "sha256": "9bd8aadb361d31946d9a7438b8e306676248d47cdd49e1046625f179765dcdfa",
-      "atlas": "589c.png",
-      "cell": 7
+      "sha256": "6107a7b815290a1e85b37045e1c1fd49b53516ce4937979e12203108bdf32927",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "datetime": {
-      "sha256": "05edbbd321d829453725b48b1100d0181de7b4a36c2f1a03f938e2f9cf92015b",
-      "atlas": "589c.png",
-      "cell": 8
+      "sha256": "49071c467f515402f9fa5ca4cd8b8edf889c8b4ce3424447dfc67c658b05f196",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "language": {
-      "sha256": "796475d25e2035f9f5c03ff0390863202f8e11d28d48c5cebf6cab5ad4a6fb7b",
-      "atlas": "589c.png",
-      "cell": 9
+      "sha256": "fe18199c00f35fd7d01428486b4c582bef55fbe0097297da96b79dd5583d55e4",
+      "source": "Tahoe-Icones-v2",
+      "size": 128
     },
     "sharing": {
       "sha256": "cc4e7738a563462d29241fab897426b2464b39afd0b254ba16ebf7b615f2de89",
@@ -259,8 +254,8 @@
     "cell": 1
   },
   "desktopEnergy": {
-    "atlas": "955b.png",
-    "cell": 11,
-    "sha256": "7d3c1473554d38a84c7a41f204176b792d6cc712f71cdc43db3a888bd1d9fec9"
+    "sha256": "92c8804b09ddf5a49fc960a368b12e18a82309578b14d8d9bfc26363bb101f54",
+    "source": "Tahoe-Icones-v2",
+    "size": 128
   }
 }

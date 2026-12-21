@@ -43,7 +43,9 @@ class MenuIcons(unittest.TestCase):
 
     def test_reviewed_png_pairs(self):
         manifest = json.loads((ROOT / 'settings-artwork.json').read_text())
-        original = set(json.loads((ROOT / 'sidebar-alpha-provenance.json').read_text())['icons']) | {'energy'}
+        artwork = json.loads((ROOT / 'sidebar-alpha-provenance.json').read_text())
+        standard = {**artwork['icons'], 'energy': artwork['desktopEnergy']}
+        original = set(standard)
         sidebar = original | {'audio-share', 'sound-advanced', 'app-icons'}
         menu = set(BINDINGS.values()) | set(SPECIAL.values())
         self.assertEqual(set(manifest['dark']), sidebar | menu)
@@ -60,10 +62,14 @@ class MenuIcons(unittest.TestCase):
                     if name in manifest[style]:
                         self.assertEqual(digest, manifest[style][name]['sha256'])
                     with Image.open(path) as tile:
-                        self.assertEqual(tile.size, (256, 256))
+                        edge = standard.get(name, {}).get('size', 256) if style == 'standard' else 256
+                        self.assertEqual(tile.size, (edge, edge))
                         self.assertEqual(tile.mode, 'RGBA')
                         alpha = np.asarray(tile)[:, :, 3]
-                        self.assertFalse(alpha[[0, -1], :].any() or alpha[:, [0, -1]].any())
+                        if edge == 128:
+                            self.assertEqual(digest, standard[name]['sha256'])
+                        else:
+                            self.assertFalse(alpha[[0, -1], :].any() or alpha[:, [0, -1]].any())
                         self.assertGreater(np.mean(alpha > 128), .7)
                         # Catch missing or solid-color symbols at the smallest actual size.
                         values = np.asarray(tile.resize((17, 17)).convert('L'))[2:-2, 2:-2]

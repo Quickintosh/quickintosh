@@ -7,10 +7,10 @@ vm.runInContext(fs.readFileSync(file, 'utf8').replace(/^\.pragma library$/m, '')
 
 assert.equal(logo.SIZE, 512);
 assert.equal(logo.maxBarSize('linux'), 20);
-for (const key of ['quickintosh','text']) assert.equal(logo.maxBarSize(key), 28);
+for (const key of ['mac','quickintosh','text']) assert.equal(logo.maxBarSize(key), 28);
 assert.equal(logo.source({logoType:'linux'}, '/shell', true), 'file:///shell/components/logo/linux-preview.png');
 const keys = Array.from(logo.presets, p => p.key);
-assert.deepEqual(keys, ['quickintosh', 'linux']);
+assert.deepEqual(keys, ['mac', 'quickintosh', 'linux']);
 
 const source = options => logo.source(options, '/shell');
 for (const preset of logo.presets)
@@ -21,11 +21,11 @@ assert.equal(logo.source({logoType:'linux'}, '/shell', true, 20), 'file:///shell
 assert.equal(logo.color({logoType:'image', logoSource:'/a',logoColorMode:'original'},'#fff'),'');
 for (const type of ['apple', 'claude', 'chatgpt', 'gemini', 'text', 'future', undefined]) {
   const saved = {logoType:type, logoSource:'/saved/photo.png'};
-  assert.equal(logo.effectiveType(type), 'quickintosh');
-  assert.equal(source(saved), 'file:///shell/components/logo/quickintosh.png');
+  assert.equal(logo.effectiveType(type), 'mac');
+  assert.equal(source(saved), 'file:///shell/components/logo/mac.png');
   assert.equal(saved.logoSource, '/saved/photo.png');
 }
-assert.equal(source(null), 'file:///shell/components/logo/quickintosh.png');
+assert.equal(source(null), 'file:///shell/components/logo/mac.png');
 
 const color = (type, mode) => logo.color({logoType: type, logoColorMode: mode, logoColor: '#112233'}, '#fafafa');
 assert.equal(color('claude', 'follow'), '#fafafa');

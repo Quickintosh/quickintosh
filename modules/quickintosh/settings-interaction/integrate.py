@@ -17,7 +17,7 @@ s=s.replace('id:rowMouse;anchors.fill:parent;', 'id:rowMouse;anchors.fill:parent
 p.write_text(s)
 p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text();anchor='    function formatName(winClass, winTitle) {';assert anchor in s
 s=s.replace(anchor,anchor+'''
-        const own = {'org.quickintosh.activitymonitor':'Activity Monitor','org.quickintosh.settings':'Settings','org.quickintosh.calculator':'Calculator','org.quickintosh.quicklook':'Quick Look','org.quickintosh.about':'About Quickintosh','org.quickintosh.finder':'Filer'}
+        const own = {'org.quickintosh.activitymonitor':'Activity Monitor','org.quickintosh.settings':'Settings','org.quickintosh.calculator':'Calculator','org.quickintosh.quicklook':'Quick Look','org.quickintosh.about':'About Quickintosh','org.quickintosh.finder':'Finder'}
         const id = String(winClass || '').toLowerCase()
         if (own[id]) return I18n.tr(own[id])
 ''',1);p.write_text(s)

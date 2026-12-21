@@ -64,7 +64,7 @@ s=s.replace(anchor,'''    function importUrls(urls,operation) {
     }
 '''+anchor,1);p.write_text(s)
 
-p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text().replace('    function formatName(winClass, winTitle) {','    function formatName(winClass, winTitle) {\n        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("Quickintosh Quick Look"))return "Filer"',1);p.write_text(s)
+p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text().replace('    function formatName(winClass, winTitle) {','    function formatName(winClass, winTitle) {\n        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("Quickintosh Quick Look"))return "Finder"',1);p.write_text(s)
 
 p=root/'services/DesktopFiles.qml';s=p.read_text().replace('    function isImage(', '    function isVideo(name){return /\\.(mp4|mov|m4v|mkv|webm|avi|mpe?g|ogv|3gp)$/i.test(name)}\n    function isImage(',1);p.write_text(s)
 p=root/'ui/desktop/DesktopIcon.qml';s=p.read_text().replace('    property real followX:',"""    property string previewVersion: ''

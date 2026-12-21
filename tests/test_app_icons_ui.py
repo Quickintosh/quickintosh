@@ -53,7 +53,7 @@ class AppIcons(unittest.TestCase):
                 if item.name != "settings.qml":
                     (qa / item.name).symlink_to(item)
             qml = (source / "settings.qml").read_text()
-            qml = qml.replace("import qs.services", "import qs.services\nimport qs.tahoedock", 1)
+            qml = qml.replace("import qs.services\n", "import qs.services\nimport qs.tahoedock\n", 1)
             (qa / "settings.qml").write_text(qml.replace(" IpcHandler{", PROBE, 1))
             apps = home / "data/applications"
             apps.mkdir(parents=True)
@@ -101,7 +101,7 @@ class AppIcons(unittest.TestCase):
                     call("filterIcons", query)
                     self.assertEqual(state()["count"], count)
                 call("filterIcons", "alpha")
-                call("changeIcon", str(source / "assets/icons/apps.png"))
+                call("changeIcon", str(source / "assets/icons/settings-png/tahoe-appearance.png"))
                 wait(lambda: "512" in state().get("problem", ""))
                 self.assertFalse(state()["icon"])
                 call("changeIcon", str(source / "assets/icons/settings-png/appearance.png"))

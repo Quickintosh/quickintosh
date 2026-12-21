@@ -27,7 +27,7 @@ edit('services/ShellConfig.qml','            property JsonObject topbar: JsonObj
                 property string foregroundMode:"auto"
                 property string foregroundColor:"#fafafa"
                 property bool logoVisible:true
-                property string logoType:"quickintosh"
+                property string logoType:"mac"
                 property string logoSource:""
                 property string logoText:""
                 property string logoColorMode:"follow"
