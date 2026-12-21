@@ -133,6 +133,31 @@ FloatingWindow{
   function state():string{return JSON.stringify({page:window.route,title:window.page?.title,history:window.history,position:window.historyIndex,search:window.query,loaded:loader.status===Loader.Ready,error:SettingsState.error,loadError:loader.status===Loader.Error,glassReady:window.nativeGlass,owner:SettingsState.ownerPid,pages:SettingsCatalog.pages.map(p=>p.id)})}
  }
  Shortcut{sequence:'F11';autoRepeat:false;onActivated:settingsWindowControls.toggleMaximize()}
+ // Sample just the scrolled-out strip. Navigation and search stay sharp,
+ // and neither content coordinates nor the target of wheel events change.
+ component ScrollGlass: Item {
+  id:glass
+  required property var view
+  readonly property real offset:view ? view.contentY-view.originY:0
+  readonly property bool moving:!!view && (view.moving || settling.running)
+  onOffsetChanged:if(offset>0)settling.restart()
+  Timer{id:settling;interval:180}
+  clip:true
+  visible:offset>0 && !SettingsPreferences.accessibility.reduceTransparency &&
+          !SettingsPreferences.accessibility.increaseContrast
+  opacity:moving ? .39:.17
+  Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180}}
+  ShaderEffectSource{
+   anchors.fill:parent
+   sourceItem:glass.visible ? glass.view.contentItem:null
+   sourceRect:Qt.rect(0,glass.view ? glass.view.contentY-height:0,width,height)
+   // Bilinear downsampling keeps this small, including on high-DPI screens.
+   textureSize:Qt.size(Math.max(1,width/3),Math.max(1,height/3))
+   smooth:true
+   layer.enabled:glass.visible && GraphicsInfo.api!==GraphicsInfo.Software
+   layer.effect:MultiEffect{blurEnabled:true;blurMax:8;blur:glass.moving ? .38:.72;autoPaddingEnabled:false}
+  }
+ }
  component HeaderDragArea: Item {
   anchors.fill:parent
   TapHandler{onDoubleTapped:settingsWindowControls.toggleMaximize()}
@@ -174,6 +199,10 @@ FloatingWindow{
     color:Theme.isLight ? Qt.rgba(.914,.914,.929,tint) : Qt.rgba(.133,.137,.149,tint)
     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
     border.color:Theme.textSecondary
+    ScrollGlass{
+     view:sidebar;x:sidebar.x+sidebar.parent.x;y:sidebar.y+sidebar.parent.y-height
+     width:sidebar.width;height:32
+    }
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
@@ -237,6 +266,11 @@ FloatingWindow{
      anchors.fill:parent;spacing:0
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:52
+      ScrollGlass{
+       readonly property var pageView:loader.item?.contentItem
+       view:!SettingsState.error && pageView instanceof Flickable ? pageView:null
+       width:parent.width;height:40;anchors.bottom:parent.bottom
+      }
       HeaderDragArea{}
       RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
        SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}

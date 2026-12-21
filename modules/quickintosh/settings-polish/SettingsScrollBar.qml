@@ -41,10 +41,16 @@ ScrollBar{
  minimumSize:.08
  implicitWidth:horizontal ? 32:12
  implicitHeight:horizontal ? 12:32
- verticalPadding:horizontal ? inset:3
+ verticalPadding:horizontal ? inset:(sidebar ? 4:13)
  property bool sidebar:false
  horizontalPadding:horizontal ? 3:inset
- property real inset:hovered || pressed ? 0.5 : 1.5
+ // Keep the hit area fixed. Hover only enlarges a thumb already on screen.
+ property real inset:pressed || (hovered && shown) ? 2.5 : 4
+ readonly property bool shown:policy===ScrollBar.AlwaysOn || pressed || linger.running
+ property bool ready:false
+ Component.onCompleted:Qt.callLater(()=>ready=true)
+ onPositionChanged:if(ready && visible && size<1)linger.restart()
+ Timer{id:linger;interval:500}
  Behavior on inset {
   NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:140}
  }
@@ -52,11 +58,8 @@ ScrollBar{
  contentItem:Rectangle{
   implicitWidth:6;implicitHeight:32;radius:width/2;antialiasing:true
   color:Theme.textSecondary
-  opacity:control.pressed || control.hovered ? .9:control.policy===ScrollBar.AlwaysOn || control.active ? .65:0
-  Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:150}}
+  opacity:!control.shown ? 0:control.pressed || control.hovered || SettingsPreferences.accessibility.increaseContrast ? .95:.74
+  Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:control.shown ? 60:170}}
  }
- background:Rectangle{
-  radius:6;color:Theme.isLight ? '#10000000':'#40000000'
-  visible:control.active || control.hovered || control.policy===ScrollBar.AlwaysOn
- }
+ background:null
 }

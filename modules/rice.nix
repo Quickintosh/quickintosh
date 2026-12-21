@@ -519,6 +519,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-ui}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/hotspot}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-flow}/integrate.py $out ${quickLookPython}/bin/python3
       # Install after the tray, Settings and menus have their final structure.
       # The gaming integrator supplies its own offline en, pt_BR and es catalogs.
       ${pkgs.python3}/bin/python3 ${./quickintosh/controllers}/integrate.py $out ${controllerManager}/bin/quickintosh-controllers ${gamingPython}/bin/python3 ${../tools/controller_report.py} ${../tools/controller_profiles.py} ${controllerPhotos}/bin/quickintosh-controller-photos

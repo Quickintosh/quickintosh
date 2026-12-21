@@ -35,8 +35,8 @@ ListView {
         sidebar: true
         parent: sidebarScrollHost
         x: list.width - width
-        y: 16
-        height: Math.max(0, list.height - 32)
+        y: 0
+        height: list.height
     }
     Text {
         anchors.centerIn: parent
