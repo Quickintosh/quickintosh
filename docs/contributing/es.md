@@ -25,7 +25,7 @@ Reproduce el problema, añade una prueba de regresión cuando sea posible, aplic
 | Actualizaciones | `python3 tests/test_system_updates.py` |
 | App Store | `python3 tests/test_app_store.py` |
 | Traducciones de la interfaz | `python3 tests/test_shell_localization.py` |
-| Galería de colaboradores | `python3 tests/test_contributors.py` |
+| Galería de colaboradores (Pillow) | `python3 tests/test_contributors.py` |
 | Paquete de Arch con Nix | `nix build .#arch` |
 
 Consulta las [pruebas de integración continua](../../.github/workflows/tests.yml) para otras comprobaciones. Prueba el escritorio en una sesión aislada con una carpeta personal temporal. Usa Hyprland y el complemento del mismo paquete. Sigue las instrucciones para [Arch](../ARCH.md) o [NixOS](../REPRODUCING.md). La compilación por sí sola no verifica los gráficos ni el inicio de sesión en el equipo.

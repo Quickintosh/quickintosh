@@ -17,7 +17,7 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: |
-          for test in tests/test_contributors.py tests/test_binary_cache.py tests/test_installer_terminal.py tests/test_one_command.py \
+          for test in tests/test_binary_cache.py tests/test_installer_terminal.py tests/test_one_command.py \
               tests/test_system_updates.py tests/test_scale_restart.py tests/test_wallpaper_files.py tests/test_arch_installer.py tests/test_gpu_wrapper.py tests/test_app_store.py tests/test_display_transactions.py \
               tests/test_ardia_downloads.py tests/test_wallpaper_engine_prepare.py tests/test_wallpaper_engine_package.py tests/test_update_wallpaper_engine.py tests/test_native_glass.py \
               tests/nix-cli/test_rice_manager.py tests/nix-cli/test_rice_shell.py tests/nix-cli/test_nix_cli.py; do
@@ -27,9 +27,10 @@ jobs:
           done
       - name: Display arrangement
         run: node tests/test_display_layout.cjs
-      - name: Logo tests
+      - name: Presentation and logo tests
         run: |
           python -m pip install --quiet pillow
+          python tests/test_contributors.py
           python tests/test_logo_import.py
           python tests/test_wallpaper_engine.py
           node tests/test_logo_catalog.cjs

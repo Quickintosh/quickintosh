@@ -1,4 +1,5 @@
 """Offline regression tests for the presentation updater and README builder."""
+import io
 import sys
 import tempfile
 import unittest
@@ -64,6 +65,20 @@ class Gallery(unittest.TestCase):
         self.assertNotIn('Ideas & feedback', text)
         self.assertLess(text.index('@Beta'), text.index('@Charlie'))
         self.assertEqual((self.root / gallery.AVATARS / '2.png').read_bytes(), b'new')
+
+    def test_different_png_compression_is_not_a_change(self):
+        from PIL import Image
+        path = next((gallery.ROOT / gallery.AVATARS).glob('*.png'))
+        with Image.open(path) as image:
+            alternate = io.BytesIO()
+            image.save(alternate, format='PNG', compress_level=0)
+            self.assertNotEqual(path.read_bytes(), alternate.getvalue())
+            self.assertTrue(gallery.unchanged(path, alternate.getvalue()))
+            changed = io.BytesIO()
+            r, g, b, a = image.getpixel((0, 0))
+            image.putpixel((0, 0), (r, g, b, 255 - a))
+            image.save(changed, format='PNG')
+            self.assertFalse(gallery.unchanged(path, changed.getvalue()))
 
     def test_filter_and_merged_pulls(self):
         self.data['contributors'].extend([user(4, 'build', 'Bot'), user(5, 'ci[bot]'), user(6, 'docs-bot')])

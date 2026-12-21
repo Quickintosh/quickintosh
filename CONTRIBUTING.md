@@ -25,7 +25,7 @@ Reproduce the problem first. Add a regression test when possible, apply the fix 
 | Updates | `python3 tests/test_system_updates.py` |
 | App Store | `python3 tests/test_app_store.py` |
 | Shell translations | `python3 tests/test_shell_localization.py` |
-| Contributor gallery | `python3 tests/test_contributors.py` |
+| Contributor gallery (Pillow) | `python3 tests/test_contributors.py` |
 | Arch bundle with Nix | `nix build .#arch` |
 
 See [CI checks](.github/workflows/tests.yml) for more tests. Use an isolated session and a temporary home for desktop tests. Keep the bundled Hyprland and plugin together. Follow the [Arch](docs/ARCH.md) or [NixOS](docs/REPRODUCING.md) instructions for your system. A build alone cannot verify graphics or login on real hardware.

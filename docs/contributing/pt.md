@@ -25,7 +25,7 @@ Reproduza o problema, adicione um teste de regressão quando possível, aplique 
 | Atualizações | `python3 tests/test_system_updates.py` |
 | App Store | `python3 tests/test_app_store.py` |
 | Traduções da interface | `python3 tests/test_shell_localization.py` |
-| Galeria de contribuidores | `python3 tests/test_contributors.py` |
+| Galeria de contribuidores (Pillow) | `python3 tests/test_contributors.py` |
 | Pacote do Arch com Nix | `nix build .#arch` |
 
 Consulte os [testes de integração contínua](../../.github/workflows/tests.yml) para outras verificações. Teste o desktop em sessão isolada e com uma pasta pessoal temporária. Use o Hyprland e o plugin do mesmo pacote. Siga as instruções para [Arch](../ARCH.md) ou [NixOS](../REPRODUCING.md). A compilação por si só não valida a parte gráfica nem o login no equipamento.

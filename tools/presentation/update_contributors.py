@@ -178,6 +178,23 @@ def split_gallery(text):
     return before, gallery, after
 
 
+def unchanged(path, data):
+    if not path.exists():
+        return False
+    previous = path.read_bytes()
+    if previous == data:
+        return True
+    if path.suffix != '.png':
+        return False
+    # Different zlib builds can encode the same RGBA pixels differently.
+    from PIL import Image
+    try:
+        with Image.open(io.BytesIO(previous)) as old, Image.open(io.BytesIO(data)) as new:
+            return old.size == new.size and old.convert('RGBA').tobytes() == new.convert('RGBA').tobytes()
+    except OSError:
+        return False
+
+
 def update(root=ROOT):
     code, feedback, excluded = collect()
     ids = sorted(code.keys() | feedback.keys())
@@ -199,7 +216,7 @@ def update(root=ROOT):
         for uid, image in zip(ids, pool.map(avatar, ids)):
             outputs[root / AVATARS / f'{uid}.png'] = image
     for path, data in outputs.items():
-        if not path.exists() or path.read_bytes() != data:
+        if not unchanged(path, data):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     for path in (root / AVATARS).glob('*.png'):
