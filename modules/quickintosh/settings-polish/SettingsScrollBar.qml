@@ -8,6 +8,24 @@ ScrollBar{
  // Pixel deltas are typical of high-resolution touchpads. A conventional
  // wheel offers no persistent indication of scrollable content.
  property bool preciseInput:false
+ // Some pages put the bar in a gutter outside the Flickable. Drive its
+ // attached position directly so the track and thumb scroll the same view.
+ WheelHandler {
+  parent:control
+  target:null
+  enabled:control.vertical && control.interactive && control.size>0 && control.size<1
+  acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
+  onWheel:event=>{
+   const delta=event.pixelDelta.y || event.angleDelta.y/120*72
+   if (!delta) {
+    event.accepted=false
+    return
+   }
+   event.accepted=true
+   const step=delta*control.size/Math.max(1,control.height)
+   control.position=Math.max(0,Math.min(1-control.size,control.position-step))
+  }
+ }
  WheelHandler {
   target:null
   parent:control.parent

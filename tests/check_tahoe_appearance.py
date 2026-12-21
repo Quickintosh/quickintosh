@@ -83,6 +83,7 @@ methods = """
     return [tile.x+tile.width/2,tile.y]
    })
    return JSON.stringify({
+    sidebarBorder:sidebarFrame.border.width,
     margins:[sidebarFrame.x,sidebarFrame.y,frameRow.height-sidebarFrame.height-sidebarFrame.y,
      frameRow.children[1].x-sidebarFrame.x-sidebarFrame.width],
     capsule:button.capsule && button.background.children[0].radius === button.height/2,
@@ -189,7 +190,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     subprocess.run(['grim',str(out/'reset.png')],check=True,timeout=6)
             assert cards > 0
             print('PASS', cards, 'visible cards')
-            for mode, contrast in [('dark',False),('light',False),('dark',True),('light',True)]:
+            for mode, contrast in [('dark',False),('light',False),('glass',False),('dark',True),('light',True)]:
                 call('style',mode,str(contrast).lower())
                 for page in ['sound','appearance']:
                     call('navigate',page)
@@ -197,6 +198,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     if page == 'sound':
                         widths = json.loads(call('checkCards'))
                         assert widths and set(widths)=={2 if contrast else 0}, widths
+                    else:
+                        data = json.loads(call('inspectAppearance'))
+                        assert data['sidebarBorder'] == (2 if contrast else 0), data
                     name=f'{page}-{mode}-{"contrast" if contrast else "normal"}.png'
                     subprocess.run(['grim',str(out/name)],check=True,timeout=6)
             errors = [line for line in log.read_text().splitlines()

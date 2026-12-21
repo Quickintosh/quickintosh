@@ -12,6 +12,7 @@ import tempfile
 import time
 
 QML = """import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -100,7 +101,10 @@ ShellRoot {
             if (action==="last") list.positionViewAtEnd()
             const p=list.mapToItem(null,0,0)
             const viewport=rows.mapToItem(null,0,0)
+            const bar=rows.ScrollBar.vertical
+            const rail=bar.mapToItem(null,bar.width/2,0)
             return JSON.stringify({x:p.x+60,y:p.y+45,left:list.contentX-list.originX,top:rows.contentY-rows.originY,
+               railX:rail.x,thumbY:rail.y+bar.height*(bar.position+bar.size/2),trackY:rail.y+bar.height-8,
                minY:viewport.y,maxY:viewport.y+rows.height,remaining:rows.contentHeight-rows.height,
                end:list.atXEnd,selected:page.selected?.name || "",favorites:page.prefs.favorites.length,count:list.count,step:list.tileWidth+list.spacing})
         }
@@ -184,6 +188,22 @@ def main():
                 back=wheel(-10)
                 assert back["left"]==0 and back["top"]==start["top"], back
                 assert wheel(-10)["top"]==start["top"]
+                # The vertical scrollbar lives outside the clipped list. Both
+                # the thumb and the empty track must move that list alone.
+                for point in ("thumbY","trackY"):
+                    move(start["railX"],start[point])
+                    scrolled=wheel(10)
+                    assert scrolled["top"]>start["top"] and scrolled["left"]==0, scrolled
+                    returned=wheel(-10)
+                    assert abs(returned["top"]-start["top"])<1, returned
+                move(start["railX"],start["thumbY"])
+                send("down")
+                move(start["railX"],start["thumbY"]+32)
+                send("up")
+                time.sleep(.3)
+                assert read("strip","state")["top"]>start["top"]
+                read("strip","center")
+                time.sleep(.2)
                 move(start["x"],start["y"]-66)
                 assert wheel(10)["top"]>start["top"]
                 time.sleep(.6)

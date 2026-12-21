@@ -161,8 +161,8 @@ FloatingWindow{
     Layout.preferredWidth:6+Math.round(Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29)))
     Layout.fillHeight:true
     color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326')
-     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
-     border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : Theme.isLight ? '#21000000':'#26ffffff'
+    border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
+    border.color:Theme.textSecondary
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
