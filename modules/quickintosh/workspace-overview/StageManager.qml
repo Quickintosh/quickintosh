@@ -22,6 +22,20 @@ Scope {
             manager.state.prefs.enabled = !manager.state.prefs.enabled
         }
     }
+    // Settings lives in another process. Explicit values are idempotent
+    // even when the settings file still contains the previous switch state.
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "stage-manager-enable"
+        description: "Enable Stage Manager"
+        onPressed: if (!SettingsPreferences.locked) manager.state.prefs.enabled = true
+    }
+    GlobalShortcut {
+        appid: "quickintosh"
+        name: "stage-manager-disable"
+        description: "Disable Stage Manager"
+        onPressed: if (!SettingsPreferences.locked) manager.state.prefs.enabled = false
+    }
     GlobalShortcut {
         appid: "quickintosh"
         name: "mission-control"
@@ -129,21 +143,20 @@ Scope {
                         captureSource: frozen.onDesk && !retry.resetting ? handle ?? null : null
                         live: false
                         paintCursor: false
-                        onHasContentChanged: if (hasContent) freeze.restart()
-                        onSourceSizeChanged: if (hasContent) freeze.restart()
+                        onHasContentChanged: if (hasContent) Qt.callLater(frozen.freeze)
+                        onSourceSizeChanged: if (hasContent) Qt.callLater(frozen.freeze)
                     }
-                    Timer {
-                        id: freeze
-                        interval: 16
-                        onTriggered: {
-                            const aspect = Model.frameRatio(capture.sourceSize.width, capture.sourceSize.height)
-                            if (!frozen.onDesk || !capture.hasContent || !aspect) return
-                            frozen.ratio = aspect
-                            frozen.scheduleUpdate()
-                            retry.stop()
-                        }
+                    function freeze() {
+                        const aspect = Model.frameRatio(capture.sourceSize.width, capture.sourceSize.height)
+                        if (!onDesk || !capture.hasContent || !aspect) return
+                        ratio = aspect
+                        scheduleUpdate()
+                        retry.stop()
                     }
-                    onScheduledUpdateCompleted: if (ratio && capture.hasContent) captured = true
+                    onScheduledUpdateCompleted: if (ratio && capture.hasContent) {
+                        captured = true
+                        manager.state.frameReady(address)
+                    }
                     Timer {
                         id: retry
                         property bool resetting: false

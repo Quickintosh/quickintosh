@@ -30,7 +30,7 @@
             ConfigSwitch {
                 text: "Stage Manager"
                 checked: desktopOptions.prefs.enabled
-                onToggled: v => desktopOptions.prefs.enabled = v
+                onToggled: v => SettingsPreferences.requestStageManager(v)
             }
             TahoeButton {
                 objectName: "customize-stage"

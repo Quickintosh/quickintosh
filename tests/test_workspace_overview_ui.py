@@ -10,6 +10,7 @@ import os
 import re
 import shlex
 import signal
+import statistics
 import subprocess
 import tempfile
 import time
@@ -142,6 +143,75 @@ ShellRoot {
  }
 }'''
 
+# Observe compositor events in the private shell so polling and virtual-keyboard
+# startup time do not contribute to the measurement.
+STAGE_PROBE = ''' StageManager {}
+ property double enabledAt: 0
+ property double movedAt: 0
+ Connections {
+  target: StageManagerState
+  function onEnabledChanged() {
+   qa.enabledAt = StageManagerState.enabled ? Date.now() : 0
+   qa.movedAt = 0
+  }
+ }
+ Connections {
+  target: Hyprland
+  function onRawEvent(event) {
+   if (qa.enabledAt && !qa.movedAt && event.name === 'movewindowv2' && event.data.includes('qistage_'))
+    qa.movedAt = Date.now()
+  }
+ }
+ IpcHandler {
+  target: 'stageProbe'
+  function times(): string { return JSON.stringify([qa.enabledAt, qa.movedAt]) }
+  function control(): string {
+   let button = null
+   qa.walk(center.qaWindow.contentItem, item => { if (item.toggleStage) button = item })
+   if (!button) return ''
+   const started = Date.now()
+   button.toggleStage()
+   return String(started)
+  }
+ }'''
+
+# Settings runs in its own process in production. Exercise the real page and
+# switch, including the trip from the Settings process to the shell.
+STAGE_SETTINGS = '''import QtQuick
+import Quickshell
+import Quickshell.Io
+ShellRoot {
+ ReviewSettings { id: window }
+ function findSwitch(item) {
+  if (item.text === 'Stage Manager' && item.toggled) return item
+  for (const child of item.children || []) {
+   const found = findSwitch(child)
+   if (found) return found
+  }
+  return null
+ }
+ IpcHandler {
+  target: 'stageSettings'
+  function status(): string {
+   const button = findSwitch(window.contentItem)
+   return !button ? 'loading' : button.checked ? 'enabled' : 'disabled'
+  }
+  function cancel(): void {
+   const button = findSwitch(window.contentItem)
+   button.toggled(true)
+   button.toggled(false)
+  }
+  function disable(): void { findSwitch(window.contentItem).toggled(false) }
+  function enable(): string {
+   const button = findSwitch(window.contentItem)
+   const started = Date.now()
+   button.toggled(true)
+   return String(started)
+  }
+ }
+}'''
+
+
 def fixture_windows(colors):
     return 'import QtQuick\nimport Quickshell\nShellRoot {\n' + '\n'.join(
         f" FloatingWindow {{ visible: true; title: '{name}'; implicitWidth: 900; implicitHeight: 600; color: '{color}' }}"
@@ -176,6 +246,7 @@ def main():
     for name in ['source', 'bundle', 'weston', 'output']:
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--tahoe', action='store_true', help='Focused Spaces, full screen and accessibility checks')
+    parser.add_argument('--stage-latency', action='store_true', help='Measure all three Stage Manager entry points')
     parser.add_argument('--stress-stage', action='store_true')
     parser.add_argument('--qs', default='qs')
     parser.add_argument('--stage-count', type=int, choices=[5, 12, 30, 60])
@@ -216,6 +287,9 @@ def main():
         if args.tahoe:
             start_dock = harness.index(' PanelWindow {\n  anchors { bottom:')
             harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var stripFrames:', start_dock):]
+        if args.stage_latency:
+            harness = 'import Quickshell.Hyprland\n' + harness.replace(' StageManager {}', STAGE_PROBE)
+            (app/'stage-settings.qml').write_text(STAGE_SETTINGS)
         (app/'shell.qml').write_text(harness)
 
         def expose(name, anchor, handle):
@@ -265,6 +339,9 @@ exec {shlex.quote(str(native))} "$@"
 
         config = root/'.config/quickintosh'
         config.mkdir(parents=True)
+        if args.stage_latency:
+            (config/'core').mkdir()
+            (config/'core/settings-preferences.json').write_text('{}')
         # The layout of a new installation, plus a control the user added.
         saved = json.loads((REPO/'defaults/shell-config.json').read_text())
         saved['controlCenter']['items'].append({'type': 'extra_clipboard', 'uid': 'extra_clipboard_1'})
@@ -512,6 +589,80 @@ exec {shlex.quote(str(native))} "$@"
                 print('PASS gestures registered, app filter, reordering, navigation, fullscreen, Dock, interruptions and assignments')
                 return
 
+            lua('hl.bind("SUPER + Tab",hl.dsp.global("quickintosh:stage-manager"))')
+            lua('hl.bind("SUPER + SHIFT + Tab",hl.dsp.global("quickintosh:mission-control"))')
+            keyboard = out/'workspace-keyboard'
+            subprocess.run(['cc', str(REPO/'tests/fixtures/workspace-keyboard.c'), '-o', str(keyboard),
+                            '-lwayland-client', '-lxkbcommon'], check=True)
+            if args.stage_latency:
+                settings = app/'stage-settings.qml'
+
+                def settings_call(method):
+                    return subprocess.check_output([args.qs, '-p', str(settings), 'ipc', 'call', 'stageSettings', method],
+                                                   env=env, text=True, stderr=subprocess.DEVNULL, timeout=5).strip()
+
+                def parked_clients():
+                    return [c for c in clients().values() if c['workspace']['name'] == 'special:qistage_1']
+
+                timings = {}
+                for origin in ('shortcut', 'control', 'settings'):
+                    if origin == 'control':
+                        ipc('qa', 'cc', 'true')
+                        time.sleep(.5)
+                    if origin == 'settings':
+                        ipc('qa', 'cc', 'false')
+                        start([args.qs, '-p', settings], 'settings.log', QUICKINTOSH_PAGE='desktop')
+                        wait(lambda: settings_call('status') == 'disabled', 'Settings switch')
+                        time.sleep(.5)
+                    samples = []
+                    for _ in range(5):
+                        if origin == 'shortcut':
+                            subprocess.run([keyboard], env=env, check=True, timeout=5)
+                            started = None
+                        elif origin == 'control':
+                            started = int(ipc('stageProbe', 'control'))
+                        else:
+                            wait(lambda: settings_call('status') == 'disabled', 'Settings synchronized')
+                            started = int(settings_call('enable'))
+                        enabled, moved = wait(lambda: (t := json.loads(ipc('stageProbe', 'times')))[1] and t, 'first move', 4)
+                        samples.append(moved - (started or enabled))
+                        assert parked_clients()
+                        if origin == 'settings':
+                            wait(lambda: settings_call('status') == 'enabled', 'Settings received enabled state', 3)
+                            settings_call('disable')
+                        else:
+                            ipc('stageManager', 'disable')
+                        wait(lambda: not parked_clients() and state()['users'] == idle_users, 'restore windows', 4)
+                        time.sleep(.35)
+                    timings[origin] = statistics.median(samples)
+                    print(origin, samples, 'median ms', timings[origin], flush=True)
+                assert max(timings.values()) <= 100, timings
+                settings_call('cancel')
+                time.sleep(.6)
+                assert ipc('stageManager', 'status') == 'disabled' and not parked_clients()
+                assert state()['users'] == idle_users, 'canceled startup leaked a subscription'
+
+                # Both screens must settle independently, even with different
+                # numbers of visible windows and different capture timings.
+                ctl('output', 'create', 'wayland')
+                secondary = wait(lambda: next((m for m in json.loads(ctl('-j', 'monitors'))
+                                               if m['name'] != name and m['activeWorkspace']['id'] > 0), None),
+                                 'second output')
+                space = secondary['activeWorkspace']['id']
+                for title in ('Gamma', 'Delta'):
+                    place(title, space)
+                wait(lambda: all(clients()[t]['workspace']['id'] == space for t in ('Gamma', 'Delta')), 'second desk')
+                ipc('stageManager', 'enable')
+                def both_parked():
+                    names = [c['workspace']['name'] for c in clients().values()]
+                    return names.count('special:qistage_1') == 2 and names.count(f'special:qistage_{space}') == 1
+                wait(both_parked, 'park on both monitors', 4)
+                ipc('stageManager', 'disable')
+                wait(lambda: not any('qistage_' in c['workspace']['name'] for c in clients().values()), 'restore both desks')
+                assert all(clients()[t]['workspace']['id'] == space for t in ('Gamma', 'Delta'))
+                print('PASS Stage Manager latency, cancellation and dual monitors')
+                return
+
             if not args.stage_count:
                 (runtime/'hold').touch()
                 ipc('workspaces', 'open')
@@ -549,11 +700,6 @@ exec {shlex.quote(str(native))} "$@"
                 closed()
 
             # Two tiled windows of the same app must work with fresh defaults.
-            lua('hl.bind("SUPER + Tab",hl.dsp.global("quickintosh:stage-manager"))')
-            lua('hl.bind("SUPER + SHIFT + Tab",hl.dsp.global("quickintosh:mission-control"))')
-            keyboard = out/'workspace-keyboard'
-            subprocess.run(['cc', str(REPO/'tests/fixtures/workspace-keyboard.c'), '-o', str(keyboard),
-                            '-lwayland-client', '-lxkbcommon'], check=True)
             if args.stage_count:
                 ipc('qa', 'separate', 'true')
                 for title in colors:
