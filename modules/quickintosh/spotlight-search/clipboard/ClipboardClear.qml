@@ -16,8 +16,8 @@ Popup {
     onOpened: cancel.forceActiveFocus()
     background: Rectangle {
         radius: 17
-        color: Theme.isLight ? "#f6f5f6" : "#303032"
-        border.color: Theme.isLight ? "#23000000" : "#32ffffff"
+        color: Qt.alpha(Theme.panel, Theme.isGlass && !Theme.plainSurfaces ? .83 : .97)
+        border.color: Theme.panelRim
     }
     contentItem: ColumnLayout {
         spacing: 10

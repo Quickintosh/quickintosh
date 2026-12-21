@@ -22,10 +22,10 @@ Menu {
     }
     background: Rectangle {
         radius: 10
-        color: Theme.isLight ? "#ecf6f6f8" : "#f036363a"
-        border.color: Theme.isLight ? "#1a000000" : "#30ffffff"
+        color: Qt.alpha(Theme.panel, Theme.isGlass && !Theme.plainSurfaces ? .83 : .97)
+        border.color: Theme.panelRim
         layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
-        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#55000000"; shadowVerticalOffset: 3; shadowBlur: 0.5 }
+        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Theme.shadow; shadowVerticalOffset: 3; shadowBlur: 0.5 }
     }
     component Command: MenuItem {
         id: command
@@ -59,7 +59,7 @@ Menu {
         visible: !menu.globalMenu
         enabled: !menu.globalMenu
         text: I18n.tr("Paste")
-        symbol: "arrow-forward-up"
+        symbol: "paste"
         onTriggered: menu.chosen("paste")
     }
     Command {
@@ -74,7 +74,7 @@ Menu {
         visible: !menu.globalMenu
         implicitHeight: menu.globalMenu ? 0 : 4
         padding: 1
-        contentItem: Rectangle { implicitHeight: 1; color: Theme.isLight ? "#20000000" : "#28ffffff" }
+        contentItem: Rectangle { implicitHeight: 1; color: Theme.separator }
     }
     Command {
         id: remove

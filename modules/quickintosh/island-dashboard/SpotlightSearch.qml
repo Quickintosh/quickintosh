@@ -9,6 +9,9 @@ Scope {
     property int generation: 0
     property int serial: 0
     property string query: ""
+    property var extensions: []
+    property var excludes: []
+    readonly property bool hasQuery: query.trim() !== "" || extensions.length > 0
     signal results(string query, var paths)
 
     function queue(value) {
@@ -18,17 +21,17 @@ Scope {
     }
     function invalidate() {
         ++generation
-        if (query) queue(query)
+        if (hasQuery) queue(query)
     }
     function send() {
-        if (!query.trim()) return
-        worker.write(JSON.stringify({query, serial, generation}) + "\n")
+        if (!hasQuery) return
+        worker.write(JSON.stringify({query, serial, generation, extensions, excludes}) + "\n")
     }
     Timer {
         id: debounce
         interval: 25
         onTriggered: {
-            if (!search.query.trim()) search.results("", [])
+            if (!search.hasQuery) search.results("", [])
             else if (worker.running) search.send()
             else worker.running = true
         }

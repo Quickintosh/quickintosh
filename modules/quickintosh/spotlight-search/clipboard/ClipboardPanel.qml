@@ -13,8 +13,8 @@ FocusScope {
     signal category(string name)
     property string selectedId: ""
     readonly property color accent: AppearanceState.wallpaperAccent
-    readonly property color ink: Theme.isLight ? "#242326" : "#f6f5f7"
-    readonly property color secondary: Theme.isLight ? "#656368" : "#bfbdc4"
+    readonly property color ink: Theme.textPrimary
+    readonly property color secondary: Qt.alpha(Theme.textPrimary,.68)
     readonly property color accentInk: {
         const c = accent
         return .2126 * linear(c.r) + .7152 * linear(c.g) + .0722 * linear(c.b) > .179 ? "black" : "white"
@@ -96,8 +96,8 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: 21
-        color: Theme.plainSurfaces ? "transparent" : (Theme.isLight ? "#c9eeeced" : "#bf252529")
-        border.color: Theme.isLight ? "#50ffffff" : "#22ffffff"
+        color: Theme.plainSurfaces ? "transparent" : Qt.alpha(Theme.window, Theme.isGlass ? .38 : .76)
+        border.color: Theme.panelRim
         border.width: 1
     }
     SymbolImage {
@@ -161,7 +161,7 @@ FocusScope {
         x: field.x - 2; y: 8
         width: Math.min(field.width + 2, label.implicitWidth + 10)
         height: 26; radius: 7
-        color: Theme.isLight ? "#baffffff" : "#35ffffff"
+        color: Theme.isLight ? Qt.alpha(Theme.card,.73) : Theme.controlTrack
         Text {
             id: label
             anchors.fill: parent
@@ -184,7 +184,7 @@ FocusScope {
         padding: 5
         Accessible.name: I18n.tr("More", "clipboard")
         background: Rectangle { radius: 16; color: more.hovered || more.visualFocus ? Qt.alpha(panel.ink, .09) : "transparent" }
-        contentItem: SymbolImage { source: "icons/dots-circle-horizontal.png"; tint: panel.ink; opacity: .78 }
+        contentItem: SymbolImage { source: "icons/more.png"; tint: panel.ink; opacity: .78 }
         onClicked: moreMenu.showAt(more, width - moreMenu.width - 4, height)
     }
     Rectangle {
@@ -271,12 +271,12 @@ FocusScope {
                 fillMode: Image.PreserveAspectFit
                 source: row.modelData.image || (row.modelData.type === "url" ?
                     (row.application || "icons/globe.png") : row.modelData.type === "file" ?
-                    (row.modelData.fileIcon === "image" ? "icons/picture.png" : row.modelData.fileIcon === "folder" ? "icons/folder.png" : "icons/document.png") : "icons/document.png")
+                    (row.modelData.fileIcon === "image" ? "icons/picture.png" : row.modelData.fileIcon === "folder" ? "icons/folder.png" : "icons/page.png") : "icons/page.png")
             }
             Image {
                 anchors.fill: artwork
                 visible: artwork.status !== Image.Ready
-                source: visible ? (row.modelData.image ? "icons/picture.png" : "icons/document.png") : ""
+                source: visible ? (row.modelData.image ? "icons/picture.png" : "icons/page.png") : ""
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
             }

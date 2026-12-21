@@ -51,5 +51,24 @@ ShellRoot {
             self.assertIn('WORKER_ASYNC_OK', output)
 
 
+
+class FilteredIndex(unittest.TestCase):
+    def test_filter_before_limit_and_exclude_stale_paths(self):
+        import runpy
+        worker = runpy.run_path(str(SOURCE/'spotlight_search.py'))
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory)/'index'
+            index.write_text(''.join(f'/home/test/Café-{i}.txt\n' for i in range(180))
+                             + '/home/test/.hidden/Café.png\n/home/test/Private/Café.png\n'
+                             + '/home/test/Docs/Café.PNG\n/home/test/Docs/Café.png.bak\n'
+                             + '/home/test/node_modules/Café.png\n')
+            rows = worker['load_index'](index)
+            for query in ('cafe', ''):
+                paths = worker['search'](rows,query,['png'],['/home/test/Private','node_modules'])
+                self.assertEqual(paths, ['/home/test/Docs/Café.PNG'])
+            self.assertEqual(len(worker['search'](rows, 'cafe')), 40)
+            self.assertEqual(worker['search'](rows, ''), [])
+
+
 if __name__ == '__main__':
     unittest.main()

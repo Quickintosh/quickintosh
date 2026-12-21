@@ -204,6 +204,8 @@ Scope {
                 def pixels(name, filename):
                     state = wait(lambda s: s["source"].endswith("/" + filename) and s["mode"] == mode
                                  and (filename != "search.png" or s["panelWidth"] == 540))
+                    if filename == "apps.png":
+                        self.assertTrue(state["source"].endswith("/spotlight/icons/apps.png"), state["source"])
                     self.assertEqual(state["center"], 24 if filename == "files.png" else 26)
                     self.assertEqual(state["size"], 18 if filename in ("apps.png", custom.name) else 26 if filename == "files.png" else 24)
                     path = output / f"spotlight-{scale}-{mode}-{name}.png"
@@ -227,7 +229,7 @@ Scope {
                     baseline = pixels("initial", "search.png")
                     self.assertIsNotNone(baseline.getbbox())
                     seen = {baseline.tobytes()}
-                    for n, filename in enumerate(("apps.png", "folder.png", "layers.png", "files.png", custom.name), 1):
+                    for n, filename in enumerate(("apps.png", "folder.png", "actions.png", "files.png", custom.name), 1):
                         if n == 5:
                             call("custom", str(custom))
                         call("category", str(n if n < 5 else 1))
@@ -252,7 +254,7 @@ Scope {
             wait(lambda s: s["badge"])
             call("category", "1")
             call("input", ">ca")
-            wait(lambda s: s["source"].endswith("/layers.png") and s["hint"])
+            wait(lambda s: s["source"].endswith("/actions.png") and s["hint"])
             call("narrow", "455")
             wait(lambda s: not s["hint"] and s["hintEnd"] > s["end"])
             call("tab")

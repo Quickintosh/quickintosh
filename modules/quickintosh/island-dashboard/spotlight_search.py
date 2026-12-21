@@ -25,14 +25,16 @@ def load_index(path):
     return rows
 
 
-def search(rows, query):
+def search(rows, query, extensions=(), excludes=()):
     words = normalize(query).split()
-    if not words:
+    if not words and not extensions:
         return []
     exact = " ".join(words)
 
     def matches():
         for path, value, name in rows:
+            if extensions and name.rsplit(".", 1)[-1] not in extensions:
+                continue
             score = 0
             for word in words:
                 pos = name.find(word)
@@ -45,6 +47,8 @@ def search(rows, query):
             else:
                 if name == exact or name.rsplit(".", 1)[0] == exact:
                     score += 200
+                if "/." in path or any(rule and ("/"+rule+"/" in path or path.startswith(rule + "/")) for rule in excludes):
+                    continue
                 yield score, path
 
     # Keep the original recency ordering for equal scores.
@@ -60,7 +64,7 @@ def main():
         if request["generation"] != generation:
             rows = load_index(path)
             generation = request["generation"]
-        request["paths"] = search(rows, request["query"])
+        request["paths"] = search(rows, request["query"], request.get("extensions", []), request.get("excludes", []))
         print(json.dumps(request), flush=True)
 
 

@@ -11,14 +11,15 @@ class IndexHead(unittest.TestCase):
   text=(Path(SOURCE)/'ui/topbar/statusarea/spotlight/SpotlightWindow.qml').read_text()
   block=text[text.index('    readonly property string findExcludes'):text.index('    function startReindex()')]
   self.block=block.replace('ShellConfig.options.spotlight.indexing.excludePaths','["node_modules"]')
-  view=text[text.index('function refreshFiles(query)'):]
-  self.view=view[view.index('var seen = {}'):view.index('} else {')].replace('RecentFiles.files','root.recent')
+  self.library=Path(SOURCE)/'ui/topbar/statusarea/spotlight/Library.js'
 
  def shell(self,directory,body,recent='[]'):
+  (Path(directory)/'Library.js').write_bytes(self.library.read_bytes())
   with patch.dict('os.environ',HOME=directory+'/home'):
    return qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import Quickshell.Io
+import "Library.js" as Library
 ShellRoot{
  id:root
  property var recent:'''+recent+'''
@@ -26,7 +27,7 @@ ShellRoot{
  property int changes:0
  property bool indexReady:false
  onFileIndexChanged:++changes
- function listed(){var paths;'''+self.view+''';return paths}
+ function listed(){return Library.filePaths(recent,fileIndex,"",[],["node_modules"])}
 '''+self.block+body+'''
  Timer{interval:8000;running:true;onTriggered:{console.log("TIMEOUT");Qt.quit()}}
 }''')

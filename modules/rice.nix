@@ -525,6 +525,7 @@ let
       # The gaming integrator supplies its own offline en, pt_BR and es catalogs.
       ${pkgs.python3}/bin/python3 ${./quickintosh/controllers}/integrate.py $out ${controllerManager}/bin/quickintosh-controllers ${gamingPython}/bin/python3 ${../tools/controller_report.py} ${../tools/controller_profiles.py} ${controllerPhotos}/bin/quickintosh-controller-photos
       ${pkgs.python3}/bin/python3 ${./quickintosh/gaming}/integrate.py $out ${gamingPython}/bin/python3 ${pkgs.glib.bin}/bin/gio ${pkgs.libtoxcore}/lib/libtoxcore.so
+      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search/browser}/integrate.py $out ${quickLookPython}/bin/python3
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
