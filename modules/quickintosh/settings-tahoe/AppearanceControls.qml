@@ -4,6 +4,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Fusion as Fusion
 import QtQuick.Layouts
 import QtQuick.Effects
+import Qt5Compat.GraphicalEffects as PreviewFX
 import Quickshell
 import qs.services
 import qs.components
@@ -129,34 +130,62 @@ ColumnLayout {
     spacing:2
     Rectangle {
      Layout.fillWidth:true; Layout.preferredHeight:104
-     radius:10;clip:true;color:Theme.accent
+     id:glassSample;objectName:"glass-sample"
+     radius:10;color:Theme.accent
+     layer.enabled:true
+     layer.effect:PreviewFX.OpacityMask {
+      maskSource:Rectangle{width:glassSample.width;height:glassSample.height;radius:glassSample.radius}
+     }
      Image {
       anchors.fill:parent
-      source:ShellConfig.options.wallpaper.path ? QuickLookState.urlFor(ShellConfig.options.wallpaper.path):Quickshell.shellDir+'/assets/wallpapers/daniel-leone.jpg'
-      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(400,240);asynchronous:true
+      source:Quickshell.shellDir+'/assets/control-gallery/iridescence.jpg'
+      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
      }
      Row {
-      x:8;y:9;spacing:6
+      x:7;y:7;spacing:5
       Repeater {
-       model:['share','clipboard','search']
+       model:['send_copy','duplicate','search']
        delegate:Rectangle {
         required property string modelData
-        width:modelData==='search' ? 102:28;height:28;radius:14
-        color:Qt.rgba(Theme.isLight ? 1:0,Theme.isLight ? 1:0,Theme.isLight ? 1:0,.12+glassTint.value*.84)
-        border.width:1;border.color:'#50ffffff'
-        GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:Theme.textPrimary}
-        Text{visible:modelData==='search';x:25;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:Theme.textPrimary}
+        width:modelData==='search' ? 120:28;height:28;radius:14
+        color:Qt.rgba(.055,.045,.12,.20+glassTint.value*.72)
+        border.width:1;border.color:'#42ffffff'
+        GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:"white"}
+        Text{visible:modelData==='search';x:25;width:86;elide:Text.ElideRight;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:'white'}
        }
       }
      }
     }
-    TahoeSlider {
-     id:glassTint;to:.9
-     Layout.fillWidth:true
-     objectName:"glass-tint-preview"
-     Accessible.name:I18n.tr("Liquid Glass")
-     value:Theme.glassValue('*','tintAlpha')
-     onMoved:Theme.setGlassParam('*','tintAlpha',value)
+    RowLayout {
+     Layout.fillWidth:true;spacing:4
+     GalleryPngIcon{iconName:"glass_clear";size:14;foreground:Theme.textSecondary}
+     Fusion.Slider {
+      id:glassTint;to:.9;stepSize:.01
+      Layout.fillWidth:true;Layout.minimumWidth:60;implicitHeight:26
+      padding:0;hoverEnabled:true
+      objectName:"glass-tint-preview"
+      Accessible.name:I18n.tr("Liquid Glass")
+      value:Theme.glassValue('*','tintAlpha')
+      onMoved:Theme.setGlassParam('*','tintAlpha',value)
+      background:Rectangle {
+       x:glassTint.leftPadding;y:(glassTint.height-height)/2
+       width:glassTint.availableWidth;height:5;radius:2.5
+       color:Theme.isLight ? "#26000000":"#40ffffff"
+       Rectangle {
+        width:parent.width*glassTint.position;height:parent.height
+        x:glassTint.mirrored ? parent.width-width:0
+        radius:parent.radius;color:"#007aff"
+       }
+      }
+      handle:Rectangle {
+       width:glassTint.pressed ? 16:14;height:width;radius:width/2
+       x:glassTint.leftPadding+glassTint.visualPosition*(glassTint.availableWidth-width)
+       y:(glassTint.height-height)/2;color:"white"
+       border.width:glassTint.visualFocus ? 2:1
+       border.color:glassTint.visualFocus ? "#007aff":"#26000000"
+      }
+     }
+     GalleryPngIcon{iconName:"glass_dense";size:14;foreground:Theme.textSecondary}
     }
    }
   }
@@ -223,7 +252,7 @@ ColumnLayout {
  Card{
   GridLayout{
    id:styles
-   columns:root.width>=448 ? 5 : root.width>=335 ? 4 : 2
+   columns:root.width>=438 ? 5 : root.width>=335 ? 4 : 2
    Layout.fillWidth:true;columnSpacing:4;rowSpacing:8
    Label{text:I18n.tr('Icon & widget style');Layout.columnSpan:styles.columns===5 ? 1:styles.columns;Layout.alignment:Qt.AlignTop;Layout.topMargin:6}
    Repeater{

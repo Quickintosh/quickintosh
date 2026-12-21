@@ -386,6 +386,7 @@ edit('shell.qml', '    StatusSubMenuWindow {\n        opened: appRoot.wifiOpened
 # Apply last so that the host and the standalone Settings process use the
 # same catalogue and the same compiled palette.
 import json
+shutil.copyfile(here/'iridescence.jpg', root/'assets/control-gallery/iridescence.jpg')
 for symbol in (here/'symbols').glob('*.png'):
     shutil.copyfile(symbol, root/'assets/control-gallery'/symbol.name)
 for folder in ['settingsapp','ui/settings']:
@@ -395,6 +396,8 @@ for folder in ['settingsapp','ui/settings']:
                        "'#f2f2f4':'#19191b'", before)
         after = after.replace('ShelfButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou")',
                               'ShelfButton{Layout.alignment:Qt.AlignRight;Layout.rightMargin:10;text:I18n.tr("Réinitialiser le flou")')
+        # Limit text capsules to Settings. Other shell surfaces share the base component.
+        after = re.sub(r'\b(?:TahoeButton|ShelfButton)\s*\{', 'TahoeButton { settingsAction:true;', after)
         if after != before:
             save(path.relative_to(root), after)
 spot = 'ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
@@ -429,7 +432,7 @@ save(config,text[:start]+'property list<var> items: '+json.dumps(defaults['contr
 catalog='services/ControlCatalog.qml'
 edit(catalog,'    readonly property var controls: ExtraControls.entries.concat([','''    readonly property var controls: ExtraControls.entries.concat([
         {id:"mirrorWidget",title:I18n.tr("Screen Mirroring"),icon:"settings-png/shareWidget.png",category:"screen",w:1,h:1,subtitle:""},''')
-edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"stageManagerWidget:'stageManager'", "mirrorWidget:'share',stageManagerWidget:'stageManager'")
+edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"stageManagerWidget:'stageManager'", "mirrorWidget:'mirror',stageManagerWidget:'stageManager'")
 cc='ui/topbar/statusarea/controlcenter/ControlCenter.qml'
 edit(cc,'color: (boxbutton.hoverFx &&', 'color: boxbutton.isPressed && !boxbutton.editing ? "#990078ff" : (boxbutton.hoverFx &&')
 edit(cc,'color: root.wifiOn ? Theme.accent : "#fff"', 'color: root.wifiOn ? "#007aff" : "#fff"')
@@ -469,6 +472,11 @@ edit(cc,'values: ControlCatalog.instancesOfType("shareWidget")','''values: Contr
 page='ui/settings/pages/ControlCenterPage.qml'
 edit(page,'{ id: "stageManagerWidget",','''{ id:"mirrorWidget",name:I18n.tr("Screen Mirroring"),icon:"settings-png/shareWidget.png",locked:false },
         { id: "stageManagerWidget",''')
+# Legacy controls/shareWidget.png depicts stacked screens. The capture action
+# uses the existing viewfinder, while mirroring keeps the stacked screens.
+edit(page, "'controls/'+entry.modelData.id", """'controls/'+({
+       mirrorWidget:'shareWidget', shareWidget:'stageWidget'
+      }[entry.modelData.id] || entry.modelData.id)""")
 edit(page,'ids:["wifiWidget","btWidget","adWidget","shareWidget"]','ids:["wifiWidget","btWidget","adWidget","mirrorWidget","shareWidget"]')
 edit(page,'I18n.tr("Partage d\'écran")','I18n.tr("Capture Monitor")')
 edit('ui/topbar/statusarea/ScreenSharingIndicator.qml','source: Qt.resolvedUrl("sharing-display.svg")','''source: Quickshell.shellDir + "/assets/control-gallery/screen_share.png"
@@ -634,3 +642,54 @@ edit(cc,'duration:RenderPolicy.ShellMotion.duration(320); easing.type: Easing.Ou
 text=(root/cc).read_text()
 text=text.replace('text: root.musicTitle\n','text: root.musicTitle\n                                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10\n',1)
 save(cc,text)
+
+# Each tile settles around its own center. Keep press and drag scaling independent.
+text = (root/cc).read_text()
+start = text.index('                    transformOrigin: Item.TopRight\n                    scale: 0.975')
+end = text.index('                    ControlPrivacy{', start)
+text = text[:start] + '''                    opacity: root.panelVisibility
+''' + text[end:]
+start = text.index('                    property real showProgress: 0', start)
+end = text.index('                    Repeater {', start)
+text = text[:start] + text[end:]
+save(cc, text)
+edit(cc, '    property bool _ccAnimating:false', '''    property real tileZoom: 1.08
+    property real edgeReveal: 0
+    property real panelVisibility: 0
+    readonly property bool _ccAnimating: settle.running || retreat.running
+    ParallelAnimation {
+        id: settle
+        NumberAnimation { target: root; property: "tileZoom"; to: 1; duration: ShellMotion.duration(220); easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "edgeReveal"; to: 1; duration: ShellMotion.duration(220); easing.type: Easing.InOutExpo }
+        NumberAnimation { target: root; property: "panelVisibility"; to: 1; duration: ShellMotion.duration(120); easing.type: Easing.OutCubic }
+    }
+    ParallelAnimation {
+        id: retreat
+        NumberAnimation { target: root; property: "tileZoom"; to: 1.08; duration: ShellMotion.duration(150); easing.type: Easing.InCubic }
+        NumberAnimation { target: root; property: "panelVisibility"; to: 0; duration: ShellMotion.duration(120); easing.type: Easing.InCubic }
+        onFinished: if (!root.opened) {
+            root.edgeReveal = 0
+            root.finishControlCenterClose()
+        }
+    }''')
+edit(cc, '            _ccCloseTimer.stop()', '            retreat.stop()')
+edit(cc, '            _ccLoaderActive = true\n        } else {\n            _ccCloseTimer.restart()', '''            _ccLoaderActive = true
+            settle.start()
+        } else {
+            settle.stop()
+            retreat.start()''')
+edit(cc, '''    Timer {
+        id: _ccCloseTimer
+        interval: root.animationDur
+        onTriggered: if(!root.opened && !root._ccAnimating)root.finishControlCenterClose()
+    }''', '')
+edit(cc, '    readonly property real  glassRimStrength: 1.0', '    readonly property real  glassRimStrength: root.edgeReveal')
+edit(cc, '                    component BoxButton: BoxGlass {', '''                    component BoxButton: BoxGlass {
+                        transform: Scale {
+                            origin.x: boxbutton.width / 2
+                            origin.y: boxbutton.height / 2
+                            xScale: root.tileZoom
+                            yScale: root.tileZoom
+                        }''')
+edit(cc, 'border.color: "#3cffffff"\n                        }', 'border.color: Qt.rgba(1,1,1,0.235*root.edgeReveal)\n                        }')
+edit(spot, 'return b + "search.svg"', 'return Quickshell.shellDir + "/assets/control-gallery/search.png"')

@@ -21,9 +21,16 @@ import qs.ui.topbar.statusarea as Status
 import qs.ui.desktop as Desktop
 import qs.ui.topbar.statusarea.volume as Audio
 import qs.ui.widgets as Widgets
+import qs.ui.topbar.statusarea.controlcenter as Center
 
 ShellRoot {
     id: fixture
+    Center.ControlCenter { id: center; onClosing: opened=false }
+    property var timeline: []
+    FrameAnimation {
+        running: center._ccAnimating
+        onTriggered: fixture.timeline.push([Date.now(), center.tileZoom, center.edgeReveal, center.panelVisibility])
+    }
     Desktop.DesktopLayer {id: desktop}
     Widgets.WidgetGallery { id: gallery }
     function find(item,name) {
@@ -54,6 +61,8 @@ ShellRoot {
         target: "motionQA"
         function select(which:string):void {
             if (which==="reduce") SettingsPreferences.accessibility.reduceMotion=true
+            else if (which==="center") center.opened=true
+            else if (which==="dismiss") center.opened=false
             else if (which==="audio") audio.opened=true
             else if (which==="display") brightness.opened=true
             else if (which==="close") { audio.opened=false;brightness.opened=false }
@@ -67,6 +76,10 @@ ShellRoot {
                 const face=fixture.find(gallery.qaWindow.contentItem,"widget-add-symbol").parent.parent
                 input.mouseClick(face,face.width/2,face.height/2)
             } else if (which==="done") WidgetState.closeGallery()
+        }
+        function panel():string {
+            return JSON.stringify({zoom:center.tileZoom,rim:center.edgeReveal,opacity:center.panelVisibility,
+                active:center._ccLoaderActive,animating:center._ccAnimating,frames:fixture.timeline})
         }
         function status():string {
             const menu=StatusMenuState.activeMenu
@@ -159,7 +172,29 @@ with tempfile.TemporaryDirectory() as temp:
         select("done")
         time.sleep(.3)
         capture("settled")
+        def panel():
+            return json.loads(call("panel"))
+        select("center")
+        time.sleep(.4)
+        opened = panel()
+        assert opened["active"] and opened["zoom"] == opened["rim"] == opened["opacity"] == 1, opened
+        assert any(1 < frame[1] < 1.08 for frame in opened["frames"]), opened
+        capture("control-center")
+        select("dismiss")
+        time.sleep(.04)
+        select("center")
+        time.sleep(.4)
+        assert panel()["active"] and panel()["zoom"] == 1
+        select("dismiss")
+        time.sleep(.25)
+        closed = panel()
+        assert not closed["active"] and closed["opacity"] == 0 and abs(closed["zoom"]-1.08)<.001, closed
+        (out/"control-motion.json").write_text(json.dumps(closed))
         select("reduce")
+        select("center")
+        assert not panel()["animating"] and panel()["zoom"] == 1
+        select("dismiss")
+        assert not panel()["active"]
         select("audio")
         select("display")
         reduced=state()

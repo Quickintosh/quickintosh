@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Effects
+import Qt5Compat.GraphicalEffects as FrameFX
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -137,12 +138,27 @@ FloatingWindow{
  Shortcut{sequence:'Escape';enabled:!!window.query;onActivated:{search.text='';window.query=''}}
 
  Rectangle{
-  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:window.nativeGlass ? 'transparent' : Theme.isLight ? '#fafafa':'#1c1c1e';clip:true
+  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:'transparent';clip:true
+  readonly property color surface:Theme.isLight ? '#fafafa':'#1c1c1e'
+  // Keep the window surface continuous around the translucent sidebar.
+  Rectangle {
+   anchors.fill:parent;radius:parent.radius;color:parent.surface
+   layer.enabled:window.nativeGlass
+   layer.effect:FrameFX.OpacityMask {
+    invert:true
+    maskSource:Item {
+     width:frameRow.width;height:frameRow.height
+     Rectangle{x:sidebarFrame.x;y:sidebarFrame.y;width:sidebarFrame.width;height:sidebarFrame.height;radius:sidebarFrame.radius}
+    }
+   }
+  }
   RowLayout{
+   id:frameRow
    anchors.fill:parent;spacing:0
    Rectangle{
-    radius:16;Layout.margins:5;Layout.rightMargin:0
-    Layout.preferredWidth:6+Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29))
+    id:sidebarFrame;objectName:"settings-sidebar-frame"
+    radius:14;Layout.margins:5
+    Layout.preferredWidth:6+Math.round(Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29)))
     Layout.fillHeight:true
     color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326')
      border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
@@ -174,12 +190,9 @@ FloatingWindow{
        color:Theme.isLight ? '#14000000':'#18ffffff'
        border.width:search.activeFocus ? 2:0
        border.color:Theme.accent
-       Image{
+       GalleryPngIcon{
         x:9;anchors.verticalCenter:parent.verticalCenter
-        source:Quickshell.shellDir+'/assets/icons/search.svg'
-        width:14;height:14;sourceSize:Qt.size(28,28)
-        layer.enabled:true
-        layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textSecondary}
+        iconName:"search";size:14;foreground:Theme.textSecondary
        }
       }
       ToolButton{
@@ -204,7 +217,7 @@ FloatingWindow{
    }
    Rectangle{
     Layout.fillWidth:true;Layout.fillHeight:true
-    color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0
+    color:'transparent';radius:0
     ColumnLayout{
      anchors.fill:parent;spacing:0
      Item{
@@ -217,7 +230,7 @@ FloatingWindow{
      }
      Rectangle{Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24;radius:10;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24+(retry.visible ? 34:0);color:Theme.isLight ? '#18ff453a':'#28ff453a'
       Text{id:errorLabel;anchors{left:parent.left;right:parent.right;top:parent.top;margins:12;rightMargin:42}text:SettingsState.failedQuery ? SettingsState.failureLabel() : I18n.tr(SettingsState.error);color:Theme.textPrimary;font.pixelSize:12;wrapMode:Text.WordWrap}
-      TahoeButton{
+      TahoeButton{settingsAction:true;
        id:retry
        anchors.left:errorLabel.left;anchors.top:errorLabel.bottom;anchors.topMargin:4
        visible:!!SettingsState.failedQuery
@@ -253,7 +266,7 @@ FloatingWindow{
       visible:loader.status===Loader.Error;Layout.fillWidth:true;Layout.fillHeight:true;spacing:12
       Item{Layout.fillHeight:true}
       Text{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Unable to open this page');color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold}
-      TahoeButton{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Try Again');onClicked:{loader.active=false;Qt.callLater(()=>loader.active=true)}}
+      TahoeButton{settingsAction:true;Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Try Again');onClicked:{loader.active=false;Qt.callLater(()=>loader.active=true)}}
       Item{Layout.fillHeight:true}
      }
     }
