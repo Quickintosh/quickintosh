@@ -95,7 +95,11 @@ s=s.replace(needle,'                        Image{anchors.left:parent.left;ancho
 p.write_text(s)
 # Restore retains its existing action and moves into the compact footer.
 p=r/'settingsapp/CompositorPage.qml';s=p.read_text()
-a=s.index('  TahoeButton {',s.index('ColumnLayout{id:body'));b=s.index('  SettingsCard{',a)
+a=s.index('  TahoeButton {',s.index('ColumnLayout{id:body'))
+# Remove just the button. Following cards may have spaces before their braces.
+b=s.index('\n  }',a)+len('\n  }')
+if 'onClicked: root.restoreDefaults()' not in s[a:b]:
+ raise ValueError('compositor restore button changed')
 s=s[:a]+s[b:]
 pos=s.rfind('\n }')
 if pos<0:raise ValueError('compositor footer anchor missing')

@@ -15,7 +15,7 @@ class DockMotion(unittest.TestCase):
    def pixels():
     p=root/'frame.png';subprocess.run(['grim',str(p)],env=env,capture_output=True,check=True,timeout=5)
     with Image.open(p) as im:
-     im=im.convert('RGB');return [im.getpixel((im.width//2+dx,im.height-60)) for dx in (-240,0,240)]
+     im=im.convert('RGB');return [im.getpixel((im.width//2+dx,im.height-60)) for dx in (-240,-90,0,90,240)]
    with (root/'runtime.log').open('w') as log:
     proc=subprocess.Popen([QS,'-p',directory],env=env,stdout=log,stderr=log,start_new_session=True)
     loaded=False

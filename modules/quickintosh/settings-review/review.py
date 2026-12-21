@@ -176,3 +176,11 @@ for a,b,kind,parent in sorted(sections,reverse=True):
    SettingsRow{label:I18n.tr("Desktop Widgets");kind:'navigate';onActivated:SettingsLauncher.open('widgets');separator:false}
   }'''+text[b:]
 p.write_text(text)
+
+# Insert after the existing grouping pass so advanced rows stay together.
+p=root/'ui/settings/pages/DockPage.qml'
+text=p.read_text()
+import_line='import "../../../tahoedock/DockPolicy.js" as DockPolicy\n'
+pos=next(a for a,b,kind,parent in blocks(text) if kind=='ContentSection' and
+         re.search(r'title:\s*I18n.tr\("Behavior"\)', text[a:b][:100]))
+p.write_text(import_line+text[:pos]+(source/'DockPreferences.qml.inc').read_text()+'\n    '+text[pos:])

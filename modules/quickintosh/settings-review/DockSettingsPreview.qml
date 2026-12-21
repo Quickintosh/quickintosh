@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../tahoedock/DockPolicy.js" as Policy
 import QtQuick.Layouts
 import Quickshell
 import qs.services
@@ -12,7 +13,12 @@ Rectangle {
     readonly property var config: ShellConfig.options.dockAppearance
     readonly property bool vertical: config.position !== "bottom"
     readonly property bool onLeft: config.position === "left"
-    property real edge: Math.min(14 + config.iconSize * .48, (width-52)/6)
+    readonly property var sizes: Policy.metrics(config, config.iconSize*config.iconScale, Math.max(180,width*1.5),icons.length,0)
+    readonly property real ratio: Math.min(.72,(width-32)/(6*sizes.size+3*sizes.gap+2*sizes.padding))
+    readonly property real inset: sizes.padding*ratio
+    readonly property real offset: sizes.edge*ratio
+    readonly property real gap: sizes.gap*ratio
+    property real edge: sizes.size*ratio
     Behavior on edge {
         enabled: preview.motion
         SmoothedAnimation { duration: 125; velocity: -1; reversingMode: SmoothedAnimation.Immediate }
@@ -28,7 +34,7 @@ Rectangle {
             return LayeredIcons.resolve("", name, true)
         return DockIcons.byName(name)
     }
-    implicitHeight: vertical ? Math.ceil(edge*6+42) : Math.ceil(edge*2+38)
+    implicitHeight: vertical ? Math.ceil(edge*6+3*gap+2*inset+42) : Math.ceil(edge*2+2*inset+offset+30)
     radius: 14
     clip: true
     color: Theme.isLight ? '#d5e2ef' : '#141b26'
@@ -36,31 +42,31 @@ Rectangle {
     // Keep hit testing independent of the tray that expands under the pointer.
     Item {
         id: track
-        readonly property real span: (preview.edge + 4) * preview.icons.length - 4
+        readonly property real span: (preview.edge + preview.gap) * preview.icons.length - preview.gap
         width: preview.vertical ? preview.edge : span
         height: preview.vertical ? span : preview.edge
-        x: !preview.vertical ? (preview.width-width)/2 : preview.onLeft ? 20 : preview.width-width-20
-        y: preview.vertical ? (preview.height-height)/2 : preview.height-height-20
+        x: !preview.vertical ? (preview.width-width)/2 : preview.onLeft ? preview.offset+preview.inset : preview.width-width-preview.offset-preview.inset
+        y: preview.vertical ? (preview.height-height)/2 : preview.height-height-preview.offset-preview.inset
         HoverHandler { id: hover; enabled: preview.config.enable; margin: 5 }
         readonly property real pointer: preview.vertical ? hover.point.position.y : hover.point.position.x
         readonly property real focusIndex: Math.max(0, Math.min(preview.icons.length-1,
-            (pointer-preview.edge/2)/(preview.edge+4)))
+            (pointer-preview.edge/2)/(preview.edge+preview.gap)))
     }
     Rectangle {
         id: tray
         visible: preview.config.enable
-        x: !preview.vertical ? (preview.width-width)/2 : preview.onLeft ? 12 : preview.width-width-12
-        y: preview.vertical ? (preview.height-height)/2 : preview.height-height-12
-        width: grid.width+16
-        height: grid.height+16
+        x: !preview.vertical ? (preview.width-width)/2 : preview.onLeft ? preview.offset : preview.width-width-preview.offset
+        y: preview.vertical ? (preview.height-height)/2 : preview.height-height-preview.offset
+        width: grid.width+2*preview.inset
+        height: grid.height+2*preview.inset
         radius: Math.min(20,preview.edge*.43)
         color: Theme.isLight ? '#b0ffffff' : '#c32b323b'
         border.color: Theme.isLight ? '#25000000' : '#55ffffff'
         Grid {
             id: grid
-            x: 8; y: 8
+            x: preview.inset; y: preview.inset
             columns: preview.vertical ? 1 : preview.icons.length
-            spacing: 4
+            spacing: preview.gap
             Repeater {
                 model: preview.icons
                 delegate: Item {

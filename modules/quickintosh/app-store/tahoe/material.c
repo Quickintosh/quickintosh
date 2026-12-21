@@ -54,9 +54,9 @@ qi_palette (BzWindow *self)
   g_ascii_formatd (number, sizeof number, "%.3f", opacity);
   g_autofree char *css = g_strdup_printf (
     "window.quickintosh-app-store .qi-sidebar {background-color:alpha(%s,%s);}"
-    "window.quickintosh-app-store .qi-content {background-color:%s;}"
+    "window.quickintosh-app-store .qi-content {background-color:@view_bg_color;}"
     "window.quickintosh-app-store .qi-glyph { -gtk-icon-filter: %s; }",
-    dark ? "#242529" : "#f5f6fa", number, dark ? "#212123" : "#ffffff",
+    dark ? "#242529" : "#f5f6fa", number,
     dark ? "invert(1)" : "none");
   g_autoptr(GString) rules = g_string_new (css);
   const char *actions[] = {"close", "minimize", "maximize"};

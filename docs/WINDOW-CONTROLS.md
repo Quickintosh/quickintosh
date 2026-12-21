@@ -37,3 +37,17 @@ keyboard activation, Calculator modes and scrolling, Activity Monitor controls,
 and native Finder maximize/restore. Finder already used native maximize correctly
 and required no production patch. The Qt/GTK tests include multiple scale factors;
 physical phone pairing and behavior on other machines require target-device testing.
+
+## Kitty
+
+**Appearance → Advanced Settings → Windows & Effects → Terminal** controls the
+native Kitty title bar. Choose Kitty, the current title, or a blank title.
+Height, opacity, corner radius, blur, Liquid Glass and double-click zoom are
+independent preferences. Reducing transparency or raising contrast makes the
+title bar opaque. The Terminal reset restores its own defaults.
+
+The bundled Hyprland decoration reserves space above the client. It uses the
+same PNG controls as the desktop, hides in fullscreen, and routes minimization
+through the shell's window manager. It only attaches to the Kitty app ID.
+Kitty's own font, color scheme, shell and terminal contents remain independent.
+The plugin checks the compositor ABI before attaching.

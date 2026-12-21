@@ -305,8 +305,9 @@ hl.bind(m .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description =
 hl.bind(m .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window (mouse)" })
 
 -- 2. Workspaces
+local navigateOccupied = dofile((os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME").."/.config") .. (os.getenv("QUICKINTOSH_ISOLATED")=="1" and "/quickintosh/hypr/" or "/hypr/") .. "occupied.lua")
 for i = 1, 9 do
-    hl.bind(m .. " + " .. i, hl.dsp.focus({ workspace = i }), { description = "Workspace " .. i })
+    hl.bind(m .. " + " .. i, function() navigateOccupied(i) end, { description = "Workspace " .. i })
     hl.bind(m .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
 end
 local quickSpaces = shellActions["switcher-next"]
@@ -317,11 +318,11 @@ if quickSpaces and macShortcuts and hl.gesture then
         end})
     end
 end
-hl.bind(m .. (quickSpaces and " + Next" or " + TAB"), hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })
-hl.bind(m .. (quickSpaces and " + Prior" or " + SHIFT + TAB"), hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace" })
+hl.bind(m .. (quickSpaces and " + Next" or " + TAB"), function() navigateOccupied(nil, 1) end, { description = "Next workspace" })
+hl.bind(m .. (quickSpaces and " + Prior" or " + SHIFT + TAB"), function() navigateOccupied(nil, -1) end, { description = "Previous workspace" })
 -- On canvas workspaces hypr-canvas consumes the wheel for zoom.
-hl.bind(m .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace on this monitor (wheel)" })
-hl.bind(m .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace on this monitor (wheel)" })
+hl.bind(m .. " + mouse_up",   function() navigateOccupied(nil, -1) end, { description = "Previous workspace on this monitor (wheel)" })
+hl.bind(m .. " + mouse_down", function() navigateOccupied(nil, 1) end, { description = "Next workspace on this monitor (wheel)" })
 
 -- 3. Launching
 hl.bind(m .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Kitty terminal" })

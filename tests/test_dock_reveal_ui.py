@@ -25,6 +25,7 @@ Item {
  id:root; width:600; height:600
  property bool vertical:false
  property int actualSize:48
+ property var metrics:({gap:3})
  property var entries:[1,2,3,4]
  property int hoveredIndex:-1
  property bool dockDragging:false

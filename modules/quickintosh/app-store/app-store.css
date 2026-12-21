@@ -43,7 +43,8 @@ window.quickintosh-app-store .qi-sidebar {
   background: alpha(@window_bg_color, .82);
   border-radius: 19px;
   border: none;
-  box-shadow: 2px 3px 21px alpha(black,.10),
+  /* The reveal and the content must use the same theme color, even in backdrop. */
+  box-shadow:
               -200px -26px 0 200px @view_bg_color, -200px 0 0 200px @view_bg_color,
               -200px 26px 0 200px @view_bg_color;
 }

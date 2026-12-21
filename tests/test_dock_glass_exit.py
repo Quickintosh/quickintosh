@@ -19,6 +19,7 @@ Scope{
  id:root
  property bool displayShown:true
  property bool vertical:false
+ property var metrics:({edge:4})
  property int duration:480
  property var options:({position:'bottom'})
  QtObject{id:dock;property bool shown:true}

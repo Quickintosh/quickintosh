@@ -78,20 +78,15 @@ function ordered(rows, order) {
         || (rank.get(a.key) ?? rank.size) - (rank.get(b.key) ?? rank.size) || rows.indexOf(a) - rows.indexOf(b))
 }
 
-// Bar view: keep empty desktops reported by the compositor and explicit
-// reservations, but never show a desktop owned by a different output.
-function forOutput(spaces, current, monitor, reserved, order) {
-    const local = [], foreign = new Set()
-    for (const ws of spaces) {
-        const owner = ws.monitor?.name
-        if (owner && monitor && owner !== monitor) {
-            foreign.add(ws.id)
-            continue
-        }
-        if (!ws.name || ws.name === 'special' || ws.name.startsWith('special:') || ws.type === 'special') continue
-        local.push({id:ws.id, name:ws.name, count:1})
-    }
-    return ordered(model(local, current, reserved.filter(id => !foreign.has(id))), order)
+// Empty reservations belong to Mission Control. Preserve only the current
+// empty desktop as an anchor, never as an extra navigation destination.
+function forOutput(spaces, current, monitor, clients, order) {
+    const occupiedRows = occupied(clients)
+    const local = occupiedRows.filter(row => {
+        const ws = spaces.find(item => same(item, row))
+        return ws && (!monitor || !ws.monitor?.name || ws.monitor.name === monitor)
+    })
+    return ordered(model(local, current), order)
 }
 
 function step(rows, key, delta) {

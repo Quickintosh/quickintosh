@@ -1,4 +1,4 @@
-{ lib, stdenv, pkg-config, hyprland, aquamarine, hyprcursor, hyprgraphics, hyprlang, hyprutils, pixman, libdrm, libglvnd, libinput, wayland, wayland-protocols, libxkbcommon, libxcb, libxcb-errors, xorg, glslang, cairo }:
+{ lib, stdenv, pkg-config, hyprland, aquamarine, hyprcursor, hyprgraphics, hyprlang, hyprutils, pixman, libdrm, libglvnd, libinput, wayland, wayland-protocols, libxkbcommon, libxcb, libxcb-errors, xorg, glslang, cairo, tahoeGtk }:
 let
  modern = lib.versionAtLeast hyprland.version "0.57";
  compiler = if modern then hyprland.stdenv else stdenv;
@@ -13,6 +13,9 @@ compiler.mkDerivation {
  dontConfigure = true;
  buildPhase = ''
    $CXX -std=c++26 -shared -fPIC -O2 $(pkg-config --cflags hyprland) ${./window-frame.cpp} -o quickintosh-window-frames.so
+   $CXX -std=c++26 -shared -fPIC -O2 $(pkg-config --cflags hyprland pangocairo) \
+     -DQI_LIGHTS='"${tahoeGtk}/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets"' \
+     ${./terminal.cpp} -o quickintosh-terminal.so $(pkg-config --libs pangocairo)
    $CXX -std=c++26 -shared -fPIC -O2 $(pkg-config --cflags hyprland) ${./minimize.cpp} -o quickintosh-minimize.so
  '';
  installPhase = ''mkdir -p $out/lib;cp quickintosh-*.so $out/lib/'';

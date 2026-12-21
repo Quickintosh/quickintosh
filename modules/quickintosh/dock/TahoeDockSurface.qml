@@ -1,4 +1,5 @@
 import QtQuick
+import "DockPolicy.js" as Policy
 import "AppIdentity.js" as AppIdentity
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -34,14 +35,14 @@ Scope {
  Behavior on lensStrength{NumberAnimation{duration:ShellMotion.duration(180);easing.type:Easing.InOutCubic}}
  readonly property var lensBase:{
   const base=[];let cursor=0
-  for(const entry of root.entries){const span=entry.kind==='separator' ? 12:root.actualSize+(root.vertical ? 12:8);base.push({center:cursor+span/2,span:span,separator:entry.kind==='separator'});cursor+=span+5}
-  return {cells:base,length:Math.max(0,cursor-5)}
+  for(const entry of root.entries){const span=entry.kind==='separator' ? 12:root.actualSize;base.push({center:cursor+span/2,span:span,separator:entry.kind==='separator'});cursor+=span+metrics.gap}
+  return {cells:base,length:Math.max(0,cursor-metrics.gap)}
  }
  readonly property var lensLayout:{
   const base=root.lensBase.cells,length=root.lensBase.length,origin=((root.vertical ? dock.height:dock.width)-length)/2
   const zooms=[];let total=0
-  for(const cell of base){const distance=Math.abs((root.lensPointer-origin)-cell.center)/(root.actualSize+13);const weight=distance<2.6 ? (1+Math.cos(Math.PI*distance/2.6))/2:0;const zoom=cell.separator ? 1:1+Math.max(0,root.options.magnification-1)*weight*root.lensStrength;zooms.push(zoom);total+=root.actualSize*(zoom-1)}
-  const allowed=Math.max(0,root.available-length-24)
+  for(const cell of base){const distance=Math.abs((root.lensPointer-origin)-cell.center)/(root.actualSize+metrics.gap);const weight=distance<2.6 ? (1+Math.cos(Math.PI*distance/2.6))/2:0;const zoom=cell.separator ? 1:1+Math.max(0,root.options.magnification-1)*weight*root.lensStrength;zooms.push(zoom);total+=root.actualSize*(zoom-1)}
+  const allowed=Math.max(0,root.available-length-2*root.metrics.padding)
   if(total>allowed && total>0){const factor=allowed/total;for(let i=0;i<zooms.length;i++)zooms[i]=1+(zooms[i]-1)*factor;total=allowed}
   const offsets=[];let extra=0
   for(let i=0;i<base.length;i++){const width=root.actualSize*(zooms[i]-1);offsets.push(extra+width/2-total/2);extra+=width}
@@ -126,10 +127,10 @@ Scope {
    shellScale:Number(Quickshell.env('QT_SCALE_FACTOR') || 1)
    // Use resting bounds: hover magnification and the hide animation must not
    // change collision detection and cause the dock to oscillate in/out.
-   dockRect:Qt.rect(root.origin.x+(root.vertical ? (options.position==='right' ? dock.width-root.thickness-8:0):(dock.width-tiles.implicitWidth-24)/2),
-                    root.origin.y+(root.vertical ? (dock.height-tiles.implicitHeight-24)/2:dock.height-root.thickness-8),
-                    root.vertical ? root.thickness+8:tiles.implicitWidth+24,
-                    root.vertical ? tiles.implicitHeight+24:root.thickness+8)
+   dockRect:Qt.rect(root.origin.x+(root.vertical ? (options.position==='right' ? dock.width-root.thickness-root.metrics.edge:0):(dock.width-tiles.implicitWidth-2*root.metrics.padding)/2),
+                    root.origin.y+(root.vertical ? (dock.height-tiles.implicitHeight-2*root.metrics.padding)/2:dock.height-root.thickness-root.metrics.edge),
+                    root.vertical ? root.thickness+root.metrics.edge:tiles.implicitWidth+2*root.metrics.padding,
+                    root.vertical ? tiles.implicitHeight+2*root.metrics.padding:root.thickness+root.metrics.edge)
   }
  }
  IpcHandler {
@@ -225,13 +226,29 @@ Scope {
   const app=DesktopEntries.heuristicLookup(entry.desktopId || entry.key || entry.cmd)
   if(app)app.execute();else controller.launchDetached(entry.cmd || entry.key)
  }
+ property var launchTimes: ({})
+ function launchOnce(entry) {
+  const key=entry.key || entry.cmd, now=Date.now()
+  if (now-(launchTimes[key] || 0)<750) return
+  launchTimes[key]=now
+  launchApplication(entry)
+ }
  function activate(entry,modifiers,tile){
   if(entry.kind==='pin'){options.hoverToReveal=!options.hoverToReveal;return}
   if(entry.kind==='trash'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);openStack('trash','Trash',Qt.point(p.x+root.origin.x,p.y+root.origin.y));return}
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);openStack(entry.path,entry.name,Qt.point(p.x+root.origin.x,p.y+root.origin.y));return}
   if(entry.kind==='file'){send({action:'recent',path:entry.path});Quickshell.execDetached(['xdg-open',entry.path]);return}
-  if((modifiers & Qt.ShiftModifier) && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchApplication(entry);return}
+  if((modifiers & Qt.ShiftModifier) && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchOnce(entry);return}
   if(entry.instances && entry.instances.length){
+   const desktop=DesktopEntries.heuristicLookup(entry.key || entry.cmd)
+   const mode=Policy.actionFor(options,entry.key,desktop?.id)
+   const decision=Policy.choose(mode,entry.instances,controller.focusedAddress,w=>WindowManager.rank(w))
+   if(decision.op==='new' && entry.cmd && !String(entry.cmd).startsWith('__')){root.launchOnce(entry);return}
+   if(decision.op==='minimize' || decision.op==='restore'){
+    WindowManager.request(decision.target.address,decision.op==='restore')
+    return
+   }
+   if(decision.op==='focus' && mode!=='default'){focusWindow(decision.target.address);return}
    const visible=entry.instances.filter(w=>w.ws>=0).sort((a,b)=>a.focusOrder-b.focusOrder)
    if(visible.length){focusWindow(visible[0].address,visible.map(w=>w.address));return}
    const hidden=entry.instances.filter(w=>!WindowManager.rank(w.wsName))
@@ -245,7 +262,7 @@ Scope {
    WindowManager.request(latest.address,true);return}
   if(entry.cmd==='__launchpad__'){LauncherState.openApplications();return}
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
-  root.launchApplication(entry)
+  root.launchOnce(entry)
  }
  function menu(entry,index){
   if(entry.kind==='pin')return
@@ -289,13 +306,14 @@ Scope {
   if(options.showRecentFiles)list.push({kind:'stack',name:I18n.tr('Recent Files'),path:'recent',stack:true,icon:themeIcon('folder')})
   if(options.showDownloads)list.push({kind:'stack',name:I18n.tr('Downloads'),path:Quickshell.env('HOME')+'/Downloads',stack:true,icon:themeIcon('folder-download')})
   if(options.showTrash)list.push({kind:'trash',name:trashCount ? I18n.tr('Trash')+' · '+I18n.tr('%1 items').arg(trashCount) : I18n.tr('Trash'),icon:themeIcon(trashCount ? 'user-trash-full':'user-trash')})
-  if(options.showPinButton)list.push({kind:'pin',name:options.hoverToReveal ? I18n.tr('Keep Dock visible'):I18n.tr('Hide Dock automatically'),icon:IconResolver.byName('view-pin') || IconResolver.byName('view-restore')})
+  if(options.showPinButton)list.push({kind:'pin',name:options.hoverToReveal ? I18n.tr('Keep Dock visible'):I18n.tr('Hide Dock automatically'),icon:Qt.resolvedUrl('../layered-icons/native/'+(Theme.isLight?'light':'dark')+'/pinapp.png').toString()})
   for(const entry of list)if(entry.kind==='stack'){entry.previews=folderPreviews[entry.path] || [];entry.display=preference(entry.path,'display')}
   return list
  }
  readonly property real available:vertical ? dock.screen.height-100 : dock.screen.width-24
- readonly property real actualSize:Math.min(size,Math.max(24,(available-entries.length*7-24)/Math.max(1,entries.length)))
- readonly property real thickness:actualSize+34
+ readonly property var metrics:Policy.metrics(options,size,available,entries.length,entries.filter(e=>e.kind==='separator').length)
+ readonly property real actualSize:metrics.size
+ readonly property real thickness:metrics.thickness
  readonly property point origin:Qt.point(options.position==='right' ? dock.screen.width-dock.width : 0,vertical ? 0 : dock.screen.height-dock.height)
  Process {
   id:worker;running:true;stdinEnabled:true
@@ -336,10 +354,10 @@ Scope {
   id:dock
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{bottom:!root.vertical;top:root.vertical;left:options.position==='left' || !root.vertical;right:options.position==='right' || !root.vertical}
-  implicitHeight:root.vertical ? screen.height : root.thickness+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 64:0)
+  implicitHeight:root.vertical ? screen.height : root.thickness+root.metrics.edge+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 64:0)
   // Beside the plate there is room for the widest label (280) and the call pill.
-  implicitWidth:root.vertical ? root.thickness+Math.max(72,root.actualSize*options.magnification)+300 : screen.width
-  exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
+  implicitWidth:root.vertical ? root.thickness+root.metrics.edge+Math.max(72,root.actualSize*options.magnification)+300 : screen.width
+  exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+root.metrics.edge
   color:'transparent'
   // Only the plate is glass. Icons and labels retain their original alpha.
   BackgroundEffect.blurRegion:Region{item:plate}
@@ -378,11 +396,11 @@ Scope {
     enabled:dock.shown && !root.dockDragging && !root.stackOpen && !root.stackPending && !controller.menuVisible
     onCommitted:newSize=>root.options.iconSize=newSize
    }
-   width:root.vertical ? root.thickness : tiles.implicitWidth+24+root.lensLayout.extra
-   height:root.vertical ? tiles.implicitHeight+24+root.lensLayout.extra : root.thickness
-   x:root.vertical ? (options.position==='right' ? dock.width-width-8 : 8) : (dock.width-width)/2
-   y:root.vertical ? (dock.height-height)/2 : dock.height-height-8
-   transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!dock.shown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:160;easing.type:Easing.OutCubic}}}
+   width:root.vertical ? root.thickness : tiles.implicitWidth+2*root.metrics.padding+root.lensLayout.extra
+   height:root.vertical ? tiles.implicitHeight+2*root.metrics.padding+root.lensLayout.extra : root.thickness
+   x:root.vertical ? (options.position==='right' ? dock.width-width-root.metrics.edge : root.metrics.edge) : (dock.width-width)/2
+   y:root.vertical ? (dock.height-height)/2 : dock.height-height-root.metrics.edge
+   transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+root.metrics.edge+4 : -plate.width-root.metrics.edge-4) : 0;y:!dock.shown && !root.vertical ? plate.height+root.metrics.edge+4 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:160;easing.type:Easing.OutCubic}}}
    PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
    Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : '#10ffffff';border.width:1;border.color:'#38ffffff'}
 
@@ -400,7 +418,7 @@ Scope {
    }
    Grid {
     id:tiles;anchors.centerIn:parent;move:Transition{enabled:dock.shown && !dockSlideX.running && !dockSlideY.running && !resizeArea.resizing;NumberAnimation{properties:'x,y';duration:180;easing.type:Easing.OutCubic}}
-    columns:root.vertical ? 1 : root.entries.length;spacing:5
+    columns:root.vertical ? 1 : root.entries.length;spacing:root.metrics.gap
     Repeater {model:entryModel
      Item {
       id:slot;z:tile.dragging ? 100:root.hoveredIndex===slot.index ? 50:0;required property var payload;required property int index;property var modelData:payload
@@ -467,7 +485,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    id:callPill
    z:900
    width:236;height:50
-   x:root.vertical ? (options.position==='right' ? plate.x-width-12:plate.x+plate.width+12):(plate.x+(plate.width-width)/2)
+   x:root.vertical ? (options.position==='right' ? plate.x-width-12:plate.x+plate.width+root.metrics.edge+4):(plate.x+(plate.width-width)/2)
    y:root.vertical ? plate.y+(plate.height-height)/2:plate.y-height-10
    opacity:root.activeCall ? 1:0
    scale:root.activeCall ? 1:0.96

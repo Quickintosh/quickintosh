@@ -50,7 +50,7 @@ Item {
         target: GlassTracker
         function onWorkspaceInventoryChanged() { Qt.callLater(root.publishInventory) }
     }
-    readonly property var entries: Policy.ordered(Policy.model(publishedInventory.workspaces, publishedInventory.current, WorkspaceOverviewState.reserved), WorkspaceOverviewState.order)
+    readonly property var entries: Policy.ordered(Policy.model(publishedInventory.workspaces, publishedInventory.current), WorkspaceOverviewState.order)
     implicitWidth: Math.min(entries.length * 18, maximumWidth)
     implicitHeight: 28
     opacity: displayProgress

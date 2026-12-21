@@ -15,7 +15,11 @@ The Dynamic Island switch on this page and the switch on the island’s own
 page share the same state.
 
 The strip uses the active workspace on each output and the existing overview
-order and reservations. A wide active pill tracks the current workspace.
+order. Only occupied desktops appear alongside the current one. Empty reservations
+remain available in Mission Control. Number keys skip missing or empty destinations.
+Moving a window with Shift can still create a destination. The active pill and
+its neighbors share an animation clock. A new switch starts at their current
+widths, including when input arrives before the previous transition ends.
 Special workspaces are excluded and named workspaces retain their actual
 targets. The strip stays within the available space between the two menu
 groups. Both the classic and Rosa islands disable the strip while enabled.

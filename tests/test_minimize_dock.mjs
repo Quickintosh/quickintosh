@@ -7,10 +7,13 @@ const source = name => readFileSync(new URL('../modules/quickintosh/'+name,impor
 const dock = source('dock/TahoeDockSurface.qml')
 const wm = source('window-manager/WindowManager.qml')
 const rank = vm.runInNewContext('('+wm.slice(wm.indexOf('function rank('),wm.indexOf('    property bool macKeys'))+')')
-function click(instances) {
+const Policy = vm.createContext({})
+vm.runInContext(source('dock/DockPolicy.js'),Policy)
+function click(instances,clickAction='default',focusedAddress='') {
     const calls = []
     const context = {
-        Qt:{ShiftModifier:1}, instances, controller:{hiddenDestinations:{}},
+        Qt:{ShiftModifier:1}, instances, controller:{focusedAddress,hiddenDestinations:{}},
+        Policy, DesktopEntries:{heuristicLookup:()=>null}, options:{clickOverrides:[],clickAction},
         focusWindow: address=>calls.push(['focus',address]),
         WindowManager:{rank,macKeys:true,request:(address,restore)=>calls.push(['restore',address,restore])},
         Quickshell:{execDetached:args=>calls.push(['unhide',args.at(-1)])}
@@ -63,4 +66,13 @@ test('only a click made during the restore keeps the arriving window from taking
     assert.match(run({next:null}),/restore\("0xa"\)$/)
     assert.match(run({mode:'tiled'}),/restore\("0xa"\)$/,'Focus that follows the pointer is not a choice')
     assert.match(run({restoring:false}),/minimize\("0xa"\)$/)
+})
+
+test('toggle, cycle, focus and restore dispatch the chosen window',()=>{
+    const a={address:'0x1',ws:1,focusOrder:0}, b={address:'0x2',ws:3,focusOrder:1}
+    const windows=[first,b,a,last]
+    assert.deepEqual(click(windows,'toggle',a.address),[['restore',a.address,false]])
+    assert.deepEqual(click(windows,'cycle',a.address),[['focus',b.address]])
+    assert.deepEqual(click(windows,'focus',a.address),[['focus',a.address]])
+    assert.deepEqual(click(windows,'restore',a.address),[['restore',last.address,true]])
 })

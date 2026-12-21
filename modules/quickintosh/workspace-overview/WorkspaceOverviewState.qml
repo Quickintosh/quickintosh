@@ -102,7 +102,7 @@ Singleton {
     }
     function step(delta) {
         if (SettingsPreferences.locked) return
-        const rows = Model.spaces(GlassTracker.workspaceInventory.clients, current, reserved, order).filter(r => !r.gaming)
+        const rows = Model.spaces(GlassTracker.workspaceInventory.clients, current, [], order).filter(r => !r.gaming && (r.active || r.windows.length))
         const index = rows.findIndex(r => r.active)
         if (index < 0 || rows.length < 2) return
         const row = rows[(index + delta + rows.length) % rows.length]

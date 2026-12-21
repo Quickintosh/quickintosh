@@ -27,7 +27,16 @@ Item {
     readonly property var entries: preview
         ? [1, 2, 3, 4].map((id, i) => ({key: String(id), id, name:String(id), active:i === previewIndex}))
         : Policy.forOutput(Hyprland.workspaces.values, current, output?.name,
-                           WorkspaceOverviewState.reserved, WorkspaceOverviewState.order)
+                           GlassTracker.workspaceInventory.clients, WorkspaceOverviewState.order)
+    // One clock drives every slot. Interruptions inherit the visible proportions.
+    property var initialWeights: ({})
+    property real progress: 1
+    property bool subscribed: false
+    NumberAnimation {
+        id: settle
+        target: root; property: "progress"; to: 1
+        duration: root.speed; easing.type: Easing.OutCubic
+    }
     readonly property int speed: ShellMotion.duration(205)
     implicitHeight: 30
     implicitWidth: buttons.width
@@ -36,7 +45,7 @@ Item {
     Timer { id: resetWheel; interval: 220; onTriggered: { root.pendingKey = ""; root.accumulated = 0 } }
 
     function select(entry) {
-        if (!enabled || !entry) return
+        if (!enabled || !entry || (entry.active && (!pendingKey || pendingKey === entry.key))) return
         if (preview) { previewIndex = entry.id - 1; return }
         pendingKey = entry.key
         resetWheel.restart()
@@ -47,6 +56,16 @@ Item {
     // Key delegates by identity so a change in selection never restarts the strip.
     ListModel { id: slotsModel; dynamicRoles: true }
     function updateRows() {
+        const weights = {}
+        let previous = "", total = 0
+        for (let k = 0; k < slotsModel.count; ++k) {
+            const old = slotsModel.get(k).entry
+            if (old.active) previous = old.key
+            weights[old.key] = items.itemAt(k)?.weight ?? (old.active ? 1 : 0)
+        }
+        const selected = entries.find(e => e.active)?.key || ""
+        const retarget = previous !== selected
+        if (retarget) settle.stop()
         for (let i = 0; i < entries.length; ++i) {
             const row = entries[i]
             let j = i
@@ -54,14 +73,30 @@ Item {
             if (j === slotsModel.count) slotsModel.insert(i, {entry:row})
             else {
                 if (j !== i) slotsModel.move(j, i, 1)
-                slotsModel.set(i, {entry:row})
+                const before = slotsModel.get(i).entry
+                if (before.active !== row.active || before.name !== row.name)
+                    slotsModel.set(i, {entry:row})
             }
         }
         while (slotsModel.count > entries.length) slotsModel.remove(slotsModel.count - 1)
+        if (retarget) {
+            for (const row of entries) total += weights[row.key] || 0
+            if (previous && selected && total > .001 && speed > 0) {
+                for (const key in weights) weights[key] /= total
+                initialWeights = weights
+                progress = 0
+                settle.start()
+            } else progress = 1
+        }
         Qt.callLater(reveal)
     }
     onEntriesChanged: Qt.callLater(updateRows)
-    Component.onCompleted: updateRows()
+    Component.onCompleted: {
+        subscribed = !preview
+        if (subscribed) GlassTracker.inventoryUsers++
+        updateRows()
+    }
+    Component.onDestruction: if (subscribed) GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers - 1)
     onWidthChanged: Qt.callLater(reveal)
     function reveal() {
         const currentItem = items.itemAt(entries.findIndex(e => e.active))
@@ -94,13 +129,14 @@ Item {
                     readonly property bool selected: !!entry.active
                     readonly property real thickness: root.numbered ? 18 : 10
                     readonly property color accent: root.ink
+                    readonly property real weight: (root.initialWeights[entry.key] || 0) * (1-root.progress)
+                                                   + (selected ? root.progress : 0)
                     width: Math.max(root.numbered ? caption.implicitWidth + 13 : 0,
-                                    thickness * (selected ? 2.2 : 1.24)) + 4
+                                    thickness * 1.24) + 4 + thickness * .96 * weight
                     height: buttons.height
                     hoverEnabled: true
                     Accessible.name: entry.gaming ? title : I18n.tr("Workspace %1").arg(title)
                     Accessible.selected: selected
-                    Behavior on width { NumberAnimation { duration: root.speed; easing.type: Easing.OutCubic } }
                     onClicked: { pulse.restart(); root.select(entry) }
                     SequentialAnimation {
                         id: pulse
@@ -119,11 +155,10 @@ Item {
                             width: Math.max(0, parent.width - 4)
                             height: button.thickness
                             radius: height * 0.42
-                            color: button.selected ? button.accent :
-                                Qt.alpha(root.ink, root.numbered ? (button.hovered ? .29 : .16) : (button.hovered ? .75 : .49))
+                            readonly property real idleAlpha: root.numbered ? (button.hovered ? .29 : .16) : (button.hovered ? .75 : .49)
+                            color: Qt.alpha(root.ink, idleAlpha + (1-idleAlpha)*button.weight)
                             border.color: button.visualFocus ? Theme.accent : Qt.alpha(root.lightInk ? "black" : "white", .26)
                             border.width: button.visualFocus ? 2 : (root.colorMode !== "bar" && button.selected ? 1 : 0)
-                            Behavior on color { ColorAnimation { duration: ShellMotion.duration(145) } }
                             Behavior on height { NumberAnimation { duration: root.speed; easing.type: Easing.OutCubic } }
                         }
                     }
@@ -136,7 +171,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         opacity: root.numbered ? 1 : 0
-                        color: !button.selected ? root.ink :
+                        color: button.weight < .5 ? root.ink :
                             (root.lightInk ? "black" : "white")
                         style: !button.selected && root.colorMode !== "bar" ? Text.Outline : Text.Normal
                         styleColor: Qt.alpha(root.lightInk ? "black" : "white", .55)

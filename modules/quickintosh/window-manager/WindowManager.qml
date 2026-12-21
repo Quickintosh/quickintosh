@@ -7,6 +7,25 @@ import Quickshell.Wayland
 import qs.services
 Singleton {
     id: root
+    readonly property var chrome: ShellConfig.options.terminalChrome
+    readonly property bool opaqueChrome: SettingsPreferences.accessibility.reduceTransparency ||
+        SettingsPreferences.accessibility.increaseContrast
+    readonly property string chromeArgs: [Number(chrome.enabled),chrome.height,chrome.titleMode,
+        opaqueChrome ? 100 : chrome.opacity,chrome.radius,Number(chrome.blur && !opaqueChrome && RenderingState.blurEnabled),
+        Number(chrome.glass && !opaqueChrome && RenderingState.glassEnabled),Number(chrome.doubleClick),Number(Theme.isLight)].join(" ")
+    onChromeArgsChanged: chromeDelay.restart()
+    Timer {
+        id: chromeDelay
+        interval: 100
+        running: true
+        onTriggered: {
+            if (!Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE')) return
+            if (chromeRequest.running) { restart(); return }
+            chromeRequest.command = ['hyprctl','quickintosh:terminal'].concat(root.chromeArgs.split(" "))
+            chromeRequest.running = true
+        }
+    }
+    Process { id: chromeRequest }
     // Managed Rice sessions use a separate Lua entry point.
     Process {
         id: bootstrap

@@ -988,3 +988,30 @@ Show Dynamic Island|Mostrar Dynamic Island|Mostrar Dynamic Island
 Follow menu bar|Seguir barra de menus|Seguir barra de menús
 Indicator color|Cor dos indicadores|Color de los indicadores
 Custom color|Cor personalizada|Color personalizado
+Spacing|Espaçamento|Espaciado
+Inner padding|Espaçamento interno|Margen interno
+Space between icons|Espaço entre ícones|Espacio entre iconos
+Distance from edge|Distância da borda|Distancia al borde
+Dock spacing|Espaçamento do Dock|Espaciado del Dock
+App icon clicks|Clique nos ícones de apps|Clic en los iconos de apps
+macOS default|Padrão do macOS|Por omisión de macOS
+Minimize and restore|Minimizar e restaurar|Minimizar y restaurar
+Focus|Focar|Enfocar
+Restore|Restaurar|Restaurar
+New window|Nova janela|Nueva ventana
+Cycle windows|Alternar janelas|Alternar ventanas
+Default action|Ação padrão|Acción predeterminada
+Customize by app|Personalizar por app|Personalizar por app
+Use default|Usar padrão|Usar por omisión
+Terminal|Terminal|Terminal
+Show Kitty title bar|Mostrar barra de título do Kitty|Mostrar barra de título de Kitty
+Title bar height|Altura da barra de título|Altura de la barra de título
+Window title|Título da janela|Título de ventana
+Current title|Título atual|Título actual
+None|Nenhum|Ninguno
+Title bar opacity|Opacidade da barra|Opacidad de la barra
+Background blur|Desfoque de fundo|Desenfoque de fondo
+Corner radius|Raio dos cantos|Radio de las esquinas
+Double-click to maximize|Clique duplo para maximizar|Doble clic para maximizar
+Terminal appearance|Aparência do terminal|Aspecto del terminal
+Terminal decoration is unavailable in this session.|A barra de título do terminal está indisponível nesta sessão.|La barra de título no está disponible en esta sesión.

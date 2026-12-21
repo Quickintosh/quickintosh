@@ -125,8 +125,23 @@ s=s[:start]+'''    property var floatedForDesktops: ({})
 '''+s[end:]
 p.write_text(s)
 p=root/'services/ShellConfig.qml';s=p.read_text();anchor='            property JsonObject dockAppearance: JsonObject {';assert s.count(anchor)==1
-s=s.replace(anchor,anchor+'''
+s=s.replace(anchor, """            property JsonObject terminalChrome: JsonObject {
+                property bool enabled:true
+                property int height:36
+                property int titleMode:0
+                property int opacity:68
+                property int radius:13
+                property bool blur:true
+                property bool glass:true
+                property bool doubleClick:true
+            }
+""" + anchor + '''
                 property string position:"bottom"
+                property int innerPadding:8
+                property int iconSpacing:3
+                property int edgeDistance:4
+                property string clickAction:"default"
+                property list<var> clickOverrides: []
                 property bool showTrash:true
                 property bool confirmEmptyTrash:true
                 property bool showDownloads:true

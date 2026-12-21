@@ -161,7 +161,7 @@ edit("tahoedock/TahoeDockSurface.qml",
 # Keep the reserved edge alive while remapping the visible surface above the
 # overview. A layer change alone doesn't bring an existing surface to front.
 text = dock.read_text()
-zone = "exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8"
+zone = "exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+root.metrics.edge"
 anchor = " PanelWindow {\n  id:dock"
 assert text.count(zone) == 1 and text.count(anchor) == 1
 text = text.replace(zone, "exclusionMode:ExclusionMode.Ignore")
@@ -172,7 +172,7 @@ text = text.replace(anchor, """ PanelWindow {
   color:"transparent"
   mask:Region{}
   WlrLayershell.namespace:"quickintosh:dock-inset"
-  exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
+  exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+root.metrics.edge
  }
 """ + anchor)
 dock.write_text(text.replace("namespace:'quickshell:dock';WlrLayershell.layer:WlrLayer.Top",

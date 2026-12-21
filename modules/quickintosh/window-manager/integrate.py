@@ -24,12 +24,12 @@ s=s.replace(anchor,'''       Component.onCompleted:targetDelay.restart()
        Timer{id:targetDelay;interval:90;onTriggered:{
         const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2)
         const rect={x:root.origin.x+p.x-root.actualSize/2,y:root.origin.y+p.y-root.actualSize/2,width:root.actualSize,height:root.actualSize}
-        if(root.options.position==='bottom')rect.y=Math.min(rect.y,root.origin.y+dock.height-root.actualSize-8)
-        if(root.options.position==='left')rect.x=Math.max(rect.x,root.origin.x+8)
-        if(root.options.position==='right')rect.x=Math.min(rect.x,root.origin.x+dock.width-root.actualSize-8)
+        if(root.options.position==='bottom')rect.y=Math.min(rect.y,root.origin.y+dock.height-root.actualSize-root.metrics.edge)
+        if(root.options.position==='left')rect.x=Math.max(rect.x,root.origin.x+root.metrics.edge)
+        if(root.options.position==='right')rect.x=Math.min(rect.x,root.origin.x+dock.width-root.actualSize-root.metrics.edge)
         for(const w of slot.modelData.instances || [])WindowManager.registerTarget(w.address,rect,dock.screen?.name,root.options.position)
        }}
-       Connections{target:root;function onEntriesChanged(){targetDelay.restart()}function onActualSizeChanged(){targetDelay.restart()}}
+       Connections{target:root;function onEntriesChanged(){targetDelay.restart()}function onMetricsChanged(){targetDelay.restart()}}
        Connections{target:dock;function onShownChanged(){targetDelay.restart()}}
 '''+anchor,1);p.write_text(s)
 p=root/'ui/switcher/WindowSwitcher.qml';s=p.read_text()

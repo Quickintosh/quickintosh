@@ -9,7 +9,7 @@ TahoeButton {
  property var entries: SettingsState.data.apps?.apps || []
  signal edited(string value)
  readonly property var selected: value.split(',').map(v=>v.trim()).filter(Boolean)
- text: selected.length ? String(selected.length)+' '+I18n.tr('Selected') : I18n.tr('Choose Apps…')
+ text: selected.length ? I18n.tr('Apps')+' ('+selected.length+')' : I18n.tr('Choose Apps…')
  onClicked: { picker.draft=root.selected.slice(); search.text='';picker.open() }
  Dialog {
   id: picker

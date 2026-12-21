@@ -255,7 +255,7 @@ let
   supportsHyprimate = lib.versions.majorMinor pkgs.hyprland.version == "0.57";
   quickintoshHyprimate = pkgs.callPackage ./quickintosh/compositor/hyprimate.nix {};
 
-  quickintoshWindowFrames = pkgs.callPackage ./quickintosh/window-manager/frame.nix {};
+  quickintoshWindowFrames = pkgs.callPackage ./quickintosh/window-manager/frame.nix { inherit tahoeGtk; };
   quickintoshGeometry = pkgs.callPackage ./quickintosh/rendering/geometry {};
   wallpaperEngine = import ../packages/wallpaper-engine/engine.nix { pkgs = enginePkgs; };
   quickintoshRendering = pkgs.callPackage ./quickintosh/rendering/native {};
@@ -676,6 +676,7 @@ let
       ''}
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-window-frames ${quickintoshWindowFrames}/lib/quickintosh-window-frames.so"}
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-minimize ${quickintoshWindowFrames}/lib/quickintosh-minimize.so"}
+      ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-terminal ${quickintoshWindowFrames}/lib/quickintosh-terminal.so"}
       ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./quickintosh/compositor/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so

@@ -46,14 +46,17 @@ event('workspace','3');assert.equal(hints['DP-1'].id,3);
 event('monitorremoved','HDMI-A-1');assert.equal(hints['HDMI-A-1'],undefined);
 console.log('PASS immediate workspace events, rapid switches, independent outputs, gaming and special-event isolation');
 
-// Independent menu strip uses monitor membership, not window count.
+// Reservations and stale empty workspace objects never create extra pills.
 const local = {name:'eDP-1'}, external = {name:'DP-2'};
-const byOutput = policy.forOutput([
-  {...work(3,0),monitor:local}, {...work(9),monitor:external}, {...work(12),monitor:local},
-  {name:'special:private',id:-2,monitor:local}], work(12), local.name, [7,9], ['12','7']);
-assert.deepEqual(Array.from(byOutput,r=>r.target),[12,7,3]);
-assert.equal(policy.step(byOutput,'',1).target,7);
-assert.equal(policy.step(byOutput,'7',1).target,3);
-assert.equal(policy.step(byOutput,'12',-1).target,3);
-assert.equal(policy.step(byOutput,'7',-8).target,3);
+const spaces=[3,7,9,12].map(id=>({...work(id),monitor:id===9?external:local}));
+const clients=[3,9,12].map(id=>({workspace:work(id),mapped:true}));
+clients.push({workspace:work(7),hidden:true});
+for (let i=0;i<500;i++){
+ const id=i%2?3:12;
+ const rows=policy.forOutput(spaces,work(id),local.name,clients,['12','7']);
+ assert.deepEqual(Array.from(rows,r=>r.target),[12,3]);
+ assert.equal(rows.filter(r=>r.active).length,1);
+ assert.equal(policy.step(rows,'',1).target,id===3?12:3);
+}
 assert.equal(policy.step([], '', -1),null);
+console.log('PASS 500 switches with empty, hidden and foreign desktops');
