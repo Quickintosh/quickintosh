@@ -32,6 +32,11 @@ let
       "/etc/fonts/conf.d"
     ];
   };
+  downloadFolder = pkgs.writeShellApplication {
+    name = "quickintosh-ardia-download-folder";
+    runtimeInputs = [ pkgs.coreutils pkgs.jq pkgs.xdg-user-dirs ];
+    text = builtins.readFile ./download-folder.sh;
+  };
   browser = pkgs.appimageTools.wrapAppImage {
     pname = "ardia-browser";
     inherit version contents src;
@@ -51,6 +56,8 @@ let
         ) || test -f "$config" || exit 1
       fi
       unset config
+      # Downloads go to the desktop's Downloads folder, never inside the profile.
+      ${downloadFolder}/bin/quickintosh-ardia-download-folder || true
       export ARDIA_CLI_HOME=${contents}/lib/ardia/cli-bundled
     '';
   };
