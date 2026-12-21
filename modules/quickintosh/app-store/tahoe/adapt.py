@@ -200,6 +200,9 @@ s = replace(s, '$BzDeveloperBadge {', '''Label {
                             }
                             $BzDeveloperBadge {''')
 p.write_text(s)
+# Keep verified developer links interactive without selecting the name on focus.
+p = source / "bz-developer-badge.blp"
+p.write_text(replace(p.read_text(), 'selectable: true;', 'selectable: false;'))
 # Size the wide action row to its visible page, without reserving the width
 # of Open + Remove beside Install. Keep the compact full-width controls.
 p = source / "bz-install-controls.blp"

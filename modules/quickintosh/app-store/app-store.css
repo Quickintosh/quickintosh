@@ -218,6 +218,9 @@ window.quickintosh-app-store .app-title {
   font-size: 26px;
   font-weight: 650;
 }
+window.quickintosh-app-store label.app-developer link {
+  text-decoration: none;
+}
 window.quickintosh-app-store .qi-sidebar headerbar.qi-lights {
   background: none;
   border: none;
