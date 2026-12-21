@@ -284,9 +284,11 @@ s = once(s, 'answers:          win.answers', 'answers: win.gridMode || nav.calcu
 s = once(s, 'case "applications": return LayeredIcons.appsSymbol', 'case "applications": return LayeredIcons.customApps ? LayeredIcons.appsSymbol : Qt.resolvedUrl("icons/apps.png")')
 s = s.replace('review + "folder.png"', 'Qt.resolvedUrl("icons/folder.png")').replace('review + "layers.png"', 'Qt.resolvedUrl("icons/actions.png")')
 s = once(s, 'default: return Quickshell.shellDir + "/assets/control-gallery/search.png"', 'default: return Qt.resolvedUrl("icons/search.png")')
-s = section(s, '            visible: btn.action === "applications" || btn.action === "clipboard"', '        MouseArea { anchors.fill:parent;enabled:btn.active;', '''
+s = section(s, '        Image {\n            visible: btn.action === "applications" || btn.action === "clipboard"', '        MouseArea { anchors.fill:parent;enabled:btn.active;', '''        Impl.IconImage {
             anchors.centerIn: parent
-            width: btn.action === "clipboard" ? 26 : btn.action === "applications" ? 22 : 24; height: width
+            // Account for the transparent margins of each PNG inside the 58 px buttons.
+            width: ({applications:22, files:27, actions:24, clipboard:30})[btn.action] || 24
+            height: width
             source: btn.action === "applications" && LayeredIcons.customApps ? LayeredIcons.appsSymbol :
                 "icons/" + ({applications:"apps",files:"folder",actions:"actions",clipboard:"files"})[btn.action] + ".png"
             mipmap: true
@@ -302,7 +304,6 @@ s = once(s, 'Image {\n                                    id: searchIcon', 'Impl
 s = section(s, '                                    layer.enabled: !apps || !LayeredIcons.customApps',
             '                                }\n\n                                Text {',
             '                                    color: Library.symbolTint(root.textColor, apps, LayeredIcons.customApps)\n')
-s = once(s, '        Image {\n\n            anchors.centerIn: parent\n            width: btn.action', '        Impl.IconImage {\n            anchors.centerIn: parent\n            width: btn.action')
 s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? 459 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / Math.max(1,Math.floor((resultsContainer.width-10)/88))) * 100 + (nav.files ? 76 : 20)))')
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
 save(path,s)
