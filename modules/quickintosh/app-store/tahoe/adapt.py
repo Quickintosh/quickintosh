@@ -77,7 +77,8 @@ s = replace(s, 'top_header_bar.title-widget: null;', 'top_header_bar.show-title:
 s = replace(s, 'toolbar_view.reveal-bottom-bars: true;', 'toolbar_view.reveal-bottom-bars: false;')
 s = replace(s, 'name: "browse";', '''name: "tahoe";
                         child: ScrolledWindow qi_scroll {
-                          hscrollbar-policy: never;
+                          // Allow the viewport to shrink below the two-card minimum.
+                          hscrollbar-policy: external;
                           child: Box qi_catalog {
                             orientation: vertical;
                             styles ["qi-catalog"]
@@ -198,6 +199,13 @@ s = replace(s, '$BzDeveloperBadge {', '''Label {
                               styles ["qi-desc"]
                             }
                             $BzDeveloperBadge {''')
+p.write_text(s)
+# Size the wide action row to its visible page, without reserving the width
+# of Open + Remove beside Install. Keep the compact full-width controls.
+p = source / "bz-install-controls.blp"
+s = replace(p.read_text(), '  Stack stack {', '''  Stack stack {
+    hhomogeneous: bind template.wide inverted;''')
+s = replace(s, 'margin-start: 4;', 'margin-start: bind $choose(template.wide, 0, 4) as <int>;')
 p.write_text(s)
 p = source / "bz-preferences-dialog.blp"
 s = p.read_text()

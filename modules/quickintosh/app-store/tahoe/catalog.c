@@ -315,6 +315,41 @@ qi_grid (GtkWidget *box)
 }
 
 static void
+qi_show_page (GtkButton *button, GtkWidget *page)
+{
+  GtkWidget *slider = gtk_widget_get_ancestor (page, ADW_TYPE_CAROUSEL);
+  if (slider)
+    adw_carousel_scroll_to (ADW_CAROUSEL (slider), page, TRUE);
+}
+
+static void
+qi_page_dots (GtkWidget *box, AdwCarousel *slider)
+{
+  // The native indicator can paint beyond its measured width. Let the
+  // buttons size the row and keep the animation above them, click-through.
+  GtkWidget *overlay = qi_add (box, gtk_overlay_new (), NULL);
+  GtkWidget *dots = adw_carousel_indicator_dots_new ();
+  GtkWidget *targets = qi_box (NULL, FALSE, 0, NULL);
+  gtk_widget_set_halign (overlay, GTK_ALIGN_CENTER);
+  adw_carousel_indicator_dots_set_carousel (ADW_CAROUSEL_INDICATOR_DOTS (dots), slider);
+  gtk_box_set_homogeneous (GTK_BOX (targets), TRUE);
+  gtk_overlay_set_child (GTK_OVERLAY (overlay), targets);
+  gtk_widget_set_halign (dots, GTK_ALIGN_CENTER);
+  gtk_widget_set_can_target (dots, FALSE);
+  gtk_overlay_add_overlay (GTK_OVERLAY (overlay), dots);
+  for (guint i = 0; i < adw_carousel_get_n_pages (slider); i++)
+    {
+      GtkWidget *button = qi_add (targets, gtk_button_new (), "qi-page-dot");
+      g_autofree char *label = g_strdup_printf ("%s %u", qi_local ("Page", "Página", "Página"), i + 1);
+      gtk_widget_set_cursor_from_name (button, "pointer");
+      gtk_widget_set_tooltip_text (button, label);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (button), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+      g_signal_connect_object (button, "clicked", G_CALLBACK (qi_show_page),
+                               adw_carousel_get_nth_page (slider, i), 0);
+    }
+}
+
+static void
 qi_section (BzWindow *self, GHashTable *allowed, guint index, gboolean entire, gboolean featured)
 {
   guint limit = entire ? self->qi_limit : 6;
@@ -337,8 +372,7 @@ qi_section (BzWindow *self, GHashTable *allowed, guint index, gboolean entire, g
             qi_add (page, qi_card (self, rows->pdata[i+j], TRUE), NULL);
           adw_carousel_append (ADW_CAROUSEL (slider), page);
         }
-      GtkWidget *dots = qi_add (box, adw_carousel_indicator_dots_new (), NULL);
-      adw_carousel_indicator_dots_set_carousel (ADW_CAROUSEL_INDICATOR_DOTS (dots), ADW_CAROUSEL (slider));
+      qi_page_dots (box, ADW_CAROUSEL (slider));
     }
   else skip = 0;
   if (!entire)

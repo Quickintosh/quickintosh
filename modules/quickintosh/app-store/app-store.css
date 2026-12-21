@@ -122,6 +122,20 @@ window.quickintosh-app-store button.qi-category {
 window.quickintosh-app-store .qi-catalog {
   margin: 0 38px 36px;
 }
+/* Match the native AdwCarouselIndicatorDots pitch and row height. */
+window.quickintosh-app-store button.qi-page-dot {
+  min-width: 15px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+window.quickintosh-app-store button.qi-page-dot:focus-visible {
+  outline: 2px solid var(--accent-color, @accent_color);
+  outline-offset: -2px;
+}
 window.quickintosh-app-store .qi-feature {
   min-height: 212px;
   border-radius: 18px;
