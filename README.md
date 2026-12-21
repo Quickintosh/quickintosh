@@ -1,38 +1,48 @@
 <p align="center"><a href="https://quickintosh.github.io/en.html"><img src="website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
-<p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="docs/REPRODUCING.md">NixOS</a> · <a href="docs/ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a> · <a href="#credits-and-licenses">Credits and licenses</a></p>
-<p align="center"><a href="docs/presentation/pt.md">Português</a> · <a href="docs/presentation/en.md">English</a> · <a href="docs/presentation/es.md">Español</a></p>
+<p align="center">
+  <a href="https://quickintosh.github.io/en.html" title="Watch the desktop tour"><img src="docs/presentation/icons/tour.png" width="48" alt="Watch the desktop tour"></a>
+  <a href="docs/REPRODUCING.md" title="NixOS"><img src="docs/presentation/icons/nixos.png" width="48" alt="NixOS"></a>
+  <a href="docs/ARCH.md" title="Arch Linux"><img src="docs/presentation/icons/arch.png" width="48" alt="Arch Linux"></a>
+  <a href="https://github.com/Quickintosh/quickintosh/releases" title="Releases"><img src="docs/presentation/icons/releases.png" width="48" alt="Releases"></a>
+  <a href="#credits-and-licenses" title="Credits and licenses"><img src="modules/quickintosh/settings-icons/assets/about.png" width="48" alt="Credits and licenses"></a>
+</p>
+<p align="center">
+  <a href="docs/presentation/pt.md" title="Português"><img src="docs/presentation/icons/pt.png" width="36" alt="Português"></a>
+  <a href="docs/presentation/en.md" title="English"><img src="docs/presentation/icons/en.png" width="36" alt="English"></a>
+  <a href="docs/presentation/es.md" title="Español"><img src="docs/presentation/icons/es.png" width="36" alt="Español"></a>
+</p>
 
 [![Quickintosh](website/assets/desktop-dark.webp?v=00312fa94b32)](https://quickintosh.github.io/en.html)
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
-## <img src="upstream/quickintosh/assets/icons/settings/widgets.svg" width="26" alt=""> Dynamic Island
+## <img src="modules/quickintosh/settings-icons/assets/island.png" width="26" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 
 [![Dynamic Island](website/assets/widget-editor.gif?v=6495039caffd)](https://quickintosh.github.io/en.html#widgets)
 
-### Discord calls
+### <img id="discord-calls" src="docs/presentation/icons/discord.png" width="26" alt=""> Discord calls
 
 See participant avatars and channel details, mute your microphone, deafen or leave a call from the Dynamic Island. The one-command installer automatically installs a local companion in supported, user-writable Discord Stable, PTB and Canary installations. You don't need to install Vencord. A session watcher checks for updates and restores the companion when compatible.
 
 If Discord was already running, quit and reopen it after your call. Without the companion, audio detection can indicate a call but cannot show participants or control the call. See the [Discord setup and troubleshooting guide](docs/DISCORD.md) for NixOS and other configurations.
 
-### Spotify queue
+### <img id="spotify-queue" src="docs/presentation/icons/spotify.png" width="26" alt=""> Spotify queue
 
 Open **Playing Next** to see queued tracks and upcoming songs from the current playlist. Drag tracks to reorder them when the Spotify client supports it.
 
 Automatic setup is available only for the [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) and uses a bundled Spicetify extension in a private copy of the app. Open Spotify once to create its preferences. If this is your first launch, quit Spotify and restart Quickintosh so it can finish setup. Then open Spotify through the configured launcher in the applications menu. Running `flatpak run com.spotify.Client` directly bypasses the queue integration.
 
-## <img src="upstream/quickintosh/assets/icons/settings/appearance.svg" width="26" alt=""> Where does your time go?
+## <img src="modules/quickintosh/settings-icons/assets/activity.png" width="26" alt=""> Where does your time go?
 
 Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
 
 <table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="website/assets/preferences.gif?v=4b4b54d632ff" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
 
-## <img src="upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Your files, local and remote
+## <img src="modules/quickintosh/apps-icon/finder.png" width="26" alt=""> Your files, local and remote
 
 Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or iCloud Drive from File Servers.
 
@@ -40,15 +50,15 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 [Cloud drives](docs/CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/en.html#files) · [Liquid Glass](https://quickintosh.github.io/en.html#glass) · [Spotlight](https://quickintosh.github.io/en.html#desktop)
 
-## <img src="upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Even a pause deserves care.
+## <img src="modules/quickintosh/settings-icons/assets/lock.png" width="26" alt=""> Even a pause deserves care.
 
 [![Even a pause deserves care.](website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/en.html#lock)
 
-## <img src="upstream/quickintosh/assets/icons/dropdown/store.svg" width="26" alt=""> App Store
+## <img src="modules/quickintosh/apps-icon/app-store.png" width="26" alt=""> App Store
 
 Find, install and update apps from [Flathub](https://flathub.org) without a terminal or an administrator password. Based on [Bazaar](https://gitlab.gnome.org/World/bazaar). [Details](docs/APP-STORE.md)
 
-## Installation & source
+## <img id="installation--source" src="modules/quickintosh/settings-icons/assets/updates.png" width="26" alt=""> Installation & source
 
 On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal user.
 
@@ -68,7 +78,7 @@ Current official demos are silent recordings of a real graphical session at nati
 
 [Media](docs/presentation/MEDIA.md) · [Validation](docs/presentation/VALIDATION.md) · [Capture sources](docs/presentation/PRODUCTION.md) · [Keyboard shortcuts](docs/presentation/SHORTCUTS.md)
 
-## Credits and licenses
+## <img id="credits-and-licenses" src="modules/quickintosh/settings-icons/assets/about.png" width="26" alt=""> Credits and licenses
 
 ### Design inspiration
 

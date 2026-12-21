@@ -1,38 +1,48 @@
 <p align="center"><a href="https://quickintosh.github.io/es.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>El MEJOR escritorio Linux inspirado en macOS.</strong></p>
-<p align="center"><a href="https://quickintosh.github.io/es.html">Ver el recorrido ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Versiones</a> · <a href="#créditos-y-licencias">Créditos y licencias</a></p>
-<p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
+<p align="center">
+  <a href="https://quickintosh.github.io/es.html" title="Ver el recorrido"><img src="icons/tour.png" width="48" alt="Ver el recorrido"></a>
+  <a href="../REPRODUCING.md" title="NixOS"><img src="icons/nixos.png" width="48" alt="NixOS"></a>
+  <a href="../ARCH.md" title="Arch Linux"><img src="icons/arch.png" width="48" alt="Arch Linux"></a>
+  <a href="https://github.com/Quickintosh/quickintosh/releases" title="Versiones"><img src="icons/releases.png" width="48" alt="Versiones"></a>
+  <a href="#créditos-y-licencias" title="Créditos y licencias"><img src="../../modules/quickintosh/settings-icons/assets/about.png" width="48" alt="Créditos y licencias"></a>
+</p>
+<p align="center">
+  <a href="pt.md" title="Português"><img src="icons/pt.png" width="36" alt="Português"></a>
+  <a href="en.md" title="English"><img src="icons/en.png" width="36" alt="English"></a>
+  <a href="es.md" title="Español"><img src="icons/es.png" width="36" alt="Español"></a>
+</p>
 
 [![Quickintosh](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://quickintosh.github.io/es.html)
 
 Consulta descargas, cambia de canción o abre archivos desde Dynamic Island. Liquid Glass refleja los colores del fondo en los paneles del escritorio.
 
-## <img src="../../upstream/quickintosh/assets/icons/settings/widgets.svg" width="26" alt=""> Dynamic Island
+## <img src="../../modules/quickintosh/settings-icons/assets/island.png" width="26" alt=""> Dynamic Island
 
 Música, calendario y clima comparten un lugar. Abre un panel, cambia de función o elige tus widgets.
 
 [![Dynamic Island](../../website/assets/widget-editor.gif?v=6495039caffd)](https://quickintosh.github.io/es.html#widgets)
 
-### Llamadas de Discord
+### <img id="llamadas-de-discord" src="icons/discord.png" width="26" alt=""> Llamadas de Discord
 
 Consulta los avatares de los participantes y los detalles del canal, silencia el micrófono, desactiva el audio o sal de la llamada desde Dynamic Island. El instalador de un comando instala automáticamente un companion local en las instalaciones oficiales compatibles de Discord Stable, PTB y Canary en las que el usuario puede escribir. No necesitas instalar Vencord. Un monitor de la sesión comprueba las actualizaciones y restaura el companion cuando es compatible.
 
 Si Discord ya estaba abierto, ciérralo y vuelve a abrirlo después de la llamada. Sin el companion, la detección de audio puede indicar una llamada, pero no muestra participantes ni permite controlarla. Consulta la [guía de configuración y solución de problemas de Discord](../DISCORD.md) para NixOS y otras configuraciones.
 
-### Cola de Spotify
+### <img id="cola-de-spotify" src="icons/spotify.png" width="26" alt=""> Cola de Spotify
 
 Abre **Playing Next** para ver las canciones en cola y las próximas de la playlist actual. Arrastra las canciones para reordenarlas cuando el cliente Spotify lo permita.
 
 La configuración automática está disponible solo para [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) y usa una extensión Spicetify incluida en una copia privada de la aplicación. Abre Spotify una vez para crear sus preferencias. Si es la primera vez, cierra Spotify y reinicia Quickintosh para completar la configuración. Después, abre Spotify desde el lanzador configurado en el menú de aplicaciones. Ejecutar `flatpak run com.spotify.Client` directamente omite la integración de la cola.
 
-## <img src="../../upstream/quickintosh/assets/icons/settings/appearance.svg" width="26" alt=""> ¿Dónde pasas más tiempo?
+## <img src="../../modules/quickintosh/settings-icons/assets/activity.png" width="26" alt=""> ¿Dónde pasas más tiempo?
 
 Compara el uso de apps por día, semana o mes. En Ajustes, elige los controles de la barra de menús.
 
 <table><tr><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
 
-## <img src="../../upstream/quickintosh/assets/icons/settings/dock.svg" width="26" alt=""> Archivos locales y en la nube
+## <img src="../../modules/quickintosh/apps-icon/finder.png" width="26" alt=""> Archivos locales y en la nube
 
 Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropbox o iCloud Drive desde Servidores de archivos.
 
@@ -40,11 +50,11 @@ Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropb
 
 [Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/es.html#files) · [Liquid Glass](https://quickintosh.github.io/es.html#glass) · [Spotlight](https://quickintosh.github.io/es.html#desktop)
 
-## <img src="../../upstream/quickintosh/assets/icons/settings/lockscreen.svg" width="26" alt=""> Hasta una pausa merece cuidado.
+## <img src="../../modules/quickintosh/settings-icons/assets/lock.png" width="26" alt=""> Hasta una pausa merece cuidado.
 
 [![Hasta una pausa merece cuidado.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/es.html#lock)
 
-## Instalación y código
+## <img id="instalación-y-código" src="../../modules/quickintosh/settings-icons/assets/updates.png" width="26" alt=""> Instalación y código
 
 En Arch Linux, CachyOS, EndeavourOS o NixOS, abre un terminal como usuario normal.
 
@@ -62,7 +72,7 @@ Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)
 
-## Créditos y licencias
+## <img id="créditos-y-licencias" src="../../modules/quickintosh/settings-icons/assets/about.png" width="26" alt=""> Créditos y licencias
 
 ### Inspiración visual
 

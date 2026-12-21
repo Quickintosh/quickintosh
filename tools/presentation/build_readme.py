@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate the repository landing page and its three translated tours."""
 import argparse
+import re
+from html import escape
 from pathlib import Path
 from showcase_content import COPY
 
@@ -61,7 +63,15 @@ Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio
 }
 
 
-def render(lang, main=False):
+def icon_row(links, size):
+    items = [
+        f'<a href="{href}" title="{escape(label)}"><img src="{src}" width="{size}" alt="{escape(label)}"></a>'
+        for href, src, label in links
+    ]
+    return '<p align="center">\n  ' + '\n  '.join(items) + '\n</p>'
+
+
+def render(lang, main=False, existing=None):
     t = COPY[lang]
     credits_title, credits = CREDITS[lang]
     credits_anchor = credits_title.lower().replace(' ', '-')
@@ -72,10 +82,49 @@ def render(lang, main=False):
     media = 'docs/presentation/' if main else ''
     site = f'https://quickintosh.github.io/{lang}.html'
     assets = base + 'website/assets/'
-    icons = base + 'upstream/quickintosh/assets/icons/settings/'
+    icons = media + 'icons/'
+    settings_icons = base + 'modules/quickintosh/settings-icons/assets/'
+    apps = base + 'modules/quickintosh/apps-icon/'
+    navigation = icon_row([
+        (site, icons + 'tour.png', tour),
+        (docs + 'REPRODUCING.md', icons + 'nixos.png', 'NixOS'),
+        (docs + 'ARCH.md', icons + 'arch.png', 'Arch Linux'),
+        (RELEASES, icons + 'releases.png', t['releases']),
+        ('#' + credits_anchor, settings_icons + 'about.png', credits_title),
+    ], 48)
+    languages = icon_row([
+        (media + code + '.md', icons + code + '.png', label)
+        for code, label in [('pt', 'Português'), ('en', 'English'), ('es', 'Español')]
+    ], 36)
+    lock = t['lock'].replace('\n', ' ')
+    headings = {
+        'Dynamic Island': settings_icons + 'island.png',
+        usage: settings_icons + 'activity.png',
+        files: apps + 'finder.png',
+        lock: settings_icons + 'lock.png',
+        'App Store': apps + 'app-store.png',
+        t['install']: settings_icons + 'updates.png',
+        credits_title: settings_icons + 'about.png',
+    }
+    discord, spotify = {
+        'en': ('Discord calls', 'Spotify queue'),
+        'pt': ('Chamadas do Discord', 'Fila do Spotify'),
+        'es': ('Llamadas de Discord', 'Cola de Spotify'),
+    }[lang]
+    headings[discord] = icons + 'discord.png'
+    headings[spotify] = icons + 'spotify.png'
 
-    def heading(icon, label):
-        return f'## <img src="{icons}{icon}.svg" width="26" alt=""> {label}'
+    def decorate(match):
+        level, label = match.groups()
+        if label not in headings:
+            return match.group(0)
+        # GitHub adds a leading hyphen to heading slugs after a decorative image.
+        # Preserve links to sections that originally had plain text headings.
+        anchor = ''
+        if label in (discord, spotify, t['install'], credits_title):
+            slug = label.lower().replace('&', '').replace(' ', '-')
+            anchor = f' id="{slug}"'
+        return f'{level} <img{anchor} src="{headings[label]}" width="26" alt=""> {label}'
 
     def pair(a, b, anchor):
         def cell(item):
@@ -83,29 +132,27 @@ def render(lang, main=False):
             return f'<td width="50%"><a href="{site}#{anchor}"><img src="{assets}{file}" alt="{label}" width="100%"></a><br><strong>{label}</strong></td>'
         return f'<table><tr>{cell(a)}{cell(b)}</tr></table>'
 
-    return f'''<p align="center"><a href="{site}"><img src="{assets}leaf.webp" width="132" alt="Quickintosh"></a></p>
+    header = f'''<p align="center"><a href="{site}"><img src="{assets}leaf.webp" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
-<p align="center"><strong>{title}</strong></p>
-<p align="center"><a href="{site}">{tour} ↗</a> · <a href="{docs}REPRODUCING.md">NixOS</a> · <a href="{docs}ARCH.md">Arch Linux</a> · <a href="{RELEASES}">{t['releases']}</a> · <a href="#{credits_anchor}">{credits_title}</a></p>
-<p align="center"><a href="{media}pt.md">Português</a> · <a href="{media}en.md">English</a> · <a href="{media}es.md">Español</a></p>
+<p align="center"><strong>{title}</strong></p>'''
 
-[![Quickintosh]({assets}desktop-dark.webp)]({site})
+    body = f'''[![Quickintosh]({assets}desktop-dark.webp)]({site})
 
 {intro}
 
-{heading('widgets','Dynamic Island')}
+## Dynamic Island
 
 {t['islandText']}
 
 [![Dynamic Island]({assets}widget-editor.gif)]({site}#widgets)
 
-{heading('appearance',usage)}
+## {usage}
 
 {detail}
 
 {pair((activity,'usage.gif'),(settings,'preferences.gif'),'workspace')}
 
-{heading('dock',files)}
+## {files}
 
 {drives}
 
@@ -113,9 +160,9 @@ def render(lang, main=False):
 
 [Cloud drives]({docs}CLOUD-DRIVES.md) · [Quick Look]({site}#files) · [Liquid Glass]({site}#glass) · [Spotlight]({site}#desktop)
 
-{heading('lockscreen',t['lock'].replace(chr(10),' '))}
+## {lock}
 
-[![{t['lock'].replace(chr(10),' ')}]({assets}lock-screen.webp)]({site}#lock)
+[![{lock}]({assets}lock-screen.webp)]({site}#lock)
 
 ## {t['install']}
 
@@ -127,25 +174,34 @@ def render(lang, main=False):
 
 {t['capture']}
 
-[Media]({media}MEDIA.md) · [Validation]({media}VALIDATION.md) · [Capture sources]({media}PRODUCTION.md) · [Keyboard shortcuts]({media}SHORTCUTS.md)
+[Media]({media}MEDIA.md) · [Validation]({media}VALIDATION.md) · [Capture sources]({media}PRODUCTION.md) · [Keyboard shortcuts]({media}SHORTCUTS.md)'''
+
+    if existing is not None:
+        # Keep the versioned logo, media and hand-maintained application and install guides.
+        top, _, content = existing.partition('\n\n')
+        prefix, tagline, _ = top.partition('</strong></p>')
+        body, _, footer = content.rpartition('\n\n## ')
+        if not tagline or not body.startswith('[![Quickintosh]') or not re.fullmatch(
+                r'(?:<img [^>]+> )?' + re.escape(credits_title), footer.partition('\n')[0]):
+            raise ValueError(f'Expected a tagline, tour and final credits section ({lang})')
+        header = prefix + tagline
+
+    page = f'''{header}
+{navigation}
+{languages}
+
+{body}
 
 ## {credits_title}
 
 {credits.format(base=base, trademarks=trademarks)}
 '''
+    return re.sub(r'^(###?) (?:<img [^>]+> )?(.+)$', decorate, page, flags=re.MULTILINE)
 
 
 def update(path, language, main, rebuild):
-    rendered = render(language, main)
-    if path.exists() and not rebuild:
-        # The installation and application guides are maintained in the tours.
-        # Avoid replacing those edits with the shorter initial template.
-        marker = f"\n## {CREDITS[language][0]}\n"
-        body, found, previous = path.read_text().partition(marker)
-        if not found or "\n## " in previous:
-            raise ValueError(f"Expected a final credits section in {path}")
-        rendered = body + marker + rendered.partition(marker)[2]
-    path.write_text(rendered)
+    existing = path.read_text() if path.exists() and not rebuild else None
+    path.write_text(render(language, main, existing))
 
 
 if __name__ == '__main__':
