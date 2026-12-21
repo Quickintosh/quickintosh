@@ -80,6 +80,31 @@ ShellRoot{
    ShellConfig.options.general.language='pt_BR'
    settingsObject.navigate('lock')
   }
+  function headerPage():void{settingsObject.navigate('general')}
+  function dockPage():void{
+   const dock=ShellConfig.options.dockAppearance
+   dock.position='right';dock.enable=false;dock.showPinButton=false
+   dock.iconSize=57;dock.iconSpacing=9;dock.hoverToReveal=false
+   settingsObject.navigate('desktop')
+  }
+  function dockState():string{
+   const dock=ShellConfig.options.dockAppearance
+   return JSON.stringify([dock.position,dock.enable,dock.showPinButton,
+                          dock.iconSize,dock.iconSpacing,dock.hoverToReveal,ShellConfig.pinnedApps])
+  }
+  function dockReset(click:bool):string{
+   const row=named(settingsObject.contentItem,'dock-position-visibility-reset')
+   if(!row || !row.visible)return 'missing'
+   let view=row.parent
+   while(view && !(view instanceof Flickable))view=view.parent
+   if(!click && view)view.contentY=Math.max(0,row.mapToItem(view.contentItem,0,0).y-200)
+   if(click)pointer.mouseClick(row,row.width-32,row.height/2,Qt.LeftButton)
+   return row.buttonText
+  }
+  function dockResetY():real{
+   const row=named(settingsObject.contentItem,'dock-position-visibility-reset')
+   return row.mapToItem(settingsObject.contentItem,0,0).y
+  }
   function menu(expanded:bool):void{
    const bar=ShellConfig.options.topbar
    bar.notchVisible=!expanded
@@ -189,6 +214,23 @@ ShellRoot{
       ipc('lockPage');time.sleep(.5)
       assert ipc('route')=='lock'
       snapshot('lock-selected')
+      ipc('headerPage');time.sleep(.5)
+      for mode,prefix in [('light',''),('dark','dark/')]:
+       ipc('theme',mode);ipc('style','auto');time.sleep(.4)
+       asset=ipc('scrollToIcon','general-header')
+       assert asset.endswith('/settings-png/'+prefix+'general-header.png'),asset
+       snapshot('general-header')
+      ipc('dockPage');time.sleep(.6)
+      assert ipc('dockReset','false')=='Redefinir'
+      snapshot('dock-before')
+      before=json.loads(ipc('dockState'))
+      assert before[:6]==['right',False,False,57,9,False],before
+      y=float(ipc('dockResetY'))
+      ipc('dockReset','true');time.sleep(.25)
+      after=json.loads(ipc('dockState'))
+      assert after==['bottom',True,True]+before[3:],after
+      snapshot('dock-after')
+      assert abs(float(ipc('dockResetY'))-y)<2,'Dock reset moved the form'
       for expanded in [False,True]:
        ipc('menu',str(expanded).lower());time.sleep(.6)
        assert ipc('route')=='menubar'

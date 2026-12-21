@@ -106,6 +106,25 @@ for a,b,content in sorted(controls):
  elif any(key in content for key in ['position','dockAppearance.enable','showPinButton']):group='Dock'
  else:group='Behavior'
  categories[group].append(content)
+if categories['Dock']:
+ categories['Dock'].append('''        SettingsRow {
+            objectName: "dock-position-visibility-reset"
+            label: I18n.tr("Position and visibility")
+            kind: "button"; buttonText: I18n.tr("Reset")
+            onActivated: {
+                const dock = ShellConfig.options.dockAppearance
+                // The vertical preview above the form shrinks when moving to the bottom.
+                const view = root.contentItem
+                const previousHeight = root.contentHeight
+                dock.position = "bottom"
+                dock.enable = true
+                dock.showPinButton = true
+                Qt.callLater(() => {
+                    if (view && view.visible)
+                        view.contentY = Math.max(0, view.contentY + root.contentHeight - previousHeight)
+                })
+            }
+        }''')
 new='\n'.join('    ContentSection{title:I18n.tr('+json.dumps(title)+')\n'+'\n'.join(content)+'\n    }' for title,content in categories.items() if content)
 if selected:
  for i,(a,b,kind,parent) in reversed(list(enumerate(selected))):text=text[:a]+(new if i==0 else '')+text[b:]

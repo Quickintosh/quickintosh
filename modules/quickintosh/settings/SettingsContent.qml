@@ -494,7 +494,7 @@ ScrollView{
      SettingsSidebarIcon{
       Layout.alignment:Qt.AlignHCenter
       Layout.preferredWidth:52;Layout.preferredHeight:52
-      source:Quickshell.shellDir+'/assets/icons/settings-png/general.png'
+      source:Quickshell.shellDir+'/assets/icons/settings-png/general-header.png'
      }
      Text{
       Layout.fillWidth:true;text:I18n.tr('General');horizontalAlignment:Text.AlignHCenter
