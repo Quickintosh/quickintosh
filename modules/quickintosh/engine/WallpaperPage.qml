@@ -199,8 +199,11 @@ Item {
             horizontalAlignment: Text.AlignHCenter
         }
     }
+    FontMetrics { id:captionMetrics; font.family:"SF Pro Text"; font.pixelSize:12 }
+    readonly property int captionHeight: Math.max(16, Math.ceil(captionMetrics.height))
     component Tile: AbstractButton {
         id:tile
+        property bool inStrip:false
         padding:0
         required property var modelData
         readonly property var p:modelData
@@ -222,7 +225,7 @@ Item {
             }
             CFClippingRect {
                 id:thumb
-                anchors {left:parent.left;right:parent.right;top:parent.top;bottom:parent.bottom;leftMargin:3;rightMargin:3;topMargin:4;bottomMargin:24}
+                anchors {left:parent.left;right:parent.right;top:parent.top;bottom:parent.bottom;leftMargin:3;rightMargin:3;topMargin:4;bottomMargin:tile.inStrip ? root.captionHeight+7 : 24}
                 radius:root.group ? 10:7; color:tile.p.color || root.panel
                 Image {
                     anchors.fill:parent; asynchronous:true; fillMode:Image.PreserveAspectCrop
@@ -278,7 +281,13 @@ Item {
                 }
             }
             LabelText {
-                anchors {left:parent.left;right:parent.right;bottom:parent.bottom;margins:3}
+                objectName:"wallpaper-caption"
+                anchors {left:parent.left;right:parent.right;bottom:parent.bottom;leftMargin:3;rightMargin:3;bottomMargin:tile.inStrip ? 0 : 3}
+                height:tile.inStrip ? root.captionHeight : implicitHeight
+                maximumLineCount:1
+                ToolTip.visible:visible && truncated && (tile.hovered || tile.activeFocus)
+                ToolTip.delay:500
+                ToolTip.text:text
                 horizontalAlignment:Text.AlignLeft;font.pixelSize:root.group ? 13:12;font.weight:tile.chosen ? Font.DemiBold:Font.Normal;text:tile.p.name
                 visible:root.prefs.showNames || root.group!=="" || !!tile.p.kind || !!tile.p.add || (!tile.p.color && !root.photos.includes(tile.p))
             }
@@ -405,10 +414,20 @@ Item {
                         readonly property int columns:Math.max(1,Math.floor((width+8)/148))
                         readonly property real tileWidth:(width-8*(columns-1))/columns
                         width:parent.width; spacing:8
-                        height:count ? tileWidth*.625+32:0
+                        objectName:"wallpaper-strip-"+section.modelData.id
+                        // Keep the track outside the tile, including while fading or dragging.
+                        readonly property real tileHeight: Math.round(tileWidth*.625)+3+7+root.captionHeight
+                        readonly property bool overflows: count>columns
+                        height:count ? tileHeight+(overflows ? 10+stripBar.implicitHeight+4 : 0) : 0
                         orientation:ListView.Horizontal;clip:true;model:section.modelData.items
                         boundsBehavior:Flickable.StopAtBounds
-                        ScrollBar.horizontal:Settings.SettingsScrollBar {orientation:Qt.Horizontal;sidebar:true}
+                        ScrollBar.horizontal:Settings.SettingsScrollBar {
+                            id:stripBar
+                            objectName:"wallpaper-strip-bar"
+                            parent:strip
+                            orientation:Qt.Horizontal;sidebar:true
+                            x:0;y:strip.tileHeight+10;width:strip.width
+                        }
                         WheelHandler {
                             acceptedDevices:PointerDevice.Mouse
                             onWheel:event=>{
@@ -418,7 +437,7 @@ Item {
                                 event.accepted=true
                             }
                         }
-                        delegate:Tile {width:strip.tileWidth;height:strip.height-5}
+                        delegate:Tile {inStrip:true;width:strip.tileWidth;height:strip.tileHeight}
                     }
                 }
             }

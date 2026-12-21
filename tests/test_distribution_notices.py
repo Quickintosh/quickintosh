@@ -1,0 +1,57 @@
+"""Check provenance records in the checkout and, optionally, a built shell."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = ROOT / "modules/quickintosh"
+BASE = ROOT / "upstream/quickintosh"
+BUILT = os.environ.get("QUICKINTOSH_TEST_SOURCE")
+
+
+class DistributionNotices(unittest.TestCase):
+    def test_documents(self):
+        for name in ("README.md", "docs/presentation/en.md", "docs/presentation/pt.md",
+                     "docs/presentation/es.md"):
+            path = ROOT / name
+            links = re.findall(r"\]\(([^)]*THIRD_PARTY\.md)\)", path.read_text())
+            self.assertIn(ROOT / "THIRD_PARTY.md", [(path.parent / link).resolve() for link in links])
+        notice = (ROOT / "THIRD_PARTY.md").read_text()
+        for link in re.findall(r"\]\(([^)]+)\)", notice):
+            if not link.startswith("https://"):
+                self.assertTrue((ROOT / link).exists(), link)
+        origin = json.loads((ROOT / "upstream/SOURCES.json").read_text())["quickintosh"]
+        self.assertIn(origin["repository"] + "/tree/" + origin["revision"], notice)
+
+    def test_widget_fonts(self):
+        folder = MODULES / "widget-review/fonts"
+        manifest = json.loads((folder / "SOURCES.json").read_text())
+        for entry in manifest["fonts"]:
+            font = folder / entry["family"] / entry["file"]
+            self.assertTrue((font.parent / "OFL.txt").is_file())
+            self.assertEqual(hashlib.sha256(font.read_bytes()).hexdigest(), entry["sha256"], font)
+            self.assertIn(manifest["commit"], entry["source"])
+
+    @unittest.skipUnless(BUILT, "Set QUICKINTOSH_TEST_SOURCE to the assembled shell")
+    def test_packaged_notices(self):
+        shell = Path(BUILT)
+        notices = shell / "THIRD_PARTY_LICENSES"
+        files = [(ROOT / "THIRD_PARTY.md", shell / "THIRD_PARTY.md"),
+                 (ROOT / "upstream/SOURCES.json", shell / "SOURCES.json"),
+                 (BASE / "LICENSE", shell / "LICENSE")]
+        for folder in (ROOT / "THIRD_PARTY_LICENSES", BASE / "THIRD_PARTY_LICENSES"):
+            files.extend((p, notices / p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
+        for p in MODULES.rglob("*"):
+            if p.is_file() and re.search(r"LICENSE|COPYING|NOTICE|OFL\.txt|MIT\.txt|^SOURCES\.", p.name):
+                files.append((p, notices / "quickintosh" / p.relative_to(MODULES)))
+        for src, dest in files:
+            with self.subTest(file=src.relative_to(ROOT)):
+                self.assertTrue(dest.is_file(), dest)
+                self.assertEqual(src.read_bytes(), dest.read_bytes(), dest)
+
+
+if __name__ == "__main__":
+    unittest.main()

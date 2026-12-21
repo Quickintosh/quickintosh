@@ -1,7 +1,7 @@
 """Startup focus is idempotent, event-only, and never evaluated on shell reload."""
 from pathlib import Path
 import importlib.util,subprocess,tempfile,unittest
-ROOT=Path(__file__).resolve().parents[1];HERE=ROOT/'modules/quickintosh/menubar-polish'
+ROOT=Path(__file__).resolve().parents[1];HERE=ROOT/'modules/quickintosh/menu-bar/layout'
 class SessionStartup(unittest.TestCase):
  def test_real_lua_event_and_profile_guard(self):
   snippet='''local listeners={};local focused={}

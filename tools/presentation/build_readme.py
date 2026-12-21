@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate the repository landing page and its three translated tours."""
+import argparse
 from pathlib import Path
 from showcase_content import COPY
 
@@ -29,46 +30,47 @@ TEXT = {
     ),
 }
 
+KDE = 'https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde'
 CREDITS = {
-    'en': ('Credits and licenses', '''### Apple
+    'en': ('Credits and licenses', '''### Design inspiration
 
-Quickintosh is an independent Linux project inspired by Apple’s macOS interface, Liquid Glass design language and Dynamic Island. Apple Inc. is not affiliated with Quickintosh and does not endorse it.
+Apple’s macOS Tahoe inspired the layout of Quickintosh, from the translucent menu bar to the way the Dock responds to the pointer. Liquid Glass and Dynamic Island informed how we present controls and live activity on Linux.
 
-- **Trademarks** — Apple and macOS are [trademarks of Apple Inc.]({trademarks}), registered in the U.S. and other countries and regions.
-- **Fonts and artwork** — Apple retains the rights to its San Francisco fonts and App Store icon. The [Quickintosh license]({base}LICENSE) grants no rights to these assets.
+### Open-source contributions
 
-### Open-source projects
+Thank you to Lester Cordero Murillo and the contributors to [macOS Golden Gate Liquid KDE]({kde}). The glass effects in the Dock and Spotlight incorporate shader work from the earlier MacTahoe Liquid KDE project.
 
-- [Lickintosh](https://github.com/kelian-4/lickintosh) by Kelian (kelian-4) is the basis of the Quickintosh shell.
-- The music widget and graphical installer come from Rickky’s [MacShell](https://github.com/0-ss/MacShell) via Lickintosh.
+### Legal notice
 
-See [all third-party credits and licenses]({base}THIRD_PARTY.md).'''),
-    'pt': ('Créditos e licenças', '''### Apple
+Quickintosh is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.]({trademarks}). The [Quickintosh license]({base}LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
 
-O Quickintosh é um projeto independente para Linux inspirado na interface do macOS, na linguagem visual Liquid Glass e na Dynamic Island da Apple. A Apple Inc. não tem vínculo com o projeto nem o endossa.
+[Software origins, acknowledgments and third-party licenses]({base}THIRD_PARTY.md)'''),
+    'pt': ('Créditos e licenças', '''### Inspiração visual
 
-- **Marcas** — Apple e macOS são [marcas da Apple Inc.]({trademarks}), registradas nos Estados Unidos e em outros países e regiões.
-- **Fontes e arte** — A Apple mantém os direitos sobre as fontes San Francisco e o ícone da App Store. A [licença do Quickintosh]({base}LICENSE) não concede direitos sobre esses recursos.
+O macOS Tahoe da Apple inspirou a organização do Quickintosh, da barra de menus translúcida à resposta do Dock ao movimento do ponteiro. O Liquid Glass e a Dynamic Island orientaram a apresentação dos controles e das atividades em tempo real no Linux.
 
-### Projetos de código aberto
+### Contribuições de código aberto
 
-- O [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), é a base da interface do Quickintosh.
-- O widget de música e o instalador gráfico vieram do [MacShell](https://github.com/0-ss/MacShell), de Rickky, por meio do Lickintosh.
+Agradecemos a Lester Cordero Murillo e aos colaboradores do [macOS Golden Gate Liquid KDE]({kde}). Os efeitos de vidro do Dock e do Spotlight incorporam adaptações de shaders do projeto anterior, MacTahoe Liquid KDE.
 
-Veja [todos os créditos e licenças de terceiros]({base}THIRD_PARTY.md).'''),
-    'es': ('Créditos y licencias', '''### Apple
+### Aviso legal
 
-Quickintosh es un proyecto independiente para Linux inspirado en la interfaz de macOS, el lenguaje visual Liquid Glass y la Dynamic Island de Apple. Apple Inc. no tiene vínculos con el proyecto ni lo respalda.
+O Quickintosh é um projeto independente para Linux, sem vínculo, patrocínio ou endosso da Apple Inc. Apple e macOS são [marcas da Apple Inc.]({trademarks}). A [licença do Quickintosh]({base}LICENSE) não concede direitos sobre fontes, ícones ou outras obras da Apple.
 
-- **Marcas** — Apple y macOS son [marcas de Apple Inc.]({trademarks}), registradas en Estados Unidos y en otros países y regiones.
-- **Fuentes y arte** — Apple conserva los derechos sobre las fuentes San Francisco y el icono de la App Store. La [licencia de Quickintosh]({base}LICENSE) no concede derechos sobre estos recursos.
+[Origem do software, agradecimentos e licenças de terceiros]({base}THIRD_PARTY.md)'''),
+    'es': ('Créditos y licencias', '''### Inspiración visual
 
-### Proyectos de código abierto
+macOS Tahoe de Apple inspiró la organización de Quickintosh, desde la barra de menús translúcida hasta la respuesta del Dock al movimiento del puntero. Liquid Glass y Dynamic Island guiaron la presentación de los controles y las actividades en tiempo real en Linux.
 
-- [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), es la base de la interfaz de Quickintosh.
-- El widget de música y el instalador gráfico proceden de [MacShell](https://github.com/0-ss/MacShell), de Rickky, a través de Lickintosh.
+### Contribuciones de código abierto
 
-Consulta [todos los créditos y licencias de terceros]({base}THIRD_PARTY.md).'''),
+Agradecemos a Lester Cordero Murillo y a quienes colaboran en [macOS Golden Gate Liquid KDE]({kde}). Los efectos de vidrio del Dock y Spotlight incorporan adaptaciones de los shaders del proyecto anterior, MacTahoe Liquid KDE.
+
+### Aviso legal
+
+Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio ni respaldo de Apple Inc. Apple y macOS son [marcas de Apple Inc.]({trademarks}). La [licencia de Quickintosh]({base}LICENSE) no concede derechos sobre fuentes, iconos ni otras obras de Apple.
+
+[Origen del software, agradecimientos y licencias de terceros]({base}THIRD_PARTY.md)'''),
 }
 
 
@@ -142,10 +144,28 @@ def render(lang, main=False):
 
 ## {credits_title}
 
-{credits.format(base=base, trademarks=trademarks)}
+{credits.format(base=base, trademarks=trademarks, kde=KDE)}
 '''
 
 
-for language in TEXT:
-    (ROOT/'docs/presentation'/f'{language}.md').write_text(render(language))
-(ROOT/'README.md').write_text(render('en', True))
+def update(path, language, main, rebuild):
+    rendered = render(language, main)
+    if path.exists() and not rebuild:
+        # The installation and application guides are maintained in the tours.
+        # Avoid replacing those edits with the shorter initial template.
+        marker = f"\n## {CREDITS[language][0]}\n"
+        body, found, previous = path.read_text().partition(marker)
+        if not found or "\n## " in previous:
+            raise ValueError(f"Expected a final credits section in {path}")
+        rendered = body + marker + rendered.partition(marker)[2]
+    path.write_text(rendered)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rebuild-tour', action='store_true',
+                        help='Replace manually maintained tour content with the initial template')
+    args = parser.parse_args()
+    for language in TEXT:
+        update(ROOT / 'docs/presentation' / f'{language}.md', language, False, args.rebuild_tour)
+    update(ROOT / 'README.md', 'en', True, args.rebuild_tour)

@@ -70,7 +70,7 @@ def main():
    include=Path(e['XDG_STATE_HOME'])/'quickintosh/settings/native-glass-config.lua'
    config='hl.monitor({output="",mode="2560x1600@60",position="auto",scale=1})\nhl.config({misc={disable_hyprland_logo=true,disable_splash_rendering=true,disable_xdg_env_checks=true},animations={enabled=false}})\n'
    config+='hl.workspace_rule({workspace="2",default=true,persistent=true})\n'
-   config+='dofile('+json.dumps(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/menubar-polish/session-start.lua'))+')\n'
+   config+='dofile('+json.dumps(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/menu-bar/layout/session-start.lua'))+')\n'
    config+='hl.plugin.load('+json.dumps(library)+')\nhl.plugin.hyprglass.config({enabled=true,layers={enabled=true}})\n'
    config+='local f=io.open('+json.dumps(str(include))+',"r");if f then f:close();dofile('+json.dumps(str(include))+') end\n'
    (root/'hyprland.lua').write_text(config)

@@ -64,16 +64,16 @@ Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión
 
 ## Créditos y licencias
 
-### Apple
+### Inspiración visual
 
-Quickintosh es un proyecto independiente para Linux inspirado en la interfaz de macOS, el lenguaje visual Liquid Glass y la Dynamic Island de Apple. Apple Inc. no tiene vínculos con el proyecto ni lo respalda.
+macOS Tahoe de Apple inspiró la organización de Quickintosh, desde la barra de menús translúcida hasta la respuesta del Dock al movimiento del puntero. Liquid Glass y Dynamic Island guiaron la presentación de los controles y las actividades en tiempo real en Linux.
 
-- **Marcas** — Apple y macOS son [marcas de Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html), registradas en Estados Unidos y en otros países y regiones.
-- **Fuentes y arte** — Apple conserva los derechos sobre las fuentes San Francisco y el icono de la App Store. La [licencia de Quickintosh](../../LICENSE) no concede derechos sobre estos recursos.
+### Contribuciones de código abierto
 
-### Proyectos de código abierto
+Agradecemos a Lester Cordero Murillo y a quienes colaboran en [macOS Golden Gate Liquid KDE](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde). Los efectos de vidrio del Dock y Spotlight incorporan adaptaciones de los shaders del proyecto anterior, MacTahoe Liquid KDE.
 
-- [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), es la base de la interfaz de Quickintosh.
-- El widget de música y el instalador gráfico proceden de [MacShell](https://github.com/0-ss/MacShell), de Rickky, a través de Lickintosh.
+### Aviso legal
 
-Consulta [todos los créditos y licencias de terceros](../../THIRD_PARTY.md).
+Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio ni respaldo de Apple Inc. Apple y macOS son [marcas de Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html). La [licencia de Quickintosh](../../LICENSE) no concede derechos sobre fuentes, iconos ni otras obras de Apple.
+
+[Origen del software, agradecimientos y licencias de terceros](../../THIRD_PARTY.md)

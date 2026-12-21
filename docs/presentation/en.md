@@ -64,16 +64,16 @@ Current official demos are silent recordings of a real graphical session at nati
 
 ## Credits and licenses
 
-### Apple
+### Design inspiration
 
-Quickintosh is an independent Linux project inspired by Apple’s macOS interface, Liquid Glass design language and Dynamic Island. Apple Inc. is not affiliated with Quickintosh and does not endorse it.
+Apple’s macOS Tahoe inspired the layout of Quickintosh, from the translucent menu bar to the way the Dock responds to the pointer. Liquid Glass and Dynamic Island informed how we present controls and live activity on Linux.
 
-- **Trademarks** — Apple and macOS are [trademarks of Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html), registered in the U.S. and other countries and regions.
-- **Fonts and artwork** — Apple retains the rights to its San Francisco fonts and App Store icon. The [Quickintosh license](../../LICENSE) grants no rights to these assets.
+### Open-source contributions
 
-### Open-source projects
+Thank you to Lester Cordero Murillo and the contributors to [macOS Golden Gate Liquid KDE](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde). The glass effects in the Dock and Spotlight incorporate shader work from the earlier MacTahoe Liquid KDE project.
 
-- [Lickintosh](https://github.com/kelian-4/lickintosh) by Kelian (kelian-4) is the basis of the Quickintosh shell.
-- The music widget and graphical installer come from Rickky’s [MacShell](https://github.com/0-ss/MacShell) via Lickintosh.
+### Legal notice
 
-See [all third-party credits and licenses](../../THIRD_PARTY.md).
+Quickintosh is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html). The [Quickintosh license](../../LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
+
+[Software origins, acknowledgments and third-party licenses](../../THIRD_PARTY.md)

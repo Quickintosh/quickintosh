@@ -12,7 +12,10 @@
 | Quickshot | `capture/` |
 | Dock e pilhas | `dock/` |
 | Settings | `settings/`, `tahoe-unification/`, `appearance-polish/`, demais integradores |
-| Widgets | `extra-widgets/`, `image-widget/`, `widget-motion/` e widgets upstream |
+| Widgets | `widgets/media/`, `widgets/image/`, `widgets/system/`, `widgets/layout/`, `widgets/motion/`, `widgets/stability/` e widgets da base |
+| Barra de menus | `menu-bar/layout/` e `menu-bar/symbols/` |
+| Navegação da Central de Controle | `control-center/navigation/` |
+| Vidro do Dock e compilação de shaders | `dock/glass/` e `rendering/shaders/` |
 | Ícones | `layered-icons/`, `icon-styles/` |
 | Temas de aplicativos | `theming/`, `defaults/` |
 | Performance | `performance/`, `optimize.py`, `fluid-glass.py` |
@@ -26,3 +29,5 @@ O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo ex
 Os padrões de aparência ficam em `defaults/`, sanitizados. Não são exportados caches, históricos de clipboard, chamadas, recentes, fotos de perfil, contas, senhas ou a biblioteca pessoal de wallpapers. Assets de exemplo do upstream permanecem disponíveis.
 
 Ao atualizar a árvore vendorizada, preserve o inventário do Git upstream e use `git add -f upstream/quickintosh`: o `.gitignore` herdado ignora nomes como `dock/`, mesmo quando fazem parte das fontes rastreadas no upstream. Conferir esse inventário evita exportar uma shell incompleta.
+
+Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.

@@ -47,7 +47,7 @@ The standalone Hyprland configuration focuses workspace 1 inside its existing
 hook with:
 
 ```
-python3 modules/quickintosh/menubar-polish/install-session-start.py
+python3 modules/quickintosh/menu-bar/layout/install-session-start.py
 ```
 
 This appends one guarded include to a recognized managed config and copies the

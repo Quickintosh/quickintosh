@@ -12,6 +12,14 @@
   ...
 }:
 let
+  # Keep notices with the assembled shell, including those for nested artwork.
+  shellNotices = lib.fileset.toSource {
+    root = ./quickintosh;
+    fileset = lib.fileset.fileFilter (file:
+      builtins.match ".*(LICENSE|NOTICE|COPYING|OFL[.]txt).*" file.name != null
+      || builtins.elem file.name [ "Rickky-MIT.txt" "SOURCES.json" "SOURCES.md" ]
+    ) ./quickintosh;
+  };
   workspaceCapture = pkgs.runCommand "quickintosh-workspace-capture" {
     nativeBuildInputs = [ pkgs.stdenv.cc pkgs.pkg-config pkgs.wayland-scanner ];
     buildInputs = [ pkgs.wayland pkgs.glib pkgs.cairo ];
@@ -280,6 +288,10 @@ let
     installPhase = ''
       mkdir -p $out
       cp -r shell.qml settings.qml installer.qml services components core ui tools THIRD_PARTY_LICENSES LICENSE $out/
+      cp ${../THIRD_PARTY.md} $out/THIRD_PARTY.md
+      cp ${../upstream/SOURCES.json} $out/SOURCES.json
+      cp ${../THIRD_PARTY_LICENSES}/* $out/THIRD_PARTY_LICENSES/
+      cp -r ${shellNotices} $out/THIRD_PARTY_LICENSES/quickintosh
       mkdir -p $out/assets
       for asset in assets/*; do
         if [ "$(basename "$asset")" = icons_desktop ]; then
@@ -351,9 +363,9 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/runtime.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/extra-widgets}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/image-widget}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-motion}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/system}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/image}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/motion}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/privacy-controls}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/layered-icons}/integrate.py $out ${iconMaterialPython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
@@ -368,12 +380,12 @@ let
 
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-polish}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/finder-menus}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-ui}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-stability}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/layout}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/stability}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/island-media}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/tray-colors}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/tray-tint.frag.qsb $out/components/tray-tint.frag
-      ${pkgs.python3}/bin/python3 ${./quickintosh/creative-widgets}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/media}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
       ${pkgs.python3}/bin/python3 ${./quickintosh/editor-layout}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
       ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/integrate.py $out ${./infinite-desktop/special-toggle.sh} ${pkgs.python3}/bin/python3
@@ -401,7 +413,7 @@ let
       # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect
       # was drawn when the driver (NVIDIA) gives Qt an OpenGL ES context.
       for shader in cliprect.frag grxframe.vert; do
-        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./quickintosh/clip-shaders}/$shader
+        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./quickintosh/rendering/shaders}/$shader
       done
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
@@ -428,7 +440,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-organization}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-review}/review.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/cursor}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock-glass-fix}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/dock/glass}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/live-backdrop}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files}/integrate.py $out ${quickLookPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/wallpaper-theme}/integrate.py $out
@@ -454,7 +466,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/file-drag}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/app-registry}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/intelligence}/integrate.py $out ${activityMonitorPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/menubar-polish}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-bar/layout}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-actions}/integrate.py $out ${activityMonitorPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-indicators}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
@@ -473,8 +485,8 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/menus.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/ethernet}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/cc-navigation}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-symbols}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/control-center/navigation}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-bar/symbols}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-overview}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceGlass.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceGlass.frag
@@ -504,7 +516,7 @@ let
         --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
       # The commands above stay as the fallback of reads over the socket.
       ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/compositor_query.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/clip-shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
+      ${pkgs.python3}/bin/python3 ${./quickintosh/rendering/shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
     '';
   };
   settingsNetworkApplet = pkgs.networkmanagerapplet.overrideAttrs (old: {

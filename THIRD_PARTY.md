@@ -6,8 +6,9 @@ A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação d
 | --- | --- | --- |
 | Shell | [Lickintosh de Kelian](https://github.com/kelian-4/lickintosh) · [Registro da importação](upstream/SOURCES.json) | [GPL-3.0-or-later](upstream/quickintosh/LICENSE) |
 | Widget de música e instalador gráfico | [MacShell de Rickky](https://github.com/0-ss/MacShell), adaptado pelo Lickintosh | [MIT](upstream/quickintosh/THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
-| Referências para o efeito Liquid Glass do Lickintosh | [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) e MacTahoe Liquid KDE | [MIT](upstream/quickintosh/THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) e [GPL-3.0](upstream/quickintosh/THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt), respectivamente |
-| Ícones herdados do Lickintosh | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | Consulte a licença do tema original |
+| Navegação dos Ajustes e efeito de contorno da tela de bloqueio | Adaptações de trabalho de Rickky, incluindo a [referência de navegação](modules/quickintosh/settings-organization/README.md) e [ContourGlow](upstream/quickintosh/ui/lockscreen/mac/ContourGlow.qml) | [MIT](modules/quickintosh/settings-polish/licenses/Rickky-MIT.txt) |
+| Efeitos Liquid Glass adaptados pelo Lickintosh | [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) e [MacTahoe Liquid KDE de Lester Cordero Murillo](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/commit/d71edc6) | [MIT](upstream/quickintosh/THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) e [GPL-3.0-or-later](upstream/quickintosh/THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt), respectivamente |
+| Ícones herdados do Lickintosh | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | [GPL v3](upstream/quickintosh/assets/icons_desktop/MacTahoe/COPYING) e [autores do tema](upstream/quickintosh/assets/icons_desktop/MacTahoe/AUTHORS) |
 | Fontes San Francisco, cursor e papéis de parede | [Recursos do Lickintosh](upstream/quickintosh/assets/) | As fontes San Francisco pertencem à Apple. Os demais recursos conservam os direitos dos respectivos autores. |
 | Dynamic Island base | https://github.com/fedyaqq34356/rosa | GPL-3.0; licença copiada à derivação |
 | Hyprland | https://github.com/hyprwm/Hyprland | BSD-3-Clause; patches locais em modules/ |
@@ -17,16 +18,28 @@ A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação d
 | Darling | https://github.com/darlinghq/darling/releases/tag/v0.1.20260608 | GPL-3.0-or-later e licenças de cada componente Darwin; avisos dos pacotes oficiais preservados na derivação |
 | App Store | [Bazaar 0.10.1](https://gitlab.gnome.org/World/bazaar), com nome, ícone e preferência de instalação alterados em `modules/quickintosh/app-store` | GPL-3.0-or-later |
 | Ícone da App Store | Arte da Apple, do mesmo conjunto Tahoe dos demais ícones do sistema | Marca e arte da Apple, sem vínculo com este projeto |
+| Localizador do cursor | [hypr-dynamic-cursors de Virt](https://github.com/VirtCode/hypr-dynamic-cursors/tree/2a8d0b735328d874a78ca93b2f201649f712a74a) com ajuste local de resolução | [MIT](THIRD_PARTY_LICENSES/hypr-dynamic-cursors-LICENSE.md) |
+| Sons de notificação e chamadas | [Sons](modules/quickintosh/notification-sounds/assets/SOURCES.json) e [toques](modules/quickintosh/voice/ringtones/SOURCES.json) com origem e hashes | Verificar os direitos de redistribuição das gravações separadamente |
+| Emoji e ícones de aplicativos | [Apple Color Emoji](modules/quickintosh/emoji/SOURCES.md) e [origem da arte](modules/quickintosh/layered-icons/artwork/SOURCES.md) | A licença do conversor não cobre a arte da Apple |
 | GTK Tahoe | https://github.com/vinceliuice/MacTahoe-gtk-theme | GPL-3.0; baixado pela receita Nix |
 | Logotipos opcionais (Claude Code, ChatGPT, Gemini) | Desenhos em `modules/quickintosh/logo/artwork`; o do ChatGPT vem do ícone `openai.svg` do MacTahoe-icon-theme | Marcas de Anthropic, OpenAI e Google, sem vínculo com este projeto |
 | Ícones adicionais | https://github.com/MiaowCham/macOS_Tahoe_Themes_for_MDF e https://github.com/Scrimas/MacOS-Like | Consulte licenças/avisos das fontes; assets não são re-licenciados pelo GPL do código |
 | Quickshell, Nautilus, Matugen, Equicord e demais dependências | Inputs/Nixpkgs fixados em flake.lock | Cada dependência conserva sua licença |
+| Símbolos de ações dos menus | Google Material Design Icons, variantes outlined em PNG | [Apache 2.0](modules/quickintosh/menu-bar/symbols/LICENSE) e [aviso](modules/quickintosh/menu-bar/symbols/NOTICE) |
 | Ícones Lucide do Quickshot | modules/quickintosh/capture/assets | Lucide-LICENSE incluída |
 
 A aparência do Quickshot foi inspirada em https://github.com/simmzl/quickshot. Quick Look segue o fluxo visual do macOS; não contém binários do QuickLook da Apple. Os assets/fonts herdados do upstream conservam os direitos e condições dos respectivos titulares; a licença deste código não concede direitos adicionais sobre marcas, fontes ou artes de terceiros.
 
 As revisões exatas dos inputs estão em flake.lock; a shell vendorizada está identificada em upstream/SOURCES.json.
 
-## Additional widget fonts
+## Fontes dos widgets
 
-Ten Google Fonts families under the SIL Open Font License are included in `modules/quickintosh/widget-review/fonts/`. Each family retains its `OFL.txt`; `SOURCES.json` pins the upstream commit and SHA-256 for each unmodified font. These are open alternatives for expressive typography, not the proprietary Instagram font files.
+O diretório de [fontes dos widgets](modules/quickintosh/widget-review/fonts/) contém dez famílias do Google Fonts sob a SIL Open Font License. Cada família conserva seu `OFL.txt`. O [manifesto](modules/quickintosh/widget-review/fonts/SOURCES.json) registra a revisão e o SHA-256 de cada fonte.
+
+## Procedência do vidro e distribuição
+
+Os efeitos do Dock e do Spotlight incluem código adaptado do MacTahoe Liquid KDE (revisão `d71edc6`). O [registro dos shaders](upstream/quickintosh/THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt) identifica os arquivos GLSL, os componentes QML, os binários QSB e as alterações do porte. O [registro do LiquidGlass](upstream/quickintosh/THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) cobre o trabalho de OverShifted. A menção ao [Golden Gate](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde) reconhece a comunidade atual. A revisão registrada é a referência para determinar o código incorporado.
+
+A distribuição da shell inclui `LICENSE`, `THIRD_PARTY.md`, o registro da base em `SOURCES.json` e os avisos em `THIRD_PARTY_LICENSES/`. Os links relativos deste documento apontam para a árvore do [repositório](https://github.com/Quickintosh/quickintosh). Para reproduzir uma distribuição, use a revisão publicada com ela e seu `flake.lock`. Os avisos não substituem a disponibilização do código correspondente.
+
+A inclusão de recursos de terceiros no repositório não comprova autorização para redistribuí-los. Antes de publicar novos pacotes, confira os termos das fontes San Francisco, da arte da App Store, dos temas de ícones, dos cursores, dos sons e dos papéis de parede. Na ausência de autorização aplicável, exclua ou substitua esses recursos na distribuição.
