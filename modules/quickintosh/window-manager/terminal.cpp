@@ -14,7 +14,7 @@
 #include <hyprland/src/managers/input/InputManager.hpp>
 #include <hyprland/src/render/decorations/IHyprWindowDecoration.hpp>
 #include <hyprland/src/render/pass/TexPassElement.hpp>
-#include <hyprland/src/render/pass/RectPassElement.hpp>
+#include <hyprland/src/desktop/view/window/WindowEffectsController.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/Texture.hpp>
 #include <pango/pangocairo.h>
@@ -27,7 +27,7 @@ using namespace std::chrono;
 struct Options {
     bool enabled = true;
     int height = 30, title = 1, opacity = 100, radius = 13;
-    bool blur = true, glass = true, doubleClick = true, light = true;
+    bool blur = true, glass = true, doubleClick = true, light = false;
     bool operator==(const Options&) const = default;
 } config;
 HANDLE owner;
@@ -69,18 +69,22 @@ class Title final : public IHyprWindowDecoration {
         auto cr=cairo_create(surface);
         cairo_scale(cr,scale,scale);
         const double mid=height/scale/2;
+        // One texture keeps the background and controls in the same local
+        // space even when the compositor redirects the window into a smaller
+        // animation framebuffer. A monitor-space clip would cut the plate.
+        const double r=std::min({double(config.radius),mid,width/scale/2});
+        cairo_save(cr);
+        cairo_new_sub_path(cr);
+        cairo_arc(cr,r,r,r,M_PI,1.5*M_PI);
+        cairo_arc(cr,width/scale-r,r,r,1.5*M_PI,2*M_PI);
+        cairo_line_to(cr,width/scale,2*mid);
+        cairo_line_to(cr,0,2*mid);
+        cairo_close_path(cr);
+        cairo_clip(cr);
+        const double base=config.light ? 1. : (active ? .135 : .165);
+        cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,config.opacity/100.);
+        cairo_paint(cr);
         if (config.glass && config.opacity < 100) {
-            // Use the live compositor blur below the material and a soft light
-            // falloff on the glass. Clip the highlight to the upper corners.
-            double r=std::min(double(config.radius),mid);
-            cairo_save(cr);
-            cairo_new_sub_path(cr);
-            cairo_arc(cr,r,r,r,M_PI,1.5*M_PI);
-            cairo_arc(cr,width/scale-r,r,r,1.5*M_PI,2*M_PI);
-            cairo_line_to(cr,width/scale,2*mid);
-            cairo_line_to(cr,0,2*mid);
-            cairo_close_path(cr);
-            cairo_clip(cr);
             auto gradient=cairo_pattern_create_linear(0,0,0,2*mid);
             cairo_pattern_add_color_stop_rgba(gradient,0,1,1,1,.19);
             cairo_pattern_add_color_stop_rgba(gradient,.1,1,1,1,.06);
@@ -88,8 +92,8 @@ class Title final : public IHyprWindowDecoration {
             cairo_set_source(cr,gradient);
             cairo_paint(cr);
             cairo_pattern_destroy(gradient);
-            cairo_restore(cr);
         }
+        cairo_restore(cr);
         for (int i=0;i<3;i++) {
             const auto kind=i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
             const auto state=pressed==i && hover==i?"-active":hover>=0?"-hover":"";
@@ -100,7 +104,7 @@ class Title final : public IHyprWindowDecoration {
                 cairo_translate(cr,18+20*i-6,mid-6);
                 cairo_scale(cr,12./cairo_image_surface_get_width(icon),12./cairo_image_surface_get_height(icon));
                 cairo_set_source_surface(cr,icon,0,0);
-                cairo_paint_with_alpha(cr,active || hover>=0 ? 1:.55);
+                cairo_paint_with_alpha(cr,active || hover>=0 ? 1:.72);
                 cairo_restore(cr);
             }
             cairo_surface_destroy(icon);
@@ -109,7 +113,7 @@ class Title final : public IHyprWindowDecoration {
             auto folder=cairo_image_surface_create_from_png(QI_FOLDER);
             if (cairo_surface_status(folder)==CAIRO_STATUS_SUCCESS) {
                 cairo_set_source_surface(cr,folder,76,mid-8);
-                cairo_paint_with_alpha(cr,active ? 1:.65);
+                cairo_paint_with_alpha(cr,active ? 1:.78);
             }
             cairo_surface_destroy(folder);
             auto layout=pango_cairo_create_layout(cr);
@@ -124,7 +128,7 @@ class Title final : public IHyprWindowDecoration {
             pango_layout_get_pixel_size(layout,nullptr,&h);
             cairo_move_to(cr,96,std::round((mid-h/2.)*scale)/scale);
             const double ink=config.light?.09:.97;
-            cairo_set_source_rgba(cr,ink,ink,ink,active?.93:.62);
+            cairo_set_source_rgba(cr,ink,ink,ink,active?.93:.75);
             pango_cairo_show_layout(cr,layout);
             pango_font_description_free(font);
             g_object_unref(layout);
@@ -212,26 +216,18 @@ class Title final : public IHyprWindowDecoration {
         auto rect=global();
         rect.translate(presentation.workspaceOffset+presentation.floatingOffset-mon->m_position).scale(mon->m_scale).round();
         if (rect.w<1 || rect.h<1 || rect.w>32768 || rect.h>512) return;
-        CRectPassElement::SRectData plate;
-        plate.box=rect;
-        plate.round=std::min(int(config.radius*mon->m_scale),int(rect.h/2));
-        // Clip the lower radii exactly at the client boundary. Extending
-        // the clip by even one physical pixel creates a second horizontal rim.
-        plate.box.h+=plate.round;
-        plate.clipBox=rect;
-        const float base=config.light ? 1.f : .12f;
-        plate.color=CHyprColor(base,base,config.light ? 1.f : .135f,alpha*config.opacity/100.f);
-        plate.blur=config.blur && config.opacity<100;
-        plate.blurA=alpha;
-        if(config.glass) plate.blurOwner=w;
-        plate.workspacePresentation=presentation;
-        g_pHyprRenderer->addPassElement(ctx,makeUnique<CRectPassElement>(plate));
         paint(w,int(rect.w),int(rect.h),mon->m_scale);
         if (!texture) return;
         CTexPassElement::SRenderData fg;
         fg.tex=texture;
         fg.box=rect;
         fg.a=alpha;
+        fg.workspacePresentation=presentation;
+        // As for client surfaces, avoid sampling a redirected animation
+        // framebuffer as though it were the monitor backdrop.
+        fg.blur=config.blur && config.opacity<100 && !w->effects().hasActiveTransformers();
+        fg.blurA=alpha;
+        if (config.glass) fg.blurOwner=w;
         g_pHyprRenderer->addPassElement(ctx,makeUnique<CTexPassElement>(fg));
     }
 };

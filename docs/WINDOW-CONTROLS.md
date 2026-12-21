@@ -55,9 +55,9 @@ behavior. Without the plugin that fixture checks native maximize.
 ## Kitty
 
 **Appearance → Advanced Settings → Windows & Effects → Terminal** controls the
-native Kitty title bar. By default it is white, 30 logical pixels tall and
-shows the current window title beside a folder icon. Choose a fixed Kitty
-label or a blank title, or set the bar color to follow the system theme.
+native Kitty title bar. The bar follows the system appearance, including
+scheduled light and dark transitions. Its default height is 30 logical pixels.
+Choose the current title beside a folder icon, a fixed Kitty label or no title.
 Height, opacity, corner radius, blur, Liquid Glass and double-click zoom are
 independent preferences. Reducing transparency or raising contrast makes the
 title bar opaque. Lower opacity to see the material behind the title.

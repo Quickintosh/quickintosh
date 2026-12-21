@@ -29,13 +29,20 @@ base.QML=base.QML.replace("  function focusRetention()", """  function showPrefs
     card("dock-actions")[2].picked(6)
     return JSON.stringify([d.innerPadding,d.iconSpacing,d.edgeDistance,d.clickAction,d.clickOverrides])
   }
+  function terminalTheme(mode:string):string {
+    if(mode==="day" || mode==="night"){
+      SettingsPreferences.profile.autoAppearance=true
+      AppearanceState.updateSchedule(mode==="day" ? 720 : 1260,420,1140,true)
+    }else AppearanceState.chooseAppearance(mode)
+    return JSON.stringify([Theme.mode,WindowManager.chromeArgs.split(" ").pop(),SettingsPreferences.profile.autoAppearance])
+  }
   function testTerminal():string {
     const rows=qa.find(qa.settingsObject.contentItem,"terminal-chrome").separators()
     const d=ShellConfig.options.terminalChrome
-    rows[0].toggled(false);rows[1].committed(44);rows[2].picked(0);rows[3].picked(1);rows[4].committed(64)
-    const changed=[d.enabled,d.height,d.titleMode,d.alwaysWhite,d.opacity]
-    rows[9].activated()
-    return JSON.stringify(changed.concat([d.enabled,d.height,d.titleMode,d.alwaysWhite,d.opacity]))
+    rows[0].toggled(false);rows[1].committed(44);rows[2].picked(0);rows[3].committed(64)
+    const changed=[d.enabled,d.height,d.titleMode,d.opacity]
+    rows[8].activated()
+    return JSON.stringify(changed.concat([d.enabled,d.height,d.titleMode,d.opacity]))
   }
   function focusRetention()""",1)
 src=inspect.getsource(base.main);a=src.index("    for lang,help,clear");b=src.index('    os.killpg(proc.pid',a)
@@ -52,8 +59,12 @@ src=src[:a]+'''    ipc('language','pt_BR');time.sleep(.4);ipc('settings','genera
       v=json.loads(ipc('resetPrefs'))
       assert v[:4]==[8,3,4,'toggle'] and v[4][0]['action']=='cycle'
      if name=='terminal-chrome':
+      assert len(rows)==9 and rows[3][0]=='slider',rows
+      for mode,effective in [('dark','dark'),('light','light'),('night','dark'),('day','light'),('dark','dark')]:
+       value=json.loads(ipc('terminalTheme',mode))
+       assert value==[effective,'1' if effective=='light' else '0',mode in ('day','night')],value
       v=json.loads(ipc("testTerminal"))
-      assert v==[False,44,0,False,64,True,30,1,True,100]
+      assert v==[False,44,0,64,True,30,1,100]
      time.sleep(.75)
      subprocess.run(['grim',str(a.output/f'{name}-{scale}.png')],env=e,check=True,timeout=10)
 ''' +src[b:]

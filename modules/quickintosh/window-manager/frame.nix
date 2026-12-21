@@ -5,7 +5,7 @@ let
 in
 compiler.mkDerivation {
  pname = "quickintosh-window-frames";
- version = "1.5.0";
+ version = "1.5.1";
  src = ./window-frame.cpp;
  nativeBuildInputs = [ pkg-config ];
  buildInputs = lib.optionals modern hyprland.buildInputs ++ [ hyprland.dev aquamarine hyprcursor hyprgraphics hyprlang hyprutils pixman libdrm libglvnd libinput wayland wayland-protocols libxkbcommon libxcb libxcb-errors xorg.xcbutilwm xorg.xcbutilrenderutil glslang cairo ];

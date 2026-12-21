@@ -18,7 +18,7 @@ ScrollView{
   stdout: StdioCollector { onStreamFinished: root.chromeAvailable = text.trim().startsWith("ok ") }
  }
  function resetTerminal() {
-  chrome.enabled=true; chrome.height=30; chrome.titleMode=1; chrome.opacity=100; chrome.alwaysWhite=true
+  chrome.enabled=true; chrome.height=30; chrome.titleMode=1; chrome.opacity=100
   chrome.radius=13; chrome.blur=true; chrome.glass=true; chrome.doubleClick=true
  }
  property var rules:[]
@@ -160,7 +160,6 @@ ScrollView{
    SettingsRow { label:I18n.tr("Show Kitty title bar"); kind:"switch"; checked:root.chrome.enabled; onToggled:v=>root.chrome.enabled=v }
    SettingsRow { label:I18n.tr("Title bar height"); kind:"slider"; minimum:30; maximum:48; step:1; number:root.chrome.height; value:number+" px"; onCommitted:v=>root.chrome.height=Math.round(v) }
    SettingsRow { label:I18n.tr("Window title"); kind:"choice"; choices:["Kitty",I18n.tr("Current title"),I18n.tr("None")]; selection:root.chrome.titleMode; onPicked:i=>root.chrome.titleMode=i }
-   SettingsRow { label:I18n.tr("Title bar color"); kind:"choice"; choices:[I18n.tr("Always white"),I18n.tr("Follow system theme")]; selection:root.chrome.alwaysWhite ? 0:1; onPicked:i=>root.chrome.alwaysWhite=i===0 }
    SettingsRow { label:I18n.tr("Title bar opacity"); kind:"slider"; minimum:20; maximum:100; step:1; number:root.chrome.opacity; value:number+"%"; onCommitted:v=>root.chrome.opacity=Math.round(v) }
    SettingsRow { label:I18n.tr("Background blur"); kind:"switch"; checked:root.chrome.blur; onToggled:v=>root.chrome.blur=v }
    SettingsRow { label:"Liquid Glass"; kind:"switch"; checked:root.chrome.glass; onToggled:v=>root.chrome.glass=v }
