@@ -30,6 +30,8 @@ class MenuIcons(unittest.TestCase):
                                   ('batteryTextVisible', 'battery-text'), ('blurEnabled', 'blur')]:
                 line, = [line for line in rendered.splitlines() if '.' + key + ' ' in line]
                 self.assertIn(f'/{expected}.png', line)
+            foreground, = [line for line in rendered.splitlines() if '.foregroundMode)' in line]
+            self.assertIn('/appearance.png', foreground)
         for broken in (rows[:-1], rows + rows[:1], rows + ['ConfigSlider { value: unknown }']):
             with self.assertRaises(ValueError):
                 decorate_menu('\n'.join(broken))
@@ -47,7 +49,8 @@ class MenuIcons(unittest.TestCase):
         standard = {**artwork['icons'], 'energy': artwork['desktopEnergy']}
         original = set(standard)
         sidebar = original | {'audio-share', 'sound-advanced', 'app-icons'}
-        menu = set(BINDINGS.values()) | set(SPECIAL.values())
+        # Keep checking the original foreground tiles retained in the artwork library.
+        menu = set(BINDINGS.values()) | set(SPECIAL.values()) | {'foreground'}
         self.assertEqual(set(manifest['dark']), sidebar | menu)
         self.assertEqual(set(manifest['standard']), (sidebar | menu) - original)
         for style in ['standard', 'dark']:

@@ -24,8 +24,11 @@ def main():
    if a.phase=='after':
     menu=(a.source/'ui/settings/pages/TopBarPage.qml').read_text()
     menu_names=re.findall(r'settings-png/([\w-]+\.png)',menu)
-    assert len(menu_names)==len(set(menu_names))==29,menu_names
-    assert len(names)==len(catalog), 'Missing or duplicated catalog PNG'
+    assert len(menu_names)==len(set(menu_names))==34,menu_names
+    assert 'appearance.png' in menu_names
+    for row in catalog:
+     artwork='sharing' if row['id']=='hotspot' else row['id']
+     assert row['icon']==f'../settings-png/{artwork}.png',row['id']
     names=sorted(set(names+menu_names+['energy.png']))
    for scale in [1,1.25,1.5,2]:
     app=root/('app-'+str(scale));app.mkdir()
@@ -84,6 +87,7 @@ ShellRoot{
    bar.clockVisible=expanded
    bar.backgroundEnabled=expanded
    bar.blurEnabled=expanded
+   bar.workspaceColorMode=expanded ? 'custom':'bar'
    bar.foregroundMode=expanded ? 'custom':'auto'
    ShellConfig.options.edges.roundMenuBackground=expanded
    settingsObject.navigate('menubar')
@@ -190,7 +194,7 @@ ShellRoot{
        if expanded:
         loaded=json.loads(ipc('menuImages'))
         assert loaded==sorted(menu_names),(loaded,sorted(menu_names))
-       for key in (['hide-bar','weather','battery-text','radius','logo-select'] if expanded else ['battery-text']):
+       for key in (['hide-bar','weather','battery-text','radius','appearance','logo-select'] if expanded else ['battery-text']):
         assert ipc('scrollToIcon',key)=='ready',key
         snapshot('menu-'+key+('-expanded' if expanded else '-disabled'))
       if scale==1:

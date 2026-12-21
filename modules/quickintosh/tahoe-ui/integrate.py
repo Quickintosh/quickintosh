@@ -587,8 +587,7 @@ save(menu, decorated)
 tiles = root/'assets/icons/settings-png'
 pages = json.loads((root/'settingsapp/catalog.json').read_text())
 for entry in pages:
-    artwork = 'appearance' if entry['id'] == 'menubar' else entry['id']
-    if entry['icon'] != f"../settings-png/{artwork}.png":
+    if entry['icon'] != f"../settings-png/{entry['id']}.png":
         raise ValueError(f"Expected dedicated Settings artwork for {entry['id']}")
 for name in menu_icons | {entry['id'] for entry in pages} | {'energy'}:
     for tile in (tiles/f'{name}.png', tiles/'dark'/f'{name}.png'):

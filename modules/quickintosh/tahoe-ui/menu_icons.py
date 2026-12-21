@@ -37,7 +37,7 @@ SPECIAL = {
     'checked: MenuBarMetrics.showWorkspaceManager': 'workspace-manager',
     'MenuBarMetrics.hideModes.indexOf': 'hide-bar',
     "inputOverrides['native-glass:menubar:blur_strength']": 'strength',
-    'indexOf(ShellConfig.options.topbar.foregroundMode)': 'foreground',
+    'indexOf(ShellConfig.options.topbar.foregroundMode)': 'appearance',
     "root.navigate('desktop')": 'logo-select',
 }
 ROW = re.compile(r'\b(SettingsRow|ConfigSwitch|ConfigSlider|ColorSetting|SettingsFormRow)\s*\{')
