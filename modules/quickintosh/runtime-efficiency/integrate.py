@@ -193,10 +193,8 @@ p='services/MediaCaptureState.qml';s=(root/p).read_text().replace('data=JSON.par
 p='services/AudioActivity.qml';s=(root/p).read_text().replace(' function observe(data){',' function fresh(){checked=true;stale.restart()}\n function observe(data){').replace('apps=next','if(JSON.stringify(next)!==JSON.stringify(apps))apps=next');write(p,s)
 # Hidden prewarmed windows must not run per-frame mapToItem work. Visible
 # surfaces retain frame-accurate coordinates during every transform animation.
-for name in ['components/glass/TahoeGlass.qml','components/glass/LiquidGlass.qml']:
- edit(name,'        ignoreUnknownSignals: true','        ignoreUnknownSignals: true\n        enabled:root.visible && !!root.backdrop && root.backdrop.ready && !!root.Window.window?.visible')
-for name in ['components/glass/TahoeGlass.qml','components/glass/LiquidGlass.qml']:
- edit(name,'    onVisibleChanged: invalidate()','    onVisibleChanged:{if(visible)updatePosition();invalidate()}')
+edit('components/glass/LiquidGlass.qml','        ignoreUnknownSignals: true','        ignoreUnknownSignals: true\n        enabled:root.visible && !!root.backdrop && root.backdrop.ready && !!root.Window.window?.visible')
+edit('components/glass/LiquidGlass.qml','    onVisibleChanged: invalidate()','    onVisibleChanged:{if(visible)updatePosition();invalidate()}')
 # Present the first CC frame only after its backdrop is ready, and start its
 # opening animation then, rather than showing an untextured intermediate card.
 p='ui/topbar/statusarea/controlcenter/ControlCenter.qml'

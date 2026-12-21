@@ -346,16 +346,14 @@ Vérifié : shader comparé fonction par fonction au repo (identique, sauf synta
 
 ### Décisions du propriétaire qui ont changé le plan initial
 
-- Le dock reprend « exactement » le verre du dock de MacTahoe Liquid KDE (shader `acrylic-glass`, GPL-3.0), et non plus les formules d'OverShifted. Les formules d'OverShifted ne produisent pas un rectangle arrondi à rayon constant ni une bande de réfraction de largeur constante sur un quad large.
+- Depuis le 20 décembre 2026, Quickintosh utilise son matériau Prism pour les panneaux et le champ de recherche. Voir `modules/quickintosh/rendering/glass/` dans le dépôt principal.
 - Le control center et tous les autres composants (sauf le notch) reprennent la logique du dock. Les poignées de `CFSwitch` et `CFSlider` restent blanches, sans verre.
 - Le port fidèle d'OverShifted (`LiquidGlass.qml`, `assets/shaders/liquidglass/LiquidGlass*.frag`, `tools/liquid-glass/fidelity.py`) reste dans le dépôt, vérifié identique au dépôt d'origine, mais n'est plus utilisé par aucun composant.
 
 ### Architecture
 
 - `components/glass/GlassBackdrop.qml` : à placer une fois par fenêtre ; trouve sa fenêtre (`QsWindow.window`), calcule sa position écran depuis ses ancres et marges (exact pour `exclusiveZone: -1`), s'enregistre dans `GlassRegistry`, et ne montre le contenu de la fenêtre que lorsque le verre est prêt (sécurité de 400 ms).
-- `components/glass/BoxGlass.qml` : API inchangée ; avec un backdrop (explicite ou trouvé via le registre) il charge `TahoeGlass`, sinon il garde `GlassRim`.
-- `components/glass/TahoeGlass.qml` + `assets/shaders/tahoeglass/` : port du shader de verre du dock (rayon constant, bande de bord, liseré). Contrôlé par `tools/liquid-glass/fidelity_tahoe.py`.
-- `components/glass/SplitGlass.qml` + `SplitLiquidGlass` : verre sur la barre et les boutons de Spotlight, avec le champ de distance d'origine (col lisse conservé).
+- `components/glass/BoxGlass.qml` : API inchangée ; avec un backdrop (explicite ou trouvé via le registre) il charge `PrismSurface`, sinon il garde `GlassRim`.
 - `GlyphGlass` : verre en forme de texte, pour l'horloge de l'écran de verrouillage ; l'effet givré d'origine reste en repli.
 - `WindowAlpha` : restitue le fond translucide des fenêtres capturées (texte opaque), par classe de fenêtre.
 - `GlassWindows` / `GlassTracker` : captures de fenêtres Hyprland, suspendues pendant le verrouillage et 1,5 s après.
@@ -372,7 +370,7 @@ Vérifié : shader comparé fonction par fonction au repo (identique, sauf synta
 - Port OverShifted identique au dépôt d'origine (4 fonctions, `LiquidGlass()` aux adaptations près, 11 valeurs).
 - Port Tahoe identique à leurs shaders aux adaptations documentées près (10 fonctions, 9 valeurs) ; test négatif fait.
 - Tous les `.qsb` correspondent octet pour octet à leurs sources (`tools/liquid-glass/build-shaders.sh`, `qsb` 6.12, QSB_VERSION 9).
-- Rendu du dock, de la grille du control center, de Spotlight (barre, bourgeons, col), de l'horloge synthétique ; le dock rend à l'identique avant et après l'extension de `TahoeGlass` (0 pixel de différence).
+- La série de captures de décembre 2026 compare les panneaux et la transition de Spotlight sur des fonds clairs, sombres et détaillés. Le nouveau rendu a son propre profil de réfraction.
 - Syntaxe QML (`qmllint`) sur tous les fichiers qui diffèrent de `dev`, ShellCheck et `py_compile` sur `tools/`.
 
 ### Non vérifié dans Quickshell réel
@@ -387,7 +385,6 @@ Vérifié : shader comparé fonction par fonction au repo (identique, sauf synta
 
 - Les teintes (`color`, `light`, `rimStrength`) des `BoxGlass` vitrés sont ignorées ; la lisibilité du texte sur verre clair dépend du fond.
 - La fenêtre de réglages et le notch n'ont pas de verre.
-- Les fichiers `TahoeGlass.frag`, `SplitLiquidGlass.frag` et le texte de licence sont sous GPL-3.0 (voir `THIRD_PARTY_LICENSES/`) ; le dépôt n'a pas de fichier de licence à la racine.
 
 ## 22. Plantage « invalid object », variables exposées, limites (avant la beta 1)
 
@@ -413,7 +410,7 @@ Parades dans ce dépôt :
 
 ### Variables du verre exposées aux Réglages
 
-**Réglages de rendu, par élément (déjà dans la page Apparence, section « Liquid Glass par élément »).** Ils vivent dans `services/Theme.qml` (`elementSpecs` : clé, libellé, min, max, valeur par défaut) et sont stockés dans `ShellConfig.options.appearance.glassElements` (objet élément → clé → valeur ; `*` sert de base). `Theme.glassValue(élément, clé)` les lit ; `TahoeGlass` et `LiquidGlassBackdrop` s'en servent. Éléments : `*`, `dock`, `spotlight`, `cc`, `notifcenter`, `notifpopup`, `osd`, `ai`, `menus`. Clés : `refractionWidth` (18), `magnifyGlassStrength` (0,1), `rgbDriftStrength` (12), `highlightWidth` (3,5), `highlightStrength` (0,1), `saturation` (1,33), `materialOpacity` (1), `centerOpacity` (0,98), `blurRadius` (1), `tintAlpha`, `surfaceAlpha`. Il n'y a pas d'interrupteur propre au verre : `appearance.mode` (`glass`, `light`, `dark` ou un préréglage de flou Hyprland) décide, via `Theme.useGlass`. Ces valeurs par défaut sont contrôlées contre les shaders d'origine par `tools/liquid-glass/fidelity_tahoe.py` ; les changer s'éloigne volontairement de MacTahoe Liquid KDE.
+**Réglages de rendu par élément.** Les valeurs par défaut sont définies dans `services/Theme.qml` (`elementSpecs`). Les préférences enregistrées dans `ShellConfig.options.appearance.glassElements` ont priorité. `PrismSurface` utilise les réglages du panneau concerné et `LiquidGlassBackdrop` conserve le contrôle du flou.
 
 **Options de capture des fenêtres (`~/.config/quickintosh/shell-config.json`, section `glass`) : pas encore dans les Réglages.** Relues à chaud.
 
@@ -424,7 +421,7 @@ Parades dans ce dépôt :
 | `windowOpacity` | réel | `1.0` | Opacité des fenêtres capturées | curseur 0 à 1 (avancé) |
 | `windowOpacityByClass` | objet | `{ "kitty": 0.3 }` | Opacité par classe de fenêtre ; 0 exclut la classe | éditeur de liste (avancé) ; classes via `hyprctl clients -j` |
 
-Non exposé, par choix : délai de révélation des popups (400 ms), suspension de la capture après le déverrouillage (1,5 s), délai de relance (8 s), intervalles de sondage de `GlassTracker`, paramètres propres à l'horloge de verrouillage (`GlyphGlass`), à Spotlight (`SplitLiquidGlass`) et à `WindowAlpha`, rayons de coin par composant. Ce sont des valeurs de mise au point plus que des préférences.
+Non exposé, par choix : délai de révélation des popups (400 ms), suspension de la capture après le déverrouillage (1,5 s), délai de relance (8 s), intervalles de sondage de `GlassTracker`, paramètres propres à l'horloge de verrouillage (`GlyphGlass`), et à `WindowAlpha`, rayons de coin par composant. Ce sont des valeurs de mise au point plus que des préférences.
 
 Autres options d'apparence : `appearance.accentColor` (utilisée), `appearance.reduceMotion` (lue par l'écran de verrouillage, sans bouton dans Apparence), `appearance.panelOpacity` (déclarée dans `ShellConfig`, lue nulle part d'après un `grep` : à brancher ou à retirer, décision du propriétaire).
 

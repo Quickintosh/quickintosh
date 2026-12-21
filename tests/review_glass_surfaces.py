@@ -56,11 +56,13 @@ Item{id:root;anchors.fill:parent
   LiquidGlass{anchors.fill:parent;backdrop:lockBackdrop;cornerRadius:22;supersample:2}
   Widgets.CreativeText{id:creative;anchors.fill:parent;value:'Glass text';options:({textEffect:'glass',textSize:42,textRotation:7})}
  }
- SplitGlass{x:root.width*.1;y:root.height*.8;width:root.width*.35;height:70;backdrop:lockBackdrop;bar:Qt.rect(0,10,Math.min(260,width-60),34);barRadius:17;rightEdge:Math.min(260,width-60);bubbleCenterY:27;bubbleRadius:22;progress:.8}
+ PrismSurface{id:panel;x:root.width*.56;y:root.height*.8;width:root.width*.23;height:64;backdrop:lockBackdrop;cornerRadius:24}
+ SplitGlass{id:searchGlass;x:root.width*.1;y:root.height*.8;width:root.width*.35;height:70;backdrop:lockBackdrop;bar:Qt.rect(0,10,Math.min(260,width-60),34);barRadius:17;rightEdge:Math.min(260,width-60);bubbleCenterY:27;bubbleRadius:22;progress:.8}
  LiquidGlass{x:root.width-42;y:root.height*.12;width:120;height:80;backdrop:lockBackdrop;cornerRadius:20;supersample:2}
  Dock.DockTooltip{x:root.width*.65;y:root.height*.88;text:'Downloads';position:'bottom'}
  Timer{interval:1500;running:true;onTriggered:{password.x+=9;password.scale=.93}}
  Timer{interval:4000;running:true;onTriggered:{
+  if(!panel.settled || panel.frame.width<=0 || !searchGlass.glassOn)throw new Error('Panel or search glass did not become ready')
   if(!creative.glassReady)throw new Error('Creative text glass did not become ready')
   if(!widgetClock.glassReady)throw new Error('Widget glass did not become ready')
   const point=passwordGlass.mapToItem(background,0,0)
@@ -89,7 +91,7 @@ Item{id:root;anchors.fill:parent
     if proc.poll() is not None:raise RuntimeError(text[-6000:])
     time.sleep(.1)
    assert 'REVIEW_SAVED' in text,text[-6000:]
-   for issue in ['ReferenceError:','TypeError:','Binding loop','Shader baking failed','Failed to build graphics pipeline','Cannot assign']:assert issue not in text,text[-6000:]
+   for issue in ['ReferenceError:','TypeError:','Binding loop','Shader baking failed','Failed to build graphics pipeline','Failed to link shader','Cannot assign']:assert issue not in text,text[-6000:]
    assert 'OpenGL RENDERER' in text or 'OpenGL VENDOR' in text,'No OpenGL renderer'
    report.append({'scale':scale,'capture':str(target),'widgetGlassReady':True,'passwordTransformVerified':True,'background':background_mode})
    print('PASS glass materials OpenGL, scale',scale,'background',background_mode,flush=True)

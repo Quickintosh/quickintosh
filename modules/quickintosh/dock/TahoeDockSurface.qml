@@ -379,7 +379,7 @@ Scope {
    x:root.vertical ? (options.position==='right' ? dock.width-width-8 : 8) : (dock.width-width)/2
    y:root.vertical ? (dock.height-height)/2 : dock.height-height-8
    transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!dock.shown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:160;easing.type:Easing.OutCubic}}}
-   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
+   PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
    Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : '#10ffffff';border.width:1;border.color:'#38ffffff'}
 
    DropArea{id:lensDrop;anchors.fill:parent;onEntered:drag=>root.trackDrag(lensDrop,drag);onPositionChanged:drag=>root.trackDrag(lensDrop,drag);onExited:root.finishDragLens();onDropped:drop=>{root.finishDragLens();if(drop.hasUrls){for(const url of drop.urls)controller.pinDroppedPath(decodeURIComponent(url.toString().replace(/^file:\/\//,'')));drop.acceptProposedAction()}}}
@@ -462,7 +462,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    scale:root.activeCall ? 1:0.96
    Behavior on opacity{NumberAnimation{duration:ShellMotion.fade();easing.type:Easing.OutCubic}}
    Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.OutCubic}}
-   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
+   PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
    Rectangle{anchors.fill:parent;radius:height/2;color:'#66171a1d';border.width:1;border.color:'#55ffffff'}
    Row{
     anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10

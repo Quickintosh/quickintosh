@@ -21,9 +21,29 @@ class BakedGlass(unittest.TestCase):
   self.assertIn('textContrast',baked)
   self.assertIn('protectTextContrast: true',(source/'ui/lockscreen/LockSurface.qml').read_text())
  def test_baked_materials_have_antialiasing_and_no_debug_magenta(self):
-  for name in ['LiquidGlass','SplitLiquidGlass']:
-   baked=self.dump(name)
-   self.assertIn('fwidth',baked)
-   self.assertNotIn('return vec4(1.0, 0.0, 1.0, 1.0);',baked)
-   if name=='LiquidGlass':self.assertNotIn('discard;',baked)
+  baked=self.dump('LiquidGlass')
+  self.assertIn('fwidth',baked)
+  self.assertNotIn('return vec4(1.0, 0.0, 1.0, 1.0);',baked)
+  self.assertNotIn('discard;',baked)
+ def test_panel_and_search_materials(self):
+  source=Path(SOURCE)
+  shaders=source/'assets/shaders/prism'
+  wrapper=(source/'components/glass/PrismSurface.qml').read_text()
+  self.assertIn('PrismSurface PrismSurface.qml',(source/'components/glass/qmldir').read_text())
+  for name in ['Prism', 'SearchPrism']:
+   with self.subTest(name=name):
+    path=shaders/(name+'.frag.qsb')
+    baked=subprocess.check_output([QSB,'--dump',str(path)],text=True)
+    self.assertIn('GLSL 100 es',baked)
+    self.assertIn('GLSL 150',baked)
+    self.assertIn('fwidth',baked)
+    self.assertIn('qt_TexCoord0',baked)
+    for key in ('scene','bounds','plate','optics','finish','shade','viewport'):
+     self.assertIn('"name": "'+key+'"',baked)
+     self.assertIn(' '+key+':',wrapper)
+    for i in range(4):
+     self.assertEqual('"name": "shortcut'+str(i)+'"' in baked, name=='SearchPrism')
+  for filename in ['components/glass/BoxGlass.qml','components/glass/SplitGlass.qml','tahoedock/TahoeDockSurface.qml']:
+   self.assertIn('PrismSurface',(source/filename).read_text())
+  self.assertFalse((source/'THIRD_PARTY_LICENSES/history').exists())
 if __name__=='__main__':unittest.main()
