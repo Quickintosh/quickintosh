@@ -89,7 +89,12 @@ class Music(unittest.TestCase):
         with self.db:
             self.db.execute("UPDATE songs SET album='Dawn'")
             self.db.execute("UPDATE songs SET played=812 WHERE id=?",(self.songs[1],))
-        shelf=self.run_job("state")["picks"]
+        state=self.run_job("state")
+        shelf=state["picks"]
+        self.assertEqual([self.songs[1]],[t["id"] for t in state["history"]])
+        self.assertEqual(["Dawn"],[t["album"] for t in state["releases"]])
+        self.assertNotEqual(self.songs[1],state["suggestions"][0]["id"])
+        self.assertFalse(any("location" in t for t in state["suggestions"]))
         self.assertEqual([self.songs[1]],[item["id"] for item in shelf])
         self.assertTrue(shelf[0]["heard"] and shelf[0]["isAlbum"])
         self.assertNotIn("location",shelf[0])

@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Window
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import qs.services
 import qs.rosa.overlays as Rosa
@@ -21,6 +22,14 @@ import qs.ui.switcher
 
 ShellRoot {
     id: shell
+    // This fixture replaces shell.qml inside the private session bus.
+    NotificationServer {
+        inlineReplySupported:true
+        bodyMarkupSupported:true
+        actionsSupported:true
+        imageSupported:true
+        onNotification: notification => NotifService.receive(notification)
+    }
     property bool measuring:false
     property double changedAt:0
     property int choice:0
@@ -120,6 +129,10 @@ ShellRoot {
     property bool guideSeen: false
     readonly property bool catalogPhotos: Quickshell.env("QI_SURFACES").includes("samplePhotos")
     readonly property string photos:Quickshell.env("HOME")+"/covers/"
+    // Widget scenarios have no game process. The shell integration test uses
+    // a mapped Wayland game and exercises the production window binding.
+    property bool panelFixture:false
+    Binding {target:Controllers;property:"gameWindowReady";when:shell.panelFixture;value:true}
     readonly property bool overlayPreview: Quickshell.env("QI_SURFACES").includes("newOverlay")
     FloatingWindow {
         visible:shell.sampleWindow
@@ -308,6 +321,12 @@ ShellRoot {
     }
     function perform(name) {
         if(!Controllers.connected || Controllers.locked || !SettingsPreferences.ready || !I18n.ready) return false
+        // Other scenarios start after local profile selection.
+        if(gaming.community.signingIn && !Quickshell.env("QI_SURFACES").includes("firstPlayer")){
+            if(!gaming.community.person.id)return false
+            gaming.community.close()
+            return false
+        }
         if(name==="guideIdle") return Controllers.pad?.origin==="SDL Virtual" && Controllers.status.guide===true &&
             Controllers.remote==="observe" && !Controllers.page && !Controllers.desktop
         if(name==="guideHold") return Controllers.method==="controller" && !Controllers.desktop &&
@@ -405,7 +424,7 @@ ShellRoot {
                 s.people.every(p=>!p.online && !p.excerpt)
             if(name==="boardFriends"){
                 if(mode==="home"){input(page.selected?.id==="friends"?0:12);return false}
-                return mode==="friends" && d?.friend?.name==="Lia Martins"
+                return mode==="friends" && d?.showPreview && d.friend?.name==="Lia Martins"
             }
             if(name==="boardNext"){
                 if(page.index===0){input(12);return false}
@@ -426,7 +445,7 @@ ShellRoot {
             }
             if(name==="boardContact"){
                 if(mode==="chat"){input(3);return false}
-                return mode==="friend" && d?.visiting && hub.contact?.name==="Lia Martins" && !s.state.conversation
+                return mode==="friend" && d?.visiting && d.recent[0]?.seconds===8150 && hub.contact?.name==="Lia Martins" && !s.state.conversation
             }
             if(name==="boardOptions"){
                 if(mode==="friend"){input(6);return false}
@@ -573,10 +592,13 @@ ShellRoot {
             }
             if(name==="socialPhotoPicker"){
                 if(!hub.importing)return press("portrait")
-                return hub.importing==="portrait"
+                const browser=hub.fileBrowser
+                if(!browser?.count)return false
+                if(browser.split && browser.selectedFile!=="test-photo.jpg"){input(12);return false}
+                return hub.importing==="portrait" && (!browser.split || browser.photo)
             }
             if(name==="socialPhoto"){
-                if(hub.importing){hub.submit("portrait",Quickshell.env("HOME")+"/test-photo.jpg");return false}
+                if(hub.importing){if(hub.fileBrowser?.split)input(0);else hub.submit("portrait",Quickshell.env("HOME")+"/test-photo.jpg");return false}
                 return mode==="avatar" && s.person.picture.startsWith("file:") && page.rows.some(r=>r.id==="removePortrait")
             }
             if(name==="socialPhotoRemove"){
@@ -732,6 +754,21 @@ ShellRoot {
                 if(hub.mode!=="home" || hub.onRight){input(1);return false}
                 return hub.shelf?.section==="lists"
             }
+        }
+        if(name==="tuneDiscover"){
+            if(!gaming.audio.visible){gaming.audio.open("discover");return false}
+            const landing=gaming.musicHub?.discovery
+            return !!landing && !gaming.audio.busy && landing.bands.length>=4 && !GameImages.musicScene
+        }
+        if(name==="tuneSuggest"){
+            const landing=gaming.musicHub?.discovery
+            if(!landing)return false
+            if(!landing.band){input(12);return false}
+            return landing.row.key==="suggest" && !!landing.selected?.id
+        }
+        if(name==="tuneDiscoverBack"){
+            if(gaming.audio.visible){input(1);return false}
+            return !!gaming.browser?.mediaLanding
         }
         if(name==="tuneCollection" || name==="tuneHistory" || name==="tuneCollectionBack"){
             const hub=gaming.musicHub
@@ -3258,8 +3295,22 @@ ShellRoot {
             page.diagnostics.refresh()
             return Controllers.history.some(e=>e.button===2)
         }
+        if(name==="idleF1") {
+            const library=gaming.browser
+            if(!library || library.playing || !keyClick(Qt.Key_F1,library))return false
+            return Controllers.page==="library" && !gaming.overlay
+        }
         if(name==="libraryOverlay") {
-            if(gaming.browser && !gaming.browser.busy){retainedLibrary=gaming.browser;input(5)}
+            if(gaming.browser && !gaming.browser.busy){
+                retainedLibrary=gaming.browser
+                input(5)
+                if(Controllers.page!=="library" || gaming.overlay)throw Error("Idle library opened game panel")
+                Controllers.open("overlay")
+                if(Controllers.page!=="library")throw Error("Idle shortcut opened game panel")
+                // Exercise panel widgets independently of the in-game entry gate.
+                shell.panelFixture=true
+                Controllers.open("overlay")
+            }
             return Controllers.page==="overlay" && !!gaming.overlay && gaming.overlayFromLibrary
         }
         if(name==="nestedPanel") {
@@ -3419,8 +3470,152 @@ ShellRoot {
             const lib=gaming.browser
             if(!lib || lib.busy)return false
             const bar=lib.topbar
+            if(name==="navHub"){
+                if(!lib.inHub){input(12);return false}
+                return lib.widgetIndex===0
+            }
+            if(name==="navHubMusic"){
+                if(lib.widgetIndex===0){input(14);return false}
+                if(lib.widgetIndex!==3)return false
+                return lib.inHub
+            }
+            if(name==="navHubEdit"){
+                if(!lib.customizingHub){input(2);return false}
+                if(lib.hubLayout[0]==="0"){input(14);return false}
+                return lib.hubLayout==="10000000"
+            }
+            if(name==="navHubTheme"){
+                if(lib.hubField===0){input(12);return false}
+                if(lib.hubLayout[1]==="0"){input(14);return false}
+                return lib.hubLayout==="11000000"
+            }
+            if(name==="navHubSave"){
+                if(lib.customizingHub){input(0);return false}
+                return lib.hubLayout==="11000000"
+            }
+            if(name==="navHubDiscard"){
+                if(!lib.customizingHub && lib.widgetIndex===3){input(14);return false}
+                if(!lib.customizingHub && lib.widgetIndex===0){input(2);return false}
+                if(lib.customizingHub && lib.hubField<6){input(12);return false}
+                if(lib.customizingHub && lib.hubLayout[6]==="0"){input(14);return false}
+                if(lib.customizingHub){input(1);return !lib.customizingHub && lib.hubLayout==="11000000"}
+                return false
+            }
+            if(name==="navHubReset"){
+                if(!lib.customizingHub && lib.hubLayout!=="00000000"){input(2);return false}
+                if(lib.customizingHub){input(lib.hubLayout==="00000000"?0:2);return false}
+                return lib.hubLayout==="00000000"
+            }
+            if(name==="navHubPick"){
+                if(!lib.customizingHub){input(2);return false}
+                if(lib.hubField!==1){input(12);return false}
+                if(!lib.hubBrowser){input(3);return false}
+                if(!lib.hubBrowser.count)return false
+                if(lib.hubBrowser.selectedFile!=="Central #01.jpg"){input(12);return false}
+                return true
+            }
+            if(name==="navHubPhoto"){
+                if(lib.hubBrowser){input(0);return false}
+                return lib.hubLayout==="04000000"
+            }
+            if(name==="navHubWidgets"){
+                if(lib.hubField<4){input(12);return false}
+                if(lib.hubField===4 && lib.hubLayout[4]!=="3"){input(13);return false}
+                if(lib.hubField===5 && lib.hubLayout[5]!=="2"){input(13);return false}
+                if(lib.hubField<7){input(12);return false}
+                if(lib.hubLayout[7]!=="2"){input(13);return false}
+                return lib.hubLayout==="04003202"
+            }
+            if(name==="navHubCustom"){
+                if(lib.customizingHub){input(0);return false}
+                return lib.hubLayout==="04003202" && lib.prefs.gamingHubPhoto.endsWith("Central%20%2301.jpg")
+            }
+            if(name==="navHubMovie"){
+                if(!lib.customizingHub){input(2);return false}
+                if(lib.hubField!==1){input(12);return false}
+                if(lib.hubMoving)return true
+                if(lib.hubBrowser){
+                    if(lib.hubBrowser.selectedFile==="Loop.mp4")input(0)
+                }else if(!lib.hubVideoSelected)input(6)
+                return false
+            }
+            if(name==="navHubStop"){
+                if(lib.customizingHub){input(1);return false}
+                return !lib.hubMoving && !lib.hubVideoSelected
+            }
+            if(name==="navHubBack"){
+                if(lib.inHub){input(1);return false}
+                return lib.home && lib.shelf===0
+            }
             if(name==="navHome")return lib.home && bar.current===0 && bar.tabs.length===5 && !!lib.game &&
                 bar.width>0 && bar.x>=0 && bar.width+bar.x<=lib.width && lib.prompts.split>0
+            if(["navStoreUp","navStoreDown","navMediaUp","navMediaDown","navSocialUp","navSocialDown"].includes(name)){
+                const target=name.startsWith("navStore") ? gaming.shop :
+                    name.startsWith("navMedia") ? lib.mediaLanding : gaming.socialView?.directory
+                if(!target)return false
+                const up=name.endsWith("Up")
+                if(target.inHeader===up)return true
+                input(up?11:12)
+                return false
+            }
+            if(["navProfileLeft","navAddRight","navDirectoryBack"].includes(name)){
+                const board=gaming.socialView?.directory
+                if(!board)return false
+                const target=name==="navProfileLeft"?0:name==="navAddRight"?1:-1
+                if(board.featuredIndex!==target)input(target===0?13:target===1?14:1)
+                return board.featuredIndex===target && gaming.socialView?.mode==="home"
+            }
+            if(name.startsWith("navProduct")){
+                const shop=gaming.shop
+                if(!shop || shop.busy)return false
+                const page=shop.productView
+                if(name==="navProduct"){
+                    if(!page){input(0);return false}
+                    if(Controllers.gameWindowReady)return false
+                    Controllers.open("overlay")
+                    return Controllers.page==="library" && !gaming.overlay && page.visible && !!page.game && page.level===0
+                }
+                if(name==="navProductBack"){
+                    if(page){input(1);return false}
+                    return shop.mode==="store"
+                }
+                if(!page)return false
+                if(name==="navProductRead" || name==="navProductClose"){
+                    const open=name==="navProductRead"
+                    if(page.expanded!==open){input(open?0:1);return false}
+                    return true
+                }
+                const tab=({navProductAbout:1,navProductReviews:2,navProductAwards:3,navProductDlc:4,navProductFriends:5,navProductRelated:6})[name]
+                if(page.tab!==tab){input(10);return false}
+                return page.level===1
+            }
+            if(name==="navPlay"){if(lib.heroCursor<0)input(11);return lib.heroCursor===0}
+            if(name==="navMore"){if(lib.heroCursor===0)input(14);return lib.heroCursor===1}
+            if(name==="navTop"){if(!bar.cursor)input(11);return bar.cursor?.index===0}
+            if(name==="navSearchIcon"){
+                if(bar.cursor?.symbol!=="search")input(14)
+                return bar.cursor?.symbol==="search"
+            }
+            if(name==="navTopBack"){
+                if(bar.cursor)input(1)
+                return lib.home && !lib.upperFocus
+            }
+            if(name==="navTopLibrary"){
+                if(lib.tab===1)return !lib.upperFocus
+                if(!bar.cursor)input(11)
+                else if(bar.cursor.index===0)input(14)
+                else if(bar.cursor.index===1)input(0)
+                return false
+            }
+            if(name==="navTopFilter"){if(!lib.filterFocus)input(11);return lib.filterFocus}
+            if(name==="navTopGrid"){
+                if(lib.upperFocus)input(12)
+                return !lib.upperFocus && lib.tab===1
+            }
+            if(name==="navTopReturn"){
+                if(!lib.home)input(1)
+                return lib.home && !lib.upperFocus
+            }
             if(name==="navKeysBound"){
                 if(!lib.keyboard){input(119);return false}
                 if(lib.tab!==1 || !lib.seeking || !Controllers.typing)return false
@@ -4141,6 +4336,43 @@ ShellRoot {
         }
         if(name==="quickReady")return !!gaming.browser?.game && !gaming.startingConsole && gaming.session.prepared &&
             gaming.immersive && GameMode.quickGaming && !GameMode.manual && Controllers.page==="library"
+        if(name==="firstLeave"){
+            if(gaming.library){gaming.leaveGame("");return false}
+            return !gaming.session.wanted && !gaming.community.prepared && !gaming.community.state
+        }
+        if(name==="returningPlayer")return gaming.community.signingIn && gaming.community.person.name==="Alex" &&
+            gaming.socialView?.mode==="profiles" && gaming.socialView?.sheet.selected?.local?.id===gaming.community.person.id
+        if(name==="firstPlayer")return gaming.community.signingIn && gaming.community.firstPlayer &&
+            gaming.socialView?.sheet.selected?.id==="name"
+        if(name==="firstName"){
+            if(!gaming.socialView?.editing){input(0);return false}
+            return gaming.socialView.editing==="name"
+        }
+        if(name==="firstAvatar"){
+            if(gaming.socialView?.editing){gaming.socialView.submit("name","Alex");return false}
+            return gaming.community.person.name==="Alex" && gaming.community.page==="avatar" &&
+                gaming.socialView?.sheet.selected?.id==="back" && !gaming.community.person.picture
+        }
+        if(name==="firstSelect"){
+            if(gaming.community.page==="avatar"){input(0);return false}
+            return gaming.community.page==="profiles" && !gaming.socialView.sheet.selected?.disabled
+        }
+        if(name==="firstHome"){
+            if(gaming.community.visible){input(0);return false}
+            return gaming.browser?.home && !gaming.community.signingIn
+        }
+        if(name==="firstCancel"){
+            if(!gaming.entry){
+                gaming.entry=gaming.browser.game
+                gaming.starting=true
+                gaming.openingEntry=gaming.entry
+                gaming.opening=true
+                return false
+            }
+            if(!Controllers.waitingForGame || Controllers.remote!=="navigate")return false
+            input(1)
+            return !gaming.entry && !gaming.opening && !gaming.starting && gaming.library
+        }
         if(name==="quickGuide") {
             if(!Controllers.devices.length) {
                 Controllers.backendDevices=[{id:8110,player:1,name:"DualSense",battery:84,
@@ -4183,6 +4415,7 @@ ShellRoot {
         }
         if(name==="overlayBack") {
             if(gaming.overlay){input(5);return false}
+            shell.panelFixture=false
             return !!gaming.browser?.game && gaming.browser===retainedLibrary && !gaming.browser.busy && !gaming.overlayFromLibrary
         }
         if(name.startsWith("safety")){
@@ -4848,12 +5081,12 @@ ShellRoot {
             }
             return launchAttempted && gaming.opening && gaming.awaitingWindow==="manual:0" &&
                 !gaming.tracking && !gaming.gameVisible && !gaming.running.games.length &&
-                Controllers.gameId==="manual:0" && Controllers.remote==="direct"
+                Controllers.gameId==="manual:0" && Controllers.remote==="navigate"
         }
         if(name==="waitChoice"){
-            if(gaming.opening){gaming.dismissOpening();return false}
-            return gaming.choosing && gaming.presentationChoices?.rows?.length===2 &&
-                !gaming.waitExpired && !gaming.running.games.length
+            gaming.checkHandoff()
+            return gaming.openingVisible && gaming.openingScene?.caption==="" &&
+                !gaming.choosing && !gaming.presentationChoices && !gaming.waitExpired && !gaming.running.games.length
         }
         if(name==="waitExpired"){
             gaming.windowTimeout()
@@ -4895,10 +5128,10 @@ ShellRoot {
             return false
         }
         if(name==="launchDelay")return !!gaming.openingScene?.waiting && !gaming.openingScene.failed && !gaming.gameVisible &&
-            Controllers.route==="direct" && !gaming.browser
+            Controllers.route==="navigate" && gaming.openingScene.caption==="" && !gaming.browser
         if(name==="launchScene") {
             if(gaming.openingScene && Controllers.gameId)
-                return gaming.tracking && !gaming.starting && !Controllers.page && Controllers.route==="direct" &&
+                return gaming.tracking && !gaming.starting && !Controllers.page && Controllers.route==="navigate" && gaming.openingScene.caption==="" &&
                     gaming.openingScene.name===gaming.entry.name && !gaming.browser && gaming.openingScene.settled &&
                     !gaming.openingScene.waiting && (!GameImages.enabled || !gaming.entry.stills?.length ||
                     String(gaming.openingScene.backdrop)===String(gaming.entry.stills[0]))
@@ -4932,7 +5165,7 @@ ShellRoot {
                     charging:i===1,buttons:[0,1,2,3],mapped:true}))
             }
             saved=Controllers.backendDevices
-            if(!gaming.overlay) {Controllers.open("overlay");return false}
+            if(!gaming.overlay) {shell.panelFixture=true;Controllers.open("overlay");return false}
             return gaming.overlay.navigator.targets().length>=10
         }
         if(name.startsWith("strip")) {

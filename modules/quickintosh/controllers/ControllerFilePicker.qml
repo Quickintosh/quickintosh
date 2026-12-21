@@ -38,6 +38,9 @@ Rectangle {
     readonly property string home: Quickshell.env("HOME")
     property string path: home
     readonly property int count: files.count
+    readonly property string selectedFile: split && files.status===FolderListModel.Ready && list.currentIndex>=0 &&
+        list.currentIndex<files.count && !files.isFolder(list.currentIndex) ? files.get(list.currentIndex,"fileName") : ""
+    readonly property bool photo: /\.(jpg|jpeg|webp|png)$/i.test(selectedFile)
     property alias current: list.currentIndex
     readonly property string filename: name.text.trim()
     readonly property bool nameValid: !!filename && !/[\/\x00-\x1f]/.test(filename) && ![".",".."].includes(filename)
@@ -132,10 +135,10 @@ Rectangle {
         sourceComponent:Item {
             Image {
                 anchors.fill:parent
-                source:GameImages.enabled ? picker.backdrop:""
-                fillMode:Image.PreserveAspectCrop;sourceSize.width:Math.min(1920,picker.width)
+                source:GameImages.enabled ? (thumbnail.status===Image.Ready?thumbnail.source:picker.backdrop):""
+                fillMode:Image.PreserveAspectCrop;sourceSize.width:40;autoTransform:true;smooth:true
                 asynchronous:true
-                opacity:.23
+                opacity:.58
             }
             Rectangle {
                 anchors.fill:parent
@@ -160,7 +163,28 @@ Rectangle {
                 x:picker.width*.058;width:picker.width*.35
                 y:(picker.height-height)/2
                 spacing:24*picker.unit
-                GameSymbol {iconName:"folder";size:Math.round(75*picker.unit)}
+                Image {
+                    id:thumbnail
+                    width:parent.width
+                    height:visible?picker.height*.31:0
+                    visible:status===Image.Ready
+                    source:picker.photo?picker.url((picker.path==="/"?"":picker.path)+"/"+picker.selectedFile):""
+                    autoTransform:true
+                    sourceSize:Qt.size(840,490)
+                    fillMode:Image.PreserveAspectFit
+                    horizontalAlignment:Image.AlignLeft
+                    asynchronous:true
+                    opacity:visible?1:0
+                    Behavior on opacity {NumberAnimation {duration:GameMotion.duration(220)}}
+                }
+                GameSymbol {visible:!thumbnail.visible;iconName:picker.selectedFile?"document":"folder";size:Math.round(75*picker.unit)}
+                Caption {
+                    visible:!!picker.selectedFile
+                    width:parent.width
+                    text:picker.selectedFile
+                    textFormat:Text.PlainText
+                    elide:Text.ElideMiddle
+                }
                 Caption {
                     width:parent.width;wrapMode:Text.Wrap;maximumLineCount:3
                     font.family:"SF Pro Display";font.weight:Font.DemiBold
@@ -280,6 +304,14 @@ Rectangle {
                     color: row.chosen ? Qt.alpha(picker.outline,picker.consoleMode?.14:.23) : Qt.alpha(picker.ink,row.hovered ? .12 : picker.consoleMode ? 0:.045)
                     border.width: row.chosen ? 2 : 0
                     border.color: picker.outline
+                    Rectangle {
+                        anchors.fill:parent;radius:parent.radius
+                        visible:picker.consoleMode && row.chosen && !SettingsPreferences.accessibility.reduceTransparency
+                        gradient:Gradient {
+                            GradientStop {position:0;color:"#20ffffff"}
+                            GradientStop {position:1;color:"#02ffffff"}
+                        }
+                    }
                 }
                 contentItem: RowLayout {
                     spacing: 12

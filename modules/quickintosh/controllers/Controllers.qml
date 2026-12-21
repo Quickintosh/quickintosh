@@ -13,6 +13,9 @@ Singleton {
     property bool settingsFocused: false
     property bool inspecting: false
     property string page: ""
+    property bool gameWindowReady: false
+    onGameWindowReadyChanged: if(!gameWindowReady && page==="overlay" && !directSection)popPage()
+    property string directSection: ""
     // There are only three gaming surfaces. Keeping the parent mounted while
     // drilling in preserves focus, filters, and unsaved edits without reloading.
     property var pageTrail: []
@@ -105,7 +108,12 @@ Singleton {
         const next=(profiles.findIndex(item=>item.id===pad.profile)+1)%profiles.length
         namedAction("select",{profile:profiles[next].id})
     }
+    property bool waitingForGame:false
     function dispatch(code,player) {
+        if(waitingForGame && !locked && enabled && !busy) {
+            if([0,1,11,12,13,14].includes(code))action(code,player)
+            return
+        }
         if(locked || !enabled || busy || overlayBlocked) return
         method="controller"
         if(quickMenu) { menuAction(code);return }
@@ -214,7 +222,7 @@ Singleton {
     readonly property bool controlPage: page==="controllers" || settingsClient && inspecting && settingsFocused
     readonly property bool navigation: page==="library" || page==="overlay" || !!quickMenu ||
         (!page && desktop && (settingsClient ? settingsFocused : surfaceFocused))
-    readonly property string route: locked ? "suspended" : streamingNavigation ? "navigate" : protectedGame ? "direct" :
+    readonly property string route: locked ? "suspended" : (streamingNavigation || waitingForGame) ? "navigate" : protectedGame ? "direct" :
         controlPage ? "test" : navigation ? "navigate" :
         desktop && !settingsClient && !externalSettings ? "shortcuts" : "observe"
     readonly property var labels: labelsFor(pad)
@@ -366,6 +374,7 @@ Singleton {
     onProtectedGameChanged: if(protectedGame) leaveDesktop()
     onDesktopChanged: if(!desktop) leaveDesktop()
     onPageChanged: {
+        if(page!=="overlay")directSection=""
         if(page) quickMenu=""
         else pageTrail=[]
         if(page!=="controllers") {setupRequested=false;requestedDevice=0;requestedSection=""}
@@ -391,12 +400,16 @@ Singleton {
         quickMenu=""
         quickGamingRequested()
     }
-    function open(name) {
+    function open(name,section="") {
         if(!enabled || locked) return
+        // Launch requests, background processes and the home screen are not games.
+        const utility=name==="overlay" && ["inbox","bluetooth"].includes(section) && !protectedGame
+        if((name==="overlay" || (overlayBlocked && name)) && !gameWindowReady && !utility)return
         if(managed && gameId && !exclusive && name) {changeOverlay(true);return}
         if (!["library","controllers","overlay",""].includes(name)) return
         const target=overlayBlocked && name ? "overlay":name
         if(page===target) return
+        if(target==="overlay")directSection=utility ? section : ""
         const existing=pageTrail.indexOf(target)
         if(!target || target==="library" || existing!==-1 || overlayBlocked) {
             // Reveal a retained parent before removing it from the stack.
@@ -408,6 +421,8 @@ Singleton {
         }
     }
     function popPage() {
+        while(pageTrail.length && pageTrail[pageTrail.length-1]==="overlay" && !gameWindowReady)
+            pageTrail=pageTrail.slice(0,-1)
         if(protectedGame || !pageTrail.length) {page="";return}
         open(pageTrail[pageTrail.length-1])
     }

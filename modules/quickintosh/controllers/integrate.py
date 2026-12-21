@@ -107,6 +107,8 @@ path.write_text(text.replace(anchor,anchor+'''
     property bool gamingAlerts:false
     property string gamingShortcuts:""
     property bool gamingBackdrop:true
+    property string gamingHub:""
+    property string gamingHubPhoto:""
     property bool gamingLogo:true
     property bool gamingOnline:false
     property bool gamingVideos:false

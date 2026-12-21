@@ -40,16 +40,18 @@ probe = """
                 panelSamples:ResourcesState.panelWatchers, dashboard:ResourcesState.desktopSampling,
                 fresh:ResourcesState.panelCpuReady && ResourcesState.panelMemoryReady,
                 desktopTasks:ShelfState.desktopTasks, focusProbe:PrivacyPresentation.observing,
-                page:Controllers.page, route:Controllers.route, section:panel?.section || "",
+                signing:game.community.signingIn, named:!!game.community.person.name, page:Controllers.page, route:Controllers.route, section:panel?.section || "",
                 // The console gradient stays visible when glass effects are
                 // disabled. The separate solid flag is an accessibility choice.
                 cover:!!panel?.artReady, selection:library?.release?.uid || "", panelGame:panel?.backdrop?.uid || "",
                 console:!!panel?.immersive && panel.width===panel.Window.window?.width &&
                         panel.height===panel.Window.window?.height,
                 plain: Theme.plainSurfaces && Theme.gameMode, tracks:panel?.subview?.tracks?.length || 0,
-                windowIds:game.windows.map(w=>w.appId), overlay:!!panel, title:game.currentGame, playing:game.gameVisible, pending:game.starting,
+                windowIds:game.windows.map(w=>w.appId), overlay:!!panel, title:game.currentGame, playing:game.gameVisible, focused:game.gameFocused, fullscreen:!!game.gameHandle?.fullscreen, pending:game.starting,
                 opening:game.opening, error:game.error || game.session.failed || !!library?.failed,
-                choice:game.choosing, pad:Controllers.enabled && !Controllers.locked,
+                choice:game.choosing, quiet:game.quietLaunch,
+                artOnly:game.openingScene?.caption==="" && !!game.openingScene?.settled,
+                pad:Controllers.enabled && !Controllers.locked,
                 game:library?.games?.some(g=>g.uid==="manual:0") && !library.busy && !game.startingConsole && game.session.prepared || false,
                 reading:NotifService.readingInGame, popups:NotifService.popupModel.count,
                 unread:NotifService.unreadCount, messages:NotifService.trackedCount,
@@ -61,6 +63,18 @@ probe = """
             if (name==="back") {
                 if(quickGaming.overlay) quickGaming.overlay.back()
                 else quickGaming.back()
+            }
+            if (name==="player") {
+                if(!quickGaming.community.person.name) quickGaming.community.post("update",{key:"name",value:"Alex"})
+                else quickGaming.socialView.navigate(0)
+            }
+            if (name==="slowLaunch") quickGaming.checkHandoff()
+            if (name==="quiet") SettingsPreferences.accessibility.gamingOpening=false
+            if (name==="animated") SettingsPreferences.accessibility.gamingOpening=true
+            if (name==="cancelLaunch") Controllers.dispatch(1,1)
+            if (name==="steam") {
+                const page=quickGaming.browser
+                page.launch(page.games.find(g=>g.uid==="steam:291550"),true)
             }
             if (name==="launch") {
                 const page=quickGaming.browser
@@ -110,6 +124,24 @@ ShellRoot {
         shutil.which("qs"),"-p",str(home/"title.qml")],
     "cover":str(ui/"assets/wallpapers/daniel-leone.jpg")
 }}}))
+if protected:
+    # Sandbox only. A store client exits, then two separate processes map
+    # windows with a gap longer than the old 1.2 second close timeout.
+    apps=home/".local/share/Steam/steamapps"
+    (apps/"common/Brawlhalla").mkdir(parents=True)
+    (apps/"appmanifest_291550.acf").write_text(
+        '"appid" "291550" "installdir" "Brawlhalla" "StateFlags" "4" "name" "Test Steam game"')
+    (home/"splash.qml").write_text((home/"title.qml").read_text().replace(
+        "ShellRoot {", "ShellRoot { Timer {running:true; interval:900; onTriggered:Qt.quit()}"))
+    client=home/"steam"
+    client.write_text("""#!/bin/sh
+test "$1" = steam://rungameid/291550 || exit 1
+test -f "$HOME/start-player" || exit 0
+export SteamAppId=291550
+(qs -p "$HOME/splash.qml"; sleep 2; exec qs -p "$HOME/title.qml") </dev/null >/dev/null 2>&1 &
+""")
+    client.chmod(0o700)
+    os.environ["PATH"]=str(home)+":"+os.environ["PATH"]
 procs = []
 main = None
 
@@ -150,6 +182,12 @@ def enter():
     ipc("rice","gaming")
     view=wait("QuickGaming opens",lambda s:s["active"] and s["game"] and s["page"]=="library" and
               s["performance"] and s["closed"] and s["hidden"] and not s["shelf"] and not s["desktop"])
+    if view["signing"]:
+        if not view["named"]:
+            ipc("verification","act","player")
+            wait("player created",lambda s:s["named"])
+        ipc("verification","act","player")
+        wait("player chosen",lambda s:not s["signing"])
     assert view["isolated"]==protected and not view["manual"] and not view["error"],view
     assert not view["desktopTasks"] and not view["dashboard"] and not view["focusProbe"] and not view["panelSamples"],view
 
@@ -185,8 +223,14 @@ try:
     selected=state()["selection"]
     assert selected
     ipc("rice","gamingOverlay")
-    wait("full-screen panel without glass",lambda s:s["overlay"] and s["console"] and s["plain"] and
-         s["cover"] and s["panelGame"]==selected)
+    idle=state()
+    assert not idle["overlay"] and idle["selection"]==selected and idle["page"]=="library",idle
+    ipc("verification","act","launch")
+    wait("game",lambda s:s["title"]=="Private game" and s["playing"] and not s["opening"] and s["hidden"])
+    shot("game")
+    ipc("rice","gamingOverlay")
+    wait("full-screen panel over game",lambda s:s["overlay"] and s["console"] and s["plain"] and
+         s["playing"] and s["panelGame"]=="manual:0")
     ipc("verification","act","tools")
     wait("live CPU and memory",lambda s:s["section"]=="tools" and s["panelSamples"]==1 and
          not s["dashboard"] and s["fresh"])
@@ -212,10 +256,8 @@ try:
     ipc("verification","act","back")
     if state()["overlay"]:
         ipc("verification","act","back")
-    wait("back to library",lambda s:s["game"] and not s["overlay"] and not s["reading"] and s["selection"]==selected)
-    ipc("verification","act","launch")
-    wait("game",lambda s:s["title"]=="Private game" and s["playing"] and not s["opening"] and s["hidden"])
-    shot("game")
+    wait("back to game",lambda s:s["playing"] and not s["overlay"] and not s["reading"] and not s["page"])
+
     ipc("rice","gamingOverlay")
     wait("direct input panel",lambda s:s["overlay"] and s["playing"] and s["route"]=="direct")
     ipc("verification","act","resume")
@@ -226,6 +268,27 @@ try:
     shot("restored")
     enter()
     leave()
+    if protected:
+        enter()
+        ipc("verification","act","steam")
+        wait("cancel available",lambda s:s["opening"] and not s["pending"] and s["route"]=="navigate")
+        ipc("verification","act","slowLaunch")
+        wait("artwork without waiting dialog",lambda s:s["artOnly"] and s["opening"] and not s["choice"])
+        shot("launch-art")
+        ipc("verification","act","cancelLaunch")
+        wait("launch cancelled",lambda s:s["game"] and not s["opening"] and not s["title"])
+        ipc("verification","act","quiet")
+        ipc("verification","act","steam")
+        wait("library stays visible",lambda s:s["opening"] and s["quiet"] and not s["pending"] and s["game"] and not s["choice"])
+        ipc("verification","act","cancelLaunch")
+        wait("quiet launch cancelled",lambda s:s["game"] and not s["opening"] and not s["title"])
+        ipc("verification","act","animated")
+        (home/"start-player").touch()
+        ipc("verification","act","steam")
+        wait("Steam splash",lambda s:s["playing"] and not s["opening"])
+        wait("window handoff",lambda s:not s["playing"] and s["opening"] and s["title"])
+        wait("Steam game focused fullscreen",lambda s:s["playing"] and s["focused"] and s["fullscreen"] and not s["opening"] and s["title"]=="Test Steam game")
+        ipc("title","done",path=home/"title.qml")
     print("PASS shell handoff", "protected" if protected else "headless")
 finally:
     for proc in reversed(procs):

@@ -112,7 +112,6 @@ FocusScope {
         }
         GameAvatar {
             width:Math.round(44*room.unit)
-            icon:room.flow.person.avatar || "game"
             picture:room.flow.person.picture || ""
             presence:room.flow.disconnected?"off":room.flow.person.status || ""
         }
@@ -130,7 +129,6 @@ FocusScope {
             GameAvatar {
                 Layout.preferredWidth:Math.round(70*room.unit)
                 Layout.preferredHeight:Layout.preferredWidth
-                icon:room.person?.profile.avatar || "game"
                 picture:room.person?.picture || ""
                 presence:room.flow.presence(room.person)
             }

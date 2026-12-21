@@ -293,7 +293,7 @@ ColumnLayout {
         Layout.fillWidth:true
         text:I18n.tr("Music library")
         glyph:"notch/headphones"
-        onClicked:music.panel.host.audio.open("home")
+        onClicked:music.panel.host.audio.open("discover")
     }
     ColumnLayout {
         visible: !music.cinematic && !music.compact && music.playerAvailable

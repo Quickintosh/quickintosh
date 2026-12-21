@@ -1,6 +1,8 @@
 # Painel de jogos
 
-Durante o QuickGaming, abra **Painel de jogos** pela busca ou pelo atalho configurado. Também é possível chamar `quickintosh ipc call rice gamingOverlay` na sessão. O painel se abre sobre o jogo, com fundo escurecido para manter os comandos legíveis. Na mesa, há uma versão compacta.
+Com a janela do jogo aberta no QuickGaming, use o atalho configurado para abrir o **Painel de jogos**. Na tela inicial, na biblioteca sem partida ativa e durante a preparação do jogo, o atalho não abre o painel. Também é possível chamar `quickintosh ipc call rice gamingOverlay` na sessão. O painel se abre sobre o jogo, com fundo escurecido para manter os comandos legíveis. Na mesa, há uma versão compacta.
+
+Em **Social → Meu perfil**, consulte o tempo total e a atividade por jogo. O QuickGaming mede o tempo em que a janela esteve em primeiro plano. Menus dentro do jogo podem entrar na contagem. O catálogo mostra o tempo registrado quando há dados recentes para aquela edição. Em **Amigos → Ver perfil**, os tempos dependem do que o amigo compartilhou. Versões anteriores podem enviar apenas os nomes dos jogos.
 
 ## Quem recebe a entrada
 
@@ -59,11 +61,13 @@ Abra **Wi-Fi** ou **Bluetooth** pelo painel ou pelos ajustes do QuickGaming. Rev
 - A caixa marca como lidos os avisos da página aberta. Abrir uma mensagem revela as ações disponíveis. Se chegar outro aviso, a seleção acompanha a mensagem e a ação escolhida. **Voltar** recolhe os detalhes.
 - **Limpar tudo** pede confirmação. Os avisos recebidos depois do primeiro toque ficam na caixa. Para desistir, pressione **Voltar** ou aguarde a confirmação expirar. Ler o aviso de uma mensagem e abrir a conversa têm contadores independentes.
 - Em **Amigos**, escolha um perfil local, nome e imagem. A rede é opcional. Para conectar, leia o aviso sobre a rede pública Tox. Outros participantes podem ver seu endereço IP. Compartilhe seu código somente com os contatos desejados. A conexão termina ao sair do QuickGaming.
-- Uma foto de perfil ou contato cria uma cópia local de 384 × 384 pixels, com corte central e orientação corrigida. A rede recebe o ícone escolhido. Apagar a foto da interface preserva o original. Em **Mensagens**, a lista só solicita trechos das conversas se a preferência de prévias permitir. Desligar as prévias mantém a leitura da conversa que você abriu.
+- Uma foto de perfil ou contato cria uma cópia local de 384 × 384 pixels, com corte central e orientação corrigida. Sem foto, todos os perfis mostram a mesma silhueta monocromática. A foto não é enviada aos contatos. Apagar a foto da interface preserva o original. Em **Mensagens**, a lista só solicita trechos das conversas se a preferência de prévias permitir. Desligar as prévias mantém a leitura da conversa que você abriu.
 - Em **Meu perfil**, personalize também o fundo com uma foto local ou arte da biblioteca. O QuickGaming prepara uma cópia de até 1920 × 1080 pixels. Os fundos e as respostas rápidas ficam neste dispositivo. Para trocar de perfil, feche os jogos. Remover um perfil exige confirmação e fica indisponível se houver jogos abertos ou cópias de segurança desse perfil.
 - Em **Respostas rápidas**, use o atalho de edição para alterar o texto. Salve em branco para restaurar a sugestão original. Você pode revisar a resposta antes de enviá-la.
+- Na tela inicial, desça além dos jogos recentes e dos favoritos para acessar a **Central de atividades**. Use esquerda e direita para escolher perfil, amigos, downloads ou música. Confirme para abrir.
+- Nas opções de um amigo, escolha **Imagem de fundo** para personalizar o cartão de atividade e o perfil desse contato no dispositivo. A imagem fica no perfil local e pode ser removida. No seletor de arquivos, use esquerda para subir uma pasta e confirme para abrir a pasta ou escolher o arquivo.
 - O perfil de um contato mostra os jogos e as conquistas que ele decidiu compartilhar. A capa vem da sua biblioteca quando o título é reconhecido. Um jogo listado em **Jogos recentes** não indica que a pessoa esteja jogando agora.
-- Use pedidos de amizade, mensagens, respostas rápidas, silenciar, bloquear e remover conforme necessário. A entrega depende da conectividade entre os participantes. Em **Privacidade**, escolha se deseja compartilhar o jogo atual, o tempo em foco, os títulos recentes e as conquistas importadas. Os dados visíveis de um amigo vêm do perfil compartilhado por ele.
+- Use pedidos de amizade, mensagens, respostas rápidas, silenciar, bloquear e remover conforme necessário. A entrega depende da conectividade entre os participantes. Em **Privacidade**, escolha se deseja compartilhar o jogo atual, o tempo de jogo total, a quantidade de jogos, os três títulos recentes com o tempo de cada um e as conquistas importadas. Os dados visíveis de um amigo vêm do perfil compartilhado por ele.
 - **Downloads** dá acesso à fila durante o jogo. É possível mudar os limites, pausar e retomar sem voltar à loja. A [biblioteca](GAMING-MODE.md) explica as diferenças entre um download da fila e uma instalação pelo cliente de uma loja.
 
 A tabela de compatibilidade e a validação em dispositivos reais ficam em [Hardware](HARDWARE-TESTS.md).

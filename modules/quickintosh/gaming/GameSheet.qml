@@ -238,9 +238,10 @@ FocusScope {
         active:sheet.albumBackdrop && sheet.visible && !sheet.simple
         anchors.fill:parent
         sourceComponent:GameAtmosphere {
-            picture:sheet.prefs.gamingBackdrop?sheet.landscape:""
+            picture:GameImages.musicScene
+            music:true
             amount:.71
-            base:"#281934"
+            base:"black"
         }
     }
     Loader {
@@ -258,7 +259,8 @@ FocusScope {
         anchors.fill:parent
         sourceComponent:GameAtmosphere {
             picture:sheet.atmosphere
-            base:"#103d60"
+            base:GameImages.shade(GameImages.style)
+            GameWallpaperVideo {opacity:.42}
             amount:.72
             Rectangle {anchors.fill:parent;color:"#38050a13"}
         }
@@ -325,7 +327,6 @@ FocusScope {
                 anchors.verticalCenter:parent.verticalCenter
                 sourceComponent:GameAvatar {
                     width:Math.round(36*sheet.unit)
-                    icon:sheet.panelPerson?.avatar || "game"
                     picture:sheet.panelPerson?.picture || ""
                 }
             }
@@ -472,6 +473,8 @@ FocusScope {
         }
         ListView {
             id:list
+            // Music switches between full-screen views. Avoid incubating offscreen rows during teardown.
+            cacheBuffer:sheet.albumBackdrop?0:Math.round(160*sheet.unit)
             visible:!sheet.panelContent
             Layout.fillWidth:true
             Layout.preferredHeight:contentHeight
@@ -487,14 +490,24 @@ FocusScope {
             onMovementEnded:if(sheet.trackVisibleRows)seen.restart()
             // Reading a message or updating download progress must not
             // rebuild the view, reset scrolling or lose the focus frame.
-            model:sheet.panelContent ? 0:sheet.rows.length
+            model:sheet.panelContent || (sheet.albumBackdrop && !sheet.visible) ? 0:sheet.rows.length
             highlightMoveDuration:GameMotion.duration(165)
             highlightResizeDuration:GameMotion.duration(160)
             highlightMoveVelocity:-1
             highlightResizeVelocity:-1
             highlight:Rectangle {
                 radius:Math.round(18*sheet.unit)
-                color:sheet.prefs.increaseContrast?"#364456":sheet.consoleSettings?"#19ffffff":"#20ffffff"
+                color:sheet.prefs.increaseContrast || sheet.prefs.reduceTransparency?"#364456":"transparent"
+                Rectangle {
+                    z:-1
+                    anchors.fill:parent;radius:parent.radius
+                    visible:!sheet.prefs.increaseContrast && !sheet.prefs.reduceTransparency
+                    gradient:Gradient {
+                        GradientStop {position:0;color:"#32ffffff"}
+                        GradientStop {position:.52;color:"#18ffffff"}
+                        GradientStop {position:1;color:"#21ffffff"}
+                    }
+                }
                 border.color:sheet.reorderMode?"#ffe398":"#f1f5ff"
                 border.width:sheet.prefs.increaseContrast ? 3:Math.max(1.4,2*sheet.unit)
             }
@@ -554,7 +567,6 @@ FocusScope {
                         Layout.preferredWidth:Math.round(46*sheet.unit)
                         Layout.preferredHeight:Layout.preferredWidth
                         sourceComponent:GameAvatar {
-                            icon:option.modelData.avatar || "game"
                             picture:option.modelData.picture || ""
                             presence:option.modelData.presence || ""
                         }

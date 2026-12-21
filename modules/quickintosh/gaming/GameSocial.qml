@@ -67,9 +67,12 @@ FocusScope {
     property string previousRow:""
     property string previousProgressRow:""
     property string editing:""
+    readonly property var fileBrowser:picker.item?.browser || null
     property string importing:""
     property string afterward:""
     property string waitingForName:""
+    property string loginTarget:""
+    property string newPlayerFrom:""
     property string feedback:""
     property string draft:""
     property var selectedAward:null
@@ -142,6 +145,11 @@ FocusScope {
         if(mode==="chat") {community.post("chat",{id:""});draft=""}
         if(community.modifying)return
         if(mode==="game"){community.selectedGame=null;community.progress=({})}
+        if(community.signingIn && mode==="profiles"){
+            community.close()
+            community.host.leaveGame("")
+            return
+        }
         if(!stack.length){community.close();return}
         const from=mode, previous=stack[stack.length-1]
         stack=stack.slice(0,-1)
@@ -160,6 +168,8 @@ FocusScope {
     function navigate(button) {
         if(form.active){form.item?.navigate(button);return}
         if(picker.active){picker.item?.navigate(button);return}
+        if(personalVisible && personal?.headerInput(button))return
+        if(boardVisible && directory?.headerInput(button))return
         if(button===1){back();return}
         if(button===5 && !community.modifying && community.host.gameVisible){community.close();community.host.resume();return}
         if(mode==="chat" || mode==="quick")chat.item?.navigate(button)
@@ -175,9 +185,14 @@ FocusScope {
         if(key==="address"){community.post("add",{value:value});return}
         if(key==="message"){draft=value;community.post("message",{id:contactId,value:value});return}
         if(key==="reply"){community.post("reply",{owner:person.id,slot:replySlot,value:value});return}
-        if(key==="background"){community.post("background",{owner:person.id,value:value});return}
+        if(key==="background"){
+            const target=mode==="friendOptions" || mode==="friend"?contactId:""
+            community.post("background",{owner:person.id,id:target,value:value})
+            return
+        }
         if(key==="portrait"){community.post(key,{owner:person.id,id:mode==="friendOptions" || mode==="friend"?contactId:"",value:value});return}
         if(key==="watch" || key==="folder"){community.detail(key,{path:value});return}
+        if(community.signingIn && (key==="create" || key==="name"))newPlayerFrom=key==="create"?person.id:"rename"
         if(key==="create"){community.post("create",{name:value});return}
         community.post("update",{key:key,value:value})
         if(jump){afterward=jump;waitingForName=value}
@@ -192,7 +207,7 @@ FocusScope {
         else if(mode==="friend" && contact?.relation==="friend")press("talk")
     }
     function press(key,delta=0) {
-        if(!key || community.busy)return
+        if(!key || community.busy || loginTarget || newPlayerFrom)return
         community.error=""
         feedback=""
         if(key==="back"){back();return}
@@ -202,9 +217,20 @@ FocusScope {
         else if(key==="status") {
             const choices=["available","busy","away"]
             community.post("update",{key:key,value:choices[(choices.indexOf(person.status)+(delta || 1)+3)%3]})
-        } else if(key.startsWith("avatar:")){community.post("update",{key:"avatar",value:key.slice(7)});back()}
-        else if(key.startsWith("profile:")){community.post("switch",{id:key.slice(8)})}
+        } else if(key.startsWith("profile:")){
+            const target=key.slice(8)
+            if(community.signingIn) {
+                if(target===person.id) {
+                    if(person.name)community.close()
+                    else editing="name"
+                    return
+                }
+                loginTarget=target
+            }
+            community.post("switch",{id:target})
+        }
         else if(key==="portrait")importing=key
+        else if(key==="clearContactBanner")community.post("background",{owner:person.id,id:contactId,value:""})
         else if(key==="customBackground")importing="background"
         else if(key==="resetBackground")community.post("background",{owner:person.id,value:""})
         else if(key==="removeProfile"){
@@ -327,7 +353,7 @@ FocusScope {
             if(op==="backup" || op==="restore")hub.feedback=I18n.tr(op==="restore"?"Folder restored":"Backup complete")
         }
         function onErrorChanged(){
-            if(hub.community.error){hub.waitingForName="";hub.afterward=""}
+            if(hub.community.error){hub.loginTarget=hub.newPlayerFrom="";hub.waitingForName="";hub.afterward=""}
         }
         function onStateChanging(){
             // Identity survives inserts and sorting in asynchronous lists.
@@ -337,6 +363,20 @@ FocusScope {
         function onEvent(type) {
             if(type==="achievement" && source.path)inspect.restart()
             if(type!=="state")return
+            if(hub.community.signingIn && hub.person.id) {
+                if(hub.loginTarget===hub.person.id) {
+                    hub.loginTarget=""
+                    if(hub.person.name)hub.community.close()
+                    else hub.editing="name"
+                    return
+                }
+                if(hub.newPlayerFrom && hub.person.name &&
+                   hub.person.id!==hub.newPlayerFrom){
+                    hub.newPlayerFrom=""
+                    hub.open("avatar")
+                    return
+                }
+            }
             hub.restoreRow(hub.previousRow)
             hub.previousRow=""
             if(hub.waitingForName && hub.person.name){
@@ -389,7 +429,7 @@ FocusScope {
         active:!!hub.editing
         focus:active
         sourceComponent:GameTextEntry {
-            context:I18n.tr("Social")
+            context:hub.community.signingIn?"QuickGaming":I18n.tr("Social")
             scene:hub.person?.background || GameImages.landscape(hub.accent,true)
             conversation:hub.editing==="message" && chat.active
             fieldIcon:conversation?"message-circle":hub.editing==="reply" || hub.editing==="bio"?"edit":"user"
@@ -410,6 +450,7 @@ FocusScope {
         focus:active
         sourceComponent:Rectangle {
             color:"#f00a101a"
+            readonly property alias browser:tree
             readonly property alias typing:tree.typing
             function navigate(button){tree.navigate(button)}
             ControllerFilePicker {

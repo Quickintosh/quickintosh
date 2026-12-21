@@ -328,6 +328,13 @@ class Session(unittest.TestCase):
         self.s.activity.flush()
         self.assertEqual(["River"],self.s.document()["recent"])
         self.assertNotIn("steam",self.s.document())
+        profile=social.shared(self.s.document())
+        self.assertEqual(profile["gameCount"],1)
+        self.assertEqual(profile["recentSeconds"],[profile["seconds"]])
+        self.assertEqual(social.shared({"recent":["Old"]})["recentSeconds"],[None])
+        self.assertEqual(social.shared({"recent":[0,"New"],"recentSeconds":[42,17]})["recentSeconds"],[17])
+        self.s.update("show_time",False)
+        self.assertTrue({"recent","seconds","gameCount","recentSeconds"}.isdisjoint(self.s.document()))
 
     def test_alerts_only_between_observed_open_and_close(self):
         path=self.home/"progress.json"
@@ -533,6 +540,15 @@ class Session(unittest.TestCase):
         with self.store:
             self.store.execute("INSERT INTO friends(owner,public,alias,relation) VALUES (?,?,?,?)",
                     (self.owner,key,"Rio","friend"))
+        self.s.action(dict(op="background",owner=self.owner,id=key,value=str(path)))
+        banner=self.s.snapshot()["friends"][0]["background"]
+        self.assertFalse(self.s.snapshot()["profile"]["background"])
+        self.assertNotIn(banner,json.dumps(self.s.document()))
+        with Image.open(Path(unquote(urlparse(banner).path))) as saved:
+            self.assertEqual((1920,1080),saved.size)
+            self.assertFalse(saved.getexif())
+        self.s.action(dict(op="background",owner=self.owner,id=key,value=""))
+        self.assertFalse(self.s.snapshot()["friends"][0]["background"])
         apply(path,key)
         selected=self.s.snapshot()["friends"][0]["picture"]
         self.assertTrue(selected.startswith("file:"))

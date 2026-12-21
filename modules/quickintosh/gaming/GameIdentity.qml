@@ -19,21 +19,26 @@ FocusScope {
     readonly property real side:width*.0575
     readonly property bool small:height<685*unit || width<1160*unit
     readonly property bool desktop:!!browser && !browser.editing && !browser.settingsOpen
-    readonly property string heading:I18n.tr(({profile:"Edit profile",profiles:"Who’s playing?",privacy:"Privacy",
+    readonly property string heading:social.signingIn && social.firstPlayer ? I18n.tr("Welcome to QuickGaming") : I18n.tr(({profile:"Edit profile",profiles:"Who’s playing?",privacy:"Privacy",
         avatar:"Profile picture",background:"Profile background",removeProfile:"Remove this profile?"})[mode] || "My profile")
     readonly property string description:social.error?social.reason(social.error):deleting?
         I18n.tr("This deletes local contacts, messages and activity. Games and original files stay on this device."):
         page.selected?.disabled && page.selected?.detail?page.selected.detail:
-        mode==="avatar"?I18n.tr("Photos stay on this device. Friends see your selected icon."):
+        mode==="avatar"?I18n.tr("Photos stay on this device."):
         mode==="privacy"?I18n.tr("Only accepted friends can see what you share."):
         mode==="background"?!GameImages.enabled?I18n.tr("Backgrounds are off with your accessibility settings."):
-        I18n.tr("Choose a local picture for your profile."):I18n.tr("Your friends see your name, icon and bio when you connect.")
+        I18n.tr("Choose a local picture for your profile."):I18n.tr("Your friends see your name and bio when you connect.")
     readonly property var portraits:gallery.item
+    readonly property bool singlePortrait:mode==="avatar" && !!portraits && !portraits.tiles.length
+    readonly property bool centered:chooser || singlePortrait
     readonly property string selectedPicture:images && portraits?.candidate || ""
     readonly property var available:chooser?page.rows:[]
     readonly property bool solid:SettingsPreferences.accessibility.increaseContrast || SettingsPreferences.accessibility.reduceTransparency
     Accessible.role:Accessible.Pane
     Accessible.name:heading
+    function headerInput(b){
+        return desktop && !social.signingIn && !images && !chooser && !social.busy && header.navigate(b,page.index<=0)
+    }
     function navigate(code) {
         if(code===1){hub.back();return}
         if(code===5 && social.host.gameVisible){social.close();social.host.resume();return}
@@ -49,7 +54,7 @@ FocusScope {
         page.navigate(code)
     }
     function changeSection(index){
-        if(!desktop || social.busy)return
+        if(!desktop || social.busy || social.signingIn)return
         if(index===4){hub.stack=[];hub.go("home");return}
         social.close()
         browser.changeTab(index)
@@ -89,6 +94,7 @@ FocusScope {
     }
     GameHeader {
         id:header
+        visible:!screen.social.signingIn
         x:screen.side
         y:40*screen.scaleUnit
         width:parent.width-2*x
@@ -127,25 +133,27 @@ FocusScope {
             font.weight:Font.DemiBold
             font.letterSpacing:-1.3*screen.unit
             y:screen.chooser?Math.min(51*screen.scaleUnit,parent.height*.09):0
-            horizontalAlignment:screen.chooser?Text.AlignHCenter:Text.AlignLeft
-            width:screen.chooser?parent.width:details.width
+            horizontalAlignment:screen.centered?Text.AlignHCenter:Text.AlignLeft
+            width:screen.centered?parent.width:details.width
             wrapMode:Text.Wrap
             maximumLineCount:2
         }
         Column {
             id:details
             visible:!screen.chooser
-            y:caption.height+Math.min(66*screen.scaleUnit,parent.height*.1)
+            x:screen.singlePortrait?(parent.width-width)/2:0
+            y:caption.height+Math.min((screen.singlePortrait?38:66)*screen.scaleUnit,parent.height*.1)
             width:parent.width*(screen.small?.37:.395)
             spacing:Math.min(19*screen.unit,content.height*.03)
             GameAvatar {
+                x:screen.singlePortrait?(parent.width-width)/2:0
                 width:Math.round(Math.max(44,Math.min(189*screen.scaleUnit,content.height*(screen.small?.22:.31))))
                 picture:screen.mode==="avatar" && screen.portraits?.selecting ? screen.selectedPicture : screen.profile.picture || ""
-                icon:screen.mode==="avatar" && screen.portraits?.selectedIcon || screen.profile.avatar || "game"
                 presence:screen.hub.disconnected?"off":screen.profile.status || "available"
             }
             Label {
                 width:parent.width
+                horizontalAlignment:screen.singlePortrait?Text.AlignHCenter:Text.AlignLeft
                 text:screen.hub.title(screen.profile)
                 px:screen.small?29:37
                 font.weight:Font.DemiBold
@@ -153,13 +161,14 @@ FocusScope {
             }
             Label {
                 width:parent.width
-                visible:!screen.small && !!text
+                visible:!screen.small && !screen.singlePortrait && !!text
                 text:screen.profile.bio || ""
                 px:18
                 color:"#cad0df"
             }
             Label {
-                width:parent.width*.94
+                width:screen.singlePortrait?parent.width:parent.width*.94
+                horizontalAlignment:screen.singlePortrait?Text.AlignHCenter:Text.AlignLeft
                 text:screen.description
                 color:screen.social.error?"#ffb09a":"#d6dae5"
                 wrapMode:Text.Wrap
@@ -170,9 +179,10 @@ FocusScope {
         }
         Item {
             visible:!screen.chooser
-            x:parent.width-width
+            x:screen.singlePortrait?(parent.width-width)/2:parent.width-width
             width:parent.width*(screen.small?.59:.508)
-            y:screen.images || screen.small?12*screen.scaleUnit:Math.min(67*screen.scaleUnit,parent.height*.1)
+            y:screen.singlePortrait?Math.min(details.y+details.height+20*screen.unit,parent.height-70*screen.unit):
+                screen.images || screen.small?12*screen.scaleUnit:Math.min(67*screen.scaleUnit,parent.height*.1)
             height:parent.height-y
             Loader {
                 id:gallery
@@ -225,13 +235,13 @@ FocusScope {
                     id:circle
                     anchors.horizontalCenter:parent.horizontalCenter
                     y:22*screen.scaleUnit
-                    width:Math.max(1,Math.min(parent.width*.72,parent.height*.56))
+                    width:Math.max(1,Math.round(Math.min(parent.width*.72,parent.height*.56)))
                     visible:!!person.modelData.local
                     picture:person.modelData.picture || ""
-                    icon:person.modelData.avatar || "game"
                 }
                 Rectangle {
                     anchors.centerIn:circle
+                    anchors.alignWhenCentered:false
                     width:circle.width
                     height:width
                     radius:width/2
@@ -241,6 +251,7 @@ FocusScope {
                 }
                 Rectangle {
                     anchors.centerIn:circle
+                    anchors.alignWhenCentered:false
                     visible:person.selected
                     width:circle.width+20*screen.scaleUnit
                     height:width
@@ -287,7 +298,7 @@ FocusScope {
         Row {
             anchors.right:parent.right
             spacing:35*screen.unit
-            Hint {action:1;caption:I18n.tr("Back")}
+            Hint {action:1;caption:I18n.tr(screen.social.signingIn && screen.chooser?"Exit QuickGaming":"Back")}
             Hint {action:0;caption:I18n.tr("Select");visible:!screen.social.error && !screen.page.selected?.disabled;prominent:true}
         }
     }

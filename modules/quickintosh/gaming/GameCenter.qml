@@ -40,7 +40,7 @@ FocusScope {
     readonly property bool nowPlaying:wideMusic && !musicPage.item?.showingQueue
     readonly property string sectionTitle:I18n.tr(({music:"Music",capture:"Captures",inbox:"Notifications",sound:"Sound",tools:"Quick settings",
         players:"Game Controllers",connection:"Connection quality",wifi:"Wi-Fi",bluetooth:"Bluetooth"})[section] || "QuickGaming")
-    property string section:""
+    property string section:Controllers.directSection
     property string previous:""
     property int selected:playing?1:0
     property bool resourceWatch:false
@@ -104,6 +104,7 @@ FocusScope {
     function back() {
         if(section && subview?.back && rich && subview.back())return
         if(section==="capture"){subview?.back();return}
+        if(section && section===Controllers.directSection && !previous){host.back();return}
         if(section) {
             section=previous
             previous=""
@@ -124,7 +125,7 @@ FocusScope {
         if(section) {
             if(rich) {
                 if((wideMusic || section==="inbox") && subview?.shortcut(button))return
-                if(section==="music" && !wideMusic && button===3){host.audio.open("home");return}
+                if(section==="music" && !wideMusic && button===3){host.audio.open("discover");return}
                 if([9,10].includes(button) && subview?.changePage?.(button===9?-1:1))return
                 if(button===1 && !nav.adjusting)back()
                 else if(!cursor.handle(button))nav.navigate(button)
@@ -191,7 +192,7 @@ FocusScope {
             const code=({[Qt.Key_S]:3,[Qt.Key_Y]:3,[Qt.Key_F]:2,[Qt.Key_X]:2,[Qt.Key_Menu]:6,
                 [Qt.Key_Up]:11,[Qt.Key_Down]:12,[Qt.Key_Return]:0,[Qt.Key_Enter]:0})[event.key]
             if(code!==undefined && (!event.isAutoRepeat || code>=11) && subview?.shortcut(code)){event.accepted=true;return}
-        } else if(section==="music" && (event.key===Qt.Key_S || event.key===Qt.Key_Y)){host.audio.open("home");event.accepted=true;return}
+        } else if(section==="music" && (event.key===Qt.Key_S || event.key===Qt.Key_Y)){host.audio.open("discover");event.accepted=true;return}
         if(rich) {
             const direction=[Qt.Key_Up,Qt.Key_Down,Qt.Key_Left,Qt.Key_Right].indexOf(event.key)
             if(direction>=0 || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) {
@@ -348,7 +349,6 @@ FocusScope {
         GameAvatar {
             visible:!center.compact && !!center.host.community.person.id
             width:36*center.factor
-            icon:center.host.community.person.avatar || "game"
             picture:center.host.community.person.picture || ""
             presence:center.host.community.state?.network==="online"?center.host.community.person.status || "available":"off"
             TapHandler {onTapped:center.host.community.open("me")}
@@ -493,6 +493,23 @@ FocusScope {
                         }
                     }
                     Item {Layout.fillHeight:true}
+                }
+            }
+        }
+        Rectangle {
+            anchors.fill:bar
+            anchors.margins:-bar.cell*.10
+            radius:height/2
+            visible:bar.visible
+            color:center.solid?"#151922":"#9b090d16"
+            border.color:"#38ffffff"
+            Rectangle {
+                anchors.fill:parent;radius:parent.radius
+                visible:!center.solid
+                gradient:Gradient {
+                    GradientStop {position:0;color:"#24ffffff"}
+                    GradientStop {position:.52;color:"#06ffffff"}
+                    GradientStop {position:1;color:"#12ffffff"}
                 }
             }
         }

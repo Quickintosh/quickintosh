@@ -1,46 +1,63 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell.Widgets
 
-Rectangle {
-    id:badge
-    property string icon:"game"
-    property string presence:""
-    property string picture:""
-    property var options:["game","moon","sun","coffee","music","image","cloud","camera","watch","play","volume","grid"]
-    readonly property int position:Math.max(0,options.indexOf(icon))
-    readonly property color tint:["#537df3","#8774e5","#fa994c","#e05e7b","#cb66bf","#12bda3",
-        "#58b0e1","#a37df1","#7ebe57","#458eec","#e06a40","#559ba8"][position]
-    radius:width/2
-    height:width
-    border.color:"#33ffffff"
-    border.width:Math.max(1,width*.009)
-    gradient:Gradient {
-        GradientStop {position:0;color:Qt.lighter(badge.tint,1.13)}
-        GradientStop {position:1;color:Qt.darker(badge.tint,1.85)}
-    }
-    GameSymbol {
-        anchors.centerIn:parent
-        size:Math.round(badge.width*.56)
-        iconName:badge.options[badge.position]
-    }
-    Loader {
-        anchors.fill:parent
-        active:!!badge.picture && badge.visible
-        sourceComponent:GameCover {
-            radius:width/2
-            picture:badge.picture
-            symbol:badge.icon
-            tint:badge.tint
-            pixels:Math.min(384,Math.max(64,Math.round(width*1.5)))
+Item {
+    id: badge
+    property string presence: ""
+    property string picture: ""
+    readonly property bool hasPhoto: photo.status === Image.Ready
+    height: width
+
+    // Buttons and list delegates can supply a non-square content area.
+    // Use one centered square for the crop, placeholder, border and status.
+    ClippingRectangle {
+        id: circle
+        anchors.centerIn: parent
+        anchors.alignWhenCentered: false
+        width: Math.min(badge.width, badge.height)
+        height: width
+        radius: width / 2
+        color: "transparent"
+        GameSymbol {
+            visible: !badge.hasPhoto
+            anchors.centerIn: parent
+            anchors.alignWhenCentered: false
+            size: Math.round(circle.width * .86)
+            iconName: "person_outline"
+            foreground: "#f5f5f5"
+        }
+        Image {
+            id: photo
+            anchors.fill: parent
+            source: badge.visible ? badge.picture : ""
+            readonly property int pixels: Math.min(384, Math.max(64, Math.ceil(circle.width * Screen.devicePixelRatio)))
+            sourceSize.width: pixels
+            fillMode: Image.PreserveAspectCrop
+            horizontalAlignment: Image.AlignHCenter
+            verticalAlignment: Image.AlignVCenter
+            asynchronous: true
+            smooth: true
+            mipmap: true
+            visible: badge.hasPhoto
         }
     }
     Rectangle {
-        visible:!!badge.presence
-        x:parent.width*.715;y:x
-        width:parent.width*.293;height:width
-        radius:width/2
-        border.color:"#101922"
-        border.width:Math.max(1.5,width*.098)
-        color:badge.presence==="available"?"#6be1a2":badge.presence==="away"?"#f9c45a":badge.presence==="busy"?"#f67878":"#838e9f"
+        anchors.fill: circle
+        radius: width / 2
+        color: "transparent"
+        border.width: Math.max(1, width * .009)
+        border.color: badge.hasPhoto ? "#38ffffff" : "#68ffffff"
+    }
+    Rectangle {
+        visible: !!badge.presence && badge.presence !== "off"
+        width: Math.round(circle.width * .26)
+        height: width
+        x: circle.x + circle.width * .85355 - width / 2
+        y: circle.y + circle.height * .85355 - height / 2
+        radius: width / 2
+        border.color: "#191919"
+        border.width: Math.max(1.5, width * .098)
+        color: badge.presence === "available" ? "#6be1a2" : badge.presence === "away" ? "#f9c45a" : "#f67878"
     }
 }

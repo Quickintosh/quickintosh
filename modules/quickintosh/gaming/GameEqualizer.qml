@@ -65,9 +65,11 @@ FocusScope {
         event.accepted=true
     }
     GameAtmosphere {
-        picture:equalizer.solid?"":equalizer.hub.current?.art || ""
-        amount:.36
-        base:equalizer.solid?"#080812":"#31283d"
+        id:scene
+        music:true
+        picture:GameImages.musicScene
+        base:"black"
+        amount:.7
     }
     component Caption:Text {
         property int px:19

@@ -17,17 +17,23 @@ Item {
     property bool down: false
     property bool action: false
     readonly property color foreground: light ? "#19191c" : "#ffffff"
-    readonly property real corner: height / 2
-    readonly property bool useGlass: !solid && !Theme.plainSurfaces && !Theme.gameMode
+    property real corner: height / 2
+    readonly property bool useGlass: !solid && !Theme.plainSurfaces && !Theme.gameMode && !!scene && scene.visible
     Rectangle {
         anchors.fill: parent
         radius: lens.corner
         visible: lens.action && !lens.solid
-        color: lens.light ? "#57ffffff" : lens.primary ? "#3a080808" : "#4c0c0c0d"
+        color: lens.light ? "#57ffffff" : lens.primary ? "#3a080808" : "#6708090e"
     }
     Loader {
         anchors.fill: parent
-        active: lens.useGlass && lens.visible && lens.width > 0 && lens.height > 0 && !!lens.scene
+        id:glassLayer
+        active: lens.useGlass && lens.visible && lens.width > 0 && lens.height > 0
+        Connections {
+            target:lens
+            function onXChanged(){glassLayer.item?.invalidateRegion()}
+            function onYChanged(){glassLayer.item?.invalidateRegion()}
+        }
         sourceComponent: Item {
             id: sample
             property Item quad: null
@@ -62,7 +68,7 @@ Item {
                 noise: .005
                 glowWeight: .12
                 powerFactor: 3.15
-                opacity: lens.light ? .2 : .42
+                opacity: lens.light ? .17 : .34
             }
         }
     }
@@ -79,11 +85,11 @@ Item {
         visible: !lens.solid
         radius: lens.corner
         gradient: Gradient {
-            GradientStop {position: 0; color: lens.primary ? "#faffffff" : lens.light ? "#9bffffff" : "#28ffffff"}
-            GradientStop {position: .46; color: lens.primary ? "#d9ffffff" : lens.light ? "#67ffffff" : "#13ffffff"}
+            GradientStop {position: 0; color: lens.primary ? "#ffffffff" : lens.light ? "#9bffffff" : lens.action ? "#37ffffff" : "#24ffffff"}
+            GradientStop {position: .46; color: lens.primary ? "#dfffffff" : lens.light ? "#67ffffff" : "#0dffffff"}
             GradientStop {position: 1; color: lens.primary ? "#efffffff" : lens.light ? "#86ffffff" : "#1cffffff"}
         }
-        border.color: "#25ffffff"
+        border.color: lens.action ? "#42ffffff" : "#31ffffff"
     }
     GlassRim {
         anchors.fill: parent

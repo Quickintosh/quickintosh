@@ -19,6 +19,16 @@ Button {
     Accessible.name: text
     scale: down ? .965 : hovered && !SettingsPreferences.accessibility.reduceMotion ? 1.025 : 1
     Behavior on scale {NumberAnimation {duration: GameMotion.duration(120); easing.type: Easing.OutCubic}}
+    Rectangle {
+        anchors.fill:parent
+        anchors.margins:-5
+        radius:height/2
+        color:"transparent"
+        border.color:"white"
+        border.width:2
+        opacity:play.marked ? 1 : 0
+        Behavior on opacity {NumberAnimation {duration:GameMotion.duration(140)}}
+    }
     background: GameGlass {
         scene: play.scene
         action: true

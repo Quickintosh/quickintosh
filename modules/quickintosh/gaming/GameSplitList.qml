@@ -58,8 +58,17 @@ ListView {
         radius:height*.22
         border.width:focused?Math.max(2,Math.round(2*view.factor)):hover.hovered?1:0
         border.color:"#fafbff"
-        color:focused?"#2affffff":hover.hovered || chosen && view.highlighted?"#16ffffff":"transparent"
+        color:focused?(SettingsPreferences.accessibility.reduceTransparency?"#303b4e":"#15ffffff"):hover.hovered || chosen && view.highlighted?"#16ffffff":"transparent"
         Behavior on color {ColorAnimation {duration:GameMotion.duration(180)}}
+        Rectangle {
+            anchors.fill:parent;radius:entry.radius
+            visible:entry.focused && !SettingsPreferences.accessibility.reduceTransparency
+            gradient:Gradient {
+                GradientStop {position:0;color:"#24ffffff"}
+                GradientStop {position:.56;color:"#08ffffff"}
+                GradientStop {position:1;color:"#12ffffff"}
+            }
+        }
         HoverHandler {id:hover;cursorShape:Qt.PointingHandCursor}
         Accessible.role:Accessible.ListItem
         Accessible.selected:focused
@@ -77,7 +86,7 @@ ListView {
             sourceComponent:entry.avatar?person:entry.picture?art:icon
             Component {
                 id:person
-                GameAvatar {icon:entry.modelData.avatar;picture:entry.modelData.picture || "";presence:entry.modelData.presence || ""}
+                GameAvatar {picture:entry.modelData.picture || "";presence:entry.modelData.presence || ""}
             }
             Component {
                 id:art

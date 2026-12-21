@@ -351,7 +351,7 @@ FocusScope {
         GameSymbol {anchors.verticalCenter:parent.verticalCenter;visible:panel.host.commerce.pending.length>0;iconName:"download";size:Math.round(24*panel.unit)}
         GameSymbol {anchors.verticalCenter:parent.verticalCenter;visible:!!panel.pad;iconName:"game";size:Math.round(28*panel.unit)}
         Caption {anchors.verticalCenter:parent.verticalCenter;text:GamePresentation.time(clock.date);px:22;font.weight:Font.DemiBold}
-        GameAvatar {width:Math.round(43*panel.unit);icon:panel.person?.avatar || "game";picture:panel.person?.picture || ""}
+        GameAvatar {width:Math.round(43*panel.unit);picture:panel.person?.picture || ""}
     }
     Column {
         id:question

@@ -34,10 +34,10 @@ GameLaunchScene {
         }
         if (progress?.setupStep===5 || progress?.setupStep===6)
             return tr("Preparing storage…","Preparando armazenamento…","Preparando el almacenamiento…")
-        return tr("Opening game…","Abrindo o jogo…","Abriendo el juego…")
+        return ""
     }
     Accessible.role: Accessible.ProgressBar
-    Accessible.name:name+" · "+caption
+    Accessible.name:name+" · "+(caption || tr("Opening game…","Abrindo o jogo…","Abriendo el juego…"))
     function leave() {if(mayExit) exitRequested()}
     Keys.onPressed: event=>{
         event.accepted=true

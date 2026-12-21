@@ -16,7 +16,6 @@ Item {
         visible:sample.sheet.identity
         anchors.verticalCenter:parent.verticalCenter
         width:Math.min(parent.height,parent.width)
-        icon:sample.person?.avatar || "game"
         picture:sample.sheet.identity ? sample.person?.picture || "":""
     }
     Rectangle {

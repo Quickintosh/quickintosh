@@ -40,7 +40,7 @@ Item {
         Loader {
             active:!!tile.contact
             anchors.fill:parent
-            sourceComponent:GameAvatar {icon:tile.contact?.avatar || "game"}
+            sourceComponent:GameAvatar {picture:tile.contact?.picture || ""}
         }
     }
     Rectangle {

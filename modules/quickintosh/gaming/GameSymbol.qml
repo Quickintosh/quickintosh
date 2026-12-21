@@ -14,7 +14,7 @@ Item {
     // Never pass the new name through the previous icon's asset loader.
     readonly property string asset:{
         const key=iconName
-        if(key==="keyboard" || key==="accessibility" || key==="touch")
+        if(key==="person_outline" || key==="keyboard" || key==="accessibility" || key==="touch")
             return "menu-actions/"+(key==="touch"?"touch_app":key)+".png"
         const vector=["users","user","user-plus","user-x","user-minus","sliders","wifi-off","type","crosshair","volume-x","volume-2","download","user-check","message-circle",
         "home","move","layers","target","circle","rotate-ccw","trending-up","disc","zap","terminal","video","monitor","file","package","cpu","more-horizontal","headphones","skip-back","skip-forward","repeat","shuffle","pause","mic","play","arrow","chevron-down","edit","list","tag","layout","plus","grid","folder-plus","check-circle","award","shield","eye","eye-off","send","copy","save","folder","heart","star","locked","globe","key",

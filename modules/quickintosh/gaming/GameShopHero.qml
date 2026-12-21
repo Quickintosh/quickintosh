@@ -42,7 +42,7 @@ FocusScope {
     function reveal() {
         if(cards.count && cards.currentIndex>=0)cards.positionViewAtIndex(cards.currentIndex,ListView.Contain)
     }
-    onVisibleChanged:if(visible){forceActiveFocus();Qt.callLater(reveal)}
+    onVisibleChanged:if(visible){forceActiveFocus();Qt.callLater(reveal)}else heroCursor=-1
     Component.onCompleted:{forceActiveFocus();Qt.callLater(reveal)}
     onSelectionChanged: {
         if(GameMotion.duration(1))change.restart()
@@ -70,6 +70,36 @@ FocusScope {
         immersive:true
         browsing:home.posters
         previewEnabled:home.visible && !home.flow.typing && !home.market.playing
+    }
+    property int heroCursor:-1
+    readonly property bool inHeader:!!header.cursor
+    function quickAction(){
+        if(!selection)flow.navigate(0)
+        else if(flow.readyEntry)flow.play()
+        else flow.open("origins")
+    }
+    function headerInput(b){
+        if(header.cursor){
+            if(!header.navigate(b,false))return false
+            if(b===12 && !posters)heroCursor=0
+            return true
+        }
+        if(b===11){
+            if(heroCursor<0 && !posters)heroCursor=0
+            else {heroCursor=-1;header.enter()}
+            return true
+        }
+        if(heroCursor<0)return false
+        if(b===13 || b===14){heroCursor=b===14?1:0;return true}
+        const more=heroCursor===1
+        heroCursor=-1
+        if(b===0 && more){flow.open("options");return true}
+        if(b===0 && selection){quickAction();return true}
+        return b===1 || b===12
+    }
+    Connections {
+        target:Controllers
+        function onMethodChanged(){if(Controllers.method==="pointer")home.heroCursor=-1}
     }
     GameHeader {
         id:header
@@ -158,10 +188,11 @@ FocusScope {
                     width:Math.min(implicitWidth,home.width*.44)
                     scene:backdrop
                     factor:home.u
+                    marked:home.heroCursor===0
                     text:home.action
                     detailsOnly:!home.flow.readyEntry
                     enabled:!home.market.busy
-                    onClicked:home.flow.navigate(0)
+                    onClicked:home.quickAction()
                 }
                 Button {
                     id:options
@@ -172,7 +203,7 @@ FocusScope {
                     onClicked:home.flow.open("options")
                     background:GameGlass {
                         scene:backdrop;light:false;solid:home.simple;action:true
-                        focused:options.visualFocus;hovered:options.hovered;down:options.down
+                        focused:options.visualFocus || home.heroCursor===1;hovered:options.hovered;down:options.down
                     }
                     contentItem:Item {
                         Row {
@@ -246,7 +277,7 @@ FocusScope {
                 contentItem:Item {
                     Rectangle {
                         anchors.fill:parent;anchors.margins:-5
-                        radius:cover.radius+5;visible:card.ListView.isCurrentItem
+                        radius:cover.radius+5;visible:!header.cursor && home.heroCursor<0 && card.ListView.isCurrentItem
                         border.width:Math.max(2,home.u*3);border.color:"white";color:"transparent"
                     }
                     Copy {
@@ -290,7 +321,7 @@ FocusScope {
             anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
             spacing:28*home.u
             Hint {action:1;caption:I18n.tr("Back")}
-            Hint {action:0;caption:home.action;prominent:true}
+            Hint {action:0;caption:home.inHeader?I18n.tr("Select"):home.heroCursor===1?I18n.tr("Store options"):home.heroCursor<0 && home.selection ? I18n.tr("Game details"):home.action;prominent:true}
         }
     }
 }

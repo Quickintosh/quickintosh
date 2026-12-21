@@ -78,6 +78,9 @@ FocusScope {
         if(moving){endMove();return}
         page.command(i,0)
     }
+    function headerInput(b) {
+        return !overlay && !moving && !flow.busy && header.navigate(b,page.index<=0 || !selected)
+    }
     function navigate(button) {
         if(button===1){flow.back();return}
         if(flow.busy)return
@@ -238,7 +241,7 @@ FocusScope {
                 factor:manager.unit
                 text:I18n.tr("Explore store")
                 symbol:"plus"
-                marked:true
+                marked:!header.cursor
                 onClicked:manager.flow.navigate(0)
             }
         }
@@ -260,7 +263,7 @@ FocusScope {
             height:Math.max(0,parent.height-y)
             model:visible?manager.page.rows:[]
             chosen:manager.page.index
-            marked:true
+            marked:!header.cursor
             preferences:true
             factor:manager.unit
             line:Math.max(54,Math.min(82,(height/Math.max(1,count))/factor-5))
@@ -429,7 +432,7 @@ FocusScope {
             anchors.right:parent.right
             spacing:25*manager.unit
             Hint {action:1;caption:I18n.tr("Back")}
-            Hint {action:0;caption:I18n.tr(manager.idleQueue?"Explore store":manager.job && !manager.moving?"Transfer details":"Select");prominent:true}
+            Hint {action:0;caption:header.cursor?I18n.tr("Select"):I18n.tr(manager.idleQueue?"Explore store":manager.job && !manager.moving?"Transfer details":"Select");prominent:true}
         }
     }
 }

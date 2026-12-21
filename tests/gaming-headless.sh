@@ -116,6 +116,11 @@ if "tuneGEList" in os.getenv("QI_SURFACES",""):
         player.touch(mode=0o755)
 if "chooseMedia" in os.getenv("QI_SURFACES",""):
     manual["6"]={"name":"Archive","argv":[shutil.which("true")],"media":True}
+if "navHubMovie" in os.getenv("QI_SURFACES",""):
+    (home/"Pictures/Wallpapers").mkdir(parents=True,exist_ok=True)
+    (home/"Pictures/Wallpapers/Loop.mp4").symlink_to(assets/"wallpapers/1760340810.mp4")
+if "navHubPick" in os.getenv("QI_SURFACES",""):
+    shutil.copyfile(assets/"wallpapers/jonatan.jpg",home/"Central #01.jpg")
 if "socialHome" in os.getenv("QI_SURFACES",""):
     (home/"example-data").mkdir()
     shutil.copyfile(assets/"wallpapers/jonatan.jpg",home/"test-photo.jpg")

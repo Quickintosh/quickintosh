@@ -171,6 +171,7 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             Layout.maximumWidth: scene.width*.73*scene.safe
+            visible: scene.caption.length>0
             text: scene.caption
             textFormat:Text.PlainText
             elide:Text.ElideRight

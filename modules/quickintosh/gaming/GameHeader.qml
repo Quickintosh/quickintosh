@@ -47,16 +47,84 @@ Item {
     signal social()
     signal downloads()
     signal resume()
+    Rectangle {
+        id: hint
+        z:5
+        readonly property Item target:bar.cursor?.parent===status ? bar.cursor : null
+        width:Math.min(bar.width,caption.implicitWidth+26*bar.factor)
+        height:Math.round(34*bar.factor)
+        x:Math.max(0,Math.min(bar.width-width,status.x+(target?.x || 0)+((target?.width || 0)-width)/2))
+        y:bar.line+8*bar.factor
+        radius:height/2
+        color:"#eb13151b"
+        border.color:"#40ffffff"
+        visible:!!target
+        opacity:visible?1:0
+        Behavior on x {NumberAnimation {duration:GameMotion.duration(140);easing.type:Easing.OutCubic}}
+        Text {
+            id:caption
+            anchors.centerIn:parent
+            width:Math.min(implicitWidth,bar.width-20)
+            elide:Text.ElideRight
+            text:hint.target?.Accessible.name || ""
+            color:"white"
+            font.family:"SF Pro Text"
+            font.pixelSize:Math.round(15*bar.factor)
+            font.weight:Font.Medium
+        }
+    }
+    property var cursor: null
+    function navigate(code,atTop) {
+        if(!visible || !enabled)return false
+        if(!cursor) {
+            if(code!==11 || !atTop)return false
+            enter()
+            return !!cursor
+        }
+        if(code===13 || code===14)move(code===13?-1:1)
+        else if(code===0)activate()
+        else if(code!==11){
+            cursor=null
+            return code===12 || code===1
+        }
+        return true
+    }
+    onVisibleChanged:if(!visible)cursor=null
+    Connections {
+        target:Controllers
+        function onMethodChanged(){if(Controllers.method==="pointer")bar.cursor=null}
+    }
+    function targets() {
+        const list=[returnKey,running]
+        for(let i=0;i<items.count;i++) list.push(items.itemAt(i))
+        return list.concat([searchKey,downloadsKey,settingsKey,profile])
+            .filter(item=>item?.visible && item.enabled && item.width>0)
+    }
+    function enter() {
+        const list=targets()
+        cursor=list.includes(nav.selected) ? nav.selected : list[0] || null
+    }
+    function move(step) {
+        const list=targets()
+        cursor=list[Math.max(0,Math.min(list.length-1,list.indexOf(cursor)+step))] || null
+    }
+    function activate() {
+        const target=cursor
+        cursor=null
+        if(target && targets().includes(target))target.click()
+    }
+    onCursorChanged:Qt.callLater(nav.center)
     implicitHeight: wrap ? line * 2 + Math.round(11 * factor) : line
 
     Button {
+        id:returnKey
         visible:!!bar.returnLabel && !bar.hasSession
         height:bar.line
         width:Math.min(implicitWidth, Math.max(0,bar.width-status.width-12*bar.factor))
         text:bar.returnLabel
         onClicked:bar.returnRequested()
         leftPadding:0
-        background:Rectangle {radius:height/2;color:parent.hovered?Qt.alpha(bar.ink,.12):"transparent"}
+        background:Rectangle {radius:height/2;color:parent.hovered || bar.cursor===returnKey?Qt.alpha(bar.ink,.12):"transparent"}
         contentItem: RowLayout {
             spacing:9*bar.factor
             GameSymbol {iconName:"back";size:Math.round(22*bar.factor);foreground:bar.ink}
@@ -98,7 +166,7 @@ Item {
         background: Rectangle {
             radius: 12 * bar.factor
             color: running.down || running.hovered ? Qt.alpha(bar.ink,.13) : "transparent"
-            border.width: running.visualFocus ? 2 : 0
+            border.width: running.visualFocus || bar.cursor===running ? 2 : 0
             border.color: bar.ink
         }
         contentItem: RowLayout {
@@ -164,17 +232,17 @@ Item {
         property string information: ""
         property bool selected: false
         implicitHeight: bar.line
-        implicitWidth: keyInfo.visible ? keyInfo.implicitWidth + 48 * bar.factor : Math.round((bar.compact ? 40 : 46) * bar.factor)
+        implicitWidth: keyInfo.visible ? keyInfo.implicitWidth + 48 * bar.factor : bar.line
         padding: 0
         hoverEnabled: true
         Accessible.name: text
         ToolTip.text: text
-        ToolTip.visible: hovered
+        ToolTip.visible: hovered && !bar.cursor
         ToolTip.delay: 500
         background: Rectangle {
             radius: height / 2
-            color: key.down || key.hovered ? Qt.alpha(bar.ink, .16) : key.selected ? "#55ffffff" : "transparent"
-            border.width: key.visualFocus ? 2 : 0
+            color: key.down || key.hovered || bar.cursor===key ? Qt.alpha(bar.ink, .16) : key.selected ? "#55ffffff" : "transparent"
+            border.width: key.visualFocus || bar.cursor===key ? 2 : 0
             border.color: bar.ink
             Behavior on color {ColorAnimation {duration: GameMotion.duration(140)}}
         }
@@ -209,6 +277,7 @@ Item {
         IconButton {
             visible: !bar.minimal
             text: I18n.tr("Search games")
+            id:searchKey
             symbol: "search"
             selected: bar.seeking
             onClicked: bar.findGames()
@@ -216,6 +285,7 @@ Item {
         IconButton {
             visible: (!bar.minimal && !bar.narrow) || bar.downloading>0
             text: I18n.tr("Downloads")
+            id:downloadsKey
             symbol: "download"
             information:bar.downloading>0 ? String(bar.downloading) : ""
             onClicked:bar.downloads()
@@ -223,6 +293,7 @@ Item {
         IconButton {
             visible: !bar.minimal
             text: I18n.tr("Settings")
+            id:settingsKey
             symbol: "settings"
             onClicked: bar.settings()
         }
@@ -240,6 +311,7 @@ Item {
         }
         Button {
             id:profile
+            leftInset:0; rightInset:0; topInset:0; bottomInset:0
             visible:!!bar.community && (!bar.narrow || bar.width>410*bar.factor)
             width:Math.round((bar.compact?36:44)*bar.factor)
             height:width
@@ -247,7 +319,7 @@ Item {
             padding:0
             hoverEnabled:true
             Accessible.name:I18n.tr("My profile") + (bar.unread ? " · " + bar.unread : "")
-            ToolTip.visible:hovered || visualFocus
+            ToolTip.visible:(hovered || visualFocus) && !bar.cursor
             ToolTip.text:Accessible.name
             ToolTip.delay:450
             onClicked:bar.social()
@@ -257,10 +329,9 @@ Item {
                 radius:width/2
                 color:"transparent"
                 border.color:bar.ink
-                border.width:profile.hovered || profile.visualFocus?2:0
+                border.width:profile.hovered || profile.visualFocus || bar.cursor===profile?2:0
             }
             contentItem:GameAvatar {
-                icon:bar.community?.person.avatar || "game"
                 picture:bar.community?.person.picture || ""
                 presence:bar.community?.state?.network==="off" ? "off":bar.community?.person.status || ""
                 Rectangle {
@@ -294,6 +365,15 @@ Item {
         radius: height / 2
         color: bar.glass
         border.color: bar.edge
+        Rectangle {
+            anchors.fill:parent;radius:height/2
+            visible:!bar.solid
+            gradient:Gradient {
+                GradientStop {position:0;color:"#19ffffff"}
+                GradientStop {position:.45;color:"#05ffffff"}
+                GradientStop {position:1;color:"#0dffffff"}
+            }
+        }
         ControllerPrompt {
             id: previous
             visible: bar.shoulders
@@ -331,7 +411,8 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             readonly property var selected: items.count > bar.current ? items.itemAt(bar.current) : null
             function center() {
-                if (selected) contentX = Math.max(0, Math.min(contentWidth - width, selected.x + (selected.width - width) / 2))
+                const target=bar.cursor?.parent===choices ? bar.cursor : selected
+                if (target) contentX = Math.max(0, Math.min(contentWidth - width, target.x + (target.width - width) / 2))
             }
             onSelectedChanged: Qt.callLater(center)
             onWidthChanged: Qt.callLater(center)
@@ -380,8 +461,8 @@ Item {
                         background: Rectangle {
                             radius: height / 2
                             color: tab.hovered && !tab.chosen ? Qt.alpha(bar.ink, .1) : "transparent"
-                            border.width: tab.visualFocus ? 2 : 0
-                            border.color: Theme.accent
+                            border.width: tab.visualFocus || bar.cursor===tab ? 2 : 0
+                            border.color: bar.ink
                         }
                     }
                 }

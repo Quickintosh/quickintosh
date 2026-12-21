@@ -12,6 +12,14 @@ Scope {
     id:community
     required property var host
     property string page:""
+    property bool signingIn:false
+    readonly property bool firstPlayer:state?.profiles?.length===1 && !person.name
+    function welcome() {
+        if(!prepared || !host.library || host.entry || host.running.games.length || visible)return
+        signingIn=true
+        open("profiles")
+        if(!visible)signingIn=false
+    }
     property string error:""
     property string operation:""
     property var state:null
@@ -124,6 +132,7 @@ Scope {
     }
     function close() {
         if(!visible)return
+        signingIn=false
         if(state?.conversation || page==="chat")post("chat",{id:""})
         pendingDetail=false
         epoch++
@@ -178,6 +187,11 @@ Scope {
         backups=backups.slice(1)
         if(job.owner===person.id && !host.running.games.some(g=>g.uid===job.game.uid) && host.entry?.uid!==job.game.uid)request("ended",job.game,{owner:job.owner})
         else Qt.callLater(nextBackup)
+    }
+    function recordedTime(game) {
+        if(!game?.uid || game.media)return ""
+        const seconds=state?.games?.find(record=>record.game===game.uid)?.seconds
+        return seconds>0 ? I18n.tr("Time in focus")+"  "+time(seconds) : ""
     }
     function time(seconds) {
         const value=Math.floor(seconds || 0)

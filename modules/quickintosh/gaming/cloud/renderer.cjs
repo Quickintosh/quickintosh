@@ -43,7 +43,12 @@ function state(id,extra) {
         driver?.enable(false)
         player?.close()
     }
-    el('message').textContent=tr(failed?extra:id)+(id==='waiting' && extra>0?'   ·   '+tr('queue')+' '+extra+' min':'')
+    // Keep routine setup silent visually. Queue estimates and errors stay visible.
+    const routine=!failed && ['access','starting','linking'].includes(id)
+    if(routine) el('status').setAttribute('aria-label',tr(id))
+    else el('status').removeAttribute('aria-label')
+    el('message').hidden=routine
+    el('message').textContent=routine?'':tr(failed?extra:id)+(id==='waiting' && extra>0?'   ·   '+tr('queue')+' '+extra+' min':'')
     el('prompt').textContent=tr('back')
 }
 

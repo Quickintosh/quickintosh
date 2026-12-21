@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
+import Quickshell.Widgets
 import qs.services
 import qs.components
 
@@ -8,6 +9,7 @@ import qs.components
 // profile identity, connection state and observed foreground activity.
 FocusScope {
     id:board
+    readonly property Item glassScene:scene
     required property var hub
     readonly property var page:hub.sheet
     readonly property var community:hub.community
@@ -16,6 +18,7 @@ FocusScope {
     readonly property bool visiting:hub.visiting
     readonly property bool profile:mine || visiting
     readonly property bool panel:hub.mode==="friends" || !onTop
+    readonly property bool showPreview:home || hub.mode==="friends"
     readonly property bool messages:hub.mode==="conversations"
     readonly property bool home:hub.mode==="home"
     readonly property bool onTop:!!browser && !browser.editing && !browser.settingsOpen
@@ -26,13 +29,16 @@ FocusScope {
     readonly property string displayName:friend?hub.title(friend):hub.title(person)
     readonly property string face:friend?friend.picture || "":person.picture || ""
     readonly property string presence:friend?hub.presence(friend):hub.disconnected?"off":person.status || "available"
-    readonly property var recent:visiting ? (friend?.profile.recent || []).map(t=>({title:t})) : hub.snapshot.games || []
+    readonly property var recent:visiting ? (friend?.profile.recent || []).map((t,i)=>({title:t,seconds:friend?.profile.recentSeconds?.[i]})) : hub.snapshot.games || []
     readonly property var target:recent[hub.recentIndex]
     readonly property bool live:!!(friend?.online && friend.profile.game)
     readonly property string sharedTitle:live ? friend.profile.game : friend?.profile?.recent?.[0] || ""
     readonly property var currentGame:sharedTitle ?
         hub.sharedGame(sharedTitle):null
-    readonly property var game:(home || visiting) && friend?currentGame || hub.localRecent:mine && target?hub.game(target):hub.localRecent
+    readonly property var game:friend ? (visiting && hub.inRecent && target?hub.sharedGame(target.title):currentGame) :
+        mine && target?hub.game(target):hub.localRecent
+    readonly property string playtime:community.time((visiting?identity:hub.snapshot).seconds)
+    readonly property bool hasTime:(visiting?identity:hub.snapshot).seconds!=null
     readonly property real scaleUnit:Math.min(width/1600,height/900)
     readonly property real unit:Math.max(.68,scaleUnit)*Math.min(SettingsPreferences.accessibility.textScale,1.38)
     readonly property real side:width*.0575
@@ -48,10 +54,10 @@ FocusScope {
         [{id:"me",icon:"user",label:I18n.tr("My profile")},
          {id:"add",icon:"user-plus",label:I18n.tr("Add friend")}]
     readonly property var summary:{
-        const data=visiting?identity:hub.snapshot
+        const data=(visiting || showPreview && friend)?identity:hub.snapshot
         let items=[]
+        if(data.seconds!=null)items.push({value:community.time(data.seconds),text:I18n.tr("Time in focus")})
         if(data.gameCount)items.push({value:String(data.gameCount),text:I18n.tr("games")})
-        if(data.seconds)items.push({value:community.time(data.seconds),text:I18n.tr("Time in focus")})
         if(data.earned!==undefined && data.earned!==null)items.push({value:String(data.earned),text:I18n.tr("Imported achievements")})
         return items
     }
@@ -94,6 +100,40 @@ FocusScope {
         }
         community.close()
         browser.changeTab(index)
+    }
+    readonly property bool inHeader:!!header.cursor
+    property int featuredIndex:-1
+    onHomeChanged:featuredIndex=-1
+    onVisibleChanged:if(!visible)featuredIndex=-1
+    Connections {
+        target:Controllers
+        function onMethodChanged(){if(Controllers.method==="pointer")board.featuredIndex=-1}
+    }
+    function headerInput(b){
+        if(focusProfile.visible && !header.cursor){
+            if(featuredIndex<0 && b===13){featuredIndex=0;return true}
+            if(featuredIndex>=0){
+                const from=featuredIndex
+                if(focusProfile.welcome && !small){
+                    if(b===12 && from<3){featuredIndex=3+Math.min(1,from);return true}
+                    if(from>=3){
+                        if(b===11){featuredIndex=from-3;return true}
+                        if(b===13){featuredIndex=3;return true}
+                        if(b===14){featuredIndex=from===3?4:-1;return true}
+                        featuredIndex=-1
+                        if(b===0)activate(from===3?"address":"requests")
+                        return true
+                    }
+                }
+                if(b===13){featuredIndex=Math.max(0,from-1);return true}
+                featuredIndex=-1
+                if(b===14){if(from<(small?1:2))featuredIndex=from+1;return true}
+                if(b===0){activate(featured[from]?.id || (friend?"friendOptions":"options"));return true}
+                if(b===1 || b===12)return true
+                if(b===11)return panel || header.navigate(b,true)
+            }
+        }
+        return onTop && !panel && header.navigate(b,profile ? !hub.inRecent : page.index<=0)
     }
     function navigate(b) {
         if(b===1){hub.back();return}
@@ -145,15 +185,31 @@ FocusScope {
     }
     GameSceneBackground {
         id:scene
+        color:GameImages.shade(GameImages.style)
         motion:GameMotion.duration(1)>0
-        picture:GameImages.enabled && board.mine && board.person.background ? board.person.background :
-            GameImages.enabled && board.game?.stills?.[1] && (board.home && board.friend || board.visiting) ?
-            board.game.stills[1] : GameImages.landscape(board.game || board.hub.accent,true)
+        readonly property string wallpaper:board.friend?.background || (board.mine?board.person.background:"") || ""
+        readonly property string art:(!board.profile && board.game?.stills?.[1]) || board.game?.banner || GameImages.landscape(board.game,true) || ""
+        picture:!GameImages.enabled?"":(board.profile && board.hub.inRecent && art ? art :
+            (board.showPreview?"":wallpaper) || GameImages.libraryScene)
+        GameWallpaperVideo {
+            permitted:board.visible && !board.community.host.gameVisible && !board.browser?.playing &&
+                (board.showPreview || (!scene.wallpaper && !board.hub.inRecent))
+            opacity:.58
+        }
         end:1
-        mass:.93
-        leftEdge:.91
-        rightEdge:true
-        Rectangle {anchors.fill:parent;color:board.solid?"#080910":board.profile?"#9d070c19":"#50070c19"}
+        mass:board.profile?.73:.64
+        leftEdge:board.profile?.88:.8
+        rightEdge:!board.profile
+        Rectangle {
+            anchors.fill:parent
+            gradient:Gradient {
+                orientation:Gradient.Horizontal
+                GradientStop {position:0;color:board.profile?"#61050a14":"#3c050a14"}
+                GradientStop {position:.51;color:"#05050a14"}
+                GradientStop {position:1;color:board.profile?"#08050a14":"#88050a14"}
+            }
+        }
+        Rectangle {anchors.fill:parent;visible:board.solid;color:"#ea080910"}
     }
     component Label:Text {
         property int px:20
@@ -180,11 +236,18 @@ FocusScope {
         Accessible.selected:selected
         ToolTip.visible:iconOnly && hovered
         ToolTip.text:text
-        background:Rectangle {
-            radius:height/2
-            color:button.prominent?"#f4f5fa":button.hovered || button.down?"#42ffffff":"#20ffffff"
-            border.color:button.selected?"white":"#30ffffff"
-            border.width:button.selected?2:1
+        background:Item {
+            GameGlass {
+                anchors.fill:parent
+                scene:board.glassScene
+                solid:board.solid
+                light:false
+                primary:button.prominent
+                action:true
+                focused:button.selected && !primary
+                hovered:button.hovered
+                down:button.down
+            }
             Rectangle {
                 visible:button.selected && button.prominent
                 anchors.fill:parent
@@ -247,14 +310,32 @@ FocusScope {
     }
     Item {
         id:body
+        onVisibleChanged:if(visible)reveal.restart()
+        Connections {
+            target:board.hub
+            function onModeChanged(){if(body.visible)reveal.restart()}
+        }
+        ParallelAnimation {
+            id:reveal
+            NumberAnimation {target:body;property:"opacity";from:.4;to:1;duration:GameMotion.duration(235);easing.type:Easing.OutCubic}
+            NumberAnimation {target:body;property:"yOffset";from:12*board.scaleUnit;to:0;duration:GameMotion.duration(300);easing.type:Easing.OutCubic}
+        }
+        property real yOffset:0
+        transform:Translate {y:body.yOffset}
         x:board.side
         width:parent.width-2*x
         y:Math.max((board.panel?145:158)*board.scaleUnit,header.y+header.height+23*board.scaleUnit)
         height:Math.max(0,footer.y-y-20*board.scaleUnit)
         Item {
             id:sideList
+            Rectangle {
+                anchors.fill:parent;anchors.margins:-18*board.scaleUnit
+                radius:29*board.scaleUnit
+                color:board.solid?"#101115":"#b30d1017"
+                border.color:"#27ffffff"
+            }
             visible:!board.profile
-            width:parent.width*(board.small?.488:board.messages?.438:.38)
+            width:parent.width*(board.small?.455:board.messages?.438:.36)
             x:board.messages?0:parent.width-width
             height:parent.height
             Row {
@@ -288,20 +369,20 @@ FocusScope {
                     color:"#ccd2df"
                     px:17
                     anchors.baseline:parent.children[0].baseline
-                    text:I18n.tr("%1 online").arg(board.hub.contacts.filter(p=>p.online).length)
+                    text:board.hub.contacts.length?I18n.tr("%1 online").arg(board.hub.contacts.filter(p=>p.online).length):""
                     width:Math.max(0,sideList.width-parent.children[0].width-contactTools.width-30*board.unit)
                 }
             }
             GameSplitList {
                 id:directory
                 model:board.mine?[]:board.page.rows
-                y:listTitle.height+(board.messages?50:36)*board.unit
+                y:listTitle.height+21*board.unit
                 width:parent.width
                 height:Math.max(0,parent.height-y)
                 factor:board.unit
                 line:Math.max(66,Math.min(110,((height+5*board.unit)/(board.messages?5:6))/board.unit-5))
                 chosen:board.page.index
-                marked:true
+                marked:!header.cursor && board.featuredIndex<0
                 onPicked:i=>board.choose(i)
                 onOptions:i=>board.choose(i,true)
                 onMoved:i=>board.page.index=i
@@ -317,7 +398,6 @@ FocusScope {
             spacing:Math.min(22*board.unit,body.height*.034)
             GameAvatar {
                 width:Math.round((board.small?83:100)*board.unit)
-                icon:board.identity.avatar || "game"
                 picture:board.face
                 presence:board.presence
             }
@@ -349,84 +429,169 @@ FocusScope {
                 }
             }
         }
-        Column {
+        Item {
             id:focusProfile
-            visible:board.home && !board.panel
-            x:0
-            y:Math.max(0,Math.min(body.height-height,51*board.scaleUnit))
-            width:sideList.x-52*board.scaleUnit
-            spacing:Math.min(39*board.scaleUnit,body.height*.065)
-            Item {
+            visible:board.showPreview
+            onWelcomeChanged:if(board.featuredIndex>2)board.featuredIndex=-1
+            width:sideList.x-68*board.scaleUnit
+            height:body.height
+            readonly property real pad:Math.round(29*board.scaleUnit)
+            readonly property bool welcome:!board.hub.contacts.length && !board.friend
+            readonly property bool games:!!board.sharedTitle && height>380*board.unit
+            readonly property string banner:board.friend?.background || (!board.friend?board.person.background:"") || (board.friend?scene.art:"") || GameImages.libraryScene
+            onVisibleChanged:if(!visible)board.featuredIndex=-1
+            ClippingRectangle {
+                id:bannerFrame
                 width:parent.width
-                height:face.height
-                GameAvatar {
-                    id:face
-                    width:Math.round((board.small?90:112)*board.unit)
-                    icon:board.identity.avatar || "game"
-                    picture:board.face
-                    presence:board.presence
+                height:parent.height*(focusProfile.games?.555:focusProfile.welcome?.64:.72)
+                radius:Math.round(28*board.scaleUnit)
+                color:"#14161d"
+                Image {
+                    anchors.fill:parent
+                    source:GameImages.enabled && focusProfile.visible?focusProfile.banner:""
+                    sourceSize.width:Math.min(1600,Math.round(width*1.3))
+                    fillMode:Image.PreserveAspectCrop
+                    autoTransform:true;asynchronous:true
+                    opacity:status===Image.Ready?1:0
+                    Behavior on opacity {NumberAnimation {duration:GameMotion.duration(300)}}
+                }
+                Rectangle {
+                    anchors.fill:parent
+                    gradient:Gradient {
+                        GradientStop {position:0;color:"#15050a12"}
+                        GradientStop {position:.37;color:"#4d060a12"}
+                        GradientStop {position:1;color:"#f605080e"}
+                    }
+                }
+                Rectangle {
+                    anchors.fill:parent;radius:bannerFrame.radius;color:"transparent";border.color:"#32ffffff"
+                }
+                GameSymbol {
+                    visible:focusProfile.welcome && !focusProfile.banner && !board.small
+                    anchors.right:parent.right;anchors.top:parent.top;anchors.margins:focusProfile.pad
+                    iconName:"users";size:Math.round(bannerFrame.height*.34);opacity:.17
                 }
                 Column {
-                    anchors.verticalCenter:parent.verticalCenter
-                    x:face.width+25*board.unit
-                    width:parent.width-x
-                    spacing:6*board.unit
+                    anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom
+                    anchors.margins:focusProfile.pad
+                    spacing:9*board.scaleUnit
+                    Row {
+                        spacing:22*board.scaleUnit
+                        GameAvatar {
+                            id:face
+                            width:Math.min(bannerFrame.height*.35,104*board.unit)
+                            picture:board.face;presence:board.presence
+                        }
+                        Column {
+                            anchors.verticalCenter:parent.verticalCenter
+                            width:bannerFrame.width-face.width-2*focusProfile.pad-parent.spacing
+                            spacing:4*board.scaleUnit
+                            Label {
+                                width:parent.width
+                                px:board.small?28:42
+                                font.weight:Font.DemiBold
+                                font.letterSpacing:-.8*board.unit
+                                text:board.displayName
+                            }
+                            Label {width:parent.width;color:"#ecf2fc";px:19;text:board.caption}
+                        }
+                    }
                     Label {
-                        width:parent.width
-                        px:board.small?33:50
-                        font.weight:Font.DemiBold
-                        font.letterSpacing:-1.3*board.unit
-                        text:board.displayName
+                        visible:!!text && !board.small
+                        width:parent.width;color:"#dce1ea";px:18
+                        text:board.identity.bio || (!board.hub.contacts.length?I18n.tr("Add friends with a friend code."):"")
                     }
-                    Label {width:parent.width;color:"#dadddf";px:21;text:board.caption}
+                    Row {
+                        spacing:12*board.scaleUnit
+                        Repeater {
+                            model:board.featured
+                            Action {
+                                required property int index
+                                required property var modelData
+                                entry:modelData
+                                prominent:index===0
+                                selected:board.featuredIndex===index
+                                iconOnly:board.small && !!entry.icon && index===0
+                            }
+                        }
+                        Action {
+                            iconOnly:true
+                            visible:!board.small
+                            selected:board.featuredIndex===2
+                            entry:({id:board.friend?"friendOptions":"options",icon:"more-horizontal",label:I18n.tr(board.friend?"Contact options":"Profile options")})
+                        }
+                    }
                 }
-            }
-            Label {
-                width:parent.width
-                visible:!!text
-                wrapMode:Text.Wrap
-                maximumLineCount:board.small?2:3
-                color:"#e4e7ee"
-                px:21
-                text:board.identity.bio || (!board.hub.contacts.length && !board.friend?I18n.tr("Add friends with a friend code."):"")
             }
             Row {
-                visible:!!board.currentGame
-                spacing:22*board.unit
-                GameArt {
-                    game:board.currentGame
-                    width:Math.min(203*board.unit,focusProfile.width*.35)
-                    height:width*9/16
-                }
-                Column {
-                    width:focusProfile.width*.58
-                    spacing:7*board.unit
-                    Label {text:I18n.tr(board.live?"Current game":"Recent games");px:17;color:"#d0d4dc"}
-                    Label {text:board.currentGame?.name || "";px:30;font.weight:Font.DemiBold;width:parent.width}
-                }
-            }
-            Label {
-                width:parent.width
-                visible:!!text && !board.small
-                text:board.friend?board.page.stats(board.identity.seconds,board.identity.earned):""
-                px:18;color:"#e0e3eb"
-            }
-            Row {
-                spacing:16*board.unit
-                Repeater {
-                    model:board.featured
-                    Action {
-                        required property int index
-                        required property var modelData
-                        entry:modelData
-                        prominent:index===0
-                        iconOnly:board.small && !!entry.icon && index===0
-                    }
+                visible:focusProfile.welcome && !board.small
+                y:bannerFrame.height+32*board.scaleUnit
+                spacing:15*board.scaleUnit
+                Action {
+                    selected:board.featuredIndex===3
+                    entry:({id:"address",label:I18n.tr("My friend code"),icon:"key"})
                 }
                 Action {
-                    iconOnly:true
-                    visible:!board.small
-                    entry:({id:board.friend?"friendOptions":"options",icon:"more-horizontal",label:I18n.tr(board.friend?"Contact options":"Profile options")})
+                    selected:board.featuredIndex===4
+                    entry:({id:"requests",label:I18n.tr("Requests"),icon:"mail"})
+                }
+            }
+            Row {
+                id:figures
+                y:bannerFrame.height+19*board.scaleUnit
+                width:parent.width
+                visible:!focusProfile.welcome && board.summary.length>0 && !board.small
+                Repeater {
+                    model:board.summary
+                    Row {
+                        required property var modelData
+                        required property int index
+                        width:figures.width/board.summary.length
+                        spacing:10*board.scaleUnit
+                        Label {id:number;text:parent.modelData.value;px:23;font.weight:Font.DemiBold}
+                        Label {
+                            anchors.baseline:number.baseline
+                            width:Math.max(0,parent.width-number.width-16*board.scaleUnit)
+                            text:parent.modelData.text;px:16;color:"#d2d8e4"
+                        }
+                    }
+                }
+            }
+            Column {
+                visible:focusProfile.games
+                y:figures.y+(figures.visible?figures.height+18*board.scaleUnit:0)
+                width:parent.width
+                spacing:13*board.scaleUnit
+                Label {
+                    text:I18n.tr(board.live?"Current game":"Recent games")
+                    font.weight:Font.DemiBold;px:22
+                }
+                Row {
+                    spacing:16*board.scaleUnit
+                    Repeater {
+                        model:!focusProfile.visible || !board.friend?[]:board.live?[board.sharedTitle]:
+                            (board.identity.recent || []).slice(0,board.small?2:3)
+                        Column {
+                            id:preview
+                            required property string modelData
+                            required property int index
+                            readonly property var duration:board.live?null:board.identity.recentSeconds?.[index]
+                            width:(focusProfile.width-(board.small?16:32)*board.scaleUnit)/(board.small?2:3)
+                            spacing:8*board.scaleUnit
+                            GameArt {
+                                id:previewArt
+                                width:parent.width;height:Math.min(width*9/16,body.height*.17)
+                                game:board.hub.sharedGame(preview.modelData) || {name:preview.modelData,uid:preview.modelData}
+                            }
+                            Label {
+                                width:parent.width
+                                px:16
+                                text:[preview.modelData,preview.duration!=null?
+                                      board.community.time(preview.duration):""].filter(Boolean).join("   ·   ")
+                                color:"#e8ebf1"
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -441,7 +606,6 @@ FocusScope {
                     id:portrait
                     width:Math.round(Math.min(152*board.scaleUnit,body.height*.26))
                     picture:board.face
-                    icon:board.identity.avatar || "game"
                     presence:board.presence
                     TapHandler {onTapped:board.hub.open(board.visiting?"friendOptions":"avatar")}
                 }
@@ -457,7 +621,11 @@ FocusScope {
                         font.weight:Font.DemiBold
                         font.letterSpacing:-1.4*board.unit
                     }
-                    Label {width:parent.width;px:20;color:"#dee2eb";text:board.identity.bio || board.caption}
+                    Label {
+                        width:parent.width;px:20;color:"#dee2eb"
+                        text:[board.visiting?board.caption:"",board.hasTime && !statsRow.visible?
+                            I18n.tr("Time in focus")+"  "+board.playtime:"",board.identity.bio].filter(Boolean).join("   ·   ") || board.caption
+                    }
                 }
             }
             Row {
@@ -471,15 +639,15 @@ FocusScope {
                         required property int index
                         entry:modelData
                         iconOnly:index===2 || modelData.id==="friendOptions"
-                        selected:!board.hub.inRecent && board.page.index===index
+                        selected:!header.cursor && !board.hub.inRecent && board.page.index===index
                         prominent:index===0
                     }
                 }
             }
             Row {
-                anchors.right:parent.right
-                y:tools.y
-                visible:!board.small && implicitWidth+tools.width+20*board.unit<body.width
+                id:statsRow
+                y:tools.y+tools.height+25*board.scaleUnit
+                visible:!board.small && implicitWidth<body.width*.69 && height+y+22*board.scaleUnit<body.height*.58
                 spacing:35*board.unit
                 Repeater {
                     model:board.summary
@@ -491,9 +659,24 @@ FocusScope {
                     }
                 }
             }
+            Image {
+                anchors.right:parent.right
+                anchors.rightMargin:body.width*.045
+                y:body.height*.115
+                width:body.width*.30
+                height:body.height*.235
+                fillMode:Image.PreserveAspectFit
+                source:board.profile && !board.small && GameImages.enabled && SettingsPreferences.accessibility.gamingLogo &&
+                    board.hub.inRecent && scene.art ? board.game?.logo || "" : ""
+                sourceSize:Qt.size(900,420)
+                asynchronous:true
+                mipmap:true
+                opacity:status===Image.Ready?1:0
+                Behavior on opacity {NumberAnimation {duration:GameMotion.duration(320);easing.type:Easing.OutCubic}}
+            }
             Label {
                 id:recentTitle
-                y:Math.max(tools.y+tools.height+32*board.scaleUnit,body.height*.542)
+                y:Math.max(tools.y+tools.height+32*board.scaleUnit,body.height*(statsRow.visible?.58:.51))
                 text:I18n.tr(board.visiting?"Recent games":"Recent activity")
                 px:board.small?24:29
                 font.weight:Font.DemiBold
@@ -533,7 +716,7 @@ FocusScope {
                     id:gameTile
                     required property int index
                     required property var modelData
-                    width:Math.min(recentGames.width/(board.small?4:5),Math.max(140*board.scaleUnit,(height-49*board.unit)*1.78))
+                    width:Math.min(recentGames.width/Math.min(5,Math.max(3,recentGames.count)),Math.max(140*board.scaleUnit,(height-49*board.unit)*1.78))
                     height:recentGames.height
                     Accessible.name:modelData.title
                     Accessible.role:Accessible.Button
@@ -545,21 +728,14 @@ FocusScope {
                     }
                     GameArt {
                         id:cover
-                        game:board.visiting?board.hub.sharedGame(gameTile.modelData.title) || {name:gameTile.modelData.title}:board.hub.game(gameTile.modelData)
+                        scale:selected?1:.963
+                        Behavior on scale {NumberAnimation {duration:GameMotion.duration(225);easing.type:Easing.OutCubic}}
+                        game:board.visiting?board.hub.sharedGame(gameTile.modelData.title) || {name:gameTile.modelData.title,uid:gameTile.modelData.title}:board.hub.game(gameTile.modelData)
                         x:10*board.scaleUnit
                         y:x
                         width:parent.width-2*x
                         height:width*9/16
                         selected:board.hub.inRecent && board.hub.recentIndex===gameTile.index
-                        Rectangle {
-                            anchors.fill:parent
-                            anchors.margins:-5*board.scaleUnit
-                            color:"transparent"
-                            radius:cover.radius+5*board.scaleUnit
-                            border.color:"white"
-                            border.width:Math.max(2,3*board.scaleUnit)
-                            visible:cover.selected
-                        }
                         Label {
                             visible:!cover.labeled
                             font.weight:Font.DemiBold
@@ -571,7 +747,23 @@ FocusScope {
                             px:18
                         }
                     }
-                    Label {visible:board.mine;y:cover.y+cover.height+11*board.scaleUnit;x:cover.x;px:17;text:board.community.time(gameTile.modelData.seconds)}
+                    Rectangle {
+                        anchors.fill:cover
+                        anchors.margins:-5*board.scaleUnit
+                        color:"transparent"
+                        radius:cover.radius+5*board.scaleUnit
+                        border.color:"white"
+                        border.width:Math.max(2,3*board.scaleUnit)
+                        opacity:cover.selected?1:0
+                        Behavior on opacity {NumberAnimation {duration:GameMotion.duration(145)}}
+                    }
+                    Label {
+                        visible:gameTile.modelData.seconds!=null
+                        y:cover.y+cover.height+11*board.scaleUnit
+                        x:cover.x;width:cover.width;px:17
+                        text:visible?board.community.time(gameTile.modelData.seconds):""
+                        color:cover.selected?"white":"#d6dce6"
+                    }
                     TapHandler {onTapped:gameTile.tap()}
                 }
             }
@@ -590,15 +782,16 @@ FocusScope {
         width:parent.width-2*x
         Row {
             spacing:35*board.unit
-            Hint {action:2;caption:I18n.tr(board.visiting?"Message":board.mine?"Edit profile":"Add friend")}
-            Hint {action:3;caption:board.visiting?I18n.tr("Achievements"):board.mine?I18n.tr("Privacy"):I18n.tr("Requests")+"  ("+board.hub.requests.length+")";visible:!board.small && (board.visiting?!!board.identity.badges?.length:board.mine || board.hub.requests.length>0)}
-            Hint {action:6;caption:I18n.tr(board.visiting?"Contact options":board.mine || !board.friend?"Profile options":"View profile");visible:!board.small && !board.home && !board.messages}
+            Hint {action:4;visible:board.profile && !!board.recent.length && !board.small;caption:I18n.tr(board.mine?"All games":"Recent games")}
+            Hint {action:2;visible:!board.profile && board.row?.id!=="add";caption:I18n.tr("Add friend")}
+            Hint {action:3;caption:board.visiting?I18n.tr("Achievements"):board.mine?I18n.tr("Privacy"):I18n.tr("Requests")+"  ("+board.hub.requests.length+")";visible:!board.small && (board.hub.inRecent || !["badgesFriend","privacy","requests"].includes(board.row?.id)) && (board.visiting?!!board.identity.badges?.length:board.mine || board.hub.requests.length>0)}
+            Hint {action:6;caption:I18n.tr(board.visiting?"Contact options":board.mine || !board.friend?"Profile options":"View profile");visible:!board.small && board.profile && (board.hub.inRecent || !["friendOptions","options"].includes(board.row?.id))}
         }
         Row {
             anchors.right:parent.right
             spacing:35*board.unit
             Hint {action:1;caption:I18n.tr("Back")}
-            Hint {action:0;caption:board.primary;prominent:true}
+            Hint {action:0;caption:board.inHeader || board.featuredIndex>=0?I18n.tr("Select"):board.primary;prominent:true}
         }
     }
 }

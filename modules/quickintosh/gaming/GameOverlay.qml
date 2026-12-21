@@ -43,7 +43,7 @@ FocusScope {
             return true
         })
     }
-    property string section: ""
+    property string section: Controllers.directSection
     property var previousItem: null
     property real previousY: 0
     property alias navigator: navigation
@@ -93,6 +93,7 @@ FocusScope {
     function back() {
         if(!section) { dismissed(); return }
         if(subview?.back && subview.back())return
+        if(section===Controllers.directSection){dismissed();return}
         section=""
         Qt.callLater(()=>{
             scroll.contentY=Math.max(0,Math.min(previousY,scroll.contentHeight-scroll.height))

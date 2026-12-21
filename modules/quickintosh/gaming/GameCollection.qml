@@ -87,6 +87,7 @@ FocusScope {
         lib.changeTab(index)
     }
     function navigate(b) {
+        if(bar.navigate(b,(hub.onRight?hub.pick:hub.category)<=0))return
         if(b===1){hub.navigate(b);return}
         if(b===5){if(host.gameVisible){audio.close();host.resume()}return}
         if(b===9 || b===10){changeTab(b===9?2:4);return}
@@ -120,9 +121,10 @@ FocusScope {
     }
     GameAtmosphere {
         id:scene
-        picture:screen.solid?"":MprisState.nativeArtUrl || ""
-        base:screen.solid?"#0a0a12":"#312540"
-        amount:.61
+        music:true
+        picture:GameImages.musicScene
+        base:"black"
+        amount:.7
     }
     GameHeader {
         id:bar
@@ -195,7 +197,7 @@ FocusScope {
             factor:screen.type
             model:screen.sections
             chosen:screen.hub.category
-            marked:!screen.hub.onRight
+            marked:!bar.cursor && !screen.hub.onRight
             highlighted:true
             onMoved:i=>screen.select(i)
             onPicked:i=>screen.open(i)
@@ -211,7 +213,7 @@ FocusScope {
             factor:screen.type
             line:Math.max(65,Math.min(87,height/Math.max(1,Math.min(6,count))/screen.type-5))
             chosen:screen.hub.pick
-            marked:screen.hub.onRight
+            marked:!bar.cursor && screen.hub.onRight
             preview:true
             placeholder:screen.reason
             onMoved:i=>screen.hub.pick=i
@@ -240,7 +242,7 @@ FocusScope {
             anchors.right:parent.right
             spacing:36*screen.unit
             Hint {action:1;caption:I18n.tr("Back")}
-            Hint {action:0;prominent:true;caption:I18n.tr("Open")}
+            Hint {action:0;prominent:true;caption:bar.cursor?I18n.tr("Select"):I18n.tr("Open")}
         }
         Heading {
             visible:!!screen.audio.error || screen.audio.busy

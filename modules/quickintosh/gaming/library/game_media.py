@@ -6,6 +6,7 @@ launcher metadata, remote URLs or executable commands cross this interface.
 """
 import fcntl
 import hashlib
+import html
 import io
 import json
 import os
@@ -22,6 +23,8 @@ from PIL import Image, ImageOps
 import media_store as store
 
 LANGUAGES = {"pt_BR": ("brazilian", "BR"), "es": ("spanish", "ES"), "en": ("english", "US")}
+APP = "https://store.steampowered.com/api/appdetails"
+REVIEWS = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 BROWSE = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/"
 SEARCH = "https://store.steampowered.com/api/storesearch/"
 IMAGES = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/"
@@ -48,7 +51,7 @@ class Client:
     def fetch(self, url, limit, kind):
         parsed = urllib.parse.urlsplit(url)
         if (parsed.scheme != "https" or parsed.fragment or parsed.username or parsed.password or
-                not url.startswith((BROWSE+"?", SEARCH+"?", IMAGES, MOVIES))):
+                not url.startswith((BROWSE+"?", SEARCH+"?", APP+"?", REVIEWS+"?", IMAGES, MOVIES))):
             raise ValueError("Unexpected origin")
         limit = min(limit, self.remaining)
         timeout = min(8, self.until - time.monotonic())
@@ -299,11 +302,70 @@ def download(client, key, language, video, gallery):
     return meta, files
 
 
+def product_page(client, key, language):
+    """Only public catalogue information. No player identifiers or account state."""
+    lang, country = LANGUAGES[language]
+    def text(value, size=180):
+        return store.clean(html.unescape(re.sub(r"<[^>]*>", " ", value)), size) if isinstance(value, str) else ""
+
+    def app_info(app):
+        result = client.query(APP, {"appids": app, "l": lang, "cc": country})[app]
+        data = result.get("data", {})
+        if result.get("success") and str(data.get("steam_appid")) == app:
+            return data
+        raise ValueError("Wrong application")
+
+    page = {}
+    dlc = []
+    try:
+        data = app_info(key)
+        page["description"] = text(data.get("about_the_game") or data.get("short_description"), 3500)
+        page["genres"] = [text(g.get("description"), 48) for g in data.get("genres", [])[:5] if isinstance(g, dict)]
+        page["studio"] = text(", ".join(data.get("developers", [])))
+        page["released"] = text(data.get("release_date", {}).get("date"), 50)
+        awards = data.get("achievements") or {}
+        page["achievements"] = [text(a.get("name")) for a in awards.get("highlighted", [])[:12] if isinstance(a, dict)]
+        page["total"] = max(0, int(awards.get("total", 0)))
+        dlc = [i for raw in data.get("dlc", [])[:64] if (i := store.app_id(raw)) and i != key]
+    except (*ERRORS, AttributeError):
+        pass
+    try:
+        reviews = client.query(REVIEWS, {"appid": key, "languages[0]": "all", "num_per_page": 12})["response"]
+        if reviews:
+            summary = reviews["query_summary"]
+            count, positive = int(summary["total_reviews"]), int(summary["total_positive"])
+            if 0 <= positive <= count and count:
+                page.update(votes=count, positive=positive)
+            rows = sorted(reviews.get("reviews", []), key=lambda r: r.get("language") != lang)
+            page["reviews"] = [{"positive": r["voted_up"] is True, "body": text(r["review"], 1800)}
+                               for r in rows[:12] if r.get("review") and type(r.get("voted_up")) is bool]
+    except (*ERRORS, AttributeError):
+        pass
+    if dlc:
+        names = {}
+        try:
+            query = {"ids": [{"appid": int(i)} for i in dlc],
+                     "context": {"language": lang, "country_code": country, "steam_realm": 1}}
+            rows = client.query(BROWSE, {"input_json": json.dumps(query)})["response"]["store_items"]
+            names = {str(r["appid"]): text(r["name"]) for r in rows if r.get("success") == 1 and r.get("visible")}
+        except (*ERRORS, AttributeError):
+            pass
+        page["dlc"] = [{"id": i, "title": names.get(i) or "Steam · "+i} for i in dlc]
+    if not page:
+        raise ValueError("No product data")
+    return {"page": page}
+
+
 def main(request):
     op = request.get("action")
     language = request.get("language", "en")
     if language not in LANGUAGES:
         raise ValueError("Unknown language")
+    if op == "product":
+        key = store.app_id(request.get("id"))
+        if not key:
+            raise ValueError("Invalid AppID")
+        return product_page(Client(), key, language)
     if op == "search":
         return {"matches": search(Client(), request.get("term"), language)}
     if op not in ("fetch", "clear", "stats"):

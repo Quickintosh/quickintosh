@@ -57,10 +57,11 @@ Item {
                 horizontalAlignment: Image.AlignLeft
                 verticalAlignment: Image.AlignBottom
                 source: header.showLogo ? header.game.logo : ""
+                retainWhileLoading: true
                 sourceSize: Qt.size(920, 490)
                 asynchronous: true
                 mipmap: true
-                visible: status === Image.Ready
+                visible: status === Image.Ready || (status === Image.Loading && paintedWidth > 0)
                 layer.enabled: visible && !Theme.gameMode
                 layer.effect: MultiEffect {
                     shadowEnabled: true
@@ -70,7 +71,7 @@ Item {
                 }
             }
             Text {
-                visible: !word.visible
+                visible: !word.visible && word.status !== Image.Loading
                 width: parent.width
                 anchors.bottom: parent.bottom
                 text: header.game?.name || ""
@@ -106,10 +107,11 @@ Item {
         id: appear
         target: header
         property: "opacity"
-        from: .5
+        from: .85
         to: 1
         duration: GameMotion.duration(220)
         easing.type: Easing.OutCubic
     }
-    onGameChanged: if (visible && GameMotion.duration(200)) appear.restart()
+    readonly property string titleId: game?.uid || ""
+    onTitleIdChanged: if (visible && GameMotion.duration(200) && !appear.running) appear.start()
 }

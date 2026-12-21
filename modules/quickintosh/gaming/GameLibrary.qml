@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import qs.services
 import qs.components
 import qs.components.glass
@@ -179,6 +180,36 @@ FocusScope {
     readonly property var editions: game ? [game].concat(games.filter(e=>e.group===game.uid && !e.hidden)) : []
     readonly property var release: editions[Math.max(0,Math.min(edition,editions.length-1))] || game
     property int shelf: 0
+    property int widgetIndex:0
+    readonly property bool customizingHub:hub.personalizing
+    readonly property int hubField:hub.field
+    readonly property var hubBrowser:hubPicker.item
+    readonly property bool hubVideoSelected:hub.option(1)===4 && WallpaperSettings.isVideo(hub.photo)
+    readonly property bool hubMoving:!!hubScene.item?.moving
+    readonly property string hubLayout:hub.configuration
+    readonly property bool inHub:home && shelf===2
+    function showShelf(n){
+        clearUpperFocus()
+        if(n===2)widgetIndex=hub.columns[0][0]
+        shelf=n
+        Qt.callLater(()=>{
+            const end=Math.max(0,homeScroll.contentHeight-homeScroll.height)
+            homeScroll.contentY=shelf===0?0:shelf===2?end:Math.max(0,Math.min(end,stars.y+stars.height-homeScroll.height))
+        })
+    }
+    function activateWidget(n){
+        if(hub.personalizing){hub.field=3+n;return}
+        widgetIndex=n
+        if(n===1 && hub.option(4)===2)market?.host.community.open("conversations")
+        else if(n===1 && hub.option(4)===3)market?.host.community.open("updates")
+        else if(n===2 && hub.option(5)===2)root.controls(false)
+        else if(n===4 && hub.option(7)===2 && favorites.length)showShelf(1)
+        else if(n===0)market?.host.community.open("me")
+        else if(n===1)market?.host.community.open("home")
+        else if(n===2)market?.open(hub.storage?"disk":"downloads")
+        else if(n===3)market?.host.audio.open("discover")
+        else showShelf(0)
+    }
     property int tool: -1
     property alias editor: editor
     property alias busy: catalog.running
@@ -212,7 +243,7 @@ FocusScope {
         !keyboard && height > 510 * Math.min(1.28,fontScale) && !playing
     readonly property int density: Math.max(0,Math.min(2,prefs.gamingDensity))
     readonly property bool posters: !home && prefs.gamingPosters && !keyboard && !browsingMedia && !browsingApps
-    readonly property color ink: immersive ? "#ffffff" : Theme.textPrimary
+    readonly property color ink: inHub || immersive ? "#ffffff" : Theme.textPrimary
     readonly property bool contrast:SettingsPreferences.accessibility.increaseContrast
     readonly property bool transparent: !SettingsPreferences.accessibility.reduceTransparency && !contrast
     readonly property color wash: Qt.alpha(ink,contrast?.15:Theme.isLight?.07:.095)
@@ -264,7 +295,7 @@ FocusScope {
     function fallback() { blocked="";launch(requestedEntry,true) }
     signal selected(string uid)
     Component.onCompleted: { run("list"); forceActiveFocus() }
-    onFavoritesChanged: if (!favorites.length) shelf=0
+    onFavoritesChanged: if (!favorites.length && shelf===1) showShelf(0)
     onGameChanged: {
         edition=0
         if (game) selected(game.uid)
@@ -277,6 +308,7 @@ FocusScope {
         forceActiveFocus()
     }
     function go(next) {
+        clearUpperFocus()
         if(next===4) {
             settingsOpen=true
             return
@@ -317,6 +349,9 @@ FocusScope {
         catalog.running=true
     }
     function back() {
+        if(hubPicker.active){hubPicker.active=false;return}
+        if(upperFocus){clearUpperFocus();return}
+        if(inHub && main.visible && main.enabled && !settingsOpen && !covered){if(hub.personalizing)hub.finish(false);else showShelf(0);return}
         if(cloudView.visible){cloudView.back();return}
         if(launchError){resolveFailure(false);return}
         if(settingsOpen) {preferences?.navigate(1);return}
@@ -334,7 +369,52 @@ FocusScope {
         const entries=[""].concat(categories)
         category=entries[(entries.indexOf(category)+(step || 1)+entries.length)%entries.length]
     }
-    TapHandler {onTapped:Controllers.method="pointer"}
+    property int heroCursor: -1
+    property bool filterFocus: false
+    readonly property bool upperFocus: !!header.cursor || heroCursor>=0 || filterFocus
+    function clearUpperFocus() {
+        header.cursor=null
+        heroCursor=-1
+        filterFocus=false
+    }
+    function upperNavigation(b) {
+        if(!main.visible || !main.enabled)return false
+        if(upperFocus && b===1){clearUpperFocus();return true}
+        if(header.cursor) {
+            if(!header.navigate(b,false))return false
+            if(b===12) {
+                if(home && heroLoader.item)heroCursor=0
+                else filterFocus=filterButton.visible
+            }
+            return true
+        }
+        if(heroCursor>=0 || filterFocus){
+            if(b===11){clearUpperFocus();header.enter()}
+            else if(b===12)clearUpperFocus()
+            else if(b===13 || b===14){
+                if(!filterFocus)heroCursor=b===14 && !heroLoader.item?.detailsOnly ? 1 : 0
+            } else if(b===0){
+                const filter=filterFocus, details=heroCursor===1
+                clearUpperFocus()
+                if(filter)organize("filter")
+                else run(details?"edit":"launch")
+            } else {clearUpperFocus();return false}
+            return true
+        }
+        if(b!==11)return false
+        if(home && shelf===0 && heroLoader.item){heroCursor=0;return true}
+        if(!home && grid.currentIndex>=0 && grid.currentIndex<grid.columns && !browsingApps){
+            if(filterButton.visible)filterFocus=true
+            else header.enter()
+            return true
+        }
+        return false
+    }
+    TapHandler {onTapped:{clearUpperFocus();Controllers.method="pointer"}}
+    Connections {
+        target:Controllers
+        function onMethodChanged(){if(Controllers.method==="pointer")root.clearUpperFocus()}
+    }
     SpatialFocus {
         id:cursorNavigation
         scope:root
@@ -358,6 +438,7 @@ FocusScope {
         if(cloudView.visible){cloudView.navigate(b);return}
         if(launchError){failureView?.navigate(b);return}
         if(settingsOpen) {preferences?.navigate(b);return}
+        if(hubPicker.active){hubPicker.item?.navigate(b);return}
         if(libraryCursor.handle(b))return
         cursorNavigation.engaged=false
         if (blocked) {warning.item?.navigate(b);return}
@@ -366,12 +447,22 @@ FocusScope {
         if (keyboard) { keys.item?.navigate(b); return }
         if (tool>=0) {organizer.item?.navigate(b); return}
         if(applicationPicker){applicationPicker.navigate(b);return}
+        if(inHub && !upperFocus){
+            if(hub.personalizing){hub.input(b);return}
+            if(b===2){hub.begin();return}
+            if(b===1){showShelf(0);return}
+            if(b>=11 && b<=14){hub.move(b);return}
+            if(b===0){activateWidget(widgetIndex);return}
+            if(b!==9 && b!==10)return
+        }
+        if (upperNavigation(b))return
+        if(mediaHome && mediaLanding?.inHeader && mediaLanding.headerInput(b))return
         if (b===1) { back(); return }
         if (b===9 || b===10) {
             shoulder(b===10)
             return
         }
-        if (b===5) { overlayRequested(); return }
+        if (b===5) { if(playing)overlayRequested(); return }
         if(mediaHome && mediaLanding) {mediaLanding.navigate(b);return}
         if(emptyActions && (b===0 || (b>=11 && b<=14) || b===2 && emptyActions.shortcut ||
                             b===3 && emptyActions.secondaryShortcut && !(playing && home))){emptyActions.navigate(b);return}
@@ -396,8 +487,7 @@ FocusScope {
         if (b===2 && !browsingMedia && !browsingApps) { run("favorite"); return }
         if (home) {
             if (b===11 || b===12) {
-                shelf=b===12 && favorites.length ? 1 : 0
-                homeScroll.contentY=shelf===0 ? 0 : Math.max(0,homeScroll.contentHeight-homeScroll.height)
+                showShelf(b===11?0:shelf===0 && favorites.length?1:2)
             }
             if (b===13 || b===14) {
                 const row=shelf===0?last:stars
@@ -413,6 +503,11 @@ FocusScope {
     }
     Keys.onPressed: event => {
         Controllers.method="keyboard"
+        // Guide also opens the console's quick controls. F1 is game-only.
+        if (event.key===Qt.Key_F1 && (!playing || event.isAutoRepeat)) {
+            event.accepted=true
+            return
+        }
         if (editing && event.key!==Qt.Key_Escape) return
         let b=[Qt.Key_Return,Qt.Key_Escape,Qt.Key_F,Qt.Key_S,Qt.Key_Tab,Qt.Key_F1,Qt.Key_Menu,Qt.Key_O,Qt.Key_I].indexOf(event.key)
         if (event.key===Qt.Key_Left) b=13
@@ -660,24 +755,24 @@ FocusScope {
                 text: row.title
             }
             Caption {
-                visible: root.favorites.length>0
+                visible: true
                 color: Qt.alpha(root.ink,.8)
                 font.pixelSize: Math.round((root.compact?14:18) * root.fontScale)
                 font.weight: Font.Medium
-                text: root.shelf===0 ? I18n.tr("Favorites") : last.title
-                TapHandler {onTapped: root.shelf = root.shelf===0?1:0}
+                text: I18n.tr(row.number===0 && root.favorites.length?"Favorites":"Activity hub")
+                TapHandler {onTapped: root.showShelf(row.number===0 && root.favorites.length?1:2)}
             }
             GameSymbol {
-                visible:root.favorites.length>0
+                visible:true
                 iconName:"arrow"
                 size:Math.round((root.compact?18:23)*root.fontScale)
-                rotation:root.shelf===0?0:180
+                rotation:0
                 foreground:root.ink
                 Accessible.ignored:false
                 Accessible.role:Accessible.Button
-                Accessible.name:root.shelf===0?I18n.tr("Favorites"):last.title
-                Accessible.onPressAction:root.navigate(root.shelf===0?12:11)
-                TapHandler {onTapped:root.navigate(root.shelf===0?12:11)}
+                Accessible.name:I18n.tr(row.number===0 && root.favorites.length?"Favorites":"Activity hub")
+                Accessible.onPressAction:root.showShelf(row.number===0 && root.favorites.length?1:2)
+                TapHandler {onTapped:root.showShelf(row.number===0 && root.favorites.length?1:2)}
             }
         }
         ListView {
@@ -697,7 +792,7 @@ FocusScope {
                 entry: modelData
                 width: (strip.width-(strip.columns-1)*strip.spacing)/strip.columns
                 height: strip.height
-                current: root.shelf===row.number && ListView.isCurrentItem
+                current: !root.upperFocus && root.shelf===row.number && ListView.isCurrentItem
                 onChoose: { root.shelf=row.number; strip.currentIndex=index }
                 onLaunch: root.run("launch")
             }
@@ -705,13 +800,51 @@ FocusScope {
     }
     GameBackdrop {
         id: base
-        visible:!root.mediaHome
+        visible:!root.mediaHome && !root.inHub
         anchors.fill: parent
         immersive: root.immersive && visible
-        game: root.release
+        game: root.inHub ? null : root.release
         artwork: root.transparent && SettingsPreferences.accessibility.gamingBackdrop
         browsing: !root.home
         previewEnabled: root.present
+    }
+    Loader {
+        id:hubScene
+        anchors.fill:parent
+        active:root.inHub
+        sourceComponent:Rectangle {
+            color:GameImages.shade(hub.option(1))
+            readonly property url art:wallpaper.source
+            readonly property bool moving:motion.showing
+            readonly property bool missing:hub.option(1)===4 && (!hub.photo || motion.failed || wallpaper.status===Image.Error)
+            Image {
+                id:wallpaper
+                anchors.fill:parent
+                source:GameImages.background(hub.option(1),hub.photo,root.Window.window?.screen?.name || GameImages.output)
+                sourceSize.width:Math.round(Math.min(root.width*1.4,2880))
+                fillMode:Image.PreserveAspectCrop
+                autoTransform:true
+                asynchronous:true
+                opacity:status===Image.Ready?1:0
+                Behavior on opacity {NumberAnimation {duration:GameMotion.duration(300)}}
+            }
+            GameWallpaperVideo {
+                id:motion
+                movie:GameImages.movie(hub.option(1),hub.photo)
+                permitted:root.present && !root.playing && !hubPicker.active
+            }
+            Rectangle {
+                anchors.fill:parent
+                visible:wallpaper.status===Image.Ready || motion.showing
+                gradient:Gradient {
+                    GradientStop {position:0;color:"#c2040810"}
+                    GradientStop {position:.19;color:"#3b060b15"}
+                    GradientStop {position:.36;color:"#76030912"}
+                    GradientStop {position:.69;color:"#47030912"}
+                    GradientStop {position:1;color:"#ec05080e"}
+                }
+            }
+        }
     }
     Loader {
         id:mediaLoader
@@ -732,7 +865,7 @@ FocusScope {
         enabled: !root.editing && !root.blocked && !root.launching && root.tool<0
         GameHeader {
             id: header
-            scene: base
+            scene: root.inHub?hubScene:base
             runningEntry: root.runningEntry
             runningTitle: root.runningTitle
             runningCount: root.runningGames.length
@@ -791,7 +924,6 @@ FocusScope {
                 onClicked:root.resume()
             }
         }
-        Caption { visible:root.launching && !SettingsPreferences.accessibility.gamingOpening; text:I18n.tr("Starting game…") }
         Caption {
             visible:root.sessionError || root.failed || !root.historyAvailable || !root.configurationAvailable
             Layout.fillWidth:true
@@ -824,7 +956,7 @@ FocusScope {
             contentHeight: homeContent.implicitHeight+1
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            Behavior on contentY { NumberAnimation { duration: GameMotion.duration(180); easing.type:Easing.OutCubic } }
+            Behavior on contentY { NumberAnimation { duration: GameMotion.duration(335); easing.type:Easing.OutCubic } }
             ColumnLayout {
                 id: homeContent
                 width: parent.width
@@ -832,17 +964,22 @@ FocusScope {
                 Loader {
                     Layout.fillWidth: true
                     Layout.preferredHeight: {
+                        if(root.inHub)return 0
                         const row = root.shelf === 1 ? stars : last
                         return Math.max(120,homeScroll.height-row.implicitHeight-homeContent.spacing-1)
                     }
+                    id:heroLoader
+                    visible:!root.inHub
                     active: root.home && !!root.game
                     sourceComponent: GameHero {
+                        cursor:root.heroCursor
                         scene: base
                         solid: !root.transparent
                         factor:root.fontScale
                         ink:root.ink
                         immersive: root.immersive
                         game: root.game
+                        playtime:root.market?.host.community.recordedTime(root.release) || ""
                         playing:root.playing
                         activeGame:root.isRunning(root.release)
                         onLaunch: root.run("launch")
@@ -864,6 +1001,444 @@ FocusScope {
                     title: I18n.tr("Favorites")
                     list: root.home ? root.favorites : []
                 }
+                Column {
+                    id:hub
+                    Layout.leftMargin:12
+                    Layout.rightMargin:12
+                    visible:root.inHub && !!root.market
+                    // Three stable columns keep paired widgets together when the order changes.
+                    readonly property string defaults:"00000000"
+                    readonly property string saved:/^[0-5][0-6][012][01][0-3][012][01][012]$/.test(root.prefs.gamingHub) &&
+                        !root.prefs.gamingHub.endsWith("11111")?root.prefs.gamingHub:defaults
+                    property string draft:""
+                    property string draftPhoto:""
+                    readonly property string photo:personalizing?draftPhoto:root.prefs.gamingHubPhoto
+                    readonly property bool photoField:personalizing && field===1 && option(1)===4
+                    readonly property bool padWidget:option(5)===2
+                    readonly property var controller:Controllers.driver || Controllers.pad
+                    readonly property var covers:option(7)===2?root.favorites:root.featured
+                    readonly property int messages:contacts.reduce((n,p)=>n+(p.unread || 0),0)
+                    property string photoDirectory:""
+                    function choosePhoto(wallpapers=false){
+                        if(!personalizing)return
+                        const dir=WallpaperLibrary.userDir || "~/Pictures/Wallpapers"
+                        photoDirectory=wallpapers?dir.replace(/^~(?=\/)/,Quickshell.env("HOME")):""
+                        hubPicker.active=true
+                    }
+                    function selectPhoto(path){
+                        draftPhoto="file://"+path.split("/").map(encodeURIComponent).join("/")
+                        draft=draft[0]+"4"+draft.slice(2)
+                        hubPicker.active=false
+                    }
+                    property int field:0
+                    readonly property bool personalizing:draft!==""
+                    readonly property string configuration:hub.personalizing?draft:saved
+                    function option(n){return Number(hub.configuration[n] || 0)}
+                    readonly property var fields:["Hub layout","Hub background","Hub size","Profile","Social widget",
+                        "System widget","Music","Games widget"]
+                    readonly property var choices:[
+                        ["Balanced layout","Music first","Friends first","Profile centered","Music on the right","Profile on the right"],
+                        ["Quickintosh wallpaper","Solid graphite","Solid navy","Solid black","Your photo","Solid plum","Solid evergreen"],
+                        ["Balanced layout","Wide profile","Wide social"],
+                        ["Widget visible","Widget hidden"],
+                        ["Friends","Widget hidden","Messages","Hub notifications"],
+                        [storage?"Storage":"Downloads","Widget hidden","Controllers"],
+                        ["Widget visible","Widget hidden"],
+                        [root.recent.length?"Recent games":"Library","Widget hidden","Favorites"]]
+                    function choice(){
+                        if(photoField && hubScene.item?.missing)return photo?"Wallpaper unavailable":"Choose wallpaper"
+                        if(photoField && WallpaperSettings.isVideo(photo))return "Animated wallpaper"
+                        if(field>=3 && option(field)!==1 && columns.reduce((n,c)=>n+c.length,0)===1 &&
+                            choices[field].length===2)return "Last widget"
+                        return choices[field][option(field)]
+                    }
+                    readonly property var columns:{
+                        const groups=[[0,4],[3],[1,2]]
+                        const order=[[0,1,2],[1,0,2],[2,1,0],[2,0,1],[0,2,1],[1,2,0]][option(0)]
+                        return order.map(i=>groups[i].filter(j=>option(3+j)!==1)).filter(c=>c.length)
+                    }
+                    function begin(){
+                        field=0
+                        draftPhoto=root.prefs.gamingHubPhoto
+                        draft=saved
+                    }
+                    function finish(apply){
+                        if(apply){
+                            if(option(1)===4 && (!photo || hubScene.item?.missing)){choosePhoto();return}
+                            root.prefs.gamingHubPhoto=draftPhoto
+                            root.prefs.gamingHub=draft
+                        }
+                        draft=""
+                        if(option(3+root.widgetIndex)===1)root.widgetIndex=columns[0][0]
+                    }
+                    function input(b){
+                        if(b===0 || b===1){finish(b===0);return}
+                        if((b===3 || b===6) && field===1){choosePhoto(b===6);return}
+                        if(b===2){draft=defaults;draftPhoto="";field=0;return}
+                        if(b===11 || b===12){field=(field+(b===11?7:1))%8;return}
+                        if(b!==13 && b!==14)return
+                        const count=choices[field].length
+                        const step=b===13?-1:1
+                        let value=(option(field)+step+count)%count
+                        if(field>=3 && value===1 && columns.reduce((n,c)=>n+c.length,0)===1)
+                            value=(value+step+count)%count
+                        draft=draft.slice(0,field)+value+draft.slice(field+1)
+                    }
+                    function move(b){
+                        const col=columns.findIndex(c=>c.includes(root.widgetIndex))
+                        if(col<0){root.widgetIndex=columns[0][0];return}
+                        const row=columns[col].indexOf(root.widgetIndex)
+                        if(b===11 && row===0){root.showShelf(root.favorites.length?1:0);return}
+                        const next=columns[col+(b===13?-1:b===14?1:0)]
+                        if(next)root.widgetIndex=next[Math.min(next.length-1,row+(b===11?-1:b===12?1:0))]
+                    }
+                    function geometry(index,w,h,gap){
+                        const col=columns.findIndex(c=>c.includes(index))
+                        if(col<0)return [0,0,0,0]
+                        const weights=[[.425,.265,.31],[.49,.245,.265],[.365,.245,.39]][option(2)]
+                        const sizes=columns.map(c=>weights[[0,2,2,1,0][c[0]]])
+                        const unit=(w-gap*(columns.length-1))/sizes.reduce((a,b)=>a+b,0)
+                        const x=sizes.slice(0,col).reduce((a,b)=>a+b,0)*unit+gap*col
+                        const top=(h-gap)*(columns[col][0]===0?.60:.56)
+                        const bottom=columns[col][0]!==index
+                        return [x,bottom?top+gap:0,unit*sizes[col],columns[col].length===1?h:bottom?h-top-gap:top]
+                    }
+                    onVisibleChanged:if(!visible){hubPicker.active=false;draft=""}else{
+                        hubEnter.restart()
+                        root.market?.enqueue({op:"list"})
+                    }
+                    NumberAnimation {
+                        id:hubEnter;target:hub;property:"opacity";from:.24;to:1
+                        duration:GameMotion.duration(290);easing.type:Easing.OutCubic
+                    }
+                    Layout.fillWidth:true
+                    Layout.bottomMargin:14
+                    spacing:Math.round(24*u)
+                    readonly property var social:root.market?.host.community
+                    readonly property var contacts:(social?.people || []).filter(p=>p.relation==="friend")
+                    readonly property var online:contacts.filter(p=>p.online)
+                    readonly property real u:Math.min(width/1110,homeScroll.height/510)
+                    readonly property var transfer:root.market?.pending[0]
+                    readonly property var disk:root.market?.prefs
+                    readonly property bool storage:!transfer && disk?.capacity>0
+                    readonly property string backdrop:social?.person?.background || ""
+                    Item {
+                        width:parent.width;height:homeScroll.height*.245
+                        Caption {
+                            anchors.bottom:parent.bottom
+                            text:I18n.tr(hub.personalizing?"Customize hub":"Activity hub");color:"white"
+                            font.pixelSize:Math.round(35*hub.u);font.weight:Font.Medium
+                        }
+                        Row {
+                            visible:hub.personalizing
+                            anchors.right:parent.right;anchors.bottom:parent.bottom
+                            spacing:14*hub.u
+                            Repeater {
+                                model:2
+                                Rectangle {
+                                    id:stepper
+                                    required property int index
+                                    width:Math.round((index?280:242)*hub.u);height:52*hub.u
+                                    radius:height/2;color:index?"#ebf2ff":"#be141d30"
+                                    border.color:"#50ffffff"
+                                    Caption {
+                                        anchors.centerIn:parent;width:parent.width-parent.height*1.6
+                                        elide:Text.ElideRight;horizontalAlignment:Text.AlignHCenter
+                                        font.pixelSize:18*hub.u;font.weight:Font.DemiBold
+                                        color:stepper.index?"#121a2a":"white"
+                                        text:I18n.tr(stepper.index?hub.choice():hub.fields[hub.field])
+                                        TapHandler {enabled:stepper.index===1 && hub.field===1;onTapped:hub.choosePhoto()}
+                                    }
+                                    Repeater {
+                                        model:2
+                                        Item {
+                                            required property int index
+                                            height:parent.height;width:height*.82
+                                            x:index?parent.width-width:0
+                                            GameSymbol {
+                                                anchors.centerIn:parent;size:18*hub.u;iconName:"chevron-down"
+                                                rotation:stepper.index?(parent.index?-90:90):(parent.index?0:180)
+                                                foreground:stepper.index?"#121a2a":"white"
+                                            }
+                                            TapHandler {onTapped:hub.input(11+stepper.index*2+parent.index)}
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Item {
+                        width:parent.width
+                        height:homeScroll.height*.66
+                        Repeater {
+                            model:5
+                            Item {
+                                id:card
+                                required property int index
+                                readonly property bool profile:index===0
+                                readonly property string symbol:["user",hub.option(4)===3?"bell":hub.option(4)===2?"message-circle":"users",
+                                    hub.padWidget?"game":hub.storage?"drive":"download","music",hub.option(7)===2?"star":"game"][index]
+                                readonly property bool marked:root.inHub && (hub.personalizing?hub.field===index+3:root.widgetIndex===index)
+                                readonly property real gap:Math.round(17*hub.u)
+                                readonly property real pad:Math.round(22*hub.u)
+                                readonly property var box:hub.geometry(index,parent.width,parent.height,gap)
+                                visible:box[2]>0
+                                x:box[0];y:box[1];width:box[2];height:box[3]
+                                Behavior on x {enabled:hub.personalizing;NumberAnimation {duration:GameMotion.duration(320);easing.type:Easing.OutCubic}}
+                                Behavior on width {enabled:hub.personalizing;NumberAnimation {duration:GameMotion.duration(320);easing.type:Easing.OutCubic}}
+                                readonly property string title:[
+                                    hub.social?.person?.name || I18n.tr("Player"),
+                                    I18n.tr(hub.choices[4][hub.option(4)]),I18n.tr(hub.choices[5][hub.option(5)]),
+                                    MprisState.trackTitle || I18n.tr("Music"),
+                                    I18n.tr(hub.choices[7][hub.option(7)])][index]
+                                readonly property string detail:[
+                                    I18n.tr("My profile"),
+                                    hub.option(4)===3?(hub.social?.newUpdates?I18n.tr("New alerts: %1").arg(hub.social.newUpdates):I18n.tr("No new notifications")):
+                                    hub.option(4)===2?I18n.tr("Unread messages: %1").arg(hub.messages):
+                                    hub.contacts.length?hub.online.length+" / "+hub.contacts.length+"   "+I18n.tr("Online"):I18n.tr("Add friend"),
+                                    hub.padWidget?(hub.controller?.name || I18n.tr("Connect a controller")):
+                                    hub.storage?root.market.format(hub.disk.free)+" "+I18n.tr("free"):hub.transfer?.name || I18n.tr("View queue"),
+                                    MprisState.trackArtist || I18n.tr("Music library"),""][index]
+                                scale:marked?1.012:1
+                                Behavior on scale {NumberAnimation {duration:GameMotion.duration(230);easing.type:Easing.OutCubic}}
+                                ClippingRectangle {
+                                    anchors.fill:parent
+                                    radius:Math.round(14*hub.u)
+                                    color:root.transparent?"#9411151e":"#151927"
+                                    // Cache a reduced image for frosted tiles. No live scene capture in a match.
+                                    Image {
+                                        readonly property bool frost:root.inHub && root.transparent && !root.playing &&
+                                            (card.index===2 || card.index===4 || (card.index===0 && !hub.backdrop) || card.index===1)
+                                        source:frost?hubScene.item?.art || "":""
+                                        width:root.width;height:root.height
+                                        readonly property point origin:{
+                                            // Layout and order changes reposition the crop without reloading the image.
+                                            const offset=card.x+card.y+hub.x+hub.y+homeScroll.contentY+root.width+root.height
+                                            return card.mapToItem(root,0,0)
+                                        }
+                                        x:-origin.x;y:-origin.y
+                                        sourceSize.width:64
+                                        smooth:true;asynchronous:true;autoTransform:true
+                                        fillMode:Image.PreserveAspectCrop
+                                        opacity:.88
+                                    }
+                                    GameGlass {
+                                        anchors.fill:parent
+                                        visible:card.index===2 || card.index===4
+                                        corner:14*hub.u
+                                        scene:null
+                                        solid:!root.transparent
+                                        light:false
+                                    }
+                                    Image {
+                                        anchors.fill:parent
+                                        source:!GameImages.enabled?"":card.profile?hub.backdrop:
+                                            card.index===1?hub.online.find(p=>p.background)?.background || hub.contacts.find(p=>p.background)?.background || "":
+                                            card.index===3?MprisState.nativeArtUrl || "":""
+                                        sourceSize.width:760
+                                        asynchronous:true
+                                        fillMode:Image.PreserveAspectCrop
+                                        scale:card.marked?1.045:1
+                                        Behavior on scale {NumberAnimation {duration:GameMotion.duration(490);easing.type:Easing.OutCubic}}
+                                    }
+                                    Rectangle {
+                                        anchors.fill:parent
+                                        gradient:Gradient {
+                                            GradientStop {position:0;color:["#10070b13","#aa17203b","#38395269","#ad59384f","#19263550"][card.index]}
+                                            GradientStop {position:1;color:card.index===3?"#e2161026":"#ef090d16"}
+                                        }
+                                    }
+                                    Item {
+                                        visible:card.index===3
+                                        width:Math.min(parent.width*.73,parent.height*.57);height:width
+                                        anchors.horizontalCenter:parent.horizontalCenter
+                                        y:parent.height*.085
+                                        Rectangle {
+                                            anchors.fill:parent;radius:width/2
+                                            gradient:Gradient {
+                                                GradientStop {position:0;color:"#10101b"}
+                                                GradientStop {position:.3;color:"#524862"}
+                                                GradientStop {position:.58;color:"#12101a"}
+                                                GradientStop {position:1;color:"#342d47"}
+                                            }
+                                            Repeater {
+                                                model:card.index===3?18:0
+                                                Rectangle {
+                                                    required property int index
+                                                    anchors.centerIn:parent;width:parent.width*(.98-index*.031);height:width
+                                                    radius:width/2;color:"transparent";border.color:"#18ffffff"
+                                                }
+                                            }
+                                            Rectangle {
+                                                anchors.centerIn:parent;width:parent.width*.41;height:width;radius:width/2
+                                                gradient:Gradient {
+                                                    GradientStop {position:0;color:"#ffa886"}
+                                                    GradientStop {position:1;color:"#d04486"}
+                                                }
+                                                GameSymbol {anchors.centerIn:parent;iconName:"music";size:Math.round(parent.width*.48)}
+                                            }
+                                        }
+                                        Image {
+                                            anchors.fill:parent;source:card.index===3 && GameImages.enabled?MprisState.nativeArtUrl || "":""
+                                            fillMode:Image.PreserveAspectCrop;asynchronous:true;sourceSize.width:480
+                                        }
+                                    }
+                                    Rectangle {
+                                        anchors.fill:parent;radius:Math.round(14*hub.u);color:"transparent"
+                                        border.color:"#30ffffff"
+                                    }
+                                }
+                                Rectangle {
+                                    anchors.fill:parent;anchors.margins:-4;radius:14*hub.u+4
+                                    color:"transparent";border.width:2;border.color:"white"
+                                    opacity:card.marked?1:0
+                                    Behavior on opacity {NumberAnimation {duration:GameMotion.duration(160)}}
+                                }
+                                Row {
+                                    visible:card.profile
+                                    x:parent.width*.055;y:parent.height*.31
+                                    spacing:16*hub.u
+                                    GameAvatar {
+                                        width:card.height*.26
+                                        picture:hub.social?.person?.picture || ""
+                                    }
+                                    Column {
+                                        anchors.verticalCenter:parent.verticalCenter
+                                        spacing:3
+                                        Caption {text:card.detail;color:"#edffffff";font.pixelSize:Math.max(12,15*hub.u)}
+                                        Caption {
+                                            text:card.title;width:card.width*.65;color:"white"
+                                            textFormat:Text.PlainText;elide:Text.ElideRight
+                                            font.pixelSize:Math.max(19,30*hub.u);font.weight:Font.Bold
+                                        }
+                                    }
+                                }
+                                Row {
+                                    visible:card.profile
+                                    x:parent.width*.055;y:parent.height*.73
+                                    width:parent.width*.9
+                                    Repeater {
+                                        model:3
+                                        Column {
+                                            required property int index
+                                            width:parent.width/3;spacing:2
+                                            Caption {
+                                                width:parent.width;elide:Text.ElideRight;color:"white"
+                                                font.weight:Font.DemiBold;font.pixelSize:Math.max(15,22*hub.u)
+                                                text:[root.filtered.length,root.favorites.length,
+                                                    hub.social?.state?.seconds>0?hub.social.time(hub.social.state.seconds):hub.contacts.length][index]
+                                            }
+                                            Caption {
+                                                width:parent.width;elide:Text.ElideRight;color:"#d8ffffff"
+                                                font.pixelSize:Math.max(11,14*hub.u)
+                                                text:I18n.tr(["Library","Favorites",hub.social?.state?.seconds>0?"Time in focus":"Friends"][index])
+                                            }
+                                        }
+                                    }
+                                }
+                                Row {
+                                    visible:!card.profile && card.index!==3
+                                    x:card.pad;y:card.pad*.78;spacing:10*hub.u
+                                    GameSymbol {
+                                        iconName:card.symbol
+                                        size:Math.round(21*hub.u);anchors.verticalCenter:parent.verticalCenter
+                                    }
+                                    Caption {
+                                        width:card.width-3.6*card.pad;elide:Text.ElideRight
+                                        text:card.title;color:"white";font.weight:Font.DemiBold
+                                        font.pixelSize:Math.round(19*hub.u)
+                                    }
+                                }
+                                Row {
+                                    visible:card.index===4;x:card.pad;y:card.height*.42
+                                    spacing:9*hub.u
+                                    Repeater {
+                                        model:card.index===4?hub.covers.slice(0,4):[]
+                                        ClippingRectangle {
+                                            id:hubCover
+                                            required property var modelData
+                                            width:(card.width-2*card.pad-3*parent.spacing)/4;height:card.height*.46
+                                            radius:7*hub.u;color:"#323848"
+                                            Image {
+                                                id:thumb;anchors.fill:parent;source:GameImages.landscape(hubCover.modelData)
+                                                sourceSize.width:256;asynchronous:true;fillMode:Image.PreserveAspectCrop
+                                            }
+                                            Caption {
+                                                visible:thumb.status!==Image.Ready;anchors.centerIn:parent
+                                                width:parent.width*.9;elide:Text.ElideRight;text:hubCover.modelData.name || ""
+                                                color:"white";font.pixelSize:Math.round(14*hub.u)
+                                            }
+                                        }
+                                    }
+                                }
+                                Row {
+                                    // Avatars use only real contacts.
+                                    visible:card.index===1 && hub.option(4)!==3;x:card.pad;y:card.height*.35;spacing:-7*hub.u
+                                    Repeater {
+                                        model:card.index===1?[...hub.online,...hub.contacts.filter(p=>!p.online)].slice(0,5):[]
+                                        GameAvatar {
+                                            required property var modelData
+                                            width:48*hub.u;picture:modelData.picture || ""
+                                        }
+                                    }
+                                }
+                                Column {
+                                    visible:!card.profile && card.index!==4
+                                    x:card.pad;width:card.width-2*card.pad
+                                    anchors.bottom:parent.bottom;anchors.bottomMargin:card.pad
+                                    spacing:4*hub.u
+                                    Caption {
+                                        visible:card.index===3;width:parent.width;elide:Text.ElideRight;textFormat:Text.PlainText
+                                        text:card.title;color:"white";font.weight:Font.DemiBold;font.pixelSize:Math.round(28*hub.u)
+                                    }
+                                    Caption {
+                                        width:parent.width;elide:Text.ElideRight;textFormat:Text.PlainText
+                                        text:card.detail;color:"#ebffffff";font.pixelSize:Math.round(18*hub.u)
+                                    }
+                                }
+                                GameSymbol {
+                                    visible:(card.index===2 && !hub.storage && !hub.padWidget) || (card.index===1 && (!hub.contacts.length || hub.option(4)===3))
+                                    anchors.right:parent.right;anchors.rightMargin:card.pad
+                                    anchors.verticalCenter:parent.verticalCenter
+                                    iconName:card.symbol
+                                    size:Math.round(78*hub.u);opacity:.16
+                                }
+                                Row {
+                                    visible:card.index===2 && hub.padWidget
+                                    anchors.verticalCenter:parent.verticalCenter
+                                    x:card.pad;spacing:14*hub.u
+                                    Repeater {
+                                        model:card.index===2 && hub.padWidget?Controllers.devices.slice(0,4):[]
+                                        Caption {
+                                            required property var modelData
+                                            text:"P"+modelData.player+(modelData.battery!=null && modelData.battery>=0?"  "+modelData.battery+"%":"")
+                                            color:"white";font.pixelSize:16*hub.u
+                                        }
+                                    }
+                                }
+                                Caption {
+                                    visible:card.index===4 && !hub.covers.length
+                                    x:card.pad;y:card.height*.52
+                                    text:I18n.tr("Game library");color:"white";font.pixelSize:18*hub.u
+                                }
+                                Accessible.role:Accessible.Button
+                                Accessible.name:title+" "+detail
+                                Rectangle {
+                                    visible:card.index===2 && hub.storage && !hub.padWidget
+                                    anchors.verticalCenter:parent.verticalCenter
+                                    x:card.pad;width:card.width-card.pad*2;height:7*hub.u
+                                    radius:height/2;color:"#40ffffff"
+                                    Rectangle {
+                                        width:hub.storage?parent.width*Math.min(1,Math.max(0,1-hub.disk.free/hub.disk.capacity)):0
+                                        height:parent.height;radius:height/2;color:"#88cbff"
+                                    }
+                                }
+                                Accessible.onPressAction:root.activateWidget(index)
+                                TapHandler {onTapped:root.activateWidget(card.index)}
+                            }
+                        }
+                    }
+                }
             }
         }
         GameLibraryHeading {
@@ -876,7 +1451,7 @@ FocusScope {
             ink: root.ink
             scaleFactor: root.fontScale
             immersive: root.immersive
-            provider: editor.sourceLabel(root.release?.source || "")
+            provider: [root.market?.host.community.recordedTime(root.release),editor.sourceLabel(root.release?.source || "")].filter(Boolean).join("  ·  ")
             onDetails: root.run("edit")
         }
         RowLayout {
@@ -903,7 +1478,7 @@ FocusScope {
                 background:Rectangle {
                     radius:height/2
                     color:parent.hovered?Qt.alpha(root.ink,.14):"transparent"
-                    border.width:parent.visualFocus?2:0
+                    border.width:parent.visualFocus || root.filterFocus?2:0
                     border.color:root.ink
                 }
                 contentItem:RowLayout {
@@ -972,7 +1547,7 @@ FocusScope {
                     entry: modelData
                     width: grid.cellWidth
                     height: Math.min(grid.cellHeight,Math.round(grid.idealHeight))
-                    current: GridView.isCurrentItem && root.tool<0 && !root.keyboard
+                    current: !root.upperFocus && GridView.isCurrentItem && root.tool<0 && !root.keyboard
                     enabled: y-grid.contentY < viewport.height
                     onChoose: { root.tool=-1; grid.currentIndex=index }
                     onLaunch: root.run("launch")
@@ -1024,7 +1599,27 @@ FocusScope {
                 onActivated:root.navigate(action)
             }
             Row {
+                visible:root.inHub
+                anchors.verticalCenter:parent.verticalCenter
+                spacing:footer.gap
+                Command {
+                    action:2
+                    caption:I18n.tr(hub.personalizing?"Reset hub":"Customize hub")
+                }
+                Command {
+                    visible:hub.personalizing && hub.field===1
+                    action:3
+                    caption:I18n.tr("Other folder")
+                }
+                Command {
+                    visible:hub.personalizing && hub.field===1
+                    action:6
+                    caption:I18n.tr("Wallpapers folder")
+                }
+            }
+            Row {
                 id:more
+                visible:!root.inHub
                 anchors.left:parent.left
                 anchors.verticalCenter:parent.verticalCenter
                 spacing:footer.gap
@@ -1057,16 +1652,32 @@ FocusScope {
                 spacing:footer.gap
                 Command {
                     action:1
-                    caption:I18n.tr("Back")
+                    caption:I18n.tr(hub.personalizing?"Discard":"Back")
                     width:Math.min(implicitWidth,footer.width*.36)
                 }
                 Command {
                     action:0
-                    caption:root.mainAction
+                    caption:hub.personalizing?I18n.tr("Apply"):root.inHub || header.cursor || root.filterFocus ? I18n.tr("Select") : root.heroCursor===1 ? I18n.tr("Game details") : root.mainAction
                     prominent:true
                     width:Math.min(implicitWidth,footer.width*(footer.tiny?.58:footer.narrow?.28:.23))
                 }
             }
+        }
+    }
+    Loader {
+        id:hubPicker
+        anchors.fill:parent
+        active:false
+        z:50
+        focus:active
+        sourceComponent:ControllerFilePicker {
+            consoleMode:true
+            title:I18n.tr(hub.photoDirectory?"Wallpapers folder":"Hub background")
+            initial:hub.photoDirectory?hub.photoDirectory+"/.":""
+            backdrop:hubScene.item?.art || ""
+            filters:["*.png","*.jpg","*.jpeg","*.webp","*.webm","*.mp4","*.mkv","*.mov","*.m4v"]
+            onAccepted:path=>hub.selectPhoto(path)
+            onCanceled:hubPicker.active=false
         }
     }
     Loader {
@@ -1146,6 +1757,7 @@ FocusScope {
         visible:root.editing
         enabled:visible
         focus:visible
+        playtime:root.market?.host.community.recordedTime(editor.game) || ""
         mediaService:root.editorService
         library:root.games
         busy:catalog.running

@@ -203,9 +203,10 @@ FocusScope {
     }
     GameAtmosphere {
         id:scene
-        picture:now.contrast || now.emptyLyrics?"":now.art
-        base:now.contrast?"#08090d":now.lyrics?"#0e2230":"#281934"
-        amount:now.lyrics?.57:.84
+        music:true
+        picture:GameImages.musicScene
+        base:"black"
+        amount:.7
     }
     Item {
         id:top

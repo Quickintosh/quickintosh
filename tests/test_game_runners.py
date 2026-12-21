@@ -201,6 +201,20 @@ class Launch(TemporaryLibrary):
             with self.subTest(uid=uid),self.assertRaises(ValueError):
                 runner.launcher_command(uid,method,["test"],"-v")
 
+    def test_proton_window_class(self):
+        token="a"*32
+        root=".local/share/Steam/steamapps/"
+        self.file(root+"appmanifest_291550.acf",
+                  b'"appid" "291550" "name" "Brawlhalla" "installdir" "Brawlhalla" "StateFlags" "4"')
+        game=self.file(root+"common/Brawlhalla/Brawlhalla.exe", b"MZ")
+        request=dict(uid="steam:291550",applications=["steam","unrelated.exe"])
+        prefix="launch "+token+" 291550 steam_app_291550"
+        self.assertEqual(gaming_session.launch_command(request,token),prefix+" brawlhalla.exe")
+        game.unlink()
+        game.symlink_to(self.game)
+        self.assertEqual(gaming_session.launch_command(request,token),prefix)
+        self.assertNotIn("brawlhalla",gaming_session.launch_command(dict(uid="steam:42"),token))
+
     def test_window_identity(self):
         token="a"*32
         command=gaming_session.launch_command(dict(uid="steam:42",applications=["Steam","firefox","Other","Steam_App_42"]),token)

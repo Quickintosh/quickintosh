@@ -27,7 +27,7 @@ expected = {
     'shell.qml': ['function gaming(): void','function gamingOverlay(): void',
                   'function controllers(): void','function gameMode(): void',
                   'Controllers.openQuickGaming()', 'appRoot.interfaceShown && !quickGaming.immersive'],
-    'settingsapp/SettingsContent.qml': ["'gamingOverlay'", "'controllers'", "'gaming'"],
+    'settingsapp/SettingsContent.qml': ["'controllers'", "'gaming'"],
     'rosa/overlays/IslandSources.qml': ['PadUI.ControllerEvents'],
     'rosa/overlays/IslandBody.qml': ['PadUI.ControllerActivity'],
     'island-shelf/ActivityData.qml': ['context.controller'],

@@ -9,13 +9,18 @@ Item {
     id: preview
     required property string file
     property bool repeat: false
+    property bool wallpaper: false
     property bool received: false
     readonly property bool showing: received && player.playbackState === MediaPlayer.PlayingState
     signal complete()
     clip: true
     opacity: showing ? 1 : 0
     Behavior on opacity { NumberAnimation {duration: GameMotion.duration(325); easing.type: Easing.OutCubic} }
-    Component.onCompleted: {
+    property bool initialized:false
+    Component.onCompleted:{initialized=true;start()}
+    onFileChanged:if(initialized && wallpaper)start()
+    function start(){
+        received=false
         if (/^file:\/\/\//.test(file)) {
             player.source = file
             player.play()
@@ -31,7 +36,7 @@ Item {
         onErrorOccurred: preview.complete()
         onPositionChanged: {
             if (!preview.received && player.hasVideo && player.position > 0) preview.received = true
-            if (player.position >= 14500) {
+            if (!preview.wallpaper && player.position >= 14500) {
                 if (preview.repeat && player.seekable) player.position = 0
                 else preview.complete()
             }

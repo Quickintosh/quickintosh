@@ -16,6 +16,8 @@ FocusScope {
     readonly property var entry:form.item
     readonly property var shelf:collectionPane.item
     readonly property var equalizer:equalizerPane.item
+    readonly property bool discovering:mode==="discover"
+    readonly property var discovery:discoveryPane.item
     readonly property bool shelfVisible:mode==="home"
     property var samples:({})
     property int category:0
@@ -68,6 +70,7 @@ FocusScope {
         if(!visible || typing || importing)return
         if(mode==="tone")equalizer?.forceActiveFocus()
         else if(playback)now?.forceActiveFocus()
+        else if(discovering)discovery?.forceActiveFocus()
         else if(shelfVisible)shelf?.forceActiveFocus()
         else pages.forceActiveFocus()
     }
@@ -167,6 +170,7 @@ FocusScope {
         if(button===1 && shelfVisible && onRight && !audio.error){onRight=false;return}
         if(button===1){back();return}
         if(button===5 && audio.host.gameVisible){audio.close();audio.host.resume();return}
+        if(discovering){discovery?.navigate(button);return}
         if(playback){now?.navigate(button);return}
         if(shelfVisible){shelf?.navigate(button);return}
         if(mode==="tone"){equalizer?.navigate(button);return}
@@ -289,7 +293,10 @@ FocusScope {
             if(op==="state" && hub.audio.request) {
                 const action=hub.audio.request
                 hub.audio.request=null
-                if(action.view && hub.mode==="home")hub.deferBrowse(action)
+                if(action.view && hub.mode==="home"){
+                    if(action.view==="playlist")hub.activeList=hub.library.lists.find(t=>t.id===action.label) || null
+                    hub.deferBrowse(action)
+                }
                 else if(action.song) {
                     hub.song=action.song
                     hub.collection={items:[action.song],more:false,start:0}
@@ -323,6 +330,13 @@ FocusScope {
         }
     }
     Loader {
+        id:discoveryPane
+        anchors.fill:parent
+        active:hub.discovering
+        focus:active
+        sourceComponent:GameMediaHome {library:hub.audio.host.browser;flow:hub}
+    }
+    Loader {
         id:collectionPane
         anchors.fill:parent
         active:hub.shelfVisible
@@ -340,7 +354,7 @@ FocusScope {
     }
     GameMusicPages {
         id:pages;anchors.fill:parent
-        visible:!hub.playback && !hub.shelfVisible && !equalizerPane.active
+        visible:!hub.discovering && !hub.playback && !hub.shelfVisible && !equalizerPane.active
         reorderMode:hub.reorder
         onMoveSelection:delta=>hub.reorderTrack(delta)
         enabled:!form.active && !picker.active

@@ -9,6 +9,8 @@ FocusScope {
     readonly property var host:market.host
     readonly property alias sheet:detail
     readonly property alias hero:store
+    readonly property var productView:productLoader.item
+    readonly property bool inHeader:store.inHeader
     readonly property var transfers:manager.item
     readonly property bool managing:["downloads","history","accounts","sources","manage","preferences","disk","schedule"].includes(mode)
     property string focusKey:""
@@ -79,7 +81,8 @@ FocusScope {
     focus:true
     function restore() {
         if(typing || picker)return
-        if(mode==="store")store.forceActiveFocus()
+        if(mode==="product")productView?.forceActiveFocus()
+        else if(mode==="store")store.forceActiveFocus()
         else if(managing)transfers?.forceActiveFocus()
         else detail.forceActiveFocus()
     }
@@ -105,6 +108,7 @@ FocusScope {
         if(editing || choosing){editing="";choosing="";Qt.callLater(restore);return}
         if(market.error){market.error="";return}
         if(movingOrigin){endOrder(false);return}
+        if(mode==="product" && productView?.collapse())return
         if(!busy && mode==="store" && market.filtered){resetBrowse();return}
         if(transfers?.moving){transfers.endMove();return}
         if(busy) {
@@ -212,6 +216,9 @@ FocusScope {
     function navigate(button) {
         if(entry){entry.navigate(button);return}
         if(picker){picker.navigate(button);return}
+        if(mode==="product"){productView?.navigate(button);return}
+        if(!busy && mode==="store" && store.headerInput(button))return
+        if(managing && transfers?.headerInput(button))return
         if(button===1){back();return}
         if(busy)return
         if(button===5 && market.playing){market.close();host.resume();return}
@@ -219,7 +226,7 @@ FocusScope {
         if(mode!=="store"){detail.navigate(button);return}
         if(button===9 || button===10){store.go(button===9?1:3);return}
         if(button===4 || button===101)open("downloads")
-        else if(button===6 || button===11)open("options")
+        else if(button===6)open("options")
         else if(button===3)edit("search")
         else if(button===2 && product) {
             market.selectedId=product.uid
@@ -229,7 +236,7 @@ FocusScope {
             if(!product) {
                 if(market.filtered)resetBrowse()
                 else open("sources")
-            } else if(!market.favorites && readyEntry && button===0)play()
+            } else if(button===0)open("product")
             else open("origins")
         }
     }
@@ -370,11 +377,18 @@ FocusScope {
         enabled:!flow.editing && !flow.choosing
         sourceComponent:GameDownloads {flow:flow}
     }
+    Loader {
+        id:productLoader
+        anchors.fill:parent
+        active:flow.mode==="product"
+        focus:active
+        sourceComponent:GameProduct {flow:flow}
+    }
     GameShopPages {
         id:detail
         anchors.fill:parent
         flow:flow
-        visible:flow.mode!=="store" && !flow.managing
+        visible:flow.mode!=="store" && flow.mode!=="product" && !flow.managing
         enabled:!flow.editing && !flow.choosing
         onChoose:(key,delta)=>flow.choose(key,delta)
         onDismissed:flow.back()

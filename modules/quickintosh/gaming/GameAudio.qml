@@ -126,7 +126,7 @@ Scope {
                 return
             }
             if(code || !r || r.error) {audio.error=r?.error || "path";return}
-            if(r.lists)audio.library={lists:r.lists,folders:r.folders,songs:r.songs,artists:r.artists,albums:r.albums,liked:r.liked,picks:r.picks || []}
+            if(r.lists)audio.library={lists:r.lists,folders:r.folders,songs:r.songs,artists:r.artists,albums:r.albums,liked:r.liked,picks:r.picks || [],history:r.history || [],suggestions:r.suggestions || [],releases:r.releases || []}
             if(r.song && playback.running)audio.send({op:"refresh"})
             if(audio.visible)audio.result(audio.operation,r)
         }

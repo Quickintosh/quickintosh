@@ -51,6 +51,25 @@ def send(connection, message):
         return client.recv(1024).strip() == b"ok"
 
 
+def steam_window_classes(appid):
+    # Proton can publish the installed executable instead of steam_app_N.
+    # Use only the matching installation's file, never a display title or art ID.
+    from app_catalog import AppCatalog
+    catalog = AppCatalog()
+    catalog._steam({})
+    folder = catalog.steam_local.get(appid, {}).get("installation")
+    if not folder:
+        return []
+    directory = Path(folder)
+    name = directory.name
+    if not APP.fullmatch(name) or len(name) < 4 or name.casefold() in SHARED:
+        return []
+    executable = directory / (name + ".exe")
+    if executable.is_symlink() or not executable.is_file() or executable.name.lower() in SHARED:
+        return []
+    return [executable.name.lower()]
+
+
 def launch_command(request, token):
     steam = request.get("uid", "")
     direct = request.get("streaming") is True or (isinstance(steam, str) and steam.startswith(("manual:", "emulator:")))
@@ -69,6 +88,10 @@ def launch_command(request, token):
             continue
         if value and value not in apps:
             apps.append(value)
+    if steam != "-" and not request.get("custom"):
+        for key in ["steam_app_" + steam, *steam_window_classes(steam)]:
+            if key not in apps:
+                apps.append(key)
     # A desktop class can be shared by processes that the user never
     # launched. Supervised games must always inherit the private key.
     # When the player supplied an app ID, require both signals. Under

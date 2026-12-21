@@ -98,7 +98,7 @@ GameSheet {
         if(mode==="privacy")return I18n.tr("Only accepted friends can see what you share.")
         if(mode==="connect")return I18n.tr("QuickGaming uses the public Tox network. Friends may see your IP address. You’ll disconnect when you leave QuickGaming.")
         if(mode==="address")return I18n.tr("Share this code with people you trust.")
-        if(mode==="avatar")return I18n.tr("Photos stay on this device. Friends see your selected icon.")
+        if(mode==="avatar")return I18n.tr("Photos stay on this device.")
         if(mode==="remove")return I18n.tr("The local conversation will be deleted.")
         if(mode==="block")return I18n.tr("This person won’t be able to send you messages or requests.")
         if(mode==="activity")return stats(snapshot.seconds,snapshot.earned)
@@ -147,8 +147,10 @@ GameSheet {
         if(mode==="requests")return people(hub.requests).concat([row("add","Add friend","user-plus"),row("address","My friend code","key")])
         if(mode==="blocked")return people(hub.blocked).concat([terminal("back","Back","back")])
         if(mode==="connect")return confirm("join","Connect","globe")
+        if(mode==="profiles" && social.signingIn && social.firstPlayer)
+            return [row("name","Create local profile","plus")]
         if(mode==="profiles")return snapshot.profiles.map(p=>locked({id:"profile:"+p.id,label:hub.title(p),avatar:p.avatar,picture:p.picture,terminal:true,
-            local:p,value:p.id===profile.id?I18n.tr("Current profile"):""},hub.inGame || profile.id===p.id))
+            local:p,value:p.id===profile.id?I18n.tr("Current profile"):""},hub.inGame || (!social.signingIn && profile.id===p.id)))
             .concat(hub.inGame?[]:[row("create","New profile","plus")])
         if(mode==="background")return [
             row("customBackground","Choose file","image"),
@@ -163,10 +165,12 @@ GameSheet {
             row("address","My friend code","key"),row("privacy","Privacy","shield"),
             row("profiles","Switch profile","users"),
             locked(row("removeProfile","Remove from this device","trash",profile.hasBackups?I18n.tr("This profile has local backups."):hub.inGame?I18n.tr("Close games to switch profiles."):""),hub.inGame || profile.hasBackups)]
-        if(mode==="avatar")return [row("portrait","Choose photo","image"),
-            ...(profile.picture?[row("removePortrait","Remove photo","minus")]:[])].concat(
-            snapshot.avatars.map((a,i)=>({id:"avatar:"+a,avatar:a,label:I18n.tr("Picture %1").arg(i+1),
-                terminal:true,value:!profile.picture && profile.avatar===a?"✓":""})))
+        if(mode==="avatar") {
+            const actions=[row("portrait","Choose photo","image")]
+            if(profile.picture)actions.push(row("removePortrait","Remove photo","minus"))
+            if(social.signingIn)actions.unshift(row("back",profile.picture?"Use this photo":"Use default picture","check-circle"))
+            return actions
+        }
         if(mode==="privacy")return [
             toggle("show_game","Share current game","game",profile.show_game),
             toggle("show_time","Share time in focus and recent games","clock",profile.show_time),
@@ -188,6 +192,8 @@ GameSheet {
                 if(friend.profile.recent?.length)items.push(row("recentFriend","Recent games","game",friend.profile.recent.join("   ·   ")))
                 if(friend.profile.badges?.length)items.push(row("badgesFriend","Achievements","award",friend.profile.badges.join("   ·   ")))
                 items.push(row("portrait","Contact photo","image",I18n.tr("Only on this device.")))
+                items.push(row("customBackground","Profile background","image",I18n.tr("Only on this device.")))
+                if(friend.background)items.push(row("clearContactBanner","Remove banner","minus"))
                 if(friend.picture)items.push(row("removePortrait","Remove photo","minus"))
                 items.push(toggle("mute","Mute notifications","bell-off",friend.muted))
             }
@@ -195,7 +201,8 @@ GameSheet {
                        row("block","Block","slash"))
             return items
         }
-        if(mode==="badgesFriend" || mode==="recentFriend")return (friend?.profile[mode==="badgesFriend"?"badges":"recent"] || []).map(t=>({
+        if(mode==="badgesFriend" || mode==="recentFriend")return (friend?.profile[mode==="badgesFriend"?"badges":"recent"] || []).map((t,i)=>({
+            value:mode==="recentFriend" && friend?.profile.recentSeconds?.[i]!=null?social.time(friend.profile.recentSeconds[i]):"",
             id:"back",label:t,icon:mode==="badgesFriend"?"award":"game",terminal:true}))
         if(mode==="remove")return confirm("confirmRemove",friend?.relation==="blocked"?"Unblock":"Remove","user-minus")
         if(mode==="block")return confirm("confirmBlock","Block","slash")
@@ -263,8 +270,7 @@ GameSheet {
             GameAvatar {
                 anchors.verticalCenter:parent.verticalCenter
                 width:Math.round(Math.min(parent.height*.8,parent.width*.50))
-                icon:page.mode==="avatar"?page.selected?.avatar || "game":page.identity.avatar || "game"
-                picture:page.mode==="avatar" && page.selected?.avatar?"":page.selectedPlayer?.picture || (!page.selectedPlayer?page.identity.picture || "":"")
+                picture:page.selectedPlayer?.picture || (!page.selectedPlayer?page.identity.picture || "":"")
                 presence:page.selectedPlayer?page.hub.presence(page.selectedPlayer):page.hub.disconnected?"off":page.profile.status || ""
             }
         }

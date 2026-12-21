@@ -41,7 +41,7 @@ Item {
     }
     function openQueue() {
         if(!session.playerAvailable)return
-        if(!session.tracks.length){panel.host.audio.open("home");return}
+        if(!session.tracks.length){panel.host.audio.open("discover");return}
         expanded=true
         session.queuedFocus=0
         focusRow()
@@ -74,7 +74,7 @@ Item {
     function shortcut(code) {
         if(!showingQueue) {
             if(code===3){panel.host.audio.open("find");return true}
-            if(code===6){panel.host.audio.open("home");return true}
+            if(code===6){panel.host.audio.open("discover");return true}
             if(code===2 && session.playerAvailable){openQueue();return true}
             return false
         }
@@ -183,7 +183,7 @@ Item {
             Accessible.name:[text,stage.session.title,stage.session.subtitle].join(", ")
             ToolTip.visible:hovered || visualFocus
             ToolTip.text:text
-            onClicked:if(MprisState.players.length>1)stage.session.cyclePlayer();else stage.panel.host.audio.open("home")
+            onClicked:if(MprisState.players.length>1)stage.session.cyclePlayer();else stage.panel.host.audio.open("discover")
             background:null
             contentItem:Cover {url:MprisState.expandedArtUrl || ""}
         }
@@ -339,7 +339,7 @@ Item {
             single:false
             text:I18n.tr("Music library")
             glyph:"notch/headphones"
-            onClicked:stage.panel.host.audio.open("home")
+            onClicked:stage.panel.host.audio.open("discover")
         }
     }
     Row {

@@ -17,7 +17,11 @@ Scope {
     readonly property alias session: sessionState
     readonly property bool immersive: sessionState.active
     readonly property bool isolated: sessionState.protectedView
-    readonly property bool choosing: isolated && !runningState.busy && !attaching && !!Controllers.gameId && !gameVisible && !starting && !opening && !closing.running && !Controllers.page
+    // A delayed window is normal, especially during a cold Steam/Proton start.
+    // Only present recovery actions when the user can actually resolve a problem.
+    readonly property bool choosing: isolated && !runningState.busy && !attaching && !!Controllers.gameId &&
+        !gameVisible && !starting && !closing.running && !Controllers.page &&
+        (waitExpired || (offerWindows && sessionState.choices.length>0))
     GameActivation { id:activation; coordinator:root }
     GameStreamFocus {
         id:streamFocus
@@ -47,7 +51,7 @@ Scope {
         statusLifetime.restart()
     }
     function openInbox() {
-        if(!overlay)Controllers.open("overlay")
+        if(!overlay)Controllers.open("overlay","inbox")
         Qt.callLater(()=>{if(Controllers.page==="overlay")overlay?.openSection("inbox")})
     }
     function clearStatus() {
@@ -115,7 +119,7 @@ Scope {
     GameSession {
         id: sessionState
         onRegistered: token=>{
-            const allowed=root.active && !root.locked && !Controllers.locked && root.library &&
+            const allowed=root.starting && !!root.entry && root.active && !root.locked && !Controllers.locked && root.library &&
                 (isolatedTest || (root.isolated && /^[a-f0-9]{32}$/.test(token)))
             const grant={launch:allowed,token:token}
             if(allowed && root.entry?.streamKey) {
@@ -174,6 +178,7 @@ Scope {
         closing.stop()
         waitingForWindow.stop()
         handoffLimit.stop()
+        steamStart=0
         matchingWindow=false
         waitExpired=false
         awaitingWindow=""
@@ -191,18 +196,22 @@ Scope {
         session.shown=[]
         session.attachment=""
     }
+    property double steamStart:0
+    readonly property bool steamHandoff:steamStart>0 && !!entry && !entry.streamKey && entry.uid.startsWith("steam:")
     property bool openedFromLibrary: false
     property bool tracking: false
     property bool starting: false
-    // Once the launcher accepts the request, input is already routed directly
-    // to the game. The visual handoff has its own shorter, bounded lifetime.
+    // The launcher accepting a request does not mean a game frame is visible.
     property bool opening: false
+    property bool quietLaunch: false
+    property bool offerWindows: false
     property var openingEntry: null
-    readonly property bool openingVisible: opening && !locked && active && !!openingEntry &&
+    readonly property bool openingVisible: opening && !choosing && !locked && active && !!openingEntry &&
         (Controllers.page === "library" || !Controllers.page)
     readonly property var openingScene: presentation.item?.openingScene || null
     function dismissOpening() {
         opening = false
+        offerWindows = false
         handoffLimit.stop()
         returnLimit.stop()
         readyFade.stop()
@@ -220,6 +229,12 @@ Scope {
     }
     function handoff() {
         if (!opening || starting || !Controllers.gameId) return
+        // The compositor announces a match before mapping is complete.
+        // Release the launch surface, then focus the admitted game as on resume.
+        if (isolated && gameVisible && openingVisible && !leaving) {
+            resume()
+            return
+        }
         if (gameVisible || (!isolated && activeWindow && !startingWindows.includes(activeWindow)))
             dismissOpening()
     }
@@ -229,7 +244,14 @@ Scope {
     Timer {
         id: handoffLimit
         interval: 15000
-        onTriggered: root.dismissOpening()
+        onTriggered: root.checkHandoff()
+    }
+    function checkHandoff() {
+        if(!opening || starting || gameVisible) return
+        // A protected launch already has a 45 s recovery deadline. Avoid
+        // interrupting it with a second screen containing no game windows.
+        if(!isolated) dismissOpening()
+        else if(!closing.running) offerWindows=true
     }
     property var launchError:null
     property bool matchingWindow: false
@@ -330,9 +352,23 @@ Scope {
     // Keep direct games in control even when the desktop shortcuts are enabled.
     readonly property bool gameWindow: active && !locked && (!!activeWindow || !!Hyprland.activeToplevel) &&
         ((!!activeWindow && activeWindow===unconfirmedWindow) || windowInfo(activeWindow,Hyprland.activeToplevel).game)
+    Binding {target:Controllers;property:"gameWindowReady";value:!!root.entry && root.gameVisible && !root.starting}
     Binding {target:Controllers;property:"externalGame";value:root.gameWindow}
     Binding {target:Controllers;property:"launchPending";value:root.starting}
+    Binding {target:Controllers;property:"waitingForGame";value:root.session.prepared && !root.gameVisible &&
+        !Controllers.managed && (root.openingVisible || root.choosing)}
     readonly property var gameHandle: entry ? windows.find(w=>matches(w)) || null : null
+    // A Steam bootstrap and the actual game can have different handles.
+    // Only request fullscreen on arrival, leaving later user changes intact.
+    onGameHandleChanged: if(gameHandle) Qt.callLater(fullscreenLaunch)
+    function fullscreenLaunch() {
+        const target=gameHandle
+        if(!active || locked || Controllers.locked || leaving || attaching || attachedHandle ||
+           runningState.busy || !openedFromLibrary || !entry || entry.media ||
+           entry.uid!==Controllers.gameId || !target || !windows.includes(target) ||
+           startingWindows.includes(target) || !matches(target) || target.fullscreen)return
+        target.fullscreen=true
+    }
     readonly property bool gameVisible: isolated ? session.shown.length>0 : !!gameHandle
     readonly property bool gameFocused:gameVisible && (isolated ?
         session.shown.includes(session.address(Hyprland.activeToplevel)) : !!activeWindow && matches(activeWindow))
@@ -352,17 +388,30 @@ Scope {
         if(runningState.busy || attaching)return
         if(gameVisible) {
             waitExpired=false
+            offerWindows=false
             closing.stop()
             if(Controllers.managed && Controllers.exclusive && play.running && !Controllers.page)play.control({overlay:false})
             waitingForWindow.stop()
             matchingWindow=true
             recordOpening()
             handoff()
-        } else if(matchingWindow && !tracking && Controllers.gameId) closing.restart()
+        } else if(matchingWindow && !tracking && Controllers.gameId) {
+            if(steamHandoff && Date.now()-steamStart<30000 && isolated && !Controllers.page && !leaving) {
+                openingEntry=entry
+                opening=true
+                handoffLimit.restart()
+            }
+            closing.waitForReplacement()
+        }
     }
     Timer {
         id:closing
+        // A short-lived bootstrap window can close before Proton maps the game.
         interval:1200
+        function waitForReplacement() {
+            interval=root.steamHandoff && Date.now()-root.steamStart<30000 ? 18000 : 1200
+            restart()
+        }
         onTriggered: if(root.entry && !root.tracking && !root.gameVisible) root.endGame(true)
     }
     property bool waitExpired:false
@@ -371,20 +420,32 @@ Scope {
         interval:45000
         onTriggered: root.windowTimeout()
     }
+    function cancelLaunch() {
+        if (!entry || !active || locked || Controllers.locked || gameVisible) return
+        if (!starting && !opening && !choosing) return
+        // A store may already have accepted the request. Never kill a shared launcher.
+        if (starting && play.running) play.control({launch:false})
+        if (play.running) detachWorker()
+        starting=false
+        dismissOpening()
+        endGame()
+        if (session.active && !runningState.others.length) {
+            Controllers.pageTrail=[]
+            Controllers.page="library"
+        }
+    }
     function stopWaiting() {
         if (!choosing || !entry || gameVisible || !active || locked || Controllers.locked) return
-        // Stop supervising the launch, never kill an unverified process.
-        // The compositor continues to hide desktop apps behind the library.
-        if(play.running)detachWorker()
-        endGame()
+        cancelLaunch()
     }
     function windowTimeout() {
         if(!entry || gameVisible || !Controllers.gameId || (!isolated && tracking)) return
         // A launcher may exit before its game creates a window. Never steal
         // focus on a timeout or assume a new foreground app is safe to control.
         if(isolated) {
+            // Keep the handoff armed if the game arrives while recovery is shown.
             waitExpired=true
-            dismissOpening()
+            handoffLimit.stop()
             return
         }
         if(activeWindow && !startingWindows.includes(activeWindow)) unconfirmedWindow=activeWindow
@@ -393,7 +454,7 @@ Scope {
         if(active && !locked) Controllers.notification(I18n.tr("QuickGaming"),I18n.tr("Game window not identified. You can reopen the library."),-1)
     }
     function startGame(item,direct,view) {
-        if(!item || opening || startingConsole || confirmingExit || locked || !active || play.running ||
+        if(!item || socialSession.signingIn || opening || startingConsole || confirmingExit || locked || !active || play.running ||
            Controllers.gameId || starting || (!session.active && Controllers.externalGame) || item.available===false) return
         if(socialSession.modifying && socialSession.item?.uid===item.uid) {
             if(browser)browser.blocked="copy"
@@ -409,13 +470,15 @@ Scope {
         }
         launchError=null
         waitExpired=false
+        steamStart=Date.now()
         startingWindows=Array.from(windows)
         savedView=view
         entry=item
         matchingWindow=gameVisible
         starting=true
         openingEntry=item
-        opening=SettingsPreferences.accessibility.gamingOpening
+        quietLaunch=isolated && !SettingsPreferences.accessibility.gamingOpening
+        opening=quietLaunch || SettingsPreferences.accessibility.gamingOpening
         openedFromLibrary=true
         suppressReturn=false
         play.command=["@python@",Quickshell.shellDir+"/tahoedock/play.py",item.uid,"--ready"].concat(direct?["--direct"]:[]).concat(item.streamKey?["--stream="+item.streamKey]:[])
@@ -433,6 +496,7 @@ Scope {
         startingWindows=[]
         openedFromLibrary=false
         clearForeground()
+        if(!show && Controllers.page==="overlay" && !Controllers.directSection)Controllers.page=""
         if (runningState.others.length)Qt.callLater(runningState.restoreNewest)
         if(show && (session.active || !gameWindow)) {
             if (Controllers.protectedGame && session.active) Controllers.page="library"
@@ -600,10 +664,11 @@ Scope {
             Controllers.managed=!!m.managed
             Controllers.gameProfile=entry.profile || ""
             Controllers.gameId=entry.uid
+            Qt.callLater(fullscreenLaunch)
             starting=false
             Controllers.sync()
             if(!gameVisible) {
-                if(matchingWindow && !tracking) closing.restart()
+                if(matchingWindow && !tracking) closing.waitForReplacement()
                 else if(isolated || !tracking) waitingForWindow.restart()
             }
             Controllers.currentTitle=entry.name
@@ -624,7 +689,7 @@ Scope {
             tracking=false
             if(!entry || gameVisible)return
             if(matchingWindow) {
-                closing.restart()
+                closing.waitForReplacement()
             } else if(m.failed || !session.active || leaving) {
                 if(m.failed && session.active && openedFromLibrary && !suppressReturn && !leaving && !locked)launchError=entry
                 endGame()
@@ -633,7 +698,7 @@ Scope {
             } else {
                 // The unprotected test backend has no compositor events.
                 // Give a wrapper's new surface a chance to map here too.
-                closing.restart()
+                closing.waitForReplacement()
             }
             return
         }
@@ -649,7 +714,8 @@ Scope {
         if(!Controllers.managed || locked || !active) return
         if(m.overlay!==undefined) {
             Controllers.exclusive=!!m.overlay
-            if(m.overlay && !choosing) Controllers.open("overlay")
+            if(m.overlay && !choosing && !Controllers.gameWindowReady)play.control({overlay:false})
+            else if(m.overlay && !choosing) Controllers.open("overlay")
             else Controllers.page=""
         }
         if(m.button!==undefined) {
@@ -792,7 +858,7 @@ Scope {
                 return
             }
             if (root.openingVisible) {
-                if(button===1 && root.isolated && !root.starting)root.dismissOpening()
+                if(button===1)root.cancelLaunch()
                 return
             }
             if (root.choosing && !Controllers.page) {
@@ -806,6 +872,7 @@ Scope {
         }
     }
     function back() {
+        if(openingVisible || choosing) {cancelLaunch();return}
         if (runningState.visible) runningState.dismiss()
         else if (confirmingExit) cancelExit()
         else if (recorder.browsing) clipsView?.back()

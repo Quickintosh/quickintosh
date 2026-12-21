@@ -112,6 +112,8 @@ FocusScope {
         else if(["trash","options","rename","trim","review"].includes(key))show(key)
     }
     function navigate(code) {
+        if(browser && !busy && !editor.active && !chooser.active && !actions.active && !cut.active &&
+           head.navigate(code,region===0 || empty))return
         if(code===1){flow.back();return}
         if(busy)return
         if(editor.active){editing?.navigate(code);return}
@@ -283,7 +285,7 @@ FocusScope {
                     enabled:!shelf.busy
                     focusPolicy:Qt.NoFocus
                     symbol:shelf.empty?"back":shelf.clip?"play":"save"
-                    marked:shelf.empty || (!shelf.region && !shelf.command)
+                    marked:!head.cursor && (shelf.empty || (!shelf.region && !shelf.command))
                     text:shelf.empty?I18n.tr(shelf.service.galleryError?"Retry":shelf.flow.galleryFilter?"All games":"Back"):shelf.controls[0].label
                     onClicked:if(shelf.empty)shelf.navigate(0);else shelf.operate("play")
                 }
@@ -429,7 +431,7 @@ FocusScope {
             Hint {
                 action:0;prominent:true
                 visible:!shelf.empty && !shelf.busy
-                caption:shelf.region===1?shelf.controls[0].label:shelf.controls[shelf.command].label
+                caption:head.cursor?I18n.tr("Select"):shelf.region===1?shelf.controls[0].label:shelf.controls[shelf.command].label
             }
         }
         RowLayout {

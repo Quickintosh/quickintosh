@@ -18,7 +18,7 @@ FocusScope {
     readonly property var sink:Pipewire.defaultAudioSink
     readonly property var outputs:Pipewire.nodes.values.filter(n=>n?.audio && n.isSink && !n.isStream)
     readonly property string sectionTitle:catalog.deviceTitle(section)
-    readonly property string landscape:GameImages.landscape(library.release) || GameImages.landscape(library.games[0])
+    readonly property string landscape:GameImages.libraryScene
     readonly property alias menu:page
     readonly property var subview:detail.item
     readonly property bool editingShortcuts:section==="customize"
@@ -28,6 +28,11 @@ FocusScope {
     readonly property bool videoMode:["monitors","resolution","frequency"].includes(section)
     readonly property bool nested:videoMode || editingShortcuts || hardware || ["recording","gallery","safe"].includes(section)
     property string section:""
+    onSectionChanged:if(visible && GameMotion.duration(1))sectionReveal.restart()
+    NumberAnimation {
+        id:sectionReveal;target:page;property:"opacity";from:.62;to:1
+        duration:GameMotion.duration(270);easing.type:Easing.OutCubic
+    }
     property string query:""
     property bool testKeyboard:false
     property var history:[]
@@ -191,7 +196,7 @@ FocusScope {
         anchors.fill:parent
         full:true
         consoleSettings:true
-        atmosphere:screenArt ? settings.landscape:""
+        atmosphere:GameImages.libraryScene
         alignPanelTop:false
         columnFraction:.478
         rowHeight:rows.length>=8 ? 51:rows.length>=6?61:68

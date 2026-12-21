@@ -6,6 +6,7 @@ import qs.services
 // a single draft, sent to the library only after an explicit confirmation.
 FocusScope {
     id:root
+    property string playtime:""
     property var game:null
     property var library:[]
     property var mediaService:null
@@ -348,7 +349,7 @@ FocusScope {
         if(entries.active)return entries.help
         if(options.help)return options.help
         if(page==="newGame")return I18n.tr("Choose how to add a game.")
-        if(page==="menu")return existing ? [I18n.tr("Only for this game"),game.recent>0 ?
+        if(page==="menu")return existing ? [playtime || I18n.tr("Only for this game"),game.recent>0 ?
             I18n.tr("Last opened")+"  "+I18n.date(game.recent*1000,"dd MMM"):""].filter(Boolean).join("\n"):titleText
         if(page==="missingProton")return I18n.tr("The selected version is no longer installed. Choose another version or download GE-Proton.")
         if(page==="proton")return options.manager.status || I18n.tr("GE-Proton is a community build. Versions and downloads come from GloriousEggroll on GitHub.")

@@ -16,10 +16,9 @@ GameSheet {
     symbol: "game"
     heading: entry?.name || "QuickGaming"
     title: candidates.length ? I18n.tr("Select game window") :
-        coordinator?.waitExpired ? I18n.tr("Still waiting for %1").arg(heading) : I18n.tr("Starting game…")
+        I18n.tr("Still waiting for %1").arg(heading)
     description: candidates.length ? I18n.tr("Only show a window you recognize as part of this game.") :
-        coordinator?.waitExpired ? I18n.tr("The launcher may need your attention. You can check it on the desktop.") :
-        I18n.tr("Waiting for the game. Keep this screen open while it starts.")
+        I18n.tr("The launcher may need your attention. You can check it on the desktop.")
     rows: candidates.map(item=>({id:item.address,icon:"game",label:item.name || item.title,
         detail:item.name ? item.title : ""})).concat([
         {id:"library",icon:"grid",label:I18n.tr("Back to library"),

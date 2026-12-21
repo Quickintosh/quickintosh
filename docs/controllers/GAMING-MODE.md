@@ -19,7 +19,17 @@ O QuickGaming traz o Sunshine no pacote. O primeiro uso prepara um perfil própr
 
 É preciso ter sessão gráfica ativa, monitor capturável, acesso a `/dev/uinput`, áudio funcional e rede sem isolamento entre clientes. O perfil solicita captura Wayland e permite seleção automática do codificador. O painel administrativo é local, o UPnP fica desativado e nenhum encaminhamento de porta no roteador é necessário. A configuração NixOS inclui regras para redes IPv4 privadas. Com firewall próprio, permita apenas na rede confiável TCP 47984, 47989, 48010 e UDP 47998–48000, 48002, 48010. Para descoberta, use mDNS ou informe o IP. No Arch, a preparação do host instala Avahi e a regra de acesso a controles virtuais. Verifique conflitos com outros servidores em `journalctl --user -u quickintosh-tv.service`.
 
+## Navegação pelo controle
+
+No Início e na Loja, pressione **↑** na primeira fileira para destacar a ação principal. **→** alcança as opções do jogo. Pressione **↑** novamente para chegar às abas. Na Biblioteca, **↑** passa pelo filtro antes de chegar ao topo.
+
+Na barra superior, **←** e **→** movem o foco sem abrir uma página. Confirme para entrar, use **↓** para descer ou **Voltar** para retornar ao conteúdo. Os botões de ombro continuam trocando de seção diretamente. Na tela Social, **←** na lista de amigos acessa as ações do perfil.
+
 ## Entrada e retorno
+
+Na primeira entrada pela biblioteca, escolha **Criar perfil local**, informe o nome e escolha uma imagem. A primeira configuração usa o registro local existente, preservando a atividade anterior. Em **Quem vai jogar?**, confirme seu perfil ou crie outro. A escolha volta a aparecer ao reabrir o QuickGaming. Se já houver um jogo reconhecido em primeiro plano, a entrada preserva a partida.
+
+Durante a abertura, **B**, **Círculo** ou **Esc** permitem voltar à biblioteca. Antes do envio ao inicializador, o pedido pode ser cancelado. Após o envio, **Parar de esperar** libera a interface. A loja ainda pode concluir a abertura. O QuickGaming preserva os processos externos.
 
 - Sem jogo em foco, a folha do Quickintosh acompanha a entrada na biblioteca. Em **Ajustes → Tela e som**, escolha a tela principal. Em **Ajustes → Sistema**, configure o atalho. O sistema respeita a preferência de movimento reduzido.
 - Com um jogo identificável em foco, a entrada mantém a janela e mostra um aviso breve. A identificação usa o catálogo, a classe da janela e, quando disponíveis, o processo e o identificador da Steam. A shell não inicia uma segunda cópia.
@@ -32,7 +42,7 @@ Na tela de jogos em execução, selecione o título com o direcional. Com um jog
 
 ### Enquanto o jogo abre
 
-A folha do QuickGaming acompanha a arte do título selecionado durante a inicialização. Se a janela demorar, a mensagem passa a indicar que a interface ainda está aguardando. A animação respeita a redução de movimento. Um erro de abertura permite voltar à biblioteca ou revisar as opções do título quando a configuração está disponível. Um pedido de abertura não conta como tempo jogado.
+A folha do QuickGaming acompanha a arte do título selecionado durante a inicialização. O QuickGaming solicita tela cheia e transfere o foco para a janela do jogo, inclusive quando ela substitui uma janela temporária da Steam. Jogos que já estavam abertos mantêm o modo de exibição anterior. Se a animação estiver desativada, a biblioteca permanece visível até a troca. Depois de 15 segundos, o seletor só aparece se houver janelas para identificar. Se o jogo não aparecer em 45 segundos, o QuickGaming oferece opções de recuperação. A animação respeita a redução de movimento. Um erro de abertura permite voltar à biblioteca ou revisar as opções do título quando a configuração está disponível. Um pedido de abertura não conta como tempo jogado.
 
 ## Ajustes com o controle
 

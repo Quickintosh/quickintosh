@@ -13,6 +13,7 @@ Item {
     required property bool solid
     required property color ink
     required property bool immersive
+    property string playtime:""
     property bool playing: false
     property bool activeGame: false
     readonly property bool detailsOnly: game?.available === false && !activeGame
@@ -20,16 +21,18 @@ Item {
     readonly property bool small: height < 225 * factor || width < 730 * factor
     readonly property bool light: Theme.luma(ink) < .5
     readonly property real buttonSize: Math.round(Math.min(height * .29, (small ? 44 : 62) * factor))
+    property int cursor: -1
     signal launch()
     signal details()
     signal favorite()
 
-    onGameChanged: if (GameMotion.duration(1)) enter.restart()
+    readonly property string titleId: game?.uid || ""
+    onTitleIdChanged: if (GameMotion.duration(1) && !enter.running) enter.start()
     NumberAnimation {
         id: enter
         target: heading
         property: "opacity"
-        from: .42
+        from: .82
         to: 1
         duration: GameMotion.duration(270)
         easing.type: Easing.OutCubic
@@ -45,7 +48,7 @@ Item {
         Item {
             id: heading
             Layout.preferredWidth: hero.width * (hero.small ? .59 : .44)
-            Layout.preferredHeight: emblem.status === Image.Ready ? Math.min(hero.height * .44, emblem.width * emblem.sourceSize.height / Math.max(1,emblem.sourceSize.width)) : title.implicitHeight
+            Layout.preferredHeight: hero.height * .44
             Image {
                 id: emblem
                 width: Math.min(parent.width, hero.width * .33, 490 * hero.factor)
@@ -55,9 +58,10 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 source: hero.immersive && SettingsPreferences.accessibility.gamingLogo ? hero.game?.logo || "" : ""
                 asynchronous: true
+                retainWhileLoading: true
                 mipmap: true
                 sourceSize: Qt.size(1100, 520)
-                visible: status === Image.Ready
+                visible: status === Image.Ready || (status === Image.Loading && paintedWidth > 0)
                 Accessible.name: hero.game?.name || ""
                 layer.enabled: visible && hero.immersive && !Theme.gameMode
                 layer.effect: MultiEffect {
@@ -70,7 +74,8 @@ Item {
             Text {
                 id: title
                 width: hero.width * .73
-                visible: !emblem.visible
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !emblem.visible && emblem.status !== Image.Loading
                 font.family: "SF Pro Display"
                 font.weight: Font.Bold
                 font.pixelSize: Math.round(Math.min(hero.height * .22, hero.width * .068, 85 * hero.factor))
@@ -104,7 +109,7 @@ Item {
             Text {
                 id: detail
                 visible: text !== ""
-                text: hero.game?.category || (hero.game?.source==="steam" ? "Steam" : "")
+                text: [hero.playtime,hero.game?.category || (hero.game?.source==="steam" ? "Steam" : "")].filter(Boolean).join("  ·  ")
                 font.family: "SF Pro Text"
                 font.pixelSize: Math.round((hero.small ? 16 : 21) * hero.factor)
                 color: Qt.alpha(hero.ink,.9)
@@ -116,6 +121,7 @@ Item {
         Row {
             spacing: Math.round(15 * hero.factor)
             GamePlayButton {
+                marked: hero.cursor===0
                 scene: hero.scene
                 text: I18n.tr(hero.detailsOnly ? "Game details" : hero.activeGame ? "Resume" : "Play game")
                 height: hero.buttonSize
@@ -139,7 +145,7 @@ Item {
                     action: true
                     light: hero.light
                     solid: hero.solid
-                    focused: more.visualFocus
+                    focused: more.visualFocus || hero.cursor===1
                     hovered: more.hovered
                     down: more.down
                 }

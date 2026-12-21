@@ -6,19 +6,23 @@ Rectangle {
     id: scene
     required property url picture
     property color base: "#101524"
+    property bool music:false
     property real amount: .78
     anchors.fill:parent
     color:base
     Image {
         anchors.fill:parent
-        fillMode:Image.Stretch
+        fillMode:scene.music?Image.PreserveAspectCrop:Image.Stretch
         source:scene.picture
-        sourceSize:Qt.size(5,4)
+        sourceSize:scene.music?Qt.size(48,48):Qt.size(5,4)
+        asynchronous:true
         smooth:true
         opacity:scene.amount
+        Behavior on opacity {NumberAnimation {duration:GameMotion.duration(320)}}
     }
     Rectangle {
         anchors.fill:parent
+        visible:!scene.music || !!scene.picture.toString()
         gradient:Gradient {
             orientation:Gradient.Horizontal
             GradientStop {position:0;color:"#1808101e"}
@@ -28,6 +32,7 @@ Rectangle {
     }
     Rectangle {
         anchors.fill:parent
+        visible:!scene.music || !!scene.picture.toString()
         gradient:Gradient {
             GradientStop {position:0;color:"#90090b16"}
             GradientStop {position:.4;color:"#18050911"}

@@ -12,6 +12,10 @@ SCRIPT = Path(__file__).resolve().with_name("gaming-headless.sh")
 # Explicit sequences keep controller tests reproducible without user data, a
 # production session, real accounts, proprietary images, or remote downloads.
 ROUTES = {
+    "product":"quickGuide navHome navHub navHubMusic navHubEdit navHubTheme navHubSave navHubDiscard navHubReset navHubPick navHubPhoto navHubWidgets navHubCustom navHubMovie navHubStop navHubBack navLibrary navShop navProduct navProductAbout navProductRead navProductClose navProductReviews navProductAwards navProductDlc navProductFriends navProductRelated navProductBack navBackLibrary navBackHome quickSettings quickExit quickDesktop",
+    "crossbar":"quickGuide navHome navLibrary navShop navStoreUp navStoreDown navMedia navMediaUp navMediaDown navSocial navSocialUp navSocialDown navProfileLeft navAddRight navDirectoryBack navSettings navFirst quickSettings quickExit quickDesktop",
+    "topbar":"quickGuide navHome navPlay navMore navTop navSearchIcon navTopBack navTopLibrary navTopFilter navTopGrid navTopReturn quickSettings quickExit quickDesktop",
+    "welcome": "quickGuide firstPlayer firstName firstAvatar firstSelect firstHome firstCancel firstLeave quickGuide returningPlayer firstHome",
     "controls": "",
     "visibility": ("quickGuide navLibrary navOrganizer groupOptions groupHide groupHiddenOnly groupRestore groupListCheck "
                    "groupEnd quickSettings quickExit quickDesktop"),
@@ -102,7 +106,7 @@ ROUTES = {
     "chords": "shortcuts deviceLobby chordAdd chordSave chordHold chordVerify chordCancel done",
     "desktop": "shortcuts guide launchpad finishedSearch radial list desktop cursor edit edited widget child restored power center controls system notifications popover widgets titles application dock dockmenu spotlight done",
     "windows": "shortcuts swindows switcher cancelSwitch windows exitWindows done",
-    "center": "quickGuide libraryOverlay musicPanel mappedPause mappedResume mappedNext mappedPrevious musicPause musicResume musicNext musicPrevious musicQueue musicExpand musicForward musicRewind musicSeek musicRemove musicJump musicDone inboxPanel inboxOpen inboxDismiss inboxAlert inboxConfirm inboxEmpty centerBack audioList audioChanged overlayBack quickSettings quickExit quickDesktop",
+    "center": "quickGuide idleF1 libraryOverlay musicPanel mappedPause mappedResume mappedNext mappedPrevious musicPause musicResume musicNext musicPrevious musicQueue musicExpand musicForward musicRewind musicSeek musicRemove musicJump musicDone inboxPanel inboxOpen inboxDismiss inboxAlert inboxConfirm inboxEmpty centerBack audioList audioChanged overlayBack quickSettings quickExit quickDesktop",
     "panelkeys": "attachLive attachQuiet playCenter musicPanelWhite keysMusic keysPause keysResume keysQueue keysDown keysUp keysNext keysPrevious keysReturn keysHome keysSilence keysLoud keysDismiss keysBack resumeScene attachEnded quickSettings quickExit quickDesktop",
     "displays": ("quickGuide quickSettings prefDisplay prefOutputs prefLeaveOutputs prefResolution prefPreviewMode prefRevert "
                  "prefPreviewIdle prefAutoRevert prefModeBack prefFrequency prefPreviewRate prefConfirmRate prefRateBack prefDisplayHome quickExit quickDesktop"),
@@ -177,7 +181,7 @@ PHOTO_ROUTES = {
                               "shopTransferClose resumeScene shopTransferStill attachEnded quickSettings quickExit quickDesktop"),
                 "socialGallery": ("quickGuide boardHome boardFriends boardNext boardSelect boardPrivate boardChat boardContact boardOptions boardTalk boardReturn "
                                   "boardMe boardRecent boardDetails boardBack quickSettings quickExit quickDesktop"),
-                "listening": ("quickGuide tuneMusic tuneCollection tunePlaylist tuneReorder tuneMoved tuneSavedOrder tuneOrderBack tuneHistory tuneCollectionBack tunePlaying tuneBrowse tuneAlbum tuneAlbumPlay tuneBack tunePlayer "
+                "listening": ("quickGuide tuneMusic tuneDiscover tuneSuggest tuneDiscoverBack tuneCollection tunePlaylist tuneReorder tuneMoved tuneSavedOrder tuneOrderBack tuneHistory tuneCollectionBack tunePlaying tuneBrowse tuneAlbum tuneAlbumPlay tuneBack tunePlayer "
                               "tuneLyrics tuneSize tuneSync tuneMissing tuneList tuneQuit quickSettings quickExit quickDesktop"),
                 "player": "attachLive attachQuiet playCenter musicPanelScene stripPreview playerScene queueScene restoreScene "
                           "resumeScene attachEnded quickSettings quickExit quickDesktop",
@@ -201,7 +205,7 @@ GROUPS = {
     "pads": ("controls", "players", "padLinks", "padConsole", "padTuning", "padSensors", "padNavigation", "padDiagnostics", "padProfiles", "wizard", "raw", "island", "pairing", "banners",
              "keyboard", "profiles", "focus", "calibration", "identify", "multiplayer",
              "report", "diagnostics", "tile", "chords", "accessibility", "inspection", "desktop", "windows"),
-    "console": ("displays", "consoleAccess", "connections", "consolePrefs", "clips", "guide", "search", "center", "inbox", "strip", "panelkeys", "keyNavigation", "mailfocus", "video", "navigation", "emptyLibrary", "emptyFavorites", "libraryError", "visibility", "collections", "settingsGame", "runtimes", "editorSafety", "library", "recovery", "guarded", "capture", "recordAudio", "store",
+    "console": ("topbar", "crossbar", "displays", "consoleAccess", "connections", "consolePrefs", "clips", "guide", "search", "center", "inbox", "strip", "panelkeys", "keyNavigation", "mailfocus", "video", "navigation", "emptyLibrary", "emptyFavorites", "libraryError", "visibility", "collections", "settingsGame", "runtimes", "editorSafety", "library", "recovery", "guarded", "capture", "recordAudio", "store",
                 "audio", "mediaApps", "profile", "chat", "activity", "updates", "awards"),
     "games": ("cloud", "stream", "time", "cards", "switch", "closeParked", "background", "reenter", "reopen", "more"),
     "performance": ("baseline", "current", "connected", "frames"),

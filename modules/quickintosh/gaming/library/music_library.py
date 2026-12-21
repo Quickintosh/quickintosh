@@ -300,6 +300,22 @@ def listening_shelf(db):
     return picks
 
 
+def music_home(db):
+    # Never recommend transient search hits. Prefer unheard songs from artists
+    # the listener has played, then likes and least recently played saves.
+    rows = db.execute("""WITH history AS (
+        SELECT artist, max(played) AS last_play FROM songs
+        WHERE played>0 AND artist!='' GROUP BY artist
+    )
+    SELECT songs.* FROM songs LEFT JOIN history USING(artist)
+    WHERE saved=1 OR liked=1
+    ORDER BY (played=0) DESC, last_play IS NOT NULL DESC, liked DESC,
+             played ASC, last_play DESC, songs.rowid DESC LIMIT 18""")
+    return {"suggestions":[public(r) for r in rows],
+            "history":query(db,{"view":"recent"},batch=18)["items"],
+            "releases":query(db,{"view":"albums"},batch=18)["items"]}
+
+
 def list_state(db):
     lists=[dict(r) for r in db.execute("""SELECT l.*,count(c.song) AS count,coalesce(sum(s.seconds),0) AS seconds,
         (SELECT art FROM contents first JOIN songs song ON song.id=first.song WHERE first.id=l.id
@@ -311,7 +327,7 @@ def list_state(db):
     songs,liked,albums,artists=db.execute("""SELECT count(*),sum(liked),count(distinct nullif(album,'')),
         count(distinct nullif(artist,'')) FROM songs WHERE saved=1 OR liked=1""").fetchone()
     return {"lists":lists,"folders":folders,"songs":songs,"liked":liked or 0,"albums":albums,"artists":artists,
-            "picks":listening_shelf(db)}
+            "picks":listening_shelf(db),**music_home(db)}
 
 
 def query(db, options, *, batch=BATCH):

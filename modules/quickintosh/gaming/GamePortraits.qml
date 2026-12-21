@@ -9,10 +9,9 @@ FocusScope {
     required property var hub
     required property real factor
     readonly property var page:hub.sheet
-    readonly property var profile:hub.person
     readonly property bool wide:hub.mode==="background"
     readonly property int columns:wide?3:4
-    readonly property var actions:page.rows.filter(r=>!r.id.startsWith("avatar:"))
+    readonly property var actions:page.rows
     readonly property var tiles:{
         const games=hub.community.host.browser?.games || []
         let options=[]
@@ -23,14 +22,12 @@ FocusScope {
                 options.push({image:image,label:game.name})
             if(options.length>=columns*3)break
         }
-        if(!wide)for(const row of page.rows)if(row.avatar)options.push({icon:row.avatar,label:row.label,id:row.id})
         return options
     }
     property int choice:-1
     readonly property bool selecting:choice>=0 && choice<tiles.length
     readonly property var selected:tiles[choice]
     readonly property string candidate:selected?.image || ""
-    readonly property string selectedIcon:selected?.icon || ""
     readonly property real space:Math.min(26*factor,width*.038)
     readonly property real slot:Math.min((width-2*space)/columns,(height-controls.height-2*space)/3*(wide?1.68:1))
     readonly property real row:Math.max(1,wide?slot*.59:slot)
@@ -38,7 +35,6 @@ FocusScope {
         const item=tiles[i]
         if(!item || hub.community.busy)return
         choice=i
-        if(item.id){hub.press(item.id);return}
         hub.submit(wide?"background":"portrait",item.image)
     }
     function navigate(code) {
@@ -51,7 +47,7 @@ FocusScope {
         if(!selecting){
             if(code===11 && tiles.length)choice=Math.max(0,tiles.length-Math.min(columns,tiles.length))
             if(code===12 && tiles.length)choice=0
-            if((code===13 || code===14) && actions.length>1)page.index=page.index===0?1:0
+            if((code===13 || code===14) && actions.length>1)page.index=(page.index+actions.length+(code===13?-1:1))%actions.length
         } else if(code===11 || code===12){
             const next=choice+(code===11?-columns:columns)
             if(next<0 || next>=tiles.length){choice=-1;page.index=0}
@@ -94,14 +90,14 @@ FocusScope {
                 anchors.centerIn:parent
                 width:Math.max(1,gallery.slot*.84)
                 height:gallery.wide?width*9/16:width
-                sourceComponent:tile.modelData.icon?badge:photo
-                Component {id:badge;GameAvatar {icon:tile.modelData.icon || "game"}}
+                sourceComponent:gallery.wide?photo:badge
+                Component {id:badge;GameAvatar {picture:tile.modelData.image || ""}}
                 Component {
                     id:photo
                     GameCover {
                         picture:tile.modelData.image || ""
                         symbol:"image"
-                        radius:gallery.wide?width*.08:width/2
+                        radius:width*.08
                         pixels:Math.min(512,Math.max(128,Math.round(width*1.5)))
                     }
                 }
@@ -118,8 +114,8 @@ FocusScope {
     }
     Row {
         id:controls
-        y:Math.min(3*gallery.row+gallery.space,parent.height-height-8*gallery.factor)
-        x:gallery.space*.5
+        y:!gallery.wide && !gallery.tiles.length?0:Math.min(Math.ceil(gallery.tiles.length/gallery.columns)*gallery.row+gallery.space,parent.height-height-8*gallery.factor)
+        x:!gallery.wide && !gallery.tiles.length?(parent.width-width)/2:gallery.space*.5
         spacing:16*gallery.factor
         Repeater {
             model:gallery.actions

@@ -20,14 +20,15 @@ GameLaunchScene {
     property bool isolated: false
     readonly property var preferences: SettingsPreferences.accessibility
     function navigate(b) {
-        if(b===1){if(!preparing)dismiss();return}
+        if(b===1){dismiss();return}
         if(!failed)return
         if(b===0) {
             if(reviewable && selected===0)review()
             else dismiss()
         } else if(reviewable && (b===13 || b===14))selected=b===13?0:1
     }
-    caption:waiting?I18n.tr("Waiting for the game window…"):I18n.tr("Opening game…")
+    // Let the artwork and animated leaf carry the transition.
+    caption:""
     name: entry?.name || ""
     backdrop: GameImages.opening(scene.entry)
     wordmark: preferences.gamingLogo && !preferences.increaseContrast ? entry?.logo || "" : ""
@@ -37,10 +38,11 @@ GameLaunchScene {
     motion: GameMotion.scale
     textScale: preferences.textScale
     Accessible.role: failed?Accessible.Dialog:Accessible.ProgressBar
-    Accessible.name: name + " · " + (failed?I18n.tr("The game couldn’t start"):caption)
+    Accessible.name: name + " · " + (failed ? I18n.tr("The game couldn’t start") :
+        waiting ? I18n.tr("Waiting for the game window…") : I18n.tr("Opening game…"))
     MouseArea {anchors.fill: parent}
     Timer {
-        running: scene.visible && !scene.failed && !scene.preparing && !scene.waiting
+        running: scene.visible && !scene.failed && !scene.waiting
         interval:4500
         onTriggered:scene.waiting=true
     }
@@ -131,7 +133,7 @@ GameLaunchScene {
         ControllerPrompt {
             factor:Math.max(.77,scene.textUnit)
             action:1;foreground:"white"
-            caption:scene.failed?I18n.tr("Back"):I18n.tr("Hide loading screen")
+            caption:scene.failed?I18n.tr("Back"):I18n.tr(scene.preparing?"Cancel launch":"Stop waiting")
             actionable:true
             onActivated:scene.navigate(1)
         }

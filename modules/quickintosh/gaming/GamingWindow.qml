@@ -10,6 +10,7 @@ import qs.components.glass
 
 PanelWindow {
     id: panel
+    Binding {target:GameImages;property:"output";value:panel.screen?.name || "";when:panel.visible}
     property var coordinator:null
     readonly property bool calibrating:browser?.preferences?.section==="safe"
     readonly property real safeFraction:calibrating ? 1:GamePresentation.fraction
@@ -88,7 +89,8 @@ PanelWindow {
             failed:!!panel.coordinator?.session.failed
             onFinished: if(panel.coordinator) {
                 panel.coordinator.entering=false
-                panel.browser?.forceActiveFocus()
+                panel.coordinator.community.welcome()
+                if(!panel.coordinator.community.visible)panel.browser?.forceActiveFocus()
             }
             onCancel:panel.coordinator.leaveGame("")
         }
@@ -129,6 +131,7 @@ PanelWindow {
     }
     readonly property bool choose:!!coordinator?.choosing && !Controllers.page
     readonly property bool handoff: !!coordinator?.openingVisible
+    readonly property bool quiet: handoff && !!coordinator?.quietLaunch
     readonly property bool ownsFocus:visible && !handoff && contentItem.Window.active
     readonly property var openingScene: transitionLoader.item
     visible: !!coordinator && panel.coordinator.active && !panel.coordinator.locked && (Controllers.page !== "" || handoff || choose)
@@ -142,23 +145,45 @@ PanelWindow {
     Loader {
         id: transitionLoader
         anchors.fill: parent
-        active: panel.handoff || opacity > 0
+        active: (panel.handoff && !panel.quiet) || opacity > 0
         z: 10
-        opacity: panel.handoff ? 1 : 0
+        opacity: panel.handoff && !panel.quiet ? 1 : 0
         Behavior on opacity { NumberAnimation {duration: GameMotion.duration(230); easing.type: Easing.OutCubic} }
         sourceComponent: GameOpening {
             entry: panel.coordinator?.openingEntry || null
             preparing: !!panel.coordinator?.starting
             isolated: !!panel.coordinator?.isolated
             focus:panel.handoff
-            Keys.onEscapePressed: if (!preparing) dismiss()
-            onDismiss: panel.coordinator.dismissOpening()
+            onVisibleChanged: if(visible && panel.handoff) forceActiveFocus()
+            Component.onCompleted: if(panel.handoff) forceActiveFocus()
+            Keys.onEscapePressed: dismiss()
+            Keys.onBackPressed: dismiss()
+            onDismiss: panel.coordinator.cancelLaunch()
         }
     }
     Rectangle {
         anchors.fill: parent
         color: panel.safeFraction<1 && (libraryLoader.visible || padLoader.visible || panel.choose)?"#05080e":overlayLoader.visible && panel.coordinator?.immersive ? "transparent" : padLoader.visible ? "#39000000":"#75000000"
         MouseArea { anchors.fill: parent; onClicked: panel.coordinator.back() }
+    }
+    // With the launch animation disabled, retain the current selection until
+    // the compositor admits the game. Leave the library inert in the meantime.
+    Item {
+        anchors.fill:parent
+        visible:panel.quiet
+        z:11
+        focus:visible
+        onVisibleChanged:if(visible)forceActiveFocus()
+        Keys.onPressed:event=>{
+            event.accepted=true
+            if(!event.isAutoRepeat && (event.key===Qt.Key_Escape || event.key===Qt.Key_Back))
+                panel.coordinator.cancelLaunch()
+        }
+        MouseArea {
+            anchors.fill:parent
+            acceptedButtons:Qt.AllButtons
+            onClicked:mouse=>{if(mouse.button===Qt.RightButton)panel.coordinator.cancelLaunch()}
+        }
     }
     SafeLoader {
         id: choiceLoader
@@ -172,10 +197,10 @@ PanelWindow {
     SafeLoader {
         id: libraryLoader
         anchors.fill: parent
-        visible: panel.visible && panel.coordinator.library
+        visible: panel.visible && (panel.coordinator.library || panel.quiet)
         active: panel.visible && (visible || Controllers.pageTrail.includes("library"))
-        focus: visible
-        onVisibleChanged: if(visible && item) item.forceActiveFocus()
+        focus: visible && !panel.quiet
+        onVisibleChanged: if(visible && item && !panel.quiet) item.forceActiveFocus()
         sourceComponent: GameLibrary {
             covered:panel.cover || panel.exitPending || panel.managing || shopLoader.active || audioLoader.active || socialLoader.active || clipsLoader.active
             market:panel.coordinator.commerce
@@ -301,7 +326,7 @@ PanelWindow {
                 onNavigate: name=>{
                     if(!panel.coordinator.immersive) {Controllers.page="";SettingsLauncher.open(name);return}
                     if(name.toLowerCase().includes("bluetooth")) {
-                        Controllers.open("overlay")
+                        Controllers.open("overlay","bluetooth")
                         Qt.callLater(()=>overlayLoader.item?.openSection("bluetooth"))
                     }
                 }
@@ -322,7 +347,7 @@ PanelWindow {
     Loader {
         id: overlayLoader
         enabled:!shopLoader.active && !audioLoader.active && !socialLoader.active
-        visible: Controllers.page==="overlay" && panel.visible
+        visible: Controllers.page==="overlay" && panel.visible && (Controllers.gameWindowReady || !!Controllers.directSection)
         active: panel.visible && (visible || Controllers.pageTrail.includes("overlay"))
         focus: visible
         onVisibleChanged: if(visible && item) item.restoreFocus()

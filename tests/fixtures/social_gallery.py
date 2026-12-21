@@ -52,6 +52,7 @@ try:
         if not i:
             recent += [g["name"] for _, g in games[:3] if g["name"] not in recent]
         profile = dict(name=name, avatar="sun", seconds=168000 - i * 7200, earned=36 - i, recent=recent,
+                       gameCount=12, recentSeconds=[8150, 3600, 480, 120][:len(recent)],
                        badges=["Na estrada", "Horizonte"] if not i else [])
         with db:
             db.execute("INSERT INTO friends(owner,public,alias,relation,activity) VALUES (?,?,?,'friend',?)",

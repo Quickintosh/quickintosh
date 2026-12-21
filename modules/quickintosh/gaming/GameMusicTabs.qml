@@ -23,7 +23,7 @@ Row {
     }
     Shoulder {action:9}
     Rectangle {
-        color:"#48060913"
+        color:SettingsPreferences.accessibility.reduceTransparency?"#161926":"#67060913"
         border.width:1
         border.color:"#1bffffff"
         radius:height/2
@@ -49,7 +49,13 @@ Row {
                     Accessible.selected:marked
                     background:Rectangle {
                         radius:height/2
-                        color:tab.marked?"#24ffffff":tab.hovered?"#1bffffff":"transparent"
+                        color:tab.marked?"#1dffffff":tab.hovered?"#1bffffff":"transparent"
+                        GameGlass {
+                            anchors.fill:parent
+                            visible:tab.marked
+                            scene:null;light:false
+                            solid:SettingsPreferences.accessibility.reduceTransparency || SettingsPreferences.accessibility.increaseContrast
+                        }
                         border.width:tab.marked?1:0
                         border.color:"#36ffffff"
                         Behavior on color {ColorAnimation {duration:GameMotion.duration(190)}}

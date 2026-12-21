@@ -932,6 +932,7 @@ In your %1 library|Na sua biblioteca %1|En tu biblioteca de %1
 Download unavailable|Download indisponível|Descarga no disponible
 Available in your imported libraries and enabled sources.|Disponíveis nas suas bibliotecas importadas e nas fontes ativas.|Disponibles en tus bibliotecas importadas y en las fuentes activas.
 Download settings|Ajustes de download|Ajustes de descarga
+View queue|Ver fila|Ver cola
 Store options|Opções da loja|Opciones de la tienda
 Store libraries|Bibliotecas das lojas|Bibliotecas de las tiendas
 Download sources|Fontes de download|Fuentes de descarga
@@ -1204,7 +1205,7 @@ Imported achievements|Conquistas importadas|Logros importados
 Imported file|Arquivo importado|Archivo importado
 In-game alerts|Avisos durante o jogo|Avisos durante el juego
 I’m in a game.|Estou jogando.|Estoy jugando.
-Last in focus|Última vez em foco|Última vez en primer plano
+Last in focus|Última vez jogado|Última vez en primer plano
 Let’s play?|Vamos jogar?|¿Jugamos?
 Local data|Dados locais|Datos locales
 Local sources|Fontes locais|Fuentes locales
@@ -1224,9 +1225,10 @@ Online|Online|En línea
 Only accepted friends can see what you share.|Só os amigos que você aceitar verão o que compartilhar.|Solo los amigos que aceptes verán lo que compartas.
 Only files in the selected folder will be copied.|Só os arquivos da pasta escolhida serão copiados.|Solo se copiarán los archivos de la carpeta elegida.
 Paste or enter the full code|Cole ou digite o código completo|Pega o escribe el código completo
-Picture %1|Imagem %1|Imagen %1
+Use default picture|Usar imagem padrão|Usar imagen predeterminada
+Use this photo|Usar esta foto|Usar esta foto
 Pin achievement|Fixar conquista|Fijar logro
-Play activity|Atividade local|Actividad local
+Play activity|Atividade de jogo|Actividad local
 Player|Jogador|Jugador
 Privacy|Privacidade|Privacidad
 Profile|Perfil|Perfil
@@ -1238,7 +1240,7 @@ Remove this profile?|Remover este perfil?|¿Eliminar este perfil?
 Remove from this device|Remover deste dispositivo|Eliminar de este dispositivo
 This profile has local backups.|Este perfil tem cópias de segurança locais.|Este perfil tiene copias de seguridad locales.
 This deletes local contacts, messages and activity. Games and original files stay on this device.|Os contatos, mensagens e a atividade local serão apagados. Os jogos e arquivos originais ficam neste dispositivo.|Se eliminarán los contactos, los mensajes y la actividad local. Los juegos y los archivos originales se mantienen en este dispositivo.
-Your friends see your name, icon and bio when you connect.|Quando você se conecta, seus amigos veem seu nome, ícone e descrição.|Cuando te conectas, tus amigos ven tu nombre, icono y descripción.
+Your friends see your name and bio when you connect.|Quando você se conecta, seus amigos veem seu nome e sua descrição.|Cuando te conectas, tus amigos ven tu nombre y tu descripción.
 Choose a local picture for your profile.|Escolha uma imagem local para o seu perfil.|Elige una imagen local para tu perfil.
 Edit reply|Editar resposta|Editar respuesta
 Leave it empty to restore the original reply.|Deixe em branco para restaurar a resposta original.|Déjala en blanco para recuperar la respuesta original.
@@ -1246,7 +1248,7 @@ Choose photo|Escolher foto|Elegir foto
 Remove photo|Remover foto|Eliminar foto
 Contact photo|Foto do contato|Foto del contacto
 Only on this device.|Somente neste dispositivo.|Solo en este dispositivo.
-Photos stay on this device. Friends see your selected icon.|As fotos ficam neste dispositivo. Seus amigos veem o ícone escolhido.|Las fotos se guardan en este dispositivo. Tus amigos ven el icono elegido.
+Photos stay on this device.|As fotos ficam neste dispositivo.|Las fotos se guardan en este dispositivo.
 Choose a PNG, JPEG or WebP image up to 12 MB.|Escolha uma imagem PNG, JPEG ou WebP de até 12 MB.|Elige una imagen PNG, JPEG o WebP de hasta 12 MB.
 Edit profile|Editar perfil|Editar perfil
 Profile options|Opções do perfil|Opciones de perfil
@@ -1281,7 +1283,7 @@ Sent|Enviada|Enviado
 Share current game|Mostrar jogo atual|Mostrar juego actual
 Share imported achievements|Compartilhar conquistas importadas|Compartir logros importados
 Share this code with people you trust.|Compartilhe este código com pessoas de confiança.|Comparte este código con personas de confianza.
-Share time in focus and recent games|Mostrar tempo em foco e jogos recentes|Mostrar tiempo en primer plano y juegos recientes
+Share time in focus and recent games|Compartilhar tempo de jogo total, jogos recentes e tempo em cada um|Mostrar tiempo en primer plano y juegos recientes
 Share your code to play together.|Compartilhe seu código para jogar com amigos.|Comparte tu código para jugar con amigos.
 Status|Status|Estado
 Steam cache|Cache da Steam|Caché de Steam
@@ -1295,7 +1297,7 @@ This contact is already in your list.|Este contato já está na sua lista.|Este 
 This person won’t be able to send you messages or requests.|Essa pessoa não poderá enviar mensagens nem pedidos de amizade.|Esta persona no podrá enviarte mensajes ni solicitudes.
 This request is no longer available.|Este pedido não está mais disponível.|Esta solicitud ya no está disponible.
 This will replace the entire folder. A recovery copy is made first.|Toda a pasta será substituída. Antes, uma cópia de recuperação será criada.|Se reemplazará toda la carpeta. Antes se creará una copia de recuperación.
-Time in focus|Tempo em foco|Tiempo en primer plano
+Time in focus|Tempo de jogo|Tiempo en primer plano
 Time is measured while this window is in focus.|O tempo é medido enquanto esta janela está em foco.|El tiempo se mide mientras esta ventana está en primer plano.
 Unblock|Desbloquear|Desbloquear
 Unlink folder|Desvincular pasta|Desvincular carpeta
@@ -1968,3 +1970,69 @@ Moonlight PIN|PIN do Moonlight|PIN de Moonlight
 Left and right change the digit. Confirm to advance or go back to correct it.|Use esquerda e direita para mudar o número. Confirme para avançar ou volte para corrigir.|Usa izquierda y derecha para cambiar el número. Confirma para avanzar o vuelve para corregir.
 Select this PC in Moonlight. Already paired? Open QuickGaming on your TV. Otherwise enter the PIN shown there.|Selecione este PC no Moonlight. Se já pareou, abra o QuickGaming na TV. Na primeira conexão, insira o PIN exibido na TV.|Selecciona este PC en Moonlight. Si ya lo vinculaste, abre QuickGaming en la TV. La primera vez, introduce el PIN de la TV.
 Share your screen, audio and controls with Moonlight. Stops after 5 minutes without a connection or 2 minutes after disconnecting.|Compartilhe a tela, o áudio e os controles pelo Moonlight. A transmissão se encerra após 5 minutos sem conexão ou 2 minutos após desconectar.|Comparte pantalla, audio y mandos con Moonlight. La transmisión termina tras 5 minutos sin conexión o 2 minutos después de desconectar.
+Cancel launch|Cancelar abertura|Cancelar inicio
+Stop waiting|Parar de esperar|Dejar de esperar
+Welcome to QuickGaming|Boas-vindas ao QuickGaming|Te damos la bienvenida a QuickGaming
+Create local profile|Criar perfil local|Crear perfil local
+Reviews|Avaliações|Reseñas
+reviews|avaliações|reseñas
+Related games|Jogos relacionados|Juegos relacionados
+Recommended|Recomendado|Recomendado
+Not recommended|Não recomendado|No recomendado
+Refresh from Steam|Atualizar pela Steam|Actualizar desde Steam
+Open on Steam|Abrir na Steam|Abrir en Steam
+Could not load game details|Não foi possível carregar os detalhes do jogo|No se pudieron cargar los detalles del juego
+No information available|Sem informações disponíveis|Sin información disponible
+Media|Mídia|Multimedia
+Screenshot|Captura de tela|Captura de pantalla
+Remove banner|Remover banner|Eliminar banner
+Activity hub|Central de atividades|Centro de actividad
+No shared activity for this game|Nenhum amigo compartilhou atividade neste jogo.|Ningún amigo compartió actividad en este juego.
+No related games in this catalog|Nenhum jogo relacionado neste catálogo.|No hay juegos relacionados en este catálogo.
+Customize hub|Personalizar central|Personalizar centro
+Hub layout|Disposição|Distribución
+Hub background|Fundo|Fondo
+Hub size|Tamanho|Tamaño
+Balanced layout|Equilibrado|Equilibrado
+Music first|Música à esquerda|Música a la izquierda
+Friends first|Amigos à esquerda|Amigos a la izquierda
+Midnight blue|Azul da meia-noite|Azul medianoche
+Northern lights|Aurora boreal|Aurora boreal
+Dusk|Entardecer|Atardecer
+Plain dark|Escuro liso|Oscuro liso
+Wide profile|Perfil amplo|Perfil amplio
+Wide social|Social amplo|Social amplio
+Widget visible|Visível|Visible
+Widget hidden|Oculto|Oculto
+Last widget|Último widget|Último widget
+Reset hub|Restaurar padrão|Restaurar predeterminado
+Alpine lake|Lago alpino|Lago alpino
+Polar night|Noite polar|Noche polar
+Blue silk|Seda azul|Seda azul
+Your photo|Sua foto|Tu foto
+Change photo|Trocar foto|Cambiar foto
+Photo unavailable|Foto indisponível|Foto no disponible
+Social widget|Social|Social
+System widget|Sistema|Sistema
+Games widget|Jogos|Juegos
+Hub notifications|Notificações|Notificaciones
+Unread messages: %1|Mensagens não lidas · %1|Mensajes sin leer · %1
+New alerts: %1|Novos avisos · %1|Avisos nuevos · %1
+Profile centered|Perfil central|Perfil en el centro
+Music on the right|Música à direita|Música a la derecha
+Profile on the right|Perfil à direita|Perfil a la derecha
+Quickintosh wallpaper|Fundo do Quickintosh|Fondo de Quickintosh
+Wallpapers folder|Papéis de parede|Fondos de pantalla
+Other folder|Outra pasta|Otra carpeta
+Solid graphite|Grafite|Grafito
+Solid navy|Azul-marinho|Azul marino
+Solid black|Preto|Negro
+Solid plum|Ameixa|Ciruela
+Solid evergreen|Verde-pinho|Verde pino
+Music suggestions|Sugestões para você|Sugerencias para ti
+Library albums|Álbuns da sua coleção|Álbumes de tu colección
+Music shortcuts|Explorar música|Explorar música
+From your library|Da sua biblioteca|De tu biblioteca
+Animated wallpaper|Fundo animado|Fondo animado
+Wallpaper unavailable|Fundo indisponível|Fondo no disponible
+Choose wallpaper|Escolher fundo|Elegir fondo

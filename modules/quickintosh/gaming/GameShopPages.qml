@@ -141,7 +141,7 @@ GameSheet {
         if(mode==="options") {
             const options=[row("filters","Filters","sliders"),row("downloads","Downloads","cloud"),row("sources","Download sources","document"),row("accounts","Store libraries","users"),
                 row("wishlist","Wishlist","check-circle"),row("all","All games","grid"),row("refresh","Refresh","clock")]
-            if(game)options.unshift(row("origins","Game options","game",game.name))
+            if(game)options.unshift(row("origins","Game options","game",game.name),row("product","Game details","info"))
             return options
         }
         if(mode==="origins") {

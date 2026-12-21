@@ -59,7 +59,7 @@ def set_portrait(db,owner,subject,path):
                 if not stat.S_ISREG(info.st_mode) or not 0<info.st_size<=12*1024*1024:raise PeerError("portrait")
                 with Image.open(stream,formats=("JPEG","PNG","WEBP")) as raw:
                     if raw.width*raw.height>24_000_000:raise PeerError("portrait")
-                    size=(1920,1080) if subject==BACKGROUND else (384,384)
+                    size=(1920,1080) if subject.startswith(BACKGROUND) else (384,384)
                     raw.draft("RGB",size)
                     image=ImageOps.fit(ImageOps.exif_transpose(raw).convert("RGB"),size,method=Image.Resampling.LANCZOS)
             image.info.clear()
@@ -89,15 +89,17 @@ def view_profile(db,owner):
 
 def shared(doc):
     if not isinstance(doc,dict):return {}
-    def number(key):
-        val=doc.get(key)
+    def bounded(val):
         return max(0,min(val,2**31-1)) if type(val) is int else None
     recent=doc.get("recent",[])
+    durations=doc.get("recentSeconds",[])
+    pairs=[(safe(t,60),bounded(durations[i]) if isinstance(durations,list) and i<len(durations) else None)
+           for i,t in enumerate(recent[:4]) if isinstance(t,str)] if isinstance(recent,list) else []
     awards=doc.get("badges",[])
     return dict(name=safe(doc.get("name"),28),bio=safe(doc.get("bio"),96),avatar=doc.get("avatar") if doc.get("avatar") in AVATARS else AVATARS[0],
         status=doc.get("status") if doc.get("status") in STATUS else "available",game=safe(doc.get("game"),80),
-        seconds=number("seconds"),earned=number("earned"),
-        recent=[safe(t,60) for t in recent[:4] if isinstance(t,str)] if isinstance(recent,list) else [],
+        seconds=bounded(doc.get("seconds")),earned=bounded(doc.get("earned")),gameCount=bounded(doc.get("gameCount")),
+        recent=[t for t,_ in pairs],recentSeconds=[duration for _,duration in pairs],
         badges=[safe(t,60) for t in awards[:4] if isinstance(t,str)] if isinstance(awards,list) else [])
 
 
@@ -252,6 +254,8 @@ class Social:
             stats=records.game_stats(self.db,self.selected,"")
             if stats["seconds"] is not None:
                 doc["seconds"]=stats["seconds"]
+                doc["gameCount"]=stats["gameCount"]
+                doc["recentSeconds"]=[g["seconds"] for g in stats["games"][:3]]
                 doc["recent"]=[g["title"][:45] for g in stats["games"][:3]]
         if row["show_awards"]:
             entries=self.db.execute("SELECT name FROM achievements WHERE owner=? AND unlocked=1 ORDER BY stamp DESC",(self.selected,)).fetchall()
@@ -260,7 +264,9 @@ class Social:
                 doc["badges"]=[r[0][:48] for r in entries[:3]]
         while len(json.dumps(doc,ensure_ascii=False).encode())>1260:
             if doc.get("badges"):doc["badges"].pop()
-            elif doc.get("recent"):doc["recent"].pop()
+            elif doc.get("recent"):
+                doc["recent"].pop()
+                doc["recentSeconds"].pop()
             else:break
         return doc
 
@@ -308,6 +314,7 @@ class Social:
                 if op=="block":self.db.execute("UPDATE friends SET relation='blocked',unread=0,activity='{}' WHERE owner=? AND public=?",(self.selected,key))
                 else:self.db.execute("DELETE FROM friends WHERE owner=? AND public=?",(self.selected,key))
             set_portrait(self.db,self.selected,key,"")
+            set_portrait(self.db,self.selected,BACKGROUND+key,"")
             if key==self.conversation:self.conversation=""
         else:raise PeerError("command")
         self.persist()
@@ -386,6 +393,7 @@ class Social:
         for item in self.db.execute("SELECT * FROM friends WHERE owner=? ORDER BY unread DESC,last DESC,alias LIMIT 600",(self.selected,)):
             public=item["public"]
             friends.append(dict(id=public,name=item["alias"] or public[:10],relation=item["relation"],muted=bool(item["muted"]),
+                 background=photos.get(BACKGROUND+public,"") if item["relation"]=="friend" else "",
                  picture=photos.get(public,"") if item["relation"]=="friend" else "",excerpt=previews.get(public,""),
                  online=bool(self.peer and self.peer.active(public) and item["relation"]=="friend"),
                  profile=shared(json.loads(item["activity"])),unread=item["unread"]))
@@ -476,8 +484,8 @@ class Social:
                 else:self.db.execute("DELETE FROM replies WHERE owner=? AND slot=?",(self.selected,slot))
         elif op in ("portrait","background"):
             if data.get("owner")!=self.selected or not isinstance(data.get("value"),str):raise PeerError("profile")
-            if key and (op=="background" or not self.friend(key,"friend")):raise PeerError("address")
-            set_portrait(self.db,self.selected,BACKGROUND if op=="background" else key,data["value"])
+            if key and not self.friend(key,"friend"):raise PeerError("address")
+            set_portrait(self.db,self.selected,BACKGROUND+key if op=="background" else key,data["value"])
         elif op=="address":self.ensure_address()
         elif op=="connect":self.connect()
         elif op=="disconnect":self.disconnect()
