@@ -127,7 +127,8 @@ for relative in ['ui/settings/pages/AppearancePage.qml','ui/settings/pages/Legac
   if s[end]=='{':depth+=1
   elif s[end]=='}':depth-=1
   end+=1
- block=s[start:end]
+ # SettingsCard insets its column by 16 px. Leave 8 px at the trailing edge.
+ block=s[start:end].replace('Layout.alignment:Qt.AlignRight;', 'Layout.alignment:Qt.AlignRight;Layout.rightMargin:-8;')
  s=s[:start]+s[end:]
  # The immediately preceding closing brace belongs to the last ContentSection.
  section=s.rfind('ContentSection {',0,s.index('title: I18n.tr("Réglages du flou")'))

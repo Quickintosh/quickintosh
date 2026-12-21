@@ -160,7 +160,12 @@ FloatingWindow{
     radius:14;Layout.margins:5
     Layout.preferredWidth:6+Math.round(Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29)))
     Layout.fillHeight:true
-    color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326')
+    // Preserve the native blur below the frame. Tint the background only,
+    // so text and icons remain fully opaque even at the clearest setting.
+    readonly property real density:Math.max(0,Math.min(1,Theme.glassValue('*','tintAlpha')/.9))
+    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .56:.44)
+    readonly property real tint:window.nativeGlass ? baseOpacity+(1-baseOpacity)*density:1
+    color:Theme.isLight ? Qt.rgba(.914,.914,.929,tint) : Qt.rgba(.133,.137,.149,tint)
     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
     border.color:Theme.textSecondary
     ColumnLayout{

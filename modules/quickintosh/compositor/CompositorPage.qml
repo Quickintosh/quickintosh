@@ -20,12 +20,24 @@ ScrollView{
   return key.startsWith('window-animation:') || key.startsWith('workspace-animation:') || key.startsWith('plugin:hyprimate:') ||
          Object.prototype.hasOwnProperty.call(root.data.options || {},key)
  }
- readonly property bool canReset: Object.keys(SettingsPreferences.inputOverrides).some(root.isPageOption)
+ readonly property bool canReset: Theme.glassValue('*','tintAlpha')!==0 ||
+     Object.keys(SettingsPreferences.inputOverrides).some(root.isPageOption)
+ function restoreGlobalOverrides() {
+  const next=Object.assign({},SettingsPreferences.inputOverrides)
+  for (const key of Object.keys(root.data.options || {})) delete next[key]
+  SettingsPreferences.inputOverrides=next
+  resetGlassTint()
+ }
+ function resetGlassTint() {
+  // Removing the override would reapply the light/dark theme's nonzero tint.
+  Theme.setGlassParam('*','tintAlpha',0)
+ }
  function restoreDefaults() {
   const next=Object.assign({},SettingsPreferences.inputOverrides)
   for (const key of Object.keys(next))
    if (root.isPageOption(key)) delete next[key]
   SettingsPreferences.inputOverrides=next
+  resetGlassTint()
   refreshTimer.restart()
  }
  Timer { id: refreshTimer; interval: 950; onTriggered: root.refresh() }
@@ -445,7 +457,7 @@ ScrollView{
    }
   }
   SettingsCard{title:'Compositor policy'
-   SettingsRow{label:'Restore global overrides';kind:'button';buttonText:'Restore';onActivated:{const next=Object.assign({},SettingsPreferences.inputOverrides);for(const key of Object.keys(root.data.options || {}))delete next[key];SettingsPreferences.inputOverrides=next}}
+   SettingsRow{label:'Restore global overrides';kind:'button';buttonText:'Restore';onActivated:root.restoreGlobalOverrides()}
    SettingsRow{label:'Refresh capabilities';kind:'button';buttonText:'Refresh';onActivated:root.refresh()}
   }
  }
