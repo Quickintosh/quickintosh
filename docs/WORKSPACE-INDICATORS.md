@@ -16,8 +16,9 @@ page share the same state.
 
 The strip uses the active workspace on each output and the existing overview
 order. Only occupied desktops appear alongside the current one. Empty reservations
-remain available in Mission Control. Number keys skip missing or empty destinations.
-Moving a window with Shift can still create a destination. The active pill and
+remain available in Mission Control. Press Super + 1 through 9 to open a desktop,
+even if it is empty or does not exist yet. Add Shift to move the focused window
+there. Scrolling still cycles through occupied desktops. The active pill and
 its neighbors share an animation clock. A new switch starts at their current
 widths, including when input arrives before the previous transition ends.
 Special workspaces are excluded and named workspaces retain their actual
@@ -62,6 +63,8 @@ releases its inventory subscription while expanded or disabled.
 
 ## Validation
 
+- `lua tests/test_workspace_navigation.lua` checks explicit numeric destinations
+  and cycling through occupied desktops on the current monitor.
 - `node tests/test_workspace_indicators.cjs`: sparse IDs, deduplication, occupied
   filtering, active empty workspace, conditional gaming and special exclusions.
 - `tests/test_workspace_indicators_ui.py`: compiled PNGs and geometry, pointer

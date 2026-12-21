@@ -1,24 +1,23 @@
--- Never dispatch a numeric focus speculatively. Hyprland creates missing IDs.
+-- Explicit numbers can create desktops. Only relative navigation skips empty ones.
 return function(id, direction)
     local current = hl.get_active_workspace()
     if not current then return end
+    if id then
+        if current.id ~= id then hl.dispatch(hl.dsp.focus({workspace=id})) end
+        return
+    end
     local candidates = {}
     for _, ws in ipairs(hl.get_workspaces()) do
-        if not ws.special and (not id or ws.id == id) and
-           (id or (ws.monitor and current.monitor and ws.monitor.name == current.monitor.name)) then
+        if not ws.special and ws.monitor and current.monitor and ws.monitor.name == current.monitor.name then
             for _, win in ipairs(hl.get_workspace_windows(ws)) do
                 if win.mapped and not win.hidden then
-                    if id then
-                        if current.id ~= id then hl.dispatch(hl.dsp.focus({workspace=id})) end
-                        return
-                    end
                     table.insert(candidates, ws)
                     break
                 end
             end
         end
     end
-    if id or #candidates == 0 then return end
+    if #candidates == 0 then return end
     local function before(a,b)
         if a.id and b.id then return a.id < b.id end
         if a.id or b.id then return a.id ~= nil end
