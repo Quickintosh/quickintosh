@@ -2067,3 +2067,13 @@ Service unavailable|Serviço indisponível|Servicio no disponible
 Moonlight · Starts after graphical login when enabled.|Moonlight · Quando ativado, inicia após o login gráfico.|Moonlight · Si está activo, se inicia después del inicio de sesión gráfico.
 DualSense requires access to /dev/uhid.|O DualSense requer acesso a /dev/uhid.|DualSense requiere acceso a /dev/uhid.
 Remote input requires access to /dev/uinput.|A entrada remota requer acesso a /dev/uinput.|La entrada remota requiere acceso a /dev/uinput.
+Forget all devices|Esquecer dispositivos|Olvidar dispositivos
+Forget all devices?|Esquecer todos os dispositivos?|¿Olvidar todos los dispositivos?
+Request a new PIN on one device and try again.|Solicite outro PIN em um dispositivo e tente novamente.|Solicita otro PIN e inténtalo de nuevo.
+Device paired. Select Desktop or QuickGaming in Moonlight.|Dispositivo emparelhado. Escolha Desktop ou QuickGaming no Moonlight.|Dispositivo enlazado. Elige Desktop o QuickGaming en Moonlight.
+Select this PC in Moonlight and enter the PIN shown on the device.|Selecione este PC no Moonlight e digite o PIN exibido no dispositivo.|Selecciona este equipo en Moonlight e introduce el PIN del dispositivo.
+Moonlight Ports|Portas do Moonlight|Puertos de Moonlight
+Allow…|Permitir…|Permitir…
+Revoke…|Revogar…|Revocar…
+Firewall unchanged|Firewall inalterado|Cortafuegos sin cambios
+Private IPv4 networks until reboot. Requires administrator approval.|Redes IPv4 privadas até reiniciar. Requer autorização do administrador.|Redes IPv4 privadas hasta reiniciar. Requiere autorización administrativa.

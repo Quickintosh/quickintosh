@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"modules/quickintosh/gaming/library"))
 import game_tv as tv
+import game_lan as lan
 
 
 class TV(unittest.TestCase):
@@ -54,6 +55,19 @@ class TV(unittest.TestCase):
             tv.handle("disable","")
             tv.handle("restore","")
             self.assertEqual(start.call_count,2)
+
+    def test_firewall_scope_and_rollback(self):
+        self.assertNotIn("47990", ",".join(lan.PORTS.values()))
+        calls = []
+        def invoke(args, **kwargs):
+            calls.append(args)
+            if args[3] == "-I" and args[6] == lan.NETWORKS[1]:
+                raise RuntimeError()
+            return tv.subprocess.CompletedProcess(args, 1 if args[3]=="-C" else 0)
+        with patch.object(lan.subprocess, "run", side_effect=invoke):
+            self.assertRaises(RuntimeError, lan.change, True)
+        self.assertEqual([args[3] for args in calls[-2:]], ["-D","-D"])
+        self.assertTrue(all(args[6] in lan.NETWORKS for args in calls))
 
     def test_pairing(self):
         with patch.object(tv, "api", side_effect=[{"pairings":[{"id":"device"}]}, {"status":True}]) as api:

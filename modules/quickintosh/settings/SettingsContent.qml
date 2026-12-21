@@ -70,7 +70,7 @@ ScrollView{
  }
  function sharingCards(){
   const r=remote, busy=remoteWorker.running
-  const state=busy?'Updating…':r.error==='pin'?'Invalid PIN':r.error==='uhid'?'DualSense requires access to /dev/uhid.':r.error==='input'?'Remote input requires access to /dev/uinput.':r.error?'Service unavailable':r.active?r.address:'Off'
+  const state=busy?'Updating…':r.error==='firewall'?'Firewall unchanged':r.error==='pin'?'Invalid PIN':r.error==='uhid'?'DualSense requires access to /dev/uhid.':r.error==='input'?'Remote input requires access to /dev/uinput.':r.error?'Service unavailable':r.active?r.address:'Off'
   const cards=[card('Screen Sharing',[
    toggle('Remote Server',r.enabled,'remotePower',{description:state,available:!busy}),
    button('Remote Control',remoteDetails?'Done':'Options…','remoteOptions',{description:'Moonlight · Starts after graphical login when enabled.'})
@@ -79,6 +79,9 @@ ScrollView{
    const devices=[info('Computer',r.address),row('Moonlight PIN','field',{action:'remotePin',maximumLength:4,description:'Enter the four digits and press Return.',available:!busy})]
    for(const device of r.devices || [])devices.push(button(device.name || 'Moonlight','Remove','remoteRemove',{uuid:device.uuid,id:device.uuid,available:!busy}))
    cards.push(card('Paired Devices',devices,'In Moonlight, add this computer by address and choose Desktop or QuickGaming.'))
+  }
+  if(r.firewall && (r.active || r.lan)){
+   cards.push(card('Local Network',[button('Moonlight Ports',r.lan?'Revoke…':'Allow…','remoteLAN',{description:'Private IPv4 networks until reboot. Requires administrator approval.',available:!busy})]))
   }
   if(remoteDetails){
    const setting=(label,key,values)=>choice(label,values,r.options?.[key] || 0,'remoteOption',{key:key,available:!busy})
@@ -348,6 +351,7 @@ ScrollView{
   if(name==='remoteOption'){sendRemote('configure',{key:row.key,index:value});return}
   if(name==='remoteAudio'){sendRemote('configure',{key:'stream_audio',index:value?0:1});return}
   if(name==='remotePin'){if(value)sendRemote('pair',{pin:value});return}
+  if(name==='remoteLAN'){sendRemote(remote.lan?'revoke':'allow');return}
   if(name==='remoteRemove'){sendRemote('remove',{uuid:row.uuid});return}
   if(name==='account-photo'){accountPhotoPicker.open();return}
   if(name==='navigate'){navigate(row.target);return}

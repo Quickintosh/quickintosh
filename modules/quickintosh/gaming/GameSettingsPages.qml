@@ -36,7 +36,7 @@ QtObject {
         {id:"exit",icon:"log-out",label:I18n.tr("Exit QuickGaming"),
          description:I18n.tr("Return to the desktop with your previous performance settings.")}
     ]
-    readonly property string title:category?.label || I18n.tr(({tv:"Play on TV",tvConfirm:"Forget all TVs?",clear:"Clear cache",results:"Search results",
+    readonly property string title:category?.label || I18n.tr(({tv:"Remote Play",tvConfirm:"Forget all devices?",clear:"Clear cache",results:"Search results",
         language:"Language and region",prompts:"On-screen buttons",keyboard:"On-screen keyboard",
         notices:"Game notifications",performance:"Session status",libraryStatus:"Library diagnostics"})[section] || "Console settings")
     readonly property string icon:category?.icon || (section==="results"?"search":section==="libraryStatus"?"info":section==="clear"?"trash":
@@ -100,7 +100,7 @@ QtObject {
             return [{id:"cancel",label:I18n.tr("Cancel")},{id:"confirm",label:I18n.tr("Clear cache")}]
         case "tvConfirm":
             return [{id:"tvCancel",label:I18n.tr("Cancel"),icon:"back"},
-                {id:"tvReset",label:I18n.tr("Forget all TVs"),icon:"trash"}]
+                {id:"tvReset",label:I18n.tr("Forget all devices"),icon:"trash"}]
         case "tv": {
             const state=panel.tvState
             const rows=[{id:"tvPower",label:I18n.tr(state.active?"Stop streaming":"Start streaming"),icon:"monitor"}]
@@ -109,7 +109,7 @@ QtObject {
                 rows.push({id:"tvCode",label:I18n.tr("Moonlight PIN"),icon:"game",stepper:true,
                     value:panel.tvPin.split("").join("  ")})
                 rows.push({id:"tvPair",label:I18n.tr("Pair Device"),icon:"check"})
-                if(state.clients)rows.push({id:"tvForget",label:I18n.tr("Forget all TVs"),icon:"trash",value:String(state.clients)})
+                if(state.clients)rows.push({id:"tvForget",label:I18n.tr("Forget all devices"),icon:"trash",value:String(state.clients)})
             }
             rows.push({id:"tvAuto",label:I18n.tr("Remote Server"),icon:"wifi",value:onOff(state.enabled)})
             rows.push({id:"tvMode",label:I18n.tr("Remote Control"),icon:"game",stepper:true,value:I18n.tr(["Full Control","View Only","Keyboard Only","Mouse Only","Gamepads Only","Keyboard and Mouse"][state.options?.mode || 0])})
@@ -227,13 +227,13 @@ QtObject {
         if(section==="tv"){
             if(panel.tvBusy)return I18n.tr("Connecting to the streaming service…")
             if(panel.tvState.error==="input")return I18n.tr("Controller access unavailable. Check /dev/uinput and sign in again.")
-            if(panel.tvState.error==="pin")return I18n.tr("Request a new PIN on one TV and try again.")
+            if(panel.tvState.error==="pin")return I18n.tr("Request a new PIN on one device and try again.")
             if(panel.tvState.error)return I18n.tr("Check screen capture and close any other Sunshine server.")
             if(key==="tvAuto")return I18n.tr("Starts after graphical login. Turn off to stop sharing.")
             if(key==="tvMode")return I18n.tr("Changes restart the stream for all devices.")
-            if(panel.tvState.paired)return I18n.tr("TV paired. Select QuickGaming in Moonlight.")
+            if(panel.tvState.paired)return I18n.tr("Device paired. Select Desktop or QuickGaming in Moonlight.")
             if(key==="tvCode")return I18n.tr("Left and right change the digit. Confirm to advance or go back to correct it.")
-            if(panel.tvState.active)return I18n.tr("Select this PC in Moonlight. Already paired? Open QuickGaming on your TV. Otherwise enter the PIN shown there.")
+            if(panel.tvState.active)return I18n.tr("Select this PC in Moonlight and enter the PIN shown on the device.")
         }
         if(section==="tv" || key==="tv")return I18n.tr("Use Moonlight on your phone, TV or computer. Connect multiple controllers on a supported client.")
         if(!section)return selected?.description || ""

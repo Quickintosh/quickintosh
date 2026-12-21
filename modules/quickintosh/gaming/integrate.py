@@ -51,5 +51,5 @@ for component in ('GamingWindow', 'GameIntro', 'GameSheet', 'GameSceneBackground
     (root/(component+'.qml')).write_text(source.read_text().replace('@python@',sys.argv[2]))
     with (root/'qmldir').open('a') as file:
         file.write(f'{component} {component}.qml\n')
-for module in ("editor", "providers", "stores", "runner", "proton", "play", "gaming_session", "game_identity", "game_network", "game_capture", "video_store", "game_contacts", "game_records", "game_social", "music_library", "music_player", "music_mpris", "game_shop", "game_sources", "game_transfers", "cloud_catalog", "cloud_gfn", "game_cloud", "media_store", "game_media", "game_tv"):
+for module in ("editor", "providers", "stores", "runner", "proton", "play", "gaming_session", "game_identity", "game_network", "game_capture", "video_store", "game_contacts", "game_records", "game_social", "music_library", "music_player", "music_mpris", "game_shop", "game_sources", "game_transfers", "cloud_catalog", "cloud_gfn", "game_cloud", "media_store", "game_media", "game_tv", "game_lan"):
     (root/f'tahoedock/{module}.py').write_text((here/f'library/{module}.py').read_text().replace('@toxcore@',sys.argv[4]).replace('@gio@',sys.argv[3]))

@@ -160,7 +160,22 @@ def address():
 def handle(action, pin, request=None):
     request = request or {}
     enabled = ROOT/"enabled"
-    if action == "restore":
+    if action in ("allow","revoke"):
+        helper = Path(__file__).resolve().with_name("game_lan.py")
+        if not helper.is_relative_to("/nix/store") or not helper.is_file():
+            raise RuntimeError("firewall")
+        if action == "allow" and not active():
+            raise RuntimeError("firewall")
+        code = subprocess.run(["/run/wrappers/bin/pkexec", sys.executable, "-I",
+                               str(helper), action], timeout=120).returncode
+        if code:
+            raise RuntimeError("firewall")
+        marker = ROOT/"lan-boot"
+        if action == "allow":
+            marker.write_text(Path("/proc/sys/kernel/random/boot_id").read_text())
+        else:
+            marker.unlink(missing_ok=True)
+    elif action == "restore":
         if enabled.exists() and not active():
             start(True)
     elif action == "enable":
@@ -227,7 +242,10 @@ def main():
         try:
             result = handle(request["action"],request.get("pin",""),request)
         except (RuntimeError,ValueError,OSError,subprocess.SubprocessError,http.client.HTTPException) as exc:
-            result = {"error":str(exc) if str(exc) in ("input","uhid") else "host","active":active()}
+            result = {"error":str(exc) if str(exc) in ("input","uhid","firewall") else "host","active":active()}
+        marker = ROOT/"lan-boot"
+        result["lan"] = marker.exists() and marker.read_text() == Path("/proc/sys/kernel/random/boot_id").read_text()
+        result["firewall"] = Path("/run/current-system/sw/bin/iptables").exists() and Path("/run/wrappers/bin/pkexec").exists()
         result["enabled"] = (ROOT/"enabled").exists()
         result["options"] = {k: OPTIONS[k].index(v) for k,v in preferences().items()}
         print(json.dumps(result))
