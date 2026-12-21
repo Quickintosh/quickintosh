@@ -520,10 +520,55 @@ qi_size (BzWindow *self)
     qi_schedule (self);
 }
 
+// Keep the page and GTK's focus chain intact across compositor focus changes.
+// Only intentional keyboard navigation can reveal the sidebar ring.
+static void
+qi_nav_reset (GtkWindow *window, GParamSpec *pspec, gpointer data)
+{
+  gtk_widget_remove_css_class (GTK_WIDGET (window), "qi-nav-focus");
+}
+
+static gboolean
+qi_nav_input (GtkEventControllerLegacy *controller, GdkEvent *event, gpointer data)
+{
+  GtkWidget *window = data;
+  switch (gdk_event_get_event_type (event))
+    {
+    case GDK_BUTTON_PRESS:
+    case GDK_TOUCH_BEGIN:
+      gtk_widget_remove_css_class (window, "qi-nav-focus");
+      break;
+    case GDK_KEY_PRESS:
+      if (gdk_event_get_modifier_state (event) &
+          (GDK_CONTROL_MASK | GDK_ALT_MASK | GDK_SUPER_MASK | GDK_META_MASK))
+        break;
+      switch (gdk_key_event_get_keyval (event))
+        {
+        case GDK_KEY_Tab:
+        case GDK_KEY_ISO_Left_Tab:
+        case GDK_KEY_Up:
+        case GDK_KEY_Down:
+        case GDK_KEY_Left:
+        case GDK_KEY_Right:
+          gtk_widget_add_css_class (window, "qi-nav-focus");
+          break;
+        }
+      break;
+    default:
+      break;
+    }
+  return GDK_EVENT_PROPAGATE;
+}
+
 static void
 qi_setup (BzWindow *self)
 {
   qi_focus_attach (GTK_WINDOW (self));
+  GtkEventController *nav = gtk_event_controller_legacy_new ();
+  gtk_event_controller_set_propagation_phase (nav, GTK_PHASE_CAPTURE);
+  g_signal_connect (nav, "event", G_CALLBACK (qi_nav_input), self);
+  gtk_widget_add_controller (GTK_WIDGET (self), nav);
+  g_signal_connect (self, "notify::is-active", G_CALLBACK (qi_nav_reset), NULL);
   qi_style (self);
   qi_controls (self);
   g_object_set (gtk_settings_get_default (), "gtk-decoration-layout", "close,minimize,maximize:", NULL);

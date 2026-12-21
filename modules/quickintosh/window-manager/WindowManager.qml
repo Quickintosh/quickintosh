@@ -12,7 +12,7 @@ Singleton {
         SettingsPreferences.accessibility.increaseContrast
     readonly property string chromeArgs: [Number(chrome.enabled),chrome.height,chrome.titleMode,
         opaqueChrome ? 100 : chrome.opacity,chrome.radius,Number(chrome.blur && !opaqueChrome && RenderingState.blurEnabled),
-        Number(chrome.glass && !opaqueChrome && RenderingState.glassEnabled),Number(chrome.doubleClick),Number(Theme.isLight)].join(" ")
+        Number(chrome.glass && !opaqueChrome && RenderingState.glassEnabled),Number(chrome.doubleClick),Number(chrome.alwaysWhite || Theme.isLight)].join(" ")
     onChromeArgsChanged: chromeDelay.restart()
     Timer {
         id: chromeDelay

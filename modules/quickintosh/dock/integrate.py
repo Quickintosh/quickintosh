@@ -127,9 +127,10 @@ p.write_text(s)
 p=root/'services/ShellConfig.qml';s=p.read_text();anchor='            property JsonObject dockAppearance: JsonObject {';assert s.count(anchor)==1
 s=s.replace(anchor, """            property JsonObject terminalChrome: JsonObject {
                 property bool enabled:true
-                property int height:36
-                property int titleMode:0
-                property int opacity:68
+                property int height:30
+                property int titleMode:1
+                property bool alwaysWhite:true
+                property int opacity:100
                 property int radius:13
                 property bool blur:true
                 property bool glass:true

@@ -32,10 +32,10 @@ base.QML=base.QML.replace("  function focusRetention()", """  function showPrefs
   function testTerminal():string {
     const rows=qa.find(qa.settingsObject.contentItem,"terminal-chrome").separators()
     const d=ShellConfig.options.terminalChrome
-    rows[0].toggled(false);rows[1].committed(44);rows[2].picked(1)
-    const changed=[d.enabled,d.height,d.titleMode]
-    rows[8].activated()
-    return JSON.stringify(changed.concat([d.enabled,d.height,d.titleMode]))
+    rows[0].toggled(false);rows[1].committed(44);rows[2].picked(0);rows[3].picked(1);rows[4].committed(64)
+    const changed=[d.enabled,d.height,d.titleMode,d.alwaysWhite,d.opacity]
+    rows[9].activated()
+    return JSON.stringify(changed.concat([d.enabled,d.height,d.titleMode,d.alwaysWhite,d.opacity]))
   }
   function focusRetention()""",1)
 src=inspect.getsource(base.main);a=src.index("    for lang,help,clear");b=src.index('    os.killpg(proc.pid',a)
@@ -53,7 +53,7 @@ src=src[:a]+'''    ipc('language','pt_BR');time.sleep(.4);ipc('settings','genera
       assert v[:4]==[8,3,4,'toggle'] and v[4][0]['action']=='cycle'
      if name=='terminal-chrome':
       v=json.loads(ipc("testTerminal"))
-      assert v==[False,44,1,True,36,0]
+      assert v==[False,44,0,False,64,True,30,1,True,100]
      time.sleep(.75)
      subprocess.run(['grim',str(a.output/f'{name}-{scale}.png')],env=e,check=True,timeout=10)
 ''' +src[b:]

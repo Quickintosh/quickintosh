@@ -41,10 +41,13 @@ physical phone pairing and behavior on other machines require target-device test
 ## Kitty
 
 **Appearance → Advanced Settings → Windows & Effects → Terminal** controls the
-native Kitty title bar. Choose Kitty, the current title, or a blank title.
+native Kitty title bar. By default it is white, 30 logical pixels tall and
+shows the current window title beside a folder icon. Choose a fixed Kitty
+label or a blank title, or set the bar color to follow the system theme.
 Height, opacity, corner radius, blur, Liquid Glass and double-click zoom are
 independent preferences. Reducing transparency or raising contrast makes the
-title bar opaque. The Terminal reset restores its own defaults.
+title bar opaque. Lower opacity to see the material behind the title.
+The Terminal reset restores its own defaults.
 
 The bundled Hyprland decoration reserves space above the client. It uses the
 same PNG controls as the desktop, hides in fullscreen, and routes minimization

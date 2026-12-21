@@ -87,6 +87,22 @@ window.quickintosh-app-store button.qi-category {
   box-shadow: none;
   transition: background-color 140ms ease-out;
 }
+/* Keep the 38px row pitch while separating adjacent painted surfaces. */
+window.quickintosh-app-store .qi-sidebar button.qi-link {
+  min-height: 32px;
+  margin: 2px 0;
+}
+/* GTK can report :focus-visible on the restored focus after a desktop
+ * switch. The sidebar ring additionally requires explicit navigation. */
+window.quickintosh-app-store .qi-sidebar button.qi-link:focus,
+window.quickintosh-app-store .qi-sidebar button.qi-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+window.quickintosh-app-store.qi-nav-focus:focus-within .qi-sidebar button.qi-link:focus {
+  outline: 2px solid alpha(@accent_color,.85);
+  outline-offset: -2px;
+}
 window.quickintosh-app-store button.qi-link:hover,
 window.quickintosh-app-store button.qi-category:hover {
   background-color: alpha(currentColor,.055);

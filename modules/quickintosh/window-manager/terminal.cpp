@@ -26,8 +26,8 @@ using namespace Render;
 using namespace std::chrono;
 struct Options {
     bool enabled = true;
-    int height = 36, title = 0, opacity = 68, radius = 13;
-    bool blur = true, glass = true, doubleClick = true, light = false;
+    int height = 30, title = 1, opacity = 100, radius = 13;
+    bool blur = true, glass = true, doubleClick = true, light = true;
     bool operator==(const Options&) const = default;
 } config;
 HANDLE owner;
@@ -54,13 +54,14 @@ class Title final : public IHyprWindowDecoration {
         auto box = global();
         if (!box.containsPoint(point) || std::abs(point.y-box.y-box.h/2)>10) return -1;
         for (int n=0;n<3;n++)
-            if (std::abs(point.x-box.x-18-21*n)<10) return n;
+            if (std::abs(point.x-box.x-18-20*n)<10) return n;
         return -1;
     }
     void paint(PHLWINDOW w, int width, int height, double scale) {
         const bool active = Desktop::focusState()->isWindowActive(w);
         const bool zoomed = mode(w)==Fullscreen::FSMODE_MAXIMIZED;
-        const std::string text = config.title==2 ? "" : config.title==1 ? w->metadata().title() : "Kitty";
+        const auto& title = w->metadata().title();
+        const std::string text = config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
         auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,text);
         if (key==next && texture) return;
         key=next;
@@ -68,7 +69,7 @@ class Title final : public IHyprWindowDecoration {
         auto cr=cairo_create(surface);
         cairo_scale(cr,scale,scale);
         const double mid=height/scale/2;
-        if (config.glass) {
+        if (config.glass && config.opacity < 100) {
             // Use the live compositor blur below the material and a soft light
             // falloff on the glass. Clip the highlight to the upper corners.
             double r=std::min(double(config.radius),mid);
@@ -96,26 +97,32 @@ class Title final : public IHyprWindowDecoration {
             auto icon=cairo_image_surface_create_from_png(path.c_str());
             if (cairo_surface_status(icon)==CAIRO_STATUS_SUCCESS) {
                 cairo_save(cr);
-                cairo_translate(cr,18+21*i-6.5,mid-6.5);
-                cairo_scale(cr,13./cairo_image_surface_get_width(icon),13./cairo_image_surface_get_height(icon));
+                cairo_translate(cr,18+20*i-6,mid-6);
+                cairo_scale(cr,12./cairo_image_surface_get_width(icon),12./cairo_image_surface_get_height(icon));
                 cairo_set_source_surface(cr,icon,0,0);
                 cairo_paint_with_alpha(cr,active || hover>=0 ? 1:.55);
                 cairo_restore(cr);
             }
             cairo_surface_destroy(icon);
         }
-        if (!text.empty() && width/scale>180) {
+        if (!text.empty() && width/scale>132) {
+            auto folder=cairo_image_surface_create_from_png(QI_FOLDER);
+            if (cairo_surface_status(folder)==CAIRO_STATUS_SUCCESS) {
+                cairo_set_source_surface(cr,folder,76,mid-8);
+                cairo_paint_with_alpha(cr,active ? 1:.65);
+            }
+            cairo_surface_destroy(folder);
             auto layout=pango_cairo_create_layout(cr);
-            auto font=pango_font_description_from_string("SF Pro Text Semi-Bold 13px");
+            auto font=pango_font_description_from_string("SF Pro Text Medium 13px");
             pango_layout_set_font_description(layout,font);
             pango_layout_set_single_paragraph_mode(layout,true);
             pango_layout_set_text(layout,text.c_str(),-1);
-            pango_layout_set_width(layout,int(width/scale-160)*PANGO_SCALE);
+            pango_layout_set_width(layout,int(width/scale-108)*PANGO_SCALE);
             pango_layout_set_ellipsize(layout,PANGO_ELLIPSIZE_END);
-            pango_layout_set_alignment(layout,PANGO_ALIGN_CENTER);
+            pango_layout_set_alignment(layout,PANGO_ALIGN_LEFT);
             int h;
             pango_layout_get_pixel_size(layout,nullptr,&h);
-            cairo_move_to(cr,80,mid-h/2.);
+            cairo_move_to(cr,96,std::round((mid-h/2.)*scale)/scale);
             const double ink=config.light?.09:.97;
             cairo_set_source_rgba(cr,ink,ink,ink,active?.93:.62);
             pango_cairo_show_layout(cr,layout);
@@ -208,18 +215,17 @@ class Title final : public IHyprWindowDecoration {
         CRectPassElement::SRectData plate;
         plate.box=rect;
         plate.round=std::min(int(config.radius*mon->m_scale),int(rect.h/2));
-        // Extend the plate to the client border, not past the text area.
-        rect.h+=std::ceil(mon->m_scale);
-        plate.box.h=rect.h+plate.round;
+        // Clip the lower radii exactly at the client boundary. Extending
+        // the clip by even one physical pixel creates a second horizontal rim.
+        plate.box.h+=plate.round;
         plate.clipBox=rect;
-        const float base=config.light?.94f:.12f;
-        plate.color=CHyprColor(base,base,base+.015f,alpha*config.opacity/100.f);
-        plate.blur=config.blur;
+        const float base=config.light ? 1.f : .12f;
+        plate.color=CHyprColor(base,base,config.light ? 1.f : .135f,alpha*config.opacity/100.f);
+        plate.blur=config.blur && config.opacity<100;
         plate.blurA=alpha;
         if(config.glass) plate.blurOwner=w;
         plate.workspacePresentation=presentation;
         g_pHyprRenderer->addPassElement(ctx,makeUnique<CRectPassElement>(plate));
-        rect.h-=std::ceil(mon->m_scale);
         paint(w,int(rect.w),int(rect.h),mon->m_scale);
         if (!texture) return;
         CTexPassElement::SRenderData fg;
