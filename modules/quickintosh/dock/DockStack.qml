@@ -110,6 +110,8 @@ Scope {
   id:window;visible:root.present || root.dragging;color:'transparent';exclusiveZone:-1
   BackgroundEffect.blurRegion:Region{
    Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? preferences.contentItem.parent:null;radius:12}
+   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? menuFrame.tipBase:null}
+   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? menuFrame.tipEnd:null}
    Region{item:MenuBarMetrics.glassEnabled ? fileActions.menuSurface:null;radius:12}
   }
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
@@ -188,15 +190,17 @@ Scope {
     id:option
     implicitHeight:MenuBarMetrics.menuRowHeight
     indicator:null
-    background:Rectangle{radius:6;color:option.highlighted && option.enabled ? MenuBarMetrics.menuHighlight:'transparent'
-     Behavior on color{ColorAnimation{duration:ShellMotion.duration(90)}}}
+    readonly property bool selected:enabled && preferences.itemAt(preferences.currentIndex)===option
+    background:Item {
+     Rectangle{anchors.fill:parent;anchors.topMargin:1;anchors.bottomMargin:1;radius:6;color:option.selected ? MenuBarMetrics.menuHighlight:'transparent'}
+    }
     contentItem:Item{
      opacity:option.enabled ? 1:.4
      Text{x:8;width:parent.width-34;anchors.verticalCenter:parent.verticalCenter
       text:option.text;font.family:'SF Pro Text';font.pixelSize:13;elide:Text.ElideRight
-      color:option.highlighted && option.enabled ? 'white':Theme.textPrimary}
+      color:option.selected ? menuFrame.selectionText:Theme.textPrimary}
      GalleryPngIcon{anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter
-      size:14;visible:option.checked;iconName:'check';foreground:option.highlighted ? 'white':Theme.textPrimary}
+      size:14;visible:option.checked;iconName:'check';foreground:option.selected ? menuFrame.selectionText:Theme.textPrimary}
     }
     padding:0
    }
@@ -212,17 +216,23 @@ Scope {
     margins:8;padding:6
     width:Math.min(268,window.width-16)
     objectName:'stack-options'
-    readonly property real anchorTop:root.settingsOnly ? root.point.y-40 : card.y-6
-    height:Math.min(contentHeight+12,root.settingsOnly ? window.height-54 : Math.max(0,anchorTop-38))
+    readonly property string side:root.settingsOnly ? root.dockPosition:'bottom'
+    readonly property real anchorX:root.settingsOnly ? root.point.x : card.x+moreButton.x+moreButton.width/2
+    readonly property real anchorTop:root.settingsOnly ? root.point.y-11 : card.y-11
+    height:Math.min(contentHeight+12,Math.max(0,(side==='bottom' ? anchorTop : window.height-8)-MenuBarMetrics.panelTop))
     contentItem:ListView{
      implicitHeight:contentHeight;model:preferences.contentModel;clip:true
      currentIndex:preferences.currentIndex;interactive:contentHeight>height
      boundsBehavior:Flickable.StopAtBounds
      ScrollIndicator.vertical:ScrollIndicator{}
     }
-    x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
-    y:Math.max(38,Math.min(window.height-height-8,anchorTop-height))
-    background:Rectangle{radius:12;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
+    x:Math.round(Math.max(8,Math.min(window.width-width-8,side==='left' ? anchorX+11 : side==='right' ? anchorX-width-11 : root.settingsOnly ? anchorX-width/2 : card.x+card.width-width)))
+    y:Math.round(Math.max(MenuBarMetrics.panelTop,Math.min(window.height-height-8,side==='bottom' ? anchorTop-height : root.point.y-height/2)))
+    background:DockMenuFrame{
+     id:menuFrame
+     side:preferences.side
+     anchorOffset:vertical ? root.point.y-preferences.y : preferences.anchorX-preferences.x
+    }
     onClosed:if(root.settingsOnly)root.closeRequested()
     StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
     StackOption{text:I18n.tr('Display as Folder');checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}

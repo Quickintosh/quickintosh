@@ -247,15 +247,19 @@ Scope {
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
   root.launchApplication(entry)
  }
- function menu(entry,tile,index){
+ function menu(entry,index){
   if(entry.kind==='pin')return
-  if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);folder=entry.path;stackTitle=entry.name;stackPoint=Qt.point(p.x+root.origin.x,p.y+root.origin.y);frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true;return}
   // Anchor to the resting icon and plate: magnification settles as the menu opens.
   const cell=lensBase.cells[index],length=lensBase.length,span=vertical ? dock.height:dock.width
   const along=(span-length)/2+(cell ? cell.center:length/2),edge=options.position==='left' ? plate.x+plate.width:vertical ? plate.x:plate.y
+  const anchor=Qt.point(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge))
   hoverLabel=''
+  if(entry.kind==='stack'){
+   folder=entry.path;stackTitle=entry.name;stackPoint=anchor;frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true
+   return
+  }
   controller.menuEntry=entry
-  controller.openContextMenu(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge),entry.name || 'Dock',entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon || '',entry.kind)
+  controller.openContextMenu(anchor.x,anchor.y,entry.name || 'Dock',entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon || '',entry.kind)
  }
  readonly property var entries:{
   let list=[];const groups=controller.groupedClients.filter(group=>!hiddenApp(group.key) && !hiddenApp(group.displayName))
@@ -411,7 +415,7 @@ Scope {
        anchors.fill:parent
        visible:slot.separator;enabled:slot.separator && !root.dockDragging && !resizeArea.resizing
        acceptedButtons:Qt.RightButton
-       onClicked:root.menu(slot.modelData,slot,slot.index)
+       onClicked:root.menu(slot.modelData,slot.index)
       }
       DockTile {
        id:tile;entry:slot.modelData;gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
@@ -419,7 +423,7 @@ Scope {
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
-       onContextRequested:root.menu(entry,tile,slot.index)
+       onContextRequested:root.menu(entry,slot.index)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
        onDragFinished:(delta,outside)=>root.finishDrag(tile,outside)
       }

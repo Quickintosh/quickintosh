@@ -30,7 +30,7 @@ Item {
  property bool dockDragging:false
  property var lensLayout:({offsets:[0,0,0,0]})
  property int selectedSlot:-1
- function menu(entry,slot,index){selectedSlot=index}
+ function menu(entry,index){selectedSlot=index}
  QtObject{id:resizeArea; property bool resizing:false}
  QtObject{id:dockSlideX; property bool running:false}
  QtObject{id:dockSlideY; property bool running:false}
