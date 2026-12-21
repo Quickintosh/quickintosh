@@ -1,5 +1,6 @@
 """Install navigation only in Control Center delegates, never standalone panels."""
 from pathlib import Path
+import re
 import sys
 
 path = Path(sys.argv[1]) / "ui/topbar/statusarea/controlcenter/ControlCenter.qml"
@@ -14,6 +15,29 @@ def insert(anchor, code):
 
 
 insert("WlrLayershell.keyboardFocus: ", "root.opened && (root.subOpened || root.playerExpanded) ? WlrKeyboardFocus.Exclusive : ")
+
+# Replace the upstream per-tile lists of other panels. A tile that expands
+# in place keeps its surface while it shrinks. All siblings return together.
+insert("property bool themeClosing: false", """
+    readonly property bool gridCovered: subOpened || playerExpanded || themeClosing
+        || wifiClosing || btClosing || playerClosing || timerClosing || alarmClosing || stopwatchClosing""")
+source, count = re.subn(
+    r"(?m)^ +hideCause: *root\.\w+(?: *\|\| *root\.\w+)*\n", "", source)
+if not count:
+    raise ValueError("Missing Control Center tile visibility rules")
+source, count = re.subn(
+    r"property bool hideCause: .*", """property bool ownsPanel: false
+                        readonly property bool hideCause: root.gridCovered && !ownsPanel""", source)
+if count != 1:
+    raise ValueError("Expected one BoxButton visibility binding")
+
+# Appearance fades out faster than the expanding tiles shrink. Release the
+# grid as soon as that surface disappears, keeping the timer as a fallback.
+insert("id: themeFan", """
+                        onVisibleChanged: if (!visible && root.themeClosing) {
+                            _themeCloseTimer.stop()
+                            root.themeClosing = false
+                        }""")
 
 insert("id: ccContent", """
                     property var currentBack: null
@@ -87,10 +111,14 @@ insert("id: ccContent", """
                         }
                     }
 """)
-insert("id: musicWidget", '\n                                PanelBack { stateKey: "playerExpanded" }')
+insert("id: musicWidget", """
+                                ownsPanel: root.playerExpanded || root.playerClosing
+                                PanelBack { stateKey: "playerExpanded" }""")
 for name in ("wifi", "bt", "timer", "alarm", "stopwatch", "theme"):
     anchor = "id: themeFan" if name == "theme" else f"id: {name}Widget"
     panel = {"wifi": "; panel: _wPanel", "bt": "; panel: _btPanel"}.get(name, "")
     insert(anchor, f'\n                                PanelBack {{ stateKey: "{name}Opened"{panel} }}')
+    if name != "theme":
+        insert(anchor, f'\n                                ownsPanel: root.{name}Opened || root.{name}Closing')
 
 path.write_text(source)

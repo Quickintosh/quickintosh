@@ -25,7 +25,6 @@ s=s[:i]+'''                    Repeater{
                             xPos:root.packedX(widgetId);yPos:root.packedY(widgetId)
                             width:root.box;height:root.box;radius:32
                             enabled:ExtraControls.active(kind)
-                            hideCause:root.subOpened
                             CFVI{anchors.centerIn:parent;size:25;icon:ControlCatalog.infoOf(extra.kind)?.icon || '';color:ExtraControls.active(extra.kind) ? Theme.accent:'#ffffff'}
                             MouseArea{anchors.fill:parent;enabled:ExtraControls.available(extra.kind);onClicked:ExtraControls.run(extra.kind);onPressed:extra.isPressed=true;onReleased:extra.isPressed=false;onCanceled:extra.isPressed=false}
                         }

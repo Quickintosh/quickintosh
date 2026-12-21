@@ -25,6 +25,15 @@ menus.QML = menus.QML.replace(' id:qa', ''' id:qa
  property bool recording:false
  property var frames:[]
  CC.ControlCenter{id:actualCenter}
+ property var returnTiles:[]
+ property var returnFrames:[]
+ FrameAnimation {
+  running:qa.returnTiles.length>0
+  onTriggered:{
+   const values=qa.returnTiles.map(tile=>tile.opacity)
+   qa.returnFrames.push([Math.min(...values),Math.max(...values)])
+  }
+ }
  FloatingWindow {
   id:appearanceHost;visible:true;title:'Appearance QA';implicitWidth:320;implicitHeight:fan.implicitHeight
   color:Theme.isLight ? '#f5f5f7':'#1d1d1f'
@@ -40,6 +49,29 @@ menus.QML = menus.QML.replace(' id:qa', ''' id:qa
 menus.QML = menus.QML.replace('  function focusRetention()', '''  function appearanceShow():void{qa.appearanceOpen=true}
   function actualOpen():void{actualCenter.opened=true;actualCenter.themeOpened=true}
   function actualClose():void{actualCenter.opened=false}
+  function openDetail(key:string):void{
+   ControlCatalog.add('alarmWidget')
+   ControlCatalog.add('stopwatchWidget')
+   actualCenter[key]=true
+  }
+  function watchReturn(owner:string):int{
+   const tiles=[]
+   function visit(item){
+    if(item.objectName.startsWith('control-item-')){
+     if(ControlCatalog.typeOfUid(item.widgetId)!==owner)tiles.push(item)
+     return
+    }
+    for(const c of item.children || [])visit(c)
+   }
+   visit(actualCenter.qaWindow.contentItem)
+   qa.returnFrames=[]
+   qa.returnTiles=tiles
+   return tiles.some(item=>ControlCatalog.typeOfUid(item.widgetId)==='mirrorWidget') ? tiles.length : 0
+  }
+  function finishReturn():string{
+   qa.returnTiles=[]
+   return JSON.stringify(qa.returnFrames)
+  }
   function actualBack():void{const button=qa.find(actualCenter.qaWindow.contentItem,'appearance-back');pointer.mouseClick(button,button.width/2,button.height/2)}
   function actualState():string{const surface=actualCenter.qaWindow ? qa.find(actualCenter.qaWindow.contentItem,'appearance-surface'):null;const p=surface ? surface.mapToItem(actualCenter.qaWindow.contentItem,0,0):Qt.point(0,0);return JSON.stringify({ready:!!actualCenter.qaWindow,open:actualCenter.opened,theme:actualCenter.themeOpened,height:actualCenter._visibleGridHeight,expected:actualCenter.themePanelHeight,glass:surface?.glassEnabled,tint:surface?.tintAlpha,top:p.y,barHeight:MenuBarMetrics.barHeight,gap:MenuBarMetrics.panelGap})}
   function appearanceSelect(mode:string):void{const button=qa.find(fan,'appearance-option-'+mode);pointer.mouseClick(button,button.width/2,button.height/2)}
@@ -167,7 +199,25 @@ checks = '''    def panel():return json.loads(ipc('appearanceState'))
     ipc('actualOpen');time.sleep(.7);actual=json.loads(ipc('actualState'))
     assert actual['ready'] and actual['open'] and actual['theme'] and actual['height']==actual['expected'] and actual['height']<240,actual
     subprocess.run(['grim',str(a.output/f'actual-control-center-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
-    ipc('actualBack');time.sleep(.5);actual=json.loads(ipc('actualState'));assert actual['open'] and not actual['theme'],actual
+    # A panel that grows out of a tile keeps its own surface as it shrinks.
+    # Every sibling, including Screen Mirroring, should fade back in together.
+    details=[('themeOpened','')]
+    if scale==1:
+     details.extend([('wifiOpened','wifiWidget'),('btOpened','btWidget'),('playerExpanded','musicWidget'),
+                     ('timerOpened','timerWidget'),('alarmOpened','alarmWidget'),('stopwatchOpened','stopwatchWidget')])
+    returns={}
+    for key,owner in details:
+     if owner:ipc('openDetail',key);time.sleep(.7)
+     assert int(ipc('watchReturn',owner or 'none'))>=10,key
+     time.sleep(.08)
+     if owner:subprocess.run([a.wtype,'-k','Escape'],env=e,check=True)
+     else:ipc('actualBack')
+     time.sleep(1)
+     frames=json.loads(ipc('finishReturn'));returns[key]=frames
+     assert frames and frames[0][1]<.01 and frames[-1][0]>.99,(key,frames)
+     assert all(high-low<.01 for low,high in frames),(key,frames)
+    (a.output/f'control-returns-{scale}.json').write_text(json.dumps(returns))
+    actual=json.loads(ipc('actualState'));assert actual['open'] and not actual['theme'],actual
     ipc('actualClose');time.sleep(.8)
     saved=json.loads((root/'.config/quickintosh/shell-config.json').read_text());assert saved['appearance']['mode']=='dark',saved
 '''

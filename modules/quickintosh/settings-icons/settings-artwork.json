@@ -18,7 +18,8 @@
     "accessibility": {
       "source": "apple-appearance",
       "crop": "33x33+60+524",
-      "sha256": "4ef061d5eb6eba53c315789f44b521edafffb50b09144a48551b430df58ee02f"
+      "sha256": "1e9920164c70952cb39086a8126182c23ca3aceb583eee58cfa85b2cf98c7ca5",
+      "rim": "matte-rim"
     },
     "account": {
       "atlas": 8,
@@ -38,7 +39,8 @@
     "ai": {
       "source": "apple-appearance",
       "crop": "33x33+60+683",
-      "sha256": "0e5476a2bd95427f32840b7bd18d7f7abd2755712b742b4abf5a9d5b93cd22f7"
+      "sha256": "396f6ae622d0253cf0ba69e65dc23875dc1e68ee15f81367d21869c48a3d18df",
+      "rim": "matte-rim"
     },
     "app-icons": {
       "atlas": 9,
@@ -53,7 +55,8 @@
     "appearance": {
       "source": "apple-appearance",
       "crop": "33x33+60+577",
-      "sha256": "a60e611b91f5d13e7621a7f2f444bfce296fed91727291a630d3c5e163cbc43a"
+      "sha256": "4e63baa767e7a11d4427db265ae1afa028aac5f8b3cbd87260b377529d45d0ac",
+      "rim": "matte-rim"
     },
     "audio-share": {
       "atlas": 9,
@@ -78,7 +81,8 @@
     "battery": {
       "source": "apple-appearance",
       "crop": "33x33+60+396",
-      "sha256": "ee99072157f29f94161ffd1aeb3c05138225bd84014686429275659468cd52c0"
+      "sha256": "46f6a6481d5f10d1605a80cad83854830ed0e546af030cf7190e71aab7c9773b",
+      "rim": "matte-rim"
     },
     "battery-icon": {
       "atlas": 10,
@@ -98,7 +102,8 @@
     "bluetooth": {
       "source": "apple-appearance",
       "crop": "33x33+60+237",
-      "sha256": "e06d14046ce3cbf7ed5bb375ed1637b49a0e4acbda9484d55b95c882a63202ae"
+      "sha256": "d0c7372a73b06e6b87da8be5b1912f3622ad6be9e7a3cf0fc51aef15d12653d2",
+      "rim": "matte-rim"
     },
     "blur": {
       "atlas": 10,
@@ -148,12 +153,14 @@
     "desktop": {
       "source": "apple-appearance",
       "crop": "33x33+60+736",
-      "sha256": "7ad35311467d9789376d0f064cc43a7008db5f5943ad9dfefa32ed048429b51d"
+      "sha256": "8fcfdbfd670ec0be8e0cd3a3800d56081ecd5f856c7871a5e17b0f466276a59d",
+      "rim": "matte-rim"
     },
     "displays": {
       "source": "apple-appearance",
       "crop": "33x33+60+789",
-      "sha256": "28b8bb5a941077b3d92464ab335e39f37540c1933083d40dca9e2bf3b29142c3"
+      "sha256": "47c6381c379b1ab4dbcf27aff52208b5c53c5a368e0cc341f237512baf95a902",
+      "rim": "matte-rim"
     },
     "energy": {
       "atlas": 11,
@@ -188,7 +195,8 @@
     "general": {
       "source": "apple-appearance",
       "crop": "33x33+60+471",
-      "sha256": "fe7eda48f4dc16ad5281f1c28291c977549336976587255b32108ec028cd58e2"
+      "sha256": "3172c70e11e4c3084ddb93ad11b4eac14465ea876aba8d4f57f7df7bfd5ba2b4",
+      "rim": "matte-rim"
     },
     "hide-bar": {
       "atlas": 10,
@@ -232,7 +240,8 @@
     "menubar": {
       "source": "apple-appearance",
       "crop": "33x33+60+630",
-      "sha256": "d3153339b04f6b0bb0c9cc6d202064ba1d98b232ece55283d36a044c2bf3cff1"
+      "sha256": "9a001e60fc7bffcfb59f67e94a17bf8c1e8b70d9e07f1a6fbd8a56aa9d4d92be",
+      "rim": "matte-rim"
     },
     "mouse": {
       "atlas": 11,
@@ -242,7 +251,8 @@
     "network": {
       "source": "apple-appearance",
       "crop": "33x33+60+290",
-      "sha256": "1b8c3bf639b4a22617479ca636729afac823bb9b586dadcee8eda3b40703a599"
+      "sha256": "ea1f36038f7a96a9911958938ab2a874614952232ffcdf1ca43f2f9c558d68e3",
+      "rim": "matte-rim"
     },
     "notifications": {
       "atlas": 11,
@@ -312,7 +322,8 @@
     "spotlight": {
       "source": "apple-appearance",
       "crop": "33x33+60+842",
-      "sha256": "b89d1cdd2f50c494d50ee166effd76524edacf0fc5b3a1c15d656b9e6438fe18"
+      "sha256": "05b4f7c47dde74267192b85df8cb50291b76abb24fef25ec662ab87eb0c5dcc1",
+      "rim": "matte-rim"
     },
     "storage": {
       "atlas": 11,
@@ -347,12 +358,14 @@
     "vpn": {
       "source": "apple-appearance",
       "crop": "33x33+60+343",
-      "sha256": "bd6a56308da24614c28ad1a64f661af1cd881934953a2385691e7eed62469808"
+      "sha256": "0039c26caa969c562c7a2ad0f123b454549a3b311aea3c2328737ed3a789e7ef",
+      "rim": "matte-rim"
     },
     "wallpaper": {
       "source": "apple-appearance",
       "crop": "33x33+60+896",
-      "sha256": "b666cef33b8edd8f2d3fe6de39e33a2b4ccd9b50fb00eff5fc7d1f303317d00f"
+      "sha256": "9d504e3d5801d304d5396a3aabae0f0a04608203a28ca872668722f503efbea7",
+      "rim": "matte-rim"
     },
     "weather": {
       "atlas": 12,
@@ -367,11 +380,12 @@
     "wifi": {
       "source": "apple-appearance",
       "crop": "33x33+60+184",
-      "sha256": "191f75fcdbfd132eb2a401eac5a3a2823f2d247f87c1a188dc774a7c8f794229"
+      "sha256": "0235bdbc70457d19df8ee3687f27b7cca01aba006a8b94ff2a1bc7d0cf54372e",
+      "rim": "matte-rim"
     },
     "workspace-manager": {
       "source": "workspace-manager-dark",
-      "sha256": "8ccf7be68208abe6be9352a95ec1de4e73c2f51be98561227d539709264bb73e"
+      "sha256": "c950bbc61cadcdf688ce3436c24cfcba138f633327349e50a9f3a15a0ac0c552"
     }
   },
   "standard": {
@@ -492,7 +506,7 @@
     },
     "workspace-manager": {
       "source": "workspace-manager-standard",
-      "sha256": "cdad14a8de4d8186509afbafa734a1d14be5766b9278a2c303ab0277c47f8299"
+      "sha256": "e29e2f4e27d233636d8aed0dc0551ac71d4404ab2ad12f67658607751e26b9d3"
     }
   },
   "sources": {
@@ -510,11 +524,15 @@
     },
     "workspace-manager-dark": {
       "generator": "imagegen",
-      "sha256": "767cf819dea53118418e7d7913fb97bbcdeae90a21caf8ae43be45af22134877"
+      "sha256": "c87cb8a8672f25c2833562234d911fb7fc317b87abcff41c9ae54cdd4b20ef1f"
     },
     "workspace-manager-standard": {
       "generator": "imagegen",
-      "sha256": "b84b211937c754cd97f89a9c2204534a1a95d0869b45c2317df98861653e5ba4"
+      "sha256": "4ccbd123868287ab0ae130018597e24238389903c157ca979ea813e15d36686d"
+    },
+    "matte-rim": {
+      "generator": "imagegen",
+      "sha256": "f71897468e9abe08e87c65ff177870c036f904bb9c82b29423bc4c8e7c4ffc70"
     }
   }
 }

@@ -10,7 +10,6 @@
                             xPos: root.packedX(widgetId)
                             yPos: root.packedY(widgetId)
                             width: root.box; height: root.box; radius: width / 2
-                            hideCause: root.subOpened || root.wifiClosing || root.btClosing || root.playerExpanded || root.playerClosing || root.themeClosing
                             Accessible.role: Accessible.CheckBox
                             Accessible.name: "Stage Manager"
                             Accessible.checked: StageManagerState.enabled

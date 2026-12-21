@@ -444,7 +444,6 @@ edit(cc,'values: ControlCatalog.instancesOfType("shareWidget")','''values: Contr
                             xPos: root.packedX(widgetId)
                             yPos: root.packedY(widgetId)
                             width: root.box; height: root.box; radius: width/2
-                            hideCause: root.subOpened || root.playerExpanded || root.playerClosing
                             Accessible.role: Accessible.Button
                             Accessible.name: I18n.tr("Screen Mirroring")
                             function openOutputs() {
@@ -538,7 +537,6 @@ j=text.index('MouseArea {',i)
 text=text[:i]+'''width: root.box
                                 height: root.box
                                 hoverFx: !root.themeOpened
-                                hideCause: root.subOpened || root.playerExpanded || root.playerClosing || root.themeClosing
                                 Accessible.role: Accessible.Button
                                 Accessible.name: I18n.tr("Theme")
                                 GalleryPngIcon { anchors.centerIn: parent; iconName:"contrast"; size:27; foreground:"white" }

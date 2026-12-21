@@ -50,7 +50,24 @@ class MenuIcons(unittest.TestCase):
                 self.assertTrue((rgb[4, 4:-4] == background).all())
                 self.assertTrue((rgb == rgb[:, :, :1]).all())
                 dots = np.abs(rgb[11, :, 0].astype(int) - background) > 128
-                self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 3)
+                edges = np.flatnonzero(np.diff(dots.astype(int), prepend=0, append=0))
+                self.assertEqual(len(edges), 6)
+                left, middle, right = edges[1::2] - edges[::2]
+                self.assertGreater(middle, max(left, right))
+
+    def test_matte_settings_edges(self):
+        artwork = json.loads((ROOT / 'settings-artwork.json').read_text())
+        for name, entry in artwork['dark'].items():
+            if entry.get('source') != 'apple-appearance':
+                continue
+            with self.subTest(name=name), Image.open(ASSETS / 'dark' / (name + '.png')) as tile:
+                self.assertEqual(entry['rim'], 'matte-rim')
+                values = np.asarray(tile.convert('L'))
+                # Sample the four edges inside the 8px transparent margin.
+                for side in (values, values[::-1], values.T, values.T[::-1]):
+                    rim = np.median(side[9:15, 80:176])
+                    inside = np.median(side[21:26, 80:176])
+                    self.assertLessEqual(rim, inside + 6)
 
     def test_reviewed_png_pairs(self):
         manifest = json.loads((ROOT / 'settings-artwork.json').read_text())

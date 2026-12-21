@@ -13,7 +13,6 @@
                                 width: root.box*2+root.boxMargin
                                 height: root.box
                                 radius: 32
-                                hideCause: root.subOpened || root.wifiClosing || root.btClosing || root.playerExpanded || root.playerClosing || root.themeClosing
                                 Accessible.role: Accessible.Button
                                 Accessible.name: I18n.tr("Show All Workspaces")
                                 Accessible.description: I18n.tr("Workspace %1").arg(WorkspaceOverviewState.label)
