@@ -15,13 +15,21 @@ def capture(name):
 call('navigate','general')
 time.sleep(.4)
 moving = json.loads(call('testHeader','true'))
-assert moving['glass'] and moving['scrolling'] and 0 < moving['opacity'] < 1 and moving['blur'] > 0,moving
+assert moving == dict(glass=True, scrolling=True, fill=1, sampled=True),moving
 first = probe()
 resting = json.loads(call('testHeader','false'))
 assert resting == dict(moving, scrolling=False),resting
+for side in ('false', 'true'):
+    call('testGradient', side, 'false')
+    time.sleep(.3)
+    ramp = json.loads(call('testGradient', side, 'true'))
+    assert ramp[0] < 20 and ramp[-1] > 245, ramp
+    assert abs(ramp[-1] - ramp[-2]) <= 3, ramp
+    assert max(abs(a-b) for a,b in zip(ramp, ramp[1:])) < 26, ramp
+    assert all(a <= b+3 for a,b in zip(ramp, ramp[1:])), ramp
 call('testFlags','true')
 reduced = json.loads(call('testHeader','false'))
-assert not reduced['glass'] and not reduced['scrolling'],reduced
+assert reduced == dict(glass=False, scrolling=False, fill=1, sampled=False),reduced
 call('testFlags','false')
 assert first['y'] > 0,first
 call('testSearch','reduce motion')

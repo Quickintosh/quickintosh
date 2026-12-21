@@ -2,7 +2,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Effects
 import Qt5Compat.GraphicalEffects as FrameFX
 import QtQuick.Layouts
 import Quickshell
@@ -139,24 +138,30 @@ FloatingWindow{
   id:glass
   required property var view
   readonly property real offset:view ? view.contentY-view.originY:0
-  readonly property bool moving:!!view && (view.moving || settling.running)
-  onOffsetChanged:if(offset>0)settling.restart();else settling.stop()
-  readonly property bool scrolling:visible && moving
-  property real blurAmount:.38
-  Timer{id:settling;interval:180}
-  clip:true
-  visible:offset>0 && !SettingsPreferences.accessibility.reduceTransparency &&
-          !SettingsPreferences.accessibility.increaseContrast
-  opacity:.39
+  property real fadeStart:.12
+  readonly property alias texture:strip
+  visible:offset>0 && width>0 && height>0 && GraphicsInfo.api!==GraphicsInfo.Software &&
+          !SettingsPreferences.accessibility.reduceTransparency && !SettingsPreferences.accessibility.increaseContrast
   ShaderEffectSource{
+   id:strip
    anchors.fill:parent
+   visible:false
    sourceItem:glass.visible ? glass.view.contentItem:null
-   sourceRect:Qt.rect(0,glass.view ? glass.view.contentY-height:0,width,height)
-   // Bilinear downsampling keeps this small, including on high-DPI screens.
-   textureSize:Qt.size(Math.max(1,width/3),Math.max(1,height/3))
+   sourceRect:Qt.rect(glass.view?.contentX ?? 0,(glass.view?.contentY ?? 0)-height,width,height)
+   // Match the viewport at the seam, including the Settings text scale.
+   readonly property real density:Screen.devicePixelRatio*SettingsPreferences.accessibility.textScale
+   textureSize:Qt.size(Math.max(1,Math.round(width*density)),Math.max(1,Math.round(height*density)))
    smooth:true
-   layer.enabled:glass.visible && GraphicsInfo.api!==GraphicsInfo.Software
-   layer.effect:MultiEffect{blurEnabled:true;blurMax:8;blur:glass.blurAmount;autoPaddingEnabled:false}
+  }
+  ShaderEffect{
+   anchors.fill:parent
+   property var source:strip
+   property vector2d stripSize:Qt.vector2d(width,height)
+   property vector4d region:Qt.vector4d(0,0,width,height)
+   property real fadeStart:glass.fadeStart
+   property real lens:0
+   vertexShader:Quickshell.shellDir+'/assets/shaders/grxframe.vert.qsb'
+   fragmentShader:Quickshell.shellDir+'/assets/shaders/settings-glass.frag.qsb'
   }
  }
  component HeaderDragArea: Item {
@@ -201,11 +206,11 @@ FloatingWindow{
     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
     border.color:Theme.textSecondary
     ScrollGlass{
+     id:sidebarGlass
      view:sidebar;x:sidebar.x+sidebar.parent.x;y:sidebar.y+sidebar.parent.y-height
      width:sidebar.width;height:32
-     opacity:moving ? .39:.17
-     blurAmount:moving ? .38:.72
-     Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180}}
+     // Fade sooner under the search text, leaving the bottom edge sharp.
+     fadeStart:.36
     }
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
@@ -256,6 +261,7 @@ FloatingWindow{
      }
      SettingsSidebar{
       id:sidebar
+      displayMarginBeginning:sidebarGlass.height
       Layout.fillWidth:true;Layout.fillHeight:true
       route:window.route
       query:window.query
@@ -272,7 +278,10 @@ FloatingWindow{
       Layout.fillWidth:true;Layout.preferredHeight:52
       ScrollGlass{
        id:pageGlass
-       // Keep the page visible behind the title even after scrolling stops.
+       // A wheel or a scrollbar drag can change contentY without setting moving.
+       readonly property bool scrolling:visible && !!view && (view.moving || settling.running)
+       onOffsetChanged:if(offset>0)settling.restart();else settling.stop()
+       Timer{id:settling;interval:180}
        readonly property var pageView:loader.item?.contentItem
        view:!SettingsState.error && pageView instanceof Flickable ? pageView:null
        anchors.fill:parent
@@ -283,6 +292,7 @@ FloatingWindow{
         objectName:'settings-history'
         Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight
         scrolling:pageGlass.scrolling
+        backdrop:pageGlass.texture
         canBack:window.canBack;canForward:window.canForward
         history:window.history;position:window.historyIndex
         onJump:index=>window.jump(index)

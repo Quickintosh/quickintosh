@@ -432,7 +432,7 @@ let
       done
       # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect
       # was drawn when the driver (NVIDIA) gives Qt an OpenGL ES context.
-      for shader in cliprect.frag grxframe.vert; do
+      for shader in cliprect.frag grxframe.vert settings-glass.frag; do
         qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./quickintosh/rendering/shaders}/$shader
       done
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag

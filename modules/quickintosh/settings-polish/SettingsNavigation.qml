@@ -6,6 +6,7 @@ import qs.services
 Item {
  id:root
  property bool scrolling:false
+ property ShaderEffectSource backdrop:null
  property bool canBack:false
  property bool canForward:false
  signal back()
@@ -17,15 +18,10 @@ Item {
  readonly property bool animate: !SettingsPreferences.accessibility.reduceMotion
  readonly property bool solid: SettingsPreferences.accessibility.reduceTransparency || SettingsPreferences.accessibility.increaseContrast
  Rectangle {
+  objectName: "settings-history-fill"
   anchors.fill: parent
   radius: height/2
-  // Let the page show through the fill only. Keep the arrows and divider sharp.
-  readonly property bool translucent: root.scrolling && !root.solid
-  color: Theme.isLight ? (translucent ? '#73ffffff' : '#ffffff') : (translucent ? '#8c2c2c2c' : '#2c2c2c')
-  Behavior on color {
-   enabled: root.animate && !root.solid
-   ColorAnimation { duration: 100; easing.type: Easing.OutCubic }
-  }
+  color: Theme.isLight ? '#ffffff' : '#2c2c2c'
   border.width: 1
   border.color: Theme.isLight ? '#c0ffffff' : '#29ffffff'
   layer.enabled: !root.solid
@@ -36,6 +32,27 @@ Item {
    shadowVerticalOffset: 2
    blurMax: 16
   }
+ }
+ // Composite a refracted sample over the solid base, below all controls.
+ ShaderEffect {
+  objectName: "settings-history-glass"
+  anchors.fill: parent
+  visible: !!root.backdrop?.sourceItem && !root.solid && opacity>0
+  opacity: root.scrolling && root.backdrop && !root.solid ? 1 : 0
+  Behavior on opacity {
+   enabled: root.animate && !root.solid && !!root.backdrop
+   NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+  }
+  property var source: root.backdrop
+  property vector2d stripSize: Qt.vector2d(source?.width ?? 1, source?.height ?? 1)
+  property vector4d region: {
+   const p = source ? root.parent.mapToItem(source, root.x, root.y) : Qt.point(0,0)
+   return Qt.vector4d(p.x,p.y,width,height)
+  }
+  property real fadeStart: 0
+  property real lens: 1
+  vertexShader: Quickshell.shellDir+'/assets/shaders/grxframe.vert.qsb'
+  fragmentShader: Quickshell.shellDir+'/assets/shaders/settings-glass.frag.qsb'
  }
  Rectangle {
   anchors.centerIn: parent

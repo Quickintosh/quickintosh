@@ -7,7 +7,42 @@
   const nav=pointer.findChild(window.contentItem,'settings-history')
   const view=loader.item.contentItem
   if(scroll)view.contentY=Math.max(0,view.contentHeight-view.height)
-  return JSON.stringify({glass:pageGlass.visible,opacity:pageGlass.opacity,blur:pageGlass.blurAmount,scrolling:nav.scrolling})
+  const fill=pointer.findChild(nav,'settings-history-fill')
+  const lens=pointer.findChild(nav,'settings-history-glass')
+  return JSON.stringify({glass:pageGlass.visible,scrolling:nav.scrolling,fill:fill.color.a,
+   sampled:lens.source===pageGlass.texture && !!lens.source.sourceItem})
+ }
+ function testGradient(side:bool, sample:bool):string{
+  const glass=side ? sidebarGlass:pageGlass
+  const view=glass.view
+  if(!sample){
+   const original=view.contentY
+   if(side){
+    view.contentY=view.originY+64
+    // Measure only the fading list, excluding the search field's own tint.
+    search.opacity=0
+   }
+   const marker=Qt.createQmlObject('import QtQuick; Rectangle {objectName:"gradient-marker";property real original; color:"blue";z:1000}',view.contentItem)
+   marker.x=glass.width-60
+   marker.width=24
+   marker.y=view.contentY-glass.height
+   marker.height=glass.height+4
+   marker.original=original
+   return ''
+  }
+  const marker=pointer.findChild(view.contentItem,'gradient-marker')
+  const img=pointer.grabImage(window.contentItem)
+  const pos=glass.mapToItem(window.contentItem,glass.width-48,0)
+  const dpr=img.width/window.contentItem.width
+  const values=[]
+  for(let y=0;y<=glass.height;y++){
+   const c=img.pixel(Math.round(pos.x*dpr),Math.round((pos.y+y)*dpr))
+   values.push(Math.round(255*(c.b-c.r)))
+  }
+  if(side)search.opacity=1
+  view.contentY=marker.original
+  marker.destroy()
+  return JSON.stringify(values)
  }
  function testProbe():string{
   return JSON.stringify({page:window.route,highlighted:highlight.visible,attempts:destination.attempts,term:destination.term,y:loader.item.contentItem?.contentY,
