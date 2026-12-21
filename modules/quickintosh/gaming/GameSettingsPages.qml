@@ -108,14 +108,16 @@ QtObject {
                 rows.push(info("tvHost","Computer","wifi",state.address || "—"))
                 rows.push({id:"tvCode",label:I18n.tr("Moonlight PIN"),icon:"game",stepper:true,
                     value:panel.tvPin.split("").join("  ")})
-                rows.push({id:"tvPair",label:I18n.tr("Pair TV"),icon:"check"})
+                rows.push({id:"tvPair",label:I18n.tr("Pair Device"),icon:"check"})
                 if(state.clients)rows.push({id:"tvForget",label:I18n.tr("Forget all TVs"),icon:"trash",value:String(state.clients)})
             }
+            rows.push({id:"tvAuto",label:I18n.tr("Remote Server"),icon:"wifi",value:onOff(state.enabled)})
+            rows.push({id:"tvMode",label:I18n.tr("Remote Control"),icon:"game",stepper:true,value:I18n.tr(["Full Control","View Only","Keyboard Only","Mouse Only","Gamepads Only","Keyboard and Mouse"][state.options?.mode || 0])})
             return rows
         }
         case "connectivity":
             return [{id:"wifi",label:"Wi-Fi",icon:"wifi",value:NetworkManager.active?.ssid || onOff(NetworkManager.wifiEnabled)},
-                {id:"tv",label:I18n.tr("Play on TV"),icon:"monitor"},
+                {id:"tv",label:I18n.tr("Remote Play"),icon:"monitor"},
                 {id:"bluetooth",label:"Bluetooth",icon:"bluetooth",value:onOff(BluetoothState.enabled)},
                 {id:"pad",label:I18n.tr("Controllers and players"),icon:"game",disabled:panel.playing,value:String(Controllers.devices.length)}]
         case "access": {
@@ -227,11 +229,13 @@ QtObject {
             if(panel.tvState.error==="input")return I18n.tr("Controller access unavailable. Check /dev/uinput and sign in again.")
             if(panel.tvState.error==="pin")return I18n.tr("Request a new PIN on one TV and try again.")
             if(panel.tvState.error)return I18n.tr("Check screen capture and close any other Sunshine server.")
+            if(key==="tvAuto")return I18n.tr("Starts after graphical login. Turn off to stop sharing.")
+            if(key==="tvMode")return I18n.tr("Changes restart the stream for all devices.")
             if(panel.tvState.paired)return I18n.tr("TV paired. Select QuickGaming in Moonlight.")
             if(key==="tvCode")return I18n.tr("Left and right change the digit. Confirm to advance or go back to correct it.")
             if(panel.tvState.active)return I18n.tr("Select this PC in Moonlight. Already paired? Open QuickGaming on your TV. Otherwise enter the PIN shown there.")
         }
-        if(section==="tv" || key==="tv")return I18n.tr("Share your screen, audio and controls with Moonlight. Stops after 5 minutes without a connection or 2 minutes after disconnecting.")
+        if(section==="tv" || key==="tv")return I18n.tr("Use Moonlight on your phone, TV or computer. Connect multiple controllers on a supported client.")
         if(!section)return selected?.description || ""
         if(section==="results")return (key==="search" ? I18n.tr("No matching settings")+"\n":"")+"“"+panel.query+"”"
         if(section==="clear" || key==="clear")return I18n.tr("Up to 256 MiB. Clearing removes downloaded images and previews. Your game files, local artwork and settings stay intact.")

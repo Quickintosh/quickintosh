@@ -20,18 +20,49 @@ CERT = ROOT/"server.pem"
 SECRET = ROOT/"secret"
 
 
+OPTIONS = {
+    "mode": ("full", "view", "keyboard", "mouse", "controller", "desktop"),
+    "gamepad": ("xone", "ds5", "switch", "auto"),
+    "encoder": ("auto", "vaapi", "nvenc", "software"),
+    "max_bitrate": (0, 10000, 20000, 40000, 80000),
+    "stream_audio": ("enabled", "disabled"),
+}
+
+
+def preferences():
+    path = ROOT/"remote.json"
+    values = json.loads(path.read_text()) if path.exists() else {}
+    return {k: values.get(k) if values.get(k) in options else options[0]
+            for k, options in OPTIONS.items()}
+
+
+def save(values):
+    temp = ROOT/"remote.tmp"
+    temp.write_text(json.dumps(values))
+    temp.replace(ROOT/"remote.json")
+
+
 def prepare():
     cli = shutil.which("quickintosh")
     if not cli:
         raise RuntimeError("launcher")
     import shlex
     app = {"name": "QuickGaming", "detached": [shlex.quote(cli) + " ipc call rice gaming"]}
-    (ROOT/"apps.json").write_text(json.dumps({"env": {}, "apps": [app]}))
+    apps = [{"name": "Desktop"}, app]
+    (ROOT/"apps.json").write_text(json.dumps({"env": {}, "apps": apps}))
     settings = dict(file_apps=ROOT/"apps.json", file_state=ROOT/"state.json",
                     credentials_file=ROOT/"login.json", cert=CERT, pkey=ROOT/"key.pem",
                     log_path=ROOT/"sunshine.log", origin_web_ui_allowed="pc",
                     upnp="disabled", system_tray="disabled", sunshine_name="QuickGaming · " + socket.gethostname(),
-                    capture="wlr", gamepad="xone")
+                    capture="wlr", lan_encryption_mode=1, native_pen_touch="disabled")
+    options = preferences()
+    mode = options.pop("mode")
+    for key in ("keyboard", "mouse", "controller"):
+        allowed = mode in ("full", key) or (mode == "desktop" and key != "controller")
+        settings[key] = "enabled" if allowed else "disabled"
+    if options["encoder"] == "auto":
+        del options["encoder"]
+    settings.update(options)
     (ROOT/"sunshine.conf").write_text("".join(f"{k} = {v}\n" for k,v in settings.items()))
     if not SECRET.exists():
         SECRET.write_text(secrets.token_urlsafe(36))
@@ -64,7 +95,7 @@ def pair(pin):
     if not re.fullmatch(r"[0-9]{4}", pin):
         return False
     pending = api("pin")
-    request = {"pin": pin, "name": "QuickGaming TV"}
+    request = {"pin": pin, "name": "Moonlight"}
     if "pairings" in pending:
         if len(pending["pairings"]) != 1:
             return False
@@ -80,7 +111,7 @@ def stop():
     subprocess.run(["systemctl","--user","stop",UNIT],timeout=15,check=True)
 
 
-def start():
+def start(persistent=False):
     if not os.access("/dev/uinput", os.W_OK):
         raise RuntimeError("input")
     binary = shutil.which("sunshine")
@@ -90,6 +121,8 @@ def start():
     env = ["--setenv="+key for key in ("PATH","WAYLAND_DISPLAY","DISPLAY","XDG_RUNTIME_DIR",
            "XDG_CONFIG_HOME","PULSE_SERVER","LD_LIBRARY_PATH","LIBVA_DRIVERS_PATH",
            "LIBGL_DRIVERS_PATH","__EGL_VENDOR_LIBRARY_FILENAMES") if os.getenv(key)]
+    if persistent:
+        env.append("--setenv=QUICKINTOSH_REMOTE=1")
     subprocess.run(["systemd-run","--user","--quiet","--collect","--unit="+UNIT,
                     "--property=PartOf=graphical-session.target","--property=UMask=0077",
                     "--property=Type=exec",*env,binary,str(ROOT/"sunshine.conf")],check=True,timeout=8)
@@ -124,13 +157,50 @@ def address():
             return socket.gethostname()
 
 
-def handle(action, pin):
-    if action == "stop":
+def handle(action, pin, request=None):
+    request = request or {}
+    enabled = ROOT/"enabled"
+    if action == "restore":
+        if enabled.exists() and not active():
+            start(True)
+    elif action == "enable":
+        if not enabled.exists() or not active():
+            if active():
+                stop()
+            start(True)
+            enabled.touch(mode=0o600)
+    elif action == "configure":
+        key, index = request["key"], request["index"]
+        if key not in OPTIONS or type(index) is not int or not 0 <= index < len(OPTIONS[key]):
+            raise ValueError()
+        old = preferences()
+        values = dict(old)
+        values[key] = OPTIONS[key][index]
+        running = active()
+        if running:
+            stop()
+        save(values)
+        if running:
+            try:
+                start(enabled.exists())
+            except Exception:
+                save(old)
+                start(enabled.exists())
+                raise
+    elif action == "remove":
+        if not active() or api("clients/unpair", {"uuid":request["uuid"]}).get("status") not in (True,"true"):
+            raise RuntimeError("api")
+    elif action == "disable":
+        enabled.unlink(missing_ok=True)
+        if active():
+            stop()
+    elif action == "stop":
+        enabled.unlink(missing_ok=True)
         if active():
             stop()
     elif action == "start":
         if not active():
-            start()
+            start(enabled.exists())
     elif action == "pair":
         if not active() or not pair(pin):
             return {"active":active(),"error":"pin"}
@@ -142,12 +212,14 @@ def handle(action, pin):
     if not active():
         return {"active":False}
     clients = api("clients/list").get("named_certs") or []
-    return {"active":True,"address":address(),"clients":len(clients),"paired":action=="pair"}
+    return {"active":True,"address":address(),"devices":clients,"clients":len(clients),"paired":action=="pair"}
 
 
 def main():
     os.umask(0o077)
-    request = json.loads(sys.stdin.readline(512))
+    request = {"action":"restore"} if sys.argv[1:] == ["restore"] else json.loads(sys.stdin.readline(2048))
+    if request["action"] == "restore" and not (ROOT/"enabled").exists():
+        return
     if request["action"] == "status" and not ROOT.exists():
         print(json.dumps({"active":False}))
         return
@@ -155,9 +227,11 @@ def main():
     with (ROOT/"lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         try:
-            result = handle(request["action"],request.get("pin",""))
+            result = handle(request["action"],request.get("pin",""),request)
         except (RuntimeError,ValueError,OSError,subprocess.SubprocessError,http.client.HTTPException) as exc:
             result = {"error":"input" if str(exc)=="input" else "host","active":active()}
+        result["enabled"] = (ROOT/"enabled").exists()
+        result["options"] = {k: OPTIONS[k].index(v) for k,v in preferences().items()}
         print(json.dumps(result))
 
 

@@ -48,7 +48,53 @@ ScrollView{
  function pref(label,group,key,kind,extra){const value=SettingsPreferences[group][key];return row(label,kind,Object.assign({action:'pref',group:group,key:key,checked:value,value:String(value),number:Number(value)},extra || {}))}
  function input(label,key,kind,extra){const value=SettingsPreferences.inputOverrides[key]===undefined ? stateData.input?.values?.[key]:SettingsPreferences.inputOverrides[key];return row(label,kind,Object.assign({action:'input',key:key,number:Number(value),checked:!!value,value:value===undefined ? '':String(value),available:value!==undefined},extra || {}))}
  function permissionSelection(){if(pageId!=='app-permissions')return;const id=selectedPermissionApp || stateData.privacy?.flatpaks?.[0]?.id;if(id && stateData.permissions?.app!==id)SettingsState.query('permissions',false,{app:id})}
- function refresh(){const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
+ property var remote: ({})
+ property var remoteRequest: ({})
+ property bool remoteDetails: false
+ function sendRemote(action,data){
+  if(remoteWorker.running)return
+  remoteRequest=Object.assign({action:action},data || {})
+  remoteWorker.running=true
+ }
+ Process {
+  id:remoteWorker
+  command:['@PYTHON@',Quickshell.shellDir+'/tahoedock/game_tv.py']
+  stdinEnabled:true
+  onStarted:{write(JSON.stringify(root.remoteRequest)+'\n');root.remoteRequest={}}
+  stdout:StdioCollector{
+   onStreamFinished:{
+    try{root.remote=JSON.parse(text)}
+    catch(e){root.remote=Object.assign({},root.remote,{error:'host'})}
+   }
+  }
+ }
+ function sharingCards(){
+  const r=remote, busy=remoteWorker.running
+  const state=busy?'Updating…':r.error==='pin'?'Invalid PIN':r.error?'Service unavailable':r.active?r.address:'Off'
+  const cards=[card('Screen Sharing',[
+   toggle('Remote Server',r.enabled,'remotePower',{description:state,available:!busy}),
+   button('Remote Control',remoteDetails?'Done':'Options…','remoteOptions')
+  ],'Share your screen and audio with paired Moonlight devices. Starts after graphical login.')]
+  if(r.active){
+   const devices=[row('Moonlight PIN','field',{action:'remotePin',maximumLength:4,description:'Enter the four digits and press Return.',available:!busy})]
+   for(const device of r.devices || [])devices.push(button(device.name || 'Moonlight','Remove','remoteRemove',{uuid:device.uuid,id:device.uuid,available:!busy}))
+   cards.push(card('Paired Devices',devices,'In Moonlight, add this computer by address and choose Desktop or QuickGaming.'))
+  }
+  if(remoteDetails){
+   const setting=(label,key,values)=>choice(label,values,r.options?.[key] || 0,'remoteOption',{key:key,available:!busy})
+   cards.push(card('Allow Remote Input',[
+    setting('Access','mode',['Full Control','View Only','Keyboard Only','Mouse Only','Gamepads Only','Keyboard and Mouse']),
+    setting('Virtual Gamepads','gamepad',['Xbox One','DualSense','Switch Pro','Automatic'])
+   ],'Connect multiple gamepads to a supported Moonlight client. Changes restart the stream for all devices.'))
+   cards.push(card('Streaming',[
+    setting('Video Encoder','encoder',['Automatic','VA-API','NVIDIA NVENC','Software']),
+    setting('Maximum Bitrate','max_bitrate',['Automatic','10 Mbps','20 Mbps','40 Mbps','80 Mbps']),
+    toggle('Share Audio',!r.options?.stream_audio,'remoteAudio',{available:!busy})
+   ],'Choose resolution and frame rate in Moonlight.'))
+  }
+  return cards
+ }
+ function refresh(){if(pageId==='sharing')sendRemote('status');const name=current?.query;if(name)SettingsState.query(name);if(['account','about'].includes(pageId))SettingsState.query('system');if(['notifications','focus'].includes(pageId))SettingsState.query('apps');if(pageId==='games')SettingsState.query('main');if(pageId==='shortcuts')SettingsState.query('shortcuts');permissionSelection()}
  Component.onCompleted:refresh()
  onPageIdChanged:{selectedApp='';selectedPermissionApp='';Qt.callLater(root.refresh)}
  Connections{target:SettingsState;function onReadyChanged(){root.refresh()}function onDataChanged(){root.permissionSelection()}function onCompleted(name,result){if(['audio-volume','audio-mute','audio-default'].includes(name))SettingsState.query('audio',true);if(name==='default-app'){const next=Object.assign({},SettingsPreferences.defaultApps);next[result.mime]=result.app;SettingsPreferences.defaultApps=next;SettingsState.query('apps',true);}if(name==='login-toggle')SettingsState.query('login',true);if(name.startsWith('network-'))SettingsState.query('network',true);if(name.startsWith('printer-'))SettingsState.query('printers',true);if(name==='scanner-search')root.scanners=result;if(name==='flatpak-permission'){const id=root.selectedPermissionApp || root.stateData.privacy?.flatpaks?.[0]?.id;if(id)SettingsState.query('permissions',true,{app:id})}if(name==='usage-clear')SettingsState.query('usage',true);if(name==='shortcut-save' || name==='keyboard-profile')SettingsState.query('shortcuts',true)}}
@@ -113,7 +159,7 @@ ScrollView{
    result.push(card('Preferred Language',[choice('Shell Language',['Automatic','English','Français','Español'],['auto','en','fr','es'].indexOf(ShellConfig.options.general.language),'language'),info('System Locale',stateData.datetime?.locale)],'The shell language is separate from the languages used by your applications.'))
   }else if(['network','vpn','sharing'].includes(pageId)){
    const network=stateData.network || {},profiles=network.profiles || [],vpn=profiles.filter(p=>['vpn','wireguard'].includes(p.type))
-   if(pageId==='sharing')result.push(card('Sharing',[info('Computer Name',network.hostname),button('Network Folders','Open Finder…','folder',{target:'network:///'})],'Sharing services and the computer name are managed by your NixOS configuration.'))
+   if(pageId==='sharing')result.push(...sharingCards(),card('Sharing',[info('Computer Name',network.hostname),button('Network Folders','Open Finder…','folder',{target:'network:///'})]))
    else if(pageId==='network')result.push(card('Network Services',(network.devices || []).filter(d=>d.type!=='loopback').map(d=>info(d.device,d.state+' · '+d.connection))))
    if(pageId!=='sharing')result.push(card(pageId==='vpn' ? 'VPN Configurations':'Saved Connections',(pageId==='vpn' ? vpn:profiles).map(p=>toggle(p.name,!!p.device && p.device!=='--','network-profile',{target:p.uuid,description:p.type})), 'Network connections are shared by this computer.'))
    if(pageId==='vpn' && !vpn.length)result.push(card('VPN',[info('Configurations',I18n.tr('No VPN profile configured'))]))
@@ -297,6 +343,12 @@ ScrollView{
  }
  function apply(row,value){
   const name=row.action
+  if(name==='remotePower'){sendRemote(value?'enable':'disable');return}
+  if(name==='remoteOptions'){remoteDetails=!remoteDetails;sendRemote('status');return}
+  if(name==='remoteOption'){sendRemote('configure',{key:row.key,index:value});return}
+  if(name==='remoteAudio'){sendRemote('configure',{key:'stream_audio',index:value?0:1});return}
+  if(name==='remotePin'){if(value)sendRemote('pair',{pin:value});return}
+  if(name==='remoteRemove'){sendRemote('remove',{uuid:row.uuid});return}
   if(name==='account-photo'){accountPhotoPicker.open();return}
   if(name==='navigate'){navigate(row.target);return}
   if(name==='pref'){

@@ -23,7 +23,7 @@
 +      // Discovery traffic is not a stream. Wait for a connection or expiry
 +      // without waking a separate timer thread while the host is idle.
 +      using clock = std::chrono::steady_clock;
-+      auto idle_deadline = clock::now() + std::chrono::minutes(5);
++      auto idle_deadline = std::getenv("QUICKINTOSH_REMOTE") ? clock::time_point::max() : clock::now() + std::chrono::minutes(5);
        while (!shutdown_event->peek()) {
 -        server.iterate();
 +        server.iterate(idle_deadline);
@@ -34,7 +34,7 @@
            // cleanup all stopped sessions
            server.clear(false);
          }
-+        if (server.session_count() > 0) {
++        if (std::getenv("QUICKINTOSH_REMOTE") || server.session_count() > 0) {
 +          idle_deadline = clock::time_point::max();
 +        } else if (idle_deadline == clock::time_point::max()) {
 +          idle_deadline = clock::now() + std::chrono::minutes(2);

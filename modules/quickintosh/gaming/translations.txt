@@ -2036,3 +2036,31 @@ From your library|Da sua biblioteca|De tu biblioteca
 Animated wallpaper|Fundo animado|Fondo animado
 Wallpaper unavailable|Fundo indisponível|Fondo no disponible
 Choose wallpaper|Escolher fundo|Elegir fondo
+Remote Server|Servidor remoto|Servidor remoto
+Remote Control|Controle remoto|Control remoto
+Remote Play|Reprodução remota|Juego remoto
+Screen Sharing|Compartilhamento de Tela|Compartir pantalla
+Full Control|Controle total|Control total
+View Only|Somente visualizar|Solo ver
+Keyboard Only|Somente teclado|Solo teclado
+Mouse Only|Somente mouse|Solo ratón
+Gamepads Only|Somente controles|Solo mandos
+Keyboard and Mouse|Teclado e mouse|Teclado y ratón
+Pair Device|Emparelhar dispositivo|Enlazar dispositivo
+Starts after graphical login. Turn off to stop sharing.|Inicia após o login gráfico. Desative para parar de compartilhar.|Se inicia después del inicio de sesión gráfico.
+Changes restart the stream for all devices.|Alterações reiniciam a transmissão para todos os dispositivos.|Los cambios reinician la transmisión.
+Use Moonlight on your phone, TV or computer. Connect multiple controllers on a supported client.|Use o Moonlight no celular, na TV ou no computador. Conecte vários controles em um cliente compatível.|Usa Moonlight en tu móvil, televisor u ordenador. Conecta varios mandos en un cliente compatible.
+Share your screen and audio with paired Moonlight devices. Starts after graphical login.|Compartilhe a tela e o áudio com dispositivos emparelhados no Moonlight. Inicia após o login gráfico.|Comparte la pantalla y el audio con dispositivos enlazados en Moonlight. Se inicia al iniciar sesión.
+Paired Devices|Dispositivos emparelhados|Dispositivos enlazados
+Enter the four digits and press Return.|Digite os quatro dígitos e pressione Enter.|Escribe los cuatro dígitos y pulsa Intro.
+In Moonlight, add this computer by address and choose Desktop or QuickGaming.|No Moonlight, adicione este computador pelo endereço e escolha Desktop ou QuickGaming.|En Moonlight, añade este equipo por dirección y elige Desktop o QuickGaming.
+Allow Remote Input|Permitir entrada remota|Permitir entrada remota
+Access|Acesso|Acceso
+Virtual Gamepads|Controles virtuais|Mandos virtuales
+Connect multiple gamepads to a supported Moonlight client. Changes restart the stream for all devices.|Conecte vários controles a um cliente Moonlight compatível. Alterações reiniciam a transmissão para todos.|Conecta varios mandos a un cliente Moonlight compatible. Los cambios reinician la transmisión.
+Video Encoder|Codificador de vídeo|Codificador de vídeo
+Maximum Bitrate|Taxa de bits máxima|Tasa de bits máxima
+Share Audio|Compartilhar áudio|Compartir audio
+Choose resolution and frame rate in Moonlight.|Escolha a resolução e a taxa de quadros no Moonlight.|Elige la resolución y los fotogramas por segundo en Moonlight.
+Invalid PIN|PIN inválido|PIN no válido
+Service unavailable|Serviço indisponível|Servicio no disponible

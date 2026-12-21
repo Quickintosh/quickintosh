@@ -44,6 +44,7 @@ FocusScope {
     property int tvDigit:0
     property string tvAction:""
     readonly property bool tvBusy:tvWorker.running
+    property int remoteMode:0
     function tvRequest(action) {
         if(tvBusy)return
         tvAction=action
@@ -54,7 +55,7 @@ FocusScope {
         command:["@python@", Quickshell.shellDir + "/tahoedock/game_tv.py"]
         stdinEnabled:true
         onStarted:{
-            write(JSON.stringify({action:settings.tvAction,pin:settings.tvPin})+"\n")
+            write(JSON.stringify({action:settings.tvAction,pin:settings.tvPin,key:"mode",index:settings.remoteMode})+"\n")
             if(settings.tvAction!=="status"){
                 settings.tvPin="0000"
                 settings.tvDigit=0
@@ -65,7 +66,7 @@ FocusScope {
                 try {
                     const result=JSON.parse(text)
                     settings.tvState=result
-                    if(settings.section==="tv" && !result.active)page.index=0
+                    if(settings.section==="tv" && !result.active && result.error)page.index=0
                 }
                 catch (_) {settings.tvState={error:"host",active:!!settings.tvState.active}}
             }
@@ -138,6 +139,11 @@ FocusScope {
         if(row.social){host.community.open(row.social);return}
         if(row.inspect){Controllers.inspect(pad,false,row.inspect);return}
         switch(key) {
+        case "tvAuto":tvRequest(tvState.enabled?"disable":"enable");break
+        case "tvMode":
+            remoteMode=((tvState.options?.mode || 0)+(step<0?5:1))%6
+            tvRequest("configure")
+            break
         case "tvPower":tvRequest(tvState.active?"stop":"start");break
         case "tvPair":tvRequest("pair");break
         case "tvForget":openSection("tvConfirm");break

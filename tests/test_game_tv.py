@@ -25,13 +25,35 @@ class TV(unittest.TestCase):
             tv.prepare()
         self.assertEqual(tv.SECRET.read_text(), secret)
         apps = json.loads((tv.ROOT/"apps.json").read_text())["apps"]
-        self.assertEqual(apps,[{"name":"QuickGaming","detached":["'/test path/quickintosh' ipc call rice gaming"]}])
+        self.assertEqual(apps,[{"name":"Desktop"},{"name":"QuickGaming","detached":["'/test path/quickintosh' ipc call rice gaming"]}])
         conf = (tv.ROOT/"sunshine.conf").read_text()
         self.assertIn("origin_web_ui_allowed = pc",conf)
         self.assertIn("upnp = disabled",conf)
         self.assertIn("system_tray = disabled",conf)
         self.assertIn("gamepad = xone",conf)
         self.assertNotIn(secret,conf)
+
+    def test_modes(self):
+        with patch.object(tv.shutil, "which", return_value="/bin/quickintosh"):
+            for index, allowed in enumerate(("kmc", "", "k", "m", "c", "km")):
+                with patch.object(tv, "active", return_value=False):
+                    tv.handle("configure", "", {"key":"mode","index":index})
+                tv.prepare()
+                config = (tv.ROOT/"sunshine.conf").read_text()
+                for key in ("keyboard","mouse","controller"):
+                    self.assertIn(key + " = " + ("enabled" if key[0] in allowed else "disabled"),config)
+                self.assertNotIn("QUICKINTOSH_REMOTE",config)
+
+    def test_restore_requires_opt_in(self):
+        with patch.object(tv, "active", return_value=False), patch.object(tv, "start") as start:
+            tv.handle("restore","")
+            start.assert_not_called()
+            tv.handle("enable","")
+            tv.handle("restore","")
+            self.assertEqual(start.call_count,2)
+            tv.handle("disable","")
+            tv.handle("restore","")
+            self.assertEqual(start.call_count,2)
 
     def test_pairing(self):
         with patch.object(tv, "api", side_effect=[{"pairings":[{"id":"device"}]}, {"status":True}]) as api:

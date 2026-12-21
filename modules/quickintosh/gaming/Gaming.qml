@@ -153,7 +153,10 @@ Scope {
             sessionState.enter(target)
         } else if(!Controllers.page && !entry && !opening && !starting) sessionState.leave()
     }
-    Component.onCompleted: Qt.callLater(syncSession)
+    Component.onCompleted: {
+        Qt.callLater(syncSession)
+        Quickshell.execDetached(["@python@",Quickshell.shellDir+"/tahoedock/game_tv.py","restore"])
+    }
     onLibraryChanged: {
         if(library) {
             leaving=false
