@@ -8,7 +8,7 @@ ROOT=Path(__file__).parents[1]/'modules/quickintosh/settings-icons'
 class SidebarAlpha(unittest.TestCase):
  def test_all_reviewed_sidebar_tiles_have_safe_alpha_and_resolution(self):
   manifest=json.loads((ROOT/'sidebar-alpha-provenance.json').read_text());self.assertEqual(len(manifest['icons']),48)
-  for name,entry in {**manifest['icons'], 'energy':manifest['desktopEnergy']}.items():
+  for name,entry in {**manifest['icons'], 'energy':manifest['desktopEnergy'], 'desktop-dark':manifest['desktopDark']}.items():
    with self.subTest(icon=name),Image.open(ROOT/'assets'/(name+'.png')) as image:
     self.assertEqual(image.size,(256,256));self.assertEqual(image.mode,'RGBA');alpha=np.array(image)[:,:,3]
     self.assertFalse(alpha[:2].any());self.assertFalse(alpha[-2:].any());self.assertFalse(alpha[:,:2].any());self.assertFalse(alpha[:,-2:].any())

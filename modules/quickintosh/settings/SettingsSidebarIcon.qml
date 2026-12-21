@@ -8,7 +8,7 @@ import Qt5Compat.GraphicalEffects as Effects
 // Masking is shared between the sidebar and page headers.
 Item {
     id: root
-    property alias source: picture.source
+    property url source
     readonly property string key: String(source).split("/").pop().replace(".png","")
     // Desktop & Dock has its own clean alpha. A second mask softens its small outline.
     readonly property bool nativeAlpha: padded && key === "desktop"
@@ -33,6 +33,9 @@ Item {
     Image {
         id: picture
         objectName: "settings-sidebar-icon-image"
+        source: root.nativeAlpha && AppearanceState.iconDark
+            ? String(root.source).replace(/desktop\.png$/, "desktop-dark.png")
+            : root.source
         anchors.centerIn: parent
         width: root.width * (root.padded ? 1.055 : 1)
         height: root.height * (root.padded ? 1.055 : 1)
