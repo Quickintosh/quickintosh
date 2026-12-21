@@ -30,6 +30,13 @@ for side in ('false', 'true'):
     assert 145 < ramp[-1-inset] < 205, ramp
     assert max(abs(a-b) for a,b in zip(ramp, ramp[1:])) <= (21 if side == 'true' else 12), ramp
     assert all(a <= b+3 for a,b in zip(ramp, ramp[1:])), ramp
+for light in ('true', 'false'):
+    call('testFrameSetup', light, 'true')
+    time.sleep(.35)
+    frame = json.loads(call('testFrame'))
+    assert frame['native'] and frame['alpha'] > .99, frame
+    assert frame['border'] == frame['rim'] == int(light == 'true'), frame
+call('testFrameSetup', 'false', 'false')
 call('testSearchGlass','true')
 time.sleep(.3)
 visible = json.loads(call('testSearchGlass','false'))

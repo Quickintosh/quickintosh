@@ -27,7 +27,7 @@ def main():
     assert len(menu_names)==len(set(menu_names))==34,menu_names
     assert 'appearance.png' in menu_names
     for row in catalog:
-     artwork='sharing' if row['id']=='hotspot' else row['id']
+     artwork=row['id']
      assert row['icon']==f'../settings-png/{artwork}.png',row['id']
     names=sorted(set(names+menu_names+['energy.png']))
    for scale in [1,1.25,1.5,2]:

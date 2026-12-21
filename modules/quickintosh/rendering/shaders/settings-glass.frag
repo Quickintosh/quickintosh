@@ -9,6 +9,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 region;
     float fadeStart;
     float lens;
+    float rimLight;
 } glass;
 layout(binding = 1) uniform sampler2D source;
 
@@ -47,7 +48,7 @@ void main()
         float edge = 1. - smoothstep(0., 8., depth);
         vec2 samplePoint = glass.region.xy + point - normal * (3. * edge);
         vec4 tint = blurAt(samplePoint, 1.8) * .14;
-        float sheen = edge * edge * (.07 + .11 * max(0., -normal.y));
+        float sheen = glass.rimLight * edge * edge * (.07 + .11 * max(0., -normal.y));
         vec4 reflection = vec4(sheen) + tint * (1. - sheen);
         fragColor = reflection * smoothstep(.6, 1.6, depth) * glass.qt_Opacity;
     } else {

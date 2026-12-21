@@ -11,7 +11,7 @@ TAHOE_MASK = '24fe8cb00af2d0ebb52fd8823c512a5b43cae0f734e51b51a8133bfde8b0dec4'
 class SidebarAlpha(unittest.TestCase):
  def test_all_reviewed_sidebar_tiles_have_safe_alpha_and_resolution(self):
   manifest=json.loads((ROOT/'sidebar-alpha-provenance.json').read_text());self.assertEqual(len(manifest['icons']),48)
-  for name,entry in {**manifest['icons'], 'energy':manifest['desktopEnergy'], 'desktop-dark':manifest['desktopDark']}.items():
+  for name,entry in {**manifest['icons'], 'hotspot':manifest['lightHotspot'], 'energy':manifest['desktopEnergy'], 'desktop-dark':manifest['desktopDark']}.items():
    with self.subTest(icon=name),Image.open(ROOT/'assets'/(name+'.png')) as image:
     edge=entry.get('size',256)
     self.assertEqual(image.size,(edge,edge));self.assertEqual(image.mode,'RGBA');alpha=np.array(image)[:,:,3]

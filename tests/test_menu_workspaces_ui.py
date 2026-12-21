@@ -31,6 +31,7 @@ import "island-shelf" as Shelf''').replace(" id:qa", """ id:qa
    const picker=qa.find(qa.settingsObject?.contentItem,'menu-workspace-custom-color')
    const island=qa.find(qa.settingsObject?.contentItem,'menu-island-setting')
    return JSON.stringify({ink:String(preview?.ink),stripInk:String(strip.ink),picker:picker?.visible,
+     grouped:island?.parent===qa.find(qa.settingsObject?.contentItem,'menubar-volume-visibility')?.parent,
      island:island?.checked,provider:ShellConfig.options.topbar.islandProvider,
      mode:strip.colorMode,selected:strip.previewIndex,widths:buttons.map(b=>b.width),labels:strip.numbered,
      shown:MenuBarMetrics.showWorkspaceManager,allowed:setting?.enabled,label:setting?.text,checked:setting?.checked})
@@ -59,7 +60,7 @@ checks="""    ipc('language','pt_BR');time.sleep(.2)
      ipc('enableBar',provider,'true','true');time.sleep(.2)
      state=bar()
      assert state['allowed'] is False and not state['shown'] and not state['checked'],state
-     assert state['island'],state
+     assert state['island'] and state['grouped'],state
      ipc('islandSwitch','false');time.sleep(.2)
      assert not bar()['island'] and bar()['provider']==provider and bar()['shown'],bar()
      ipc('islandSwitch','true');time.sleep(.2)

@@ -56,6 +56,17 @@ class MenuIcons(unittest.TestCase):
                         self.assertEqual(np.count_nonzero(np.diff(dot.astype(int), prepend=0) == 1), 1)
                         self.assertLess(np.flatnonzero(bars)[-1], np.flatnonzero(dot)[0])
 
+    def test_light_tile_gradients_match_their_sidebar_references(self):
+        for name, reference in [('island', 'focus'), ('hotspot', 'wifi'), ('accounts', 'users')]:
+            with self.subTest(name=name):
+                samples = []
+                for stem in (name, reference):
+                    with Image.open(ASSETS / (stem + '.png')) as tile:
+                        # Sample above and below the symbols, excluding the rounded rim.
+                        rgb = np.asarray(tile.resize((32, 32)))[:, :, :3]
+                        samples.append(np.median(rgb[[4, 27], 10:22], axis=1))
+                np.testing.assert_allclose(*samples, atol=25)
+
     def test_workspace_manager_dots_at_row_size(self):
         for name, background in [('workspace-manager.png', 255), ('dark/workspace-manager.png', 0)]:
             with self.subTest(name=name), Image.open(ASSETS / name) as tile:

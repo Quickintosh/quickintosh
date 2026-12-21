@@ -22,8 +22,8 @@ Item {
   anchors.fill: parent
   radius: height/2
   color: Theme.isLight ? '#ffffff' : '#2c2c2c'
-  border.width: 1
-  border.color: Theme.isLight ? '#c0ffffff' : '#29ffffff'
+  border.width: Theme.isLight ? 1 : 0
+  border.color: '#c0ffffff'
   layer.enabled: !root.solid
   layer.effect: MultiEffect {
    shadowEnabled: true
@@ -51,6 +51,7 @@ Item {
   }
   property real fadeStart: 0
   property real lens: 1
+  property real rimLight: Theme.isLight ? 1 : 0
   vertexShader: Quickshell.shellDir+'/assets/shaders/grxframe.vert.qsb'
   fragmentShader: Quickshell.shellDir+'/assets/shaders/settings-glass.frag.qsb'
  }

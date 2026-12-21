@@ -100,7 +100,7 @@ catalog = json.loads(path.read_text())
 if not any(page['id'] == 'hotspot' for page in catalog):
     position = next(i for i, page in enumerate(catalog) if page['id'] == 'vpn') + 1
     catalog.insert(position, dict(
-        id='hotspot', title='Mobile Hotspot', icon='../settings-png/sharing.png', group=1,
+        id='hotspot', title='Mobile Hotspot', icon='../settings-png/hotspot.png', group=1,
         keywords='hotspot mobile personal tethering tether internet sharing share wifi wi-fi access point router '
                  'roteador compartilhar internet ponto de acesso roteamento compartir punto de acceso zona',
         terms=['Share my internet connection from', 'Share over', 'Network name', 'Network password',

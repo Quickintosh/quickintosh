@@ -140,15 +140,18 @@ insert('ui/topbar/TopBar.qml','    readonly property bool notchIdle:', '''
 
 ''')
 insert('ui/settings/pages/TopBarPage.qml', 'import QtQuick\n', 'import "../../../island-shelf" as Shelf\n')
-insert('ui/settings/pages/TopBarPage.qml', '    ContentSection {\n        title: I18n.tr("Éléments affichés")', '''
-    SettingsCard {
+# Keep the visibility control with other indicators. The settings-flow
+# adapter converts switches in this section to MenuIndicatorRow.
+insert('ui/settings/pages/TopBarPage.qml', '        ConfigSwitch {\n            text: I18n.tr("Spotlight")', '''
         ConfigSwitch {
             objectName: "menu-island-setting"
             text: I18n.tr("Show Dynamic Island")
             checked: MenuBarMetrics.islandInUse
             onToggled: value => MenuBarMetrics.setIslandVisible(value)
         }
-    }
+
+''')
+insert('ui/settings/pages/TopBarPage.qml', '    ContentSection {\n        title: I18n.tr("Éléments affichés")', '''
     ContentSection {
         title: I18n.tr("Workspace Manager")
         ConfigSwitch {

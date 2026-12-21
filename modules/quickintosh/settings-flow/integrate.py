@@ -30,7 +30,7 @@ for old, new in [('Show Sound in Menu Bar', 'Sound'), ('Show Display in Menu Bar
                  ('Show weather in menu bar', 'Weather')]:
     rows = change(rows, f'I18n.tr("{old}")', f'I18n.tr("{new}")')
 # Place the list before the Workspace Manager preview.
-island = text.index('    SettingsCard {\n        ConfigSwitch { routeIcon:"../settings-png/island.png";')
+workspace = text.index('    ContentSection {\n        title: I18n.tr("Workspace Manager")')
 area = root / 'ui/topbar/statusarea/StatusArea.qml'
 status = area.read_text()
 config = root / 'services/ShellConfig.qml'
@@ -46,7 +46,7 @@ for key, rule, active in [
     bound = 'ShellConfig.options.topbar.' + key
     rows = change(rows, 'checked: ' + bound, f'rule: "{rule}"\n            checked: ' + bound)
     status = change(status, bound, f'({bound} && (!ShellConfig.options.topbar.{rule} || {active}))')
-page.write_text(text[:island] + rows.rstrip() + '\n' + text[island:start] + text[end:])
+page.write_text(text[:workspace] + rows.rstrip() + '\n' + text[workspace:start] + text[end:])
 area.write_text(status)
 prefs = change(prefs, 'property JsonObject topbar: JsonObject {',
                '''property JsonObject wifiJoin: JsonObject {

@@ -82,10 +82,16 @@
       "cell": 13
     },
     "island": {
-      "sha256": "6b1a9629071c7fcd8f86054e83d5408c4be0ca95ad780b70292d9f992d98d8a6",
-      "atlasSha256": "bcb4f110cc0a1f232f61bddf9f2090bb2adc567c8d824fa87437736c292dd2c6",
-      "columns": 4,
-      "cell": 0
+      "source": "Generated light artwork",
+      "reference": "focus",
+      "sourceSha256": "80466c1eba62886c42900e93b44485fdb66135f44a6e2b6f67257721d6da026c",
+      "crop": [
+        32,
+        47,
+        1190,
+        1190
+      ],
+      "sha256": "a44a1d8443fa66ae251ab42df0687da2d509160a0911ddc5cc7e4bada3184203"
     },
     "spotlight": {
       "sha256": "89ae6850571d43e5468cfb1d297743b60f353f57e1e405309946f50293a914e7",
@@ -143,10 +149,16 @@
       "size": 128
     },
     "accounts": {
-      "sha256": "29ddeb774c0d59a115febb34f7d7d3fb438a05d204e3b7cfa2799942713f37d2",
-      "atlasSha256": "bcb4f110cc0a1f232f61bddf9f2090bb2adc567c8d824fa87437736c292dd2c6",
-      "columns": 4,
-      "cell": 2
+      "source": "Generated light artwork",
+      "reference": "users",
+      "sourceSha256": "24f4c231fd730f6b27b24a7cceab39075b3b3228bf116a273b894f683e7da29a",
+      "crop": [
+        32,
+        50,
+        1190,
+        1190
+      ],
+      "sha256": "5cd6ea35ecc124c842e07bcbfb6729df9a7ae5ec0018d35ac55df40f4e3d19d3"
     },
     "keyboard": {
       "sha256": "ac58ccc29300135e20e2612063de76bf44623d6b3c08f780cdb6ef6b48d98adb",
@@ -259,5 +271,17 @@
     "sha256": "92c8804b09ddf5a49fc960a368b12e18a82309578b14d8d9bfc26363bb101f54",
     "source": "Tahoe-Icones-v2",
     "size": 128
+  },
+  "lightHotspot": {
+    "source": "Generated light artwork",
+    "reference": "wifi",
+    "sourceSha256": "cec6fdfc121e3ce2ecbf13b382a160af774b2d11aa3f886729b4adc156b25bda",
+    "crop": [
+      21,
+      31,
+      1180,
+      1180
+    ],
+    "sha256": "adda0935288b728fe1692bfc2e328d0aba2660ba2be5b8bca2828a5cdfbc7ff3"
   }
 }

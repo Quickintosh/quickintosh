@@ -558,6 +558,15 @@ class BuiltShell(unittest.TestCase):
         self.assertIn('"hotspotWidget"', self.read('services/ControlCatalog.qml'))
         self.assertIn("hotspotWidget:'hotspot'", self.read('ui/topbar/statusarea/controlcenter/ControlPreview.qml'))
 
+    def test_hotspot_owns_only_its_colour_tile(self):
+        catalog = json.loads(self.read('settingsapp/catalog.json'))
+        tiles = Path(SOURCE) / 'assets/icons/settings-png'
+        for name in ('hotspot', 'sharing'):
+            entry = next(page for page in catalog if page['id'] == name)
+            self.assertEqual(entry['icon'], f'../settings-png/{name}.png')
+        self.assertNotEqual((tiles / 'hotspot.png').read_bytes(), (tiles / 'sharing.png').read_bytes())
+        self.assertEqual((tiles / 'dark/hotspot.png').read_bytes(), (tiles / 'dark/sharing.png').read_bytes())
+
     def test_settings_page_and_translations(self):
         catalog = json.loads(self.read('settingsapp/catalog.json'))
         ids = [page['id'] for page in catalog]

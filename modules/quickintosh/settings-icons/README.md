@@ -20,6 +20,13 @@ edge and an 8 px transparent inset. SettingsSidebarIcon compensates for that
 margin and decodes at the current screen density. Sidebar colors are baked
 into the artwork. Keep these files out of legacy normalization passes.
 
+The light Island, Mobile Hotspot and File Servers tiles use standalone generated
+masters based on the Focus, Wi-Fi and Users gradients. The alpha manifest
+records each master digest and crop (left, top, width, height) before fitting
+the 240 px artwork inside the existing Energy mask. Mobile Hotspot keeps
+the original Sharing tile in Dark, Clear and Tinted styles. The dark hotspot symlink
+resolves to sharing.png during the icon install.
+
 ## Dark appearance and Menu Bar
 
 The catalog and the Menu Bar page share artwork for the same setting. Each
@@ -47,7 +54,7 @@ transparent margin. The 256 px exports retain the detail limits of the source.
 - Atlases 11 and 12 contain generated dark adaptations based on sidebar,
   General and Menu Bar references, including the outlined hand of the trackpad
   and the separate speaker and notification bell. They are approximations.
-- Atlas 14 pairs the violet and graphite Dynamic Island tiles in cells 0 and 1.
+- Atlas 14 contains the earlier violet and current graphite Dynamic Island tiles in cells 0 and 1.
   Both use three cyan audio bars and a green status dot. The dark capsule
   has a lavender rim to separate it from the graphite background. The
   other selected cells reconcile different symbols across themes in the

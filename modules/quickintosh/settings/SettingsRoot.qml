@@ -2,7 +2,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
-import Qt5Compat.GraphicalEffects as FrameFX
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -160,6 +159,7 @@ FloatingWindow{
    property vector4d region:Qt.vector4d(0,0,width,height)
    property real fadeStart:glass.fadeStart
    property real lens:0
+   property real rimLight:0
    vertexShader:Quickshell.shellDir+'/assets/shaders/grxframe.vert.qsb'
    fragmentShader:Quickshell.shellDir+'/assets/shaders/settings-glass.frag.qsb'
   }
@@ -177,17 +177,27 @@ FloatingWindow{
  Rectangle{
   width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:'transparent';clip:true
   readonly property color surface:Theme.isLight ? '#fafafa':'#1c1c1e'
-  // Keep the window surface continuous around the translucent sidebar.
+  // Blend the sidebar and window once. Two independently antialiased
+  // edges would let the desktop through even at fully opaque tint.
+  readonly property bool glassFrame:window.nativeGlass && GraphicsInfo.api!==GraphicsInfo.Software
   Rectangle {
    anchors.fill:parent;radius:parent.radius;color:parent.surface
-   layer.enabled:window.nativeGlass
-   layer.effect:FrameFX.OpacityMask {
-    invert:true
-    maskSource:Item {
-     width:frameRow.width;height:frameRow.height
-     Rectangle{x:sidebarFrame.x;y:sidebarFrame.y;width:sidebarFrame.width;height:sidebarFrame.height;radius:sidebarFrame.radius}
-    }
-   }
+   visible:!frameShader.visible
+  }
+  ShaderEffect {
+   id:frameShader
+   anchors.fill:parent
+   visible:parent.glassFrame && status!==ShaderEffect.Error
+   property vector2d frameSize:Qt.vector2d(width,height)
+   property vector4d sidebarRect:Qt.vector4d(sidebarFrame.x,sidebarFrame.y,sidebarFrame.width,sidebarFrame.height)
+   property real outerRadius:parent.radius
+   property real innerRadius:sidebarFrame.radius
+   property real pixelSize:1/(Screen.devicePixelRatio*SettingsPreferences.accessibility.textScale)
+   property color surface:parent.surface
+   property color material:sidebarFrame.material
+   property real light:Theme.isLight ? 1 : 0
+   vertexShader:Quickshell.shellDir+'/assets/shaders/grxframe.vert.qsb'
+   fragmentShader:Quickshell.shellDir+'/assets/shaders/settings-frame.frag.qsb'
   }
   RowLayout{
    id:frameRow
@@ -200,9 +210,13 @@ FloatingWindow{
     // Preserve the native blur below the frame. Tint the background only,
     // so text and icons remain fully opaque even at the clearest setting.
     readonly property real density:Math.max(0,Math.min(1,Theme.glassValue('*','tintAlpha')/.9))
-    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .56:.44)
-    readonly property real tint:window.nativeGlass ? baseOpacity+(1-baseOpacity)*density:1
-    color:Theme.isLight ? Qt.rgba(.914,.914,.929,tint) : Qt.rgba(.133,.137,.149,tint)
+    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .84:.44)
+    readonly property real tint:frameShader.visible ? baseOpacity+(1-baseOpacity)*density:1
+    // Approach the solid sidebar colour as the glass becomes opaque.
+    readonly property color material:Theme.isLight
+     ? Qt.rgba(.98-.066*density,.982-.068*density,.995-.066*density,tint)
+     : Qt.rgba(.133,.137,.149,tint)
+    color:frameShader.visible ? 'transparent' : (Theme.isLight ? '#e9e9ed' : '#222326')
     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
     border.color:Theme.textSecondary
     ScrollGlass{

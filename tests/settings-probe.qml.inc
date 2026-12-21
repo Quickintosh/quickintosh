@@ -12,6 +12,31 @@
   return JSON.stringify({glass:pageGlass.visible,scrolling:nav.scrolling,fill:fill.color.a,
    sampled:lens.source===pageGlass.texture && !!lens.source.sourceItem})
  }
+ function testFrameSetup(light:bool,native:bool):void{
+  window.nativeGlassAvailable=native
+  Theme.setMode(light?'light':'dark')
+  Theme.setGlassParam('*','tintAlpha',native ? .9:.45)
+ }
+ function testFrame():string{
+  const fill=pointer.findChild(window.contentItem,'settings-history-fill')
+  const lens=pointer.findChild(window.contentItem,'settings-history-glass')
+  // At full tint there must be no hole between the frame and any of the
+  // four sidebar arcs. Stay inside the window's own rounded silhouette.
+  const image=pointer.grabImage(window.contentItem)
+  const density=image.width/window.contentItem.width
+  let alpha=1
+  for(let i=0;i<4;i++){
+   for(let offset=1;offset<sidebarFrame.radius;offset++){
+    const r=sidebarFrame.radius
+    const y=r-Math.sqrt(r*r-(r-offset)*(r-offset))
+    const point=sidebarFrame.mapToItem(window.contentItem,
+     i%2 ? sidebarFrame.width-offset:offset,i>1 ? sidebarFrame.height-y:y)
+    for(let dy=-1;dy<=1;dy++)
+     alpha=Math.min(alpha,image.pixel(Math.floor(point.x*density),Math.floor(point.y*density)+dy).a)
+   }
+  }
+  return JSON.stringify({native:frameShader.visible,alpha:alpha,border:fill.border.width,rim:lens.rimLight})
+ }
  function testGradient(side:bool, sample:bool):string{
   const glass=side ? sidebarGlass:pageGlass
   const view=glass.view

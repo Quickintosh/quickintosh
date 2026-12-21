@@ -101,7 +101,7 @@ methods = """
     return [tile.x+tile.width/2,tile.y]
    })
    return JSON.stringify({
-    sidebarBorder:sidebarFrame.border.width,sideAlpha:sidebarFrame.color.a,native:window.nativeGlass,
+    sidebarBorder:sidebarFrame.border.width,sideAlpha:sidebarFrame.material.a,native:frameShader.visible,
     windowColor:String(preview.color),windowAlpha:preview.color.a,toolAlpha:tools.children[0].color.a,
     margins:[sidebarFrame.x,sidebarFrame.y,frameRow.height-sidebarFrame.height-sidebarFrame.y,
      frameRow.children[1].x-sidebarFrame.x-sidebarFrame.width],
