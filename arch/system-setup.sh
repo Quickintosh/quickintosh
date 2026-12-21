@@ -6,7 +6,7 @@ source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
 # Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts.
 pacman -Syu --needed nix python dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
-  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager ddcutil brightnessctl
+  xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl
 systemctl enable --now nix-daemon.socket
 # Prebuilt Quickintosh bundles: the daemon only substitutes from caches root trusts.
 cache_content='extra-substituters = https://quickintosh.cachix.org

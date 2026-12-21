@@ -497,6 +497,7 @@ let
       cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-ui}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/hotspot}/integrate.py $out
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
