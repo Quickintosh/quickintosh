@@ -5,6 +5,7 @@ import re
 from html import escape
 from pathlib import Path
 from showcase_content import COPY
+from update_contributors import START, END, split_gallery
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASES = 'https://github.com/Quickintosh/quickintosh/releases'
@@ -81,7 +82,7 @@ def image_link(href, src, label, size, compact=None):
     return f'<a href="{href}" title="{label}">{image}</a>'
 
 
-def render(lang, main=False, existing=None):
+def render(lang, main=False, existing=None, rebuild=False):
     t = COPY[lang]
     credits_title, credits = CREDITS[lang]
     credits_anchor = credits_title.lower().replace(' ', '-')
@@ -200,7 +201,12 @@ def render(lang, main=False, existing=None):
 
 [Media]({media}MEDIA.md) · [Validation]({media}VALIDATION.md) · [Capture sources]({media}PRODUCTION.md) · [Keyboard shortcuts]({media}SHORTCUTS.md)'''
 
-    if existing is not None:
+    gallery = '\n\n'
+    if existing is not None and (START in existing or END in existing):
+        before, gallery, after = split_gallery(existing)
+        existing = before.rstrip() + after
+
+    if existing is not None and not rebuild:
         # Keep the versioned logo, media and hand-maintained application and install guides.
         top, _, content = existing.partition('\n\n')
         prefix, tagline, _ = top.partition('</strong></p>')
@@ -217,6 +223,8 @@ def render(lang, main=False, existing=None):
 
 {body}
 
+{START}{gallery}{END}
+
 ## {credits_title}
 
 {credits.format(base=base, trademarks=trademarks)}
@@ -225,8 +233,8 @@ def render(lang, main=False, existing=None):
 
 
 def update(path, language, main, rebuild):
-    existing = path.read_text() if path.exists() and not rebuild else None
-    path.write_text(render(language, main, existing))
+    existing = path.read_text() if path.exists() else None
+    path.write_text(render(language, main, existing, rebuild))
 
 
 if __name__ == '__main__':

@@ -76,6 +76,34 @@ As demonstrações oficiais atuais são gravações silenciosas de uma sessão g
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)
 
+<!-- CONTRIBUTORS:START -->
+
+## <img id="contribuidores" src="../../modules/quickintosh/settings-icons/assets/users.png" width="36" align="absmiddle" alt=""> Contribuidores
+
+**4 participantes** · Agradecemos a quem ajuda a construir o Quickintosh. Participe testando uma correção, traduzindo um menu ou compartilhando uma ideia.
+
+<p>
+  <a href="../../docs/contributing/pt.md"><kbd>&ensp;<strong>Guia&nbsp;de&nbsp;contribuição</strong>&ensp;</kbd></a>
+  <a href="https://github.com/Quickintosh/quickintosh/issues/new?title=%5BBug%5D%20"><kbd>&ensp;<strong>Reportar&nbsp;bug</strong>&ensp;</kbd></a>
+  <a href="https://github.com/Quickintosh/quickintosh/issues/new?title=%5BFeature%5D%20"><kbd>&ensp;<strong>Sugerir&nbsp;recurso</strong>&ensp;</kbd></a>
+</p>
+
+### Código e documentação
+
+<p>
+  <a href="https://github.com/7291"><kbd><img src="avatars/50723167.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@7291</strong>&ensp;</kbd></a>
+  <a href="https://github.com/cazzubat"><kbd><img src="avatars/66221633.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@cazzubat</strong>&ensp;</kbd></a>
+</p>
+
+### Ideias e relatos
+
+<p>
+  <a href="https://github.com/qpanx"><kbd><img src="avatars/98268557.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@qpanx</strong>&ensp;</kbd></a>
+  <a href="https://github.com/shreyasspoojary531-ux"><kbd><img src="avatars/225688314.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@shreyasspoojary531-ux</strong>&ensp;</kbd></a>
+</p>
+
+<!-- CONTRIBUTORS:END -->
+
 ## <img id="créditos-e-licenças" src="../../modules/quickintosh/settings-icons/assets/about.png" width="36" align="absmiddle" alt=""> Créditos e licenças
 
 ### Inspiração visual

@@ -1,0 +1,52 @@
+name: Update contributors
+
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: quickintosh-contributors
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'Quickintosh/quickintosh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /docs/presentation/*.md
+            /docs/presentation/avatars/
+            /tools/presentation/update_contributors.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=":all:" Pillow
+      - name: Refresh all four presentations
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/presentation/update_contributors.py
+      - name: Publish changed profiles and documents
+        run: |
+          git add -- README.md docs/presentation/{en,pt,es}.md docs/presentation/avatars/
+          if git diff --cached --quiet; then
+            echo "The gallery is up to date."
+            exit 0
+          fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh the Quickintosh contributor gallery"
+          # A concurrent main update must reject this push. Never force or replay stale data.
+          git push origin HEAD:refs/heads/main
