@@ -84,11 +84,6 @@ save(name, (root / name).read_text().split('    indicator:')[0] + '''
     }
 }
 ''')
-name = 'components/WifiSwitch.qml'
-text = (root / name).read_text().split('    contentItem:')[0]
-text = text.replace('AbstractButton {', 'TahoeSwitch {').replace('Accessible.checked: control.powered', 'checked: powered')
-text = text.replace('onClicked: {', 'onToggled: {').replace('enableWifi(!powered)', 'enableWifi(checked)').replace('enabled = !powered', 'enabled = checked')
-save(name, text + '    Binding { target: control; property: "checked"; value: control.powered; when: !control.down }\n}\n')
 name = 'rosa/reusables/Switch.qml'
 save(name, '''import QtQuick
 import qs.components as Tahoe

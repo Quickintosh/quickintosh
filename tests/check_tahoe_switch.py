@@ -24,13 +24,26 @@ ShellRoot {
     TestCase { id: input; when:false }
     FloatingWindow {
         visible: true
-        implicitWidth: 180; implicitHeight: 76
+        implicitWidth: 220; implicitHeight: 76
         color: Theme.isLight ? "#f2f2f4" : "#19191b"
         TahoeSwitch {
             id: toggle
             anchors.centerIn:parent
             onToggled: qa.changes++
         }
+        WifiSwitch {
+            id: radio
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            enabled: false
+        }
+    }
+    function geometry(control) {
+        const track = control.indicator
+        const thumb = input.findChild(track, "tahoe-switch-thumb")
+        return [track.width, track.height, thumb.width, thumb.height,
+                track.y + track.height / 2 - control.height / 2,
+                control.opacity * track.opacity]
     }
     function snapshot() {
         const track = toggle.indicator
@@ -52,6 +65,9 @@ ShellRoot {
             if (name==="reduce") SettingsPreferences.accessibility.reduceMotion=true
             if (name==="disable") toggle.enabled=false
             if (name==="space") { toggle.forceActiveFocus(); input.keyClick(Qt.Key_Space) }
+        }
+        function sizes():string {
+            return JSON.stringify([qa.geometry(toggle), qa.geometry(radio)])
         }
         function state():string { return JSON.stringify({now:qa.snapshot(),frames:qa.frames}) }
     }
@@ -80,6 +96,9 @@ with tempfile.TemporaryDirectory() as folder, (out/'switch.log').open('w') as lo
             except subprocess.CalledProcessError:
                 time.sleep(.1)
         time.sleep(.45)
+        standard, unavailable = json.loads(call('sizes'))
+        assert standard[:2] == [46, 21] and standard[4] == 0, standard
+        assert unavailable[:-1] == standard[:-1], (standard, unavailable)
         start = state()['now']
         end = act('click')
         frames = state()['frames']
@@ -98,6 +117,9 @@ with tempfile.TemporaryDirectory() as folder, (out/'switch.log').open('w') as lo
         reduced = act('click',.04)
         assert reduced[0] and reduced[3]==1 and abs(reduced[5]-start[5])<.01, reduced
         act('disable',.05)
+        disabled, radio = json.loads(call('sizes'))
+        assert disabled == radio == unavailable, (disabled, radio, unavailable)
+        assert 0 < disabled[-1] < standard[-1], disabled
         assert act('click',.05)[-1]==reduced[-1]
         print('PASS click, stretch, hold, drag, keyboard, reduced motion and disabled state')
     finally:
