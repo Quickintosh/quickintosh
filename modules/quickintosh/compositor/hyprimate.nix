@@ -12,6 +12,7 @@ hyprland.stdenv.mkDerivation {
   ./hyprimate-hyprglass-1.1.patch
   ./hyprimate-native-special.patch
   ./hyprimate-respect-no-animation.patch
+  ./hyprimate-liquid-close.patch
   # A desktop slide already translates both the glass and its clip. Do not
   # deform the client a second time. Explicit movement preferences still win.
   ./hyprimate-workspace-motion.patch

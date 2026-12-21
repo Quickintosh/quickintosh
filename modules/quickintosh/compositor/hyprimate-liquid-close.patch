@@ -1,0 +1,65 @@
+--- a/src/window/liquid/LiquidStyle.hpp
++++ b/src/window/liquid/LiquidStyle.hpp
+@@ -41,1 +41,4 @@
+-    static constexpr bool FIXED_CLOSE_PLACEMENT = false;
++    // The snapshot is monitor-sized. Keep the original decorated source
++    // rectangle for UVs and damage. Liquid already moves it toward the edge;
++    // centring it in the native slide crops off-centre windows and shadows.
++    static constexpr bool FIXED_CLOSE_PLACEMENT = true;
+--- a/src/window/hyprland/HyprWindowPort.hpp
++++ b/src/window/hyprland/HyprWindowPort.hpp
+@@ -55,4 +55,5 @@
+     [[nodiscard]] std::optional<hyprimate::animation::Observation> observe(
+         const WindowRef &ref) const;
++    static void include_close_shadow(const WindowRef &ref, hyprimate::animation::Observation &observation);
+     [[nodiscard]] static bool mapped_blur_required(const WindowRef &ref);
+     [[nodiscard]] static bool session_unlocked();
+--- a/src/window/hyprland/HyprWindowPort.cpp
++++ b/src/window/hyprland/HyprWindowPort.cpp
+@@ -4,3 +4,5 @@
+ #include <aquamarine/output/Output.hpp>
++#include <hyprland/src/config/ConfigValue.hpp>
++#include <hyprland/src/render/decorations/DecorationPositioner.hpp>
+ #include <hyprland/src/desktop/state/WindowState.hpp>
+ #include <hyprland/src/desktop/view/types/Geometric.hpp>
+@@ -137,4 +139,29 @@
+     return result;
+ }
++void CHyprWindowPort::include_close_shadow(const WindowRef &ref, Observation &observation) {
++    static auto enabled = CConfigValue<Config::INTEGER>("decoration:shadow:enabled");
++    const auto window = ref.lock();
++    if (!window || !*enabled || !window->m_ruleApplicator->decorate().valueOrDefault() ||
++        window->m_ruleApplicator->noShadow().valueOrDefault())
++        return;
++
++    // After a reload the positioner's cached extents can still contain only
++    // the border. Match CHyprDropShadowDecoration::getRenderData, including
++    // its two-pixel guard, without shrinking any other decoration.
++    static auto range = CConfigValue<Config::INTEGER>("decoration:shadow:range");
++    static auto scale = CConfigValue<Config::FLOAT>("decoration:shadow:scale");
++    static auto offset = CConfigValue<Config::VEC2>("decoration:shadow:offset");
++    auto shadow = g_pDecorationPositioner->getBoxWithIncludedDecos(window);
++    shadow.expand(*range).scaleFromCenter(std::clamp(*scale, 0.F, 1.F));
++    shadow.translate({(*offset).x, (*offset).y}).expand(2);
++    auto &box = observation.capture;
++    const double right = std::max(box.x + box.w, shadow.x + shadow.w);
++    const double bottom = std::max(box.y + box.h, shadow.y + shadow.h);
++    box.x = std::min(box.x, shadow.x);
++    box.y = std::min(box.y, shadow.y);
++    box.w = right - box.x;
++    box.h = bottom - box.y;
++}
++
+ bool CHyprWindowPort::mapped_blur_required(const WindowRef &ref) {
+     const auto WINDOW = ref.lock();
+--- a/src/window/WindowAnimationsClose.tpp
++++ b/src/window/WindowAnimationsClose.tpp
+@@ -39,4 +39,8 @@
+                 return;
+             }
++        }
++        if constexpr (requires { m_port.include_close_shadow(window->window, *observation); }) {
++            if (KIND == config::Style::Liquid)
++                m_port.include_close_shadow(window->window, *observation);
+         }
+         auto handle = window->handle;
