@@ -8,14 +8,19 @@ quickintosh ipc call rice gaming
 
 **Modo de jogo** na Central de Controle e **Super + Alt + G** reduzem os efeitos do desktop. O QuickGaming tem sua própria tela cheia, biblioteca, painel e otimizações temporárias. Ao sair em **Configurações → Sair do QuickGaming**, a sessão recupera o modo de desempenho anterior.
 
-## Jogar na TV pela rede local
+## Controle remoto e reprodução pela rede local
 
-1. Em **Ajustes → Rede e dispositivos → Jogar na TV**, selecione **Iniciar transmissão**. Use uma rede confiável. A TV recebe a tela da sessão, o áudio e acesso aos comandos do PC, inclusive fora dos jogos.
+Em **Ajustes → Geral → Compartilhamento**, o **Servidor remoto** vem desligado. Ative para iniciar agora e nos próximos logins gráficos. A tela de login em terminal não é capturada. Desative para parar e cancelar o início automático. Use **Controle remoto → Opções** para escolher entradas, controle virtual, áudio, codificador e limite de taxa. As alterações reiniciam transmissões ativas.
+
+No celular, emparelhe pelo PIN do Moonlight e abra **Desktop** ou **QuickGaming**. Escolha **Somente teclado**, **Somente mouse** ou **Somente controles** para restringir a entrada. Esses perfis ainda transmitem vídeo. O teclado, o touchpad e os botões virtuais são fornecidos pelo cliente. Para multiplayer, conecte vários controles ao mesmo cliente compatível e habilite a detecção de controles nele. O jogo também precisa aceitar multiplayer local. A emulação DualSense depende de acesso a `/dev/uhid`.
+
+
+1. Em **Ajustes → Rede e dispositivos → Reprodução remota**, selecione **Iniciar transmissão**. Use uma rede confiável. A TV recebe a tela da sessão, o áudio e acesso aos comandos do PC, inclusive fora dos jogos.
 2. Abra o [Moonlight](https://moonlight-stream.org/) na TV ou em um dispositivo compatível ligado a ela. Conecte o controle à TV. Se o PC não aparecer, adicione o endereço mostrado em **Computador**.
-3. Selecione o PC no Moonlight. No QuickGaming, ajuste os quatro dígitos do PIN com esquerda e direita, confirme para avançar ou volte para corrigir e confirme **Parear TV**. Solicite o pareamento em uma TV por vez.
+3. Selecione o PC no Moonlight. No QuickGaming, ajuste os quatro dígitos do PIN com esquerda e direita, confirme para avançar ou volte para corrigir e confirme **Emparelhar dispositivo**. Solicite o pareamento em uma TV por vez.
 4. Selecione **QuickGaming** na TV. Comece com Ethernet, modo Jogo da TV e 1080p a 60 fps em H.264. Experimente HEVC se a TV decodificar por hardware.
 
-O QuickGaming traz o Sunshine no pacote. O primeiro uso prepara um perfil próprio em `$XDG_CONFIG_HOME/quickintosh/tv` (por padrão `~/.config/quickintosh/tv`). Nenhuma edição de JSON é necessária. O servidor só inicia por solicitação. Sem conexão, fecha após cinco minutos. Depois que a última TV desconecta, há dois minutos para retomar. Enquanto houver uma transmissão ativa, não há limite de tempo. Para interromper antes, selecione **Encerrar transmissão**. As TVs continuam pareadas para a próxima vez. **Esquecer todas as TVs** revoga os pareamentos e interrompe a transmissão. Desconectar o Moonlight não pausa nem fecha o jogo.
+O QuickGaming traz o Sunshine no pacote. O primeiro uso prepara um perfil próprio em `$XDG_CONFIG_HOME/quickintosh/tv` (por padrão `~/.config/quickintosh/tv`). Nenhuma edição de JSON é necessária. No modo temporário, sem conexão, fecha após cinco minutos. Depois que a última TV desconecta, há dois minutos para retomar. Enquanto houver uma transmissão ativa, não há limite de tempo. Para interromper antes, selecione **Encerrar transmissão**. As TVs continuam pareadas para a próxima vez. **Esquecer todas as TVs** revoga os pareamentos e interrompe a transmissão. Desconectar o Moonlight não pausa nem fecha o jogo.
 
 É preciso ter sessão gráfica ativa, monitor capturável, acesso a `/dev/uinput`, áudio funcional e rede sem isolamento entre clientes. O perfil solicita captura Wayland e permite seleção automática do codificador. O painel administrativo é local, o UPnP fica desativado e nenhum encaminhamento de porta no roteador é necessário. A configuração NixOS inclui regras para redes IPv4 privadas. Com firewall próprio, permita apenas na rede confiável TCP 47984, 47989, 48010 e UDP 47998–48000, 48002, 48010. Para descoberta, use mDNS ou informe o IP. No Arch, a preparação do host instala Avahi e a regra de acesso a controles virtuais. Verifique conflitos com outros servidores em `journalctl --user -u quickintosh-tv.service`.
 

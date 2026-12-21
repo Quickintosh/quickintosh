@@ -112,7 +112,7 @@ def stop():
 
 
 def start(persistent=False):
-    if not os.access("/dev/uinput", os.W_OK):
+    if preferences()["mode"] != "view" and not os.access("/dev/uinput", os.W_OK):
         raise RuntimeError("input")
     binary = shutil.which("sunshine")
     if not binary or not os.getenv("WAYLAND_DISPLAY"):
@@ -173,6 +173,8 @@ def handle(action, pin, request=None):
         key, index = request["key"], request["index"]
         if key not in OPTIONS or type(index) is not int or not 0 <= index < len(OPTIONS[key]):
             raise ValueError()
+        if key == "gamepad" and index == 1 and not os.access("/dev/uhid", os.W_OK):
+            raise RuntimeError("uhid")
         old = preferences()
         values = dict(old)
         values[key] = OPTIONS[key][index]
@@ -190,11 +192,7 @@ def handle(action, pin, request=None):
     elif action == "remove":
         if not active() or api("clients/unpair", {"uuid":request["uuid"]}).get("status") not in (True,"true"):
             raise RuntimeError("api")
-    elif action == "disable":
-        enabled.unlink(missing_ok=True)
-        if active():
-            stop()
-    elif action == "stop":
+    elif action in ("disable","stop"):
         enabled.unlink(missing_ok=True)
         if active():
             stop()
@@ -229,7 +227,7 @@ def main():
         try:
             result = handle(request["action"],request.get("pin",""),request)
         except (RuntimeError,ValueError,OSError,subprocess.SubprocessError,http.client.HTTPException) as exc:
-            result = {"error":"input" if str(exc)=="input" else "host","active":active()}
+            result = {"error":str(exc) if str(exc) in ("input","uhid") else "host","active":active()}
         result["enabled"] = (ROOT/"enabled").exists()
         result["options"] = {k: OPTIONS[k].index(v) for k,v in preferences().items()}
         print(json.dumps(result))

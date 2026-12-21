@@ -70,13 +70,13 @@ ScrollView{
  }
  function sharingCards(){
   const r=remote, busy=remoteWorker.running
-  const state=busy?'Updating…':r.error==='pin'?'Invalid PIN':r.error?'Service unavailable':r.active?r.address:'Off'
+  const state=busy?'Updating…':r.error==='pin'?'Invalid PIN':r.error==='uhid'?'DualSense requires access to /dev/uhid.':r.error==='input'?'Remote input requires access to /dev/uinput.':r.error?'Service unavailable':r.active?r.address:'Off'
   const cards=[card('Screen Sharing',[
    toggle('Remote Server',r.enabled,'remotePower',{description:state,available:!busy}),
-   button('Remote Control',remoteDetails?'Done':'Options…','remoteOptions')
+   button('Remote Control',remoteDetails?'Done':'Options…','remoteOptions',{description:'Moonlight · Starts after graphical login when enabled.'})
   ],'Share your screen and audio with paired Moonlight devices. Starts after graphical login.')]
   if(r.active){
-   const devices=[row('Moonlight PIN','field',{action:'remotePin',maximumLength:4,description:'Enter the four digits and press Return.',available:!busy})]
+   const devices=[info('Computer',r.address),row('Moonlight PIN','field',{action:'remotePin',maximumLength:4,description:'Enter the four digits and press Return.',available:!busy})]
    for(const device of r.devices || [])devices.push(button(device.name || 'Moonlight','Remove','remoteRemove',{uuid:device.uuid,id:device.uuid,available:!busy}))
    cards.push(card('Paired Devices',devices,'In Moonlight, add this computer by address and choose Desktop or QuickGaming.'))
   }

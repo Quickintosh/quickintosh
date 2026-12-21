@@ -2064,3 +2064,6 @@ Share Audio|Compartilhar áudio|Compartir audio
 Choose resolution and frame rate in Moonlight.|Escolha a resolução e a taxa de quadros no Moonlight.|Elige la resolución y los fotogramas por segundo en Moonlight.
 Invalid PIN|PIN inválido|PIN no válido
 Service unavailable|Serviço indisponível|Servicio no disponible
+Moonlight · Starts after graphical login when enabled.|Moonlight · Quando ativado, inicia após o login gráfico.|Moonlight · Si está activo, se inicia después del inicio de sesión gráfico.
+DualSense requires access to /dev/uhid.|O DualSense requer acesso a /dev/uhid.|DualSense requiere acceso a /dev/uhid.
+Remote input requires access to /dev/uinput.|A entrada remota requer acesso a /dev/uinput.|La entrada remota requiere acceso a /dev/uinput.
