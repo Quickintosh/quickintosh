@@ -21,11 +21,12 @@ Scope {
     }
     signal settingsOpening()
     function openSettings() {
-        if(root.locked) return
+        if(!root.enabled || root.locked) return
         closeAuxiliary()
         settingsOpening()
         SettingsLauncher.open("RosaPage")
     }
+    onEnabledChanged: if (!enabled) closeAuxiliary()
     onLockedChanged: { if (locked) closeAuxiliary() }
     Connections {
         target: RosaServices.IslandBus
@@ -43,7 +44,7 @@ Scope {
     }
     function openPanel(name) {
         var loader = ({system:systemPanel,processes:processesPanel,calendar:calendarPanel,timers:timerPanel})[name]
-        if (!loader || root.locked) return false
+        if (!loader || !root.enabled || root.locked) return false
         closeAuxiliary(loader)
         settingsOpening()
         loader.active = true

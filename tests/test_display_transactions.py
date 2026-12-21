@@ -8,6 +8,56 @@ class Displays(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.old=d.ROOT;d.ROOT=Path(self.tmp.name);self.addCleanup(setattr,d,'ROOT',self.old)
   self.raw=[dict(name='DP-1',width=1920,height=1080,refreshRate=60,x=0,y=0,scale=1),dict(name='HDMI-A-1',width=2560,height=1440,refreshRate=144,x=1920,y=0,scale=1.25)]
   self.specs=[d.spec(m) for m in self.raw]
+ def console(self,**changes):
+  self.raw[0]['availableModes']=['1920x1080@60.00Hz','1920x1080@120.00Hz','bad','1280x720@60.00Hz']
+  return dict({'action':'preview-mode','output':'DP-1','current':'1920x1080@60','mode':'1920x1080@120.00'},**changes)
+ def test_console_list_is_read_only_and_rejects_unadvertised_modes(self):
+  request=self.console()
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply') as apply,patch.object(d.subprocess,'Popen') as spawn:
+   result=d.command({'action':'modes','output':'DP-1'})
+   self.assertEqual(result['choices'],['1920x1080@60.00','1920x1080@120.00','1280x720@60.00'])
+   for changes in [dict(output='unknown'),dict(mode='1920x1080@120'),dict(mode='1920x1080@60.00'),
+                   dict(mode='1280x720@180.00'),dict(current='1280x720@60.00'),dict(current=None)]:
+    with self.assertRaises(ValueError):d.command(dict(request,**changes))
+   self.raw[0]['disabled']=True
+   with self.assertRaises(ValueError):d.command(request)
+   self.raw[0].update(disabled=False,mirrorOf='HDMI-A-1')
+   with self.assertRaises(ValueError):d.command(request)
+   apply.assert_not_called();spawn.assert_not_called()
+   self.assertFalse((d.ROOT/'pending.json').exists())
+ def test_console_modeset_restores_only_selected_output(self):
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply') as apply,patch.object(d.subprocess,'Popen') as spawn:
+   request=self.console(position='99x99',specs=[])
+   pending=d.command(request)['pending']
+   self.assertEqual(spawn.call_args.args[0][-1],'15')
+   self.assertEqual(apply.call_args.args[0],[dict(self.specs[0],mode=request['mode'])])
+   with self.assertRaises(ValueError):d.command(request)
+   d.revert_pending('not-the-owner')
+   self.assertEqual(apply.call_count,1)
+   with patch.object(d.time,'sleep') as sleep:d.watchdog(pending['token'],15)
+   sleep.assert_called_once_with(15)
+   self.assertEqual(apply.call_count,2)
+   self.assertEqual(apply.call_args.args[0],[self.specs[0]])
+   self.assertFalse((d.ROOT/'saved.json').exists())
+ def test_console_confirm_checks_observed_mode_and_preserves_other_screen(self):
+  saved=[self.specs[0],dict(self.specs[1],scale=1.5)]
+  d.atomic(d.ROOT/'saved.json',{'specs':saved})
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply'),patch.object(d.subprocess,'Popen'):
+   pending=d.command(self.console())['pending']
+   accept=dict(action='confirm',token=pending['token'])
+   with self.assertRaises(ValueError):d.command(accept)
+   self.assertEqual(d.read(d.ROOT/'saved.json')['specs'],saved)
+   self.raw[0]['refreshRate']=119.999
+   d.command(accept)
+   self.assertEqual(d.read(d.ROOT/'saved.json')['specs'],[dict(saved[0],mode='1920x1080@119.999'),saved[1]])
+ def test_console_hotplug_prevents_confirm(self):
+  with patch.object(d,'monitors',return_value=self.raw),patch.object(d,'apply') as apply,patch.object(d.subprocess,'Popen'):
+   pending=d.command(self.console())['pending']
+   self.raw.pop(0)
+   with self.assertRaises(ValueError):d.command(dict(action='confirm',token=pending['token']))
+   d.revert_pending(pending['token'])
+   self.assertEqual(apply.call_count,1)
+   self.assertFalse((d.ROOT/'saved.json').exists())
  def test_validation_rejects_black_screen_mirror_cycle_and_bad_values(self):
   for change in [lambda s:[x.update(disabled=True) for x in s],lambda s:[x.update(mirror=s[1-i]['output']) for i,x in enumerate(s)],lambda s:s[0].update(scale=float('nan')),lambda s:s[0].update(mode='1920x1080");os.execute("bad")'),lambda s:s.pop()]:
    s=[x.copy() for x in self.specs];change(s)

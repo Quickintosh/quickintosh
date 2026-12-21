@@ -1,0 +1,69 @@
+"""Exercise the private TV profile without starting a server or accessing the session."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"modules/quickintosh/gaming/library"))
+import game_tv as tv
+
+
+class TV(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.enterContext(patch.multiple(tv,ROOT=root,SECRET=root/"secret",
+                                         CERT=root/"server.pem"))
+
+    def test_private_profile(self):
+        with patch.object(tv.shutil, "which", return_value="/test path/quickintosh"):
+            tv.prepare()
+            secret = tv.SECRET.read_text()
+            tv.prepare()
+        self.assertEqual(tv.SECRET.read_text(), secret)
+        apps = json.loads((tv.ROOT/"apps.json").read_text())["apps"]
+        self.assertEqual(apps,[{"name":"QuickGaming","detached":["'/test path/quickintosh' ipc call rice gaming"]}])
+        conf = (tv.ROOT/"sunshine.conf").read_text()
+        self.assertIn("origin_web_ui_allowed = pc",conf)
+        self.assertIn("upnp = disabled",conf)
+        self.assertIn("system_tray = disabled",conf)
+        self.assertIn("gamepad = xone",conf)
+        self.assertNotIn(secret,conf)
+
+    def test_pairing(self):
+        with patch.object(tv, "api", side_effect=[{"pairings":[{"id":"device"}]}, {"status":True}]) as api:
+            self.assertTrue(tv.pair("0021"))
+            self.assertEqual(api.call_args.args[1]["pairing_id"],"device")
+            self.assertEqual(api.call_args.args[1]["pin"],"0021")
+        with patch.object(tv,"api",side_effect=[{},{"status":False}]) as api:
+            self.assertFalse(tv.pair("0123"))
+            self.assertNotIn("pairing_id",api.call_args.args[1])
+        with patch.object(tv,"api",return_value={"pairings":[{},{}]}) as api:
+            self.assertFalse(tv.pair("123"))
+            self.assertFalse(tv.pair("0021"))
+            api.assert_called_once_with("pin")
+
+    def test_no_autostart(self):
+        with patch.object(tv,"start") as start:
+            self.assertRaises(ValueError,tv.handle,"resume","")
+            start.assert_not_called()
+
+    def test_status_does_not_start_server(self):
+        with patch.object(tv,"active",return_value=False), patch.object(tv,"start") as start:
+            self.assertEqual(tv.handle("status",""),{"active":False})
+            start.assert_not_called()
+
+    def test_stop_keeps_pairings(self):
+        state = tv.ROOT/"state.json"
+        state.write_text("saved")
+        with patch.object(tv,"active",side_effect=[True,False]), patch.object(tv,"stop") as stop:
+            self.assertFalse(tv.handle("stop","")["active"])
+            stop.assert_called_once()
+        self.assertEqual(state.read_text(),"saved")
+
+
+if __name__ == "__main__":
+    unittest.main()

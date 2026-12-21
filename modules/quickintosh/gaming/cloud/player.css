@@ -1,0 +1,64 @@
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body {
+    --safe:1; --motion:1; --text:1;
+    --u:calc(min(.0625vw, .111111vh)*var(--safe));
+    --f:calc(var(--u)*var(--text));
+    margin:0; background:black; color:white; cursor:none; overflow:hidden;
+    font-family:"SF Pro Text",sans-serif
+}
+#stream, video, #status, #scenery, #shade { position:fixed; inset:0; width:100%; height:100% }
+video { object-fit:contain }
+.stretch video { object-fit:fill }
+#status {
+    cursor:default; text-align:center; background:radial-gradient(ellipse at 50% 25%,#213448,#090f19 78%);
+    transition:opacity calc(.38s*var(--motion)) ease, visibility 0s
+}
+.playing #status { opacity:0; pointer-events:none; visibility:hidden;
+    transition-delay:0s,calc(.38s*var(--motion)) }
+#scenery { object-fit:cover; animation:drift calc(14s*var(--motion)) cubic-bezier(.22,.65,.36,1) both }
+#shade { background:linear-gradient(#080d1a9d,#060c1950 22%,#070e1b82 50%,#080d17be 78%,#050913f9) }
+.simple #shade { background:#090f19 }
+#wordmark { position:absolute; top:calc(50% - 65*var(--u)); left:50%; transform:translate(-50%,-50%);
+    width:81vw; display:grid; place-items:center }
+#logo { width:calc(687*var(--u)); height:calc(278*var(--u)); object-fit:contain }
+#game { font-family:"SF Pro Display",sans-serif; font-weight:700; letter-spacing:-.017em;
+    font-size:clamp(23px,calc(84*var(--f)),9vw); line-height:1.1; max-width:100%; max-height:2.2em;
+    overflow:hidden; text-wrap:balance; overflow-wrap:anywhere }
+#progress { position:absolute; top:calc(50% + 50%*var(--safe) - 199*var(--u));
+    left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:calc(23*var(--u));
+    width:calc(73vw*var(--safe)) }
+#ring { position:relative; display:grid; place-items:center; width:calc(82*var(--u)); aspect-ratio:1;
+    background:#06112118; border-radius:50%; border:max(2px,calc(3*var(--u))) solid #ffffff50 }
+#ring::before { content:""; position:absolute; inset:min(-2px,calc(-3*var(--u))); border:inherit;
+    border-color:#f0faff #f0faff00 transparent transparent; border-radius:inherit;
+    animation:spin calc(1.16s*var(--motion)) linear infinite }
+#leaf { width:82%; animation:breathe calc(1.92s*var(--motion)) ease-in-out infinite }
+.error #ring, .playing #ring { display:none }
+.playing #scenery, .playing #leaf { animation:none }
+.error #progress { top:calc(50% + 139*var(--u)); width:65vw }
+.error #message { font-size:clamp(16px,calc(27*var(--f)),60px); text-wrap:balance }
+#message { font-weight:500; font-size:clamp(13px,calc(18*var(--f)),54px); color:#f8faff; line-height:1.32 }
+#back { color:white; background:none; outline-offset:.3em; border:none; padding:0;
+    position:absolute; right:calc(50vw - 50vw*var(--safe) + 92*var(--u));
+    bottom:calc(50vh - 50vh*var(--safe) + 51*var(--u)); display:flex; align-items:center;
+    gap:.5em; font:500 clamp(14px,calc(19*var(--f)),46px) "SF Pro Text",sans-serif }
+#symbol { display:grid; place-items:center; line-height:1; width:1.52em; height:1.52em;
+    border-radius:50%; color:#10151c; background:white; font-weight:700 }
+#symbol.wide { width:auto; min-width:2.6em; font-size:.9em; border-radius:.48em }
+#numbers, #voice { position:fixed; top:calc(50vh - 46vh*var(--safe)); right:calc(50vw - 46vw*var(--safe));
+    padding:.7em 1em; font-size:clamp(13px,calc(16*var(--f)),40px);
+    border-radius:2em; background:rgba(7,11,19,.88); font-variant-numeric:tabular-nums }
+#numbers { max-width:88vw; line-height:1.4; font-size:clamp(13px,calc(16*var(--f)*var(--stat-scale,1)),52px);
+    background:rgba(7,11,19,var(--stat-opacity,.85)) }
+#numbers.left { left:calc(50vw - 46vw*var(--safe)); right:auto }
+#numbers.bottom { bottom:calc(50vh - 46vh*var(--safe)); top:auto }
+#voice { top:auto; bottom:6vh; right:50%; transform:translateX(50%); white-space:nowrap }
+@keyframes spin { from { transform:rotate(50deg) } to { transform:rotate(410deg) } }
+@keyframes breathe { 0%,100% { opacity:1 } 50% { opacity:.69 } }
+@keyframes drift { from { transform:scale(1.01) } to { transform:scale(1.06) } }
+.still #leaf, .still #ring::before, .still #scenery { animation:none }
+@media (prefers-reduced-motion:reduce) {
+    #leaf, #scenery, #ring::before { animation:none }
+    #status { transition:none }
+}

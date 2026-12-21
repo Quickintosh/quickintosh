@@ -23,6 +23,38 @@ def monitors():return json.loads(ctl('monitors','all','-j'))
 def spec(m):
  return dict(output=m['name'],mode=f"{m['width']}x{m['height']}@{m.get('refreshRate',60):.3f}" if m.get('width') else 'preferred',position=f"{m.get('x',0)}x{m.get('y',0)}",scale=m.get('scale',1),transform=m.get('transform',0),disabled=m.get('disabled',False),mirror=m.get('mirrorOf','') if m.get('mirrorOf') not in ('none',None) else '',vrr=int(bool(m.get('vrr',False))),bitdepth=10 if '2101010' in m.get('currentFormat','') else 8,cm=m.get('colorManagementPreset','auto'))
 
+def mode_values(mode):
+ match=re.fullmatch(r'([1-9]\d{1,4})x([1-9]\d{1,4})@([1-9]\d*(?:\.\d+)?)(?:Hz)?',str(mode))
+ if not match or len(str(mode))>36:return None
+ return int(match[1]),int(match[2]),float(match[3])
+
+def same_mode(a,b):
+ first,other=mode_values(a),mode_values(b)
+ return bool(first and other and first[:2]==other[:2] and abs(first[2]-other[2])<.01)
+
+def modes_for(output):
+ return list(dict.fromkeys(mode.removesuffix('Hz') for mode in output.get('availableModes',[])
+                           if isinstance(mode,str) and mode_values(mode)))
+
+def output_for(current,name):
+ output=next((m for m in current if m['name']==name),None)
+ if not output or output.get('disabled') or spec(output)['mirror'] or not output.get('width'):
+  raise ValueError('Display is unavailable')
+ return output
+
+def mode_preview(request,current):
+ # A console transaction is deliberately restricted to a single advertised
+ # mode. Ignore all layout parameters from the client.
+ output=output_for(current,request.get('output'))
+ before=spec(output)['mode']
+ wanted=request.get('mode')
+ if not same_mode(before,request.get('current')) or wanted not in modes_for(output) or same_mode(before,wanted):
+  raise ValueError('Display mode is unavailable or has changed')
+ return validate([dict(spec(m),mode=wanted) if m is output else spec(m) for m in current],current)
+
+def changed_outputs(pending,which):
+ return [s for s in pending[which] if not pending.get('output') or s['output']==pending['output']]
+
 def validate(specs,connected):
  names={m['name'] for m in connected}
  if len(specs)!=len(names) or {s.get('output') for s in specs}!=names:raise ValueError('Displays changed. Refresh and try again.')
@@ -67,35 +99,62 @@ def revert_pending(token=None):
   pending=read(ROOT/'pending.json')
   if not pending or (token and pending['token']!=token):return
   current={m['name'] for m in monitors()}
-  safe=[s for s in pending['before'] if s['output'] in current]
+  safe=[s for s in changed_outputs(pending,'before') if s['output'] in current]
   if safe:apply(safe)
   (ROOT/'pending.json').unlink(missing_ok=True)
-def watchdog(token):
- time.sleep(30)
+def watchdog(token,delay=30):
+ time.sleep(delay)
  try:revert_pending(token)
  except Exception as e:(ROOT/'rollback-error.log').write_text(str(e))
 def command(request):
  action=request.get('action','refresh')
  if action=='refresh':return {'monitors':monitors(),'pending':read(ROOT/'pending.json'),'saved':read(ROOT/'saved.json',{}),'profiles':read(ROOT/'profiles.json',{})}
- if action=='preview':
+ if action=='modes':
+  output=output_for(monitors(),request.get('output'))
+  return dict(output=output['name'],mode=spec(output)['mode'],choices=modes_for(output),
+              blocked=bool(read(ROOT/'pending.json')))
+ if action in ('preview','preview-mode'):
   with locked():
    if read(ROOT/'pending.json'):raise ValueError('Confirm or revert the pending display change first')
-   current=monitors();after=validate(request['specs'],current);token=uuid.uuid4().hex
-   pending={'token':token,'before':[spec(m) for m in current],'after':after,'deadline':time.time()+30}
+   current=monitors()
+   console=action=='preview-mode'
+   delay=15 if console else 30
+   after=mode_preview(request,current) if console else validate(request['specs'],current)
+   token=uuid.uuid4().hex
+   pending={'token':token,'before':[spec(m) for m in current],'after':after,'deadline':time.time()+delay}
+   if console:pending['output']=request['output']
    atomic(ROOT/'pending.json',pending)
    try:
-    subprocess.Popen([sys.executable,__file__,'--watchdog',token],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+    subprocess.Popen([sys.executable,__file__,'--watchdog',token,str(delay)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
    except OSError:
     (ROOT/'pending.json').unlink(missing_ok=True)
     raise
-   try:apply(after)
+   try:
+    apply(changed_outputs(pending,'after'))
+    live=monitors()
    except Exception:
-    apply(pending['before']);(ROOT/'pending.json').unlink(missing_ok=True);raise
-   return {'pending':pending,'monitors':monitors()}
+    apply(changed_outputs(pending,'before'));(ROOT/'pending.json').unlink(missing_ok=True);raise
+   return {'pending':pending,'monitors':live}
  if action=='confirm':
   with locked():
    p=read(ROOT/'pending.json')
    if not p or p['token']!=request.get('token') or p['deadline']<=time.time():raise ValueError('The display preview has expired')
+   if p.get('output'):
+    live=monitors()
+    observed=spec(output_for(live,p['output']))
+    if not same_mode(observed['mode'],changed_outputs(p,'after')[0]['mode']):
+     raise ValueError('The selected display mode is not active')
+    # Keep unrelated stored display options intact. On a changed topology
+    # never discard another layout by confirming this temporary preview.
+    validate(p['after'],live)
+    saved=read(ROOT/'saved.json',{})
+    existing=saved.get('specs',[]) if isinstance(saved,dict) else []
+    if existing:
+     validate(existing,live)
+     if not any(s['output']==p['output'] and not s.get('disabled') and not s.get('mirror') for s in existing):
+      raise ValueError('The saved display layout has changed')
+     p['after']=[dict(s,mode=observed['mode']) if s['output']==p['output'] else s for s in existing]
+    if p['deadline']<=time.time():raise ValueError('The display preview has expired')
    atomic(ROOT/'saved.json',{'specs':p['after']});(ROOT/'pending.json').unlink(missing_ok=True)
   return command({'action':'refresh'})
  if action=='revert':revert_pending(request.get('token'));return command({'action':'refresh'})
@@ -120,7 +179,7 @@ def command(request):
   return {'profiles':profiles}
  raise ValueError('Unknown display action')
 if __name__=='__main__':
- if len(sys.argv)>1 and sys.argv[1]=='--watchdog':watchdog(sys.argv[2])
+ if len(sys.argv)>1 and sys.argv[1]=='--watchdog':watchdog(sys.argv[2],15 if sys.argv[3:]==['15'] else 30)
  else:
   print(json.dumps({"ready":True}),flush=True)
   for line in sys.stdin:

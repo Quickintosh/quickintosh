@@ -1,13 +1,15 @@
 // Run against the generated QML service methods, without changing user data.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const gridSource = fs.readFileSync(process.argv[2]+'/services/NotificationGrid.js','utf8')
+const slots = Function(gridSource+'\nreturn {rowMap}')()
 function service(name, methods, root, ShellConfig) {
     const text = fs.readFileSync(process.argv[2]+'/services/'+name+'.qml','utf8')
     for (const method of methods) {
         const start = text.indexOf('    function '+method+'(')
         assert(start >= 0)
         const body = text.slice(start, text.indexOf('\n    }', start)+6)
-        root[method] = Function('root','ShellConfig','return '+body)(root,ShellConfig)
+        root[method] = Function('root','ShellConfig','GridSlots','return '+body)(root,ShellConfig,slots)
     }
     return root
 }
@@ -28,8 +30,8 @@ assert.equal(widgets.desktop.length,1)
 widgets.desktop=[]
 widgets.addWidget('desktop','clock','s')
 assert.equal(widgets.desktop.length,1)
-const panel={items:[],infoOf:()=>true,packedLayout:{}}
-service('ControlCatalog',['add','place'],panel,{
+const panel={items:[],infoOf:()=>({h:1,w:1}),packedLayout:{}}
+service('ControlCatalog',['compact','add','place'],panel,{
     options:{controlCenter:panel},ccWidgetVisible:type=>panel.items.some(i=>i.type===type)
 })
 panel.add('mic')
@@ -41,3 +43,11 @@ assert.equal(panel.items[0].x,3)
 panel.items=[]
 panel.place(null,'mic',1,1)
 assert.equal(panel.items.length,1)
+
+for (const type of ['controllersWidget', 'gameModeWidget']) {
+    panel.add(type)
+    panel.place(null,type,0,1)
+    panel.add(type)
+    assert.equal(panel.items.filter(item=>item.type===type).length,1)
+}
+assert.equal(panel.items.length,3)

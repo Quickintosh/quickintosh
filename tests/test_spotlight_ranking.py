@@ -41,6 +41,13 @@ Scope {
             console.error("ORDER",t,n,JSON.stringify(a.map(x=>[x.id,x.name,x.execute()])),JSON.stringify(b.map(x=>[x.id,x.name,x.execute()])),a[0]===b[0]);Qt.callLater(()=>Qt.exit(2));return
         }
     }
+    const game={id:"org.quickintosh.QuickGaming", name:"QuickGaming", execute:function(){return "gaming"}}
+    for (const term of ["quickg", "quick gaming", "jogos", "juegos", "games", "game library", "biblioteca de jogos"]) {
+        const found=after([game],term,term,12)
+        if(found.length!==1 || found[0]!==game || found[0].execute()!=="gaming"){
+            console.error("APPLICATION",term);Qt.callLater(()=>Qt.exit(2));return
+        }
+    }
     for(let pair=0;pair<6;pair++) {
         for(const label of (pair%2 ? ["after","before"] : ["before","after"])) {
             const method=label==="before" ? before : after

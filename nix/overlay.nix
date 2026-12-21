@@ -28,12 +28,17 @@ let
     patches = (old.patches or [ ]) ++ (if modernHyprland then [
       ../modules/hyprland-0.57-seethrough.patch
       ../modules/hyprland-0.57-workspace-viewport.patch
+      ../modules/hyprland-0.57-quickgaming.patch
     ] else [ hyprlandPatch ../modules/hyprland-workspace-viewport.patch ]);
     # v0.56.2's lock already supplies Glaze 8, but its CMake range still
     # rejects version 8 and tries an impure network fetch. Upstream removed
     # that stale upper bound after the tag; keep this conditional for both the
     # tagged checkout and newer revisions where the fix is already present.
     postPatch = (old.postPatch or "") + ''
+      ${pkgs.lib.optionalString modernHyprland ''
+        cp ${../modules/quickintosh/gaming/compositor/QuickGaming.hpp} src/QuickGaming.hpp
+        cp ${../modules/quickintosh/gaming/compositor/QuickGaming.cpp} src/QuickGaming.cpp
+      ''}
       if grep -qF 'find_package(glaze 7...<8 QUIET)' CMakeLists.txt; then
         substituteInPlace CMakeLists.txt \
           --replace-fail 'find_package(glaze 7...<8 QUIET)' 'find_package(glaze QUIET)'

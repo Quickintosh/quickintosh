@@ -126,7 +126,7 @@ function buildIndex(items, mac, translate) {
     }
     take("Screenshots and recording", {}, item => item.editable && /^(Screenshot|Capture|GPU Screen Recorder|OCR)/.test(item.name))
     take("Workspaces", {}, item => item.editable && /workspace/i.test(item.name))
-    take("Quickintosh", {}, item => item.editable)
+    take("Quickintosh", {"Gaming Mode": "QuickGaming"}, item => item.editable)
     take("Hyprland", {}, () => true)
     return result
 }

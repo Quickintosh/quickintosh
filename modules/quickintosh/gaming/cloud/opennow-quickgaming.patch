@@ -1,0 +1,322 @@
+--- a/opennow-qt/CMakeLists.txt
++++ b/opennow-qt/CMakeLists.txt
+@@ -51,7 +51,7 @@
+ else()
+     set(OPENNOW_SDL3_RUNTIME_TARGET SDL3::SDL3)
+ endif()
+-find_program(CARGO_EXECUTABLE cargo REQUIRED)
++# Core and the exact matching streamer library come from the Nix package.
+ set(OPENNOW_UPDATE_ED25519_PUBLIC_KEY "" CACHE STRING
+     "Base64 Ed25519 public key pinned into release builds for update manifests")
+ set(OPENNOW_RUST_TARGET "" CACHE STRING
+@@ -112,7 +112,13 @@
+ set_source_files_properties(src/app/ApplicationStartup.cpp src/core/CoreClient.cpp
+     PROPERTIES COMPILE_DEFINITIONS "OPENNOW_VERSION=\"${OPENNOW_BUILD_VERSION}\"")
+ 
+-include(cmake/NativeRuntime.cmake)
++add_library(opennow-streamer-ffi SHARED IMPORTED GLOBAL)
++set_target_properties(opennow-streamer-ffi PROPERTIES
++    IMPORTED_LOCATION "${QUICKGAMING_FFI}"
++    INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/../native/opennow-streamer/crates/opennow-streamer-ffi/include")
++target_link_libraries(opennow-qt PRIVATE opennow-streamer-ffi)
++target_sources(opennow-qt PRIVATE src/app/QuickGamingInput.h)
++install(TARGETS opennow-qt RUNTIME DESTINATION bin)
+ 
+ if(MSVC)
+     target_compile_options(opennow-qt PRIVATE /W4 /permissive-)
+@@ -120,6 +126,4 @@
+     target_compile_options(opennow-qt PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ 
+-include(cmake/Tests.cmake)
+ 
+-include(cmake/Packaging.cmake)
+--- a/opennow-qt/cmake/QmlModule.cmake
++++ b/opennow-qt/cmake/QmlModule.cmake
+@@ -221,6 +221,7 @@
+ )
+ 
+ qt_add_qml_module(opennow-qt
++    NO_CACHEGEN
+     URI OpenNOW
+     VERSION 1.0
+     QML_FILES
+@@ -386,6 +387,8 @@
+         qml/screens/GameDetailScreen.qml
+         qml/screens/HomeScreen.qml
+         qml/screens/InsertingScreen.qml
++        qml/screens/GameLaunchScene.qml
++        qml/screens/StreamLaunch.qml
+         qml/screens/JoiningScreen.qml
+         qml/screens/LibraryScreen.qml
+         qml/screens/MediaScreen.qml
+--- a/opennow-qt/qml/Main.qml
++++ b/opennow-qt/qml/Main.qml
+@@ -198,7 +198,7 @@
+     property bool startupLaunchConsidered: false
+     property bool consoleEntryRequested: false
+     property bool launchFramePresented: false
+-    readonly property bool consoleLaunchAllowed: !ShellStore.activeSession && !ShellStore.streamBusy
++    readonly property bool consoleLaunchAllowed: !quickGamingLaunch && !ShellStore.activeSession && !ShellStore.streamBusy
+         && !ShellStore.pendingLaunchParams && !ShellStore.pendingDirectLaunch
+         && !ShellStore.sessionRecoveryPending && !ShellStore.sessionRecoveryAwaitingAuth
+         && ShellStore.streamState !== "resuming"
+@@ -264,8 +264,30 @@
+             fullscreenInputSync.restart()
+     }
+     onVisibilityChanged: if (activeRoute === "stream") fullscreenInputSync.restart()
++    // Preserve a manual mute. Only restore capture for the very same
++    // session after the game has regained focus.
++    property string quickGamingMutedSession: ""
++    function updateQuickGamingMic() {
++        const id = String(ShellStore.activeSession?.sessionId || "")
++        if (!id || id !== quickGamingMutedSession) quickGamingMutedSession = ""
++        if (!id || !ShellStore.microphoneCanToggle) return
++        if (!active && ShellStore.microphoneEnabled) {
++            quickGamingMutedSession = id
++            ShellStore.setMicrophoneEnabled(false)
++        } else if (active && quickGamingMutedSession === id) {
++            quickGamingMutedSession = ""
++            if (ShellStore.microphoneState === "muted") ShellStore.setMicrophoneEnabled(true)
++        }
++    }
++    Connections {
++        target: ShellStore
++        function onMicrophoneEnabledChanged() { Qt.callLater(window.updateQuickGamingMic) }
++        function onMicrophoneCanToggleChanged() { Qt.callLater(window.updateQuickGamingMic) }
++        function onActiveSessionChanged() { Qt.callLater(window.updateQuickGamingMic) }
++    }
+     onActiveChanged: {
+         syncInputOwnership()
++        updateQuickGamingMic()
+         if (!active) {
+             cancelConsoleLaunch()
+             pendingConsoleScreenshotSession = ""
+@@ -647,6 +669,8 @@
+             return
+         if (window.consoleModalFocusOwner)
+             window.restoreConsoleModalFocus()
++        else if (quickGamingLoader.active && quickGamingLoader.item && AppController.overlay === "")
++            quickGamingLoader.item.forceActiveFocus()
+         else if (routeLoader.item)
+             routeLoader.item.forceActiveFocus()
+     }
+@@ -847,7 +871,7 @@
+             id: routeLoader
+             objectName: "mainRouteLoader"
+             anchors.fill: parent
+-            enabled: window.consoleModalFocusOwner === null && window.consoleLaunchInputReady
++            enabled: window.consoleModalFocusOwner === null && window.consoleLaunchInputReady && !window.quickGamingWaiting
+             sourceComponent: window.onboardingVisible ? onboardingScreen
+                 : window.desktopSurfaceActive ? desktopAppScreen : window.componentForRoute(window.activeRoute)
+             opacity: 1
+@@ -1009,6 +1033,74 @@
+         }
+     }
+ 
++    // Avoid flashing the stand-alone home when a game was opened from
++    // QuickGaming. Leave the session's own dialogs, account checks and
++    // recovery actions in front. Release the artwork once video takes over.
++    // Pulled only while the menu owns input. Do not export session objects,
++    // endpoints, decoder logs or account data to the shell.
++    function quickGamingMeasurements(): string {
++        const live = ShellStore.streamer
++        if (!window.consoleStreamReady || live?.status !== "streaming") return ""
++        const profile = ShellStore.activeSession?.negotiatedStreamProfile || {}
++        const size = String(profile.resolution || "").split("x")
++        const values = {
++            width: profile.width || Number(size[0]) || live.outputWidth,
++            height: profile.height || Number(size[1]) || live.outputHeight,
++            fps: live.framesPerSecond, ping: live.pingMs, bitrate: live.bitrateMbps,
++            loss: ShellStore.connectionHealth.lastLoss, jitter: live.jitterMs
++        }
++        const result = {}
++        for (const key of Object.keys(values)) {
++            const value = values[key]
++            if (Number.isFinite(value) && value >= 0 && value <= 20000)
++                result[key] = Math.round(value * 100) / 100
++        }
++        return Object.keys(result).length ? JSON.stringify(result) : ""
++    }
++    readonly property bool quickGamingLaunch: QuitAfterSession && !!quickGamingScene.name
++    property bool quickGamingStarted: false
++    property bool quickGamingInserted: false
++    readonly property bool quickGamingWaiting: quickGamingLaunch && !quickGamingStarted
++        && !window.onboardingVisible && !window.desktopSurfaceActive
++        && (["home", "library", "game-detail", "", "inserting"].indexOf(activeRoute) >= 0
++            || (activeRoute === "sign-in" && ShellStore.authRestorePending))
++        && !["error","failed","conflict"].includes(ShellStore.streamState)
++        && !(ShellStore.lastError && !ShellStore.pendingDirectLaunch && !ShellStore.streamBusy
++            && !ShellStore.pendingLaunchParams && !ShellStore.activeSession)
++    onActiveRouteChanged: {
++        if (activeRoute === "stream") quickGamingStarted = true
++        if (activeRoute === "inserting") quickGamingInserted = true
++        if (quickGamingLaunch && quickGamingInserted && activeRoute === "game-detail"
++                && !ShellStore.activeSession && ShellStore.streamState === "idle")
++            Qt.callLater(window.quitIfQuickGamingCanceled)
++    }
++    function quitIfQuickGamingCanceled() {
++        if (window.activeRoute === "game-detail" && !ShellStore.activeSession
++                && ShellStore.sessionWorkIdle && !ShellStore.pendingLaunchParams)
++            AppController.quitApplication()
++    }
++    Loader {
++        id: quickGamingLoader
++        anchors.fill: parent
++        z: 950
++        active: window.quickGamingWaiting
++        focus: active && AppController.overlay === "" && window.consoleModalFocusOwner === null
++        onFocusChanged: if (focus && item) item.forceActiveFocus()
++        onLoaded: if (focus) item.forceActiveFocus()
++        sourceComponent: StreamLaunch {
++            sceneData: quickGamingScene
++            progress: ShellStore.activeSession ? ShellStore.sessionSetupProgress : null
++            launchState: ShellStore.streamState
++            mayExit: AppController.overlay === "" && !window.consoleModalFocusOwner
++                && launchState !== "stopping" && (window.activeRoute === "inserting"
++                    || (!ShellStore.activeSession && !ShellStore.streamBusy))
++            onExitRequested: {
++                if (window.activeRoute === "inserting") ShellStore.requestStreamExitConfirmation()
++                else if (!ShellStore.activeSession && !ShellStore.streamBusy) AppController.quitApplication()
++            }
++        }
++    }
++
+     OverlayHost {
+         id: consoleOverlayHost
+         layer.enabled: HdrOutput.chromeRequired
+--- a/opennow-qt/src/app/ApplicationStartup.cpp
++++ b/opennow-qt/src/app/ApplicationStartup.cpp
+@@ -35,6 +35,9 @@
+ #include <QDir>
+ #include <QFileInfo>
+ #include <QQuickWindow>
++#include "QuickGamingInput.h"
++#include <QJsonDocument>
++#include <QUrl>
+ #include <QSGRendererInterface>
+ #include <QFileOpenEvent>
+ #include <QProcess>
+@@ -112,9 +115,9 @@
+     qputenv("QT_TLS_BACKEND", "schannel");
+     QElapsedTimer startupTimer;
+     startupTimer.start();
+-    QGuiApplication::setApplicationName(u"OpenNOW"_s);
+-    QGuiApplication::setOrganizationName(u"OpenCloudGaming"_s);
+-    QGuiApplication::setOrganizationDomain(u"opennow.app"_s);
++    QGuiApplication::setApplicationName(u"QuickGaming.Stream"_s);
++    QGuiApplication::setOrganizationName(u"Quickintosh"_s);
++    QGuiApplication::setOrganizationDomain(u"quickintosh.org"_s);
+     QGuiApplication::setApplicationVersion(QString::fromLatin1(OPENNOW_VERSION));
+     for (int index = 1; index < argc; ++index) {
+         if (QString::fromLocal8Bit(argv[index]) != u"--request-quit"_s) continue;
+@@ -158,7 +161,7 @@
+     const int flyHighSelfTest = application.arguments().indexOf(u"--flyhigh-selftest"_s);
+     if (flyHighSelfTest >= 0 && flyHighSelfTest + 1 < application.arguments().size())
+         return FrameGenerationBenchmark::flyHighSelfTest(application.arguments().at(flyHighSelfTest + 1));
+-    QGuiApplication::setDesktopFileName(u"io.github.opencloudgaming.OpenNOW"_s);
++    QGuiApplication::setDesktopFileName(u"org.quickintosh.QuickGaming.GeForce"_s);
+ #ifndef Q_OS_MACOS
+     // On macOS, Cocoa must resolve the bundle's appearance-aware icon.
+     QGuiApplication::setWindowIcon(applicationWindowIcon());
+@@ -213,8 +216,6 @@
+ #endif
+         application.quit();
+     });
+-    if (!controller.ensureDirectLaunchAssociation())
+-        qWarning("Could not register the opennow:// direct-launch association");
+     FileOpenFilter fileOpenFilter(&controller);
+     application.installEventFilter(&fileOpenFilter);
+     ControllerInput controllerInput;
+@@ -369,6 +370,12 @@
+     engine.setInitialProperties({{u"visible"_s, false}, {u"visibility"_s, QWindow::Hidden}});
+     std::optional<AcceptanceSession> acceptance(std::in_place, application, engine, controller,
+                                                coreClient, arguments);
++    auto launchScene = QJsonDocument::fromJson(qgetenv("QUICKGAMING_SCENE")).toVariant().toMap();
++    if (!launchScene.isEmpty()) {
++        const auto file = QCoreApplication::applicationDirPath() + u"/../share/quickgaming/leaf.png"_s;
++        launchScene.insert(u"leaf"_s, QUrl::fromLocalFile(file));
++    }
++    engine.rootContext()->setContextProperty(u"quickGamingScene"_s, launchScene);
+     engine.rootContext()->setContextProperty(u"AppController"_s, &controller);
+     engine.rootContext()->setContextProperty(u"ControllerInput"_s, &controllerInput);
+     engine.rootContext()->setContextProperty(u"ThumbnailGenerator"_s, &thumbnailGenerator);
+@@ -397,6 +404,7 @@
+     engine.loadFromModule(u"OpenNOW"_s, u"Main"_s);
+     auto *rootWindow = engine.rootObjects().isEmpty() ? nullptr
+         : qobject_cast<QQuickWindow *>(engine.rootObjects().first());
++    if (rootWindow) new QuickGamingInput(*rootWindow, controllerInput);
+     if (!WindowTheme::prepareWindow(rootWindow)) {
+         qCritical("Could not establish window decoration ownership before native surface creation");
+         return EXIT_FAILURE;
+--- a/opennow-qt/src/input/ControllerInput.cpp
++++ b/opennow-qt/src/input/ControllerInput.cpp
+@@ -581,7 +581,22 @@
+ 
+ void ControllerInput::setInputSuspended(bool suspended)
+ {
++    // The menu may be dismissed by holding a button. Drain that press
++    // before rebuilding any gamepad or DualSense snapshot.
++    m_resumeWhenNeutral = false;
+     if (m_inputSuspended == suspended) return;
++    if (!suspended && m_sdlReady) {
++        SDL_UpdateGamepads();
++        for (const auto &slot : m_slots) {
++            if (!slot.gamepad || !acceptsController(slot.instanceId)) continue;
++            for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i)
++                m_resumeWhenNeutral |= SDL_GetGamepadButton(slot.gamepad, static_cast<SDL_GamepadButton>(i));
++            for (int i = 0; i < SDL_GAMEPAD_AXIS_COUNT; ++i)
++                m_resumeWhenNeutral |= std::abs(int(SDL_GetGamepadAxis(slot.gamepad, static_cast<SDL_GamepadAxis>(i))))
++                    > axisReleaseThreshold;
++        }
++        if (m_resumeWhenNeutral) return;
++    }
+     cancelChordReplays();
+     if (suspended) {
+         stopRumble();
+@@ -658,7 +673,7 @@
+             emit genericDeviceClaimsChanged();
+             refreshFlightDevices();
+         }
+-        if (m_forwardFlightControls) for (const auto &report : batch.reports) emit genericHidReport(report);
++        if (m_forwardFlightControls && !m_inputSuspended) for (const auto &report : batch.reports) emit genericHidReport(report);
+     }
+     if (!m_sdlReady) return;
+     SDL_Event event;
+@@ -692,6 +707,7 @@
+     }
+ 
+     const auto now = m_clock.elapsed();
++    if (m_resumeWhenNeutral) setInputSuspended(false);
+     dispatchRepeats(now);
+     for (int index = 0; index < static_cast<int>(m_slots.size()); ++index) {
+         auto &slot = m_slots[static_cast<std::size_t>(index)];
+@@ -797,14 +813,10 @@
+     if (slotIndex < 0 || !acceptsController(event.which)) return;
+     auto &slot = m_slots[static_cast<std::size_t>(slotIndex)];
+     if (event.button == SDL_GAMEPAD_BUTTON_GUIDE) {
+-        if (pressed) {
+-            if (slot.guideLatched) return;
+-            slot.guideLatched = true;
+-            if (!m_shellCaptureEnabled && !m_inputSuspended)
+-                emit localActionRequested(guideLocalAction);
+-        } else {
+-            slot.guideLatched = false;
+-        }
++        // Physical Guide is reserved for QuickGaming. Back + Start still
++        // opens the streamer's own session controls.
++        slot.guideLatched = pressed;
++        return;
+     } else if (event.button == SDL_GAMEPAD_BUTTON_TOUCHPAD) {
+         slot.touchpadClick = pressed;
+         if (isSonySlot(slotIndex)) publishSonySnapshot(slotIndex);
+--- a/opennow-qt/src/input/ControllerInput.h
++++ b/opennow-qt/src/input/ControllerInput.h
+@@ -254,6 +254,7 @@
+     bool m_sdlReady = false;
+     bool m_shellCaptureEnabled = true;
+     bool m_inputSuspended = false;
++    bool m_resumeWhenNeutral = false;
+     bool m_shellInputBlocked = false;
+     bool m_shellInputDraining = false;
+     int m_leftStickDeadzone = 5;

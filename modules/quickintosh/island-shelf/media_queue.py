@@ -44,7 +44,14 @@ class MediaQueue:
                 try:length=max(0,int(item.get('mpris:length',0) or 0))/1000000
                 except (TypeError,ValueError):length=0
                 rows.append(dict(id=track,title=str(item.get('xesam:title','Untitled'))[:300],artist=', '.join(str(a) for a in artists[:3])[:300] if isinstance(artists,list) else str(artists)[:300],art=str(item.get('mpris:artUrl',''))[:2048],length=length))
-            return dict(type='queue',fetched=True,player=bus,supported=True,editable=editable,current=current,items=rows)
+            extra={}
+            if bus=='org.mpris.MediaPlayer2.QuickGaming':
+                try:
+                    revision=self.queue_property(bus,'org.quickintosh.Music.Queue','Revision')
+                    if isinstance(revision,str) and re.fullmatch(r'[a-f0-9]{24}',revision):
+                        extra=dict(provider='quickgaming',reorderable=True,revision=revision)
+                except GLib.Error:pass
+            return dict(type='queue',fetched=True,player=bus,supported=True,editable=editable,current=current,items=rows,**extra)
         except GLib.Error as error:
             remote=Gio.DBusError.get_remote_error(error) or ''
             status='unsupported' if remote in ('org.freedesktop.DBus.Error.UnknownInterface','org.freedesktop.DBus.Error.UnknownMethod','org.freedesktop.DBus.Error.UnknownProperty','org.mpris.MediaPlayer2.Error.NotSupported') else 'unavailable' if remote in ('org.freedesktop.DBus.Error.NameHasNoOwner','org.freedesktop.DBus.Error.ServiceUnknown') else 'error'
@@ -94,6 +101,14 @@ class MediaQueue:
         if not data['supported']:raise ValueError('This player does not expose a queue')
         operation=event.get('operation');track=event.get('id','')
         if operation=='move':
+            if data.get('provider')=='quickgaming':
+                handles={item['id'] for item in data['items']}
+                anchor,position=event.get('anchor'),event.get('position')
+                if (track not in handles or anchor not in handles or position not in ('before','after')
+                        or event.get('revision')!=data.get('revision')):
+                    raise ValueError('The queue changed. Try moving the track again.')
+                self.queue_call(bus,'org.quickintosh.Music.Queue','Move',GLib.Variant('(ooss)',(track,anchor,position,data['revision'])))
+                return self.queue_fetch(bus)
             if data.get('provider')!='spicetify':raise ValueError('This player does not support reordering')
             return self.spotify_bridge.move(bus,track,event.get('anchor',''),event.get('position',''),event.get('revision',''))
         if operation in ('jump','remove'):

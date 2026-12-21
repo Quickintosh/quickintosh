@@ -1,0 +1,47 @@
+--- a/src/rtsp.cpp
++++ b/src/rtsp.cpp
+@@ -591,13 +591,13 @@
+     /**
+      * @brief Runs an iteration of the RTSP server loop
+      */
+-    void iterate() {
++    void iterate(std::chrono::steady_clock::time_point idle_deadline) {
+       // If we have a session, we will return to the server loop every
+       // 500ms to allow session cleanup to happen.
+       if (session_count() > 0) {
+         io_context.run_one_for(500ms);
+       } else {
+-        io_context.run_one();
++        io_context.run_one_until(idle_deadline);
+       }
+     }
+
+@@ -1152,8 +1152,12 @@
+       platf::set_thread_name("rtsp::handler");
+       auto broadcast_shutdown_event = mail::man->event<bool>(mail::broadcast_shutdown);
+
++      // Discovery traffic is not a stream. Wait for a connection or expiry
++      // without waking a separate timer thread while the host is idle.
++      using clock = std::chrono::steady_clock;
++      auto idle_deadline = clock::now() + std::chrono::minutes(5);
+       while (!shutdown_event->peek()) {
+-        server.iterate();
++        server.iterate(idle_deadline);
+
+         if (broadcast_shutdown_event->peek()) {
+           server.clear();
+@@ -1161,6 +1165,14 @@
+           // cleanup all stopped sessions
+           server.clear(false);
+         }
++        if (server.session_count() > 0) {
++          idle_deadline = clock::time_point::max();
++        } else if (idle_deadline == clock::time_point::max()) {
++          idle_deadline = clock::now() + std::chrono::minutes(2);
++        } else if (clock::now() >= idle_deadline) {
++          shutdown_event->raise(true);
++          break;
++        }
+       }
+
+       server.clear();

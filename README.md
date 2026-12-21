@@ -22,6 +22,8 @@
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
+Search for **QuickGaming** or hold the Guide button on a supported controller to [open the library, set up a controller and play](docs/controllers/README.md). Super + Alt + G toggles desktop game performance independently.
+
 ## <img src="modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.

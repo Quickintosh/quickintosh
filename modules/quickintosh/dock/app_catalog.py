@@ -26,6 +26,7 @@ class AppCatalog:
         self.roots=list(dict.fromkeys(Path(p)/'applications' for p in (roots if roots is not None else defaults)))
         self.system_catalog=roots is None
         self.aliases={};self.signature=None;self.updated=-100;self.entry_cache={};self.steam_cache={}
+        self.steam_local={}
 
     def refresh(self):
         signature=[]
@@ -96,19 +97,49 @@ class AppCatalog:
         for app in list(aliases.values()):
             for value in app.pop('_launch_aliases',[]):aliases.setdefault(value,app)
         if not self.system_catalog:return
-        home=Path.home();bases=[home/'.local/share/Steam',home/'.steam/steam',home/'.var/app/com.valvesoftware.Steam/data/Steam']
-        for base in list(bases):
+        home=Path.home()
+        roots=[home/'.local/share/Steam',home/'.steam/steam',home/'.var/app/com.valvesoftware.Steam/data/Steam']
+        self.steam_local={}
+        cache={}
+        origins={}
+        for index,base in enumerate(roots):
+            source='flatpak' if index==2 else 'native'
+            origins.setdefault(base,set()).add(source)
             try:
-                for value in re.findall(r'"path"\s+"([^"\n]+)"',(base/'steamapps/libraryfolders.vdf').read_text()):bases.append(Path(value.replace('\\\\','\\')))
-            except OSError:pass
-        for base in dict.fromkeys(bases):
+                manifest=base/'steamapps/libraryfolders.vdf'
+                if not manifest.is_file() or manifest.stat().st_size>4194304:continue
+                for value in re.findall(r'"path"\s+"([^"\n\x00]+)"',manifest.read_text(encoding='utf-8')):
+                    library=Path(value.replace('\\\\','\\'))
+                    if library.is_absolute():origins.setdefault(library,set()).add(source)
+            except (OSError,ValueError):pass
+        for base,sources in origins.items():
             for path in (base/'steamapps').glob('appmanifest_*.acf'):
                 try:
                     info=path.stat();token=(str(path),info.st_mtime_ns,info.st_size)
+                    if info.st_size>4194304 or not path.is_file():continue
                     fields=self.steam_cache.get(token)
-                    if fields is None:fields=dict(re.findall(r'"(appid|name)"\s+"([^"\n]+)"',path.read_text()));self.steam_cache[token]=fields
+                    if fields is None:
+                        fields={}
+                        for key,value in re.findall(r'"(appid|name|StateFlags|installdir|LastPlayed|buildid)"\s+"([^"\n\x00]+)"',
+                                                    path.read_text(encoding='utf-8'),re.I):
+                            fields.setdefault(key.lower(),value)
+                    cache[token]=fields
                     appid=fields.get('appid','')
-                    if not appid.isdigit() or not fields.get('name'):continue
+                    if (not re.fullmatch('[0-9]{1,10}',appid) or path.name!='appmanifest_'+appid+'.acf'
+                            or not fields.get('name')):continue
+                    local=self.steam_local.setdefault(appid,dict(installed=False,methods=set(),recent=0))
+                    flags=fields.get('stateflags','')
+                    folder=fields.get('installdir','')
+                    if (re.fullmatch('[0-9]{1,10}',flags) and int(flags)&4 and folder not in ('','.','..')
+                            and Path(folder).name==folder and (path.parent/'common'/folder).is_dir()):
+                        local['installed']=True
+                        local['methods'].update(sources)
+                        local.setdefault('installation',str(path.parent/'common'/folder))
+                        if re.fullmatch('[0-9]{1,20}',fields.get('buildid','')):
+                            local.setdefault('build',fields['buildid'])
+                    last=fields.get('lastplayed','')
+                    if re.fullmatch('[0-9]{1,10}',last) and int(last)<=time.time():
+                        local['recent']=max(local['recent'],int(last))
                     key='steam_app_'+appid
                     if key in aliases:continue
                     app={'key':key,'desktopId':key+'.desktop','name':fields['name'],
@@ -116,6 +147,7 @@ class AppCatalog:
                     aliases[key]=app
                 except (OSError,ValueError):continue
 
+        self.steam_cache=cache
         # Desktop launchers may outlive the local ACF or use a remote library.
         # Steam stores the square artwork by SHA-1 alongside rectangular covers.
         for key,app in aliases.items():
@@ -125,7 +157,7 @@ class AppCatalog:
             if app.get('icon') not in ('',None,'steam','steam_icon_'+appid):continue
             icons=[home/'.local/share/icons/hicolor'/size/'apps'/('steam_icon_'+appid+'.png')
                    for size in ('256x256','128x128','64x64')]
-            for steam in dict.fromkeys(bases):
+            for steam in roots:
                 cache=steam/'appcache/librarycache'
                 icons.extend(cache/(appid+'_icon.'+ext) for ext in ['png','jpg','ico'])
                 icons.extend(i for i in (cache/appid).glob('*')

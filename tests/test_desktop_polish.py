@@ -19,6 +19,7 @@ class DesktopPolish(unittest.TestCase):
             shutil.copyfile(Path(SOURCE)/'services/CompositorQuery.qml',services/'CompositorQuery.qml')
             stubs={
                 'SettingsPreferences':'property bool locked:false',
+                'GameMode':'property bool quickGaming:false',
                 'DesktopFiles':'property var layout:[];property bool desktopFocused:true',
                 'AppearanceState':"property color iconColor:'#0088ff'",
                 'ShellConfig':"property bool ready:false;property var options:({spotlight:{indexing:{wallpaperDir:''}}})",

@@ -11,7 +11,14 @@ Singleton {
  property int epoch:0
  property bool again:false
  property bool initialized:false
- function refresh(){if(query.running){again=true;return}query.running=true}
+ // The Island has no surfaces to hide while QuickGaming owns the display.
+ readonly property bool observing: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") && !GameMode.quickGaming
+ function refresh(){
+  if(!observing)return
+  if(query.running){again=true;return}
+  query.running=true
+ }
+ onObservingChanged:if(!observing){again=false;focused=({});initialized=false}
  function fullscreen(name){
   const mon=Hyprland.monitors.values.find(m=>m.name===name)
   const active=Hyprland.activeToplevel
@@ -27,7 +34,9 @@ Singleton {
   id:query
   queries:['activewindow','monitors']
   command:['hyprctl','-j','--batch','activewindow;monitors']
-  onFinished:text=>{try{
+  onFinished:text=>{
+   if(!root.observing || !text.trim())return
+   try{
    const parts=JSON.parse('['+text.trim().replace(/}\s*\[/,'},[')+']')
    const w=parts[0],monitors=parts[1],next={}
    if(w.address && w.address!=='0x0' && Number(w.fullscreen)===2){
@@ -39,12 +48,12 @@ Singleton {
   }catch(error){console.warn('Fullscreen focus:',error)}}
   onExited:if(root.again){root.again=false;Qt.callLater(root.refresh)}
  }
- Connections{target:Hyprland
+ Connections{target:Hyprland;enabled:root.observing
   function onRawEvent(event){
    if(['fullscreen','activewindowv2','workspace','workspacev2','focusedmon','activespecial','activespecialv2','openwindow','closewindow'].includes(event.name))root.refresh()
   }
   function onActiveToplevelChanged(){root.refresh()}
  }
  Connections{target:SettingsPreferences;function onLockedChanged(){root.refresh()}}
- Timer{interval:1000;running:true;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()}
+ Timer{interval:1000;running:root.observing;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()}
 }

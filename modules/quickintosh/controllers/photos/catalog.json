@@ -1,0 +1,201 @@
+{
+  "xbox": {
+    "title": "Xbox Wireless Controller",
+    "page": "https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller",
+    "url": "https://assets.xboxservices.com/assets/fa/b8/fab86afd-63d6-45a9-862f-798e5e45cda2.jpg?n=111101_Gallery-0_4_1350x759.jpg",
+    "sha256": "4a73e0756f6262ff100075172d7fd50d75214ae8a3f57dc4f3405c267404dc00",
+    "process": "cutout",
+    "mask": [
+      780,
+      "M112 332 C112 280 153 163 184 84 Q187 77 195 68 Q217 26 283 25 Q288 25 292 29 L301 36 L478 36 L489 27 Q491 25 498 25 Q562 28 584 69 Q592 77 594 82 C626 159 667 277 667 333 Q667 397 614 411 C578 395 546 329 518 313 Q505 303 486 302 L295 302 Q270 302 251 320 C225 342 194 397 166 411 Q112 398 112 332 Z"
+    ]
+  },
+  "elite": {
+    "title": "Xbox Elite Series 2",
+    "page": "https://www.xbox.com/en-US/accessories/controllers/elite-wireless-controller-series-2",
+    "url": "https://assets.xboxservices.com/assets/de/5c/de5c31bd-b962-4f9f-af98-32a6331ac91b.jpg?n=999666_Buy-Box-Image-0_2_829x799.jpg",
+    "sha256": "7348a86cdb873a580a54a97de7d4fcf9748af474d665dc4d088568e3b49dc2f3",
+    "process": "cutout",
+    "mask": [
+      660,
+      "M4 455 C4 386 47 267 77 188 Q85 171 100 162 Q104 145 111 140 Q155 112 200 109 Q213 109 235 122 L413 122 Q440 108 446 109 Q497 113 538 138 Q546 145 552 162 Q570 177 575 192 Q645 372 647 455 Q647 539 581 558 C555 551 491 453 458 434 Q445 431 422 432 L207 433 Q191 433 178 448 C152 467 102 544 70 558 Q5 538 4 455 Z"
+    ]
+  },
+  "xbox360": {
+    "title": "Xbox 360",
+    "page": "https://partner.steamgames.com/doc/features/steam_controller/device/x360_controller",
+    "url": "https://shared.fastly.steamstatic.com/community_assets/images/steamworks_docs/english/xbox360_controller.png",
+    "sha256": "83f4916cf0f12f7a423417acfbf7e219201419a479679098ca8fd74fab8cc983"
+  },
+  "xboxOne": {
+    "title": "Xbox One",
+    "page": "https://partner.steamgames.com/doc/features/steam_controller/device/xb1_controller",
+    "url": "https://shared.fastly.steamstatic.com/community_assets/images/steamworks_docs/english/xboxone_controller.png",
+    "sha256": "24711bf3775efb9802699527edf199118b300e2b1417924cde6e2191d7b40dc6"
+  },
+  "adaptive": {
+    "title": "Xbox Adaptive Controller",
+    "page": "https://www.xbox.com/en-US/accessories/controllers/xbox-adaptive-controller",
+    "url": "https://cms-assets.xboxservices.com/assets/ee/f0/eef04526-0f96-463f-bfe5-7783af6f3627.jpg?n=Assistive-Tech_Feature-Adaptive-Controller_1040x585.jpg",
+    "sha256": "88ac017dec1bf25661dab9303279d5c0841bc690b04df991a444188c09ef1cc2",
+    "process": "panel"
+  },
+  "dualsense": {
+    "title": "DualSense",
+    "page": "https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-White01-16x9-01-28feb26$en?$1600px--t$",
+    "sha256": "79c870b5cf41735989c054eca2b0b5044a4461670b1105039b4d4da67a279284"
+  },
+  "edge": {
+    "title": "DualSense Edge",
+    "page": "https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-Edge-image-block-01-en-24aug22?fmt=png-alpha&wid=1920",
+    "sha256": "596c384bb578e14fe20abc208c57990c4ad9f8dcd68f4846055a57f9362c4af4"
+  },
+  "dualshock": {
+    "title": "DualShock 4",
+    "page": "https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-accessories-ds4-jet-black-screen-01-en-28oct20?$1600px--t$",
+    "sha256": "c6f6251b3ce139d75cfb1f42926c826c463e0a9a6db0da9fe4d5394eabc45881",
+    "process": "white"
+  },
+  "dualshock3": {
+    "title": "DualShock 3",
+    "page": "https://www.bestbuy.com/site/sony-dualshock-3-wireless-controller-for-playstation-3-black/8782533.p",
+    "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/8782/8782533_sd.jpg",
+    "sha256": "8036336f76ebe9c9c96355b9831a6041c7382b5a14f7c8b9e5c291116baeaf0d",
+    "process": "white"
+  },
+  "access": {
+    "title": "PlayStation Access",
+    "page": "https://www.playstation.com/es-es/accessories/access-controller/",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/AccessController-01-16x9-01-28feb26$en?$1600px--t$",
+    "sha256": "7d5fdd410b358798b773fd42687faafe78ae84b8f25b844051e43528bebf8965"
+  },
+  "steam": {
+    "title": "Steam Controller",
+    "page": "https://partner.steamgames.com/doc/features/steam_controller/device/steam_controller",
+    "url": "https://shared.fastly.steamstatic.com/community_assets/images/steamworks_docs/english/steam_controller_1.png",
+    "sha256": "e2dd6321de3ecdf1f06c86fcd6ea6ebcc5f46d94ea3ef213b0eeb7d919732646"
+  },
+  "switchPro": {
+    "title": "Nintendo Switch Pro Controller",
+    "page": "https://www.bestbuy.com/site/reviews/pro-wireless-controller-for-nintendo-switch-black/5748618?page=7",
+    "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5748/5748618_sd.jpg",
+    "sha256": "f87dbc43eeb52f1a28a574b3f5903a4d57fc17b1f1595a9a72d913a24217fceb",
+    "process": "white"
+  },
+  "switch2": {
+    "title": "Nintendo Switch 2 Pro Controller",
+    "page": "https://www.nintendo.com/us/store/hardware/joy-con-and-controllers/",
+    "url": "https://assets.nintendo.com/image/upload/f_png/ncom/My%20Nintendo%20Store/EN-US/Nintendo%20Switch%202/Controllers/Pro%20Controllers/123674-nintendo-switch-2-pro-controller-front-2000x2000",
+    "sha256": "d66ca1bd99c6d9dde58730b8d71d665d647b85a3e323c1de81bb8c9f7cf77bf7",
+    "process": "white"
+  },
+  "gamecube": {
+    "title": "GameCube",
+    "page": "https://www.nintendo.com/sg/hardware/switch/accessories/index.html",
+    "url": "https://www.nintendo.com/sg/hardware/switch/accessories/img/controller/gc-con_image--pc.jpg",
+    "sha256": "041d5d79e1139c3eead81a0b2609be91c333226c82b9f39b4e68d0a462d87eba",
+    "process": "white",
+    "crop": [
+      192,
+      39,
+      563,
+      299
+    ]
+  },
+  "joyLeft": {
+    "title": "Joy-Con (L)",
+    "page": "https://www.nintendo.com/us/store/hardware/joy-con-and-controllers/",
+    "url": "https://assets.nintendo.com/image/upload/f_png/ncom/en_US/products/accessories/nintendo-switch/controllers/joy-con-controllers/joy-con-l-neon-blue/113815-nintendo-switch-joy-con-l-neon-blue-1200x675",
+    "sha256": "f3f0f8a3883b0ce620ec13233b0ef4ca8513bf69acb1d4ce1ce45d7d87365314",
+    "crop": [
+      531,
+      0,
+      685,
+      470
+    ],
+    "process": "white"
+  },
+  "joyRight": {
+    "title": "Joy-Con (R)",
+    "page": "https://www.nintendo.com/us/store/hardware/joy-con-and-controllers/",
+    "url": "https://assets.nintendo.com/image/upload/f_png/ncom/en_US/products/accessories/nintendo-switch/controllers/joy-con-controllers/joy-con-r-neon-red/112470-nintendo-switch-joy-con-l-neon-red-1200x675",
+    "sha256": "0cdf7cb46f8738b31ed7b6d33b2eb64cf96aefcce013278348a8b4d28d09ee2b",
+    "crop": [
+      514,
+      0,
+      669,
+      470
+    ],
+    "process": "white"
+  },
+  "pro2": {
+    "title": "8BitDo Pro 2",
+    "page": "https://www.8bitdo.com/pro2/",
+    "url": "https://www.8bitdo.com/images/2021/pro2/pro2_gray.png",
+    "sha256": "65ba44bdeec0981851a39aef314204b505d92e4afb47a4d658db5327c33f81a8",
+    "crop": [
+      402,
+      0,
+      798,
+      175
+    ]
+  },
+  "ultimate2": {
+    "title": "8BitDo Ultimate 2 Wireless",
+    "page": "https://www.8bitdo.com/ultimate-2-wireless-controller/",
+    "url": "https://www.8bitdo.com/images/2025/ultimate-2-wireless/ultimate-2-wireless-black.png",
+    "sha256": "6cfae4e15180e34e24dfa5f3da1ee33ecb4fab6e1ef2ed1a8b154d69f6d028a7",
+    "crop": [
+      402,
+      0,
+      798,
+      175
+    ]
+  },
+  "arcade": {
+    "title": "8BitDo Arcade Stick",
+    "page": "https://www.8bitdo.com/arcade-stick-for-xbox/",
+    "url": "https://www.8bitdo.com/images/2023/arcade-stick-xbox/arcade-stick-black.png",
+    "sha256": "189580a004416e291dc7e21dbe253cc0d0b00f37472240c98c7061476c9d284d",
+    "crop": [
+      402,
+      0,
+      798,
+      175
+    ]
+  },
+  "gameSirG7": {
+    "title": "GameSir G7 SE",
+    "page": "https://gamesir.com/products/gamesir-g7-se/buy",
+    "url": "https://cdn.shopify.com/s/files/1/2241/8433/files/gamesir-g7-se-wired-controller-for-xbox-white-9261865.png",
+    "sha256": "ff5ff33a2bcddf93e52ec1b1fe72510a0e723b54dcd9a32d29b2e2e82e8a4e68",
+    "crop": [
+      0,
+      452,
+      2000,
+      1930
+    ],
+    "process": "wired"
+  },
+  "symmetric": {
+    "title": "Logitech F310",
+    "page": "https://www.logitechg.com/en-us/shop/p/f310-gamepad",
+    "url": "https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/f310/f310-gallery-1.png",
+    "sha256": "d10490917e3125deeff5fadc9dc5ba7421bdc4557a3fbc900cf9f146ad0d0253"
+  },
+  "wheel": {
+    "title": "Logitech G29",
+    "page": "https://www.logitechg.com/en-us/shop/p/driving-force-racing-wheel",
+    "url": "https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/drivingforce/2025/gallery/g29-playstation-front-angle-gallery-8.png",
+    "sha256": "2cf133f5bf39d0b376269ccde1dbf0b189cfbedfbb074ad8cefa8e6de86f6ecb"
+  },
+  "joystick": {
+    "title": "Logitech Extreme 3D Pro",
+    "page": "https://www.logitechg.com/en-us/shop/p/extreme-3d-pro-joystick",
+    "url": "https://resource.logitechg.com/c_fill,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/xtreme-3d-pro-joystick/3dpro-gallery-1.png",
+    "sha256": "e1db5800a95963e771f8606b175579a4eebee181ab32cb8b52fb12956c976dc3"
+  }
+}

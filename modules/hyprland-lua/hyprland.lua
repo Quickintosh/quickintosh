@@ -331,6 +331,9 @@ hl.bind(m .. " + E", hl.dsp.exec_cmd("rice-file-manager"), { description = "Rice
 -- 4. Active desktop shell (capabilities are reloaded on each explicit switch)
 if shellActions["switcher-next"] then
     configurableBind(m .. " + P", hl.dsp.global("quickintosh:spotlight"), { description = "Spotlight" })
+    -- Expose both actions in Keyboard settings without claiming existing keys.
+    configurableBind("", hl.dsp.global("quickintosh:gaming"), { description = "Gaming Mode" })
+    configurableBind("", hl.dsp.global("quickintosh:gaming-overlay"), { description = "Gaming Overlay" })
     configurableBind("ALT + P", hl.dsp.global("quickintosh:launchpad"), { description = "Launchpad" })
 elseif shellActions["launchpad"] then
     shellBind(m .. " + P", "launchpad", { description = "Launchpad" })

@@ -93,6 +93,7 @@ ScrollView{
     button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
     ...(!pending ? [button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available})]:[]),
     ...(!pending ? [button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available})]:[]),
+    ...((update.localBuild || update.pending?.localBuild) ? [info('Local build',I18n.tr('Choose an update manually to return to public releases.'))]:[]),
     toggle('Download Updates Automatically',!!update.autoDownload,'quickintosh-update-auto',{available:update.supported})
    ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
    if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,I18n.tr('Update prepared')))))

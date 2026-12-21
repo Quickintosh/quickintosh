@@ -5,7 +5,12 @@ import gi
 gi.require_version('Gio','2.0')
 from gi.repository import Gio,GLib
 address=os.environ.get('DBUS_SESSION_BUS_ADDRESS','')
-assert address.startswith('unix:path=/tmp/qi-review-'),address
+home=Path.home()
+volatile=(home.parent==Path("/dev/shm") and home.name.startswith("qi-review-gaming-") and
+          os.getenv("QUICKINTOSH_ISOLATED")=="1" and os.getenv("WLR_BACKENDS")=="headless" and
+          os.getenv("XDG_RUNTIME_DIR")==str(home/"run") and address=="unix:path="+str(home/"music-bus") and
+          (home/"music-bus").is_socket())
+assert address.startswith('unix:path=/tmp/qi-review-') or volatile,address
 ROOT='org.mpris.MediaPlayer2';PLAYER=ROOT+'.Player';OBJECT='/org/mpris/MediaPlayer2'
 TRACKS=ROOT+'.TrackList'
 status='Playing';position=65_000_000
@@ -17,6 +22,40 @@ second=dict(metadata);second['mpris:trackid']=GLib.Variant('o',track_two);second
 if 'QA_MEDIA_ART_SECOND' in os.environ:second['mpris:artUrl']=GLib.Variant('s',os.environ['QA_MEDIA_ART_SECOND'])
 track_metadata={track_one:metadata,track_two:second}
 props[TRACKS]={'Tracks':('ao',[track_one,track_two]),'CanEditTracks':('b',True)}
+if os.getenv("QA_MEDIA_GAMING")=="1" and (home/"albums").is_dir():
+ # Local metadata for composition checks. There is no network or audio playback.
+ samples=[
+    ("Midnight City","M83","Hurry Up, We’re Dreaming","midnight",243),
+    ("The Less I Know the Better","Tame Impala","Currents","currents",216),
+    ("Space Song","Beach House","Depression Cherry","depression",320),
+    ("Something About Us","Daft Punk","Discovery","discovery",232),
+    ("Outro","M83","Hurry Up, We’re Dreaming","midnight",247),
+    ("Let It Happen","Tame Impala","Currents","currents",467),
+ ]
+ track_metadata.clear()
+ props[TRACKS]["Tracks"]=("ao",[])
+ props[PLAYER]["Position"]=("x",89_000_000)
+ for i,(title,artist,album,cover,seconds) in enumerate(samples):
+  key=track_one if i==0 else OBJECT+"/track/queue"+str(i)
+  item=metadata if i==0 else {}
+  item.update({"mpris:trackid":GLib.Variant("o",key),"mpris:length":GLib.Variant("x",seconds*1_000_000),
+               "mpris:artUrl":GLib.Variant("s",(home/"albums"/(cover+".jpg")).as_uri()),
+               "xesam:title":GLib.Variant("s",title),"xesam:artist":GLib.Variant("as",[artist]),
+               "xesam:album":GLib.Variant("s",album)})
+  track_metadata[key]=item
+  props[TRACKS]["Tracks"][1].append(key)
+elif os.getenv("QA_MEDIA_GAMING")=="1":
+ metadata['xesam:album']=GLib.Variant('s','Future Nostalgia')
+ for i,(title,artist) in enumerate([('Midnight City','M83'),('Dreams','Fleetwood Mac'),('Space Song','Beach House'),('Sunset Lover','Petit Biscuit'),('Electric Feel','MGMT'),('The Less I Know the Better','Tame Impala'),('Dancing Queen','ABBA')]):
+  track=OBJECT+'/track/queue'+str(i)
+  item=dict(metadata)
+  item['xesam:title']=GLib.Variant('s',title)
+  item['xesam:artist']=GLib.Variant('as',[artist])
+  item['mpris:trackid']=GLib.Variant('o',track)
+  item['mpris:length']=GLib.Variant('x',(178+13*i)*1_000_000)
+  item['mpris:artUrl']=GLib.Variant('s','')
+  props[TRACKS]['Tracks'][1].append(track)
+  track_metadata[track]=item
 # Optional color-analysis cases are owned by the private test; normal fixtures stay two tracks.
 if 'QA_MEDIA_ART_MISSING' in os.environ:
  for suffix,url in [('missing',os.environ['QA_MEDIA_ART_MISSING']),('empty','')]:

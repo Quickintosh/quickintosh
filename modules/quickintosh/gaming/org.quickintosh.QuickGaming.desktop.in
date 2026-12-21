@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=QuickGaming
+GenericName=Game library
+GenericName[pt_BR]=Biblioteca de jogos
+GenericName[es]=Biblioteca de juegos
+Comment=Play and manage your games with a controller
+Comment[pt_BR]=Jogue e organize sua biblioteca com o controle
+Comment[es]=Juega y organiza tu biblioteca con el mando
+Exec=@quickintosh@ ipc call rice gaming
+Icon=@leaf@
+Categories=Game;
+Keywords=games;gaming;gamepad;controller;console;library;
+Keywords[pt_BR]=jogos;jogar;controle;console;biblioteca;games;gaming;
+Keywords[es]=juegos;jugar;mando;consola;biblioteca;games;gaming;
+Terminal=false
+StartupNotify=false

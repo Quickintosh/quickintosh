@@ -5,9 +5,18 @@ if [[ $EUID != 0 ]]; then echo 'Use sudo bash arch/system-setup.sh' >&2; exit 1;
 source /etc/os-release
 if [[ " ${ID:-} ${ID_LIKE:-} " != *' arch '* ]]; then echo 'Arch/Arch-derived system required' >&2; exit 1; fi
 # Full upgrade: never create a pacman partial upgrade. Keep normal pacman prompts.
-pacman -Syu --needed nix python dbus polkit gnome-keyring pipewire pipewire-pulse wireplumber \
+pacman -Syu --needed nix python dbus avahi polkit gnome-keyring pipewire pipewire-pulse wireplumber \
   xdg-desktop-portal xdg-desktop-portal-gtk gvfs fuse3 udisks2 fontconfig libnotify accountsservice upower bluez bluez-utils networkmanager dnsmasq iw ddcutil brightnessctl
-systemctl enable --now nix-daemon.socket
+# Allow only the active local seat to create virtual Moonlight controllers.
+printf '%s\n' 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"' | install -Dm644 /dev/stdin /etc/udev/rules.d/70-quickgaming-input.rules
+printf '%s\n' uinput | install -Dm644 /dev/stdin /etc/modules-load.d/quickgaming-input.conf
+udevadm control --reload-rules
+if modprobe uinput; then
+  udevadm trigger --action=change --subsystem-match=misc --sysname-match=uinput
+else
+  echo 'QuickGaming TV requires kernel uinput support for controllers.' >&2
+fi
+systemctl enable --now nix-daemon.socket avahi-daemon.socket
 # Prebuilt Quickintosh bundles: the daemon only substitutes from caches root trusts.
 cache_content='extra-substituters = https://quickintosh.cachix.org
 extra-trusted-public-keys = quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='

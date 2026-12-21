@@ -139,8 +139,36 @@ edit('rosa/overlays/IslandWindow.qml','running:IslandConfig.s("hideFull") && !Is
 # or every tile in the hidden widget gallery.
 edit('services/ResourcesState.qml','    id: root','''    id: root
     property int watchers:0
-    function watch(active){watchers=Math.max(0,watchers+(active ? 1:-1))}''')
-edit('services/ResourcesState.qml','running: !GameMode.enabled','running: root.watchers>0 && !GameMode.enabled')
+    property int panelWatchers:0
+    property bool panelCpuReady:false
+    property bool panelMemoryReady:false
+    property bool panelTemperatureReady:false
+    readonly property bool desktopSampling:watchers>0 && !GameMode.enabled
+    readonly property bool panelSampling:panelWatchers>0
+    function watch(active){watchers=Math.max(0,watchers+(active ? 1:-1))}
+    function watchPanel(active){
+        panelWatchers=Math.max(0,panelWatchers+(active ? 1:-1))
+    }
+    onPanelSamplingChanged:{
+        panelCpuReady=false
+        panelMemoryReady=false
+        panelTemperatureReady=false
+        if(!panelSampling)return
+        // Do not average the first CPU sample across time spent playing.
+        _prevCpu=null
+        if(!_cpuProc.running)_cpuProc.running=true
+        if(!_memProc.running)_memProc.running=true
+        if(!_cpuTempProc.running)_cpuTempProc.running=true
+    }''')
+p='services/ResourcesState.qml'
+edit(p,'running: !GameMode.enabled','running: root.desktopSampling || root.panelSampling')
+edit(p,'root.cpuHistory = root._pushHistory(root.cpuHistory, root.cpuPercent)',
+     'root.cpuHistory = root._pushHistory(root.cpuHistory, root.cpuPercent)\n                root.panelCpuReady = root.panelSampling')
+edit(p,'root.memoryHistory = root._pushHistory(root.memoryHistory, root.memoryPercent)',
+     'root.memoryHistory = root._pushHistory(root.memoryHistory, root.memoryPercent)\n        root.panelMemoryReady = root.panelSampling')
+edit(p,'root.cpuTempAvailable = true','root.cpuTempAvailable = true\n                    root.panelTemperatureReady = root.panelSampling')
+edit(p,'if (!_netProc.running)', 'if (!root.desktopSampling) return\n            if (!_netProc.running)')
+edit(p,'if (!_storageProc.running)', 'if (root.desktopSampling && !_storageProc.running)')
 for name,condition in [('ui/widgets/types/UtilityWidget.qml',"['storage','system'].includes(root.mode)"),('ui/widgets/types/BatteryWidget.qml','true'),('ui/topbar/notch/dashboard/PerformancePage.qml','true')]:
  s=(root/name).read_text();extra=''
  if 'property bool isSnapshot:' not in s:extra='    property bool isSnapshot:false\n'

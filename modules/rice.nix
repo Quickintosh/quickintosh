@@ -28,6 +28,19 @@ let
     protocols=${pkgs.wayland-protocols}/share/wayland-protocols bash build.sh
     install -Dm755 capture $out/bin/capture
   '';
+  gamingPython = pkgs.python3.withPackages (p: [ p.pyyaml p.jeepney p.pillow p.pygobject3 p.mutagen p.qrcode ]);
+  gamingTV = pkgs.sunshine.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [ ./quickintosh/gaming/sunshine-idle.patch ];
+  });
+  gamingStream = import ./quickintosh/gaming/cloud { inherit pkgs; };
+  controllerPhotos = pkgs.writeShellApplication {
+    name = "quickintosh-controller-photos";
+    runtimeInputs = [ pkgs.imagemagick ];
+    text = ''
+      exec ${iconMaterialPython}/bin/python3 ${./quickintosh/controllers/photos}/prepare.py "$@"
+    '';
+  };
+  controllerManager = import ./quickintosh/controllers/native { inherit pkgs; };
   finderNautilus = pkgs.nautilus.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./quickintosh/finder/local-drag-move.patch ./quickintosh/finder/recent-trash.patch ./quickintosh/finder/locale-native.patch ./quickintosh/finder/favorites.patch ];
     postPatch = (old.postPatch or "") + ''
@@ -338,11 +351,6 @@ let
       for theme in $out/assets/icons_desktop/*; do
         ln -s "../../assets/icons_desktop/$(basename "$theme")" "$out/share/icons/$(basename "$theme")"
       done
-      # Keep the user's explicitly disabled power-profiles service optional.
-      substituteInPlace $out/services/GameMode.qml \
-        --replace-fail 'border_size = 1,' 'border_size = 0,' \
-        --replace-fail '["powerprofilesctl", "set", "performance"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set performance; fi"]' \
-        --replace-fail '["powerprofilesctl", "set", "balanced"]' '["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set balanced; fi"]'
       ${pkgs.python3}/bin/python3 ${./quickintosh/optimize.py} $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/fluid-glass.py} $out
       cp -r ${rosa-src}/config/quickshell/f $out/rosa
@@ -510,6 +518,10 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-ui}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/hotspot}/integrate.py $out
+      # Install after the tray, Settings and menus have their final structure.
+      # The gaming integrator supplies its own offline en, pt_BR and es catalogs.
+      ${pkgs.python3}/bin/python3 ${./quickintosh/controllers}/integrate.py $out ${controllerManager}/bin/quickintosh-controllers ${gamingPython}/bin/python3 ${../tools/controller_report.py} ${../tools/controller_profiles.py} ${controllerPhotos}/bin/quickintosh-controller-photos
+      ${pkgs.python3}/bin/python3 ${./quickintosh/gaming}/integrate.py $out ${gamingPython}/bin/python3 ${pkgs.glib.bin}/bin/gio ${pkgs.libtoxcore}/lib/libtoxcore.so
       patchShebangs $out/tools $out/rosa/helpers
       ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
       # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
@@ -540,7 +552,7 @@ let
   });
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup settingsNetworkApplet pkgs.simple-scan pkgs.sane-backends
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -733,6 +745,22 @@ let
       exec ${pkgs.python3}/bin/python3 ${./quickintosh/live-backdrop/benchmark.py} --qs ${quickintoshQs}/bin/qs --qt-root ${quickintoshRoot} --daemon ${quickintoshAnima}/bin/quickintosh-animad --cli ${quickintoshAnima}/bin/quickintosh-anima "$@"
     '';
   };
+  quickGamingDesktop = pkgs.runCommand "org.quickintosh.QuickGaming.desktop" {
+    nativeBuildInputs = [ pkgs.imagemagick pkgs.desktop-file-utils ];
+  } ''
+    mkdir -p "$out/share/applications" "$out/share/pixmaps"
+    leaf="$out/share/pixmaps/org.quickintosh.QuickGaming.png"
+    # Keep the menu leaf legible at launcher sizes on light and dark wallpaper.
+    magick ${./quickintosh/logo/artwork/quickintosh.png} -trim +repage \
+      -gravity center -background none -extent 368x368 \
+      \( +clone -channel A -morphology Dilate Disk:6 +channel -fill '#24262a' -colorize 100 \) \
+      +swap -compose over -composite "$leaf"
+    entry="$out/share/applications/org.quickintosh.QuickGaming.desktop"
+    substitute ${./quickintosh/gaming/org.quickintosh.QuickGaming.desktop.in} "$entry" \
+      --replace-fail '@quickintosh@' '${quickintoshShellPackage}/bin/quickintosh' \
+      --replace-fail '@leaf@' "$leaf"
+    desktop-file-validate "$entry"
+  '';
   calculatorDesktop = pkgs.makeDesktopItem {
     name = "org.quickintosh.Calculator";
     desktopName = "Calculator";
@@ -823,7 +851,7 @@ let
         ln -s "$command" "$out/bin/$(basename "$command")"
       done
     done
-    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop} ${appStore}; do
+    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop} ${quickGamingDesktop} ${appStore}; do
       ln -s "$desktop"/share/applications/* $out/share/applications/
     done
   '';
@@ -1016,6 +1044,36 @@ in
     text = builtins.readFile ./rice/close-active.sh;
   };
   system.build.quickintoshActivityMonitor = activityMonitor;
+  system.build.quickintoshControllerPhotos = controllerPhotos;
+  system.build.quickintoshControllers = controllerManager;
+  system.build.quickintoshGamingPython = gamingPython;
+  # Moonlight discovery and streaming on private IPv4 networks only.
+  # Never expose Sunshine's administrative port (47990).
+  services.avahi.enable = lib.mkDefault true;
+  services.avahi.publish = {
+    enable = lib.mkDefault true;
+    userServices = lib.mkDefault true;
+    addresses = lib.mkDefault true;
+  };
+  networking.firewall = let
+    networks = [ "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" ];
+    ports = { tcp = "47984,47989,48010"; udp = "47998,47999,48000,48002,48010"; };
+  in {
+    extraInputRules = lib.mkIf config.networking.nftables.enable
+      (lib.concatStringsSep "\n" (lib.mapAttrsToList (proto: values:
+        "ip saddr { ${lib.concatStringsSep ", " networks} } ${proto} dport { ${values} } accept"
+      ) ports));
+    extraCommands = lib.mkIf (!config.networking.nftables.enable)
+      (lib.concatMapStringsSep "\n" (network: lib.concatStringsSep "\n"
+        (lib.mapAttrsToList (proto: values:
+          "iptables -A nixos-fw -s ${network} -p ${proto} -m multiport --dports ${values} -j nixos-fw-accept"
+        ) ports)) networks);
+  };
+  boot.kernelModules = [ "uinput" ];
+  environment.etc."udev/rules.d/70-quickgaming-input.rules".text = ''
+    KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"
+  '';
+  system.build.quickintoshGamingStream = gamingStream;
   system.build.quickintoshSource = quickintoshRoot;
   system.build.quickintoshWindowFrames = quickintoshWindowFrames;
   system.build.quickintoshGlass = quickintoshWindowGlass;
@@ -1059,7 +1117,7 @@ in
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop appStore quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ controllerPhotos activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickGamingDesktop appStore quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage

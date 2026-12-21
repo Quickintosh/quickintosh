@@ -1,0 +1,454 @@
+--- a/src/ipc/s1/Commands.cpp
++++ b/src/ipc/s1/Commands.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "Commands.hpp"
+ #include "../../desktop/view/window/WindowFullscreenPolicy.hpp"
+ #include "../../desktop/view/window/WindowGroupMembership.hpp"
+@@ -2081,6 +2082,9 @@
+ }
+ 
+ void IPC::Socket1::registerBuiltinCommands(CSocket1& socket) {
++    socket.registerCommand(SCommand{.name = "quickgaming", .match = COMMAND_MATCH_PREFIX, .handler = [](const SRequest& request) {
++        return QuickGaming::request(request.pid, request.command);
++    }});
+     socket.registerCommand(legacyCommand("workspaces", COMMAND_MATCH_EXACT, workspacesRequest));
+     socket.registerCommand(legacyCommand("workspacerules", COMMAND_MATCH_EXACT, workspaceRulesRequest));
+     socket.registerCommand(legacyCommand("activeworkspace", COMMAND_MATCH_EXACT, activeWorkspaceRequest));
+--- a/src/render/Renderer.cpp
++++ b/src/render/Renderer.cpp
+@@ -1,3 +1,4 @@
++#include "../QuickGaming.hpp"
+ #include "Renderer.hpp"
+ #include "../Compositor.hpp"
+ #include "../helpers/math/Math.hpp"
+@@ -200,7 +201,7 @@
+                     continue;
+                 }
+ 
+-                if (!w->wlSurface() || !w->wlSurface()->resource() || shouldRenderWindow(w.lock()))
++                if (!QuickGaming::window(w.lock()) || !w->wlSurface() || !w->wlSurface()->resource() || shouldRenderWindow(w.lock()))
+                     continue;
+ 
+                 w->wlSurface()->resource()->breadthfirst(
+@@ -232,6 +233,8 @@
+ }
+ 
+ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow, PHLMONITOR pMonitor) {
++    if (QuickGaming::active() && !QuickGaming::window(pWindow))
++        return false;
+     if (!pWindow->presentation().visibleOnMonitor(pMonitor))
+         return false;
+ 
+@@ -296,6 +299,8 @@
+ }
+ 
+ bool IHyprRenderer::shouldRenderWindow(PHLWINDOW pWindow) {
++    if (QuickGaming::active() && !QuickGaming::window(pWindow))
++        return false;
+ 
+     if (!validMapped(pWindow))
+         return false;
+@@ -615,6 +620,8 @@
+ 
+ void IHyprRenderer::renderWindow(CRenderContext& ctx, PHLWINDOW pWindow, PHLMONITOR pMonitor, const SWindowRenderPresentation& presentation, const Time::steady_tp& time,
+                                  bool decorate, eRenderPassMode mode, bool ignorePosition, bool standalone) {
++    if (QuickGaming::active() && !QuickGaming::window(pWindow))
++        return;
+     if (!ctx.shouldRenderContent(pWindow->m_ruleApplicator->noScreenShare().valueOrDefault()))
+         return;
+ 
+@@ -1024,7 +1031,7 @@
+ }
+ 
+ void IHyprRenderer::renderLayer(CRenderContext& ctx, PHLLS pLayer, PHLMONITOR pMonitor, const Time::steady_tp& time, bool popups, bool lockscreen, bool workspaceScene) {
+-    if (!pLayer)
++    if (!pLayer || (!lockscreen && QuickGaming::active() && !QuickGaming::layer(pLayer)))
+         return;
+ 
+     if (!ctx.shouldRenderContent(pLayer->m_ruleApplicator->noScreenShare().valueOrDefault()))
+@@ -1240,6 +1247,24 @@
+             pass.add(makeUnique<CRendererHintsPassElement>(CRendererHintsPassElement::SData{SRenderModifData{}}));
+     });
+ 
++    if (QuickGaming::active() && mode == eSceneMode::MONITOR) {
++        // Clear every damaged region, even on an output with no selected game.
++        addPassElement(ctx, makeUnique<CClearPassElement>(CClearPassElement::SClearData{CHyprColor(0xff08090dUL)}));
++        if (pWorkspace && QuickGaming::allowMonitor(pMonitor)) {
++            if (Fullscreen::controller()->hasFullscreen(pWorkspace))
++                renderWorkspaceWindowsFullscreen(ctx, pMonitor, pWorkspace, time, mode);
++            else
++                renderWorkspaceWindows(ctx, pMonitor, pWorkspace, time, mode);
++        }
++        for (const auto& ls : pMonitor->m_layerSurfaceLayers[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY]) {
++            if (QuickGaming::layer(ls.lock())) {
++                renderLayer(ctx, ls.lock(), pMonitor, time);
++                renderLayer(ctx, ls.lock(), pMonitor, time, true);
++            }
++        }
++        return;
++    }
++
+     if UNLIKELY (!pWorkspace) {
+         // allow rendering without a workspace. In this case, just render layers.
+ 
+@@ -1366,6 +1391,8 @@
+ }
+ 
+ void IHyprRenderer::renderIME(CRenderContext& ctx, PHLMONITOR pMonitor, const Time::steady_tp& now, const CBox& geometry) {
++    if (QuickGaming::active() && !g_pSessionLockManager->isSessionLocked())
++        return;
+     Vector2D translate = {geometry.x, geometry.y};
+     float    scale     = sc<float>(geometry.width) / pMonitor->m_transformedSize.x;
+ 
+@@ -2435,7 +2462,7 @@
+             renderCursor = false;
+-        else {
++        else if (!QuickGaming::active()) {
+             if (pMonitor == Desktop::focusState()->monitor()) {
+                 Notification::overlay()->draw(ctx, pMonitor);
+                 ErrorOverlay::overlay()->draw(ctx);
+             }
+ 
+@@ -2954,7 +2981,8 @@
+ 
+         ls->m_geometry = box;
+ 
+-        applyExclusive(*usableArea, PSTATE->anchor, PSTATE->exclusive, PSTATE->exclusiveEdge, PSTATE->margin.top, PSTATE->margin.right, PSTATE->margin.bottom, PSTATE->margin.left);
++        if (!QuickGaming::active() || QuickGaming::layer(ls.lock()))
++            applyExclusive(*usableArea, PSTATE->anchor, PSTATE->exclusive, PSTATE->exclusiveEdge, PSTATE->margin.top, PSTATE->margin.right, PSTATE->margin.bottom, PSTATE->margin.left);
+ 
+         if (Vector2D{box.width, box.height} != OLDSIZE)
+             ls->m_layerSurface->configure(box.size());
+@@ -3593,6 +3621,8 @@
+ }
+ 
+ void IHyprRenderer::renderFadeouts(CRenderContext& ctx, PHLMONITOR monitor, Desktop::eFadeoutPlane plane, PHLWORKSPACE workspace, eSceneMode mode) {
++    if (QuickGaming::active())
++        return;
+     if (!monitor)
+         return;
+ 
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -1,3 +1,4 @@
++#include "../QuickGaming.hpp"
+ #include "Monitor.hpp"
+ #include "../desktop/view/window/WindowEffectsController.hpp"
+ #include "../desktop/view/window/WindowPresentation.hpp"
+@@ -382,6 +383,7 @@
+ }
+ 
+ void CMonitor::onDisconnect(bool destroy) {
++    QuickGaming::disconnected(m_self.lock());
+     Event::bus()->m_events.monitor.preRemoved.emit(m_self.lock());
+     CScopeGuard x = {[this]() {
+         if (g_pCompositor->m_isShuttingDown)
+@@ -1339,7 +1341,7 @@
+         return;
+     }
+ 
+-    if (pWorkspace == m_activeWorkspace)
++    if (pWorkspace == m_activeWorkspace || (QuickGaming::active() && !QuickGaming::allowWorkspace(m_self.lock(), pWorkspace)))
+         return;
+ 
+     auto constraintGuard = g_pInputManager->pointerConstraints().suspend();
+@@ -1443,6 +1445,8 @@
+ }
+ 
+ void CMonitor::setSpecialWorkspace(const PHLWORKSPACE& pWorkspace, bool noFocus) {
++    if (QuickGaming::active() && !QuickGaming::allowWorkspace(m_self.lock(), pWorkspace))
++        return;
+     if (m_activeSpecialWorkspace == pWorkspace)
+         return;
+ 
+@@ -1826,6 +1830,8 @@
+         return;
+ 
+     m_solitaryClient = Fullscreen::controller()->getFullscreenWindow(m_self.lock());
++    if (QuickGaming::active() && !QuickGaming::window(m_solitaryClient.lock()))
++        m_solitaryClient.reset();
+ }
+ 
+ uint8_t CMonitor::isTearingBlocked(bool full) {
+--- a/src/desktop/state/FocusState.cpp
++++ b/src/desktop/state/FocusState.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "FocusState.hpp"
+ #include "../view/window/WindowFullscreenPolicy.hpp"
+ #include "../view/window/WindowGroupMembership.hpp"
+@@ -73,6 +74,8 @@
+ }
+ 
+ void CFocusState::fullWindowFocus(PHLWINDOW pWindow, eFocusReason reason, SP<CWLSurfaceResource> surface, bool forceFSCycle) {
++    if (QuickGaming::active() && pWindow && !QuickGaming::window(pWindow))
++        return;
+     if (pWindow) {
+         if (!pWindow->m_workspace)
+             return;
+@@ -96,6 +99,8 @@
+ }
+ 
+ void CFocusState::rawWindowFocus(PHLWINDOW pWindow, eFocusReason reason, SP<CWLSurfaceResource> surface) {
++    if (QuickGaming::active() && pWindow && !QuickGaming::window(pWindow))
++        return;
+     static auto PFOLLOWMOUSE        = CConfigValue<Config::INTEGER>("input:follow_mouse");
+     static auto PSPECIALFALLTHROUGH = CConfigValue<Config::INTEGER>("input:special_fallthrough");
+ 
+@@ -108,7 +113,7 @@
+             return;
+         }
+ 
+-        if (!g_pInputManager->m_exclusiveKeyboardLSes.empty()) {
++        if (std::ranges::any_of(g_pInputManager->m_exclusiveKeyboardLSes, [](const auto& ls) { return ls && QuickGaming::layer(ls.lock()); })) {
+             LOG(Log::DEBUG, "Refusing a keyboard focus to a window because of an exclusive ls");
+             return;
+         }
+@@ -229,6 +234,8 @@
+ }
+ 
+ void CFocusState::rawSurfaceFocus(SP<CWLSurfaceResource> pSurface, PHLWINDOW pWindowOwner) {
++    if (QuickGaming::active() && !QuickGaming::surface(pSurface))
++        return;
+     if (g_pSeatManager->m_state.keyboardFocus == pSurface || (pWindowOwner && g_pSeatManager->m_state.keyboardFocus == pWindowOwner->wlSurface()->resource()))
+         return; // Don't focus when already focused on this.
+ 
+@@ -270,7 +277,7 @@
+ }
+ 
+ void CFocusState::rawMonitorFocus(PHLMONITOR pMonitor) {
+-    if (m_focusMonitor == pMonitor)
++    if (m_focusMonitor == pMonitor || (QuickGaming::active() && !QuickGaming::allowMonitor(pMonitor)))
+         return;
+ 
+     if (!pMonitor) {
+--- a/src/desktop/state/GlobalWindowController.cpp
++++ b/src/desktop/state/GlobalWindowController.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "GlobalWindowController.hpp"
+ 
+ #include "WindowState.hpp"
+@@ -31,7 +32,7 @@
+         if (!w->mapped())
+             continue;
+ 
+-        w->setSuspended(w->isHidden() || !w->m_workspace || !w->m_workspace->visible());
++        w->setSuspended(!QuickGaming::window(w) || w->isHidden() || !w->m_workspace || !w->m_workspace->visible());
+     }
+ }
+ 
+--- a/src/desktop/view/LayerSurface.cpp
++++ b/src/desktop/view/LayerSurface.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "LayerSurface.hpp"
+ #include "../state/FocusState.hpp"
+ #include "../state/FadingOutState.hpp"
+@@ -112,7 +113,7 @@
+ }
+ 
+ bool CLayerSurface::focusAvailable() const {
+-    return true;
++    return !QuickGaming::active() || QuickGaming::layer(m_self.lock());
+ }
+ 
+ std::optional<CBox> CLayerSurface::logicalBox() const {
+@@ -218,7 +219,7 @@
+          // don't focus if constrained
+          (g_pSeatManager->m_mouse.expired() || !g_pInputManager->isConstrained()));
+ 
+-    if (GRABS_KEYBOARD) {
++    if (GRABS_KEYBOARD && focusAvailable()) {
+         // TODO: use the new superb really very cool grab
+         if (g_pSeatManager->m_seatGrab && !g_pSeatManager->m_seatGrab->accepts(m_wlSurface->resource()))
+             g_pSeatManager->setGrab(nullptr);
+@@ -429,7 +430,7 @@
+             g_pInputManager->refocusLastWindow(m_monitor.lock());
+         } else if (WASLASTFOCUS && WAS_KEYBOARD_EXCLUSIVE && m_layerSurface->m_current.keyboardInteractivity == ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_ON_DEMAND) {
+             g_pInputManager->simulateMouseMovement();
+-        } else if (!WAS_KEYBOARD_EXCLUSIVE && KEYBOARD_EXCLUSIVE) {
++        } else if (!WAS_KEYBOARD_EXCLUSIVE && KEYBOARD_EXCLUSIVE && focusAvailable()) {
+             // if now exclusive and not previously
+             g_pSeatManager->setGrab(nullptr);
+             takeKeyboardFocus();
+@@ -445,6 +446,8 @@
+ }
+ 
+ void CLayerSurface::takeKeyboardFocus() {
++    if (!focusAvailable())
++        return;
+     g_pInputManager->releaseAllMouseButtons();
+     Desktop::focusState()->rawSurfaceFocus(m_wlSurface->resource());
+ 
+--- a/src/desktop/view/window/Window.cpp
++++ b/src/desktop/view/window/Window.cpp
+@@ -1,3 +1,4 @@
++#include "../../../QuickGaming.hpp"
+ #include <algorithm>
+ #include <cmath>
+ #include <ranges>
+@@ -229,7 +230,7 @@
+ }
+ 
+ bool CWindow::focusAvailable() const {
+-    return !isHidden();
++    return !isHidden() && (!QuickGaming::active() || QuickGaming::window(m_self.lock()));
+ }
+ 
+ std::optional<CBox> CWindow::logicalBox() const {
+@@ -491,6 +492,8 @@
+ }
+ 
+ void CWindow::onUnmap() {
++    if (QuickGaming::active())
++        QuickGaming::forget(m_self.lock());
+     static auto PCLOSEONLASTSPECIAL = CConfigValue<Config::INTEGER>("misc:close_special_on_empty");
+     static auto PINITIALWSTRACKING  = CConfigValue<Config::INTEGER>("misc:initial_workspace_tracking");
+ 
+@@ -823,6 +826,8 @@
+ }
+ 
+ void CWindow::activate(bool force) {
++    if (QuickGaming::active() && !QuickGaming::window(m_self.lock()))
++        return;
+     if (Desktop::focusState()->window() == m_self)
+         return;
+ 
+@@ -855,6 +860,8 @@
+ }
+ 
+ void CWindow::requestClientFullscreen(const SClientFullscreenRequest& request) {
++    if (QuickGaming::active() && mapped() && !QuickGaming::window(m_self.lock()))
++        return;
+     // a client re-asserting fullscreen every frame (notably gamescope) would snap the window back the instant
+     // the drag handler pulls it out of fullscreen, so ignore the request while this window is being dragged.
+     const auto  DRAGTARGET         = g_layoutManager->dragController()->target();
+@@ -931,6 +938,7 @@
+ 
+     const auto& NEWCLASS = metadata.appID;
+     if (m_metadata->updateAppID(NEWCLASS)) {
++        QuickGaming::rematch(m_self.lock());
+         Event::bus()->m_events.window.class_.emit(m_self.lock());
+ 
+         if (m_self == Desktop::focusState()->window()) { // if it's the active, let's post an event to update others
+@@ -1249,7 +1257,7 @@
+         SFullscreenRequestSuppression fullscreenSuppression;
+         m_requestSuppression = {};
+ 
+-        if (!m_ruleApplicator->static_.monitor.empty()) {
++        if (!QuickGaming::active() && !m_ruleApplicator->static_.monitor.empty()) {
+             const auto& MONITORSTR = m_ruleApplicator->static_.monitor;
+             if (MONITORSTR == "unset")
+                 m_monitor = PMONITOR;
+@@ -1367,6 +1375,21 @@
+     if ((m_state & WINDOW_STATE_PINNED) && !m_target->floating())
+         m_state &= ~WINDOW_STATE_PINNED;
+ 
++    if (const auto destination = QuickGaming::destination(m_self.lock())) {
++        requestedWorkspaceTarget.reset();
++        requestedWorkspace.clear();
++        requestedFSMonitor = MONITOR_INVALID;
++        m_workspace = PWORKSPACE = destination;
++        m_monitor = destination->m_monitor;
++        PMONITOR = m_monitor.lock();
++        if (!QuickGaming::window(m_self.lock())) {
++            workspaceSilent = true;
++            m_state |= WINDOW_STATE_NO_INITIAL_FOCUS;
++            requestedInternalFSMode.reset();
++            requestedClientFSMode.reset();
++            requestedFSState.reset();
++        }
++    }
+     CVarList2 WORKSPACEARGS = CVarList2(std::move(requestedWorkspace), 0, ' ', false, false);
+ 
+     if (requestedWorkspaceTarget || !WORKSPACEARGS[0].empty()) {
+@@ -1497,6 +1520,11 @@
+         m_state &= ~WINDOW_STATE_NO_INITIAL_FOCUS;
+     }
+ 
++    if (QuickGaming::active() && !QuickGaming::window(m_self.lock())) {
++        m_state |= WINDOW_STATE_NO_INITIAL_FOCUS;
++        setSuspended(true);
++    }
++
+     // check LS focus grab
+     const auto PFORCEFOCUS  = Desktop::viewState()->query().forceFocus().runWindow();
+     const auto PLSFROMFOCUS = Desktop::viewState()->query().type(VIEW_TYPE_LAYER_SURFACE).surface(Desktop::focusState()->surface()).runLayer();
+@@ -1507,7 +1535,7 @@
+     // It must emit before FS operations so that window has decorations data
+     Event::bus()->m_events.window.open.emit(m_self.lock());
+ 
+-    if (Fullscreen::controller()->hasFullscreen(m_workspace) && !requestedInternalFSMode.has_value() && !requestedClientFSMode.has_value() && !m_target->floating()) {
++    if (QuickGaming::window(m_self.lock()) && Fullscreen::controller()->hasFullscreen(m_workspace) && !requestedInternalFSMode.has_value() && !requestedClientFSMode.has_value() && !m_target->floating()) {
+         if (*PNEWTAKESOVERFS == 0)
+             m_state |= WINDOW_STATE_NO_INITIAL_FOCUS;
+         else if (*PNEWTAKESOVERFS == 1)
+--- a/src/desktop/state/ViewHitTester.cpp
++++ b/src/desktop/state/ViewHitTester.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "ViewHitTester.hpp"
+ #include "FocusState.hpp"
+ #include "ViewStateTracker.hpp"
+@@ -148,7 +149,7 @@
+         if (Fullscreen::controller()->hasFullscreen(PWORKSPACE) && !(properties & SKIP_FULLSCREEN_PRIORITY) && !ONLY_PRIORITY) {
+             const auto FS_WINDOW = Fullscreen::controller()->getFullscreenWindow(PWORKSPACE);
+ 
+-            if (!FS_WINDOW)
++            if (!FS_WINDOW || !QuickGaming::window(FS_WINDOW))
+                 return nullptr;
+ 
+             // for maximized windows, don't return a window if we are not directly on it.
+--- a/src/managers/input/InputManager.cpp
++++ b/src/managers/input/InputManager.cpp
+@@ -1,3 +1,4 @@
++#include "../../QuickGaming.hpp"
+ #include "InputManager.hpp"
+ #include "../../desktop/view/window/WindowPresentation.hpp"
+ #include "../../Compositor.hpp"
+@@ -1851,7 +1852,7 @@
+ }
+ 
+ bool CInputManager::refocusLastWindow(PHLMONITOR pMonitor) {
+-    if (!m_exclusiveKeyboardLSes.empty()) {
++    if (std::ranges::any_of(m_exclusiveKeyboardLSes, [](const auto& ls) { return ls && QuickGaming::layer(ls.lock()); })) {
+         LOG(Log::DEBUG, "CInputManager::refocusLastWindow: ignoring, exclusive LS present.");
+         return false;
+     }
+--- a/src/managers/SeatManager.cpp
++++ b/src/managers/SeatManager.cpp
+@@ -1,3 +1,4 @@
++#include "../QuickGaming.hpp"
+ #include "SeatManager.hpp"
+ #include "../protocols/core/Seat.hpp"
+ #include "../protocols/core/DataDevice.hpp"
+@@ -238,6 +239,8 @@
+ }
+ 
+ void CSeatManager::setKeyboardFocus(SP<CWLSurfaceResource> surf) {
++    if (QuickGaming::active() && !QuickGaming::surface(surf))
++        return;
+     if (m_state.keyboardFocus == surf)
+         return;
+ 
+@@ -345,6 +348,8 @@
+ }
+ 
+ void CSeatManager::setPointerFocus(SP<CWLSurfaceResource> surf, const Vector2D& local) {
++    if (QuickGaming::active() && !QuickGaming::surface(surf))
++        return;
+     const bool dndActive = PROTO::data && PROTO::data->dndActive();
+ 
+     if (m_state.pointerFocus == surf)
+@@ -754,6 +759,9 @@
+ }
+ 
+ void CSeatManager::setGrab(SP<CSeatGrab> grab) {
++    if (QuickGaming::active() && grab &&
++        std::ranges::any_of(grab->m_surfs, [](const auto& surface) { return !QuickGaming::surface(surface.lock()); }))
++        return;
+     // Do not grab when we have a lockscreen - no surface should grab in those cases.
+     if (g_pSessionLockManager->isSessionLocked() && grab)
+         return;

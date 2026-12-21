@@ -7,6 +7,7 @@
 | Parte | Fonte |
 | --- | --- |
 | Dynamic Island | `modules/quickintosh/rosa-integrate.py`, `RosaPage.qml`, `voice/`, `island-idle-hide/`, input Rosa |
+| [Controles e QuickGaming](controllers/ARCHITECTURE.md) | `controllers/native/`, `controllers/Controllers.qml`, `gaming/Gaming.qml`, `gaming/library/games.py` |
 | Finder | `finder/`, `finder-glass.css`, `desktop-profile.py` |
 | Quick Look | `quicklook/` |
 | Quickshot | `capture/` |

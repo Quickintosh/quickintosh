@@ -25,6 +25,10 @@
         system.stateVersion = "26.05";
       } ];
     };
+    gamingTests = import ./nix/gaming-tests.nix {
+      pkgs = demo.pkgs;
+      inherit (demo.config.system.build) quickintoshControllers quickintoshGamingPython quickintoshGamingStream quickintoshSource;
+    };
   in {
     nixosModules.default = import ./nix/module.nix { inherit inputs; };
     packages.${system} = {
@@ -39,6 +43,11 @@
       quickintosh = demo.config.system.build.quickintosh;
       activity-monitor = demo.config.system.build.quickintoshActivityMonitor;
       shell = demo.config.system.build.quickintosh;
+      controller-photos = demo.config.system.build.quickintoshControllerPhotos;
+      controllers = demo.config.system.build.quickintoshControllers;
+      gaming-stream = demo.config.system.build.quickintoshGamingStream;
+      gaming-test-tools = gamingTests.tools;
+      gaming-tests = gamingTests.tests;
       shell-source = demo.config.system.build.quickintoshSource;
       glass-plugin = demo.config.system.build.quickintoshGlass;
       geometry-plugin = demo.config.system.build.quickintoshGeometry;
@@ -79,6 +88,10 @@
       bundle = p.arch.outPath;
       "arch-mesa" = p.arch-mesa.outPath;
     };
-    checks.${system}.configuration = demo.config.system.build.toplevel;
+    checks.${system} = {
+      configuration = demo.config.system.build.toplevel;
+      gaming = gamingTests.tests;
+      gaming-shell = gamingTests.shell;
+    };
   };
 }

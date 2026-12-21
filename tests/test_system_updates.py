@@ -220,6 +220,27 @@ class Updates(unittest.TestCase):
             u.perform('auto')
             remote.assert_not_called()
 
+    def test_local_build_survives_scheduled_download_and_allows_manual_update(self):
+        candidate = dict(self.candidate, localBuild=True)
+        u.write(u.UPDATES/'pending.json', candidate)
+        with patch.object(u,'remote_revision') as remote:
+            u.perform('auto')
+            remote.assert_not_called()
+            self.assertEqual(u.status()['pending'], candidate)
+            (u.UPDATES/'pending.json').unlink()
+            u.write(u.RECORD,dict(u.installed(),localRevision='a'*40))
+            self.assertTrue(u.status()['autoDownload'])
+            self.assertTrue(u.status()['localBuild'])
+            u.perform('auto')
+            remote.assert_not_called()
+        with patch.object(u,'prepare',return_value=self.candidate) as prepare, patch.object(u,'apply') as apply:
+            u.perform('download','b'*40)
+            prepare.assert_called_once_with('b'*40)
+            apply.assert_called_once_with(self.candidate,next_login=True)
+        # An old marker cannot pin a different release.
+        u.write(self.bundle/'update.json', {'revision':'c'*40})
+        self.assertFalse(u.status()['localBuild'])
+
     def test_background_job_is_detached_and_whitelisted(self):
         with patch.object(u,'run') as run:
             u.launch('download')

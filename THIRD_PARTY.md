@@ -2,6 +2,8 @@
 
 A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação do [Lickintosh](https://github.com/kelian-4/lickintosh), mantido por Kelian (kelian-4). O Quickintosh incorporou a [revisão `6e8f51b8`](https://github.com/kelian-4/lickintosh/tree/6e8f51b87f66ad33b295694a042e50410bc06263). Os [créditos originais](https://github.com/kelian-4/lickintosh/blob/6e8f51b87f66ad33b295694a042e50410bc06263/README.md) identificam também os projetos que deram origem aos componentes abaixo.
 
+Os [créditos de controles e do QuickGaming](docs/controllers/LICENSES.md) detalham as dependências, o banco de mapeamentos e o tratamento das imagens opcionais.
+
 | Componente | Origem | Licença / avisos |
 | --- | --- | --- |
 | Shell | [Lickintosh de Kelian](https://github.com/kelian-4/lickintosh) · [Registro da importação](upstream/SOURCES.json) | [GPL-3.0-or-later](upstream/quickintosh/LICENSE) |
@@ -32,6 +34,8 @@ A shell em [`upstream/quickintosh/`](upstream/quickintosh/) é uma adaptação d
 A aparência do Quickshot foi inspirada em https://github.com/simmzl/quickshot. Quick Look segue o fluxo visual do macOS; não contém binários do QuickLook da Apple. Os assets/fonts herdados do upstream conservam os direitos e condições dos respectivos titulares; a licença deste código não concede direitos adicionais sobre marcas, fontes ou artes de terceiros.
 
 As revisões exatas dos inputs estão em flake.lock; a shell vendorizada está identificada em upstream/SOURCES.json.
+
+Os [clientes de streaming do QuickGaming](docs/controllers/LICENSES.md#players-de-streaming) adaptam o [OpenNOW](modules/quickintosh/gaming/cloud/OpenNOW.LICENSE) e o [Greenlight](modules/quickintosh/gaming/cloud/Greenlight.LICENSE), ambos sob MIT.
 
 ## Fontes dos widgets
 

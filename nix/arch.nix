@@ -10,13 +10,13 @@ let
       (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
       config.system.build.riceShell config.system.build.quickintoshClose (find "quickintosh-finder") (find "quickintosh-finder.desktop")
       (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
-      (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-app-store") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop")
+      (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-app-store") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop") (find "org.quickintosh.QuickGaming.desktop")
       (find "quickintosh-desktop-profile") (find "rice-file-manager")
       (find "quickintosh-discord-install") config.system.build.noctaliaLegacy
       config.system.build.eqsh pkgs.noctalia-shell
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
       (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-cli-" p.name) config.environment.systemPackages)) ] ++ (with pkgs; [
-        unzip ffmpeg zenity wlr-randr hyprshot swappy imagemagick tesseract zbar translate-shell
+        unzip aria2 yt-dlp ffmpeg zenity wlr-randr hyprshot swappy imagemagick tesseract zbar translate-shell
         espeak-ng pulseaudio kdePackages.breeze-icons xdg-user-dirs shared-mime-info
         bash jq bc python3 libnotify xdg-utils rclone wf-recorder which coreutils findutils gnugrep gawk gnused curl procps
         hyprland xdg-desktop-portal-gtk

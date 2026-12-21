@@ -438,6 +438,7 @@ Update available|Atualização disponível|Actualización disponible
 Available Version|Versão disponível|Versión disponible
 Prepared Version|Versão preparada|Versión preparada
 Local build|Compilação local|Compilación local
+Choose an update manually to return to public releases.|Escolha uma atualização manualmente para voltar às versões públicas.|Elige una actualización manualmente para volver a las versiones públicas.
 Update Quickintosh|Atualizar Quickintosh|Actualizar Quickintosh
 Update Now|Atualizar agora|Actualizar ahora
 Prepare for Next Login|Preparar para o próximo login|Preparar para el próximo inicio de sesión
@@ -845,3 +846,141 @@ Workspace Manager|Gerenciador de Mesas|Gestor de escritorios
 Show Workspace Manager|Mostrar Gerenciador de Mesas|Mostrar el gestor de escritorios
 Show workspace numbers|Mostrar números das mesas|Mostrar números de escritorio
 Turn off Dynamic Island to use the Workspace Manager.|Desative a Dynamic Island para usar o Gerenciador de Mesas.|Desactiva la Dynamic Island para usar el gestor de escritorios.
+# Shared labels used in the final shell and in controller navigation.
+%1 columns|%1 colunas|%1 columnas
+%1 licenses|%1 licenças|%1 licencias
+%1 minutes|%1 minutos|%1 minutos
+%1 px · Scroll down, then add|%1 px · Role para baixo e adicione|%1 px · Desplázate hacia abajo y añade
+%1h|%1 h|%1 h
+%1m|%1 min|%1 min
+%1×  ·  Scroll to zoom  ·  Ctrl + scroll to resize  ·  Click or Esc to close|%1×  ·  Role para ampliar  ·  Ctrl + rolagem para redimensionar  ·  Clique ou Esc para fechar|%1×  ·  Desplázate para ampliar  ·  Ctrl + rueda para cambiar el tamaño  ·  Clic o Esc para cerrar
+Add Photo…|Adicionar foto…|Añadir foto…
+Add license|Adicionar licença|Añadir licencia
+Add to playlist|Adicionar à lista|Añadir a la lista
+All Displays|Todos os monitores|Todas las pantallas
+All projects|Todos os projetos|Todos los proyectos
+Answer call|Atender|Responder
+Apply to all displays|Aplicar a todos os monitores|Aplicar a todas las pantallas
+Area|Área|Área
+Automatically hide and show the menu bar|Ocultar e mostrar a barra de menus automaticamente|Ocultar y mostrar la barra de menús automáticamente
+BLAKE2b|BLAKE2b|BLAKE2b
+BLAKE2s|BLAKE2s|BLAKE2s
+Cached|Em cache|En caché
+Calculator unavailable|Calculadora indisponível|Calculadora no disponible
+Change emoji columns|Alterar colunas de emojis|Cambiar columnas de emojis
+Close search|Fechar busca|Cerrar búsqueda
+Close tab|Fechar aba|Cerrar pestaña
+Code|Código|Código
+Connecting to Steam…|Conectando à Steam…|Conectando a Steam…
+Copy PNG data URL|Copiar URL de dados do PNG|Copiar URL de datos del PNG
+Copy Result|Copiar resultado|Copiar resultado
+Copy result|Copiar resultado|Copiar resultado
+Current wallpaper|Papel de parede atual|Fondo actual
+Custom schedule|Horário personalizado|Horario personalizado
+Customize|Personalizar|Personalizar
+Deafen|Desativar áudio|Desactivar audio
+Decline call|Recusar chamada|Rechazar llamada
+Decode Base32|Decodificar Base32|Decodificar Base32
+Decode Base64URL|Decodificar Base64URL|Decodificar Base64URL
+Delete Immediately?|Apagar imediatamente?|¿Eliminar de inmediato?
+Disabled effects (IDs, comma separated)|Efeitos desativados (IDs separados por vírgulas)|Efectos desactivados (IDs separados por comas)
+Display and system stay awake until stopped.|A tela e o sistema ficarão ativos até você parar o temporizador.|La pantalla y el sistema seguirán activos hasta que detengas el temporizador.
+Display service unavailable. Check the Hyprland session.|Serviço de monitores indisponível. Verifique a sessão do Hyprland.|Servicio de pantallas no disponible. Comprueba la sesión de Hyprland.
+Dock is hidden|Dock oculto|Dock oculto
+Download & Apply|Baixar e aplicar|Descargar y aplicar
+Duration in minutes|Duração em minutos|Duración en minutos
+Dynamic Wallpapers|Wallpapers dinâmicos|Fondos dinámicos
+Effects & interaction|Efeitos e interação|Efectos e interacción
+Element|Elemento|Elemento
+Empty Trash?|Esvaziar a Lixeira?|¿Vaciar la Papelera?
+Encode Base32|Codificar em Base32|Codificar en Base32
+Encode Base64URL|Codificar em Base64URL|Codificar en Base64URL
+End|Fim|Fin
+Engine installation failed|Falha ao instalar o motor|Error al instalar el motor
+Ethernet|Ethernet|Ethernet
+Feels like %1°|Sensação de %1°|Sensación de %1°
+Filters|Filtros|Filtros
+Folders & displays|Pastas e monitores|Carpetas y pantallas
+Generate QR code|Gerar código QR|Generar código QR
+Google Translate · Online|Google Tradutor · Online|Traductor de Google · En línea
+Hash|Hash|Hash
+Hidden layers (IDs, comma separated)|Camadas ocultas (IDs separados por vírgulas)|Capas ocultas (IDs separados por comas)
+ISO to Unix time|Converter de ISO para tempo Unix|Convertir de ISO a tiempo Unix
+In Full Screen Only|Só em tela cheia|Solo en pantalla completa
+Incoming|Chamada recebida|Llamada entrante
+Install dependency|Instalar dependência|Instalar dependencia
+Invalid response|Resposta inválida|Respuesta no válida
+Keep display and system awake indefinitely|Manter a tela e o sistema ativos por tempo indeterminado|Mantener la pantalla y el sistema activos indefinidamente
+Keep open|Manter aberto|Mantener abierto
+Latest|Mais recente|Más reciente
+Leave blank to remove|Deixe em branco para remover|Deja en blanco para eliminar
+Leave call|Sair da chamada|Salir de la llamada
+Licenses|Licenças|Licencias
+Loading wallpaper…|Carregando papel de parede…|Cargando fondo…
+Lowercase|Minúsculas|Minúsculas
+Magnify|Ampliar|Ampliar
+Manage system updates, storage, language and startup settings.|Gerencie atualizações, armazenamento, idioma e opções de início.|Gestiona las actualizaciones, el almacenamiento, el idioma y el inicio.
+Markdown|Markdown|Markdown
+Missing time zone defaults to UTC|Sem fuso horário, será usado UTC|Si no hay zona horaria, se usará UTC
+New terminal|Novo terminal|Nueva terminal
+No additional text|Sem texto adicional|Sin texto adicional
+No calculations yet|Nenhum cálculo ainda|Aún no hay cálculos
+No clear edges. Drag to select an area.|Bordas indefinidas. Arraste para selecionar uma área.|Bordes poco definidos. Arrastra para seleccionar un área.
+No matching notes|Nenhuma nota encontrada|No se encontraron notas
+On Desktop Only|Só na mesa|Solo en el escritorio
+Other used space|Outros arquivos e sistema|Otros archivos y sistema
+Paid %1 %2|Pago %1 %2|Pagado %1 %2
+Plain|Texto simples|Texto sin formato
+Power profiles are unavailable.|Perfis de energia indisponíveis.|Perfiles de energía no disponibles.
+Preparing Wallpaper Engine…|Preparando Wallpaper Engine…|Preparando Wallpaper Engine…
+Preview unavailable|Prévia indisponível|Vista previa no disponible
+QR code|Código QR|Código QR
+Quick Terminal · Open Terminal for interactive commands.|Terminal rápido · Abra o Terminal para usar comandos interativos.|Terminal rápida · Abre Terminal para usar comandos interactivos.
+Quickintosh Collections|Coleções do Quickintosh|Colecciones de Quickintosh
+Quote JSON string|Colocar texto JSON entre aspas|Entrecomillar texto JSON
+Remove from playlist|Remover da lista|Quitar de la lista
+Replace & Remove|Substituir e remover|Sustituir y eliminar
+Reserved|Reservado|Reservado
+Reset to home folder|Voltar à pasta pessoal|Volver a la carpeta personal
+Result|Resultado|Resultado
+Reverse lines|Inverter ordem das linhas|Invertir el orden de las líneas
+SHA-224|SHA-224|SHA-224
+SHA-384|SHA-384|SHA-384
+SHA3-256|SHA3-256|SHA3-256
+SHA3-512|SHA3-512|SHA3-512
+Savings|Economia|Ahorro
+Sci|Cient.|Cient.
+Search by app, vendor, email or URL…|Buscar por app, fornecedor, e-mail ou URL…|Buscar por app, proveedor, correo o URL…
+Search label for %1|Etiqueta de busca para %1|Etiqueta de búsqueda para %1
+Search notes|Buscar notas|Buscar notas
+Search tasks, projects…|Buscar tarefas e projetos…|Buscar tareas y proyectos…
+Show time ruler|Mostrar régua de tempo|Mostrar regla de tiempo
+Sort JSON keys|Ordenar chaves JSON|Ordenar claves JSON
+Start Timer|Iniciar temporizador|Iniciar temporizador
+Start for %1 minutes|Iniciar por %1 minutos|Iniciar durante %1 minutos
+Static preview|Prévia estática|Vista previa estática
+Steam unavailable|Steam indisponível|Steam no disponible
+Steam will remove its files. Presets that depend on this wallpaper may stop working.|A Steam removerá os arquivos. Predefinições que usam este papel de parede podem parar de funcionar.|Steam eliminará los archivos. Los preajustes que usan este fondo podrían dejar de funcionar.
+Stopped|Parado|Detenido
+Subscribe|Assinar|Suscribirse
+Subscribe & Apply|Assinar e aplicar|Suscribirse y aplicar
+Subscribed|Inscrito|Suscrito
+Swap languages|Inverter idiomas|Intercambiar idiomas
+Terminal %1|Terminal %1|Terminal %1
+Text Capture|Capturar texto|Capturar texto
+This wallpaper is in use. A built-in landscape will replace it on affected screens when Steam removes it.|Este papel de parede está em uso. Uma paisagem do sistema vai substituí-lo nas telas afetadas quando a Steam o remover.|Este fondo está en uso. Un paisaje del sistema lo sustituirá en las pantallas afectadas cuando Steam lo elimine.
+Trim lines|Remover espaços nas extremidades|Recortar espacios en cada línea
+Trim · seconds|Recortar · segundos|Recortar · segundos
+Undeafen|Ativar áudio|Activar audio
+Unquote JSON string|Remover aspas do texto JSON|Quitar comillas del texto JSON
+Unsubscribe|Cancelar inscrição|Cancelar suscripción
+Unsubscribe from this wallpaper?|Cancelar inscrição neste papel de parede?|¿Cancelar la suscripción a este fondo?
+Unsubscribed. Steam manages file removal.|Inscrição cancelada. A Steam gerencia a remoção dos arquivos.|Suscripción cancelada. Steam gestiona la eliminación de los archivos.
+Untitled|Sem título|Sin título
+Up to 105 UTF-8 bytes · Copy as PNG data URL|Até 105 bytes em UTF-8 · Copiar como URL de dados do PNG|Hasta 105 bytes UTF-8 · Copiar como URL de datos del PNG
+Uppercase|Maiúsculas|Mayúsculas
+Use preview|Usar prévia|Usar vista previa
+Wallpaper properties|Propriedades do papel de parede|Propiedades del fondo
+Workshop|Oficina|Taller
+item|item|elemento
+items|itens|elementos

@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main id="stream"></main>
+<div id="status" role="status">
+    <img id="scenery" alt="" hidden>
+    <div id="shade"></div>
+    <div id="wordmark">
+        <img id="logo" alt="" hidden>
+        <div id="game" dir="auto"></div>
+    </div>
+    <div id="progress">
+        <div id="ring"><img id="leaf" src="leaf.png" alt=""></div>
+        <div id="message"></div>
+    </div>
+    <button id="back"><span id="symbol">B</span><span id="prompt"></span></button>
+</div>
+<output id="numbers" hidden></output>
+<output id="voice" role="status" hidden></output>
+<script src="renderer.js"></script>
+</body>
+</html>

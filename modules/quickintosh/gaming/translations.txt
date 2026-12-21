@@ -1,0 +1,1970 @@
+QuickGaming|QuickGaming|QuickGaming
+Gaming Performance|Desempenho em jogos|Rendimiento en juegos
+Game Controllers|Controles de jogos|Mandos de juego
+Gaming Overlay|Painel de jogos|Panel de juegos
+Continue Playing|Continuar jogando|Seguir jugando
+Connect a controller via USB or Bluetooth|Conecte um controle por USB ou Bluetooth|Conecta un mando por USB o Bluetooth
+Test vibration|Testar vibração|Probar vibración
+Active display|Tela ativa|Pantalla activa
+No games found|Nenhum jogo encontrado|No se encontraron juegos
+Action unavailable|Ação indisponível|Acción no disponible
+Play game|Jogar|Jugar
+Favorite|Favorito|Favorito
+Favorites|Favoritos|Favoritos
+Library|Biblioteca|Biblioteca
+My library|Minha biblioteca|Mi biblioteca
+Filters|Filtros|Filtros
+Organize library|Organizar biblioteca|Organizar biblioteca
+Filter games|Filtrar jogos|Filtrar juegos
+Library view|Visual da biblioteca|Vista de biblioteca
+Refresh library|Atualizar biblioteca|Actualizar biblioteca
+Apply filters|Aplicar filtros|Aplicar filtros
+All launchers|Todas as origens|Todos los orígenes
+Game source|Origem|Origen
+Collections|Coleções|Colecciones
+Collection|Coleção|Colección
+All collections|Todas as coleções|Todas las colecciones
+New collection|Nova coleção|Nueva colección
+Rename collection|Renomear coleção|Renombrar colección
+Delete collection|Excluir coleção|Eliminar colección
+Delete collection?|Excluir coleção?|¿Eliminar colección?
+Only this collection will be removed. Your games and files will remain on this computer.|Apenas a coleção será excluída. Seus jogos e arquivos ficarão neste computador.|Solo se eliminará esta colección. Tus juegos y archivos se conservarán en este equipo.
+View collection|Ver coleção|Ver colección
+Collection already exists.|Já existe uma coleção com esse nome.|Ya existe una colección con ese nombre.
+Could not update the collection.|Não foi possível atualizar a coleção.|No se pudo actualizar la colección.
+Add this game|Adicionar este jogo|Añadir este juego
+Remove this game|Remover este jogo|Quitar este juego
+Games in collection|Jogos na coleção|Juegos de la colección
+Games found|Jogos encontrados|Juegos encontrados
+Covers per row|Capas por linha|Portadas por fila
+Library game art|Fundo do jogo|Fondo del juego
+Supported by controller|Compatíveis com controle|Compatibles con mando
+Selected game|Jogo selecionado|Juego seleccionado
+View options|Visualização|Visualización
+Keyboard|Teclado|Teclado
+Manage|Gerenciar|Gestionar
+Connecting…|Conectando…|Conectando…
+Loading…|Carregando…|Cargando…
+No controllers connected|Nenhum controle conectado|No hay mandos conectados
+Library navigation for this model|Navegação na biblioteca para este modelo|Navegación en la biblioteca para este modelo
+Swap confirm and back|Trocar confirmar e voltar|Intercambiar confirmar y volver
+Invert Y|Inverter Y|Invertir Y
+Stick threshold|Limiar do analógico|Umbral de la palanca
+Raw ○  ·  Adjusted ●|Bruto ○  ·  Ajustado ●|Original ○  ·  Ajustado ●
+Guided calibration|Calibração guiada|Calibración guiada
+Press each button to test it.|Pressione cada botão para testá-lo.|Pulsa cada botón para probarlo.
+Release both sticks and triggers, then continue.|Solte os analógicos e gatilhos antes de continuar.|Suelta las palancas y los gatillos antes de continuar.
+Rotate both sticks fully and squeeze both triggers.|Gire os dois analógicos até os limites e aperte os gatilhos.|Gira las dos palancas hasta los límites y aprieta los gatillos.
+Save center and range for this model?|Salvar centro e alcance para este modelo?|¿Guardar el centro y el recorrido para este modelo?
+Inner dead zone|Zona morta interna|Zona muerta interna
+Outer dead zone|Zona morta externa|Zona muerta externa
+Exponential|Exponencial|Exponencial
+Right stick|Analógico direito|Palanca derecha
+Gyroscope|Giroscópio|Giroscopio
+Sensitivity|Sensibilidade|Sensibilidad
+Button|Botão|Botón
+Navigate Spotlight with a controller|Navegar no Spotlight com controle|Usar el mando en Spotlight
+Hold to go back|Segure para voltar|Mantén pulsado para volver
+Test inputs|Testar entradas|Probar entradas
+Preferences|Preferências|Preferencias
+Hide from library|Ocultar da biblioteca|Ocultar de la biblioteca
+Library changes are unavailable.|Não foi possível editar a biblioteca.|No se puede editar la biblioteca.
+Restore to library|Restaurar na biblioteca|Restaurar en la biblioteca
+Recent|Recentes|Recientes
+Hidden|Ocultos|Ocultos
+Categories|Categorias|Categorías
+Select %1 or %2 to edit its action|Selecione %1 ou %2 para editar a ação|Selecciona %1 o %2 para editar la acción
+Entertainment|Entretenimento|Entretenimiento
+All games|Todos os jogos|Todos los juegos
+Last opened|Última abertura|Última apertura
+Add game|Adicionar jogo|Añadir juego
+Game details|Detalhes do jogo|Detalles del juego
+Choose executable|Escolher executável|Seleccionar ejecutable
+Choose artwork|Escolher imagem|Seleccionar imagen
+Cover image|Imagem de capa|Imagen de portada
+Game banner|Banner do jogo|Banner del juego
+Game title|Título do jogo|Nombre del juego
+Working directory|Diretório de trabalho|Directorio de trabajo
+One argument per line|Um argumento por linha|Un argumento por línea
+Use Gamescope|Usar Gamescope|Usar Gamescope
+AMD FSR 1|AMD FSR 1|AMD FSR 1
+System default|Padrão do sistema|Predeterminado del sistema
+Proton versions|Versões do Proton|Versiones de Proton
+Advanced Proton settings|Proton avançado|Opciones avanzadas de Proton
+Choose how to run this game.|Escolha como executar este jogo.|Elige cómo ejecutar este juego.
+Choose an installed version or let UMU manage Proton.|Escolha uma versão instalada ou deixe o UMU gerenciar o Proton.|Elige una versión instalada o deja que UMU gestione Proton.
+Each game has its own Windows data folder by default.|Por padrão, cada jogo tem sua própria pasta de dados do Windows.|Por defecto, cada juego tiene su propia carpeta de datos de Windows.
+Choose the Wine program used by this game.|Escolha o executável do Wine para este jogo.|Elige el ejecutable de Wine para este juego.
+Use these options to troubleshoot compatibility issues.|Use estas opções para resolver problemas de compatibilidade.|Usa estas opciones para resolver problemas de compatibilidad.
+Applied when this game starts.|Aplicado ao iniciar este jogo.|Se aplica al iniciar este juego.
+Configured limit|Limite configurado|Límite configurado
+%1 ms per frame|%1 ms por quadro|%1 ms por fotograma
+Check the title, executable and local file paths.|Confira o nome, o executável e os caminhos dos arquivos locais.|Comprueba el nombre, el ejecutable y las rutas locales.
+Recent games|Jogos recentes|Juegos recientes
+Games home|Início|Inicio
+Local library|Biblioteca local|Biblioteca local
+Search library|Buscar na biblioteca|Buscar en la biblioteca
+Search games|Buscar jogos|Buscar juegos
+Search apps|Buscar apps|Buscar aplicaciones
+No apps found|Nenhum app encontrado|No se encontraron aplicaciones
+Edit search|Editar busca|Editar búsqueda
+Your library starts here|Sua biblioteca começa aqui|Tu biblioteca empieza aquí
+Find games on this device or connect a store.|Encontre jogos neste dispositivo ou conecte uma loja.|Encuentra juegos en este dispositivo o conecta una tienda.
+Connect a store|Conectar loja|Conectar tienda
+Your favorites|Seus favoritos|Tus favoritos
+Mark a game as a favorite to see it here.|Marque um jogo como favorito para vê-lo aqui.|Marca un juego como favorito para verlo aquí.
+Browse library|Explorar biblioteca|Explorar biblioteca
+Try another title or remove the filters.|Experimente outro título ou remova os filtros.|Prueba con otro título o quita los filtros.
+Library unavailable|Biblioteca indisponível|Biblioteca no disponible
+The library settings file could not be read. Changes are blocked to protect your data.|Não foi possível ler a configuração da biblioteca. As alterações estão bloqueadas para preservar seus dados.|No se pudo leer la configuración de la biblioteca. Los cambios están bloqueados para proteger tus datos.
+View diagnostics|Ver diagnóstico|Ver diagnóstico
+Library diagnostics|Diagnóstico da biblioteca|Diagnóstico de la biblioteca
+Favorites and history|Favoritos e histórico|Favoritos e historial
+Refresh the library after installing a game or connecting a store.|Atualize a biblioteca após instalar um jogo ou conectar uma loja.|Actualiza la biblioteca después de instalar un juego o conectar una tienda.
+Check your library settings. No changes have been made.|Confira os ajustes da biblioteca. Nenhuma alteração foi feita.|Revisa los ajustes de tu biblioteca. No se han realizado cambios.
+No games match these filters.|Nenhum jogo corresponde a estes filtros.|Ningún juego coincide con estos filtros.
+New game|Novo jogo|Nuevo juego
+Game options|Opções do jogo|Opciones del juego
+Game preferences|Ajustes do jogo|Ajustes del juego
+Information and source|Informações e origem|Información y origen
+Game identity|Identidade visual|Identidad visual
+Only for this game|Somente para este jogo|Solo para este juego
+On this device|Neste dispositivo|En este dispositivo
+Default launch|Padrão|Por defecto
+Save changes?|Salvar alterações?|¿Guardar cambios?
+Keep editing|Continuar editando|Seguir editando
+Discard changes|Descartar alterações|Descartar cambios
+Unsaved changes|Alterações não salvas|Cambios sin guardar
+Restore original settings?|Restaurar os ajustes originais?|¿Restaurar los ajustes originales?
+Advanced options|Opções avançadas|Opciones avanzadas
+Download GE-Proton|Baixar GE-Proton|Descargar GE-Proton
+Package size|Tamanho do pacote|Tamaño del paquete
+Verification|Verificação|Verificación
+Installing GE-Proton|Instalando GE-Proton|Instalando GE-Proton
+Downloading GE-Proton|Baixando GE-Proton|Descargando GE-Proton
+Package verification failed|O pacote não confere|Error de verificación del paquete
+GE-Proton installed|GE-Proton instalado|GE-Proton instalado
+Available for games using UMU.|Disponível para jogos que usam o UMU.|Disponible para juegos que usan UMU.
+Use for this game|Usar neste jogo|Usar en este juego
+Edit as text|Editar como texto|Editar como texto
+Add an installed app|Aplicativo instalado|Aplicación instalada
+Add from a store|Importar de uma loja|Importar de una tienda
+Choose how to add a game.|Escolha como adicionar um jogo.|Elige cómo añadir un juego.
+From a folder|Procurar em uma pasta|Buscar en una carpeta
+Linux or Windows|Linux ou Windows|Linux o Windows
+No local launch command.|Nenhum comando local de inicialização.|No hay un comando de inicio local.
+Only local files and public store artwork are used.|O QuickGaming usa arquivos locais e artes públicas da loja.|QuickGaming usa archivos locales e imágenes públicas de la tienda.
+Game preview|Prévia do jogo|Vista previa del juego
+Launch tools|Ferramentas de inicialização|Herramientas de inicio
+Gamepad settings|Ajustes do controle|Ajustes del mando
+Game settings saved|Ajustes do jogo salvos|Ajustes del juego guardados
+Game settings|Ajustes de jogos|Ajustes de juegos
+Return to desktop|Voltar à mesa|Volver al escritorio
+Add a game or refresh your library to get started.|Adicione um jogo ou atualize a biblioteca para começar.|Añade un juego o actualiza la biblioteca para empezar.
+All categories|Todas as categorias|Todas las categorías
+Use game artwork as background|Usar arte do jogo como fundo|Usar arte del juego como fondo
+Accelerometer|Acelerômetro|Acelerómetro
+Accepted|Aceito|Aceptado
+Active profile|Perfil ativo|Perfil activo
+Remove %1 and its automatic rules?|Remover %1 e suas regras automáticas?|¿Eliminar %1 y sus reglas automáticas?
+All settings|Todos os ajustes|Todos los ajustes
+Also assigned to %1|Também atribuído a %1|También asignado a %1
+Another panel is using the controller.|Outro painel está usando o controle.|Otro panel está usando el mando.
+App switcher|Seletor de aplicativos|Selector de aplicaciones
+Application or game ID|ID do aplicativo ou jogo|ID de la aplicación o el juego
+Apply to|Aplicar a|Aplicar a
+Arcade|Arcade|Arcade
+Assign at least the bottom and right buttons. Each physical input can be assigned once.|Atribua pelo menos os botões inferior e direito. Use cada entrada física uma vez.|Asigna al menos los botones inferior y derecho. Usa cada entrada física una vez.
+Automatic profiles|Perfis automáticos|Perfiles automáticos
+Blocked permissions|Permissões bloqueadas|Permisos bloqueados
+Both motors|Ambos os motores|Ambos motores
+Both triggers|Ambos os gatilhos|Ambos gatillos
+Buttons|Botões|Botones
+Buttons / axes|Botões / eixos|Botones / ejes
+Calibrate|Calibrar|Calibrar
+Calibrate at rest|Calibrar em repouso|Calibrar en reposo
+Check the name and connection, then press Next.|Confira o nome e a conexão. Depois, selecione Próximo.|Comprueba el nombre y la conexión. Después, elige Siguiente.
+Choose a profile for this controller.|Escolha um perfil para este controle.|Elige un perfil para este mando.
+Choose the layout printed on your controller.|Escolha a disposição dos botões do seu controle.|Elige la distribución de botones de tu mando.
+Choose whether to navigate the desktop with this controller.|Escolha se deseja navegar pela mesa com o controle.|Elige si quieres usar el mando en el escritorio.
+Combination|Combinação|Combinación
+Configure|Configurar|Configurar
+Connect a USB cable or put your controller in pairing mode and open Bluetooth.|Conecte o cabo USB ou coloque o controle em modo de pareamento e abra o Bluetooth.|Conecta el cable USB o pon el mando en modo de enlace y abre Bluetooth.
+Connected controllers|Controles conectados|Mandos conectados
+Context action|Ação contextual|Acción contextual
+Controller in this mode|Controle neste modo|Mando en este modo
+Controller layout|Disposição dos botões|Distribución de botones
+Create|Criar|Crear
+Cursor|Cursor|Cursor
+Delete profile|Apagar perfil|Eliminar perfil
+Device feedback|Resposta do dispositivo|Respuesta del dispositivo
+Device identity|Identidade do controle|Identidad del mando
+Diagnostics|Diagnóstico|Diagnóstico
+Double press|Pressionar duas vezes|Pulsar dos veces
+Down|Para baixo|Abajo
+Driver|Driver|Controlador
+Duplicate profile|Duplicar perfil|Duplicar perfil
+Each test stops after 350 ms.|Cada teste dura 350 ms.|Cada prueba dura 350 ms.
+Export profile|Exportar perfil|Exportar perfil
+Externally managed|Gerenciado externamente|Gestionado externamente
+File processed|Arquivo processado|Archivo procesado
+Generic|Genérico|Genérico
+Gesture|Gesto|Gesto
+Gestures|Gestos|Gestos
+Global|Global|Global
+High-frequency motor|Motor de alta frequência|Motor de alta frecuencia
+Hold|Manter pressionado|Mantener pulsado
+Hold first|Segurar primeiro|Mantener pulsado primero
+Hold to delete|Segurar para apagar|Mantener pulsado para borrar
+Identify by pressing|Identificar ao pressionar|Identificar al pulsar
+Identify controller|Identificar controle|Identificar mando
+Import profile|Importar perfil|Importar perfil
+Input conflicts|Conflitos de entrada|Conflictos de entrada
+Input source|Origem da entrada|Origen de la entrada
+Joystick|Joystick|Joystick
+Keep changes? Automatic reset after 15 seconds.|Manter alterações? Os ajustes anteriores voltam em 15 segundos.|¿Mantener cambios? Se restaurarán los ajustes anteriores en 15 segundos.
+Keep the controller still and try again.|Deixe o controle parado e tente de novo.|Mantén el mando quieto y vuelve a intentarlo.
+Layer modifier|Modificador de camada|Modificador de capa
+Left trigger|Gatilho esquerdo|Gatillo izquierdo
+Light source|Origem da luz|Origen de luz
+Lighting|Iluminação|Iluminación
+Listen|Detectar|Detectar
+Low battery|Bateria fraca|Batería baja
+Low-frequency motor|Motor de baixa frequência|Motor de baja frecuencia
+Manual mapping|Mapeamento manual|Asignación manual
+Mapping|Mapeamento|Asignación
+Measuring…|Medindo…|Midiendo…
+Menu|Menu|Menú
+Motion and touchpad|Movimento e touchpad|Movimiento y panel táctil
+Mute all vibration|Desativar toda vibração|Desactivar toda vibración
+Navigate Quickintosh with a controller|Navegar no Quickintosh com controle|Navegar por Quickintosh con un mando
+Navigation feedback|Vibrar ao navegar|Vibrar al navegar
+Navigation player|Jogador que navega|Jugador que navega
+Next category|Próxima categoria|Categoría siguiente
+Next profile|Próximo perfil|Perfil siguiente
+Next tab|Próxima aba|Pestaña siguiente
+None detected|Nenhum detectado|Ninguno detectado
+Open Bluetooth|Abrir Bluetooth|Abrir Bluetooth
+Persistent|Persistente|Persistente
+Physical input|Entrada física|Entrada física
+Press|Pressionar|Pulsar
+Press a button on the controller.|Pressione um botão no controle.|Pulsa un botón del mando.
+Previous category|Categoria anterior|Categoría anterior
+Previous tab|Aba anterior|Pestaña anterior
+Quickintosh actions|Ações do Quickintosh|Acciones de Quickintosh
+Quickintosh only changes lights when the previous state can be restored.|O Quickintosh só altera as luzes quando pode restaurar o estado anterior.|Quickintosh solo cambia las luces cuando puede restaurar el estado anterior.
+Radial|Radial|Radial
+Radial menu|Menu radial|Menú radial
+Raw joystick|Joystick sem mapeamento|Joystick sin asignación
+Read motion sensors|Ler sensores de movimento|Leer sensores de movimiento
+Recent events|Eventos recentes|Eventos recientes
+Record inputs while visible|Registrar entradas nesta tela|Registrar entradas en esta pantalla
+Rename profile|Renomear perfil|Renombrar perfil
+Repeat delay|Atraso da repetição|Retardo de repetición
+Repeat interval|Intervalo de repetição|Intervalo de repetición
+Restore button|Restaurar botão|Restaurar botón
+Restore mapping|Restaurar mapeamento|Restaurar asignación
+Review changes|Revisar alterações|Revisar cambios
+Right trigger|Gatilho direito|Gatillo derecho
+Routing|Roteamento|Enrutamiento
+Sanitized report|Relatório sem dados pessoais|Informe sin datos personales
+Save current settings|Salvar ajustes atuais|Guardar ajustes actuales
+Save to use these settings. Cancel to keep the previous settings.|Salve para usar estes ajustes ou cancele para manter os anteriores.|Guarda para usar estos ajustes o cancela para conservar los anteriores.
+Second layer|Segunda camada|Segunda capa
+Set up controller|Configurar controle|Configurar mando
+Skip|Pular|Omitir
+Sort|Ordenar|Ordenar
+Sticks|Analógicos|Palancas
+Sticks and triggers|Analógicos e gatilhos|Palancas y gatillos
+Sticky modifier|Modificador persistente|Modificador fijo
+Stop vibration|Parar vibração|Detener vibración
+Suppressed duplicates|Duplicatas suprimidas|Duplicados omitidos
+Take control|Assumir controle|Tomar el control
+Temporary|Temporária|Temporal
+Temporary override|Substituição temporária|Sustitución temporal
+Test|Testar|Probar
+Test vibration only if the controller supports it.|Teste a vibração se o controle for compatível.|Prueba la vibración si el mando es compatible.
+The profile file could not be read.|Não foi possível ler o arquivo de perfis.|No se pudo leer el archivo de perfiles.
+This controller|Este controle|Este mando
+Touchpad|Touchpad|Panel táctil
+Triggers|Gatilhos|Gatillos
+Unconfirmed|Sem confirmação|Sin confirmar
+Up|Para cima|Arriba
+Use stick as cursor|Usar analógico como cursor|Usar palanca como cursor
+Vibration and feedback|Vibração e feedback|Vibración y respuesta
+Virtual menu|Menu virtual|Menú virtual
+While holding|Enquanto segura|Mientras se mantiene pulsado
+Wired|Com fio|Con cable
+Wireless|Sem fio|Inalámbrico
+deviceAdded|Controle conectado|Mando conectado
+deviceRemoved|Controle desconectado|Mando desconectado
+routingChanged|Rota alterada|Ruta cambiada
+profileChanged|Perfil alterado|Perfil cambiado
+pressed|Pressionado|Pulsado
+released|Solto|Soltado
+test|Teste|Prueba
+observe|Observação|Observación
+navigate|Navegação|Navegación
+direct|Jogo direto|Juego directo
+suspended|Suspenso|Suspendido
+Left stick|Analógico esquerdo|Palanca izquierda
+Noise filter|Filtro de ruído|Filtro de ruido
+Invert X|Inverter X|Invertir X
+Response curve|Curva de resposta|Curva de respuesta
+Stick tests|Testes do analógico|Pruebas de la palanca
+Drift|Desvio em repouso|Desviación en reposo
+Maximum offset|Desvio máximo|Desviación máxima
+Release the stick before starting.|Solte o analógico antes de começar.|Suelta la palanca antes de empezar.
+Circularity|Circularidade|Circularidad
+Mean radius error|Erro médio do raio|Error medio del radio
+Rotate the stick along the outside edge.|Gire o analógico pela borda externa.|Gira la palanca por el borde exterior.
+Vendor / Product|Fabricante / Produto|Fabricante / Producto
+Wheel|Volante|Volante
+Readback unavailable|Leitura do estado indisponível|Lectura de estado no disponible
+Driver confirmed|Confirmado pelo driver|Confirmado por el controlador
+Applied color|Cor aplicada|Color aplicado
+Player number|Número do jogador|Número de jugador
+lightUnavailable|Iluminação indisponível|Iluminación no disponible
+Managed input unavailable|Controle gerenciado indisponível|Control administrado no disponible
+Manage input with InputPlumber|Gerenciar controle com o InputPlumber|Gestionar el mando con InputPlumber
+Applies only to this game. Guide opens the overlay. Your original profile is restored when the game ends.|Só vale para este jogo. Guide abre o painel. O perfil original volta ao encerrar o jogo.|Solo para este juego. Guide abre el panel. Se restaura tu perfil al cerrar el juego.
+Original action|Ação original|Acción original
+Controller button|Botão do controle|Botón del mando
+Stick|Analógico|Palanca
+Stick direction|Direção do analógico|Dirección de la palanca
+Trigger|Gatilho|Gatillo
+Mouse button|Botão do mouse|Botón del ratón
+Move pointer|Mover ponteiro|Mover puntero
+Scroll wheel|Roda de rolagem|Rueda de desplazamiento
+Modifier|Modificador|Modificador
+Controller profile|Perfil do controle|Perfil del mando
+Profile unavailable|Perfil indisponível|Perfil no disponible
+Use automatic profile|Usar perfil automático|Usar perfil automático
+This profile applies when the game starts.|Perfil aplicado ao iniciar o jogo.|Este perfil se aplica al iniciar el juego.
+This profile was removed. Select another one or use automatic selection.|Esse perfil foi removido. Escolha outro ou use a seleção automática.|Se ha eliminado este perfil. Elige otro o usa la selección automática.
+Device detected|Dispositivo detectado|Dispositivo detectado
+Direct input|Direto|Directo
+Game mapping|Mapeamento do jogo|Asignación del juego
+Edit mapping|Editar mapeamento|Editar asignación
+Reset game mapping|Redefinir mapeamento do jogo|Restablecer asignación del juego
+Reset game mapping?|Redefinir mapeamento do jogo?|¿Restablecer la asignación del juego?
+Restore this input|Restaurar esta entrada|Restaurar esta entrada
+Guide stays available for QuickGaming. Changes apply on the next launch.|O botão Guia fica reservado para o QuickGaming. As mudanças valem na próxima abertura.|El botón Guía se reserva para QuickGaming. Los cambios se aplican al iniciar de nuevo.
+Choose InputPlumber under Routing to use this mapping. Direct input leaves the game controls unchanged.|Para usar este mapa, escolha InputPlumber em Roteamento. O modo direto mantém os comandos originais.|Para usar este mapa, selecciona InputPlumber en Enrutamiento. El modo directo mantiene los controles originales.
+This removes only the mappings saved for this game.|Só os mapeamentos deste jogo serão removidos.|Solo se eliminarán las asignaciones de este juego.
+Steam manages its layouts. Use direct input here when Steam Input handles the controller.|A Steam gerencia os próprios layouts. Se o Steam Input controla o dispositivo, escolha o modo direto aqui.|Steam gestiona sus propios diseños. Si Steam Input controla el mando, elige aquí el modo directo.
+InputPlumber must take exclusive control before the game starts.|O InputPlumber precisa assumir o controle exclusivo antes de o jogo iniciar.|InputPlumber debe obtener el control exclusivo antes de iniciar el juego.
+The game receives the controller directly. QuickGaming does not remap its inputs.|O jogo recebe os comandos diretamente, sem remapeamento pelo QuickGaming.|El juego recibe las entradas directamente, sin reasignarlas en QuickGaming.
+Edit feedback for the connected controller. Games manage their own vibration.|Ajuste a resposta do controle conectado. Cada jogo gerencia a própria vibração.|Ajusta la respuesta del mando conectado. Cada juego gestiona su propia vibración.
+Configure controllers and player order. Your unsaved changes will be kept here.|Configure os controles e a ordem dos jogadores. As edições em andamento serão mantidas aqui.|Configura los mandos y el orden de jugadores. Los cambios pendientes se conservarán aquí.
+Launch method|Método de inicialização|Método de inicio
+Desktop shortcut|Atalho de aplicativo|Acceso directo de aplicación
+Group with|Agrupar com|Agrupar con
+Keep separate|Manter separado|Mantener por separado
+Starting game…|Iniciando jogo…|Iniciando juego…
+This mapping needs an unavailable input or output.|Este mapeamento exige uma entrada ou saída indisponível.|Esta asignación necesita una entrada o salida no disponible.
+Another application is handling this controller.|Outro aplicativo gerencia este controle.|Otra aplicación gestiona este mando.
+Choose a single composite controller in InputPlumber.|Selecione um único controle composto no InputPlumber.|Selecciona un solo mando compuesto en InputPlumber.
+The input source cannot be isolated.|Não foi possível isolar a entrada do controle.|No se puede aislar la entrada del mando.
+InputPlumber could not verify and restore the controller profile.|O InputPlumber não conseguiu verificar a restauração do perfil.|InputPlumber no pudo verificar la restauración del perfil.
+Play without remapping|Jogar sem remapear|Jugar sin reasignar
+Check your InputPlumber profile.|Verifique o perfil no InputPlumber.|Revisa el perfil en InputPlumber.
+Controller input is routed to this overlay.|O controle está direcionado a este painel.|El mando controla este panel.
+The game keeps controller input. Use your keyboard or mouse here.|O controle continua no jogo. Use o teclado ou mouse neste painel.|El juego sigue recibiendo el mando. Usa el teclado o ratón aquí.
+sessionActive|Sessão ativa|Sesión activa
+sessionInactive|Sessão suspensa|Sesión suspendida
+permissionDenied|Permissão negada|Permiso denegado
+Native|Nativo|Nativo
+Middle|Central|Central
+Extra button %1|Botão adicional %1|Botón adicional %1
+Switch|Alternar|Cambiar
+Switch installation|Alternar instalação|Cambiar de instalación
+Window switcher|Seletor de janelas|Selector de ventanas
+Application menus|Menus de aplicativos|Menús de aplicaciones
+System menu|Menu do sistema|Menú del sistema
+Game library|Biblioteca de jogos|Biblioteca de juegos
+Launchpad|Launchpad|Launchpad
+Test each button. Press Menu to continue or hold Back to return.|Teste cada botão. Pressione Menu para continuar ou segure Voltar para retornar.|Prueba cada botón. Pulsa Menú para continuar o mantén pulsado Atrás para volver.
+Accessory|Acessório|Accesorio
+Accessory Batteries|Baterias de acessórios|Baterías de accesorios
+No accessories connected|Nenhum acessório conectado|Ningún accesorio conectado
+Desktop navigation|Navegação na mesa|Navegación en el escritorio
+Identify|Identificar|Identificar
+Show controller activity during games|Mostrar atividade dos controles durante jogos|Mostrar actividad de los mandos durante juegos
+Pairing complete|Emparelhamento concluído|Enlace completado
+Reconnected|Reconectado|Reconectado
+New controller|Novo controle|Nuevo mando
+Global intensity|Intensidade global|Intensidad global
+Profile intensity|Intensidade do perfil|Intensidad del perfil
+Symmetric|Simétrico|Simétrico
+Asymmetric|Assimétrico|Asimétrico
+Axis calibration|Calibração de eixos|Calibración de ejes
+These values apply to raw input in Quickintosh. Games use the driver settings.|Esses valores ajustam a entrada bruta no Quickintosh. Os jogos usam os ajustes do driver.|Estos valores ajustan la entrada sin procesar en Quickintosh. Los juegos usan la configuración del controlador.
+Axis|Eixo|Eje
+Input range|Faixa de entrada|Rango de entrada
+Centered|Centralizado|Centrado
+Pedal or throttle|Pedal ou acelerador|Pedal o acelerador
+Move the axis to both limits.|Mova o eixo até os dois extremos.|Mueve el eje a ambos extremos.
+Release the control before starting.|Solte o comando antes de começar.|Suelta el control antes de comenzar.
+Invert axis|Inverter eixo|Invertir eje
+Unassigned|Sem atribuição|Sin asignar
+D-pad|Direcional|Cruceta
+Press a button or move an axis or the D-pad.|Pressione um botão ou mova um eixo ou o direcional.|Pulsa un botón o mueve un eje o la cruceta.
+Use your previous buttons to confirm or go back.|Use os botões anteriores para confirmar ou voltar.|Usa los botones anteriores para confirmar o volver.
+Inner deadzone|Zona morta interna|Zona muerta interior
+Linear|Linear|Lineal
+Player %1|Jogador %1|Jugador %1
+Save center and range for this controller?|Salvar centro e alcance para este controle?|¿Guardar el centro y el recorrido para este mando?
+Press the control for %1.|Acione a entrada correspondente a %1.|Pulsa la entrada correspondiente a %1.
+Button assignment complete. Review your changes or continue.|Botões atribuídos. Revise as alterações ou continue.|Botones asignados. Revisa los cambios o continúa.
+Start the button test, or continue to the next step.|Inicie o teste de botões ou siga para a próxima etapa.|Inicia la prueba de botones o continúa con el siguiente paso.
+You can calibrate individual axes in controller settings.|Você pode calibrar cada eixo nos ajustes do controle.|Puedes calibrar cada eje en los ajustes del mando.
+Vibration is unavailable or turned off.|A vibração está indisponível ou desativada.|La vibración no está disponible o está desactivada.
+Assign the bottom and right buttons or clear the assignments.|Atribua os botões inferior e direito ou limpe as atribuições.|Asigna los botones inferior y derecho o borra las asignaciones.
+Assign buttons for Quickintosh navigation.|Atribua botões para navegar no Quickintosh.|Asigna botones para navegar por Quickintosh.
+Bottom button|Botão inferior|Botón inferior
+Right button|Botão direito|Botón derecho
+Left button|Botão esquerdo|Botón izquierdo
+Top button|Botão superior|Botón superior
+Left bumper|Botão superior esquerdo|Botón superior izquierdo
+Right bumper|Botão superior direito|Botón superior derecho
+Select button|Botão Selecionar|Botón Seleccionar
+Menu button|Botão Menu|Botón Menú
+Home button|Botão Início|Botón Inicio
+Set up|Configurar|Configurar
+configured|Controle configurado|Mando configurado
+navigationChanged|Navegação transferida|Navegación transferida
+Test the new buttons before saving.|Teste os novos botões antes de salvar.|Prueba los nuevos botones antes de guardar.
+Skip input|Pular entrada|Omitir entrada
+Installed games|Jogos instalados|Juegos instalados
+Choose media apps|Escolher apps de mídia|Elegir apps multimedia
+No media apps found|Nenhum app de mídia encontrado|No se encontraron apps multimedia
+Installed locally|Instalado neste computador|Instalado en este equipo
+Managed by launcher|Gerenciado pelo inicializador|Gestionado por el lanzador
+Gamescope is unavailable. Turn it off to play.|Gamescope indisponível. Desative-o para jogar.|Gamescope no está disponible. Desactívalo para jugar.
+The selected launcher is unavailable. Check the installation or launch method.|O inicializador selecionado está indisponível. Confira a instalação ou o método de inicialização.|El lanzador seleccionado no está disponible. Comprueba la instalación o el método de inicio.
+Window application ID (optional)|ID do aplicativo da janela (opcional)|ID de la aplicación de la ventana (opcional)
+Added manually|Adicionado manualmente|Añadido manualmente
+Emulator|Emulador|Emulador
+Game window not identified. You can reopen the library.|Não foi possível identificar a janela do jogo. Você pode reabrir a biblioteca.|No se pudo identificar la ventana del juego. Puedes volver a abrir la biblioteca.
+Game windows|Janelas|Ventanas
+Capture screen|Capturar|Capturar
+Space key|Espaço|Espacio
+Shift key|Maiúsculas|Mayúsculas
+Move left|Mover para a esquerda|Mover a la izquierda
+Move right|Mover para a direita|Mover a la derecha
+New line|Nova linha|Nueva línea
+Delete character|Apagar caractere|Borrar carácter
+Change language|Alterar idioma|Cambiar idioma
+Numbers and symbols|Números e símbolos|Números y símbolos
+Letters|Letras|Letras
+Game information|Informações|Información
+Launch options|Inicialização|Inicio
+Emulator library|Biblioteca de emulador|Biblioteca de emulador
+Game folder|Pasta de jogos|Carpeta de juegos
+File extensions|Extensões de arquivo|Extensiones de archivo
+The emulator and arguments apply to every game in this folder. The game file is passed last.|O emulador e os argumentos valem para todos os jogos desta pasta. O arquivo do jogo é o último argumento.|El emulador y los argumentos se aplican a todos los juegos de esta carpeta. El archivo del juego es el último argumento.
+Window application ID|ID do aplicativo da janela|ID de la aplicación de la ventana
+Change section|Mudar de seção|Cambiar de sección
+Executable|Executável|Ejecutable
+Arguments|Argumentos|Argumentos
+Argument %1|Argumento %1|Argumento %1
+Add argument|Adicionar argumento|Añadir argumento
+Edit argument|Editar argumento|Editar argumento
+Each item occupies one position in the command.|Cada item ocupa uma posição no comando.|Cada elemento ocupa una posición en el comando.
+Use up or down to move the argument. Confirm the order or go back to cancel.|Use ↑ ou ↓ para mover o argumento. Confirme a ordem ou volte para cancelar.|Usa ↑ o ↓ para mover el argumento. Confirma el orden o vuelve para cancelar.
+Environment|Ambiente|Entorno
+Variables apply only to this process.|As variáveis se aplicam apenas a este processo.|Las variables solo se aplican a este proceso.
+Add variable|Adicionar variável|Añadir variable
+Other variable|Outra variável|Otra variable
+Variable name|Nome da variável|Nombre de la variable
+Value of %1|Valor de %1|Valor de %1
+Clear overrides|Limpar substituições|Borrar cambios
+Restore saved values|Restaurar valores salvos|Restaurar valores guardados
+Use an allowed variable name.|Use um nome de variável permitido.|Usa un nombre de variable permitido.
+This variable is already in the list.|Esta variável já está na lista.|Esta variable ya está en la lista.
+Use one argument per line.|Use um argumento por linha.|Usa un argumento por línea.
+Check line %1. Use NAME=value.|Confira a linha %1. Use NOME=valor.|Comprueba la línea %1. Usa NOMBRE=valor.
+The list is too long.|A lista ultrapassa o limite.|La lista supera el límite.
+Invalid variable value.|Valor de variável inválido.|Valor de variable no válido.
+Library name|Nome da biblioteca|Nombre de la biblioteca
+Another service handles this input. Quickintosh will not send it twice.|Outro serviço gerencia essa entrada. O Quickintosh evita enviá-la duas vezes.|Otro servicio gestiona esta entrada. Quickintosh evita enviarla dos veces.
+Back up the profile file before repairing it.|Faça uma cópia do arquivo de perfis antes de corrigi-lo.|Haz una copia del archivo de perfiles antes de repararlo.
+Capabilities|Recursos do controle|Funciones del mando
+Check device permissions in Diagnostics.|Consulte as permissões do dispositivo em Diagnóstico.|Consulta los permisos del dispositivo en Diagnóstico.
+Check whether the optional service can route input safely.|Verifique se o serviço opcional pode redirecionar a entrada com segurança.|Comprueba si el servicio opcional puede redirigir la entrada con seguridad.
+Composite device|Dispositivo composto|Dispositivo compuesto
+Connect a controller|Conectar um controle|Conectar un mando
+Connect the receiver, then press the pairing buttons on the receiver and controller.|Conecte o receptor e pressione os botões de emparelhamento dele e do controle.|Conecta el receptor y pulsa los botones de enlace del receptor y del mando.
+Connection help|Ajuda para conectar|Ayuda para conectar
+Controller access denied|Acesso ao controle negado|Acceso denegado al mando
+Controller details|Dados do controle|Datos del mando
+Controller disconnected|Controle desconectado|Mando desconectado
+Controller service|Serviço de controles|Servicio de mandos
+Controller service unavailable|Serviço de controles indisponível|Servicio de mandos no disponible
+Device monitoring|Detecção de dispositivos|Detección de dispositivos
+Device type|Tipo de dispositivo|Tipo de dispositivo
+Excludes names, serial numbers, addresses and input history.|Exclui nomes, números de série, endereços e o histórico de entradas.|Excluye nombres, números de serie, direcciones e historial de entradas.
+In use|Em uso|En uso
+Input is shared|Entrada compartilhada|Entrada compartida
+Manufacturer|Fabricante|Fabricante
+Multiple or missing devices|Nenhum ou vários dispositivos|Ningún dispositivo o varios dispositivos
+Physical device|Dispositivo físico|Dispositivo físico
+Please wait before testing again.|Aguarde antes de repetir o teste.|Espera antes de repetir la prueba.
+Profile storage|Armazenamento de perfis|Almacenamiento de perfiles
+Protocol|Protocolo|Protocolo
+Put the controller in pairing mode, then choose its name in Bluetooth.|Ative o emparelhamento do controle e selecione o nome dele no Bluetooth.|Activa el enlace del mando y elige su nombre en Bluetooth.
+Quickintosh will try to reconnect automatically.|O Quickintosh tentará reconectar automaticamente.|Quickintosh intentará volver a conectarse automáticamente.
+Raw buttons / axes / hats|Botões, eixos e direcionais físicos|Botones, ejes y crucetas físicos
+Reconnect the controller in your active session. Check the device permissions if the problem persists.|Reconecte o controle na sessão ativa. Se o problema continuar, verifique as permissões do dispositivo.|Vuelve a conectar el mando en la sesión activa. Si el problema persiste, comprueba los permisos del dispositivo.
+Sensors|Sensores|Sensores
+Services|Serviços|Servicios
+Session monitoring|Monitoramento da sessão|Supervisión de la sesión
+Session verification|Verificação da sessão|Verificación de la sesión
+This controller does not support this action.|Este controle não é compatível com a ação.|Este mando no admite esta acción.
+Touchpads|Touchpads|Paneles táctiles
+Use a cable that carries data. Connect it directly to this computer.|Use um cabo de dados e conecte-o diretamente a este computador.|Usa un cable de datos y conéctalo directamente a este ordenador.
+Vibration|Vibração|Vibración
+Virtual device|Dispositivo virtual|Dispositivo virtual
+Wireless receiver|Receptor sem fio|Receptor inalámbrico
+shortcuts|Atalhos|Atajos
+Controller|Controle|Mando
+No recent events|Nenhum evento recente|No hay eventos recientes
+Joy-Con controllers|Controles Joy-Con|Mandos Joy-Con
+Separate|Separados|Por separado
+Pair with SDL|Combinar pelo SDL|Combinar con SDL
+External service|Serviço externo|Servicio externo
+The new setting takes effect the next time Quickintosh starts.|O ajuste entra em vigor quando o Quickintosh for iniciado novamente.|El ajuste se aplicará la próxima vez que se inicie Quickintosh.
+Choose an external service if joycond or InputPlumber already pairs the controllers.|Selecione o serviço externo se o joycond ou o InputPlumber já combinar os controles.|Elige el servicio externo si joycond o InputPlumber ya combina los mandos.
+Application ID|ID do aplicativo|ID de la aplicación
+Choose Automatic to use the rules again.|Escolha Automático para voltar a usar as regras.|Elige Automático para volver a usar las reglas.
+Current rule|Regra atual|Regla actual
+Edit profiles|Editar perfis|Editar perfiles
+Enter an ID|Informe um ID|Introduce un ID
+Game ID|ID do jogo|ID del juego
+New profile|Novo perfil|Nuevo perfil
+Profile imported|Perfil importado|Perfil importado
+Profile saved|Perfil salvo|Perfil guardado
+Rules|Regras|Reglas
+Save rule|Salvar regra|Guardar regla
+Save your current button, stick and feedback settings to reuse them on another controller.|Salve os ajustes de botões, analógicos e vibração para usá-los em outro controle.|Guarda los ajustes de botones, palancas y vibración para usarlos en otro mando.
+Try the defaults for 15 seconds before saving.|Teste os padrões por 15 segundos antes de salvar.|Prueba los valores predeterminados durante 15 segundos antes de guardar.
+Until disconnected|Até desconectar|Hasta desconectar
+Use profile|Usar perfil|Usar perfil
+Check games.json before launching games. Your library settings could not be read.|Não foi possível ler a biblioteca. Verifique o arquivo games.json antes de iniciar jogos.|No se pudo leer la biblioteca. Revisa el archivo games.json antes de iniciar juegos.
+Favorites and history are unavailable. Your file has been preserved.|Favoritos e histórico indisponíveis. Seu arquivo foi preservado.|Favoritos e historial no disponibles. Tu archivo se ha conservado.
+The game started, but its history could not be saved.|O jogo foi iniciado, mas não foi possível salvar o histórico.|El juego se ha iniciado, pero no se ha podido guardar el historial.
+All controllers|Todos os controles|Todos los mandos
+Resize|Redimensionar|Cambiar tamaño
+Information|Informações|Información
+Motion|Movimento|Movimiento
+Controller photos|Fotos dos controles|Fotos de los mandos
+Download all product photos for offline use. No device information is sent.|Baixe todas as fotos para usar offline. Nenhum dado do controle é enviado.|Descarga todas las fotos para usarlas sin conexión. No se envían datos del mando.
+Some photos are unavailable. You can keep using the controls.|Algumas fotos estão indisponíveis. Você pode continuar usando os controles.|Algunas fotos no están disponibles. Puedes seguir usando los mandos.
+Downloading…|Baixando…|Descargando…
+Download|Baixar|Descargar
+Retry|Tentar novamente|Reintentar
+Capture|Captura|Captura
+Left trackpad|Trackpad esquerdo|Panel izquierdo
+Right trackpad|Trackpad direito|Panel derecho
+Hide keyboard|Ocultar teclado|Ocultar teclado
+Remove favorite|Remover dos favoritos|Quitar de favoritos
+Show desktop|Mostrar mesa|Mostrar escritorio
+Posters|Pôsteres|Pósteres
+Wide covers|Capas horizontais|Portadas horizontales
+Full controller support|Suporte total a controles|Compatibilidad total con mandos
+Partial controller support|Suporte parcial a controles|Compatibilidad parcial con mandos
+Organize|Organizar|Organizar
+Cover format|Formato das capas|Formato de portadas
+Cover size|Tamanho das capas|Tamaño de portadas
+Reset filters|Limpar filtros|Limpiar filtros
+Protected launch requires the matching Quickintosh compositor. Reopen QuickGaming after updating your session.|Para abrir jogos com isolamento, atualize o compositor do Quickintosh e reinicie a sessão.|Para iniciar juegos con aislamiento, actualiza el compositor de Quickintosh y reinicia la sesión.
+Select game window|Selecionar janela do jogo|Seleccionar ventana del juego
+Only show a window you recognize as part of this game.|Escolha uma janela somente se reconhecer que ela faz parte deste jogo.|Elige una ventana solo si reconoces que forma parte del juego.
+Waiting for the game. Keep this screen open while it starts.|Aguardando o jogo. Mantenha esta tela aberta durante a inicialização.|Esperando el juego. Deja esta pantalla abierta mientras se inicia.
+Music|Música|Música
+Switch player|Trocar reprodutor|Cambiar reproductor
+Now Playing|Tocando agora|En reproducción
+Playing Next|A seguir|A continuación
+Start playback in a music app.|Inicie a reprodução em um app de música.|Inicia la reproducción en una app de música.
+Playback position|Posição da faixa|Posición de reproducción
+Shuffle|Aleatório|Aleatorio
+Previous track|Faixa anterior|Pista anterior
+Next track|Próxima faixa|Pista siguiente
+Pause|Pausar|Pausar
+Play music|Reproduzir música|Reproducir música
+Repeat track|Repetir faixa|Repetir pista
+Repeat|Repetir|Repetir
+Could not change the queue.|Não foi possível alterar a fila.|No se pudo cambiar la cola.
+This queue is empty.|A fila está vazia.|La cola está vacía.
+Reopen Spotify to connect Playing Next.|Reabra o Spotify para conectar a fila.|Vuelve a abrir Spotify para conectar la cola.
+Could not load the queue. Retrying…|Falha ao carregar a fila. Tentando novamente…|Error al cargar la cola. Reintentando…
+This player is no longer available.|Este reprodutor não está mais disponível.|Este reproductor ya no está disponible.
+This player does not expose Playing Next.|Este reprodutor não compartilha a fila.|Este reproductor no comparte la cola.
+Loading Playing Next…|Carregando a fila…|Cargando la cola…
+Remove from queue|Remover da fila|Eliminar de la cola
+Reorder|Reordenar|Reordenar
+Move up|Mover para cima|Subir
+Move down|Mover para baixo|Bajar
+Show sender|Mostrar remetente|Mostrar remitente
+Silent inbox|Receber em silêncio|Recibir en silencio
+During games, only the app name appears. Message text stays here.|Durante o jogo, só o nome do app aparece na tela. O texto fica aqui.|Durante el juego solo se muestra el nombre de la app. El texto se queda aquí.
+During games, notifications arrive here without banners or sounds.|Durante o jogo, as notificações chegam aqui sem avisos na tela nem sons.|Durante el juego las notificaciones llegan aquí sin avisos en pantalla ni sonidos.
+Recent notifications|Recentes|Recientes
+No notifications|Nenhuma notificação|Sin notificaciones
+Notification|Notificação|Notificación
+Remind in 15 minutes|Lembrar em 15 minutos|Recordar en 15 minutos
+Dismiss|Dispensar|Descartar
+Confirm clear all|Confirmar limpeza|Confirmar borrado
+Clear all|Limpar tudo|Borrar todo
+%1 new notifications|%1 novas notificações|%1 notificaciones nuevas
+New notification|Nova notificação|Nueva notificación
+Previous page|Página anterior|Página anterior
+Next page|Próxima página|Página siguiente
+No audio outputs available|Nenhuma saída de áudio disponível|No hay salidas de audio disponibles
+No saved networks available|Nenhuma rede salva disponível|No hay redes guardadas disponibles
+No paired devices available|Nenhum dispositivo emparelhado disponível|No hay dispositivos enlazados disponibles
+Turn off Wi-Fi?|Desativar Wi-Fi?|¿Desactivar Wi-Fi?
+Turn off Bluetooth?|Desativar Bluetooth?|¿Desactivar Bluetooth?
+Disconnect device?|Desconectar dispositivo?|¿Desconectar dispositivo?
+Choose file|Escolher arquivo|Elegir archivo
+Parent folder|Pasta superior|Carpeta superior
+Home folder|Pasta pessoal|Carpeta personal
+No matching files|Nenhum arquivo encontrado|No se encontraron archivos
+File name|Nome do arquivo|Nombre del archivo
+Hide hidden files|Ocultar arquivos ocultos|Ocultar archivos ocultos
+Show hidden files|Mostrar arquivos ocultos|Mostrar archivos ocultos
+Choose folder|Escolher pasta|Elegir carpeta
+Hidden files|Arquivos ocultos|Archivos ocultos
+Replace file?|Substituir arquivo?|¿Reemplazar archivo?
+Export diagnostics|Exportar diagnóstico|Exportar diagnóstico
+Select|Selecionar|Seleccionar
+Browse|Procurar|Explorar
+Artwork|Arte do jogo|Arte del juego
+Compatibility|Compatibilidade|Compatibilidad
+Fit|Ajustar à tela|Ajustar a la pantalla
+Installing|Instalando|Instalando
+Launcher|Inicializador|Lanzador
+Package|Pacote|Paquete
+Platform|Plataforma|Plataforma
+Poster|Pôster|Póster
+Scaling|Escala|Escalado
+Store|Loja|Tienda
+Version|Versão|Versión
+Another installation is in progress.|Há outra instalação em andamento.|Hay otra instalación en curso.
+Artwork downloaded|Arte baixada|Arte descargado
+Canceling…|Cancelando…|Cancelando…
+Check the Steam App ID.|Verifique o App ID da Steam.|Revisa el App ID de Steam.
+Checking versions…|Consultando versões…|Buscando versiones…
+Choose an executable.|Escolha um executável.|Elige un ejecutable.
+Choose the game folder and file extensions.|Escolha a pasta dos jogos e as extensões dos arquivos.|Elige la carpeta de juegos y las extensiones de archivo.
+Could not get artwork from Steam. Your local files are unchanged.|Não foi possível obter a arte da Steam. Os arquivos locais foram preservados.|No se pudo obtener el arte de Steam. Tus archivos locales siguen intactos.
+Could not retrieve this release. Check your connection.|Não foi possível obter a versão. Verifique a conexão.|No se pudo obtener la versión. Revisa la conexión.
+Create a Proton log|Registrar diagnóstico do Proton|Crear un registro de Proton
+Disable fsync|Desativar fsync|Desactivar fsync
+Download and install|Baixar e instalar|Descargar e instalar
+Download artwork|Baixar arte|Descargar arte
+Download artwork and preview|Baixar arte e prévia|Descargar arte y avance
+Download version|Versão para baixar|Versión para descargar
+Downloading|Baixando|Descargando
+Enter a game title.|Digite um título para o jogo.|Introduce un título para el juego.
+Environment variables|Variáveis de ambiente|Variables de entorno
+Find GE-Proton versions|Buscar versões do GE-Proton|Buscar versiones de GE-Proton
+Frame rate limit|Limite de quadros por segundo|Límite de fotogramas por segundo
+GE-Proton is a community build. Versions and downloads come from GloriousEggroll on GitHub.|O GE-Proton é uma versão da comunidade. A lista e os arquivos vêm do projeto de GloriousEggroll no GitHub.|GE-Proton es una versión de la comunidad. La lista y los archivos provienen del proyecto de GloriousEggroll en GitHub.
+Game logo|Logotipo do jogo|Logotipo del juego
+Game resolution|Resolução do jogo|Resolución del juego
+Game window|Janela do jogo|Ventana del juego
+Install for|Instalar para|Instalar para
+Integer scaling|Escala inteira|Escalado entero
+Leave the prefix empty to keep this game separate from your other Wine apps.|Deixe o prefixo em branco para manter este jogo separado dos outros apps do Wine.|Deja el prefijo en blanco para separar este juego de otras aplicaciones de Wine.
+Local artwork|Arte local|Arte local
+Missing tools|Faltam ferramentas|Faltan herramientas
+No matches. Try another name or enter an App ID.|Nenhum resultado. Tente outro nome ou digite um App ID.|Sin resultados. Prueba otro nombre o introduce un App ID.
+One NAME=value per line. Only game, graphics, audio and language variables are accepted.|Use NOME=valor, um por linha. São aceitas variáveis de jogos, gráficos, áudio e idioma.|Usa NOMBRE=valor, uno por línea. Se admiten variables de juegos, gráficos, audio e idioma.
+Open settings in %1|Abrir ajustes em %1|Abrir ajustes en %1
+Performance overlay|Monitor de desempenho|Monitor de rendimiento
+Proton version|Versão do Proton|Versión de Proton
+Refresh versions|Atualizar versões|Actualizar versiones
+Restart Steam to use this version.|Reinicie a Steam para usar esta versão.|Reinicia Steam para usar esta versión.
+Restore automatic artwork|Restaurar arte automática|Restaurar arte automático
+Run with|Executar com|Ejecutar con
+Save and return to desktop|Salvar e voltar à mesa|Guardar y volver al escritorio
+Search Steam|Buscar na Steam|Buscar en Steam
+Search sends this title to Steam. Only artwork and public details are downloaded. Local files take priority.|A busca envia o título para a Steam e baixa apenas arte e informações públicas. Arquivos locais têm prioridade.|La búsqueda envía el título a Steam y descarga solo arte e información pública. Los archivos locales tienen prioridad.
+Select an .exe file for Wine or Proton.|Escolha um arquivo .exe para o Wine ou Proton.|Elige un archivo .exe para Wine o Proton.
+Separate for each game|Separado por jogo|Separado por juego
+Set this only if QuickGaming asks you to identify the game window.|Preencha apenas se o QuickGaming pedir para identificar a janela do jogo.|Rellena este campo solo si QuickGaming pide identificar la ventana del juego.
+Source and installation|Origem e instalação|Origen e instalación
+The archive is invalid. No files were installed.|Arquivo inválido. A instalação foi cancelada.|Archivo no válido. Se canceló la instalación.
+The download source could not be verified.|Não foi possível verificar a origem do download.|No se pudo verificar el origen de la descarga.
+The emulator manages compatibility for this library.|O emulador gerencia a compatibilidade desta biblioteca.|El emulador gestiona la compatibilidad de esta biblioteca.
+The launcher receives each line as one argument.|O inicializador recebe cada linha como um argumento.|El lanzador recibe cada línea como un argumento.
+The release size changed. No files were installed.|O tamanho do arquivo mudou. A instalação foi cancelada.|El tamaño del archivo cambió. Se canceló la instalación.
+There is not enough free space for Proton.|Falta espaço livre para instalar o Proton.|No hay suficiente espacio libre para instalar Proton.
+These options apply when launching this game. QuickGaming already reduces desktop effects while you play.|Estas opções se aplicam a este jogo. O QuickGaming já reduz os efeitos da mesa durante a partida.|Estas opciones se aplican a este juego. QuickGaming ya reduce los efectos del escritorio mientras juegas.
+This closes QuickGaming and opens the launcher on the desktop.|O QuickGaming será fechado e o inicializador abrirá na mesa.|Se cerrará QuickGaming y se abrirá el lanzador en el escritorio.
+This launcher manages compatibility. Its files and settings stay under its control.|Este inicializador gerencia a compatibilidade, os arquivos e os ajustes do jogo.|Este lanzador gestiona la compatibilidad, los archivos y los ajustes del juego.
+This version is already installed.|Esta versão já está instalada.|Esta versión ya está instalada.
+UMU runs Proton outside Steam. Automatic mode can download its runtime on first launch.|O UMU executa o Proton fora da Steam. No modo automático, pode baixar componentes na primeira execução.|UMU ejecuta Proton fuera de Steam. El modo automático puede descargar componentes al iniciar por primera vez.
+Use WineD3D instead of DXVK|Usar WineD3D em vez de DXVK|Usar WineD3D en lugar de DXVK
+Verification failed. No files were installed.|Falha na verificação. A instalação foi cancelada.|Error de verificación. Se canceló la instalación.
+Version unavailable|Versão indisponível|Versión no disponible
+Proton unavailable|Proton indisponível|Proton no disponible
+Choose version|Escolher versão|Elegir versión
+The selected version is no longer installed. Choose another version or download GE-Proton.|A versão escolhida não está mais instalada. Selecione outra versão ou baixe o GE-Proton.|La versión elegida ya no está instalada. Selecciona otra versión o descarga GE-Proton.
+Video preview|Prévia em vídeo|Avance en vídeo
+Wide cover|Capa horizontal|Portada horizontal
+Wine executable|Executável do Wine|Ejecutable de Wine
+Wine prefix|Prefixo do Wine|Prefijo de Wine
+Filter|Filtro|Filtro
+Open %1|Abrir %1|Abrir %1
+Applies the next time you enter QuickGaming.|A alteração vale na próxima vez que você entrar no QuickGaming.|Se aplica la próxima vez que entres en QuickGaming.
+Game launch screen|Tela de abertura do jogo|Pantalla de inicio del juego
+Show game notifications|Exibir notificações durante o jogo|Mostrar notificaciones durante el juego
+Show the sender during play. The panel keeps the full history.|Mostra o remetente durante a partida. O histórico fica no painel.|Muestra el remitente durante la partida. El panel conserva el historial.
+Backgrounds are off with your accessibility settings.|Os ajustes de acessibilidade desativaram os fundos.|Los ajustes de accesibilidad desactivaron los fondos.
+Use game logos|Usar logotipos dos jogos|Usar logotipos de los juegos
+Screenshot gallery|Galeria de capturas|Galería de capturas
+Automatic artwork from Steam|Arte automática da Steam|Arte automático de Steam
+Send only the selected Steam App ID and language. Manual downloads remain available when off.|Envia só o App ID selecionado e o idioma. Você ainda pode baixar a arte manualmente com esta opção desligada.|Envía solo el App ID seleccionado y el idioma. Puedes descargar el arte manualmente con esta opción desactivada.
+Video previews|Prévias em vídeo|Avances en vídeo
+Play silent previews|Reproduzir prévias sem som|Reproducir avances sin sonido
+Previews are paused while Reduce Motion is on.|As prévias ficam pausadas com Reduzir Movimento ativado.|Los avances se pausan al activar Reducir movimiento.
+Only in the library. Playback stops when a game starts.|Somente na biblioteca. A reprodução para ao iniciar um jogo.|Solo en la biblioteca. La reproducción termina al iniciar un juego.
+Start after|Iniciar após|Iniciar después de
+Repeat preview|Repetir prévia|Repetir avance
+Up to 256 MiB. Clearing removes downloaded images and previews. Your game files, local artwork and settings stay intact.|Até 256 MiB. A limpeza remove imagens e prévias baixadas. Arquivos de jogos, arte local e ajustes são preservados.|Hasta 256 MiB. La limpieza elimina imágenes y avances descargados. Se conservan los juegos, el arte local y los ajustes.
+Artwork cache|Cache de arte|Caché de arte
+%1 games · %2 MiB|%1 jogos · %2 MiB|%1 juegos · %2 MiB
+Clear cache|Limpar cache|Borrar caché
+Artwork, previews, notifications and display|Arte, prévias, notificações e monitor|Arte, avances, notificaciones y pantalla
+About this game|Sobre este jogo|Acerca de este juego
+Developer|Desenvolvedor|Desarrollador
+Controller support|Suporte a controle|Compatibilidad con mando
+Full|Completo|Completa
+Partial|Parcial|Parcial
+Game running|Em execução|En ejecución
+Current game|Jogo atual|Juego actual
+Opening QuickGaming…|Abrindo o QuickGaming…|Abriendo QuickGaming…
+Exit QuickGaming|Sair do QuickGaming|Salir de QuickGaming
+Exit QuickGaming?|Sair do QuickGaming?|¿Salir de QuickGaming?
+Stay in QuickGaming|Ficar no QuickGaming|Quedarme en QuickGaming
+%1 will keep running on the desktop.|%1 continuará em execução na mesa.|%1 seguirá en ejecución en el escritorio.
+Return to the desktop with your previous performance settings.|Volte à mesa com os mesmos ajustes de desempenho de antes.|Vuelve al escritorio con tus ajustes de rendimiento anteriores.
+Hold Guide to open QuickGaming|Segurar Guia para abrir o QuickGaming|Mantener Guía para abrir QuickGaming
+On the desktop, hold Xbox, PS or Home for a moment.|Na mesa, segure o botão Xbox, PS ou Home por um instante.|En el escritorio, mantén pulsado Xbox, PS o Inicio un instante.
+Return to the game to use your controller.|Retome o jogo para usar o controle.|Vuelve al juego para usar el mando.
+Connect controllers, change player order and customize buttons.|Conecte controles, mude a ordem dos jogadores e personalize os botões.|Conecta mandos, cambia el orden de los jugadores y personaliza los botones.
+Choose game backgrounds, logos and video previews.|Escolha os fundos, logotipos e vídeos dos jogos.|Elige fondos, logotipos y vídeos de los juegos.
+Customize covers and manage downloaded artwork.|Ajuste as capas e gerencie as imagens baixadas.|Ajusta las portadas y gestiona las imágenes descargadas.
+Adjust text, contrast and motion.|Ajuste o tamanho do texto, o contraste e o movimento.|Ajusta el tamaño del texto, el contraste y el movimiento.
+Choose a display, shortcuts and game notifications.|Escolha a tela, os atalhos e os avisos durante as partidas.|Elige la pantalla, los atajos y los avisos durante las partidas.
+QuickGaming is on|QuickGaming ativado|QuickGaming activado
+QuickGaming couldn’t start|Não foi possível iniciar o QuickGaming|No se pudo iniciar QuickGaming
+Your game is still running.|O jogo continua aberto.|El juego sigue abierto.
+Try again with the game in focus.|Tente de novo com o jogo em foco.|Vuelve a intentarlo con el juego en primer plano.
+Open games|Jogos abertos|Juegos abiertos
+Start another game?|Abrir mais um jogo?|¿Abrir otro juego?
+Close %1?|Encerrar %1?|¿Cerrar %1?
+Unsaved progress may be lost.|Você pode perder o progresso que ainda não salvou.|Puedes perder el progreso que aún no has guardado.
+%1 is running. Opening %2 as well may affect performance.|%1 está em execução. Abrir %2 também pode afetar o desempenho.|%1 está en ejecución. Abrir también %2 puede afectar al rendimiento.
+Select a game to resume it or request that it close.|Escolha qual jogo quer retomar ou fechar.|Elige qué juego quieres reanudar o cerrar.
+The game window changed. Select the game again.|A janela do jogo mudou. Selecione o jogo de novo.|La ventana del juego cambió. Vuelve a elegir el juego.
+Resume %1|Retomar %1|Reanudar %1
+Open %1 too|Abrir %1 também|Abrir %1 también
+Close game|Encerrar jogo|Cerrar juego
+The game is still running|O jogo continua aberto|El juego sigue abierto
+Check for a save prompt.|Confira se o jogo está pedindo para salvar.|Comprueba si el juego te pide guardar.
+%1 games will keep running on the desktop.|%1 jogos vão continuar abertos na mesa.|%1 juegos seguirán abiertos en el escritorio.
+Save replay|Salvar replay|Guardar repetición
+Replay|Replay|Repetición
+Replay duration|Duração do replay|Duración de la repetición
+Less|Menos|Menos
+More|Mais|Más
+Seconds|Segundos|Segundos
+Minutes|Minutos|Minutos
+Microphone off|Microfone desligado|Micrófono desactivado
+System audio · Microphone off|Áudio do sistema · Microfone desligado|Audio del sistema · Micrófono desactivado
+Apply duration|Aplicar duração|Aplicar duración
+Choose how much to keep. If you played for less time, only the available part is saved.|Escolha quanto da partida guardar. Se você jogou por menos tempo, o clipe terá só o trecho disponível.|Elige cuánto guardar. Si jugaste menos tiempo, solo se guardará el fragmento disponible.
+Video and image|Vídeo e imagem|Vídeo e imagen
+Capture audio|Áudio da captura|Audio de la captura
+Enable|Ativar|Activar
+Apply|Aplicar|Aplicar
+Discard|Descartar|Descartar
+Save to|Salvar em|Guardar en
+Videos / QuickGaming|Vídeos / QuickGaming|Vídeos / QuickGaming
+Enable replay?|Ativar replay?|¿Activar la repetición?
+Enable replay|Ativar replay|Activar repetición
+Replay enabled|Replay ativado|Repetición activada
+Turn off replay?|Desativar replay?|¿Desactivar la repetición?
+Turn off replay|Desativar replay|Desactivar repetición
+Replay disabled|Replay desativado|Repetición desactivada
+Choose a duration and enable replay.|Escolha a duração e ative para começar.|Elige la duración y activa la repetición.
+Keep the last moments of this game until you leave. Only clips you save go to your gallery.|Guarde os últimos momentos desta partida até sair do jogo. Só os clipes que você salvar vão para a galeria.|Conserva los últimos momentos hasta salir del juego. Solo los clips que guardes irán a la galería.
+Use left or right to choose how much to keep.|Use esquerda ou direita para escolher a duração.|Usa izquierda o derecha para elegir la duración.
+Saved clips will stay in your gallery.|Os clipes salvos vão continuar na galeria.|Los clips guardados seguirán en la galería.
+Play for a moment before saving.|Jogue um pouco antes de salvar.|Juega un poco antes de guardar.
+Up to %1|Até %1|Hasta %1
+Clip saved|Clipe salvo|Clip guardado
+Game clips|Clipes de jogos|Clips de juegos
+%1 available|%1 livres|%1 libres
+My gallery|Minha galeria|Mi galería
+Recent captures|Capturas recentes|Capturas recientes
+Yesterday|Ontem|Ayer
+No captures yet|Nenhuma captura ainda|Todavía no hay capturas
+Open Captures during a game to save a replay or start recording.|Abra Capturas durante o jogo para salvar um replay ou iniciar uma gravação.|Abre Capturas durante el juego para guardar una repetición o iniciar una grabación.
+Clip options|Opções do clipe|Opciones del clip
+Clip name|Nome do clipe|Nombre del clip
+Rename clip|Renomear clipe|Cambiar nombre del clip
+Clip renamed|Clipe renomeado|Nombre del clip actualizado
+Copy saved|Cópia salva|Copia guardada
+Export clip|Exportar clipe|Exportar clip
+Continue editing|Continuar editando|Seguir editando
+Choose a folder for the copy. The original will stay in the gallery.|Escolha uma pasta de destino. O vídeo original permanece na galeria.|Elige una carpeta de destino. El vídeo original se mantendrá en la galería.
+Save copy|Salvar cópia|Guardar copia
+Save a copy|Salvar uma cópia|Guardar una copia
+Trim clip|Recortar clipe|Recortar clip
+Preview cut|Prévia|Vista previa
+Quick adjustment|Ajuste rápido|Ajuste rápido
+Fine adjustment|Ajuste fino|Ajuste fino
+Save this trim?|Salvar novo trecho?|¿Guardar el nuevo fragmento?
+The new clip lasts %1. Your original will stay in the gallery.|O novo clipe dura %1. O original continua na galeria.|El nuevo clip dura %1. El original seguirá en la galería.
+Delete clip?|Apagar clipe?|¿Eliminar el clip?
+Delete clip|Apagar clipe|Eliminar clip
+Move to Trash|Mover para a lixeira|Mover a la papelera
+Only this clip moves to the Trash. Exported copies stay in their folders.|Só este clipe vai para a lixeira. As cópias exportadas continuam nas pastas de destino.|Solo este clip va a la papelera. Las copias exportadas se mantienen en sus carpetas.
+Clip moved to Trash|Clipe movido para a lixeira|Clip movido a la papelera
+Added to favorites|Adicionado aos favoritos|Añadido a favoritos
+Removed from favorites|Removido dos favoritos|Eliminado de favoritos
+Choose at least half a second.|Selecione pelo menos meio segundo.|Selecciona al menos medio segundo.
+Couldn’t move the clip to the Trash. The original is still in the gallery.|Não foi possível mover o clipe para a lixeira. O original continua na galeria.|No se pudo mover el clip a la papelera. El original sigue en la galería.
+There’s already a file with this name in the folder.|Já existe um arquivo com esse nome na pasta.|Ya hay un archivo con este nombre en la carpeta.
+Choose a different folder.|Escolha outra pasta.|Elige otra carpeta.
+The clip has changed. Open it again.|O clipe mudou. Abra-o novamente.|El clip ha cambiado. Ábrelo de nuevo.
+Saved videos will appear here.|Seus vídeos salvos vão aparecer aqui.|Tus vídeos guardados aparecerán aquí.
+Couldn’t play the clip.|Não foi possível reproduzir o clipe.|No se pudo reproducir el clip.
+Couldn’t save the video.|Não foi possível salvar o vídeo.|No se pudo guardar el vídeo.
+Couldn’t record this display.|Não foi possível gravar esta tela.|No se pudo grabar esta pantalla.
+Captures|Capturas|Capturas
+Capture settings|Ajustes de captura|Ajustes de captura
+Start recording|Iniciar gravação|Iniciar grabación
+Start a game to record videos.|Abra um jogo para gravar vídeos.|Abre un juego para grabar vídeos.
+Recording|Gravando|Grabando
+Pause recording|Pausar gravação|Pausar grabación
+Resume recording|Continuar gravação|Reanudar grabación
+Recording started|Gravação iniciada|Grabación iniciada
+Recording resumed|Gravação retomada|Grabación reanudada
+Recording paused|Gravação pausada|Grabación en pausa
+Recording saved|Gravação salva|Grabación guardada
+Stop and save?|Parar e salvar?|¿Detener y guardar?
+Stop and save|Parar e salvar|Detener y guardar
+Discard recording?|Descartar gravação?|¿Descartar grabación?
+Discard recording|Descartar gravação|Descartar grabación
+Recording discarded|Gravação descartada|Grabación descartada
+The current recording will be deleted.|A gravação atual será apagada.|Se eliminará la grabación actual.
+Capture stopped|Captura interrompida|Captura detenida
+Saving video…|Salvando vídeo…|Guardando vídeo…
+Updating capture…|Atualizando captura…|Actualizando captura…
+Video capture is unavailable.|A captura de vídeo está indisponível.|La captura de vídeo no está disponible.
+Free up space to continue.|Libere espaço para continuar.|Libera espacio para continuar.
+Maximum resolution|Resolução máxima|Resolución máxima
+Frame rate|Taxa de quadros|Frecuencia de fotogramas
+System audio|Áudio do sistema|Audio del sistema
+System audio includes other apps. Your microphone stays off.|O áudio do sistema inclui outros apps. O microfone fica desligado.|El audio del sistema incluye otras apps. El micrófono permanece apagado.
+Check the sound output or turn off system audio.|Verifique a saída de som ou desative o áudio do sistema.|Revisa la salida de sonido o desactiva el audio del sistema.
+Finish the recording before changing video settings.|Finalize a gravação antes de mudar os ajustes de vídeo.|Termina la grabación antes de cambiar los ajustes de vídeo.
+The video will be saved in Videos / QuickGaming. Pauses are excluded.|O vídeo será salvo em Vídeos / QuickGaming. O tempo em pausa não entra na gravação.|El vídeo se guardará en Vídeos / QuickGaming. Se excluyen las pausas.
+Quick settings|Ajustes rápidos|Ajustes rápidos
+Customize game panel|Personalizar central|Personalizar central
+Choose which shortcuts to keep on your game panel.|Escolha quais atalhos exibir no painel de jogos.|Elige los accesos directos que quieras mostrar en el panel de juegos.
+Move up or down and confirm. Back cancels the move.|Mova para cima ou para baixo e confirme. Voltar cancela a mudança.|Mueve arriba o abajo y confirma. Atrás cancela el cambio.
+Move|Mover|Mover
+Restore|Restaurar|Restaurar
+In game|Em jogo|En juego
+Time in focus this session|Tempo em foco nesta sessão|Tiempo en primer plano en esta sesión
+Linked achievement file|Arquivo de conquistas vinculado|Archivo de logros vinculado
+Screenshot saved|Captura salva|Captura guardada
+Downloads|Downloads|Descargas
+Sources|Fontes|Fuentes
+Accounts|Contas|Cuentas
+Storage|Armazenamento|Almacenamiento
+Network|Rede|Red
+Download speed|Velocidade|Velocidad
+Time remaining|Tempo restante|Tiempo restante
+Download history|Histórico de downloads|Historial de descargas
+History|Histórico|Historial
+New download|Novo download|Nueva descarga
+Queue options|Opções da fila|Opciones de la cola
+Reorder queue|Ordenar fila|Ordenar cola
+Transfer details|Detalhes do download|Detalles de descarga
+Remove from history?|Remover do histórico?|¿Eliminar del historial?
+You can resume this download later from History. Files on disk will be kept.|Você poderá retomar pelo Histórico. Os arquivos baixados serão mantidos.|Podrás reanudar la descarga desde el historial. Los archivos descargados se conservarán.
+Keep in queue|Manter na fila|Mantener en la cola
+Not provided|Não informado|No indicado
+Download size|Tamanho do download|Tamaño de descarga
+Explore store|Explorar a loja|Explorar la tienda
+All caught up|Tudo em dia|Todo al día
+New downloads will appear here.|Os novos downloads aparecerão aqui.|Las nuevas descargas aparecerán aquí.
+Games from this source|Jogos desta fonte|Juegos de esta fuente
+This download is no longer in the queue.|Este download saiu da fila.|Esta descarga ya no está en la cola.
+Schedule downloads|Agendar downloads|Programar descargas
+Use a daily schedule|Usar horário programado|Usar un horario diario
+Start time|Início|Inicio
+End time|Fim|Fin
+Every day|Todos os dias|Todos los días
+Outside the scheduled hours, downloads pause and resume automatically at the next start time.|Fora do horário programado, os downloads pausam e voltam automaticamente no próximo horário de início.|Fuera del horario programado, las descargas se pausan y se reanudan automáticamente a la siguiente hora de inicio.
+Scheduled for %1|Agendado para %1|Programada para las %1
+Waiting for the first transfer|Aguardando a primeira transferência|Esperando la primera transferencia
+No finished downloads|Nenhum download finalizado|No hay descargas finalizadas
+Show in store|Mostrar na loja|Mostrar en la tienda
+Source updated %1|Fonte atualizada em %1|Fuente actualizada el %1
+Used|Em uso|En uso
+Total capacity|Capacidade total|Capacidad total
+Transfer history is empty.|O histórico de downloads está vazio.|El historial de descargas está vacío.
+Up to %1 while playing|Até %1 durante o jogo|Hasta %1 durante el juego
+After the game|Depois do jogo|Después del juego
+In your %1 library|Na sua biblioteca %1|En tu biblioteca de %1
+%1 sources|%1 fontes|%1 fuentes
+1 source|1 fonte|1 fuente
+%1 seconds ago|Há %1 s|Hace %1 s
+Download unavailable|Download indisponível|Descarga no disponible
+Available in your imported libraries and enabled sources.|Disponíveis nas suas bibliotecas importadas e nas fontes ativas.|Disponibles en tus bibliotecas importadas y en las fuentes activas.
+Download settings|Ajustes de download|Ajustes de descarga
+Store options|Opções da loja|Opciones de la tienda
+Store libraries|Bibliotecas das lojas|Bibliotecas de las tiendas
+Download sources|Fontes de download|Fuentes de descarga
+In your library|Na sua biblioteca|En tu biblioteca
+Find games in your accounts and download sources.|Encontre jogos nas suas contas e fontes de download.|Encuentra juegos en tus cuentas y fuentes de descarga.
+Add a trusted catalogue using an HTTPS link or a JSON file.|Adicione um catálogo de confiança por link HTTPS ou arquivo JSON.|Añade un catálogo de confianza mediante un enlace HTTPS o archivo JSON.
+Use local Heroic libraries or import your Steam game list.|Use as bibliotecas locais do Heroic ou importe a lista de jogos da Steam.|Usa las bibliotecas locales de Heroic o importa tu lista de juegos de Steam.
+QuickGaming will close and the store will take over installation.|O QuickGaming será fechado para instalar o jogo pela loja.|QuickGaming se cerrará para instalar el juego desde la tienda.
+Finish the game before opening a store client. Other downloads can continue.|Feche o jogo para abrir o app da loja. Os outros downloads podem continuar.|Cierra el juego para abrir la aplicación de la tienda. Las demás descargas pueden continuar.
+Choose where to get this game.|Escolha de onde baixar o jogo.|Elige desde dónde descargar el juego.
+Try another search.|Tente outra busca.|Prueba otra búsqueda.
+Wishlist|Lista de desejos|Lista de deseos
+Remove from wishlist|Remover dos desejos|Quitar de la lista de deseos
+Your catalogue|Seu catálogo|Tu catálogo
+Installed on this computer|Instalado neste computador|Instalado en este equipo
+Source URL|Endereço do catálogo|Dirección de la fuente
+Download link|Link de download|Enlace de descarga
+Add source|Adicionar fonte|Añadir fuente
+Remove source?|Remover fonte?|¿Quitar fuente?
+Remove source|Remover fonte|Quitar fuente
+Remove the imported list?|Remover a lista importada?|¿Quitar la lista importada?
+Import Steam library|Importar biblioteca da Steam|Importar biblioteca de Steam
+Remove Steam list|Remover lista da Steam|Quitar lista de Steam
+Open store|Abrir loja|Abrir tienda
+BitTorrent shares your IP address and pieces of the file with peers.|O BitTorrent compartilha seu endereço IP e partes do arquivo com outros usuários.|BitTorrent comparte tu dirección IP y partes del archivo con otros usuarios.
+No checksum provided. Use only trusted sources.|Sem código de verificação. Baixe apenas de fontes confiáveis.|Sin suma de verificación. Descarga solo desde fuentes de confianza.
+Select a download to manage it.|Selecione um download para gerenciá-lo.|Selecciona una descarga para gestionarla.
+Your download queue is empty.|Sua fila de downloads está vazia.|Tu cola de descargas está vacía.
+Changes apply to new and active downloads. The folder only affects new files.|Os limites valem para downloads novos e em andamento. A pasta só muda para novos arquivos.|Los límites se aplican a las descargas nuevas y en curso. La carpeta solo cambia para archivos nuevos.
+Select an archive or a game executable.|Escolha um pacote ou o executável do jogo.|Elige un paquete o el ejecutable del juego.
+No supported game files found.|Nenhum arquivo de jogo compatível.|No se encontraron archivos de juego compatibles.
+Nothing runs until you launch the game.|O arquivo só será executado quando você iniciar o jogo.|El archivo solo se ejecutará al iniciar el juego.
+You can change the runtime and launch options in your library.|Ajuste a compatibilidade e a inicialização na biblioteca.|Ajusta la compatibilidad y el inicio en tu biblioteca.
+Downloaded files stay on disk.|Os arquivos baixados serão mantidos.|Se conservarán los archivos descargados.
+games|jogos|juegos
+free|livres|libres
+Download complete|Download concluído|Descarga completada
+Download failed|Falha no download|Error en la descarga
+In queue|Na fila|En cola
+Download paused|Download pausado|Descarga pausada
+Download canceled|Download cancelado|Descarga cancelada
+Download interrupted|Download interrompido|Descarga interrumpida
+Pausing…|Pausando…|Pausando…
+Resumes after the game|Continua após o jogo|Se reanudará tras el juego
+Allow and download|Permitir e baixar|Permitir y descargar
+Pause all|Pausar todos|Pausar todo
+Resume all|Retomar todos|Reanudar todo
+Add link|Adicionar link|Añadir enlace
+Download folder|Pasta de downloads|Carpeta de descargas
+Download while playing|Baixar enquanto jogo|Descargar mientras juego
+In-game speed|Velocidade durante o jogo|Velocidad durante el juego
+Speed limit|Limite de velocidade|Límite de velocidad
+Simultaneous downloads|Downloads simultâneos|Descargas simultáneas
+Connections per download|Conexões por download|Conexiones por descarga
+Pause download|Pausar download|Pausar descarga
+Resume download|Retomar download|Reanudar descarga
+Move to front|Mover para o início|Mover al principio
+Cancel download?|Cancelar download?|¿Cancelar descarga?
+Cancel download|Cancelar download|Cancelar descarga
+Remove from history|Remover do histórico|Eliminar del historial
+Game files|Arquivos do jogo|Archivos del juego
+Add to library|Adicionar à biblioteca|Añadir a la biblioteca
+Added to library|Adicionado à biblioteca|Añadido a la biblioteca
+Extract files|Extrair arquivos|Extraer archivos
+Couldn’t open the download queue.|Não foi possível abrir a fila de downloads.|No se pudo abrir la cola de descargas.
+This action is unavailable.|Esta ação não está disponível.|Esta acción no está disponible.
+Check the link and try again.|Confira o link e tente novamente.|Comprueba el enlace e inténtalo de nuevo.
+Check the file and try again.|Confira o arquivo e tente novamente.|Comprueba el archivo e inténtalo de nuevo.
+Choose a writable folder.|Escolha uma pasta com permissão de gravação.|Elige una carpeta con permiso de escritura.
+Couldn’t read this source.|Não foi possível ler esta fonte.|No se pudo leer esta fuente.
+Check the library file.|Verifique o arquivo da biblioteca.|Comprueba el archivo de la biblioteca.
+This catalogue is too large.|Este catálogo é grande demais.|Este catálogo es demasiado grande.
+This source changed. Review it again.|A fonte mudou. Confira os dados novamente.|La fuente cambió. Revísala de nuevo.
+No compatible downloads found.|Nenhum download compatível encontrado.|No hay descargas compatibles.
+The archive was already extracted.|Este pacote já foi extraído.|Este paquete ya se extrajo.
+This download is unavailable.|Este download não está disponível.|Esta descarga no está disponible.
+Open or install the store client first.|Abra ou instale o aplicativo da loja primeiro.|Abre o instala primero la aplicación de la tienda.
+Remove finished downloads from the history.|Remova os downloads concluídos do histórico.|Elimina las descargas finalizadas del historial.
+Check the connection and try again.|Verifique a conexão e tente novamente.|Comprueba la conexión e inténtalo de nuevo.
+Review the download first.|Confira o download primeiro.|Revisa primero la descarga.
+File verification failed.|Falha na verificação do arquivo.|No se pudo verificar el archivo.
+The file is unavailable.|O arquivo não está disponível.|El archivo no está disponible.
+This download is already in the queue.|Este download já está na fila.|Esta descarga ya está en cola.
+This file needs authorization.|Este arquivo exige autorização.|Este archivo necesita autorización.
+Couldn’t unpack the archive.|Não foi possível extrair o pacote.|No se pudo extraer el paquete.
+1 game|1 jogo|1 juego
+Download options|Opções de download|Opciones de descarga
+Discover games|Descobrir jogos|Descubrir juegos
+Music library|Biblioteca de música|Biblioteca de música
+Find a song or import your music.|Busque uma faixa ou importe suas músicas.|Busca una canción o importa tu música.
+Music folder|Pasta de música|Carpeta de música
+Search music|Buscar música|Buscar música
+Import music|Importar música|Importar música
+Import playlist|Importar playlist|Importar lista
+New playlist|Nova playlist|Nueva lista
+Rename playlist|Renomear playlist|Renombrar lista
+Playlist options|Opções da playlist|Opciones de la lista
+Delete playlist?|Apagar playlist?|¿Eliminar lista?
+Delete playlist|Apagar playlist|Eliminar lista
+Playlists on this computer|Playlists neste computador|Listas en este equipo
+Playlists|Playlists|Listas de reproducción
+Add to playlist|Adicionar à playlist|Añadir a una lista
+Remove from playlist|Remover da playlist|Quitar de la lista
+Import local tracks, M3U or PLS playlists, or a public music link.|Importe faixas locais, playlists M3U ou PLS ou um link público de música.|Importa canciones locales, listas M3U o PLS o un enlace público de música.
+Search online|Buscar online|Buscar en línea
+Online searches send your query to the selected service.|A busca online envia o que você digitar ao serviço escolhido.|La búsqueda en línea envía lo que escribas al servicio elegido.
+Music link|Link de música|Enlace de música
+Remove folder from library|Remover pasta da biblioteca|Quitar carpeta de la biblioteca
+Files stay on disk.|Os arquivos são mantidos no disco.|Los archivos se conservan en el disco.
+Track options|Opções da faixa|Opciones de la canción
+Tracks|Faixas|Canciones
+Track|Faixa|Canción
+Track radio|Rádio da faixa|Radio de la canción
+Albums|Álbuns|Álbumes
+Artists|Artistas|Artistas
+Players|Reprodutores|Reproductores
+Liked songs|Músicas curtidas|Canciones que te gustan
+Liked song|Curtida|Me gusta
+Search results|Resultados da busca|Resultados de búsqueda
+Recently played|Tocadas recentemente|Escuchadas recientemente
+Resume music|Retomar música|Reanudar música
+View artist|Ver artista|Ver artista
+View album|Ver álbum|Ver álbum
+Play next|Tocar a seguir|Reproducir a continuación
+Add to queue|Adicionar à fila|Añadir a la cola
+Queue|Fila|Cola
+Playback queue|Fila de reprodução|Cola de reproducción
+Listen now|Ouvir agora|Escuchar ahora
+Move track|Mover faixa|Mover pista
+%1 song|%1 música|%1 canción
+%1 songs|%1 músicas|%1 canciones
+No music playing|Nenhuma música tocando|No se está reproduciendo música
+Clear queue|Limpar fila|Vaciar cola
+Clear queue?|Limpar fila?|¿Vaciar cola?
+Save in library|Salvar na biblioteca|Guardar en la biblioteca
+No audio files found.|Nenhum arquivo de áudio encontrado.|No se encontraron archivos de audio.
+This track is unavailable.|Esta faixa não está disponível.|Esta canción no está disponible.
+Could not open the stream.|Não foi possível abrir a transmissão.|No se pudo abrir la transmisión.
+Check the playlist file.|Verifique o arquivo da playlist.|Comprueba el archivo de la lista.
+Use a public music or playlist link.|Use um link público de música ou playlist.|Usa un enlace público de canción o lista.
+No tracks found.|Nenhuma faixa encontrada.|No se encontraron canciones.
+Choose a smaller music folder.|Escolha uma pasta com menos músicas.|Elige una carpeta con menos canciones.
+Choose a playlist name.|Dê um nome à playlist.|Elige un nombre para la lista.
+Check the playback settings.|Confira os ajustes de reprodução.|Comprueba los ajustes de reproducción.
+Check the queue and try again.|Verifique a fila e tente novamente.|Revisa la cola e inténtalo de nuevo.
+Could not apply the audio effect.|Não foi possível aplicar o efeito de áudio.|No se pudo aplicar el efecto de audio.
+Switch to the active player.|Selecione o reprodutor ativo.|Selecciona el reproductor activo.
+Could not play this track.|Não foi possível tocar esta faixa.|No se pudo reproducir esta canción.
+Playback|Reprodução|Reproducción
+Changes affect music in QuickGaming only.|Os ajustes afetam apenas a música do QuickGaming.|Los ajustes solo afectan a la música de QuickGaming.
+These effects apply to the QuickGaming player.|Esses efeitos se aplicam ao player do QuickGaming.|Estos efectos se aplican al reproductor de QuickGaming.
+Playback speed|Velocidade de reprodução|Velocidad de reproducción
+Normalize volume|Normalizar volume|Normalizar volumen
+Pitch|Tom|Tono
+Equalizer|Equalizador|Ecualizador
+Frequency bands|Bandas de frequência|Bandas de frecuencia
+Adjust levels|Ajustar níveis|Ajustar niveles
+Change band|Trocar banda|Cambiar banda
+Change gain|Ajustar ganho|Ajustar ganancia
+Presets|Predefinições|Preajustes
+Custom preset|Predefinição pessoal|Preajuste personal
+Remove preset|Remover predefinição|Quitar preajuste
+Save preset|Salvar predefinição|Guardar preajuste
+Flat|Neutro|Plano
+Voices|Vozes|Voces
+Bass|Graves|Graves
+Acoustic|Acústico|Acústico
+Electronic|Eletrônica|Electrónica
+Night|Noite|Noche
+Sleep timer|Temporizador|Temporizador
+End of queue|Fim da fila|Fin de la cola
+End of track|Fim da faixa|Fin de la canción
+Stop music|Parar música|Detener música
+Now|Agora|Ahora
+Follow lyrics|Sincronizar|Sincronizar
+Lyrics text size|Tamanho da letra|Tamaño de la letra
+Back to player|Voltar ao player|Volver al reproductor
+Like song|Curtir música|Me gusta
+Remove like|Descurtir|Ya no me gusta
+Lyrics|Letra|Letra
+Find lyrics|Buscar letra|Buscar letra
+Finding lyrics…|Buscando letra…|Buscando letra…
+No lyrics available|Letra indisponível|Letra no disponible
+Play from here|Tocar daqui|Reproducir desde aquí
+Find lyrics online using the title, artist, album and duration.|Busque a letra online usando título, artista, álbum e duração.|Busca la letra en línea usando el título, el artista, el álbum y la duración.
+About me|Sobre mim|Sobre mí
+Accept request|Aceitar pedido|Aceptar solicitud
+Achievement unlocked|Conquista desbloqueada|Logro desbloqueado
+Achievements|Conquistas|Logros
+Achievements file|Arquivo de conquistas|Archivo de logros
+Add friend|Adicionar amigo|Añadir amigo
+Automatic|Automática|Automática
+Available|Disponível|Disponible
+Away|Ausente|Ausente
+Back up now|Criar cópia agora|Crear copia ahora
+Backup complete|Cópia concluída|Copia completada
+Backup failed|Falha ao criar a cópia|No se pudo crear la copia
+Before restore|Antes da restauração|Antes de restaurar
+Block|Bloquear|Bloquear
+Block contact?|Bloquear contato?|¿Bloquear contacto?
+Blocked|Bloqueados|Bloqueados
+Cancel request|Cancelar pedido|Cancelar solicitud
+Change backup folder|Alterar pasta de origem|Cambiar carpeta de origen
+Check the achievement file.|Confira o arquivo de conquistas.|Comprueba el archivo de logros.
+Check the friend code.|Confira o código de amigo.|Comprueba el código de amigo.
+Choose a JSON or XML export for this game. Changes are checked while the game is open.|Escolha uma exportação JSON ou XML deste jogo. Alterações serão lidas enquanto ele estiver aberto.|Elige una exportación JSON o XML de este juego. Los cambios se leerán mientras esté abierto.
+Choose a display name.|Escolha um nome de exibição.|Elige un nombre para mostrar.
+Choose a folder to back up or an achievements file to read.|Selecione a pasta que quer copiar ou o arquivo de conquistas que quer ler.|Elige la carpeta que quieres copiar o el archivo de logros que quieres leer.
+Choose a folder you can read.|Escolha uma pasta com permissão de leitura.|Elige una carpeta con permiso de lectura.
+Choose a shorter message.|Escreva uma mensagem mais curta.|Escribe un mensaje más corto.
+Choose a smaller folder.|Escolha uma pasta menor.|Elige una carpeta más pequeña.
+Choose achievement_progress.json from the Steam account or a JSON or XML export.|Selecione o arquivo achievement_progress.json da conta Steam ou uma exportação JSON ou XML.|Elige el archivo achievement_progress.json de la cuenta de Steam o una exportación JSON o XML.
+Choose backup folder|Escolher pasta para copiar|Elegir carpeta para copiar
+Choose which local files QuickGaming can use for this game.|Escolha quais arquivos locais o QuickGaming pode usar com este jogo.|Elige qué archivos locales puede usar QuickGaming con este juego.
+Clear notifications|Limpar notificações|Borrar notificaciones
+Clear notifications?|Limpar notificações?|¿Borrar notificaciones?
+Close games to switch profiles.|Feche os jogos para trocar de perfil.|Cierra los juegos para cambiar de perfil.
+Close the game first.|Feche o jogo primeiro.|Cierra el juego primero.
+Close the game to copy or restore files.|Feche o jogo para copiar ou restaurar arquivos.|Cierra el juego para copiar o restaurar archivos.
+Connect|Conectar|Conectar
+Connect to friends first.|Conecte-se aos amigos primeiro.|Conéctate a tus amigos primero.
+Connect to friends?|Conectar aos amigos?|¿Conectarse a los amigos?
+Connecting|Conectando|Conectando
+Copied|Copiado|Copiado
+Copy code|Copiar código|Copiar código
+Copy when the game closes|Copiar ao fechar o jogo|Copiar al cerrar el juego
+Couldn’t load this identity.|Não foi possível carregar a identidade.|No se pudo cargar la identidad.
+Couldn’t open player data.|Não foi possível abrir os dados do jogador.|No se pudieron abrir los datos del jugador.
+Couldn’t reach the friends network.|Não foi possível conectar à rede de amigos.|No se pudo conectar a la red de amigos.
+Current profile|Perfil atual|Perfil actual
+Decline|Recusar|Rechazar
+Delivered|Entregue|Entregado
+Disconnect|Desconectar|Desconectar
+Display name|Nome de exibição|Nombre para mostrar
+Each player has their own friends, local activity and backup settings.|Cada jogador tem sua lista de amigos, atividade local e preferências de cópia.|Cada jugador tiene su lista de amigos, actividad local y preferencias de copia.
+Existing copies will be kept.|As cópias existentes serão mantidas.|Se conservarán las copias existentes.
+Folder backups|Cópias da pasta|Copias de la carpeta
+Folder restored|Pasta restaurada|Carpeta restaurada
+Folder unavailable|Pasta indisponível|Carpeta no disponible
+Friend code|Código de amigo|Código de amigo
+Friend request|Pedido de amizade|Solicitud de amistad
+Console media|Mídia|Multimedia
+Your collection|Sua coleção|Tu colección
+Listening history|Histórico|Historial
+No playlists yet|Nenhuma playlist ainda|Aún no hay listas
+Like songs to find them here.|Curta músicas para encontrá-las aqui.|Marca canciones que te gusten para encontrarlas aquí.
+Play a track to see it here.|Ouça uma faixa para vê-la aqui.|Reproduce una canción para verla aquí.
+Reorder playlist|Ordenar playlist|Ordenar lista
+%1 tracks|%1 faixas|%1 canciones
+1 track|1 faixa|1 canción
+Listen again|Ouvir de novo|Volver a escuchar
+Media apps|Apps de mídia|Apps multimedia
+Toggle app|Alternar app|Alternar aplicación
+Installed applications|Aplicativos instalados|Aplicaciones instaladas
+Choose which apps appear in Media.|Escolha os aplicativos que aparecem em Mídia.|Elige las aplicaciones que aparecen en Multimedia.
+Select an app to review it before adding it.|Selecione um aplicativo para revisá-lo antes de adicionar.|Selecciona una aplicación para revisarla antes de añadirla.
+Could not update the app. Refresh and try again.|Não foi possível atualizar o app. Atualize a lista e tente novamente.|No se pudo actualizar la aplicación. Actualiza la lista e inténtalo de nuevo.
+Open player|Abrir player|Abrir reproductor
+Play track|Tocar faixa|Reproducir canción
+Listen or import music|Ouça ou importe músicas|Escucha o importa música
+Music and apps|Música e apps|Música y aplicaciones
+Social|Social|Social
+Friends|Amigos|Amigos
+Friends and profiles|Amigos e perfis|Amigos y perfiles
+Friends online|Amigos online|Amigos en línea
+Game activity|Atividade local|Actividad local
+Good game!|Bom jogo!|¡Buen juego!
+Import achievements|Importar conquistas|Importar logros
+Imported achievements|Conquistas importadas|Logros importados
+Imported file|Arquivo importado|Archivo importado
+In-game alerts|Avisos durante o jogo|Avisos durante el juego
+I’m in a game.|Estou jogando.|Estoy jugando.
+Last in focus|Última vez em foco|Última vez en primer plano
+Let’s play?|Vamos jogar?|¿Jugamos?
+Local data|Dados locais|Datos locales
+Local sources|Fontes locais|Fuentes locales
+Locked|Bloqueada|Bloqueado
+Manage profiles, privacy and friends.|Gerencie perfis, privacidade e amigos.|Gestiona perfiles, privacidad y amigos.
+Manual|Manual|Manual
+Messages|Mensagens|Mensajes
+Messages will be sent when you’re both online.|As mensagens serão enviadas quando os dois estiverem online.|Los mensajes se enviarán cuando ambos estéis en línea.
+Mute notifications|Silenciar notificações|Silenciar notificaciones
+My friend code|Meu código de amigo|Mi código de amigo
+My profile|Meu perfil|Mi perfil
+New message|Nova mensagem|Nuevo mensaje
+No new notifications|Sem novas notificações|Sin notificaciones nuevas
+Offline|Offline|Sin conexión
+One moment!|Um minuto!|¡Un momento!
+Online|Online|En línea
+Only accepted friends can see what you share.|Só os amigos que você aceitar verão o que compartilhar.|Solo los amigos que aceptes verán lo que compartas.
+Only files in the selected folder will be copied.|Só os arquivos da pasta escolhida serão copiados.|Solo se copiarán los archivos de la carpeta elegida.
+Paste or enter the full code|Cole ou digite o código completo|Pega o escribe el código completo
+Picture %1|Imagem %1|Imagen %1
+Pin achievement|Fixar conquista|Fijar logro
+Play activity|Atividade local|Actividad local
+Player|Jogador|Jugador
+Privacy|Privacidade|Privacidad
+Profile|Perfil|Perfil
+Profile picture|Imagem do perfil|Imagen de perfil
+Profile background|Imagem de fundo|Imagen de fondo
+Use automatic background|Usar fundo automático|Usar fondo automático
+Who’s playing?|Quem vai jogar?|¿Quién va a jugar?
+Remove this profile?|Remover este perfil?|¿Eliminar este perfil?
+Remove from this device|Remover deste dispositivo|Eliminar de este dispositivo
+This profile has local backups.|Este perfil tem cópias de segurança locais.|Este perfil tiene copias de seguridad locales.
+This deletes local contacts, messages and activity. Games and original files stay on this device.|Os contatos, mensagens e a atividade local serão apagados. Os jogos e arquivos originais ficam neste dispositivo.|Se eliminarán los contactos, los mensajes y la actividad local. Los juegos y los archivos originales se mantienen en este dispositivo.
+Your friends see your name, icon and bio when you connect.|Quando você se conecta, seus amigos veem seu nome, ícone e descrição.|Cuando te conectas, tus amigos ven tu nombre, icono y descripción.
+Choose a local picture for your profile.|Escolha uma imagem local para o seu perfil.|Elige una imagen local para tu perfil.
+Edit reply|Editar resposta|Editar respuesta
+Leave it empty to restore the original reply.|Deixe em branco para restaurar a resposta original.|Déjala en blanco para recuperar la respuesta original.
+Choose photo|Escolher foto|Elegir foto
+Remove photo|Remover foto|Eliminar foto
+Contact photo|Foto do contato|Foto del contacto
+Only on this device.|Somente neste dispositivo.|Solo en este dispositivo.
+Photos stay on this device. Friends see your selected icon.|As fotos ficam neste dispositivo. Seus amigos veem o ícone escolhido.|Las fotos se guardan en este dispositivo. Tus amigos ven el icono elegido.
+Choose a PNG, JPEG or WebP image up to 12 MB.|Escolha uma imagem PNG, JPEG ou WebP de até 12 MB.|Elige una imagen PNG, JPEG o WebP de hasta 12 MB.
+Edit profile|Editar perfil|Editar perfil
+Profile options|Opções do perfil|Opciones de perfil
+Contact options|Opções de contato|Opciones del contacto
+No games shared yet|Nenhum jogo compartilhado até agora|Aún no hay juegos compartidos
+Message|Mensagem|Mensaje
+Open conversation|Abrir conversa|Abrir conversación
+View profile|Ver perfil|Ver perfil
+Recent activity|Atividade recente|Actividad reciente
+Start a conversation|Conversar|Conversar
+No friends yet|Nenhum amigo ainda|Aún no tienes amigos
+Add friends with a friend code.|Adicione amigos pelo código de amigo.|Añade amigos con un código de amigo.
+%1 online|%1 online|%1 en línea
+Profiles|Perfis|Perfiles
+Queued|Na fila|En cola
+Quick replies|Respostas rápidas|Respuestas rápidas
+QuickGaming uses the public Tox network. Friends may see your IP address. You’ll disconnect when you leave QuickGaming.|O QuickGaming usa a rede pública Tox. Seus amigos podem ver seu endereço IP. Você será desconectado ao sair do QuickGaming.|QuickGaming usa la red pública Tox. Tus amigos pueden ver tu dirección IP. Te desconectarás al salir de QuickGaming.
+Remove contact?|Remover contato?|¿Eliminar contacto?
+Remove friend|Remover amigo|Eliminar amigo
+Remove imported data|Remover dados importados|Eliminar datos importados
+Remove imported data?|Remover dados importados?|¿Eliminar datos importados?
+This removes the imported achievements and pins from this profile. The original file stays on disk.|As conquistas importadas e as marcações serão removidas deste perfil. O arquivo original será mantido.|Se eliminarán los logros importados y los marcadores de este perfil. Se conservará el archivo original.
+Request sent|Pedido enviado|Solicitud enviada
+Requests|Pedidos|Solicitudes
+Restore this folder?|Restaurar esta pasta?|¿Restaurar esta carpeta?
+Review the reply before sending.|Revise a resposta antes de enviar.|Revisa la respuesta antes de enviarla.
+Save files changed. Try again after closing the game.|Os arquivos mudaram. Tente novamente após fechar o jogo.|Los archivos cambiaron. Vuelve a intentarlo tras cerrar el juego.
+See you later!|Até mais!|¡Hasta luego!
+Select a profile.|Escolha um perfil.|Elige un perfil.
+Select the original folder.|Escolha a pasta original.|Elige la carpeta original.
+Sent|Enviada|Enviado
+Share current game|Mostrar jogo atual|Mostrar juego actual
+Share imported achievements|Compartilhar conquistas importadas|Compartir logros importados
+Share this code with people you trust.|Compartilhe este código com pessoas de confiança.|Comparte este código con personas de confianza.
+Share time in focus and recent games|Mostrar tempo em foco e jogos recentes|Mostrar tiempo en primer plano y juegos recientes
+Share your code to play together.|Compartilhe seu código para jogar com amigos.|Comparte tu código para jugar con amigos.
+Status|Status|Estado
+Steam cache|Cache da Steam|Caché de Steam
+Switch profile|Trocar perfil|Cambiar de perfil
+Thanks!|Valeu!|¡Gracias!
+The friends service is unavailable.|O serviço de amigos está indisponível.|El servicio de amigos no está disponible.
+The local conversation will be deleted.|A conversa local será apagada.|Se eliminará la conversación local.
+The profile or contact limit has been reached.|O limite de perfis ou contatos foi atingido.|Se ha alcanzado el límite de perfiles o contactos.
+The selected folder is empty.|A pasta escolhida está vazia.|La carpeta elegida está vacía.
+This contact is already in your list.|Este contato já está na sua lista.|Este contacto ya está en tu lista.
+This person won’t be able to send you messages or requests.|Essa pessoa não poderá enviar mensagens nem pedidos de amizade.|Esta persona no podrá enviarte mensajes ni solicitudes.
+This request is no longer available.|Este pedido não está mais disponível.|Esta solicitud ya no está disponible.
+This will replace the entire folder. A recovery copy is made first.|Toda a pasta será substituída. Antes, uma cópia de recuperação será criada.|Se reemplazará toda la carpeta. Antes se creará una copia de recuperación.
+Time in focus|Tempo em foco|Tiempo en primer plano
+Time is measured while this window is in focus.|O tempo é medido enquanto esta janela está em foco.|El tiempo se mide mientras esta ventana está en primer plano.
+Unblock|Desbloquear|Desbloquear
+Unlink folder|Desvincular pasta|Desvincular carpeta
+Unlocked|Desbloqueada|Desbloqueado
+Write|Escrever|Escribir
+Write message|Escrever mensagem|Escribir mensaje
+Your activity will appear after you play.|Sua atividade aparecerá depois que você jogar.|Tu actividad aparecerá después de jugar.
+Your profile is stored on this device.|Seu perfil fica neste dispositivo.|Tu perfil se guarda en este dispositivo.
+%1 files|%1 arquivos|%1 archivos
+1 file|1 arquivo|1 archivo
+%1 of %2 unlocked|%1 de %2 desbloqueadas|%1 de %2 desbloqueados
+File unavailable|Arquivo indisponível|Archivo no disponible
+File changed since import|Arquivo alterado desde a importação|Archivo modificado desde la importación
+Refresh imported data|Atualizar dados importados|Actualizar datos importados
+Imported data updated|Dados importados atualizados|Datos importados actualizados
+Local file|Arquivo local|Archivo local
+In-game alerts hide message text.|O texto das mensagens fica oculto nos avisos durante o jogo.|Las alertas durante el juego ocultan el texto de los mensajes.
+Choose the game’s own data folder.|Escolha a pasta de dados específica do jogo.|Elige la carpeta de datos específica del juego.
+Wait for the file operation to finish.|Aguarde a conclusão da cópia antes de abrir o jogo.|Espera a que termine la copia antes de abrir el juego.
+Folder backup in progress|Copiando a pasta do jogo|Copiando la carpeta del juego
+Imported library|Biblioteca importada|Biblioteca importada
+Local Heroic library|Biblioteca local do Heroic|Biblioteca local de Heroic
+Favorites and recent games are unavailable. Your file has been preserved.|Favoritos e jogos recentes indisponíveis. Seu arquivo foi preservado.|Favoritos y juegos recientes no disponibles. Se ha conservado tu archivo.
+The game started, but couldn’t be added to recent games.|O jogo abriu, mas não foi possível adicioná-lo aos recentes.|El juego se abrió, pero no se pudo añadir a los recientes.
+Unfinished recording|Gravação incompleta|Grabación incompleta
+Finish saving|Concluir gravação|Terminar de guardar
+This will delete the unfinished recording.|A gravação incompleta será apagada.|Se eliminará la grabación incompleta.
+Only completed video segments can be recovered.|Só os trechos concluídos poderão ser recuperados.|Solo se podrán recuperar los fragmentos terminados.
+Check unfinished recordings|Verifique as gravações incompletas|Revisa las grabaciones incompletas
+Try again|Tentar novamente|Volver a intentar
+Steam App ID|App ID da Steam|App ID de Steam
+Game|Jogo|Juego
+Back to library|Voltar à biblioteca|Volver a la biblioteca
+Stop waiting without closing any programs.|Parar de esperar sem fechar nenhum programa.|Dejar de esperar sin cerrar ningún programa.
+Still waiting for %1|Aguardando %1|Esperando a %1
+The launcher may need your attention. You can check it on the desktop.|O launcher pode estar esperando uma resposta. Abra a mesa para conferir.|El lanzador puede estar esperando una respuesta. Abre el escritorio para comprobarlo.
+Couldn’t start %1. Check the launch settings and try again.|Não foi possível abrir %1. Verifique as opções de inicialização e tente de novo.|No se pudo abrir %1. Revisa las opciones de inicio e inténtalo de nuevo.
+Controllers|Controles|Mandos
+Controllers and players|Controles e jogadores|Mandos y jugadores
+Feedback|Feedback|Respuesta
+%1 of %2|%1 de %2|%1 de %2
+Pair|Parear|Emparejar
+Change order|Trocar ordem|Cambiar orden
+Detect input|Detectar entrada|Detectar entrada
+No buttons detected|Nenhum botão detectado|No se detectaron botones
+Player order|Ordem dos jogadores|Orden de los jugadores
+Who controls the menus?|Quem controla os menus?|¿Quién controla los menús?
+Choose the new position for %1.|Escolha a nova posição de %1.|Elige la nueva posición de %1.
+One player at a time controls the QuickGaming menus.|Apenas um jogador por vez controla os menus do QuickGaming.|Solo un jugador a la vez controla los menús de QuickGaming.
+Choose a controller to adjust its buttons, profile and response.|Escolha um controle para ajustar os botões, o perfil e a resposta.|Elige un mando para ajustar los botones, el perfil y la respuesta.
+Controls the menus|Navega nos menus|Controla los menús
+QuickGaming only|Somente no QuickGaming|Solo en QuickGaming
+Also on the desktop|Também na mesa|También en el escritorio
+Cross|Cruz|Cruz
+Circle|Círculo|Círculo
+Square|Quadrado|Cuadrado
+Triangle|Triângulo|Triángulo
+Left shoulder|Superior esquerdo|Superior izquierdo
+Right shoulder|Superior direito|Superior derecho
+Console settings|Ajustes|Ajustes
+%1 recorded|%1 de gravação|%1 de grabación
+Audio off|Áudio desligado|Audio desactivado
+Hide alerts while recording|Ocultar avisos na gravação|Ocultar avisos al grabar
+Recording timer|Contador de gravação|Contador de grabación
+The timer also appears in recorded videos.|O contador também aparece nos vídeos gravados.|El contador también aparece en los vídeos grabados.
+Keep alerts in the inbox while recording or buffering replay.|Os avisos ficam na central enquanto você grava ou usa o replay.|Los avisos se guardan en la bandeja mientras grabas o usas la repetición.
+Stop recording and turn off replay before changing folders.|Encerre a gravação e desative o replay para mudar de pasta.|Finaliza la grabación y desactiva la repetición para cambiar de carpeta.
+Use default folder|Usar pasta padrão|Usar carpeta predeterminada
+Videos go to %1. Pauses are excluded.|O vídeo será salvo em %1. O tempo em pausa fica de fora.|El vídeo se guardará en %1. Se excluyen las pausas.
+Clip moved to Trash. Some related files could not be moved.|Clipe movido para a lixeira. Alguns arquivos relacionados ficaram na pasta.|Clip enviado a la papelera. Algunos archivos relacionados quedaron en la carpeta.
+Game open|Jogo aberto|Juego abierto
+View game|Ver partida|Ver partida
+Manage games|Gerenciar jogos|Gestionar juegos
+Open anyway|Abrir mesmo assim|Abrir de todos modos
+%1 will open without closing your other games. Performance may drop.|%1 vai abrir sem fechar os outros jogos. Isso pode reduzir o desempenho.|%1 se abrirá sin cerrar los demás juegos. El rendimiento puede disminuir.
+%1 will open without closing %2. Performance may drop.|%1 vai abrir sem fechar %2. Isso pode reduzir o desempenho.|%1 se abrirá sin cerrar %2. El rendimiento puede disminuir.
+Game shortcuts|Atalhos da partida|Accesos de la partida
+Close this game?|Encerrar este jogo?|¿Cerrar este juego?
+Closing game…|Encerrando o jogo…|Cerrando el juego…
+Waiting for the game to close.|Aguardando o jogo fechar.|Esperando a que se cierre el juego.
+Your other games will stay open.|Os outros jogos continuarão abertos.|Los demás juegos seguirán abiertos.
+Back to list|Voltar à lista|Volver a la lista
+Adjust text, motion, vibration and controller shortcuts.|Ajuste a leitura, o movimento, a vibração e os atalhos do controle.|Ajusta el texto, el movimiento, la vibración y los atajos del mando.
+App notifications|Notificações de aplicativos|Notificaciones de aplicaciones
+Bottom left|Inferior esquerdo|Abajo a la izquierda
+Bottom right|Inferior direito|Abajo a la derecha
+Captures and notifications|Capturas e notificações|Capturas y notificaciones
+Choose which alerts to show during play and set up game clips.|Escolha o que aparece durante o jogo e configure os clipes da partida.|Elige qué avisos mostrar mientras juegas y configura los clips de la partida.
+Choose your screen, speakers, microphone and music equalizer.|Ajuste a tela, a saída de som, o microfone e o equalizador de música.|Configura la pantalla, el sonido, el micrófono y el ecualizador de música.
+Confirm, hold and repeat|Confirmação, espera e repetição|Confirmación, pulsación y repetición
+Connect stores and manage games and background downloads.|Conecte lojas e gerencie jogos e downloads em segundo plano.|Conecta tiendas y gestiona juegos y descargas en segundo plano.
+Customize startup, shortcuts and the game panel.|Personalize a inicialização, os atalhos e a central de jogos.|Personaliza el inicio, los atajos y el panel de juegos.
+Desktop size|Área de trabalho|Tamaño del escritorio
+Display and sound|Tela e som|Pantalla y sonido
+Display time|Tempo na tela|Tiempo en pantalla
+Enable replay from the game panel. Set its duration and recording quality here.|Ative o replay na central durante o jogo. Escolha aqui a duração e a qualidade da gravação.|Activa la repetición en el panel durante la partida. Aquí puedes elegir la duración y la calidad de la grabación.
+Find installed games|Buscar jogos instalados|Buscar juegos instalados
+Focus preview|Exemplo de foco|Ejemplo de enfoque
+Game notifications|Avisos durante o jogo|Avisos durante la partida
+Games from your own stores come first. You can choose another available source.|Dê preferência às lojas das suas contas. Você sempre pode escolher outra origem disponível.|Se priorizan las tiendas de tus cuentas. Siempre puedes elegir otro origen disponible.
+In-game alerts are off. You can still choose what will appear when you turn them on.|Os avisos estão desativados. Escolha o que vai aparecer quando você os ativar.|Los avisos están desactivados. Elige qué aparecerá al activarlos.
+Library and downloads|Biblioteca e downloads|Biblioteca y descargas
+Main display|Tela principal|Pantalla principal
+Manage connections, headphones and nearby devices.|Gerencie redes, fones, controles e dispositivos próximos.|Gestiona redes, auriculares, mandos y dispositivos cercanos.
+Messages and friend requests|Mensagens e pedidos de amizade|Mensajes y solicitudes de amistad
+Network and devices|Rede e dispositivos|Red y dispositivos
+No matching settings|Nenhum ajuste encontrado|No se han encontrado ajustes
+No microphones available|Nenhum microfone disponível|No hay micrófonos disponibles
+Performance request|Desempenho solicitado|Rendimiento solicitado
+Profile and privacy|Perfil e privacidade|Perfil y privacidad
+Replay and recording|Replay e gravação|Repetición y grabación
+Running games|Jogos em execução|Juegos en ejecución
+Search again|Buscar de novo|Buscar de nuevo
+Session status|Estado da sessão|Estado de la sesión
+Stick navigation|Navegação com o analógico|Navegación con el joystick
+The desktop settings are restored when you exit QuickGaming.|Ao sair do QuickGaming, você recupera os ajustes anteriores da mesa.|Al salir de QuickGaming se restauran los ajustes anteriores del escritorio.
+The equalizer applies to music played by QuickGaming.|O equalizador ajusta as músicas reproduzidas pelo QuickGaming.|El ecualizador se aplica a la música que reproduce QuickGaming.
+This changes the system microphone. Game clips only capture system audio when you enable it.|Este ajuste muda o microfone do sistema. Os clipes gravam apenas o áudio do sistema, se ativado.|Este ajuste cambia el micrófono del sistema. Los clips solo graban el sonido del sistema si lo activas.
+Top left|Superior esquerdo|Arriba a la izquierda
+Top right|Superior direito|Arriba a la derecha
+Window isolation|Isolamento de janelas|Aislamiento de ventanas
+Search console settings|Buscar nos ajustes|Buscar en los ajustes
+Accented letters|Letras acentuadas|Letras acentuadas
+Check the network name.|Confira o nome da rede.|Comprueba el nombre de la red.
+Check the network password.|Confira a senha da rede.|Comprueba la contraseña de la red.
+Choose a network or enter its name.|Escolha uma rede ou digite o nome dela.|Elige una red o introduce su nombre.
+Configure this network on the desktop.|Configure esta rede na mesa.|Configura esta red en el escritorio.
+Confirm the name on the device before pairing.|Confira o nome no dispositivo antes de parear.|Confirma el nombre en el dispositivo antes de enlazarlo.
+Connected for now. The network could not be saved.|Conectado por enquanto. Não foi possível salvar a rede.|Conectado por ahora. No se ha podido guardar la red.
+Could not connect. Check the network and try again.|Não foi possível conectar. Confira a rede e tente novamente.|No se ha podido conectar. Comprueba la red e inténtalo de nuevo.
+Downloads and online games may disconnect.|Downloads e partidas online podem ser interrompidos.|Las descargas y partidas en línea podrían interrumpirse.
+Find nearby devices|Procurar dispositivos próximos|Buscar dispositivos cercanos
+Frequency|Frequência|Frecuencia
+Leave Remember off to connect only until you disconnect.|Com a opção de lembrar desativada, a rede será esquecida quando você desconectar.|Si no guardas la red, se olvidará cuando te desconectes.
+Multiple profiles match this network. Choose one on the desktop.|Há vários perfis para esta rede. Escolha um na mesa.|Hay varios perfiles para esta red. Elige uno en el escritorio.
+NetworkManager denied this change.|O NetworkManager não permitiu esta alteração.|NetworkManager no ha permitido este cambio.
+No Bluetooth adapter available|Nenhum adaptador Bluetooth disponível|No hay adaptadores Bluetooth disponibles
+Open network|Rede aberta|Red abierta
+Other network|Outra rede|Otra red
+Pair device|Parear dispositivo|Enlazar dispositivo
+Put the accessory in pairing mode, then look for nearby devices.|Ative o pareamento no acessório e procure dispositivos próximos.|Activa el emparejamiento en el accesorio y busca dispositivos cercanos.
+Remember this network|Lembrar esta rede|Recordar esta red
+Saved|Salva|Guardada
+Saved network unavailable.|A rede salva não está disponível.|La red guardada no está disponible.
+Scan for networks|Procurar redes|Buscar redes
+Searching…|Buscando…|Buscando…
+Signal strength|Intensidade do sinal|Intensidad de la señal
+Switch from %1 to %2?|Mudar de %1 para %2?|¿Cambiar de %1 a %2?
+The network changed. Select it again.|A rede mudou. Selecione de novo.|La red ha cambiado. Vuelve a seleccionarla.
+The network service is unavailable.|O serviço de rede está indisponível.|El servicio de red no está disponible.
+This network is open. Only connect if you recognize it.|Esta rede é aberta. Só conecte se você a reconhecer.|Esta red es abierta. Conéctate solo si la reconoces.
+Turn on Bluetooth to connect a device.|Ative o Bluetooth para conectar um dispositivo.|Activa Bluetooth para conectar un dispositivo.
+Turn on Wi-Fi to find a network.|Ative o Wi-Fi para procurar uma rede.|Activa el wifi para buscar una red.
+Unsupported network|Rede incompatível|Red no compatible
+Use the saved network settings.|Use os ajustes salvos desta rede.|Usa los ajustes guardados de esta red.
+Wi-Fi password|Senha do Wi-Fi|Contraseña del wifi
+Wireless controllers and headphones may disconnect.|Controles e fones sem fio podem desconectar.|Los mandos y auriculares inalámbricos podrían desconectarse.
+Application volume|Volume do aplicativo|Volumen de la aplicación
+Unmute|Reativar som|Activar sonido
+Muted|Sem som|Silenciado
+Password for %1|Senha de %1|Contraseña de %1
+Shift|Maiúsculas|Mayúsculas
+Erase letter|Apagar|Borrar
+Type character|Digitar|Escribir
+Selected games|Jogos selecionados|Juegos seleccionados
+Symbols|Símbolos|Símbolos
+Pairing…|Pareando…|Enlazando…
+Disconnecting…|Desconectando…|Desconectando…
+Could not connect to the device.|Não foi possível conectar ao dispositivo.|No se pudo conectar al dispositivo.
+Paired|Pareado|Enlazado
+Not paired|Não pareado|Sin enlazar
+Could not connect|Não foi possível conectar|No se pudo conectar
+Disconnect %1?|Desconectar %1?|¿Desconectar %1?
+Pair %1?|Parear %1?|¿Enlazar %1?
+Change network?|Trocar de rede?|¿Cambiar de red?
+Enter password|Digitar senha|Introducir contraseña
+This device is blocked on the desktop.|Este dispositivo está bloqueado na mesa.|Este dispositivo está bloqueado en el escritorio.
+Check the password for %1 and try again.|Confira a senha de %1 e tente de novo.|Comprueba la contraseña de %1 e inténtalo de nuevo.
+Adjust TV screen|Ajustar à TV|Ajustar al televisor
+Adjust until all four corners are visible.|Ajuste até enxergar os quatro cantos.|Ajusta hasta ver las cuatro esquinas.
+Increase|Aumentar|Aumentar
+Decrease|Diminuir|Disminuir
+Button positions|Posição dos botões|Posición de los botones
+Language and region|Idioma e região|Idioma y región
+On-screen buttons|Botões na tela|Botones en pantalla
+On-screen keyboard|Teclado virtual|Teclado en pantalla
+Clock|Relógio|Reloj
+12 hours|12 horas|12 horas
+24 hours|24 horas|24 horas
+Language|Idioma|Idioma
+Layout|Layout|Distribución
+Start in lowercase|Começar com minúsculas|Empezar con minúsculas
+Auto-capitalization|Maiúscula automática|Mayúscula automática
+Test keyboard|Testar teclado|Probar teclado
+Follow your controller or choose a button style. This does not change your bindings.|A indicação acompanha o controle em uso. Você pode fixar um estilo sem mudar os comandos.|Los botones siguen el mando en uso. Puedes fijar un estilo sin cambiar las asignaciones.
+Use this format throughout QuickGaming.|Use este formato em todo o QuickGaming.|Usa este formato en todo QuickGaming.
+Changing the language also applies to the Quickintosh desktop. Games can use their own settings.|A troca de idioma também vale para a mesa do Quickintosh. Os jogos podem usar ajustes próprios.|El cambio de idioma también se aplica al escritorio de Quickintosh. Los juegos pueden usar sus propios ajustes.
+This also applies to the desktop keyboard.|Também vale para o teclado virtual da mesa.|También se aplica al teclado del escritorio.
+Type with the D-pad or stick. Passwords keep the case you choose.|Digite com o direcional ou o analógico. Em senhas, você escolhe quando usar maiúsculas.|Escribe con la cruceta o la palanca. En las contraseñas tú decides cuándo usar mayúsculas.
+Keep the edges of QuickGaming visible on your TV. This does not resize games.|Ajuste as bordas do QuickGaming à TV. Os jogos mantêm o tamanho original.|Ajusta los bordes de QuickGaming al televisor. Los juegos mantienen su tamaño original.
+Follow system language|Seguir idioma do sistema|Seguir idioma del sistema
+No display modes available|Nenhum modo de tela disponível|No hay modos de pantalla disponibles
+Could not preview this display mode.|Não foi possível testar este modo de tela.|No se pudo probar este modo de pantalla.
+The display is unavailable or its settings changed. Check the screen and try again.|A tela não está disponível ou mudou de configuração. Confira a tela e tente de novo.|La pantalla no está disponible o cambió su configuración. Comprueba la pantalla e inténtalo de nuevo.
+Finish the other display change first.|Conclua primeiro a outra alteração de tela.|Termina primero el otro cambio de pantalla.
+Choose display|Escolher tela|Elegir pantalla
+Resolution|Resolução|Resolución
+Refresh rate|Taxa de atualização|Frecuencia de actualización
+Keep this picture?|Manter esta imagem?|¿Mantener esta imagen?
+Keep|Manter|Mantener
+Revert|Reverter|Revertir
+Your previous picture returns in %1 s.|A imagem anterior volta em %1 s.|La imagen anterior se restaurará en %1 s.
+If you cannot see the picture, it will return to the previous mode in 15 seconds.|Se a imagem desaparecer, o modo anterior volta em 15 segundos.|Si la imagen desaparece, el modo anterior se restaurará en 15 segundos.
+Check the picture before you confirm. Changes also apply to the desktop.|Confira a imagem antes de confirmar. A mudança também vale para a mesa.|Comprueba la imagen antes de confirmar. El cambio también se aplica al escritorio.
+Display service stopped|O serviço de telas parou|El servicio de pantallas se ha detenido
+Opening game…|Abrindo o jogo…|Abriendo el juego…
+Waiting for the game window…|Aguardando a janela do jogo…|Esperando la ventana del juego…
+Hide loading screen|Ocultar tela de abertura|Ocultar pantalla de inicio
+The game couldn’t start|Não foi possível abrir o jogo|No se pudo abrir el juego
+Check the launch options for %1.|Confira as opções de inicialização de %1.|Revisa las opciones de inicio de %1.
+Review launch options|Ver opções de inicialização|Ver opciones de inicio
+Use for audio|Usar para áudio|Usar para audio
+Use for voice|Usar para voz|Usar para voz
+Forget device|Esquecer acessório|Olvidar accesorio
+Forget %1?|Esquecer %1?|¿Olvidar %1?
+Forgetting device…|Removendo acessório…|Eliminando accesorio…
+Pair this device again to use it in the future.|Para usá-lo de novo, será preciso emparelhar o acessório.|Para volver a usarlo, tendrás que emparejarlo de nuevo.
+Forget|Esquecer|Olvidar
+Could not forget this device.|Não foi possível esquecer este acessório.|No se pudo olvidar este accesorio.
+Audio input|Entrada de áudio|Entrada de audio
+Audio output|Saída de áudio|Salida de audio
+Connect automatically|Conectar automaticamente|Conectar automáticamente
+Metered network|Rede limitada|Red de uso medido
+Test connection|Testar conexão|Probar conexión
+Testing connection…|Testando conexão…|Probando conexión…
+Connection test|Teste de conexão|Prueba de conexión
+Forget network|Esquecer rede|Olvidar red
+Forgetting network…|Removendo rede…|Eliminando red…
+Internet access verified.|Acesso à internet confirmado.|Acceso a Internet confirmado.
+Internet access is limited.|Acesso à internet limitado.|Acceso a Internet limitado.
+No Internet access.|Sem acesso à internet.|Sin acceso a Internet.
+Open your browser on the desktop to sign in to this network.|Abra o navegador na mesa para entrar na rede.|Abre el navegador en el escritorio para iniciar sesión en la red.
+NetworkManager could not check Internet access.|O NetworkManager não conseguiu verificar o acesso à internet.|NetworkManager no pudo comprobar el acceso a Internet.
+This device will disconnect. Games and downloads may be interrupted.|Este dispositivo será desconectado. Jogos e downloads podem ser interrompidos.|Este dispositivo se desconectará. Podrían interrumpirse los juegos y las descargas.
+You will need to set up this network again to connect.|Você precisará configurar a rede para se conectar novamente.|Tendrás que volver a configurar la red para conectarte.
+These settings apply only to your account.|Estes ajustes valem só para sua conta.|Estos ajustes se aplican solo a tu cuenta.
+Could not update this network. Review the settings on the desktop.|Não foi possível atualizar esta rede. Confira os ajustes na mesa.|No se pudo actualizar esta red. Revisa los ajustes en el escritorio.
+Connected via Bluetooth. Battery level reported by the device.|Conectado por Bluetooth. O nível de bateria é informado pelo dispositivo.|Conectado por Bluetooth. El dispositivo indica el nivel de batería.
+Yes|Sim|Sí
+No|Não|No
+Go to Home|Início|Inicio
+Take screenshot|Capturar tela|Hacer captura de pantalla
+Play or pause music|Tocar ou pausar música|Reproducir o pausar música
+Virtual keyboard|Teclado virtual|Teclado virtual
+QuickGaming actions|Ações do QuickGaming|Acciones de QuickGaming
+Choose what happens when you press this button.|Escolha o que acontece ao pressionar este botão.|Elige qué sucede al pulsar este botón.
+Choose how you want to activate this action.|Escolha como ativar esta ação.|Elige cómo activar esta acción.
+Adjust dead zones|Ajustar zonas mortas|Ajustar zonas muertas
+Adjusted|Processado|Procesado
+Adjusted input|Após os ajustes|Tras los ajustes
+Allow vibration|Permitir vibração|Permitir vibración
+At %1 of travel|A %1 do curso|Al %1 del recorrido
+Calibrate center and range|Calibrar centro e alcance|Calibrar centro y alcance
+Calibrate triggers|Calibrar gatilhos|Calibrar gatillos
+Check calibration|Conferir calibração|Comprobar calibración
+Choose an input to compare raw movement with the response of this profile.|Escolha um analógico ou gatilho para comparar o movimento com a resposta deste perfil.|Elige una palanca o un gatillo para comparar el movimiento con la respuesta de este perfil.
+Compare physical movement with the output used for navigation.|A curva mostra como o movimento físico se traduz na resposta da navegação.|La curva muestra cómo se traduce el movimiento físico en la respuesta de la navegación.
+Compare response|Comparar resposta|Comparar respuesta
+Compare the raw input and the adjusted response.|Compare a entrada bruta com a resposta após os ajustes.|Compara la entrada sin procesar con la respuesta tras los ajustes.
+Could not measure a stable center. Release the inputs and try again.|O centro não ficou estável. Solte os analógicos e gatilhos e tente de novo.|El centro no se ha estabilizado. Suelta las palancas y los gatillos y vuelve a intentarlo.
+Dead zones|Zonas mortas|Zonas muertas
+Drift and circularity|Verificar desvio e circularidade|Comprobar desviación y circularidad
+Each pulse lasts up to 350 ms. Release the button to stop.|Cada pulso dura até 350 ms. Solte o botão para interromper.|Cada pulso dura hasta 350 ms. Suelta el botón para detenerlo.
+End of travel|Fim do curso|Fin del recorrido
+Fully press each trigger, then release it.|Pressione cada gatilho até o fim e solte.|Pulsa cada gatillo a fondo y suéltalo.
+Hold the button for a short pulse. Wait between tests.|Segure o botão para um pulso curto. Aguarde um instante antes de testar de novo.|Mantén pulsado el botón para un pulso breve. Espera un instante entre pruebas.
+Keep the controller still.|Mantenha o controle parado.|Mantén el mando quieto.
+Measure again|Medir novamente|Volver a medir
+Measure center|Medir centro|Medir centro
+Measure circularity|Medir circularidade|Medir circularidad
+Move each stick all the way to the edge in every direction.|Gire os dois analógicos até o limite em todas as direções.|Gira ambas palancas hasta el límite en todas las direcciones.
+Only the measured axes on this controller will change.|Apenas os eixos medidos neste controle vão mudar.|Solo cambiarán los ejes medidos en este mando.
+Outer limit|Limite externo|Límite exterior
+Per axis|Por eixo|Por eje
+Press and release each trigger. Adjust the beginning and end of its travel.|Pressione e solte cada gatilho. Ajuste o início e o fim do curso.|Pulsa y suelta cada gatillo. Ajusta el inicio y el fin del recorrido.
+Raw|Bruto|Sin procesar
+Raw and adjusted|Bruto e processado|Sin procesar y procesado
+Raw input|Leitura bruta|Entrada sin procesar
+Release the sticks|Solte os analógicos|Suelta las palancas
+Release the sticks. The test measures the largest offset over two seconds.|Solte os analógicos. O teste mede o maior desvio ao longo de dois segundos.|Suelta las palancas. La prueba mide la desviación máxima durante dos segundos.
+Release the triggers|Solte os gatilhos|Suelta los gatillos
+Reset curve|Restaurar curva|Restablecer curva
+Reset the response curves, dead zones and navigation stick for this profile?|Restaurar as curvas de resposta, as zonas mortas e o analógico de navegação deste perfil?|¿Restablecer las curvas de respuesta, las zonas muertas y la palanca de navegación de este perfil?
+Restore settings?|Restaurar ajustes?|¿Restablecer ajustes?
+Review|Conferir|Revisar
+Rotate the sticks|Gire os analógicos|Gira las palancas
+Rotate the sticks to fill the markers and check the measured range.|Gire os analógicos para preencher as marcas e conferir o alcance medido.|Gira las palancas para rellenar las marcas y comprobar el alcance medido.
+Set the controller down and leave the inputs at rest.|Deixe o controle em uma superfície plana, sem tocar nos analógicos nem nos gatilhos.|Deja el mando en una superficie plana sin tocar las palancas ni los gatillos.
+Start of travel|Início do curso|Inicio del recorrido
+Swap navigation sticks|Trocar analógicos|Intercambiar palancas
+Test motors|Testar motores|Probar motores
+Test the triggers|Teste os gatilhos|Prueba los gatillos
+Testing…|Testando…|Probando…
+The inner zone ignores movement at rest. The outer limit sets where full output begins.|A zona interna ignora movimentos em repouso. O limite externo define o início da resposta máxima.|La zona interior ignora los movimientos en reposo. El límite exterior marca el inicio de la respuesta máxima.
+Unsupported|Sem suporte|No compatible
+Adjust|Ajustar|Ajustar
+Choose Keep before time runs out or your previous settings will return.|Escolha Manter antes do fim da contagem. Depois disso, os ajustes anteriores voltam.|Elige Mantener antes de que termine la cuenta atrás. Después, volverán los ajustes anteriores.
+Configure button|Configurar botão|Configurar botón
+Edit again|Editar de novo|Volver a editar
+Keep changes?|Manter alterações?|¿Mantener cambios?
+Keep these buttons?|Manter os botões?|¿Mantener los botones?
+Profile %1|Perfil %1|Perfil %1
+Settings restored|Configuração restaurada|Configuración restablecida
+Time ran out. Your previous settings are active again.|O tempo de teste terminou. Os ajustes anteriores voltaram a funcionar.|Terminó el tiempo de prueba. Los ajustes anteriores vuelven a estar activos.
+Calibration saved|Calibração salva|Calibración guardada
+Chart|Gráfico|Gráfico
+Click|Clique|Clic
+Each gesture controls one action in Quickintosh.|Cada gesto aciona uma função do Quickintosh.|Cada gesto activa una función de Quickintosh.
+Enable lighting|Ativar iluminação|Activar iluminación
+Keep the controller still|Deixe o controle parado|Mantén el mando quieto
+Lighting color|Cor de iluminação|Color de iluminación
+Mode|Modo|Modo
+Move a finger across the touchpad to check its position.|Toque ou mova o dedo no touchpad para conferir a posição.|Toca o mueve un dedo en el panel táctil para comprobar la posición.
+Pointer speed|Velocidade do cursor|Velocidad del cursor
+Profile color|Cor do perfil|Color del perfil
+Readings off|Leituras desativadas|Lecturas desactivadas
+Restore lighting|Restaurar iluminação|Restablecer iluminación
+Restore lighting?|Restaurar iluminação?|¿Restablecer iluminación?
+Restore touchpad|Restaurar touchpad|Restablecer panel táctil
+Return the lights to the system and clear this profile’s lighting settings?|Devolver o controle das luzes ao sistema e limpar os ajustes de iluminação deste perfil?|¿Devolver al sistema el control de las luces y borrar los ajustes de iluminación de este perfil?
+Sensor readings stop when you leave this screen.|Os sensores param de transmitir dados ao sair desta página.|Los sensores dejan de enviar datos al salir de esta página.
+Set the controller on a flat surface and leave it still.|Apoie o controle em uma superfície plana e aguarde o fim da leitura.|Pon el mando en una superficie plana y espera a que termine la lectura.
+Swipe down|Para baixo|Hacia abajo
+Swipe left|Para a esquerda|Hacia la izquierda
+Swipe right|Para a direita|Hacia la derecha
+Swipe up|Para cima|Hacia arriba
+Tap|Toque|Toque
+The controller driver confirms the applied color. System restores the previous lighting.|O driver confirma a cor aplicada. A opção Sistema restaura a iluminação anterior.|El controlador confirma el color aplicado. La opción Sistema restaura la iluminación anterior.
+The gyroscope offset is saved for this profile.|O ajuste do giroscópio foi salvo neste perfil.|El ajuste del giroscopio se guardó en este perfil.
+Touch the surface|Toque no touchpad|Toca el panel táctil
+Touchpad gestures|Gestos do touchpad|Gestos del panel táctil
+Two-finger scrolling|Rolagem com dois dedos|Desplazamiento con dos dedos
+Two-finger tap|Toque com dois dedos|Toque con dos dedos
+Use motion to move the pointer or navigate with the controller.|Use o movimento para controlar o cursor ou navegar com o controle.|Usa el movimiento para controlar el cursor o navegar con el mando.
+Waiting for sensor data…|Aguardando o sensor…|Esperando al sensor…
+Couldn’t confirm the calibration. Try again.|Não foi possível confirmar a calibração. Tente novamente.|No se pudo confirmar la calibración. Inténtalo de nuevo.
+Saving calibration…|Salvando calibração…|Guardando calibración…
+Player indicator|Indicador de jogador|Indicador de jugador
+Warn about low battery|Avisar bateria fraca|Avisar de batería baja
+The light turns red at 15% battery or less until you charge the controller.|A luz fica vermelha com 15% de bateria ou menos até começar a recarga.|La luz se vuelve roja con un 15 % de batería o menos hasta que se inicia la carga.
+Show the player number independently of the profile color.|Mostre o número do jogador sem mudar a cor do perfil.|Muestra el número del jugador sin cambiar el color del perfil.
+Axis %1|Eixo %1|Eje %1
+Clear history|Limpar histórico|Borrar historial
+Excluded|Excluído|Excluido
+Exclusive input|Captura exclusiva|Captura exclusiva
+Export report|Exportar relatório|Exportar informe
+Inactive|Inativa|Inactiva
+Included|Incluído|Incluido
+Input history|Histórico de entradas|Historial de entradas
+Raw and calibrated values appear side by side. These readings aren’t saved.|Os valores à esquerda da barra são brutos. À direita, veja o efeito da calibração. As leituras não são salvas.|A la izquierda de la barra aparecen los valores originales. A la derecha se ve la calibración. No se guardan las lecturas.
+Live inputs|Entradas ao vivo|Entradas en vivo
+Local paths|Caminhos locais|Rutas locales
+Names and identifiers|Nomes e identificadores|Nombres e identificadores
+Permissions|Permissões|Permisos
+Quickintosh checks access without changing system permissions.|O Quickintosh confere o acesso sem alterar as permissões do sistema.|Quickintosh comprueba el acceso sin modificar los permisos del sistema.
+Review the input source, active profile and navigation player.|Confira a origem dos comandos, o perfil ativo e quem controla os menus.|Comprueba el origen de las entradas, el perfil activo y quién controla los menús.
+Routing and conflicts|Roteamento e conflitos|Enrutamiento y conflictos
+Temporary history|Histórico temporário|Historial temporal
+The driver reports these features. Some need a physical check.|O driver informa estes recursos. Alguns precisam ser verificados no controle.|El controlador indica estas funciones. Algunas se deben comprobar en el mando.
+The report includes all connected controllers. You can choose where to save it.|O relatório inclui todos os controles conectados. Você escolhe onde salvar o arquivo.|El informe incluye todos los mandos conectados. Puedes elegir dónde guardarlo.
+These identifiers describe the controller model and its connection.|Estes dados identificam o modelo do controle e a conexão em uso.|Estos datos identifican el modelo del mando y la conexión en uso.
+Trigger vibration|Vibração dos gatilhos|Vibración de gatillos
+Up to 64 events are kept in memory. Button details are erased when you leave this page.|Até 64 eventos ficam na memória. Ao sair desta tela, o Quickintosh apaga os detalhes dos botões.|Se conservan hasta 64 eventos en memoria. Al salir de esta pantalla, Quickintosh borra los detalles de los botones.
+duplicate|Controle duplicado ignorado|Mando duplicado descartado
+openFailed|Falha ao abrir o controle|No se pudo abrir el mando
+Remove the recent events from memory. This doesn’t change the profile.|Apague os eventos recentes da memória. O perfil permanece igual.|Borra los eventos recientes de la memoria. El perfil no cambia.
+Application rule|Regra por aplicativo|Regla por aplicación
+%1 button mappings|Atribuições de botões · %1|Asignaciones de botones · %1
+Changes apply to the controllers and games that use this profile.|As alterações valem para os controles e jogos que usam este perfil.|Los cambios se aplican a los mandos y juegos que usan este perfil.
+Choose a game|Escolher jogo|Elegir juego
+Choose another file|Escolher outro arquivo|Elegir otro archivo
+Choose profile|Escolher perfil|Elegir perfil
+Choose which profile to apply automatically.|Escolha qual perfil usar automaticamente.|Elige qué perfil se aplicará automáticamente.
+Couldn’t confirm the change. Check the current profile.|Não foi possível confirmar a alteração. Verifique o perfil atual.|No se pudo confirmar el cambio. Comprueba el perfil actual.
+Delete %1?|Excluir %1?|¿Eliminar %1?
+Edit buttons|Editar botões|Editar botones
+Game rule|Regra por jogo|Regla por juego
+Import copy|Importar cópia|Importar copia
+Import profile?|Importar perfil?|¿Importar perfil?
+Importing creates a separate copy and keeps your current profile.|A importação cria uma cópia e mantém o perfil atual.|La importación crea una copia y conserva el perfil actual.
+Incompatible profile|Perfil incompatível|Perfil incompatible
+Remove rule?|Remover regra?|¿Eliminar regla?
+Rule removed|Regra removida|Regla eliminada
+Rule saved|Regra salva|Regla guardada
+Save a copy of %1 with its button, stick and feedback settings. Game and device rules stay here.|Salve uma cópia de %1 com botões, curvas e ajustes de vibração. As regras de jogos e dispositivos ficam neste computador.|Guarda una copia de %1 con botones, curvas y ajustes de vibración. Las reglas de juegos y dispositivos quedan en este equipo.
+Saving a rule clears this controller’s temporary selection.|Salvar uma regra cancela a seleção temporária deste controle.|Guardar una regla cancela la selección temporal de este mando.
+Select a library game or enter its ID.|Escolha um jogo da biblioteca ou digite o ID.|Elige un juego de la biblioteca o escribe su ID.
+The first matching rule takes priority. Manual selection lasts until disconnection.|A primeira regra compatível tem prioridade. A seleção manual vale até desconectar.|La primera regla que coincida tiene prioridad. La selección manual dura hasta la desconexión.
+The launch settings for this game use %1 first.|A configuração de inicialização deste jogo prioriza %1.|La configuración de inicio del juego da prioridad a %1.
+The profile and its automatic rules will be removed. Your games will stay installed.|O perfil e suas regras serão removidos. Os jogos continuarão instalados.|Se eliminarán el perfil y sus reglas. Los juegos seguirán instalados.
+The profile will stay available for other rules.|O perfil continuará disponível para outras regras.|El perfil seguirá disponible para otras reglas.
+This file could not be read as a controller profile. Nothing was changed.|Não foi possível ler o perfil deste arquivo. Nenhum ajuste foi alterado.|No se pudo leer el perfil de este archivo. No se cambió ningún ajuste.
+Use automatic profiles|Usar perfis automáticos|Usar perfiles automáticos
+Use the application ID reported by the active window.|Use o ID do aplicativo informado pela janela em foco.|Usa el ID de aplicación de la ventana activa.
+Use this profile when the game opens.|Use este perfil ao abrir o jogo.|Usa este perfil al iniciar el juego.
+Use until disconnected|Usar até desconectar|Usar hasta desconectar
+Adjust how quickly menus repeat. Games keep their own settings.|Ajuste a repetição nos menus. Os jogos mantêm as próprias configurações.|Ajusta la repetición en los menús. Los juegos conservan sus propios ajustes.
+Button appearance|Aparência dos botões|Aspecto de los botones
+Choose how to move the focus. In direct play, your game receives the controls.|Escolha como mover o foco. Durante um jogo direto, os comandos vão para o jogo.|Elige cómo mover el foco. En el modo directo, el juego recibe los controles.
+Choose the time between taps and how long to hold a button.|Ajuste o intervalo para dois toques e o tempo para segurar.|Ajusta el intervalo entre dos toques y el tiempo de pulsación.
+Choose which controller moves the focus in Quickintosh.|Escolha o controle que move o foco no Quickintosh.|Elige el mando que mueve el foco en Quickintosh.
+Double tap instead of holding|Dois toques em vez de segurar|Dos toques en lugar de mantener pulsado
+Double tap window|Dois toques|Dos toques
+Gesture timing|Tempo do gesto|Tiempo del gesto
+Hold duration|Manter pressionado|Mantener pulsado
+Lower the threshold to move the focus with less stick travel.|Reduza o limiar para mover o foco com um movimento menor do analógico.|Reduce el umbral para mover el foco con menos recorrido de la palanca.
+Navigate the desktop|Navegar no desktop|Navegar por el escritorio
+Navigation and repeat|Navegação e repetição|Navegación y repetición
+One-handed mode|Modo com uma mão|Modo con una mano
+One-handed use|Usar com uma mão|Usar con una mano
+Recover navigation|Recuperar navegação|Recuperar la navegación
+Recovery shortcuts|Atalhos de recuperação|Atajos de recuperación
+Release the first button and press the second within %1 ms.|Solte o primeiro botão e pressione o segundo em até %1 ms.|Suelta el primer botón y pulsa el segundo en un máximo de %1 ms.
+Remap buttons|Remapear botões|Reasignar botones
+Sequential combinations|Combinações em sequência|Combinaciones en secuencia
+Speed and repeat|Velocidade e repetição|Velocidad y repetición
+Stick cursor|Cursor com analógico|Cursor con palanca
+Tap the modifier once, then press a button assigned to the second layer.|Toque no modificador e depois pressione um botão da segunda camada.|Pulsa el modificador y luego un botón de la segunda capa.
+Tap twice to use a hold action. Existing double tap actions take priority.|Toque duas vezes para acionar uma pressão longa. As ações de toque duplo já definidas têm prioridade.|Toca dos veces para activar una pulsación larga. Las acciones de doble toque existentes tienen prioridad.
+Test your keyboard here. Nothing you type will be saved.|Teste o teclado aqui. O que você digitar será descartado ao sair.|Prueba el teclado aquí. Lo que escribas se descartará al salir.
+Try the original buttons and navigation speed in %1. Calibration, feedback and other profiles stay intact.|Teste os botões e a velocidade originais em %1. A calibração, a vibração e os outros perfis serão mantidos.|Prueba los botones y la velocidad originales en %1. Se conservarán la calibración, la vibración y los demás perfiles.
+Use a sequence of taps for combinations, layers and long presses.|Use uma sequência de toques para combinações, camadas e pressões longas.|Usa una secuencia de toques para combinaciones, capas y pulsaciones largas.
+Use safe defaults|Usar padrão seguro|Usar ajustes seguros
+Use the other stick as a pointer on supported desktop panels.|Use o outro analógico como cursor nos painéis compatíveis do desktop.|Usa la otra palanca como cursor en los paneles compatibles del escritorio.
+Adjust buttons, motion and contrast for comfortable navigation.|Ajuste os botões, o movimento e o contraste para navegar com conforto.|Ajusta los botones, el movimiento y el contraste para navegar con comodidad.
+Center measurement skipped. Your previous calibration will be kept.|Medição de centro ignorada. Sua calibração anterior será mantida.|Se omitió la medición del centro. Se conservará tu calibración anterior.
+Choose a profile|Escolha um perfil|Elige un perfil
+Leave setup?|Sair da configuração?|¿Salir de la configuración?
+Navigate the desktop?|Navegar no desktop?|¿Navegar por el escritorio?
+Only the measured inputs will change. The rest keep their current calibration.|Apenas as entradas medidas serão alteradas. As demais mantêm a calibração atual.|Solo se cambiarán las entradas medidas. Las demás conservarán su calibración actual.
+QuickGaming is always available. Desktop navigation is optional.|Você sempre pode usar o controle no QuickGaming. A navegação no desktop é opcional.|Siempre puedes usar el mando en QuickGaming. La navegación por el escritorio es opcional.
+Range measured. Continue to review your settings.|Alcance medido. Avance para revisar os ajustes.|Recorrido medido. Continúa para revisar los ajustes.
+Test at %1%|Teste com %1% de intensidade|Prueba al %1% de intensidad
+Test the sticks|Teste os analógicos|Prueba las palancas
+Unsaved changes will be lost. You can start setup again at any time.|Os ajustes não salvos serão descartados. Você pode repetir a configuração quando quiser.|Se descartarán los ajustes sin guardar. Puedes repetir la configuración cuando quieras.
+Your existing calibration will be kept.|Sua calibração atual será mantida.|Se conservará tu calibración actual.
+Swap players?|Trocar os jogadores?|¿Intercambiar jugadores?
+%1 becomes Player %2 and %3 becomes Player %4. Each keeps their settings.|O %1 passa para o Jogador %2 e o %3 para o Jogador %4. As preferências individuais são preservadas.|%1 pasa al jugador %2 y %3 al jugador %4. Cada uno conserva sus ajustes.
+Pass navigation?|Passar a navegação?|¿Pasar la navegación?
+Player %1 will control the menus. Games can still use the other controllers.|O Jogador %1 vai controlar os menus. Os jogos continuam recebendo os outros controles.|El jugador %1 controlará los menús. Los juegos siguen recibiendo los demás mandos.
+Pass to P%1|Passar para P%1|Pasar a J%1
+Players changed. Choose again.|Os jogadores mudaram. Escolha de novo.|Los jugadores han cambiado. Vuelve a elegir.
+Swap|Trocar|Intercambiar
+Choose model|Escolha o modelo|Elige el modelo
+Choose the stick layout|Escolha a posição dos analógicos|Elige la posición de las palancas
+You can reconnect over Bluetooth. Your controller settings will be kept.|Você pode reconectar por Bluetooth. Os ajustes do controle serão mantidos.|Puedes volver a conectarlo por Bluetooth. Se conservarán los ajustes del mando.
+Setup assistant|Assistente de configuração|Asistente de configuración
+Settings belong to this controller. To change the order, go to Controllers and players.|As preferências pertencem a este controle. Para trocar a posição, abra Controles e jogadores.|Los ajustes corresponden a este mando. Para cambiar el orden, ve a Mandos y jugadores.
+Try the default settings for %1 for 15 seconds. Other profiles stay unchanged.|Teste os ajustes de fábrica de %1 por 15 segundos. Os outros perfis não serão alterados.|Prueba los ajustes de fábrica de %1 durante 15 segundos. Los demás perfiles no cambiarán.
+Controller name|Nome do controle|Nombre del mando
+Bluetooth is connected. Check controller permissions and drivers.|O Bluetooth já conectou. Confira as permissões e o driver do controle.|Bluetooth ya está conectado. Comprueba los permisos y el controlador del mando.
+Bluetooth is needed to find nearby controllers.|O Bluetooth precisa estar ligado para buscar controles próximos.|Activa Bluetooth para buscar mandos cercanos.
+Bluetooth unavailable|Bluetooth indisponível|Bluetooth no disponible
+Check the battery and pairing mode, or connect a USB data cable.|Confira a bateria e o modo de pareamento ou conecte um cabo USB de dados.|Comprueba la batería y el modo de emparejamiento o conecta un cable USB de datos.
+Check the name and confirm on the controller if prompted.|Confira o nome e confirme no controle se for solicitado.|Comprueba el nombre y confirma en el mando si se te pide.
+Choose the controller in pairing mode. Use Bluetooth to see unrecognized devices.|Escolha o controle que está em modo de pareamento. Abra Bluetooth para ver outros dispositivos.|Elige el mando que esté en modo de emparejamiento. Abre Bluetooth para ver otros dispositivos.
+Choose your controller to see the pairing buttons.|Escolha o controle para ver quais botões usar.|Elige tu mando para ver qué botones usar.
+Connect %1?|Conectar %1?|¿Conectar %1?
+Connect a %1|Conectar um %1|Conectar un %1
+Connect a controller using a USB data cable or a wireless receiver.|Conecte o controle com um cabo USB de dados ou um receptor sem fio.|Conecta el mando con un cable USB de datos o un receptor inalámbrico.
+Connect over USB or Bluetooth. You can also continue with the keyboard.|Use um cabo USB ou inicie o pareamento por Bluetooth. Você também pode continuar com o teclado.|Conecta por USB o Bluetooth. También puedes continuar con el teclado.
+Controller connected|Controle conectado|Mando conectado
+Couldn’t confirm the vibration test.|Não foi possível confirmar o teste de vibração.|No se pudo confirmar la prueba de vibración.
+Hold SYNC on the Pro Controller for at least one second.|Segure o botão SYNC do Pro Controller por pelo menos um segundo.|Mantén pulsado SYNC en el mando Pro al menos un segundo.
+How to connect|Como conectar|Cómo conectar
+Keep connected|Manter conectado|Mantener conectado
+More options|Mais opções|Más opciones
+My controller isn't listed|Meu controle não aparece|Mi mando no aparece
+Nearby controllers|Controles próximos|Mandos cercanos
+On a Bluetooth model, turn on the controller and hold the Pair button for a few seconds.|Nos modelos com Bluetooth, ligue o controle e segure o botão de pareamento por alguns segundos.|En los modelos con Bluetooth, enciende el mando y mantén pulsado el botón de emparejamiento unos segundos.
+Other models|Outros modelos|Otros modelos
+Pair controller|Parear controle|Emparejar mando
+Pair over Bluetooth|Parear por Bluetooth|Emparejar por Bluetooth
+Put your controller in pairing mode. Select Search when it starts flashing.|Coloque o controle em modo de pareamento. Quando a luz começar a piscar, inicie a busca.|Pon el mando en modo de emparejamiento. Inicia la búsqueda cuando la luz parpadee.
+Reconnect the controller or check device permissions.|Reconecte o controle ou confira as permissões do dispositivo.|Vuelve a conectar el mando o comprueba los permisos del dispositivo.
+Testing vibration on %1…|Testando a vibração de %1…|Probando la vibración de %1…
+The controller didn’t respond|O controle não respondeu|El mando no respondió
+Turn on Bluetooth|Ativar Bluetooth|Activar Bluetooth
+Turn on Bluetooth?|Ativar o Bluetooth?|¿Activar Bluetooth?
+Use a USB data cable or pair the wireless receiver with the controller.|Use um cabo USB de dados ou pareie o controle com o receptor sem fio.|Usa un cable USB de datos o empareja el mando con el receptor inalámbrico.
+Use a keyboard or another controller to continue. Bluetooth pairing will be kept.|Use o teclado ou outro controle para continuar. O pareamento Bluetooth será mantido.|Usa el teclado u otro mando para continuar. Se conservará el emparejamiento Bluetooth.
+Use keyboard|Usar teclado|Usar teclado
+Vibration requested for %1. If you didn’t feel it, check the vibration settings.|Vibração solicitada para %1. Se você não sentiu o pulso, confira os ajustes de vibração.|Se pidió una vibración a %1. Si no sentiste el pulso, comprueba los ajustes de vibración.
+Waiting for controller input|Aguardando o controle|Esperando al mando
+With the controller off and unplugged, hold Create and PS until the light bar flashes.|Com o controle desligado e sem cabo, segure Criar e PS até a barra de luz piscar.|Con el mando apagado y sin cable, mantén pulsados Crear y PS hasta que la barra de luz parpadee.
+With the controller off and unplugged, hold SHARE and PS until the light bar flashes.|Com o controle desligado e sem cabo, segure SHARE e PS até a barra de luz piscar.|Con el mando apagado y sin cable, mantén pulsados SHARE y PS hasta que la barra de luz parpadee.
+Action type|Tipo de ação|Tipo de acción
+A managed game requires exclusive access. QuickGaming checks again when you launch and asks before falling back to direct input.|A saída gerenciada exige acesso exclusivo. Ao abrir o jogo, o QuickGaming confere de novo e pede confirmação antes de usar a entrada direta.|La salida gestionada requiere acceso exclusivo. Al iniciar el juego, QuickGaming vuelve a comprobarlo y pide confirmación antes de usar la entrada directa.
+Another service manages this controller. Use direct input to avoid duplicate commands.|Outro serviço gerencia este controle. Use a entrada direta para evitar comandos duplicados.|Otro servicio gestiona este mando. Usa la entrada directa para evitar órdenes duplicadas.
+Check the service without changing how your controller works.|Confira o serviço sem alterar o funcionamento do controle.|Comprueba el servicio sin cambiar el funcionamiento del mando.
+Input and Steam Input|Entrada e Steam Input|Entrada y Steam Input
+Input managed by another service|Outro serviço gerencia esta entrada|Otro servicio gestiona esta entrada
+Keep Steam Input|Manter Steam Input|Mantener Steam Input
+Keep current settings|Manter ajustes atuais|Conservar ajustes actuales
+Managed output|Saída gerenciada|Salida gestionada
+Not confirmed|Sem confirmação|Sin confirmar
+On next launch|Na próxima abertura|En el próximo inicio
+Quickintosh skips duplicate commands on this controller. Keep the current service or review the input source.|O Quickintosh evita comandos duplicados deste controle. Mantenha o serviço atual ou confira a origem da entrada.|Quickintosh evita órdenes duplicadas de este mando. Mantén el servicio actual o revisa el origen de la entrada.
+Use direct input|Manter entrada direta|Usar entrada directa
+Use managed output|Ativar saída gerenciada|Activar salida gestionada
+Space|Espaço|Espacio
+Backspace|Apagar|Retroceso
+Choose a button|Escolher botão|Elegir botón
+Choose a second button.|Escolha o segundo botão.|Elige el segundo botón.
+This combination already activates the second layer. Choose another button.|Esta combinação já ativa a segunda camada. Escolha outro botão.|Esta combinación ya activa la segunda capa. Elige otro botón.
+Press the two buttons in order.|Pressione os dois botões em sequência.|Pulsa los dos botones en orden.
+Hold the first button and press the second.|Segure o primeiro botão e pressione o segundo.|Mantén pulsado el primer botón y pulsa el segundo.
+This combination already has an action. Change the combination or the modifier.|Esta combinação já tem uma ação. Altere a combinação ou o modificador.|Esta combinación ya tiene una acción. Cambia la combinación o el modificador.
+Choose a modifier before assigning an action.|Escolha um modificador antes de definir a ação.|Elige un modificador antes de asignar la acción.
+Set a layer modifier on another button first.|Primeiro, configure outro botão como modificador de camada.|Primero, configura otro botón como modificador de capa.
+The modifier and action will be tested together. This replaces the modifier’s normal press.|O teste inclui o modificador e a ação. O modificador substitui a função normal do botão escolhido.|La prueba incluye el modificador y la acción. El modificador sustituye la función normal del botón elegido.
+Hold the modifier and press the second button.|Segure o modificador e pressione o segundo botão.|Mantén pulsado el modificador y pulsa el segundo botón.
+Detect keys|Detectar teclas|Detectar teclas
+Use shortcut|Usar atalho|Usar atajo
+Press the keys|Pressione as teclas|Pulsa las teclas
+Use this shortcut for %1?|Usar este atalho para %1?|¿Usar este atajo para %1?
+Unsupported shortcut. Try a letter, a number or an arrow key.|Atalho incompatível. Tente uma letra, um número ou uma seta.|Atajo no compatible. Prueba una letra, un número o una flecha.
+Press a key with up to two modifiers. Escape cancels.|Pressione uma tecla com até dois modificadores. Esc cancela.|Pulsa una tecla con hasta dos modificadores. Esc cancela.
+Choose what %1 sends to the game. Direct input keeps the original action.|Escolha o que %1 envia ao jogo. A entrada direta mantém a ação original.|Elige lo que %1 envía al juego. La entrada directa mantiene la acción original.
+Cloud gaming|Jogos por streaming|Juego en la nube
+Cloud saves and achievements are managed by the game or provider.|O jogo ou o serviço gerencia os dados salvos e as conquistas na nuvem.|El juego o el servicio gestiona las partidas guardadas y los logros en la nube.
+Connect your accounts and adjust streaming quality, controls and audio.|Conecte suas contas e ajuste a qualidade do streaming, os controles e o áudio.|Conecta tus cuentas y ajusta la calidad de la transmisión, los mandos y el audio.
+The game can keep running in the background. Your provider may end an inactive session.|O jogo pode continuar em segundo plano. O serviço pode encerrar a sessão por inatividade.|La partida puede seguir en segundo plano. El servicio puede cerrar la sesión por inactividad.
+Streaming settings|Ajustes de streaming|Ajustes de transmisión
+Streaming quality|Qualidade do streaming|Calidad de la transmisión
+Advanced video|Vídeo avançado|Vídeo avanzado
+Video decoder|Decodificador de vídeo|Decodificador de vídeo
+Hardware decoding|Por hardware|Por hardware
+Software decoding|Por software|Por software
+Software decoding can increase CPU usage.|Decodificar por software pode exigir mais da CPU.|Decodificar por software puede consumir más CPU.
+Data saver|Economia de dados|Ahorro de datos
+Sharpness|Nitidez|Nitidez
+Noise reduction|Redução de ruído|Reducción de ruido
+Upscale the stream on this device. Availability depends on your graphics system.|Aumenta a resolução da imagem neste dispositivo. A disponibilidade depende do sistema gráfico.|Aumenta la resolución de la imagen en este dispositivo. La disponibilidad depende del sistema gráfico.
+Applies when AMD FSR 1 is on.|Aplicado com o AMD FSR 1 ativado.|Se aplica con AMD FSR 1 activado.
+Statistics position|Posição das estatísticas|Posición de las estadísticas
+Connection quality|Qualidade da conexão|Calidad de la conexión
+Network latency|Latência de rede|Latencia de red
+Video bitrate|Taxa de bits do vídeo|Tasa de bits del vídeo
+Packet loss|Perda de pacotes|Pérdida de paquetes
+Jitter|Variação de latência|Variación de latencia
+Waiting for stream measurements…|Aguardando medições da transmissão…|Esperando mediciones de la transmisión…
+Streaming data from the player. Values may change during play.|Dados da transmissão medidos pelo player. Os valores podem variar durante o jogo.|Datos de transmisión medidos por el reproductor. Los valores pueden variar durante la partida.
+Controls and audio|Controles e áudio|Mandos y audio
+Where to play|Onde jogar|Dónde jugar
+Sign in to %1|Entrar no %1|Iniciar sesión en %1
+Syncing games|Sincronizando jogos|Sincronizando juegos
+Play the installed version on this computer.|Jogue a versão instalada neste computador.|Juega a la versión instalada en este equipo.
+Scan with your phone or enter the code at the address shown.|Escaneie com o celular ou digite o código no endereço indicado.|Escanea con el móvil o introduce el código en la dirección indicada.
+On another device, open the address shown and enter the code.|Em outro dispositivo, abra o endereço indicado e digite o código.|En otro dispositivo, abre la dirección indicada e introduce el código.
+1 game checked|1 jogo verificado|1 juego comprobado
+Auto|Automático|Automático
+System language|Idioma do sistema|Idioma del sistema
+Auto uses the player default. The actual bitrate depends on your connection.|Automático usa o padrão do player. A taxa real depende da conexão.|Automático usa el ajuste del reproductor. La tasa real depende de tu conexión.
+Games checked: %1|%1 jogos verificados|%1 juegos comprobados
+This removes this account’s streaming options from QuickGaming. Installed games stay on this computer.|As opções de streaming desta conta sairão do QuickGaming. Seus jogos instalados serão mantidos.|Se quitarán las opciones de transmisión de esta cuenta de QuickGaming. Los juegos instalados se conservarán.
+Choose the provider for your GeForce NOW account.|Escolha a operadora da sua conta GeForce NOW.|Elige el proveedor de tu cuenta de GeForce NOW.
+End this stream before changing its account.|Encerre esta transmissão antes de trocar de conta.|Finaliza esta transmisión antes de cambiar de cuenta.
+Sign in on another device. Your plan and region determine which games you can stream.|Entre usando outro dispositivo. Os jogos disponíveis dependem do seu plano e da sua região.|Inicia sesión con otro dispositivo. Los juegos disponibles dependen de tu plan y tu región.
+Last sync %1|Última sincronização em %1|Última sincronización el %1
+Signed in for this desktop session only.|A conta ficará conectada até você sair desta sessão do desktop.|La cuenta se mantendrá conectada hasta que cierres esta sesión de escritorio.
+Preferences apply at the next launch. The service and your connection determine the actual stream quality.|Os ajustes valem na próxima partida. A qualidade depende do serviço e da sua conexão.|Los ajustes se aplican en la próxima partida. La calidad depende del servicio y de tu conexión.
+Compatible games appear in your library. Choose how to play when you launch a game.|Os jogos compatíveis aparecem na biblioteca. Escolha como jogar ao abrir um deles.|Los juegos compatibles aparecen en la biblioteca. Elige cómo jugar al abrir uno.
+On this computer|Neste computador|En este equipo
+Stream game|Jogar por streaming|Jugar en la nube
+Sync games|Sincronizar jogos|Sincronizar juegos
+Disconnect account|Desconectar conta|Desconectar cuenta
+Sign in|Entrar|Iniciar sesión
+Bitrate limit|Limite de taxa de bits|Límite de tasa de bits
+Video codec|Codec de vídeo|Códec de vídeo
+H.264 profile|Perfil H.264|Perfil H.264
+Stretch to fill|Esticar para preencher|Estirar para llenar
+Show streaming statistics|Estatísticas da transmissão|Estadísticas de la transmisión
+Game language|Idioma do jogo|Idioma del juego
+Stick dead zone|Zona morta dos analógicos|Zona muerta de los joysticks
+Mute in background|Silenciar em segundo plano|Silenciar en segundo plano
+Voice chat microphone|Microfone do chat de voz|Micrófono del chat de voz
+Off by default. Turn on only to send microphone audio to a supported game.|Desligado por padrão. Ative para enviar áudio do microfone a jogos compatíveis.|Desactivado de forma predeterminada. Actívalo para enviar el sonido del micrófono a los juegos compatibles.
+Keyboard controls|Controles pelo teclado|Controles de teclado
+Show games in library|Exibir jogos na biblioteca|Mostrar juegos en la biblioteca
+Game artwork|Imagens dos jogos|Imágenes de juegos
+Load covers and backgrounds from the connected services when you select a game.|Carregue capas e fundos dos serviços conectados ao selecionar um jogo.|Carga portadas y fondos de los servicios conectados al elegir un juego.
+Sign in again in Streaming settings.|Entre novamente nos ajustes de streaming.|Inicia sesión de nuevo en los ajustes de transmisión.
+Couldn’t access the secure session storage.|Não foi possível acessar o armazenamento seguro da sessão.|No se pudo acceder al almacenamiento seguro de la sesión.
+Check the system date and time.|Confira a data e a hora do sistema.|Comprueba la fecha y la hora del sistema.
+The streaming player is busy.|Já existe uma transmissão em uso.|Ya hay una transmisión en uso.
+Sign-in was declined.|O acesso foi recusado.|Se rechazó el inicio de sesión.
+This sign-in code expired. Try again.|O código de acesso expirou. Tente novamente.|El código de acceso caducó. Inténtalo de nuevo.
+Couldn’t finish syncing. Refresh the library.|A sincronização foi interrompida. Atualize a biblioteca.|Se interrumpió la sincronización. Actualiza la biblioteca.
+This version of the streaming player is incompatible.|Esta versão do player de streaming é incompatível.|Esta versión del reproductor no es compatible.
+The streaming player is unavailable.|O player de streaming está indisponível.|El reproductor de transmisión no está disponible.
+Check your region, subscription and remaining playtime.|Confira sua região, assinatura e tempo de jogo disponível.|Comprueba tu región, suscripción y tiempo de juego disponible.
+Select this store edition in GeForce NOW.|Selecione esta edição da loja no GeForce NOW.|Selecciona esta edición de la tienda en GeForce NOW.
+Link the store account in GeForce NOW first.|Vincule a conta da loja no GeForce NOW primeiro.|Primero vincula la cuenta de la tienda a GeForce NOW.
+This game is unavailable on this account.|Este jogo não está disponível nesta conta.|Este juego no está disponible en esta cuenta.
+The service is updating this game.|O serviço está atualizando este jogo.|El servicio está actualizando este juego.
+Sync the library and choose the game again.|Sincronize a biblioteca e selecione o jogo novamente.|Sincroniza la biblioteca y selecciona el juego de nuevo.
+Try again later.|Tente novamente mais tarde.|Inténtalo de nuevo más tarde.
+This setting is unavailable.|Este ajuste está indisponível.|Este ajuste no está disponible.
+The service couldn’t start this game.|O serviço não conseguiu iniciar este jogo.|El servicio no pudo iniciar este juego.
+%1 games|%1 jogos|%1 juegos
+Installed|Instalado|Instalado
+Unavailable|Indisponível|No disponible
+HDR|HDR|HDR
+Availability|Disponibilidade|Disponibilidad
+Origin|Origem|Origen
+Origin order|Ordem das origens|Orden de orígenes
+Prefer my libraries|Priorizar minhas bibliotecas|Priorizar mis bibliotecas
+Games in your accounts appear before download sources.|As bibliotecas das suas contas aparecem antes das outras fontes de download.|Las bibliotecas de tus cuentas aparecen antes que las demás fuentes de descarga.
+Choose the order of available origins. You pick where to download each game.|Organize as origens disponíveis. Você escolhe de onde baixar cada jogo.|Ordena los orígenes disponibles. Tú eliges de dónde descargar cada juego.
+To download|Para baixar|Para descargar
+In my accounts|Nas minhas contas|En mis cuentas
+All origins|Todas as origens|Todos los orígenes
+Relevance|Relevância|Relevancia
+Catalogue preview|Prévia do catálogo|Vista previa del catálogo
+Direct links|Links diretos|Enlaces directos
+Magnet links|Links magnet|Enlaces magnet
+Skipped entries|Itens ignorados|Elementos omitidos
+Where to download|Onde baixar|Dónde descargar
+Manage sources|Gerenciar fontes|Gestionar fuentes
+Streaming network|Rede de streaming|Red de transmisión
+Server region|Região do servidor|Región del servidor
+Streaming statistics|Estatísticas do streaming|Estadísticas de transmisión
+Statistics size|Tamanho das estatísticas|Tamaño de las estadísticas
+Background opacity|Opacidade do fundo|Opacidad del fondo
+HTTPS response times from the available regions. Actual game latency may differ.|Tempo de resposta por HTTPS das regiões disponíveis. A latência durante o jogo pode variar.|Tiempo de respuesta por HTTPS de las regiones disponibles. La latencia durante el juego puede variar.
+Choose a region offered by your account, or let the service choose when you connect.|Escolha uma região disponível na sua conta ou deixe o serviço escolher ao conectar.|Elige una región disponible en tu cuenta o deja que el servicio la elija al conectar.
+Xbox chooses its own region. For GeForce NOW, check the servers offered by your account.|O Xbox escolhe a região automaticamente. No GeForce NOW, consulte os servidores disponíveis para sua conta.|Xbox elige la región automáticamente. En GeForce NOW, consulta los servidores disponibles para tu cuenta.
+End the stream to change regions.|Encerre a transmissão para mudar a região.|Finaliza la transmisión para cambiar de región.
+Request low-latency traffic when the network supports L4S.|Solicita tráfego de baixa latência em redes compatíveis com L4S.|Solicita tráfico de baja latencia en redes compatibles con L4S.
+Test before playing|Testar antes de jogar|Probar antes de jugar
+Ask the service to check the connection before starting a supported session.|Pede ao serviço para testar a conexão antes de iniciar uma sessão compatível.|Solicita al servicio que pruebe la conexión antes de iniciar una sesión compatible.
+Color format|Formato de cor|Formato de color
+H.264 and software decoding require 8-bit 4:2:0. AV1 supports 4:2:0. HDR requires a compatible screen.|H.264 e a decodificação por software usam 4:2:0 de 8 bits. AV1 aceita 4:2:0. HDR requer uma tela compatível.|H.264 y la decodificación por software usan 4:2:0 de 8 bits. AV1 admite 4:2:0. HDR requiere una pantalla compatible.
+H.264 or software decoding turns off HDR and uses 8-bit 4:2:0.|H.264 ou decodificação por software desativa o HDR e usa 4:2:0 de 8 bits.|H.264 o la decodificación por software desactiva el HDR y usa 4:2:0 de 8 bits.
+HDR needs a compatible display, codec, decoder and plan.|O HDR requer tela, codec, decodificador e plano compatíveis.|El HDR requiere una pantalla, un códec, un decodificador y un plan compatibles.
+Left stick dead zone|Zona morta do analógico esquerdo|Zona muerta de la palanca izquierda
+Right stick dead zone|Zona morta do analógico direito|Zona muerta de la palanca derecha
+Same as left|Igual à esquerda|Igual que la izquierda
+Swap A and B in games|Trocar A e B nos jogos|Intercambiar A y B en los juegos
+Applies to the streamed game only. QuickGaming navigation stays the same.|Troca os botões apenas na partida por streaming. A navegação no QuickGaming continua igual.|Intercambia los botones solo durante la partida en la nube. La navegación en QuickGaming sigue igual.
+Keyboard layout|Layout do teclado|Distribución del teclado
+Use the arrow keys, A, B, X and Y as controller buttons.|Use as setas e as teclas A, B, X e Y como botões do controle.|Usa las flechas y las teclas A, B, X e Y como botones del mando.
+Controller-friendly launcher|Launcher em modo de controle|Lanzador en modo mando
+Request a controller layout such as Steam Big Picture when the remote launcher supports it.|Pede uma interface para controle, como a do Steam Big Picture, se o launcher remoto oferecer essa opção.|Solicita una interfaz para mando, como Steam Big Picture, si el lanzador remoto la ofrece.
+Play on TV|Jogar na TV|Jugar en TV
+Computer|Computador|Ordenador
+Pair TV|Parear TV|Vincular TV
+Forget all TVs|Esquecer todas as TVs|Olvidar todas las TV
+Forget all TVs?|Esquecer todas as TVs?|¿Olvidar todas las TV?
+Disconnect all TVs and require a new PIN next time.|Desconecta todas as TVs e exige um novo PIN na próxima conexão.|Desconecta todas las TV y exige un nuevo PIN la próxima vez.
+Connecting to the streaming service…|Conectando ao serviço de transmissão…|Conectando al servicio de transmisión…
+Controller access unavailable. Check /dev/uinput and sign in again.|Controle indisponível. Verifique o acesso a /dev/uinput e entre na sessão novamente.|Mando no disponible. Comprueba el acceso a /dev/uinput e inicia sesión de nuevo.
+Request a new PIN on one TV and try again.|Solicite um novo PIN em uma única TV e tente novamente.|Solicita un nuevo PIN en una sola TV e inténtalo de nuevo.
+Check screen capture and close any other Sunshine server.|Verifique a captura de tela e feche outros servidores Sunshine.|Comprueba la captura de pantalla y cierra otros servidores Sunshine.
+TV paired. Select QuickGaming in Moonlight.|TV pareada. Selecione QuickGaming no Moonlight.|TV vinculada. Selecciona QuickGaming en Moonlight.
+Start streaming|Iniciar transmissão|Iniciar transmisión
+Stop streaming|Encerrar transmissão|Finalizar transmisión
+Moonlight PIN|PIN do Moonlight|PIN de Moonlight
+Left and right change the digit. Confirm to advance or go back to correct it.|Use esquerda e direita para mudar o número. Confirme para avançar ou volte para corrigir.|Usa izquierda y derecha para cambiar el número. Confirma para avanzar o vuelve para corregir.
+Select this PC in Moonlight. Already paired? Open QuickGaming on your TV. Otherwise enter the PIN shown there.|Selecione este PC no Moonlight. Se já pareou, abra o QuickGaming na TV. Na primeira conexão, insira o PIN exibido na TV.|Selecciona este PC en Moonlight. Si ya lo vinculaste, abre QuickGaming en la TV. La primera vez, introduce el PIN de la TV.
+Share your screen, audio and controls with Moonlight. Stops after 5 minutes without a connection or 2 minutes after disconnecting.|Compartilhe a tela, o áudio e os controles pelo Moonlight. A transmissão se encerra após 5 minutos sem conexão ou 2 minutos após desconectar.|Comparte pantalla, audio y mandos con Moonlight. La transmisión termina tras 5 minutos sin conexión o 2 minutos después de desconectar.

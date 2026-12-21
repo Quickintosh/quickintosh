@@ -102,7 +102,11 @@ def status():
     check_error = read(UPDATES / 'check-error.json')
     if check_error and job.get('phase') not in BUSY:
         job['error'] = check_error['error']
-    return dict(provider='quickintosh', installed=current.get('revision') or data.get('revision', ''),
+    active = current.get('revision') or data.get('revision', '')
+    # A locally tested generation has no matching release on the public branch.
+    # Its selection is separate from the user's regular download preference.
+    local_build = bool(active and data.get('localRevision') == active)
+    return dict(provider='quickintosh', installed=active, localBuild=local_build,
                 pending=pending, autoDownload=read(UPDATES / 'preferences.json').get('autoDownload', True),
                 supported=True, canApplyPrepared=can_apply,pendingPolicy=pending_policy, needsLogin=bool(pending_policy.get('reasons',pending.get('reasons'))), partiallyApplied=bool(pending.get('partiallyApplied')), **job)
 
@@ -526,6 +530,10 @@ def activate(candidate, live=False, reload_config=False):
               'QUICKINTOSH_DISCORD_PACKAGE': candidate.get('discord', data.get('discord', ''))}
     def verify():
         activation.data['revision'] = candidate['revision']
+        if candidate.get('localBuild') is True:
+            activation.data['localRevision'] = candidate['revision']
+        else:
+            activation.data.pop('localRevision', None)
         activation.save()
         if not live:
             return
@@ -637,8 +645,11 @@ def apply(candidate, next_login=False):
 def perform(command, target=None):
     with guard():
         try:
-            if command == 'auto' and not status()['autoDownload']:
-                return
+            if command == 'auto':
+                state = status()
+                if (not state['autoDownload'] or state.get('localBuild') or
+                        state.get('pending', {}).get('localBuild') is True):
+                    return
             if command == 'login':
                 candidate = read(UPDATES / 'pending.json')
                 if candidate and (login_lock_held() or not session_running()) and not system_setup_required(candidate, installed()):
