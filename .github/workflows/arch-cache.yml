@@ -188,7 +188,7 @@ jobs:
     needs: [credential, verify]
     if: needs.credential.outputs.upload == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment: arch-release
     permissions:
       contents: write
@@ -206,8 +206,10 @@ jobs:
       - name: Keep the verified binaries in the cache
         run: |
           # Pinned paths and their closures are never garbage collected; the newest three releases stay.
+          # cachix pin accepts only paths valid in the local store: fetch each from the cache first.
           for key in bundle arch-mesa installer-setup; do
             path=$(python3 -c 'import json,sys; print(json.load(open("release/outputs.json"))[sys.argv[1]])' "$key")
+            nix-store --realise "$path" >/dev/null
             cachix pin quickintosh "arch-$key" "$path" --keep-revisions 3
           done
       - name: Make it the installer everyone gets
