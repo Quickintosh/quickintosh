@@ -151,6 +151,8 @@ ColumnLayout {
      // appearance, and all its surfaces share the slider's normalized position.
      readonly property real density:SettingsPreferences.accessibility.reduceTransparency ? 1 : glassTint.position
      readonly property bool contrast:SettingsPreferences.accessibility.increaseContrast
+     readonly property real baseOpacity:contrast ? .78:.34
+     readonly property real glassOpacity:baseOpacity+(1-baseOpacity)*density
      readonly property var tools:['send_copy','duplicate','search']
      function toolWidth(name){return name==='search' ? 120:28}
      Item {
@@ -196,8 +198,7 @@ ColumnLayout {
       id:sampleWindow;objectName:"glass-window"
       anchors { left:sampleTools.left; right:sampleTools.right }
       y:43;height:54;radius:7
-      readonly property real baseOpacity:glassSample.contrast ? .78:.34
-      color:Qt.rgba(.08,.08,.10,baseOpacity+(1-baseOpacity)*glassSample.density)
+      color:Qt.rgba(.08,.08,.10,glassSample.glassOpacity)
       border.color:"#55ffffff"
       Accessible.ignored:true
       Row {
@@ -239,8 +240,7 @@ ColumnLayout {
        delegate:Rectangle {
         required property string modelData
         width:glassSample.toolWidth(modelData);height:28;radius:14
-        readonly property real baseOpacity:glassSample.contrast ? .8:.56
-        color:Qt.rgba(.055,.045,.12,baseOpacity+(1-baseOpacity)*glassSample.density)
+        color:Qt.rgba(.08,.08,.10,glassSample.glassOpacity)
         border.width:1;border.color:'#42ffffff'
         GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:"white"}
         Text{visible:modelData==='search';x:25;width:86;elide:Text.ElideRight;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:'white'}

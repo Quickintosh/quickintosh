@@ -13,11 +13,20 @@ layout(std140,binding=0) uniform buf {
     float progress;
     float direction;
     float radius;
+    float scaleEffect;
 };
 const float PI=3.141592653589793;
 float ease(float t){return .5-.5*cos(PI*clamp(t,0.0,1.0));}
 void main(){
     uv=qt_MultiTexCoord0;
+    if (scaleEffect > 0.5) {
+        // Collapse the snapshot uniformly into the centre of its actual Dock
+        // target. Run the same trajectory backwards for restoration.
+        vec2 start = windowRect.xy + uv * windowRect.zw;
+        vec2 end = dockRect.xy + 0.5 * dockRect.zw;
+        gl_Position = qt_Matrix * vec4(mix(start, end, ease(progress)), 0.0, 1.0);
+        return;
+    }
     // Work in a coordinate system whose positive Y always points into the Dock.
     bool horizontal=direction>.5;
     float signAlong=direction>0.5 && direction<1.5 ? -1.0:1.0;

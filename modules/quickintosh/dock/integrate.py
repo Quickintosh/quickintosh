@@ -139,6 +139,7 @@ s=s.replace(anchor,anchor+'''
                 property string stackView:"automatic"
                 property string stackSort:"modified"
                 property bool minimizeToAppIcon:true
+                property string minimizeEffect:"genie"
                 property bool animateOpening:true
                 property bool showIndicators:true
                 property int hideDelay:500

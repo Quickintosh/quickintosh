@@ -14,6 +14,7 @@ Scope {
     property var snapshot:null
     property bool animationStarted:false
     property bool motionStarted:false
+    property bool useScale:false
     property bool hideRequested:false
     property int presentedFrames:0
     property bool prepared:false
@@ -36,6 +37,7 @@ Scope {
     signal failed()
     function start(){
         if(motionStarted)return
+        useScale=ShellConfig.options.dockAppearance.minimizeEffect==='scale'
         if(!frozenTarget)frozenTarget=target && (!target.monitor || target.monitor===screen?.name) ? Object.assign({},target):null
         animationStarted=true;motionStarted=true
         motion.start()
@@ -108,6 +110,7 @@ Scope {
             property vector4d shadowParams:Qt.vector4d(root.shadowRange,root.client?.quickintoshFrame?.shadowPower || 3,root.shadowOffset[0],root.shadowOffset[1])
             property real progress:root.progress
             property real radius:root.captureRadius
+            property real scaleEffect:root.useScale ? 1:0
             property real direction:root.frozenTarget?.position==='left' ? 1:root.frozenTarget?.position==='right' ? 2:0
             mesh:GridMesh{resolution:Qt.size(36,56)}
             vertexShader:Qt.resolvedUrl('genie.vert.qsb')
@@ -116,7 +119,7 @@ Scope {
     }
     NumberAnimation {
         id:motion;target:root;property:'progress';from:root.request?.restoring ? 1:0;to:root.request?.restoring ? 0:1
-        duration:480;easing.type:Easing.Linear
+        duration:root.useScale ? 280:480;easing.type:Easing.Linear
         onFinished:{if(!root.emitted){root.emitted=true;root.done(!!root.request?.restoring)}}
     }
 }

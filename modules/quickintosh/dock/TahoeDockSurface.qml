@@ -248,14 +248,14 @@ Scope {
   root.launchApplication(entry)
  }
  function menu(entry,tile,index){
-  if(entry.kind==='pin' || entry.kind==='separator')return
+  if(entry.kind==='pin')return
   if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);folder=entry.path;stackTitle=entry.name;stackPoint=Qt.point(p.x+root.origin.x,p.y+root.origin.y);frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true;return}
   // Anchor to the resting icon and plate: magnification settles as the menu opens.
   const cell=lensBase.cells[index],length=lensBase.length,span=vertical ? dock.height:dock.width
   const along=(span-length)/2+(cell ? cell.center:length/2),edge=options.position==='left' ? plate.x+plate.width:vertical ? plate.x:plate.y
   hoverLabel=''
   controller.menuEntry=entry
-  controller.openContextMenu(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge),entry.name,entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon,entry.kind)
+  controller.openContextMenu(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge),entry.name || 'Dock',entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon || '',entry.kind)
  }
  readonly property var entries:{
   let list=[];const groups=controller.groupedClients.filter(group=>!hiddenApp(group.key) && !hiddenApp(group.displayName))
@@ -406,6 +406,13 @@ Scope {
       height:!separator ? tile.height : root.vertical ? 12 : root.actualSize+16
       transform:Translate{x:root.vertical ? 0:root.lensLayout.offsets[slot.index] || 0;y:root.vertical ? root.lensLayout.offsets[slot.index] || 0:0}
       Rectangle{visible:slot.separator;anchors.centerIn:parent;width:root.vertical ? root.actualSize*.7 : 1;height:root.vertical ? 1 : root.actualSize*.7;color:'#50ffffff';radius:1}
+      MouseArea{
+       objectName:'dock-separator-target'
+       anchors.fill:parent
+       visible:slot.separator;enabled:slot.separator && !root.dockDragging && !resizeArea.resizing
+       acceptedButtons:Qt.RightButton
+       onClicked:root.menu(slot.modelData,slot,slot.index)
+      }
       DockTile {
        id:tile;entry:slot.modelData;gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag

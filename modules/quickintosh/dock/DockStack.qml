@@ -158,11 +158,13 @@ Scope {
    id:card
    visible:root.present && !root.settingsOnly
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
-   height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
+   // Leave space above the header for at least a few scrollable menu rows.
+   height:Math.min(Math.max(110,window.height-(root.fan ? 100:226)),root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
    PrismSurface{anchors.fill:parent;visible:!root.fan && !Theme.plainSurfaces;cornerRadius:22;backdrop:visible ? stackGlass:null}
    Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:Theme.plainSurfaces ? Theme.surfaceFor('dock'):'#501a1a20';border.color:'#38ffffff'}
    readonly property real finalX:root.dockPosition==='left' ? Math.min(window.width-width-12,root.point.x+48) : root.dockPosition==='right' ? Math.max(12,root.point.x-width-48) : Math.max(12,Math.min(window.width-width-12,root.point.x-width+76))
-   readonly property real finalY:root.dockPosition==='bottom' ? Math.max(42,root.point.y-height-46) : Math.max(42,Math.min(window.height-height-20,root.point.y-height/2))
+   readonly property real minimumY:root.fan ? 42:Math.min(164,Math.max(42,window.height-height-20))
+   readonly property real finalY:Math.max(minimumY,root.dockPosition==='bottom' ? root.point.y-height-46 : Math.min(window.height-height-20,root.point.y-height/2))
    x:finalX;y:finalY
    opacity:root.progress
    transformOrigin:root.dockPosition==='bottom' ? Item.BottomRight:root.dockPosition==='left' ? Item.Left:Item.Right
@@ -177,6 +179,7 @@ Scope {
    Rectangle{anchors.fill:parent;radius:22;color:'#08ffffff';visible:cardDrop.containsDrag}
    Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+I18n.tr('%1 selected').arg(root.selection.length):'');color:'white';font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
    Rectangle{
+    id:moreButton;objectName:'stack-options-button'
     anchors.right:parent.right;anchors.rightMargin:14;y:11;width:30;height:30;radius:9;color:menuMouse.containsMouse ? '#36ffffff':'transparent'
     Text{anchors.centerIn:parent;text:'•••';color:'white';font.pixelSize:12}
     MouseArea{id:menuMouse;anchors.fill:parent;hoverEnabled:true;onClicked:preferences.open()}
@@ -208,9 +211,17 @@ Scope {
     popupType:Popup.Item
     margins:8;padding:6
     width:Math.min(268,window.width-16)
-    height:Math.min(contentHeight+12,window.height-54)
+    objectName:'stack-options'
+    readonly property real anchorTop:root.settingsOnly ? root.point.y-40 : card.y-6
+    height:Math.min(contentHeight+12,root.settingsOnly ? window.height-54 : Math.max(0,anchorTop-38))
+    contentItem:ListView{
+     implicitHeight:contentHeight;model:preferences.contentModel;clip:true
+     currentIndex:preferences.currentIndex;interactive:contentHeight>height
+     boundsBehavior:Flickable.StopAtBounds
+     ScrollIndicator.vertical:ScrollIndicator{}
+    }
     x:Math.max(8,Math.min(window.width-width-8,root.settingsOnly ? root.point.x-width/2 : card.x+card.width-width-14))
-    y:Math.max(38,Math.min(window.height-height-8,root.settingsOnly ? root.point.y-height-40 : card.y+45))
+    y:Math.max(38,Math.min(window.height-height-8,anchorTop-height))
     background:Rectangle{radius:12;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.menuBorder}
     onClosed:if(root.settingsOnly)root.closeRequested()
     StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}

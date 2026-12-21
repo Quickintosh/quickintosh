@@ -32,14 +32,16 @@ Item {
     }
 
     function measure() {
-        if (!tracking) return
+        // Detaching a layer can notify geometry before tracking rebinds.
+        const scene = backdrop
+        if (!tracking || !scene || scene !== owner) return
         const a = mapToItem(null, 0, 0)
         const b = mapToItem(null, width, height)
-        const origin = backdrop.windowPosition
+        const origin = scene.windowPosition
         const rect = Qt.rect(origin.x + a.x, origin.y + a.y, b.x - a.x, b.y - a.y)
         if (rect.x !== frame.x || rect.y !== frame.y || rect.width !== frame.width || rect.height !== frame.height) {
             frame = rect
-            backdrop.invalidateRegion()
+            scene.invalidateRegion()
         }
     }
 
@@ -65,7 +67,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        visible: surface.mapped && surface.settled && surface.frame.width > 0 && surface.frame.height > 0
+        visible: !!scene && surface.mapped && surface.settled && surface.frame.width > 0 && surface.frame.height > 0
         opacity: surface.materialOpacity
         property variant scene: surface.backdrop?.blurSource ?? null
         property vector4d bounds: Qt.vector4d(width, height, surface.frame.width / Math.max(width, 1),

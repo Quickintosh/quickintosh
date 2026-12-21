@@ -15,7 +15,7 @@ class DockReveal(unittest.TestCase):
     def test_slots_remain_positioned_while_hidden(self):
         directory = Path(os.environ.get('QUICKINTOSH_TEST_DOCK', DOCK))
         source = (directory / 'TahoeDockSurface.qml').read_text()
-        grid = source[source.index('   Grid {\n    id:tiles'):source.index('      transform:Translate{x:root.vertical')]
+        grid = source[source.index('   Grid {\n    id:tiles'):source.index('      DockTile {', source.index('   Grid {\n    id:tiles'))]
         grid = grid.replace('RenderPolicy.ShellMotion.duration(180)', '180')
         tile = (directory / 'DockTile.qml').read_text()
         dimensions = '\n'.join(line for line in tile.splitlines() if line.startswith((' width:', ' height:')))
@@ -27,6 +27,10 @@ Item {
  property int actualSize:48
  property var entries:[1,2,3,4]
  property int hoveredIndex:-1
+ property bool dockDragging:false
+ property var lensLayout:({offsets:[0,0,0,0]})
+ property int selectedSlot:-1
+ function menu(entry,slot,index){selectedSlot=index}
  QtObject{id:resizeArea; property bool resizing:false}
  QtObject{id:dockSlideX; property bool running:false}
  QtObject{id:dockSlideY; property bool running:false}
@@ -56,6 +60,17 @@ Item {
    root.vertical=data.side
    const slide=data.side ? dockSlideX : dockSlideY
    wait(250)
+   const separator=tiles.children[2]
+   const click=(button)=>mouseClick(separator,separator.width/2,separator.height/2,button)
+   root.selectedSlot=-1
+   click(Qt.LeftButton)
+   compare(root.selectedSlot,-1)
+   resizeArea.resizing=true
+   click(Qt.RightButton)
+   compare(root.selectedSlot,-1)
+   resizeArea.resizing=false
+   click(Qt.RightButton)
+   compare(root.selectedSlot,2)
    const last=tiles.children[3]
    const pos=()=>data.side ? last.y:last.x
    const span=()=>data.side ? tiles.implicitHeight:tiles.implicitWidth

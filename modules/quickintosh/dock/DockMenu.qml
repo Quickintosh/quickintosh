@@ -37,6 +37,10 @@ Loader {
     }
     // Built once per opening: a title change must not move rows under the pointer.
     function snapshot() {
+        if (entry.kind === 'separator') {
+            items = Model.separatorMenu(surface.options)
+            return
+        }
         const mode = entry.kind === 'trash' ? 'trash' : entry.kind === 'file' ? 'file' : 'app'
         const application = mode === 'app' ? desktopEntry() : null
         player = mode === 'app' ? playerFor(application) : null
@@ -57,6 +61,10 @@ Loader {
         controller.closeContextMenu()
         const value = row.value
         switch (row.id) {
+        case 'toggle-hiding': surface.options.hoverToReveal = !surface.options.hoverToReveal; break
+        case 'toggle-magnification': surface.options.magnificationEnabled = !surface.options.magnificationEnabled; break
+        case 'dock-position': surface.options.position = value; break
+        case 'minimize-effect': surface.options.minimizeEffect = value; break
         case 'window': surface.activate(Object.assign({}, target, {instances: Array.from(target.instances).filter(w => w.address === value)}), 0, null); break
         case 'open': surface.activate(target, 0, null); break
         case 'launch': surface.launchApplication(target); break

@@ -180,7 +180,7 @@ FloatingWindow{
       Layout.fillWidth:true
       implicitHeight:26
       leftPadding:28
-      rightPadding:26
+      rightPadding:clearButton.visible ? 30:11
       placeholderText:I18n.tr('Search')
       Accessible.name:placeholderText
       onTextChanged:{
@@ -201,13 +201,17 @@ FloatingWindow{
        }
       }
       ToolButton{
-       id:clearButton
+       id:clearButton;objectName:'clear-settings-search'
        visible:search.length>0
-       width:24;height:24;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
+       width:26;height:26;padding:6
+       leftInset:3;rightInset:3;topInset:3;bottomInset:3
+       anchors.right:parent.right;anchors.rightMargin:2;anchors.verticalCenter:parent.verticalCenter
        Accessible.name:I18n.tr('Clear')
        onClicked:{search.clear();search.forceActiveFocus()}
-       background:Rectangle{radius:12;color:clearButton.hovered ? Theme.fillHover:'transparent'}
-       padding:5
+       background:Rectangle{
+        radius:width/2;color:clearButton.down ? Theme.fillControl : clearButton.hovered ? Theme.fillHover:'transparent'
+        border.width:clearButton.visualFocus ? 2:0;border.color:Theme.accent
+       }
        contentItem:GalleryPngIcon{iconName:'cancel';size:14;foreground:Theme.textSecondary}
       }
      }

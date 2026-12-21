@@ -158,6 +158,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     sample=json.loads(call('inspectAppearance'))
                     assert abs(sample['tint']-value)<.001, sample
                     assert sample['windowColor'].endswith('14141a'), sample
+                    assert abs(sample['windowAlpha']-sample['toolAlpha'])<.001, sample
                     samples.append(sample)
                 for key in ['windowAlpha','toolAlpha','sideAlpha']:
                     lo,mid,hi=(s[key] for s in samples)
