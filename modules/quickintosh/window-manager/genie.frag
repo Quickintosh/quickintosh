@@ -13,6 +13,7 @@ layout(std140,binding=0) uniform buf {
     float progress;
     float direction;
     float radius;
+    float scaleEffect;
 };
 float roundedDistance(vec2 point,vec2 size,float r){
     vec2 q=abs(point-size*.5)-size*.5+vec2(r);

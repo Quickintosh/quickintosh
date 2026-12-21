@@ -6,7 +6,7 @@ Este roteiro complementa o [registro de terceiros](../THIRD_PARTY.md). Ele disti
 
 - Confira o repositório e a revisão da base em [SOURCES.json](../upstream/SOURCES.json). Preserve os avisos de autoria, os termos de licença, as datas e as alterações dos componentes adaptados. Registre as alterações locais no histórico e na documentação que acompanha o pacote.
 - Confira o widget de música, o instalador, a navegação dos Ajustes e o contorno da tela bloqueada. Compare as cópias da licença MIT com os avisos das respectivas versões de origem.
-- Distinga a revisão de MacTahoe Liquid KDE citada nos shaders do projeto Golden Gate atual. O reconhecimento da inspiração visual da Apple também é separado da procedência do código.
+- Confira as variantes de [Prism](../modules/quickintosh/rendering/glass/) para painéis e busca. Verifique o código do efeito, o desfoque e a captura separadamente. A pasta de avisos históricos da base documenta apenas as versões anteriores.
 - Use o [mapa dos módulos](ARCHITECTURE.md) para localizar os integradores do Quickintosh. Ao mover uma pasta, atualize a receita Nix, testes, referências em scripts e documentação. Preserve nomes antigos usados para migrar atalhos, preferências, associações de arquivos e políticas de autenticação.
 - No README principal e nas apresentações em inglês, português e espanhol, confira os links para as licenças. Execute `python tools/presentation/build_readme.py` duas vezes e confira se a segunda execução mantém os arquivos inalterados.
 
@@ -15,7 +15,7 @@ Este roteiro complementa o [registro de terceiros](../THIRD_PARTY.md). Ele disti
 | Grupo | Evidência a reunir |
 | --- | --- |
 | Shell, Dock e Spotlight | Revisão exata, licença da base, avisos de alterações e código correspondente aos binários, incluindo os scripts usados na compilação. |
-| Shaders | Dos 31 QSB da revisão auditada, 24 tinham fonte de mesmo nome ao lado e dois tinham substitutos em `modules/quickintosh/rendering/shaders/`. Confira os cinco abaixo antes de empacotar. |
+| Shaders | As duas variantes do Prism são geradas a partir de `Prism.frag`. Há dois substitutos em `modules/quickintosh/rendering/shaders/`. Confira os cinco arquivos abaixo antes de empacotar. |
 | Tipografia | Compare os hashes dos dez arquivos dos widgets com o manifesto e inclua as licenças OFL. Verifique separadamente San Francisco, Apple Color Emoji, Lucide e as fontes da página web. |
 | Recursos gráficos e áudio | Registre a origem e a permissão para cada conjunto de ícones, cursores, fundos, sons e toques. A licença de um conversor ou tema não resolve automaticamente os direitos de todas as artes incluídas. |
 | Configurações pessoais | Confira os arquivos adicionados ao índice e os destinos dos links simbólicos. Exclua cópias privadas, credenciais, caches, configurações pessoais e capturas não destinadas à publicação. |

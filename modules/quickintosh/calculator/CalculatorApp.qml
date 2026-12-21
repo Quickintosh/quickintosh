@@ -139,7 +139,7 @@ Scope {
  component CalcMenu:Menu {
   padding:6;implicitWidth:236;modal:false
   font.family:'SF Pro Text';font.pixelSize:13
-  background:Rectangle{radius:12;color:app.light ? '#f5f5f7':'#303033';border.width:1;border.color:app.light ? '#18000000':'#30ffffff'}
+  background:Rectangle{radius:12;color:MenuBarMetrics.submenuFill;border.width:1;border.color:MenuBarMetrics.submenuBorder}
   enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:100}}
   exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:100}}
  }
@@ -387,7 +387,7 @@ Scope {
    Popup{
     id:clearHistoryDialog;anchors.centerIn:parent;width:292;padding:22;modal:true;focus:true
     closePolicy:Popup.CloseOnEscape
-    background:Rectangle{radius:18;color:app.light ? '#f1f1f3':'#303033';border.width:1;border.color:app.light ? '#20000000':'#30ffffff'}
+    background:Rectangle{radius:18;color:MenuBarMetrics.submenuFill;border.width:1;border.color:MenuBarMetrics.submenuBorder}
     Overlay.modal:Rectangle{color:'#28000000'}
     enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:120}}
     exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:100}}

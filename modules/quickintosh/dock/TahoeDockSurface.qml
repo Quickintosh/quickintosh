@@ -247,15 +247,19 @@ Scope {
   if(entry.cmd==='__settings-app__' || (!entry.cmd && entry.name==='Settings')){SettingsLauncher.open('');return}
   root.launchApplication(entry)
  }
- function menu(entry,tile,index){
-  if(entry.kind==='pin' || entry.kind==='separator')return
-  if(entry.kind==='stack'){const p=tile.mapToItem(dock.contentItem,tile.width/2,tile.height/2);folder=entry.path;stackTitle=entry.name;stackPoint=Qt.point(p.x+root.origin.x,p.y+root.origin.y);frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true;return}
+ function menu(entry,index){
+  if(entry.kind==='pin')return
   // Anchor to the resting icon and plate: magnification settles as the menu opens.
   const cell=lensBase.cells[index],length=lensBase.length,span=vertical ? dock.height:dock.width
   const along=(span-length)/2+(cell ? cell.center:length/2),edge=options.position==='left' ? plate.x+plate.width:vertical ? plate.x:plate.y
+  const anchor=Qt.point(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge))
   hoverLabel=''
+  if(entry.kind==='stack'){
+   folder=entry.path;stackTitle=entry.name;stackPoint=anchor;frozenZoomIndex=hoveredIndex;stackMenuOnly=true;stackOpen=true
+   return
+  }
   controller.menuEntry=entry
-  controller.openContextMenu(origin.x+(vertical ? edge:along),origin.y+(vertical ? along:edge),entry.name,entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon,entry.kind)
+  controller.openContextMenu(anchor.x,anchor.y,entry.name || 'Dock',entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon || '',entry.kind)
  }
  readonly property var entries:{
   let list=[];const groups=controller.groupedClients.filter(group=>!hiddenApp(group.key) && !hiddenApp(group.displayName))
@@ -379,7 +383,7 @@ Scope {
    x:root.vertical ? (options.position==='right' ? dock.width-width-8 : 8) : (dock.width-width)/2
    y:root.vertical ? (dock.height-height)/2 : dock.height-height-8
    transform:Translate{x:!dock.shown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!dock.shown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:160;easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:160;easing.type:Easing.OutCubic}}}
-   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
+   PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}
    Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : '#10ffffff';border.width:1;border.color:'#38ffffff'}
 
    DropArea{id:lensDrop;anchors.fill:parent;onEntered:drag=>root.trackDrag(lensDrop,drag);onPositionChanged:drag=>root.trackDrag(lensDrop,drag);onExited:root.finishDragLens();onDropped:drop=>{root.finishDragLens();if(drop.hasUrls){for(const url of drop.urls)controller.pinDroppedPath(decodeURIComponent(url.toString().replace(/^file:\/\//,'')));drop.acceptProposedAction()}}}
@@ -406,13 +410,20 @@ Scope {
       height:!separator ? tile.height : root.vertical ? 12 : root.actualSize+16
       transform:Translate{x:root.vertical ? 0:root.lensLayout.offsets[slot.index] || 0;y:root.vertical ? root.lensLayout.offsets[slot.index] || 0:0}
       Rectangle{visible:slot.separator;anchors.centerIn:parent;width:root.vertical ? root.actualSize*.7 : 1;height:root.vertical ? 1 : root.actualSize*.7;color:'#50ffffff';radius:1}
+      MouseArea{
+       objectName:'dock-separator-target'
+       anchors.fill:parent
+       visible:slot.separator;enabled:slot.separator && !root.dockDragging && !resizeArea.resizing
+       acceptedButtons:Qt.RightButton
+       onClicked:root.menu(slot.modelData,slot.index)
+      }
       DockTile {
        id:tile;entry:slot.modelData;gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}
        onActivated:modifiers=>root.activate(entry,modifiers,tile)
-       onContextRequested:root.menu(entry,tile,slot.index)
+       onContextRequested:root.menu(entry,slot.index)
        onDragMoved:(delta,outside)=>root.dragItem(entry,tile,delta,outside)
        onDragFinished:(delta,outside)=>root.finishDrag(tile,outside)
       }
@@ -462,7 +473,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    scale:root.activeCall ? 1:0.96
    Behavior on opacity{NumberAnimation{duration:ShellMotion.fade();easing.type:Easing.OutCubic}}
    Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.OutCubic}}
-   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
+   PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
    Rectangle{anchors.fill:parent;radius:height/2;color:'#66171a1d';border.width:1;border.color:'#55ffffff'}
    Row{
     anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10

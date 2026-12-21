@@ -91,7 +91,7 @@ Item{
  Popup{id:cleanup;objectName:'cleanup-review-popup';anchors.centerIn:parent;width:Math.min(root.width,440);height:Math.min(root.height,430);padding:16;modal:false
   onOpened:ShelfState.interaction(true)
   onClosed:{root.pendingProjectReview=false;projectFolder.close();ShelfState.interaction(false)}
-  background:Rectangle{radius:18;color:'#f0222226';border.color:ShelfStyle.outline}
+  background:Rectangle{radius:18;color:MenuBarMetrics.darkPopupFill;border.color:ShelfStyle.outline}
   contentItem:ColumnLayout{spacing:10
    RowLayout{Layout.fillWidth:true
     Text{Layout.fillWidth:true;text:qsTr('Review cleanup');font.family:ShelfStyle.displayFamily;font.pixelSize:17;color:'white'}
@@ -126,7 +126,7 @@ Item{
  Popup{id:confirm;anchors.centerIn:parent;width:Math.min(root.width,360);padding:18;modal:false
   onOpened:ShelfState.interaction(true)
   onClosed:ShelfState.interaction(false)
-  background:Rectangle{radius:18;color:'#f0222226';border.color:ShelfStyle.outline}
+  background:Rectangle{radius:18;color:MenuBarMetrics.darkPopupFill;border.color:ShelfStyle.outline}
   contentItem:ColumnLayout{spacing:12
    Text{Layout.fillWidth:true;text:qsTr('Uninstall %1?').arg(root.selectedApp?.name || '');wrapMode:Text.WordWrap;color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:17}
    Text{Layout.fillWidth:true;text:root.selectedApp?.kind==='flatpak' ? root.removeData ? qsTr('The application will be removed and its selected personal data moved to Trash.'):qsTr('The application will be removed. Its personal data is kept.'):qsTr('The local launcher and AppImage will be moved to Trash.');wrapMode:Text.WordWrap;color:ShelfStyle.secondary;font.family:ShelfStyle.textFamily;font.pixelSize:12}

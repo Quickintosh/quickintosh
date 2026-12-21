@@ -391,6 +391,7 @@ Item {
             Layout.fillWidth:true;Layout.fillHeight:true
             ListView {
                 id:rows
+                objectName:"wallpaper-rows"
                 anchors.fill:parent;anchors.rightMargin:root.scrollGutter
                 clip:true;spacing:21
                 model:root.collections
@@ -423,18 +424,47 @@ Item {
                         boundsBehavior:Flickable.StopAtBounds
                         ScrollBar.horizontal:Settings.SettingsScrollBar {
                             id:stripBar
+                            onPressedChanged:if (pressed) wheelMotion.stop()
                             objectName:"wallpaper-strip-bar"
                             parent:strip
                             orientation:Qt.Horizontal;sidebar:true
                             x:0;y:strip.tileHeight+10;width:strip.width
                         }
+                        // Accumulate wheel notches without moving the parent list at either end.
+                        NumberAnimation {
+                            id:wheelMotion
+                            target:strip;property:"contentX"
+                            duration:ShellMotion.duration(150)
+                            easing.type:Easing.OutCubic
+                        }
+                        onDraggingChanged:if (dragging) wheelMotion.stop()
+                        onWidthChanged:wheelMotion.stop()
+                        onCountChanged:wheelMotion.stop()
                         WheelHandler {
-                            acceptedDevices:PointerDevice.Mouse
+                            parent:strip
+                            enabled:strip.overflows
+                            acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
                             onWheel:event=>{
-                                const horizontal=event.angleDelta.x || (event.modifiers & Qt.ShiftModifier ? event.angleDelta.y:0)
-                                if (horizontal) strip.contentX=Math.max(0,Math.min(strip.contentWidth-strip.width,strip.contentX-horizontal))
-                                else rows.contentY=Math.max(rows.originY,Math.min(rows.originY+rows.contentHeight-rows.height,rows.contentY-event.angleDelta.y))
+                                const pixels=event.pixelDelta.y
+                                const delta=pixels || event.angleDelta.y*(strip.tileWidth+strip.spacing)/120
+                                if (!delta || Math.abs(event.pixelDelta.x)>Math.abs(pixels) ||
+                                        (!pixels && Math.abs(event.angleDelta.x)>Math.abs(event.angleDelta.y))) {
+                                    event.accepted=false
+                                    return
+                                }
                                 event.accepted=true
+                                const start=wheelMotion.running ? wheelMotion.to : strip.contentX
+                                const end=strip.originX+strip.contentWidth-strip.width
+                                const next=Math.max(strip.originX,Math.min(end,start-delta))
+                                if (next===start) return
+                                strip.cancelFlick()
+                                wheelMotion.stop()
+                                if (pixels || !wheelMotion.duration) strip.contentX=next
+                                else {
+                                    wheelMotion.from=strip.contentX
+                                    wheelMotion.to=next
+                                    wheelMotion.start()
+                                }
                             }
                         }
                         delegate:Tile {inStrip:true;width:strip.tileWidth;height:strip.tileHeight}

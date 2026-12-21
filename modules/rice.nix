@@ -287,7 +287,12 @@ let
     dontFixup = true; # QML/assets only; helper shebangs are patched explicitly.
     installPhase = ''
       mkdir -p $out
-      cp -r shell.qml settings.qml installer.qml services components core ui tools THIRD_PARTY_LICENSES LICENSE $out/
+      cp -r shell.qml settings.qml installer.qml services components core ui tools LICENSE $out/
+      mkdir -p $out/THIRD_PARTY_LICENSES
+      # history/ documents retired components in older source revisions.
+      for notice in THIRD_PARTY_LICENSES/*; do
+        if [ "$(basename "$notice")" != history ]; then cp -r "$notice" $out/THIRD_PARTY_LICENSES/; fi
+      done
       cp ${../THIRD_PARTY.md} $out/THIRD_PARTY.md
       cp ${../upstream/SOURCES.json} $out/SOURCES.json
       cp ${../THIRD_PARTY_LICENSES}/* $out/THIRD_PARTY_LICENSES/
@@ -302,6 +307,13 @@ let
       done
       chmod -R u+w $out
       cp ${./quickintosh/wallpapers}/* $out/assets/wallpapers/
+      # Use Qt's standard vertex stage and compile both fragment variants
+      # from the same material source for the pinned Qt runtime.
+      prism=${./quickintosh/rendering/glass}
+      cp "$prism/PrismSurface.qml" $out/components/glass/
+      mkdir -p $out/assets/shaders/prism
+      cp "$prism/Prism.frag" "$prism/build.sh" $out/assets/shaders/prism/
+      bash $out/assets/shaders/prism/build.sh
       cp ${pkgs.writeText "quickintosh-shell.qml" (builtins.replaceStrings
         [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
         [ ("    id: appRoot\n" + builtins.readFile ./quickintosh/ipc.qml)
@@ -407,7 +419,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/portrait-quality}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/lock-clock-material.py} $out
       # Rebuild the edited sources: shipped upstream QSB blobs are otherwise stale.
-      for material in GlyphGlass LiquidGlass SplitLiquidGlass; do
+      for material in GlyphGlass LiquidGlass; do
         qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/$material.frag.qsb $out/assets/shaders/liquidglass/$material.frag
       done
       # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect

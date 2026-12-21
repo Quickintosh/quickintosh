@@ -139,7 +139,7 @@ write(p,s)
 
 # Leave 12 design units between the artwork and title box even in the small tile.
 p='ui/widgets/types/MediaWidget.qml'
-s=replace(read(p),'artS: w.isSmall ? 110 :','artS: w.isSmall ? Math.max(1, w.titleCY - 15 - w.artY - 12) :')
+s=replace(read(p),'artS: w.isSmall ? 110 :','artS: w.isSmall ? Math.max(1, Math.min(w.wr - 2*w.mx, w.hr - 60 - 15 - w.artY - 12)) :')
 write(p,s)
 
 # Hint the tiny weekday at its actual display resolution outside the scaled gallery.
@@ -149,3 +149,18 @@ start=s.index('font.pixelSize: 12 * root.k')
 s=s[:start]+s[start:].replace('renderType: Text.CurveRendering',"""renderType: root.widgetData?.id === "preview" ? Text.CurveRendering : Text.NativeRendering
                     font.hintingPreference: Font.PreferVerticalHinting""",1)
 write(p,s)
+
+# A custom card may be wide and shallow or tall and narrow. Keep artwork
+# and controls scaled to both dimensions, even between preset breakpoints.
+for kind in ('Media', 'Focus', 'Volume', 'Bluetooth', 'Battery'):
+    path = f'ui/widgets/types/{kind}Widget.qml'
+    obj = 'w' if kind == 'Media' else 'root'
+    before = f'{obj}.isSmall ? {obj}.width / 202 : ({obj}.isMedium ? {obj}.height / 202 : {obj}.width / 446)'
+    after = f'Math.max(.01, Math.min({obj}.width / ({obj}.isSmall ? 202 : 446), {obj}.height / ({obj}.isLarge ? 446 : 202)))'
+    write(path,replace(read(path),before,after))
+path='ui/widgets/types/CalendarWidget.qml'
+write(path,replace(read(path),
+    'root.isSmall ? root.width / 158 : (root.isMedium ? root.width / 338 : root.height / 354)',
+    'Math.min(root.width / (root.isSmall ? 158 : root.isMedium ? 338 : 354), root.height / (root.isLarge ? 354 : 158))'))
+path='ui/widgets/types/WeatherWidget.qml'
+write(path,replace(read(path),'w.isLarge ? w.width / 358 :','w.isLarge ? Math.min(w.width, w.height) / 358 :'))

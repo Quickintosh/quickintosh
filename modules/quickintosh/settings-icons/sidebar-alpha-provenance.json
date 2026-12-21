@@ -63,9 +63,10 @@
       "cell": 5
     },
     "desktop": {
-      "sha256": "f94a3979848f0977a105dddce4731b23eadcf1138c156ed5d6c8ce65b62ec975",
-      "atlas": "0ee4.png",
-      "cell": 1
+      "sha256": "ecdc11ca8cd3dbdbdfd06d1dd7ba8864d21f179ddb7d4c0936367034cf371bd5",
+      "atlasSha256": "469907eb2e6bc00c476e1275bbdeba4268fbb2fe9790128ffe068ac9dc50fbd1",
+      "columns": 2,
+      "cell": 0
     },
     "menubar": {
       "sha256": "b4ff1bb68d9a0abfcdcbf0be29aeb6f1fbe45884f55ab919eaff4999912fe065",
@@ -250,6 +251,12 @@
       "atlas": "c94f.png",
       "cell": 1
     }
+  },
+  "desktopDark": {
+    "sha256": "93302027633806443ce78a4a28dc076486dbcf8fd041e38bdf15cc795787a77e",
+    "atlasSha256": "469907eb2e6bc00c476e1275bbdeba4268fbb2fe9790128ffe068ac9dc50fbd1",
+    "columns": 2,
+    "cell": 1
   },
   "desktopEnergy": {
     "atlas": "955b.png",

@@ -744,7 +744,7 @@ Scope {
                             z:            500
                         }
 
-                        TahoeGlass {
+                        PrismSurface {
                             anchors.fill: parent
                             backdrop:     Theme.plainSurfaces ? null : dockBackdrop
                             cornerRadius: dockRoot.dockRadius

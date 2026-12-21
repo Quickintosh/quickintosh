@@ -160,9 +160,14 @@ FloatingWindow{
     radius:14;Layout.margins:5
     Layout.preferredWidth:6+Math.round(Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29)))
     Layout.fillHeight:true
-    color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326')
-     border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1
-     border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : Theme.isLight ? '#21000000':'#26ffffff'
+    // Preserve the native blur below the frame. Tint the background only,
+    // so text and icons remain fully opaque even at the clearest setting.
+    readonly property real density:Math.max(0,Math.min(1,Theme.glassValue('*','tintAlpha')/.9))
+    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .56:.44)
+    readonly property real tint:window.nativeGlass ? baseOpacity+(1-baseOpacity)*density:1
+    color:Theme.isLight ? Qt.rgba(.914,.914,.929,tint) : Qt.rgba(.133,.137,.149,tint)
+    border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0
+    border.color:Theme.textSecondary
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
@@ -175,7 +180,7 @@ FloatingWindow{
       Layout.fillWidth:true
       implicitHeight:26
       leftPadding:28
-      rightPadding:26
+      rightPadding:clearButton.visible ? 30:11
       placeholderText:I18n.tr('Search')
       Accessible.name:placeholderText
       onTextChanged:{
@@ -196,13 +201,17 @@ FloatingWindow{
        }
       }
       ToolButton{
-       id:clearButton
+       id:clearButton;objectName:'clear-settings-search'
        visible:search.length>0
-       width:24;height:24;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
+       width:26;height:26;padding:6
+       leftInset:3;rightInset:3;topInset:3;bottomInset:3
+       anchors.right:parent.right;anchors.rightMargin:2;anchors.verticalCenter:parent.verticalCenter
        Accessible.name:I18n.tr('Clear')
        onClicked:{search.clear();search.forceActiveFocus()}
-       background:Rectangle{radius:12;color:clearButton.hovered ? Theme.fillHover:'transparent'}
-       padding:5
+       background:Rectangle{
+        radius:width/2;color:clearButton.down ? Theme.fillControl : clearButton.hovered ? Theme.fillHover:'transparent'
+        border.width:clearButton.visualFocus ? 2:0;border.color:Theme.accent
+       }
        contentItem:GalleryPngIcon{iconName:'cancel';size:14;foreground:Theme.textSecondary}
       }
      }

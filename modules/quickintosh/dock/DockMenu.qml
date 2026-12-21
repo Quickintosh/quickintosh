@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.services
@@ -37,6 +36,10 @@ Loader {
     }
     // Built once per opening: a title change must not move rows under the pointer.
     function snapshot() {
+        if (entry.kind === 'separator') {
+            items = Model.separatorMenu(surface.options)
+            return
+        }
         const mode = entry.kind === 'trash' ? 'trash' : entry.kind === 'file' ? 'file' : 'app'
         const application = mode === 'app' ? desktopEntry() : null
         player = mode === 'app' ? playerFor(application) : null
@@ -57,6 +60,10 @@ Loader {
         controller.closeContextMenu()
         const value = row.value
         switch (row.id) {
+        case 'toggle-hiding': surface.options.hoverToReveal = !surface.options.hoverToReveal; break
+        case 'toggle-magnification': surface.options.magnificationEnabled = !surface.options.magnificationEnabled; break
+        case 'dock-position': surface.options.position = value; break
+        case 'minimize-effect': surface.options.minimizeEffect = value; break
         case 'window': surface.activate(Object.assign({}, target, {instances: Array.from(target.instances).filter(w => w.address === value)}), 0, null); break
         case 'open': surface.activate(target, 0, null); break
         case 'launch': surface.launchApplication(target); break
@@ -119,29 +126,34 @@ Loader {
         function expand(row, entry) { openRow = row; openItem = entry }
 
         BackgroundEffect.blurRegion: Region {
-            Region { item: MenuBarMetrics.glassEnabled ? main : null; radius: 12 }
-            Region { item: MenuBarMetrics.glassEnabled && sub.visible ? sub : null; radius: 12 }
+            Region { item: MenuBarMetrics.blurMenus ? main : null; radius: 12 }
+            Region { item: MenuBarMetrics.blurMenus ? main.frame.tipBase : null }
+            Region { item: MenuBarMetrics.blurMenus ? main.frame.tipEnd : null }
+            Region { item: MenuBarMetrics.blurMenus && sub.visible ? sub : null; radius: 12 }
         }
         Shortcut { sequence: 'Escape'; onActivated: menu.controller.closeContextMenu() }
         // A full click: the release that follows the opening press must not close it.
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menu.controller.closeContextMenu() }
 
-        component Panel: Rectangle {
+        component Panel: Item {
             id: panel
             property var rows: []
             property bool nested: false
+            property var hoveredRow: null
+            readonly property var selectedRow: hoveredRow || (nested ? null : win.openRow)
+            property alias frame: background
             signal picked(var entry)
             readonly property real scrollOffset: viewport.contentY
             // Rows align their labels when any of them can carry a mark.
             readonly property bool marks: rows.some(r => r.mark !== undefined || r.checked !== undefined)
             width: Math.min(win.width - 16, MenuBarMetrics.menuWidth(column, 180, 340))
-            height: Math.min(win.height - MenuBarMetrics.panelTop - 16, column.height + 12)
-            radius: 12
-            color: MenuBarMetrics.menuFill
-            border { width: 1; color: MenuBarMetrics.menuBorder }
-            RectangularShadow {
-                visible: !MenuBarMetrics.glassEnabled
-                anchors.fill: parent; z: -1; radius: 12; blur: 22; offset.y: 6; color: '#59000000'
+            readonly property real limitY: main.side === 'bottom' ? main.centerY - 11 : win.height - 8
+            height: Math.min(limitY - MenuBarMetrics.panelTop, column.height + 12)
+            DockMenuFrame {
+                id: background
+                anchors.fill: parent
+                side: panel.nested ? '' : main.side
+                anchorOffset: vertical ? main.centerY - panel.y : main.centerX - panel.x
             }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             Flickable {
@@ -163,7 +175,7 @@ Loader {
                             readonly property bool usable: action && modelData.enabled !== false
                             readonly property bool expandable: !!modelData.submenu
                             readonly property string caption: modelData.separator ? '' : modelData.literal ? modelData.label : I18n.tr(modelData.label, modelData.context || '')
-                            readonly property bool selected: usable && (area.containsMouse || win.openRow === row)
+                            readonly property bool selected: usable && panel.selectedRow === row
                             width: column.width
                             implicitWidth: label.implicitWidth + label.anchors.leftMargin + label.anchors.rightMargin
                             height: modelData.separator ? 9 : MenuBarMetrics.menuRowHeight
@@ -177,6 +189,8 @@ Loader {
                             }
                             Rectangle {
                                 anchors.fill: parent
+                                anchors.topMargin: 1
+                                anchors.bottomMargin: 1
                                 radius: 6
                                 color: row.selected ? MenuBarMetrics.menuHighlight : 'transparent'
                             }
@@ -191,7 +205,10 @@ Loader {
                                 width: 6; height: 6; rotation: 45; antialiasing: true
                                 color: label.color
                             }
-                            CFText {
+                            // Keep the glyphs in sync with the highlight on the first hover frame.
+                            Text {
+                                renderType: Text.NativeRendering
+                                font.family: "SF Pro Display"
                                 id: label
                                 anchors {
                                     left: parent.left; leftMargin: panel.marks ? 25 : 10
@@ -203,7 +220,7 @@ Loader {
                                 elide: Text.ElideRight
                                 font.pixelSize: row.modelData.header ? 11 : 13
                                 font.weight: row.modelData.header ? Font.DemiBold : Font.Normal
-                                color: row.selected ? 'white' : row.usable ? Theme.textPrimary : Theme.textSecondary
+                                color: row.selected ? background.selectionText : row.usable ? Theme.textPrimary : Theme.textSecondary
                             }
                             GalleryPngIcon {
                                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
@@ -220,8 +237,14 @@ Loader {
                                 anchors.fill: parent
                                 enabled: row.usable
                                 hoverEnabled: true
-                                onEntered: delay.restart()
-                                onExited: delay.stop()
+                                onEntered: {
+                                    panel.hoveredRow = row
+                                    if (!panel.nested) delay.restart()
+                                }
+                                onExited: {
+                                    delay.stop()
+                                    if (panel.hoveredRow === row) panel.hoveredRow = null
+                                }
                                 onClicked: {
                                     delay.stop()
                                     if (row.expandable) win.expand(row, row.modelData)
@@ -241,8 +264,8 @@ Loader {
             readonly property string side: menu.surface.options.position
             readonly property real centerX: menu.controller.menuX
             readonly property real centerY: menu.controller.menuY
-            x: Math.round(Math.max(8, Math.min(win.width - width - 8, side === 'left' ? centerX + 8 : side === 'right' ? centerX - width - 8 : centerX - width / 2)))
-            y: Math.round(Math.max(MenuBarMetrics.panelTop, Math.min(win.height - height - 8, side === 'bottom' ? centerY - height - 8 : centerY - height / 2)))
+            x: Math.round(Math.max(8, Math.min(win.width - width - 8, side === 'left' ? centerX + 11 : side === 'right' ? centerX - width - 11 : centerX - width / 2)))
+            y: Math.round(Math.max(MenuBarMetrics.panelTop, Math.min(win.height - height - 8, side === 'bottom' ? limitY - height : centerY - height / 2)))
             onPicked: entry => menu.perform(entry)
         }
         Panel {
@@ -251,9 +274,10 @@ Loader {
             nested: true
             visible: !!win.openItem
             rows: win.openItem ? win.openItem.submenu : []
-            x: main.x + main.width + width + 6 <= win.width ? main.x + main.width - 2 : main.x - width + 2
+            x: Math.max(8, Math.min(win.width - width - 8,
+                main.x + main.width + width + 6 <= win.width ? main.x + main.width - 2 : main.x - width + 2))
             // Beside its row, but never lower than the main panel: that would cover the Dock.
-            readonly property real lowest: main.side === 'bottom' ? main.y + main.height - height : win.height - height - 8
+            readonly property real lowest: limitY - height
             y: Math.round(Math.max(MenuBarMetrics.panelTop, Math.min(lowest, main.y + (win.openRow ? win.openRow.y - main.scrollOffset : 0))))
             onPicked: entry => menu.perform(entry)
         }

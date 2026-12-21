@@ -319,5 +319,5 @@ Item {
    }
   }
  }
- Dialog{id:removeDialog;anchors.centerIn:parent; width:Math.min(root.width-24,360);padding:16;palette.text:ShelfStyle.primary;palette.buttonText:ShelfStyle.primary;palette.button:ShelfStyle.surface;palette.window:ShelfStyle.surface;background:Rectangle{radius:16;color:'#ee202024';border.width:1;border.color:'#30ffffff'}property string licenseId:'';title:qsTr('Remove this saved license?');modal:true;standardButtons:Dialog.Ok|Dialog.Cancel;onAccepted:{root.clearSecret();root.run('deleteLicense',{id:licenseId})}}
+ Dialog{id:removeDialog;anchors.centerIn:parent; width:Math.min(root.width-24,360);padding:16;palette.text:ShelfStyle.primary;palette.buttonText:ShelfStyle.primary;palette.button:ShelfStyle.surface;palette.window:ShelfStyle.surface;background:Rectangle{radius:16;color:MenuBarMetrics.darkPopupFill;border.width:1;border.color:'#30ffffff'}property string licenseId:'';title:qsTr('Remove this saved license?');modal:true;standardButtons:Dialog.Ok|Dialog.Cancel;onAccepted:{root.clearSecret();root.run('deleteLicense',{id:licenseId})}}
 }

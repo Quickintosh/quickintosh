@@ -87,6 +87,25 @@ function optionItems(kind, context) {
     return join(groups);
 }
 
+function separatorMenu(options) {
+    const scale = options.minimizeEffect === 'scale';
+    return [
+        item('toggle-hiding', options.hoverToReveal ? 'Turn Hiding Off' : 'Turn Hiding On'),
+        item('toggle-magnification', options.magnificationEnabled ? 'Turn Magnification Off' : 'Turn Magnification On'),
+        item('positions', 'Position on Screen', {submenu: [
+            item('dock-position', 'Left', {context:'dock-position', value:'left', checked:options.position==='left'}),
+            item('dock-position', 'Bottom', {context:'dock-position', value:'bottom', checked:options.position==='bottom'}),
+            item('dock-position', 'Right', {context:'dock-position', value:'right', checked:options.position==='right'})
+        ]}),
+        item('effects', 'Minimize Using', {submenu: [
+            item('minimize-effect', 'Genie Effect', {value:'genie', checked:!scale}),
+            item('minimize-effect', 'Scale Effect', {value:'scale', checked:scale})
+        ]}),
+        divider(),
+        item('settings', 'Dock Settings…', {value:'desktop'})
+    ];
+}
+
 function appMenu(context) {
     const kind = appKind(context.key);
     const windows = context.windows;

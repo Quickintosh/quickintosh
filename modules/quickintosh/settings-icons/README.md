@@ -1,8 +1,8 @@
 # macOS-inspired settings icon family
 
-Original AI-generated PNG artwork, authored as a consistent family using the Apple HIG and generate-icons design guidance. Sidebar: colored continuous-corner tiles with simple white pictograms; Control Center: white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. Each shipping PNG is extracted from generated artwork, never drawn by application code.
+The Settings PNGs combine macOS screen captures and generated artwork. The sidebar uses full-color tiles in Standard and graphite tiles with bright colored symbols in Dark. Control Center uses white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. The application loads PNGs directly.
 
-Sidebar assets: 256 px with a nominal 240px tile and transparent filtering margin, rendered at the configured 19/23/27 px. Control symbols: 128 px, rendered at 24 px. Preserve transparent padding, use smooth sampling and mipmaps. Inspect at the actual display sizes before accepting changes.
+Sidebar assets are 256 px with a nominal 240 px tile and transparent filtering margin. The sidebar renders them at 17, 20 or 23 logical pixels and settings rows at 22 px. Control symbols are 128 px, rendered at 24 px. Preserve transparent padding and smooth sampling. Inspect at the actual display sizes before accepting changes.
 
 ## Tahoe artwork
 
@@ -20,9 +20,45 @@ edge and an 8 px transparent inset. SettingsSidebarIcon compensates for that
 margin and decodes at the current screen density. Sidebar colors are baked
 into the artwork. Keep these files out of legacy normalization passes.
 
+## Dark appearance and Menu Bar
+
+The catalog and the Menu Bar page share artwork for the same setting. Each
+catalog ID has its own standard PNG. The dark variant uses the same filename
+in `assets/dark/`. Energy covers desktops without a battery. Brightness shares the Displays
+sun. The Menu Bar Siri control has its own orb, separate from Intelligence
+& Assistant in the sidebar.
+
+### Sources and scope
+
+The `sources` and `dark` sections in `settings-artwork.json` record source
+digests, pixel crops and final PNG hashes. Coordinates refer to the original
+screenshots before scaling, cropping past the matte and applying the common
+transparent margin. The 256 px exports retain the detail limits of the source.
+
+- Fourteen tiles from Wi-Fi through Wallpaper come from the
+  [Apple Developer dark Appearance screenshot](https://docs-assets.developer.apple.com/published/340c20771b2221268fb5f3b2cc0130a9/supporting-dark-mode-in-your-interface-2%402x.png).
+  The window and the icon style are both dark.
+- Lock Screen uses the dark padlock and four dots from the 40 px Tahoe
+  sidebar crop. Siri and the standard clock come from the Menu Bar pane.
+  See [Stephen Hackett’s Tahoe screenshot library](https://512pixels.net/projects/aqua-screenshot-library/macos-26-tahoe/).
+  These captures do not establish a particular 26.x patch level.
+- Atlases 11 and 12 contain generated dark adaptations based on sidebar,
+  General and Menu Bar references, including the outlined hand of the trackpad
+  and the separate speaker and notification bell. They are approximations.
+- Atlases 9 and 10 cover Quickintosh-specific controls, including file
+  servers, Dynamic Island, tray behavior and menu background options.
+  Atlases 6–8 retain earlier standard tiles and the account placeholder.
+  Cells use zero-based reading order with four columns except for atlas 8,
+  which has two.
+
+Menu Bar bindings live in `../tahoe-ui/menu_icons.py`. Add a mapping and both PNGs
+for each new setting. The build rejects gaps and duplicate assignments. Dark
+uses the authored PNG without a brightness filter. Clear and Tinted use the
+same dark source for their monochrome treatments.
+
 ## Validation
 
-Run `tests/test_settings_icon_alpha.py` to check dimensions, alpha and hashes.
+Run `tests/test_settings_icon_alpha.py` and `tests/test_settings_menu_icons.py` to check dimensions, alpha, hashes, contrast and mapping.
 The private compositor test in `tests/test_settings_sidebar_icons_ui.py`
-checks 48 catalog tiles at three sizes and four scales. It captures both
+checks the catalog and all 29 Menu Bar options at six sizes and four scales. It exercises conditional rows and disabled controls. It captures both
 toolbar themes at rest, hover, press and release, and exercises both directions.

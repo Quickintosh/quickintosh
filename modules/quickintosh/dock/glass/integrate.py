@@ -102,7 +102,7 @@ s=s.replace(' id:root',''' id:root
 ''',1)
 s=s.replace('obstructed:!!windowWatcher.item?.blocked', 'nativeGlass:root.nativeDockGlass,nativeAvailable:root.nativeDockGlassAvailable,obstructed:!!windowWatcher.item?.blocked')
 s=s.replace('instantReveal:true;ready:!Theme.plainSurfaces && dockGlassPresence.present;', 'instantReveal:true;ready:!root.nativeDockGlass && !Theme.plainSurfaces && dockGlassPresence.present;',1)
-s=s.replace('TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}', 'TahoeGlass{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}',1)
+s=s.replace('PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}', 'PrismSurface{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}',1)
 s=s.replace("Theme.surfaceFor('dock') : '#10ffffff'", "Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff'",1)
 p.write_text(s)
 
@@ -151,12 +151,8 @@ s=s.replace(anchor,'''    function check() {
         if(root.expectedPending() || root.pending>0){root.latched=false;return}
 ''',1)
 p.write_text(s)
-p=root/'components/glass/TahoeGlass.qml';s=p.read_text()
-anchor='        visible: root.backdrop !== null && root.level > 0 && root.width > 0 && root.height > 0';assert anchor in s
-s=s.replace(anchor,anchor+'\n            && (!root.backdrop.ready || !root.backdrop.captureWindows || root.backdrop.captureSettled)',1)
-p.write_text(s)
 # A failed/denied screencopy must not leave the whole interface hidden forever.
-# The material above stays transparent until its real window textures arrive.
+# PrismSurface waits for captureSettled before sampling window textures.
 p=root/'components/glass/GlassBackdrop.qml';s=p.read_text()
 anchor='onTriggered: {if(root.captureSettled)root.revealed=true}';assert anchor in s
 s=s.replace(anchor,'onTriggered: root.revealed=true',1);p.write_text(s)

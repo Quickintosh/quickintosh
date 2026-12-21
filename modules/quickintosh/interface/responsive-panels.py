@@ -59,7 +59,7 @@ edit(tracker, '            var n = event.name', '''            var n = event.nam
             if(root.geometryEvents.indexOf(n)!==-1 || n === "activewindow" || n === "activewindowv2")root.clientsUpdated=0''')
 
 # A frozen screenshot is already the exact composed desktop. The capture editor
-# shares this source among all TahoeGlass surfaces, with no screencopy streams.
+# shares this source among all PrismSurface surfaces, with no screencopy streams.
 backdrop = 'components/glass/LiquidGlassBackdrop.qml'
 edit(backdrop, '    property bool captureWindows: true', '    property Item frozenSource: null\n    property bool captureWindows: true')
 edit(backdrop, 'sourceItem: scene', 'sourceItem: root.frozenSource || scene')

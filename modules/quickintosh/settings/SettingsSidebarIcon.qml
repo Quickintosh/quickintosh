@@ -1,85 +1,64 @@
 import QtQuick
 import QtQuick.Window
-import Quickshell
 import qs.services
 import Qt5Compat.GraphicalEffects as Effects
 
-// Transparent PNG overscan keeps filtering away from the texture boundaries.
-// Masking is shared between the sidebar and page headers.
+// Both families have an 8px transparent sampling margin on a 256px canvas.
+// The glyph and its tile are authored together, including their edge highlights.
 Item {
     id: root
-    property alias source: picture.source
-    readonly property string key: String(source).split("/").pop().replace(".png","")
-    // These PNGs have dark symbols or status colours that a luminance
-    // conversion loses (for example the green privacy indicator).
-    readonly property bool preserveColor: ["ai","island","passwords","privacy-indicators"].includes(key)
-    readonly property bool treated: padded && !preserveColor &&
-        (!Theme.isLight || AppearanceState.iconDark || AppearanceState.iconStyle === "clear" || AppearanceState.tinted)
-    readonly property color ink: {
-        if (AppearanceState.tinted) return AppearanceState.iconLow
-        if (AppearanceState.iconStyle === "clear") return AppearanceState.iconDark ? "#f4f4f6" : "#242428"
-        if (["battery","energy","privacy"].includes(key)) return "#54d868"
-        if (["sound","notifications","volume"].includes(key)) return "#ff5866"
-        if (["focus","activity"].includes(key)) return "#ae91ff"
-        if (["wifi","bluetooth","network","vpn","displays","spotlight","wallpaper","accessibility","display","accounts"].includes(key)) return "#57acff"
-        return "#f1f1f6"
-    }
+    property url source
     readonly property alias status: picture.status
-    readonly property bool padded: String(source).includes('/settings-png/')
-    // Use the alpha of an existing, clean PNG tile. Overscan removes
-    // capture fringes before the final downsample, including in light mode.
+    readonly property bool tile: String(source).includes("/settings-png/")
+    readonly property bool clearStyle: AppearanceState.iconStyle === "clear"
+    readonly property bool recolor: tile && (clearStyle || AppearanceState.tinted)
+    readonly property bool darkArt: tile && (AppearanceState.iconDark || recolor)
+
     Image {
         id: picture
         objectName: "settings-sidebar-icon-image"
+        source: root.darkArt
+            ? String(root.source).replace("/settings-png/", "/settings-png/dark/")
+            : root.source
         anchors.centerIn: parent
-        width: root.width * (root.padded ? 1.055 : 1)
-        height: root.height * (root.padded ? 1.055 : 1)
-        sourceSize: Qt.size(128,128)
+        width: root.tile ? root.width * 256 / 240 : root.width
+        height: root.tile ? root.height * 256 / 240 : root.height
+        sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio),
+                            Math.round(height * Screen.devicePixelRatio))
         fillMode: Image.PreserveAspectFit
-        visible: !root.padded
+        visible: !root.recolor
         asynchronous: true
+        retainWhileLoading: true
         smooth: true
-        mipmap: true
     }
+
+    // Only the explicitly monochrome styles need a color transform. Start
+    // with the dark artwork so glyphs always sit above the base luminance.
     Loader {
-        anchors.fill: parent
-        active: root.padded
+        anchors.fill: picture
+        active: root.recolor
         sourceComponent: Component {
             Item {
-                Image {
-                    id: mask
-                    anchors.fill: parent
-                    source: Quickshell.shellDir + "/assets/icons/sidebar-mask.png"
-                    visible: false
-                    smooth: true
-                    mipmap: true
-                }
                 Effects.Desaturate {
-                    id: luminance
+                    id: grayscale
                     anchors.fill: parent
                     source: picture
                     desaturation: 1
                     visible: false
                 }
                 Effects.LevelAdjust {
-                    id: toned
                     anchors.fill: parent
-                    source: luminance
-                    visible: false
-                    readonly property bool clear: AppearanceState.iconStyle === "clear"
-                    readonly property color base: AppearanceState.tinted ? AppearanceState.iconHigh :
-                        clear && !AppearanceState.iconDark ? "#eeeeef" : "#161619"
-                    minimumOutput: Qt.rgba(base.r,base.g,base.b,0)
-                    maximumOutput: root.ink
-                    minimumInput: Qt.rgba(.32,.32,.32,0)
-                    maximumInput: Qt.rgba(.92,.92,.92,1)
-                    gamma: Qt.vector3d(.45,.45,.45)
-                }
-                Effects.OpacityMask {
-                    anchors.fill: parent
-                    source: root.treated ? toned : picture
-                    maskSource: mask
-                    opacity: toned.clear && root.treated ? .8 : 1
+                    source: grayscale
+                    readonly property bool light: root.clearStyle && !AppearanceState.iconDark
+                    readonly property color base: AppearanceState.tinted ? AppearanceState.iconHigh
+                        : light ? "#eeeeef" : "#161619"
+                    minimumOutput: Qt.rgba(base.r, base.g, base.b, 0)
+                    maximumOutput: AppearanceState.tinted ? AppearanceState.iconLow
+                        : light ? "#242428" : "#f4f4f6"
+                    minimumInput: Qt.rgba(.18, .18, .18, 0)
+                    maximumInput: Qt.rgba(.74, .74, .74, 1)
+                    gamma: Qt.vector3d(1.35, 1.35, 1.35)
+                    opacity: root.clearStyle ? .8 : 1
                 }
             }
         }

@@ -60,9 +60,27 @@ methods = """
   function testReset():string {
    const button=visit(loader.item,item=>item.text===I18n.tr("Réinitialiser le flou") && typeof item.clicked==="function")
    loader.item.contentItem.contentY=Math.max(0,button.mapToItem(loader.item.contentItem,0,button.height).y-loader.height+24)
+   const card=button.parent.parent
+   const gap=card.width-button.mapToItem(card,button.width,0).x
    const before=Theme.blurParams.passes
    button.clicked()
-   return JSON.stringify([button.visible,button.parent.width-button.x-button.width,before,Object.keys(Theme.blurParams).length])
+   return JSON.stringify([button.visible,gap,before,Object.keys(Theme.blurParams).length])
+  }
+  function setTint(value:real):void {Theme.setGlassParam("*","tintAlpha",value)}
+  function openEffects():void {visit(loader.item,i=>i.objectName==="open-window-effects").clicked()}
+  function effects(action:string):string {
+   const footer=visit(loader.item,i=>i.objectName==="restore-compositor-defaults")
+   if (action==="seed") {
+    SettingsPreferences.inputOverrides={"window-animation:test":"keep","input:test":1}
+    Theme.setGlassParam("dock","tintAlpha",.23)
+   }
+   if (action==="global" || action==="refresh") {
+    const label=I18n.tr(action==="global" ? "Restore global overrides":"Refresh capabilities")
+    visit(loader.item,i=>i.label===label && typeof i.activated==="function").activated()
+   }
+   if (action==="defaults") footer.clicked()
+   return JSON.stringify([Theme.glassValue("*","tintAlpha"),Theme.glassValue("dock","tintAlpha"),
+                          footer.enabled,SettingsPreferences.inputOverrides])
   }
   function inspectAppearance():string {
    function find(item, name) {
@@ -83,6 +101,8 @@ methods = """
     return [tile.x+tile.width/2,tile.y]
    })
    return JSON.stringify({
+    sidebarBorder:sidebarFrame.border.width,sideAlpha:sidebarFrame.color.a,native:window.nativeGlass,
+    windowColor:String(preview.color),windowAlpha:preview.color.a,toolAlpha:tools.children[0].color.a,
     margins:[sidebarFrame.x,sidebarFrame.y,frameRow.height-sidebarFrame.height-sidebarFrame.y,
      frameRow.children[1].x-sidebarFrame.x-sidebarFrame.width],
     capsule:button.capsule && button.background.children[0].radius === button.height/2,
@@ -127,6 +147,50 @@ with tempfile.TemporaryDirectory() as tmp:
             else:
                 raise RuntimeError('Settings failed to initialize')
             call('style','dark','false')
+            call('navigate','appearance')
+            time.sleep(.6)
+            for theme in ['light','dark','glass']:
+                call('style',theme,'false')
+                samples=[]
+                for value in [0,.45,.9]:
+                    call('setTint',str(value))
+                    time.sleep(.12)
+                    sample=json.loads(call('inspectAppearance'))
+                    assert abs(sample['tint']-value)<.001, sample
+                    assert sample['windowColor'].endswith('14141a'), sample
+                    assert abs(sample['windowAlpha']-sample['toolAlpha'])<.001, sample
+                    samples.append(sample)
+                for key in ['windowAlpha','toolAlpha','sideAlpha']:
+                    lo,mid,hi=(s[key] for s in samples)
+                    if key=='sideAlpha' and not samples[0]['native']:
+                        assert lo==mid==hi==1
+                    else:
+                        assert lo<mid<hi and hi==1, (key,lo,mid,hi)
+            call('style','dark','true')
+            call('setTint','0')
+            time.sleep(.25)
+            reduced=json.loads(call('inspectAppearance'))
+            assert reduced['windowAlpha']==reduced['toolAlpha']==reduced['sideAlpha']==1, reduced
+            call('style','dark','false')
+            call('setTint','0.63')
+            call('openEffects')
+            time.sleep(.65)
+            assert json.loads(call('state'))['page']=='compositor'
+            seed={'window-animation:test':'keep','input:test':1}
+            def effects(action):
+                return json.loads(call('effects',action))
+            effects('seed')
+            assert effects('refresh')==[.63,.23,True,seed]
+            assert effects('global')==[0,.23,True,seed]
+            call('setTint','0.45')
+            assert effects('defaults')==[0,.23,False,{'input:test':1}]
+            call('setTint','0.62')
+            assert effects('inspect')[2], 'Tint alone must enable Restore Defaults'
+            assert effects('defaults')==[0,.23,False,{'input:test':1}]
+            call('menu','back')
+            time.sleep(.5)
+            assert json.loads(call('inspectAppearance'))['tint']==0
+            print('PASS Liquid Glass, accessibility, refresh and both reset scopes')
             cards = 0
             for page in pages:
                 call('navigate', page)
@@ -184,12 +248,12 @@ with tempfile.TemporaryDirectory() as tmp:
                     call('revealReset')
                     time.sleep(.5)
                     reset = json.loads(call('testReset'))
-                    assert reset == [True,0,3,0], reset
+                    assert reset == [True,8,3,0], reset
                     time.sleep(.35)
                     subprocess.run(['grim',str(out/'reset.png')],check=True,timeout=6)
             assert cards > 0
             print('PASS', cards, 'visible cards')
-            for mode, contrast in [('dark',False),('light',False),('dark',True),('light',True)]:
+            for mode, contrast in [('dark',False),('light',False),('glass',False),('dark',True),('light',True)]:
                 call('style',mode,str(contrast).lower())
                 for page in ['sound','appearance']:
                     call('navigate',page)
@@ -197,6 +261,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     if page == 'sound':
                         widths = json.loads(call('checkCards'))
                         assert widths and set(widths)=={2 if contrast else 0}, widths
+                    else:
+                        data = json.loads(call('inspectAppearance'))
+                        assert data['sidebarBorder'] == (2 if contrast else 0), data
                     name=f'{page}-{mode}-{"contrast" if contrast else "normal"}.png'
                     subprocess.run(['grim',str(out/name)],check=True,timeout=6)
             errors = [line for line in log.read_text().splitlines()

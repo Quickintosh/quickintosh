@@ -4,6 +4,8 @@ import re
 import shutil
 import sys
 
+from menu_icons import decorate_menu
+
 root = Path(sys.argv[1])
 here = Path(__file__).parent
 
@@ -178,7 +180,7 @@ edit(state, 'function addWidget(zone, type, size, variant, theme) {', '''propert
     }
     Timer { id: expireOrigins; interval: 900; onTriggered: root.insertOrigins = ({}) }
     function addWidget(zone, type, size, variant, theme, origin) {''')
-edit(state, 'entry.x = p.x', '''const dims = root.sizeOf(size)
+edit(state, 'entry.x = p.x', '''const dims = root.desktopSize(entry)
             if (p.x+dims.w>root.areaWidth || p.y+dims.h>root.areaHeight ||
                 root.collides(list, "", p.x, p.y, dims.w, dims.h)) return
             root.recordOrigin(entry.id, origin)
@@ -412,24 +414,10 @@ spot = 'ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
 save(spot, (root/spot).read_text().replace('return "Spotlight Search"', '''return "Spotlight " + I18n.tr("Search")'''))
 for kind in ('Switch','Slider'):
     edit('ui/settings/widgets/Config'+kind+'.qml', ' id:root', ' id:root\n property alias routeIcon:control.routeIcon')
+edit('components/ColorSetting.qml', 'import qs.services', 'import qs.services\nimport qs.settingsapp as Settings')
 edit('components/ColorSetting.qml', ' property bool compact:false', ''' property bool compact:false
  property string routeIcon:""
- Image{visible:!!root.routeIcon;Layout.preferredWidth:22;Layout.preferredHeight:22;source:visible ? Quickshell.shellDir+"/assets/icons/settings/"+root.routeIcon : "";mipmap:true}''')
-page='ui/settings/pages/TopBarPage.qml'
-icons = iter('menubar bluetooth wifi network displays sound controlcenter menubar controlcenter ai spotlight datetime calendar notifications battery battery-status battery wallpaper appearance appearance corners general effects effects appearance appearance menubar menubar'.split())
-def decorate(match):
-    icon = next(icons)
-    if icon=='calendar': icon='datetime'
-    if icon=='corners': icon='desktop'
-    if not (root/'assets/icons/settings-png'/(icon+'.png')).is_file():
-        raise ValueError('Missing menu art '+icon)
-    source='../settings-png/'+icon+'.png'
-    if match[1]=='SettingsFormRow':
-        return match[0]+'''\n            SettingsSidebarIcon{Layout.preferredWidth:22;Layout.preferredHeight:22;source:Quickshell.shellDir+"/assets/icons/settings/'''+source+'"}'
-    return match[0]+' routeIcon:"'+source+'";'
-decorated = re.sub(r'\b(SettingsRow|ConfigSwitch|ConfigSlider|ColorSetting|SettingsFormRow)\s*\{',decorate,(root/page).read_text())
-assert next(icons,None) is None
-save(page,decorated)
+ Settings.SettingsSidebarIcon{visible:!!root.routeIcon;Layout.preferredWidth:22;Layout.preferredHeight:22;source:visible ? Quickshell.shellDir+"/assets/icons/settings/"+root.routeIcon : ""}''')
 
 defaults=json.loads((root/'quickintosh-defaults/shell-config.json').read_text())
 config='services/ShellConfig.qml'
@@ -585,13 +573,26 @@ edit(area,'        Item {\n            id: _clockWrap','''        Row {
             id: _clockWrap''')
 if 'import QtQuick.Controls\n' not in (root/area).read_text():
     edit(area,'import QtQuick.Layouts\n','import QtQuick.Layouts\nimport QtQuick.Controls\n')
-edit('ui/settings/pages/TopBarPage.qml','        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";','''        ConfigSwitch {
-            routeIcon:"../settings-png/weather.png"
+menu = 'ui/settings/pages/TopBarPage.qml'
+spotlight = '        ConfigSwitch {\n            text: I18n.tr("Spotlight")'
+edit(menu, spotlight, '''        ConfigSwitch {
             text:I18n.tr("Show weather in menu bar")
             checked:ShellConfig.options.topbar.weatherVisible
             onToggled:value=>ShellConfig.options.topbar.weatherVisible=value
         }
-        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";''')
+''' + spotlight)
+decorated, menu_icons = decorate_menu((root/menu).read_text())
+save(menu, decorated)
+# Check the final catalog after all pages and their aliases have been integrated.
+tiles = root/'assets/icons/settings-png'
+pages = json.loads((root/'settingsapp/catalog.json').read_text())
+for entry in pages:
+    if entry['icon'] != f"../settings-png/{entry['id']}.png":
+        raise ValueError(f"Expected dedicated Settings artwork for {entry['id']}")
+for name in menu_icons | {entry['id'] for entry in pages} | {'energy'}:
+    for tile in (tiles/f'{name}.png', tiles/'dark'/f'{name}.png'):
+        if not tile.is_file():
+            raise ValueError(f'Missing Settings artwork: {tile}')
 text=(root/cc).read_text()
 i=text.index('Item {',text.index('id: calcWidget'))
 j=text.index('MouseArea {',i)
@@ -715,12 +716,6 @@ edit(spot, 'id: filterVector', '''id: filterVector
 edit('ui/settings/pages/WifiPage.qml', 'icon: root._signalIcon(NetworkManager.active)', '''icon: NetworkManager.active ? root._signalIcon(NetworkManager.active) : "wifi/nm-signal-100-symbolic.png"
                     opacity: NetworkManager.active ? 1 : .28''')
 
-edit('services/MenuBarMetrics.qml','    readonly property color menuHighlight:', '''    // A popup can overlap labels in its parent, so use a denser layer than the dock.
-    readonly property bool solidMenu: !glassEnabled || SettingsPreferences.accessibility.increaseContrast
-    readonly property color submenuFill: solidMenu ? (Theme.isLight ? "#fcfcfd" : "#242428")
-        : Qt.tint(menuFill, Theme.isLight ? "#91f5f5fa" : "#82171a26")
-    readonly property color submenuBorder: SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : menuBorder
-    readonly property color menuHighlight:''')
 for component, old in [
     ('CalculatorApp', "color:app.light ? '#f4f4f4':'#303033';border.color:'#25ffffff'"),
     ('EmojiPicker', 'color:"#303136";border.color:"#40ffffff"'),
@@ -729,9 +724,83 @@ for component, old in [
     edit('components/'+component+'.qml', old, 'color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder')
 
 desktop = 'ui/desktop/DesktopLayer.qml'
-for axis in ('x','y'):
-    edit(desktop, f'{axis}: slot.spec.{axis} + slot.dragD{axis.upper()}',
-         f'{axis}: slot.resizing ? slot.resize{axis.upper()} : slot.spec.{axis} + slot.dragD{axis.upper()}')
+# Keep the minus button on the same corner even at the first grid column.
+# Desktop icons keep their 4 px gutter. The existing 44 px top offset already
+# clears the 32 px menu bar, so no additional top inset is necessary.
+state = 'services/WidgetState.qml'
+edit(state, 'readonly property int desktopOffsetX: 16', """readonly property int desktopOffsetX: 4
+    readonly property int badgeOutset: 7
+    readonly property int widgetLeft: Math.max(0, badgeOutset + 4 - desktopOffsetX)
+    function widgetY(y, h) {
+        return Math.max(0, Math.min(y, areaHeight - h))
+    }
+    function widgetX(x, w) {
+        return Math.max(widgetLeft, Math.min(x, areaWidth - w))
+    }""")
+edit(desktop, 'anchors.leftMargin: 4\n            anchors.rightMargin: 4',
+     'anchors.leftMargin: WidgetState.desktopOffsetX\n            anchors.rightMargin: 4')
+# Apply the bounds to old layouts at display time without rewriting widgets.json.
+edit(desktop, 'x: slot.spec.x + slot.dragDX',
+     'x: slot.resizing ? slot.resizeX : WidgetState.widgetX(slot.spec.x + slot.dragDX, slot.width)')
+edit(desktop, 'y: slot.spec.y + slot.dragDY',
+     'y: slot.resizing ? slot.resizeY : WidgetState.widgetY(slot.spec.y + slot.dragDY, slot.height)')
+edit(desktop, 'WidgetState.sizeOf(slot.spec)', 'WidgetState.desktopSize(slot.spec)')
+# Glass captures must use the same bounds as the live widget.
+edit('components/glass/DesktopSnapshot.qml', 'x: wl.spec.x\n                y: wl.spec.y',
+     """readonly property var dims: WidgetState.desktopSize(wl.spec)
+                width: dims.w
+                height: dims.h
+                x: WidgetState.widgetX(wl.spec.x, width)
+                y: WidgetState.widgetY(wl.spec.y, dims.h)""")
+for axis in ('x', 'cx'):
+    edit(state, f'var {axis} = c * root.step', f'var {axis} = Math.max(root.widgetLeft, c * root.step)')
+for prefix in ('return ', 'return best || '):
+    edit(state, prefix+'{ x: 0, y: 0 }', prefix+'{ x: root.widgetLeft, y: 0 }')
+edit(state, 'if (x < o.x + d.w && x + w > o.x && y < o.y + d.h && y + h > o.y) return true',
+     '''const ox = root.widgetX(o.x, d.w), oy = root.widgetY(o.y, d.h)
+            if (x < ox + d.w && x + w > ox && y < oy + d.h && y + h > oy) return true''')
+edit(state, 'Math.max(0,Math.min(x,root.areaWidth-d.w))', 'root.widgetX(x, d.w)')
+edit(state, 'Math.max(0, Math.min(Math.round(x / root.step) * root.step, root.areaWidth - d.w))',
+     'root.widgetX(Math.round(x / root.step) * root.step, d.w)')
+edit(state, 'nx = Math.max(0, Math.min(nx, root.areaWidth - d.w))', 'nx = root.widgetX(nx, d.w)')
+edit(state, 'if (next.x + d.w > root.areaWidth', 'next.x = Math.max(root.widgetLeft, next.x)\n            if (next.x + d.w > root.areaWidth')
+# Fit actual desktop entries without changing gallery and notification sizes.
+edit(state, 'var d = root.sizeOf(o)', 'var d = root.desktopSize(o)')
+edit(state, 'var d = root.sizeOf(list[i])', 'var d = root.desktopSize(list[i])')
+edit(state, 'root.freeSlot(list, "", size)', 'root.freeSlot(list, "", entry)')
+edit(state, 'var d = root.sizeOf(size)\n            next.x', 'var d = root.desktopSize(next)\n            next.x')
+edit(state, 'root.freeSlot(list, id, size)', 'root.freeSlot(list, id, next)')
+edit(state, 'var p = root.snap(size, x, y, free)', '''const spec = {type,variant,size}
+        const p = root.snap(spec, x, y, free)
+        const d = root.desktopSize(spec)
+        if (!(free && root.allowCtrlFreePlacement) && root.collides(list,"",p.x,p.y,d.w,d.h)) return''')
+# freeSlot, nearestFree and snap all accept either an entry or a preset.
+save(state, (root/state).read_text().replace('var d = root.sizeOf(size)', 'var d = root.desktopSize(size)'))
+for item in ('dragSpec','spec'):
+    text = (root/desktop).read_text()
+    text = text.replace(f'WidgetState.sizeOf({item}.size)', f'WidgetState.desktopSize({item})')
+    save(desktop, text.replace(f'WidgetState.snap({item}.size,', f'WidgetState.snap({item},'))
+edit(desktop, 'WidgetView{visible:!!parent.dragSpec;', 'WidgetView{anchors.fill:parent;visible:!!parent.dragSpec;')
+edit(gallery, 'const shape=WidgetState.sizeOf(d.size)', 'const shape=WidgetState.desktopSize(d)')
+edit(gallery, 'scale:ownerSlot ? ownerSlot.scale:1', '''width:ownerSlot ? ownerSlot.width:0
+     height:ownerSlot ? ownerSlot.height:0
+     scale:ownerSlot ? ownerSlot.scale:1''')
+# Custom resizing can shrink an L model into an S-sized card. Switch its
+# internal layout, keeping the user's preferred preset intact for later.
+edit('services/WidgetRegistry.qml', '    function sizesOf(type, variant) {', '''    function layoutSize(entry, width, height) {
+        const preferred = entry.size
+        if (preferred !== "l" && preferred !== "m") return preferred
+        const model = root.resolve(entry)
+        const sizes = root.sizesOf(model.type, model.variant)
+        if (width < 320 && sizes.includes("s")) return "s"
+        if (preferred === "l" && height < 320 && sizes.includes("m")) return "m"
+        return preferred
+    }
+
+    function sizesOf(type, variant) {''')
+for view in ('WidgetView','WidgetSnapshot'):
+    edit('ui/widgets/'+view+'.qml', 'return root.widgetData.size })',
+         'return WidgetRegistry.layoutSize(root.widgetData, root.width, root.height) })')
 # All desktop widgets already use custom dimensions in WidgetState.sizeOf.
 for file, key in [(desktop,'slot.spec.type'),('services/WidgetState.qml','widget.type')]:
     text = (root/file).read_text()

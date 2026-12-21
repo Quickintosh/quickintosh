@@ -1,0 +1,86 @@
+"""Check the final Settings artwork contract and row-order independence."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+MODULES = Path(__file__).resolve().parents[1] / 'modules/quickintosh'
+sys.path.insert(0, str(MODULES / 'tahoe-ui'))
+from menu_icons import BINDINGS, SPECIAL, decorate_menu
+
+ROOT = MODULES / 'settings-icons'
+ASSETS = ROOT / 'assets'
+
+
+class MenuIcons(unittest.TestCase):
+    def test_control_bindings_ignore_order_and_dependencies(self):
+        rows = [f'ConfigSwitch {{ enabled: ShellConfig.options.topbar.showWifi; '
+                f'checked: ShellConfig.options.topbar.{key} }}' for key in BINDINGS]
+        rows += [f'SettingsRow {{ value: {marker} }}' for marker in SPECIAL]
+        for order in (rows, rows[::-1]):
+            rendered, icons = decorate_menu('\n'.join(order))
+            self.assertEqual(len(icons), 29)
+            self.assertTrue(rendered.endswith(order[-1].split('{', 1)[1]))
+            for key, expected in [('showAI', 'siri'), ('brightnessVisible', 'displays'),
+                                  ('clockVisible', 'clock'), ('clockTextVisible', 'calendar'),
+                                  ('batteryTextVisible', 'battery-text'), ('blurEnabled', 'blur')]:
+                line, = [line for line in rendered.splitlines() if '.' + key + ' ' in line]
+                self.assertIn(f'/{expected}.png', line)
+        for broken in (rows[:-1], rows + rows[:1], rows + ['ConfigSlider { value: unknown }']):
+            with self.assertRaises(ValueError):
+                decorate_menu('\n'.join(broken))
+
+    def test_lock_screen_passcode_is_visible(self):
+        with Image.open(ASSETS / 'dark/lock.png') as tile:
+            values = np.asarray(tile.resize((20, 20)).convert('L'))
+            # The Tahoe tile has four distinct bright dots below the shackle.
+            dots = values[14:17, 2:-2].max(axis=0) > 130
+            self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 4)
+
+    def test_reviewed_png_pairs(self):
+        manifest = json.loads((ROOT / 'settings-artwork.json').read_text())
+        original = set(json.loads((ROOT / 'sidebar-alpha-provenance.json').read_text())['icons']) | {'energy'}
+        sidebar = original | {'audio-share', 'sound-advanced', 'app-icons'}
+        menu = set(BINDINGS.values()) | set(SPECIAL.values())
+        self.assertEqual(set(manifest['dark']), sidebar | menu)
+        self.assertEqual(set(manifest['standard']), (sidebar | menu) - original)
+        for style in ['standard', 'dark']:
+            directory = ASSETS / 'dark' if style == 'dark' else ASSETS
+            hashes = set()
+            for name in sidebar | menu:
+                with self.subTest(style=style, icon=name):
+                    path = directory / (name + '.png')
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    self.assertNotIn(digest, hashes)
+                    hashes.add(digest)
+                    if name in manifest[style]:
+                        self.assertEqual(digest, manifest[style][name]['sha256'])
+                    with Image.open(path) as tile:
+                        self.assertEqual(tile.size, (256, 256))
+                        self.assertEqual(tile.mode, 'RGBA')
+                        alpha = np.asarray(tile)[:, :, 3]
+                        self.assertFalse(alpha[[0, -1], :].any() or alpha[:, [0, -1]].any())
+                        self.assertGreater(np.mean(alpha > 128), .7)
+                        # Catch missing or solid-color symbols at the smallest actual size.
+                        values = np.asarray(tile.resize((17, 17)).convert('L'))[2:-2, 2:-2]
+                        self.assertGreater(int(np.ptp(values)), 45)
+                        if style == 'dark':
+                            # White sheet remnants can survive inside the rounded corners
+                            # even with a completely transparent outer margin.
+                            inner = np.asarray(tile.getchannel('A').filter(ImageFilter.MinFilter(9)))
+                            edge = (alpha >= 64) & (inner < 128)
+                            neutral = np.asarray(tile)[:, :, :3].min(axis=2)
+                            self.assertLess(neutral[edge].max(), 140, 'White fringe on dark tile')
+                            # Sample the tile rim separately from large bright glyphs.
+                            rim = np.asarray(tile.convert('L'))[16:22, 70:185]
+                            self.assertLess(np.median(rim), 85)
+                            rgb = np.asarray(tile.resize((17, 17)))[2:-2, 2:-2, :3]
+                            self.assertGreater(np.percentile(rgb.max(axis=2), 95), 145)
+
+
+if __name__ == '__main__':
+    unittest.main()

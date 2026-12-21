@@ -29,7 +29,7 @@ Popup {
   return (seconds>=3600 ? Math.floor(seconds/3600)+':':'')+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+'.'+tenths%10
  }
  function save(){if(saveButton.enabled){root.trimAccepted(startMs,endMs);root.close()}}
- background:Rectangle{radius:20;color:Theme.isLight ? '#fafafa':'#24252e';border.width:1;border.color:Theme.isLight ? '#16000000':'#22ffffff'}
+ background:Rectangle{radius:20;color:MenuBarMetrics.submenuFill;border.width:1;border.color:MenuBarMetrics.submenuBorder}
  contentItem:ColumnLayout {
   spacing:18
   ColumnLayout {

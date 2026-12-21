@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.services
-import qs.components.glass
 PanelWindow {
  id:window
  property bool opened:false
@@ -19,11 +18,11 @@ PanelWindow {
  anchors{left:true;right:true;top:true;bottom:true}
  color:'transparent';exclusiveZone:-1
  WlrLayershell.namespace:'quickintosh:dock-confirm';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
- GlassBackdrop{element:'menus'}
+ BackgroundEffect.blurRegion:Region{item:MenuBarMetrics.blurMenus ? card:null;radius:24}
  readonly property color foreground:Theme.isLight ? '#202127':'#f7f7fa'
  MouseArea{anchors.fill:parent;onClicked:window.cancelled()}
  FocusScope{id:keys;anchors.fill:parent;focus:true;Keys.onEscapePressed:window.cancelled()
-  BoxGlass{id:card;anchors.centerIn:parent;width:390;height:258;radius:24;color:'#a025252c'
+  Rectangle{id:card;anchors.centerIn:parent;width:390;height:258;radius:24;color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder
    MouseArea{anchors.fill:parent}
    ColumnLayout{anchors.fill:parent;anchors.margins:22;spacing:12
     Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:58;Layout.preferredHeight:58;source:window.iconSource;sourceSize:Qt.size(116,116)}

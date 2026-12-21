@@ -151,7 +151,7 @@ FloatingWindow {
  FileDialog{id:inputFiles;title:qsTr('Add files to Transform');fileMode:FileDialog.OpenFiles;onAccepted:root.addInputs(selectedFiles)}
  DropArea{anchors.fill:parent;keys:['text/uri-list'];onDropped:drop=>{root.addInputs(drop.urls);drop.acceptProposedAction()}}
  Popup{id:presetName;anchors.centerIn:parent;width:300;padding:16;modal:true
-  background:Rectangle{radius:16;color:'#f0222226';border.color:ShelfStyle.outline}
+  background:Rectangle{radius:16;color:MenuBarMetrics.darkPopupFill;border.color:ShelfStyle.outline}
   contentItem:ColumnLayout{spacing:12
    TextField{id:nameInput;Layout.fillWidth:true;placeholderText:qsTr('Preset name');color:'white';font.family:ShelfStyle.textFamily;background:Rectangle{radius:9;color:'#18ffffff'}}
    ShelfButton{text:qsTr('Save preset');enabled:nameInput.text.trim().length>0;onClicked:{ShelfState.send({action:'savePreset',name:nameInput.text,settings:root.settings()});presetName.close()}}

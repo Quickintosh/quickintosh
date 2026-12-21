@@ -34,6 +34,18 @@ for name in ('AppearancePage.qml', 'LegacyAppearancePage.qml'):
 
 theme = root/'services/Theme.qml'
 text = theme.read_text()
+# Wi-Fi, notification and Control Center popovers use the legacy helper.
+popup = text.index('    function popup(legacy) {')
+end_popup = text.index('\n    }', popup) + len('\n    }')
+text = text[:popup] + """    function popup(legacy) {
+        return MenuBarMetrics.submenuFill
+    }""" + text[end_popup:]
+setter = '        all[element][key] = value'
+assert text.count(setter) == 1
+text = text.replace(setter, '''        // A new global tint also applies to previously customized menus.
+        if (element === "*" && key === "tintAlpha" && all.menus)
+            delete all.menus.tintAlpha
+        all[element][key] = value''')
 start = text.index('readonly property var glassElements: [')
 end = text.index(']', start)
 labels = {'*':'All', 'dock':'Dock', 'spotlight':'Spotlight', 'cc':'Control Center',

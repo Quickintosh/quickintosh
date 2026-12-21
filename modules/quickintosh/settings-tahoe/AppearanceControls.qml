@@ -50,7 +50,7 @@ ColumnLayout {
   property color tint:Theme.accent
   signal picked()
   implicitWidth:icon ? 73:78
-  implicitHeight:icon ? 58:66
+  implicitHeight:Math.max(icon ? 58 : 66, captionLabel.y + captionLabel.implicitHeight)
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
   Accessible.name:captionLabel.text
@@ -89,7 +89,7 @@ ColumnLayout {
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
-  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}width:tile.icon ? 76:82;horizontalAlignment:Text.AlignHCenter;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9;text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
+  Text{id:captionLabel;objectName:tile.icon ? "" : "appearance-caption-"+tile.mode;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}width:tile.icon ? 76:82;horizontalAlignment:Text.AlignHCenter;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9;text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
   MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:tile.picked()}
  }
  Card{
@@ -109,14 +109,15 @@ ColumnLayout {
     }
    }
   }
-  Rule{}
+  // The card already contributes 6 px of spacing on each side.
+  Rule{objectName:"appearance-mode-divider";Layout.topMargin:4;Layout.bottomMargin:4}
   GridLayout {
    Layout.fillWidth:true
    columns:root.width>385 ? 2:1
    ColumnLayout {
     Layout.fillWidth:true
     Layout.alignment:Qt.AlignTop
-    Label{text:I18n.tr("Liquid Glass")}
+    Label{objectName:"appearance-glass-label";text:I18n.tr("Liquid Glass")}
     Item { Layout.fillHeight:true }
     TahoeButton {
      objectName:"open-window-effects"
@@ -146,26 +147,58 @@ ColumnLayout {
      onCurrentChanged:Qt.callLater(requestThumbnail)
      onStillChanged:Qt.callLater(requestThumbnail)
      Component.onCompleted:requestThumbnail()
-     Image {
+     // Only filter the local wallpaper layer. The example stays dark in every
+     // appearance, and all its surfaces share the slider's normalized position.
+     readonly property real density:SettingsPreferences.accessibility.reduceTransparency ? 1 : glassTint.position
+     readonly property bool contrast:SettingsPreferences.accessibility.increaseContrast
+     readonly property real baseOpacity:contrast ? .78:.34
+     readonly property real glassOpacity:baseOpacity+(1-baseOpacity)*density
+     readonly property var tools:['send_copy','duplicate','search']
+     function toolWidth(name){return name==='search' ? 120:28}
+     Item {
+      id:backdrop
       anchors.fill:parent
-      visible:wallpaper.status!==Image.Ready
-      source:visible ? Quickshell.shellDir+'/assets/control-gallery/iridescence.jpg' : ""
-      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+      layer.enabled:frost.visible
+      Image {
+       anchors.fill:parent
+       visible:wallpaper.status!==Image.Ready
+       source:visible ? Quickshell.shellDir+'/assets/control-gallery/iridescence.jpg' : ""
+       fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+      }
+      Image {
+       id:wallpaper;objectName:"glass-wallpaper"
+       anchors.fill:parent
+       source:glassSample.preview
+       asynchronous:true;autoTransform:true
+       fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+      }
      }
-     Image {
-      id:wallpaper;objectName:"glass-wallpaper"
-      anchors.fill:parent
-      source:glassSample.preview
-      asynchronous:true;autoTransform:true
-      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+     Item {
+      id:glassMask
+      anchors.fill:parent;visible:false;layer.enabled:frost.visible
+      Rectangle {x:sampleWindow.x;y:sampleWindow.y;width:sampleWindow.width;height:sampleWindow.height;radius:sampleWindow.radius}
+      Row {
+       x:sampleTools.x;y:sampleTools.y;spacing:sampleTools.spacing
+       Repeater {
+        model:glassSample.tools
+        delegate:Rectangle {
+         required property string modelData
+         width:glassSample.toolWidth(modelData);height:28;radius:14
+        }
+       }
+      }
      }
-     // A decorative sample, below the toolbar and independent of the actual window.
+     MultiEffect {
+      id:frost
+      anchors.fill:parent;source:backdrop;visible:glassSample.density<1
+      autoPaddingEnabled:false;blurEnabled:true;blurMax:8;blur:.55
+      maskEnabled:true;maskSource:glassMask
+     }
      Rectangle {
       id:sampleWindow;objectName:"glass-window"
       anchors { left:sampleTools.left; right:sampleTools.right }
       y:43;height:54;radius:7
-      readonly property real opacityLevel:SettingsPreferences.accessibility.reduceTransparency ? 1 : .34+glassTint.value*.69
-      color:Theme.isLight ? Qt.rgba(.97,.97,.99,opacityLevel):Qt.rgba(.08,.08,.10,opacityLevel)
+      color:Qt.rgba(.08,.08,.10,glassSample.glassOpacity)
       border.color:"#55ffffff"
       Accessible.ignored:true
       Row {
@@ -182,7 +215,7 @@ ColumnLayout {
       Rectangle {
        id:sampleSidebar
        x:5;y:16;width:Math.round(sampleWindow.width*.28);height:33;radius:4
-       color:Theme.isLight ? "#39ffffff":"#28ffffff"
+       color:Qt.rgba(1,1,1,.16+.08*glassSample.density)
        Rectangle {x:3;y:4;width:parent.width-6;height:7;radius:3;color:Theme.accent}
       }
       Column {
@@ -194,7 +227,7 @@ ColumnLayout {
         delegate:Rectangle {
          required property int modelData
          width:Math.round(sampleContent.width*modelData/70);height:3;radius:1.5
-         color:Theme.textPrimary;opacity:.48
+         color:"white";opacity:glassSample.contrast ? .9:.48
         }
        }
       }
@@ -203,11 +236,11 @@ ColumnLayout {
       id:sampleTools
       x:7;y:7;spacing:5
       Repeater {
-       model:['send_copy','duplicate','search']
+       model:glassSample.tools
        delegate:Rectangle {
         required property string modelData
-        width:modelData==='search' ? 120:28;height:28;radius:14
-        color:Qt.rgba(.055,.045,.12,SettingsPreferences.accessibility.reduceTransparency ? 1 : .28+glassTint.value*.72)
+        width:glassSample.toolWidth(modelData);height:28;radius:14
+        color:Qt.rgba(.08,.08,.10,glassSample.glassOpacity)
         border.width:1;border.color:'#42ffffff'
         GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:"white"}
         Text{visible:modelData==='search';x:25;width:86;elide:Text.ElideRight;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:'white'}

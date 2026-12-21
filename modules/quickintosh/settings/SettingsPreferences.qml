@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 Singleton{
  id:root
  readonly property int displayNameLimit:32
@@ -24,8 +25,17 @@ Singleton{
  function input(key,value){const next=Object.assign({},root.inputOverrides);if(value===null)delete next[key];else next[key]=value;root.inputOverrides=next}
  function appRule(name){return root.notifications.rules.find(rule=>rule.app===name) || {app:name,allowed:true,banners:true}}
  function rule(name,key,value){const list=root.notifications.rules.slice(),index=list.findIndex(rule=>rule.app===name);const entry=Object.assign({},root.appRule(name));entry[key]=value;if(index<0)list.push(entry);else list[index]=entry;root.notifications.rules=list}
+ // Use the existing compositor connection. A separate qs process per click
+ // delays the switch and can deliver consecutive requests out of order.
+ function requestStageManager(value) {
+  if (!Hyprland.requestSocketPath) { stageManager.enabled = value; return }
+  const action = "quickintosh:stage-manager-" + (value ? "enable" : "disable")
+  Hyprland.dispatch(Hyprland.usingLua ? 'hl.dsp.global("' + action + '")' : "global " + action)
+ }
  Timer{id:save;interval:150;onTriggered:file.writeAdapter()}
- Timer{id:reload;interval:100;onTriggered:file.reload()}
+ // A notification from the previous write can arrive during a rapid
+ // on/off sequence. Never reload that older value over a pending edit.
+ Timer{id:reload;interval:100;onTriggered:{if(save.running)restart();else file.reload()}}
  FileView{
   id:file;path:Quickshell.env('HOME')+'/.config/quickintosh/core/settings-preferences.json';watchChanges:true
   onFileChanged:reload.restart()

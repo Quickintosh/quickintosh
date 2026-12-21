@@ -22,17 +22,23 @@ class GlassTests(unittest.TestCase):
    self.assertEqual(glass.validate(values)['windows']['xray'],xray)
    self.assertIn('"xray"]='+('true' if xray else 'false'),glass.commands(Api,values))
   with self.assertRaises(ValueError):glass.validate({'native-glass:windows:xray':1})
- def test_status_menu_stays_opaque_even_with_custom_glass_profiles(self):
-  for values in [{},{'native-glass:menus:blur_strength':.7}]:
-   cmd=glass.commands(Api,values,["menus"])
-   menu=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:traymenu"' in c)
-   self.assertIn('"exclude"]=true',menu)
-   self.assertNotIn('quickintosh-ui-menus',menu)
-   volume=next(c for c in cmd.split(';') if 'hl.plugin.hyprglass.layer("quickshell:statusmenu"' in c)
-   self.assertIn('"mask_mode"]="alpha"',volume)
-   self.assertNotIn('"exclude"]=true',volume)
-   self.assertIn('"mask_feather"]=0.004',volume)
-   self.assertGreater(5/255, .004+.004)  # The translucent carrier must get full glass coverage.
+ def test_all_menu_layers_follow_native_glass_profiles(self):
+  namespaces=next(t["namespaces"] for t in glass.TARGETS if t["id"]=="menus")
+  self.assertTrue({"quickshell:traymenu","quickintosh-sharing-panel","quickshell:globalmenu",
+                   "quickintosh:dock-stack","quickshell:dockmenu"}.issubset(namespaces))
+  for values in [{},{"native-glass:menus:blur_strength":.7},{"native-glass:menus:enabled":False}]:
+   commands=glass.commands(Api,values,["menus"]).split(";")
+   for ns in namespaces:
+    with self.subTest(namespace=ns,profile=values):
+     command,=[c for c in commands if 'hl.plugin.hyprglass.layer('+json.dumps(ns)+',' in c]
+     self.assertEqual('"exclude"]=true' in command,values.get("native-glass:menus:enabled") is False)
+     self.assertIn("quickintosh-ui-menus" if values else "quickintosh-menu",command)
+     if ns in ("quickintosh:dock-stack","quickintosh:dock-confirm"):
+      self.assertIn('"mask_mode"]="region"',command)
+     else:
+      self.assertIn('"mask_mode"]="alpha"',command)
+      self.assertIn('"mask_feather"]=0.004',command)
+      self.assertIn('"mask_threshold"]=0.004',command)
  def test_strict_profiles(self):
   for values in [{'native-glass:anything:enabled':True},{'native-glass:windows:blur_strength':float('nan')},{'native-glass:windows:tint_color':-1},{'native-glass:windows:enabled':1}]:
    with self.assertRaises(ValueError):glass.validate(values)

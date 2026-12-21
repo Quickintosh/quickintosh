@@ -30,7 +30,7 @@
             ConfigSwitch {
                 text: "Stage Manager"
                 checked: desktopOptions.prefs.enabled
-                onToggled: v => desktopOptions.prefs.enabled = v
+                onToggled: v => SettingsPreferences.requestStageManager(v)
             }
             TahoeButton {
                 objectName: "customize-stage"
@@ -41,7 +41,14 @@
         }
         RowLayout {
             Layout.fillWidth: true
-            CFText { text: I18n.tr("Default web browser"); Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 13 }
+            Text {
+                text: I18n.tr("Default web browser")
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                font.family: "SF Pro Text"
+                font.pixelSize: 13
+                color: Theme.textPrimary
+            }
             TahoeCombo {
                 Layout.maximumWidth: 230
                 iconSources: desktopOptions.browsers.map(browser => {

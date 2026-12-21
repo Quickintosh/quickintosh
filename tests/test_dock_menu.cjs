@@ -74,7 +74,6 @@ for (const key of keys) for (const list of [[], windows]) for (const recent of [
     });
     check(items);
 }
-console.log('PASS dock menu');
 
 for (const [assignment,expected] of [[null,'none'],[3,'this'],['all','all']]) {
     const result = build({key:'kitty',windows,assignment,currentSpace:3})
@@ -82,3 +81,29 @@ for (const [assignment,expected] of [[null,'none'],[3,'this'],['all','all']]) {
     assert.deepEqual(choices.map(i=>i.value),['all','this','none'])
     assert.deepEqual(choices.filter(i=>i.checked).map(i=>i.value),[expected])
 }
+
+// A separator always reflects the current settings when the menu reopens.
+for (const position of ['left', 'bottom', 'right']) for (const enabled of [true, false]) {
+    const minimizeEffect = enabled ? 'scale' : 'genie';
+    const rows = JSON.parse(JSON.stringify(context.separatorMenu({
+        position, hoverToReveal: enabled, magnificationEnabled: !enabled, minimizeEffect
+    })));
+    assert.deepEqual(labels(rows), [
+        enabled ? 'Turn Hiding Off' : 'Turn Hiding On',
+        enabled ? 'Turn Magnification On' : 'Turn Magnification Off',
+        'Position on Screen', 'Minimize Using', '-', 'Dock Settings…'
+    ]);
+    assert.equal(find(rows, 'settings').value, 'desktop');
+    for (const [id, values, checked] of [
+        ['positions', ['left', 'bottom', 'right'], position],
+        ['effects', ['genie', 'scale'], minimizeEffect]
+    ]) {
+        const choices = find(rows, id).submenu;
+        assert.deepEqual(choices.map(x => x.value), values);
+        assert.deepEqual(choices.filter(x => x.checked).map(x => x.value), [checked]);
+    }
+    for (const row of rows.flatMap(r => [r, ...(r.submenu || [])])) {
+        if (!row.separator) assert.ok(known.has(row.context ? row.context + '::' + row.label : row.label), row.label);
+    }
+}
+console.log('PASS dock menu');

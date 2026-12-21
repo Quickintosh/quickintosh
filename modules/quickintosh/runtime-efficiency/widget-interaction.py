@@ -23,9 +23,7 @@ s=s.replace('    Component.onCompleted:syncOrigin()','    Component.onCompleted:
 write(p,s)
 # The drag image is frozen already. Do not keep remapping the hidden original
 # glass quads or clock refraction while only that cached image is presented.
-p='components/glass/TahoeGlass.qml';s=(root/p).read_text().replace('    property Item backdrop: null','    property Item backdrop: null\n    property bool trackingPaused:false\n    onTrackingPausedChanged:if(!trackingPaused){updatePosition();invalidate()}',1)
-s=s.replace('enabled:root.visible &&','enabled:!root.trackingPaused && root.visible &&');write(p,s)
-p='components/glass/BoxGlass.qml';s=(root/p).read_text().replace('    id: box','    id: box\n    property bool trackingPaused:false',1).replace('        sourceComponent: TahoeGlass {','        sourceComponent: TahoeGlass {\n            trackingPaused:box.trackingPaused',1);write(p,s)
+p='components/glass/BoxGlass.qml';s=(root/p).read_text().replace('    id: box','    id: box\n    property bool trackingPaused:false',1).replace('        sourceComponent: PrismSurface {','        sourceComponent: PrismSurface {\n            trackingPaused:box.trackingPaused',1);write(p,s)
 p='ui/widgets/WidgetView.qml';s=(root/p).read_text().replace('    property bool desktopWidget:false','    property bool desktopWidget:false\n    property bool interactionPaused:false',1)
 s=s.replace('    BoxGlass {','    BoxGlass {\n        trackingPaused:root.interactionPaused',1)
 s=s.replace('        onLoaded: {','        onLoaded: {\n            if(loader.item.interactionPaused!==undefined)loader.item.interactionPaused=Qt.binding(function(){return root.interactionPaused})',1);write(p,s)

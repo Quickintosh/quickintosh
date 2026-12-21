@@ -22,9 +22,20 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/I18n.qml','pragma Singleton\nimport QtQuick\nQtObject{function tr(s){return s}}')
    put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0} function spatial(){return 0} property var spatialCurve:[0,0,1,1,1,1]}')
    put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{function popup(c){return c} property color accent:"blue";property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
+   state=(source/'services/WidgetState.qml').read_text()
+   limits=state[state.index('    function resizeLimits('):state.index('    function sizeOf(')]
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
+import qs.services
 QtObject{
+ id:root
+ property int areaWidth:1366
+ property int areaHeight:900
+ property var desktop:[]
+ property bool allowCtrlFreePlacement:true
+ function collides(){return false}
+ '''+limits+'''
+ property int widgetLeft:7
  property string resizingId:''
  property var saved:[]
  function resizeWidgetTo(id,w,h,free,x,y){saved=[x,y,w,h]}
@@ -95,7 +106,7 @@ Item{width:1366;height:900
   id:stage;anchors.fill:parent;z:500;visible:false
   Item {
    id:slot
-   property var spec:({id:"sample"})
+   property var spec:({id:"sample",type:"calendar",size:"m"})
    property real resizeX:0;property real resizeY:0
    property real resizeWidth:0;property real resizeHeight:0;property bool resizing:false
    x:resizing ? resizeX:220;y:resizing ? resizeY:170
@@ -117,6 +128,28 @@ Item{width:1366;height:900
    compare(WidgetState.saved,[d.includes('w')?241:220,d.includes('n')?185:170,
        d.includes('w')?299:d.includes('e')?341:320,d.includes('n')?165:d.includes('s')?195:180],d)
    verify(!slot.resizing)
+  }
+  stage.visible=false
+ }
+ function test_resize_clamps_before_release(){
+  stage.visible=true
+  for(const d of ['n','s','e','w','ne','nw','se','sw']){
+   for(const grow of [false,true]){
+    const grip=findChild(edges,'widget-edge-'+d)
+    const p=grip.mapToItem(stage,grip.width/2,grip.height/2)
+    const west=d.includes('w'),north=d.includes('n')
+    const horizontal=west || d.includes('e'), vertical=north || d.includes('s')
+    const x=horizontal ? (west===grow ? 0:900) : p.x
+    const y=vertical ? (north===grow ? 0:800) : p.y
+    mousePress(stage,p.x,p.y)
+    mouseMove(stage,x,y,20)
+    const w=horizontal ? (grow ? 480:153):320
+    const h=vertical ? (grow ? (north ? 350:480):153):180
+    const expected=[west ? 540-w:220,north ? 350-h:170,w,h]
+    compare([slot.x,slot.y,slot.width,slot.height],expected,d)
+    mouseRelease(stage,x,y)
+    compare(WidgetState.saved,expected,d)
+   }
   }
   stage.visible=false
  }

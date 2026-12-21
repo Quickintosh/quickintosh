@@ -829,3 +829,15 @@ Choose cover|Escolher capa|Elegir portada
 Choose LRC|Escolher arquivo LRC|Elegir archivo LRC
 Choose media|Escolher mídia|Elegir contenido multimedia
 Remove media file|Remover arquivo de mídia|Eliminar archivo multimedia
+Turn Hiding On|Ativar ocultação automática|Activar ocultación automática
+Turn Hiding Off|Desativar ocultação automática|Desactivar ocultación automática
+Turn Magnification On|Ativar ampliação|Activar ampliación
+Turn Magnification Off|Desativar ampliação|Desactivar ampliación
+Position on Screen|Posição na tela|Posición en pantalla
+Minimize Using|Minimizar usando|Minimizar usando
+Genie Effect|Efeito Gênio|Efecto genio
+Scale Effect|Efeito Escala|Efecto escala
+Dock Settings…|Ajustes do Dock…|Ajustes del Dock…
+dock-position::Left|Esquerda|Izquierda
+dock-position::Bottom|Embaixo|Abajo
+dock-position::Right|Direita|Derecha

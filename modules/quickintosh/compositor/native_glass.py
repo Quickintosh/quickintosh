@@ -5,7 +5,7 @@ TARGETS=[
  {'id':'windows','label':'Application windows','namespaces':[]},
  {'id':'dock','label':'Dock','namespaces':['quickshell:dock'],'base':'quickintosh-dock','threshold':.015},
  {'id':'menubar','label':'Menu bar','namespaces':['quickshell']},
- {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','quickintosh-status-popover','quickintosh-sharing-panel','quickintosh:desktop-menu'],'threshold':.18},
+ {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','quickintosh:dock-stack','quickintosh:dock-confirm','quickshell:btbattery','quickintosh-status-popover','quickintosh-sharing-panel','quickintosh:desktop-menu'],'threshold':.18},
  {'id':'cc','label':'Control Center','namespaces':['quickshell:cc']},
  {'id':'notifications','label':'Notification Center','namespaces':['quickshell:notifcenter']},
  {'id':'banners','label':'Notification banners','namespaces':['quickintosh:notification-banners']},
@@ -60,6 +60,12 @@ def validate(values):
   _,target,field=key.split(':');result.setdefault(target,{})[field]=value
  return result
 
+def menu_layer(namespace,layer):
+ # Stacks also carry folder contents and drag previews outside their menu.
+ if namespace in ('quickintosh:dock-stack','quickintosh:dock-confirm'):
+  return dict(layer,mask_mode='region')
+ return dict(layer,mask_mode='alpha',mask_threshold=.004,mask_feather=.004)
+
 def commands(api,values,previous=()):
  profiles=validate(values)
  commands=['hl.plugin.hyprglass.layer("quickintosh:window-genie",{exclude=true})']
@@ -77,14 +83,11 @@ def commands(api,values,previous=()):
  # A one-level ramp turns the antialiased silhouette into a binary glass mask.
  island_feather=.12
  layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':island_feather,'live_resample':True}
- layers['quickshell:traymenu']={'exclude':True}
- layers['quickshell:statusmenu']={'preset':'quickintosh-dock','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
  # Menus now expose their backdrop. Register the complete menu baseline so
  # they get real compositor optics, rather than only a low-alpha QML fill.
  commands.append('hl.plugin.hyprglass.preset("quickintosh-menu",'+api.lua({'inherits':'pomme','refraction_strength':1.,'blur_strength':1.8,'bevel_strength':.12,'specular_strength':.14,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')')
  for namespace in next(t['namespaces'] for t in TARGETS if t['id']=='menus'):
-  if namespace!='quickshell:traymenu':
-   layers[namespace]={'preset':'quickintosh-menu','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
+  layers[namespace]=menu_layer(namespace,{'preset':'quickintosh-menu','live_resample':True})
  layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
  for t in TARGETS:
   target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
@@ -101,7 +104,7 @@ def commands(api,values,previous=()):
    layer={'preset':name,'mask_mode':'region' if target=='dock' else 'contour','mask_threshold':t.get('threshold',.001),'live_resample':p.get('live_resample',True),'exclude':not p.get('enabled',True)}
    if target=='island':layer.update(mask_mode='alpha',mask_feather=island_feather)
    for namespace in t['namespaces']:
-    layers[namespace]={'exclude':True} if namespace=='quickshell:traymenu' else dict(layer,mask_mode='alpha',mask_threshold=.004,mask_feather=.004) if namespace=='quickshell:statusmenu' else layer
+    layers[namespace]=menu_layer(namespace,layer) if target=='menus' else layer
  for namespace,settings in layers.items():commands.append('hl.plugin.hyprglass.layer('+api.lua(namespace)+','+api.lua(settings)+')')
  return 'if hl.plugin.hyprglass then '+';'.join(commands)+' end'
 

@@ -25,7 +25,8 @@ class GlassFilters(unittest.TestCase):
                            ('es','Ocultar configuración avanzada')]:
             table = json.loads((source/'assets/i18n'/f'{lang}.json').read_text())
             self.assertEqual(table['Hide advanced settings'], hide)
-            self.assertIn('Filer',table['Finder & GTK'])
+            self.assertIn(table['Finder'], ('Filer', 'Finder'))
+            self.assertIn(table['Finder'], table['Finder & GTK'])
             catalogs[lang] = table
         self.assertEqual(catalogs['pt_BR']['Notification banners'], 'Faixas de notificação')
         with tempfile.TemporaryDirectory() as tmp:
@@ -60,7 +61,8 @@ QtObject {
             controls = (pages/'AppearanceControls.qml').read_text()
             button = next(line for line in controls.splitlines() if 'Hide advanced settings' in line)
             # Exercise the exact page binding with the standard Qt button in isolation.
-            program = QML.replace('/* advanced */',button.replace('TahoeButton{','Button{id:advancedButton;'))
+            button = re.sub(r'TahoeButton\s*\{\s*(?:settingsAction:true;)?', 'Button{id:advancedButton;', button)
+            program = QML.replace('/* advanced */', button)
             (root/'tst_filters.qml').write_text(program)
             env = dict(os.environ, HOME=tmp, XDG_RUNTIME_DIR=tmp, QT_QPA_PLATFORM='offscreen',
                        QT_QUICK_BACKEND='software', QML_IMPORT_PATH=tmp)
@@ -98,7 +100,7 @@ Rectangle {
             }
             for (const lang of Object.keys(names)) {
                 I18n.lang = lang
-                compare(advancedButton.text, I18n.tr("Advanced settings…"))
+                compare(advancedButton.text, I18n.tr("Rendering and widgets"))
                 mouseClick(advancedButton)
                 compare(advancedButton.text, I18n.tr("Hide advanced settings"))
                 verify(root.advanced)

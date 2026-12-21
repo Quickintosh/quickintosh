@@ -8,7 +8,7 @@ shutil.copyfile(Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).with_na
 p=root/'services/qmldir';p.chmod(0o644);p.write_text(p.read_text()+'\nsingleton StatusMenuState 1.0 StatusMenuState.qml\n')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','    id: root','''    id: root
     property bool glassMaterial:false
-    readonly property bool glassEnabled:glassMaterial && RenderingState.options.glassEnabled && !SettingsPreferences.accessibility.reduceTransparency
+    readonly property bool glassEnabled:glassMaterial && MenuBarMetrics.blurMenus
     Connections {target:root;function onOpenedChanged(){if(root.opened)StatusMenuState.activate(root);else StatusMenuState.release(root)}}
     Component.onDestruction:StatusMenuState.release(root)''')
 edit('ui/topbar/statusarea/StatusSubMenuWindow.qml','mask: Region {item:root.opened ? panel.contentItem : null}', 'mask: Region {x:0;y:32;width:panel.width;height:root.opened ? Math.max(0,panel.height-32):0}')

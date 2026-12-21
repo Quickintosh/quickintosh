@@ -51,7 +51,7 @@ PanelWindow {
    event.accepted=true
   }
   LiquidGlassBackdrop {
-   id:backdrop;element:'menus';ready:win.visible;instantReveal:true
+   id:backdrop;element:'menus';ready:win.visible && MenuBarMetrics.blurMenus;instantReveal:true
    wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(win.screen.width,win.screen.height)
    monitorName:win.screen.name;windowPosition:Qt.point(win.margins.left,win.margins.top)
    captureWindows:ShellConfig.options.glass.captureWindows
@@ -62,13 +62,13 @@ PanelWindow {
    property real reveal:1
    width:win.diameter;height:width;anchors.centerIn:parent
    scale:reveal*disc.width/width
-   TahoeGlass {
+   PrismSurface {
     anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null
     cornerRadius:width/2;autoDarken:false;materialOpacity:1;centerOpacity:1
    }
    Rectangle {
     anchors.fill:parent;radius:width/2
-    color:RenderingState.glassEnabled && backdrop.captureSettled ? '#49303245':'#94292a39'
+    color:backdrop.captureSettled ? MenuBarMetrics.material(false, false):MenuBarMetrics.darkPopupFill
     border.color:'#32ffffff'
    }
    Repeater {

@@ -28,9 +28,72 @@ Singleton {
         if (enabled) restore()
         if (subscribed) GlassTracker.inventoryUsers--
     }
-    onEnabledChanged: { recovering = true; settle.restart() }
-    onClientsChanged: settle.restart()
-    onOverviewChanged: settle.restart()
+    // The normal settle timer is a trailing debounce. Activation cannot depend
+    // on a quiet period: focus and inventory events may keep arriving.
+    property var startupFrames: null
+    onEnabledChanged: {
+        recovering = true
+        if (enabled && !overview) {
+            settle.stop()
+            startupFrames = new Set()
+            captureDeadline.restart()
+            Qt.callLater(tryStart)
+        } else {
+            cancelStart()
+            settle.restart()
+        }
+    }
+    onClientsChanged: {
+        if (startupFrames) Qt.callLater(tryStart)
+        else settle.restart()
+    }
+    onOverviewChanged: {
+        cancelStart()
+        settle.restart()
+    }
+    function cancelStart() {
+        captureDeadline.stop()
+        startupFrames = null
+    }
+    function frameReady(address) {
+        if (!startupFrames) return
+        startupFrames.add(address)
+        Qt.callLater(tryStart)
+    }
+    function tryStart() {
+        if (!startupFrames || !enabled || overview) return
+        // Subscribing to GlassTracker requests an inventory. A result from
+        // before a workspace change must never move windows on the new desk.
+        if (!GlassTracker.snapshotSerial || GlassTracker.workspaceInventory.epoch !== GlassTracker.workspaceEpoch) {
+            if (!captureDeadline.running) GlassTracker.captureSnapshot()
+            return
+        }
+        if (captureDeadline.running) {
+            for (const monitor of Hyprland.monitors.values) {
+                const space = monitor.activeWorkspace?.id
+                if (!(space > 0)) continue
+                const rows = groups(space)
+                const slots = new Set(Model.snapshotAddresses(rows))
+                // Only wait for textures about to lose their live source.
+                for (const row of rows.filter(r => r.active).slice(1))
+                    for (const c of row.windows)
+                        if (!Model.origin(c) && slots.has(c.address) && !startupFrames.has(c.address)) return
+            }
+        }
+        cancelStart()
+        settle.stop()
+        reconcile()
+    }
+    Timer {
+        id: captureDeadline
+        interval: 80
+        onTriggered: root.tryStart()
+    }
+    Connections {
+        target: GlassTracker
+        enabled: !!root.startupFrames
+        function onSnapshotSerialChanged() { Qt.callLater(root.tryStart) }
+    }
     Connections {
         target: root.prefs
         function onTogetherChanged() { root.links = ({}); settle.restart() }
@@ -99,7 +162,7 @@ Singleton {
     Timer {
         id: settle
         interval: 210
-        onTriggered: root.reconcile()
+        onTriggered: root.startupFrames ? root.tryStart() : root.reconcile()
     }
     function reconcile() {
         if (!SettingsPreferences.ready || GlassTracker.snapshotSerial < 1) { settle.restart(); return }

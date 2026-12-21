@@ -22,7 +22,12 @@ class DistributionNotices(unittest.TestCase):
         notice = (ROOT / "THIRD_PARTY.md").read_text()
         for link in re.findall(r"\]\(([^)]+)\)", notice):
             if not link.startswith("https://"):
-                self.assertTrue((ROOT / link).exists(), link)
+                filename, _, anchor = link.partition("#")
+                target = ROOT / filename
+                self.assertTrue(target.exists(), link)
+                if anchor:
+                    headings = re.findall(r"^#+ +(.+)$", target.read_text(), re.MULTILINE)
+                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], link)
         origin = json.loads((ROOT / "upstream/SOURCES.json").read_text())["quickintosh"]
         self.assertIn(origin["repository"] + "/tree/" + origin["revision"], notice)
 
@@ -43,7 +48,8 @@ class DistributionNotices(unittest.TestCase):
                  (ROOT / "upstream/SOURCES.json", shell / "SOURCES.json"),
                  (BASE / "LICENSE", shell / "LICENSE")]
         for folder in (ROOT / "THIRD_PARTY_LICENSES", BASE / "THIRD_PARTY_LICENSES"):
-            files.extend((p, notices / p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
+            files.extend((p, notices / p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()
+                         and not p.is_relative_to(BASE / "THIRD_PARTY_LICENSES/history"))
         for p in MODULES.rglob("*"):
             if p.is_file() and re.search(r"LICENSE|COPYING|NOTICE|OFL\.txt|MIT\.txt|^SOURCES\.", p.name):
                 files.append((p, notices / "quickintosh" / p.relative_to(MODULES)))
