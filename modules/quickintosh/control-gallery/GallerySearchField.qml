@@ -10,12 +10,14 @@ TahoeField {
         objectName: "clear-gallery-search"
         visible: control.length > 0
         width: 26; height: 26; padding: 6
+        leftInset: 3; rightInset: 3
+        topInset: 3; bottomInset: 3
         anchors.right: parent.right
         anchors.rightMargin: 2
         anchors.verticalCenter: parent.verticalCenter
         Accessible.name: I18n.tr("Clear")
         contentItem: GalleryPngIcon { iconName: "cancel"; size: 14; foreground: Theme.textSecondary }
-        background: Rectangle { radius: 13; color: parent.hovered ? Theme.fillHover : "transparent" }
+        background: Rectangle { radius: width / 2; color: parent.hovered ? Theme.fillHover : "transparent" }
         onClicked: {
             control.clear()
             control.textEdited()
