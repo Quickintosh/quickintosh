@@ -125,7 +125,9 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 4,  bezier = "wind"
 hl.animation({ leaf = "fade",        enabled = true, speed = 4,  bezier = "wind" })
 hl.animation({ leaf = "fadeDpms",    enabled = false })
 hl.animation({ leaf = "fadeDim",     enabled = true, speed = 6,  bezier = "winIn" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 5,  bezier = "wind" })
+-- The glass and shadow are clipped to each sliding desktop. Keep both
+-- viewports inside their travel range, including the last few frames.
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 4,  bezier = "emphasizedDecel", style = "slide" })
 hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "borderangle", enabled = true, speed = 8,  bezier = "default" })
 hl.animation({
