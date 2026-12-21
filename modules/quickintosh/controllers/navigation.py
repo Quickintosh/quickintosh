@@ -97,7 +97,8 @@ def install(root):
         target:Controllers
         function onSystemAction(code) {
             if(!Controllers.settingsFocused || Controllers.locked)return
-            const command=({5:"gamingOverlay",104:"gaming",105:"controlCenter",106:"spotlight",107:"notifications",109:"padMenu",111:"padMenu",112:"controllers"})[code]
+            if(code===112){window.navigate("controllers");return}
+            const command=({5:"gamingOverlay",104:"gaming",105:"controlCenter",106:"spotlight",107:"notifications",109:"padMenu",111:"padMenu"})[code]
             if(command) SettingsState.open(["quickintosh","ipc","call","rice",command])
             else if(code===113) window.visible=false
         }
@@ -131,6 +132,30 @@ def install(root):
             return true
         }
     }
+    property string pendingController:""
+    function resolveControllerRoute(id) {
+        const route=String(id || "")
+        pendingController=/^controllers:[0-9]+:[a-z]+$/.test(route) ? route : ""
+        if(pendingController && window.route==="controllers") Qt.callLater(openControllerTarget)
+        return pendingController ? "controllers" : id
+    }
+    function openControllerTarget() {
+        if(!pendingController || window.route!=="controllers" || !loader.item?.select)return
+        const parts=pendingController.split(":")
+        const device=Controllers.devices.find(p=>p.id===Number(parts[1]))
+        if(!device)return
+        pendingController=""
+        window.padSidebar=false
+        const item=loader.item
+        item.trail=[]
+        item.section="overview"
+        item.select(device.id)
+        if(parts[2]==="setup" || item.capabilities.some(row=>row.key===parts[2]))item.open(parts[2])
+    }
+    Connections {
+        target:Controllers
+        function onDevicesChanged(){if(window.pendingController)Qt.callLater(window.openControllerTarget)}
+    }
     function enterSidebar() {
         padSidebar=true
         settingsPad.navigator.engaged=false
@@ -139,13 +164,13 @@ def install(root):
     Connections {
         target:loader
         function onLoaded() {
-            if(window.route==="controllers") window.padSidebar=false
+            if(window.route==="controllers") {window.padSidebar=false;Qt.callLater(window.openControllerTarget)}
             else if(settingsPad.owner) Qt.callLater(settingsPad.restore)
         }
     }
     Binding {
         target:Controllers; property:"inspecting"
-        value:window.route==="controllers" && !window.padSidebar && (!!Controllers.pad || loader.item?.section==="advanced")
+        value:window.route==="controllers" && !window.padSidebar && (Controllers.devices.length>0 || loader.item?.section==="advanced")
     }
     Binding {target:Controllers;property:"typing";value:window.route==="controllers" && !!loader.item?.typing}
     Connections {

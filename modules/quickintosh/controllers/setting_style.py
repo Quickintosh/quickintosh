@@ -17,16 +17,17 @@ def install(root):
     edit(card, [
         after("id:root", """
  property bool controllerPage:false
+ readonly property bool controllerPresentation:controllerPage && !Controllers.settingsClient
  readonly property real controllerFont:controllerPage ? SettingsPreferences.accessibility.textScale:1"""),
         ("color:"+background+";border.width:", f"""
-  color:root.controllerPage && !SettingsPreferences.accessibility.reduceTransparency &&
+  color:root.controllerPresentation && !SettingsPreferences.accessibility.reduceTransparency &&
         !SettingsPreferences.accessibility.increaseContrast ? (Theme.isLight ? '#80ffffff':'#18ffffff') :
         {background};border.width:"""),
-        (title, f"font.pixelSize:Math.round((root.controllerPage || {large} ? 13:12)*root.controllerFont);font.weight:Font.DemiBold;color:root.controllerPage || {large} ? Theme.textPrimary:Theme.textSecondary"),
-        ("column.implicitHeight+(root.compactPreview ? 0:12)", "column.implicitHeight+(root.compactPreview ? 0:root.controllerPage ? 24:12)"),
-        ("Math.floor(column.spacing/2)", "(root.controllerPage ? 5:Math.floor(column.spacing/2))"),
-        ("topMargin:root.compactPreview ? 0:6", "topMargin:root.compactPreview ? 0:root.controllerPage ? 12:6"),
-        ("rightMargin:root.compactPreview ? 0:16}spacing:"+gap+"}\n }", """rightMargin:root.compactPreview ? 0:16}spacing:root.controllerPage ? 12:"""+gap+"""}
+        (title, f"font.pixelSize:Math.round((root.controllerPresentation || {large} ? 13:12)*root.controllerFont);font.weight:Font.DemiBold;color:root.controllerPresentation || {large} ? Theme.textPrimary:Theme.textSecondary"),
+        ("column.implicitHeight+(root.compactPreview ? 0:12)", "column.implicitHeight+(root.compactPreview ? 0:root.controllerPresentation ? 24:12)"),
+        ("Math.floor(column.spacing/2)", "(root.controllerPresentation ? 5:Math.floor(column.spacing/2))"),
+        ("topMargin:root.compactPreview ? 0:6", "topMargin:root.compactPreview ? 0:root.controllerPresentation ? 12:6"),
+        ("rightMargin:root.compactPreview ? 0:16}spacing:"+gap+"}\n }", """rightMargin:root.compactPreview ? 0:16}spacing:root.controllerPresentation ? 12:"""+gap+"""}
  }
  Text{
   visible:root.controllerPage && root.footer.length>0
@@ -55,22 +56,23 @@ def install(root):
         ("border.width:root.activeFocus ? 2:0", "border.width:root.activeFocus && !(root.controllerPage && Controllers.method==='controller') ? 2:0"),
         after("id:root", """
  property bool controllerPage:false
+ readonly property bool controllerPresentation:controllerPage && !Controllers.settingsClient
  property bool controllerLiteral:false
  property bool controllerLive:false
  readonly property real controllerFont:controllerPage ? SettingsPreferences.accessibility.textScale:1
  readonly property int controllerText:controllerPage ? Text.PlainText:Text.AutoText"""),
         ("text:I18n.tr(root.label);color:", "text:I18n.tr(root.label);textFormat:root.controllerText;color:"),
         ("text:I18n.tr(root.description);visible:", "text:I18n.tr(root.description);textFormat:root.controllerText;visible:"),
-        ("font.pixelSize:13;wrapMode:Text.WordWrap", "font.pixelSize:Math.round((root.controllerPage ? 14:13)*root.controllerFont);wrapMode:root.controllerPage ? Text.Wrap:Text.WordWrap"),
-        ("font.pixelSize:12;wrapMode:Text.WordWrap", "font.pixelSize:Math.round(12*root.controllerFont);wrapMode:root.controllerPage ? Text.Wrap:Text.WordWrap"),
+        ("font.pixelSize:13;wrapMode:Text.WordWrap", "font.pixelSize:Math.round((root.controllerPresentation ? 14:13)*root.controllerFont);wrapMode:root.controllerPresentation ? Text.Wrap:Text.WordWrap"),
+        ("font.pixelSize:12;wrapMode:Text.WordWrap", "font.pixelSize:Math.round(12*root.controllerFont);wrapMode:root.controllerPresentation ? Text.Wrap:Text.WordWrap"),
         ("text:root.value;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:12;",
          "text:root.value;textFormat:root.controllerText;color:Theme.textSecondary;font.family:'SF Pro Text';font.pixelSize:Math.round(12*root.controllerFont);"),
         ("labels.implicitHeight+14)", "labels.implicitHeight+14,root.controllerPage && controllerValue.item ? controllerValue.item.implicitHeight+12:0)"),
         ("  Loader{\n   Layout.maximumWidth:", "  Loader{\n   id:controllerValue\n   Layout.maximumWidth:"),
         (button + "text:", button + "font.pixelSize:Math.round(12*root.controllerFont);text:"),
         ("id:field;TahoeField{maximumLength:", "id:field;TahoeField{font.pixelSize:Math.round(12*root.controllerFont);Accessible.name:root.controllerPage ? I18n.tr(root.label):'';onTextChanged:if(root.controllerLive && acceptableInput && text!==root.value)root.edited(text);maximumLength:"),
-        ("id:choice;TahoeCombo{model:", "id:choice;TahoeCombo{literalChoices:root.controllerLiteral;font.pixelSize:Math.round(13*root.controllerFont);implicitHeight:root.controllerPage ? 32:26;model:"),
-        ("font.pixelSize:11;horizontalAlignment:Text.AlignRight", "font.pixelSize:Math.round((root.controllerPage ? 12:11)*root.controllerFont);horizontalAlignment:Text.AlignRight"),
+        ("id:choice;TahoeCombo{model:", "id:choice;TahoeCombo{literalChoices:root.controllerLiteral;font.pixelSize:Math.round(13*root.controllerFont);implicitHeight:root.controllerPresentation ? 32:26;model:"),
+        ("font.pixelSize:11;horizontalAlignment:Text.AlignRight", "font.pixelSize:Math.round((root.controllerPresentation ? 12:11)*root.controllerFont);horizontalAlignment:Text.AlignRight"),
     ])
     install_console(root)
 
@@ -90,14 +92,14 @@ def install_console(root):
     edit(root / "settingsapp/SettingsCard.qml", [
         after("property bool controllerPage:false", " property bool controllerConsole:false"),
         ("column.implicitHeight+(root.compactPreview ?", "column.implicitHeight+(root.controllerConsole || root.compactPreview ?"),
-        ("color:root.controllerPage && !SettingsPreferences", "color:root.controllerConsole ? 'transparent':root.controllerPage && !SettingsPreferences"),
+        ("color:root.controllerPresentation && !SettingsPreferences", "color:root.controllerConsole ? 'transparent':root.controllerPresentation && !SettingsPreferences"),
         (";border.width:SettingsPreferences.accessibility.increaseContrast ?", ";border.width:root.controllerConsole ? 0:SettingsPreferences.accessibility.increaseContrast ?"),
         ("model:root.separators().slice", "model:root.controllerConsole ? []:root.separators().slice"),
         ("topMargin:root.compactPreview ?", "topMargin:root.controllerConsole || root.compactPreview ?"),
         ("leftMargin:root.compactPreview ?", "leftMargin:root.controllerConsole || root.compactPreview ?"),
         ("rightMargin:root.compactPreview ?", "rightMargin:root.controllerConsole || root.compactPreview ?"),
-        ("spacing:root.controllerPage ? 12:", "spacing:root.controllerConsole ? 5:root.controllerPage ? 12:"),
-        ("font.weight:Font.DemiBold;color:root.controllerPage", "font.weight:Font.DemiBold;color:root.controllerConsole ? 'white':root.controllerPage"),
+        ("spacing:root.controllerPresentation ? 12:", "spacing:root.controllerConsole ? 5:root.controllerPresentation ? 12:"),
+        ("font.weight:Font.DemiBold;color:root.controllerPresentation", "font.weight:Font.DemiBold;color:root.controllerConsole ? 'white':root.controllerPresentation"),
         ("color:SettingsPreferences.accessibility.increaseContrast ? Theme.textPrimary:Theme.textSecondary",
          "color:root.controllerConsole ? '#d2dcf0':SettingsPreferences.accessibility.increaseContrast ? Theme.textPrimary:Theme.textSecondary"),
     ])

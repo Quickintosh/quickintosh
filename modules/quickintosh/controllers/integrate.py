@@ -244,6 +244,8 @@ assert "'trackpad','mouse','printers'" in text
 path.write_text(text.replace("'trackpad','mouse','printers'","'trackpad','mouse','controllers','printers'"))
 path=root/'settings.qml'
 text=path.read_text()
+text=text.replace("SettingsCatalog.resolve(wanted)", "SettingsCatalog.resolve(resolveControllerRoute(wanted))")
+text=text.replace("const next=SettingsCatalog.resolve(id)", "const next=SettingsCatalog.resolve(resolveControllerRoute(id))")
 anchor="source:window.route==='accounts'"
 assert anchor in text
 text=text.replace(anchor,"source:window.route==='controllers' ? Quickshell.shellDir+'/ControllerSettings.qml':window.route==='accounts'")

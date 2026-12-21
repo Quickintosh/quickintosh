@@ -93,22 +93,22 @@ text = text.replace('NetworkManager.active?.ssid || I18n.tr("Non connecté")',
 (root / cc).chmod((root / cc).stat().st_mode | 0o200)
 (root / cc).write_text(text)
 
-# Settings: its own page beside Wi-Fi, Bluetooth, Network and VPN, and a link
-# from General > Sharing, where macOS keeps Internet Sharing.
+# Keep the direct route for search and Control Center, nested under Wi-Fi.
 path = root / 'settingsapp/catalog.json'
 catalog = json.loads(path.read_text())
 if not any(page['id'] == 'hotspot' for page in catalog):
-    position = next(i for i, page in enumerate(catalog) if page['id'] == 'vpn') + 1
+    position = next(i for i, page in enumerate(catalog) if page['id'] == 'wifi') + 1
     catalog.insert(position, dict(
-        id='hotspot', title='Mobile Hotspot', icon='../settings-png/hotspot.png', group=1,
+        id='hotspot', title='Mobile Hotspot', icon='../settings-png/hotspot.png', parent='wifi',
         keywords='hotspot mobile personal tethering tether internet sharing share wifi wi-fi access point router '
                  'roteador compartilhar internet ponto de acesso roteamento compartir punto de acceso zona',
         terms=['Share my internet connection from', 'Share over', 'Network name', 'Network password',
                'Network band', 'Devices connected', 'Turn off when no devices are connected']))
 path.chmod(path.stat().st_mode | 0o200)
 path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2))
-edit('services/SettingsCatalog.qml', "['wifi','bluetooth','network','vpn','battery']",
-     "['wifi','bluetooth','network','vpn','hotspot','battery']")
+# Direct launches need a parent to return to even without existing history.
+edit('settings.qml', 'history=[route];historyIndex=0;',
+     "history=route==='hotspot'?['wifi',route]:[route];historyIndex=history.length-1;")
 
 content = 'settingsapp/SettingsContent.qml'
 edit(content, " property string pageId:'general'\n", """ property string pageId:'general'
@@ -138,8 +138,6 @@ edit(content, "  }else if(pageId==='sound'){", """  }else if(pageId==='hotspot')
    if(Hotspot.active)result.push(card('Devices connected',Hotspot.clients.length ? Hotspot.clients.map(c=>Object.assign(info(c.name || I18n.tr('Unknown device'),[c.ip,c.mac].filter(Boolean).join(' · ')),{id:c.mac})):[info('Devices connected',I18n.tr('No devices connected'))]))
    result.push(card('Power Saving',[toggle('Turn off when no devices are connected',h.autoOff!==false,'hotspot-auto-off',{description:I18n.tr('The hotspot turns off after 5 minutes without connected devices.'),available:idle && !!h.ssid})]))
   }else if(pageId==='sound'){""")
-edit(content, "button('Network Folders','Open Finder…','folder',{target:'network:///'})",
-     "nav('hotspot'),button('Network Folders','Open Finder…','folder',{target:'network:///'})")
 edit(content, "  const commands={password:", """  if(name==='hotspot'){Hotspot.setEnabled(!!value);return}
   if(name==='hotspot-ssid'){Hotspot.configure({ssid:String(value)});return}
   if(name==='hotspot-password'){Hotspot.configure({password:String(value)});return}

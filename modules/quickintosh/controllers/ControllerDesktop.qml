@@ -49,6 +49,11 @@ Scope {
     }
     Connections {
         target:Controllers
+        function onControllerSettingsRequested(destination) {
+            root.shell.ccOpened=false
+            MenuCoordinator.close()
+            SettingsLauncher.open(destination)
+        }
         function onSystemAction(code) { root.perform(code) }
         function onDestination(name) {root.go(name)}
     }

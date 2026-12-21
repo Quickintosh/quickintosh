@@ -472,7 +472,7 @@ FocusScope {
                 onWidthChanged: if(!nav.current && panel.visible)Qt.callLater(panel.initialFocus)
                 x:24
                 y:panel.consoleMode ? Math.max(8,(viewport.height-implicitHeight)/2) : 8
-                spacing:panel.consoleMode ? 12 : 18
+                spacing:panel.consoleMode ? 12 : panel.embedded ? 16 : 18
                 width: Math.max(120,viewport.width-48)
                 enabled: !Controllers.preview && !panel.typing
                 ControllerCard {
@@ -508,8 +508,8 @@ FocusScope {
                         RowLayout {
                             Layout.alignment:Qt.AlignHCenter
                             spacing:12
-                            TahoeButton {text:"Connection help";onClicked:panel.open("pair")}
-                            TahoeButton {text:"Open Bluetooth";highlighted:true;onClicked:panel.navigate("bluetooth")}
+                            TahoeButton {text:I18n.tr("Connection help");onClicked:panel.open("pair")}
+                            TahoeButton {text:I18n.tr("Open Bluetooth");highlighted:true;onClicked:panel.navigate("bluetooth")}
                         }
                         Item { Layout.preferredHeight:6 }
                     }
@@ -517,6 +517,7 @@ FocusScope {
                 ControllerCard {
                     visible:panel.section==="pair"
                     title:I18n.tr("Connection help")
+                    ProductRow {visible:panel.embedded && !ControllerPhotos.complete}
                     ControllerRow {label:"USB";description:"Use a cable that carries data. Connect it directly to this computer."}
                     ControllerRow {label:"Bluetooth";description:"Put the controller in pairing mode, then choose its name in Bluetooth.";kind:"button";buttonText:"Open Bluetooth";onActivated:panel.navigate("bluetooth")}
                     ControllerRow {label:"Wireless receiver";description:"Connect the receiver, then press the pairing buttons on the receiver and controller."}
@@ -588,8 +589,8 @@ FocusScope {
                 }
                 ControllerCard {
                     visible: panel.overview
-                    title: "QuickGaming"
-                    ControllerRow { label:"Continue Playing"; kind:"button"; buttonText:"Open"; onActivated:panel.libraryRequested() }
+                    title: panel.embedded ? I18n.tr("Navigation") : "QuickGaming"
+                    ControllerRow { visible:!panel.embedded; label:"Continue Playing"; kind:"button"; buttonText:"Open"; onActivated:panel.libraryRequested() }
                     ControllerRow {
                         label:"Navigate Quickintosh with a controller"
                         kind:"switch"
@@ -597,6 +598,7 @@ FocusScope {
                         onToggled: value=>SettingsPreferences.accessibility.controllerNavigation=value
                     }
                     ControllerRow {
+                        visible:!panel.embedded
                         label:"QuickGaming"
                         description:"Artwork, previews, notifications and display"
                         routeIcon:"../settings-png/games.png"
@@ -617,7 +619,7 @@ FocusScope {
                 }
                 ControllerCard {
                     visible:panel.overview
-                    ProductRow {visible:!ControllerPhotos.complete}
+                    ProductRow {visible:!panel.embedded && !ControllerPhotos.complete}
                     ControllerRow { visible:Controllers.devices.length>0;label:"Connect a controller";routeIcon:"../settings-png/bluetooth.png";kind:"navigate";onActivated:panel.open("pair") }
                     ControllerRow { label:"Diagnostics";routeIcon:"../settings-png/activity.png";kind:"navigate";onActivated:panel.open("advanced") }
                 }

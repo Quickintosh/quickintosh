@@ -24,11 +24,11 @@ path = root/'settingsapp/SettingsContent.qml'
 text = path.read_text()
 anchor = "result.push(card('Game Mode',"
 assert anchor in text
-text = text.replace(anchor, """result.push(card('QuickGaming',[button('Game library','Open','gaming'),button('Game Controllers','Manage','controllers')]))
+text = text.replace(anchor, """result.push(card('QuickGaming',[button('Game library','Open','gaming'),nav('controllers')]))
    result.push(card('Game Mode',""")
 anchor = "if(name==='game-mode'){SettingsState.change("
 assert text.count(anchor)==1
-path.write_text(text.replace(anchor,"""if(['gaming','controllers'].includes(name)){SettingsState.open(['quickintosh','ipc','call','rice',name]);return}
+path.write_text(text.replace(anchor,"""if(name==='gaming'){SettingsState.open(['quickintosh','ipc','call','rice',name]);return}
   """+anchor,1))
 session_ui.install(root)
 for index, lang in enumerate(['en','pt_BR','es']):

@@ -86,6 +86,20 @@ text = page.read_text()
 text = change(text, ': !NetworkManager.networks.length ? NetworkManager.emptyMessage',
               ': !NetworkManager.wifiAvailable ? I18n.tr("No Wi-Fi adapter available")\n                        : !NetworkManager.networks.length ? NetworkManager.emptyMessage')
 text = change(text, 'WifiSwitch {}', 'WifiSwitch { enabled: NetworkManager.wifiAvailable }')
+text = change(text, '    id: root\n', '    id: root\n    signal navigate(string page)\n')
+known = '    ContentSection {\n        title: I18n.tr("Réseau connu")'
+text = change(text, known, """    ContentSection {
+        SettingsRow {
+            objectName: "wifi-mobile-hotspot"
+            Layout.fillWidth: true
+            label: I18n.tr("Mobile Hotspot")
+            kind: "navigate"
+            value: I18n.tr(Hotspot.active ? "On" : "Off")
+            onActivated: root.navigate("hotspot")
+        }
+    }
+
+""" + known)
 start = text.index('        ConfigSwitch {\n            text: I18n.tr("Demander à rejoindre les réseaux")')
 end = text.index('    function _signalIcon', start)
 text = text[:start] + (here / 'wifi-choices.qml.inc').read_text() + text[end:]

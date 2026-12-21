@@ -16,7 +16,7 @@ SettingsRow {
         active:!!row.host
         sourceComponent:GamePadRow {entry:row}
     }
-    Layout.minimumHeight: host ? 0 : description ? 64 : 48
+    Layout.minimumHeight: host || Controllers.settingsClient ? 0 : description ? 64 : 48
     Layout.preferredHeight: Math.max(implicitHeight,Layout.minimumHeight)
     property bool padIgnore: !available
     property var padStep: !available ? null : kind==="choice" && choices.length ? stepChoice :

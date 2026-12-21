@@ -571,12 +571,13 @@ class BuiltShell(unittest.TestCase):
         catalog = json.loads(self.read('settingsapp/catalog.json'))
         ids = [page['id'] for page in catalog]
         self.assertEqual(ids.count('hotspot'), 1)
-        self.assertEqual(ids.index('hotspot'), ids.index('vpn') + 1)
-        self.assertIn("'vpn','hotspot'", self.read('services/SettingsCatalog.qml'))
+        self.assertEqual(catalog[ids.index('hotspot')]['parent'], 'wifi')
+        self.assertNotIn("'hotspot'", self.read('services/SettingsCatalog.qml'))
         content = self.read('settingsapp/SettingsContent.qml')
         for action in ('hotspot', 'hotspot-source', 'hotspot-ssid', 'hotspot-password', 'hotspot-band', 'hotspot-auto-off', 'hotspot-install'):
             self.assertIn(f"name==='{action}'", content)
-        self.assertIn("nav('hotspot')", content)
+        self.assertNotIn("nav('hotspot')", content)
+        self.assertIn('root.navigate("hotspot")', self.read('ui/settings/pages/WifiPage.qml'))
         translations = json.loads((ROOT / 'modules/quickintosh/hotspot/translations.json').read_text())
         for code in ('pt_BR', 'es'):
             catalog = json.loads(self.read(f'assets/i18n/{code}.json'))

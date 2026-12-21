@@ -74,7 +74,7 @@
   return JSON.stringify(values)
  }
  function testSearchGlass(position:bool):string{
-  const index=sidebar.model.findIndex(row=>row.id==='hotspot')
+  const index=sidebar.model.findIndex(row=>row.id==='battery')
   const row=sidebar.itemAtIndex(index)
   if(!row)return '{}'
   if(position){
@@ -82,7 +82,7 @@
    sidebar.contentY=Math.round(row.y+(row.height+row.topPadding)/2)+5
    pointer.mouseMove(sidebar,65,4)
   }
-  const icon=pointer.findChild(row,'settings-sidebar-icon-hotspot')
+  const icon=pointer.findChild(row,'settings-sidebar-icon-battery')
   const top=icon.mapToItem(search,0,0).y
   return JSON.stringify({field:search.visible && search.opacity===1,glass:sidebarGlass.visible,
    hover:row.hovered,overlap:icon.visible && top<search.height && top+icon.height>search.height})

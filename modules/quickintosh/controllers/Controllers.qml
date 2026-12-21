@@ -137,6 +137,7 @@ Singleton {
     }
     signal menuAction(int code)
     signal destination(string name)
+    signal controllerSettingsRequested(string destination)
     signal quickGamingRequested()
     signal gamingAction(int code)
     signal revealIsland()
@@ -407,6 +408,17 @@ Singleton {
         if((name==="overlay" || (overlayBlocked && name)) && !gameWindowReady && !utility)return
         if(managed && gameId && !exclusive && name) {changeOverlay(true);return}
         if (!["library","controllers","overlay",""].includes(name)) return
+        if(name==="controllers" && !settingsClient && !GameMode.quickGaming &&
+                !page && !protectedGame && !overlayBlocked) {
+            quickMenu=""
+            const route=requestedDevice ? "controllers:"+requestedDevice+":"+
+                (setupRequested ? "setup" : requestedSection || "device") : "controllers"
+            requestedDevice=0
+            setupRequested=false
+            requestedSection=""
+            controllerSettingsRequested(route)
+            return
+        }
         const target=overlayBlocked && name ? "overlay":name
         if(page===target) return
         if(target==="overlay")directSection=utility ? section : ""
