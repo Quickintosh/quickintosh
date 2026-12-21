@@ -10,10 +10,12 @@ Item {
     id: root
     property alias source: picture.source
     readonly property string key: String(source).split("/").pop().replace(".png","")
-    // Luminance conversion loses the thin Desktop & Dock outline,
-    // dark symbols and status colours such as the green privacy indicator.
-    readonly property bool preserveColor: ["ai","desktop","island","passwords","privacy-indicators"].includes(key)
-    readonly property bool treated: padded && !preserveColor &&
+    // Desktop & Dock has its own clean alpha. A second mask softens its small outline.
+    readonly property bool nativeAlpha: padded && key === "desktop"
+    readonly property bool useMask: padded && !nativeAlpha
+    // Luminance conversion loses dark symbols and status colours.
+    readonly property bool preserveColor: ["ai","island","passwords","privacy-indicators"].includes(key)
+    readonly property bool treated: useMask && !preserveColor &&
         (!Theme.isLight || AppearanceState.iconDark || AppearanceState.iconStyle === "clear" || AppearanceState.tinted)
     readonly property color ink: {
         if (AppearanceState.tinted) return AppearanceState.iconLow
@@ -34,16 +36,18 @@ Item {
         anchors.centerIn: parent
         width: root.width * (root.padded ? 1.055 : 1)
         height: root.height * (root.padded ? 1.055 : 1)
-        sourceSize: Qt.size(128,128)
+        sourceSize: root.nativeAlpha
+            ? Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+            : Qt.size(128,128)
         fillMode: Image.PreserveAspectFit
-        visible: !root.padded
+        visible: !root.useMask
         asynchronous: true
         smooth: true
-        mipmap: true
+        mipmap: !root.nativeAlpha
     }
     Loader {
         anchors.fill: parent
-        active: root.padded
+        active: root.useMask
         sourceComponent: Component {
             Item {
                 Image {

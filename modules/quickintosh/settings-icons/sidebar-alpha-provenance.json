@@ -63,9 +63,10 @@
       "cell": 5
     },
     "desktop": {
-      "sha256": "f94a3979848f0977a105dddce4731b23eadcf1138c156ed5d6c8ce65b62ec975",
-      "atlas": "0ee4.png",
-      "cell": 1
+      "sha256": "8ad35ebadb2deb634823035d075fc0137f96ecb089cbcf5b81dfb2ae00c6f340",
+      "atlasSha256": "7a3ebab053efa987048b4456f0095b5205b334193448de35e18ed40fedb84cce",
+      "columns": 1,
+      "cell": 0
     },
     "menubar": {
       "sha256": "b4ff1bb68d9a0abfcdcbf0be29aeb6f1fbe45884f55ab919eaff4999912fe065",
