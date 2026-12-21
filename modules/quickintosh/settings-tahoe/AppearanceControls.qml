@@ -50,7 +50,7 @@ ColumnLayout {
   property color tint:Theme.accent
   signal picked()
   implicitWidth:icon ? 73:78
-  implicitHeight:icon ? 58:66
+  implicitHeight:Math.max(icon ? 58 : 66, captionLabel.y + captionLabel.implicitHeight)
   activeFocusOnTab:true
   Accessible.role:Accessible.RadioButton
   Accessible.name:captionLabel.text
@@ -89,7 +89,7 @@ ColumnLayout {
    }
   }
   Rectangle{anchors.fill:frame;anchors.margins:-4;radius:frame.radius+4;color:'transparent';border.width:tile.selected ? 3:tile.activeFocus ? 1:0;border.color:Theme.accent}
-  Text{id:captionLabel;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}width:tile.icon ? 76:82;horizontalAlignment:Text.AlignHCenter;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9;text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
+  Text{id:captionLabel;objectName:tile.icon ? "" : "appearance-caption-"+tile.mode;anchors{top:frame.bottom;topMargin:10;horizontalCenter:parent.horizontalCenter}width:tile.icon ? 76:82;horizontalAlignment:Text.AlignHCenter;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9;text:tile.icon ? tile.caption : I18n.tr(tile.caption);font.family:'SF Pro Text';font.pixelSize:12;font.weight:tile.selected ? Font.DemiBold:Font.Normal;color:tile.selected ? Theme.textPrimary:Theme.textSecondary}
   MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:tile.picked()}
  }
  Card{
@@ -109,14 +109,15 @@ ColumnLayout {
     }
    }
   }
-  Rule{}
+  // The card already contributes 6 px of spacing on each side.
+  Rule{objectName:"appearance-mode-divider";Layout.topMargin:4;Layout.bottomMargin:4}
   GridLayout {
    Layout.fillWidth:true
    columns:root.width>385 ? 2:1
    ColumnLayout {
     Layout.fillWidth:true
     Layout.alignment:Qt.AlignTop
-    Label{text:I18n.tr("Liquid Glass")}
+    Label{objectName:"appearance-glass-label";text:I18n.tr("Liquid Glass")}
     Item { Layout.fillHeight:true }
     TahoeButton {
      objectName:"open-window-effects"

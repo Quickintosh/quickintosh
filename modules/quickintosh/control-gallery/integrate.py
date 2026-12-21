@@ -317,10 +317,11 @@ s=s.replace('    id: root', '''    id: root
 anchor="                    WidgetResizeHandles{"
 assert s.count(anchor)==1
 p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
-                        visible:WidgetState.galleryZone==="desktop" && !slot.dragging
+                        objectName:"desktop-remove-"+slot.spec.id
+                        visible:WidgetState.galleryZone==="desktop" && !slot.dragging && slot.arrival===1 && slot.scale<=1.001
                         removeOnly:true
-                        anchors.leftMargin:Math.max(-7,4-slot.x)
-                        anchors.topMargin:Math.max(-7,4-slot.y)
+                        anchors.leftMargin:-WidgetState.badgeOutset
+                        anchors.topMargin:-WidgetState.badgeOutset
                         color:"#303034"
                         border.width:1
                         border.color:"#50ffffff"

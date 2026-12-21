@@ -28,7 +28,7 @@ edit(name,'    function resizeWidget(zone, id, size) {','''    function resizeWi
         const list=root.listOf('desktop'),i=root.indexOfId(list,id)
         if(i<0)return false
         const entry=list[i]
-        const x=left===undefined ? entry.x:Math.max(0,Math.min(root.areaWidth-100,Math.round(left)))
+        const x=root.widgetX(left===undefined ? entry.x : Math.round(left),100)
         const y=top===undefined ? entry.y:Math.max(0,Math.min(root.areaHeight-72,Math.round(top)))
         const w=Math.round(Math.max(100,Math.min(root.areaWidth-x,width)))
         const h=Math.round(Math.max(72,Math.min(root.areaHeight-y,height)))

@@ -54,7 +54,7 @@ Item {
     const dx=Math.round(p.x-root.startPoint.x),dy=Math.round(p.y-root.startPoint.y)
     const right=root.startX+root.startWidth,bottom=root.startY+root.startHeight
     const item=root.slot
-    if(west)item.resizeX=Math.max(0,Math.min(right-100,root.startX+dx))
+    if(west)item.resizeX=Math.max(WidgetState.widgetLeft,Math.min(right-100,root.startX+dx))
     if(north)item.resizeY=Math.max(0,Math.min(bottom-72,root.startY+dy))
     item.resizeWidth=east ? Math.max(100,Math.min(root.stage.width-root.startX,root.startWidth+dx)):right-item.resizeX
     item.resizeHeight=south ? Math.max(72,Math.min(root.stage.height-root.startY,root.startHeight+dy)):bottom-item.resizeY

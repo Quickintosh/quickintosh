@@ -25,6 +25,7 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
 QtObject{
+ property int widgetLeft:7
  property string resizingId:''
  property var saved:[]
  function resizeWidgetTo(id,w,h,free,x,y){saved=[x,y,w,h]}

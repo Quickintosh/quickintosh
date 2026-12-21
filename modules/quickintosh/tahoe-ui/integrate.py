@@ -729,9 +729,49 @@ for component, old in [
     edit('components/'+component+'.qml', old, 'color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder')
 
 desktop = 'ui/desktop/DesktopLayer.qml'
-for axis in ('x','y'):
-    edit(desktop, f'{axis}: slot.spec.{axis} + slot.dragD{axis.upper()}',
-         f'{axis}: slot.resizing ? slot.resize{axis.upper()} : slot.spec.{axis} + slot.dragD{axis.upper()}')
+# Keep the minus button on the same corner even at the first grid column.
+# Desktop icons keep their 4 px gutter. The existing 44 px top offset already
+# clears the 32 px menu bar, so no additional top inset is necessary.
+state = 'services/WidgetState.qml'
+edit(state, 'readonly property int desktopOffsetX: 16', """readonly property int desktopOffsetX: 4
+    readonly property int badgeOutset: 7
+    readonly property int widgetLeft: Math.max(0, badgeOutset + 4 - desktopOffsetX)
+    function widgetWidth(w) {
+        return Math.min(w, Math.max(100, areaWidth - widgetLeft))
+    }
+    function widgetY(y, h) {
+        return Math.max(0, Math.min(y, areaHeight - h))
+    }
+    function widgetX(x, w) {
+        return Math.max(widgetLeft, Math.min(x, areaWidth - w))
+    }""")
+edit(desktop, 'anchors.leftMargin: 4\n            anchors.rightMargin: 4',
+     'anchors.leftMargin: WidgetState.desktopOffsetX\n            anchors.rightMargin: 4')
+# Apply the bounds to old layouts at display time without rewriting widgets.json.
+edit(desktop, 'x: slot.spec.x + slot.dragDX',
+     'x: slot.resizing ? slot.resizeX : WidgetState.widgetX(slot.spec.x + slot.dragDX, slot.width)')
+edit(desktop, 'y: slot.spec.y + slot.dragDY',
+     'y: slot.resizing ? slot.resizeY : WidgetState.widgetY(slot.spec.y + slot.dragDY, slot.height)')
+edit(desktop, 'width:slot.resizing ? slot.resizeWidth:slot.dims.w',
+     'width:slot.resizing ? slot.resizeWidth:WidgetState.widgetWidth(slot.dims.w)')
+# Glass captures must use the same bounds as the live widget.
+edit('components/glass/DesktopSnapshot.qml', 'x: wl.spec.x\n                y: wl.spec.y',
+     """readonly property var dims: WidgetState.sizeOf(wl.spec)
+                width: WidgetState.widgetWidth(dims.w)
+                x: WidgetState.widgetX(wl.spec.x, width)
+                y: WidgetState.widgetY(wl.spec.y, dims.h)""")
+for axis in ('x', 'cx'):
+    edit(state, f'var {axis} = c * root.step', f'var {axis} = Math.max(root.widgetLeft, c * root.step)')
+for prefix in ('return ', 'return best || '):
+    edit(state, prefix+'{ x: 0, y: 0 }', prefix+'{ x: root.widgetLeft, y: 0 }')
+edit(state, 'if (x < o.x + d.w && x + w > o.x && y < o.y + d.h && y + h > o.y) return true',
+     '''const ox = root.widgetX(o.x, d.w), oy = root.widgetY(o.y, d.h)
+            if (x < ox + d.w && x + w > ox && y < oy + d.h && y + h > oy) return true''')
+edit(state, 'Math.max(0,Math.min(x,root.areaWidth-d.w))', 'root.widgetX(x, d.w)')
+edit(state, 'Math.max(0, Math.min(Math.round(x / root.step) * root.step, root.areaWidth - d.w))',
+     'root.widgetX(Math.round(x / root.step) * root.step, d.w)')
+edit(state, 'nx = Math.max(0, Math.min(nx, root.areaWidth - d.w))', 'nx = root.widgetX(nx, d.w)')
+edit(state, 'if (next.x + d.w > root.areaWidth', 'next.x = Math.max(root.widgetLeft, next.x)\n            if (next.x + d.w > root.areaWidth')
 # All desktop widgets already use custom dimensions in WidgetState.sizeOf.
 for file, key in [(desktop,'slot.spec.type'),('services/WidgetState.qml','widget.type')]:
     text = (root/file).read_text()
