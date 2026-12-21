@@ -30,6 +30,9 @@ Os [créditos de controles e do QuickGaming](docs/controllers/LICENSES.md) detal
 | Quickshell, Nautilus, Matugen, Equicord e demais dependências | Inputs/Nixpkgs fixados em flake.lock | Cada dependência conserva sua licença |
 | Símbolos de ações dos menus | Google Material Design Icons, variantes outlined em PNG | [Apache 2.0](modules/quickintosh/menu-bar/symbols/LICENSE) e [aviso](modules/quickintosh/menu-bar/symbols/NOTICE) |
 | Ícones Lucide do Quickshot | modules/quickintosh/capture/assets | Lucide-LICENSE incluída |
+| Ações da área de transferência | [Tabler Icons PNG 3.61.0](https://github.com/tabler/tabler-icons), Paweł Kuna | [MIT](THIRD_PARTY_LICENSES/clipboard-tabler.txt) |
+| Pasta, imagem e globo da área de transferência | [Noto Emoji](https://github.com/googlefonts/noto-emoji#license), Google LLC, PNGs 1f4c1, 1f5bc e 1f310 | [Apache 2.0](THIRD_PARTY_LICENSES/clipboard-noto.txt) |
+| Documento da área de transferência | [GNOME Project](https://www.gnome.org/), Adwaita Legacy 46.2, text-x-generic 48 px, sem alterações | [CC BY-SA 3.0](THIRD_PARTY_LICENSES/clipboard-adwaita.txt) |
 
 A aparência do Quickshot foi inspirada em https://github.com/simmzl/quickshot. Quick Look segue o fluxo visual do macOS; não contém binários do QuickLook da Apple. Os assets/fonts herdados do upstream conservam os direitos e condições dos respectivos titulares; a licença deste código não concede direitos adicionais sobre marcas, fontes ou artes de terceiros.
 

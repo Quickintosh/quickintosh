@@ -255,13 +255,6 @@ s=s[:a]+s[b:];s=s.replace('    property var imageChoices: []\n\n','');write(p,s)
 # Clipboard listings reuse hashes of unchanged files and read short text previews
 # directly, instead of a shell/ls/cksum/cut/tr subprocess chain for every entry.
 write('tools/clipboard-history.py',(here/'clipboard_history.py').read_text())
-p='ui/topbar/statusarea/spotlight/SpotlightWindow.qml';s=(root/p).read_text();a=s.index('    function refreshClipHistory() {');b=s.index('    Process {\n        id: clipListProc',a)
-s=s[:a]+'''    function refreshClipHistory(){
-        clipListProc.command=['PYTHON',Quickshell.shellDir+'/tools/clipboard-history.py',root.clipDir,String(ShellConfig.options.spotlight.clipboard.maxEntries)]
-        clipListProc.running=true
-    }
-
-'''.replace("'PYTHON'",repr(sys.executable))+s[b:];write(p,s)
 # A closed Wayland toplevel must never be used to restart a screencopy stream.
 # Repeated compositor refusals back off instead of creating an 80 ms retry loop.
 p='components/glass/GlassWindows.qml';s=(root/p).read_text()

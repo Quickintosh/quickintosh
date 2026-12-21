@@ -223,7 +223,10 @@ class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations,Media
         elif action=='copyClip':
             p=self.path(event.get('path',''));folder=Path.home()/'.cache/quickshell/spotlight_clip'
             if p.parent!=folder or p.suffix not in ('.txt','.png') or p.is_symlink():raise ValueError('Unknown clipboard entry')
-            with p.open('rb') as f:subprocess.run(['wl-copy','--type','image/png' if p.suffix=='.png' else 'text/plain;charset=utf-8'],stdin=f,check=True,timeout=4)
+            try:meta=json.loads((self.root/'clipboard-meta.json').read_text())
+            except (OSError,ValueError):meta={}
+            mime='image/png' if p.suffix=='.png' else 'text/uri-list' if meta.get(str(p),{}).get('files') else 'text/plain;charset=utf-8'
+            with p.open('rb') as f:subprocess.run(['wl-copy','--type',mime],stdin=f,check=True,timeout=4)
         elif action=='activity':
             item=event.get('activity',{});key=str(item.get('id',''))[:120]
             if not key:raise ValueError('Activity id is required')

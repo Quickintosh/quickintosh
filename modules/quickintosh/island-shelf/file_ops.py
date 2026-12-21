@@ -1,5 +1,6 @@
 """Bounded local operations. Generated outputs never overwrite input files."""
 from pathlib import Path
+import fcntl
 import os,shutil,stat,tempfile,zipfile,json,hashlib,time,subprocess,itertools
 
 from media_ops import MediaOperations
@@ -198,6 +199,11 @@ class FileOperations(MediaOperations):
         finally:
             for im in pages:im.close()
     def clip_action(self,event):
+        with (self.root/"clipboard-meta.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            return self._clip_action(event)
+
+    def _clip_action(self,event):
         path=self.path(event.get('path',''));folder=Path.home()/'.cache/quickshell/spotlight_clip'
         if path.parent!=folder or path.is_symlink() or path.suffix not in ('.png','.txt'):raise ValueError('Unknown clipboard entry')
         meta=self.root/'clipboard-meta.json'

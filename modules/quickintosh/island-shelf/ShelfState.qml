@@ -262,6 +262,11 @@ Singleton {
  property var filePreviews:({})
  property var items:[]
  property var clips:[]
+ FileView {
+  path:Quickshell.env("HOME")+"/.local/state/quickintosh/island-shelf/clipboard-meta.json"
+  watchChanges:root.desktop && root.clips.length>0
+  onFileChanged:if(root.desktop && root.clips.length)root.send({action:"clipboard"})
+ }
  property var activities:[]
  readonly property var primaryActivity:ActivityPriority.choose(activities)
  // Opening the music queue may wake the shared worker during a game.

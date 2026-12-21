@@ -44,6 +44,7 @@ class SpotlightReopen(unittest.TestCase):
             text = (Path(SOURCE) / target).read_text()
             text = text.replace("    id: root", "    id: root\n    readonly property var surface:spotlightLoader.item", 1)
             text = text.replace("                id: win\n", """                id: win
+                readonly property var testClipboard:clipboardPanel
                 readonly property var testGrid:grid
                 readonly property var testField:searchField
                 readonly property var testIcon:searchIcon
@@ -203,8 +204,8 @@ Scope {
                 def pixels(name, filename):
                     state = wait(lambda s: s["source"].endswith("/" + filename) and s["mode"] == mode
                                  and (filename != "search.png" or s["panelWidth"] == 540))
-                    self.assertEqual(state["center"], 26)
-                    self.assertEqual(state["size"], 18 if filename in ("apps.png", custom.name) else 24)
+                    self.assertEqual(state["center"], 24 if filename == "files.png" else 26)
+                    self.assertEqual(state["size"], 18 if filename in ("apps.png", custom.name) else 26 if filename == "files.png" else 24)
                     path = output / f"spotlight-{scale}-{mode}-{name}.png"
                     path.unlink(missing_ok=True)
                     call("capture", str(path))
@@ -213,7 +214,7 @@ Scope {
                         try:
                             with Image.open(path) as image:
                                 image.load()
-                                self.assertEqual(image.height, round(state["height"] * scale))
+                                self.assertEqual(image.height, math.floor(state["height"] * scale + .5))
                                 return image.convert("RGBA").crop((0, 0, round(48 * scale), image.height))
                         except OSError:
                             pass
@@ -226,7 +227,7 @@ Scope {
                     baseline = pixels("initial", "search.png")
                     self.assertIsNotNone(baseline.getbbox())
                     seen = {baseline.tobytes()}
-                    for n, filename in enumerate(("apps.png", "folder.png", "layers.png", "clipboard.png", custom.name), 1):
+                    for n, filename in enumerate(("apps.png", "folder.png", "layers.png", "files.png", custom.name), 1):
                         if n == 5:
                             call("custom", str(custom))
                         call("category", str(n if n < 5 else 1))

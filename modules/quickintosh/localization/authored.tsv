@@ -1031,3 +1031,18 @@ Connect to personal hotspot?|Conectar ao acesso pessoal?|¿Conectar al punto de 
 Could not update the saved network.|Não foi possível atualizar a rede salva.|No se pudo actualizar la red guardada.
 Could not connect to the personal hotspot.|Não foi possível conectar ao acesso pessoal.|No se pudo conectar al punto de acceso personal.
 Choose Network|Escolher rede|Elegir red
+clipboard::Clipboard|Área de Transferência|Portapapeles
+clipboard::Clear History|Limpar Histórico|Borrar historial
+clipboard::Copied|Cópia|Copia
+clipboard::More|Mais|Más
+Clear clipboard history?|Limpar o histórico da área de transferência?|¿Borrar el historial del portapapeles?
+Pinned items and favorites stay in the Island.|Os itens fixados e favoritos serão mantidos na Ilha.|Los elementos fijados y favoritos se conservarán en la Isla.
+Clipboard history is off|O histórico da área de transferência está desativado|El historial del portapapeles está desactivado
+Keep history for|Manter histórico por|Conservar el historial durante
+30 minutes|30 minutos|30 minutos
+8 hours|8 horas|8 horas
+7 days|7 dias|7 días
+Couldn't update clipboard history.|Não foi possível atualizar o histórico.|No se pudo actualizar el historial.
+Copied. Paste in the original window.|Item copiado. Cole na janela original.|Elemento copiado. Pégalo en la ventana original.
+Delete Item|Apagar Item|Eliminar elemento
+Windows|Janelas|Ventanas

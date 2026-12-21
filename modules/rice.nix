@@ -494,6 +494,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/apps-icon}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search/clipboard}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/menus.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/file-menu}/integrate.py $out ${fileActions}

@@ -28,12 +28,13 @@ ShellRoot {
         target: "field"
         function state(): string {
             if (!f || !w.visible) return "{}"
-            const icon = w.testIcon, badge = w.testBadge, hint = w.testHint
+            const clip = w.clipboardMode
+            const icon = clip ? keys.findChild(w.testClipboard, "clipboard-symbol") : w.testIcon, badge = w.testBadge, hint = w.testHint
             return JSON.stringify({
                 remaining: burst.remaining, panelWidth: w.testPanel.width,
-                ready: f.activeFocus && w.testPanel.opacity >= 0.99 && icon.status === Image.Ready && icon.visible,
+                ready: (clip ? w.testClipboard.activeFocus : f.activeFocus) && w.testPanel.opacity >= 0.99 && icon.status === Image.Ready && icon.visible,
                 mode: Theme.mode, source: icon.source.toString(), size: icon.width, center: icon.x + icon.width / 2,
-                height: f.parent.height, text: f.text, preedit: f.preeditText,
+                height: clip ? w.testClipboard.height : f.parent.height, text: f.text, preedit: f.preeditText,
                 placeholder: w.testPlaceholder.visible, label: w.topHitLabel, badge: badge.visible,
                 end: f.x + f.width - f.rightPadding, badgeEnd: badge.x + badge.width,
                 hint: hint.visible, hintEnd: hint.x + hint.implicitWidth, selected: f.selectedText
@@ -51,7 +52,8 @@ ShellRoot {
         function narrow(value: int): void { f.anchors.rightMargin = value }
         function capture(path: string): void {
             // Include all siblings. Grabbing the magnifier alone missed stale artwork underneath it.
-            f.parent.grabToImage(result => result.saveToFile(path))
+            const surface = w.clipboardMode ? w.testClipboard : f.parent
+            surface.grabToImage(result => result.saveToFile(path))
         }
     }
 }

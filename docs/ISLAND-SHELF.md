@@ -40,9 +40,25 @@ automatic integration with all coding tools.
 
 `addFiles` accepts a base64-encoded JSON list of absolute paths/file URIs. `open`
 accepts page ids 0–12. Files and clipboard workers run separately from rendering;
-there is no global directory crawl, screen capture loop or idle clipboard scan.
+the Island does not poll the clipboard or scan unrelated directories.
 The tray stores references under `~/.local/state/quickintosh/island-shelf` with a
 private directory and atomic writes. Clipboard reads the existing Spotlight store.
+
+### Spotlight clipboard
+
+In Settings → Spotlight, history can be disabled or limited to 30 minutes,
+8 hours (default) or 7 days. The enabled watcher ignores the selection that
+predates its startup. Spotlight checks retention on changes and once a minute.
+Older entries from before the migration can age out of view without being deleted
+from disk. New entries use the same private clipboard directory as the Island.
+
+Click to preview an item, use the trailing button to copy it, or right-click for
+Paste, Copy and Delete Item. Arrow keys select, Ctrl+C copies, Delete removes
+the selected item and Enter or double-click pastes. If the original Hyprland
+window is unavailable or has lost focus, the item remains available for manual
+paste. The three-dot menu and Settings both ask before clearing the history.
+Clearing hides pinned items and favorites from Spotlight and keeps them in the
+Island. Deleting a single item explicitly removes it from the shared store.
 
 See [research and parity ledger](research/DROPPY-2026-11-26.md) for platform limits.
 
