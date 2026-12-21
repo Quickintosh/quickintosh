@@ -43,6 +43,19 @@ class MenuIcons(unittest.TestCase):
             dots = values[14:17, 2:-2].max(axis=0) > 130
             self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 4)
 
+    def test_dynamic_island_audio_and_status_at_row_sizes(self):
+        for path in (ASSETS / 'island.png', ASSETS / 'dark/island.png'):
+            with Image.open(path) as tile:
+                for size in (17, 20, 22, 23):
+                    with self.subTest(style=path.parent.name, size=size):
+                        # The centre line crosses three cyan bars, then one green dot.
+                        red, green, blue = np.asarray(tile.resize((size, size)))[size // 2, :, :3].T
+                        bars = (green > 135) & (blue > 145) & (red < 100)
+                        dot = (green > 140) & (red < 90) & (blue < 100)
+                        self.assertEqual(np.count_nonzero(np.diff(bars.astype(int), prepend=0) == 1), 3)
+                        self.assertEqual(np.count_nonzero(np.diff(dot.astype(int), prepend=0) == 1), 1)
+                        self.assertLess(np.flatnonzero(bars)[-1], np.flatnonzero(dot)[0])
+
     def test_workspace_manager_dots_at_row_size(self):
         for name, background in [('workspace-manager.png', 255), ('dark/workspace-manager.png', 0)]:
             with self.subTest(name=name), Image.open(ASSETS / name) as tile:

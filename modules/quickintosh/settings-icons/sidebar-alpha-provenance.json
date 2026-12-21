@@ -82,9 +82,10 @@
       "cell": 13
     },
     "island": {
-      "sha256": "56e340a248f46cfdb8e8108d2ab4f8ce40d046c8c84ba697c50b62f4418f76b1",
-      "atlas": "c94f.png",
-      "cell": 2
+      "sha256": "6b1a9629071c7fcd8f86054e83d5408c4be0ca95ad780b70292d9f992d98d8a6",
+      "atlasSha256": "bcb4f110cc0a1f232f61bddf9f2090bb2adc567c8d824fa87437736c292dd2c6",
+      "columns": 4,
+      "cell": 0
     },
     "spotlight": {
       "sha256": "89ae6850571d43e5468cfb1d297743b60f353f57e1e405309946f50293a914e7",
@@ -142,9 +143,10 @@
       "size": 128
     },
     "accounts": {
-      "sha256": "a406ee3a0d3cc0c3fa0224d39fc5d6a19f575ad78bb1171e128eb823a509585b",
-      "atlas": "955b.png",
-      "cell": 5
+      "sha256": "29ddeb774c0d59a115febb34f7d7d3fb438a05d204e3b7cfa2799942713f37d2",
+      "atlasSha256": "bcb4f110cc0a1f232f61bddf9f2090bb2adc567c8d824fa87437736c292dd2c6",
+      "columns": 4,
+      "cell": 2
     },
     "keyboard": {
       "sha256": "ac58ccc29300135e20e2612063de76bf44623d6b3c08f780cdb6ef6b48d98adb",

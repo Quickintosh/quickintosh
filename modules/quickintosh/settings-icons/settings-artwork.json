@@ -7,7 +7,8 @@
     "10": "df161905c14e08ff87620221683a4637a1bae5a024a7d8c7757f54b138e962e3",
     "11": "e8471773f4c2b191bf1690f03250edfe2104c32516e57c30d5549f3405e5c606",
     "12": "90aa92f0dba0161b72add964188b7def4233645950b3f58f1ff2b13bc101acb3",
-    "13": "b18eee409dce8c268969cbb03ab7577c0476c979a5610840b01924c088f96018"
+    "13": "b18eee409dce8c268969cbb03ab7577c0476c979a5610840b01924c088f96018",
+    "14": "bcb4f110cc0a1f232f61bddf9f2090bb2adc567c8d824fa87437736c292dd2c6"
   },
   "dark": {
     "about": {
@@ -48,9 +49,9 @@
       "sha256": "3bd57e51b93e64149a4495176f43f12300d4bc50f3bdbf495fd84cfe82c5577c"
     },
     "app-permissions": {
-      "atlas": 9,
-      "cell": 10,
-      "sha256": "c5125188b633c05abc7127089b9f0c97b2b945dcd8fc732f7b4e81d5d4fa6891"
+      "atlas": 14,
+      "cell": 7,
+      "sha256": "0ebb024a4fe2ce01532476027cc60ea175b0738a73069441d8657cd0c4b18c62"
     },
     "appearance": {
       "source": "apple-appearance",
@@ -69,9 +70,9 @@
       "sha256": "4227b9694acc0b584d9c836dcc455c0840fdfdf5ce8c3a035362e14cee4e33ea"
     },
     "background": {
-      "atlas": 10,
-      "cell": 4,
-      "sha256": "0996ea6ce632988a6e6435a1791f23c0516193f9cd9f2bf2ca7bc5ac282eec02"
+      "atlas": 14,
+      "cell": 14,
+      "sha256": "445b38a75bbed6a03424156c706c40d0de757d4adb3f45cd516273df9c80c41d"
     },
     "backups": {
       "atlas": 12,
@@ -106,9 +107,9 @@
       "rim": "matte-rim"
     },
     "blur": {
-      "atlas": 10,
-      "cell": 9,
-      "sha256": "68fb8cdb8671dec42720429f2068afc1900e355fbf8e6462b6b3fd9ff10cad8e"
+      "atlas": 14,
+      "cell": 10,
+      "sha256": "93c3817762e24b9b9bccd1255a9cea5f1950970aad21a91c00b18fa8cb24b02b"
     },
     "calendar": {
       "atlas": 12,
@@ -173,9 +174,9 @@
       "sha256": "89d199954be43098fde3f204eb289f196d2ce37f440f25b3d79b06900d666bdd"
     },
     "fg-color": {
-      "atlas": 10,
-      "cell": 12,
-      "sha256": "736a76725497975b8508f611d4f4680b0b4881739e48ba2b80abf073e9041c64"
+      "atlas": 14,
+      "cell": 9,
+      "sha256": "35686da67e46ad7291828e0935c1d62d28fc7a2ad4d49043a1c9667b2f092d48"
     },
     "focus": {
       "atlas": 11,
@@ -204,9 +205,9 @@
       "sha256": "7ae3211338ed1344bb2131718aa9bd0d3126fdea500c4984c83563612bde8216"
     },
     "island": {
-      "atlas": 9,
-      "cell": 0,
-      "sha256": "cdc5ad1cb60222efeb5da6a825e2e14af0f0e874a214cf2a994e253dbe350536"
+      "atlas": 14,
+      "cell": 1,
+      "sha256": "152c85a219f667486acebc84b05eea02fd29337221fb2025320200a2afcdba0c"
     },
     "keyboard": {
       "atlas": 11,
@@ -223,9 +224,9 @@
       "sha256": "7d5c18711a29bef3a24bff57b63312e74a74b5a5021e78ada72031009c39bd30"
     },
     "login": {
-      "atlas": 12,
-      "cell": 3,
-      "sha256": "5f00d623ec3f227b082c4c128236ea164cc08302ee4d0327c9f98525a12455cc"
+      "atlas": 14,
+      "cell": 6,
+      "sha256": "806e4ca547540b5c3e6d39f3fc25c3869ed12ef866dc9cb70cac32373320801c"
     },
     "logo-select": {
       "atlas": 10,
@@ -265,9 +266,9 @@
       "sha256": "cf37f4bb804f2a35925f93a86bef29e6adc578552ced81ac17a61c525d8c4aa2"
     },
     "passwords": {
-      "atlas": 12,
-      "cell": 0,
-      "sha256": "dc5c0c860fcfb9f6949f6d9616f8c0b88d9d6aa3343322b562085ca8ad9b6953"
+      "atlas": 14,
+      "cell": 4,
+      "sha256": "a2a532e93810d4422fb498ad2dababc342c3a55fe389e61eb03f7167084010b7"
     },
     "printers": {
       "atlas": 11,
@@ -280,24 +281,24 @@
       "sha256": "8b027dcc13fe6ca7d08133a945a7df377c6d7859ae6cda09a49a4c6307733750"
     },
     "privacy-indicators": {
-      "atlas": 9,
+      "atlas": 14,
       "cell": 8,
-      "sha256": "764f7cdbf2f7084c1eda833e94138ac48307d9d2abb9820c71499fee34ac2030"
+      "sha256": "a6bc325f4a2f05308ab8c3bc9e172761b9c58006d9b4cbceadf45532a364b822"
     },
     "radius": {
-      "atlas": 10,
-      "cell": 8,
-      "sha256": "9eba0d63ab9f7edc618e978e900256449809f2635abaeb7dcb249fb7d2b69140"
+      "atlas": 14,
+      "cell": 11,
+      "sha256": "e1c5f4c64d2712dde2f277686bb0913007213d395c1fdc24d6cb9d5a097e5734"
     },
     "reveal-tray": {
-      "atlas": 10,
-      "cell": 1,
-      "sha256": "105dd82e445201c4cd0ae71eb7a530e5b0ee8968e21245e9b50fa0f89b511050"
+      "atlas": 14,
+      "cell": 13,
+      "sha256": "b496ecfaf38435b6fad66dca41e3b3eafb111f758f0ed160e5aae6ce00348df0"
     },
     "sharing": {
-      "atlas": 12,
-      "cell": 4,
-      "sha256": "87c67287ce0b3c4d2353cded1b22619f14bf2f1382c26ffc8c1543579dafc459"
+      "atlas": 14,
+      "cell": 5,
+      "sha256": "f32e341651ca588a83c889459c066eca60dbde33299cd97dd2d3dde705c9d391"
     },
     "shortcuts": {
       "atlas": 12,
@@ -341,9 +342,9 @@
       "sha256": "0b1891d32738ffcdd0b0e6f5ccb42bdfb41c47976004233735c0195f75066612"
     },
     "tray": {
-      "atlas": 10,
-      "cell": 0,
-      "sha256": "bb525ed6f5bb4ddb1348a76713898608ab880b6b39cba09d6591a4d90470111d"
+      "atlas": 14,
+      "cell": 12,
+      "sha256": "dd32bf419ac1fe641b579c8a9b4f0e4bbf3ecf78a5fa0ad873607916e20ab139"
     },
     "updates": {
       "atlas": 11,
@@ -395,9 +396,9 @@
       "sha256": "4620c6d5e482fda141f2e8d2a353c6be6c1ded56f3ad7f01b7b4230ca89e4848"
     },
     "audio-share": {
-      "atlas": 7,
-      "cell": 5,
-      "sha256": "36ec3c84a5d3f9638fc50cbd4190d7bc5d34c95ff210462f65b173eaacb52be6"
+      "atlas": 14,
+      "cell": 3,
+      "sha256": "88558241e205bca56db84db777a01a266918cef1f1ce8256ebdfe197631603e6"
     },
     "background": {
       "atlas": 6,

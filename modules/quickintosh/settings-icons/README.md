@@ -47,8 +47,13 @@ transparent margin. The 256 px exports retain the detail limits of the source.
 - Atlases 11 and 12 contain generated dark adaptations based on sidebar,
   General and Menu Bar references, including the outlined hand of the trackpad
   and the separate speaker and notification bell. They are approximations.
-- Atlases 9 and 10 cover Quickintosh-specific controls, including file
-  servers, Dynamic Island, tray behavior and menu background options.
+- Atlas 14 pairs the violet and graphite Dynamic Island tiles in cells 0 and 1.
+  Both use three cyan audio bars and a green status dot. The dark capsule
+  has a lavender rim to separate it from the graphite background. The
+  other selected cells reconcile different symbols across themes in the
+  sidebar, subpages and Menu Bar. Exports use the existing dark Energy
+  tile's alpha mask, with an 8 px transparent inset.
+- Atlases 9 and 10 retain earlier Quickintosh-specific controls.
   Atlases 6–8 retain earlier standard tiles and the account placeholder.
   Cells use zero-based reading order with four columns except for atlas 8,
   which has two.
