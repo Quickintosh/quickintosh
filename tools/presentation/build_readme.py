@@ -30,47 +30,34 @@ TEXT = {
     ),
 }
 
-KDE = 'https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde'
 CREDITS = {
     'en': ('Credits and licenses', '''### Design inspiration
 
 Apple’s macOS Tahoe inspired the layout of Quickintosh, from the translucent menu bar to the way the Dock responds to the pointer. Liquid Glass and Dynamic Island informed how we present controls and live activity on Linux.
 
-### Open-source contributions
-
-Thank you to Lester Cordero Murillo and the contributors to [macOS Golden Gate Liquid KDE]({kde}). The glass effects in the Dock and Spotlight incorporate shader work from the earlier MacTahoe Liquid KDE project.
-
 ### Legal notice
 
 Quickintosh is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.]({trademarks}). The [Quickintosh license]({base}LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
 
-[Software origins, acknowledgments and third-party licenses]({base}THIRD_PARTY.md)'''),
+[Third-party licenses]({base}THIRD_PARTY.md)'''),
     'pt': ('Créditos e licenças', '''### Inspiração visual
 
 O macOS Tahoe da Apple inspirou a organização do Quickintosh, da barra de menus translúcida à resposta do Dock ao movimento do ponteiro. O Liquid Glass e a Dynamic Island orientaram a apresentação dos controles e das atividades em tempo real no Linux.
-
-### Contribuições de código aberto
-
-Agradecemos a Lester Cordero Murillo e aos colaboradores do [macOS Golden Gate Liquid KDE]({kde}). Os efeitos de vidro do Dock e do Spotlight incorporam adaptações de shaders do projeto anterior, MacTahoe Liquid KDE.
 
 ### Aviso legal
 
 O Quickintosh é um projeto independente para Linux, sem vínculo, patrocínio ou endosso da Apple Inc. Apple e macOS são [marcas da Apple Inc.]({trademarks}). A [licença do Quickintosh]({base}LICENSE) não concede direitos sobre fontes, ícones ou outras obras da Apple.
 
-[Origem do software, agradecimentos e licenças de terceiros]({base}THIRD_PARTY.md)'''),
+[Licenças de terceiros]({base}THIRD_PARTY.md)'''),
     'es': ('Créditos y licencias', '''### Inspiración visual
 
 macOS Tahoe de Apple inspiró la organización de Quickintosh, desde la barra de menús translúcida hasta la respuesta del Dock al movimiento del puntero. Liquid Glass y Dynamic Island guiaron la presentación de los controles y las actividades en tiempo real en Linux.
-
-### Contribuciones de código abierto
-
-Agradecemos a Lester Cordero Murillo y a quienes colaboran en [macOS Golden Gate Liquid KDE]({kde}). Los efectos de vidrio del Dock y Spotlight incorporan adaptaciones de los shaders del proyecto anterior, MacTahoe Liquid KDE.
 
 ### Aviso legal
 
 Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio ni respaldo de Apple Inc. Apple y macOS son [marcas de Apple Inc.]({trademarks}). La [licencia de Quickintosh]({base}LICENSE) no concede derechos sobre fuentes, iconos ni otras obras de Apple.
 
-[Origen del software, agradecimientos y licencias de terceros]({base}THIRD_PARTY.md)'''),
+[Licencias de terceros]({base}THIRD_PARTY.md)'''),
 }
 
 
@@ -144,7 +131,7 @@ def render(lang, main=False):
 
 ## {credits_title}
 
-{credits.format(base=base, trademarks=trademarks, kde=KDE)}
+{credits.format(base=base, trademarks=trademarks)}
 '''
 
 
