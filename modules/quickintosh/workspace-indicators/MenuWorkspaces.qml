@@ -157,8 +157,8 @@ Item {
                             radius: height * 0.42
                             readonly property real idleAlpha: root.numbered ? (button.hovered ? .29 : .16) : (button.hovered ? .75 : .49)
                             color: Qt.alpha(root.ink, idleAlpha + (1-idleAlpha)*button.weight)
-                            border.color: button.visualFocus ? Theme.accent : Qt.alpha(root.lightInk ? "black" : "white", .26)
-                            border.width: button.visualFocus ? 2 : (root.colorMode !== "bar" && button.selected ? 1 : 0)
+                            border.color: Theme.accent
+                            border.width: button.visualFocus ? 2 : 0
                             Behavior on height { NumberAnimation { duration: root.speed; easing.type: Easing.OutCubic } }
                         }
                     }
