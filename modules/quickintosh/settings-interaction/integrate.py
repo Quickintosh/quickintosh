@@ -12,7 +12,8 @@ s=s.replace("root.kind==='field' ? field:","root.kind==='shortcut' ? shortcut:ro
 s=s.replace("root.kind==='shortcut' ? shortcut:","root.kind==='time' ? time:root.kind==='shortcut' ? shortcut:")
 s=s.replace(' Component{id:field;'," Component{id:time;SettingsTime{value:root.value;onEdited:time=>root.edited(time)}}\n Component{id:field;")
 s=s.replace(' Component{id:field;'," Component{id:shortcut;ShortcutRecorder{value:root.value;onRecorded:chord=>root.edited(chord)}}\n Component{id:field;")
-s=s.replace('anchors.leftMargin:-4;anchors.rightMargin:-4;anchors.topMargin:-2;anchors.bottomMargin:-2','anchors.leftMargin:-12;anchors.rightMargin:-12;anchors.topMargin:-4;anchors.bottomMargin:-4')
+# Keep the hover fill inside the row vertically. Only the hit area extends to the dividers.
+s=s.replace('anchors.leftMargin:-4;anchors.rightMargin:-4;anchors.topMargin:-2;anchors.bottomMargin:-2','anchors.leftMargin:-12;anchors.rightMargin:-12')
 s=s.replace('id:rowMouse;anchors.fill:parent;', 'id:rowMouse;anchors.fill:parent;anchors.leftMargin:-12;anchors.rightMargin:-12;anchors.topMargin:-4;anchors.bottomMargin:-4;')
 p.write_text(s)
 p=root/'ui/topbar/menubar/activewindows/ActiveWindow.qml';s=p.read_text();anchor='    function formatName(winClass, winTitle) {';assert anchor in s
