@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Controls.impl as Impl
 import qs.services
+import "Library.js" as Library
 
 Popup {
     id: popup
@@ -62,7 +63,7 @@ Popup {
                     width: 17; height: 17; mipmap: true
                     readonly property bool appsGlyph: option.modelData.icon === "apps"
                     source: appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : "icons/" + option.modelData.icon + ".png"
-                    color: appsGlyph && LayeredIcons.customApps ? "transparent" : Theme.textPrimary
+                    color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps)
                 }
                 Text {
                     x: 35; width: parent.width - 56

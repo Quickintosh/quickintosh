@@ -291,7 +291,7 @@ s = section(s, '            visible: btn.action === "applications" || btn.action
                 "icons/" + ({applications:"apps",files:"folder",actions:"actions",clipboard:"files"})[btn.action] + ".png"
             mipmap: true
             opacity: Math.max(0, Math.min(1, (btn.bud.r / 29 - 0.7) / 0.3))
-            color: btn.action === "applications" && LayeredIcons.customApps ? "transparent" : btn.textColor
+            color: Library.symbolTint(btn.textColor, btn.action === "applications", LayeredIcons.customApps)
         }
 ''')
 for name in ('files','actions'):
@@ -301,7 +301,7 @@ s = s.replace('return "Spotlight " + I18n.tr("Search")', 'return I18n.tr("Spotli
 s = once(s, 'Image {\n                                    id: searchIcon', 'Impl.IconImage {\n                                    id: searchIcon')
 s = section(s, '                                    layer.enabled: !apps || !LayeredIcons.customApps',
             '                                }\n\n                                Text {',
-            '                                    color: apps && LayeredIcons.customApps ? "transparent" : root.textColor\n')
+            '                                    color: Library.symbolTint(root.textColor, apps, LayeredIcons.customApps)\n')
 s = once(s, '        Image {\n\n            anchors.centerIn: parent\n            width: btn.action', '        Impl.IconImage {\n            anchors.centerIn: parent\n            width: btn.action')
 s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? 459 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / Math.max(1,Math.floor((resultsContainer.width-10)/88))) * 100 + (nav.files ? 76 : 20)))')
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
@@ -330,7 +330,7 @@ s = section(s, '            VectorImage {', '        }\n\n        Text {\n      
                 width: 23; height: 23; mipmap: true
                 readonly property bool appsGlyph: Library.symbol(row.modelData) === "apps"
                 source: !visible ? "" : appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : "icons/"+Library.symbol(row.modelData)+".png"
-                color: appsGlyph && LayeredIcons.customApps ? "transparent" : Theme.textPrimary
+                color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps)
             }
 ''')
 s = once(s, 'color:          row.modelData.isTodoItem && row.modelData.todoDone ? "#80ffffff" : "#ffffff"',
@@ -388,7 +388,7 @@ s = section(s, '                                        Text {\n                
                                             visible: !ico.visible || ico.status === Image.Error
                                             readonly property bool appsGlyph: Library.symbol(tile.modelData) === "apps"
                                             source: !visible ? "" : appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : "icons/"+Library.symbol(tile.modelData)+".png"
-                                            color: appsGlyph && LayeredIcons.customApps ? "transparent" : Theme.textPrimary; mipmap: true
+                                            color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps); mipmap: true
                                         }
                                         Impl.IconImage {
                                             visible: root.mode === "apps" && !!root.browser?.favorites.includes(tile.modelData.id)

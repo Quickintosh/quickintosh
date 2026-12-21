@@ -45,6 +45,11 @@ function actionGroup(row) {
     if (prefix) return "productivity"
     return "system"
 }
+// The solid Applications mark needs less ink than the outline symbols at 1x.
+function symbolTint(ink, applications, custom) {
+    if (!applications) return ink
+    return custom ? "transparent" : Qt.alpha(ink, ink.a * 0.70)
+}
 function symbol(row) {
     if (row.isCalc || row.targetPrefix === ">calc ") return "calculator"
     if (row.clearClipboard) return "files"
