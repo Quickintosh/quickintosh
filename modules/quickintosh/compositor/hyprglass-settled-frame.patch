@@ -1,0 +1,104 @@
+--- a/src/GlassDecoration.hpp
++++ b/src/GlassDecoration.hpp
+@@ -84,4 +84,7 @@
+     // Window background cache state.
+     bool m_hasCachedSample = false;
++    // A clipped slide frame must never be reused as a settled background.
++    bool m_transientSample = false;
++    CBox m_sampleBox{};
+     bool m_backgroundDirty = false;
+     // The cached sample came from the x-ray snapshot: switching x-ray on or off
+--- a/src/GlassDecoration.cpp
++++ b/src/GlassDecoration.cpp
+@@ -476,9 +476,4 @@
+     // resampling.
+     if (window->positionAnimation()->isBeingAnimated() || window->sizeAnimation()->isBeingAnimated())
+-        return true;
+-
+-    // A workspace slide or fade moves the whole scene behind us without any
+-    // geometry change of our own.
+-    if (WorkspaceAnimation::anyWorkspaceAnimating(monitor))
+         return true;
+
+@@ -550,8 +545,17 @@
+         return;
+
++    const CBox windowBox = *optBox;
++    // Only sample when a full source pixel is available. An empty viewport
++    // used to clear the sample and still publish it as a valid cache entry.
++    const double x0 = std::max(0.0, workspaceViewport ? std::ceil(workspaceViewport->x) : 0.0);
++    const double y0 = std::max(0.0, workspaceViewport ? std::ceil(workspaceViewport->y) : 0.0);
++    const double x1 = std::min<double>(source->m_size.x, workspaceViewport ? std::floor(workspaceViewport->x + workspaceViewport->w) : source->m_size.x);
++    const double y1 = std::min<double>(source->m_size.y, workspaceViewport ? std::floor(workspaceViewport->y + workspaceViewport->h) : source->m_size.y);
++    if (std::max(x0, windowBox.x) >= std::min(x1, windowBox.x + windowBox.w) ||
++        std::max(y0, windowBox.y) >= std::min(y1, windowBox.y + windowBox.h))
++        return;
++
+     if (monitor)
+         Diagnostics::recordWindowGlassDraw(monitor->m_id);
+-
+-    const CBox windowBox = *optBox;
+
+     // Every non-discarded frame needs this regardless of cache hit/miss: a
+@@ -611,5 +615,13 @@
+     const MONITORID monitorId = monitor ? monitor->m_id : -1; // -1 mirrors Hyprland's own MONITOR_INVALID
+
+-    if (!wantsBackgroundResample(ctx, monitor, windowBox, xray)) {
++    // Track the physical sampling rectangle as well as the scene generation.
++    // The last animation tick can place the pane at its final position after
++    // isBeingAnimated() has already cleared, without changing its size.
++    const bool moving = WorkspaceAnimation::anyWorkspaceAnimating(monitor);
++    const bool sameBox = windowBox.x == m_sampleBox.x && windowBox.y == m_sampleBox.y &&
++                         windowBox.w == m_sampleBox.w && windowBox.h == m_sampleBox.h;
++    const bool compatible = !moving && !m_transientSample && sameBox && monitorId == m_lastGenerationMonitor &&
++                            m_cachedFromSnapshot == xray;
++    if (compatible && !wantsBackgroundResample(ctx, monitor, windowBox, xray)) {
+         // Background unchanged since the last real sample — reuse it, skip
+         // the most expensive GPU work (blit + blur passes) entirely.
+@@ -646,4 +658,6 @@
+             m_frost.sampleChanged();
+
++            m_sampleBox             = windowBox;
++            m_transientSample       = moving;
+             m_hasCachedSample       = true;
+             m_cachedFromSnapshot    = xray;
+@@ -652,5 +666,5 @@
+             m_backgroundDirty       = false;
+             Diagnostics::recordWindowCacheMiss(monitorId);
+-        } else if (m_hasCachedSample && (!xray || m_cachedFromSnapshot)) {
++        } else if (m_hasCachedSample && compatible) {
+             // Not enough of the padded box is damaged yet to safely re-sample
+             // (would pick up stale pixels outside this frame's damage), or not
+@@ -663,7 +677,10 @@
+                 Diagnostics::recordXrayDeferredResample(monitorId);
+         } else {
+-            // No cache yet (or only a live one under x-ray) and not enough
+-            // damage to sample cleanly: nothing valid to draw this frame.
+-            damageEntire();
++            // A partial update cannot repair a translated sample. Request
++            // one full output repaint, including the newly uncovered edges.
++            if (monitor && m_hasCachedSample && !compatible)
++                g_pHyprRenderer->damageMonitor(monitor);
++            else
++                damageEntire();
+             if (xray)
+                 Diagnostics::recordXrayDeferredResample(monitorId);
+--- a/src/GlassRenderer.cpp
++++ b/src/GlassRenderer.cpp
+@@ -731,11 +731,10 @@
+     // clips no pixel that would otherwise reach the screen.
+     auto damage = ctx.m_data.damage.copy().intersect(box);
+-    if (workspaceViewport) {
++    if (workspaceViewport)
+         damage.intersect(*workspaceViewport);
+-        if (damage.empty())
+-            return;
+-    }
+-    const CBox damageExtents = damage.getExtents();
+-    g_pHyprOpenGL->scissor(ctx, damageExtents.w > 0 && damageExtents.h > 0 ? damageExtents : box, ctx.m_data.transformDamage);
++    // Never widen an empty damage intersection to the whole window.
++    if (damage.empty())
++        return;
++    g_pHyprOpenGL->scissor(ctx, damage.getExtents(), ctx.m_data.transformDamage);
+     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+     g_pHyprOpenGL->scissor(ctx, nullptr);

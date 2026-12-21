@@ -22,7 +22,7 @@
 
 Consulta descargas, cambia de canción o abre archivos desde Dynamic Island. Liquid Glass refleja los colores del fondo en los paneles del escritorio.
 
-## <img src="../../modules/quickintosh/settings-icons/assets/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+## <img src="../../modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Música, calendario y clima comparten un lugar. Abre un panel, cambia de función o elige tus widgets.
 

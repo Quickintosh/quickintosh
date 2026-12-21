@@ -22,6 +22,7 @@ WIDTH, HEIGHT = 1920, 1200
 COLORS = {'Alpha': '#c0392b', 'Beta': '#27ae60', 'Gamma': '#2980b9', 'Delta': '#f39c12', 'Epsilon': '#8e44ad'}
 
 SHELL = '''import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -32,13 +33,20 @@ import qs.ui.topbar.statusarea.controlcenter
 ShellRoot {
  id: qa
  property bool cc: false
- // A changing background layer reveals any frozen fullscreen replacement.
- property bool pulse: false
+ // The overview should relay the wallpaper video even on an empty desktop.
  PanelWindow {
   anchors { top: true; bottom: true; left: true; right: true }
   WlrLayershell.layer: WlrLayer.Background
   exclusionMode: ExclusionMode.Ignore
-  color: qa.pulse ? "#144474" : "#744414"
+  color: "#744414"
+  VideoOutput { id: videoOut; anchors.fill: parent }
+  MediaPlayer {
+   id: movie
+   videoOutput: videoOut
+   loops: MediaPlayer.Infinite
+   readonly property string file: Quickshell.shellDir + "/assets/wallpapers/1760340810.mp4"
+   source: "file://" + file
+  }
  }
  // Simulate the permanent menu bar and a Dock revealed during overview.
  PanelWindow {
@@ -92,7 +100,7 @@ ShellRoot {
   function setPicture(file: string): void {
    WallpaperSettings.apply("", "desktop", {path: Quickshell.shellDir + "/assets/wallpapers/" + file, video: false})
   }
-  function picture(): string { return WallpaperSettings.pathFor(Quickshell.screens[0].name).split("/").pop() }
+  function picture(): string { return WallpaperSettings.pictureFor(Quickshell.screens[0].name).split("/").pop() }
   function iconStyle(style: string): void { WidgetState.widgetStyle = style }
   function videoPreview(enabled: bool): void {
    const output = Quickshell.screens[0].name
@@ -100,7 +108,16 @@ ShellRoot {
    WallpaperSettings.shareVideo(output, enabled ? assets + "1760340810.mp4" : "")
    WallpaperSettings.frame(output, enabled ? assets + "1760340810.jpg" : "")
   }
-  function changeBackground(): void { qa.pulse = !qa.pulse }
+  function motion(enabled:bool): void {
+   if (enabled) {
+    GlassWallpaper.registerVideo(movie.file, videoOut.videoSink)
+    movie.play()
+   } else {
+    GlassWallpaper.unregisterVideo(movie.file, videoOut.videoSink)
+    movie.stop()
+   }
+   WallpaperSettings.shareVideo(Quickshell.screens[0].name, enabled ? movie.file : "")
+  }
   function appearance(light: bool): void {
    ShellConfig.options.appearance.mode = light ? "light" : "dark"
    SettingsPreferences.accessibility.reduceTransparency = light
@@ -1026,14 +1043,19 @@ exec {shlex.quote(str(native))} "$@"
             closed()
             ipc('workspaces', 'toggle')
             current = opened()
-            assert 'overview-preview-backdrop' not in current['items']
+            assert 'overview-preview-backdrop' in current['items']
             assert not any(k.startswith('overview-window-') for k in current['items'])
             assert 'overview-workspace-3' in current['items'], 'empty current workspace is listed'
             def background_pixel():
                 return shot('overview-empty').getpixel((WIDTH//2, HEIGHT//2))
             first_pixel = background_pixel()
-            ipc("qa", "changeBackground")
-            wait(lambda: background_pixel() != first_pixel, 'animated background still visible', 5)
+            assert ipc('qa', 'picture') == 'jonatan.jpg'
+            ipc("qa", "motion", "true")
+            wait(lambda: background_pixel() != first_pixel, 'shared video visible', 5)
+            video_pixel = background_pixel()
+            wait(lambda: background_pixel() != video_pixel, 'shared video advances', 5)
+            ipc("qa", "motion", "false")
+            wait(lambda: background_pixel() == first_pixel, 'shared still restored', 5)
 
             # Keyboard: preview the next workspace, choose a window, go.
             key('Tab')
@@ -1046,7 +1068,7 @@ exec {shlex.quote(str(native))} "$@"
             opened()
             key('1')
             wait(lambda: active() == 1, 'number key')
-            wait(lambda: ipc('qa', 'picture') == 'daniel-leone.jpg', 'restore first desktop picture')
+            wait(lambda: ipc('qa', 'picture') == 'jonatan.jpg', 'shared picture survives desktop change')
             closed()
             ipc('workspaces', 'toggle')
             opened()

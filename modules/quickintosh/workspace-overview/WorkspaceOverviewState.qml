@@ -224,7 +224,6 @@ Singleton {
             exitFull(full.full)
             moveWindow(full.full, dest.target)
         }
-        WallpaperSettings.removeSpace(row.key)
         reserve(reserved.filter(id => id !== row.id))
         for (const client of row.windows) moveWindow(client.address, dest.target)
         if (row.id === currentOn(output)?.id) showWorkspace(dest.target)

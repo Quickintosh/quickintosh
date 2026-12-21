@@ -136,6 +136,24 @@ edit('services/ShellConfig.qml','        onLoaded: {\n            root.ready = t
                 backgrounds.independentLockBackground = true
                 configurationSave.restart()
             }
+            // Migrate once before publishing the first frame. Preserve output
+            // overrides, playlists, favorites and the independent lock screen.
+            const legacy = backgrounds.perWorkspace || {}
+            if (Object.keys(legacy).length) {
+                const first = legacy["1"] || {}
+                const displays = Object.assign({}, backgrounds.perDisplay)
+                for (const [output, choice] of Object.entries(first)) {
+                    if (!choice || typeof choice !== "object") continue
+                    const target = output ? Object.assign({}, displays[output]) : backgrounds
+                    for (const field of ["path", "pathLight", "pathDark", "videoPath", "engine"]) {
+                        if (choice[field] !== undefined) target[field] = choice[field]
+                    }
+                    if (output) displays[output] = target
+                }
+                backgrounds.perDisplay = displays
+                backgrounds.perWorkspace = {}
+                configurationSave.restart()
+            }
             root.ready = true''')
 edit('ui/lockscreen/LockContext.qml','''        const configured = ShellConfig.options.wallpaper.lockscreenPath
         if (configured.length > 0) return configured

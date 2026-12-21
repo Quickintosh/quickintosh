@@ -107,7 +107,7 @@ Scope {
                 readonly property var monitors: GlassTracker.monitorSnapshots
                 readonly property var monitor: monitors.find(item => item.name === root.state.output) ?? null
                 readonly property string wallpaper: {
-                    const path = WallpaperSettings.pictureFor(root.state.output, shown?.owner || shown?.key) || GlassWallpaper.stillPath
+                    const path = WallpaperSettings.pictureFor(root.state.output) || GlassWallpaper.stillPath
                     return WallpaperSettings.isVideo(path) || !path.startsWith("/") ? "" : path
                 }
                 function createDesktop(address) {
@@ -233,20 +233,21 @@ Scope {
                     z: -1000000
                     objectName: "overview-preview-backdrop"
                     anchors.fill: parent
-                    active: page.windows.length > 0 || page.previewing
+                    active: root.presented
                     visible: active
                     sourceComponent: Rectangle {
                         color: "#1c1c1e"
                         Image {
                             anchors.fill: parent
                             source: page.wallpaper ? "file://" + page.wallpaper : ""
+                            retainWhileLoading: true
                             sourceSize.width: Math.ceil(page.width)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
                         AnimatedBackdrop {
                             anchors.fill: parent
-                            path: WallpaperSettings.itemFor(root.state.output, page.shown?.owner || page.shown?.key).videoPath ?? (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
+                            path: WallpaperSettings.videoFor(root.state.output) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : "")
                             visible: hasFrame
                         }
                     }
@@ -276,36 +277,73 @@ Scope {
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.state.close() }
 
-                Loader {
-                    z: 1
-                    width: header.width
-                    height: header.height
-                    clip: true
-                    active: wallpaperLayer.active && !SettingsPreferences.accessibility.reduceTransparency
-                    sourceComponent: MultiEffect {
-                        source: ShaderEffectSource {
-                            sourceItem: wallpaperLayer
-                            sourceRect: Qt.rect(0, 0, page.width, header.height)
-                            textureSize: Qt.size(Math.ceil(page.width / 3), Math.ceil(header.height / 3))
-                            live: true
-                        }
-                        blurEnabled: true
-                        blur: .85
-                        blurMax: 32
-                        autoPaddingEnabled: false
-                        saturation: .18
-                    }
-                }
-                Rectangle {
+                // Keep a stable, overscanned texture during the reveal. Reallocating
+                // a render target on every change of band height flashes at its edge.
+                Item {
                     id: header
                     objectName: "overview-header"
                     z: 1
                     width: parent.width
                     height: page.band
-                    color: SettingsPreferences.accessibility.reduceTransparency ? Theme.isLight ? "#e7ebf1" : "#272b34"
-                        : Theme.isLight ? "#48e8f5ff" : "#56112339"
-                    border.width: 1
-                    border.color: "#26ffffff"
+                    clip: true
+                    readonly property bool solid: SettingsPreferences.accessibility.reduceTransparency
+                        || SettingsPreferences.accessibility.increaseContrast || Theme.gameMode
+                    readonly property real density: solid ? 1 : Math.max(0, Math.min(1, Theme.glassValue("*", "tintAlpha") / .9))
+                    readonly property bool glass: RenderingState.glassEnabled && density < 1
+                    readonly property bool frosted: !solid && density < 1 && (glass || RenderingState.blurEnabled)
+                    readonly property color plate: Theme.isLight ? "#e7ebf1" : "#191c28"
+
+                    Loader {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: Math.min(page.height, Math.ceil(40 + strip.tileHeight + 40))
+                        active: header.frosted && wallpaperLayer.active
+                        sourceComponent: Item {
+                            MultiEffect {
+                                id: diffuse
+                                anchors.fill: parent
+                                source: ShaderEffectSource {
+                                    sourceItem: wallpaperLayer
+                                    sourceRect: Qt.rect(0, 0, header.width, diffuse.height)
+                                    textureSize: Qt.size(Math.ceil(header.width / 3), Math.ceil(diffuse.height / 3))
+                                    live: true
+                                }
+                                blurEnabled: true
+                                blur: .9
+                                blurMax: 40
+                                autoPaddingEnabled: false
+                                saturation: .08
+                            }
+                            ShaderEffectSource {
+                                id: frostedTexture
+                                sourceItem: header.glass ? diffuse : null
+                                textureSize: Qt.size(Math.ceil(diffuse.width), Math.ceil(diffuse.height))
+                                visible: false
+                                live: header.glass
+                            }
+                            ShaderEffect {
+                                objectName: "overview-header-glass"
+                                width: header.width
+                                height: header.height
+                                visible: header.glass
+                                property variant scene: frostedTexture
+                                property vector2d extent: Qt.vector2d(width, height)
+                                property vector2d origin: Qt.vector2d(0, 0)
+                                property vector2d screenSize: Qt.vector2d(width, diffuse.height)
+                                property real radius: 0
+                                property real margin: 0
+                                property real glass: 1
+                                property real light: Theme.isLight ? 1 : 0
+                                fragmentShader: Qt.resolvedUrl("WorkspaceGlass.frag.qsb")
+                            }
+                        }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: header.plate
+                        opacity: header.frosted ? .2 + .8 * header.density : 1
+                    }
+                    Rectangle { width: parent.width; height: 1; anchors.bottom: parent.bottom; color: MenuBarMetrics.submenuBorder }
                     MouseArea { anchors.fill: parent; onClicked: root.state.close() }
                 }
                 Flickable {
@@ -370,7 +408,7 @@ Scope {
                                 // Keeps its last value while the delegate is being removed.
                                 desktop: page.desktops.find(item => item.key === modelData) ?? ({key: modelData, name: "", windows: [], active: false, gaming: false})
                                 monitor: page.monitors.find(item => item.id === desktop.windows[0]?.monitor) ?? page.monitor
-                                wallpaper: WallpaperSettings.pictureFor(root.state.output, desktop.owner || modelData) || GlassWallpaper.stillPath
+                                wallpaper: page.wallpaper
                                 tileHeight: strip.tileHeight
                                 reveal: page.revealProgress
                                 expanded: page.spread || page.revealProgress > 0

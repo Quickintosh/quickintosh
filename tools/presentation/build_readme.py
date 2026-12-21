@@ -123,7 +123,7 @@ def render(lang, main=False, existing=None, rebuild=False):
     ])
     lock = t['lock'].replace('\n', ' ')
     headings = {
-        'Dynamic Island': settings_icons + 'island.png',
+        'Dynamic Island': settings_icons + 'dark/island.png',
         usage: settings_icons + 'activity.png',
         files: apps + 'finder.png',
         lock: settings_icons + 'lock.png',

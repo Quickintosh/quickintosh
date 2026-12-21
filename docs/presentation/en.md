@@ -22,7 +22,7 @@
 
 Check a download, change tracks or open your files from the Dynamic Island. Liquid Glass picks up the colors of your wallpaper across the desktop.
 
-## <img src="../../modules/quickintosh/settings-icons/assets/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+## <img src="../../modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 

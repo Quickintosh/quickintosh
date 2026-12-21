@@ -74,7 +74,7 @@ Fundo — Papel de parede reconhecível, preservando cores e luminosidade
 07:38 Visão geral das janelas e seleção pelo Mission Control
 08:38 Criação e gerenciamento de múltiplas mesas
 10:34 Atribuição de aplicativos pelo menu contextual do Dock
-12:01 Papel de parede individual por mesa
+12:01 Papel de parede individual por mesa (na referência). O Quickintosh usa o mesmo fundo em todas as mesas.
 13:00 Exclusão de mesas e transferência das janelas
 14:17 Atalhos de teclado
 15:52 Gestos do trackpad
@@ -92,7 +92,7 @@ Fundo — Papel de parede reconhecível, preservando cores e luminosidade
 - Impedir a exclusão da última mesa comum.
 - Selecionar uma janela para fechar o Mission Control e restaurar seu foco.
 - Cancelar operações com Escape, preservando o estado anterior.
-- Manter o papel de parede individual correto nas miniaturas e na mesa real.
+- Usar o mesmo papel de parede em todas as mesas e suas miniaturas. Ao migrar, adotar o fundo da Mesa 1 e preservar os ajustes por monitor.
 
 ### Atribuição de aplicativos
 
@@ -128,7 +128,7 @@ Implementar os equivalentes do macOS no perfil de teclado correspondente, preser
 
 - Trabalhar no repositório /home/caz/quickintosh, usando QML, Quickshell e Hyprland.
 - Evoluir os componentes existentes de workspace-overview, mantendo uma fonte compartilhada de dados para Mission Control, Dock, indicadores e Central de Controle.
-- Reutilizar o serviço de papéis de parede por mesa e o backend de associações de aplicativos.
+- Reutilizar o serviço de papéis de parede por monitor e o backend de associações de aplicativos.
 - Adicionar persistência para ordenação das mesas e atribuição de aplicativos, mantendo compatibilidade com as configurações atuais.
 - Preservar os modos de janelas existentes, áreas especiais, múltiplos monitores e escalas diferentes.
 - Evitar capturas contínuas e processamento desnecessário quando o Mission Control estiver fechado.

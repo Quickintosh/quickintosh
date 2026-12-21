@@ -22,7 +22,7 @@
 
 Acompanhe downloads, troque de faixa ou abra arquivos na Dynamic Island. O Liquid Glass reflete as cores do seu wallpaper nos painéis da mesa.
 
-## <img src="../../modules/quickintosh/settings-icons/assets/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+## <img src="../../modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Música, calendário e clima dividem o mesmo lugar. Abra um painel, troque de função ou personalize os widgets.
 
