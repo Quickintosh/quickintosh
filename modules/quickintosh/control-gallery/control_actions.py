@@ -67,14 +67,16 @@ def integrate_actions(root, here, block):
     text = replace_once(text, '    Process { id: _kdeConnect; command: ["kdeconnect-app"] }', '''    ControlActions {
         id: ccActions
         overlayActive: root._ccLoaderActive
-        onCloseRequested: root.closing()
+        onCloseRequested: {
+            root.closing()
+            root.finishControlCenterClose()
+        }
     }''')
     text = replace_once(text, '    property bool recording: false\n', '')
     start = text.index('    Process { id: _shOn;')
     end = block(text, text.index('    Process {\n        id: _screenshotCmd', start))
     text = text[:start] + text[end:]
-    # menu-review already waits for the real presence animation before removing
-    # this Loader. Observe that existing lifecycle, without adding a capture timer.
+    # Capture hides the panel immediately. Normal dismissals still animate.
     if 'function finishControlCenterClose()' not in text:
         raise ValueError('Control actions require the menu-review presence lifecycle')
     text = replace_once(text, '            _ccCloseTimer.stop()\n',

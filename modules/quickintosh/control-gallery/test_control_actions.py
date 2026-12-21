@@ -89,6 +89,7 @@ class AdapterTests(unittest.TestCase):
                 self.assertNotIn(legacy, after)
             self.assertIn("ccActions.requestCapture('region')", after)
             self.assertIn("ccActions.requestCapture('fullscreen')", after)
+            self.assertIn("root.closing()\n            root.finishControlCenterClose()", after)
             anchor = '    function finishControlCenterClose()'
             a, b = before.index(anchor), after.index(anchor)
             self.assertEqual(before[a:block(before, a)], after[b:block(after, b)])

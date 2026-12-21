@@ -145,17 +145,13 @@ Singleton {
   dismissRing()
   if(!valid)return
   const action=ringAction(index)
-  if(action.capture){ringCapture.mode=action.capture;ringCapture.restart()}
+  if(action.capture)Qt.callLater(()=>{
+   if(!IslandBus.locked && !root.ringRequested && !Native.CaptureState.opened)Native.CaptureState.open(action.capture)
+  })
   else if(action.ipc)Quickshell.execDetached(['quickintosh','ipc','call','rice',action.ipc])
   else if(action.command)Quickshell.execDetached([action.command])
   else if(action.widget)openDetail(action.widget)
   else reveal(action.page)
- }
- Timer {
-  id:ringCapture
-  property string mode
-  interval:120
-  onTriggered:if(!IslandBus.locked && !root.ringRequested && !Native.CaptureState.opened)Native.CaptureState.open(mode)
  }
  Process{id:ringLocate;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text);root.ringPosition=Qt.point(p.x,p.y)}catch(_){root.ringPosition=Qt.point(960,540)}root.ringOpen=root.ringRequested}}}
  IpcHandler{target:'actionRing';function show():void{root.showRing()}function release():void{root.releaseRing()}function close():void{root.dismissRing()}function settings():void{root.openDetail('ring')}function status():string{return JSON.stringify({open:root.ringOpen,rings:root.utilityPreferences.ringCount || 1,selected:root.ringSelected})}}

@@ -138,31 +138,42 @@ class Worker:
         path=Path(path).resolve()
         if not path.is_relative_to(self.root.resolve()) or not path.is_file():raise ValueError('Invalid capture file')
         return path
-    def prune(self):
+    def prune(self,keep=None):
         for path in self.root.iterdir():
-            if path.is_file() and str(path) not in self.pins:path.unlink(missing_ok=True)
+            if path!=keep and path.is_file() and str(path) not in self.pins:path.unlink(missing_ok=True)
     def capture(self,request):
-        self.prune()
-        monitors=json.loads(output(['hyprctl','monitors','-j']));cursor=json.loads(output(['hyprctl','cursorpos','-j']))
+        config=request.get('config',{});mode=request.get('mode','region')
+        self.session=uuid.uuid4().hex;path=self.root/(self.session+'.png')
         def logical(m):
             w,h=m['width'],m['height']
             if int(m.get('transform',0))%2:w,h=h,w
             return w/m.get('scale',1),h/m.get('scale',1)
-        monitor=next((m for m in monitors if m['x']<=cursor['x']<m['x']+logical(m)[0] and m['y']<=cursor['y']<m['y']+logical(m)[1]),next((m for m in monitors if m.get('focused')),monitors[0]))
-        config=request.get('config',{});mode=request.get('mode','region')
-        self.session=uuid.uuid4().hex;path=self.root/(self.session+'.png')
-        args=['grim','-l','1','-o',monitor['name']]
+        # With a single output the shell already knows the target. Freeze it
+        # before querying Hyprland or cleaning up the previous session.
+        target=request.get('singleOutput')
+        if not target:
+            monitors=json.loads(output(['hyprctl','monitors','-j']))
+            cursor=json.loads(output(['hyprctl','cursorpos','-j']))
+            monitor=next((m for m in monitors if m['x']<=cursor['x']<m['x']+logical(m)[0] and m['y']<=cursor['y']<m['y']+logical(m)[1]),next((m for m in monitors if m.get('focused')),monitors[0]))
+            target=monitor['name']
+        args=['grim','-l','1','-o',target]
         if config.get('screenshotCursor',False):args.append('-c')
         run([*args,str(path)],stderr=subprocess.PIPE)
+        self.prune(keep=path)
         if mode=='fullscreen':
             # Full-display saves already have a complete PNG. Do not decode it
             # into RGB, enumerate windows, then render/encode the same pixels.
             self.frame=None;self.meta=None
             copy_png(path);saved=save_png(path,config,'fullscreen') if config.get('autoSave',False) else ''
-            emit('complete',action='fullscreen',saved=saved,flash=config.get('feedback','notification')!='off',monitor=monitor['name'])
+            emit('complete',action='fullscreen',saved=saved,flash=config.get('feedback','notification')!='off',monitor=target)
             return
-        with Image.open(path) as raw:self.frame=raw.convert('RGB')
-        w,h=logical(monitor);ui_scale=interface_scale();w/=ui_scale;h/=ui_scale;factor=self.frame.width/w
+        if request.get('singleOutput'):
+            monitors=json.loads(output(['hyprctl','monitors','-j']))
+            monitor=next((m for m in monitors if m['name']==target),None)
+            if not monitor:raise ValueError('Captured display disconnected')
+            cursor=json.loads(output(['hyprctl','cursorpos','-j']))
+        with Image.open(path) as raw:size=raw.size
+        w,h=logical(monitor);ui_scale=interface_scale();w/=ui_scale;h/=ui_scale;factor=size[0]/w
         def workspace_identity(workspace):
             return workspace.get('id') or workspace.get('address') or workspace.get('name')
 
@@ -179,11 +190,13 @@ class Worker:
             if c.get('hidden') or c.get('mapped') is False or (not c.get('pinned') and workspace_identity(c.get('workspace') or {}) not in visible_workspaces):continue
             x,y=c.get('at',[0,0]);cw,ch=c.get('size',[0,0]);x=(x-monitor['x'])/ui_scale;y=(y-monitor['y'])/ui_scale;cw/=ui_scale;ch/=ui_scale;x2=min(w,x+cw);y2=min(h,y+ch);x=max(0,x);y=max(0,y)
             if x2>x and y2>y:windows.append(dict(x=x,y=y,w=x2-x,h=y2-y))
-        self.meta=dict(filename=filename(request.get('config',{}),self.frame.size,'region'),session=self.session,path=str(path),exportPath=str(self.root/(self.session+'-export.png')),monitor=monitor['name'],width=w,height=h,pixelWidth=self.frame.width,pixelHeight=self.frame.height,factor=factor,uiScale=ui_scale,windows=windows,cursorX=(cursor['x']-monitor['x'])/ui_scale,cursorY=(cursor['y']-monitor['y'])/ui_scale)
-        config=request.get('config',{});mode=request.get('mode','region')
+        self.meta=dict(filename=filename(config,size,'region'),session=self.session,path=str(path),exportPath=str(self.root/(self.session+'-export.png')),monitor=monitor['name'],width=w,height=h,pixelWidth=size[0],pixelHeight=size[1],factor=factor,uiScale=ui_scale,windows=windows,cursorX=(cursor['x']-monitor['x'])/ui_scale,cursorY=(cursor['y']-monitor['y'])/ui_scale)
         if mode=='recordFull':
             self.start_record([0,0,w,h],config);return
         emit('prepared',mode=mode,**self.meta)
+        # Qt can display the frozen PNG while the worker decodes it for
+        # sampling and cropping. Commands run serially on this same thread.
+        with Image.open(path) as raw:self.frame=raw.convert('RGB')
     def edit_image(self,request):
         from PIL import ImageOps
         source=request['path'];source=urllib.parse.unquote(urllib.parse.urlsplit(source).path) if str(source).startswith('file:') else source

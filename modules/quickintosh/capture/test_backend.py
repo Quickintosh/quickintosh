@@ -4,6 +4,44 @@ from pathlib import Path
 from PIL import Image
 from backend import save_png,filename,Worker
 class CaptureTests(unittest.TestCase):
+ def test_single_output_freezes_before_cleanup_and_layout_queries(self):
+  import json
+  for mode in ('fullscreen','region','window','annotate','ocr','scroll'):
+   with self.subTest(mode=mode),tempfile.TemporaryDirectory() as directory:
+    root=Path(directory);worker=Worker(root);previous=root/'old.png';previous.touch()
+    calls=[]
+    def capture(args,**kwargs):
+     calls.append(args[0])
+     self.assertTrue(previous.exists())
+     self.assertEqual(args[args.index('-o')+1],'DP-1')
+     Image.new('RGB',(80,60),'blue').save(args[-1])
+    def read(args):
+     calls.append(args[1])
+     return json.dumps({'monitors':[dict(name='DP-1',width=80,height=60,x=0,y=0)],
+                        'cursorpos':dict(x=5,y=7),'clients':[]}[args[1]])
+    with patch('backend.run',side_effect=capture),patch('backend.output',side_effect=read),patch('backend.copy_png') as copy,patch('backend.emit') as emit:
+     worker.command(dict(action='prepare',mode=mode,singleOutput='DP-1'))
+    self.assertFalse(previous.exists())
+    self.assertEqual(emit.call_args.kwargs['monitor'],'DP-1')
+    if mode=='fullscreen':
+     self.assertEqual(calls,['grim'])
+     self.assertTrue(Path(copy.call_args.args[0]).exists())
+    else:
+     self.assertEqual(calls[0],'grim')
+     self.assertEqual(emit.call_args.args,('prepared',))
+     self.assertEqual(worker.frame.getpixel((0,0)),(0,0,255))
+     self.assertTrue(Path(worker.meta['path']).exists())
+ def test_multiple_outputs_still_follow_pointer_on_rotated_display(self):
+  import json
+  monitors=[dict(name='main',x=0,y=0,width=1920,height=1080,focused=True),
+            dict(name='left',x=-720,y=0,width=1920,height=1080,transform=1,scale=1.5)]
+  with tempfile.TemporaryDirectory() as directory:
+   replies={'monitors':monitors,'cursorpos':dict(x=-700,y=1200)}
+   with patch('backend.output',side_effect=lambda args:json.dumps(replies[args[1]])),patch('backend.run') as run,patch('backend.copy_png'),patch('backend.emit') as emit:
+    Worker(directory).capture(dict(mode='fullscreen',singleOutput=''))
+   args=run.call_args.args[0]
+   self.assertEqual(args[args.index('-o')+1],'left')
+   self.assertEqual(emit.call_args.kwargs['monitor'],'left')
  def test_worker_cancel_reaps_capture_process_group(self):
   import os,sys,subprocess,time,signal
   with tempfile.TemporaryDirectory() as directory:

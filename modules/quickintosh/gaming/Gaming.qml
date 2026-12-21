@@ -575,14 +575,11 @@ Scope {
     function captureScreen() {
         if(locked || !active || Controllers.locked || Controllers.page!=="overlay") return
         Controllers.page=""
-        afterDismissal.restart()
-    }
-    Timer {
-        id:afterDismissal
-        interval:115
-        onTriggered:if(root.active && !root.locked && !Controllers.locked && !Controllers.page &&
-                       CaptureState.enabled && !CaptureState.opened && !CaptureState.busy && !CaptureState.scrolling)
-            CaptureState.open("fullscreen")
+        Qt.callLater(()=>{
+            if(root.active && !root.locked && !Controllers.locked && !Controllers.page &&
+               CaptureState.enabled && !CaptureState.opened && !CaptureState.busy && !CaptureState.scrolling)
+                CaptureState.open("fullscreen")
+        })
     }
     Connections {
         target:CaptureState
@@ -775,7 +772,6 @@ Scope {
         entering=false
         confirmingExit=false
         dismissOpening()
-        afterDismissal.stop()
         suppressReturn=true
         if(Controllers.managed && play.running) play.control({release:true})
         Controllers.exclusive=false

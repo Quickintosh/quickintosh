@@ -23,8 +23,15 @@ Singleton {
     property double recordingSince:0
     readonly property string recordTime:Math.floor((recordClock.date.getTime()-recordingSince)/60000)+":"+String(Math.floor((recordClock.date.getTime()-recordingSince)/1000)%60).padStart(2,"0")
     SystemClock {id:recordClock;precision:SystemClock.Seconds;enabled:root.recording}
-    function launch(kind){opened=false;launchDelay.kind=kind;launchDelay.restart()}
-    Timer {id:launchDelay;property string kind:"region";interval:100;onTriggered:root.open(kind)}
+    function launch(kind) {
+        if (!opened) { open(kind); return }
+        // Let the editor unmap before requesting a fresh frame.
+        const session=frame.session
+        opened=false
+        Qt.callLater(() => {
+            if (!root.opened && root.frame.session===session) root.open(kind)
+        })
+    }
     property bool busy:false
     property bool workerReady:false
     property bool restartReady:true
@@ -50,31 +57,39 @@ Singleton {
     }
     function scrollStep(copy){
         if(!scrolling || busy)return
+        const session=frame.session
         scrolling=false
         busy=true
         if(copy)send({action:"scrollFinish",config:config()})
-        else scrollDelay.restart()
+        else Qt.callLater(() => {
+            if (root.enabled && root.busy && root.frame.session===session) root.send({action:"scrollNext"})
+        })
     }
-    Timer {id:scrollDelay;interval:160;onTriggered:if(root.enabled && root.busy)root.send({action:"scrollNext"})}
     signal captured()
     signal imagePatch(int id,string path,var box)
     signal error(string message)
     function send(data) {if(workerReady)worker.write(JSON.stringify(data)+"\n")}
     function filename(width,height,mode){if(frame.editSelection && frame.filename)return frame.filename;const now=new Date();return options.filenameTemplate.replace('{date}',Qt.formatDateTime(now,'yyyy-MM-dd')).replace('{time}',Qt.formatDateTime(now,'hh-mm-ss')).replace('{datetime}',Qt.formatDateTime(now,'yyyy-MM-dd_hh-mm-ss')).replace('{w}',String(Math.round(width))).replace('{h}',String(Math.round(height))).replace('{mode}',mode)}
     function config() {return {autoSave:options.autoSave,screenshotCursor:options.screenshotCursor,directory:options.directory,filenameTemplate:options.filenameTemplate,feedback:options.feedback,ocrLanguages:options.ocrLanguages,recordFormat:recordFormat,recordSystemAudio:options.recordSystemAudio,recordMic:options.recordMic,recordCursor:options.recordCursor,recordMaxSeconds:options.recordMaxSeconds,videoDirectory:options.videoDirectory}}
+    function prepare(kind) {
+        const screens=Quickshell.screens
+        send({action:"prepare",mode:kind,config:config(),
+              singleOutput:screens.length===1 ? screens[0].name : ""})
+    }
     function open(kind) {
         if(!enabled)return
         if(opened){cancel();return}
         if(busy || scrolling)return
+        flash=false
         quietClipboardUntil=Date.now()+1500;busy=true;resultText="";resultTitle="";palette=[];mode=kind || "region"
         if(!workerReady || !restartReady){pendingMode=mode;return}
-        send({action:"prepare",mode:mode,config:config()})
+        prepare(mode)
     }
     function editFile(path){if(!enabled || busy || scrolling || !workerReady)return;opened=false;busy=true;mode="annotate";send({action:"editImage",path:path})}
     function cancel() {
-        scrollDelay.stop();scrolling=false
+        scrolling=false
         const interrupted=busy
-        pendingMode="";launchDelay.stop();opened=false;busy=false;frame=({})
+        pendingMode="";opened=false;busy=false;frame=({})
         // A synchronous worker cannot read cancel until prepare/finish returns.
         // Stop it so a late prepared event cannot remap a cancelled overlay.
         if(interrupted && !recording){workerReady=false;restartReady=false;restart.restart()}
@@ -94,7 +109,7 @@ Singleton {
         stdout:SplitParser {onRead:line=>{
             try {
                 const event=JSON.parse(line)
-                if(event.type==="ready"){root.workerReady=true;if(root.pendingMode){root.send({action:"prepare",mode:root.pendingMode,config:root.config()});root.pendingMode=""}}
+                if(event.type==="ready"){root.workerReady=true;if(root.pendingMode){root.prepare(root.pendingMode);root.pendingMode=""}}
                 else if(event.type==="element" && root.opened && event.session===root.frame.session)root.elementSelected(event.box)
                 else if(event.type==="scroll" && root.enabled){
                     root.scrollHint=event.hint || qsTr("%1 px · Scroll down, then add").arg(event.height)
@@ -113,10 +128,10 @@ Singleton {
                 else if(event.type==="error"){if(event.recording===false)root.recording=false;root.abort(event.message)}
             } catch(e) {console.warn("Capture worker event:",e)}
         }}
-        onExited:{scrollDelay.stop();root.scrolling=false;root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
+        onExited:{root.scrolling=false;root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
     }
     Timer {id:restart;interval:1000;onTriggered:root.restartReady=true}
     Timer {interval:30000;running:root.busy;onTriggered:root.abort("Screenshot operation timed out. Please try again.")}
     Timer {id:flashEnd;interval:100;onTriggered:root.flash=false}
-    onEnabledChanged:if(!enabled){textHistory=[];resultTitle="";resultText="";scrollDelay.stop();scrolling=false;restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
+    onEnabledChanged:if(!enabled){textHistory=[];resultTitle="";resultText="";scrolling=false;restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
 }
