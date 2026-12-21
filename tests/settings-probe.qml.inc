@@ -38,7 +38,7 @@
   // Empty space to the right of the traffic lights, above the search field.
   const pos=sidebarFrame.mapToItem(window.contentItem,sidebarFrame.width-36,24)
   const glass=image.pixel(Math.floor(pos.x*density),Math.floor(pos.y*density))
-  return JSON.stringify({native:frameShader.visible,alpha:alpha,glassAlpha:glass.a,
+  return JSON.stringify({native:frameShader.visible,alpha:alpha,glassAlpha:glass.a,fieldAlpha:search.background.color.a,
    border:fill.border.width,rim:lens.rimLight})
  }
  function testGradient(side:bool, sample:bool):string{

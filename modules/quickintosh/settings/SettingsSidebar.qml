@@ -7,6 +7,9 @@ import qs.services
 
 ListView {
     id: list
+    property real clarity: 0
+    readonly property color primaryInk: Qt.tint(Theme.textPrimary, Qt.rgba(0,0,0,clarity))
+    readonly property color secondaryInk: Qt.tint(Theme.textSecondary, Qt.rgba(0,0,0,.88*clarity))
     required property string route
     required property string query
     signal chosen(var result)
@@ -45,7 +48,7 @@ ListView {
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
         text: I18n.tr("No settings found")
-        color: Theme.textSecondary
+        color: list.secondaryInk
         font.pixelSize: 13
     }
     delegate: AbstractButton {
@@ -55,7 +58,7 @@ ListView {
         readonly property bool profile: modelData.id === 'account' && !list.query
         readonly property bool child: !!modelData.term
         readonly property bool selected: list.query ? ListView.isCurrentItem : SettingsCatalog.parentPage(list.route) === modelData.id
-        readonly property color ink: selected && !Theme.isLight ? "white" : selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary
+        readonly property color ink: selected && !Theme.isLight ? "white" : selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : list.primaryInk
         width: Math.max(0, list.width - 14)
         height: topPadding + Math.max(profile ? 50 : child ? 26 : 31, contentItem.implicitHeight + 6)
         padding: 0
@@ -108,6 +111,8 @@ ListView {
                     font.pixelSize: entry.child ? 12 : AppearanceState.sidebarFontSize
                     font.weight: entry.profile || (list.query && !entry.child) ? Font.DemiBold : Font.Normal
                     color: entry.ink
+                    style: !entry.selected && list.clarity > 0 ? Text.Outline : Text.Normal
+                    styleColor: Qt.rgba(1,1,1,.14*list.clarity)
                     wrapMode: Text.NoWrap
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -118,7 +123,9 @@ ListView {
                     visible: entry.profile
                     text: I18n.tr('Local Account')
                     font.pixelSize: 11
-                    color: entry.selected ? entry.ink : Theme.textSecondary
+                    color: entry.selected ? entry.ink : list.secondaryInk
+                    style: caption.style
+                    styleColor: caption.styleColor
                 }
             }
         }

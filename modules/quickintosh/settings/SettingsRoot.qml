@@ -210,9 +210,9 @@ FloatingWindow{
     // Preserve the native blur below the frame. Tint the background only,
     // so text and icons remain fully opaque even at the clearest setting.
     readonly property real density:Math.max(0,Math.min(1,Theme.glassValue('*','tintAlpha')/.9))
-    // Leave about a third of the backdrop visible through the light wash
-    // at minimum tint. The dark material and high contrast have their own floors.
-    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .64:.44)
+    // Both themes transmit the same amount of the native backdrop.
+    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86:.44
+    readonly property real clarity:Theme.isLight ? Math.max(0,(.75-tint)/.31) : 0
     readonly property real tint:frameShader.visible ? baseOpacity+(1-baseOpacity)*density:1
     // Approach the solid sidebar colour as the glass becomes opaque.
     readonly property color material:Theme.isLight
@@ -242,6 +242,7 @@ FloatingWindow{
       leftPadding:28
       rightPadding:clearButton.visible ? 30:11
       placeholderText:I18n.tr('Search')
+      placeholderTextColor:Qt.tint(Theme.textSecondary,Qt.rgba(0,0,0,.76*sidebarFrame.clarity))
       Accessible.name:placeholderText
       onTextChanged:{
        window.query=text.trim()
@@ -252,12 +253,13 @@ FloatingWindow{
       Keys.onUpPressed:sidebar.decrementCurrentIndex()
       background:Rectangle{
        radius:8
-       color:Theme.isLight ? '#14000000':'#18ffffff'
+       readonly property real fieldLight:sidebarFrame.clarity
+       color:Theme.isLight ? Qt.rgba(fieldLight,fieldLight,fieldLight,.08+.20*fieldLight) : '#18ffffff'
        border.width:search.activeFocus ? 2:0
        border.color:Theme.accent
        GalleryPngIcon{
         x:9;anchors.verticalCenter:parent.verticalCenter
-        iconName:"search";size:14;foreground:Theme.textSecondary
+        iconName:"search";size:14;foreground:search.placeholderTextColor
        }
       }
       ToolButton{
@@ -277,6 +279,7 @@ FloatingWindow{
      }
      SettingsSidebar{
       id:sidebar
+      clarity:sidebarFrame.clarity
       displayMarginBeginning:sidebarGlass.height
       Layout.fillWidth:true;Layout.fillHeight:true
       route:window.route

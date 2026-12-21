@@ -35,10 +35,12 @@ for light in ('true', 'false'):
     time.sleep(.35)
     clear = json.loads(call('testFrame'))
     assert clear['native'], clear
+    assert .42 <= clear['glassAlpha'] <= .46, clear
     if light == 'true':
-        assert .60 <= clear['glassAlpha'] <= .72, clear
+        assert .2 <= clear['fieldAlpha'] <= .35, clear
+        light_alpha = clear['glassAlpha']
     else:
-        assert .42 <= clear['glassAlpha'] <= .46, clear
+        assert abs(clear['glassAlpha'] - light_alpha) <= 1 / 255, clear
     call('testFrameSetup', light, 'true', '.9')
     time.sleep(.35)
     frame = json.loads(call('testFrame'))

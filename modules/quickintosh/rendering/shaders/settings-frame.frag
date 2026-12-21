@@ -30,9 +30,11 @@ void main()
     vec2 size = frame.sidebarRect.zw;
     float outer = coverage(p, frame.frameSize, frame.outerRadius);
     float side = coverage(local, size, frame.innerRadius);
-    // Qt supplies premultiplied colours. A soft diagonal wash catches the
-    // light only in the sidebar, without tinting its text or controls.
-    float wash = frame.light * mix(.10, .025, dot(local / size, vec2(.5)));
-    vec4 glass = mix(frame.material, vec4(1.), wash);
+    // Reflect cool light without adding another layer of opacity. Qt
+    // supplies premultiplied colours, so the reflection shares the tint alpha.
+    vec4 glass = frame.material;
+    float diagonal = clamp(dot(local / size, vec2(.5)), 0., 1.);
+    vec3 reflection = mix(vec3(1.), vec3(.79, .91, 1.), smoothstep(.0, .85, diagonal));
+    glass.rgb = mix(glass.rgb, reflection * glass.a, frame.light * (1. - glass.a));
     fragColor = mix(frame.surface, glass, side) * outer * frame.qt_Opacity;
 }
