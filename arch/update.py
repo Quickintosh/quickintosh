@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quickintosh generations shared by the installer, Settings and login launcher."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import datetime
 import fcntl
 import importlib.util
@@ -51,14 +51,18 @@ def read(path, default=None):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as stream:
-        json.dump(value, stream)
-        stream.write('\n')
-        stream.flush()
-        os.fsync(stream.fileno())
-        temporary = Path(stream.name)
-    temporary.chmod(0o600)
-    temporary.replace(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(path)
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)
 
 
 def revision(value):
@@ -97,6 +101,11 @@ def status():
         except (OSError, KeyError, ValueError):
             job.update(phase='error', error='The update was interrupted. Try again.')
     pending = read(UPDATES / 'pending.json')
+    if not complete(pending, data):
+        if job.get('phase') not in BUSY:
+            job.update(phase='error', error='Incomplete Quickintosh update. Download it again.',
+                       available=job.get('available') or pending.get('revision', ''))
+        pending = {}
     pending_policy={}
     if pending.get('bundle') and Path(pending['bundle']).is_dir() and not pending.get('systemSetup'):
         pending_policy=application_plan(pending,data)
@@ -263,6 +272,13 @@ def source_ref(target, stream):
             command(cache, "-c", "fetch.fsckObjects=true", "fetch", "--quiet", "--no-tags",
                     "--depth=1", "--no-recurse-submodules", REPOSITORY,
                     "+" + target + ":refs/heads/snapshot", timeout=3600)
+            # Compact only the private shallow mirror, under the update lock.
+            # Never run GC in the developer checkout or the system Nix store.
+            with suppress(OSError, subprocess.SubprocessError):
+                packs = (cache / 'objects/pack').glob('*.pack')
+                if sum(pack.stat().st_size for pack in packs) > 512 * 1024**2:
+                    if shutil.disk_usage(cache).free > 1024**3:
+                        command(cache, 'gc', '--prune=now', '--quiet', timeout=180)
         return "git+" + cache.as_uri() + "?shallow=1&rev=" + target
     except (OSError, subprocess.SubprocessError) as error:
         stream.write("Git source unavailable, using GitHub archive: " + str(error) + "\n")
@@ -275,17 +291,87 @@ def build_tail(path):
         return stream.read().decode(errors="replace")[-1800:]
 
 
+def check_space(*paths):
+    # A floor for transaction metadata and rollback, not a build-size estimate.
+    for path in paths:
+        if shutil.disk_usage(path).free < 512 * 1024**2:
+            raise RuntimeError(f'Low disk space on {path}. Free space before updating Quickintosh.')
+
+
+def release_links(folder):
+    # Never recurse through arbitrary directories or delete Nix outputs.
+    if folder.is_symlink():
+        if folder.readlink().parent == STORE:
+            folder.unlink()
+    elif folder.is_dir():
+        for name in ('bundle', 'graphics', 'ardia', 'discord'):
+            link = folder / name
+            if link.is_symlink() and link.readlink().parent == STORE:
+                link.unlink()
+        with suppress(OSError):
+            folder.rmdir()
+
+
+def retire_updates(current, previous, pending):
+    root = ROOT / 'updates'
+    if root.is_symlink() or not root.is_dir():
+        return
+    keep = set()
+    for record in (current, previous, pending):
+        keep.add(record.get('revision'))
+        keep.add(record.get('desktopRevision'))
+        for value in record.values():
+            if isinstance(value, str) and value.startswith(str(root) + '/'):
+                keep.add(Path(value).relative_to(root).parts[0])
+    for stage in root.iterdir():
+        if (stage.name in keep or not re.fullmatch('[0-9a-f]{40}', stage.name)
+                or stage.is_symlink() or not stage.is_dir()):
+            continue
+        for item in stage.iterdir():
+            if re.fullmatch(r'closure(?:-[0-9a-f]{16})?', item.name):
+                release_links(item)
+            elif item.name == 'live-bundle' and item.is_symlink() and item.readlink().parent == STORE:
+                item.unlink()
+        (stage / 'candidate.json').unlink(missing_ok=True)
+        with suppress(OSError):
+            stage.rmdir()
+
+
+def complete(candidate, data):
+    if 'selection' not in candidate:
+        return True  # Local builds have their own activation checks.
+    selection = {key: bool(data.get(key)) for key in ('graphics', 'ardia', 'discord')}
+    required = ['bundle'] + [key for key in selection if selection[key]]
+    return (candidate['selection'] == selection and
+            all(selected or key not in candidate for key, selected in selection.items()) and
+            all(isinstance(candidate.get(k), str) and Path(candidate[k]).is_dir()
+                and Path(candidate[k]).resolve().parent == STORE for k in required)
+            and metadata(candidate['bundle']).get('revision') == candidate.get('revision'))
+
+
 def prepare(target):
     target = revision(target)
     data = installed()
     stage = ROOT / 'updates' / target
     saved = read(stage / 'candidate.json')
     selection = {key: bool(data.get(key)) for key in ('graphics', 'ardia', 'discord')}
-    required = ['bundle'] + [key for key, selected in selection.items() if selected]
-    if (saved.get('revision') == target and saved.get('selection') == selection and
-            all(saved.get(key) and Path(saved[key]).is_dir() and Path(saved[key]).resolve().parent == STORE
-                for key in required) and metadata(saved['bundle']).get('revision') == target):
+    if saved.get('revision') == target and 'selection' in saved and complete(saved, data):
         return saved
+    stage.mkdir(parents=True, exist_ok=True)
+    check_space(stage, STORE)
+    closure = stage / 'closure'
+    if closure.exists() or closure.is_symlink():
+        closure = stage / ('closure-' + os.urandom(8).hex())
+    try:
+        return build_candidate(target, stage, selection, closure)
+    except BaseException:
+        with suppress(OSError):
+            release_links(closure)
+        raise
+
+
+def build_candidate(target, stage, selection, closure):
+    data = selection
     phase('downloading', target=target, step='metadata')
     packages = {'bundle': 'p.arch'}
     for key, package in (('ardia', 'ardia'), ('discord', 'discord-client')):
@@ -293,8 +379,6 @@ def prepare(target):
             packages[key] = 'p.' + package
     if data.get('graphics'):
         packages['graphics'] = 'p.arch-mesa'
-    stage.mkdir(parents=True, exist_ok=True)
-    closure = stage / 'closure'
     cores = str(max(1,min(4,(os.cpu_count() or 2)//2)))
     started = time.monotonic()
     pinned = pinned_outputs(target)
@@ -352,8 +436,8 @@ def prepare(target):
             if len(outputs) != 1 or closure.resolve().parent != STORE:
                 raise RuntimeError('Incomplete Quickintosh build result.')
         mark(stream, 'Store paths ready')
-    candidate = dict(revision=target, selection=selection, **{key: str(stage / 'closure' / key) for key in packages})
-    if metadata(candidate['bundle']).get('revision') != target:
+    candidate = dict(revision=target, selection=selection, **{key: str(closure / key) for key in packages})
+    if not complete(candidate, selection):
         raise RuntimeError('The downloaded Quickintosh revision does not match the requested version.')
     phase('validating')
     bundle = Path(candidate['bundle']).resolve()
@@ -508,6 +592,8 @@ def system_setup_required(candidate, data):
 
 def setup_system(candidate):
     data = installed()
+    if not complete(candidate, data):
+        raise RuntimeError('Incomplete Quickintosh update. Download it again.')
     bundle = Path(candidate['bundle']).resolve(strict=True)
     previous = (Path(data['bundle']) / 'arch/session.nix').resolve(strict=True)
     sys.path.insert(0, str(bundle / 'arch'))
@@ -598,6 +684,9 @@ def restart_shell():
 def activate(candidate, live=False, reload_config=False):
     data = installed()
     revision(candidate['revision'])
+    if not complete(candidate, data):
+        raise RuntimeError('Incomplete Quickintosh update. Download it again.')
+    check_space(ROOT, STATE)
     bundle = Path(candidate['bundle']).resolve(strict=True)
     if bundle.parent != Path('/nix/store'):
         raise RuntimeError('Prepared Quickintosh package is no longer available.')
@@ -618,6 +707,10 @@ def activate(candidate, live=False, reload_config=False):
               'QUICKINTOSH_DISCORD_PACKAGE': candidate.get('discord', data.get('discord', ''))}
     def verify():
         activation.data['revision'] = candidate['revision']
+        if (ROOT/'updates'/candidate['revision']/'live-bundle').resolve() == bundle:
+            activation.data['desktopRevision'] = data.get('desktopRevision') or data.get('revision')
+        else:
+            activation.data.pop('desktopRevision', None)
         if candidate.get('localBuild') is True:
             activation.data['localRevision'] = candidate['revision']
         else:
@@ -663,6 +756,10 @@ def activate(candidate, live=False, reload_config=False):
                 os.environ[key] = value
     (UPDATES / 'pending.json').unlink(missing_ok=True)
     phase('installed', available='', target=candidate['revision'], reasons=[])
+    # Only after a verified full activation. A hybrid still needs its old desktop.
+    if 'selection' in candidate and Path(candidate['bundle']).parent.parent == ROOT/'updates'/candidate['revision']:
+        with suppress(OSError, ValueError):
+            retire_updates(installed(), data, read(UPDATES/'pending.json'))
     # New timer units are picked up without restarting host services or apps.
     subprocess.run(['systemctl', '--user', 'daemon-reload'], check=False)
     subprocess.run(['systemctl', '--user', 'start', 'quickintosh-update.timer'], check=False)
@@ -671,6 +768,8 @@ def activate(candidate, live=False, reload_config=False):
 
 def apply(candidate, next_login=False):
     data = installed()
+    if not complete(candidate, data):
+        raise RuntimeError('Incomplete Quickintosh update. Download it again.')
     if system_setup_required(candidate, data):
         install_login_hook(candidate)
         previous = read(UPDATES/'pending.json')
@@ -739,13 +838,13 @@ def perform(command, target=None):
                         state.get('pending', {}).get('localBuild') is True):
                     return
                 pending = state.get('pending', {})
-                if pending.get('revision') and pending.get('bundle') and Path(pending['bundle']).is_dir() and not target:
+                if pending.get('revision') and complete(pending, installed()) and pending.get('bundle') and Path(pending['bundle']).is_dir() and not target:
                     target = check(True).get('available')
                     if not target or target == pending['revision']:
                         return
             if command == 'login':
                 candidate = read(UPDATES / 'pending.json')
-                if candidate and (login_lock_held() or not session_running()) and not system_setup_required(candidate, installed()):
+                if candidate and complete(candidate, installed()) and (login_lock_held() or not session_running()) and not system_setup_required(candidate, installed()):
                     activate(candidate)
                 return
             if command in ('apply', 'setup'):
@@ -757,6 +856,9 @@ def perform(command, target=None):
                     return
             else:
                 prepared=read(UPDATES/'pending.json')
+                if command == 'install' and prepared and not complete(prepared, installed()):
+                    target = target or prepared['revision']
+                    prepared = None
                 if command=='install' and prepared and (not target or prepared.get('revision')==target):
                     apply(prepared)
                     return

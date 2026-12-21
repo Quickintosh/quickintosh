@@ -478,6 +478,11 @@ class Cache(unittest.TestCase):
                 link.symlink_to(u.STORE/Path(args[-1]).name)
                 return subprocess.CompletedProcess(args, 0)
             (u.STORE/'farm').mkdir(exist_ok=True)
+            for key in ('bundle','graphics','ardia','discord'):
+                (u.STORE/key).mkdir(exist_ok=True)
+                member = u.STORE/'farm'/key
+                if not member.exists():
+                    member.symlink_to(u.STORE/key)
             link.symlink_to(u.STORE/'farm')
             return subprocess.CompletedProcess(args, 0, stdout='[{}]')
         return patch.object(u,'run',side_effect=run)
@@ -549,6 +554,51 @@ class Cache(unittest.TestCase):
             Path(candidate['graphics']).unlink()
             u.prepare(self.target)
             self.assertEqual(lookup.call_count,2)
+
+    def test_retire_only_unprotected_roots(self):
+        root = u.ROOT/'updates'
+        for letter in 'abcde0':
+            folder = root/(letter*40)/'closure'
+            folder.mkdir(parents=True)
+            (folder/'bundle').symlink_to(u.STORE/'pkg')
+        (root/('d'*40)/'closure'/'notes').write_text('keep')
+        (root/('f'*40)).symlink_to(root/('a'*40))
+        u.retire_updates(dict(revision='a'*40), dict(revision='b'*40,desktopRevision='0'*40),
+                         dict(revision='c'*40, graphics=str(root/('e'*40)/'closure/graphics')))
+        for letter in 'abcef0':
+            self.assertTrue((root/(letter*40)/'closure/bundle').is_symlink())
+        self.assertFalse((root/('d'*40)/'closure/bundle').is_symlink())
+        self.assertEqual((root/('d'*40)/'closure/notes').read_text(),'keep')
+
+    def test_repair_failure_preserves_original_links(self):
+        with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix():
+            first=u.prepare(self.target)
+            Path(first['graphics']).unlink()
+            with patch.object(u,'module',side_effect=RuntimeError('invalid')):
+                with self.assertRaisesRegex(RuntimeError,'invalid'):
+                    u.prepare(self.target)
+        self.assertTrue(Path(first['bundle']).is_dir())
+        stage = Path(first['bundle']).parent.parent
+        self.assertEqual(u.read(stage/'candidate.json'),first)
+        self.assertFalse(list(stage.glob('closure-*')))
+
+    def test_incomplete_pending_is_not_offered_at_login(self):
+        with patch.object(u,'pinned_outputs',return_value=self.outputs), self.run_nix():
+            candidate=u.prepare(self.target)
+        u.write(u.UPDATES/'pending.json',candidate)
+        Path(candidate['graphics']).unlink()
+        self.assertFalse(u.status()['canApplyPrepared'])
+        self.assertFalse(u.status()['pending'])
+        with patch.object(u,'activate') as activate:
+            u.perform('login')
+            activate.assert_not_called()
+
+    def test_low_space_before_download(self):
+        with patch.object(u.shutil,'disk_usage') as disk, patch.object(u,'pinned_outputs') as remote:
+            disk.return_value.free=1
+            with self.assertRaisesRegex(RuntimeError,'Low disk space'):
+                u.prepare(self.target)
+            remote.assert_not_called()
 
     def test_optional_paths_are_whitelisted(self):
         outputs=dict(self.outputs,ardia='/nix/store/'+'a'*32+'-quickintosh-ardia-0.2.51',discord='/tmp/discord')
