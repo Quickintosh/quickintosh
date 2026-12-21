@@ -25,6 +25,15 @@ class BakedGlass(unittest.TestCase):
   self.assertIn('fwidth',baked)
   self.assertNotIn('return vec4(1.0, 0.0, 1.0, 1.0);',baked)
   self.assertNotIn('discard;',baked)
+ def test_shelf_material_overrides(self):
+  source=Path(SOURCE)
+  wrapper=(source/'components/glass/PrismSurface.qml').read_text()
+  shelf=(source/'island-shelf/ShelfPanelMaterial.qml').read_text()
+  for name in ('refractionWidth','highlightStrength'):
+   with self.subTest(property=name):
+    self.assertIn(name+':',shelf)
+    self.assertIn('property real '+name+':',wrapper)
+    self.assertIn('surface.'+name,wrapper)
  def test_panel_and_search_materials(self):
   source=Path(SOURCE)
   shaders=source/'assets/shaders/prism'

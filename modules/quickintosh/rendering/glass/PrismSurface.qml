@@ -11,6 +11,8 @@ Item {
     property real cornerRadius: 20
     property Item searchShape
     readonly property string section: backdrop?.element ?? ""
+    property real refractionWidth: Theme.glassValue(section, "refractionWidth")
+    property real highlightStrength: Theme.glassValue(section, "highlightStrength")
     property real materialOpacity: Theme.glassValue(section, "materialOpacity")
     property real centerOpacity: Theme.glassValue(section, "centerOpacity")
     readonly property bool settled: !!backdrop?.ready && !!backdrop.captureSettled
@@ -74,11 +76,11 @@ Item {
             ? Qt.vector4d(surface.searchShape.pad, surface.searchShape.pad, surface.searchShape.bar.width, surface.searchShape.bar.height)
             : Qt.vector4d(0, 0, width, height)
         property vector4d optics: Qt.vector4d(surface.cornerRadius,
-            Theme.glassValue(surface.section, "refractionWidth"),
+            surface.refractionWidth,
             Theme.glassValue(surface.section, "magnifyGlassStrength"),
             Theme.glassValue(surface.section, "rgbDriftStrength"))
         property vector4d finish: Qt.vector4d(Theme.glassValue(surface.section, "highlightWidth"),
-            Theme.glassValue(surface.section, "highlightStrength"),
+            surface.highlightStrength,
             Theme.glassValue(surface.section, "saturation"), surface.centerOpacity)
         property vector2d shade: surface.autoDarken && ShellConfig.options.appearance.glassAutoDarken
             ? Qt.vector2d(ShellConfig.options.appearance.glassDarkenThreshold, ShellConfig.options.appearance.glassDarkenStrength)
