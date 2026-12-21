@@ -210,7 +210,9 @@ FloatingWindow{
     // Preserve the native blur below the frame. Tint the background only,
     // so text and icons remain fully opaque even at the clearest setting.
     readonly property real density:Math.max(0,Math.min(1,Theme.glassValue('*','tintAlpha')/.9))
-    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .84:.44)
+    // Leave about a third of the backdrop visible through the light wash
+    // at minimum tint. The dark material and high contrast have their own floors.
+    readonly property real baseOpacity:SettingsPreferences.accessibility.increaseContrast ? .86 : (Theme.isLight ? .64:.44)
     readonly property real tint:frameShader.visible ? baseOpacity+(1-baseOpacity)*density:1
     // Approach the solid sidebar colour as the glass becomes opaque.
     readonly property color material:Theme.isLight

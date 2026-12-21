@@ -12,10 +12,10 @@
   return JSON.stringify({glass:pageGlass.visible,scrolling:nav.scrolling,fill:fill.color.a,
    sampled:lens.source===pageGlass.texture && !!lens.source.sourceItem})
  }
- function testFrameSetup(light:bool,native:bool):void{
+ function testFrameSetup(light:bool,native:bool,tint:real):void{
   window.nativeGlassAvailable=native
   Theme.setMode(light?'light':'dark')
-  Theme.setGlassParam('*','tintAlpha',native ? .9:.45)
+  Theme.setGlassParam('*','tintAlpha',tint)
  }
  function testFrame():string{
   const fill=pointer.findChild(window.contentItem,'settings-history-fill')
@@ -35,7 +35,11 @@
      alpha=Math.min(alpha,image.pixel(Math.floor(point.x*density),Math.floor(point.y*density)+dy).a)
    }
   }
-  return JSON.stringify({native:frameShader.visible,alpha:alpha,border:fill.border.width,rim:lens.rimLight})
+  // Empty space to the right of the traffic lights, above the search field.
+  const pos=sidebarFrame.mapToItem(window.contentItem,sidebarFrame.width-36,24)
+  const glass=image.pixel(Math.floor(pos.x*density),Math.floor(pos.y*density))
+  return JSON.stringify({native:frameShader.visible,alpha:alpha,glassAlpha:glass.a,
+   border:fill.border.width,rim:lens.rimLight})
  }
  function testGradient(side:bool, sample:bool):string{
   const glass=side ? sidebarGlass:pageGlass

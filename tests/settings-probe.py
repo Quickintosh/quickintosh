@@ -31,12 +31,20 @@ for side in ('false', 'true'):
     assert max(abs(a-b) for a,b in zip(ramp, ramp[1:])) <= (21 if side == 'true' else 12), ramp
     assert all(a <= b+3 for a,b in zip(ramp, ramp[1:])), ramp
 for light in ('true', 'false'):
-    call('testFrameSetup', light, 'true')
+    call('testFrameSetup', light, 'true', '0')
+    time.sleep(.35)
+    clear = json.loads(call('testFrame'))
+    assert clear['native'], clear
+    if light == 'true':
+        assert .60 <= clear['glassAlpha'] <= .72, clear
+    else:
+        assert .42 <= clear['glassAlpha'] <= .46, clear
+    call('testFrameSetup', light, 'true', '.9')
     time.sleep(.35)
     frame = json.loads(call('testFrame'))
     assert frame['native'] and frame['alpha'] > .99, frame
     assert frame['border'] == frame['rim'] == int(light == 'true'), frame
-call('testFrameSetup', 'false', 'false')
+call('testFrameSetup', 'false', 'false', '.45')
 call('testSearchGlass','true')
 time.sleep(.3)
 visible = json.loads(call('testSearchGlass','false'))
