@@ -9,6 +9,7 @@ Exit status 0 only when the install worked, the desktop started by itself, and t
 no package, account, service, home file or system file that was not there before (the distribution's own
 upgrades during the install aside). Screenshots and logs are written to the work folder."""
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -40,6 +41,12 @@ runuser -u tester -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user list-un
   | awk '{print $1}' | sort >"$d/user-units"
 if command -v pacman >/dev/null; then pacman -Q; elif command -v rpm >/dev/null; then rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n'; \
 else dpkg-query -W -f '${Package} ${Version}\n'; fi | sort >"$d/packages"
+# Every packaged path with its package, in one query: an upgrade during the install moves files the comparison must
+# not count as ours.
+if command -v pacman >/dev/null; then pacman -Ql | awk '{n=$1; sub(/^[^ ]+ /, ""); sub(/\/$/, ""); print $0 "\t" n}'
+elif command -v rpm >/dev/null; then rpm -qa --qf '[%{FILENAMES}\t%{=NAME}\n]'
+else awk '{n=FILENAME; sub(/.*\//, "", n); sub(/\.list$/, "", n); sub(/:.*/, "", n); print $0 "\t" n}' /var/lib/dpkg/info/*.list; fi \
+  2>/dev/null | gzip >"$d/owned.gz"
 find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /tmp -o -path /var/tmp -o -path /var/cache -o -path /var/log \
   -o -path /var/lib/pacman -o -path /var/lib/rpm -o -path /var/lib/dnf -o -path /var/lib/dpkg -o -path /var/lib/apt \
   -o -path /var/lib/systemd -o -path /var/lib/cloud -o -path /var/lib/selinux -o -path /boot -o -path /home/tester/.qi-test \) -prune -o -print \
@@ -50,13 +57,10 @@ semodule --list-modules=full 2>/dev/null | sort >"$d/selinux-modules"
 systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | sort >"$d/units"
 tar -C "$d" -cf - .
 '''
-OWNER = r'''for f in "$@"; do
-if command -v pacman >/dev/null; then o=$(pacman -Qqo "$f" 2>/dev/null); elif command -v rpm >/dev/null; then o=$(rpm -qf --qf '%{NAME}\n' "$f" 2>/dev/null | head -1); \
-else o=$(dpkg -S "$f" 2>/dev/null | head -1 | cut -d: -f1); fi; printf '%s\t%s\n' "$f" "${o:-}"; done'''
 # Not the install's doing: the distribution's own bookkeeping, refreshed by any package transaction or by its
 # timers (firmware metadata, the clock's drift file). A rebuilt
 # SELinux policy binary differs even when nothing changed (seen on a fresh Fedora 45 with semodule -B alone).
-NOISE = re.compile(r'^/etc/(\.updated|ld\.so\.cache|selinux/[^/]+/policy/policy\.\d+|(passwd|shadow|group|gshadow|subuid|subgid)-|pacman\.d/gnupg/|ssh/ssh_host_.*)$'
+NOISE = re.compile(r'^/etc/(\.updated|ld\.so\.cache|selinux/[^/]+/policy/policy\.\d+|(passwd|shadow|group|gshadow|subuid|subgid)-|pacman\.d/gnupg/.*|ssh/ssh_host_.*)$'
                    r'|^/var/(\.updated|crash|backups/(apt\.extended_states|aptitude\.pkgstates)\.\d|lib/ucf/hashfile\.\d'
                    r'|lib/(NetworkManager|dhcpcd|dhcp|polkit-1|private|machines|portables|sss|apport|PackageKit|swcatalog'
                    r'|ubuntu-advantage|command-not-found|update-notifier|fwupd|chrony)(/|$))'
@@ -177,13 +181,6 @@ growpart: {{mode: auto, devices: ['/']}}
         subprocess.run(['tar', '-x', '-C', str(target)], input=tar, check=True)
         return target
 
-    def owners(self, paths):
-        if not paths:
-            return {}
-        out = self.ssh(f'sudo bash -c {quote(OWNER)} owner ' + ' '.join(quote(p) for p in paths),
-                       stdout=subprocess.PIPE, text=True).stdout
-        return dict(line.split('\t', 1) for line in out.splitlines() if '\t' in line)
-
     def stop(self):
         self.process.terminate()
         try:
@@ -206,7 +203,30 @@ def lines(folder, name):
     return set((folder/name).read_text().splitlines())
 
 
-def compare(vm, before, after):
+def owned(folder):
+    """Path to the packages that own it, from the snapshot."""
+    found = {}
+    for line in gzip.decompress((folder/'owned.gz').read_bytes()).decode(errors='replace').splitlines():
+        path, _, name = line.rpartition('\t')
+        if path.startswith('/'):
+            found.setdefault(os.path.normpath(path), set()).add(name)
+    return found
+
+
+def upgrade_paths(owners, upgraded):
+    """Files of upgraded packages, and every folder above them: an upgrade adds or drops those itself."""
+    paths = set()
+    for path, names in owners.items():
+        if names & upgraded:
+            paths.add(path)
+            parent = os.path.dirname(path)
+            while parent not in paths and parent != '/':
+                paths.add(parent)
+                parent = os.path.dirname(parent)
+    return paths
+
+
+def compare(before, after):
     """Every difference the install left behind, in words."""
     problems = []
     packages_before = dict(line.split(' ', 1) for line in lines(before, 'packages'))
@@ -227,12 +247,19 @@ def compare(vm, before, after):
     sums_before = {l.split('  ', 1)[1]: l.split('  ', 1)[0] for l in lines(before, 'etc')}
     sums_after = {l.split('  ', 1)[1]: l.split('  ', 1)[0] for l in lines(after, 'etc')}
     changed = sorted(p for p in set(sums_before) & set(sums_after) if sums_before[p] != sums_after[p] and not NOISE.match(p))
-    # A file of a package the distribution upgraded during the install is the upgrade's, not ours.
-    owners = vm.owners(sorted(set(files_added) | set(changed)))
-    def ours(path):
-        return owners.get(path, '') not in upgraded
-    files_added = [p for p in files_added if ours(p)]
-    changed = [p for p in changed if ours(p)]
+    # A file of a package the distribution upgraded during the install is the upgrade's, not ours: new versions add
+    # files and folders (translations), and the old versions' files go (Fedora's .build-id links).
+    # Hooks of an upgraded package write unowned files into its new folders (depmod's indexes for a new kernel); they
+    # go with its old folders.
+    if upgraded:
+        owners_before, owners_after = owned(before), owned(after)
+        listed_before, listed_after = lines(before, 'files'), lines(after, 'files')
+        new, old = upgrade_paths(owners_after, upgraded), upgrade_paths(owners_before, upgraded)
+        new_folders = {p for p, names in owners_after.items() if names & upgraded and p not in listed_before}
+        old_folders = {p for p, names in owners_before.items() if names & upgraded and p not in listed_after}
+        files_added = [p for p in files_added if p not in new and os.path.dirname(p) not in new_folders]
+        changed = [p for p in changed if p not in new]
+        files_gone = [p for p in files_gone if p not in old and os.path.dirname(p) not in old_folders]
     if files_added:
         problems.append('files left behind: '+' '.join(files_added[:40]))
     if files_gone:
@@ -251,12 +278,13 @@ def main():
     parser.add_argument('--work', type=Path, default=Path('vmtest-work'))
     parser.add_argument('--cache', type=Path, default=Path.home()/'.cache/quickintosh-vmtest')
     parser.add_argument('--keep', action='store_true', help='leave the VM running at the end')
+    parser.add_argument('--memory', type=int, default=6144, help='VM memory in MiB (4096 fits beside a desktop)')
     args = parser.parse_args()
     work = args.work.resolve()
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     args.cache.mkdir(parents=True, exist_ok=True)
-    vm = VM(work, image(args.distro, args.cache))
+    vm = VM(work, image(args.distro, args.cache), memory=args.memory)
     problems = []
     try:
         log('vm up on port', vm.port)
@@ -269,10 +297,11 @@ def main():
         vm.put(work/'answers.json', 'answers.json')
         setup = ''
         if args.setup:
-            subprocess.run(f'tar -C {quote(str(args.setup.parent))} -chf - {quote(args.setup.name)} | ssh -q -i {quote(str(vm.key))} '
+            # Links inside stay links (into /nix/store, realised by the installer); only a top link (result) is followed.
+            subprocess.run(f'tar -C {quote(str(args.setup.resolve()))} -cf - . | ssh -q -i {quote(str(vm.key))} '
                            f'-p {vm.port} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tester@127.0.0.1 '
-                           f"'mkdir -p .qi-test && tar -C .qi-test -xf -'", shell=True, check=True)
-            setup = f'QUICKINTOSH_SETUP=$HOME/.qi-test/{args.setup.name} '
+                           f"'mkdir -p .qi-test/setup && tar -C .qi-test/setup -xf -'", shell=True, check=True)
+            setup = 'QUICKINTOSH_SETUP=$HOME/.qi-test/setup '
         log('install')
         started = time.time()
         with open(work/'install.log', 'wb') as out:
@@ -305,7 +334,7 @@ def main():
                stderr=subprocess.DEVNULL)
         vm.reboot(settle=30)
         vm.screenshot(work/'after.png')
-        problems += compare(vm, before, vm.snapshot('after'))
+        problems += compare(before, vm.snapshot('after'))
         # Programs that dumped core (systemd-coredump) or left an apport report (Ubuntu, Mint).
         crashes = vm.ssh("sudo bash -c 'journalctl -F COREDUMP_EXE 2>/dev/null; ls /var/crash 2>/dev/null'",
                          check=False, stdout=subprocess.PIPE, text=True).stdout.split()

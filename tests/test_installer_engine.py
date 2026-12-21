@@ -821,6 +821,7 @@ class Cycles(Root):
         engine.packages.install = lambda names, upgrade=True, log=None: None
         engine.install_packages()
         self.assertFalse(engine.receipt.has('packages'))
+        self.assertEqual(list((self.root/'var/lib/quickintosh').glob('folders-*')), [])
 
     def test_package_managers_never_get_the_terminal(self):
         # apt takes over a terminal it is given; under sudo-rs that stops it for good.
@@ -1005,6 +1006,36 @@ class PackageLeftovers(Root):
                      'etc/dconf/db/local.d/00-x.pacsave', 'etc/systemd/user/sockets.target.wants/user-own.socket'):
             self.assertIn(kept, left)
         self.assertTrue(any('00-x.pacsave' in note for note in notes), notes)
+
+    def test_folders_another_package_owns_go_when_the_install_made_them(self):
+        # Fedora 45: filesystem owns /usr/share/locale/bar and the cloud image has no such folder; a removed package
+        # made it for its translation, and rpm keeps a folder another package owns.
+        fake = FakeHost(installed={'filesystem'})  # the fake lists files the pacman way; the rule is the same
+        fake.files = {'filesystem': ['/usr', '/usr/share', '/usr/share/locale', '/usr/share/locale/fr',
+                                     '/usr/share/locale/fr/LC_MESSAGES', '/usr/share/locale/bar', '/usr/share/locale/bar/LC_MESSAGES',
+                                     '/usr/share/locale/de', '/usr/share/locale/de/LC_MESSAGES'],
+                      'gtk': ['/usr/share/locale/bar/LC_MESSAGES/gtk.mo', '/usr/share/locale/fr/LC_MESSAGES/gtk.mo',
+                              '/usr/share/locale/de/LC_MESSAGES/gtk.mo']}
+        (self.root/'usr/share/locale/fr/LC_MESSAGES').mkdir(parents=True)  # there before, empty: stays
+        self.put('usr/share/locale/de/LC_MESSAGES/other.mo', 'kept by another package')
+        engine = SystemEngine.engine(self, fake)
+        engine.OWNED_MINIMUM = 1
+        def install(names, upgrade=True, log=None):
+            fake.db.add('gtk')
+            for path in fake.files['gtk']:
+                self.put(path.lstrip('/'), 'packaged')
+        engine.packages.install = install
+        engine.install_packages()
+        def remove_one(name, log=None):
+            fake.db.discard(name)
+            for path in fake.files.get(name, []):
+                (self.root/path.lstrip('/')).unlink(missing_ok=True)
+        engine.packages.remove_one = remove_one
+        engine.uninstall()
+        self.assertFalse((self.root/'usr/share/locale/bar').exists())
+        self.assertTrue((self.root/'usr/share/locale/fr/LC_MESSAGES').is_dir())
+        self.assertTrue((self.root/'usr/share/locale/de/LC_MESSAGES/other.mo').exists())
+        self.assertFalse((self.root/'var/lib/quickintosh').exists())  # the folder list goes with the receipt
 
     def test_top_folders_and_an_unanswered_database_are_never_judged(self):
         fake = FakeHost(installed={'base'})

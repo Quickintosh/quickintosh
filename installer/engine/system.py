@@ -1,5 +1,6 @@
 """Privileged host changes for Arch, Fedora and Debian-family systems. Every change goes through the Receipt."""
 import json
+import gzip
 import os
 import pwd
 import re
@@ -301,11 +302,38 @@ class System:
         self.recorded_install(names, state_before=sorted(self.state_entries()), accounts_before=self.accounts(),
                               generated_before=self.generated(), selinux_before=self.selinux_modules())
 
+    FOLDER_ROOTS = ('usr', 'etc', 'opt', 'var/lib')
+    FOLDER_SKIP = {'containers', 'docker', 'flatpak', 'snapd', 'machines', 'libvirt', 'lxd', 'lxc', 'quickintosh'}
+
+    def save_folders(self):
+        """Every system folder before packages come: a removed package can leave an empty folder that a package
+        still installed owns (rpm keeps it), and only this list tells whether the install made it."""
+        found = []
+        for top in self.FOLDER_ROOTS:
+            for folder, children, _ in os.walk(self.root/top):
+                relative = os.path.relpath(folder, self.root)
+                found.append('/'+relative)
+                if relative == 'var/lib':  # container and VM stores: huge, and no package folder lives there
+                    children[:] = [c for c in children if c not in self.FOLDER_SKIP]
+        self.receipt.dir.mkdir(parents=True, exist_ok=True)
+        path = self.receipt.dir/f'folders-{time.time_ns()}.gz'
+        path.write_bytes(gzip.compress('\n'.join(sorted(found)).encode()))
+        path.chmod(0o600)
+        return '/'+str(path.relative_to(self.root))
+
+    def forget_folders(self, entry):
+        if entry.get('folders_before'):
+            (self.root/entry['folders_before'].lstrip('/')).unlink(missing_ok=True)
+
+    def saved_folders(self, entry):
+        path = self.root/entry.get('folders_before', '/nonexistent').lstrip('/')
+        return set(gzip.decompress(path.read_bytes()).decode().splitlines()) if path.is_file() else None
+
     def recorded_install(self, names, upgrade=True, **before):
         """Install packages, recorded before anything changes: an install killed halfway (a lost connection, a
         restart) still leaves a receipt entry, and the uninstall works out what was added from the list kept."""
         installed = self.packages.installed()
-        entry = self.receipt.record(kind='packages', installed_before=sorted(installed),
+        entry = self.receipt.record(kind='packages', installed_before=sorted(installed), folders_before=self.save_folders(),
                                     started=time.time() - 1,  # file times are coarser than the clock on some filesystems
                                     **before)
         try:
@@ -316,6 +344,7 @@ class System:
                 self.receipt.update(entry, added=added)
             else:
                 self.receipt.drop(entry)
+                self.forget_folders(entry)
 
     def accounts(self):
         """System users and groups by name (packages create some through sysusers)."""
@@ -375,7 +404,7 @@ class System:
                 gone.append(path)
         return gone
 
-    def package_leftovers(self, files, since):
+    def package_leftovers(self, files, since, folders_before=None):
         """What removed packages leave in their own folders: hook output (icon, MIME, dconf indexes), bytecode,
         links that enabled their units, and the folders that end up empty. Only paths no installed package
         owns and that appeared after the install; configuration someone edited (*.rpmsave, *.pacsave) stays."""
@@ -396,10 +425,14 @@ class System:
                 if child.is_dir(follow_symlinks=False):
                     walk(child.path)
 
+        def made_by_install(folder):
+            # Unowned folders were made to hold a package's files (rpm creates and keeps them). A folder another
+            # package owns counts only when the list taken before the install shows it was not there.
+            return folder not in owned or (folders_before is not None and folder not in folders_before)
+
         for path in removed:
-            # Folders made only to hold a package's files belong to no package: rpm creates and keeps them.
             parent = os.path.dirname(path)
-            while parent.count('/') >= 3 and parent not in owned and parent not in found:
+            while parent.count('/') >= 3 and made_by_install(parent) and parent not in found:
                 if (self.root/parent.lstrip('/')).is_dir():
                     found.add(parent)
                 parent = os.path.dirname(parent)
@@ -593,9 +626,10 @@ class System:
             self.selinux_leftovers(entry)
             if removed:
                 self.rebuild_hwdb()
-            for path in self.package_leftovers(files, entry.get('started', entry.get('time', 0))):
+            for path in self.package_leftovers(files, entry.get('started', entry.get('time', 0)), self.saved_folders(entry)):
                 notes.append(f'kept {path}: settings someone changed')
             self.remove_accounts(entry)
+            self.forget_folders(entry)  # last: a failed step above keeps it for the next try
             if kept:
                 notes.append('kept packages still needed by other software: '+' '.join(kept))
 
