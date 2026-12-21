@@ -54,10 +54,19 @@ Item {
     const dx=Math.round(p.x-root.startPoint.x),dy=Math.round(p.y-root.startPoint.y)
     const right=root.startX+root.startWidth,bottom=root.startY+root.startHeight
     const item=root.slot
-    if(west)item.resizeX=Math.max(WidgetState.widgetLeft,Math.min(right-100,root.startX+dx))
-    if(north)item.resizeY=Math.max(0,Math.min(bottom-72,root.startY+dy))
-    item.resizeWidth=east ? Math.max(100,Math.min(root.stage.width-root.startX,root.startWidth+dx)):right-item.resizeX
-    item.resizeHeight=south ? Math.max(72,Math.min(root.stage.height-root.startY,root.startHeight+dy)):bottom-item.resizeY
+    const limits=WidgetState.resizeLimits(item.spec)
+    const d=WidgetState.boundedSize(limits,
+        root.startWidth+(west ? -dx:east ? dx:0),
+        root.startHeight+(north ? -dy:south ? dy:0))
+    const w=Math.min(d.w,west ? right-WidgetState.widgetLeft:root.stage.width-root.startX)
+    const h=Math.min(d.h,north ? bottom:root.stage.height-root.startY)
+    const x=west ? right-w:root.startX, y=north ? bottom-h:root.startY
+    const free=item.spec.freePosition || (mouse.modifiers & Qt.ControlModifier && WidgetState.allowCtrlFreePlacement)
+    if(!free && WidgetState.collides(WidgetState.desktop,item.spec.id,x,y,w,h))return
+    item.resizeX=x
+    item.resizeY=y
+    item.resizeWidth=w
+    item.resizeHeight=h
    }
    onReleased:mouse=>{
     if(!root.active)return

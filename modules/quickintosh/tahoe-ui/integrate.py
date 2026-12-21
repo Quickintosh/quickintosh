@@ -178,7 +178,7 @@ edit(state, 'function addWidget(zone, type, size, variant, theme) {', '''propert
     }
     Timer { id: expireOrigins; interval: 900; onTriggered: root.insertOrigins = ({}) }
     function addWidget(zone, type, size, variant, theme, origin) {''')
-edit(state, 'entry.x = p.x', '''const dims = root.sizeOf(size)
+edit(state, 'entry.x = p.x', '''const dims = root.desktopSize(entry)
             if (p.x+dims.w>root.areaWidth || p.y+dims.h>root.areaHeight ||
                 root.collides(list, "", p.x, p.y, dims.w, dims.h)) return
             root.recordOrigin(entry.id, origin)
@@ -736,9 +736,6 @@ state = 'services/WidgetState.qml'
 edit(state, 'readonly property int desktopOffsetX: 16', """readonly property int desktopOffsetX: 4
     readonly property int badgeOutset: 7
     readonly property int widgetLeft: Math.max(0, badgeOutset + 4 - desktopOffsetX)
-    function widgetWidth(w) {
-        return Math.min(w, Math.max(100, areaWidth - widgetLeft))
-    }
     function widgetY(y, h) {
         return Math.max(0, Math.min(y, areaHeight - h))
     }
@@ -752,12 +749,12 @@ edit(desktop, 'x: slot.spec.x + slot.dragDX',
      'x: slot.resizing ? slot.resizeX : WidgetState.widgetX(slot.spec.x + slot.dragDX, slot.width)')
 edit(desktop, 'y: slot.spec.y + slot.dragDY',
      'y: slot.resizing ? slot.resizeY : WidgetState.widgetY(slot.spec.y + slot.dragDY, slot.height)')
-edit(desktop, 'width:slot.resizing ? slot.resizeWidth:slot.dims.w',
-     'width:slot.resizing ? slot.resizeWidth:WidgetState.widgetWidth(slot.dims.w)')
+edit(desktop, 'WidgetState.sizeOf(slot.spec)', 'WidgetState.desktopSize(slot.spec)')
 # Glass captures must use the same bounds as the live widget.
 edit('components/glass/DesktopSnapshot.qml', 'x: wl.spec.x\n                y: wl.spec.y',
-     """readonly property var dims: WidgetState.sizeOf(wl.spec)
-                width: WidgetState.widgetWidth(dims.w)
+     """readonly property var dims: WidgetState.desktopSize(wl.spec)
+                width: dims.w
+                height: dims.h
                 x: WidgetState.widgetX(wl.spec.x, width)
                 y: WidgetState.widgetY(wl.spec.y, dims.h)""")
 for axis in ('x', 'cx'):
@@ -772,6 +769,43 @@ edit(state, 'Math.max(0, Math.min(Math.round(x / root.step) * root.step, root.ar
      'root.widgetX(Math.round(x / root.step) * root.step, d.w)')
 edit(state, 'nx = Math.max(0, Math.min(nx, root.areaWidth - d.w))', 'nx = root.widgetX(nx, d.w)')
 edit(state, 'if (next.x + d.w > root.areaWidth', 'next.x = Math.max(root.widgetLeft, next.x)\n            if (next.x + d.w > root.areaWidth')
+# Fit actual desktop entries without changing gallery and notification sizes.
+edit(state, 'var d = root.sizeOf(o)', 'var d = root.desktopSize(o)')
+edit(state, 'var d = root.sizeOf(list[i])', 'var d = root.desktopSize(list[i])')
+edit(state, 'root.freeSlot(list, "", size)', 'root.freeSlot(list, "", entry)')
+edit(state, 'var d = root.sizeOf(size)\n            next.x', 'var d = root.desktopSize(next)\n            next.x')
+edit(state, 'root.freeSlot(list, id, size)', 'root.freeSlot(list, id, next)')
+edit(state, 'var p = root.snap(size, x, y, free)', '''const spec = {type,variant,size}
+        const p = root.snap(spec, x, y, free)
+        const d = root.desktopSize(spec)
+        if (!(free && root.allowCtrlFreePlacement) && root.collides(list,"",p.x,p.y,d.w,d.h)) return''')
+# freeSlot, nearestFree and snap all accept either an entry or a preset.
+save(state, (root/state).read_text().replace('var d = root.sizeOf(size)', 'var d = root.desktopSize(size)'))
+for item in ('dragSpec','spec'):
+    text = (root/desktop).read_text()
+    text = text.replace(f'WidgetState.sizeOf({item}.size)', f'WidgetState.desktopSize({item})')
+    save(desktop, text.replace(f'WidgetState.snap({item}.size,', f'WidgetState.snap({item},'))
+edit(desktop, 'WidgetView{visible:!!parent.dragSpec;', 'WidgetView{anchors.fill:parent;visible:!!parent.dragSpec;')
+edit(gallery, 'const shape=WidgetState.sizeOf(d.size)', 'const shape=WidgetState.desktopSize(d)')
+edit(gallery, 'scale:ownerSlot ? ownerSlot.scale:1', '''width:ownerSlot ? ownerSlot.width:0
+     height:ownerSlot ? ownerSlot.height:0
+     scale:ownerSlot ? ownerSlot.scale:1''')
+# Custom resizing can shrink an L model into an S-sized card. Switch its
+# internal layout, keeping the user's preferred preset intact for later.
+edit('services/WidgetRegistry.qml', '    function sizesOf(type, variant) {', '''    function layoutSize(entry, width, height) {
+        const preferred = entry.size
+        if (preferred !== "l" && preferred !== "m") return preferred
+        const model = root.resolve(entry)
+        const sizes = root.sizesOf(model.type, model.variant)
+        if (width < 320 && sizes.includes("s")) return "s"
+        if (preferred === "l" && height < 320 && sizes.includes("m")) return "m"
+        return preferred
+    }
+
+    function sizesOf(type, variant) {''')
+for view in ('WidgetView','WidgetSnapshot'):
+    edit('ui/widgets/'+view+'.qml', 'return root.widgetData.size })',
+         'return WidgetRegistry.layoutSize(root.widgetData, root.width, root.height) })')
 # All desktop widgets already use custom dimensions in WidgetState.sizeOf.
 for file, key in [(desktop,'slot.spec.type'),('services/WidgetState.qml','widget.type')]:
     text = (root/file).read_text()

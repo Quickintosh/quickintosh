@@ -13,6 +13,9 @@ Item{
  property bool desktopWidget:false
  readonly property bool fullBleed:true
  readonly property bool showCover:widgetData?.musicShowCover!==false
+ readonly property bool compact:width<240 || height<220
+ readonly property int inset:compact ? 10:disc ? 12:16
+ readonly property int titleSize:Math.min(widgetData?.musicFontSize || Math.max(14,Math.min(24,width*.07)), Math.max(14,Math.floor((height-2*inset)*.21)))
  readonly property bool disc:widgetData?.variant==='disc'
  readonly property bool preview:widgetData?.id==='preview'
  property bool userPaused:false
@@ -44,9 +47,9 @@ Item{
   }
  }
  ColumnLayout{
-  anchors.fill:parent;anchors.margins:root.disc ? 12:16;spacing:8
+  anchors.fill:parent;anchors.margins:root.inset;spacing:root.compact ? 4:8
   Item{
-   id:art;visible:root.showCover;Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:40
+   id:art;visible:root.showCover;Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:root.compact ? 32:40
    readonly property real diameter:Math.min(width,height)
    CFClippingRect{
     id:cover;anchors.centerIn:parent;width:art.diameter;height:width;radius:root.disc ? width/2:Math.min(16,width*.12);color:Qt.tint(Theme.accent,'#99404050')
@@ -58,9 +61,9 @@ Item{
    }
   }
   Item{visible:!root.showCover;Layout.fillHeight:true}
-  Text{Layout.fillWidth:true;text:root.title;color:root.ink;font.family:root.widgetData?.musicFont || 'SF Pro Display';font.pixelSize:root.widgetData?.musicFontSize || Math.max(14,Math.min(24,root.width*.07));font.weight:Font.Bold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;textFormat:Text.PlainText}
-  Text{Layout.fillWidth:true;text:root.artist;color:root.ink;opacity:.7;font.pixelSize:12;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;textFormat:Text.PlainText}
-  Text{visible:root.height>=230 && !!root.widgetData?.musicDescription;Layout.fillWidth:true;text:root.widgetData?.musicDescription || '';color:root.ink;opacity:.6;font.pixelSize:11;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
+  Text{Layout.fillWidth:true;Layout.minimumWidth:0;text:root.title;color:root.ink;font.family:root.widgetData?.musicFont || 'SF Pro Display';font.pixelSize:root.titleSize;font.weight:Font.Bold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;textFormat:Text.PlainText}
+  Text{Layout.fillWidth:true;Layout.minimumWidth:0;text:root.artist;color:root.ink;opacity:.7;font.pixelSize:12;fontSizeMode:Text.HorizontalFit;minimumPixelSize:10;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;textFormat:Text.PlainText}
+  Text{visible:!root.playbackError && root.height>=250 && !!root.widgetData?.musicDescription;Layout.fillWidth:true;Layout.minimumWidth:0;text:root.widgetData?.musicDescription || '';color:root.ink;opacity:.6;font.pixelSize:11;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;textFormat:Text.PlainText}
   Text{visible:!!root.playbackError;Layout.fillWidth:true;text:'Unable to play this audio file';color:root.ink;font.pixelSize:11;wrapMode:Text.WordWrap;horizontalAlignment:Text.AlignHCenter}
   Item{visible:!root.showCover;Layout.fillHeight:true}
   RowLayout{
