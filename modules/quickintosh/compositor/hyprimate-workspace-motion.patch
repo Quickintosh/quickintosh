@@ -1,0 +1,14 @@
+--- a/config/settings.json
++++ b/config/settings.json
+@@ -147,3 +147,3 @@
+   {"path":"window.movement.enabled", "member":"m_movementEnabled", "type":"boolean", "default":true, "description":"Deform windows while they move. This does not affect opening or closing effects."},
+-  {"path":"window.movement.workspace_movement", "member":"m_workspaceMovement", "type":"boolean", "default":true, "description":"Let workspace slides trigger movement effects. When false, ordinary movement, opening and closing are unaffected."},
++  {"path":"window.movement.workspace_movement", "member":"m_workspaceMovement", "type":"boolean", "default":false, "description":"Let workspace slides trigger movement effects. When false, ordinary movement, opening and closing are unaffected."},
+   {"path":"window.movement.options.construction.variant", "member":"m_movementConstructionVariant", "type":"string", "default":"crew_carry", "choices":["native","crew_carry","crane","piece_by_piece"], "inherit":false, "description":"Choose how Construction moves a window: carry it with workers (default), lift it with a crane, or relocate its pieces. All three use workers to resize the intact window. Native explicitly opts out of movement and resize effects."},
+--- a/config/generated/config_generated.hpp
++++ b/config/generated/config_generated.hpp
+@@ -1394,3 +1394,3 @@
+     values.m_movementEnabled = makeShared<Config::Values::CBoolValue>("plugin:hyprimate:window:movement:enabled", "Deform windows while they move. This does not affect opening or closing effects.", true);
+-    values.m_workspaceMovement = makeShared<Config::Values::CBoolValue>("plugin:hyprimate:window:movement:workspace_movement", "Let workspace slides trigger movement effects. When false, ordinary movement, opening and closing are unaffected.", true);
++    values.m_workspaceMovement = makeShared<Config::Values::CBoolValue>("plugin:hyprimate:window:movement:workspace_movement", "Let workspace slides trigger movement effects. When false, ordinary movement, opening and closing are unaffected.", false);
+     values.m_movementConstructionVariant = makeShared<Config::Values::CStringValue>("plugin:hyprimate:window:movement:options:construction:variant", "Choose how Construction moves a window: carry it with workers (default), lift it with a crane, or relocate its pieces. All three use workers to resize the intact window. Native explicitly opts out of movement and resize effects.", "crew_carry",

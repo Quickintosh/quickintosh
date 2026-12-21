@@ -1,4 +1,8 @@
-"""Exercise moving translucent panes on an isolated Hyprland with HyprGlass."""
+"""Exercise the Quickintosh slide on an isolated, scale-1 Hyprland.
+
+Load HyprGlass and Hyprimate from the same bundle with the default window
+effects, a smooth static wallpaper (1760340810.jpg) and a shadowed top gap.
+"""
 import io
 import json
 import os
@@ -58,6 +62,23 @@ def use_shell_slide():
     lua(curve + "\n" + slide)
 
 
+def check_seam(frame, top, label):
+    # The extra transform clips the client and shadow at the same column
+    # inside the moving glass. One edge alone is normal at the pane border.
+    def gradient(y):
+        row = frame.crop((0, y, frame.width, y+1))
+        delta = ImageChops.difference(row.crop((0, 0, row.width-1, 1)), row.crop((1, 0, row.width, 1)))
+        r, g, b = delta.split()
+        return ImageChops.lighter(b, ImageChops.lighter(r, g))
+
+    shared = ImageChops.darker(gradient(top-3), gradient(top+110))
+    peak = shared.getextrema()[1]
+    if peak > 25:
+        frame.save(out/f"seam-{label}.png")
+        raise AssertionError(("shadow and client clipped together", label, shared.tobytes().index(peak)+1, peak))
+    return peak
+
+
 def edge(frame, desk):
     # A thin marker follows the client surface, independent of the glass shader.
     y = frame.height // 2
@@ -68,6 +89,9 @@ def edge(frame, desk):
     return bounds[2 if desk == 1 else 0] if bounds else None
 
 
+plugins = {plugin["name"] for plugin in json.loads(ctl("-j", "plugin", "list"))}
+assert {"hyprglass", "hyprimate"} <= plugins, plugins
+assert json.loads(ctl("-j", "getoption", "plugin:hyprimate:window:movement:enabled"))["bool"]
 use_shell_slide()
 path = Path.home()/"panes.qml"
 path.write_text("""import QtQuick
@@ -76,7 +100,7 @@ ShellRoot {
     component Pane: FloatingWindow {
         required property color marker
         visible: true
-        color: "#33000000"
+        color: "#8c12131a"
         implicitWidth: 900
         implicitHeight: 650
         Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 64; color: marker }
@@ -103,6 +127,10 @@ try:
         refs[i] = shot()
         refs[i].save(out/f"desk-{i}.png")
         check(refs[i], f"desk-{i}")
+    tops = {w["at"][1] for w in json.loads(ctl("-j", "clients")) if w["title"].startswith("QI Pane")}
+    assert len(tops) == 1 and min(tops) >= 3, ("expected aligned window shadows", tops)
+    top = tops.pop()
+    peak_seam = 0
     # Measure both directions until settled, including the final approach.
     for desk in (1, 2):
         target = edge(refs[desk], desk)
@@ -112,7 +140,9 @@ try:
         trace = []
         while time.monotonic() < deadline:
             frame = shot()
-            check(frame, f"slide-{desk}-{len(trace)}")
+            label = f"slide-{desk}-{len(trace)}"
+            check(frame, label)
+            peak_seam = max(peak_seam, check_seam(frame, top, label))
             pos = edge(frame, desk)
             if pos is None:
                 continue
@@ -124,6 +154,8 @@ try:
         assert all((b - a) * (1 if desk == 1 else -1) >= -1
                    for a, b in zip(trace, trace[1:])), ("workspace reversed", desk, trace)
         print("workspace", desk, "edge", trace, flush=True)
+    print("Maximum shared edge contrast", peak_seam, flush=True)
+    assert not json.loads(ctl("-j", "getoption", "plugin:hyprimate:window:movement:workspace_movement"))["bool"]
     ctl("hyprglass", "stats", "reset")
     start = time.monotonic()
     errors = []

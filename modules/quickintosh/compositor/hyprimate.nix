@@ -8,7 +8,14 @@ hyprland.stdenv.mkDerivation {
   rev = "49504fabb83411d3862dd76dde9383618ab66a55";
   hash = "sha256-Tn3AC6n8NQNV1Y3GghJBUd0qhMNtZ5Fx6bZJ3pPUS9w=";
  };
- patches = [ ./hyprimate-hyprglass-1.1.patch ./hyprimate-native-special.patch ./hyprimate-respect-no-animation.patch ];
+ patches = [
+  ./hyprimate-hyprglass-1.1.patch
+  ./hyprimate-native-special.patch
+  ./hyprimate-respect-no-animation.patch
+  # A desktop slide already translates both the glass and its clip. Do not
+  # deform the client a second time. Explicit movement preferences still win.
+  ./hyprimate-workspace-motion.patch
+ ];
  postPatch = ''
   sed -i -E '/window(:|\.)(open(:|\.)|close(:|\.))?options(:|\.)liquid(:|\.)color/s/0xff000000/0x00000000/g' config/settings.json config/generated/config_generated.hpp
   cp ${./window-glass-animation.hpp} src/window/hyprland/WindowGlassAnimation.hpp
