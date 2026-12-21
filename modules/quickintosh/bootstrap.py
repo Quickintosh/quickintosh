@@ -16,10 +16,16 @@ if not config.exists():
                 break
     except (OSError, ValueError, TypeError):
         pass
+    # Pin a browser that is really there: the bundle ships none, so a fixed pin would open nothing.
+    import shutil
+    browsers = [('Ardia', 'ardia', 'ardia'), ('Zen', 'zen', 'zen-browser'), ('Firefox', 'firefox', 'firefox'),
+                ('Brave', 'brave', 'brave-browser'), ('Chromium', 'chromium', 'chromium'),
+                ('Google Chrome', 'google-chrome-stable', 'google-chrome')]
+    browser = next(([entry] for entry in browsers if shutil.which(entry[1])), [])
     pinned = [
         ('Launchpad', '__launchpad__', ''), ('Finder', 'quickintosh-finder', 'system-file-manager'),
         ('App Store', 'quickintosh-app-store', 'app-store'),
-        ('Terminal', 'kitty', 'kitty'), ('Zen', 'zen', 'zen-browser'),
+        ('Terminal', 'kitty', 'kitty'), *browser,
         ('Settings', '', 'preferences-system'),
     ]
     config.parent.mkdir(parents=True, exist_ok=True)

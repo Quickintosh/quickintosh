@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authenticate the current Arch user through the host's complete PAM stack.
+"""Authenticate the current user through the host's complete PAM stack.
 
 Run with /usr/bin/python3 and a clean loader environment, never with sudo.
 Credentials arrive on stdin, never argv, environment, files or diagnostics.
@@ -25,13 +25,21 @@ def resolve_service(service, directory=Path('/etc/pam.d')):
     raise RuntimeError('The Quickintosh host PAM policy is missing.')
 
 
-def authenticate(password, service='quickintosh-lock', library='/usr/lib/libpam.so.0', confdir=None):
+# Arch, Fedora and Debian-family hosts keep libpam in different multiarch directories.
+LIBRARIES = ('/usr/lib/libpam.so.0', '/usr/lib64/libpam.so.0', '/usr/lib/x86_64-linux-gnu/libpam.so.0', '/lib/x86_64-linux-gnu/libpam.so.0')
+
+
+def host_library():
+    return next((path for path in LIBRARIES if os.path.isfile(path)), LIBRARIES[0])
+
+
+def authenticate(password, service='quickintosh-lock', library=None, confdir=None):
     if os.getuid() == 0:
         raise RuntimeError('The lock authenticator must run as the desktop user.')
     if confdir is None:
         service = resolve_service(service)
     username = pwd.getpwuid(os.getuid()).pw_name
-    pam = C.CDLL(library)
+    pam = C.CDLL(library or host_library())
     libc = C.CDLL(None)
     libc.calloc.argtypes = [C.c_size_t, C.c_size_t]
     libc.calloc.restype = C.c_void_p

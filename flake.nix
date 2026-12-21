@@ -75,6 +75,7 @@
       }).unwrapped;
       arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
+      installer-setup = import ./installer/setup.nix { desktop = demo; inherit inputs; };
     };
     # A private compositor and software rendering for tests/test_wallpaper_engine_demand.py.
     devShells.${system}.wallpaper-engine-test = let pkgs = import nixpkgs { inherit system; }; in pkgs.mkShellNoCC {
@@ -87,6 +88,7 @@
     archOutputs = let p = self.packages.${system}; in {
       bundle = p.arch.outPath;
       "arch-mesa" = p.arch-mesa.outPath;
+      "installer-setup" = p.installer-setup.outPath;
     };
     checks.${system} = {
       configuration = demo.config.system.build.toplevel;

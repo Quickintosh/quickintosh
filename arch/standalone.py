@@ -118,16 +118,23 @@ def companions(bundle):
     home = Path.home()
     env = dict(os.environ, QUICKINTOSH_ISOLATED='1',
                PATH=str(bundle/'runtime/bin')+':'+os.environ['PATH'])
-    note('Discord · Spotify')
-    with activity('Spotify'):
-        spotify = subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],
-                             env=env,stderr=subprocess.STDOUT,check=False)
+    # The installer window may leave Spotify out.
+    skip_spotify = os.environ.get('QUICKINTOSH_SKIP_SPOTIFY') == '1'
+    note('Discord' if skip_spotify else 'Discord · Spotify')
+    if skip_spotify:
+        spotify = subprocess.CompletedProcess([], 0)
+    else:
+        with activity('Spotify'):
+            spotify = subprocess.run([bundle/'runtime/bin/python3','-I','-B',HERE/'spotify_setup.py'],
+                                 env=env,stderr=subprocess.STDOUT,check=False)
     programs = {
         'Discord': [bundle/'discord-repair/install-clients.py'],
         'Spotify': [bundle/'shell/island-shelf/spotify_flatpak.py','--auto','--register',
                     home/'.local/share/quickintosh/bin/quickintosh'],
     }
     for name, args in programs.items():
+        if name=='Spotify' and skip_spotify:
+            continue
         if name=='Spotify' and spotify.returncode:
             note(message('Spotify pendente. Nova tentativa no próximo login.',
                          'Spotify pending. Setup will retry at the next login.',
@@ -138,6 +145,12 @@ def companions(bundle):
                 subprocess.run([bundle/'runtime/bin/python3','-B',*args],env=env,stderr=subprocess.STDOUT,check=True,timeout=180)
         except (OSError,subprocess.SubprocessError) as error:
             print(error,flush=True)
+            if name=='Spotify':
+                # Expected on a fresh install: the queue link needs Spotify to have run once.
+                note('Spotify · '+message('Abra o Spotify uma vez para ligar a fila à ilha.',
+                                          'Open Spotify once to connect its queue to the island.',
+                                          'Abre Spotify una vez para conectar su cola a la isla.'))
+                continue
             note(name+' · '+message('Abra o app e entre novamente no Quickintosh.',
                                     'Open the app and sign in to Quickintosh again.',
                                     'Abre la aplicación y vuelve a entrar en Quickintosh.'))
@@ -165,7 +178,9 @@ def main(target, source, gpu=None):
     if os.geteuid() == 0 or target not in ('arch','nixos'):
         raise ValueError('Run the installer as your normal desktop user.')
     bundle = Path(source).resolve(strict=True)
-    if bundle/'arch' != HERE or not str(bundle).startswith('/nix/store/'):
+    # The cross-distro installer runs this file from its setup package and registers the session itself.
+    external = os.environ.get('QUICKINTOSH_REGISTER') == 'external'
+    if (bundle/'arch' != HERE and not (external and str(HERE).startswith('/nix/store/'))) or not str(bundle).startswith('/nix/store/'):
         raise ValueError('Unexpected bundle location')
     if (target == 'arch') != bool(gpu):
         raise ValueError('Graphics wrapper mismatch')
@@ -210,6 +225,8 @@ def main(target, source, gpu=None):
         for file in (activation.home/'.local/bin/start-quickintosh', activation.root/'bin/rice-shell'):
             if not os.access(file, os.X_OK):
                 raise ValueError('Missing launcher '+str(file))
+        if external:
+            return
         if reuse:
             if not registered():
                 raise RuntimeError('NixOS registration changed. Run the installer again.')

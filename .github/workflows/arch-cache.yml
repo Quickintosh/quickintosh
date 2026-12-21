@@ -102,11 +102,12 @@ jobs:
       - name: Test
         run: |
           python3 tests/test_installer_terminal.py
+          python3 tests/test_installer_engine.py
           python3 tests/test_binary_cache.py
           python3 tests/test_gpu_wrapper.py
       - name: Build the complete bundle
         run: |
-          nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa
+          nix build --no-write-lock-file --no-link -L .#arch .#arch-mesa .#installer-setup
           df -h /
       - name: Render the pinned installer
         run: |
@@ -141,6 +142,75 @@ jobs:
             echo "Release arch-$GITHUB_SHA already exists"
             exit 0
           fi
+          # A pre-release until the VM test below passes; the site always runs the latest release.
           gh release create "arch-$GITHUB_SHA" release/install.sh release/outputs.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --latest=false --title "Arch installer · $GITHUB_SHA" \
+            --prerelease --title "Arch installer · $GITHUB_SHA" \
             --notes "Linux x86_64 installer pinned to this revision. Binaries come from https://quickintosh.cachix.org, signed by quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A=. Sources and build definitions are pinned by flake.lock. Discord is never uploaded. outputs.json lists the pinned store paths."
+  verify:
+    # The published installer, as a user runs it, in fresh VMs: install, restart into the desktop, uninstall,
+    # and compare the machine with how it was.
+    needs: [credential, release]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, fedora-45, ubuntu-24.04, ubuntu-26.04]  # 26.04: sudo-rs, as on Mint 27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso >/dev/null
+          sudo mkdir -p /mnt/vmtest && sudo chown "$USER" /mnt/vmtest
+      - name: Install and uninstall in ${{ matrix.distro }}
+        run: python3 tests/vm/vmtest.py "${{ matrix.distro }}" release/install.sh --work /mnt/vmtest/work --cache /mnt/vmtest/cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vmtest-${{ matrix.distro }}
+          path: |
+            /mnt/vmtest/work/*.png
+            /mnt/vmtest/work/*.log
+            /mnt/vmtest/work/result.json
+          retention-days: 14
+  promote:
+    needs: [credential, verify]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: arch-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-installer
+          path: release/
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v15
+        with:
+          name: quickintosh
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          skipPush: true
+      - name: Keep the verified binaries in the cache
+        run: |
+          # Pinned paths and their closures are never garbage collected; the newest three releases stay.
+          for key in bundle arch-mesa installer-setup; do
+            path=$(python3 -c 'import json,sys; print(json.load(open("release/outputs.json"))[sys.argv[1]])' "$key")
+            cachix pin quickintosh "arch-$key" "$path" --keep-revisions 3
+          done
+      - name: Make it the installer everyone gets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "arch-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

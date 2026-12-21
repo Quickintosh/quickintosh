@@ -172,6 +172,24 @@ class Desktop(unittest.TestCase):
             self.assertEqual(pinned['App Store']['cmd'], 'quickintosh-app-store')
             self.assertEqual(pinned['App Store']['icon'], 'app-store')
 
+    def test_the_dock_pins_only_a_browser_that_is_installed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tools = Path(tmp)/'bin'
+            tools.mkdir()
+            def seed(*browsers):
+                for old in tools.iterdir():
+                    old.unlink()
+                for name in browsers:
+                    (tools/name).write_text('#!/bin/sh\n')
+                    (tools/name).chmod(0o755)
+                home = Path(tempfile.mkdtemp(dir=tmp))
+                subprocess.run([sys.executable, ROOT/'modules/quickintosh/bootstrap.py', '/wallpaper.png'],
+                               env=dict(os.environ, HOME=str(home), PATH=str(tools)), check=True)
+                return [app['name'] for app in json.loads((home/'.config/quickintosh/shell-config.json').read_text())['dock']['pinnedApps']]
+            self.assertEqual(seed(), ['Launchpad', 'Finder', 'App Store', 'Terminal', 'Settings'])
+            self.assertEqual(seed('firefox')[4], 'Firefox')
+            self.assertEqual(seed('firefox', 'ardia')[4], 'Ardia')
+
     def test_existing_dock_is_left_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp)/'.config/quickintosh/shell-config.json'
@@ -191,7 +209,8 @@ class Desktop(unittest.TestCase):
     def test_every_install_route_provides_flatpak(self):
         self.assertIn('services.flatpak.enable = true;', (ROOT/'nix/module.nix').read_text())
         self.assertIn('services.flatpak.enable = true;', (ROOT/'arch/session.nix').read_text())
-        self.assertRegex((ROOT/'installer/install.sh.in').read_text(), r'(?m)^\s+flatpak ')
+        engine = (ROOT/'installer/engine/system.py').read_text()  # Arch, Fedora, Ubuntu and Mint
+        self.assertRegex(engine, r"'flatpak':\s+\{'arch': 'flatpak', 'fedora': 'flatpak', 'debian': 'flatpak'\}")
         self.assertIn('quickintosh-app-store', (ROOT/'arch/standalone.py').read_text())
 
 

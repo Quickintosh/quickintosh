@@ -52,17 +52,20 @@ class Installer(unittest.TestCase):
             self.assertFalse(standalone.registered(config,current,profile))
 
     def test_platform(self):
-        src=(ROOT/'installer/install.sh.in').read_text().split('main()')[0]
+        src=(ROOT/'installer/install.sh.in').read_text().split('\nmain()')[0]
         release=self.work/'os-release'
         for text,expected in [
              ('ID=arch','arch'), ('ID=nixos\nID_LIKE=arch','nixos'),
-             ('ID=cachyos','arch'), ('ID=endeavouros','arch'),
+             ('ID=cachyos','arch'), ('ID=endeavouros','arch'), ('ID=omarchy\nID_LIKE=arch','arch'),
              ('ID=manjaro\nID_LIKE="arch linux"','arch'),
-             ('ID=ubuntu\nID_LIKE=debian',''), ('ID_LIKE=arch','')]:
+             ('ID=fedora','fedora'), ('ID=nobara\nID_LIKE="rhel centos fedora"','fedora'),
+             ('ID=ubuntu\nID_LIKE=debian','debian'), ('ID=linuxmint\nID_LIKE="ubuntu debian"','debian'),
+             ('ID=pop\nID_LIKE="ubuntu debian"','debian'), ('ID=debian','debian'),
+             ('ID=opensuse-tumbleweed\nID_LIKE="opensuse suse"',''), ('ID=gentoo',''), ('ID_LIKE=arch','')]:
             release.write_text(text+'\n')
-            p=subprocess.run(['bash','-c',src+'platform "$1"','test',str(release)],text=True,capture_output=True)
-            self.assertEqual(p.returncode==0, bool(expected),p.stderr)
-            self.assertEqual(p.stdout.strip(),expected)
+            p=subprocess.run(['bash','-c',src+'\nplatform "$1"','test',str(release)],text=True,capture_output=True)
+            self.assertEqual(p.returncode==0, bool(expected),text+p.stderr)
+            self.assertEqual(p.stdout.strip(),expected,text)
 
     def test_profile(self):
         for name in ('arch','nixos'):

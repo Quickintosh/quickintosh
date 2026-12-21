@@ -19,6 +19,10 @@ if [ "$(id -u)" = 0 ] || [ ! -x "$HOME/.local/bin/start-quickintosh" ]; then
     echo 'Install Quickintosh for this account first.' >&2
     exit 1
 fi
+if [ -e /var/lib/quickintosh/uninstalling ]; then
+    echo 'Quickintosh is being uninstalled.' >&2
+    exit 1
+fi
 exec "$HOME/.local/bin/start-quickintosh"
 """
 ENTRY = """[Desktop Entry]
@@ -155,7 +159,9 @@ def require_connect(directory):
 
 
 def arch():
-    require_connect(Path('/usr/bin'))
+    # KDE Connect is optional since the cross-distro installer: integrate it only when present.
+    if os.access('/usr/bin/kdeconnect-cli', os.X_OK):
+        require_connect(Path('/usr/bin'))
     files = [(Path('/usr/local/bin/start-quickintosh'),START.encode(),0o755),
              (Path('/usr/share/wayland-sessions/quickintosh.desktop'),ENTRY.encode(),0o644)]
     for path, data, _ in files:
@@ -184,7 +190,7 @@ if __name__ == '__main__':
                     raise ValueError('Expected the previous immutable session module')
                 previous = old.read_text()
             nixos(configuration(Path('/etc/nixos/configuration.nix')), previous=previous)
-        elif sys.argv[1] == 'arch' and Path('/usr/bin/pacman').is_file():
+        elif sys.argv[1] == 'arch' and not Path('/etc/NIXOS').exists():  # any non-NixOS host: Arch, Fedora, Debian family
             arch()
         else:
             raise SystemExit('System integration mismatch')

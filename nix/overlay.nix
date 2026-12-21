@@ -45,11 +45,23 @@ let
       fi
     '';
   });
-  # The portal itself does not need recompilation for the compositor patch.
-  # Reuse its cached binary and only rewrite wrapper references so commands
-  # such as hyprctl resolve to the patched Hyprland selected by this system.
+  # The portal does not need recompilation for the compositor patch: wrapper
+  # references are rewritten below so commands such as hyprctl resolve to the
+  # patched Hyprland. It is rebuilt (in CI, small) for its own exit crash:
+  # upstream #453, still open. The fix is applied only while the source lacks
+  # it, so an upstream release with the fix drops it without anyone editing this.
+  portalExitPatch = builtins.path {
+    path = ../modules/xdph-release-wayland.patch;
+    name = "xdph-release-wayland.patch";
+  };
   cachedHyprlandPortal =
-    if modernHyprland then hyprland-src.packages.${system}.xdg-desktop-portal-hyprland
+    if modernHyprland then hyprland-src.packages.${system}.xdg-desktop-portal-hyprland.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        if ! grep -q 'workspaceSource.reset()' src/core/PortalManager.cpp; then
+          patch -p1 < ${portalExitPatch}
+        fi
+      '';
+    })
     else patchedPkgs.xdg-desktop-portal-hyprland;
   matchedHyprlandPortalBase =
     patchedPkgs.runCommand "xdg-desktop-portal-hyprland-${cachedHyprlandPortal.version}-matched" { }

@@ -4,6 +4,16 @@ from media_palette import palette_image
 import shlex,json,tomllib,subprocess,sys,fcntl,hashlib,time,os
 
 HOME=Path.home();STATE=HOME/'.local/state/quickintosh/theming';STATE.mkdir(parents=True,exist_ok=True)
+# Toolkit and bundled-app themes are always written. Any other app is themed only once its own
+# folder exists, so a fresh home never gets ~/.steam or ~/.config/zed for apps that are not installed.
+ALWAYS=('.config/gtk-3.0','.config/gtk-4.0','.config/qt5ct','.config/qt6ct','.config/kitty','.config/quickintosh','.local/state','.cache')
+def app_present(target):
+ try:relative=target.relative_to(HOME)
+ except ValueError:return True
+ parts=relative.parts
+ if len(parts)<3:return True
+ root=Path(*parts[:2])
+ return any(str(relative).startswith(a+'/') for a in ALWAYS) or (HOME/root).is_dir()
 SOURCE=Path(sys.argv[1]);image=Path(sys.argv[2]).expanduser();mode=sys.argv[3]
 subprocess.run(['quickintosh-desktop-profile','mode',mode],check=True)
 if not image.is_file():raise SystemExit('Wallpaper is not a readable image')
@@ -67,6 +77,8 @@ with (STATE/'apply.lock').open('w') as lock:
     snapshot['files'][key]={'data':base64.b64encode(target.read_bytes()).decode()} if target.exists() else None
   if target.is_symlink() and str(target.resolve()).startswith('/nix/store/'):
    skipped.append(name+': immutable output');continue
+  if not app_present(target):
+   skipped.append(name+': app not installed');continue
   target.parent.mkdir(parents=True,exist_ok=True)
   if name.startswith('gtk'):t.pop('post_hook',None)
   if 'post_hook' in t:

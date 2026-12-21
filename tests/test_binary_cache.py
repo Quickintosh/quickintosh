@@ -14,6 +14,7 @@ CACHE_URL = 'https://quickintosh.cachix.org'
 CACHE_KEY = 'quickintosh.cachix.org-1:B04vWXj0jhmDGZ+w3MRFzVxnrEScH+x6uO9GyOlHp6A='
 BUNDLE = '/nix/store/' + 'a'*32 + '-quickintosh-arch-bundle'
 MESA = '/nix/store/' + 'b'*32 + '-nixGLIntel'
+SETUP = '/nix/store/' + 'c'*32 + '-quickintosh-installer-setup'
 WORKFLOW = ROOT/'.github/workflows/arch-cache.yml'
 
 
@@ -119,7 +120,7 @@ class Render(unittest.TestCase):
         nix.chmod(0o700)
         self.calls = Path(tmp.name)/'calls'
         self.env = dict(os.environ, PATH=str(tools)+os.pathsep+os.environ['PATH'], NIX_CALLS=str(self.calls),
-                        NIX_OUTPUT=json.dumps({'arch-mesa': MESA, 'bundle': BUNDLE}),
+                        NIX_OUTPUT=json.dumps({'arch-mesa': MESA, 'bundle': BUNDLE, 'installer-setup': SETUP}),
                         GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t', GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@t')
         self.env.pop('CACHE_OUTPUTS', None)
         for command in (['init', '-q'], ['add', '.'], ['commit', '-qm', 'x']):
@@ -135,6 +136,7 @@ class Render(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("bundle_path='" + BUNDLE + "'", result.stdout)
         self.assertIn("mesa_path='" + MESA + "'", result.stdout)
+        self.assertIn("setup_path='" + SETUP + "'", result.stdout)
         self.assertIn("revision='" + self.revision + "'", result.stdout)
         self.assertNotRegex(result.stdout, r'@[A-Z_]+@')
         self.assertIn('eval --json --no-write-lock-file .#archOutputs', self.calls.read_text())

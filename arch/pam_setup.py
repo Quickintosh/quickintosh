@@ -13,7 +13,25 @@ def source_policy(directory, name, vendor=Path('/usr/lib/pam.d')):
     return local if local.exists() else vendor/name
 
 
-def build_policies(directory, modules=Path('/usr/lib/security')):
+# Module directories of Arch, Fedora and Debian-family hosts.
+MODULE_DIRS=(Path('/usr/lib/security'),Path('/usr/lib64/security'),Path('/usr/lib/x86_64-linux-gnu/security'),Path('/lib/x86_64-linux-gnu/security'))
+LIBRARIES=(Path('/usr/lib/libpam.so.0'),Path('/usr/lib64/libpam.so.0'),Path('/usr/lib/x86_64-linux-gnu/libpam.so.0'),Path('/lib/x86_64-linux-gnu/libpam.so.0'))
+HELPERS=(Path('/usr/bin/unix_chkpwd'),Path('/usr/sbin/unix_chkpwd'),Path('/sbin/unix_chkpwd'))
+
+def first(paths, test=lambda p: p.exists()):
+    return next((p for p in paths if test(p)), paths[0])
+
+def host_modules():
+    return first(MODULE_DIRS, lambda p: (p/'pam_unix.so').exists())
+
+def base_policy(directory):
+    """Arch and Fedora stack on system-auth; Debian, Ubuntu and Mint on common-auth."""
+    for name in ('system-auth','common-auth'):
+        if source_policy(directory,name).is_file():return name
+    return 'system-auth'
+
+def build_policies(directory, modules=None):
+    modules=modules or host_modules()
     policies={}
     def copy(name):
         if not NAME.fullmatch(name):raise ValueError('Unsupported PAM policy name')
@@ -33,17 +51,18 @@ def build_policies(directory, modules=Path('/usr/lib/security')):
             rows.append(body+(separator+comment if separator else ''))
         policies[target]='\n'.join(rows)+'\n'
         return target
-    copy('system-auth')
-    policies['quickintosh-lock']='# Quickintosh Arch host policy\nauth include quickintosh-system-auth\n'
+    base=copy(base_policy(directory))
+    policies['quickintosh-lock']='# Quickintosh Arch host policy\nauth include '+base+'\n'
     # Never submit an empty password to the host password stack in the
     # fingerprint retry loop (this can trigger pam_faillock).
     fingerprint=modules/'pam_fprintd.so'
     policies['quickintosh-lock-fprint']='# Quickintosh Arch host policy\nauth required '+str(fingerprint if fingerprint.exists() else modules/'pam_deny.so')+'\n'
     return policies
 
-def diagnose(directory=Path('/etc/pam.d'),library=Path('/usr/lib/libpam.so.0'),helper=Path('/usr/bin/unix_chkpwd')):
+def diagnose(directory=Path('/etc/pam.d'),library=None,helper=None):
+    library=library or first(LIBRARIES);helper=helper or first(HELPERS)
     checks={'host_python':Path('/usr/bin/python3').is_file(),'host_pam':library.is_file(),
-            'lock_policy':(directory/'quickintosh-lock').is_file(),'host_system_auth':source_policy(directory, 'system-auth').is_file()}
+            'lock_policy':(directory/'quickintosh-lock').is_file(),'host_system_auth':source_policy(directory, base_policy(directory)).is_file()}
     try:
         mode=helper.stat()
         checks['host_password_helper']=mode.st_uid==0 and bool(mode.st_mode & (stat.S_ISUID | stat.S_ISGID)) and os.access(helper,os.X_OK)
