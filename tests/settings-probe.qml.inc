@@ -3,9 +3,11 @@
   const match=sidebar.model.find(row=>row.term===term)
   if(match)window.choose(match)
  }
- function testScroll():void{
+ function testHeader(scroll:bool):string{
+  const nav=pointer.findChild(window.contentItem,'settings-history')
   const view=loader.item.contentItem
-  view.contentY=Math.max(0,view.contentHeight-view.height)
+  if(scroll)view.contentY=Math.max(0,view.contentHeight-view.height)
+  return JSON.stringify({glass:pageGlass.visible,opacity:pageGlass.opacity,blur:pageGlass.blurAmount,scrolling:nav.scrolling})
  }
  function testProbe():string{
   return JSON.stringify({page:window.route,highlighted:highlight.visible,attempts:destination.attempts,term:destination.term,y:loader.item.contentItem?.contentY,

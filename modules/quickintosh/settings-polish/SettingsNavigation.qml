@@ -5,6 +5,7 @@ import Quickshell
 import qs.services
 Item {
  id:root
+ property bool scrolling:false
  property bool canBack:false
  property bool canForward:false
  signal back()
@@ -14,11 +15,17 @@ Item {
  signal jump(int index)
  implicitWidth:74;implicitHeight:36
  readonly property bool animate: !SettingsPreferences.accessibility.reduceMotion
- readonly property bool solid: SettingsPreferences.accessibility.reduceTransparency
+ readonly property bool solid: SettingsPreferences.accessibility.reduceTransparency || SettingsPreferences.accessibility.increaseContrast
  Rectangle {
   anchors.fill: parent
   radius: height/2
-  color: Theme.isLight ? (root.solid ? '#ffffff' : '#faffffff') : (root.solid ? '#2c2c2c' : '#ed2c2c2c')
+  // Let the page show through the fill only. Keep the arrows and divider sharp.
+  readonly property bool translucent: root.scrolling && !root.solid
+  color: Theme.isLight ? (translucent ? '#73ffffff' : '#ffffff') : (translucent ? '#8c2c2c2c' : '#2c2c2c')
+  Behavior on color {
+   enabled: root.animate && !root.solid
+   ColorAnimation { duration: 100; easing.type: Easing.OutCubic }
+  }
   border.width: 1
   border.color: Theme.isLight ? '#c0ffffff' : '#29ffffff'
   layer.enabled: !root.solid

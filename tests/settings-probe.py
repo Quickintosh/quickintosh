@@ -14,8 +14,15 @@ def capture(name):
 
 call('navigate','general')
 time.sleep(.4)
-call('testScroll')
+moving = json.loads(call('testHeader','true'))
+assert moving['glass'] and moving['scrolling'] and 0 < moving['opacity'] < 1 and moving['blur'] > 0,moving
 first = probe()
+resting = json.loads(call('testHeader','false'))
+assert resting == dict(moving, scrolling=False),resting
+call('testFlags','true')
+reduced = json.loads(call('testHeader','false'))
+assert not reduced['glass'] and not reduced['scrolling'],reduced
+call('testFlags','false')
 assert first['y'] > 0,first
 call('testSearch','reduce motion')
 found = probe()

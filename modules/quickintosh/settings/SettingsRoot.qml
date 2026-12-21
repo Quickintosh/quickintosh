@@ -140,13 +140,14 @@ FloatingWindow{
   required property var view
   readonly property real offset:view ? view.contentY-view.originY:0
   readonly property bool moving:!!view && (view.moving || settling.running)
-  onOffsetChanged:if(offset>0)settling.restart()
+  onOffsetChanged:if(offset>0)settling.restart();else settling.stop()
+  readonly property bool scrolling:visible && moving
+  property real blurAmount:.38
   Timer{id:settling;interval:180}
   clip:true
   visible:offset>0 && !SettingsPreferences.accessibility.reduceTransparency &&
           !SettingsPreferences.accessibility.increaseContrast
-  opacity:moving ? .39:.17
-  Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180}}
+  opacity:.39
   ShaderEffectSource{
    anchors.fill:parent
    sourceItem:glass.visible ? glass.view.contentItem:null
@@ -155,7 +156,7 @@ FloatingWindow{
    textureSize:Qt.size(Math.max(1,width/3),Math.max(1,height/3))
    smooth:true
    layer.enabled:glass.visible && GraphicsInfo.api!==GraphicsInfo.Software
-   layer.effect:MultiEffect{blurEnabled:true;blurMax:8;blur:glass.moving ? .38:.72;autoPaddingEnabled:false}
+   layer.effect:MultiEffect{blurEnabled:true;blurMax:8;blur:glass.blurAmount;autoPaddingEnabled:false}
   }
  }
  component HeaderDragArea: Item {
@@ -202,6 +203,9 @@ FloatingWindow{
     ScrollGlass{
      view:sidebar;x:sidebar.x+sidebar.parent.x;y:sidebar.y+sidebar.parent.y-height
      width:sidebar.width;height:32
+     opacity:moving ? .39:.17
+     blurAmount:moving ? .38:.72
+     Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180}}
     }
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
@@ -267,13 +271,23 @@ FloatingWindow{
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:52
       ScrollGlass{
+       id:pageGlass
+       // Keep the page visible behind the title even after scrolling stops.
        readonly property var pageView:loader.item?.contentItem
        view:!SettingsState.error && pageView instanceof Flickable ? pageView:null
-       width:parent.width;height:40;anchors.bottom:parent.bottom
+       anchors.fill:parent
       }
       HeaderDragArea{}
       RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
-       SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}
+       SettingsNavigation{
+        objectName:'settings-history'
+        Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight
+        scrolling:pageGlass.scrolling
+        canBack:window.canBack;canForward:window.canForward
+        history:window.history;position:window.historyIndex
+        onJump:index=>window.jump(index)
+        onBack:window.back();onForward:window.forward()
+       }
        Text{Layout.fillWidth:true;text:window.wallpaperPage?.sectionTitle || window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}
       }
      }
