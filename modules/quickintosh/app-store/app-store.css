@@ -221,6 +221,11 @@ window.quickintosh-app-store .app-title {
 window.quickintosh-app-store label.app-developer link {
   text-decoration: none;
 }
+/* MacTahoe paints both GTK text nodes. Let the release card show through. */
+window.quickintosh-app-store .qi-release-notes textview,
+window.quickintosh-app-store .qi-release-notes textview > text {
+  background: transparent;
+}
 /* Cover the details page, including its own Back and Share controls. */
 window.quickintosh-app-store .qi-preview {
   background: @view_bg_color;

@@ -135,6 +135,16 @@ s = replace(s, "  /* Ignore if this is a modifier-shortcut of some sort */", """
     return FALSE;
   /* Ignore if this is a modifier-shortcut of some sort */""")
 p.write_text(s)
+# Preview and version history share the same release row. Keep the theme's
+# editable text surfaces out of the read-only notes.
+p = source / "bz-releases-list.c"
+anchor = '      description_widget = bz_appstream_description_render_new ();'
+s = replace(p.read_text(), anchor, anchor + '''
+      gtk_widget_add_css_class (GTK_WIDGET (description_widget), "qi-release-notes");''')
+for widget in ('fading_clamp', 'description_widget'):
+    margin = f'gtk_widget_set_margin_top (GTK_WIDGET ({widget}), 10);'
+    s = replace(s, margin, f'gtk_widget_set_margin_top (GTK_WIDGET ({widget}), 4);')
+p.write_text(s)
 p = source / "bz-full-view.blp"
 s = p.read_text().replace('pixel-size: 128;', 'pixel-size: 104;')
 s = replace(s, 'Adw.HeaderBar header_bar {', '''Adw.HeaderBar header_bar {
@@ -149,7 +159,9 @@ s = replace(s, 'Adw.HeaderBar header_bar {', '''Adw.HeaderBar header_bar {
         }''')
 a = s.index("                        $BzReleasesPreview releases_list {")
 b = s.index("\n                        }", a) + len("\n                        }")
-releases = s[a:b]
+releases = replace(s[a:b], '$BzReleasesPreview releases_list {', '''child: $BzReleasesPreview releases_list {
+                          margin-start: 25;
+                          margin-end: 25;''')
 s = s[:a] + s[b:]
 s = replace(s, "                  $BzScreenshotsCarousel screenshots {", '''
                   Adw.Clamp {
@@ -165,10 +177,7 @@ s = replace(s, "                  $BzScreenshotsCarousel screenshots {", '''
                   Adw.Clamp {
                     visible: bind releases_list.visible;
                     maximum-size: 910;
-                    tightening-threshold: 576;
-                    margin-start: 25;
-                    margin-end: 25;
-''' + releases.replace("$BzReleasesPreview", "child: $BzReleasesPreview").rstrip() + ''';
+''' + releases.rstrip() + ''';
                   }
                   Adw.Clamp {
                     visible: bind screenshots.visible;
