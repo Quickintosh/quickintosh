@@ -2,6 +2,8 @@
 import importlib.util
 import json
 import os
+import shlex
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -132,6 +134,50 @@ class Flathub(unittest.TestCase):
         text = (STORE/'flathub.flatpakrepo').read_text()
         self.assertIn('Url=https://dl.flathub.org/repo/\n', text)
         self.assertRegex(text, r'GPGKey=\S{500,}')
+
+
+class Accent(unittest.TestCase):
+    def test_resolved_accent_and_contrast(self):
+        # Exercise the store's actual palette code without starting GTK or Bazaar.
+        if not shutil.which('cc') or not shutil.which('pkg-config'):
+            self.skipTest('C compiler and pkg-config required')
+        flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libadwaita-1', 'json-glib-1.0'],
+                               capture_output=True, text=True)
+        if flags.returncode:
+            self.skipTest('libadwaita and json-glib development files required')
+        source = r'''
+#include <adwaita.h>
+typedef GtkWindow BzWindow;
+#include "material.c"
+
+int main (int argc, char **argv)
+{
+  g_autoptr(JsonObject) appearance = json_object_new ();
+  g_autoptr(GString) rules = g_string_new (NULL);
+  json_object_set_string_member (appearance, "accentOverride", argv[1]);
+  qi_accent (rules, appearance, argv[2], !g_str_equal (argv[2], "light"));
+  g_print ("%s", rules->str);
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp)/'test-accent'
+            subprocess.run(['cc', '-I', STORE/'tahoe', '-x', 'c', '-', '-o', exe,
+                            *shlex.split(flags.stdout), '-lm'], input=source, text=True, check=True)
+
+            def rules(color, mode):
+                return subprocess.check_output([exe, color, mode], text=True)
+
+            lilac = rules('#bbc3ff', 'dark')
+            self.assertIn('--accent-bg-color:#bbc3ff;', lilac)
+            self.assertIn('--accent-fg-color:black;', lilac)
+            self.assertIn('--accent-color:rgb(187,195,255);', lilac)
+            self.assertIn('--accent-fg-color:white;', rules('#4250cb', 'light'))
+            yellow = rules('#ffcc00', 'light')
+            self.assertIn('--accent-bg-color:#ffcc00;', yellow)
+            self.assertNotIn('--accent-color:rgb(255,204,0);', yellow)
+            for mode, default in [('dark', '#0091ff'), ('light', '#0088ff'), ('glass', '#1c7aff')]:
+                self.assertIn('--accent-bg-color:' + default + ';', rules('', mode))
+                self.assertEqual(rules('#abcdef; color:red', mode), rules('', mode))
 
 
 class Desktop(unittest.TestCase):

@@ -25,8 +25,13 @@ Select an app to see its permissions, release notes and screenshots when
 provided. Share copies the Flathub URL or the appstream URI. Open Preferences
 from the main menu for automatic updates, notifications and content filters.
 The store uses the shell language on launch. Light, dark, glass tint and
-Reduce Transparency are applied to the running window. Descriptions and
-release notes use the translations supplied by each publisher.
+Reduce Transparency are applied to the running window. Buttons, links, the
+selected page and keyboard focus follow the accent in Settings → Appearance.
+Choose Wallpaper there to follow wallpaper changes. Filled actions keep the
+selected color, with contrasting labels. Standalone text adapts to the surface
+when needed for legibility. High contrast retains the toolkit's colors.
+
+Descriptions and release notes use the translations supplied by each publisher.
 
 ## Choosing icons
 
@@ -72,7 +77,9 @@ enabled by `arch/session.nix` (one-command installer) or `nix/module.nix` (flake
 ## Validation
 
 `python3 tests/test_app_store.py` covers naming, translations, Flathub setup, icon
-resolution, Dock defaults and stylesheet scope.
+resolution, Dock defaults and stylesheet scope. With a C compiler, pkg-config,
+libadwaita and json-glib development files, it also checks the accent and contrast
+logic without opening a window.
 
 The Bazaar source is restored from a pinned Quickintosh cache archive and checked
 against the original upstream source tree SHA-256. This avoids GNOME GitLab

@@ -28,6 +28,8 @@ class PaletteHook(unittest.TestCase):
             (profile/'active.json').write_text('{"files":{}}')
             config = home/'.config/noctalia-legacy'
             config.mkdir(parents=True)
+            # The legacy template is only applied when Hyprland has a config directory.
+            (home/'.config/hypr').mkdir()
             (config/'settings.json').write_text(json.dumps({
                 'templates': {'activeTemplates': [{'id':'hyprland-colors','enabled':True}]}}))
             cache = home/'.cache/noctalia-legacy'

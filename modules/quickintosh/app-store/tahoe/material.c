@@ -2,6 +2,8 @@
 // Reload only the application's material when the shell atomically replaces
 // its settings. libadwaita still owns automatic mode and high contrast.
 #include <json-glib/json-glib.h>
+#include <math.h>
+#include <string.h>
 
 static JsonObject *
 qi_read (JsonParser *parser, const char *relative)
@@ -17,6 +19,48 @@ qi_child (JsonObject *parent, const char *name)
 {
   JsonNode *node = parent ? json_object_get_member (parent, name) : NULL;
   return node && JSON_NODE_HOLDS_OBJECT (node) ? json_node_get_object (node) : NULL;
+}
+
+static double
+qi_linear (double channel)
+{
+  return channel <= .04045 ? channel / 12.92 : pow ((channel + .055) / 1.055, 2.4);
+}
+
+static double
+qi_luminance (GdkRGBA color)
+{
+  return .2126 * qi_linear (color.red) + .7152 * qi_linear (color.green) + .0722 * qi_linear (color.blue);
+}
+
+static void
+qi_accent (GString *rules, JsonObject *appearance, const char *mode, gboolean dark)
+{
+  // Theme.setAccent writes the resolved color for manual, multicolor and wallpaper.
+  const char *hex = json_object_get_string_member_with_default (appearance, "accentOverride", "");
+  GdkRGBA fill;
+  if (!hex || hex[0] != '#' || strspn (hex + 1, "0123456789abcdefABCDEF") != 6 || hex[7] != '\0')
+    hex = g_str_equal (mode, "light") ? "#0088ff" : g_str_equal (mode, "dark") ? "#0091ff" : "#1c7aff";
+  gdk_rgba_parse (&fill, hex);
+
+  // Keep the exact fill. Only adjust standalone text if it would disappear
+  // against the pill, the darkest light surface or lightest dark surface.
+  GdkRGBA ink = fill;
+  double surface = qi_linear (dark ? .21 : .93);
+  double target = dark ? 1 : 0;
+  for (int i = 0; i < 20; ++i)
+    {
+      double lum = qi_luminance (ink);
+      if ((MAX (surface, lum) + .05) >= 4.5 * (MIN (surface, lum) + .05))
+        break;
+      ink.red += (target - ink.red) * .10;
+      ink.green += (target - ink.green) * .10;
+      ink.blue += (target - ink.blue) * .10;
+    }
+  g_autofree char *text = gdk_rgba_to_string (&ink);
+  g_string_append_printf (rules,
+    "window.quickintosh-app-store { --accent-color:%s; --accent-bg-color:%s; --accent-fg-color:%s; }",
+    text, hex, qi_luminance (fill) > .179 ? "black" : "white");
 }
 
 static void
@@ -59,6 +103,8 @@ qi_palette (BzWindow *self)
     dark ? "#242529" : "#f5f6fa", number,
     dark ? "invert(1)" : "none");
   g_autoptr(GString) rules = g_string_new (css);
+  if (a && !adw_style_manager_get_high_contrast (manager))
+    qi_accent (rules, a, mode, dark);
   const char *actions[] = {"close", "minimize", "maximize"};
   for (guint i=0; i<G_N_ELEMENTS (actions); i++)
     for (int hover=0; hover<=1; ++hover)

@@ -72,7 +72,7 @@ window.quickintosh-app-store .qi-search {
   box-shadow: none;
 }
 window.quickintosh-app-store .qi-search:focus-within {
-  box-shadow: 0 0 0 2px alpha(@accent_bg_color,.58);
+  box-shadow: 0 0 0 2px alpha(var(--accent-color, @accent_color),.58);
 }
 window.quickintosh-app-store button.qi-link,
 window.quickintosh-app-store button.qi-category {
@@ -100,7 +100,7 @@ window.quickintosh-app-store .qi-sidebar button.qi-link:focus-visible {
   box-shadow: none;
 }
 window.quickintosh-app-store.qi-nav-focus:focus-within .qi-sidebar button.qi-link:focus {
-  outline: 2px solid alpha(@accent_color,.85);
+  outline: 2px solid alpha(var(--accent-color, @accent_color),.85);
   outline-offset: -2px;
 }
 window.quickintosh-app-store button.qi-link:hover,
@@ -109,7 +109,7 @@ window.quickintosh-app-store button.qi-category:hover {
 }
 window.quickintosh-app-store button.qi-link.qi-chosen {
   background-color: alpha(@window_fg_color,.08);
-  color: @accent_color;
+  color: var(--accent-color, @accent_color);
   font-weight: 600;
 }
 window.quickintosh-app-store button.qi-category {
@@ -178,7 +178,7 @@ window.quickintosh-app-store button.qi-see {
   min-height: 28px;
   min-width: 52px;
   padding: 0 10px;
-  color: @accent_color;
+  color: var(--accent-color, @accent_color);
   font-weight: 650;
   font-size: 14px;
   background: alpha(@window_fg_color,.08);
@@ -191,9 +191,11 @@ window.quickintosh-app-store button.qi-see {
   font-weight: 460;
   padding-right: 0;
 }
-window.quickintosh-app-store button.qi-get:hover {
-  background: @accent_bg_color;
-  color: @accent_fg_color;
+window.quickintosh-app-store button.qi-get:hover,
+window.quickintosh-app-store button.qi-get:active,
+window.quickintosh-app-store button.suggested-action:not(.destructive-action) {
+  background: var(--accent-bg-color, @accent_bg_color);
+  color: var(--accent-fg-color, @accent_fg_color);
 }
 window.quickintosh-app-store button.qi-get:active {
   transform: scale(.94);
@@ -261,7 +263,7 @@ window.quickintosh-app-store.qi-pointer-focus button:focus:not(:focus-visible) {
 }
 window.quickintosh-app-store:not(.qi-pointer-focus) popover.menu modelbutton:focus,
 window.quickintosh-app-store:not(.qi-pointer-focus) popover.menu button:focus {
-  outline: 2px solid alpha(@accent_color,.8);
+  outline: 2px solid alpha(var(--accent-color, @accent_color),.8);
   outline-offset: -2px;
 }
 window.quickintosh-app-store .qi-catalog button.qi-more {
