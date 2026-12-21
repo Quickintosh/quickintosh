@@ -8,6 +8,12 @@ from showcase_content import COPY
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASES = 'https://github.com/Quickintosh/quickintosh/releases'
+REPORT_BUG = 'https://github.com/Quickintosh/quickintosh/issues/new'
+LINK_LABELS = {
+    'en': ('Website', 'License', 'Credits', 'Report a bug'),
+    'pt': ('Site', 'Licença', 'Créditos', 'Reportar bug'),
+    'es': ('Sitio web', 'Licencia', 'Créditos', 'Reportar error'),
+}
 TEXT = {
     'en': (
         'The BEST Linux desktop inspired by macOS.',
@@ -63,12 +69,16 @@ Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio
 }
 
 
-def icon_row(links, size):
-    items = [
-        f'<a href="{href}" title="{escape(label)}"><img src="{src}" width="{size}" alt="{escape(label)}"></a>'
-        for href, src, label in links
-    ]
+def centered(items):
     return '<p align="center">\n  ' + '\n  '.join(items) + '\n</p>'
+
+
+def image_link(href, src, label, size, compact=None):
+    label = escape(label)
+    image = f'<img src="{src}" {size} alt="{label}">'
+    if compact:
+        image = f'<picture><source media="(max-width: 400px)" srcset="{compact}">{image}</picture>'
+    return f'<a href="{href}" title="{label}">{image}</a>'
 
 
 def render(lang, main=False, existing=None):
@@ -85,17 +95,31 @@ def render(lang, main=False, existing=None):
     icons = media + 'icons/'
     settings_icons = base + 'modules/quickintosh/settings-icons/assets/'
     apps = base + 'modules/quickintosh/apps-icon/'
-    navigation = icon_row([
-        (site, icons + 'tour.png', tour),
-        (docs + 'REPRODUCING.md', icons + 'nixos.png', 'NixOS'),
-        (docs + 'ARCH.md', icons + 'arch.png', 'Arch Linux'),
-        (RELEASES, icons + 'releases.png', t['releases']),
-        ('#' + credits_anchor, settings_icons + 'about.png', credits_title),
-    ], 48)
-    languages = icon_row([
-        (media + code + '.md', icons + code + '.png', label)
+    website, license_label, credits_label, bug_label = LINK_LABELS[lang]
+    navigation = centered([
+        f'<a href="{href}" title="{escape(tooltip)}"><kbd>&ensp;<strong>{label}</strong>&ensp;</kbd></a>'
+        for href, label, tooltip in [
+            (site, website, tour),
+            (docs + 'REPRODUCING.md', 'NixOS', 'NixOS'),
+            (docs + 'ARCH.md', 'Arch Linux', 'Arch Linux'),
+        ]
+    ])
+
+    # Localized Shields PNGs stay available without external image requests.
+    def badge(href, name, label, compact=None):
+        return image_link(href, f'{media}badges/{name}.png', label, 'height="20"', compact)
+
+    license_badge = {'en': 'license', 'pt': 'licenca', 'es': 'licencia'}[lang]
+    badges = centered([
+        badge(RELEASES, 'versiones' if lang == 'es' else 'releases', t['releases']),
+        badge(base + 'LICENSE', license_badge, license_label + ' GPL-3.0', media + 'badges/gpl.png'),
+        badge('#' + credits_anchor, 'credits' if lang == 'en' else 'creditos', credits_label),
+        badge(REPORT_BUG, 'bug-' + lang, bug_label),
+    ])
+    languages = centered([
+        image_link(media + code + '.md', icons + code + '.png', label, 'width="36"')
         for code, label in [('pt', 'Português'), ('en', 'English'), ('es', 'Español')]
-    ], 36)
+    ])
     lock = t['lock'].replace('\n', ' ')
     headings = {
         'Dynamic Island': settings_icons + 'island.png',
@@ -124,7 +148,7 @@ def render(lang, main=False, existing=None):
         if label in (discord, spotify, t['install'], credits_title):
             slug = label.lower().replace('&', '').replace(' ', '-')
             anchor = f' id="{slug}"'
-        return f'{level} <img{anchor} src="{headings[label]}" width="26" alt=""> {label}'
+        return f'{level} <img{anchor} src="{headings[label]}" width="36" align="absmiddle" alt=""> {label}'
 
     def pair(a, b, anchor):
         def cell(item):
@@ -188,6 +212,7 @@ def render(lang, main=False, existing=None):
 
     page = f'''{header}
 {navigation}
+{badges}
 {languages}
 
 {body}
