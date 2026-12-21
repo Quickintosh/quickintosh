@@ -34,9 +34,23 @@ against process start time, UID, boot and graphical session before use.
 Regression coverage includes private nested Hyprland tests of shared controls,
 correct window targeting, workarea reservations, geometry, Dock restoration,
 keyboard activation, Calculator modes and scrolling, Activity Monitor controls,
-and native Finder maximize/restore. Finder already used native maximize correctly
-and required no production patch. The Qt/GTK tests include multiple scale factors;
-physical phone pairing and behavior on other machines require target-device testing.
+and native Finder maximize/restore. The Qt/GTK tests include multiple scale factors.
+Physical phone pairing and behavior on other machines require target-device testing.
+
+## Windowed zoom for Settings and Finder
+
+On the bundled Hyprland 0.57 desktop, the contour plugin keeps the main
+Settings and Nautilus windows in maximize mode for both zoom and fullscreen.
+It leaves at least 15 logical pixels on each side and 10 above and below
+inside the usable monitor area. Existing gaps count toward these distances.
+The apps keep their headers and all four rounded corners. The green button,
+header double-click, Zoom, F11 and the desktop shortcuts share the same
+restore rectangle. Transient dialogs and file choosers retain native behavior.
+
+Run `tests/test_windowed_zoom_ui.py` on a fresh private Hyprland display with
+the private runtime, display, instance, Quickshell and bundle variables listed
+in the test. Pass `--contour` to the GTK maximize fixture for the bundled
+behavior. Without the plugin that fixture checks native maximize.
 
 ## Kitty
 

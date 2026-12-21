@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--sway', required=True)
     parser.add_argument('--hyprland', default='Hyprland')
     parser.add_argument('--qs', required=True)
+    parser.add_argument('--contour', type=Path, help='Test windowed zoom with the matching Quickintosh plugin')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scales', type=float, nargs='+', default=[1, 1.25, 1.5, 2])
     args = parser.parse_args()
@@ -83,6 +84,9 @@ def main():
             env['HYPRLAND_INSTANCE_SIGNATURE'] = wait(lambda: next((p.name for p in (runtime/'hypr').glob('*') if (p/'.socket.sock').exists()), None), 'private Hyprland')
             env['WAYLAND_DISPLAY'] = wait(lambda: next((p.name for p in runtime.glob('wayland-*') if p.is_socket() and p.name != parent_socket), None), 'nested Wayland')
             assert not ctl('configerrors').strip(), ctl('configerrors')
+            if args.contour:
+                assert ctl('plugin', 'load', str(args.contour.resolve())).strip() == 'ok'
+                wait(lambda: 'quickintosh-maximize-contour' in ctl('plugins', 'list'), 'windowed zoom plugin')
             panel = root/'panel.qml'
             panel.write_text('import Quickshell; import Quickshell.Wayland; ShellRoot {'
                              'PanelWindow { anchors {top:true;left:true;right:true} implicitHeight:32;'
@@ -129,6 +133,11 @@ def main():
                 assert monitor['scale'] == scale, monitor
                 left, top, right, bottom = monitor['reserved']
                 assert top == 32 and bottom == 48, monitor
+                if args.contour:
+                    left += 15
+                    right += 15
+                    top += 10
+                    bottom += 10
                 assert maximized['at'] == [monitor['x']+left, monitor['y']+top], maximized
                 expected = [round(monitor['width']/scale)-left-right, round(monitor['height']/scale)-top-bottom]
                 assert maximized['size'] == expected, (maximized, expected)

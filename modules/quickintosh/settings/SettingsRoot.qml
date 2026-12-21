@@ -132,6 +132,12 @@ FloatingWindow{
   function navigate(page:string):void{window.navigate(page)}
   function state():string{return JSON.stringify({page:window.route,title:window.page?.title,history:window.history,position:window.historyIndex,search:window.query,loaded:loader.status===Loader.Ready,error:SettingsState.error,loadError:loader.status===Loader.Error,glassReady:window.nativeGlass,owner:SettingsState.ownerPid,pages:SettingsCatalog.pages.map(p=>p.id)})}
  }
+ Shortcut{sequence:'F11';autoRepeat:false;onActivated:settingsWindowControls.toggleMaximize()}
+ component HeaderDragArea: Item {
+  anchors.fill:parent
+  TapHandler{onDoubleTapped:settingsWindowControls.toggleMaximize()}
+  DragHandler{target:null;onActiveChanged:if(active)window.startSystemMove()}
+ }
  Shortcut{sequence:'Ctrl+F';onActivated:search.forceActiveFocus()}
  Shortcut{sequence:'Alt+Left';onActivated:window.back()}
  Shortcut{sequence:'Alt+Right';onActivated:window.forward()}
@@ -172,7 +178,7 @@ FloatingWindow{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
-      MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
+      HeaderDragArea{}
       WindowControls{id:settingsWindowControls;window:window;buttonSize:12;anchors.left:parent.left;anchors.leftMargin:6;anchors.verticalCenter:parent.verticalCenter;onCloseRequested:window.visible=false}
      }
      TahoeField{
@@ -231,7 +237,7 @@ FloatingWindow{
      anchors.fill:parent;spacing:0
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:52
-      MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
+      HeaderDragArea{}
       RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
        SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}
        Text{Layout.fillWidth:true;text:window.wallpaperPage?.sectionTitle || window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}

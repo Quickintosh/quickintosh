@@ -39,7 +39,7 @@ QtObject {
   {label:I18n.tr('File'),items:[item('Close Window','close')]},
   {label:I18n.tr('Edit'),items:[item('Search','search')]},
   {label:I18n.tr('View'),items:[item('Back','back'),item('Forward','forward')]},
-  {label:I18n.tr('Window'),items:[item('Minimize','minimize')]}
+  {label:I18n.tr('Window'),items:[item('Minimize','minimize'),{label:I18n.tr('Zoom'),windowAction:'maximize'}]}
  ]
 }
 ''')

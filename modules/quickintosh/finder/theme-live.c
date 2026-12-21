@@ -44,12 +44,18 @@ static void chooser_realized(GtkWidget *widget,gpointer unused) {
     if(surface && GDK_IS_WAYLAND_TOPLEVEL(surface))
         gdk_wayland_toplevel_set_application_id(GDK_TOPLEVEL(surface),"org.quickintosh.Finder.FileChooser");
 }
+static void finder_zoom(GtkWindow *window);
 /* File-view semantics only: never intercept a chooser or editable control. */
 static gboolean file_key(GtkEventControllerKey *controller,guint key,guint code,GdkModifierType state,gpointer unused) {
     (void)code;(void)unused;
     GtkWidget *window=gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(controller));
     GtkWidget *focus=gtk_window_get_focus(GTK_WINDOW(window));
-    if(!focus || state&(GDK_CONTROL_MASK|GDK_ALT_MASK|GDK_SUPER_MASK|GDK_SHIFT_MASK))return FALSE;
+    if(state&(GDK_CONTROL_MASK|GDK_ALT_MASK|GDK_SUPER_MASK|GDK_SHIFT_MASK))return FALSE;
+    if(key==GDK_KEY_F11 && g_getenv("QUICKINTOSH_FINDER_CONTROL")){
+        finder_zoom(GTK_WINDOW(window));
+        return TRUE;
+    }
+    if(!focus)return FALSE;
     if(key!=GDK_KEY_Return && key!=GDK_KEY_KP_Enter && key!=GDK_KEY_Delete && key!=GDK_KEY_KP_Delete)return FALSE;
     for(GtkWidget *w=focus;w && w!=window;w=gtk_widget_get_parent(w)){
         if(GTK_IS_EDITABLE(w) || GTK_IS_TEXT_VIEW(w))return FALSE;
@@ -188,8 +194,11 @@ static void completion_mapped(GtkWidget *widget,gpointer unused) {
 static void finder_maximize(GtkButton *button,gpointer unused) {
     (void)unused;
     GtkRoot *root=gtk_widget_get_root(GTK_WIDGET(button));
+    if(GTK_IS_WINDOW(root))finder_zoom(GTK_WINDOW(root));
+}
+static void finder_zoom(GtkWindow *root) {
     const char *helper=g_getenv("QUICKINTOSH_FINDER_CONTROL");
-    if(!helper || !GTK_IS_WINDOW(root))return;
+    if(!helper)return;
     char *pid=g_strdup_printf("%ld",(long)getpid());
     const char *title=gtk_window_get_title(GTK_WINDOW(root));
     char *args[]={(char*)helper,"maximize",pid,(char*)(title?title:""),NULL};
