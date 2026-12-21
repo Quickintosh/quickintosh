@@ -2,11 +2,17 @@
 
 ## Menu bar
 
-Turn off Dynamic Island in Settings, then choose **Menu Bar → Workspace
-Manager**. The independent strip is off by default. Turn off **Show workspace
+In **Settings → Menu Bar**, turn off **Show Dynamic Island** and turn on
+**Show Workspace Manager**. The independent strip is off by default. Turn off **Show workspace
 numbers** for smaller pills that reveal the workspace number on hover. Click
 a pill to switch, or scroll over the strip to cycle. The preview in Settings
 only changes its own selection.
+
+**Indicator color** follows the menu bar by default. Choose Light, Dark or
+Custom color to override it. The preview uses the same color and number
+settings as the live strip. Switching modes keeps the last custom color.
+The Dynamic Island switch on this page and the switch on the island’s own
+page share the same state.
 
 The strip uses the active workspace on each output and the existing overview
 order and reservations. A wide active pill tracks the current workspace.

@@ -42,7 +42,8 @@ window.quickintosh-app-store .qi-sidebar {
   padding: 0 10px 9px;
   background: alpha(@window_bg_color, .82);
   border-radius: 19px;
-  box-shadow: inset 0 1px 1px alpha(white,.16), 2px 3px 21px alpha(black,.10),
+  border: none;
+  box-shadow: 2px 3px 21px alpha(black,.10),
               -200px -26px 0 200px @view_bg_color, -200px 0 0 200px @view_bg_color,
               -200px 26px 0 200px @view_bg_color;
 }
@@ -231,4 +232,21 @@ window.quickintosh-app-store .qi-controls button {
 }
 window.quickintosh-app-store .qi-controls button:active {
   opacity: .72;
+}
+
+/* The theme draws an inset ring even for GTK's implicit first menu item.
+ * Keep the actual focus and native hover, including on nested popovers. */
+window.quickintosh-app-store.qi-pointer-focus popover.menu modelbutton:focus,
+window.quickintosh-app-store.qi-pointer-focus popover.menu button:focus,
+window.quickintosh-app-store.qi-pointer-focus button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+window.quickintosh-app-store:not(.qi-pointer-focus) popover.menu modelbutton:focus,
+window.quickintosh-app-store:not(.qi-pointer-focus) popover.menu button:focus {
+  outline: 2px solid alpha(@accent_color,.8);
+  outline-offset: -2px;
+}
+window.quickintosh-app-store .qi-catalog button.qi-more {
+  margin-top: 18px;
 }

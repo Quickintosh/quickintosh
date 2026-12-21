@@ -3,6 +3,7 @@
 // engine owned by Bazaar. Only the navigation and editorial layout live here.
 #include "bz-flathub-category.h"
 #include "bz-flathub-state.h"
+#include "qi-focus.inc"
 
 typedef struct {
   const char *icon, *category, *en, *pt, *es;
@@ -282,8 +283,25 @@ qi_card (BzWindow *self, BzEntryGroup *g, gboolean feature)
 static void
 qi_more (GtkButton *btn, BzWindow *self)
 {
-  self->qi_limit += 24;
-  qi_render (self);
+  // Append in place. Rebuilding the carousel and the first rows resets
+  // the adjustment and discards the focus chain and loaded artwork.
+  GtkWidget *grid = gtk_widget_get_prev_sibling (GTK_WIDGET (btn));
+  guint cols = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (self), "qi-columns"));
+  guint skip = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (btn), "qi-skip"));
+  guint next = self->qi_limit + 24;
+  if (!GTK_IS_GRID (grid) || !cols || bz_state_info_get_busy (self->state)) return;
+  g_autoptr(GHashTable) allowed = qi_allowed (bz_state_info_get_filtered_entry_groups (self->state));
+  g_autoptr(GPtrArray) rows = qi_collect (self, allowed, self->qi_route, next + skip + 1);
+  for (guint i = self->qi_limit; i < next && i + skip < rows->len; i++)
+    {
+      GtkWidget *card = qi_card (self, rows->pdata[i + skip], FALSE);
+      gtk_grid_attach (GTK_GRID (grid), card, i % cols, i / cols, 1, 1);
+      if (i == self->qi_limit && gtk_widget_has_visible_focus (GTK_WIDGET (btn)))
+        gtk_widget_grab_focus (gtk_widget_get_first_child (card));
+    }
+  self->qi_limit = next;
+  if (rows->len <= next + skip)
+    gtk_box_remove (self->qi_catalog, GTK_WIDGET (btn));
 }
 
 static GtkWidget *
@@ -340,6 +358,8 @@ qi_section (BzWindow *self, GHashTable *allowed, guint index, gboolean entire, g
   if (entire && rows->len > limit + skip)
     {
       GtkWidget *more = qi_add (box, gtk_button_new_with_label (qi_local ("Show More","Mostrar mais","Mostrar más")), "pill");
+      g_object_set_data (G_OBJECT (more), "qi-skip", GUINT_TO_POINTER (skip));
+      gtk_widget_add_css_class (more, "qi-more");
       gtk_widget_set_halign (more, GTK_ALIGN_CENTER);
       g_signal_connect_object (more, "clicked", G_CALLBACK (qi_more), self, 0);
     }
@@ -503,6 +523,7 @@ qi_size (BzWindow *self)
 static void
 qi_setup (BzWindow *self)
 {
+  qi_focus_attach (GTK_WINDOW (self));
   qi_style (self);
   qi_controls (self);
   g_object_set (gtk_settings_get_default (), "gtk-decoration-layout", "close,minimize,maximize:", NULL);

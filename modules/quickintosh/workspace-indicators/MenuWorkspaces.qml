@@ -13,7 +13,14 @@ Item {
     property bool numbered: true
     property bool preview: false
     property int previewIndex: 1
-    property color ink: preview ? Theme.textPrimary : TopBarStyle.colorFor(output, "right")
+    readonly property string colorMode: ShellConfig.options.topbar.workspaceColorMode
+    property color ink: colorMode === "light" ? "#fafafa"
+        : colorMode === "dark" ? "#17171a"
+        : colorMode === "custom" ? ShellConfig.options.topbar.workspaceCustomColor
+        : TopBarStyle.colorFor(output, "right")
+    // Pick the higher contrast text color from the actual rendered foreground.
+    function linear(c) { return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4) }
+    readonly property bool lightInk: .2126*linear(ink.r) + .7152*linear(ink.g) + .0722*linear(ink.b) > .179
     readonly property var current: preview ? null : (WorkspaceOverviewState.currentOn(output?.name)
         || GlassTracker.monitorSnapshots.find(m => m.name === output?.name)?.activeWorkspace
         || Hyprland.monitorFor(output)?.activeWorkspace)
@@ -86,7 +93,7 @@ Item {
                         entry.id > 0 ? String(entry.id) : entry.name
                     readonly property bool selected: !!entry.active
                     readonly property real thickness: root.numbered ? 18 : 10
-                    readonly property color accent: entry.gaming ? "#ffbd37" : Theme.accent
+                    readonly property color accent: root.ink
                     width: Math.max(root.numbered ? caption.implicitWidth + 13 : 0,
                                     thickness * (selected ? 2.2 : 1.24)) + 4
                     height: buttons.height
@@ -113,9 +120,9 @@ Item {
                             height: button.thickness
                             radius: height * 0.42
                             color: button.selected ? button.accent :
-                                Qt.alpha(root.ink, button.hovered ? 0.44 : root.numbered ? 0.17 : 0.54)
-                            border.color: Qt.alpha(root.ink, 0.7)
-                            border.width: button.visualFocus ? 1 : 0
+                                Qt.alpha(root.ink, root.numbered ? (button.hovered ? .29 : .16) : (button.hovered ? .75 : .49))
+                            border.color: button.visualFocus ? Theme.accent : Qt.alpha(root.lightInk ? "black" : "white", .26)
+                            border.width: button.visualFocus ? 2 : (root.colorMode !== "bar" && button.selected ? 1 : 0)
                             Behavior on color { ColorAnimation { duration: ShellMotion.duration(145) } }
                             Behavior on height { NumberAnimation { duration: root.speed; easing.type: Easing.OutCubic } }
                         }
@@ -130,7 +137,9 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         opacity: root.numbered ? 1 : 0
                         color: !button.selected ? root.ink :
-                            (button.accent.r*.299 + button.accent.g*.587 + button.accent.b*.114 > .6 ? "#101013" : "white")
+                            (root.lightInk ? "black" : "white")
+                        style: !button.selected && root.colorMode !== "bar" ? Text.Outline : Text.Normal
+                        styleColor: Qt.alpha(root.lightInk ? "black" : "white", .55)
                         Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(100) } }
                     }
                 }

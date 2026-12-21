@@ -4,6 +4,7 @@ import re
 # Match the control's value binding, never a dependency in enabled or visible.
 BINDINGS = {
     'workspaceNumbers': 'keyboard',
+    'workspaceCustomColor': 'app-icons',
     'showBluetooth': 'bluetooth',
     'showWifi': 'wifi',
     'showEthernet': 'ethernet',
@@ -31,6 +32,8 @@ BINDINGS = {
     'logoVisible': 'logo-visible',
 }
 SPECIAL = {
+    'checked: MenuBarMetrics.islandInUse': 'island',
+    'modes.indexOf(ShellConfig.options.topbar.workspaceColorMode)': 'wallpaper',
     'checked: MenuBarMetrics.showWorkspaceManager': 'workspace-manager',
     'MenuBarMetrics.hideModes.indexOf': 'hide-bar',
     "inputOverrides['native-glass:menubar:blur_strength']": 'strength',

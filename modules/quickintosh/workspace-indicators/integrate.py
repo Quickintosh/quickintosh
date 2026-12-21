@@ -102,11 +102,21 @@ def insert(name, anchor, addition, after=False):
 
 insert('services/ShellConfig.qml', 'property JsonObject topbar: JsonObject {', '''
                 property bool showWorkspaceManager: false
-                property bool workspaceNumbers: true''', True)
+                property bool workspaceNumbers: true
+                property string workspaceColorMode: "bar"
+                property string workspaceCustomColor: "#007aff"''', True)
 insert('services/MenuBarMetrics.qml', 'import QtQuick\n', 'import qs.rosa.services as Rosa\n')
 insert('services/MenuBarMetrics.qml', 'QtObject {', '''
     readonly property bool islandInUse: ShellConfig.options.topbar.notchVisible &&
         (ShellConfig.options.topbar.islandProvider !== "rosa" || Rosa.IslandConfig.s("enabled"))
+    function setIslandVisible(show) {
+        // Hide the master surface first. When restoring, prepare the provider
+        // before showing it so the island and the strip never share a frame.
+        if (!show) ShellConfig.options.topbar.notchVisible = false
+        if (ShellConfig.options.topbar.islandProvider === "rosa")
+            Rosa.IslandConfig.setStyle("enabled", show)
+        if (show) ShellConfig.options.topbar.notchVisible = true
+    }
     readonly property bool showWorkspaceManager: !islandInUse && ShellConfig.options.topbar.showWorkspaceManager
 ''', True)
 insert('ui/topbar/TopBar.qml', 'import QtQuick\n', 'import "../../island-shelf" as Shelf\n')
@@ -131,6 +141,14 @@ insert('ui/topbar/TopBar.qml','    readonly property bool notchIdle:', '''
 ''')
 insert('ui/settings/pages/TopBarPage.qml', 'import QtQuick\n', 'import "../../../island-shelf" as Shelf\n')
 insert('ui/settings/pages/TopBarPage.qml', '    ContentSection {\n        title: I18n.tr("Éléments affichés")', '''
+    SettingsCard {
+        ConfigSwitch {
+            objectName: "menu-island-setting"
+            text: I18n.tr("Show Dynamic Island")
+            checked: MenuBarMetrics.islandInUse
+            onToggled: value => MenuBarMetrics.setIslandVisible(value)
+        }
+    }
     ContentSection {
         title: I18n.tr("Workspace Manager")
         ConfigSwitch {
@@ -150,12 +168,38 @@ insert('ui/settings/pages/TopBarPage.qml', '    ContentSection {\n        title:
             checked: ShellConfig.options.topbar.workspaceNumbers
             onToggled: value => { if (enabled) ShellConfig.options.topbar.workspaceNumbers = value }
         }
-        Shelf.MenuWorkspaces {
+        SettingsRow {
+            objectName: "menu-workspace-color-mode"
+            label: I18n.tr("Indicator color")
+            kind: "choice"
+            property var modes: ["bar", "light", "dark", "custom"]
+            choices: [I18n.tr("Follow menu bar"), I18n.tr("Light"), I18n.tr("Dark"), I18n.tr("Custom color")]
+            selection: Math.max(0, modes.indexOf(ShellConfig.options.topbar.workspaceColorMode))
+            onPicked: index => { if (modes[index]) ShellConfig.options.topbar.workspaceColorMode = modes[index] }
+        }
+        ColorSetting {
+            objectName: "menu-workspace-custom-color"
+            visible: ShellConfig.options.topbar.workspaceColorMode === "custom"
+            label: I18n.tr("Custom color")
+            value: ShellConfig.options.topbar.workspaceCustomColor
+            onPicked: value => ShellConfig.options.topbar.workspaceCustomColor = String(value)
+        }
+        Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 4
-            Layout.bottomMargin: 6
-            preview: true
-            numbered: ShellConfig.options.topbar.workspaceNumbers
+            Layout.topMargin: 8
+            Layout.bottomMargin: 10
+            implicitWidth: sample.implicitWidth + 28
+            implicitHeight: 34
+            radius: 12
+            color: sample.lightInk ? "#343439" : "#ebebef"
+            Shelf.MenuWorkspaces {
+                id: sample
+                objectName: "menu-workspace-preview"
+                anchors.centerIn: parent
+                output: root.Window.window?.screen ?? Quickshell.screens[0]
+                preview: true
+                numbered: ShellConfig.options.topbar.workspaceNumbers
+            }
         }
     }
 ''')

@@ -309,14 +309,15 @@ Scope {
                                     live: true
                                 }
                                 blurEnabled: true
-                                blur: .9
-                                blurMax: 40
+                                blur: Math.min(1, .27 + Theme.glassValue("*", "blurRadius") * .10)
+                                blurMax: 28
                                 autoPaddingEnabled: false
-                                saturation: .08
+                                saturation: .14
                             }
                             ShaderEffectSource {
                                 id: frostedTexture
                                 sourceItem: header.glass ? diffuse : null
+                                hideSource: true
                                 textureSize: Qt.size(Math.ceil(diffuse.width), Math.ceil(diffuse.height))
                                 visible: false
                                 live: header.glass
@@ -328,22 +329,17 @@ Scope {
                                 visible: header.glass
                                 property variant scene: frostedTexture
                                 property vector2d extent: Qt.vector2d(width, height)
-                                property vector2d origin: Qt.vector2d(0, 0)
-                                property vector2d screenSize: Qt.vector2d(width, diffuse.height)
-                                property real radius: 0
-                                property real margin: 0
-                                property real glass: 1
-                                property real light: Theme.isLight ? 1 : 0
-                                fragmentShader: Qt.resolvedUrl("WorkspaceGlass.frag.qsb")
+                                property real textureHeight: diffuse.height
+                                property real refraction: Theme.glassValue("*", "refractionWidth")
+                                fragmentShader: Qt.resolvedUrl("WorkspaceBand.frag.qsb")
                             }
                         }
                     }
                     Rectangle {
                         anchors.fill: parent
                         color: header.plate
-                        opacity: header.frosted ? .2 + .8 * header.density : 1
+                        opacity: header.frosted ? .08 + .92 * Math.pow(header.density, 1.75) : 1
                     }
-                    Rectangle { width: parent.width; height: 1; anchors.bottom: parent.bottom; color: MenuBarMetrics.submenuBorder }
                     MouseArea { anchors.fill: parent; onClicked: root.state.close() }
                 }
                 Flickable {

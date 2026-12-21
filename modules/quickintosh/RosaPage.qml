@@ -62,8 +62,8 @@ ContentPage {
         }
         ConfigSwitch {
             text: "Show the island"
-            checked: ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s("enabled")
-            onToggled: function(v) { ShellConfig.options.topbar.notchVisible=v; Rosa.IslandConfig.setStyle("enabled",v) }
+            checked: MenuBarMetrics.islandInUse
+            onToggled: value => MenuBarMetrics.setIslandVisible(value)
         }
         ConfigSwitch {
             text: "Island sound effects"

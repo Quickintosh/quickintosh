@@ -510,6 +510,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-overview}/integrate.py $out
       qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceGlass.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceGlass.frag
+      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceBand.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceBand.frag
       ln -s ${workspaceCapture}/bin/capture $out/workspaceoverview/capture
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out

@@ -10,6 +10,7 @@ target=root/'assets/icons/settings-png';shutil.copytree(assets,target,dirs_exist
 p=root/'settingsapp/catalog.json';catalog=json.loads(p.read_text())
 for entry in catalog:
  stem=entry['id'] if (target/(entry['id']+'.png')).exists() else Path(entry.get('icon','')).stem
+ if entry['id']=='menubar':stem='appearance'
  if entry['id'] in ('screenshots','screenshot'):stem='screenshots'
  if entry['id'] in ('effects','windows','windows-effects','window-effects'):stem='effects'
  if (target/(stem+'.png')).exists():entry['icon']='../settings-png/'+stem+'.png'

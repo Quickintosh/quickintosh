@@ -17,6 +17,10 @@ narrow windows the toolbar opens the sidebar and search. Explore is still
 available in the main menu. Arcade is a selection of Linux games available
 from the configured catalogue. It does not connect to Apple Arcade.
 
+Opening the main menu with a pointer leaves the first item unmarked.
+Tab and the arrow keys show keyboard focus. In a full category, **Show More**
+adds the next set of apps without returning to the top.
+
 Select an app to see its permissions, release notes and screenshots when
 provided. Share copies the Flathub URL or the appstream URI. Open Preferences
 from the main menu for automatic updates, notifications and content filters.

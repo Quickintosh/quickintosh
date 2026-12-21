@@ -22,6 +22,7 @@ let
     postPatch = (old.postPatch or "") + ''
       ${pkgs.python3}/bin/python3 ${./brand.py} .
       ${pkgs.python3}/bin/python3 ${./tahoe}/adapt.py .
+      cp ${../finder/focus-input.c} src/qi-focus.inc
       substituteInPlace src/bz-window.blp src/bz-full-view.blp \
         --replace-fail "@QI_ART@" "${./tahoe/icons}"
       substituteInPlace src/qi-catalog.inc \

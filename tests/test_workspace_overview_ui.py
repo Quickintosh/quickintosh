@@ -118,6 +118,14 @@ ShellRoot {
    }
    WallpaperSettings.shareVideo(Quickshell.screens[0].name, enabled ? movie.file : "")
   }
+  function bandStyle(mode: string, tint: real, style: string): void {
+   ShellConfig.options.appearance.mode = mode
+   ShellConfig.options.appearance.glassElements = {"*": {tintAlpha:tint}}
+   ShellConfig.options.performance.glassEnabled = style !== "blur"
+   SettingsPreferences.accessibility.reduceTransparency = style === "solid"
+   SettingsPreferences.accessibility.increaseContrast = style === "contrast"
+   SettingsPreferences.accessibility.reduceMotion = style === "still"
+  }
   function appearance(light: bool): void {
    ShellConfig.options.appearance.mode = light ? "light" : "dark"
    SettingsPreferences.accessibility.reduceTransparency = light
@@ -263,6 +271,7 @@ def main():
     for name in ['source', 'bundle', 'weston', 'output']:
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--tahoe', action='store_true', help='Focused Spaces, full screen and accessibility checks')
+    parser.add_argument('--band', action='store_true', help='Compare wallpaper material in the workspaces strip')
     parser.add_argument('--stage-latency', action='store_true', help='Measure all three Stage Manager entry points')
     parser.add_argument('--stress-stage', action='store_true')
     parser.add_argument('--qs', default='qs')
@@ -271,7 +280,7 @@ def main():
     args = parser.parse_args()
     global HEIGHT
     colors = dict(COLORS)
-    if args.tahoe:
+    if args.tahoe or args.band:
         HEIGHT = 1080
     if args.stage_count:
         HEIGHT = 1080
@@ -506,6 +515,35 @@ exec {shlex.quote(str(native))} "$@"
             def closed():
                 wait(lambda: not state()['shown'], 'overview closed')
                 assert state()['users'] == idle_users, 'inventory subscription leaked'
+
+            if args.band:
+                from PIL import ImageStat
+                ipc('workspaces', 'open')
+                opened()
+                samples = {}
+                for picture in ('jonatan.jpg', 'daniel-leone.jpg', 'minecraft.jpg', '1760340810.jpg'):
+                    ipc('qa', 'setPicture', picture)
+                    wait(lambda: ipc('qa', 'picture').strip() == picture, 'apply picture')
+                    time.sleep(.45)
+                    for mode in ('light','dark'):
+                        for style, tint in [('glass',0), ('glass',.4), ('glass',.9), ('solid',0), ('contrast',0), ('blur',.4), ('still',.4)]:
+                            ipc('qa', 'bandStyle', mode, str(tint), style)
+                            time.sleep(.35)
+                            name = f'{picture[:-4]}-{mode}-{style}-{tint}'
+                            image = shot(name)
+                            strip = image.crop((50, 10, 580, 110))
+                            stats = ImageStat.Stat(strip)
+                            samples[name] = [round(v,2) for v in stats.mean + stats.stddev]
+                            assert state()['items']['overview-header']['height'] > 115
+                            if style in ('solid', 'contrast') or tint == .9:
+                                assert max(stats.stddev) < 1, (name, samples[name])
+                            if style == 'glass' and tint == 0:
+                                assert max(stats.stddev) > 1, (name, samples[name])
+                (out/'material.json').write_text(json.dumps(samples, indent=1))
+                ipc('workspaces','close')
+                closed()
+                print('PASS overview strip, 4 wallpapers and 14 material combinations each')
+                return
 
             if args.tahoe:
                 gesture_source = (REPO/'modules/hyprland-lua/hyprland.lua').read_text()
