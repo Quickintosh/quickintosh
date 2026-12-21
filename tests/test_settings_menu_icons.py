@@ -43,6 +43,15 @@ class MenuIcons(unittest.TestCase):
             dots = values[14:17, 2:-2].max(axis=0) > 130
             self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 4)
 
+    def test_workspace_manager_dots_at_row_size(self):
+        for name, background in [('workspace-manager.png', 255), ('dark/workspace-manager.png', 0)]:
+            with self.subTest(name=name), Image.open(ASSETS / name) as tile:
+                rgb = np.asarray(tile.resize((22, 22)))[:, :, :3]
+                self.assertTrue((rgb[4, 4:-4] == background).all())
+                self.assertTrue((rgb == rgb[:, :, :1]).all())
+                dots = np.abs(rgb[11, :, 0].astype(int) - background) > 128
+                self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 3)
+
     def test_reviewed_png_pairs(self):
         manifest = json.loads((ROOT / 'settings-artwork.json').read_text())
         artwork = json.loads((ROOT / 'sidebar-alpha-provenance.json').read_text())

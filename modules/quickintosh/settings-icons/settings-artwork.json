@@ -370,9 +370,8 @@
       "sha256": "191f75fcdbfd132eb2a401eac5a3a2823f2d247f87c1a188dc774a7c8f794229"
     },
     "workspace-manager": {
-      "atlas": 13,
-      "cell": 2,
-      "sha256": "7d945ec413d8680c7ecb53fbf05bb09196a4608f60535c4f16fed0b630b07bc2"
+      "source": "workspace-manager-dark",
+      "sha256": "8ccf7be68208abe6be9352a95ec1de4e73c2f51be98561227d539709264bb73e"
     }
   },
   "standard": {
@@ -492,9 +491,8 @@
       "sha256": "d03f4af1df92ab26d7ab2acd66bdcd9d9220fcf3ea87aaff013d064cb9ab4fe3"
     },
     "workspace-manager": {
-      "atlas": 13,
-      "cell": 1,
-      "sha256": "bd72ff1b3ada8ada91b11dcf3b14ecdd191efb240d10bd31534805a6915be072"
+      "source": "workspace-manager-standard",
+      "sha256": "cdad14a8de4d8186509afbafa734a1d14be5766b9278a2c303ab0277c47f8299"
     }
   },
   "sources": {
@@ -509,6 +507,14 @@
     "tahoe-lock": {
       "file": "18-tela-bloqueada.png",
       "sha256": "14c1bc5c9a92bd8cea51a6e0887101c3dc1faa8769f1105b3e3413dec23d13de"
+    },
+    "workspace-manager-dark": {
+      "generator": "imagegen",
+      "sha256": "767cf819dea53118418e7d7913fb97bbcdeae90a21caf8ae43be45af22134877"
+    },
+    "workspace-manager-standard": {
+      "generator": "imagegen",
+      "sha256": "b84b211937c754cd97f89a9c2204534a1a95d0869b45c2317df98861653e5ba4"
     }
   }
 }

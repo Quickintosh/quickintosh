@@ -11,8 +11,10 @@ Item {
     readonly property alias status: picture.status
     readonly property bool tile: String(source).includes("/settings-png/")
     readonly property bool clearStyle: AppearanceState.iconStyle === "clear"
-    readonly property bool recolor: tile && (clearStyle || AppearanceState.tinted)
-    readonly property bool darkArt: tile && (AppearanceState.iconDark || recolor)
+    // The workspace dots follow the Settings background even with a custom icon style.
+    readonly property bool workspaceManager: String(source).endsWith("/settings-png/workspace-manager.png")
+    readonly property bool recolor: tile && !workspaceManager && (clearStyle || AppearanceState.tinted)
+    readonly property bool darkArt: workspaceManager ? !Theme.isLight : tile && (AppearanceState.iconDark || recolor)
 
     Image {
         id: picture

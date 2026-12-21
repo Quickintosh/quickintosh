@@ -82,6 +82,7 @@ ShellRoot{
   }
   function menu(expanded:bool):void{
    const bar=ShellConfig.options.topbar
+   bar.notchVisible=!expanded
    bar.showSystemTray=expanded
    bar.batteryVisible=expanded
    bar.clockVisible=expanded
@@ -119,7 +120,7 @@ ShellRoot{
    if(!target)return 'missing'
    const [item,view]=target
    view.contentY=Math.max(0,Math.min(view.contentHeight-view.height,item.mapToItem(view.contentItem,0,0).y-100))
-   return item.status===Image.Ready ? 'ready':'loading'
+   return item.status===Image.Ready ? String(item.source):'loading'
   }
   function historyAction(key:string,action:string):string{
    const item=named(settingsObject.contentItem,'settings-'+key)
@@ -195,12 +196,19 @@ ShellRoot{
         loaded=json.loads(ipc('menuImages'))
         assert loaded==sorted(menu_names),(loaded,sorted(menu_names))
        for key in (['hide-bar','weather','battery-text','radius','appearance','logo-select'] if expanded else ['battery-text']):
-        assert ipc('scrollToIcon',key)=='ready',key
+        assert ipc('scrollToIcon',key).endswith('/'+key+'.png'),key
         snapshot('menu-'+key+('-expanded' if expanded else '-disabled'))
       if scale==1:
        for style in ['clear','tinted','auto','color','dark']:
         ipc('style',style);time.sleep(.4)
         snapshot('menu-'+style)
+       # The dots track the window theme independently of the icon style.
+       ipc('style','color')
+       for mode,prefix in [('light',''),('dark','dark/')]:
+        ipc('theme',mode);time.sleep(.4)
+        asset=ipc('scrollToIcon','workspace-manager')
+        assert asset.endswith('/settings-png/'+prefix+'workspace-manager.png'),asset
+        snapshot('workspace-manager')
      text=logpath.read_text()
      assert not any('settings-png/' in line and ('Cannot open' in line or 'Error decoding' in line) for line in text.splitlines()),text[-5000:]
      for term in ['Expected token', 'ReferenceError:','TypeError:','Binding loop','Cannot assign','Failed to load configuration']:assert term not in text,text[-5000:]
