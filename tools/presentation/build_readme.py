@@ -29,9 +29,54 @@ TEXT = {
     ),
 }
 
+CREDITS = {
+    'en': ('Credits and licenses', '''### Apple
+
+Quickintosh is an independent Linux project inspired by Apple’s macOS interface, Liquid Glass design language and Dynamic Island. Apple Inc. is not affiliated with Quickintosh and does not endorse it.
+
+- **Trademarks** — Apple and macOS are [trademarks of Apple Inc.]({trademarks}), registered in the U.S. and other countries and regions.
+- **Fonts and artwork** — Apple retains the rights to its San Francisco fonts and App Store icon. The [Quickintosh license]({base}LICENSE) grants no rights to these assets.
+
+### Open-source projects
+
+- [Lickintosh](https://github.com/kelian-4/lickintosh) by Kelian (kelian-4) is the basis of the Quickintosh shell.
+- The music widget and graphical installer come from Rickky’s [MacShell](https://github.com/0-ss/MacShell) via Lickintosh.
+
+See [all third-party credits and licenses]({base}THIRD_PARTY.md).'''),
+    'pt': ('Créditos e licenças', '''### Apple
+
+O Quickintosh é um projeto independente para Linux inspirado na interface do macOS, na linguagem visual Liquid Glass e na Dynamic Island da Apple. A Apple Inc. não tem vínculo com o projeto nem o endossa.
+
+- **Marcas** — Apple e macOS são [marcas da Apple Inc.]({trademarks}), registradas nos Estados Unidos e em outros países e regiões.
+- **Fontes e arte** — A Apple mantém os direitos sobre as fontes San Francisco e o ícone da App Store. A [licença do Quickintosh]({base}LICENSE) não concede direitos sobre esses recursos.
+
+### Projetos de código aberto
+
+- O [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), é a base da interface do Quickintosh.
+- O widget de música e o instalador gráfico vieram do [MacShell](https://github.com/0-ss/MacShell), de Rickky, por meio do Lickintosh.
+
+Veja [todos os créditos e licenças de terceiros]({base}THIRD_PARTY.md).'''),
+    'es': ('Créditos y licencias', '''### Apple
+
+Quickintosh es un proyecto independiente para Linux inspirado en la interfaz de macOS, el lenguaje visual Liquid Glass y la Dynamic Island de Apple. Apple Inc. no tiene vínculos con el proyecto ni lo respalda.
+
+- **Marcas** — Apple y macOS son [marcas de Apple Inc.]({trademarks}), registradas en Estados Unidos y en otros países y regiones.
+- **Fuentes y arte** — Apple conserva los derechos sobre las fuentes San Francisco y el icono de la App Store. La [licencia de Quickintosh]({base}LICENSE) no concede derechos sobre estos recursos.
+
+### Proyectos de código abierto
+
+- [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), es la base de la interfaz de Quickintosh.
+- El widget de música y el instalador gráfico proceden de [MacShell](https://github.com/0-ss/MacShell), de Rickky, a través de Lickintosh.
+
+Consulta [todos los créditos y licencias de terceros]({base}THIRD_PARTY.md).'''),
+}
+
 
 def render(lang, main=False):
     t = COPY[lang]
+    credits_title, credits = CREDITS[lang]
+    credits_anchor = credits_title.lower().replace(' ', '-')
+    trademarks = 'https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html'
     title, intro, usage, detail, files, drives, tour, activity, settings, cloud, tray = TEXT[lang]
     base = '' if main else '../../'
     docs = 'docs/' if main else '../'
@@ -52,7 +97,7 @@ def render(lang, main=False):
     return f'''<p align="center"><a href="{site}"><img src="{assets}leaf.webp" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>{title}</strong></p>
-<p align="center"><a href="{site}">{tour} ↗</a> · <a href="{docs}REPRODUCING.md">NixOS</a> · <a href="{docs}ARCH.md">Arch Linux</a> · <a href="{RELEASES}">{t['releases']}</a></p>
+<p align="center"><a href="{site}">{tour} ↗</a> · <a href="{docs}REPRODUCING.md">NixOS</a> · <a href="{docs}ARCH.md">Arch Linux</a> · <a href="{RELEASES}">{t['releases']}</a> · <a href="#{credits_anchor}">{credits_title}</a></p>
 <p align="center"><a href="{media}pt.md">Português</a> · <a href="{media}en.md">English</a> · <a href="{media}es.md">Español</a></p>
 
 [![Quickintosh]({assets}desktop-dark.webp)]({site})
@@ -94,6 +139,10 @@ def render(lang, main=False):
 {t['capture']}
 
 [Media]({media}MEDIA.md) · [Validation]({media}VALIDATION.md) · [Capture sources]({media}PRODUCTION.md) · [Keyboard shortcuts]({media}SHORTCUTS.md)
+
+## {credits_title}
+
+{credits.format(base=base, trademarks=trademarks)}
 '''
 
 

@@ -1,7 +1,7 @@
 <p align="center"><a href="https://quickintosh.github.io/en.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
-<p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a></p>
+<p align="center"><a href="https://quickintosh.github.io/en.html">Watch the desktop tour ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Releases</a> · <a href="#credits-and-licenses">Credits and licenses</a></p>
 <p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
 
 [![Quickintosh](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://quickintosh.github.io/en.html)
@@ -61,3 +61,19 @@ The installer uses Nix and requires x86_64, systemd and sudo. Allow tens of GB f
 Current official demos are silent recordings of a real graphical session at native 1920×1080, 60 FPS, captured with GPU Screen Recorder without audio or cursor. Demonstration files and system events include fictional music metadata, Discord call events and Spotify queue metadata; no external calls are made for these demonstrations. Earlier demos used “Snowfall” by Scott Buckley; that historical music credit remains applicable to those recordings. See [Media](MEDIA.md) for recording context and attribution.
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)
+
+## Credits and licenses
+
+### Apple
+
+Quickintosh is an independent Linux project inspired by Apple’s macOS interface, Liquid Glass design language and Dynamic Island. Apple Inc. is not affiliated with Quickintosh and does not endorse it.
+
+- **Trademarks** — Apple and macOS are [trademarks of Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html), registered in the U.S. and other countries and regions.
+- **Fonts and artwork** — Apple retains the rights to its San Francisco fonts and App Store icon. The [Quickintosh license](../../LICENSE) grants no rights to these assets.
+
+### Open-source projects
+
+- [Lickintosh](https://github.com/kelian-4/lickintosh) by Kelian (kelian-4) is the basis of the Quickintosh shell.
+- The music widget and graphical installer come from Rickky’s [MacShell](https://github.com/0-ss/MacShell) via Lickintosh.
+
+See [all third-party credits and licenses](../../THIRD_PARTY.md).

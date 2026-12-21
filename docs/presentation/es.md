@@ -1,7 +1,7 @@
 <p align="center"><a href="https://quickintosh.github.io/es.html"><img src="../../website/assets/leaf.webp?v=4c693ca31b94" width="132" alt="Quickintosh"></a></p>
 <h1 align="center">Quickintosh</h1>
 <p align="center"><strong>El MEJOR escritorio Linux inspirado en macOS.</strong></p>
-<p align="center"><a href="https://quickintosh.github.io/es.html">Ver el recorrido ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Versiones</a></p>
+<p align="center"><a href="https://quickintosh.github.io/es.html">Ver el recorrido ↗</a> · <a href="../REPRODUCING.md">NixOS</a> · <a href="../ARCH.md">Arch Linux</a> · <a href="https://github.com/Quickintosh/quickintosh/releases">Versiones</a> · <a href="#créditos-y-licencias">Créditos y licencias</a></p>
 <p align="center"><a href="pt.md">Português</a> · <a href="en.md">English</a> · <a href="es.md">Español</a></p>
 
 [![Quickintosh](../../website/assets/desktop-dark.webp?v=00312fa94b32)](https://quickintosh.github.io/es.html)
@@ -61,3 +61,19 @@ El instalador usa Nix y requiere x86_64, systemd y sudo. Reserva decenas de GB p
 Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión gráfica real a resolución nativa de 1920×1080 y 60 FPS, capturadas con GPU Screen Recorder sin audio ni cursor. Los archivos y eventos de demostración incluyen metadatos ficticios de música, eventos de llamadas de Discord y metadatos de la cola de Spotify; no se realizan llamadas externas para estas demostraciones. Las demostraciones anteriores usaron “Snowfall”, de Scott Buckley; ese crédito histórico sigue siendo válido para aquellas grabaciones. Consulta [Media](MEDIA.md) para el contexto de las capturas y las atribuciones.
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)
+
+## Créditos y licencias
+
+### Apple
+
+Quickintosh es un proyecto independiente para Linux inspirado en la interfaz de macOS, el lenguaje visual Liquid Glass y la Dynamic Island de Apple. Apple Inc. no tiene vínculos con el proyecto ni lo respalda.
+
+- **Marcas** — Apple y macOS son [marcas de Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html), registradas en Estados Unidos y en otros países y regiones.
+- **Fuentes y arte** — Apple conserva los derechos sobre las fuentes San Francisco y el icono de la App Store. La [licencia de Quickintosh](../../LICENSE) no concede derechos sobre estos recursos.
+
+### Proyectos de código abierto
+
+- [Lickintosh](https://github.com/kelian-4/lickintosh), de Kelian (kelian-4), es la base de la interfaz de Quickintosh.
+- El widget de música y el instalador gráfico proceden de [MacShell](https://github.com/0-ss/MacShell), de Rickky, a través de Lickintosh.
+
+Consulta [todos los créditos y licencias de terceros](../../THIRD_PARTY.md).
