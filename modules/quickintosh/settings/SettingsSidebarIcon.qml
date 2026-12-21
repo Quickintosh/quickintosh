@@ -10,9 +10,9 @@ Item {
     id: root
     property alias source: picture.source
     readonly property string key: String(source).split("/").pop().replace(".png","")
-    // These PNGs have dark symbols or status colours that a luminance
-    // conversion loses (for example the green privacy indicator).
-    readonly property bool preserveColor: ["ai","island","passwords","privacy-indicators"].includes(key)
+    // Luminance conversion loses the thin Desktop & Dock outline,
+    // dark symbols and status colours such as the green privacy indicator.
+    readonly property bool preserveColor: ["ai","desktop","island","passwords","privacy-indicators"].includes(key)
     readonly property bool treated: padded && !preserveColor &&
         (!Theme.isLight || AppearanceState.iconDark || AppearanceState.iconStyle === "clear" || AppearanceState.tinted)
     readonly property color ink: {
