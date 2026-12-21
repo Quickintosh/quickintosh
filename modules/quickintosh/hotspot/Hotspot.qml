@@ -32,6 +32,9 @@ Singleton {
             "no-ap": "This Wi-Fi adapter can't create a hotspot.",
             "no-source": "Connect to the internet with Ethernet, Wi-Fi or another network first.",
             "same-adapter": "This Wi-Fi adapter is in use for your internet connection. Connect with Ethernet or add a second Wi-Fi adapter to share it.",
+            "source-offline": "The connection chosen for sharing isn't connected. Connect it or choose another one.",
+            "source-route": "The chosen connection can't be shared. Choose another one.",
+            "invalid-source": "Choose a connected network to share.",
             "no-channel": "Wireless rules for your region don't allow a hotspot on this adapter.",
             "dnsmasq": "The dnsmasq package is required to share a connection.",
             "band": "This band isn't available here. Choose another band.",
@@ -57,7 +60,24 @@ Singleton {
                          vpn: "VPN" }[kind] || "Network")
     }
     readonly property string sourceLabel: state.source
-        ? kindLabel(state.source.kind) + " · " + (state.source.connection || state.source.device) : I18n.tr("None")
+        ? connectionLabel(state.source) : I18n.tr("None")
+    function connectionLabel(source) {
+        return kindLabel(source.kind) + " · " + (source.connection || source.device)
+    }
+    // "Share my internet connection from": Automatic, then each connection, then a chosen one that's gone.
+    readonly property var sourceOptions: {
+        const devices = [""].concat((state.sources || []).map(s => s.device))
+        const chosen = state.sourceChoice || ""
+        if (chosen && devices.indexOf(chosen) < 0)
+            devices.push(chosen)
+        return devices
+    }
+    readonly property var sourceOptionLabels: sourceOptions.map(device => {
+        if (!device)
+            return I18n.tr("Automatic")
+        const source = (state.sources || []).find(s => s.device === device)
+        return source ? connectionLabel(source) : I18n.tr("%1 · Not connected").arg(device)
+    })
     readonly property string adapterLabel: state.adapter ? "Wi-Fi · " + state.adapter : I18n.tr("None")
 
     function refresh() {

@@ -35,6 +35,12 @@ WATCH_INTERVAL = float(os.environ.get('QUICKINTOSH_HOTSPOT_WATCH_INTERVAL', '15'
 DNSMASQ = ('/usr/bin/dnsmasq', '/usr/sbin/dnsmasq', '/bin/dnsmasq', '/sbin/dnsmasq')
 PASSWORD_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
 SYS_NET = Path('/sys/class/net')
+# A chosen connection is shared through a routing table of its own: a rule
+# sends what arrives from the hotspot to it, and it falls back to "unreachable"
+# so a dropped VPN or cable never leaks traffic through another connection.
+SOURCE_TABLE = 4210
+SOURCE_RULE_PRIORITY = 4210
+SOURCE_FALLBACK_METRIC = 4000000000
 
 
 def config_path():
@@ -101,11 +107,16 @@ def valid_password(value):
     return isinstance(value, str) and 8 <= len(value) <= 63 and all(32 <= ord(c) < 127 for c in value)
 
 
+def valid_source(value):
+    """'' follows the computer's own connection; otherwise a network interface name."""
+    return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9._@-]{0,15}', value) is not None
+
+
 def default_config():
     host = re.sub(r'[^A-Za-z0-9-]', '', platform.node().split('.')[0]) or 'Quickintosh'
     return dict(ssid=f'{host[:24]} {secrets.randbelow(9000) + 1000}',
                 password=''.join(secrets.choice(PASSWORD_ALPHABET) for _ in range(10)),
-                band='any', autoOff=True, uuid='')
+                band='any', autoOff=True, source='', uuid='')
 
 
 def save_config(config):
@@ -130,7 +141,7 @@ def load_config():
         saved = {}
     config = dict(defaults)
     checks = dict(ssid=valid_ssid, password=valid_password, band=lambda v: v in BANDS,
-                  autoOff=lambda v: isinstance(v, bool),
+                  autoOff=lambda v: isinstance(v, bool), source=valid_source,
                   uuid=lambda v: isinstance(v, str) and re.fullmatch(r'[0-9a-f-]{0,36}', v) is not None)
     for key, check in checks.items():
         if key in saved and check(saved[key]):
@@ -188,14 +199,30 @@ def usable_bands(device, properties):
     return bands
 
 
-def default_route_device():
+def default_routes():
+    """Devices with a default route, best first: the main table, then VPN tables."""
     try:
-        routes = json.loads(run(['ip', '-j', 'route', 'show', 'default'], check=False) or '[]')
+        routes = json.loads(run(['ip', '-j', '-4', 'route', 'show', 'default', 'table', 'all'], check=False) or '[]')
     except ValueError:
-        return ''
-    routes = [r for r in routes if r.get('dev')]
-    routes.sort(key=lambda r: r.get('metric', 0))
-    return routes[0]['dev'] if routes else ''
+        return []
+    best = {}
+    for route in routes:
+        device, table = route.get('dev'), str(route.get('table', 'main'))
+        if not device or table in (str(SOURCE_TABLE), 'local') or route.get('type', 'unicast') != 'unicast':
+            continue
+        rank = (table != 'main', route.get('metric', 0))
+        if device not in best or rank < best[device][0]:
+            best[device] = (rank, route.get('gateway', ''))
+    ordered = sorted(best.items(), key=lambda item: item[1][0])
+    return [dict(device=device, gateway=gateway) for device, (_, gateway) in ordered]
+
+
+def source_table_devices():
+    try:
+        routes = json.loads(run(['ip', '-j', '-4', 'route', 'show', 'table', str(SOURCE_TABLE)], check=False) or '[]')
+    except ValueError:
+        return set()
+    return {r['dev'] for r in routes if r.get('dev') and r.get('type', 'unicast') == 'unicast'}
 
 
 def profile_exists(uuid):
@@ -348,44 +375,101 @@ def status(include_clients=True):
     listing = devices()
     by_name = {d['device']: d for d in listing}
     adapter, state = active_profile(config['uuid'])
-    route = default_route_device()
+    routes = default_routes()
+    online = {r['device'] for r in routes}
+    chosen = config['source']
     wifi = [d for d in listing if d['type'] == 'wifi']
     capabilities = {d['device']: wifi_properties(d['device']) for d in wifi}
     capable = [d['device'] for d in wifi if capabilities[d['device']].get('AP') and d['state'] != 'unmanaged']
-    reason = ''
     if not adapter:
-        spare = [name for name in capable if name != route]
-        adapter = spare[0] if spare else capable[0] if capable else ''
+        # Prefer a card that isn't the chosen source or carrying a connection.
+        order = sorted(capable, key=lambda name: (name == chosen, name in online))
+        adapter = order[0] if order else ''
+    # A link can't be shared over itself; while the hotspot runs its adapter has no route anyway.
+    usable = [r for r in routes if r['device'] != adapter]
+    source = next((r for r in usable if r['device'] == chosen), None) if chosen else (usable[0] if usable else None)
+    reason = ''
+    if not state:
         if not wifi:
             reason = 'no-adapter'
         elif not capable:
             reason = 'no-ap'
-        elif not route:
+        elif not online:
             reason = 'no-source'
-        elif not spare:
+        elif chosen and chosen == adapter:
+            reason = 'same-adapter'
+        elif chosen and not source:
+            reason = 'source-offline'
+        elif not source:
             reason = 'same-adapter'
         elif not dnsmasq_present():
             reason = 'dnsmasq'
-    # While the hotspot runs, its adapter has no default route of its own.
-    source = by_name.get(route) if route else None
     bands = usable_bands(adapter, capabilities.get(adapter, {})) if adapter else {'2.4': False, '5': False}
-    if not reason and adapter and not (bands['2.4'] or bands['5']):
+    if not reason and not state and adapter and not (bands['2.4'] or bands['5']):
         reason = 'no-channel'
     active = state == 'activated'
+    if active or (runtime_dir() / 'source-route').exists():
+        try:
+            sync_source_route(config, source if active else None)
+        except HotspotError:
+            pass  # reported by start and configure; a refresh keeps trying
+
+    def describe(route):
+        info = by_name.get(route['device'], {})
+        return dict(device=route['device'], kind=kind(info.get('type', '')), connection=info.get('connection', ''))
+    # Only connections NetworkManager runs can carry the hotspot's route.
+    offered = [describe(r) for r in usable
+               if by_name.get(r['device'], {}).get('state') == 'connected' and by_name[r['device']].get('connection')]
+    # The page still names a connection that can't be shared, to say why.
+    shown = source or next((r for r in routes if r['device'] == (chosen or r['device'])), None)
     result = dict(
         available=not reason, reason=reason, active=active, starting=state == 'activating',
-        adapter=adapter, source=dict(device=source['device'], kind=kind(source['type']),
-                                     connection=source['connection']) if source else None,
+        adapter=adapter, source=describe(shown) if shown else None, sources=offered, sourceChoice=chosen,
         ssid=config['ssid'], password=config['password'], band=config['band'], autoOff=config['autoOff'],
         bands=dict(any=bands['2.4'] or bands['5'], **bands),
         clients=clients(adapter) if active and include_clients else [], idleSeconds=IDLE_SECONDS,
         installCommand=install_command() if reason == 'dnsmasq' else [])
-    if active and config['autoOff']:
+    if active and (config['autoOff'] or chosen):
         ensure_watcher()
     return result
 
 
-# Changes
+# Sharing a chosen connection
+
+def share_chosen_source(config, adapter):
+    """Put the chosen connection's route in place now, so a refusal reaches the user."""
+    source = next((r for r in default_routes() if r['device'] == config['source'] != adapter), None)
+    if source:
+        sync_source_route(config, source)
+
+def source_route(route):
+    return ' '.join(filter(None, ('0.0.0.0/0', route.get('gateway', ''), f'table={SOURCE_TABLE}')))
+
+
+def sync_source_route(config, source):
+    """Give the hotspot's table a route through the chosen connection, and nothing else.
+
+    The route is added to the running device only (nmcli device modify), so the
+    connection's saved profile never changes; it is gone after a reconnect,
+    which the next refresh notices and repairs.
+    """
+    path = runtime_dir() / 'source-route'
+    try:
+        placed = json.loads(path.read_text())
+    except (OSError, ValueError):
+        placed = None
+    wanted = dict(device=source['device'], route=source_route(source)) if config['source'] and source else None
+    if placed and placed != wanted:
+        run(['nmcli', 'device', 'modify', placed['device'], '-ipv4.routes', placed['route']], check=False)
+        path.unlink(missing_ok=True)
+        placed = None
+    if wanted and (placed != wanted or wanted['device'] not in source_table_devices()):
+        try:
+            run(['nmcli', 'device', 'modify', wanted['device'], '+ipv4.routes', wanted['route']])
+        except HotspotError as error:
+            raise HotspotError(explain(error.detail, 'source-route'), error.detail) from error
+        path.write_text(json.dumps(wanted))
+
 
 def remember_radio(was_on):
     (runtime_dir() / 'radio').write_text('on' if was_on else 'off')
@@ -421,7 +505,12 @@ def profile_settings(config, device):
             '802-11-wireless-security.pairwise', 'ccmp', '802-11-wireless-security.group', 'ccmp',
             # The password reaches NetworkManager through a private file at
             # activation, never through a command line other users can read.
-            '802-11-wireless-security.psk-flags', '1']
+            '802-11-wireless-security.psk-flags', '1',
+            # A chosen connection: traffic from the hotspot uses its own table.
+            'ipv4.routing-rules', f'priority {SOURCE_RULE_PRIORITY} iif {device} table {SOURCE_TABLE}'
+            if config['source'] else '',
+            'ipv4.routes', f'0.0.0.0/0 {SOURCE_FALLBACK_METRIC} type=unreachable table={SOURCE_TABLE}'
+            if config['source'] else '']
 
 
 def write_profile(config, device):
@@ -439,7 +528,7 @@ def write_profile(config, device):
     return config['uuid']
 
 
-def explain(detail):
+def explain(detail, otherwise='failed'):
     text = detail.lower()
     if 'dnsmasq' in text:
         return 'dnsmasq'
@@ -447,7 +536,7 @@ def explain(detail):
         return 'denied'
     if 'band' in text or 'channel' in text or 'frequency' in text:
         return 'band'
-    return 'failed'
+    return otherwise
 
 
 def activate(config, device):
@@ -489,6 +578,11 @@ def start():
         if not radio:
             restore_radio()
         raise
+    try:
+        share_chosen_source(config, device)
+    except HotspotError:
+        stop()  # a hotspot without the internet it promised is worse than none
+        raise
     return status()
 
 
@@ -505,20 +599,32 @@ def configure(changes):
     if not isinstance(changes, dict) or not changes:
         raise HotspotError('invalid')
     config = load_config()
+    before = dict(config)
     checks = dict(ssid=valid_ssid, password=valid_password, band=lambda v: v in BANDS,
-                  autoOff=lambda v: isinstance(v, bool))
+                  autoOff=lambda v: isinstance(v, bool), source=valid_source)
     for key, value in changes.items():
         if key not in checks or not checks[key](value):
             raise HotspotError('invalid-' + key if key in checks else 'invalid')
         config[key] = value
-    if 'band' in changes and not status(include_clients=False)['bands'].get(changes['band']):
-        raise HotspotError('band')
+    if 'band' in changes or changes.get('source'):
+        current = status(include_clients=False)
+        if 'band' in changes and not current['bands'].get(changes['band']):
+            raise HotspotError('band')
+        if changes.get('source') and changes['source'] not in {s['device'] for s in current['sources']}:
+            raise HotspotError('invalid-source')
     save_config(config)
     device, state = active_profile(config['uuid'])
-    if state and any(key in changes for key in ('ssid', 'password', 'band')):
+    # Choosing between two connections only moves a route; turning the choice
+    # on or off changes the hotspot's own routing, which needs a restart.
+    restart = [key for key in ('ssid', 'password', 'band') if config[key] != before[key]]
+    if bool(config['source']) != bool(before['source']):
+        restart.append('source')
+    if state and restart:
         # Like a router, a changed name or password applies at once: clients reconnect.
         run(['nmcli', '--wait', '15', 'connection', 'down', 'uuid', config['uuid']], timeout=25, check=False)
         activate(config, device)
+    if state and 'source' in changes:
+        share_chosen_source(config, device)
     return status()
 
 
@@ -540,7 +646,8 @@ def ensure_watcher():
 
 
 def watch():
-    """Turn the hotspot off after IDLE_SECONDS with no device connected."""
+    """Turn the hotspot off after IDLE_SECONDS with no device connected, and keep a chosen
+    connection's route in place."""
     with open(runtime_dir() / 'watch.lock', 'a') as stream:
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -550,9 +657,11 @@ def watch():
         while True:
             config = load_config()
             device, state = active_profile(config['uuid'])
-            if state != 'activated' or not config['autoOff']:
+            if state != 'activated' or not (config['autoOff'] or config['source']):
                 return dict(watching=False)
-            if clients(device):
+            if config['source']:
+                status(include_clients=False)  # repairs the route after the connection reconnects
+            if not config['autoOff'] or clients(device):
                 idle_since = time.monotonic()
             elif time.monotonic() - idle_since >= IDLE_SECONDS:
                 stop()

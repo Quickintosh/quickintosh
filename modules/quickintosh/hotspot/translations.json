@@ -198,5 +198,37 @@
  "None": {
   "pt_BR": "Nenhuma",
   "es": "Ninguna"
+ },
+ "Automatic": {
+  "pt_BR": "Automático",
+  "es": "Automático"
+ },
+ "Currently %1": {
+  "pt_BR": "Agora: %1",
+  "es": "Ahora: %1"
+ },
+ "%1 · Not connected": {
+  "pt_BR": "%1 · Não conectado",
+  "es": "%1 · No conectado"
+ },
+ "If this connection drops, devices on the hotspot have no internet until it's back.": {
+  "pt_BR": "Se esta conexão cair, os dispositivos no hotspot ficam sem internet até ela voltar.",
+  "es": "Si esta conexión se cae, los dispositivos de la zona Wi-Fi se quedan sin internet hasta que vuelva."
+ },
+ "Automatic follows this computer's internet connection. Sharing over Bluetooth isn't available.": {
+  "pt_BR": "Automático segue a conexão de internet deste computador. O compartilhamento por Bluetooth não está disponível.",
+  "es": "Automático sigue la conexión a internet de este equipo. No se puede compartir por Bluetooth."
+ },
+ "The connection chosen for sharing isn't connected. Connect it or choose another one.": {
+  "pt_BR": "A conexão escolhida para compartilhar não está conectada. Conecte-a ou escolha outra.",
+  "es": "La conexión elegida para compartir no está conectada. Conéctala o elige otra."
+ },
+ "The chosen connection can't be shared. Choose another one.": {
+  "pt_BR": "A conexão escolhida não pode ser compartilhada. Escolha outra.",
+  "es": "La conexión elegida no se puede compartir. Elige otra."
+ },
+ "Choose a connected network to share.": {
+  "pt_BR": "Escolha uma rede conectada para compartilhar.",
+  "es": "Elige una red conectada para compartir."
  }
 }

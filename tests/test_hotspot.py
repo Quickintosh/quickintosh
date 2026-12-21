@@ -42,12 +42,25 @@ class World:
 
     def __init__(self, devices, route='eth0', radio=True, ap=True, five=True, tools=('iw', 'pacman')):
         self.devices = [dict(zip(('device', 'type', 'state', 'connection'), d)) for d in devices]
-        self.route, self.radio, self.ap, self.tools = route, radio, ap, set(tools)
+        self.radio, self.ap, self.tools = radio, ap, set(tools)
+        # Default routes as `ip -j route show table all` lists them; table 4210 is the hotspot's.
+        self.routes = [dict(dst='default', gateway='192.168.1.1', dev=route, metric=100)] if route else []
+        self.table = []  # routes added with nmcli device modify, as (device, route)
         self.phy = PHY_INFO % (('', '') if five else (' (no IR)', ' (no IR)'))
         self.profiles, self.active, self.calls, self.secrets = {}, None, [], []
         self.stations, self.neigh, self.names, self.fail_up, self.dnsmasq = [], {}, {}, '', True
         self.station_reads = 0
         self.leave_after = None
+
+    def rules(self):
+        if not self.active:
+            return ''
+        settings = self.profiles[self.active]['settings']
+        return settings[settings.index('ipv4.routing-rules') + 1]
+
+    def reconnect(self, device):
+        """A reconnect drops routes that were added only to the running device."""
+        self.table = [(d, r) for d, r in self.table if d != device]
 
     def line(self, *fields):
         return ':'.join(f.replace(':', '\\:') for f in fields)
@@ -59,8 +72,23 @@ class World:
             return '\n'.join(self.line(d['device'], d['type'], d['state'], d['connection']) for d in self.devices)
         if a[:5] == ['nmcli', '-t', '-f', 'WIFI-PROPERTIES', 'device']:
             return f'WIFI-PROPERTIES.AP:{"yes" if self.ap else "no"}\nWIFI-PROPERTIES.2GHZ:yes\nWIFI-PROPERTIES.5GHZ:yes\n'
-        if a == ['ip', '-j', 'route', 'show', 'default']:
-            return json.dumps([{'dst': 'default', 'dev': self.route, 'metric': 100}] if self.route else [])
+        if a == ['ip', '-j', '-4', 'route', 'show', 'default', 'table', 'all']:
+            ours = [dict(dst='default', dev=d, table='4210', metric=600) for d, _ in self.table]
+            fallback = [dict(type='unreachable', dst='default', table='4210', metric=4000000000)] if self.rules() else []
+            return json.dumps(self.routes + ours + fallback)
+        if a == ['ip', '-j', '-4', 'route', 'show', 'table', '4210']:
+            return json.dumps([dict(dst='default', dev=d, metric=600) for d, _ in self.table])
+        if a[:3] == ['nmcli', 'device', 'modify']:
+            device, change, route = a[3:6]
+            if change == '+ipv4.routes':
+                if device not in {r['dev'] for r in self.routes}:
+                    raise hotspot.HotspotError('failed', f"Error: Device '{device}' is not active.")
+                self.table.append((device, route))
+            elif (device, route) in self.table:
+                self.table.remove((device, route))
+            else:
+                raise hotspot.HotspotError('failed', 'Error: no such route')
+            return ''
         if a == ['nmcli', '-t', '-f', 'UUID', 'connection', 'show']:
             return '\n'.join(self.profiles)
         if a == ['nmcli', '-t', '-f', 'UUID,DEVICE,STATE', 'connection', 'show', '--active']:
@@ -223,6 +251,131 @@ class Hotspot(unittest.TestCase):
         self.assertTrue(state['available'])
         self.assertEqual(state['adapter'], 'wlan1')
         self.assertEqual(state['source']['kind'], 'wifi')
+
+    # Choosing the connection to share, like Windows' "Share my internet connection from"
+
+    def several_connections(self):
+        """Ethernet, a second Wi-Fi card on a network, a WireGuard VPN and an unmanaged link."""
+        world = self.use(World([ETHERNET, WIFI, ('wlan1', 'wifi', 'connected', 'Café'),
+                                ('wg0', 'wireguard', 'connected', 'Work VPN'), ('usb0', 'ethernet', 'unmanaged', '')],
+                               route='enp3s0'))
+        world.routes += [dict(dst='default', gateway='192.168.50.1', dev='wlan1', metric=600),
+                         dict(dst='default', dev='wg0', table='51820', metric=50),
+                         dict(dst='default', gateway='172.20.10.1', dev='usb0', metric=700)]
+        return world
+
+    def rule_and_fallback(self):
+        settings = self.world.profiles[self.world.active]['settings']
+        return (settings[settings.index('ipv4.routing-rules') + 1], settings[settings.index('ipv4.routes') + 1])
+
+    def downs(self):
+        return len([c for c in self.world.calls if 'down' in c])
+
+    def test_offers_every_connection_networkmanager_runs(self):
+        self.several_connections()
+        state = hotspot.status()
+        self.assertEqual(state['sourceChoice'], '')
+        self.assertEqual(state['adapter'], 'wlan0', 'the idle card hosts')
+        self.assertEqual([s['device'] for s in state['sources']], ['enp3s0', 'wlan1', 'wg0'],
+                         'best route first, VPN tables after, unmanaged links left out')
+        self.assertEqual(state['sources'][2], dict(device='wg0', kind='vpn', connection='Work VPN'))
+        self.assertEqual(state['source']['device'], 'enp3s0', 'Automatic follows the computer')
+
+    def test_automatic_adds_no_routing(self):
+        self.several_connections()
+        hotspot.start()
+        self.assertEqual(self.rule_and_fallback(), ('', ''))
+        self.assertFalse(any(c[:3] == ['nmcli', 'device', 'modify'] for c in self.world.calls))
+
+    def test_a_chosen_connection_carries_the_hotspot(self):
+        world = self.several_connections()
+        hotspot.start()
+        state = hotspot.configure({'source': 'wlan1'})
+        self.assertEqual(self.downs(), 1, 'turning a choice on restarts the hotspot once')
+        self.assertTrue(state['active'])
+        self.assertEqual(state['source']['device'], 'wlan1')
+        self.assertEqual(self.rule_and_fallback(),
+                         ('priority 4210 iif wlan0 table 4210', '0.0.0.0/0 4000000000 type=unreachable table=4210'))
+        self.assertEqual(world.table, [('wlan1', '0.0.0.0/0 192.168.50.1 table=4210')])
+        self.assertEqual(self.config()['source'], 'wlan1')
+
+        state = hotspot.configure({'source': 'wg0'})
+        self.assertEqual(self.downs(), 1, 'moving between connections needs no restart')
+        self.assertEqual(world.table, [('wg0', '0.0.0.0/0 table=4210')], 'a VPN has no gateway')
+        self.assertEqual(state['source']['connection'], 'Work VPN')
+
+        hotspot.configure({'source': ''})
+        self.assertEqual(self.downs(), 2)
+        self.assertEqual(world.table, [])
+        self.assertEqual(self.rule_and_fallback(), ('', ''))
+
+    def test_a_dropped_connection_is_not_replaced_by_another(self):
+        world = self.several_connections()
+        hotspot.configure({'source': 'wlan1'})
+        hotspot.start()
+        self.assertEqual(world.table, [('wlan1', '0.0.0.0/0 192.168.50.1 table=4210')])
+        world.reconnect('wlan1')
+        self.assertEqual(hotspot.status()['source']['device'], 'wlan1')
+        self.assertEqual(world.table, [('wlan1', '0.0.0.0/0 192.168.50.1 table=4210')], 'a refresh repairs the route')
+        world.reconnect('wlan1')
+        world.routes = [r for r in world.routes if r['dev'] != 'wlan1']
+        state = hotspot.status()
+        self.assertTrue(state['active'])
+        self.assertEqual(world.table, [], 'traffic meets the unreachable fallback, never Ethernet')
+        self.assertNotIn('wlan1', [s['device'] for s in state['sources']])
+        hotspot.stop()
+        state = hotspot.status()
+        self.assertEqual((state['available'], state['reason']), (False, 'source-offline'))
+        with self.assertRaises(hotspot.HotspotError) as raised:
+            hotspot.start()
+        self.assertEqual(raised.exception.code, 'source-offline')
+
+    def test_stopping_removes_the_route(self):
+        world = self.several_connections()
+        hotspot.configure({'source': 'enp3s0'})
+        hotspot.start()
+        self.assertEqual(world.table, [('enp3s0', '0.0.0.0/0 192.168.1.1 table=4210')])
+        hotspot.stop()
+        self.assertEqual(world.table, [])
+        self.assertFalse((hotspot.runtime_dir() / 'source-route').exists())
+
+    def test_a_route_networkmanager_refuses_is_explained(self):
+        world = self.several_connections()
+        hotspot.configure({'source': 'wlan1'})
+        real = world.run
+        def refuse(args, timeout=12, check=True):
+            if args[:3] == ['nmcli', 'device', 'modify'] and args[4] == '+ipv4.routes':
+                raise hotspot.HotspotError('failed', "Error: Reapplying connection to device 'wlan1' failed")
+            return real(args, timeout, check)
+        hotspot.run = refuse
+        with self.assertRaises(hotspot.HotspotError) as raised:
+            hotspot.start()
+        self.assertEqual(raised.exception.code, 'source-route')
+        self.assertIsNone(world.active, 'no hotspot without the internet it promised')
+        hotspot.run = real
+        hotspot.configure({'source': ''})
+        hotspot.start()
+        hotspot.run = refuse
+        with self.assertRaises(hotspot.HotspotError) as raised:
+            hotspot.configure({'source': 'wlan1'})
+        self.assertEqual(raised.exception.code, 'source-route')
+        self.assertTrue(hotspot.status()['active'], 'a refresh keeps trying')
+
+    def test_only_offered_connections_can_be_chosen(self):
+        self.several_connections()
+        for bad in ('usb0', 'eth9', 'wlan0', 'a b', 'x' * 16, 5):
+            with self.subTest(bad=bad), self.assertRaises(hotspot.HotspotError) as raised:
+                hotspot.configure({'source': bad})
+            self.assertIn(raised.exception.code, ('invalid-source',))
+        self.assertEqual(self.config()['source'], '')
+
+    def test_the_hosting_card_cannot_be_the_source(self):
+        self.use(World([('wlan0', 'wifi', 'connected', 'Home'), ETHERNET], route='enp3s0'))
+        self.world.routes.append(dict(dst='default', gateway='192.168.0.1', dev='wlan0', metric=600))
+        hotspot.save_config(dict(hotspot.load_config(), source='wlan0'))
+        state = hotspot.status()
+        self.assertEqual((state['adapter'], state['reason']), ('wlan0', 'same-adapter'))
+        self.assertEqual(state['source']['connection'], 'Home')
 
     def test_regulatory_rules_decide_the_bands(self):
         self.use(World([ETHERNET, WIFI], five=False))
@@ -412,7 +565,7 @@ class BuiltShell(unittest.TestCase):
         self.assertEqual(ids.index('hotspot'), ids.index('vpn') + 1)
         self.assertIn("'vpn','hotspot'", self.read('services/SettingsCatalog.qml'))
         content = self.read('settingsapp/SettingsContent.qml')
-        for action in ('hotspot', 'hotspot-ssid', 'hotspot-password', 'hotspot-band', 'hotspot-auto-off', 'hotspot-install'):
+        for action in ('hotspot', 'hotspot-source', 'hotspot-ssid', 'hotspot-password', 'hotspot-band', 'hotspot-auto-off', 'hotspot-install'):
             self.assertIn(f"name==='{action}'", content)
         self.assertIn("nav('hotspot')", content)
         translations = json.loads((ROOT / 'modules/quickintosh/hotspot/translations.json').read_text())

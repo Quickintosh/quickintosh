@@ -122,7 +122,13 @@ edit(content, "  }else if(pageId==='sound'){", """  }else if(pageId==='hotspot')
    const h=Hotspot.state,bands=h.bands || {},on=Hotspot.active || Hotspot.starting,idle=!Hotspot.busy
    result.push(card('',[toggle('Mobile Hotspot',on,'hotspot',{description:Hotspot.summary,available:idle && (Hotspot.available || Hotspot.active)})]))
    if(h.reason==='dnsmasq' && !Hotspot.active)result.push(card('Required Component',[button('dnsmasq','Install…','hotspot-install',{description:Hotspot.reasonText,available:(h.installCommand || []).length>0})],'Install the package in the terminal that opens, then come back to this page.'))
-   result.push(card('Sharing',[info('Share my internet connection from',Hotspot.sourceLabel),info('Share over',Hotspot.adapterLabel)],"Sharing over Bluetooth isn't available."))
+   const pinned=!!h.sourceChoice
+   result.push(card('Sharing',[
+    choice('Share my internet connection from',Hotspot.sourceOptionLabels,Math.max(0,Hotspot.sourceOptions.indexOf(h.sourceChoice || '')),'hotspot-source',
+     {description:pinned ? I18n.tr("If this connection drops, devices on the hotspot have no internet until it's back.")
+      :h.source ? I18n.tr('Currently %1').arg(Hotspot.sourceLabel):'',available:idle}),
+    info('Share over',Hotspot.adapterLabel)],
+    pinned ? "If this connection drops, devices on the hotspot have no internet until it's back." : "Automatic follows this computer's internet connection. Sharing over Bluetooth isn't available."))
    result.push(card('Properties',[
     row('Network name','field',{value:h.ssid || '',action:'hotspot-ssid',maximumLength:32}),
     row('Network password','field',{value:h.password || '',action:'hotspot-password',maximumLength:63}),
@@ -137,6 +143,7 @@ edit(content, "button('Network Folders','Open Finder…','folder',{target:'netwo
 edit(content, "  const commands={password:", """  if(name==='hotspot'){Hotspot.setEnabled(!!value);return}
   if(name==='hotspot-ssid'){Hotspot.configure({ssid:String(value)});return}
   if(name==='hotspot-password'){Hotspot.configure({password:String(value)});return}
+  if(name==='hotspot-source'){const device=Hotspot.sourceOptions[value];if(device!==undefined)Hotspot.configure({source:device});return}
   if(name==='hotspot-band'){const band=['any','2.4','5'][value];if(band)Hotspot.configure({band:band});return}
   if(name==='hotspot-auto-off'){Hotspot.configure({autoOff:!!value});return}
   if(name==='hotspot-install'){const command=Hotspot.state.installCommand || [];if(command.length)SettingsState.open(['kitty','--hold','--title',I18n.tr('Install dnsmasq'),'-e'].concat(command));return}
