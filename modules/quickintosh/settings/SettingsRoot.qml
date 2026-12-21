@@ -209,8 +209,8 @@ FloatingWindow{
      id:sidebarGlass
      view:sidebar;x:sidebar.x+sidebar.parent.x;y:sidebar.y+sidebar.parent.y-height
      width:sidebar.width;height:32
-     // Fade sooner under the search text, leaving the bottom edge sharp.
-     fadeStart:.36
+     // Spread the fade over 23 px of the shorter strip below the search text.
+     fadeStart:.28
     }
     ColumnLayout{
      anchors.fill:parent;anchors.margins:10;anchors.rightMargin:5;spacing:6

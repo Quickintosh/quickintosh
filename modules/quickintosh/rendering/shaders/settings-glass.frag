@@ -53,10 +53,13 @@ void main()
     } else {
         // At the viewport seam the kernel collapses to the original pixel
         // and coverage reaches one, with zero slope on both curves.
-        float y = qt_TexCoord0.y;
-        float coverage = smoothstep(glass.fadeStart, 1., y);
-        coverage *= sqrt(coverage);
-        float radius = 2.05 * smoothstep(0., .46, 1. - y);
+        float depth = (1. - qt_TexCoord0.y) / (1. - glass.fadeStart);
+        // Soften fine strokes as they enter the strip. Keep the longer
+        // fade for the colour of the row and its hover highlight.
+        float entry = smoothstep(0., .21, depth);
+        float coverage = 1. - smoothstep(0., 1., depth);
+        coverage *= sqrt(coverage) * (1. - .13 * entry);
+        float radius = .8 * entry + 1.55 * smoothstep(0., .66, depth);
         fragColor = blurAt(point, radius) * coverage * glass.qt_Opacity;
     }
 }

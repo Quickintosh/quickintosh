@@ -25,8 +25,18 @@ for side in ('false', 'true'):
     ramp = json.loads(call('testGradient', side, 'true'))
     assert ramp[0] < 20 and ramp[-1] > 245, ramp
     assert abs(ramp[-1] - ramp[-2]) <= 3, ramp
-    assert max(abs(a-b) for a,b in zip(ramp, ramp[1:])) < 26, ramp
+    # Fine strokes should already soften in the first fifth of the fade.
+    inset = 5 if side == 'true' else 10
+    assert 145 < ramp[-1-inset] < 205, ramp
+    assert max(abs(a-b) for a,b in zip(ramp, ramp[1:])) <= (21 if side == 'true' else 12), ramp
     assert all(a <= b+3 for a,b in zip(ramp, ramp[1:])), ramp
+call('testSearchGlass','true')
+time.sleep(.3)
+visible = json.loads(call('testSearchGlass','false'))
+assert visible == dict(field=True, glass=True, hover=True, overlap=True), visible
+capture('search-hover')
+assert json.loads(call('testSearchInput','false')) == dict(focus=True, query='h')
+assert json.loads(call('testSearchInput','true')) == dict(focus=True, query='')
 call('testFlags','true')
 reduced = json.loads(call('testHeader','false'))
 assert reduced == dict(glass=False, scrolling=False, fill=1, sampled=False),reduced

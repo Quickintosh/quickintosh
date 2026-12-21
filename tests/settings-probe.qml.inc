@@ -44,6 +44,28 @@
   marker.destroy()
   return JSON.stringify(values)
  }
+ function testSearchGlass(position:bool):string{
+  const index=sidebar.model.findIndex(row=>row.id==='hotspot')
+  const row=sidebar.itemAtIndex(index)
+  if(!row)return '{}'
+  if(position){
+   // The row centre is just below the field, with its icon behind the tint.
+   sidebar.contentY=Math.round(row.y+(row.height+row.topPadding)/2)+5
+   pointer.mouseMove(sidebar,65,4)
+  }
+  const icon=pointer.findChild(row,'settings-sidebar-icon-hotspot')
+  const top=icon.mapToItem(search,0,0).y
+  return JSON.stringify({field:search.visible && search.opacity===1,glass:sidebarGlass.visible,
+   hover:row.hovered,overlap:icon.visible && top<search.height && top+icon.height>search.height})
+ }
+ function testSearchInput(clear:bool):string{
+  if(clear)pointer.mouseClick(clearButton,clearButton.width/2,clearButton.height/2)
+  else{
+   pointer.mouseClick(search,search.width/2,search.height/2)
+   pointer.keyClick(Qt.Key_H)
+  }
+  return JSON.stringify({focus:search.activeFocus,query:window.query})
+ }
  function testProbe():string{
   return JSON.stringify({page:window.route,highlighted:highlight.visible,attempts:destination.attempts,term:destination.term,y:loader.item.contentItem?.contentY,
    results:sidebar.model.map(row=>[row.id,row.term]),position:window.historyIndex,
