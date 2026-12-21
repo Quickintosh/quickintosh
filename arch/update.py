@@ -80,6 +80,8 @@ def metadata(bundle):
 
 def phase(name, **values):
     data = read(UPDATES / 'status.json')
+    if name != 'downloading':
+        data.pop('step', None)
     data.update(phase=name, pid=os.getpid(), changedAt=time.time(), error='', **values)
     write(UPDATES / 'status.json', data)
     print(name, file=sys.stderr, flush=True)
@@ -112,12 +114,12 @@ def status():
 
 
 def remote_revision():
-    # Public release source only. No local Git checkout or credentials are used.
+    # Only the upstream branch can select a revision.
     request = urllib.request.Request('https://api.github.com/repos/Quickintosh/quickintosh/commits/main',
-                                     headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'Quickintosh-Updater'})
+                                     headers={'Accept': 'application/vnd.github.sha', 'User-Agent': 'Quickintosh-Updater'})
     try:
         with urllib.request.urlopen(request, timeout=12) as response:
-            return revision(json.load(response)['sha'])
+            return revision(response.read(128).decode('ascii').strip())
     except Exception:
         result = subprocess.run(['git', '-c', 'credential.helper=', 'ls-remote', '--exit-code',
                                  REPOSITORY, 'refs/heads/main'], capture_output=True, text=True, timeout=20,
@@ -143,6 +145,11 @@ def pinned_outputs(target):
     patterns = {'bundle': '/nix/store/[a-z0-9]{32}-quickintosh-arch-bundle', 'arch-mesa': '/nix/store/[a-z0-9]{32}-nixGL[A-Za-z]+'}
     if not all(isinstance(result[key], str) and re.fullmatch(pattern, result[key]) for key, pattern in patterns.items()):
         return None
+    # Optional apps are path hints only. They need not be distributed by CI.
+    for key, name in (("ardia", "quickintosh-ardia"), ("discord", "discord")):
+        value = data.get(key)
+        if isinstance(value, str) and re.fullmatch(r"/nix/store/[a-z0-9]{32}-" + name + r"-[0-9]+(?:[.][0-9]+)+", value):
+            result[key] = value
     return result
 
 
@@ -164,7 +171,7 @@ def ensure_binary_cache():
 
 def check(force=False):
     before = status()
-    if not force and time.time() - before.get('checkedAtEpoch', 0) < 300:
+    if not force and not before.get('error') and 0 <= time.time() - before.get('checkedAtEpoch', 0) < 300:
         return before
     try:
         target = remote_revision()
@@ -208,17 +215,78 @@ def remove(path):
         shutil.rmtree(path)
 
 
+def source_ref(target, stream):
+    """Use committed Git objects only. Never fetch into the user's checkout."""
+    target = revision(target)
+    fallback = "github:Quickintosh/quickintosh/" + target
+    git = shutil.which("git")
+    if not git:
+        return fallback
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="https:file")
+    repo = HOME / "quickintosh"
+    cache = ROOT / "updates" / "source.git"
+
+    def command(directory, *args, timeout=8):
+        return subprocess.run([git, "-C", str(directory), *args], env=env, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=stream, timeout=timeout, check=True)
+
+    def contains(directory, commit=target):
+        if not directory.is_dir():
+            return False
+        try:
+            command(directory, "cat-file", "-e", commit + "^{commit}")
+            return True
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+    try:
+        if (repo / ".git").is_dir() and contains(repo):
+            stream.write("Source: local commit (working tree excluded)\n")
+            return "git+" + repo.as_uri() + "?shallow=1&rev=" + target
+        if not contains(cache):
+            cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if not (cache / "HEAD").exists():
+                command(cache, "init", "--bare", "--quiet", "--initial-branch=snapshot")
+                # Seed the first delta locally if the last installed revision is
+                # present. Never write refs, locks or config into the checkout.
+                previous = installed().get("revision", "")
+                if re.fullmatch("[0-9a-f]{40}", previous or "") and contains(repo, previous):
+                    try:
+                        command(cache, "fetch", "--quiet", "--no-tags", "--depth=1",
+                                repo.as_uri(), "+" + previous + ":refs/heads/snapshot", timeout=120)
+                    except (OSError, subprocess.SubprocessError):
+                        stream.write("Local seed unavailable; fetching directly.\n")
+            stream.write("Source: incremental fetch of upstream commit\n")
+            stream.flush()
+            command(cache, "-c", "fetch.fsckObjects=true", "fetch", "--quiet", "--no-tags",
+                    "--depth=1", "--no-recurse-submodules", REPOSITORY,
+                    "+" + target + ":refs/heads/snapshot", timeout=3600)
+        return "git+" + cache.as_uri() + "?shallow=1&rev=" + target
+    except (OSError, subprocess.SubprocessError) as error:
+        stream.write("Git source unavailable, using GitHub archive: " + str(error) + "\n")
+        return fallback
+
+
+def build_tail(path):
+    with path.open("rb") as stream:
+        stream.seek(max(0, path.stat().st_size - 4096))
+        return stream.read().decode(errors="replace")[-1800:]
+
+
 def prepare(target):
     target = revision(target)
     data = installed()
     stage = ROOT / 'updates' / target
     saved = read(stage / 'candidate.json')
     selection = {key: bool(data.get(key)) for key in ('graphics', 'ardia', 'discord')}
-    if (saved.get('selection') == selection and saved.get('bundle') and
-            all(Path(saved[key]).exists() for key in ('bundle','graphics','ardia','discord') if saved.get(key))):
+    required = ['bundle'] + [key for key, selected in selection.items() if selected]
+    if (saved.get('revision') == target and saved.get('selection') == selection and
+            all(saved.get(key) and Path(saved[key]).is_dir() and Path(saved[key]).resolve().parent == STORE
+                for key in required) and metadata(saved['bundle']).get('revision') == target):
         return saved
-    phase('downloading', target=target)
-    ref = 'github:Quickintosh/quickintosh/' + target
+    phase('downloading', target=target, step='metadata')
     packages = {'bundle': 'p.arch'}
     for key, package in (('ardia', 'ardia'), ('discord', 'discord-client')):
         if data.get(key):
@@ -228,13 +296,24 @@ def prepare(target):
     stage.mkdir(parents=True, exist_ok=True)
     closure = stage / 'closure'
     cores = str(max(1,min(4,(os.cpu_count() or 2)//2)))
-    pinned = None if data.get('ardia') or data.get('discord') else pinned_outputs(target)
+    started = time.monotonic()
+    pinned = pinned_outputs(target)
+    # Reuse optional packages only when their exact output already exists.
+    if pinned and any(key not in pinned or not Path(pinned[key]).is_dir()
+                      for key in ('ardia', 'discord') if key in packages):
+        pinned = None
     log = UPDATES / 'build.log'
     log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    def mark(stream, message):
+        stream.write(f'[{time.monotonic()-started:.2f}s] {message}\n')
+        stream.flush()
+
     with log.open('w') as stream:
         stream.write('Quickintosh ' + target + '\n')
         stream.flush()
         if pinned:
+            phase('downloading', target=target, step='binary')
+            mark(stream, 'Pinned outputs: installing exact store paths')
             # Exact paths from CI: substitute only, never build locally.
             remove(closure)
             closure.mkdir()
@@ -253,20 +332,26 @@ def prepare(target):
         if not pinned:
             if closure.is_dir() and not closure.is_symlink():
                 shutil.rmtree(closure)
+            phase('downloading', target=target, step='source')
+            mark(stream, 'Preparing source')
+            ref = source_ref(target, stream)
+            phase('downloading', target=target, step='build')
+            mark(stream, 'Nix evaluation and build')
             entries = ' '.join('{ name = "' + key + '"; path = ' + value + '; }' for key, value in packages.items())
-            expression = ('let f = builtins.getFlake "' + ref + '"; p = f.packages.x86_64-linux; in '
+            expression = ('let f = builtins.getFlake ' + json.dumps(ref) + '; p = f.packages.x86_64-linux; in '
                           'f.inputs.nixpkgs.legacyPackages.x86_64-linux.linkFarm "quickintosh-update" [ ' + entries + ' ]')
             # One evaluation and one GC root cover the complete desktop and selected apps.
             command = NIX + ['build', '--json', '--out-link', str(closure), '--no-write-lock-file',
-                             '--max-jobs', cores, '--cores', cores, '--option', 'download-buffer-size', '67108864', '--expr', expression]
+                             '--max-jobs', cores, '--cores', cores, '--expr', expression]
             try:
                 result = run(command, stdout=subprocess.PIPE, stderr=stream, text=True)
             except subprocess.CalledProcessError as error:
-                tail = log.read_text(errors='replace')[-1800:]
+                tail = build_tail(log)
                 raise RuntimeError('Quickintosh build failed. ' + tail + '\nLog: ' + str(log)) from error
             outputs = json.loads(result.stdout)
             if len(outputs) != 1 or closure.resolve().parent != STORE:
                 raise RuntimeError('Incomplete Quickintosh build result.')
+        mark(stream, 'Store paths ready')
     candidate = dict(revision=target, selection=selection, **{key: str(stage / 'closure' / key) for key in packages})
     if metadata(candidate['bundle']).get('revision') != target:
         raise RuntimeError('The downloaded Quickintosh revision does not match the requested version.')
@@ -276,6 +361,8 @@ def prepare(target):
     sys.path.insert(0, str(bundle / 'arch'))
     standalone = module(bundle / 'arch/standalone.py', 'quickintosh_standalone')
     standalone.validate(bundle, candidate.get('graphics'))
+    with log.open('a') as stream:
+        mark(stream, 'Validation complete')
     write(stage / 'candidate.json', candidate)
     return candidate
 
@@ -319,7 +406,8 @@ def restart_reasons(candidate, data):
     reasons = [label for part, label in checks
                if ((before / part).exists() or (after / part).exists())
                and (before / part).resolve() != (after / part).resolve()]
-    if tree_contents(before / 'hypr') != tree_contents(after / 'hypr'):
+    if ((before/'hypr').resolve() != (after/'hypr').resolve() and
+            tree_contents(before / 'hypr') != tree_contents(after / 'hypr')):
         reasons.append('Desktop configuration')
     if candidate.get('graphics') and Path(candidate['graphics']).resolve() != Path(data.get('graphics') or candidate['graphics']).resolve():
         reasons.append('Graphics wrapper')
@@ -650,6 +738,11 @@ def perform(command, target=None):
                 if (not state['autoDownload'] or state.get('localBuild') or
                         state.get('pending', {}).get('localBuild') is True):
                     return
+                pending = state.get('pending', {})
+                if pending.get('revision') and pending.get('bundle') and Path(pending['bundle']).is_dir() and not target:
+                    target = check(True).get('available')
+                    if not target or target == pending['revision']:
+                        return
             if command == 'login':
                 candidate = read(UPDATES / 'pending.json')
                 if candidate and (login_lock_held() or not session_running()) and not system_setup_required(candidate, installed()):
@@ -668,8 +761,15 @@ def perform(command, target=None):
                     apply(prepared)
                     return
                 if not target:
+                    recent = status()
                     phase('checking')
-                    target = check(True).get('available')
+                    # Reuse a positive check from Settings only for the brief
+                    # interval between showing the offer and clicking Install.
+                    if (command != 'auto' and recent.get('available') and not recent.get('error')
+                            and 0 <= time.time()-recent.get('checkedAtEpoch', 0) < 60):
+                        target = revision(recent['available'])
+                    else:
+                        target = check(True).get('available')
                 if not target or target == status()['installed']:
                     phase('installed', available='')
                     return

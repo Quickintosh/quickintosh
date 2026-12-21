@@ -87,6 +87,9 @@
     # Store paths pinned by installer/render.sh and published as outputs.json.
     archOutputs = let p = self.packages.${system}; in {
       bundle = p.arch.outPath;
+      # Only publish references. Optional applications stay out of the CI build.
+      ardia = p.ardia.outPath;
+      discord = p.discord-client.outPath;
       "arch-mesa" = p.arch-mesa.outPath;
       "installer-setup" = p.installer-setup.outPath;
     };

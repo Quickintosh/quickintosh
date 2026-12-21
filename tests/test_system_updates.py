@@ -56,6 +56,41 @@ class Updates(unittest.TestCase):
         self.install_hook(self.candidate)
         self.assertEqual(target.read_text(), 'custom')
 
+    def test_install_reuses_fresh_offer(self):
+        with patch.object(u, 'remote_revision', return_value='b'*40) as remote, \
+             patch.object(u, 'prepare', return_value=self.candidate), patch.object(u, 'apply'):
+            u.check(True)
+            u.perform('download')
+            remote.assert_called_once()
+
+    def test_source_cache_uses_exact_commits_without_worktree_edits(self):
+        repo = self.base/'upstream'
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
+        git('init','--quiet')
+        path = repo/'sample'
+        def commit(value):
+            path.write_text(value)
+            git('add','sample')
+            git('-c','user.name=Fixture','-c','user.email=test@example.org','commit','-qm',value)
+            return git('rev-parse','HEAD')
+        before = commit('one')
+        after = commit('two')
+        path.write_text('unsaved')
+        with patch.object(u, 'REPOSITORY', repo.as_uri()), tempfile.TemporaryFile(mode='w+') as stream:
+            first=u.source_ref(before, stream)
+            second=u.source_ref(after, stream)
+            self.assertIn('source.git?', first)
+            self.assertTrue(second.endswith(after))
+            self.assertEqual(u.source_ref(after, stream),second)
+            u.HOME.mkdir(exist_ok=True,parents=True)
+            (u.HOME/'quickintosh').symlink_to(repo)
+            self.assertIn('/quickintosh?',u.source_ref(before,stream))
+            self.assertEqual(path.read_text(),'unsaved')
+            self.assertEqual(git('rev-parse','HEAD'),after)
+            self.assertEqual(subprocess.check_output(['git','-C',str(u.ROOT/'updates/source.git'),'show',after+':sample'],text=True),'two')
+
     def test_check_only_compares_quickintosh_revision(self):
         with patch.object(u, 'remote_revision', return_value='b'*40):
             result = u.check(True)
@@ -424,6 +459,7 @@ class Cache(unittest.TestCase):
         self.record(platform='arch')
         self.enterContext(patch.object(u,'metadata',return_value={'revision':self.target}))
         self.enterContext(patch.object(u,'module'))
+        self.enterContext(patch.object(u,'source_ref',return_value='github:Quickintosh/quickintosh/'+self.target))
         self.calls = []
 
     def record(self, **values):
@@ -499,6 +535,25 @@ class Cache(unittest.TestCase):
         jobs, cores = command[command.index('--max-jobs')+1], command[command.index('--cores')+1]
         self.assertEqual(jobs, cores)
         self.assertNotEqual(jobs, '0')
+
+    def test_pinned_optional_app_and_candidate_reuse(self):
+        self.record(ardia=True)
+        app = u.STORE/'quickintosh-ardia-0.2.51'
+        app.mkdir()
+        with patch.object(u,'pinned_outputs',return_value=dict(self.outputs,ardia=str(app))) as lookup, self.run_nix():
+            candidate=u.prepare(self.target)
+            self.assertEqual(Path(candidate['ardia']).resolve(),app)
+            self.assertEqual(u.prepare(self.target),candidate)
+            lookup.assert_called_once()
+            self.assertFalse(any('--expr' in cmd for cmd in self.calls))
+            Path(candidate['graphics']).unlink()
+            u.prepare(self.target)
+            self.assertEqual(lookup.call_count,2)
+
+    def test_optional_paths_are_whitelisted(self):
+        outputs=dict(self.outputs,ardia='/nix/store/'+'a'*32+'-quickintosh-ardia-0.2.51',discord='/tmp/discord')
+        with patch.object(u.urllib.request,'urlopen',return_value=self.response(outputs)):
+            self.assertEqual(u.pinned_outputs(self.target),dict(self.outputs,ardia=outputs['ardia']))
 
     def test_selected_apps_evaluate_the_flake(self):
         for values in (dict(ardia=True), dict(discord=True)):

@@ -19,7 +19,7 @@ ScrollView{
   }
  }
 
- Timer{interval:1500;repeat:true;running:root.pageId==='updates' && root.visible && SettingsState.ready;onTriggered:SettingsState.query('updates',true)}
+ Timer{interval:['checking','downloading','validating','applying'].includes(root.stateData.updates?.phase) ? 1500 : 10000;repeat:true;running:root.pageId==='updates' && root.visible && !!QsWindow.window?.visible && SettingsState.ready;onTriggered:SettingsState.query('updates',true)}
  Connections{target:SettingsState;function onCompleted(name,result){if(name==='quickintosh-update' || name==='quickintosh-update-auto')SettingsState.query('updates',true)}}
  property string selectedApp:''
  property string selectedPermissionApp:''
@@ -131,7 +131,8 @@ ScrollView{
      ...(update.pending.systemSetup ? [button('System Integration',update.pending.rebootRequired?'Restart Required':'Prepare System…','quickintosh-update-setup',{available:!busy && !update.pending.rebootRequired})]:requiresLogin ? [button('Finish Updating','Open Session Menu','quickintosh-update-session',{available:!busy})]:[button('Apply Prepared Update','Apply Now','quickintosh-update-apply',{available:!busy})])
     ],update.pending.partiallyApplied ? 'The shell and compatible components are already updated. Sign out and back in to finish the desktop update.':requiresLogin ? 'The download is complete. Sign out and back in to finish. Checking again will not apply this pending update. Save your work before signing out.':'The download is complete. Apply now without signing out.'))
    }
-   const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:pending && update.pending.reasons?.length ? 'Ready for next login':'Ready to apply now',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
+   const steps={metadata:'Checking available packages…',binary:'Downloading prebuilt packages…',source:'Synchronizing source files…',build:'Preparing and building packages…'}
+   const labels={checking:'Checking for Quickintosh updates…',downloading:steps[update.step] || 'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:pending && update.pending.reasons?.length ? 'Ready for next login':'Ready to apply now',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
    result.push(card('Quickintosh Update',[
     info('Installed Version',update.installed ? update.installed.slice(0,12):I18n.tr('Local build')),
     info('Last Checked',update.checkedAt || I18n.tr('Not checked')),
