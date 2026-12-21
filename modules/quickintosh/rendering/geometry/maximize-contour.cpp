@@ -46,6 +46,6 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle){
  renderHook=HyprlandAPI::createFunctionHook(handle,draws[0].address,reinterpret_cast<void*>(&draw));
  if(!uniformHook || !renderHook || !uniformHook->hook() || !renderHook->hook())throw std::runtime_error("Maximize contour hook failed");
  WindowedZoom::install(handle);
- return {"quickintosh-maximize-contour","Windowed zoom and Ardia page contours","Quickintosh","1.2.0"};
+ return {"quickintosh-maximize-contour","Windowed zoom and Ardia page contours","Quickintosh","1.3.0"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){if(renderHook)renderHook->unhook();if(uniformHook)uniformHook->unhook();}

@@ -29,16 +29,26 @@ for name in ['ui/topbar/statusarea/controlcenter/ControlGallery.qml']:
 
 # The installer previously dispatched against whichever window had focus.
 p = root/'installer.qml'
-s = p.read_text()
+s = '//@ pragma AppId org.quickintosh.Installer\n' + p.read_text()
 s = s.replace('minimumSize: Qt.size(860, 560)', 'minimumSize: Qt.size(600, 360)')
 a = s.index('                    Item {\n                        id: _trafficLights')
 b = s.index('\n                    Item {', a + 30)
+# Both the sidebar header and the page title support drag and double-click.
+title_gestures = '''                        Item {
+                            anchors.fill:parent
+                            TapHandler{onDoubleTapped:installerControls.toggleMaximize()}
+                            DragHandler{target:null;onActiveChanged:if(active)root.startSystemMove()}
+                        }
+'''
 s = s[:a] + '''                    Item {
                         Layout.fillWidth:true;Layout.preferredHeight:24;Layout.topMargin:16;Layout.leftMargin:16
-                        MouseArea{anchors.fill:parent;onPressed:root.startSystemMove()}
-                        WindowControls{window:root;anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;onCloseRequested:Qt.quit()}
+                        Shortcut{sequence:"F11";autoRepeat:false;onActivated:installerControls.toggleMaximize()}
+''' + title_gestures + '''                        WindowControls{id:installerControls;window:root;anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter;onCloseRequested:Qt.quit()}
                     }
 ''' + s[b:]
+title = '                            text: root.currentItem ? root.currentItem.name : ""'
+assert s.count(title) == 1
+s = s.replace(title, title + '\n' + title_gestures.rstrip())
 p.write_text(s)
 
 translations = {

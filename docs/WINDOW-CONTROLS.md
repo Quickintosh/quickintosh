@@ -37,15 +37,20 @@ keyboard activation, Calculator modes and scrolling, Activity Monitor controls,
 and native Finder maximize/restore. The Qt/GTK tests include multiple scale factors.
 Physical phone pairing and behavior on other machines require target-device testing.
 
-## Windowed zoom for Settings and Finder
+## Windowed zoom for Quickintosh apps
 
 On the bundled Hyprland 0.57 desktop, the contour plugin keeps the main
-Settings and Nautilus windows in maximize mode for both zoom and fullscreen.
+windows of Settings, Finder, Calculator, Activity Monitor, App Store and the
+installer in maximize mode for both zoom and fullscreen. The bundled App Store
+is identified by its Bazaar app ID and initial title. Other Bazaar windows,
+media viewers and unrelated apps retain their usual fullscreen behavior.
 It leaves at least 15 logical pixels on each side and 10 above and below
 inside the usable monitor area. Existing gaps count toward these distances.
 The apps keep their headers and all four rounded corners. The green button,
 header double-click, Zoom, F11 and the desktop shortcuts share the same
 restore rectangle. Transient dialogs and file choosers retain native behavior.
+In Calculator, double-clicking the title bar now toggles zoom. The history
+button, View menu and Ctrl+H still toggle history independently of zoom.
 
 Run `tests/test_windowed_zoom_ui.py` on a fresh private Hyprland display with
 the private runtime, display, instance, Quickshell and bundle variables listed

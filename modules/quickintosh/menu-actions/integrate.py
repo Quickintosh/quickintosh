@@ -10,6 +10,16 @@ shutil.copyfile(here/'backend.py',root/'services/menu-actions.py')
 (root/'services/MenuActions.qml').write_text((here/'MenuActions.qml').read_text().replace('@PYTHON@',python))
 p=root/'services/qmldir';save('services/qmldir',p.read_text()+'\nsingleton MenuActions MenuActions.qml\n')
 base='ui/topbar/menubar/globalmenu/'
+service=base+'GlobalMenuService.qml'
+edit(service,'    function classify(id) {','''    function classify(id) {
+        if (id === "org.quickintosh.Installer" ||
+            (id === "io.github.kolunmi.Bazaar" && root.windowSnapshot.initialTitle === "App Store"))
+            return "quickintoshWindow"''')
+edit(service,'        default: return Fallback.menus','''        case "quickintoshWindow":
+            return Fallback.menus.concat([{label:I18n.tr("Window"),items:[
+                {label:I18n.tr("Zoom"),windowAction:"maximize"}
+            ]}])
+        default: return Fallback.menus''')
 n=base+'PopupMenu.qml';s=(root/n).read_text();a=s.index('    function trigger(modelData) {');b=s.index('    function openSub(',a)
 s=s[:a]+'''    property var actionTarget:({})
     Connections{target:root;function onOpenedChanged(){if(root.opened && root.menuDepth===0)root.actionTarget=Object.assign({},GlobalMenuService.windowSnapshot)}}

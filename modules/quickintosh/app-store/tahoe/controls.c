@@ -3,6 +3,17 @@
 // minimization on Hyprland and identifies the window by address, not title.
 #include <unistd.h>
 
+static gboolean
+qi_toggle_zoom (GtkWidget *widget, GVariant *args, gpointer data)
+{
+  GtkWindow *window = GTK_WINDOW (widget);
+  if (gtk_window_is_maximized (window))
+    gtk_window_unmaximize (window);
+  else
+    gtk_window_maximize (window);
+  return TRUE;
+}
+
 static void
 qi_window_action (GtkButton *btn, BzWindow *self)
 {
@@ -21,15 +32,19 @@ qi_window_action (GtkButton *btn, BzWindow *self)
         }
       gtk_window_minimize (window);
     }
-  else if (gtk_window_is_maximized (window))
-    gtk_window_unmaximize (window);
   else
-    gtk_window_maximize (window);
+    qi_toggle_zoom (GTK_WIDGET (self), NULL, NULL);
 }
 
 static void
 qi_controls (BzWindow *self)
 {
+  GtkEventController *shortcuts = gtk_shortcut_controller_new ();
+  gtk_shortcut_controller_add_shortcut (GTK_SHORTCUT_CONTROLLER (shortcuts),
+      gtk_shortcut_new (gtk_keyval_trigger_new (GDK_KEY_F11, 0),
+                        gtk_callback_action_new (qi_toggle_zoom, NULL, NULL)));
+  gtk_widget_add_controller (GTK_WIDGET (self), shortcuts);
+
   const char *names[] = { "close", "minimize", "maximize" };
   const char *labels[] = { qi_local ("Close", "Fechar", "Cerrar"),
                            qi_local ("Minimize", "Minimizar", "Minimizar"),

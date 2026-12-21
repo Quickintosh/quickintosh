@@ -10,11 +10,15 @@ using Window = Desktop::View::CWindow;
 
 inline bool applies(const Window& window) {
     const auto& app = window.metadata().appID();
-    if (app != "org.quickintosh.Settings" && app != "org.gnome.Nautilus")
-        return false;
     if (window.backend().parent())
         return false;
-    return app != "org.gnome.Nautilus" || !window.metadata().title().starts_with("Finder — ");
+    if (app == "org.gnome.Nautilus")
+        return !window.metadata().title().starts_with("Finder — ");
+    // The bundled App Store shares its app ID with upstream Bazaar.
+    if (app == "io.github.kolunmi.Bazaar")
+        return window.metadata().initialTitle() == "App Store";
+    return app == "org.quickintosh.Settings" || app == "org.quickintosh.Calculator" ||
+           app == "org.quickintosh.ActivityMonitor" || app == "org.quickintosh.Installer";
 }
 
 inline CFunctionHook *areaHook = nullptr, *modeHook = nullptr;
@@ -50,13 +54,19 @@ inline SBoxExtents reserved(Window* window) {
 inline void setMode(CFullscreenController* manager, PHLWINDOW window,
                     std::optional<eFullscreenMode> internal, std::optional<eFullscreenMode> client,
                     std::optional<bool> layoutAware, eFullscreenMutationContext context) {
-    if (window && context == FULLSCREEN_MUTATION_NORMAL && applies(*window) &&
-        (internal == FSMODE_FULLSCREEN || client == FSMODE_FULLSCREEN)) {
-        // A fullscreen toggle always asks for FULL when our current mode is MAX.
-        // Consume the second toggle as restore before sending anything to GTK/Qt.
-        const bool restore = manager->getFullscreenModes(window).internal == FSMODE_MAXIMIZED;
-        internal = client = restore ? FSMODE_NONE : FSMODE_MAXIMIZED;
-        layoutAware = false;
+    if (window && context == FULLSCREEN_MUTATION_NORMAL && applies(*window)) {
+        if (internal == FSMODE_FULLSCREEN || client == FSMODE_FULLSCREEN) {
+            // A fullscreen toggle always asks for FULL when our current mode is MAX.
+            // Consume the second toggle as restore before sending anything to GTK/Qt.
+            const bool restore = manager->getFullscreenModes(window).internal == FSMODE_MAXIMIZED;
+            internal = client = restore ? FSMODE_NONE : FSMODE_MAXIMIZED;
+            layoutAware = false;
+        } else if (internal == FSMODE_MAXIMIZED && client == FSMODE_NONE &&
+                   window->metadata().appID() == "io.github.kolunmi.Bazaar") {
+            // Alt+F normally hides the maximized state from clients. The GTK
+            // header and F11 need it to restore an already zoomed App Store.
+            client = FSMODE_MAXIMIZED;
+        }
     }
     reinterpret_cast<decltype(&setMode)>(modeHook->m_original)(manager, window, internal, client, layoutAware, context);
 }

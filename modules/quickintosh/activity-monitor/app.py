@@ -91,6 +91,9 @@ class Monitor(W.QMainWindow):
   self.stop.setEnabled(False);self.info.setEnabled(False);self.table.selectionModel().selectionChanged.connect(self.update_actions);app=W.QApplication.instance();
   if not hasattr(app,"theme"):app.theme=Theme(app)
   app.theme.changed.connect(self.update_theme);self.thread=C.QThread(self);self.worker=Worker();self.worker.moveToThread(self.thread);self.request.connect(self.worker.collect);self.worker.ready.connect(self.receive);self.worker.failed.connect(self.error);self.thread.start();self.timer=C.QTimer(self);self.timer.timeout.connect(self.refresh);self.timer.start(2000);self.refresh();self.resize_columns()
+  self.dragOrigin=None
+  self.zoomShortcut=G.QShortcut(G.QKeySequence('F11'),self,activated=self.nativeWindow.toggle_maximize)
+  self.zoomShortcut.setAutoRepeat(False)
   G.QShortcut(G.QKeySequence('Ctrl+F'),self,activated=self.search.setFocus);G.QShortcut(G.QKeySequence('Ctrl+W'),self,activated=self.close)
  def update_actions(self,*args):
   selected=self.current() is not None;self.stop.setEnabled(selected);self.info.setEnabled(selected)
@@ -152,8 +155,26 @@ class Monitor(W.QMainWindow):
   if hasattr(self,"tabs"):
    self.search.setFixedWidth(150 if self.width()<1040 else 270);self.tabs.setFixedWidth(330 if self.width()<1040 else 390);self.titleLabel.setVisible(self.width()>=960);self.subtitle.setVisible(self.width()>=960)
  def mousePressEvent(self,event):
-  if event.button()==C.Qt.LeftButton and event.position().y()<65 and self.windowHandle():self.windowHandle().startSystemMove()
+  if event.button()==C.Qt.LeftButton and event.position().y()<57:
+   self.dragOrigin=event.position()
+   return
   super().mousePressEvent(event)
+ def mouseMoveEvent(self,event):
+  if self.dragOrigin is not None and event.buttons() & C.Qt.LeftButton:
+   if (event.position()-self.dragOrigin).manhattanLength()>=W.QApplication.startDragDistance():
+    self.dragOrigin=None
+    if self.windowHandle():self.windowHandle().startSystemMove()
+   return
+  super().mouseMoveEvent(event)
+ def mouseReleaseEvent(self,event):
+  self.dragOrigin=None
+  super().mouseReleaseEvent(event)
+ def mouseDoubleClickEvent(self,event):
+  if event.button()==C.Qt.LeftButton and event.position().y()<57:
+   self.dragOrigin=None
+   self.nativeWindow.toggle_maximize()
+   return
+  super().mouseDoubleClickEvent(event)
  def closeEvent(self,event):self.nativeWindow.cleanup();self.timer.stop();self.thread.quit();self.thread.wait(5000);super().closeEvent(event)
 def main():
  app=W.QApplication(sys.argv);app.setApplicationName('Activity Monitor');app.setApplicationDisplayName('Activity Monitor');app.setDesktopFileName('org.quickintosh.ActivityMonitor');font=G.QFont('SF Pro Text');font.setPixelSize(12);app.setFont(font);app.setStyle('Fusion');app.theme=Theme(app);

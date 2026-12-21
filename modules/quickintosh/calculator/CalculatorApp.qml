@@ -225,7 +225,12 @@ Scope {
    }
    Item {
     id:titlebar;height:58;anchors{top:parent.top;left:parent.left;right:parent.right}
-    MouseArea{anchors.fill:parent;onPressed:window.startSystemMove();onDoubleClicked:app.historyShown=!app.historyShown}
+    Shortcut{sequence:"F11";autoRepeat:false;onActivated:windowControls.toggleMaximize()}
+    Item {
+     anchors.fill:parent
+     TapHandler{onDoubleTapped:windowControls.toggleMaximize()}
+     DragHandler{target:null;onActiveChanged:if(active)window.startSystemMove()}
+    }
     WindowControls {
      id:windowControls
      x:20;y:18;width:58;height:24

@@ -45,6 +45,12 @@ class WindowedZoom(unittest.TestCase):
             self.assertEqual(ctl('eval', 'hl.config({animations={enabled=false},general={border_size=0,'
                                          'gaps_out=10,float_gaps=0}})'), 'ok')
             for app, title, inset in [('org.quickintosh.Settings', 'Settings', True),
+                                      ('org.quickintosh.Calculator', 'Quickintosh Calculator', True),
+                                      ('org.quickintosh.ActivityMonitor', 'Activity Monitor', True),
+                                      ('org.quickintosh.Installer', 'Installer', True),
+                                      ('io.github.kolunmi.Bazaar', 'App Store', True),
+                                      ('io.github.kolunmi.Bazaar', 'Bazaar', False),
+                                      ('org.quickintosh.QuickLook', 'Preview', False),
                                       ('org.gnome.Nautilus', 'Files', True),
                                       ('org.gnome.Nautilus', 'Finder — Open', False),
                                       ('org.quickintosh.Finder.FileChooser', 'Open', False),
@@ -94,6 +100,12 @@ ShellRoot {
                             dispatch('fullscreen', 'mode="'+mode+'",action="toggle"')
                             restored = eventually(lambda: (w := current()) and w['fullscreen'] == 0 and w)
                             self.assertEqual((restored['at'], restored['size']), (before['at'], before['size']))
+                        if app == 'io.github.kolunmi.Bazaar':
+                            dispatch('fullscreen_state', 'internal=1,client=0,action="set",layout_aware=false')
+                            w = eventually(lambda: (w := current()) and w['fullscreen'] == 1 and w)
+                            self.assertEqual(w['fullscreenClient'], int(inset))
+                            dispatch('fullscreen_state', 'internal=0,client=0,action="set"')
+                            eventually(lambda: current()['fullscreen'] == 0)
                     finally:
                         process.terminate()
                         process.wait(timeout=8)
