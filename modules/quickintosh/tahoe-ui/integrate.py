@@ -703,17 +703,6 @@ edit(cc, '                    component BoxButton: BoxGlass {', '''             
                             yScale: root.tileZoom
                         }''')
 edit(cc, 'border.color: "#3cffffff"\n                        }', 'border.color: Qt.rgba(1,1,1,0.235*root.edgeReveal)\n                        }')
-# VectorImage only handles the filter artwork. The default magnifier is a PNG.
-edit(spot, 'return b + "search.svg"', 'return ""')
-edit(spot, 'id: filterVector', '''id: filterVector
-                                    Image {
-                                        objectName: "spotlight-magnifier"
-                                        anchors.fill: parent
-                                        visible: !appsFilter.visible && !filterVector.source.toString()
-                                        source: Quickshell.shellDir + "/assets/control-gallery/search.png"
-                                        fillMode: Image.PreserveAspectFit
-                                        mipmap: true
-                                    }''')
 edit('ui/settings/pages/WifiPage.qml', 'icon: root._signalIcon(NetworkManager.active)', '''icon: NetworkManager.active ? root._signalIcon(NetworkManager.active) : "wifi/nm-signal-100-symbolic.png"
                     opacity: NetworkManager.active ? 1 : .28''')
 

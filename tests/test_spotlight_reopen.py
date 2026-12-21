@@ -1,10 +1,17 @@
-"""Run the full Spotlight surface under a private Wayland compositor."""
+"""Run Spotlight on a private Wayland compositor with a keyboard seat.
+
+Set QUICKINTOSH_TEST_INPUT to the output of build_wheel_input_helper.py
+for native IME events. Pixel checks require Pillow.
+"""
+from contextlib import contextmanager
+import json
 import math
 import os
 import statistics
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 
 SOURCE = os.getenv("QUICKINTOSH_TEST_SOURCE")
@@ -16,7 +23,8 @@ SIGNATURE = os.getenv("QUICKINTOSH_TEST_PRIVATE_HYPRLAND")
 
 @unittest.skipUnless(all([SOURCE, QS, RUNTIME, SOCKET, SIGNATURE]), "requires private compositor")
 class SpotlightReopen(unittest.TestCase):
-    def test_search_and_applications(self):
+    @contextmanager
+    def launcher(self):
         self.assertNotEqual(Path(RUNTIME).resolve(), Path(os.environ["XDG_RUNTIME_DIR"]).resolve())
         self.assertTrue(SIGNATURE.startswith("quickintosh-"))
         self.assertEqual(Path(SOCKET).name, SOCKET)
@@ -38,10 +46,36 @@ class SpotlightReopen(unittest.TestCase):
             text = text.replace("                id: win\n", """                id: win
                 readonly property var testGrid:grid
                 readonly property var testField:searchField
-                readonly property var testMagnifier:filterVector.children.find(item=>item.objectName==="spotlight-magnifier")
+                readonly property var testIcon:searchIcon
+                readonly property var testPlaceholder:searchPlaceholder
+                readonly property var testHint:completionHint
+                readonly property var testBadge:topHitBadge
                 readonly property var testPanel:bgPanel
 """, 1)
             (app / target).write_text(text)
+            env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=str(home / ".config"),
+                       XDG_CACHE_HOME=str(home / ".cache"), XDG_DATA_HOME=str(home / ".local/share"),
+                       XDG_STATE_HOME=str(home / ".local/state"), XDG_RUNTIME_DIR=RUNTIME,
+                       WAYLAND_DISPLAY=SOCKET, HYPRLAND_INSTANCE_SIGNATURE=SIGNATURE,
+                       QT_QPA_PLATFORM="wayland", DBUS_SYSTEM_BUS_ADDRESS="unix:path=" + directory + "/none")
+            env.pop("DISPLAY", None)
+            if os.getenv("QUICKINTOSH_TEST_EMPTY_HEADLESS") == "1":
+                # Private Sway has no Hyprland IPC. Supply its single empty
+                # output so the glass readiness check can observe a monitor.
+                helper = home / "hyprctl"
+                helper.write_text("""#!/bin/sh
+case "$*" in
+  *activewindow*monitors*) echo '{}[]' ;;
+  *monitors*) echo '[{"name":"HEADLESS-1","x":0,"y":0,"width":1920,"height":1080,"scale":1,"focused":true,"activeWorkspace":{"id":1}}]' ;;
+  *) echo '[]' ;;
+esac
+""")
+                helper.chmod(0o700)
+                env.update(QUICKINTOSH_ISOLATED="0", PATH=directory + os.pathsep + env["PATH"])
+            yield app, env
+
+    def test_search_and_applications(self):
+        with self.launcher() as (app, env):
             cycles = int(os.environ.get("QUICKINTOSH_SPOTLIGHT_CYCLES", "3"))
             self.assertGreater(cycles, 0)
             (app / "shell.qml").write_text("""import QtQuick
@@ -84,7 +118,8 @@ Scope {
                 break
             case 1:
                 if(!w.visible || w.testGrid.visible || w.testPanel.opacity<0.99 || w.testPanel.width!==540){Qt.exit(3);return}
-                if(!w.testMagnifier?.visible || w.testMagnifier.status!==Image.Ready){Qt.exit(7);return}
+                if(!w.testIcon.visible || w.testIcon.status!==Image.Ready ||
+                        !w.testIcon.source.toString().endsWith("/search.png")){Qt.exit(7);return}
                 w.clickAction("applications")
                 break
             case 2:
@@ -100,25 +135,6 @@ Scope {
         }
     }
 }""".replace("STEPS", str(4 * cycles)))
-            env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=str(home / ".config"),
-                       XDG_CACHE_HOME=str(home / ".cache"), XDG_DATA_HOME=str(home / ".local/share"),
-                       XDG_STATE_HOME=str(home / ".local/state"), XDG_RUNTIME_DIR=RUNTIME,
-                       WAYLAND_DISPLAY=SOCKET, HYPRLAND_INSTANCE_SIGNATURE=SIGNATURE,
-                       QT_QPA_PLATFORM="wayland", DBUS_SYSTEM_BUS_ADDRESS="unix:path=" + directory + "/none")
-            env.pop("DISPLAY", None)
-            if os.getenv("QUICKINTOSH_TEST_EMPTY_HEADLESS") == "1":
-                # Private Sway has no Hyprland IPC. Supply its single empty
-                # output so the glass readiness check can observe a monitor.
-                helper = home / "hyprctl"
-                helper.write_text("""#!/bin/sh
-case "$*" in
-  *activewindow*monitors*) echo '{}[]' ;;
-  *monitors*) echo '[{"name":"HEADLESS-1","x":0,"y":0,"width":1920,"height":1080,"scale":1,"focused":true,"activeWorkspace":{"id":1}}]' ;;
-  *) echo '[]' ;;
-esac
-""")
-                helper.chmod(0o700)
-                env.update(QUICKINTOSH_ISOLATED="0", PATH=directory + os.pathsep + env["PATH"])
             result = subprocess.run([QS, "-p", str(app)], env=env, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30 + 4 * cycles)
             self.assertEqual(result.returncode, 0, "\n".join(l for l in result.stdout.splitlines() if "PHASE" in l or "ERROR" in l or "TypeError" in l))
@@ -132,6 +148,142 @@ esac
                   "max", max(swaps))
             late = [line for line in result.stdout.splitlines() if "LATE_TRANSITION " in line]
             self.assertFalse(late, f"{len(late)} late transitions, first five {late[:5]}")
+
+    @contextmanager
+    def field(self, scale=1, ime=False):
+        with self.launcher() as (app, env):
+            qml = (Path(__file__).parent / "fixtures/spotlight_field.qml").read_text()
+            if ime:
+                env["QML_IMPORT_PATH"] = os.environ["QUICKINTOSH_TEST_INPUT"] + os.pathsep + env.get("QML_IMPORT_PATH", "")
+                qml = "import QuickintoshTestInput 1.0\n" + qml.replace(
+                    "ShellRoot {", "ShellRoot {\n    TextInputEvents { id: events }"
+                ).replace('target: "field"', """target: "field"
+        function compose(preedit: string, commit: string): void { events.compose(f, preedit, commit) }""")
+            (app / "shell.qml").write_text(qml)
+            env["QT_SCALE_FACTOR"] = str(scale)
+            log = app.parent / "field.log"
+            with log.open("w") as output:
+                proc = subprocess.Popen([QS, "-p", str(app)], env=env, stdout=output, stderr=output)
+
+            def call(*args):
+                return subprocess.check_output([QS, "-p", str(app), "ipc", "call", "field", *args],
+                                               env=env, text=True, stderr=subprocess.DEVNULL, timeout=5)
+
+            def wait(predicate):
+                state = {}
+                for _ in range(45):
+                    if proc.poll() is not None:
+                        self.fail(log.read_text()[-1600:])
+                    try:
+                        state = json.loads(call("state"))
+                    except (ValueError, subprocess.CalledProcessError):
+                        state = {}
+                    if state.get("ready") and predicate(state):
+                        return state
+                    time.sleep(.05)
+                self.fail(f"{state}\n{log.read_text()[-1200:]}")
+
+            try:
+                wait(lambda s: s["placeholder"] and s["source"].endswith("/search.png"))
+                yield app.parent, call, wait
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+    def test_rendered_categories(self):
+        from PIL import Image, ImageChops
+
+        for scale in (1, 1.25, 1.5, 2):
+            with self.subTest(scale=scale), self.field(scale) as (home, call, wait):
+                custom = home / ".config/quickintosh/logo/0123456789abcdef.png"
+                custom.parent.mkdir(exist_ok=True, parents=True)
+                custom.write_bytes((Path(SOURCE) / "assets/icons/finder.png").read_bytes())
+                output = Path(os.getenv("QUICKINTOSH_TEST_CAPTURES", home))
+
+                def pixels(name, filename):
+                    state = wait(lambda s: s["source"].endswith("/" + filename) and s["mode"] == mode
+                                 and (filename != "search.png" or s["panelWidth"] == 540))
+                    self.assertEqual(state["center"], 26)
+                    self.assertEqual(state["size"], 18 if filename in ("apps.png", custom.name) else 24)
+                    path = output / f"spotlight-{scale}-{mode}-{name}.png"
+                    path.unlink(missing_ok=True)
+                    call("capture", str(path))
+                    for _ in range(45):
+                        time.sleep(.03)
+                        try:
+                            with Image.open(path) as image:
+                                image.load()
+                                self.assertEqual(image.height, round(state["height"] * scale))
+                                return image.convert("RGBA").crop((0, 0, round(48 * scale), image.height))
+                        except OSError:
+                            pass
+                    self.fail(f"Could not capture {path}")
+
+                for mode in ("dark", "light"):
+                    call("theme", mode)
+                    call("custom", "")
+                    call("reset")
+                    baseline = pixels("initial", "search.png")
+                    self.assertIsNotNone(baseline.getbbox())
+                    seen = {baseline.tobytes()}
+                    for n, filename in enumerate(("apps.png", "folder.png", "layers.png", "clipboard.png", custom.name), 1):
+                        if n == 5:
+                            call("custom", str(custom))
+                        call("category", str(n if n < 5 else 1))
+                        category = pixels(str(n), filename)
+                        self.assertIsNotNone(category.getbbox())
+                        self.assertFalse(category.tobytes() in seen, filename)
+                        seen.add(category.tobytes())
+                        call("reset")
+                        restored = pixels(f"return-{n}", "search.png")
+                        diff = ImageChops.difference(baseline, restored)
+                        self.assertIsNone(diff.getbbox(alpha_only=False), (mode, scale, filename))
+
+    def test_annotations(self):
+        with self.field() as (_, call, wait):
+            call("rapid")
+            wait(lambda s: not s["remaining"] and s["placeholder"] and s["source"].endswith("/search.png"))
+            call("input", "ação")
+            wait(lambda s: s["badge"] and s["badgeEnd"] <= s["end"])
+            call("input", "informação " * 12)
+            wait(lambda s: s["label"] and not s["badge"] and s["badgeEnd"] > s["end"])
+            call("input", "ação")
+            wait(lambda s: s["badge"])
+            call("category", "1")
+            call("input", ">ca")
+            wait(lambda s: s["source"].endswith("/layers.png") and s["hint"])
+            call("narrow", "455")
+            wait(lambda s: not s["hint"] and s["hintEnd"] > s["end"])
+            call("tab")
+            wait(lambda s: s["text"] == ">calc ")
+
+    @unittest.skipUnless(os.getenv("QUICKINTOSH_TEST_INPUT"), "build tests/build_wheel_input_helper.py for IME")
+    def test_composition(self):
+        with self.field(ime=True) as (_, call, wait):
+            call("compose", "ação", "")
+            wait(lambda s: s["preedit"] == "ação" and not s["placeholder"])
+            call("pressEscape")
+            time.sleep(.25)
+            wait(lambda s: s["preedit"] or s["placeholder"])
+            call("compose", "", "")
+            wait(lambda s: s["placeholder"])
+            call("compose", "ação", "")
+            call("compose", "", "ação")
+            wait(lambda s: s["text"] == "ação" and s["badge"])
+            call("compose", "é", "")
+            wait(lambda s: s["preedit"] and not s["badge"])
+            call("compose", "", "")
+            wait(lambda s: s["badge"])
+            call("select")
+            wait(lambda s: s["selected"] == "aç")
+            call("compose", "", "ç")
+            wait(lambda s: s["text"] == "ção")
+            call("input", ">ca")
+            wait(lambda s: s["hint"])
+            call("compose", "ê", "")
+            wait(lambda s: s["preedit"] and not s["hint"])
+            call("compose", "", "")
+            wait(lambda s: s["hint"])
 
 
 if __name__ == "__main__":

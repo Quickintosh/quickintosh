@@ -53,29 +53,6 @@ edit(spot, 'VectorImage { anchors.centerIn:parent;width:btn.iconSize;',
             id: appsSymbol
         }
         VectorImage { id: actionVector; visible: !appsSymbol.visible; anchors.centerIn:parent;width:btn.iconSize;''')
-anchor = 'var b = Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/")\n                                        var t = searchField.text'
-edit(spot, anchor, 'if (appsFilter.visible) return ""\n                                        ' + anchor)
-anchor = 'VectorImage {\n                                    anchors.verticalCenter: parent.verticalCenter\n                                    anchors.left:           parent.left\n                                    anchors.leftMargin:     14\n                                    width: 24; height: 24'
-edit(spot, anchor, '''Image {
-                                    id: appsFilter
-                                    visible: win.selectedAction === "applications" && !searchField.text.startsWith(">")
-                                    anchors.centerIn: filterVector
-                                    width: 18; height: 18
-                                    source: LayeredIcons.appsSymbol
-                                    smooth: true
-                                    mipmap: true
-                                    sourceSize: Qt.size(192,192)
-                                    layer.smooth: true
-                                    layer.mipmap: true
-                                    layer.textureSize: Qt.size(96,96)
-                                    layer.enabled: !LayeredIcons.customApps
-                                    layer.effect: MultiEffect { colorization: 1; colorizationColor: Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, 0.5) }
-                                }
-
-                                ''' + anchor + '\n                                    id: filterVector')
-
 edit(spot, 'iconSrc:Qt.resolvedUrl(Quickshell.shellDir+"/assets/icons/spotlight/applications.svg")', 'iconSrc:""')
-edit(spot, 'if (win.selectedAction === "applications") return b + "spotlight/applications.svg"',
-     'if (win.selectedAction === "applications") return ""')
 for retired in ('dropdown/store.svg', 'spotlight/applications.svg'):
     (root / 'assets/icons' / retired).unlink(missing_ok=True)

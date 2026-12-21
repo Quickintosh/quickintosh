@@ -15,7 +15,74 @@ p=root/'ui/topbar/statusarea/spotlight/SpotlightWindow.qml';s=p.read_text()
 s=s.replace('id: searchField\n', 'id: searchField\n                                    leftPadding:0;rightPadding:0\n')
 s=s.replace('anchors.leftMargin:     48\n', 'anchors.leftMargin:     52\n')
 s=s.replace('anchors.leftMargin:  48\n', 'anchors.leftMargin:  50\n')
-s=s.replace('x: 48 + typedMetrics.width +', 'x: searchField.x + searchField.leftPadding + typedMetrics.width +')
+# One texture owns the search glyph. A VectorImage with an empty URL can
+# retain its previous scene node even after a category has been cleared.
+start = s.index('                                VectorImage {\n', s.index('Layout.preferredHeight: 56\n', s.index('id: bgPanel')))
+end = s.index('\n                                Text {', start)
+assert 'return b + "search.svg"' in s[start:end] and s[start:end].count('VectorImage {') == 1
+s = s[:start] + '''                                Image {
+                                    id: searchIcon
+                                    objectName: "spotlight-search-icon"
+                                    readonly property string category: searchField.text.startsWith(">") ? "actions" : win.selectedAction
+                                    readonly property bool apps: category === "applications"
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 26 - width / 2
+                                    width: apps ? 18 : 24
+                                    height: width
+                                    source: {
+                                        const review = Quickshell.shellDir + "/island-shelf/icons/review/"
+                                        switch (category) {
+                                        case "applications": return LayeredIcons.appsSymbol
+                                        case "files": return review + "folder.png"
+                                        case "actions": return review + "layers.png"
+                                        case "clipboard": return review + "clipboard.png"
+                                        default: return Quickshell.shellDir + "/assets/control-gallery/search.png"
+                                        }
+                                    }
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                    mipmap: true
+                                    sourceSize: apps ? Qt.size(192,192) : Qt.size(0,0)
+                                    layer.enabled: !apps || !LayeredIcons.customApps
+                                    layer.smooth: true
+                                    layer.mipmap: apps
+                                    layer.textureSize: apps ? Qt.size(96,96) : Qt.size(0,0)
+                                    layer.effect: MultiEffect { colorization: 1; colorizationColor: Qt.rgba(root.textColor.r, root.textColor.g, root.textColor.b, 0.5) }
+                                }
+''' + s[end:]
+
+# TextField's laid-out content includes spacing, combining marks and the
+# off-screen part of scrolled input. Keep Tab independent of hint visibility.
+def replace_once(old, new):
+    global s
+    assert s.count(old) == 1, old
+    s = s.replace(old, new, 1)
+
+
+replace_once('visible:        searchField.text === ""', '''id: searchPlaceholder
+                                    visible: searchField.text === "" && !searchField.hasPreedit''')
+start = s.index('                                TextMetrics {\n                                    id:   typedMetrics')
+end = s.index('                                Text {', start)
+s = s[:start] + s[end:]
+replace_once('x: 48 + typedMetrics.width + 2', '''id: completionHint
+                                    x: searchField.textEnd + 2''')
+replace_once('visible: text !== "" && searchField.activeFocus',
+             'visible: text !== "" && searchField.fitsAnnotation(x, implicitWidth)')
+replace_once('x: 48 + typedMetrics.width + 10', 'x: searchField.textEnd + 10')
+replace_once('win.topHitLabel !== "" && searchField.activeFocus',
+             'win.topHitLabel !== "" && searchField.fitsAnnotation(x, width)')
+replace_once('id: searchField\n', '''id: searchField
+                                    readonly property bool hasPreedit: inputMethodComposing || preeditText.length > 0
+                                    readonly property real textEnd: x + leftPadding + Math.ceil(contentWidth)
+                                    function fitsAnnotation(start, extent) {
+                                        return activeFocus && !hasPreedit && start + Math.ceil(extent) <= x + width - rightPadding
+                                    }
+''')
+replace_once('Keys.onPressed: function(event) {\n                                        if (event.key === Qt.Key_Escape)',
+             '''Keys.onPressed: function(event) {
+                                        if (searchField.hasPreedit) { event.accepted = false; return }
+                                        if (event.key === Qt.Key_Escape)''')
 p.write_text(s)
 
 # Replace Qt's unstyled native edit popup only for this launcher's search field.

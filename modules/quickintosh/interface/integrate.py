@@ -12,7 +12,7 @@ edit(spot,'root.opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None','roo
 edit(spot,'root.opened || hideAnim.running ? win.contentItem : null','root.opened && !win.closing ? win.contentItem : null')
 edit(spot,'                    searchField.forceActiveFocus()\n                }\n\n                function refreshClipboard','                    searchField.forceActiveFocus()\n                    Qt.callLater(function(){if(root.opened && !win.closing)searchField.forceActiveFocus()})\n                }\n\n                function refreshClipboard')
 edit(spot,'                                            if (win.showingShellOutput) { win.showingShellOutput = false; event.accepted = true; return }\n','')
-edit(spot,'                function refreshClipboard(query) {','''                Shortcut { sequence:"Escape";context:Qt.WindowShortcut;enabled:root.opened && !win.closing;onActivated:win.closeGracefully() }
+edit(spot,'                function refreshClipboard(query) {','''                Shortcut { sequence:"Escape";context:Qt.WindowShortcut;enabled:root.opened && !win.closing && !searchField.hasPreedit;onActivated:win.closeGracefully() }
                 function refreshClipboard(query) {''')
 # Text-entry popups claim focus only while logically open; exit animations cannot trap it.
 edit('ui/topbar/statusarea/ai/AiWindow.qml','WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand','WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None')

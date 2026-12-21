@@ -31,11 +31,11 @@ edit(spot,'''            RecentFiles.refresh()
 edit(spot,'        active: root._spotlightLoaded','        active: root._spotlightLoaded\n        asynchronous: !root.opened')
 edit(spot,'                id: win','                id: win\n                visible: root.opened || hideAnim.running')
 edit(spot,'                    root._spotlightLoaded = false','                    // Retain the compiled popup; visible=false unmaps the window.')
-# First creation can happen in the background. Do not focus or animate a hidden window.
+# A first request can beat the background preload. Use the same action
+# selection and deferred focus as a warm reopen, but keep a preload hidden.
 edit(spot,'''                    showAnim.start()
                     searchField.forceActiveFocus()''','''                    if (root.opened) {
-                        showAnim.start()
-                        searchField.forceActiveFocus()
+                        win.reopen()
                     }''')
 edit(spot,'                    showAnim.start()\n                }\n\n                function refreshClipboard','                    showAnim.start()\n                    searchField.forceActiveFocus()\n                }\n\n                function refreshClipboard')
 edit(spot,'duration: ShellMotion.enter();','duration: Math.min(160, ShellMotion.enter());')

@@ -2,6 +2,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QPointer>
 #include <QtCore/QThread>
+#include <QtGui/QInputMethodEvent>
 #include <QtGui/QPointingDevice>
 #include <QtGui/QWheelEvent>
 #include <QtQml/QQmlExtensionPlugin>
@@ -51,10 +52,23 @@ public:
  }
 
 };
+class TextInputEvents : public QObject {
+ Q_OBJECT
+public:
+ Q_INVOKABLE void compose(QQuickItem *item, const QString &preedit, const QString &commit) {
+  if (!qEnvironmentVariable("XDG_RUNTIME_DIR").startsWith("/tmp/") || !item || !item->hasActiveFocus()) return;
+  QInputMethodEvent event(preedit, {});
+  if (!commit.isEmpty()) event.setCommitString(commit);
+  QCoreApplication::sendEvent(item, &event);
+ }
+};
 class WheelInputPlugin : public QQmlExtensionPlugin {
  Q_OBJECT
  Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
 public:
- void registerTypes(const char *uri) override { qmlRegisterType<WheelInput>(uri,1,0,"WheelInput"); }
+ void registerTypes(const char *uri) override {
+  qmlRegisterType<WheelInput>(uri,1,0,"WheelInput");
+  qmlRegisterType<TextInputEvents>(uri,1,0,"TextInputEvents");
+ }
 };
 #include "wheel-input.moc"
