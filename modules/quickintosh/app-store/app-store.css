@@ -221,6 +221,21 @@ window.quickintosh-app-store .app-title {
 window.quickintosh-app-store label.app-developer link {
   text-decoration: none;
 }
+/* Cover the details page, including its own Back and Share controls. */
+window.quickintosh-app-store .qi-preview {
+  background: @view_bg_color;
+  color: @view_fg_color;
+}
+window.quickintosh-app-store .qi-preview .header-osd box.horizontal:not(.end) {
+  background: none;
+}
+window.quickintosh-app-store .qi-preview .header-osd button {
+  border-radius: 50%;
+}
+window.quickintosh-app-store.qi-pointer-focus .qi-preview button:focus {
+  outline: none;
+  box-shadow: none;
+}
 window.quickintosh-app-store .qi-sidebar headerbar.qi-lights {
   background: none;
   border: none;

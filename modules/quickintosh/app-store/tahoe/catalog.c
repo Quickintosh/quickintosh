@@ -3,6 +3,7 @@
 // engine owned by Bazaar. Only the navigation and editorial layout live here.
 #include "bz-flathub-category.h"
 #include "bz-flathub-state.h"
+#include "bz-async-texture.h"
 #include "qi-focus.inc"
 
 typedef struct {
@@ -99,6 +100,59 @@ qi_link (BzWindow *self, guint index, GtkWidget *parent, const char *style)
   return btn;
 }
 
+// Follow ProfileState's local account picture and its system fallbacks.
+static char *
+qi_avatar_path (JsonObject *profile)
+{
+  const char *path = profile ? json_object_get_string_member_with_default (profile, "avatar", "") : "";
+  const char *home = g_get_home_dir ();
+  if (g_str_has_prefix (path, "file://")) return g_filename_from_uri (path, NULL, NULL);
+  if (g_str_has_prefix (path, "~/")) return g_build_filename (home, path + 2, NULL);
+  if (g_path_is_absolute (path)) return g_strdup (path);
+  if (profile && json_object_get_boolean_member_with_default (profile, "hideSystemAvatar", FALSE))
+    return NULL;
+  const char *names[] = { ".face", ".face.icon" };
+  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+    {
+      g_autofree char *file = g_build_filename (home, names[i], NULL);
+      if (g_file_test (file, G_FILE_TEST_IS_REGULAR)) return g_steal_pointer (&file);
+    }
+  return g_build_filename ("/var/lib/AccountsService/icons", g_get_user_name (), NULL);
+}
+
+static void
+qi_avatar_loaded (BzAsyncTexture *photo, GParamSpec *spec, AdwAvatar *avatar)
+{
+  // A previous request can finish after the picture was changed or removed.
+  if (photo != g_object_get_data (G_OBJECT (avatar), "qi-photo")) return;
+  g_autoptr(GdkTexture) image = bz_async_texture_dup_texture (photo);
+  adw_avatar_set_custom_image (avatar, GDK_PAINTABLE (image));
+}
+
+static void
+qi_avatar_sync (AdwAvatar *avatar)
+{
+  g_autoptr(JsonParser) parser = json_parser_new ();
+  JsonObject *settings = qi_read (parser, "core/settings-preferences.json");
+  g_autofree char *path = qi_avatar_path (qi_child (settings, "profile"));
+  BzAsyncTexture *photo = g_object_get_data (G_OBJECT (avatar), "qi-photo");
+  g_autoptr(GFile) file = path && g_file_test (path, G_FILE_TEST_IS_REGULAR)
+    ? g_file_new_for_path (path) : NULL;
+  if (file && photo && g_file_equal (file, bz_async_texture_get_source (photo))) return;
+  adw_avatar_set_custom_image (avatar, NULL);
+  photo = file ? bz_async_texture_new (file, NULL) : NULL;
+  g_object_set_data_full (G_OBJECT (avatar), "qi-photo", photo, g_object_unref);
+  if (photo)
+    g_signal_connect_object (photo, "notify::loaded", G_CALLBACK (qi_avatar_loaded), avatar, 0);
+}
+
+static void
+qi_avatar_changed (GFileMonitor *watch, GFile *file, GFile *other, GFileMonitorEvent event, AdwAvatar *avatar)
+{
+  g_autofree char *name = g_file_get_basename (file);
+  if (g_str_equal (name, "settings-preferences.json")) qi_avatar_sync (avatar);
+}
+
 static GtkWidget *
 qi_item (BzWindow *self, guint index, gboolean sidebar)
 {
@@ -108,13 +162,10 @@ qi_item (BzWindow *self, guint index, gboolean sidebar)
   if (index == LIBRARY)
     {
       const char *name = g_get_real_name ();
-      g_autofree char *path = g_build_filename (g_get_home_dir (), ".face", NULL);
       AdwAvatar *avatar = ADW_AVATAR (adw_avatar_new (34, name, TRUE));
-      if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
-        {
-          g_autoptr(GdkTexture) face = gdk_texture_new_from_filename (path, NULL);
-          if (face) adw_avatar_set_custom_image (avatar, GDK_PAINTABLE (face));
-        }
+      GFileMonitor *watch = g_object_get_data (G_OBJECT (self), "qi-access-watch");
+      if (watch) g_signal_connect_object (watch, "changed", G_CALLBACK (qi_avatar_changed), avatar, 0);
+      qi_avatar_sync (avatar);
       qi_add (box, GTK_WIDGET (avatar), NULL);
       qi_text (box, name && !g_str_equal (name, "Unknown") ? name : g_get_user_name (), "heading");
       gtk_widget_set_tooltip_text (btn, qi_title (index));

@@ -203,6 +203,14 @@ p.write_text(s)
 # Keep verified developer links interactive without selecting the name on focus.
 p = source / "bz-developer-badge.blp"
 p.write_text(replace(p.read_text(), 'selectable: true;', 'selectable: false;'))
+# Start on the image surface, not the first toolbar action. The page's
+# shortcut controller still receives arrow keys, zoom and Ctrl+C.
+p = source / "bz-screenshot-page.vala"
+p.write_text(replace(p.read_text(), '        child_focus (Gtk.DirectionType.TAB_FORWARD);',
+                     '''        overlay.focusable = true;
+        overlay.grab_focus ();'''))
+p = source / "bz-screenshot-page.blp"
+p.write_text(replace(p.read_text(), '          "view-dark",', '          "view-dark",\n          "qi-preview",'))
 # Size the wide action row to its visible page, without reserving the width
 # of Open + Remove beside Install. Keep the compact full-width controls.
 p = source / "bz-install-controls.blp"
