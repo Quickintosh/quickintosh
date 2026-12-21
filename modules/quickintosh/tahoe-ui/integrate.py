@@ -701,4 +701,87 @@ edit(cc, '                    component BoxButton: BoxGlass {', '''             
                             yScale: root.tileZoom
                         }''')
 edit(cc, 'border.color: "#3cffffff"\n                        }', 'border.color: Qt.rgba(1,1,1,0.235*root.edgeReveal)\n                        }')
-edit(spot, 'return b + "search.svg"', 'return Quickshell.shellDir + "/assets/control-gallery/search.png"')
+# VectorImage only handles the filter artwork. The default magnifier is a PNG.
+edit(spot, 'return b + "search.svg"', 'return ""')
+edit(spot, 'id: filterVector', '''id: filterVector
+                                    Image {
+                                        objectName: "spotlight-magnifier"
+                                        anchors.fill: parent
+                                        visible: !appsFilter.visible && !filterVector.source.toString()
+                                        source: Quickshell.shellDir + "/assets/control-gallery/search.png"
+                                        fillMode: Image.PreserveAspectFit
+                                        mipmap: true
+                                    }''')
+edit('ui/settings/pages/WifiPage.qml', 'icon: root._signalIcon(NetworkManager.active)', '''icon: NetworkManager.active ? root._signalIcon(NetworkManager.active) : "wifi/nm-signal-100-symbolic.png"
+                    opacity: NetworkManager.active ? 1 : .28''')
+
+edit('services/MenuBarMetrics.qml','    readonly property color menuHighlight:', '''    // A popup can overlap labels in its parent, so use a denser layer than the dock.
+    readonly property bool solidMenu: !glassEnabled || SettingsPreferences.accessibility.increaseContrast
+    readonly property color submenuFill: solidMenu ? (Theme.isLight ? "#fcfcfd" : "#242428")
+        : Qt.tint(menuFill, Theme.isLight ? "#91f5f5fa" : "#82171a26")
+    readonly property color submenuBorder: SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : menuBorder
+    readonly property color menuHighlight:''')
+for component, old in [
+    ('CalculatorApp', "color:app.light ? '#f4f4f4':'#303033';border.color:'#25ffffff'"),
+    ('EmojiPicker', 'color:"#303136";border.color:"#40ffffff"'),
+    ('EmojiPicker', "color:Theme.isLight ? '#f1f1f4':'#303136';border.width:1;border.color:Theme.cardRim")
+]:
+    edit('components/'+component+'.qml', old, 'color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder')
+
+desktop = 'ui/desktop/DesktopLayer.qml'
+for axis in ('x','y'):
+    edit(desktop, f'{axis}: slot.spec.{axis} + slot.dragD{axis.upper()}',
+         f'{axis}: slot.resizing ? slot.resize{axis.upper()} : slot.spec.{axis} + slot.dragD{axis.upper()}')
+# All desktop widgets already use custom dimensions in WidgetState.sizeOf.
+for file, key in [(desktop,'slot.spec.type'),('services/WidgetState.qml','widget.type')]:
+    text = (root/file).read_text()
+    guard = re.search(r"\['personalclock','image',[^\n\]]+\]\.includes\("+re.escape(key)+r"\)", text)
+    edit(file, guard[0], 'slot.enabled' if file==desktop else '!widget.locked')
+
+shutil.copyfile(here/'WidgetColorSurface.qml',root/'ui/widgets/WidgetColorSurface.qml')
+with (root/'ui/widgets/qmldir').open('a') as f:
+    f.write('\nWidgetColorSurface WidgetColorSurface.qml\n')
+edit('ui/widgets/WidgetPalette.qml', "readonly property bool light:root.theme==='light' ||",
+     "readonly property bool light:root.theme==='light' || root.theme!=='color' &&")
+for name in ('WidgetView','WidgetSnapshot'):
+    file = 'ui/widgets/'+name+'.qml'
+    edit(file, 'readonly property string material:root.widgetData.material ||', '''readonly property bool colored:style==="color" && resolved.type!=="weather"
+    readonly property string material:colored ? "color" : (root.widgetData.material!=="auto" && root.widgetData.material) ||''')
+    edit(file, '    WidgetPalette {', '''    Loader {
+        anchors.fill: parent
+        active: root.colored
+        sourceComponent: WidgetColorSurface { dataItem:root.widgetData; kind:root.resolved.type }
+    }
+
+    WidgetPalette {''')
+    if name=='WidgetSnapshot':
+        edit(file,'visible:root.material!=="transparent"','visible:!root.colored && root.material!=="transparent"')
+for name in ('WidgetSettings','WidgetGallery','DesktopSettings'):
+    file = 'ui/widgets/'+name+'.qml'
+    if (root/file).exists():
+        save(file,(root/file).read_text().replace("'Full Color','Clear'", "'Full Color','Liquid Glass'"))
+edit('services/WidgetRegistry.qml','label = v.sizes.length > 1 ? v.title + " " + label : v.title',
+     'label = I18n.tr(v.title) + (v.sizes.length > 1 ? " " + I18n.tr(label) : "")')
+
+edit('island-shelf/ShelfMenu.qml',"color:Theme.isLight ? '#fcfcfd':'#29292e'",'color:MenuBarMetrics.submenuFill')
+edit('island-shelf/ShelfMenu.qml',"border.width:1;border.color:Theme.isLight ? '#1a000000':'#21ffffff'",
+     'border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:MenuBarMetrics.submenuBorder')
+# The editor layout pass strips translation calls before splitting its sections.
+editor = 'ui/widgets/WidgetSettings.qml'
+edit(editor, "text:WidgetRegistry.info(root.entry.type)?.title || 'Widget'",
+     "text:I18n.tr(WidgetRegistry.info(root.entry.type)?.title || 'Widget')")
+for label in ('Choose music','Choose cover','Choose LRC','Choose media'):
+    edit(editor,repr(label),f"I18n.tr({label!r})")
+for label in ('Audio','Lyrics','Images','Media'):
+    edit(editor, f"['{label} (*", f"[I18n.tr('{label}')+' (*")
+for label in ('%1 selected files','No media selected','No audio selected','Remove media file'):
+    edit('ui/widgets/CreativeWidgetEditor.qml',repr(label),f"I18n.tr({label!r})")
+
+# Keep saved legacy glass entries selected while exposing the gallery styles.
+state = 'services/WidgetState.qml'
+edit(state,'var current = widget.theme || "glass"', 'var current = widget.theme || "auto"')
+edit(state,'{ label: I18n.tr("Glass"), action: "theme:glass", checkable: true, checked: current === "glass" }',
+     '''{ label: I18n.tr("Automatic"), action: "theme:auto", checkable: true, checked: current === "auto" },
+                { label: I18n.tr("Full Color"), action: "theme:color", checkable: true, checked: current === "color" },
+                { label: I18n.tr("Liquid Glass"), action: "theme:clear", checkable: true, checked: current === "clear" || current === "glass" },
+                { label: I18n.tr("Tinted"), action: "theme:tinted", checkable: true, checked: current === "tinted" }''')

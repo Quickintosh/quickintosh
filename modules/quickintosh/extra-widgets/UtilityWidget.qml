@@ -17,7 +17,7 @@ Item {
  readonly property var metrics:mode==='storage' ? [{title:'Used',value:ResourcesState.storagePercent,detail:ResourcesState.storageUsedGb.toFixed(1)+' / '+ResourcesState.storageTotalGb.toFixed(1)+' GB'}]:[{title:'CPU',value:ResourcesState.cpuPercent,detail:''},{title:'Memory',value:ResourcesState.memoryPercent,detail:ResourcesState.memoryUsedGb.toFixed(1)+' GB'}]
  ColumnLayout {
   anchors.fill:parent;spacing:8
-  Text{Layout.fillWidth:true;text:root.heading;color:root.secondary;font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight}
+  Text{Layout.fillWidth:true;text:I18n.tr(root.heading);color:root.secondary;font.family:'SF Pro Text';font.pixelSize:11;font.weight:Font.DemiBold;elide:Text.ElideRight}
   ColumnLayout {
    visible:root.mode==='microphone';Layout.fillWidth:true;Layout.fillHeight:true;spacing:8
    RowLayout {
@@ -28,15 +28,15 @@ Item {
      CFVI{anchors.centerIn:parent;size:root.compact ? 22:29;icon:ExtraControls.microphoneMuted ? 'notch/mic-off.svg':'notch/mic.svg';color:ExtraControls.microphoneMuted ? root.secondary:root.accent}
     }
     ColumnLayout{Layout.fillWidth:true;spacing:3
-     Text{Layout.fillWidth:true;text:!ExtraControls.available('extra_microphone') ? 'No Input':ExtraControls.microphoneMuted ? 'Muted':'On';color:root.foreground;font.family:'SF Pro Display';font.pixelSize:root.compact ? 18:28;font.weight:Font.DemiBold;elide:Text.ElideRight}
-     Text{visible:!root.compact;Layout.fillWidth:true;text:!ExtraControls.available('extra_microphone') ? 'Connect a microphone':ExtraControls.microphoneMuted ? 'Microphone is muted':'Ready to speak';color:root.secondary;font.pixelSize:11;elide:Text.ElideRight}
+     Text{Layout.fillWidth:true;text:!ExtraControls.available('extra_microphone') ? I18n.tr('No Input'):ExtraControls.microphoneMuted ? I18n.tr('Muted'):I18n.tr('On');color:root.foreground;font.family:'SF Pro Display';font.pixelSize:root.compact ? 18:28;font.weight:Font.DemiBold;elide:Text.ElideRight}
+     Text{visible:!root.compact;Layout.fillWidth:true;text:!ExtraControls.available('extra_microphone') ? I18n.tr('Connect a microphone'):ExtraControls.microphoneMuted ? I18n.tr('Microphone is muted'):I18n.tr('Ready to speak');color:root.secondary;font.pixelSize:11;elide:Text.ElideRight}
     }
    }
    Rectangle {
     Layout.fillWidth:true;Layout.preferredHeight:30;radius:15
     color:microphoneMouse.containsMouse ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.30):Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.16)
     opacity:ExtraControls.available('extra_microphone') ? 1:.45
-    Text{anchors.centerIn:parent;text:ExtraControls.microphoneMuted ? 'Unmute':'Mute';color:root.foreground;font.pixelSize:12;font.weight:Font.Medium}
+    Text{anchors.centerIn:parent;text:ExtraControls.microphoneMuted ? I18n.tr('Unmute'):I18n.tr('Mute');color:root.foreground;font.pixelSize:12;font.weight:Font.Medium}
     MouseArea{id:microphoneMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;enabled:ExtraControls.available('extra_microphone');onClicked:ExtraControls.run('extra_microphone')}
    }
   }
@@ -64,7 +64,8 @@ Item {
    Repeater{model:root.metrics
     ColumnLayout{required property var modelData;Layout.fillWidth:true;spacing:5
      RowLayout{Layout.fillWidth:true;Text{text:modelData.title;color:root.secondary;font.pixelSize:11;Layout.fillWidth:true}Text{text:Math.round(modelData.value)+'%';color:root.foreground;font.pixelSize:root.compact ? 20:27;font.weight:Font.DemiBold}}
-     Rectangle{Layout.fillWidth:true;implicitHeight:6;radius:3;color:Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.12);Rectangle{width:parent.width*Math.max(0,Math.min(1,modelData.value/100));height:parent.height;radius:3;color:root.accent}}
+     Rectangle{Layout.fillWidth:true;implicitHeight:6;radius:3;color:Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.12);Rectangle{width:parent.width*Math.max(0,Math.min(1,modelData.value/100));height:parent.height;radius:3
+      color:root.look?.theme!=="color" ? root.accent:root.mode==="storage" ? "#65e4ee":modelData.detail ? "#ffc069":"#70f6b0"}}
      Text{visible:text.length>0;text:modelData.detail;color:root.secondary;font.pixelSize:10}
     }
    }
@@ -101,7 +102,7 @@ Item {
      }
     }
    }
-   TahoeButton{Layout.fillWidth:true;text:NightShift.enabled ? 'Night Shift On':'Night Shift Off';onClicked:NightShift.toggle()}
+   TahoeButton{Layout.fillWidth:true;text:NightShift.enabled ? I18n.tr('Night Shift On'):I18n.tr('Night Shift Off');onClicked:NightShift.toggle()}
   }
  }
 }

@@ -147,6 +147,7 @@ Item {
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.textSecondary; opacity: .24 }
         AbstractButton {
             Layout.fillWidth: true; implicitHeight: 25
+            leftPadding: 8; rightPadding: 8
             text: I18n.tr("Display Settings…")
             background: Rectangle { radius: 6; color: parent.hovered ? Theme.fillHover : "transparent" }
             contentItem: Text { text: parent.text; color: Theme.textPrimary; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }

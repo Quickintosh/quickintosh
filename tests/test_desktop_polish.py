@@ -58,6 +58,9 @@ Scope {
   DesktopFiles.layout=[{x:WidgetState.desktop[0].x+216,y:WidgetState.desktop[0].y+44,w:50,h:50}]
   if(WidgetState.resizeWidgetTo('a',600,280,false)){Qt.exit(21);return}
   if(!WidgetState.resizeWidgetTo('a',600,280,true)){Qt.exit(22);return}
+  if(!WidgetState.resizeWidgetTo('a',330,200,false,23,44)){Qt.exit(24);return}
+  a=WidgetState.desktop[0]
+  if(a.x!==23 || a.y!==44 || a.customWidth!==330 || a.customHeight!==200 || a.theme!=='color'){Qt.exit(25);return}
   WidgetState.resizeWidget('desktop','a','m');dimensions=WidgetState.sizeOf(WidgetState.desktop[0])
   if(dimensions.w!==320 || dimensions.h!==153){Qt.exit(23);return}
   // The island now owns corner placement. Legacy calls must preserve focus.

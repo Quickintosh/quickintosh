@@ -22,8 +22,8 @@ Item{
  readonly property string playbackError:engine.item?.error || ''
  readonly property bool actuallyPlaying:engine.item?.playbackState===MediaPlayer.PlayingState
  onAudioUrlChanged:{userPaused=false;userStarted=false}
- readonly property string title:widgetData?.musicTitle || (widgetData?.audioFile ? String(widgetData.audioFile).split('/').pop().replace(/\.[^.]+$/,''):'Your soundtrack')
- readonly property string artist:widgetData?.musicArtist || 'Choose an audio file'
+ readonly property string title:widgetData?.musicTitle || (widgetData?.audioFile ? String(widgetData.audioFile).split('/').pop().replace(/\.[^.]+$/,''):I18n.tr('Your soundtrack'))
+ readonly property string artist:widgetData?.musicArtist || I18n.tr('Choose an audio file')
  readonly property string coverPath:widgetData?.musicCover || ''
  readonly property url audioUrl:{const p=String(widgetData?.audioFile || '');return p.startsWith('file:') ? p:p ? 'file://'+p.split('/').map(encodeURIComponent).join('/'):''}
  Loader{

@@ -25,6 +25,9 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
 QtObject{
+ property string resizingId:''
+ property var saved:[]
+ function resizeWidgetTo(id,w,h,free,x,y){saved=[x,y,w,h]}
  property string galleryZone:'notifCenter';property string editingId:'';property bool typing:false;property string galleryTheme:'auto';property var galleryDrag:null
  property real desktopOffsetX:0;property real desktopOffsetY:0;property var added:[];property real cell:153;property real gap:14;property var notifCenter:[];property string widgetStyle:'color';property string widgetMaterial:'solid';property color effectiveWidgetTint:'blue'
  function sizeOf(size){if(typeof size==='object')return sizeOf(size.size);if(size==='wide')return {w:487,h:153};return size==='m' ? {w:320,h:153}:size==='l' ? {w:320,h:320}:{w:153,h:153}}
@@ -48,6 +51,9 @@ QtObject{
    put('WidgetView.qml','import QtQuick\nItem{property bool previewInView:true;property var widgetData;implicitWidth:320;implicitHeight:153;width:320;height:153}')
    put('Quickshell/Hyprland/qmldir','module Quickshell.Hyprland\nsingleton Hyprland 1.0 Hyprland.qml')
    put('Quickshell/Hyprland/Hyprland.qml','pragma Singleton\nimport QtQuick\nQtObject{property var activeToplevel:null}')
+   put('WidgetResizeHandles.qml',(source/'ui/widgets/WidgetResizeHandles.qml').read_text())
+   put('WidgetColorSurface.qml',(source/'ui/widgets/WidgetColorSurface.qml').read_text())
+   put('CFClippingRect.qml','import QtQuick\nRectangle{}')
    put('RasterWidgetView.qml',(source/'ui/widgets/WidgetView.qml').read_text())
    put('WidgetPalette.qml','import QtQuick\nQtObject{property string theme;property bool fixedGlass;property color background:"#222222";property color rim:"#555555"}')
    put('types/ClockWidget.qml','import QtQuick\nItem{property string size;property var widgetData;property var look;property string variant}')
@@ -85,7 +91,35 @@ Item{width:1366;height:900
  NotificationFixture{id:notifications;visible:false}
  EditWidgetsButton{id:editWidgets;visible:false}
  RasterWidgetView{id:raster;visible:false;widgetData:({id:'preview',type:'clock',size:'m',theme:'color'})}
+ Item {
+  id:stage;anchors.fill:parent;z:500;visible:false
+  Item {
+   id:slot
+   property var spec:({id:"sample"})
+   property real resizeX:0;property real resizeY:0
+   property real resizeWidth:0;property real resizeHeight:0;property bool resizing:false
+   x:resizing ? resizeX:220;y:resizing ? resizeY:170
+   width:resizing ? resizeWidth:320;height:resizing ? resizeHeight:180
+   WidgetResizeHandles{id:edges;slot:parent;stage:parent.parent;anchors.fill:parent;visible:true}
+  }
+ }
  TestCase{name:'WidgetPresentation';when:windowShown
+ function test_resize_edges(){
+  stage.visible=true
+  for(const d of ['n','s','e','w','ne','nw','se','sw']){
+   const grip=findChild(edges,'widget-edge-'+d)
+   verify(grip!==null)
+   const point=grip.mapToItem(stage,grip.width/2,grip.height/2)
+   mousePress(stage,point.x,point.y)
+   verify(slot.resizing,d)
+   mouseMove(stage,point.x+21,point.y+15,20)
+   mouseRelease(stage,point.x+21,point.y+15)
+   compare(WidgetState.saved,[d.includes('w')?241:220,d.includes('n')?185:170,
+       d.includes('w')?299:d.includes('e')?341:320,d.includes('n')?165:d.includes('s')?195:180],d)
+   verify(!slot.resizing)
+  }
+  stage.visible=false
+ }
  function test_notification_gutter_and_button(){
   var items=[];for(var i=0;i<20;i++)items.push({id:'test-'+i,type:'clock',size:i===0 ? 'wide':'m'})
   notifications.visible=true;WidgetState.notifCenter=items;wait(50)

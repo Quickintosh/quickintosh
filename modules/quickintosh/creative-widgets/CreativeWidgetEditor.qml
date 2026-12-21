@@ -19,7 +19,7 @@ changes[key]=value;WidgetState.configure(WidgetState.editingZone,WidgetState.edi
    TahoeButton{text:'Add files…';onClicked:root.chooseFile('media')}
    TahoeButton{text:'Choose folder…';onClicked:root.chooseFolder()}
   }
-  Text{Layout.fillWidth:true;text:root.entry.mediaFolder || (root.entry.mediaFiles?.length ? root.entry.mediaFiles.length+' selected files':root.entry.image || 'No media selected');color:Theme.textSecondary;wrapMode:Text.WrapAnywhere;font.pixelSize:12}
+  Text{Layout.fillWidth:true;text:root.entry.mediaFolder || (root.entry.mediaFiles?.length ? '%1 selected files'.arg(root.entry.mediaFiles.length):root.entry.image || 'No media selected');color:Theme.textSecondary;wrapMode:Text.WrapAnywhere;font.pixelSize:12}
   ListView{
    id:chosenFiles;visible:!root.entry.mediaFolder && count>0;Layout.fillWidth:true;Layout.preferredHeight:visible ? Math.min(4,count)*34:0;clip:true
    model:root.entry.mediaFiles || (root.entry.image ? [root.entry.image]:[])

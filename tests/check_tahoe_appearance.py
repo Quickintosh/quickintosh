@@ -12,6 +12,11 @@ out = Path(os.environ['QUICKINTOSH_REVIEW_DIR'])
 assert all(Path(os.environ[k]).resolve().is_relative_to('/tmp') for k in ['HOME', 'XDG_RUNTIME_DIR'])
 out.mkdir(exist_ok=True)
 methods = """
+  function previewWifi(name:string):void { NetworkManager.preview=name }
+  function wifiGlyph():string {
+   const glyph=visit(loader.item,item=>item.visible && typeof item.icon==="string" && item.icon.indexOf("wifi/nm-signal-")===0)
+   return JSON.stringify([NetworkManager.active?.ssid || "",glyph?.icon || "",glyph?.opacity || 0])
+  }
   function mockPalette(mode:string):void {
    const prefs=ShellConfig.options
    const base=Quickshell.shellDir+"/assets/wallpapers/"
@@ -136,6 +141,19 @@ with tempfile.TemporaryDirectory() as tmp:
                 widths = json.loads(call('checkCards'))
                 assert all(w == 0 for w in widths), (page, widths)
                 cards += len(widths)
+                if page == 'wifi':
+                    for network, level in [('idle',100),('Casa_5G',100),('Casa_2.4G',66),('Visitantes',33),('off',100)]:
+                        call('previewWifi',network)
+                        time.sleep(.35)
+                        ssid, icon, opacity = json.loads(call('wifiGlyph'))
+                        connected = network not in ('idle','off')
+                        assert ssid == (network if connected else ''), (network,ssid)
+                        if network == "off":
+                            assert not icon and opacity == 0
+                        else:
+                            assert f'nm-signal-{level}-' in icon and abs(opacity-(1 if connected else .28))<.01, (icon,opacity)
+                        subprocess.run(['grim',str(out/('wifi-'+network+'.png'))],check=True,timeout=6)
+                    call('previewWifi','idle')
                 if page == 'appearance':
                     data = json.loads(call('inspectAppearance'))
                     assert data['bounds'] == [7,186,7,186], data

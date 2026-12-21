@@ -22,5 +22,15 @@ class MenuMaterial(unittest.TestCase):
     self.assertNotIn('BoxGlass {',text,name)
     self.assertNotIn('LiquidGlassBackdrop{',text,name)
     self.assertNotIn('FrameAnimation{',text,name)
-    self.assertIn('#29292e',text,name)
+    if 'MenuBarMetrics.' in text and '#29292e' not in text:
+     # In assembled shells the opaque fallback is owned by the shared palette.
+     metrics=(source/'services/MenuBarMetrics.qml').read_text()
+     self.assertRegex(text,r'color:\s*(?:successor \? "transparent" : )?MenuBarMetrics\.(?:menuFill|submenuFill)')
+     self.assertIn('#29292e',metrics)
+     self.assertIn('!SettingsPreferences.accessibility.reduceTransparency',metrics)
+     if 'MenuBarMetrics.submenuFill' in text:
+      self.assertIn('solidMenu: !glassEnabled || SettingsPreferences.accessibility.increaseContrast',metrics)
+      self.assertIn('submenuFill: solidMenu ?',metrics)
+    else:
+     self.assertIn('#29292e',text,name)
 if __name__=='__main__':unittest.main()

@@ -54,7 +54,7 @@ Item{
  Column{
   anchors.centerIn:parent;width:parent.width-28;spacing:8
   visible:!playlist.path || !!playlist.error || !!frames.itemAt(root.front)?.error
-  Text{width:parent.width;text:playlist.error || frames.itemAt(root.front)?.error || 'Your media, your space';color:root.look?.primary || Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;font.family:'SF Pro Display';font.pixelSize:Math.min(20,root.width*.06);font.weight:Font.DemiBold}
+  Text{width:parent.width;text:playlist.error || frames.itemAt(root.front)?.error || I18n.tr('Your media, your space');color:root.look?.primary || Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;font.family:'SF Pro Display';font.pixelSize:Math.min(20,root.width*.06);font.weight:Font.DemiBold}
   Text{width:parent.width;text:'Add photos, GIFs, videos or a folder';color:root.look?.secondary || Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;font.pixelSize:12}
  }
  Component.onCompleted:request(playlist.path)

@@ -70,9 +70,6 @@ s=s[:a]+'''    function configure(zone,id,changes){
 '''+s[b:];write(p,s)
 
 # Commit the final dimensions before removing the local resize preview.
-p='ui/widgets/WidgetResizeHandles.qml';s=(root/p).read_text()
-s=s.replace('     root.cancel();if(WidgetState.resizingId===id)WidgetState.resizingId="";root.finished()\n     WidgetState.resizeWidgetTo(id,w,h,free)','     WidgetState.resizeWidgetTo(id,w,h,free)\n     root.cancel();if(WidgetState.resizingId===id)WidgetState.resizingId="";root.finished()',1);write(p,s)
-
 p='ui/widgets/types/CreativeText.qml';s=(root/p).read_text()
 s=s.replace('backdrop:{const shared=WidgetState.desktopBackdrop;if(shared && (!QsWindow.window?.screen || shared.monitorName===QsWindow.window.screen.name))return shared;return isSnapshot ? null:hostBackdrop}','backdrop:{if(root.isSnapshot)return null;const shared=WidgetState.desktopBackdrop;if(shared && shared.win===QsWindow.window)return shared;return hostBackdrop}',1)
 s=s.replace('Connections{target:glyph.Window.window;ignoreUnknownSignals:true;', 'Connections{target:glyph.Window.window;enabled:root.visible && !root.isSnapshot;ignoreUnknownSignals:true;',1);write(p,s)

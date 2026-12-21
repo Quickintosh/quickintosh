@@ -38,6 +38,7 @@ class SpotlightReopen(unittest.TestCase):
             text = text.replace("                id: win\n", """                id: win
                 readonly property var testGrid:grid
                 readonly property var testField:searchField
+                readonly property var testMagnifier:filterVector.children.find(item=>item.objectName==="spotlight-magnifier")
                 readonly property var testPanel:bgPanel
 """, 1)
             (app / target).write_text(text)
@@ -83,6 +84,7 @@ Scope {
                 break
             case 1:
                 if(!w.visible || w.testGrid.visible || w.testPanel.opacity<0.99 || w.testPanel.width!==540){Qt.exit(3);return}
+                if(!w.testMagnifier?.visible || w.testMagnifier.status!==Image.Ready){Qt.exit(7);return}
                 w.clickAction("applications")
                 break
             case 2:

@@ -50,7 +50,7 @@ Scope {
       ColumnLayout{
        Layout.fillWidth:true;Layout.minimumWidth:0;Layout.fillHeight:true;spacing:10
        RowLayout{Layout.fillWidth:true
-        Text{text:WidgetState.galleryZone==='desktop' ? 'Desktop Widgets':'Notification Center Widgets';font.pixelSize:17;font.family:'SF Pro Display';font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}
+        Text{text:WidgetState.galleryZone==='desktop' ? I18n.tr('Desktop Widgets'):I18n.tr('Notification Center Widgets');font.pixelSize:17;font.family:'SF Pro Display';font.weight:Font.DemiBold;color:Theme.textPrimary;Layout.fillWidth:true}
         ComboBox{model:['Automatic','Full Color','Clear','Tinted'];currentIndex:Math.max(0,['auto','color','clear','tinted'].indexOf(WidgetState.galleryTheme));onActivated:i=>WidgetState.galleryTheme=['auto','color','clear','tinted'][i]}
        }
        ListView{
@@ -78,7 +78,7 @@ Scope {
               MouseArea{id:addMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onPressed:face.grabToImage(result=>face.Drag.imageSource=result.url);onClicked:WidgetState.addWidget(WidgetState.galleryZone,section.modelData.type,tile.modelData.size,tile.modelData.variant,WidgetState.galleryTheme)}
               DragHandler{id:drag;target:null;grabPermissions:PointerHandler.CanTakeOverFromAnything}
              }
-             Text{width:face.width;text:tile.modelData.label;color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;font.pixelSize:11}
+             Text{width:face.width;text:I18n.tr(tile.modelData.label);color:Theme.textSecondary;horizontalAlignment:Text.AlignHCenter;font.pixelSize:11}
             }
            }
           }

@@ -319,8 +319,8 @@ assert s.count(anchor)==1
 p.write_text(s.replace(anchor,'''                    GalleryAddBadge {
                         visible:WidgetState.galleryZone==="desktop" && !slot.dragging
                         removeOnly:true
-                        anchors.leftMargin:-7
-                        anchors.topMargin:-7
+                        anchors.leftMargin:Math.max(-7,4-slot.x)
+                        anchors.topMargin:Math.max(-7,4-slot.y)
                         color:"#303034"
                         border.width:1
                         border.color:"#50ffffff"
