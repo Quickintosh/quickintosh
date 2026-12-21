@@ -20,7 +20,7 @@ for page in pages:
 pages.sort(key=lambda page:rank.get(page['id'],(99,0)))
 p.write_text(json.dumps(pages,ensure_ascii=False,indent=1)+'\n')
 shutil.copyfile(source/'WidgetsPage.qml',root/'ui/settings/pages/WidgetsPage.qml')
-p=root/'settingsapp/SettingsCard.qml';s=p.read_text().replace('radius:14','radius:10').replace("'#f3f3f6':'#25272a'","'#ffffff':'#2b2b2d'").replace('increaseContrast ? 2:0','increaseContrast ? 2:1').replace("'#15000000':'#20ffffff'","'#12000000':'#10ffffff'").replace('column.implicitHeight+12','column.implicitHeight+4').replace('topMargin:6','topMargin:2').replace('leftMargin:16;rightMargin:16','leftMargin:14;rightMargin:14');p.write_text(s)
+p=root/'settingsapp/SettingsCard.qml';s=p.read_text().replace('radius:14','radius:10').replace("'#f3f3f6':'#25272a'","'#ffffff':'#2b2b2d'").replace('column.implicitHeight+12','column.implicitHeight+4').replace('topMargin:6','topMargin:2').replace('leftMargin:16;rightMargin:16','leftMargin:14;rightMargin:14');p.write_text(s)
 p=root/'settingsapp/SettingsRow.qml';s=p.read_text().replace('description ? 64:48','description ? 60:44').replace('labels.implicitHeight+22','labels.implicitHeight+20');p.write_text(s)
 p=root/'ui/settings/widgets/ContentPage.qml';s=p.read_text().replace('y: 20','y: 16').replace('spacing: 20','spacing: 18');p.write_text(s)
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text().replace('y:12;spacing:22','y:16;spacing:18')

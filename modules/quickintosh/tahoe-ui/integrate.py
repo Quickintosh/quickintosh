@@ -404,8 +404,6 @@ for folder in ['settingsapp','ui/settings']:
         before = path.read_text()
         after = re.sub(r"""(['"])#(?:ffffff|f5f5f7|f7f7fa)\1\s*:\s*(['"])#(?:2b2b2d|29292e)\2""",
                        "'#f2f2f4':'#19191b'", before)
-        after = after.replace('ShelfButton{Layout.alignment:Qt.AlignRight;text:I18n.tr("Réinitialiser le flou")',
-                              'ShelfButton{Layout.alignment:Qt.AlignRight;Layout.rightMargin:10;text:I18n.tr("Réinitialiser le flou")')
         # Limit text capsules to Settings. Other shell surfaces share the base component.
         after = re.sub(r'\b(?:TahoeButton|ShelfButton)\s*\{', 'TahoeButton { settingsAction:true;', after)
         if after != before:

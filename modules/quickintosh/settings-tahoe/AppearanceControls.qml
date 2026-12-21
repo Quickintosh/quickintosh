@@ -162,7 +162,8 @@ ColumnLayout {
      // A decorative sample, below the toolbar and independent of the actual window.
      Rectangle {
       id:sampleWindow;objectName:"glass-window"
-      x:35;y:43;width:130;height:54;radius:7
+      anchors { left:sampleTools.left; right:sampleTools.right }
+      y:43;height:54;radius:7
       readonly property real opacityLevel:SettingsPreferences.accessibility.reduceTransparency ? 1 : .34+glassTint.value*.69
       color:Theme.isLight ? Qt.rgba(.97,.97,.99,opacityLevel):Qt.rgba(.08,.08,.10,opacityLevel)
       border.color:"#55ffffff"
@@ -179,23 +180,27 @@ ColumnLayout {
        }
       }
       Rectangle {
-       x:5;y:16;width:37;height:33;radius:4
+       id:sampleSidebar
+       x:5;y:16;width:Math.round(sampleWindow.width*.28);height:33;radius:4
        color:Theme.isLight ? "#39ffffff":"#28ffffff"
-       Rectangle {x:3;y:4;width:31;height:7;radius:3;color:Theme.accent}
+       Rectangle {x:3;y:4;width:parent.width-6;height:7;radius:3;color:Theme.accent}
       }
       Column {
-       x:49;y:20;spacing:5
+       id:sampleContent
+       anchors { left:sampleSidebar.right; leftMargin:7; right:parent.right; rightMargin:11 }
+       y:20;spacing:5
        Repeater {
         model:[51,70,59]
         delegate:Rectangle {
          required property int modelData
-         width:modelData;height:3;radius:1.5
+         width:Math.round(sampleContent.width*modelData/70);height:3;radius:1.5
          color:Theme.textPrimary;opacity:.48
         }
        }
       }
      }
      Row {
+      id:sampleTools
       x:7;y:7;spacing:5
       Repeater {
        model:['send_copy','duplicate','search']

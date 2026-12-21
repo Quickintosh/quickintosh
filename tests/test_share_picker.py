@@ -6,6 +6,9 @@ import subprocess
 spec=importlib.util.spec_from_file_location('picker',Path(__file__).resolve().parents[1]/'modules/quickintosh/share-picker/picker.py')
 picker=importlib.util.module_from_spec(spec);spec.loader.exec_module(picker)
 class PickerProtocol(unittest.TestCase):
+ def test_display_matches_menu_bar(self):
+  folder=Path(picker.__file__).parent
+  self.assertEqual((folder/'display.png').read_bytes(),(folder.parent/'tahoe-ui/symbols/desktop_mac.png').read_bytes())
  def groups(self):return picker.sources({'XDPH_OUTPUT_SHARING_LIST':'6:HDMI-1:-1920:0:1920:1080;','XDPH_WINDOW_SHARING_LIST':'42[HC>]discord[HT>]Call[HE>]0xabc[HA>]','XDPH_WORKSPACE_SHARING_LIST_V3':'9[HN>]2:é[HM>]1:6:HDMI-1[HE>]'})
  def test_length_prefix_uses_bytes(self):self.assertEqual(self.groups()[2][0]['title'],'é')
  def test_window_handle_is_portal_handle(self):self.assertEqual(picker.selection({'kind':'window','key':'42'},self.groups()),'[SELECTION]/window:42')

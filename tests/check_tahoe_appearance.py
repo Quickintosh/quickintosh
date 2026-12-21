@@ -24,6 +24,41 @@ methods = """
    prefs.wallpaper.videoPath=mode==="video" ? base+"1760340810.mp4":""
    prefs.wallpaper.perDisplay=mode==="auto" ? ({[window.screen.name]:{path:base+"1760340810.jpg"}}):({})
   }
+  function visit(item, match) {
+   if (match(item)) return item
+   for (const child of item.children) {
+    const result=visit(child,match)
+    if (result) return result
+   }
+   return null
+  }
+  function checkCards():string {
+   const widths=[]
+   visit(loader.item,item=>{
+    if (item.visible && typeof item.separators==="function") {
+     widths.push(item.children.find(child=>child instanceof Rectangle).border.width)
+    }
+    return false
+   })
+   return JSON.stringify(widths)
+  }
+  function style(mode:string,contrast:bool):void {
+   ShellConfig.options.general.language="pt_BR"
+   Theme.setMode(mode)
+   SettingsPreferences.accessibility.increaseContrast=contrast
+   SettingsPreferences.accessibility.reduceTransparency=contrast
+  }
+  function revealReset():void {
+   visit(loader.item,item=>item.hasOwnProperty("advanced") && item!==loader.item).advanced=true
+   Theme.setBlurParam("passes", 3)
+  }
+  function testReset():string {
+   const button=visit(loader.item,item=>item.text===I18n.tr("Réinitialiser le flou") && typeof item.clicked==="function")
+   loader.item.contentItem.contentY=Math.max(0,button.mapToItem(loader.item.contentItem,0,button.height).y-loader.height+24)
+   const before=Theme.blurParams.passes
+   button.clicked()
+   return JSON.stringify([button.visible,button.parent.width-button.x-button.width,before,Object.keys(Theme.blurParams).length])
+  }
   function inspectAppearance():string {
    function find(item, name) {
     if (!item || item.objectName === name) return item
@@ -35,6 +70,8 @@ methods = """
    }
    const button = find(loader.item, "open-window-effects")
    const sample = find(loader.item, "glass-sample")
+   const preview = find(sample, "glass-window")
+   const tools = sample.children.find(child=>child instanceof Row)
    const slider = find(loader.item, "glass-tint-preview")
    const styles = ["auto","dark","clear","tinted"].map(key=>{
     const tile = find(loader.item, "widget-style-"+key)
@@ -47,7 +84,8 @@ methods = """
     fill:String(button.background.children[0].color),ink:String(button.accentInk),
     wallpaper:String(find(sample,"glass-wallpaper").source),
     ready:find(sample,"glass-wallpaper").status===Image.Ready,
-    windowVisible:find(sample,"glass-window").visible,
+    windowVisible:preview.visible,
+    bounds:[preview.x,preview.width,tools.x,tools.width],
     track:String(slider.background.children[0].color),
     sample:[sample.width,sample.height], tint:slider.value, saved:Theme.glassValue("*","tintAlpha"),styles:styles
    })
@@ -83,6 +121,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 time.sleep(.1)
             else:
                 raise RuntimeError('Settings failed to initialize')
+            call('style','dark','false')
+            cards = 0
             for page in pages:
                 call('navigate', page)
                 for _ in range(50):
@@ -93,8 +133,12 @@ with tempfile.TemporaryDirectory() as tmp:
                         break
                 else:
                     raise AssertionError(state)
+                widths = json.loads(call('checkCards'))
+                assert all(w == 0 for w in widths), (page, widths)
+                cards += len(widths)
                 if page == 'appearance':
                     data = json.loads(call('inspectAppearance'))
+                    assert data['bounds'] == [7,186,7,186], data
                     assert data['capsule'] and data['sample'] == [200, 104], data
                     assert all(abs(v-5) < 1 for v in data['margins']), data
                     assert abs(data['tint']-data['saved']) < .01, data
@@ -119,6 +163,24 @@ with tempfile.TemporaryDirectory() as tmp:
                             assert current['wallpaper'].endswith('1760340810.jpg' if mode=='auto' else 'daniel-leone.jpg'),current
                         print(mode,current['fill'],current['ink'],current['wallpaper'].split('/')[-1])
                         subprocess.run(['grim',str(out/(mode+'.png'))],check=True,timeout=6)
+                    call('revealReset')
+                    time.sleep(.5)
+                    reset = json.loads(call('testReset'))
+                    assert reset == [True,0,3,0], reset
+                    time.sleep(.35)
+                    subprocess.run(['grim',str(out/'reset.png')],check=True,timeout=6)
+            assert cards > 0
+            print('PASS', cards, 'visible cards')
+            for mode, contrast in [('dark',False),('light',False),('dark',True),('light',True)]:
+                call('style',mode,str(contrast).lower())
+                for page in ['sound','appearance']:
+                    call('navigate',page)
+                    time.sleep(.5)
+                    if page == 'sound':
+                        widths = json.loads(call('checkCards'))
+                        assert widths and set(widths)=={2 if contrast else 0}, widths
+                    name=f'{page}-{mode}-{"contrast" if contrast else "normal"}.png'
+                    subprocess.run(['grim',str(out/name)],check=True,timeout=6)
             errors = [line for line in log.read_text().splitlines()
                       if any(term in line for term in ('Cannot open:', 'ReferenceError:', 'TypeError:',
                                                         'Binding loop', 'Cannot assign'))]

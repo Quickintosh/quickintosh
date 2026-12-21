@@ -14,7 +14,7 @@ ColumnLayout{
  Text{Layout.fillWidth:true;Layout.leftMargin:4;text:root.title;visible:!!text;font.family:'SF Pro Text';font.pixelSize:root.illustrated ? 13:12;font.weight:Font.DemiBold;color:root.illustrated ? Theme.textPrimary:Theme.textSecondary}
  Rectangle{
   Layout.fillWidth:true;implicitHeight:column.implicitHeight+(root.compactPreview ? 0:12);radius:12
-  color:Theme.isLight ? '#f3f3f6':'#252529';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#15000000':'#20ffffff'
+  color:Theme.isLight ? '#f3f3f6':'#252529';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0;border.color:Theme.textSecondary
   Repeater{
    model:root.separators().slice(0,-1).filter(item=>!item.suppressSeparatorAfter)
    delegate:Rectangle{
