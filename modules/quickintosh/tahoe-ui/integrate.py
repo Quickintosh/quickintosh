@@ -4,6 +4,8 @@ import re
 import shutil
 import sys
 
+from menu_icons import decorate_menu
+
 root = Path(sys.argv[1])
 here = Path(__file__).parent
 
@@ -412,24 +414,10 @@ spot = 'ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
 save(spot, (root/spot).read_text().replace('return "Spotlight Search"', '''return "Spotlight " + I18n.tr("Search")'''))
 for kind in ('Switch','Slider'):
     edit('ui/settings/widgets/Config'+kind+'.qml', ' id:root', ' id:root\n property alias routeIcon:control.routeIcon')
+edit('components/ColorSetting.qml', 'import qs.services', 'import qs.services\nimport qs.settingsapp as Settings')
 edit('components/ColorSetting.qml', ' property bool compact:false', ''' property bool compact:false
  property string routeIcon:""
- Image{visible:!!root.routeIcon;Layout.preferredWidth:22;Layout.preferredHeight:22;source:visible ? Quickshell.shellDir+"/assets/icons/settings/"+root.routeIcon : "";mipmap:true}''')
-page='ui/settings/pages/TopBarPage.qml'
-icons = iter('menubar bluetooth wifi network displays sound controlcenter menubar controlcenter ai spotlight datetime calendar notifications battery battery-status battery wallpaper appearance appearance corners general effects effects appearance appearance menubar menubar'.split())
-def decorate(match):
-    icon = next(icons)
-    if icon=='calendar': icon='datetime'
-    if icon=='corners': icon='desktop'
-    if not (root/'assets/icons/settings-png'/(icon+'.png')).is_file():
-        raise ValueError('Missing menu art '+icon)
-    source='../settings-png/'+icon+'.png'
-    if match[1]=='SettingsFormRow':
-        return match[0]+'''\n            SettingsSidebarIcon{Layout.preferredWidth:22;Layout.preferredHeight:22;source:Quickshell.shellDir+"/assets/icons/settings/'''+source+'"}'
-    return match[0]+' routeIcon:"'+source+'";'
-decorated = re.sub(r'\b(SettingsRow|ConfigSwitch|ConfigSlider|ColorSetting|SettingsFormRow)\s*\{',decorate,(root/page).read_text())
-assert next(icons,None) is None
-save(page,decorated)
+ Settings.SettingsSidebarIcon{visible:!!root.routeIcon;Layout.preferredWidth:22;Layout.preferredHeight:22;source:visible ? Quickshell.shellDir+"/assets/icons/settings/"+root.routeIcon : ""}''')
 
 defaults=json.loads((root/'quickintosh-defaults/shell-config.json').read_text())
 config='services/ShellConfig.qml'
@@ -585,13 +573,26 @@ edit(area,'        Item {\n            id: _clockWrap','''        Row {
             id: _clockWrap''')
 if 'import QtQuick.Controls\n' not in (root/area).read_text():
     edit(area,'import QtQuick.Layouts\n','import QtQuick.Layouts\nimport QtQuick.Controls\n')
-edit('ui/settings/pages/TopBarPage.qml','        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";','''        ConfigSwitch {
-            routeIcon:"../settings-png/weather.png"
+menu = 'ui/settings/pages/TopBarPage.qml'
+spotlight = '        ConfigSwitch {\n            text: I18n.tr("Spotlight")'
+edit(menu, spotlight, '''        ConfigSwitch {
             text:I18n.tr("Show weather in menu bar")
             checked:ShellConfig.options.topbar.weatherVisible
             onToggled:value=>ShellConfig.options.topbar.weatherVisible=value
         }
-        ConfigSwitch { routeIcon:"../settings-png/spotlight.png";''')
+''' + spotlight)
+decorated, menu_icons = decorate_menu((root/menu).read_text())
+save(menu, decorated)
+# Check the final catalog after all pages and their aliases have been integrated.
+tiles = root/'assets/icons/settings-png'
+pages = json.loads((root/'settingsapp/catalog.json').read_text())
+for entry in pages:
+    if entry['icon'] != f"../settings-png/{entry['id']}.png":
+        raise ValueError(f"Expected dedicated Settings artwork for {entry['id']}")
+for name in menu_icons | {entry['id'] for entry in pages} | {'energy'}:
+    for tile in (tiles/f'{name}.png', tiles/'dark'/f'{name}.png'):
+        if not tile.is_file():
+            raise ValueError(f'Missing Settings artwork: {tile}')
 text=(root/cc).read_text()
 i=text.index('Item {',text.index('id: calcWidget'))
 j=text.index('MouseArea {',i)

@@ -1,0 +1,490 @@
+{
+  "atlases": {
+    "1": "234cddfe1e69ec528cc096124580ac991e2773d95a2e527325ca242b460858c3",
+    "2": "6fcebed6bb715f32a8a0c6450689519de1e80fe5d7b55956a1e4b47ac971423e",
+    "3": "ee2edcb63ab21a9c3ad2e6469668a21a7bd5c6ad287f92a6e91f8d735be66aa4",
+    "4": "80707df4c74f096cf7a9ed7680c7682af51e60445de629beeedccc8d296b0692",
+    "5": "6bd958954806d01ee69e6f82c306e247682c79536a4b32385b69063bda171754",
+    "6": "0665a429d125ca49c89a77479a81bedabcae46af3dd10e97b4977f8bd6857998",
+    "7": "9b65eefcd67bba48c29d6e752164a17e382030a8bfe444b65eb75cdf2c49586f",
+    "8": "ce6ffd0ac9dbdfe55eec005f019bef54a305736426bdcfc9f2333186868e75b8"
+  },
+  "dark": {
+    "about": {
+      "atlas": 2,
+      "cell": 15,
+      "sha256": "9e8a557b430cb9c5ede1246338ef9c313d5c00851e1d82fe15ef583eb710ee85"
+    },
+    "accessibility": {
+      "atlas": 1,
+      "cell": 6,
+      "sha256": "a371877fb061a277c417b9bfed1194500ce7d51418a6ff693666ff043f014173"
+    },
+    "account": {
+      "atlas": 8,
+      "cell": 0,
+      "sha256": "dbd83e26e71e3aef56d8ed7f2fc9f43e2fc05a29a8a0d8f5df99cd2cb656fa6b"
+    },
+    "accounts": {
+      "atlas": 2,
+      "cell": 5,
+      "sha256": "62dc0bd9f8d5c40d851be243d3d4a3606d0cd31c9a87da427bf776f580d8786c"
+    },
+    "activity": {
+      "atlas": 2,
+      "cell": 0,
+      "sha256": "5cfad19f5406b5663e2dfa2452dfa3aadd06538a29d281c5318d75b550dbe38b"
+    },
+    "ai": {
+      "atlas": 3,
+      "cell": 2,
+      "sha256": "0d19ce752ee9c2d1567b500e3707d82d41380ac6f7bf1ce0be088eeea7c200f9"
+    },
+    "app-icons": {
+      "atlas": 5,
+      "cell": 3,
+      "sha256": "28dbe6f08908d025ef609c34f4cb5879b8ce05d354ce49b16c484d70f54da5f1"
+    },
+    "app-permissions": {
+      "atlas": 3,
+      "cell": 11,
+      "sha256": "2e007606a90f48fed817448e9f33d942fd896f8d80c70949faf6150e0cdf7962"
+    },
+    "appearance": {
+      "atlas": 1,
+      "cell": 7,
+      "sha256": "e42bd777c3ef3aa02c3e1e9686a88210231733deadcba255fb59e3990de48225"
+    },
+    "audio-share": {
+      "atlas": 5,
+      "cell": 5,
+      "sha256": "5755253d7cb756d1ed5b9c7e6b210f9f80172448457e1a56842bf85cec1fe205"
+    },
+    "auto-lock": {
+      "atlas": 3,
+      "cell": 12,
+      "sha256": "1ba1d39aab3ea769a5074ba09f4f9a20667757c2df76db124a8e48fcfdddecc6"
+    },
+    "background": {
+      "atlas": 4,
+      "cell": 8,
+      "sha256": "0e4420c7cc7e9580a18bf663f798f458192d6d8ef198e0b4881e82c3397bf5db"
+    },
+    "backups": {
+      "atlas": 3,
+      "cell": 9,
+      "sha256": "06524f87c04771924bd564f86f54fa2381532881dd9080359496370b036f6300"
+    },
+    "battery": {
+      "atlas": 1,
+      "cell": 4,
+      "sha256": "9e869e608a36186ed088ace67d17e6ae8de69ec215e7175cab38e61253d16e6b"
+    },
+    "battery-icon": {
+      "atlas": 4,
+      "cell": 7,
+      "sha256": "7e8b2f24c364181d7799ed34680fb4fa54d426684b5428f337b5e5ceb6dea875"
+    },
+    "battery-text": {
+      "atlas": 4,
+      "cell": 6,
+      "sha256": "eab01a7d432965740f5080def06567d13fa7237201f0d013c355456e8f7eaece"
+    },
+    "bg-color": {
+      "atlas": 4,
+      "cell": 9,
+      "sha256": "e9b95ef1c79bdc29ca5e90fc3a583bffaa83a6cc20ce62cfce38de0fcd0b0301"
+    },
+    "bluetooth": {
+      "atlas": 1,
+      "cell": 1,
+      "sha256": "cca4cbf6828a88754f572804386e25f49399846f551fa145efbf50163ed52009"
+    },
+    "blur": {
+      "atlas": 4,
+      "cell": 13,
+      "sha256": "d1eaf8d285192f23a39480af3518d0ef1012590cc25a4fabaf5f224ee14dfffa"
+    },
+    "brightness": {
+      "atlas": 5,
+      "cell": 6,
+      "sha256": "912fecd60767fd4c557b70c442fa47f4ad9daf5483614cde8e9dd4b07d3115ec"
+    },
+    "calendar": {
+      "atlas": 4,
+      "cell": 5,
+      "sha256": "d0172dc2567416be350b2e8c70787893997e81d2f8fa8026beb6dba4350a8943"
+    },
+    "capture": {
+      "atlas": 2,
+      "cell": 13,
+      "sha256": "9e9206b5b77de86d2b6d596d6eb4f76575f517062adbdbb0bac284a2fca48969"
+    },
+    "clock": {
+      "atlas": 4,
+      "cell": 4,
+      "sha256": "09f9c7851b40183d35d1ecbe080147e27550f99b66374ed6f9857532d58c0fdc"
+    },
+    "compositor": {
+      "atlas": 2,
+      "cell": 14,
+      "sha256": "b83c5d46800984bfb2b0492c6fc90fc2233561374e12eacb4af95adf5f22b18a"
+    },
+    "controlcenter": {
+      "atlas": 2,
+      "cell": 10,
+      "sha256": "010ffe9baf95937813a6efb016791a980b1ad4dfda72f87360dfeffe9f156b65"
+    },
+    "corners": {
+      "atlas": 4,
+      "cell": 11,
+      "sha256": "d79755ce5c70d192a24abe80673eea4e991ddc3d14ed33c1a08e49e2d8df156b"
+    },
+    "datetime": {
+      "atlas": 3,
+      "cell": 6,
+      "sha256": "b24d849edda14302c4bbd2130ec964262290bf5e406b4ccb142f56895098b367"
+    },
+    "defaults": {
+      "atlas": 3,
+      "cell": 0,
+      "sha256": "92a173ad8c33dfbd8aec1e8ec7b6e7e51c242e97cf305524a26abb4b794006ba"
+    },
+    "desktop": {
+      "source": "desktop-dark.png",
+      "sha256": "93302027633806443ce78a4a28dc076486dbcf8fd041e38bdf15cc795787a77e"
+    },
+    "displays": {
+      "atlas": 1,
+      "cell": 10,
+      "sha256": "0e072c41b908d0fd32f56e9e63b93e849cff6873fa03a7c7126aa4293df3ee30"
+    },
+    "energy": {
+      "atlas": 3,
+      "cell": 15,
+      "sha256": "d80ef407f5f1cb2f4c2a75cb3c21e0ec5df8eab2eb28df8ba392a5fbb97aedc4"
+    },
+    "ethernet": {
+      "atlas": 4,
+      "cell": 1,
+      "sha256": "38bfaf473055fa540a333f563a62d592a2462d73fd5a1ab53ebe3d514222bcda"
+    },
+    "fg-color": {
+      "atlas": 5,
+      "cell": 0,
+      "sha256": "eb48beac2c9fca2db70f2060eb749249f511da2314e2d07e0cfea8e7bc7b861c"
+    },
+    "focus": {
+      "atlas": 1,
+      "cell": 15,
+      "sha256": "9e9422e8e1556f7dbcfadbc0fa76ed38f3378346dcbbbfbb0badefdd766afb79"
+    },
+    "foreground": {
+      "atlas": 4,
+      "cell": 15,
+      "sha256": "958cfcd58dcf9c5099ebed80673adad80a35e71a7aafe6b5662799dab54e8cf1"
+    },
+    "games": {
+      "atlas": 3,
+      "cell": 3,
+      "sha256": "c5b23d0895e83346f050062ad0470ac782971d2be919ab518ee680504fce2d84"
+    },
+    "general": {
+      "atlas": 1,
+      "cell": 5,
+      "sha256": "0ebecb2d566f7df3d7d65ee5b0425a4235a2bf3851717ec4e5c3b56ad090f775"
+    },
+    "hide-bar": {
+      "atlas": 4,
+      "cell": 0,
+      "sha256": "f3e9134f390e1c238fbaaffa4fbe9907da09ed1f0ccb61ef462c0c2005c4e1f3"
+    },
+    "island": {
+      "atlas": 2,
+      "cell": 12,
+      "sha256": "2ee93b551e7eba5c064b176696a434b579eca93019b525329d85b1f4efedc9fb"
+    },
+    "keyboard": {
+      "atlas": 2,
+      "cell": 6,
+      "sha256": "59848794cb4926513eafbd0abbbaab1af1f283869a780126cf754af4f67b65e2"
+    },
+    "language": {
+      "atlas": 3,
+      "cell": 7,
+      "sha256": "5d9c560c113d31bade2c1887296674e3bcd37fadaf18f4a1827c4289a53ad1f9"
+    },
+    "lock": {
+      "atlas": 8,
+      "cell": 1,
+      "sha256": "d58fa841a62212ceb4134a070ee0a5ac954d5b32f2c227f96e7b06e55cee0936"
+    },
+    "login": {
+      "atlas": 3,
+      "cell": 1,
+      "sha256": "3b4a00840b5e0f255691d66412fe98a71be6c634280bc2b93bf131fe221019cc"
+    },
+    "logo-select": {
+      "atlas": 5,
+      "cell": 2,
+      "sha256": "d58ce53e3ce80d88e214fae496055276f062df1b5ff41f9acdf95020e87df0eb"
+    },
+    "logo-visible": {
+      "atlas": 5,
+      "cell": 1,
+      "sha256": "a934d8b82b980ca74961ca216df1599d15cdd4d9a359e00ce67628cfe3404c87"
+    },
+    "menubar": {
+      "atlas": 1,
+      "cell": 8,
+      "sha256": "ce103cfe3b498eb86def894e0c19080fe25e6a41f8c7dc641d4fb10510bf009c"
+    },
+    "mouse": {
+      "atlas": 2,
+      "cell": 7,
+      "sha256": "cf6e797ce0cdea04b3188119926801ae0000e3c94d15021c993bbf2976a42ebc"
+    },
+    "network": {
+      "atlas": 1,
+      "cell": 2,
+      "sha256": "f1f954ce7bbcbf41126f99361ae9392ffd97e0a6dc99f0224a3516ab4e51089f"
+    },
+    "notifications": {
+      "atlas": 1,
+      "cell": 13,
+      "sha256": "1fbf3f2e7d260d2086d9c089e8a067a5d46506ecf81fb68a286f767e3a3fde92"
+    },
+    "opacity": {
+      "atlas": 4,
+      "cell": 10,
+      "sha256": "b063729082c7e830ad67cd4918ab29f17658287ec75f1b60582c4edb8f051cd2"
+    },
+    "passwords": {
+      "atlas": 2,
+      "cell": 3,
+      "sha256": "e0686190332ebe56670b163946340ba18bff0bf92e111d1a96d7f36d6ef27cde"
+    },
+    "printers": {
+      "atlas": 2,
+      "cell": 9,
+      "sha256": "f4c99478089dc17010a2b96cfba902e1c33c4e8e5c8cbe7d4086b5236d97325c"
+    },
+    "privacy": {
+      "atlas": 2,
+      "cell": 2,
+      "sha256": "b99c1aff0f0171fce442f49d64b929a3f8aa74f42ef79ee7e31ac7ec9aca6a74"
+    },
+    "privacy-indicators": {
+      "atlas": 3,
+      "cell": 14,
+      "sha256": "e393a7bf68a5ce77acce389816c49bcc839e00eb17cc92501e2c275a707bb656"
+    },
+    "radius": {
+      "atlas": 4,
+      "cell": 12,
+      "sha256": "0c1f0ce65fbb33011781444dcc198a1a9e8569d650f0f6c1376a88f9389dd529"
+    },
+    "reveal-tray": {
+      "atlas": 4,
+      "cell": 3,
+      "sha256": "400c6a8faf84714f58aaa03eba69f4a632bf9076c2e8b14f0aa15298de93e53b"
+    },
+    "sharing": {
+      "atlas": 3,
+      "cell": 8,
+      "sha256": "ac6784bca5671b3fd971ddd5d2213295b09a080afefa6a526dfe1787c8859b0f"
+    },
+    "shortcuts": {
+      "atlas": 3,
+      "cell": 10,
+      "sha256": "c2c945f2f53cdd87ddc909a79573ce7669b298784d6bfe4d081ed917c94bb91b"
+    },
+    "sound": {
+      "atlas": 1,
+      "cell": 14,
+      "sha256": "80d16e56b49377f7b90d49f3a632cf7a415a67322bec0439bbb6b53e0e31d579"
+    },
+    "sound-advanced": {
+      "atlas": 5,
+      "cell": 4,
+      "sha256": "96e869ff766f401c8f07918f139a424753526553348a548b8d34c6872d4e9742"
+    },
+    "spotlight": {
+      "atlas": 1,
+      "cell": 11,
+      "sha256": "b99efbf533036a75d039bfc611893736ad03419962cf48a0a11b7b9737aba8b7"
+    },
+    "storage": {
+      "atlas": 3,
+      "cell": 5,
+      "sha256": "4b81703fbb52a11819fc4355f47d03e9080421aac52bf7dba5657aec846bdc2b"
+    },
+    "strength": {
+      "atlas": 4,
+      "cell": 14,
+      "sha256": "62c581541cce8e5e279b867410128887e4ba3ba4fa6123b63394ddefdd6c1071"
+    },
+    "trackpad": {
+      "atlas": 2,
+      "cell": 8,
+      "sha256": "89e53f9aaa12adc433444f6d65d1b4be9d29dd73fd30223618a8c7dabfe42098"
+    },
+    "tray": {
+      "atlas": 4,
+      "cell": 2,
+      "sha256": "a9cd8c3e3aa4b332228b1d05a37648f14ce14388abcf3a3fce19de1a438657b7"
+    },
+    "updates": {
+      "atlas": 3,
+      "cell": 4,
+      "sha256": "03a1bfab50c4da73082a2e8158145553561b53d632dc56c8c77a69ae580cc93a"
+    },
+    "users": {
+      "atlas": 2,
+      "cell": 4,
+      "sha256": "dad7e2935fc6a24b98baa0c7d64bb84d932483a82a43d41cbef01eca61506c24"
+    },
+    "vpn": {
+      "atlas": 1,
+      "cell": 3,
+      "sha256": "4391dd0986e1ae51c2b958049a49e10ed70cc1560d7203300f34ab85895c1b68"
+    },
+    "wallpaper": {
+      "atlas": 8,
+      "cell": 3,
+      "sha256": "99db8c801834ef9331084dc2e121b3b6221d57ed5d8e8a94848c7f397cf7e7a5"
+    },
+    "weather": {
+      "atlas": 3,
+      "cell": 13,
+      "sha256": "7d11bc7c12380ec6be3424c1813dbeafaf1f3c6a91189aea7b17eeec28a6bd74"
+    },
+    "widgets": {
+      "atlas": 2,
+      "cell": 11,
+      "sha256": "05b12685fe407def295b35bdd6e369b2153fb599619fd5cf441782d27a6a158e"
+    },
+    "wifi": {
+      "atlas": 1,
+      "cell": 0,
+      "sha256": "f911d8e29c547f3516b50c5875fdfd7ef83471dd142295952906b5e5adb9bd10"
+    }
+  },
+  "standard": {
+    "app-icons": {
+      "atlas": 7,
+      "cell": 3,
+      "sha256": "4620c6d5e482fda141f2e8d2a353c6be6c1ded56f3ad7f01b7b4230ca89e4848"
+    },
+    "audio-share": {
+      "atlas": 7,
+      "cell": 5,
+      "sha256": "36ec3c84a5d3f9638fc50cbd4190d7bc5d34c95ff210462f65b173eaacb52be6"
+    },
+    "background": {
+      "atlas": 6,
+      "cell": 8,
+      "sha256": "98d00bbb8e99f7859a3f6b02cbf4ab81441de6cbe8597b888f62607d57eb9bfe"
+    },
+    "battery-icon": {
+      "atlas": 6,
+      "cell": 7,
+      "sha256": "b47b1f9175315e0ce82ffeba2b96e12bb2f57e5a0644c775924dc1046a4af231"
+    },
+    "battery-text": {
+      "atlas": 6,
+      "cell": 6,
+      "sha256": "b1a0bae0fa901944be594b4db996ed39b6f862416b4b7952dcbfba96de4b95a2"
+    },
+    "bg-color": {
+      "atlas": 6,
+      "cell": 9,
+      "sha256": "c2da9f633cdcc4cdcad1b80c0bd8b11937f092feaaffb3d8ee795d0c5ecd4064"
+    },
+    "blur": {
+      "atlas": 6,
+      "cell": 13,
+      "sha256": "3cb6ce0c95f7de625333bc3de4309ae339998f3471b60c03badb8c20c2b7f24e"
+    },
+    "brightness": {
+      "atlas": 7,
+      "cell": 6,
+      "sha256": "deb7c6160a85703339196336962f5c0ef044fc26a129213a711f37abc3ecf92b"
+    },
+    "calendar": {
+      "atlas": 6,
+      "cell": 5,
+      "sha256": "c4bb240a29940a03c7c16b23e92d2588062a9ceedde9a5679db1be95daddbe95"
+    },
+    "clock": {
+      "atlas": 6,
+      "cell": 4,
+      "sha256": "80d6e5cf648585989b9de179da43d5f377cc8f5241c4ea259812aba3cd1cf53a"
+    },
+    "corners": {
+      "atlas": 6,
+      "cell": 11,
+      "sha256": "8c54dffaf08a1e826a564575727c41a6548665a81ab3b8cc4b853852cebfc359"
+    },
+    "ethernet": {
+      "atlas": 6,
+      "cell": 1,
+      "sha256": "b96f1c19479d95e7190b50f4eac0d99c8cb2783746dab959813393ad356331ff"
+    },
+    "fg-color": {
+      "atlas": 7,
+      "cell": 0,
+      "sha256": "2b8b78691633881ef0942e51334010f94a6747d2e29026837c1527e1e5ac8a65"
+    },
+    "foreground": {
+      "atlas": 6,
+      "cell": 15,
+      "sha256": "35bee227f993fc818a6cbe6b49554a6b438e48ee28c567bf022d8c0e93c1fdd7"
+    },
+    "hide-bar": {
+      "atlas": 6,
+      "cell": 0,
+      "sha256": "72b146f3ae33eccf8482d1c91d07eee007dd0418ab6f3f0185c488ff880fa03d"
+    },
+    "logo-select": {
+      "atlas": 7,
+      "cell": 2,
+      "sha256": "91a8a8d918dade720c172b466ee6fbf5dad5b25807f22e04611e57e16ede363e"
+    },
+    "logo-visible": {
+      "atlas": 7,
+      "cell": 1,
+      "sha256": "5490cc558cb69b26234a3b85920035595f0c309bab3294a6119a0e3e11354c0c"
+    },
+    "opacity": {
+      "atlas": 6,
+      "cell": 10,
+      "sha256": "fcf7d616e3dc041a0f27521920da9bdb41746a8142a844e33fc7e66b0bd55472"
+    },
+    "radius": {
+      "atlas": 6,
+      "cell": 12,
+      "sha256": "c0380aef410b5d3e7d87f8052454af528e5c0407715705b735aea1a4b4df7ec9"
+    },
+    "reveal-tray": {
+      "atlas": 6,
+      "cell": 3,
+      "sha256": "6be22dc040b2fe695bcd49be9a076fb4066a16f4d8ec8b5bd991d286271b6b78"
+    },
+    "sound-advanced": {
+      "atlas": 7,
+      "cell": 4,
+      "sha256": "bc54035e0adbcb168be142b1014035bd6d86f05d06db485b7daf08e7f4974957"
+    },
+    "strength": {
+      "atlas": 6,
+      "cell": 14,
+      "sha256": "f5f813344b779531cf62a96d0e359f27420c3f1f656a4b55583fd2eef8e2602c"
+    },
+    "tray": {
+      "atlas": 6,
+      "cell": 2,
+      "sha256": "d03f4af1df92ab26d7ab2acd66bdcd9d9220fcf3ea87aaff013d064cb9ab4fe3"
+    }
+  }
+}

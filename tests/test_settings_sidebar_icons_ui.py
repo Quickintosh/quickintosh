@@ -1,6 +1,6 @@
 """Compare real Settings sidebar artwork, padding, DPI and selected/hover states."""
 from pathlib import Path
-import argparse,json,os,subprocess,tempfile,time
+import argparse,json,os,re,subprocess,tempfile,time
 from PIL import Image
 
 
@@ -21,7 +21,12 @@ def main():
     assert sw.poll() is None;time.sleep(.1)
    assert sockets;e['WAYLAND_DISPLAY']=sockets[0].name
    catalog=json.loads((a.source/'settingsapp/catalog.json').read_text());names=sorted({Path(row['icon']).name for row in catalog if '../settings-png/' in row.get('icon','')})
-   assert len(names)==48
+   if a.phase=='after':
+    menu=(a.source/'ui/settings/pages/TopBarPage.qml').read_text()
+    menu_names=re.findall(r'settings-png/([\w-]+\.png)',menu)
+    assert len(menu_names)==len(set(menu_names))==29,menu_names
+    assert len(names)==len(catalog), 'Missing or duplicated catalog PNG'
+    names=sorted(set(names+menu_names+['energy.png']))
    for scale in [1,1.25,1.5,2]:
     app=root/('app-'+str(scale));app.mkdir()
     for item in a.source.iterdir():
@@ -67,6 +72,51 @@ ShellRoot{
   function hover(key:string):string{const item=named(settingsObject.contentItem,'settings-sidebar-icon-'+key);if(!item)return 'missing';pointer.mouseMove(item,item.width/2,item.height/2);return 'hovered'}
   function select(key:string):string{const item=named(settingsObject.contentItem,'settings-sidebar-icon-'+key);if(!item)return 'missing';pointer.mouseClick(item,item.width/2,item.height/2,Qt.LeftButton);return 'selected'}
   function theme(mode:string):void{Theme.setMode(mode)}
+  function style(mode:string):void{WidgetState.widgetStyle=mode}
+  function lockPage():void{
+   ShellConfig.options.general.language='pt_BR'
+   settingsObject.navigate('lock')
+  }
+  function menu(expanded:bool):void{
+   const bar=ShellConfig.options.topbar
+   bar.showSystemTray=expanded
+   bar.batteryVisible=expanded
+   bar.clockVisible=expanded
+   bar.backgroundEnabled=expanded
+   bar.blurEnabled=expanded
+   bar.foregroundMode=expanded ? 'custom':'auto'
+   ShellConfig.options.edges.roundMenuBackground=expanded
+   settingsObject.navigate('menubar')
+  }
+  function menuImages():string{
+   const result=[]
+   function visit(item){
+    if(item.objectName==='settings-sidebar-icon-image' && item.visible && item.status===Image.Ready){
+     let parent=item.parent
+     while(parent && !(parent instanceof Flickable))parent=parent.parent
+     if(parent && !(parent instanceof ListView))result.push(String(item.source).split('/').pop())
+    }
+    for(const child of item.children || [])visit(child)
+   }
+   visit(settingsObject.contentItem)
+   return JSON.stringify(result.sort())
+  }
+  function scrollToIcon(key:string):string{
+   let target=null
+   function visit(item){
+    if(item.objectName==='settings-sidebar-icon-image' && item.visible && String(item.source).endsWith('/'+key+'.png')){
+     let parent=item.parent
+     while(parent && !(parent instanceof Flickable))parent=parent.parent
+     if(parent && !(parent instanceof ListView))target=[item,parent]
+    }
+    for(const child of item.children || [])visit(child)
+   }
+   visit(settingsObject.contentItem)
+   if(!target)return 'missing'
+   const [item,view]=target
+   view.contentY=Math.max(0,Math.min(view.contentHeight-view.height,item.mapToItem(view.contentItem,0,0).y-100))
+   return item.status===Image.Ready ? 'ready':'loading'
+  }
   function historyAction(key:string,action:string):string{
    const item=named(settingsObject.contentItem,'settings-'+key)
    if(!item || !item.enabled)return 'disabled'
@@ -89,26 +139,36 @@ ShellRoot{
       assert proc.poll() is None,logpath.read_text()[-4000:]
       try:
        state=json.loads(ipc('state'))
-       if state['ready'] and state['count']==48:break
+       if state['ready'] and state['count']==len(names):break
       except (ValueError,subprocess.SubprocessError):pass
       time.sleep(.1)
      else:raise AssertionError('Icon gallery not ready')
-     for size in [19,23,27]:
-      target=folder/str(size);target.mkdir(exist_ok=True);ipc('size',size);time.sleep(.1);ipc('capture',str(target))
+     if a.phase=='after':
+      ipc('theme','dark');ipc('style','dark');time.sleep(.4)
+      assert json.loads(ipc('state'))['ready']
+     for size in [17,20,22,23,27,19]:
+      target=folder/str(size);target.mkdir(exist_ok=True)
+      for old in target.glob('*.png'):old.unlink()
+      ipc('size',size)
+      for _ in range(100):
+       time.sleep(.05)
+       if json.loads(ipc('state'))['ready']:break
+      else:raise AssertionError(('Timed out loading tiles',scale,size))
+      time.sleep(.1);ipc('capture',str(target))
       for _ in range(80):
-       if len(list(target.glob('*.png')))==48:break
+       if len(list(target.glob('*.png')))==len(names):time.sleep(.1);break
        time.sleep(.05)
       for name in names:
        with Image.open(target/name) as picture:
         alpha=picture.convert('RGBA').getchannel('A');bbox=alpha.getbbox();assert bbox and bbox[0]>2 and bbox[1]>2 and bbox[2]<picture.width-2 and bbox[3]<picture.height-2,(scale,size,name,'external clipping')
-      report.append(dict(scale=scale,size=size,icons=48,allSidesClear=True))
+      report.append(dict(scale=scale,size=size,icons=len(names),allSidesClear=True))
      subprocess.run(['grim',str(folder/'gallery.png')],env=e,check=True)
      ipc('settings');time.sleep(.7);assert ipc('hover','appearance')=='hovered';subprocess.run(['grim',str(folder/'hover.png')],env=e,check=True)
      assert ipc('select','appearance')=='selected';time.sleep(.4);assert ipc('route')=='appearance';subprocess.run(['grim',str(folder/'selected.png')],env=e,check=True)
      if a.phase=='after':
       assert ipc('historyAction','forward','hover')=='disabled'
       for mode in ['light','dark']:
-       ipc('theme',mode);time.sleep(.35)
+       ipc('theme',mode);ipc('style','color' if mode=='light' else 'dark');time.sleep(.35)
        def snapshot(state):
         time.sleep(.2)
         subprocess.run(['grim',str(folder/(mode+'-'+state+'.png'))],env=e,check=True)
@@ -121,11 +181,28 @@ ShellRoot{
        time.sleep(.35)
        assert ipc('route')=='appearance'
        ipc('hover','appearance')
+      ipc('lockPage');time.sleep(.5)
+      assert ipc('route')=='lock'
+      snapshot('lock-selected')
+      for expanded in [False,True]:
+       ipc('menu',str(expanded).lower());time.sleep(.6)
+       assert ipc('route')=='menubar'
+       if expanded:
+        loaded=json.loads(ipc('menuImages'))
+        assert loaded==sorted(menu_names),(loaded,sorted(menu_names))
+       for key in (['hide-bar','weather','battery-text','radius','logo-select'] if expanded else ['battery-text']):
+        assert ipc('scrollToIcon',key)=='ready',key
+        snapshot('menu-'+key+('-expanded' if expanded else '-disabled'))
+      if scale==1:
+       for style in ['clear','tinted','auto','color','dark']:
+        ipc('style',style);time.sleep(.4)
+        snapshot('menu-'+style)
      text=logpath.read_text()
-     for term in ['ReferenceError:','TypeError:','Binding loop','Cannot assign','Failed to load configuration']:assert term not in text,text[-5000:]
+     assert not any('settings-png/' in line and ('Cannot open' in line or 'Error decoding' in line) for line in text.splitlines()),text[-5000:]
+     for term in ['Expected token', 'ReferenceError:','TypeError:','Binding loop','Cannot assign','Failed to load configuration']:assert term not in text,text[-5000:]
     finally:
      if proc and proc.poll() is None:proc.terminate();proc.wait(timeout=5)
   finally:
    if sw.poll() is None:sw.terminate();sw.wait(timeout=5)
- (a.output/'result.json').write_text(json.dumps(report,indent=2));print('PASS',a.phase,'48 PNGs x 3 sizes x 4 DPI scales; four-sided padding; actual Settings hover/selection/navigation')
+ (a.output/'result.json').write_text(json.dumps(report,indent=2));print('PASS',a.phase,len(names),'PNGs x 6 sizes x 4 DPI scales, Settings navigation and menu rows')
 if __name__=='__main__':main()
