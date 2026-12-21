@@ -1,6 +1,6 @@
 # macOS-inspired settings icon family
 
-Original AI-generated PNG artwork, authored as a consistent family using the Apple HIG and generate-icons design guidance. The sidebar uses full-color tiles in Standard and graphite tiles with bright colored symbols in Dark. Control Center uses white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. Each shipping PNG is extracted from generated artwork, never drawn by application code.
+The Settings PNGs combine macOS screen captures and generated artwork. The sidebar uses full-color tiles in Standard and graphite tiles with bright colored symbols in Dark. Control Center uses white template-style symbols. No mixed Linux theme artwork or font glyph replacements. Original sheets are retained locally or identified by digest. The application loads PNGs directly.
 
 Sidebar assets are 256 px with a nominal 240 px tile and transparent filtering margin. The sidebar renders them at 17, 20 or 23 logical pixels and settings rows at 22 px. Control symbols are 128 px, rendered at 24 px. Preserve transparent padding and smooth sampling. Inspect at the actual display sizes before accepting changes.
 
@@ -24,12 +24,32 @@ into the artwork. Keep these files out of legacy normalization passes.
 
 The catalog and the Menu Bar page share artwork for the same setting. Each
 catalog ID has its own standard PNG. The dark variant uses the same filename
-in `assets/dark/`. Energy covers desktops without a battery. Desktop & Dock
-keeps the previously approved dark PNG. The other new images were extracted
-from original generated atlases, using the approved Desktop & Dock alpha as
-a common sampling margin. `settings-artwork.json` records source digests and
-zero-based cells in reading order. Atlases 5 and 7 have two rows of four,
-atlas 8 is two by two, and the rest are four by four.
+in `assets/dark/`. Energy covers desktops without a battery. Brightness shares the Displays
+sun. The Menu Bar Siri control has its own orb, separate from Intelligence
+& Assistant in the sidebar.
+
+### Sources and scope
+
+The `sources` and `dark` sections in `settings-artwork.json` record source
+digests, pixel crops and final PNG hashes. Coordinates refer to the original
+screenshots before scaling, cropping past the matte and applying the common
+transparent margin. The 256 px exports retain the detail limits of the source.
+
+- Fourteen tiles from Wi-Fi through Wallpaper come from the
+  [Apple Developer dark Appearance screenshot](https://docs-assets.developer.apple.com/published/340c20771b2221268fb5f3b2cc0130a9/supporting-dark-mode-in-your-interface-2%402x.png).
+  The window and the icon style are both dark.
+- Lock Screen uses the dark padlock and four dots from the 40 px Tahoe
+  sidebar crop. Siri and the standard clock come from the Menu Bar pane.
+  See [Stephen Hackett’s Tahoe screenshot library](https://512pixels.net/projects/aqua-screenshot-library/macos-26-tahoe/).
+  These captures do not establish a particular 26.x patch level.
+- Atlases 11 and 12 contain generated dark adaptations based on sidebar,
+  General and Menu Bar references, including the outlined hand of the trackpad
+  and the separate speaker and notification bell. They are approximations.
+- Atlases 9 and 10 cover Quickintosh-specific controls, including file
+  servers, Dynamic Island, tray behavior and menu background options.
+  Atlases 6–8 retain earlier standard tiles and the account placeholder.
+  Cells use zero-based reading order with four columns except for atlas 8,
+  which has two.
 
 Menu Bar bindings live in `../tahoe-ui/menu_icons.py`. Add a mapping and both PNGs
 for each new setting. The build rejects gaps and duplicate assignments. Dark

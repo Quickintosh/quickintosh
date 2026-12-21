@@ -6,7 +6,7 @@ import sys
 import unittest
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 MODULES = Path(__file__).resolve().parents[1] / 'modules/quickintosh'
 sys.path.insert(0, str(MODULES / 'tahoe-ui'))
@@ -25,13 +25,21 @@ class MenuIcons(unittest.TestCase):
             rendered, icons = decorate_menu('\n'.join(order))
             self.assertEqual(len(icons), 29)
             self.assertTrue(rendered.endswith(order[-1].split('{', 1)[1]))
-            for key, expected in [('clockVisible', 'clock'), ('clockTextVisible', 'calendar'),
+            for key, expected in [('showAI', 'siri'), ('brightnessVisible', 'displays'),
+                                  ('clockVisible', 'clock'), ('clockTextVisible', 'calendar'),
                                   ('batteryTextVisible', 'battery-text'), ('blurEnabled', 'blur')]:
                 line, = [line for line in rendered.splitlines() if '.' + key + ' ' in line]
                 self.assertIn(f'/{expected}.png', line)
         for broken in (rows[:-1], rows + rows[:1], rows + ['ConfigSlider { value: unknown }']):
             with self.assertRaises(ValueError):
                 decorate_menu('\n'.join(broken))
+
+    def test_lock_screen_passcode_is_visible(self):
+        with Image.open(ASSETS / 'dark/lock.png') as tile:
+            values = np.asarray(tile.resize((20, 20)).convert('L'))
+            # The Tahoe tile has four distinct bright dots below the shackle.
+            dots = values[14:17, 2:-2].max(axis=0) > 130
+            self.assertEqual(np.count_nonzero(np.diff(dots.astype(int), prepend=0) == 1), 4)
 
     def test_reviewed_png_pairs(self):
         manifest = json.loads((ROOT / 'settings-artwork.json').read_text())
@@ -61,6 +69,12 @@ class MenuIcons(unittest.TestCase):
                         values = np.asarray(tile.resize((17, 17)).convert('L'))[2:-2, 2:-2]
                         self.assertGreater(int(np.ptp(values)), 45)
                         if style == 'dark':
+                            # White sheet remnants can survive inside the rounded corners
+                            # even with a completely transparent outer margin.
+                            inner = np.asarray(tile.getchannel('A').filter(ImageFilter.MinFilter(9)))
+                            edge = (alpha >= 64) & (inner < 128)
+                            neutral = np.asarray(tile)[:, :, :3].min(axis=2)
+                            self.assertLess(neutral[edge].max(), 140, 'White fringe on dark tile')
                             # Sample the tile rim separately from large bright glyphs.
                             rim = np.asarray(tile.convert('L'))[16:22, 70:185]
                             self.assertLess(np.median(rim), 85)
