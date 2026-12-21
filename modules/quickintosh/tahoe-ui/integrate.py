@@ -716,12 +716,6 @@ edit(spot, 'id: filterVector', '''id: filterVector
 edit('ui/settings/pages/WifiPage.qml', 'icon: root._signalIcon(NetworkManager.active)', '''icon: NetworkManager.active ? root._signalIcon(NetworkManager.active) : "wifi/nm-signal-100-symbolic.png"
                     opacity: NetworkManager.active ? 1 : .28''')
 
-edit('services/MenuBarMetrics.qml','    readonly property color menuHighlight:', '''    // A popup can overlap labels in its parent, so use a denser layer than the dock.
-    readonly property bool solidMenu: !glassEnabled || SettingsPreferences.accessibility.increaseContrast
-    readonly property color submenuFill: solidMenu ? (Theme.isLight ? "#fcfcfd" : "#242428")
-        : Qt.tint(menuFill, Theme.isLight ? "#91f5f5fa" : "#82171a26")
-    readonly property color submenuBorder: SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary : menuBorder
-    readonly property color menuHighlight:''')
 for component, old in [
     ('CalculatorApp', "color:app.light ? '#f4f4f4':'#303033';border.color:'#25ffffff'"),
     ('EmojiPicker', 'color:"#303136";border.color:"#40ffffff"'),

@@ -145,11 +145,11 @@ for n,anchor,item in [
  ('ui/topbar/menubar/applemenu/AppleMenuWindow.qml','                id: panel','appleMenu'),
  ('ui/topbar/menubar/globalmenu/PopupMenu.qml','                id: panel','menuContainer'),
 ]:
- edit(n,anchor,anchor+'\n                BackgroundEffect.blurRegion:Region{item:MenuBarMetrics.glassEnabled ? '+item+':null;radius:'+('menuContainer.radius' if item=='menuContainer' else '12')+'}')
+ edit(n,anchor,anchor+'\n                BackgroundEffect.blurRegion:Region{item:MenuBarMetrics.blurMenus ? '+item+':null;radius:'+('menuContainer.radius' if item=='menuContainer' else '12')+'}')
 edit('ui/widgets/WidgetContextMenu.qml','        id:overlay','''        id:overlay
         BackgroundEffect.blurRegion:Region{
-            Region{item:MenuBarMetrics.glassEnabled ? panel:null;radius:12}
-            Region{item:MenuBarMetrics.glassEnabled && subPanel.visible ? subPanel:null;radius:12}
+            Region{item:MenuBarMetrics.blurMenus ? panel:null;radius:12}
+            Region{item:MenuBarMetrics.blurMenus && subPanel.visible ? subPanel:null;radius:12}
         }''')
 
 n='services/NativeGlassState.qml'
@@ -210,3 +210,34 @@ save('ui/settings/pages/TopBarPage.qml',s[:start]+'''    SettingsCard {
         }
     }
 '''+s[start:])
+
+# These two popovers are hosted outside StatusSubMenuWindow.
+n = 'ui/osd/BTBatteryPopup.qml'
+edit(n, 'GlassBackdrop { id: glassBackdrop; element: "osd" }',
+     'BackgroundEffect.blurRegion: Region { item: MenuBarMetrics.blurMenus ? pill : null; radius: 27 }')
+edit(n, '''                    BoxGlass {
+                        anchors.fill: parent
+                        backdrop:     glassBackdrop
+                        radius:       27
+                        color:        "#30000000"
+                        light:        "#55ffffff"
+                        rimSize:      0.014
+                        rimStrength:  1.1
+                    }''', '''                    Rectangle {
+                        anchors.fill: parent
+                        radius: 27
+                        color: MenuBarMetrics.menuFill
+                        border.color: MenuBarMetrics.submenuBorder
+                    }''')
+edit(n, '"#ccffffff"', 'Theme.textPrimary')
+edit(n, 'Qt.rgba(1, 1, 1, 0.55)', 'Theme.textSecondary')
+edit(n, 'Qt.rgba(1, 1, 1, 0.4)', 'Theme.textSecondary')
+edit(n, 'Theme.ink(parent, false)', 'Theme.textPrimary', count=2)
+
+n = 'ui/topbar/statusarea/ai/SlashMenu.qml'
+edit(n, 'BoxGlass {', 'Rectangle {', count=2)
+for padding in (' ' * 8, ' ' * 12):
+    old = ('\n'+padding).join(['color: Qt.rgba(1, 1, 1, 0.06)', 'light: Qt.rgba(1, 1, 1, 0.20)',
+                               'lightDir: Qt.vector2d(0.0, -1.0)', 'rimStrength: 0.6'])
+    edit(n, old, 'color: MenuBarMetrics.submenuFill\n'+padding+'border.color: MenuBarMetrics.submenuBorder')
+edit(n, 'Theme.ink(parent, false)', 'Theme.textPrimary', count=4)

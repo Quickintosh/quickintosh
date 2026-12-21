@@ -27,11 +27,11 @@ Item{
    const position=origin
    if(position.x!==backdrop.windowPosition.x || position.y!==backdrop.windowPosition.y)backdrop.windowPosition=position
   }
-  FrameAnimation{running:material.visible && !!material.host?.visible;onTriggered:material.syncPosition()}
+  FrameAnimation{running:MenuBarMetrics.blurMenus && material.presentationActive;onTriggered:material.syncPosition()}
 
   LiquidGlassBackdrop{
    excludedPid:Quickshell.processId
-   id:backdrop;element:'menus';ready:!!material.host && (material.visible || (false && material.parent?.visible));instantReveal:true
+   id:backdrop;element:'menus';ready:MenuBarMetrics.blurMenus && material.presentationActive;instantReveal:true
    wallpaperPath:GlassWallpaper.path
    screenSize:material.host?.screen ? Qt.size(material.host.screen.width,material.host.screen.height):Qt.size(1920,1080)
    monitorName:material.host?.screen?.name || ''
@@ -41,7 +41,7 @@ Item{
    blurDownscale:Math.max(.5,RenderingState.blurScale)
    blurRadius:32
   }
-  Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:'#d92b2b32';visible:!backdrop.captureSettled}
+  Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:'#d92b2b32';visible:MenuBarMetrics.blurMenus && !backdrop.captureSettled}
   PrismSurface{anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null;cornerRadius:material.cornerRadius;autoDarken:false;refractionWidth:1.5;highlightStrength:.15;materialOpacity:1;centerOpacity:1}
-  Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:'#b21c1c20';border.width:1;border.color:'#27ffffff'}
+  Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:MenuBarMetrics.darkPopupFill;border.width:1;border.color:'#27ffffff'}
  }

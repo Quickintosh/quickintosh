@@ -3,6 +3,35 @@ from pathlib import Path
 import subprocess,tempfile,unittest,os
 ROOT=Path(__file__).resolve().parents[1]
 class MenuMaterial(unittest.TestCase):
+ @unittest.skipUnless(os.environ.get('QI_MENU_SOURCE'), 'Needs an assembled shell')
+ def test_shared_material_on_popovers(self):
+  source=Path(os.environ['QI_MENU_SOURCE'])
+  surfaces={
+   'tahoedock': ['DockMenuFrame','FileActions','DockStack','TrashConfirm','DockTooltip'],
+   'ui/topbar/menubar': ['globalmenu/PopupMenu','applemenu/AppleMenu'],
+   'ui/topbar/statusarea': ['ScreenSharingIndicator','StatusSubMenuWindow',
+       'notifcenter/NotifContextMenu','notifcenter/NotifItem','systemtray/TrayContextMenuPanel',
+       'spotlight/SearchEditMenu','ai/SlashMenu'],
+   'components': ['CalculatorApp','ConnectionMenu','TahoeCombo','EmojiPicker'],
+   'island-shelf': ['ActionRing','ShelfPanelMaterial','ShelfMenu','SelectionActions',
+       'WorkspaceTooltip','FileTray','StorageShelf','TransformWindow','DashboardToolShelf'],
+   'quicklook': ['QuickLookWindow','TrimDialog'],
+   'ui': ['osd/BTBatteryPopup','widgets/WidgetContextMenu'],
+   'settingsapp': ['SettingsNavigation'],
+   'capture': ['CaptureGlass'],
+  }
+  for folder,names in surfaces.items():
+   for name in names:
+    path=source/folder/(name+'.qml')
+    with self.subTest(path=path):
+     self.assertRegex(path.read_text(),r'MenuBarMetrics\.(menuFill|submenuFill|darkPopupFill)')
+  stack=(source/'tahoedock/DockStack.qml').read_text()
+  self.assertNotIn('PrismSurface{',stack)
+  self.assertIn('preferences.close()',stack)
+  self.assertIn('MenuBarMetrics.blurMenus',stack)
+  self.assertIn('MenuBarMetrics.submenuFill',(source/'services/Theme.qml').read_text())
+  self.assertIn('Dock.DockTooltip',(source/'ui/topbar/statusarea/controlcenter/ControlTooltip.qml').read_text())
+
  def test_no_live_glass_in_opaque_menus(self):
   source=Path(os.environ.get('QI_MENU_SOURCE',str(Path.home()/'.local/state/quickintosh/active-review/qi-quickintosh-source-review')))
   names=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml','island-shelf/ShelfMenu.qml','ui/topbar/statusarea/StatusSubMenuWindow.qml','ui/widgets/WidgetContextMenu.qml','tahoedock/DockStack.qml','ui/topbar/statusarea/controlcenter/ControlCenter.qml','ui/settings/pages/WidgetsPage.qml','ui/topbar/menubar/globalmenu/data/Terminal.qml']

@@ -62,10 +62,8 @@ FocusScope {
         y: Math.max(8, Math.min(menu.height - height - 8,
             menu.pointerY + height + 8 <= menu.height ? menu.pointerY : menu.pointerY - height))
         radius: 12
-        color: SettingsPreferences.accessibility.increaseContrast ? (menu.light ? "white" : "#141414")
-            : !MenuBarMetrics.glassEnabled ? MenuBarMetrics.menuFill :
-            menu.light ? "#faf7f7fa" : "#fa28282c"
-        border.color: SettingsPreferences.accessibility.increaseContrast ? "#808080" : MenuBarMetrics.menuBorder
+        color: MenuBarMetrics.submenuFill
+        border.color: MenuBarMetrics.submenuBorder
         RectangularShadow {
             anchors.fill: parent
             z: -1

@@ -126,10 +126,10 @@ Loader {
         function expand(row, entry) { openRow = row; openItem = entry }
 
         BackgroundEffect.blurRegion: Region {
-            Region { item: MenuBarMetrics.glassEnabled ? main : null; radius: 12 }
-            Region { item: MenuBarMetrics.glassEnabled ? main.frame.tipBase : null }
-            Region { item: MenuBarMetrics.glassEnabled ? main.frame.tipEnd : null }
-            Region { item: MenuBarMetrics.glassEnabled && sub.visible ? sub : null; radius: 12 }
+            Region { item: MenuBarMetrics.blurMenus ? main : null; radius: 12 }
+            Region { item: MenuBarMetrics.blurMenus ? main.frame.tipBase : null }
+            Region { item: MenuBarMetrics.blurMenus ? main.frame.tipEnd : null }
+            Region { item: MenuBarMetrics.blurMenus && sub.visible ? sub : null; radius: 12 }
         }
         Shortcut { sequence: 'Escape'; onActivated: menu.controller.closeContextMenu() }
         // A full click: the release that follows the opening press must not close it.

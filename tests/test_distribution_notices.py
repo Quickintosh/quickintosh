@@ -22,7 +22,12 @@ class DistributionNotices(unittest.TestCase):
         notice = (ROOT / "THIRD_PARTY.md").read_text()
         for link in re.findall(r"\]\(([^)]+)\)", notice):
             if not link.startswith("https://"):
-                self.assertTrue((ROOT / link).exists(), link)
+                filename, _, anchor = link.partition("#")
+                target = ROOT / filename
+                self.assertTrue(target.exists(), link)
+                if anchor:
+                    headings = re.findall(r"^#+ +(.+)$", target.read_text(), re.MULTILINE)
+                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], link)
         origin = json.loads((ROOT / "upstream/SOURCES.json").read_text())["quickintosh"]
         self.assertIn(origin["repository"] + "/tree/" + origin["revision"], notice)
 

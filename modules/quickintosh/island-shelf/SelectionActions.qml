@@ -18,10 +18,10 @@ PanelWindow{
  margins.top:Math.round(Math.max(4,Math.min(screen.height-height-4,ShelfState.selectionPosition.y-screen.y+16)))
  WlrLayershell.namespace:'quickintosh-selection-actions';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  mask:Region{item:body;radius:22}
- Item{id:body;anchors.fill:parent;opacity:backdrop.captureSettled || !RenderingState.glassEnabled ? 1:0;Behavior on opacity{NumberAnimation{duration:80}}
-  LiquidGlassBackdrop{id:backdrop;element:'menus';ready:win.visible;instantReveal:true;wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(win.screen.width,win.screen.height);monitorName:win.screen.name;windowPosition:Qt.point(win.margins.left,win.margins.top);captureWindows:ShellConfig.options.glass.captureWindows;captureInterval:ShellConfig.options.glass.captureIntervalMs;blurRadius:26}
+ Item{id:body;anchors.fill:parent
+  LiquidGlassBackdrop{id:backdrop;element:'menus';ready:win.visible && MenuBarMetrics.blurMenus;instantReveal:true;wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(win.screen.width,win.screen.height);monitorName:win.screen.name;windowPosition:Qt.point(win.margins.left,win.margins.top);captureWindows:ShellConfig.options.glass.captureWindows;captureInterval:ShellConfig.options.glass.captureIntervalMs;blurRadius:26}
   PrismSurface{anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null;cornerRadius:22;autoDarken:false;materialOpacity:1;centerOpacity:1}
-  Rectangle{anchors.fill:parent;radius:22;color:'#b31b1b20';border.width:1;border.color:'#35ffffff'}
+  Rectangle{anchors.fill:parent;radius:22;color:MenuBarMetrics.darkPopupFill;border.width:1;border.color:'#35ffffff'}
   Loader{
    id:card;active:win.translating;anchors.fill:parent;anchors.margins:12
    sourceComponent:Component{TranslateShelf{compact:true;initialText:ShelfState.selectionText;onDismissed:ShelfState.clearSelection()}}

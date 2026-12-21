@@ -20,7 +20,7 @@ ScrollView{
   return key.startsWith('window-animation:') || key.startsWith('workspace-animation:') || key.startsWith('plugin:hyprimate:') ||
          Object.prototype.hasOwnProperty.call(root.data.options || {},key)
  }
- readonly property bool canReset: Theme.glassValue('*','tintAlpha')!==0 ||
+ readonly property bool canReset: Theme.glassValue('*','tintAlpha')!==0 || Theme.glassOverridden('menus','tintAlpha') ||
      Object.keys(SettingsPreferences.inputOverrides).some(root.isPageOption)
  function restoreGlobalOverrides() {
   const next=Object.assign({},SettingsPreferences.inputOverrides)

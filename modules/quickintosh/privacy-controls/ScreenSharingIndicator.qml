@@ -79,6 +79,10 @@ Item {
             WlrLayershell.namespace: "quickintosh-sharing-panel"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            BackgroundEffect.blurRegion: Region {
+                item: MenuBarMetrics.blurMenus ? card : null
+                radius: card.radius
+            }
             property bool entered: false
             Component.onCompleted: Qt.callLater(() => entered = true)
 
@@ -101,10 +105,9 @@ Item {
                 transformOrigin: Item.TopRight
                 Behavior on scale { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.OutCubic } }
                 radius: 19
-                color: Theme.plainSurfaces ? (Theme.isLight ? "#f4f4f6" : "#242426")
-                                          : (Theme.isLight ? "#40ffffff" : "#30181818")
+                color: MenuBarMetrics.menuFill
                 border.width: 1
-                border.color: Theme.isLight ? "#25000000" : "#37ffffff"
+                border.color: MenuBarMetrics.submenuBorder
 
                 MouseArea { anchors.fill: parent }
 

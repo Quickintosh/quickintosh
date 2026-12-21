@@ -111,6 +111,6 @@ Keys.onEscapePressed:root.replying=false}
   Option{text:I18n.tr('Turn Off Notifications');onTriggered:SettingsPreferences.rule(root.app,'allowed',false)}
   MenuSeparator{}
   Option{text:I18n.tr('Notification Settings');onTriggered:SettingsLauncher.open('notifications')}
-  background:BoxGlass{radius:14;color:Theme.isLight && Theme.themed(root) ? '#40ffffff':'#40202026'}
+  background:Rectangle{radius:14;color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder}
  }
 }

@@ -327,7 +327,7 @@ height:42;spacing:10
  Menu{
   id:shareMenu;parent:keys;width:Math.min(window.width-16,Math.max(226,implicitContentWidth+16));height:Math.min(implicitHeight,window.height-y-10)
   padding:6;modal:true;focus:true;closePolicy:Popup.CloseOnEscape | Popup.CloseOnPressOutside
-  background:Rectangle{radius:15;color:Theme.isLight ? '#fcffffff':'#fc28282c';border.color:window.hairline}
+  background:Rectangle{radius:15;color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder}
   Command{text:'Rotate preview';visible:window.raster;enabled:window.canEdit;onTriggered:window.angle-=90}
   Command{text:'Markup a copy';visible:window.raster;enabled:window.canMarkup;onTriggered:window.markup()}
   Command{text:'Trim…';visible:['audio','video'].includes(window.kind);enabled:window.canTrim;onTriggered:trimPopup.open()}

@@ -91,8 +91,8 @@ Item {
      padding:5
      background:Rectangle{
       radius:12
-      color:Theme.isLight ? '#fafafa' : '#303032'
-      border.color:Theme.isLight ? '#28000000' : '#30ffffff'
+      color:MenuBarMetrics.submenuFill
+      border.color:MenuBarMetrics.submenuBorder
      }
      Instantiator{
       model:choices.itemCount

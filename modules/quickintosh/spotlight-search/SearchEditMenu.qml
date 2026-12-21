@@ -12,9 +12,9 @@ Menu {
     readonly property color muted: Theme.isLight ? '#77777c' : '#94949b'
     background: Rectangle {
         radius: 10
-        color: Theme.isLight ? '#fcfcfd' : '#29292e'
+        color: MenuBarMetrics.submenuFill
         border.width: 1
-        border.color: Theme.isLight ? '#1a000000' : '#21ffffff'
+        border.color: MenuBarMetrics.submenuBorder
     }
     delegate: MenuItem {
         id: entry

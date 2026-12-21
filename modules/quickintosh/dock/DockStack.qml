@@ -5,7 +5,6 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.components
 import qs.services
-import qs.components.glass
 Scope {
  id:root
  property bool dragging:false
@@ -53,7 +52,7 @@ Scope {
  signal removeRequested()
  signal preferenceRequested(string key,string value)
  Behavior on progress{NumberAnimation{duration:ShellMotion.duration(root.opened ? 240 : 170);easing.type:Easing.InOutCubic}}
- onOpenedChanged:{if(opened){closeDelay.stop();present=true;selectedIndex=0;selection=[];anchorIndex=0;Qt.callLater(()=>{if(!root.opened)return;root.progress=1;if(!root.dropMode && !root.dragging)keys.forceActiveFocus();if(root.opened && root.settingsOnly)preferences.open()})}else{progress=0;closeDelay.restart()}}
+ onOpenedChanged:{if(opened){closeDelay.stop();present=true;selectedIndex=0;selection=[];anchorIndex=0;Qt.callLater(()=>{if(!root.opened)return;root.progress=1;if(!root.dropMode && !root.dragging)keys.forceActiveFocus();if(root.opened && root.settingsOnly)preferences.open()})}else{preferences.close();progress=0;closeDelay.restart()}}
  Timer{id:closeDelay;interval:ShellMotion.duration(180);onTriggered:if(!root.opened && !root.dragging && !root.nativeRequested)root.present=false}
  ListModel{id:fileModel;dynamicRoles:true}
  function syncFiles(){
@@ -109,23 +108,17 @@ Scope {
  PanelWindow {
   id:window;visible:root.present || root.dragging;color:'transparent';exclusiveZone:-1
   BackgroundEffect.blurRegion:Region{
-   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? preferences.contentItem.parent:null;radius:12}
-   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? menuFrame.tipBase:null}
-   Region{item:MenuBarMetrics.glassEnabled && preferences.visible ? menuFrame.tipEnd:null}
-   Region{item:MenuBarMetrics.glassEnabled ? fileActions.menuSurface:null;radius:12}
+   Region{item:MenuBarMetrics.blurMenus && preferences.visible ? preferences.contentItem.parent:null;radius:12}
+   Region{item:MenuBarMetrics.blurMenus && preferences.visible ? menuFrame.tipBase:null}
+   Region{item:MenuBarMetrics.blurMenus && preferences.visible ? menuFrame.tipEnd:null}
+   Region{item:MenuBarMetrics.blurMenus ? fileActions.menuSurface:null;radius:12}
+   Region{item:MenuBarMetrics.blurMenus ? fileActions.renameSurface:null;radius:20}
+   Region{item:MenuBarMetrics.blurMenus && card.visible && !root.fan ? card:null;radius:22}
   }
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{left:true;right:true;top:true;bottom:true}
   WlrLayershell.namespace:'quickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask:Region{item:root.opened && !root.previewing ? (root.dragging || DockDrag.stackDragging || DockDrag.desktopDragging || root.dropMode ? card:window.contentItem):null}
-  LiquidGlassBackdrop {
-   id:stackGlass
-   wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(window.screen.width,window.screen.height)
-   windowPosition:Qt.point(0,0);monitorName:window.screen.name;element:'dock'
-   captureWindows:ShellConfig.options.glass.captureWindows
-   ready:!Theme.plainSurfaces && window.visible && ((!root.fan && !root.settingsOnly) || fileActions.popupActive || preferences.visible)
-   windowOpacity:ShellConfig.options.glass.windowOpacity;windowOpacityByClass:ShellConfig.options.glass.windowOpacityByClass
-  }
   MouseArea{anchors.fill:parent;onClicked:root.closeRequested()}
   Item{id:nativeSource;width:1;height:1
    Drag.dragType:Drag.Automatic;Drag.active:root.nativeRequested
@@ -162,8 +155,7 @@ Scope {
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    // Leave space above the header for at least a few scrollable menu rows.
    height:Math.min(Math.max(110,window.height-(root.fan ? 100:226)),root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
-   PrismSurface{anchors.fill:parent;visible:!root.fan && !Theme.plainSurfaces;cornerRadius:22;backdrop:visible ? stackGlass:null}
-   Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:Theme.plainSurfaces ? Theme.surfaceFor('dock'):'#501a1a20';border.color:'#38ffffff'}
+   Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:MenuBarMetrics.menuFill;border.color:MenuBarMetrics.submenuBorder}
    readonly property real finalX:root.dockPosition==='left' ? Math.min(window.width-width-12,root.point.x+48) : root.dockPosition==='right' ? Math.max(12,root.point.x-width-48) : Math.max(12,Math.min(window.width-width-12,root.point.x-width+76))
    readonly property real minimumY:root.fan ? 42:Math.min(164,Math.max(42,window.height-height-20))
    readonly property real finalY:Math.max(minimumY,root.dockPosition==='bottom' ? root.point.y-height-46 : Math.min(window.height-height-20,root.point.y-height/2))
@@ -179,11 +171,11 @@ Scope {
     onDropped:drop=>{root.acceptDrop(drop,root.folder);if(root.dropMode)root.closeRequested()}
    }
    Rectangle{anchors.fill:parent;radius:22;color:'#08ffffff';visible:cardDrop.containsDrag}
-   Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+I18n.tr('%1 selected').arg(root.selection.length):'');color:'white';font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
+   Text{x:18;y:16;text:root.title+(root.selection.length>1 ? ' · '+I18n.tr('%1 selected').arg(root.selection.length):'');color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;visible:!root.fan}
    Rectangle{
     id:moreButton;objectName:'stack-options-button'
     anchors.right:parent.right;anchors.rightMargin:14;y:11;width:30;height:30;radius:9;color:menuMouse.containsMouse ? '#36ffffff':'transparent'
-    Text{anchors.centerIn:parent;text:'•••';color:'white';font.pixelSize:12}
+    Text{anchors.centerIn:parent;text:'•••';color:Theme.textPrimary;font.pixelSize:12}
     MouseArea{id:menuMouse;anchors.fill:parent;hoverEnabled:true;onClicked:preferences.open()}
    }
    component StackOption: MenuItem {
@@ -233,7 +225,7 @@ Scope {
      side:preferences.side
      anchorOffset:vertical ? root.point.y-preferences.y : preferences.anchorX-preferences.x
     }
-    onClosed:if(root.settingsOnly)root.closeRequested()
+    onClosed:if(root.opened && root.settingsOnly)root.closeRequested()
     StackOption{text:I18n.tr('Display as Stack');checkable:true;checked:root.display==='stack';onTriggered:root.preferenceRequested('display','stack')}
     StackOption{text:I18n.tr('Display as Folder');checkable:true;checked:root.display==='folder';onTriggered:root.preferenceRequested('display','folder')}
     StackDivider{}
@@ -253,7 +245,7 @@ Scope {
     StackOption{text:I18n.tr('Clear Recent Files…');height:visible ? implicitHeight:0;visible:root.folder==='recent';onTriggered:root.clearRecentRequested()}
     StackOption{text:I18n.tr('Remove from Dock');height:visible ? implicitHeight:0;visible:!root.trashStack;onTriggered:root.removeRequested()}
    }
-   Text{visible:!fileModel.count;anchors.centerIn:parent;text:I18n.tr('No items yet');color:'#cbd0dd';font.pixelSize:14}
+   Text{visible:!fileModel.count;anchors.centerIn:parent;text:I18n.tr('No items yet');color:Theme.textSecondary;font.pixelSize:14}
    Loader{
     id:content;active:!root.settingsOnly;x:14;y:root.fan ? 26:52;width:parent.width-28;height:parent.height-y-43
     sourceComponent:root.fan ? fanView : root.effectiveView==='grid' ? gridView:listView
@@ -287,13 +279,13 @@ Scope {
     }
    }
    Rectangle{
-    anchors.bottom:parent.bottom;anchors.bottomMargin:9;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-28;height:29;radius:9;color:folderMouse.containsMouse ? '#40ffffff':root.fan ? '#e025252d':'#16ffffff'
-    Text{anchors.centerIn:parent;text:root.fan && fileModel.count>9 ? I18n.tr('Show all %1 items').arg(fileModel.count)+'  ↗':I18n.tr('Open in File Manager')+'  ↗';color:'white';font.pixelSize:12}
+    anchors.bottom:parent.bottom;anchors.bottomMargin:9;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-28;height:29;radius:9;color:folderMouse.containsMouse ? MenuBarMetrics.selectedFill:root.fan ? MenuBarMetrics.submenuFill:MenuBarMetrics.menuBorder
+    Text{anchors.centerIn:parent;text:root.fan && fileModel.count>9 ? I18n.tr('Show all %1 items').arg(fileModel.count)+'  ↗':I18n.tr('Open in File Manager')+'  ↗';color:Theme.textPrimary;font.pixelSize:12}
     MouseArea{id:folderMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{if(root.fan && fileModel.count>9)root.preferenceRequested('view','grid');else{Quickshell.execDetached(['xdg-open',root.folder==='trash' ? 'trash:///':root.folder==='recent' ? Quickshell.env('HOME'):root.folder]);root.closeRequested()}}}
    }
   }
  }
- FileActions{id:fileActions;enabled:root.opened && !root.settingsOnly && !root.dragging && !root.dropMode;folder:root.folder;host:window.contentItem;backdrop:Theme.plainSurfaces ? null:stackGlass
+ FileActions{id:fileActions;enabled:root.opened && !root.settingsOnly && !root.dragging && !root.dropMode;folder:root.folder;host:window.contentItem
   onRequested:(operation,entries,name,destination)=>root.fileActionRequested(operation,entries,name,destination)
   onRestoreRequested:uris=>root.restoreRequested(uris)
  }
@@ -308,7 +300,7 @@ Scope {
   readonly property string thumbnail:root.thumbnailMap[item.path] || item.thumbnail || ''
   readonly property string source:thumbnail || (item.image ? 'file://'+item.path.split('/').map(encodeURIComponent).join('/') : item.directory ? IconResolver.forFolder():IconResolver.forFile(item.name || ''))
   Rectangle{anchors.fill:parent;anchors.margins:2;radius:9;color:root.selection.indexOf(entry.item.path)!==-1 ? '#3dffffff':fileMouse.containsMouse ? '#16ffffff':'transparent';visible:!entry.fan}
-  Rectangle{visible:entry.fan;anchors.right:icon.left;anchors.rightMargin:10;anchors.verticalCenter:parent.verticalCenter;width:Math.min(label.implicitWidth+22,parent.width-85);height:28;radius:7;color:root.selection.indexOf(entry.item.path)!==-1 ? '#ee4778aa':fileMouse.containsMouse ? '#e640404b':'#e626262e'}
+  Rectangle{visible:entry.fan;anchors.right:icon.left;anchors.rightMargin:10;anchors.verticalCenter:parent.verticalCenter;width:Math.min(label.implicitWidth+22,parent.width-85);height:28;radius:7;color:root.selection.indexOf(entry.item.path)!==-1 ? Theme.accent:fileMouse.containsMouse ? MenuBarMetrics.menuFill:MenuBarMetrics.submenuFill}
   Image{
    id:icon;property bool failed:false;Connections{target:entry;function onSourceChanged(){icon.failed=false}}
    onStatusChanged:if(status===Image.Error && !failed)failed=true
@@ -319,7 +311,7 @@ Scope {
   }
   Text{
    id:label;textFormat:Text.PlainText;x:entry.square ? 3:entry.fan ? 0:48;y:entry.square ? 67:0;width:entry.square ? parent.width-6:entry.fan ? parent.width-76:parent.width-58;height:entry.square ? 34:parent.height
-   text:entry.item.name || '';color:'white';font.family:'SF Pro Text';font.pixelSize:entry.fan ? 12:11;elide:Text.ElideMiddle;wrapMode:entry.square ? Text.WrapAnywhere:Text.NoWrap;maximumLineCount:2
+   text:entry.item.name || '';color:entry.fan && root.selection.indexOf(entry.item.path)!==-1 ? menuFrame.selectionText:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:entry.fan ? 12:11;elide:Text.ElideMiddle;wrapMode:entry.square ? Text.WrapAnywhere:Text.NoWrap;maximumLineCount:2
    horizontalAlignment:entry.square ? Text.AlignHCenter:entry.fan ? Text.AlignRight:Text.AlignLeft;verticalAlignment:Text.AlignVCenter
   }
   DropArea{id:folderDrop;anchors.fill:parent;enabled:!!entry.item.directory

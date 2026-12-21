@@ -40,9 +40,9 @@ PanelWindow {
     }
 
     BackgroundEffect.blurRegion: Region {
-        Region { item:MenuBarMetrics.glassEnabled ? panels.count ? panels.itemAt(0):null:null; radius:12 }
-        Region { item:MenuBarMetrics.glassEnabled && panels.count>1 ? panels.itemAt(1):null; radius:12 }
-        Region { item:MenuBarMetrics.glassEnabled && panels.count>2 ? panels.itemAt(2):null; radius:12 }
+        Region { item:MenuBarMetrics.blurMenus ? panels.count ? panels.itemAt(0):null:null; radius:12 }
+        Region { item:MenuBarMetrics.blurMenus && panels.count>1 ? panels.itemAt(1):null; radius:12 }
+        Region { item:MenuBarMetrics.blurMenus && panels.count>2 ? panels.itemAt(2):null; radius:12 }
     }
 
     Repeater {

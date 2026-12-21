@@ -4,14 +4,13 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.services
-import qs.components.glass
 Scope {
  id:root
  property bool enabled:false
  property var entries:[]
  property string folder:''
  property Item host:null
- property Item backdrop:null
+ readonly property Item renameSurface:renameDialog.visible ? renameDialog.background:null
  readonly property Item menuSurface:menu.visible ? menu.contentItem.parent:null
  property real menuX:0
  property real menuY:0
@@ -19,7 +18,6 @@ Scope {
  readonly property var quickItems:!trash && entries.length===1 && entries[0].path?.startsWith('/') ? DesktopFiles.quickActions(entries[0].path,entries[0].directory) : []
  property bool clipboardFiles:false
  property bool deleting:false
- readonly property bool popupActive:menu.visible || renameDialog.visible || deleting
  readonly property bool trash:folder==='trash'
  readonly property color foreground:Theme.isLight ? '#202127':'#f6f7fb'
  signal requested(string operation,var entries,string name,string destination)
@@ -69,7 +67,7 @@ Scope {
   id:renameDialog;parent:root.host;popupType:Popup.Item;width:370;height:166;modal:true;focus:true;padding:20
   x:root.host ? (root.host.width-width)/2:0;y:root.host ? (root.host.height-height)/2:0
   onOpened:Qt.callLater(()=>{renameInput.forceActiveFocus();const name=renameInput.text;const dot=name.lastIndexOf('.');renameInput.select(0,root.entries[0].directory || dot<=0 ? name.length:dot)})
-  background:BoxGlass{radius:20;color:'#c0282a32';backdrop:root.backdrop;Rectangle{anchors.fill:parent;radius:20;z:-1;color:Theme.isLight ? '#eff0f1f4':'#ef282a32';visible:!root.backdrop || !root.backdrop.captureSettled}}
+  background:Rectangle{radius:20;color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder}
   ColumnLayout{anchors.fill:parent;spacing:12
    Text{Layout.fillWidth:true;text:I18n.tr('Rename');color:root.foreground;font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold}
    TextField{id:renameInput;Layout.fillWidth:true;font.family:'SF Pro Text';font.pixelSize:13;color:root.foreground;selectByMouse:true;selectionColor:AppearanceState.highlight;selectedTextColor:Theme.luma(AppearanceState.highlight)>.5 ? '#17171a':'white';padding:9

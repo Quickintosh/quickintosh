@@ -102,7 +102,7 @@ Item {
  Popup{id:renameDialog;anchors.centerIn:parent;width:Math.min(root.width,330);padding:16;modal:false
   onOpened:ShelfState.interaction(true)
   onClosed:ShelfState.interaction(false)
-  background:Rectangle{radius:20;color:'#ee242426';border.color:ShelfStyle.outline}
+  background:Rectangle{radius:20;color:MenuBarMetrics.darkPopupFill;border.color:ShelfStyle.outline}
   contentItem:ColumnLayout{spacing:12
    Text{text:qsTr('Rename');color:'white';font.family:ShelfStyle.displayFamily;font.pixelSize:17;font.weight:Font.DemiBold}
    TextField{id:renameInput;Layout.fillWidth:true;selectByMouse:true;color:'white';font.family:ShelfStyle.textFamily;background:Rectangle{radius:10;color:'#25ffffff'}

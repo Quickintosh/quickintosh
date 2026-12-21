@@ -25,7 +25,7 @@ ShellRoot{
  Component.onCompleted:Qt.callLater(()=>launcher.opened=true)
  TestCase{id:pointer;when:false;name:'LauncherEditing';parent:launcher.qaWindow?.contentItem || null}
  IpcHandler{target:'editQA'
-  function state():string{const m=launcher.qaMenu,f=launcher.qaSearch;return JSON.stringify({ready:!!f,visible:m?.visible,text:f?.text,selection:f?.selectedText,x:m?.x,y:m?.y,width:m?.width,height:m?.height,parentWidth:m?.parent?.width,parentHeight:m?.parent?.height,background:m?.background?.color.toString(),items:m?Array.from({length:m.count},(_,i)=>{const v=m.itemAt(i);return {text:v?.text,enabled:v?.enabled,height:v?.height,color:v?.contentItem?.color?.toString()}}):[]})}
+  function state():string{const m=launcher.qaMenu,f=launcher.qaSearch;return JSON.stringify({ready:!!f,visible:m?.visible,text:f?.text,selection:f?.selectedText,x:m?.x,y:m?.y,width:m?.width,height:m?.height,parentWidth:m?.parent?.width,parentHeight:m?.parent?.height,expected:MenuBarMetrics.submenuFill.toString(),background:m?.background?.color.toString(),items:m?Array.from({length:m.count},(_,i)=>{const v=m.itemAt(i);return {text:v?.text,enabled:v?.enabled,height:v?.height,color:v?.contentItem?.color?.toString()}}):[]})}
   function open():void{const f=launcher.qaSearch;f.text='owned text';f.selectAll();pointer.mouseClick(f,30,f.height/2,Qt.RightButton)}
   function choose(index:int):void{const v=launcher.qaMenu.itemAt(index);pointer.mouseClick(v,v.width/2,v.height/2,Qt.LeftButton)}
   function reopen():void{const f=launcher.qaSearch;pointer.mouseClick(f,30,f.height/2,Qt.RightButton)}
@@ -50,7 +50,7 @@ ShellRoot{
      time.sleep(.1)
     raise AssertionError(state)
    wait(lambda s:s['ready']);time.sleep(1);ipc('open');before=wait(lambda s:s['visible'])
-   assert before['background'] in ['#29292e','#fcfcfd'],before
+   assert before['background']==before['expected'],before
    assert before['x']>=0 and before['y']>=0 and before['x']+before['width']<=before['parentWidth'] and before['y']+before['height']<=before['parentHeight'],before
    assert before['items'][3]['enabled'] and before['items'][4]['enabled'],before
    subprocess.run(['grim',str(out/'launcher-menu.png')],env=env,check=True)
@@ -59,7 +59,7 @@ ShellRoot{
    ipc('reopen');wait(lambda s:s['visible']);ipc('choose','0');wait(lambda s:not s['visible'] and s['text']=='')
    ipc('reopen');wait(lambda s:s['visible']);ipc('choose','1');wait(lambda s:not s['visible'] and s['text']=='owned text')
    ipc('shortcutUndo');wait(lambda s:s['text']=='')
-   ipc('light','true');ipc('reopen');light=wait(lambda s:s['visible'] and s['background']=='#fcfcfd');assert light['items'][3]['color']=='#77777c',light
+   ipc('light','true');ipc('reopen');light=wait(lambda s:s['visible'] and s['background']==s['expected'] and s['background']!=before['background']);assert light['items'][3]['color']=='#77777c',light
    subprocess.run(['grim',str(out/'launcher-menu-light.png')],env=env,check=True)
    ipc('dismissMenu');wait(lambda s:not s['visible']);ipc('edge');edge=wait(lambda s:s['visible']);assert edge['x']+edge['width']<=edge['parentWidth'] and edge['y']+edge['height']<=edge['parentHeight'],edge
    subprocess.run(['grim',str(out/'launcher-menu-edge.png')],env=env,check=True)

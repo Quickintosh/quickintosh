@@ -18,13 +18,15 @@ def migrate(text):
     text=text.replace('glass.layer("quickshell:dock", { preset="quickintosh-dock", mask_mode="contour", mask_threshold=0.015, live_resample=true })',
         'glass.layer("quickshell:dock", { preset="quickintosh-dock", mask_mode="region", live_resample=true })')
     # Keep volume on the namespace whose geometry is handled by the bundled
-    # native glass plugin; tray menus use an explicitly excluded namespace.
+    # native glass plugin. Migrate only the old managed tray exclusion.
     volume='glass.layer("quickshell:statusmenu", {preset="quickintosh-dock",mask_mode="alpha",mask_threshold=0.004,mask_feather=0.004,live_resample=true})'
     found=bool(re.search(r'glass\.layer\("quickshell:(?:statusmenu|volumemenu)"',text))
     text=re.sub(r'glass\.layer\("quickshell:volumemenu",\s*\{[^{}\n]*\}\)', '',text)
     text=re.sub(r'glass\.layer\("quickshell:statusmenu",\s*\{[^{}\n]*\}\)',lambda _:volume,text)
     if found and 'glass.layer("quickshell:statusmenu"' not in text:text+='\n'+volume+'\n'
-    if found and 'glass.layer("quickshell:traymenu"' not in text:text=text.replace(volume,volume+'\n        glass.layer("quickshell:traymenu", {exclude=true})',1)
+    tray=volume.replace('quickshell:statusmenu','quickshell:traymenu')
+    text=re.sub(r'glass\.layer\("quickshell:traymenu",\s*\{\s*exclude=true\s*\}\)',lambda _:tray,text)
+    if found and 'glass.layer("quickshell:traymenu"' not in text:text=text.replace(volume,volume+'\n        '+tray,1)
     text=text.replace('globalmenu|statusmenu|volumemenu|cc','globalmenu|traymenu|statusmenu|cc').replace('globalmenu|statusmenu|cc','globalmenu|traymenu|statusmenu|cc')
     # Upgrade the former application-window rule to a native layer popup.
     text='\n'.join(line for line in text.split('\n') if 'name="quickintosh-inteligence-surface"' not in line)
