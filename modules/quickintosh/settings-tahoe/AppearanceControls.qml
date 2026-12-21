@@ -136,10 +136,64 @@ ColumnLayout {
      layer.effect:PreviewFX.OpacityMask {
       maskSource:Rectangle{width:glassSample.width;height:glassSample.height;radius:glassSample.radius}
      }
+     readonly property string output:QsWindow.window?.screen?.name || ""
+     readonly property string current:WallpaperSettings.previewPath(output,"desktop")
+     readonly property bool video:WallpaperSettings.isVideo(current)
+     readonly property string still:video ? (WallpaperSettings.frames[output] || "") : current
+     readonly property string preview:still ? QuickLookState.urlFor(still)
+         : (video ? WallpaperLibrary.thumbnails[current] || "" : "")
+     function requestThumbnail(){if(video && !still)WallpaperLibrary.request(current)}
+     onCurrentChanged:Qt.callLater(requestThumbnail)
+     onStillChanged:Qt.callLater(requestThumbnail)
+     Component.onCompleted:requestThumbnail()
      Image {
       anchors.fill:parent
-      source:Quickshell.shellDir+'/assets/control-gallery/iridescence.jpg'
+      visible:wallpaper.status!==Image.Ready
+      source:visible ? Quickshell.shellDir+'/assets/control-gallery/iridescence.jpg' : ""
       fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+     }
+     Image {
+      id:wallpaper;objectName:"glass-wallpaper"
+      anchors.fill:parent
+      source:glassSample.preview
+      asynchronous:true;autoTransform:true
+      fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
+     }
+     // A decorative sample, below the toolbar and independent of the actual window.
+     Rectangle {
+      id:sampleWindow;objectName:"glass-window"
+      x:35;y:43;width:130;height:54;radius:7
+      readonly property real opacityLevel:SettingsPreferences.accessibility.reduceTransparency ? 1 : .34+glassTint.value*.69
+      color:Theme.isLight ? Qt.rgba(.97,.97,.99,opacityLevel):Qt.rgba(.08,.08,.10,opacityLevel)
+      border.color:"#55ffffff"
+      Accessible.ignored:true
+      Row {
+       x:7;y:5;spacing:3
+       Repeater {
+        model:["close","minimize","maximize"]
+        delegate:Image{
+         required property string modelData
+         width:6;height:6;mipmap:true
+         source:Quickshell.shellDir+"/assets/window-controls/titlebutton-"+modelData+"-dark@2.png"
+        }
+       }
+      }
+      Rectangle {
+       x:5;y:16;width:37;height:33;radius:4
+       color:Theme.isLight ? "#39ffffff":"#28ffffff"
+       Rectangle {x:3;y:4;width:31;height:7;radius:3;color:Theme.accent}
+      }
+      Column {
+       x:49;y:20;spacing:5
+       Repeater {
+        model:[51,70,59]
+        delegate:Rectangle {
+         required property int modelData
+         width:modelData;height:3;radius:1.5
+         color:Theme.textPrimary;opacity:.48
+        }
+       }
+      }
      }
      Row {
       x:7;y:7;spacing:5
@@ -148,7 +202,7 @@ ColumnLayout {
        delegate:Rectangle {
         required property string modelData
         width:modelData==='search' ? 120:28;height:28;radius:14
-        color:Qt.rgba(.055,.045,.12,.20+glassTint.value*.72)
+        color:Qt.rgba(.055,.045,.12,SettingsPreferences.accessibility.reduceTransparency ? 1 : .28+glassTint.value*.72)
         border.width:1;border.color:'#42ffffff'
         GalleryPngIcon{x:7;y:7;size:14;iconName:modelData;foreground:"white"}
         Text{visible:modelData==='search';x:25;width:86;elide:Text.ElideRight;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('Search');font.pixelSize:11;color:'white'}
@@ -174,7 +228,7 @@ ColumnLayout {
        Rectangle {
         width:parent.width*glassTint.position;height:parent.height
         x:glassTint.mirrored ? parent.width-width:0
-        radius:parent.radius;color:"#007aff"
+        radius:parent.radius;color:Theme.accent
        }
       }
       handle:Rectangle {
@@ -182,7 +236,7 @@ ColumnLayout {
        x:glassTint.leftPadding+glassTint.visualPosition*(glassTint.availableWidth-width)
        y:(glassTint.height-height)/2;color:"white"
        border.width:glassTint.visualFocus ? 2:1
-       border.color:glassTint.visualFocus ? "#007aff":"#26000000"
+       border.color:glassTint.visualFocus ? Theme.accent:"#26000000"
       }
      }
      GalleryPngIcon{iconName:"glass_dense";size:14;foreground:Theme.textSecondary}

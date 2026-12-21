@@ -9,8 +9,10 @@ Button{
  function linearChannel(value) {
   return value <= 0.04045 ? value/12.92 : Math.pow((value+0.055)/1.055,2.4)
  }
+ readonly property color actionFill: down ? Qt.darker(Theme.accent,1.16)
+     : hovered ? Qt.lighter(Theme.accent,1.08) : Theme.accent
  readonly property color accentInk: {
-  const c = Theme.accent
+  const c = capsule ? actionFill : Theme.accent
   const luminance = 0.2126*linearChannel(c.r)+0.7152*linearChannel(c.g)+0.0722*linearChannel(c.b)
   return luminance > 0.179 ? 'black' : 'white'
  }
@@ -35,9 +37,9 @@ Button{
   Rectangle {
    anchors.fill:parent;visible:!control.settingsMaterial
    radius:control.capsule ? height/2:9
-   color:control.capsule ? (control.down ? '#0056bf':control.hovered ? '#087bf5':SettingsPreferences.accessibility.increaseContrast ? '#0056bf':'#0071e3') : control.highlighted ? Theme.accent:control.down ? '#40a0a6b0':control.hovered ? '#30a0a6b0':Theme.isLight ? '#c8ffffff':'#303f424c'
-   border.width:control.capsule ? (control.visualFocus ? 2:0):1
-   border.color:control.capsule ? 'white':Theme.isLight ? '#20000000':'#28ffffff'
+   color:control.capsule ? control.actionFill : control.highlighted ? Theme.accent:control.down ? '#40a0a6b0':control.hovered ? '#30a0a6b0':Theme.isLight ? '#c8ffffff':'#303f424c'
+   border.width:control.capsule ? (control.visualFocus ? 2:SettingsPreferences.accessibility.increaseContrast ? 1:0):1
+   border.color:control.capsule ? control.accentInk:Theme.isLight ? '#20000000':'#28ffffff'
   }
   Loader {
    anchors.fill:parent;active:control.settingsMaterial
@@ -62,6 +64,6 @@ Button{
  contentItem:Item{
  scale:control.confirmationScale;transformOrigin:Item.Center
  Image{anchors.centerIn:parent;width:18;height:18;visible:control.navigationDirection!==0;source:Quickshell.shellDir+'/assets/icons/chevron-'+(control.navigationDirection<0 ? 'left':'right')+'-bold.svg';sourceSize:Qt.size(36,36);fillMode:Image.PreserveAspectFit;smooth:true;layer.enabled:visible;layer.effect:MultiEffect{colorization:1;colorizationColor:Theme.textPrimary}}
- Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.capsule ? "white":control.highlighted && !control.settingsMaterial ? control.accentInk : control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+ Text{id:label;anchors.fill:parent;visible:control.navigationDirection===0;text:control.text;font:control.font;color:control.capsule ? control.accentInk:control.highlighted && !control.settingsMaterial ? control.accentInk : control.highlighted || control.checked ? 'white':Theme.textPrimary;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
  }
 }

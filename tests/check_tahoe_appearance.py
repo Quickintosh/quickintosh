@@ -12,6 +12,18 @@ out = Path(os.environ['QUICKINTOSH_REVIEW_DIR'])
 assert all(Path(os.environ[k]).resolve().is_relative_to('/tmp') for k in ['HOME', 'XDG_RUNTIME_DIR'])
 out.mkdir(exist_ok=True)
 methods = """
+  function mockPalette(mode:string):void {
+   const prefs=ShellConfig.options
+   const base=Quickshell.shellDir+"/assets/wallpapers/"
+   prefs.appearance.accentMode=mode==="video" ? "multicolor" : mode
+   if (mode==="auto") {
+    AppearanceState.palette=({light:{primary:"#153873"},dark:{primary:"#153873"}})
+    AppearanceState.syncAccent()
+   } else Theme.setAccent(mode==="manual" ? "#b4c9ff":"#007aff")
+   prefs.wallpaper.path=base+"daniel-leone.jpg"
+   prefs.wallpaper.videoPath=mode==="video" ? base+"1760340810.mp4":""
+   prefs.wallpaper.perDisplay=mode==="auto" ? ({[window.screen.name]:{path:base+"1760340810.jpg"}}):({})
+  }
   function inspectAppearance():string {
    function find(item, name) {
     if (!item || item.objectName === name) return item
@@ -32,6 +44,11 @@ methods = """
     margins:[sidebarFrame.x,sidebarFrame.y,frameRow.height-sidebarFrame.height-sidebarFrame.y,
      frameRow.children[1].x-sidebarFrame.x-sidebarFrame.width],
     capsule:button.capsule && button.background.children[0].radius === button.height/2,
+    fill:String(button.background.children[0].color),ink:String(button.accentInk),
+    wallpaper:String(find(sample,"glass-wallpaper").source),
+    ready:find(sample,"glass-wallpaper").status===Image.Ready,
+    windowVisible:find(sample,"glass-window").visible,
+    track:String(slider.background.children[0].color),
     sample:[sample.width,sample.height], tint:slider.value, saved:Theme.glassValue("*","tintAlpha"),styles:styles
    })
   }
@@ -86,6 +103,22 @@ with tempfile.TemporaryDirectory() as tmp:
                     gaps = [b[0]-a[0] for a,b in zip(centers, centers[1:])]
                     assert min(gaps)>0 and max(gaps)-min(gaps)<=1, gaps
                     print(data)
+                    for mode,accent,ink in [('manual','#b4c9ff','#000000'),('auto','#153873','#ffffff'),
+                                            ('multicolor','#007aff','#000000'),('video','#007aff','#000000')]:
+                        call('mockPalette',mode)
+                        for _ in range(40):
+                            time.sleep(.12)
+                            current=json.loads(call('inspectAppearance'))
+                            if current['ready'] and current['track']==accent:
+                                break
+                        assert current['fill']==current['track']==accent and current['ink']==ink,current
+                        assert current['windowVisible'] and current['ready'],current
+                        if mode=='video':
+                            assert current['wallpaper'].endswith('.jpg') and not current['wallpaper'].endswith('daniel-leone.jpg'),current
+                        if mode!='video':
+                            assert current['wallpaper'].endswith('1760340810.jpg' if mode=='auto' else 'daniel-leone.jpg'),current
+                        print(mode,current['fill'],current['ink'],current['wallpaper'].split('/')[-1])
+                        subprocess.run(['grim',str(out/(mode+'.png'))],check=True,timeout=6)
             errors = [line for line in log.read_text().splitlines()
                       if any(term in line for term in ('Cannot open:', 'ReferenceError:', 'TypeError:',
                                                         'Binding loop', 'Cannot assign'))]

@@ -321,9 +321,15 @@ ContentPage {
       id:tile
       anchors.left:parent.left;anchors.verticalCenter:parent.verticalCenter
       width:26;height:26
-      source:Quickshell.shellDir+'/assets/icons/settings-png/'+(entry.modelData.id==='wifiWidget' ? 'wifi':'controls/'+entry.modelData.id)+'.png'
+      visible:entry.modelData.id!=='darkWidget'
+      source:!visible ? '' : Quickshell.shellDir+'/assets/icons/settings-png/'+(entry.modelData.id==='wifiWidget' ? 'wifi':'controls/'+entry.modelData.id)+'.png'
       fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true
       opacity:toggleRow.available ? 1:.5
+     }
+     GalleryPngIcon {
+      visible:entry.modelData.id==='darkWidget'
+      anchors.centerIn:tile;size:22;iconName:'contrast'
+      opacity:tile.opacity
      }
      SettingsRow{
       id:toggleRow

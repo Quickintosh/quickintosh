@@ -343,7 +343,13 @@ edit(volume, '        Rectangle {\n            Layout.fillWidth: true\n         
 area = 'ui/topbar/statusarea/StatusArea.qml'
 edit(area, 'assistant-menubar.png")\n                sourceSize: Qt.size(256,256)', '''assistant-menubar.png")
                 sourceSize: Qt.size(128,128)''')
-edit(area, '        BTDeviceTray {', '''        Item {
+# Keep the sharing badge adjacent to the display control, even with BT devices.
+sharing = '''        ScreenSharingIndicator {
+            Layout.alignment: Qt.AlignVCenter
+            hostWindow: root.hostWindow
+        }'''
+edit(area, sharing, sharing + '''
+        Item {
             objectName: "menubar-target-brightness"
             visible: ShellConfig.options.topbar.brightnessVisible
             onVisibleChanged: if (!visible) StatusMenuState.brightnessOpened=false
@@ -355,13 +361,17 @@ edit(area, '        BTDeviceTray {', '''        Item {
             function toggle(){StatusMenuState.openBrightness(mapToItem(null,width/2,0).x)}
             Accessible.onPressAction: toggle()
             GalleryPngIcon {
-                anchors.centerIn: parent; iconName: "desktop_mac"; size: 19
+                anchors.centerIn: parent; iconName: "desktop_mac"; size: 17
                 foreground: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
             }
             MouseArea {anchors.fill:parent;onClicked:parent.toggle()}
-            BarMenuHighlight {active: StatusMenuState.brightnessOpened}
+            BarMenuHighlight {
+                active: StatusMenuState.brightnessOpened
+                height: 21
+                color: Theme.isLight ? "#31000000" : "#42ffffff"
+            }
         }
-        BTDeviceTray {''')
+'''.rstrip())
 for key in ('volume', 'battery', 'wifi', 'bluetooth', 'ethernet', 'brightness'):
     marker = re.search(r'objectName:\s*"menubar-target-' + key + r'(?:Opened)?"', (root/area).read_text())[0]
     action = 'parent.toggle()' if key == 'brightness' else 'root.toggle' + key.capitalize() + '(parent.mapToItem(null,parent.width/2,0).x)'
@@ -551,6 +561,7 @@ text=text.replace("size: 26; iconName: 'monitor'", "size: 27; iconName: 'snapsho
 text=text.replace('property bool isPressed: false','''property bool isPressed: false
                         objectName: "control-item-"+widgetId''',1)
 save(cc,text)
+edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"darkWidget:'theme'","darkWidget:'contrast'")
 edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"adWidget:'phone'","adWidget:'wifi_tethering'")
 edit('ui/topbar/statusarea/controlcenter/ControlPreview.qml',"shareWidget:'share'","shareWidget:'capture'")
 types='ui/widgets/types/qmldir'

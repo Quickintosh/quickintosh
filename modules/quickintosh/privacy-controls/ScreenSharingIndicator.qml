@@ -19,7 +19,7 @@ Item {
     property bool opened: false
 
     implicitWidth: 36
-    implicitHeight: 24
+    implicitHeight: MenuBarMetrics.controlHeight
     visible: sessions.length > 0
 
     function windowFor(app) {
@@ -43,7 +43,10 @@ Item {
         id: indicator
         anchors.centerIn: parent
         width: parent.width
-        height: 21
+        height: parent.height
+        padding: 0
+        topInset: (height - 21) / 2
+        bottomInset: topInset
         Accessible.name: qsTr("Screen sharing")
         checkable: true
         checked: root.opened
@@ -51,14 +54,14 @@ Item {
 
         background: Rectangle {
             radius: height / 2
-            color: indicator.hovered || indicator.checked ? "#685acf" : "#5849ba"
+            color: indicator.hovered || indicator.checked ? "#6159d8" : "#514bc7"
             border.color: "#40c8bbff"
         }
         contentItem: Item {
             ShareIcon {
                 anchors.centerIn: parent
-                width: 20
-                height: 16
+                width: 18
+                height: 18
             }
         }
     }
