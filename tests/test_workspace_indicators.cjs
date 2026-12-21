@@ -45,3 +45,15 @@ event('workspace','special:left');assert.equal(hints['DP-1'].id,2);
 event('workspace','3');assert.equal(hints['DP-1'].id,3);
 event('monitorremoved','HDMI-A-1');assert.equal(hints['HDMI-A-1'],undefined);
 console.log('PASS immediate workspace events, rapid switches, independent outputs, gaming and special-event isolation');
+
+// Independent menu strip uses monitor membership, not window count.
+const local = {name:'eDP-1'}, external = {name:'DP-2'};
+const byOutput = policy.forOutput([
+  {...work(3,0),monitor:local}, {...work(9),monitor:external}, {...work(12),monitor:local},
+  {name:'special:private',id:-2,monitor:local}], work(12), local.name, [7,9], ['12','7']);
+assert.deepEqual(Array.from(byOutput,r=>r.target),[12,7,3]);
+assert.equal(policy.step(byOutput,'',1).target,7);
+assert.equal(policy.step(byOutput,'7',1).target,3);
+assert.equal(policy.step(byOutput,'12',-1).target,3);
+assert.equal(policy.step(byOutput,'7',-8).target,3);
+assert.equal(policy.step([], '', -1),null);

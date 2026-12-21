@@ -6,7 +6,8 @@
     "9": "bf9d2555fbf309efb31ea8f0abe070655fc97e24c3a194c2aaf71e78b9900803",
     "10": "df161905c14e08ff87620221683a4637a1bae5a024a7d8c7757f54b138e962e3",
     "11": "e8471773f4c2b191bf1690f03250edfe2104c32516e57c30d5549f3405e5c606",
-    "12": "90aa92f0dba0161b72add964188b7def4233645950b3f58f1ff2b13bc101acb3"
+    "12": "90aa92f0dba0161b72add964188b7def4233645950b3f58f1ff2b13bc101acb3",
+    "13": "744336e5dd362bcea54bee43434b0a6be8a41caee855239e6cee99af93c2bebc"
   },
   "dark": {
     "about": {
@@ -367,6 +368,11 @@
       "source": "apple-appearance",
       "crop": "33x33+60+184",
       "sha256": "191f75fcdbfd132eb2a401eac5a3a2823f2d247f87c1a188dc774a7c8f794229"
+    },
+    "workspace-manager": {
+      "atlas": 13,
+      "cell": 2,
+      "sha256": "7ab851d66f721f3ea5cec9bf640ec4f4b8303c8c4063ae7c407e42fbc09edbde"
     }
   },
   "standard": {
@@ -484,6 +490,11 @@
       "atlas": 6,
       "cell": 2,
       "sha256": "d03f4af1df92ab26d7ab2acd66bdcd9d9220fcf3ea87aaff013d064cb9ab4fe3"
+    },
+    "workspace-manager": {
+      "atlas": 13,
+      "cell": 1,
+      "sha256": "014a10cb21de166635fd7b289fda485272e7bc0556ea89cbc2b12b4a30afd22c"
     }
   },
   "sources": {

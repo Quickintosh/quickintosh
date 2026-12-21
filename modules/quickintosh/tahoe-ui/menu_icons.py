@@ -3,6 +3,7 @@ import re
 
 # Match the control's value binding, never a dependency in enabled or visible.
 BINDINGS = {
+    'workspaceNumbers': 'keyboard',
     'showBluetooth': 'bluetooth',
     'showWifi': 'wifi',
     'showEthernet': 'ethernet',
@@ -30,6 +31,7 @@ BINDINGS = {
     'logoVisible': 'logo-visible',
 }
 SPECIAL = {
+    'checked: MenuBarMetrics.showWorkspaceManager': 'workspace-manager',
     'MenuBarMetrics.hideModes.indexOf': 'hide-bar',
     "inputOverrides['native-glass:menubar:blur_strength']": 'strength',
     'indexOf(ShellConfig.options.topbar.foregroundMode)': 'foreground',

@@ -20,3 +20,215 @@ window.quickintosh-app-store .card.app-tile:active {
 window.quickintosh-app-store .featured-carousel {
   border-radius: 22px;
 }
+
+/* Navigation floats on an inset material. Content stays opaque so previews
+ * and type retain their contrast regardless of the wallpaper. */
+window.quickintosh-app-store,
+window.quickintosh-app-store.background,
+window.quickintosh-app-store.background:backdrop,
+window.quickintosh-app-store > contents,
+window.quickintosh-app-store overlay-split-view,
+window.quickintosh-app-store overlay-split-view > sidebar,
+window.quickintosh-app-store overlay-split-view > content {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+window.quickintosh-app-store .qi-content {
+  background: @view_bg_color;
+}
+window.quickintosh-app-store .qi-sidebar {
+  margin: 8px 0 8px 8px;
+  padding: 0 10px 9px;
+  background: alpha(@window_bg_color, .82);
+  border-radius: 19px;
+  box-shadow: inset 0 1px 1px alpha(white,.16), 2px 3px 21px alpha(black,.10),
+              -200px -26px 0 200px @view_bg_color, -200px 0 0 200px @view_bg_color,
+              -200px 26px 0 200px @view_bg_color;
+}
+window.quickintosh-app-store .qi-sidebar windowhandle {
+  min-height: 41px;
+}
+window.quickintosh-app-store .qi-sidebar windowcontrols {
+  padding: 0 2px;
+}
+window.quickintosh-app-store .qi-header,
+window.quickintosh-app-store .qi-header:backdrop {
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 15px;
+}
+window.quickintosh-app-store .qi-search {
+  min-height: 30px;
+  margin: 10px 0 17px;
+  padding: 0 9px;
+  background: alpha(currentColor,.095);
+  border: 0;
+  border-radius: 17px;
+  box-shadow: none;
+}
+window.quickintosh-app-store .qi-search:focus-within {
+  box-shadow: 0 0 0 2px alpha(@accent_bg_color,.58);
+}
+window.quickintosh-app-store button.qi-link,
+window.quickintosh-app-store button.qi-category {
+  min-height: 36px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  padding: 1px 10px;
+  color: @window_fg_color;
+  font-size: 14px;
+  font-weight: 450;
+  box-shadow: none;
+  transition: background-color 140ms ease-out;
+}
+window.quickintosh-app-store button.qi-link:hover,
+window.quickintosh-app-store button.qi-category:hover {
+  background-color: alpha(currentColor,.055);
+}
+window.quickintosh-app-store button.qi-link.qi-chosen {
+  background-color: alpha(@window_fg_color,.08);
+  color: @accent_color;
+  font-weight: 600;
+}
+window.quickintosh-app-store button.qi-category {
+  min-height: 49px;
+  padding: 0;
+  font-size: 15px;
+  border-radius: 0;
+  border-bottom: 1px solid alpha(currentColor,.1);
+}
+window.quickintosh-app-store .qi-catalog {
+  margin: 0 38px 36px;
+}
+window.quickintosh-app-store .qi-feature {
+  min-height: 212px;
+  border-radius: 18px;
+  background: linear-gradient(132deg,alpha(#6384b5,.28),alpha(#91b5db,.12));
+}
+window.quickintosh-app-store .qi-feature:nth-child(even) {
+  background: linear-gradient(135deg,alpha(#b68d63,.26),alpha(#cc847a,.11));
+}
+window.quickintosh-app-store .qi-feature > button {
+  padding: 20px 22px;
+  border-radius: 18px;
+}
+window.quickintosh-app-store .qi-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: .7;
+  text-transform: uppercase;
+}
+window.quickintosh-app-store .qi-big {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.5px;
+}
+window.quickintosh-app-store .qi-desc {
+  opacity: .68;
+  font-size: 13px;
+  font-weight: 400;
+}
+window.quickintosh-app-store .qi-section {
+  margin: 23px 0 5px;
+  padding-top: 12px;
+  border-top: 1px solid alpha(currentColor,.115);
+}
+window.quickintosh-app-store .qi-heading {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -.4px;
+}
+window.quickintosh-app-store .qi-row {
+  min-height: 87px;
+  border-bottom: 1px solid alpha(currentColor,.09);
+}
+window.quickintosh-app-store .qi-row > button.flat {
+  padding: 4px 3px;
+  margin: 6px 0;
+  border-radius: 10px;
+}
+window.quickintosh-app-store .qi-row .heading {
+  font-size: 15px;
+  font-weight: 550;
+}
+window.quickintosh-app-store button.qi-get,
+window.quickintosh-app-store button.qi-see {
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0 10px;
+  color: @accent_color;
+  font-weight: 650;
+  font-size: 14px;
+  background: alpha(@window_fg_color,.08);
+  border: none;
+  border-radius: 16px;
+  box-shadow: none;
+}
+window.quickintosh-app-store button.qi-see {
+  background: none;
+  font-weight: 460;
+  padding-right: 0;
+}
+window.quickintosh-app-store button.qi-get:hover {
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}
+window.quickintosh-app-store button.qi-get:active {
+  transform: scale(.94);
+}
+window.quickintosh-app-store .app-title {
+  font-size: 26px;
+  font-weight: 650;
+}
+window.quickintosh-app-store .qi-sidebar headerbar.qi-lights {
+  background: none;
+  border: none;
+  box-shadow: none;
+  min-height: 38px;
+  padding: 0;
+}
+window.quickintosh-app-store .app-context-bar {
+  margin: 8px 0;
+  padding: 10px 0;
+  border-top: 1px solid alpha(currentColor,.1);
+  border-bottom: 1px solid alpha(currentColor,.1);
+}
+window.quickintosh-app-store .app-context-bar .context-tile,
+window.quickintosh-app-store .app-context-bar .lozenge,
+window.quickintosh-app-store .app-context-bar .lozenge-ring-button {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @view_fg_color;
+}
+window.quickintosh-app-store .qi-preferences .boxed-list {
+  border-radius: 14px;
+  box-shadow: none;
+}
+window.quickintosh-app-store .qi-preferences row {
+  padding: 2px 12px;
+}
+window.quickintosh-app-store .qi-feature label,
+window.quickintosh-app-store .qi-row button.flat label {
+  color: @view_fg_color;
+}
+window.quickintosh-app-store .qi-row .qi-desc,
+window.quickintosh-app-store .qi-feature .qi-desc {
+  opacity: .74;
+}
+window.quickintosh-app-store .qi-controls button {
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  border: none;
+  background: transparent center / 16px 16px no-repeat;
+}
+window.quickintosh-app-store .qi-controls button:active {
+  opacity: .72;
+}

@@ -2,6 +2,7 @@
 # releases crash when built against the libraries in the desktop's own nixpkgs.
 { pkgs, storePkgs }:
 let
+  theme = import ../tahoe-theme.nix { inherit pkgs; };
   store = storePkgs.bazaar.overrideAttrs (old: {
     pname = "quickintosh-bazaar";
     version = "0.10.1";
@@ -20,6 +21,15 @@ let
     };
     postPatch = (old.postPatch or "") + ''
       ${pkgs.python3}/bin/python3 ${./brand.py} .
+      ${pkgs.python3}/bin/python3 ${./tahoe}/adapt.py .
+      substituteInPlace src/bz-window.blp src/bz-full-view.blp \
+        --replace-fail "@QI_ART@" "${./tahoe/icons}"
+      substituteInPlace src/qi-catalog.inc \
+        --replace-fail "@QI_ART@" "${./tahoe/icons}" \
+        --replace-fail "@QI_PYTHON@" "${pkgs.python3}/bin/python3" \
+        --replace-fail "@QI_MINIMIZE@" "${./tahoe/minimize.py}" \
+        --replace-fail "@QI_STYLE@" "${./app-store.css}" \
+        --replace-fail "@QI_THEME@" "${theme}/share/themes"
     '';
     # Replaced below by an entry that also prepares Flathub.
     postInstall = (old.postInstall or "") + ''

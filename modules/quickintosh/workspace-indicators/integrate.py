@@ -85,3 +85,77 @@ anchor="return 'M '+r+' 0 H '+(w-r)"
 assert anchor in s
 s=s.replace(anchor,"return 'M '+r+' 0 '+(root.position==='top' ? 'H '+(m-5)+' L '+m+' -5 L '+(m+5)+' 0 ':'')+'H '+(w-r)",1)
 p.write_text(s)
+
+# The menu bar owns its own selector. The classic notch and Rosa share a
+# single exclusion rule, including when hovering/idle temporarily hides one.
+shutil.copyfile(here/'MenuWorkspaces.qml', root/'island-shelf/MenuWorkspaces.qml')
+with (root/'island-shelf/qmldir').open('a') as f:
+    f.write('MenuWorkspaces MenuWorkspaces.qml\n')
+
+def insert(name, anchor, addition, after=False):
+    p=root/name
+    text=p.read_text()
+    assert text.count(anchor)==1, (name, anchor)
+    if p.is_symlink(): p.unlink()
+    else: p.chmod(p.stat().st_mode | 0o200)
+    p.write_text(text.replace(anchor, (anchor+addition if after else addition+anchor), 1))
+
+insert('services/ShellConfig.qml', 'property JsonObject topbar: JsonObject {', '''
+                property bool showWorkspaceManager: false
+                property bool workspaceNumbers: true''', True)
+insert('services/MenuBarMetrics.qml', 'import QtQuick\n', 'import qs.rosa.services as Rosa\n')
+insert('services/MenuBarMetrics.qml', 'QtObject {', '''
+    readonly property bool islandInUse: ShellConfig.options.topbar.notchVisible &&
+        (ShellConfig.options.topbar.islandProvider !== "rosa" || Rosa.IslandConfig.s("enabled"))
+    readonly property bool showWorkspaceManager: !islandInUse && ShellConfig.options.topbar.showWorkspaceManager
+''', True)
+insert('ui/topbar/TopBar.qml', 'import QtQuick\n', 'import "../../island-shelf" as Shelf\n')
+insert('ui/topbar/TopBar.qml','    readonly property bool notchIdle:', '''
+    Loader {
+        id: workspaceLoader
+        objectName: "workspace-manager-loader"
+        active: MenuBarMetrics.showWorkspaceManager
+        visible: active && !root.overviewVisible && width > 0
+        enabled: visible
+        readonly property real start: root.notchZoneLeft + 8
+        readonly property real end: root.notchZoneRight - 8
+        width: Math.max(0, Math.min(end - start, item ? item.implicitWidth : 0))
+        height: root.height
+        x: Math.round(Math.max(start, Math.min((root.width-width)/2, end-width)))
+        sourceComponent: Shelf.MenuWorkspaces {
+            output: root.hostWindow?.screen ?? Quickshell.screens[0]
+            numbered: ShellConfig.options.topbar.workspaceNumbers
+        }
+    }
+
+''')
+insert('ui/settings/pages/TopBarPage.qml', 'import QtQuick\n', 'import "../../../island-shelf" as Shelf\n')
+insert('ui/settings/pages/TopBarPage.qml', '    ContentSection {\n        title: I18n.tr("Éléments affichés")', '''
+    ContentSection {
+        title: I18n.tr("Workspace Manager")
+        ConfigSwitch {
+            objectName: "menu-workspace-setting"
+            text: I18n.tr("Show Workspace Manager")
+            description: MenuBarMetrics.islandInUse ? I18n.tr("Turn off Dynamic Island to use the Workspace Manager.") : ""
+            enabled: !MenuBarMetrics.islandInUse
+            opacity: enabled ? 1 : 0.55
+            checked: MenuBarMetrics.showWorkspaceManager
+            onToggled: value => { if (enabled) ShellConfig.options.topbar.showWorkspaceManager = value }
+        }
+        ConfigSwitch {
+            objectName: "menu-workspace-numbers"
+            text: I18n.tr("Show workspace numbers")
+            enabled: !MenuBarMetrics.islandInUse
+            opacity: enabled ? 1 : 0.55
+            checked: ShellConfig.options.topbar.workspaceNumbers
+            onToggled: value => { if (enabled) ShellConfig.options.topbar.workspaceNumbers = value }
+        }
+        Shelf.MenuWorkspaces {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 4
+            Layout.bottomMargin: 6
+            preview: true
+            numbered: ShellConfig.options.topbar.workspaceNumbers
+        }
+    }
+''')

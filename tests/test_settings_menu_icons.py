@@ -23,7 +23,7 @@ class MenuIcons(unittest.TestCase):
         rows += [f'SettingsRow {{ value: {marker} }}' for marker in SPECIAL]
         for order in (rows, rows[::-1]):
             rendered, icons = decorate_menu('\n'.join(order))
-            self.assertEqual(len(icons), 29)
+            self.assertEqual(len(icons), 31)
             self.assertTrue(rendered.endswith(order[-1].split('{', 1)[1]))
             for key, expected in [('showAI', 'siri'), ('brightnessVisible', 'displays'),
                                   ('clockVisible', 'clock'), ('clockTextVisible', 'calendar'),

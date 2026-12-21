@@ -31,8 +31,24 @@ def custom_icon(config):
     return 'app-store'
 
 
+def store_locale(config):
+    """Follow an explicit shell language, leaving automatic mode to the host."""
+    try:
+        code = json.loads(config.read_text())['general']['language']
+        return {'en': 'en_US', 'en_US': 'en_US', 'pt_BR': 'pt_BR',
+                'es': 'es_ES', 'es_ES': 'es_ES'}.get(code)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 if __name__ == '__main__':
-    os.environ['QUICKINTOSH_STORE_ICON'] = custom_icon(Path.home()/'.config/quickintosh/shell-config.json')
+    config = Path.home()/'.config/quickintosh/shell-config.json'
+    os.environ['QUICKINTOSH_STORE_ICON'] = custom_icon(config)
+    language = store_locale(config)
+    if language:
+        os.environ.pop('LC_ALL', None)
+        os.environ['LC_MESSAGES'] = language + '.UTF-8'
+        os.environ['LANGUAGE'] = language
     flatpak, descriptor, store, *args = sys.argv[1:]
     ensure_flathub(flatpak, descriptor)
     os.execv(store, [store, *args])

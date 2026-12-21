@@ -841,3 +841,7 @@ Dock Settings…|Ajustes do Dock…|Ajustes del Dock…
 dock-position::Left|Esquerda|Izquierda
 dock-position::Bottom|Embaixo|Abajo
 dock-position::Right|Direita|Derecha
+Workspace Manager|Gerenciador de Mesas|Gestor de escritorios
+Show Workspace Manager|Mostrar Gerenciador de Mesas|Mostrar el gestor de escritorios
+Show workspace numbers|Mostrar números das mesas|Mostrar números de escritorio
+Turn off Dynamic Island to use the Workspace Manager.|Desative a Dynamic Island para usar o Gerenciador de Mesas.|Desactiva la Dynamic Island para usar el gestor de escritorios.

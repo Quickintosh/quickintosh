@@ -69,6 +69,23 @@ class Flathub(unittest.TestCase):
     def setUp(self):
         self.launch = load('launch')
 
+    def test_minimize_targets_only_the_store_process(self):
+        minimize = load('tahoe/minimize')
+        client = {'class': APP, 'pid': 379, 'address': '0xABC89'}
+        self.assertEqual(minimize.store_address(client, 379), '0xABC89')
+        for override in [{'pid': 801}, {'class': 'other'}, {'address': '0x22;0x33'}, {'address': None}]:
+            self.assertIsNone(minimize.store_address(client | override, 379))
+
+    def test_shell_language_is_explicit_and_safe(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)/'shell-config.json'
+            for code, expected in [('pt_BR', 'pt_BR'), ('es', 'es_ES'), ('en', 'en_US'),
+                                   ('auto', None), ('unknown', None), ([], None)]:
+                config.write_text(json.dumps({'general': {'language': code}}))
+                self.assertEqual(self.launch.store_locale(config), expected)
+            config.write_text('{')
+            self.assertIsNone(self.launch.store_locale(config))
+
     def test_only_an_imported_png_can_replace_the_store_icon(self):
         with tempfile.TemporaryDirectory() as temp:
             config = Path(temp)/'shell-config.json'

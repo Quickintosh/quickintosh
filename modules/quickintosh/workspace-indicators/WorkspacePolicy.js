@@ -77,3 +77,26 @@ function ordered(rows, order) {
     return rows.slice().sort((a,b) => Number(!!b.gaming) - Number(!!a.gaming)
         || (rank.get(a.key) ?? rank.size) - (rank.get(b.key) ?? rank.size) || rows.indexOf(a) - rows.indexOf(b))
 }
+
+// Bar view: keep empty desktops reported by the compositor and explicit
+// reservations, but never show a desktop owned by a different output.
+function forOutput(spaces, current, monitor, reserved, order) {
+    const local = [], foreign = new Set()
+    for (const ws of spaces) {
+        const owner = ws.monitor?.name
+        if (owner && monitor && owner !== monitor) {
+            foreign.add(ws.id)
+            continue
+        }
+        if (!ws.name || ws.name === 'special' || ws.name.startsWith('special:') || ws.type === 'special') continue
+        local.push({id:ws.id, name:ws.name, count:1})
+    }
+    return ordered(model(local, current, reserved.filter(id => !foreign.has(id))), order)
+}
+
+function step(rows, key, delta) {
+    if (!rows.length) return null
+    let i = rows.findIndex(r => r.key === key)
+    if (i < 0) i = rows.findIndex(r => r.active)
+    return rows[i < 0 ? 0 : ((i + delta) % rows.length + rows.length) % rows.length]
+}

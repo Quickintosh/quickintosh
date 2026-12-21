@@ -9,6 +9,21 @@ It does not manage pacman, AUR or Nix packages, or update Quickintosh. Flathub
 includes apps packaged by volunteers: the checkmark identifies those published by
 their verified developer.
 
+## Browsing the store
+
+The sidebar includes search, Discover, Arcade, Create, Work, Play, Develop,
+Categories and Updates. The account button opens the installed library. On
+narrow windows the toolbar opens the sidebar and search. Explore is still
+available in the main menu. Arcade is a selection of Linux games available
+from the configured catalogue. It does not connect to Apple Arcade.
+
+Select an app to see its permissions, release notes and screenshots when
+provided. Share copies the Flathub URL or the appstream URI. Open Preferences
+from the main menu for automatic updates, notifications and content filters.
+The store uses the shell language on launch. Light, dark, glass tint and
+Reduce Transparency are applied to the running window. Descriptions and
+release notes use the translations supplied by each publisher.
+
 ## Choosing icons
 
 In **Settings → Appearance → Icon & widget style**, choose an image separately
@@ -22,7 +37,7 @@ The old classic icon preference is ignored.
 ## How it is built
 
 The store is [Bazaar](https://gitlab.gnome.org/World/bazaar) 0.10.1
-(GPL-3.0-or-later), built from source with a small, build-checked adaptation in
+(GPL-3.0-or-later), built from source with a build-checked adaptation in
 `modules/quickintosh/app-store`:
 
 - `brand.py` changes the product name, in every translation, and the icon. The
@@ -32,7 +47,13 @@ The store is [Bazaar](https://gitlab.gnome.org/World/bazaar) 0.10.1
   account. They need no administrator password.
 - `launch.py` adds Flathub to the account when missing, using the bundled
   `flathub.flatpakrepo` with its signing key. Existing remotes are preserved.
-- `app-store.css` is appended to the GTK 4 stylesheet and only matches this window.
+- `tahoe/adapt.py` patches the pinned Blueprint templates. The sidebar,
+  catalogue and details reuse Bazaar's filtered entry groups, search, download
+  actions, updates and settings. The build fails on changed template anchors.
+- `tahoe/material.c` watches shell preferences. The GTK style and PNG window
+  controls come from the bundled theme. `tahoe/minimize.py` checks the focused
+  window's class, PID and address before asking the shell to minimize it.
+- `app-store.css` is scoped to the store window.
 
 It uses the nixpkgs revision locked for Hyprland. Built against the older libraries
 in the desktop's own nixpkgs, 0.10.1 compiles but crashes on launch. Once that

@@ -1,4 +1,21 @@
-# Compact island workspace indicators
+# Workspace indicators
+
+## Menu bar
+
+Turn off Dynamic Island in Settings, then choose **Menu Bar → Workspace
+Manager**. The independent strip is off by default. Turn off **Show workspace
+numbers** for smaller pills that reveal the workspace number on hover. Click
+a pill to switch, or scroll over the strip to cycle. The preview in Settings
+only changes its own selection.
+
+The strip uses the active workspace on each output and the existing overview
+order and reservations. A wide active pill tracks the current workspace.
+Special workspaces are excluded and named workspaces retain their actual
+targets. The strip stays within the available space between the two menu
+groups. Both the classic and Rosa islands disable the strip while enabled.
+Turning the island off restores the saved preference.
+
+## Compact island workspace indicators
 
 Enable **Settings → Dynamic Island → Workspaces → Show workspace indicators**.
 The setting is off by default and saved in the island configuration. It replaces
