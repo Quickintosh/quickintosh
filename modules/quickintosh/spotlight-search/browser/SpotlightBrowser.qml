@@ -177,13 +177,15 @@ Item {
         select(win.answers.indexOf(row))
         menu.show(item,x,y,options)
     }
-    readonly property int visibleRows: gridMode ? Math.max(2, Math.min(8, prefs.gridRows)) : Math.max(4, Math.min(12, prefs.listRows))
-    readonly property string rowsLabel: I18n.lang === "pt_BR" ? "Fileiras visíveis" : I18n.lang === "es" ? "Filas visibles" : "Visible rows"
-    function chooseRows() {
-        const choices = []
-        for (let n = gridMode ? 2 : 4; n <= (gridMode ? 8 : 12); ++n)
-            choices.push({key:"rows:"+n, label:String(n), icon:gridMode ? "grid" : "list", checked:n === visibleRows})
-        menu.show(more,more.width-254,more.height,choices)
+    readonly property int visibleRows: gridMode ? Library.clampCount(prefs.gridRows, Library.gridRows) : Library.clampCount(prefs.listRows, Library.listRows)
+    readonly property int gridColumns: Library.clampCount(prefs.gridColumns, Library.gridColumns)
+    // Applications keep one width while typing in the automatic layout; the window clamps it to the screen.
+    readonly property int panelWidth: apps && prefs.layoutMode !== "list" ? Library.gridPanelWidth(gridColumns) : 680
+    function chooseCount(name) {
+        const range = name === "columns" ? Library.gridColumns : gridMode ? Library.gridRows : Library.listRows
+        const current = name === "columns" ? gridColumns : visibleRows
+        const icon = name === "columns" || gridMode ? "grid" : "list"
+        menu.show(more,more.width-254,more.height,Library.counts(range).map(n => ({key:name+":"+n, label:String(n), icon, checked:n === current})))
     }
     readonly property string askLabel: I18n.lang === "pt_BR" ? "Buscar ou perguntar" : I18n.lang === "es" ? "Buscar o preguntar" : "Search or Ask"
     readonly property string questionLabel: I18n.lang === "pt_BR" ? "Perguntar à IA" : I18n.lang === "es" ? "Preguntar a la IA" : "Ask AI"
@@ -197,10 +199,12 @@ Item {
         const list = []
         for (const pair of [["auto",I18n.tr("Automatic"),"suggest"],["grid",I18n.tr("Grid"),"grid"],["list",I18n.tr("List"),"list"]])
             list.push({key:pair[0],label:pair[1],icon:pair[2],checked:prefs.layoutMode === pair[0]})
-        if (apps) list.push({key:"rows", label:rowsLabel + " · " + visibleRows, icon:gridMode ? "grid" : "list"})
+        if (apps) list.push({key:"rows", label:I18n.tr("Visible rows") + " · " + visibleRows, icon:gridMode ? "grid" : "list"})
+        if (apps && gridMode) list.push({key:"columns", label:I18n.tr("Columns") + " · " + gridColumns, icon:"grid"})
+        const sources = list.length
         for (const pair of [["applications",I18n.tr("Applications"),"apps"],["files",I18n.tr("Files"),"folder"],
                             ["actions",I18n.tr("Actions"),"actions"],["clipboard",I18n.tr("Clipboard","clipboard"),"files"]])
-            if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===(apps ? 4 : 3)})
+            if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===sources})
         if (host.askMode && field.text.trim()) list.push({key:"question",label:questionLabel,icon:"suggest"})
         if (prefs.searchOrAsk) list.push({key:"changeSearch",label:host.askMode ? I18n.tr("Spotlight Search") : askLabel,icon:"search",divider:true})
         if (host.askMode) list.push({key:"assistantSettings",label:I18n.lang === "pt_BR" ? "Ajustes do assistente" : I18n.lang === "es" ? "Ajustes del asistente" : "Assistant Settings",icon:"suggest"})
@@ -246,10 +250,12 @@ Item {
             else if (key === "changeSearch") {
                 nav.host.askMode = !nav.host.askMode
                 nav.win.clickAction("spotlight")
-            } else if (key === "rows") Qt.callLater(nav.chooseRows)
-            else if (key.startsWith("rows:")) {
-                if (nav.gridMode) nav.prefs.gridRows = Number(key.slice(5))
-                else nav.prefs.listRows = Number(key.slice(5))
+            } else if (key === "rows" || key === "columns") Qt.callLater(()=>nav.chooseCount(key))
+            else if (key.startsWith("rows:") || key.startsWith("columns:")) {
+                const count = Number(key.split(":")[1])
+                if (key.startsWith("columns:")) nav.prefs.gridColumns = count
+                else if (nav.gridMode) nav.prefs.gridRows = count
+                else nav.prefs.listRows = count
                 Qt.callLater(()=>nav.select(nav.win.currentIdx))
             } else if (["grid","list","auto"].includes(key)) {
                 nav.prefs.layoutMode = key

@@ -82,3 +82,21 @@ function formatNumber(value, locale) {
     if (digits.includes("e")) return value.toLocaleString(locale, "e", 6)
     return value.toLocaleString(locale, "f", (digits.split(".")[1] || "").length)
 }
+// Applications grid preferences, shared by the More menu and Settings.
+const gridColumns = {minimum: 4, maximum: 10, standard: 7}
+const gridRows = {minimum: 2, maximum: 8, standard: 4}
+const listRows = {minimum: 4, maximum: 12, standard: 9}
+function clampCount(value, range) {
+    const n = Math.round(Number(value))
+    return isFinite(n) ? Math.max(range.minimum, Math.min(range.maximum, n)) : range.standard
+}
+function counts(range) {
+    const out = []
+    for (let n = range.minimum; n <= range.maximum; ++n) out.push(n)
+    return out
+}
+// Tiles stay 78 px with 10 px spacing (88 px per column), so columns change the
+// panel width instead of the icon size. Seven columns keep the 680 px panel.
+function gridPanelWidth(columns) {
+    return 680 + (clampCount(columns, gridColumns) - gridColumns.standard) * 88
+}

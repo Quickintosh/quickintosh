@@ -113,6 +113,23 @@ class Browser(unittest.TestCase):
                 state(menu=False, rows=value)
 
             select_rows(3, 2)
+            state(width=680, columns=7, gridColumns=7)
+            call('menu')
+            state(menu=True)
+            for _ in range(5):
+                key('Down')
+            key('Return')
+            state(menu=True)
+            for _ in range(9 - 4 + 1):
+                key('Down')
+            key('Return')
+            data = state(menu=False, gridColumns=9, columns=9, width=680 + 2 * 88)
+            start = data['index']
+            key('Down')
+            state(index=min(start + 9, data['count'] - 1))
+            if start + 9 < data['count']:
+                key('Up')
+                state(index=start)
             key('Down')
             key('Menu')
             state(menu=True)
@@ -202,6 +219,7 @@ class Browser(unittest.TestCase):
             cfg = json.loads((home/'.config/quickintosh/shell-config.json').read_text())
             self.assertEqual(cfg['spotlight']['layoutMode'],'list')
             self.assertEqual(cfg['spotlight']['gridRows'],3)
+            self.assertEqual(cfg['spotlight']['gridColumns'],9)
             self.assertEqual(cfg['spotlight']['listRows'],6)
             self.assertEqual(len(cfg['spotlight']['favoriteIds']),1)
             self.assertNotRegex(log.read_text(),r'Spotlight\w+.qml.*(?:ReferenceError|TypeError|Binding loop|Unable to assign)')

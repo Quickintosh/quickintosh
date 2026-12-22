@@ -29,6 +29,7 @@ ShellRoot {
                 caption:nav.current?.name || nav.current?.title, preview:nav.previewPath, ready:p?.kind, rendered:p?.visible && p.children.length > 0 && p.width > 0 && p.height > 0,
                 page:p?.metadata.page, failed:p?.failed, expanded:nav.expanded, calc:nav.calculation?.title,
                 index:w.currentIdx, menu:nav.menuOpen, layout:nav.prefs.layoutMode, rows:nav.visibleRows,
+                columns:w.testGrid.columns, gridColumns:nav.gridColumns,
                 query:w.testField.text, focus:w.testField.activeFocus, visible:w.visible, grid:w.gridMode,
                 favorites:nav.favorites.length, width:w.testPanel.width, height:w.testPanel.height,
                 x:w.testPanel.x, y:w.testPanel.y})

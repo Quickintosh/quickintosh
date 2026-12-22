@@ -40,6 +40,7 @@ save(config, once(config.read_text(), anchor, anchor + '''
                 property bool searchOrAsk: true
                 property int listRows: 9
                 property int gridRows: 4
+                property int gridColumns: 7
                 property bool suggestApps: true
                 property bool suggestFiles: true
                 property bool filePreviews: true
@@ -61,7 +62,7 @@ save(shell, once(shell.read_text(), anchor, anchor + """
 
 settings = root/'ui/settings/pages/SpotlightPage.qml'
 anchor = '    ContentSection {'
-save(settings, settings.read_text().replace(anchor, '''    ContentSection {
+save(settings, 'import "../../topbar/statusarea/spotlight/Library.js" as SpotlightLibrary\n' + settings.read_text().replace(anchor, '''    ContentSection {
         title: I18n.tr("Spotlight")
         ConfigSwitch {
             Layout.fillWidth: true
@@ -75,6 +76,24 @@ save(settings, settings.read_text().replace(anchor, '''    ContentSection {
             choices: ["Automatic", "Grid", "List"]
             selection: ["auto","grid","list"].indexOf(ShellConfig.options.spotlight.layoutMode)
             onPicked: index => ShellConfig.options.spotlight.layoutMode = ["auto","grid","list"][index]
+        }
+        SettingsRow {
+            objectName: "spotlight-grid-columns"
+            label: I18n.tr("Applications grid columns")
+            kind: "choice"
+            readonly property var counts: SpotlightLibrary.counts(SpotlightLibrary.gridColumns)
+            choices: counts.map(String)
+            selection: counts.indexOf(SpotlightLibrary.clampCount(ShellConfig.options.spotlight.gridColumns, SpotlightLibrary.gridColumns))
+            onPicked: index => ShellConfig.options.spotlight.gridColumns = counts[index]
+        }
+        SettingsRow {
+            objectName: "spotlight-grid-rows"
+            label: I18n.tr("Applications grid rows")
+            kind: "choice"
+            readonly property var counts: SpotlightLibrary.counts(SpotlightLibrary.gridRows)
+            choices: counts.map(String)
+            selection: counts.indexOf(SpotlightLibrary.clampCount(ShellConfig.options.spotlight.gridRows, SpotlightLibrary.gridRows))
+            onPicked: index => ShellConfig.options.spotlight.gridRows = counts[index]
         }
         ConfigSwitch {
             Layout.fillWidth: true
@@ -200,7 +219,7 @@ s = once(s, '&& !win.clipboardMode && !searchField.hasPreedit;onActivated:win.cl
 s = once(s, 'onDismiss: win.closeGracefully()', 'onDismiss: nav.back()')
 s = once(s, 'width: win.clipboardMode ? Math.min(480, win.width - 24) : (win.gridMode || win.showingShellOutput) ? 680 : (win.actionsShown ? 340 : 540)',
          '''width: Math.min(win.width - 24, nav.previewing ? 760 : win.clipboardMode ? 540 :
-                        (win.gridMode || win.showingShellOutput || nav.files || nav.apps) ? 680 : (win.actionsShown ? 340 : 540))''')
+                        (win.gridMode || win.showingShellOutput || nav.files || nav.apps) ? (nav.apps && !win.showingShellOutput ? nav.panelWidth : 680) : (win.actionsShown ? 340 : 540))''')
 s = once(s, 'implicitHeight: win.clipboardMode ?', 'implicitHeight: nav.previewing ? Math.min(win.height - 64,600) : win.clipboardMode ?')
 s = once(s, 'anchors.topMargin: win.clipboardMode ? Math.max(36, Math.min(200, win.height - height - 16)) : 200', 'anchors.topMargin: Math.max(36, Math.min(200, win.height - height - 16))')
 s = once(s, '                    ClipboardPanel {', '''                    Loader {
@@ -310,7 +329,7 @@ s = once(s, 'Image {\n                                    id: searchIcon', 'Impl
 s = section(s, '                                    layer.enabled: !apps || !LayeredIcons.customApps',
             '                                }\n\n                                Text {',
             '                                    color: Library.symbolTint(root.textColor, apps, LayeredIcons.customApps)\n')
-s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? nav.visibleRows * 100 + 20 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / Math.max(1,Math.floor((resultsContainer.width-10)/88))) * 100 + (nav.files ? 76 : 20)))')
+s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? nav.visibleRows * 100 + 20 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / grid.columns) * 100 + (nav.files ? 76 : 20)))')
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
 save(path,s)
 
