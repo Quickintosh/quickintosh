@@ -24,7 +24,7 @@ ColumnLayout {
     readonly property var names:["Peak","Low shelf","High shelf","High pass","Low pass","Notch","All pass","LADSPA","LV2","Windows VST2"]
     readonly property var curves:[[0,0,0,0,0,0,0,0,0,0],[5,4,3,1,0,0,0,0,0,0],[-7,-5,-3,-1,0,2,3,2,0,-2],[2,2,0,-1,-2,-1,1,2,3,2]]
     readonly property string serial:String(device?.properties?.["object.serial"] || "")
-    spacing:10
+    spacing:14
     enabled:!helper.running
     function change(key,value) {
         profile=Object.assign({},profile,{[key]:value})
@@ -80,7 +80,7 @@ ColumnLayout {
     }
     RowLayout {
         Layout.fillWidth:true
-        LabelText {text:I18n.tr("Enable processing");font.weight:Font.DemiBold;Layout.fillWidth:true}
+        LabelText {text:I18n.tr("Enable processing");Layout.fillWidth:true}
         TahoeSwitch {
             enabled:panel.loaded
             checked:panel.profile.enabled
@@ -91,7 +91,7 @@ ColumnLayout {
     ColumnLayout {
         visible:panel.loaded
         Layout.fillWidth:true
-        spacing:10
+        spacing:14
         RowLayout {
             LabelText {text:I18n.tr("Graphic equalizer");Layout.fillWidth:true}
             TahoeCombo {
@@ -178,6 +178,11 @@ ColumnLayout {
             }
             LabelText {text:panel.profile.preamp+" dB";Layout.preferredWidth:60;horizontalAlignment:Text.AlignRight}
         }
+        Rectangle {
+            Layout.fillWidth:true
+            implicitHeight:1
+            color:Qt.alpha(Theme.textPrimary,.08)
+        }
         RowLayout {
             LabelText {text:I18n.tr("Effects chain");font.weight:Font.DemiBold;Layout.fillWidth:true}
             TahoeCombo {id:kind;model:panel.names.map(v=>I18n.tr(v));Layout.preferredWidth:148;currentIndex:0}
@@ -216,9 +221,22 @@ ColumnLayout {
                 RowLayout {
                     TahoeSwitch {checked:!!effect.item.enabled;onToggled:effect.edit("enabled",checked);Accessible.name:title.text}
                     LabelText {id:title;Layout.fillWidth:true;text:(effect.index+1)+"   "+I18n.tr(panel.names[panel.types.indexOf(effect.item.kind)] || "")}
-                    TahoeButton {text:"↑";enabled:effect.index>0;onClicked:effect.move(-1);Accessible.name:I18n.tr("Move up")}
-                    TahoeButton {text:"↓";enabled:effect.index+1<panel.profile.chain.length;onClicked:effect.move(1);Accessible.name:I18n.tr("Move down")}
-                    TahoeButton {text:I18n.tr("Remove");onClicked:effect.move(0)}
+                    SoundAction {
+                        glyph:"chevron"; rotation:-90; Layout.leftMargin:0
+                        label:I18n.tr("Move up"); help:true
+                        enabled:effect.index>0; opacity:enabled ? 1 : .35
+                        onClicked:effect.move(-1)
+                    }
+                    SoundAction {
+                        glyph:"chevron"; rotation:90; Layout.leftMargin:0
+                        label:I18n.tr("Move down"); help:true
+                        enabled:effect.index+1<panel.profile.chain.length; opacity:enabled ? 1 : .35
+                        onClicked:effect.move(1)
+                    }
+                    SoundAction {
+                        glyph:"trash"; label:I18n.tr("Remove"); help:true
+                        onClicked:effect.move(0)
+                    }
                 }
                 RowLayout {
                     visible:!effect.nativePlugin && !effect.windowsPlugin

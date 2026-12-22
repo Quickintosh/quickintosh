@@ -180,27 +180,69 @@ ColumnLayout {
                             outputs:root.endpoints.filter(n=>n.isSink)
                         }
                     }
-                    RowLayout {
+                    Rectangle {
                         visible:entry.device
                         Layout.fillWidth:true
-                        Text {
-                            Layout.fillWidth:true
-                            font.pixelSize:12
-                            color:Theme.textSecondary
-                            text:I18n.tr("Audio effects")
+                        implicitHeight:1
+                        color:Qt.alpha(Theme.textPrimary,.08)
+                    }
+                    AbstractButton {
+                        id: disclosure
+                        visible:entry.device
+                        Layout.fillWidth:true
+                        implicitHeight:36
+                        hoverEnabled:true
+                        Accessible.name:I18n.tr("Equalizer and effects")+" · "+entry.modelData.name
+                        Accessible.checkable:true
+                        Accessible.checked:entry.effectsOpen
+                        onClicked:entry.effectsOpen=!entry.effectsOpen
+                        background:Rectangle {
+                            radius:9
+                            color:Qt.alpha(Theme.textPrimary,disclosure.down ? .10 : disclosure.hovered ? .055 : 0)
+                            border.width:disclosure.visualFocus?2:0
+                            border.color:Theme.accent
                         }
-                        TahoeButton {
-                            visible:entry.device
-                            text:I18n.tr("Equalizer")
-                            checkable:true
-                            checked:entry.effectsOpen
-                            onClicked:entry.effectsOpen=!entry.effectsOpen
+                        contentItem:RowLayout {
+                            spacing:9
+                            SoundAction {
+                                glyph:"sliders"
+                                label:disclosure.Accessible.name
+                                enabled:false
+                                opacity:1
+                                icon.color:Theme.accent
+                                Accessible.ignored:true
+                            }
+                            Text {
+                                Layout.fillWidth:true
+                                text:I18n.tr("Equalizer and effects")
+                                color:Theme.textPrimary
+                                font.family:"SF Pro Text"
+                                font.pixelSize:13
+                                elide:Text.ElideRight
+                            }
+                            Text {
+                                visible:!!editor.item?.dirty
+                                text:I18n.tr("Unsaved changes")
+                                color:Theme.textSecondary
+                                font.pixelSize:11
+                            }
+                            SoundAction {
+                                glyph:"chevron"
+                                expanded:entry.effectsOpen
+                                enabled:false
+                                opacity:1
+                                label:disclosure.Accessible.name
+                                Accessible.ignored:true
+                            }
                         }
                     }
                     Loader {
+                        id:editor
                         Layout.fillWidth:true
-                        visible:active
-                        active:entry.effectsOpen && entry.device && !!entry.first && root.active
+                        visible:entry.effectsOpen && active
+                        property bool visited:false
+                        active:(entry.effectsOpen || visited) && entry.device && !!entry.first && root.active
+                        onLoaded:visited=true
                         sourceComponent:DeviceEffects {device:entry.first}
                     }
                     TahoeCombo {
@@ -293,7 +335,7 @@ ColumnLayout {
         }
     }
     Text {
-        visible: root.advanced && !SettingsState.loading['audio-advanced'] &&
+        visible: root.advanced && SettingsState.failedQuery!=='audio-advanced' && !SettingsState.loading['audio-advanced'] &&
             !['cards','sinks','sources'].some(k=>(root.details[k] || []).some(d=>Object.keys(d.profiles || d.ports || {}).length))
         color: Theme.textSecondary
         text: I18n.tr('No profiles or ports available')

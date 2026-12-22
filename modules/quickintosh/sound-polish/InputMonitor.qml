@@ -86,14 +86,25 @@ ColumnLayout {
             onToggled:{checked=Qt.binding(()=>!!monitor.saved);monitor.request(true)}
         }
     }
-    TahoeCombo {
+    RowLayout {
         Layout.fillWidth:true
-        enabled:!job.running && !monitor.saved && monitor.outputs.length>0
-        model:monitor.outputs.map(n=>n.description || n.nickname || n.name).concat(
-            monitor.selected<0?[monitor.choice || I18n.tr("Output disconnected")]:[])
-        currentIndex:monitor.selected<0?monitor.outputs.length:monitor.selected
-        Accessible.name:I18n.tr("Monitoring output")
-        onActivated:i=>monitor.choice=monitor.outputs[i].name
+        spacing:12
+        Text {
+            Layout.maximumWidth:monitor.width*.5
+            elide:Text.ElideRight
+            text:I18n.tr("Monitoring output")
+            font.pixelSize:13
+            color:Theme.textPrimary
+        }
+        TahoeCombo {
+            Layout.fillWidth:true
+            enabled:!job.running && !monitor.saved && monitor.outputs.length>0
+            model:monitor.outputs.map(n=>n.description || n.nickname || n.name).concat(
+                monitor.selected<0?[monitor.choice || I18n.tr("Output disconnected")]:[])
+            currentIndex:monitor.selected<0?monitor.outputs.length:monitor.selected
+            Accessible.name:I18n.tr("Monitoring output")
+            onActivated:i=>monitor.choice=monitor.outputs[i].name
+        }
     }
     Text {
         Layout.fillWidth:true

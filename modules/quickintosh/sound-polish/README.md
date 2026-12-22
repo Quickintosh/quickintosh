@@ -1,6 +1,6 @@
 # Device effects
 
-In Settings → Sound → Advanced Sound, select Output or Input and expand Equalizer under a device. Turn on processing, choose a curve or edit the ten bands, set the preamp and click Apply. Changes remain a draft until applied. Apply before changing tabs. To bypass the chain, turn off processing and apply again.
+In Settings → Sound → Advanced Sound, select Output or Input and expand Equalizer and effects under a device. Turn on processing, choose a curve or edit the ten bands, set the preamp and click Apply. Changes remain a draft until applied. Apply before changing tabs. To bypass the chain, turn off processing and apply again.
 
 The graphic equalizer uses ten peaking filters with Q 1.414214. A preset changes the graphic bands and preamp. Parametric filters follow them in list order. Use the arrows to move effects. Positive gains can cause clipping. Lower the preamp to leave headroom.
 

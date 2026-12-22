@@ -623,8 +623,8 @@ The name shown by Quickintosh.|Nome exibido pelo Quickintosh.
 Path to your profile picture.|Caminho para sua foto de perfil.
 No desktop autostart entries found|Nenhum aplicativo de início automático encontrado
 Choose which applications start when you sign in.|Escolha quais aplicativos abrem ao iniciar a sessão.
-Select a device for sound output|Selecione um dispositivo para saída de som
-Select a device for sound input|Selecione um dispositivo para entrada de som
+Select a device for sound output|Dispositivo de saída
+Select a device for sound input|Dispositivo de entrada
 No apps set to start automatically.|Nenhum aplicativo configurado para iniciar automaticamente.
 No saved conversations yet.|Ainda não há conversas salvas.
 Light Mode|Modo claro
@@ -1278,3 +1278,4 @@ No compatible audio ports|Nenhuma porta de áudio compatível
 An external link already monitors this input|Outro aplicativo já monitora esta entrada
 Could not verify microphone monitoring|Não foi possível confirmar o monitoramento
 Reset parameters|Redefinir parâmetros
+Equalizer and effects|Equalizador e efeitos
