@@ -186,15 +186,15 @@ s = once(s, '&& !win.clipboardMode && !searchField.hasPreedit;onActivated:win.cl
          '&& !win.clipboardMode && !nav.previewing && !nav.menuOpen && !searchField.hasPreedit;onActivated:nav.back()')
 s = once(s, 'onDismiss: win.closeGracefully()', 'onDismiss: nav.back()')
 s = once(s, 'width: win.clipboardMode ? Math.min(480, win.width - 24) : (win.gridMode || win.showingShellOutput) ? 680 : (win.actionsShown ? 340 : 540)',
-         '''width: Math.min(win.width - 24, nav.previewing ? 760 : win.clipboardMode ? 480 :
+         '''width: Math.min(win.width - 24, nav.previewing ? 760 : win.clipboardMode ? 540 :
                         (win.gridMode || win.showingShellOutput || nav.files || nav.apps) ? 680 : (win.actionsShown ? 340 : 540))''')
 s = once(s, 'implicitHeight: win.clipboardMode ?', 'implicitHeight: nav.previewing ? Math.min(win.height - 64,600) : win.clipboardMode ?')
 s = once(s, 'anchors.topMargin: win.clipboardMode ? Math.max(36, Math.min(200, win.height - height - 16)) : 200', 'anchors.topMargin: Math.max(36, Math.min(200, win.height - height - 16))')
 s = once(s, '                    ClipboardPanel {', '''                    Rectangle {
                         anchors.fill: parent
                         radius: bgPanel.radius
-                        visible: !win.clipboardMode && !nav.previewing && !Theme.plainSurfaces && win.splitProgress < .02
-                        color: Qt.alpha(Theme.window, Theme.isGlass ? .21 : .57)
+                        visible: !nav.previewing && !Theme.plainSurfaces && win.splitProgress < .02
+                        color: Theme.isGlass ? "transparent" : Qt.alpha(Theme.window, .42)
                         border.color: Theme.panelRim
                     }
                     Loader {

@@ -175,7 +175,7 @@ FloatingWindow{
  Shortcut{sequence:'Escape';enabled:!!window.query;onActivated:{search.text='';window.query=''}}
 
  Rectangle{
-  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:'transparent';clip:true
+  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18/scale;color:'transparent';clip:true
   readonly property color surface:Theme.isLight ? '#fafafa':'#1c1c1e'
   // Blend the sidebar and window once. Two independently antialiased
   // edges would let the desktop through even at fully opaque tint.
@@ -204,7 +204,7 @@ FloatingWindow{
    anchors.fill:parent;spacing:0
    Rectangle{
     id:sidebarFrame;objectName:"settings-sidebar-frame"
-    radius:14;Layout.margins:5
+    radius:Math.max(0,18/SettingsPreferences.accessibility.textScale-5);Layout.margins:5
     Layout.preferredWidth:6+Math.round(Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29)))
     Layout.fillHeight:true
     // Preserve the native blur below the frame. Tint the background only,

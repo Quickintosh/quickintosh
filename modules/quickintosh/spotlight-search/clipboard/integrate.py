@@ -89,7 +89,6 @@ s = once(s, 'if (win.selectedAction === "clipboard") win.refreshClipboard(t)', '
 s = once(s, 'width: (win.gridMode || win.showingShellOutput)', 'width: win.clipboardMode ? Math.min(480, win.width - 24) : (win.gridMode || win.showingShellOutput)')
 s = once(s, 'enabled:root.opened && !win.gridMode;', 'enabled:root.opened && !win.gridMode && !win.clipboardMode;')
 s = once(s, 'implicitHeight: panelCol.implicitHeight + 8', 'implicitHeight: win.clipboardMode ? clipboardPanel.implicitHeight : panelCol.implicitHeight + 8')
-s = once(s, 'radius: 30; transparent: true;', 'radius: win.clipboardMode ? 21 : 30; transparent: true;')
 s = once(s, 'anchors.topMargin:        200', 'anchors.topMargin: win.clipboardMode ? Math.max(36, Math.min(200, win.height - height - 16)) : 200')
 s = once(s, '                    MouseArea {\n                        anchors.fill: parent\n                        hoverEnabled: true',
          '''                    ClipboardPanel {

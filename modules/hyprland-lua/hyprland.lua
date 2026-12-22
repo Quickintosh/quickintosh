@@ -599,7 +599,7 @@ if shellActions["switcher-next"] then
     hl.window_rule({name="quickintosh-floating-tray",match={title="^Quickintosh File Tray$"},float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-floating-player",match={title="^Quickintosh Floating Player$"},float=true,center=true,rounding=28,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-share-picker",match={title="^Quickintosh Screen Sharing$"},rounding=24,float=true,center=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
-    hl.window_rule({name="quickintosh-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
+    hl.window_rule({name="quickintosh-settings",match={class="^org[.]quickintosh[.]Settings$"},float=true,rounding=18,border_size=0,opacity="1.0 1.0",tag="+hyprglass_enabled"})
     hl.window_rule({name="quickintosh-quick-look",match={title="^(Quickintosh|Quickintosh) Quick Look.*"},float=true,center=true,stay_focused=true,focus_on_activate=true,no_anim=false,animation="popin 82%",opacity="1.0 1.0",tag="+hyprglass_enabled"})
 end
 

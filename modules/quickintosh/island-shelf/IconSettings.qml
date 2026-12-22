@@ -45,10 +45,15 @@ ColumnLayout {
    }
   }
  }
- RowLayout{Layout.fillWidth:true
-  Text{Layout.fillWidth:true;text:qsTr('Per-event overrides');color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold}
-  ShelfButton{objectName:'icon-policy-customize';text:root.overridesExpanded ? qsTr('Hide event icons'):qsTr('Customize events');onClicked:root.overridesExpanded=!root.overridesExpanded}
-  ShelfButton{objectName:'icon-policy-reset';text:qsTr('Restore defaults');onClicked:ActivityIconPolicy.reset()}
+ GridLayout{
+  id:eventActions
+  Layout.fillWidth:true
+  columnSpacing:12;rowSpacing:10
+  readonly property real buttonsWidth:customize.implicitWidth+resetButton.implicitWidth+columnSpacing
+  columns:width>=heading.implicitWidth+buttonsWidth+columnSpacing ? 3 : width>=buttonsWidth ? 2 : 1
+  Text{id:heading;Layout.columnSpan:eventActions.columns===2 ? 2:1;Layout.fillWidth:true;Layout.minimumWidth:0;wrapMode:Text.WordWrap;text:qsTr('Per-event overrides');color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold}
+  ShelfButton{id:customize;Layout.minimumWidth:implicitWidth;objectName:'icon-policy-customize';text:root.overridesExpanded ? qsTr('Hide event icons'):qsTr('Customize events');onClicked:root.overridesExpanded=!root.overridesExpanded}
+  ShelfButton{id:resetButton;Layout.minimumWidth:implicitWidth;objectName:'icon-policy-reset';text:qsTr('Restore defaults');onClicked:ActivityIconPolicy.reset()}
  }
  Rectangle{visible:root.overridesExpanded;Layout.fillWidth:true;implicitHeight:overrides.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):ShelfStyle.surface
   ColumnLayout{id:overrides;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:6

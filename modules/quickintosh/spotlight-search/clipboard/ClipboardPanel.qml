@@ -29,7 +29,8 @@ FocusScope {
     readonly property var current: selection < 0 ? null : rows[selection]
     readonly property bool previewing: !!current && !field.inputMethodComposing
     readonly property int rowHeight: 42
-    implicitHeight: 43 + (rows.length ? Math.min(307, rows.length * rowHeight + 5) : 48)
+    readonly property int headerHeight: 60
+    implicitHeight: headerHeight + 1 + (rows.length ? Math.min(307, rows.length * rowHeight + 5) : 48)
 
     function linear(c) { return c <= .04045 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4) }
     function kind(row) {
@@ -93,16 +94,9 @@ FocusScope {
         fillMode: Image.PreserveAspectFit
         color: tint
     }
-    Rectangle {
-        anchors.fill: parent
-        radius: 21
-        color: Theme.plainSurfaces ? "transparent" : Qt.alpha(Theme.window, Theme.isGlass ? .38 : .76)
-        border.color: Theme.panelRim
-        border.width: 1
-    }
     SymbolImage {
         objectName: "clipboard-symbol"
-        x: 11; y: 8; width: 26; height: 26
+        x: 17; y: 19; width: 26; height: 26
         source: "icons/files.png"
         tint: panel.ink
         opacity: .78
@@ -110,14 +104,14 @@ FocusScope {
     TextField {
         id: field
         objectName: "clipboard-field"
-        x: 45; width: panel.width - 84; height: 42
+        x: 56; y: 4; width: panel.width - 108; height: panel.headerHeight - 4
         padding: 0
         background: null
         focus: true
         selectByMouse: true
         font.family: "SF Pro Text"
-        font.pixelSize: 19
-        font.letterSpacing: -0.83
+        font.pixelSize: 26
+        font.weight: Font.Medium
         placeholderText: I18n.tr("Clipboard", "clipboard")
         placeholderTextColor: panel.previewing ? "transparent" : Qt.alpha(panel.ink, .78)
         color: panel.previewing ? "transparent" : panel.ink
@@ -147,7 +141,7 @@ FocusScope {
             } else if (ctrl && key === Qt.Key_C && panel.current) panel.request("copy")
             else if (key === Qt.Key_Delete && panel.current) panel.request("remove")
             else if ((key === Qt.Key_Menu || (key === Qt.Key_F10 && event.modifiers & Qt.ShiftModifier)) && panel.current)
-                itemMenu.showAt(panel, panel.width - itemMenu.width - 14, 64 + panel.selection * 42 - list.contentY)
+                itemMenu.showAt(panel, panel.width - itemMenu.width - 14, list.y + (panel.selection + .5) * panel.rowHeight - list.contentY)
             else {
                 if (panel.current && (event.text || [Qt.Key_Left, Qt.Key_Right, Qt.Key_Backspace, Qt.Key_Home, Qt.Key_End].includes(key)))
                     panel.selectedId = ""
@@ -158,9 +152,9 @@ FocusScope {
     }
     Rectangle {
         visible: panel.previewing
-        x: field.x - 2; y: 8
+        x: field.x - 2; y: 14
         width: Math.min(field.width + 2, label.implicitWidth + 10)
-        height: 26; radius: 7
+        height: 36; radius: 9
         color: Theme.isLight ? Qt.alpha(Theme.card,.73) : Theme.controlTrack
         Text {
             id: label
@@ -170,7 +164,7 @@ FocusScope {
             text: panel.current ? panel.title(panel.current) : ""
             textFormat: Text.PlainText
             font.family: field.font.family
-            font.pixelSize: 20
+            font.pixelSize: field.font.pixelSize
             font.letterSpacing: -0.4
             color: panel.ink
             elide: Text.ElideRight
@@ -180,7 +174,7 @@ FocusScope {
     Button {
         id: more
         objectName: "clipboard-more"
-        x: parent.width - 40; y: 5; width: 32; height: 32
+        x: parent.width - 44; y: 16; width: 32; height: 32
         padding: 5
         Accessible.name: I18n.tr("More", "clipboard")
         background: Rectangle { radius: 16; color: more.hovered || more.visualFocus ? Qt.alpha(panel.ink, .09) : "transparent" }
@@ -188,12 +182,12 @@ FocusScope {
         onClicked: moreMenu.showAt(more, width - moreMenu.width - 4, height)
     }
     Rectangle {
-        x: 15; y: 42; width: parent.width - 30; height: 1
+        x: 15; y: panel.headerHeight; width: parent.width - 30; height: 1
         color: Qt.alpha(panel.ink, .13)
     }
     Text {
         visible: !panel.rows.length
-        x: 14; y: 43; width: parent.width - 28; height: 46
+        x: 14; y: panel.headerHeight + 1; width: parent.width - 28; height: 46
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         color: panel.secondary
@@ -205,7 +199,7 @@ FocusScope {
     ListView {
         id: list
         objectName: "clipboard-history"
-        x: 8; y: 43; width: panel.width - 16; height: panel.height - 43
+        x: 8; y: panel.headerHeight + 1; width: panel.width - 16; height: panel.height - y
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
@@ -227,8 +221,8 @@ FocusScope {
             Rectangle {
                 width: parent.width
                 height: parent.height
-                bottomLeftRadius: 14
-                bottomRightRadius: 14
+                bottomLeftRadius: 22
+                bottomRightRadius: 22
             }
         }
         currentIndex: panel.selection
@@ -312,10 +306,10 @@ FocusScope {
                     Rectangle {
                         anchors.centerIn: parent
                         width: 20; height: 20; radius: 10
-                        color: Qt.alpha(row.foreground, copier.hovered || copier.visualFocus ? .23 : .12)
+                        color: Qt.alpha(row.foreground, copier.hovered || copier.visualFocus ? .24 : Theme.isGlass ? .10 : .14)
                     }
                 }
-                contentItem: SymbolImage { source: "icons/copy.png"; tint: row.foreground }
+                contentItem: SymbolImage { source: "icons/copy.png"; tint: row.foreground; opacity: copier.hovered || copier.visualFocus ? 1 : .88 }
                 onClicked: panel.store.run("copy", row.modelData.id)
             }
         }
