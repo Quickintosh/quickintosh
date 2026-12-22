@@ -427,6 +427,9 @@ s = once(s, 'radius: 30; transparent: true; highlightEnabled: false; layer.enabl
                         light: "transparent"
                         visible: !splitGlass.visible
                     }''')
+# Spotlight overrides the shared ready binding, so explicitly stop QML captures.
+s = once(s, 'ready: !Theme.plainSurfaces && (root.opened || hideAnim.running || prewarming)',
+         'ready: !nativeOverride && !Theme.plainSurfaces && (root.opened || hideAnim.running || prewarming)')
 s = once(s, 'id: splitGlass', 'id: splitGlass\n                    visible: win.splitProgress > 0')
 s = once(s, 'baseColor: root.glassColor', '''baseColor: registered?.nativeOverride && !Theme.plainSurfaces
                         ? Qt.alpha(Theme.window, Math.max(.01,Theme.glassValue("spotlight","tintAlpha")))

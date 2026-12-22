@@ -11,13 +11,15 @@ TARGETS=[
  {'id':'banners','label':'Notification banners','namespaces':['quickintosh:notification-banners']},
  {'id':'spotlight','label':'Spotlight and Launchpad','namespaces':['quickshell:spotlight']},
  {'id':'widgets','label':'Desktop widgets','namespaces':['quickshell:desktop']},
- {'id':'editor','label':'Widget editor and gallery','namespaces':['quickintosh:widget-editor','quickintosh:widget-gallery']},
+ {'id':'editor','label':'Widget editor and gallery','namespaces':['quickintosh:widget-editor','quickintosh:widget-gallery','quickintosh:control-gallery']},
  {'id':'island','label':'Dynamic Island panels','namespaces':['quickintosh-island-dashboard'],'base':'quickintosh-island','threshold':.004},
  {'id':'quickshot','label':'QuickShot controls','namespaces':['quickintosh-quickshot-controls']},
  {'id':'assistant','label':'Assistant','namespaces':['quickshell:ai']},
  {'id':'power','label':'Power and about panels','namespaces':['quickshell:power','quickshell:about']},
  {'id':'osd','label':'Volume and brightness indicators','namespaces':['quickshell:osd','quickshell:batteryosd','quickshell:btbattery']},
 ]
+# Only namespaces with a transparent root and bounded material plates belong here.
+NATIVE_PANELS=('spotlight','cc','notifications','banners','assistant','power','osd','editor')
 PRESETS=['pomme','clear','subtle','glass','high_contrast','default']
 # name, label, group, minimum, maximum, default, step
 FIELDS=[
@@ -90,8 +92,19 @@ def commands(api,values,previous=()):
  for namespace in next(t['namespaces'] for t in TARGETS if t['id']=='menus'):
   layers[namespace]=menu_layer(namespace,{'preset':'quickintosh-menu','live_resample':True})
  layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
+ neutral={'brightness':1.,'contrast':1.,'tint_color':0}
+ commands.append('hl.plugin.hyprglass.preset("quickintosh-liquid",'+api.lua({
+  'inherits':'pomme','refraction_strength':1.15,'blur_strength':1.8,
+  'specular_strength':.14,'bevel_strength':.12,'chromatic_aberration':.02,
+  'light':neutral,'dark':neutral})+')')
  for t in TARGETS:
   target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
+  if target in NATIVE_PANELS:
+   # Do not flatten full-screen overlays into a single rectangular region.
+   base='quickintosh-liquid'
+   for ns in t['namespaces']:
+    layers.setdefault(ns,{'preset':base,'mask_mode':'alpha','mask_threshold':.004,
+                          'mask_feather':.004,'live_resample':True})
   if p is None:
    if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
    continue
@@ -106,6 +119,7 @@ def commands(api,values,previous=()):
    commands.append('hl.window_rule('+api.lua({'name':'quickintosh-glass-windows-disabled','enabled':not p.get('enabled',True),'match':{'title':'.*'},'tag':'+hyprglass_disabled'})+')')
   else:
    layer={'preset':name,'mask_mode':'region' if target=='dock' else 'contour','mask_threshold':t.get('threshold',.001),'live_resample':p.get('live_resample',True),'exclude':not p.get('enabled',True)}
+   if target in NATIVE_PANELS:layer.update(mask_mode='alpha',mask_threshold=.004,mask_feather=.004)
    if target=='island':layer.update(mask_mode='alpha',mask_feather=island_feather)
    for namespace in t['namespaces']:
     layers[namespace]=menu_layer(namespace,layer) if target=='menus' else layer
@@ -146,7 +160,7 @@ def apply(api,values,restore=False):
  else:api.write_json(path,{'instance':instance,'targets':list(profiles)})
  # Baselines are not user overrides. Publish separately, allowing the QML
  # scene-capture renderer to stand down only for this compositor instance.
- api.write_json(api.STATE/'native-glass-baseline.json',{'instance':instance,'targets':['menus']})
+ api.write_json(api.STATE/'native-glass-baseline.json',{'instance':instance,'targets':['menus',*NATIVE_PANELS]})
 
 def query(api):
  values=api.input_values(GLOBAL_KEYS)
