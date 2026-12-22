@@ -266,7 +266,7 @@ s = section(s, '                                Layout.preferredHeight: win.show
             '''                                Layout.preferredHeight: Math.max(0,Math.min(win.height - 164,
                                     win.showingShellOutput ? 320 : nav.calculation ? 0 :
                                     win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319) :
-                                    win.answers.length ? Math.min(nav.apps ? nav.visibleRows * 44 + 16 : nav.actions ? 319 : 400,results.implicitHeight + 16) : nav.browsing ? 70 : 0))
+                                    win.answers.length ? Math.min(nav.apps ? nav.visibleRows * (44 + results.spacing) - results.spacing : nav.actions ? 319 : 400,results.implicitHeight + 16) : nav.browsing ? 70 : 0))
                                 Text {
                                     visible: nav.browsing && !win.answers.length
                                     anchors.centerIn: parent; text: I18n.tr("No matching items")

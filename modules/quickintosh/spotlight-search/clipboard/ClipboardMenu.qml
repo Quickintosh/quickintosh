@@ -59,9 +59,7 @@ Menu {
                 color: command.highlighted ? menu.accentInk : Theme.textPrimary
             }
         }
-        background: BoxGlass {
-        transparent: Theme.isGlass && !Theme.plainSurfaces
-        highlightEnabled: false radius: 6; color: command.highlighted ? menu.accent : "transparent" }
+        background: Rectangle { radius: 6; color: command.highlighted ? menu.accent : "transparent" }
     }
     Command {
         id: paste
