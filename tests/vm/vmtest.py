@@ -58,7 +58,7 @@ DESKTOPS = {
 DESKTOP_NOISE = {
     'kde': re.compile(r'^/home/tester/(\.cache/|\.local/share/kactivitymanagerd/|\.local/state/(plasma|wireplumber|kwin)(/|$))'),
     'gnome': re.compile(r'^/home/tester/(\.cache/|\.local/share/(gnome-shell|tracker3|evolution|recently-used|gvfs-metadata)'
-                        r'|\.local/state/wireplumber/|\.config/(pulse|dconf|ibus)/|\.config/gnome-session(/|$)|\.gvfs$'
+                        r'|\.local/state/wireplumber/|\.config/(pulse|dconf|ibus)/|\.config/(gnome-session|update-notifier)(/|$)|\.gvfs$'
                         r'|\.local/share/nautilus/tags/)'),
 }
 FIRMWARE = ('/usr/share/edk2/x64/OVMF_CODE.4m.fd', '/usr/share/OVMF/OVMF_CODE_4M.fd', '/usr/share/OVMF/OVMF_CODE.fd',
