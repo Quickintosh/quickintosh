@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
@@ -1218,10 +1219,24 @@ FocusScope {
                                             const pos=card.mapToItem(root,0,0)
                                             return Qt.rect(pos.x,pos.y,width*card.scale,height*card.scale)
                                         }
-                                        textureSize:Qt.size(Math.max(1,Math.round(width/18)),Math.max(1,Math.round(height/18)))
+                                        readonly property bool useBlur:GraphicsInfo.api!==GraphicsInfo.Software
+                                        visible:!useBlur
+                                        textureSize:Qt.size(Math.max(1,Math.ceil(width/2)),Math.max(1,Math.ceil(height/2)))
                                         smooth:true
                                         live:true
-                                        opacity:.76
+                                        opacity:useBlur?1:.5
+                                    }
+                                    Loader {
+                                        anchors.fill:parent
+                                        active:frost.enabledHere && frost.useBlur
+                                        sourceComponent:MultiEffect {
+                                            source:frost
+                                            autoPaddingEnabled:false
+                                            blurEnabled:true
+                                            blurMax:24
+                                            blur:.85
+                                            opacity:.76
+                                        }
                                     }
                                     GameGlass {
                                         anchors.fill:parent

@@ -23,15 +23,10 @@ FocusScope {
     readonly property real tile:Math.round((width-2*side-(visibleCards-1)*gap)/visibleCards)
     readonly property real cardWidth:posters?Math.min(tile,height*.329):tile
     readonly property real cardHeight:Math.round(posters?cardWidth*1.5:Math.min(height*.191,cardWidth*.5625))
-    readonly property string action:posters?I18n.tr("Game options"):selection ? I18n.tr(flow.readyEntry ? "Play game" : selection.origins[0]?.provider==="public" && !selection.freeSteam ? "Game details" : "Download") : I18n.tr(market.filtered?"All games":"Add source")
+    readonly property string action:posters?I18n.tr("Game options"):selection ?
+        I18n.tr(flow.readyEntry ? "Play game" : selection.origins.length ? "Download" : "Game options") :
+        I18n.tr(market.filtered?"All games":"Add source")
     readonly property bool ready:!market.busy && market.loaded
-    function origin(product) {
-        if(!product)return ""
-        if(product.origins.some(o=>o.kind==="store"))return product.origins[0].label
-        const count=new Set(product.origins.map(o=>o.sourceId || o.label)).size
-        if(count)return count===1?I18n.tr("1 source"):I18n.tr("%1 sources").arg(count)
-        return product.installed?I18n.tr("On this device"):""
-    }
     focus:true
     function go(index) {
         if(index===2){flow.open("options");return}
@@ -76,7 +71,6 @@ FocusScope {
     function quickAction(){
         if(!selection)flow.navigate(0)
         else if(flow.readyEntry)flow.play()
-        else if(selection.origins[0]?.provider==="public" && !selection.freeSteam)flow.open("product")
         else flow.open("origins")
     }
     function headerInput(b){
@@ -91,11 +85,15 @@ FocusScope {
             return true
         }
         if(heroCursor<0)return false
-        if(b===13 || b===14){heroCursor=b===14?1:0;return true}
-        const more=heroCursor===1
+        if(b===13 || b===14){
+            heroCursor=selection?Math.max(0,Math.min(2,heroCursor+(b===14?1:-1))):(b===14?2:0)
+            return true
+        }
+        const chosen=heroCursor
         heroCursor=-1
-        if(b===0 && more){flow.open("options");return true}
-        if(b===0 && selection){quickAction();return true}
+        if(b===0 && chosen===1 && selection){flow.open("product");return true}
+        if(b===0 && chosen===2){flow.open("options");return true}
+        if(b===0){quickAction();return true}
         return b===1 || b===12
     }
     Connections {
@@ -176,7 +174,7 @@ FocusScope {
             Copy {
                 width:parent.width*(home.compact?1:.7)
                 text:home.market.error ? home.market.reason(home.market.error) :
-                    home.selection ? [home.selection.studio || "",home.selection.favorite ? I18n.tr("Wishlist"):"",home.selection.installed?I18n.tr("Installed on this computer"):""].filter(Boolean).join("    ·    ") :
+                    home.selection ? [home.selection.favorite ? I18n.tr("Wishlist"):"",home.selection.installed?I18n.tr("Installed on this computer"):""].filter(Boolean).join("    ·    ") :
                     home.market.offline ? home.market.reason("network") : home.market.filtered ? I18n.tr("Try another title or remove the filters.") : I18n.tr("Find games in your accounts and download sources.")
                 visible:text.length>0
                 color:home.market.error?"#ffc4ad":"#f0f4fd"
@@ -191,9 +189,31 @@ FocusScope {
                     factor:home.u
                     marked:home.heroCursor===0
                     text:home.action
-                    detailsOnly:!home.flow.readyEntry
+                    detailsOnly:!home.selection || (!home.flow.readyEntry && !home.selection.origins.length)
+                    symbol:home.flow.readyEntry?"play":"download"
                     enabled:!home.market.busy
                     onClicked:home.quickAction()
+                }
+                Button {
+                    id:details
+                    visible:!!home.selection
+                    enabled:!home.market.busy
+                    hoverEnabled:true
+                    text:I18n.tr("Details")
+                    Accessible.name:text
+                    height:options.height
+                    width:Math.min(home.width*.29,implicitContentWidth+46*home.u)
+                    onClicked:home.flow.open("product")
+                    background:GameGlass {
+                        scene:backdrop;light:false;solid:home.simple;action:true
+                        focused:details.visualFocus || home.heroCursor===1;hovered:details.hovered;down:details.down
+                    }
+                    contentItem:Copy {
+                        text:details.text
+                        font.weight:Font.DemiBold
+                        horizontalAlignment:Text.AlignHCenter
+                        verticalAlignment:Text.AlignVCenter
+                    }
                 }
                 Button {
                     id:options
@@ -204,7 +224,7 @@ FocusScope {
                     onClicked:home.flow.open("options")
                     background:GameGlass {
                         scene:backdrop;light:false;solid:home.simple;action:true
-                        focused:options.visualFocus || home.heroCursor===1;hovered:options.hovered;down:options.down
+                        focused:options.visualFocus || home.heroCursor===2;hovered:options.hovered;down:options.down
                     }
                     contentItem:Item {
                         Row {
@@ -244,7 +264,7 @@ FocusScope {
             width:parent.width
             Copy {
                 Layout.fillWidth:true;font.weight:Font.DemiBold;font.pixelSize:Math.round(25*home.u)
-                text:home.flow.filterTitle || I18n.tr(home.market.publicLoaded ? "Featured games" : "Your catalogue")
+                text:home.market.term ? I18n.tr("Search results") : home.flow.filterTitle || I18n.tr(home.market.publicLoaded ? "Featured games" : "Your catalogue")
             }
             Copy {
                 text:(home.market.offset*24+home.flow.index+1)+"  /  "+home.market.count
@@ -322,7 +342,7 @@ FocusScope {
             anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
             spacing:28*home.u
             Hint {action:1;caption:I18n.tr("Back")}
-            Hint {action:0;caption:home.inHeader?I18n.tr("Select"):home.heroCursor===1?I18n.tr("Store options"):home.heroCursor<0 && home.selection ? I18n.tr("Game details"):home.action;prominent:true}
+            Hint {action:0;caption:home.inHeader?I18n.tr("Select"):home.heroCursor===2?I18n.tr("Store options"):home.heroCursor===1?I18n.tr("Details"):home.heroCursor<0 && home.selection ? I18n.tr("Game details"):home.action;prominent:true}
         }
     }
 }
