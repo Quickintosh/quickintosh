@@ -83,8 +83,11 @@ Rectangle {
                     }
                     width: preview.vertical ? preview.edge : picture.width
                     height: preview.vertical ? picture.height : preview.edge
+                    DockOptics { id: optics; image: picture; width: preview.sizes.size; height: width }
                     Image {
                         id: picture
+                        scale: optics.factor
+                        transform: Translate { x: optics.dx*preview.ratio*slot.factor; y: optics.dy*preview.ratio*slot.factor }
                         objectName: 'dock-preview-icon-'+slot.index
                         source: preview.iconSource(slot.modelData)
                         fillMode: Image.PreserveAspectFit

@@ -41,7 +41,13 @@ Item {
   transform:Translate{y:(!root.dragging && !root.vertical ? -root.bounce : 0);x:(!root.dragging && root.vertical ? root.bounce : 0);Behavior on x{enabled:!root.dragging;NumberAnimation{duration:160;easing.type:Easing.OutCubic}}Behavior on y{enabled:!root.dragging;NumberAnimation{duration:160;easing.type:Easing.OutCubic}}}
   // Qt's platform icon provider shares QPixmap state with the GUI thread.
   // Decode local files in the background, never image:// provider requests.
-  Image {property bool failed:false;readonly property string candidate:root.entry.icon || '';onCandidateChanged:failed=false;onStatusChanged:if(status===Image.Error && !failed)failed=true;asynchronous:!failed && !!candidate && !candidate.startsWith("image:");visible:!root.previewStack;anchors.fill:parent;anchors.margins:-Math.min(ShellConfig.options.dockAppearance.iconOverflow,root.gap+root.iconSize*.035);source:failed || !candidate ? IconResolver.generic():candidate;sourceSize:Qt.size(128,128);smooth:true;mipmap:true;fillMode:Image.PreserveAspectFit
+  DockOptics {id:optics;anchors.fill:parent;image:picture;normalize:root.entry.kind==='app'}
+  Image {
+   id:picture
+   property bool failed:false;readonly property string candidate:root.entry.icon || '';onCandidateChanged:failed=false;onStatusChanged:if(status===Image.Error && !failed)failed=true;asynchronous:!failed && !!candidate && !candidate.startsWith("image:");visible:!root.previewStack;anchors.fill:parent;anchors.margins:optics.normalize ? 0 : -Math.min(ShellConfig.options.dockAppearance.iconOverflow,root.gap+root.iconSize*.035)
+   scale:optics.factor
+   transform:Translate{x:optics.dx;y:optics.dy}
+   source:failed || !candidate ? IconResolver.generic():candidate;sourceSize:Qt.size(128,128);smooth:true;mipmap:true;fillMode:Image.PreserveAspectFit
    layer.enabled:ShellConfig.options.dockAppearance.monochromeIcons || ShellConfig.options.dockAppearance.iconTint
    layer.effect:MultiEffect{saturation:ShellConfig.options.dockAppearance.monochromeIcons ? -1 : 0;colorization:ShellConfig.options.dockAppearance.iconTint ? ShellConfig.options.dockAppearance.iconTintStrength : 0;colorizationColor:ShellConfig.options.dockAppearance.iconTintColor}
   }

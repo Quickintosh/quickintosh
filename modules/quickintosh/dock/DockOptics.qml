@@ -11,7 +11,7 @@ Item {
     readonly property string key: normalize && image.status === Image.Ready ? String(image.source) : ""
     property rect ink: Qt.rect(0, 0, 1, 1)
     readonly property real extent: Math.max(ink.width, ink.height)
-    readonly property real target: Math.min(1, .84 + 2 * ShellConfig.options.dockAppearance.iconOverflow / Math.max(1, width))
+    readonly property real target: Math.min(.91, .84 + ShellConfig.options.dockAppearance.iconOverflow / Math.max(1, width))
     readonly property real factor: normalize && extent > 0 ? Math.min(2.5, target / extent) : 1
     readonly property real dx: (.5 - ink.x - ink.width / 2) * width * factor
     readonly property real dy: (.5 - ink.y - ink.height / 2) * height * factor

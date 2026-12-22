@@ -4,9 +4,11 @@ function metrics(options, requested, available, count, separators) {
     const edge = Math.max(0, Math.min(32, options.edgeDistance))
     const icons = Math.max(1, count - separators)
     const room = Math.max(1, available - 2*padding - 12*separators)
-    const gap = Math.min(Math.max(0, Math.min(20, options.iconSpacing)),
-        Math.max(0, (room - 24*icons)/Math.max(1,count-1)))
-    const size = Math.min(requested, (room-gap*Math.max(0,count-1))/icons)
+    const gap = Math.floor(Math.min(Math.max(0, Math.min(20, options.iconSpacing)),
+        Math.max(0, (room - 24*icons)/Math.max(1,count-1))))
+    // Grid spacing is integral. Use the same pitch for slot layout and lens math.
+    const fit = (room-gap*Math.max(0,count-1))/icons
+    const size = Math.min(requested, fit >= 1 ? Math.floor(fit) : fit)
     return {padding, edge, gap, size, thickness:size+2*padding}
 }
 

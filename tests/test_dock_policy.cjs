@@ -9,6 +9,7 @@ for (const room of [600,768,1080,1366,1920,2560,3840]) {
   for (const count of [4,12,25,40]) for (const pad of [4,8,24]) for (const gap of [0,3,20]) {
     const m=policy.metrics({...prefs,innerPadding:pad,iconSpacing:gap},96,room,count,2)
     assert(m.size>0 && m.size<=96 && m.gap>=0 && m.gap<=gap)
+    assert(Number.isInteger(m.gap) && Number.isInteger(m.size))
     assert.equal(m.thickness,m.size+2*pad)
     assert((count-2)*m.size+24+(count-1)*m.gap+2*pad<=room+1e-6)
   }
