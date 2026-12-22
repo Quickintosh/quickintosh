@@ -37,6 +37,7 @@ config = root/'services/ShellConfig.qml'
 anchor = 'property JsonObject spotlight: JsonObject {'
 save(config, once(config.read_text(), anchor, anchor + '''
                 property string layoutMode: "auto"
+                property bool searchOrAsk: true
                 property int listRows: 9
                 property int gridRows: 4
                 property bool suggestApps: true
@@ -49,6 +50,10 @@ save(config, once(config.read_text(), anchor, anchor + '''
 shell = root/'shell.qml'
 anchor = 'function launchpad(): void { LauncherState.openApplications() }'
 save(shell, once(shell.read_text(), anchor, anchor + """
+        function searchOrAsk(): void {
+            LauncherState.pendingAction = "ask"
+            LauncherState.requested()
+        }
         function spotlightFavorites(): void {
             LauncherState.pendingAction = "favorites"
             LauncherState.requested()
@@ -58,6 +63,12 @@ settings = root/'ui/settings/pages/SpotlightPage.qml'
 anchor = '    ContentSection {'
 save(settings, settings.read_text().replace(anchor, '''    ContentSection {
         title: I18n.tr("Spotlight")
+        ConfigSwitch {
+            Layout.fillWidth: true
+            text: I18n.lang === "pt_BR" ? "Buscar ou perguntar" : I18n.lang === "es" ? "Buscar o preguntar" : "Search or Ask"
+            checked: ShellConfig.options.spotlight.searchOrAsk
+            onToggled: value => ShellConfig.options.spotlight.searchOrAsk = value
+        }
         SettingsRow {
             label: I18n.tr("View results as")
             kind: "choice"
@@ -192,14 +203,7 @@ s = once(s, 'width: win.clipboardMode ? Math.min(480, win.width - 24) : (win.gri
                         (win.gridMode || win.showingShellOutput || nav.files || nav.apps) ? 680 : (win.actionsShown ? 340 : 540))''')
 s = once(s, 'implicitHeight: win.clipboardMode ?', 'implicitHeight: nav.previewing ? Math.min(win.height - 64,600) : win.clipboardMode ?')
 s = once(s, 'anchors.topMargin: win.clipboardMode ? Math.max(36, Math.min(200, win.height - height - 16)) : 200', 'anchors.topMargin: Math.max(36, Math.min(200, win.height - height - 16))')
-s = once(s, '                    ClipboardPanel {', '''                    Rectangle {
-                        anchors.fill: parent
-                        radius: bgPanel.radius
-                        visible: !nav.previewing && !Theme.plainSurfaces && win.splitProgress < .02
-                        color: Theme.isGlass ? "transparent" : Qt.alpha(Theme.window, .42)
-                        border.color: Theme.panelRim
-                    }
-                    Loader {
+s = once(s, '                    ClipboardPanel {', '''                    Loader {
                         id: quickPreview
                         anchors.fill: parent; z: 5
                         active: nav.previewing
@@ -215,12 +219,12 @@ s = once(s, '                    ClipboardPanel {', '''                    Recta
 s = once(s, 'visible: !win.clipboardMode\n                        anchors.fill:', 'visible: !win.clipboardMode && !nav.previewing\n                        anchors.fill:')
 s = once(s, 'Theme.pick(Theme.textPrimary, "#dfdfdf")', 'Theme.textPrimary')
 s = s.replace('color: "#40555555"', 'color: Theme.separator').replace('color: "#22ffffff"', 'color: Theme.fillControl')
-s = once(s, 'if (win.selectedAction !== "") return', 'if (win.selectedAction !== "" || nav.menuOpen) return')
+s = once(s, 'if (win.selectedAction !== "") return', 'if (root.askMode || win.selectedAction !== "" || nav.menuOpen) return')
 s = once(s, '                                TextField {\n                                    id: searchField', '''                                SpotlightBrowser {
                                     id: nav
                                     anchors.right: parent.right; anchors.rightMargin: 9
                                     height: parent.height
-                                    visible: !!win.selectedAction && !win.clipboardMode
+                                    visible: (root.askMode || !!win.selectedAction) && !win.clipboardMode
                                     win: win; host: root; field: searchField; grid: grid; results: results
                                     z: 3
                                 }
@@ -408,3 +412,69 @@ s = once(s, '                                        onClicked:    root.activate
 s = once(s,'text:           tile.modelData.name || tile.modelData.title || ""', 'textFormat: Text.PlainText\n                                        text: tile.modelData.name || tile.modelData.title || ""')
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
 save(path,s)
+
+# One shape owns the backdrop throughout the split/merge animation.
+window = spot/'SpotlightWindow.qml'
+s = window.read_text()
+s = once(s, 'BoxGlass {\n                    id: bgPanel', 'Item {\n                    id: bgPanel')
+s = once(s, 'radius: 30; transparent: true; highlightEnabled: false; layer.enabled: true',
+         'readonly property real radius: Math.min(30, height/2)')
+s = once(s, 'baseColor: root.glassColor', '''baseColor: registered?.nativeOverride && !Theme.plainSurfaces
+                        ? Qt.alpha(Theme.window, Math.max(.01,Theme.glassValue("spotlight","tintAlpha")))
+                        : Theme.plainSurfaces ? root.glassColor : Theme.glassTintFor("spotlight")''')
+s = once(s, 'rimColor: Qt.rgba(1, 1, 1, 0.3)', 'rimColor: "transparent"')
+s = once(s, 'signal openRequested()', '''signal openRequested()
+    signal askAssistant(string draft, bool voice)
+    property bool askMode: false''')
+s = once(s, 'var a = LauncherState.pendingAction', '''var a = LauncherState.pendingAction
+        root.askMode = a === "ask" && ShellConfig.options.spotlight.searchOrAsk
+        if (a === "ask") a = "spotlight"''')
+s = once(s, '                root.openRequested()\n', '''                root.askMode = WindowManager.macKeys && ShellConfig.options.spotlight.searchOrAsk
+                root.openRequested()
+''')
+s = once(s, 'function doClose() {', 'function doClose() {\n                    root.askMode = false')
+s = once(s, 'id: bgPanel', '''id: bgPanel
+                    readonly property bool compactAsk: root.askMode && !win.selectedAction && !searchField.text''')
+s = once(s, 'nav.previewing ? 760 :', 'bgPanel.compactAsk ? 320 : nav.previewing ? 760 :')
+s = once(s, 'Layout.preferredHeight: 56\n\n                                Impl.IconImage', 'Layout.preferredHeight: bgPanel.compactAsk ? 44 : 56\n\n                                Impl.IconImage')
+s = once(s, 'width: apps ? 18 : 24', 'width: (apps || bgPanel.compactAsk) ? 18 : 24')
+s = s.replace('return I18n.tr("Spotlight Search")','return root.askMode ? nav.askLabel : I18n.tr("Spotlight Search")')
+s = s.replace('font.pixelSize: 26\n                                    font.weight:    Font.Medium','font.pixelSize: bgPanel.compactAsk ? 14 : 26\n                                    font.weight:    Font.Medium')
+s = once(s, 'font.pixelSize:      26','font.pixelSize:      bgPanel.compactAsk ? 14 : 26')
+s = once(s, 'anchors.rightMargin:    8\n                                    font.family:    "SF Pro Text"', 'anchors.rightMargin:    nav.visible ? nav.width + 10 : 8\n                                    font.family:    "SF Pro Text"')
+save(window,s)
+
+status = spot.parent/'StatusArea.qml'
+save(status, once(status.read_text(),'onClicked: root.toggleSpotlight()', '''acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: event => {
+                    if (event.button === Qt.RightButton && ShellConfig.options.spotlight.searchOrAsk) {
+                        LauncherState.pendingAction = "ask"
+                        LauncherState.requested()
+                    } else root.toggleSpotlight()
+                }'''))
+
+s = once(shell.read_text(), 'opened: appRoot.spotlightOpened', '''opened: appRoot.spotlightOpened
+                onAskAssistant: (draft,voice) => {
+                    if (AiConfig.provider === "chatgpt") {
+                        if (voice) IntelligencePopupState.present("voice")
+                        else IntelligencePopupState.draft(draft)
+                    } else {
+                        assistantWindow.pendingDraft = draft
+                        assistantWindow.startVoice = voice
+                        appRoot.aiOpened = true
+                    }
+                }''')
+s = once(s, 'opened: appRoot.aiOpened', 'id: assistantWindow\n                opened: appRoot.aiOpened')
+save(shell,s)
+ai = spot.parent/'ai/AiWindow.qml'
+s = once(ai.read_text(),'signal closing()', '''signal closing()
+    property string pendingDraft: ""
+    property bool startVoice: false''')
+s = once(s, 'Qt.callLater(function() { inputArea.forceActiveFocus() })', '''Qt.callLater(function() {
+                        if (root.pendingDraft) inputArea.text = root.pendingDraft
+                        root.pendingDraft = ""
+                        if (root.startVoice && root.opened) speech.start()
+                        root.startVoice = false
+                        inputArea.forceActiveFocus()
+                    })''')
+save(ai,s)

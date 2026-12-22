@@ -47,6 +47,7 @@ FIELDS=[
 SPECS={name:('int' if name=='blur_iterations' else 'number',lo,hi) for name,_,_,lo,hi,_,_ in FIELDS}
 SPECS.update(xray=('bool',),enabled=('bool',),live_resample=('bool',),preset=('choice',PRESETS),tint_color=('int',0,0xffffffff))
 OPTIONS={PREFIX+t['id']+':'+name:spec for t in TARGETS for name,spec in SPECS.items()}
+OPTIONS[PREFIX+'menubar:liquid']=('bool',)
 GLOBAL_KEYS=['plugin:hyprglass:enabled','plugin:hyprglass:layers:enabled','plugin:hyprglass:windows:background_cache','plugin:hyprglass:windows:live_resample','plugin:hyprglass:windows:live_resample_fps','plugin:hyprglass:layers:live_resample_fps','plugin:hyprglass:layers:force_live_resample']
 def validate(values):
  result={}
@@ -95,7 +96,10 @@ def commands(api,values,previous=()):
    if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
    continue
   definition={'inherits':p.get('preset',base)};definition.update({k:v for k,v in p.items() if k not in ('preset','enabled','live_resample')})
-  if target=='menubar':definition.update(refraction_strength=0,lens_distortion=0,chromatic_aberration=0,fresnel_strength=0,specular_strength=0,bevel_strength=0)
+  if target=='menubar' and definition.pop('liquid',False):
+   definition.update(inherits='pomme',refraction_strength=.65,bevel_strength=.12,specular_strength=.12,
+                     dark={'brightness':1.,'contrast':1.,'tint_color':0},light={'brightness':1.,'contrast':1.,'tint_color':0})
+  elif target=='menubar':definition.update(refraction_strength=0,lens_distortion=0,chromatic_aberration=0,fresnel_strength=0,specular_strength=0,bevel_strength=0)
   commands.append('hl.plugin.hyprglass.preset('+api.lua(name)+','+api.lua(definition)+')')
   if target=='windows':
    commands.append('hl.plugin.hyprglass.config('+api.lua({'default_preset':name,'windows':{'live_resample':p.get('live_resample',True)}})+')')

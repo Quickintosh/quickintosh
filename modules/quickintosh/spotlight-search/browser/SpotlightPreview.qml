@@ -68,7 +68,7 @@ FocusScope {
         else return
         e.accepted = true
     }
-    Rectangle { anchors.fill: parent; radius: 27; color: Qt.alpha(Theme.panel, Theme.isGlass && !Theme.plainSurfaces ? .55 : .88) }
+    Rectangle { anchors.fill: parent; radius: 27; color: Theme.plainSurfaces ? Theme.panel : "transparent" }
     MouseArea { anchors.fill: parent }
     component Caption: Text {
         color: Theme.textPrimary

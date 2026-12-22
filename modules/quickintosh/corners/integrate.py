@@ -51,14 +51,24 @@ p=root/'ui/settings/pages/TopBarPage.qml';s=p.read_text();a=s.index('    Content
         ConfigSwitch{visible:ShellConfig.options.topbar.backgroundEnabled;text:"Round background corners";checked:ShellConfig.options.edges.roundMenuBackground;onToggled:value=>ShellConfig.options.edges.roundMenuBackground=value}
         ConfigSlider{visible:ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.edges.roundMenuBackground;text:"Corner radius";from:0;to:24;decimals:0;value:ShellConfig.options.edges.menuCornerRadius;onMoved:value=>ShellConfig.options.edges.menuCornerRadius=Math.round(value)}
 '''+s[z:];p.write_text(s)
-p=root/'services/ShellConfig.qml';s=p.read_text();s=s.replace('property bool backgroundEnabled:false','property bool backgroundEnabled:false\n                property bool blurEnabled:false');p.write_text(s)
+p=root/'services/ShellConfig.qml';s=p.read_text();s=s.replace('property bool backgroundEnabled:false','property bool backgroundEnabled:false\n                property bool blurEnabled:false\n                property bool liquidGlassEnabled:false');p.write_text(s)
 p=root/'ui/settings/pages/TopBarPage.qml';s=p.read_text();a=s.index('    ContentSection{title:"Menu bar background"');z=s.index('\n    }',a)
 s=s[:z]+"""
-        ConfigSwitch{text:"Blur background";checked:ShellConfig.options.topbar.blurEnabled;onToggled:value=>{ShellConfig.options.topbar.blurEnabled=value;SettingsPreferences.input('native-glass:menubar:enabled',value);if(value && SettingsPreferences.inputOverrides['native-glass:menubar:preset']===undefined)SettingsPreferences.input('native-glass:menubar:preset','subtle')}}
-        ConfigSlider{visible:ShellConfig.options.topbar.blurEnabled;text:"Blur strength";from:0;to:8;decimals:2;value:SettingsPreferences.inputOverrides['native-glass:menubar:blur_strength'] ?? 1;onMoved:value=>SettingsPreferences.input('native-glass:menubar:blur_strength',value)}
+        ConfigSwitch{text:"Liquid Glass";checked:ShellConfig.options.topbar.liquidGlassEnabled
+            onToggled:value=>{
+                const bar=ShellConfig.options.topbar
+                const inputs=Object.assign({},SettingsPreferences.inputOverrides)
+                inputs["native-glass:menubar:liquid"]=value
+                inputs["native-glass:menubar:enabled"]=value || bar.blurEnabled
+                SettingsPreferences.inputOverrides=inputs
+                bar.liquidGlassEnabled=value
+            }
+        }
+        ConfigSwitch{enabled:!ShellConfig.options.topbar.liquidGlassEnabled;text:"Blur background";checked:ShellConfig.options.topbar.blurEnabled;onToggled:value=>{ShellConfig.options.topbar.blurEnabled=value;SettingsPreferences.input('native-glass:menubar:enabled',value);if(value && SettingsPreferences.inputOverrides['native-glass:menubar:preset']===undefined)SettingsPreferences.input('native-glass:menubar:preset','subtle')}}
+        ConfigSlider{visible:ShellConfig.options.topbar.blurEnabled && !ShellConfig.options.topbar.liquidGlassEnabled;text:"Blur strength";from:0;to:8;decimals:2;value:SettingsPreferences.inputOverrides['native-glass:menubar:blur_strength'] ?? 1;onMoved:value=>SettingsPreferences.input('native-glass:menubar:blur_strength',value)}
 
 """+s[z:]
-s=s.replace('text:"Round background corners"','text:"Round outside corners"').replace('visible:ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.edges.roundMenuBackground','visible:(ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled) && ShellConfig.options.edges.roundMenuBackground').replace('visible:ShellConfig.options.topbar.backgroundEnabled;text:"Round outside corners"','visible:ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled;text:"Round outside corners"').replace('text:"Opacity";from:0.1','text:"Color opacity";from:0')
+s=s.replace('text:"Round background corners"','text:"Round outside corners"').replace('visible:ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.edges.roundMenuBackground','visible:(ShellConfig.options.topbar.liquidGlassEnabled || ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled) && ShellConfig.options.edges.roundMenuBackground').replace('visible:ShellConfig.options.topbar.backgroundEnabled;text:"Round outside corners"','visible:ShellConfig.options.topbar.liquidGlassEnabled || ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled;text:"Round outside corners"').replace('text:"Opacity";from:0.1','text:"Color opacity";from:0')
 p.write_text(s)
 p=root/'shell.qml';s=p.read_text();s='import qs.components\n'+s
 before="""            Rectangle {

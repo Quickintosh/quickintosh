@@ -185,6 +185,14 @@ Item {
             choices.push({key:"rows:"+n, label:String(n), icon:gridMode ? "grid" : "list", checked:n === visibleRows})
         menu.show(more,more.width-254,more.height,choices)
     }
+    readonly property string askLabel: I18n.lang === "pt_BR" ? "Buscar ou perguntar" : I18n.lang === "es" ? "Buscar o preguntar" : "Search or Ask"
+    readonly property string questionLabel: I18n.lang === "pt_BR" ? "Perguntar à IA" : I18n.lang === "es" ? "Preguntar a la IA" : "Ask AI"
+    function ask(voice) {
+        const draft = voice ? "" : field.text.trim()
+        if (!voice && !draft) return
+        win.doClose()
+        host.askAssistant(draft,voice)
+    }
     function options() {
         const list = []
         for (const pair of [["auto",I18n.tr("Automatic"),"suggest"],["grid",I18n.tr("Grid"),"grid"],["list",I18n.tr("List"),"list"]])
@@ -193,6 +201,8 @@ Item {
         for (const pair of [["applications",I18n.tr("Applications"),"apps"],["files",I18n.tr("Files"),"folder"],
                             ["actions",I18n.tr("Actions"),"actions"],["clipboard",I18n.tr("Clipboard","clipboard"),"files"]])
             if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===(apps ? 4 : 3)})
+        if (host.askMode && field.text.trim()) list.push({key:"question",label:questionLabel,icon:"suggest"})
+        if (prefs.searchOrAsk) list.push({key:"changeSearch",label:host.askMode ? I18n.tr("Spotlight Search") : askLabel,icon:"search",divider:true})
         list.push({key:"settings",label:I18n.tr("Spotlight Settings"),icon:"search",divider:true})
         menu.show(more,more.width-254,more.height,list)
     }
@@ -230,7 +240,11 @@ Item {
         objectName: "spotlight-options"
         onClosed: if (nav.win.visible && !nav.previewing) nav.win.focusInput()
         onChosen: key => {
-            if (key === "rows") Qt.callLater(nav.chooseRows)
+            if (key === "question") nav.ask(false)
+            else if (key === "changeSearch") {
+                nav.host.askMode = !nav.host.askMode
+                nav.win.clickAction("spotlight")
+            } else if (key === "rows") Qt.callLater(nav.chooseRows)
             else if (key.startsWith("rows:")) {
                 if (nav.gridMode) nav.prefs.gridRows = Number(key.slice(5))
                 else nav.prefs.listRows = Number(key.slice(5))
@@ -257,6 +271,17 @@ Item {
         SpotlightButton {
             visible: !!nav.current?.path && !nav.current?.isWallpaper && nav.prefs.filePreviews
             symbol: "eye"; text: I18n.tr("Quick Look"); onClicked: nav.preview(nav.current)
+        }
+        SpotlightButton {
+            visible: nav.host.askMode && !nav.browsing
+            symbol: "microphone"; size: 16
+            text: I18n.lang === "pt_BR" ? "Microfone" : "Microphone"
+            onClicked: nav.ask(true)
+        }
+        SpotlightButton {
+            visible: nav.host.askMode && !nav.browsing && !!nav.field.text.trim()
+            caption: nav.questionLabel; text: caption; symbol: "suggest"
+            onClicked: nav.ask(false)
         }
         SpotlightButton {
             id: more

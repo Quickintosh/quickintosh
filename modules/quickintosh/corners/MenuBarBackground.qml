@@ -13,17 +13,19 @@ Item {
  property bool overviewVisible:false
  readonly property var cfg:ShellConfig.options.topbar
  readonly property real cornerRadius:ShellConfig.options.edges.roundMenuBackground && !(fullscreen && ShellConfig.options.edges.hideCornersFullscreen) ? ShellConfig.options.edges.menuCornerRadius:0
+ readonly property bool liquid:cfg.liquidGlassEnabled
+ readonly property color tint:Theme.plainSurfaces ? Theme.window : Theme.glassTintFor("menubar")
  readonly property color paint:cfg.backgroundEnabled ? cfg.backgroundColor:'#000000'
  readonly property real paintOpacity:cfg.backgroundEnabled ? cfg.backgroundOpacity:0
  // Keep a minimal alpha footprint for the compositor's contour mask even
  // when the color tint is transparent. Never fade the entire material away.
- readonly property color surfacePaint:Qt.rgba(paint.r,paint.g,paint.b,Math.max(paint.a*paintOpacity,cfg.blurEnabled ? 0.02:0))
- visible:(cfg.backgroundEnabled || cfg.blurEnabled) && root.y+root.height>0
+ readonly property color surfacePaint:liquid ? Qt.rgba(tint.r,tint.g,tint.b,Math.max(.004,tint.a)) : Qt.rgba(paint.r,paint.g,paint.b,Math.max(paint.a*paintOpacity,cfg.blurEnabled ? 0.02:0))
+ visible:(liquid || cfg.backgroundEnabled || cfg.blurEnabled) && root.y+root.height>0
  opacity:root.overviewVisible ? 0 : 1
  Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
  // Match only edge-maximized clients to the cutout radius. A named rule restores
  // their normal decoration automatically when the maximize tag is removed.
- readonly property bool matchCorners:ShellConfig.options.edges.roundMenuBackground && (cfg.backgroundEnabled || cfg.blurEnabled)
+ readonly property bool matchCorners:ShellConfig.options.edges.roundMenuBackground && (liquid || cfg.backgroundEnabled || cfg.blurEnabled)
  readonly property int matchingRadius:ShellConfig.options.edges.menuCornerRadius
  property bool initialized:false
  property bool pendingRule:false

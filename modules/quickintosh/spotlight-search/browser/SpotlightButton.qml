@@ -28,7 +28,7 @@ Button {
         Impl.IconImage {
             x: button.caption ? 10 : (parent.width-width)/2
             anchors.verticalCenter: parent.verticalCenter
-            source: "icons/" + button.symbol + ".png"
+            source: button.symbol === "microphone" ? "../../../../intelligence/microphone.png" : "icons/" + button.symbol + ".png"
             color: Theme.textPrimary
             width: button.size; height: width
             mirror: button.flipped

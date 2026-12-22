@@ -193,6 +193,13 @@ class Window(QQuickView):
         except (OSError,ValueError):pass
         self.refreshLanguage()
         action=value.get('action');mode=value.get('mode','text')
+        if action=='draft':
+            text=value.get('text')
+            if not isinstance(text,str) or not text.strip():return
+            self.reopen('text')
+            if self.inputReady:self.runJavaScript('window.quickintoshQueuedType?.('+json.dumps(text[:12000])+',false)')
+            else:self.queuedText=text[:12000];self.queuedSubmit=False
+            return
         if action=='refresh':
             if self.isVisible():self.runJavaScript('window.quickintoshRefresh?.()')
             return
@@ -263,6 +270,9 @@ def main():
     try:latest=json.loads((RUNTIME/'popup-intent.json').read_text())
     except (OSError,ValueError):latest=None
     if latest and latest.get('action')=='close':return
+    if latest and latest.get('action')=='draft' and isinstance(latest.get('text'),str):
+        window.queuedText=latest['text'][:12000]
+        window.queuedSubmit=False
     if latest and latest.get('action')=='music':window.queuedMusic=latest.get('track')
     if latest:
         window.lastIntent=latest.get('id','')

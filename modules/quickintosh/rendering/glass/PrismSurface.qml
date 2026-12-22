@@ -11,6 +11,9 @@ Item {
     property real cornerRadius: 20
     property Item searchShape
     readonly property string section: backdrop?.element ?? ""
+    // The captured texture already includes the selected tint.
+    readonly property bool searchMaterial: section === "spotlight" || !!searchShape
+    readonly property real density: searchMaterial ? Math.min(1, Theme.glassValue("spotlight", "tintAlpha") / .9) : 0
     property real refractionWidth: Theme.glassValue(section, "refractionWidth")
     property real highlightStrength: Theme.glassValue(section, "highlightStrength")
     property real materialOpacity: Theme.glassValue(section, "materialOpacity")
@@ -82,9 +85,9 @@ Item {
             Theme.glassValue(surface.section, "magnifyGlassStrength"),
             Theme.glassValue(surface.section, "rgbDriftStrength"))
         property vector4d finish: Qt.vector4d(Theme.glassValue(surface.section, "highlightWidth"),
-            surface.highlightStrength,
+            surface.highlightStrength * (1 - surface.density) * (1 - surface.density),
             Theme.glassValue(surface.section, "saturation"), surface.centerOpacity)
-        property vector2d shade: surface.autoDarken && ShellConfig.options.appearance.glassAutoDarken
+        property vector2d shade: surface.autoDarken && !surface.searchMaterial && ShellConfig.options.appearance.glassAutoDarken
             ? Qt.vector2d(ShellConfig.options.appearance.glassDarkenThreshold, ShellConfig.options.appearance.glassDarkenStrength)
             : Qt.vector2d(1, 0)
         property vector4d shortcut0: surface.searchShape?.budVector(0) ?? Qt.vector4d(0,0,0,0)

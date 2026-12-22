@@ -22,14 +22,14 @@ Menu {
         open()
     }
     background: BoxGlass {
-        transparent: Theme.isGlass && !Theme.plainSurfaces
+        transparent: !Theme.plainSurfaces
         highlightEnabled: false
         radius: 10
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: parent.transparent ? Qt.alpha(Theme.window, .18) : Theme.panel
-            border.color: Theme.panelRim
+            color: parent.transparent ? "transparent" : Theme.panel
+            border.color: parent.transparent ? "transparent" : Theme.panelRim
         }
         layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Theme.shadow; shadowVerticalOffset: 3; shadowBlur: 0.5 }

@@ -16,6 +16,19 @@ Singleton {
     property var socketRequest: null
     property int serial: 0
     property var channel: null
+    function draft(text) {
+        if (!text.trim() || draftWorker.running) return
+        draftWorker.payload = JSON.stringify(text.slice(0,12000))
+        draftWorker.running = true
+    }
+    Process {
+        id: draftWorker
+        property string payload
+        command: [@PYTHON@,'-S',Quickshell.shellDir+'/intelligence/control.py','draft']
+        stdinEnabled: true
+        onStarted: { write(payload+"\n"); payload=""; stdinEnabled=false }
+        onExited: { payload=""; stdinEnabled=true }
+    }
     function present(mode) { run('open',mode) }
     function dismiss() {
         // Explicit shortcut/button dismissal also cancels a cold start.
