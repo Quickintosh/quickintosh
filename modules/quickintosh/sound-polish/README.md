@@ -26,3 +26,9 @@ An idle adapter can defer graph creation until a stream starts. Play audio or op
 ## Verification
 
 Run `bash tests/soundfx-private.sh` from the repository. The test starts a private PipeWire and WirePlumber, a synthetic input and a loopback, measures both channels, checks restoration and bypass, rejects stale identities and checks that the endpoints stay the same. To exercise ZamComp as well, expose the installed Zam plugins through LADSPA_PATH and LV2_PATH and set QI_TEST_ZAM=1. Tested with PipeWire 1.6.8 and Zam plugins 4.5. Physical hardware, boot-time restoration and arbitrary third-party plugins still require separate validation.
+
+## Wine worker development
+
+Run `bash tests/soundfx-wine.sh` with Wine WoW64, both MinGW compilers, Python and Xvfb. This builds a trusted test effect and a separate Windows process in each architecture. The fixture checks two consecutive stereo blocks and an incomplete block. The worker takes a Windows DLL path, sample rate, block size and optional normalized parameters in index order. Its pipes carry interleaved stereo float32 frames. The private Wine prefix isolates test configuration only. It is not a security sandbox for unknown DLLs.
+
+This is an offline VST2 test path. The device editor and PipeWire adapter do not load these binaries yet. This test covers neither Windows system APO objects nor third-party plugin editor windows.
