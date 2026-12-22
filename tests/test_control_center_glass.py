@@ -38,6 +38,7 @@ FloatingWindow {
         tint: "transparent"
     }
     PrismSurface {
+        id: prism
         anchors.centerIn: parent
         width: 540; height: 64
         cornerRadius: 30
@@ -55,10 +56,10 @@ FloatingWindow {
         interval: 2000; running: true
         onTriggered: {
             if (!bg.captureSettled || !win.aligned(light) || !win.aligned(sound)) { Qt.exit(2); return }
-            win.contentItem.grabToImage(result => {
+            if (!prism.grabToImage(result => {
                 if (!result.saveToFile(Quickshell.env("CHECK_PATH"))) { Qt.exit(3); return }
                 Qt.quit()
-            })
+            })) Qt.exit(4)
         }
     }
 }""")
@@ -69,7 +70,7 @@ FloatingWindow {
             self.assertEqual(proc.returncode, 0, proc.stdout.decode()[-2000:])
             with Image.open(path) as shot:
                 center = shot.convert("RGBA").getpixel((shot.width // 2, shot.height // 2))
-                self.assertTrue(center[3] < 5 or center[2] > 150, center)
+                self.assertLess(center[3], 5, center)
 
 
 if __name__ == "__main__":
