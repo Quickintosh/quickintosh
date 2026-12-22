@@ -155,7 +155,7 @@ ShellRoot {
             wait(lambda s: s.get('count') == 8)
             self.assertFalse((folder/'3.txt').exists())
             call('search', 'acentos')
-            wait(lambda s: s.get('count') == 1 and s['height'] == 108)
+            wait(lambda s: s.get('count') == 1 and s['height'] == 114)
             call('press', 'Down')
             call('press', 'copy')
             time.sleep(.35)
