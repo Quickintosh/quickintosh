@@ -94,8 +94,8 @@ def commands(api,values,previous=()):
  layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
  neutral={'brightness':1.,'contrast':1.,'tint_color':0}
  commands.append('hl.plugin.hyprglass.preset("quickintosh-liquid",'+api.lua({
-  'inherits':'pomme','refraction_strength':1.15,'blur_strength':1.8,
-  'specular_strength':.14,'bevel_strength':.12,'chromatic_aberration':.02,
+  'inherits':'pomme','refraction_strength':1.65,'blur_strength':.65,
+  'specular_strength':.32,'bevel_strength':.24,'chromatic_aberration':.05,
   'light':neutral,'dark':neutral})+')')
  for t in TARGETS:
   target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
@@ -103,7 +103,7 @@ def commands(api,values,previous=()):
    # Do not flatten full-screen overlays into a single rectangular region.
    base='quickintosh-liquid'
    for ns in t['namespaces']:
-    layers.setdefault(ns,{'preset':base,'mask_mode':'alpha','mask_threshold':.004,
+    layers.setdefault(ns,{'preset':base,'mask_mode':'contour','mask_threshold':.004,
                           'mask_feather':.004,'live_resample':True})
   if p is None:
    if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
@@ -119,7 +119,7 @@ def commands(api,values,previous=()):
    commands.append('hl.window_rule('+api.lua({'name':'quickintosh-glass-windows-disabled','enabled':not p.get('enabled',True),'match':{'title':'.*'},'tag':'+hyprglass_disabled'})+')')
   else:
    layer={'preset':name,'mask_mode':'region' if target=='dock' else 'contour','mask_threshold':t.get('threshold',.001),'live_resample':p.get('live_resample',True),'exclude':not p.get('enabled',True)}
-   if target in NATIVE_PANELS:layer.update(mask_mode='alpha',mask_threshold=.004,mask_feather=.004)
+   if target in NATIVE_PANELS:layer.update(mask_mode='contour',mask_threshold=.004,mask_feather=.004)
    if target=='island':layer.update(mask_mode='alpha',mask_feather=island_feather)
    for namespace in t['namespaces']:
     layers[namespace]=menu_layer(namespace,layer) if target=='menus' else layer

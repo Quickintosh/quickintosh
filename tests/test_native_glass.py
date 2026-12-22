@@ -51,7 +51,7 @@ class GlassTests(unittest.TestCase):
    commands=glass.commands(Api,options).split(';')
    for namespace in ('quickshell:spotlight','quickshell:cc','quickshell:ai','quickshell:notifcenter','quickintosh:notification-banners','quickshell:osd'):
     layer,=[line for line in commands if 'layer("'+namespace+'"' in line]
-    self.assertIn('"mask_mode"]="alpha"',layer)
+    self.assertIn('"mask_mode"]="contour"',layer)
     self.assertIn('"live_resample"]=true',layer)
     self.assertEqual('"exclude"]=true' in layer, namespace=='quickshell:cc' and 'native-glass:cc:enabled' in options)
  def test_strict_profiles(self):
