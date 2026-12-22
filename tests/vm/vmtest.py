@@ -192,10 +192,19 @@ def image(distro, cache):
         raise SystemExit(f'no checksum for {name}')
     path = cache/name
     if not path.exists() or sha256(path) != found.group(1):
-        log('download', base+name)
-        fetch(base+name, path.with_suffix('.part'))
-        if sha256(path.with_suffix('.part')) != found.group(1):
-            raise SystemExit(f'checksum mismatch for {name}')
+        # Mirrors and runners' networks drop connections: a broken download is tried again before giving up.
+        for attempt in range(3):
+            log('download', base+name)
+            try:
+                fetch(base+name, path.with_suffix('.part'))
+                if sha256(path.with_suffix('.part')) == found.group(1):
+                    break
+                log('checksum mismatch for', name)
+            except OSError as error:
+                log('download failed:', error)
+            time.sleep(10)
+        else:
+            raise SystemExit(f'could not download {name} intact')
         path.with_suffix('.part').replace(path)
     if distro.startswith('mint-'):
         return mint_disk(path, found.group(1), cache)
@@ -609,8 +618,9 @@ def main():
             if vm.ssh(f'{PACKAGE_PRESENT} {package}', check=False, stdout=subprocess.DEVNULL).returncode == 0:
                 problems.append(f'{args.desktop} is still installed ({package}) after Replace')
         # Automatic login skips the greeter: logging out shows it, so the one LightDM is set to use must be there.
+        # Unnamed, LightDM uses the default it was built with (Arch's: lightdm-gtk-greeter), which the config never shows.
         greeter = vm.ssh("if systemctl is-active -q lightdm; then n=$(sudo lightdm --show-config 2>&1 | sed -n 's/.*greeter-session=//p' "
-                         "| tail -1); n=${n:-lightdm-greeter}; [ -e /usr/share/xgreeters/$n.desktop ] || echo $n; fi",
+                         "| tail -1); [ -z \"$n\" ] || [ -e /usr/share/xgreeters/$n.desktop ] || echo $n; fi",
                          check=False, stdout=subprocess.PIPE, text=True).stdout.split()
         if greeter:
             problems.append(f'the login screen has no greeter: LightDM is set to {greeter[0]}, which is not installed')

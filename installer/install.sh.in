@@ -197,6 +197,20 @@ attempt() {
         stop_timer
         return 0
     fi
+    # After one timeout Nix turns a binary cache off for the rest of the command and builds from source instead;
+    # a new command asks the cache again.
+    local tries=0
+    while (( tries < 2 )) && tail -n 80 "$log" | grep -Eqi \
+          'timeout was reached|temporarily disabled|unable to download|could not resolve host|connection reset|connection refused|ssl|tls'; do
+        tries=$((tries+1))
+        note "$(msg 'A conexão caiu; tentando de novo' 'The connection dropped; trying again' 'Se cortó la conexión; reintentando')"
+        printf '[network-retry]\n' >>"$log"
+        sleep $((tries*10))
+        if "$@" >>"$log" 2>&1; then
+            stop_timer
+            return 0
+        fi
+    done
     if [[ $target != nixos ]] && (( ! repaired )) && tail -n 80 "$log" | grep -Eqi \
        'file too short|hash mismatch|corrupt|truncated|unexpected end'; then
         repaired=1

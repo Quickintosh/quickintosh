@@ -1229,6 +1229,26 @@ class DesktopRemoval(Root):
         self.assertNotIn('lightdm', fake.db)
         self.assertTrue((self.root/'etc/apparmor.d/disable').is_dir())
 
+    def test_folders_left_by_a_package_someone_else_removed_go_too(self):
+        # Fedora: SDDM's install brought qt6-qtwayland-adwaita-decoration (a weak dependency next to GNOME), whose
+        # files sit in /usr/lib64/cmake/Qt6Gui that no package owns; the GNOME removal took it as unused, so the
+        # uninstall never saw its files and rpm left the folders.
+        fake = FakeHost('fedora', installed={'base'})
+        fake.files = {'base': ['/usr/', '/usr/lib64/']}
+        self.put('usr/lib64/libc.so', '')
+        (self.root/'usr/share/empty-before').mkdir(parents=True)
+        engine = SystemEngine.engine(self, fake)
+        engine.OWNED_MINIMUM = 0
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: (
+            fake.db.update(names), self.put('usr/lib64/cmake/Qt6Gui/Plugin.cmake', ''))
+        engine.recorded_install(['sddm'])
+        fake.db.discard('sddm')
+        (self.root/'usr/lib64/cmake/Qt6Gui/Plugin.cmake').unlink()  # removed by another transaction: rpm keeps the folders
+        engine.uninstall()
+        self.assertFalse((self.root/'usr/lib64/cmake').exists())
+        self.assertTrue((self.root/'usr/share/empty-before').is_dir())
+        self.assertTrue((self.root/'usr/lib64/libc.so').exists())
+
     def test_a_folder_its_package_owns_but_that_was_never_there_is_not_made(self):
         # Mint: apparmor owns /etc/apparmor.d/disable, but Mint's image has none; the uninstall must not make it.
         fake = FakeHost(installed={'base', 'apparmor'})

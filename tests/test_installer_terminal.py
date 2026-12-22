@@ -40,7 +40,7 @@ class Terminal(unittest.TestCase):
         self.assertNotIn('pacman', source)  # packages belong to the journaled engine
 
     def run_ui(self, target, locale, answers=b'1\n', from_file=False, config=None, cancelled=False, plain=False, broken=False, discord=True,
-               delay=0.1, outputs=False, pinned_fail=False, corrupt=False, fresh_nix=False, bad_checksum=False,
+               delay=0.1, outputs=False, pinned_fail=False, corrupt=False, offline_once=False, fresh_nix=False, bad_checksum=False,
                engine_fail='', args=(), code=None):
         if not shutil.which('script'):
             self.skipTest('util-linux script required for a controlling terminal')
@@ -79,6 +79,11 @@ echo "verbose dependency details"
 while [ "$1" != --out-link ]; do shift; done
 case "$3" in /nix/store/*) if [ "$PINNED_FAIL" = 1 ]; then echo "not substitutable"; exit 1; fi;; esac
 if [ "$BROKEN" = 1 ]; then ln -s /nix/store/fake "$2"; echo "download failed"; exit 1; fi
+if [ "$OFFLINE_ONCE" = 1 ] && [ ! -e "$HOME/was-offline" ]; then
+  touch "$HOME/was-offline"
+  echo "error: unable to download 'https://cache.nixos.org/x.narinfo': Timeout was reached (28) Connection timed out"
+  echo "substituter 'https://cache.nixos.org' is temporarily disabled because of this error we received before"; exit 1
+fi
 if [ "$CORRUPT" = 1 ] && [ ! -e "$HOME/repaired" ]; then
   touch "$HOME/repaired"; echo "libexample.so: file too short"; exit 1
 fi
@@ -120,7 +125,7 @@ exec {python} "$@"
             command += ' --config "$HOME/answers.json"'
         command += ''.join(' '+a for a in args)
         env = dict(DELAY=str(delay), HOME=str(home), TERM='xterm-256color', PATH=str(tools), LANG=locale, USER='tester',
-                   BROKEN=str(int(broken)), CORRUPT=str(int(corrupt)), PINNED_FAIL=str(int(pinned_fail)), SHELL='/bin/sh',
+                   BROKEN=str(int(broken)), CORRUPT=str(int(corrupt)), OFFLINE_ONCE=str(int(offline_once)), PINNED_FAIL=str(int(pinned_fail)), SHELL='/bin/sh',
                    QUICKINTOSH_SETUP=str(setup), FAKE_TOOL=FAKE_NIX_INSTALLER.decode(), REAL_PYTHON=python)
         if plain:
             env['NO_COLOR'] = '1'
@@ -308,6 +313,14 @@ exec {python} "$@"
         self.assertIn('Repairing the Nix store and retrying', out)
         self.assertEqual(self.actions().count('nix-store --verify --check-contents --repair'), 1)
         self.assertIn('[store-repair]', self.log())
+
+    def test_a_dropped_connection_is_tried_again(self):
+        # Nix turns a binary cache off for the rest of a command after one timeout and then builds everything from
+        # source (seen in CI: a compiler build that failed). A new command asks the cache again.
+        out = self.run_ui('arch', 'C', config={}, offline_once=True)
+        self.assertIn('The connection dropped; trying again', out)
+        self.assertNotIn('Could not prepare', out)
+        self.assertIn('[network-retry]', self.log())
 
     def test_failure(self):
         out = self.run_ui('arch', 'C', config={}, broken=True, plain=True)

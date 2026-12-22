@@ -528,6 +528,25 @@ class System:
                 gone.append(path)
         return gone
 
+    def empty_new_folders(self, folders_before):
+        """Empty folders in /usr that no package owns and that were not there before the install: what rpm leaves of
+        a package another transaction removed meanwhile (a desktop removal takes a weak dependency the install
+        brought), whose files the uninstall never saw."""
+        if folders_before is None:
+            return
+        owned = self.packages.owned_all()
+        if len(owned) < self.OWNED_MINIMUM:
+            return
+        for folder, children, files in os.walk(self.root/'usr', topdown=False):
+            path = '/'+os.path.relpath(folder, self.root)
+            if path.count('/') < 3 or path in folders_before or path in owned or os.path.islink(folder):
+                continue
+            try:
+                if not any(os.scandir(folder)):
+                    os.rmdir(folder)
+            except OSError:
+                pass
+
     def package_leftovers(self, files, since, folders_before=None):
         """What removed packages leave in their own folders: hook output (icon, MIME, dconf indexes), bytecode,
         links that enabled their units, and the folders that end up empty. Only paths no installed package
@@ -815,6 +834,7 @@ class System:
                     self.rebuild_hwdb()
                 for path in self.package_leftovers(files, entry.get('started', entry.get('time', 0)), self.saved_folders(entry)):
                     notes.append(f'kept {path}: settings someone changed')
+                self.empty_new_folders(self.saved_folders(entry))
                 self.remove_accounts(entry)
                 self.forget_folders(entry)  # last: a failed step above keeps it for the next try
             finally:
