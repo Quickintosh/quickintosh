@@ -19,6 +19,7 @@ ColumnLayout {
     property string error:""
     property var controls:({})
     property var loadedChain:[]
+    property var windows:({})
     readonly property var types:["PK","LS","HS","HP","LP","NO","AP","ladspa","lv2","vst2"]
     readonly property var names:["Peak","Low shelf","High shelf","High pass","Low pass","Notch","All pass","LADSPA","LV2","Windows VST2"]
     readonly property var curves:[[0,0,0,0,0,0,0,0,0,0],[5,4,3,1,0,0,0,0,0,0],[-7,-5,-3,-1,0,2,3,2,0,-2],[2,2,0,-1,-2,-1,1,2,3,2]]
@@ -61,6 +62,7 @@ ColumnLayout {
                 preset.currentIndex=match<0?4:match
                 panel.loaded=true
                 panel.controls=result.controls || {}
+                panel.windows=result.windows || {}
                 panel.loadedChain=result.profile.chain.slice()
                 panel.confirmed=!!result.confirmed
                 panel.dirty=JSON.parse(helper.payload).op==="import"
@@ -192,6 +194,9 @@ ColumnLayout {
                 id:effect
                 required property int index
                 readonly property var item:panel.profile.chain[index] || {}
+                readonly property var descriptors:panel.windows[item.token] || []
+                property int page:0
+                onDescriptorsChanged:page=0
                 readonly property bool windowsPlugin:item.kind==="vst2"
                 readonly property bool nativePlugin:["ladspa","lv2"].includes(item.kind)
                 function edit(key,value) {
@@ -245,7 +250,7 @@ ColumnLayout {
                             const list=panel.profile.chain.slice()
                             list[effect.index]=Object.assign({},effect.item,{
                                 plugin:decodeURIComponent(selectedFile.toString().replace(/^file:\/\//,"")),
-                                values:[],bits:0
+                                values:[],bits:0,token:""
                             })
                             panel.change("chain",list)
                         }
@@ -270,41 +275,64 @@ ColumnLayout {
                         color:Theme.textSecondary
                         text:I18n.tr("Only use trusted DLLs. Applying runs the plugin via Wine and enables automatic loading.")
                     }
+                    RowLayout {
+                        visible:effect.descriptors.length>8
+                        TahoeButton {
+                            text:"‹"
+                            enabled:effect.page>0
+                            Accessible.name:I18n.tr("Previous")
+                            onClicked:effect.page--
+                        }
+                        LabelText {
+                            Layout.fillWidth:true
+                            horizontalAlignment:Text.AlignHCenter
+                            text:(effect.page+1)+" / "+Math.ceil(effect.descriptors.length/8)
+                        }
+                        TahoeButton {
+                            text:"›"
+                            enabled:(effect.page+1)*8<effect.descriptors.length
+                            Accessible.name:I18n.tr("Next")
+                            onClicked:effect.page++
+                        }
+                    }
                     Repeater {
-                        model:effect.windowsPlugin ? (effect.item.values?.length || 0) : 0
+                        model:Math.max(0,Math.min(8,effect.descriptors.length-effect.page*8))
                         delegate:RowLayout {
                             id:parameter
                             required property int index
-                            LabelText {text:I18n.tr("Parameter")+" "+(parameter.index+1)}
+                            readonly property int number:effect.page*8+index
+                            readonly property var info:effect.descriptors[number] || {}
+                            readonly property real normalized:effect.item.values?.[number] ?? info.value ?? 0
+                            LabelText {
+                                id:parameterName
+                                Layout.preferredWidth:100
+                                text:parameter.info.name || I18n.tr("Parameter")+" "+(parameter.number+1)
+                            }
                             TahoeSlider {
                                 Layout.fillWidth:true
                                 from:0;to:1;stepSize:.001
-                                value:effect.item.values?.[parameter.index] ?? 0
-                                Accessible.name:I18n.tr("Parameter")+" "+(parameter.index+1)
+                                value:parameter.normalized
+                                Accessible.name:parameterName.text
                                 onMoved:{
-                                    const list=effect.item.values.slice()
-                                    list[parameter.index]=value
+                                    const list=(effect.item.values || []).slice()
+                                    while(list.length<parameter.number)list.push(effect.descriptors[list.length].value)
+                                    list[parameter.number]=value
                                     effect.edit("values",list)
                                 }
                             }
                             LabelText {
-                                Layout.preferredWidth:54
+                                Layout.preferredWidth:88
                                 horizontalAlignment:Text.AlignRight
-                                text:Math.round((effect.item.values?.[parameter.index] || 0)*1000)/10+"%"
+                                text:parameter.info.display && Math.abs(parameter.normalized-parameter.info.value)<.00001 ?
+                                    [parameter.info.display,parameter.info.unit].filter(Boolean).join(" ") :
+                                    Math.round(parameter.normalized*1000)/10+"%"
                             }
                         }
                     }
-                    RowLayout {
-                        visible:!!effect.item.plugin
-                        TahoeButton {
-                            text:I18n.tr("Add parameter")
-                            onClicked:effect.edit("values",(effect.item.values || []).concat([.5]))
-                        }
-                        TahoeButton {
-                            text:I18n.tr("Remove last")
-                            enabled:!!effect.item.values?.length
-                            onClicked:effect.edit("values",effect.item.values.slice(0,-1))
-                        }
+                    TahoeButton {
+                        visible:!!effect.item.values?.length
+                        text:I18n.tr("Reset parameters")
+                        onClicked:effect.edit("values",[])
                     }
                 }
                 ColumnLayout {

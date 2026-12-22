@@ -1,5 +1,7 @@
 """Serve one explicitly selected stereo VST2 in a dedicated Wine process."""
 import argparse
+import json
+import math
 import os
 from pathlib import Path
 import socket
@@ -38,7 +40,23 @@ def block(worker, data):
     return result
 
 
-def supervise(endpoint, token):
+def describe(stream):
+    count, = struct.unpack("<I", stream.read(4))
+    if count > 4096:
+        raise ValueError("Invalid control count")
+    record = struct.Struct("<f64s64s64s")
+    parameters = []
+    for _ in range(count):
+        value, *labels = record.unpack(stream.read(record.size))
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError("Invalid control value")
+        name, display, unit = (text.partition(b"\0")[0].decode("cp1252","replace").strip()
+                               for text in labels)
+        parameters.append(dict(value=value,name=name,display=display,unit=unit))
+    return json.dumps(parameters).encode()
+
+
+def supervise(endpoint, token, metadata):
     with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as ctl:
         ctl.bind(str(endpoint))
         ctl.listen(4)
@@ -51,7 +69,11 @@ def supervise(endpoint, token):
                     if message == b"stop " + token.encode():
                         os.kill(os.getpid(),signal.SIGTERM)
                         return
-                    connection.sendall(token.encode())
+                    if message == b"parameters " + token.encode():
+                        for offset in range(0,len(metadata),16384):
+                            connection.sendall(metadata[offset:offset+16384])
+                    else:
+                        connection.sendall(token.encode())
                 except OSError:
                     continue
 
@@ -73,12 +95,13 @@ def serve(args):
     with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as server:
         server.bind(str(endpoint))
         try:
-            with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
+            with subprocess.Popen(command, env=dict(os.environ, QUICKINTOSH_VST_DESCRIBE="1"), stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
                 try:
+                    metadata=describe(worker.stdout)
                     block(worker, bytes(SIZE))
                     server.listen(4)
                     if args.token:
-                        threading.Thread(target=supervise, args=(endpoint.with_suffix(".ctl"),args.token),
+                        threading.Thread(target=supervise, args=(endpoint.with_suffix(".ctl"),args.token,metadata),
                                          daemon=True).start()
                     print("ready", flush=True)
                     while True:

@@ -29,7 +29,7 @@ Run `bash tests/soundfx-private.sh` from the repository. The test starts a priva
 
 ## Windows stereo VST2
 
-On x86_64 Linux the Nix shell packages a native LADSPA bridge and two Windows workers. Restart PipeWire through the next login after installation to refresh the plugin path. Choose Windows VST2, Add, then Choose… and select a trusted DLL. Add normalized parameters in DLL index order as needed. Applying launches Wine with a separate audio prefix. This does not isolate untrusted code. The manager pins the DLL digest for automatic restoration. After a file change, check the replacement before applying again. Turning processing off and applying stops the associated relay. VST2 support currently requires stereo, 48 kHz, VSTPluginMain and processReplacing. Generic controls do not yet discover parameter names or ranges.
+On x86_64 Linux the Nix shell packages a native LADSPA bridge and two Windows workers. Restart PipeWire through the next login after installation to refresh the plugin path. Choose Windows VST2, Add, then Choose… and select a trusted DLL. Add normalized parameters in DLL index order as needed. Applying launches Wine with a separate audio prefix. This does not isolate untrusted code. The manager pins the DLL digest for automatic restoration. After a file change, check the replacement before applying again. Turning processing off and applying stops the associated relay. VST2 support currently requires stereo, 48 kHz, VSTPluginMain and processReplacing. After applying, the generic editor shows reported names, display values and units in groups of eight. Sliders use normalized values. Reset parameters and apply to reload DLL defaults.
 
 ## Wine worker development
 

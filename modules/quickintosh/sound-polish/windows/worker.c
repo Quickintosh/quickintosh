@@ -39,6 +39,26 @@ static int stream(Effect *effect) {
     return result;
 }
 
+// Only the managed relay expects this prefix. Direct clients use raw PCM.
+static int describe(Effect *e) {
+    uint32_t count = e->parameters;
+    if (count > 4096 || (count && !e->get)) return 0;
+    if (fwrite(&count, sizeof(count), 1, stdout) != 1) return 0;
+    for (unsigned i = 0; i < count; ++i) {
+        float value = e->get(e, i);
+        if (!isfinite(value) || value<0 || value>1) value=0;
+        if (fwrite(&value, sizeof(value), 1, stdout) != 1) return 0;
+        // effGetParamName, effGetParamDisplay and effGetParamLabel.
+        for (int op=8; op>=6; --op) {
+            char text[256]={0};
+            e->dispatch(e,op,i,0,text,0);
+            text[63]=0;
+            if (fwrite(text, 1, 64, stdout)!=64) return 0;
+        }
+    }
+    return fflush(stdout)==0;
+}
+
 // Run in a dedicated process. Only load a plugin explicitly selected by the user.
 int wmain(int argc,wchar_t **argv) {
     if(argc<4) {fprintf(stderr,"argc=%d\n",argc);return 1;}
@@ -64,6 +84,7 @@ int wmain(int argc,wchar_t **argv) {
         if(!e->set || end==argv[i] || *end || !isfinite(v) || v<0 || v>1) goto done;
         e->set(e,i-4,v);
     }
+    if (getenv("QUICKINTOSH_VST_DESCRIBE") && !describe(e)) goto done;
     e->dispatch(e,POWER,0,1,NULL,0);
     e->dispatch(e,START,0,0,NULL,0);
     result=stream(e);

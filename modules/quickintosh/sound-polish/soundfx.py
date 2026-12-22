@@ -222,7 +222,7 @@ def handle(req):
     confirmed=bool(params and present(profile,params) and manager.running(profile))
     if req["op"]=="read" and state=="running" and profile["enabled"] and not confirmed:
         return dict(profile=profile,confirmed=False,failed=True)
-    return dict(profile=profile,confirmed=confirmed,
+    return dict(profile=profile,confirmed=confirmed,windows=manager.parameters(profile),
                 controls={k:v for k,v in (params or {}).items() if re.match(r"fx\d+:",k)})
 
 

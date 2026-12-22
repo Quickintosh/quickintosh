@@ -84,13 +84,28 @@ for kind,plugin,control in [('ladspa','ZamComp-ladspa',dict(Threshold=-18,Ratio=
     print(kind,read['controls'],flush=True)
     assert read['confirmed'] and all(.01<v<.8 for v in levels)
 if os.getenv('QI_TEST_VST'):
-    save('StudioOut',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',plugin=os.environ['QI_TEST_VST']+'/gain.dll',values=[.25])]))
+    result=save('StudioOut',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',plugin=os.environ['QI_TEST_VST']+'/gain.dll',values=[.25])]))
+    token=result['profile']['chain'][0]['token']
+    assert result['windows'][token]==[dict(name='Gain',display='25',unit='%',value=.25)]
+    print('PASS plugin parameter discovery',result['windows'][token],flush=True)
     assert all(abs(v-.025)<.001 for v in capture('StudioIn',True))
     save('StudioOut',fx.DEFAULT)
     assert all(abs(v-.1)<.001 for v in capture('StudioIn',True))
     save('TestMic',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',plugin=os.environ['QI_TEST_VST']+'/gain.dll',values=[.25])]))
     assert all(abs(v-.25)<.002 for v in capture('TestMic'))
-    print('PASS Wine stereo via PipeWire')
+    saved=fx.handle(dict(op='read',id=i,serial=s))
+    fx.manager.stop(fx.manager.effects(saved['profile']))
+    import time
+    time.sleep(.3)
+    assert not fx.manager.running(saved['profile'])
+    fx.handle(dict(op='restore'))
+    assert all(abs(v-.25)<.002 for v in capture('TestMic'))
+    restored=fx.handle(dict(op='read',id=i,serial=s))
+    assert restored['confirmed'] and restored['windows']==saved['windows'] and restored['windows']
+    print('PASS Wine stereo via PipeWire and restored parameter metadata')
+    save('TestMic',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',plugin=os.environ['QI_TEST_VST']+'/gain.dll',values=[])]))
+    assert all(abs(v-.75)<.002 for v in capture('TestMic'))
+    print('PASS factory gain restored')
 save('TestMic',fx.DEFAULT)
 assert all(abs(v-1)<.002 for v in capture('TestMic'))
 try:

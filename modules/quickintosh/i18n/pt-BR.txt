@@ -1277,3 +1277,4 @@ Output disconnected|Saída desconectada
 No compatible audio ports|Nenhuma porta de áudio compatível
 An external link already monitors this input|Outro aplicativo já monitora esta entrada
 Could not verify microphone monitoring|Não foi possível confirmar o monitoramento
+Reset parameters|Redefinir parâmetros

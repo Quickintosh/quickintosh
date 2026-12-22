@@ -26,9 +26,21 @@ def request(slot, message=b"status"):
         try:
             conn.connect(str(RUNTIME / f"{slot}.ctl"))
             conn.sendall(message)
+            if message.startswith(b"parameters "):
+                return b"".join(iter(lambda:conn.recv(16384), b"")).decode()
             return conn.recv(256).decode()
         except OSError:
             return ""
+
+
+def parameters(profile):
+    result={}
+    for item in effects(profile):
+        token=item["token"]
+        raw=request(item["slot"],b"parameters "+token.encode())
+        if raw and raw.startswith("["):
+            result[token]=json.loads(raw)
+    return result
 
 
 def running(profile):
