@@ -177,13 +177,22 @@ Item {
         select(win.answers.indexOf(row))
         menu.show(item,x,y,options)
     }
+    readonly property int visibleRows: gridMode ? Math.max(2, Math.min(8, prefs.gridRows)) : Math.max(4, Math.min(12, prefs.listRows))
+    readonly property string rowsLabel: I18n.lang === "pt_BR" ? "Fileiras visíveis" : I18n.lang === "es" ? "Filas visibles" : "Visible rows"
+    function chooseRows() {
+        const choices = []
+        for (let n = gridMode ? 2 : 4; n <= (gridMode ? 8 : 12); ++n)
+            choices.push({key:"rows:"+n, label:String(n), icon:gridMode ? "grid" : "list", checked:n === visibleRows})
+        menu.show(more,more.width-254,more.height,choices)
+    }
     function options() {
         const list = []
         for (const pair of [["auto",I18n.tr("Automatic"),"suggest"],["grid",I18n.tr("Grid"),"grid"],["list",I18n.tr("List"),"list"]])
             list.push({key:pair[0],label:pair[1],icon:pair[2],checked:prefs.layoutMode === pair[0]})
+        if (apps) list.push({key:"rows", label:rowsLabel + " · " + visibleRows, icon:gridMode ? "grid" : "list"})
         for (const pair of [["applications",I18n.tr("Applications"),"apps"],["files",I18n.tr("Files"),"folder"],
                             ["actions",I18n.tr("Actions"),"actions"],["clipboard",I18n.tr("Clipboard","clipboard"),"files"]])
-            if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===3})
+            if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===(apps ? 4 : 3)})
         list.push({key:"settings",label:I18n.tr("Spotlight Settings"),icon:"search",divider:true})
         menu.show(more,more.width-254,more.height,list)
     }
@@ -221,7 +230,12 @@ Item {
         objectName: "spotlight-options"
         onClosed: if (nav.win.visible && !nav.previewing) nav.win.focusInput()
         onChosen: key => {
-            if (["grid","list","auto"].includes(key)) {
+            if (key === "rows") Qt.callLater(nav.chooseRows)
+            else if (key.startsWith("rows:")) {
+                if (nav.gridMode) nav.prefs.gridRows = Number(key.slice(5))
+                else nav.prefs.listRows = Number(key.slice(5))
+                Qt.callLater(()=>nav.select(nav.win.currentIdx))
+            } else if (["grid","list","auto"].includes(key)) {
                 nav.prefs.layoutMode = key
                 Qt.callLater(()=>nav.select(nav.win.currentIdx))
             } else if (key === "settings") { nav.win.closeGracefully(); SettingsLauncher.open("spotlight") }
@@ -246,6 +260,7 @@ Item {
         }
         SpotlightButton {
             id: more
+            suppressTip: nav.menuOpen
             objectName: "spotlight-more"
             symbol: "more"; size: 20; text: I18n.tr("More","clipboard")
             onClicked: nav.options()

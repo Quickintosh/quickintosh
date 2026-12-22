@@ -37,6 +37,8 @@ config = root/'services/ShellConfig.qml'
 anchor = 'property JsonObject spotlight: JsonObject {'
 save(config, once(config.read_text(), anchor, anchor + '''
                 property string layoutMode: "auto"
+                property int listRows: 9
+                property int gridRows: 4
                 property bool suggestApps: true
                 property bool suggestFiles: true
                 property bool filePreviews: true
@@ -264,7 +266,7 @@ s = section(s, '                                Layout.preferredHeight: win.show
             '''                                Layout.preferredHeight: Math.max(0,Math.min(win.height - 164,
                                     win.showingShellOutput ? 320 : nav.calculation ? 0 :
                                     win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319) :
-                                    win.answers.length ? Math.min(nav.actions ? 319 : 400,results.implicitHeight + 16) : nav.browsing ? 70 : 0))
+                                    win.answers.length ? Math.min(nav.apps ? nav.visibleRows * 44 + 16 : nav.actions ? 319 : 400,results.implicitHeight + 16) : nav.browsing ? 70 : 0))
                                 Text {
                                     visible: nav.browsing && !win.answers.length
                                     anchors.centerIn: parent; text: I18n.tr("No matching items")
@@ -304,7 +306,7 @@ s = once(s, 'Image {\n                                    id: searchIcon', 'Impl
 s = section(s, '                                    layer.enabled: !apps || !LayeredIcons.customApps',
             '                                }\n\n                                Text {',
             '                                    color: Library.symbolTint(root.textColor, apps, LayeredIcons.customApps)\n')
-s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? 459 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / Math.max(1,Math.floor((resultsContainer.width-10)/88))) * 100 + (nav.files ? 76 : 20)))')
+s = once(s, 'win.gridMode ? (nav.apps ? 459 : nav.files ? 399 : 319)', 'win.gridMode ? Math.min(nav.apps ? nav.visibleRows * 100 + 20 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / Math.max(1,Math.floor((resultsContainer.width-10)/88))) * 100 + (nav.files ? 76 : 20)))')
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
 save(path,s)
 

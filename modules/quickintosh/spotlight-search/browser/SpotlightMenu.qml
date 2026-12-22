@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components.glass
 import QtQuick.Controls.Basic
 import QtQuick.Controls.impl as Impl
 import qs.services
@@ -29,10 +30,16 @@ Popup {
         close()
         chosen(key)
     }
-    background: Rectangle {
+    background: BoxGlass {
+        transparent: Theme.isGlass && !Theme.plainSurfaces
+        highlightEnabled: false
         radius: 15
-        color: Qt.alpha(Theme.panel, Theme.isGlass && !Theme.plainSurfaces ? .83 : .97)
-        border.color: Theme.panelRim
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: parent.transparent ? Qt.alpha(Theme.window, .18) : Theme.panel
+            border.color: Theme.panelRim
+        }
     }
     contentItem: ListView {
         id: view

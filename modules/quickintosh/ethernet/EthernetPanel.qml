@@ -8,6 +8,11 @@ import qs.services
 
 Item {
     id: root
+    // Use distance-field glyphs consistently at fractional output scales.
+    component PanelText: CFText {
+        renderType: Text.QtRendering
+        textFormat: Text.PlainText
+    }
     signal closeRequested()
     property var target: null
     property bool confirming: false
@@ -40,7 +45,7 @@ Item {
         Item {
             width: parent.width
             height: 54
-            CFText { x:20; anchors.verticalCenter:parent.verticalCenter; text:"Ethernet"; font.pixelSize:17; font.weight:Font.DemiBold }
+            PanelText { x:20; anchors.verticalCenter:parent.verticalCenter; text:"Ethernet"; font.pixelSize:17; font.weight:Font.DemiBold }
             WifiSwitch {
                 anchors.right:parent.right
                 anchors.rightMargin:20
@@ -51,7 +56,7 @@ Item {
             }
         }
         Rectangle { x:20; width:parent.width-40; height:1; color: MenuBarMetrics.menuBorder }
-        CFText {
+        PanelText {
             x:20; height:36; verticalAlignment:Text.AlignVCenter
             visible: !Wired.first || Wired.failed || Wired.busy
             text: Wired.failed ? Wired.tr("Falha na operação","Operation failed","Error en la operación")
@@ -79,9 +84,9 @@ Item {
                         }
                         Column {
                             x:62; y:12; width:parent.width-82; spacing:4
-                            CFText { width:parent.width; elide:Text.ElideRight; font.pixelSize:14; text:row.modelData.profile || row.modelData.device }
-                            CFText { font.pixelSize:13; text:[Wired.status(row.modelData),row.modelData.speed].filter(Boolean).join(" · ") }
-                            CFText { width:parent.width; elide:Text.ElideRight; gray:true; font.pixelSize:12; text:row.modelData.ip || row.modelData.ipv6 || row.modelData.device }
+                            PanelText { width:parent.width; elide:Text.ElideRight; font.pixelSize:14; text:row.modelData.profile || row.modelData.device }
+                            PanelText { font.pixelSize:13; text:[Wired.status(row.modelData),row.modelData.speed].filter(Boolean).join(" · ") }
+                            PanelText { width:parent.width; elide:Text.ElideRight; gray:true; font.pixelSize:12; text:row.modelData.ip || row.modelData.ipv6 || row.modelData.device }
                         }
                         MouseArea {
                             id:hit
@@ -100,7 +105,7 @@ Item {
         Rectangle { x:20; width:parent.width-40; height:1; color:MenuBarMetrics.menuBorder }
         Item {
             width:parent.width; height:44
-            CFText { x:20; anchors.verticalCenter:parent.verticalCenter; gray:true; font.pixelSize:14; text:Wired.tr("Ajustes de Ethernet…","Ethernet Settings…","Ajustes de Ethernet…") }
+            PanelText { x:20; anchors.verticalCenter:parent.verticalCenter; gray:true; font.pixelSize:14; text:Wired.tr("Ajustes de Ethernet…","Ethernet Settings…","Ajustes de Ethernet…") }
             MouseArea { anchors.fill:parent; cursorShape:Qt.PointingHandCursor; onClicked:{ SettingsLauncher.open("network"); root.closeRequested() } }
         }
     }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components.glass
 import QtQuick.Controls.Basic
 import QtQuick.Effects
 import QtQuick.Controls.impl as Impl
@@ -20,10 +21,16 @@ Menu {
         y = Math.max(6, Math.min(p.y, parent.height - (globalMenu ? 26 : 66) - 6))
         open()
     }
-    background: Rectangle {
+    background: BoxGlass {
+        transparent: Theme.isGlass && !Theme.plainSurfaces
+        highlightEnabled: false
         radius: 10
-        color: Qt.alpha(Theme.panel, Theme.isGlass && !Theme.plainSurfaces ? .83 : .97)
-        border.color: Theme.panelRim
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: parent.transparent ? Qt.alpha(Theme.window, .18) : Theme.panel
+            border.color: Theme.panelRim
+        }
         layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
         layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Theme.shadow; shadowVerticalOffset: 3; shadowBlur: 0.5 }
     }
@@ -52,7 +59,9 @@ Menu {
                 color: command.highlighted ? menu.accentInk : Theme.textPrimary
             }
         }
-        background: Rectangle { radius: 6; color: command.highlighted ? menu.accent : "transparent" }
+        background: BoxGlass {
+        transparent: Theme.isGlass && !Theme.plainSurfaces
+        highlightEnabled: false radius: 6; color: command.highlighted ? menu.accent : "transparent" }
     }
     Command {
         id: paste

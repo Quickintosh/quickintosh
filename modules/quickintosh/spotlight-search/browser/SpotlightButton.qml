@@ -10,11 +10,12 @@ Button {
     property int size: 18
     property bool flipped: false
     implicitWidth: caption ? label.implicitWidth + size + 25 : 32
-    implicitHeight: 30
+    implicitHeight: caption ? 30 : 32
+    property bool suppressTip: false
     padding: 0
     focusPolicy: Qt.NoFocus
     Accessible.name: text
-    ToolTip.visible: hovered && !caption && text.length > 0
+    ToolTip.visible: hovered && !suppressTip && !caption && text.length > 0
     ToolTip.text: text
     ToolTip.delay: 600
     background: Rectangle {
@@ -22,10 +23,10 @@ Button {
         color: button.down ? Theme.controlTrack : button.hovered ? Theme.fillHover : button.caption ? Theme.fillControl : "transparent"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 90 } }
     }
-    contentItem: Row {
-        spacing: 6
-        leftPadding: button.caption ? 10 : (button.width-button.size)/2
+    contentItem: Item {
+
         Impl.IconImage {
+            x: button.caption ? 10 : (parent.width-width)/2
             anchors.verticalCenter: parent.verticalCenter
             source: "icons/" + button.symbol + ".png"
             color: Theme.textPrimary
@@ -35,6 +36,7 @@ Button {
         }
         Text {
             id: label
+            x: button.size + 16
             anchors.verticalCenter: parent.verticalCenter
             text: button.caption
             font.family: "SF Pro Text"; font.pixelSize: 12

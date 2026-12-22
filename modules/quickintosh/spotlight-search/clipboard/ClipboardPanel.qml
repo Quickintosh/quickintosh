@@ -30,7 +30,7 @@ FocusScope {
     readonly property bool previewing: !!current && !field.inputMethodComposing
     readonly property int rowHeight: 42
     readonly property int headerHeight: 60
-    implicitHeight: headerHeight + 1 + (rows.length ? Math.min(7, rows.length) * rowHeight + 5 : 48)
+    implicitHeight: headerHeight + 7 + (rows.length ? Math.min(7, rows.length) * rowHeight + 5 : 48)
 
     function linear(c) { return c <= .04045 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4) }
     function kind(row) {
@@ -199,7 +199,7 @@ FocusScope {
     ListView {
         id: list
         objectName: "clipboard-history"
-        x: 8; y: panel.headerHeight + 1; width: panel.width - 16; height: panel.height - y - 5
+        x: 8; y: panel.headerHeight + 7; width: panel.width - 16; height: panel.height - y - 5
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
@@ -258,7 +258,7 @@ FocusScope {
             }
             Image {
                 id: artwork
-                x: 5; y: 7; width: 28; height: 28
+                x: 4; y: 6; width: 30; height: 30
                 asynchronous: true
                 sourceSize: Qt.size(84, 84)
                 mipmap: true
@@ -275,7 +275,7 @@ FocusScope {
                 mipmap: true
             }
             Image {
-                x: 23; y: 26; width: 11; height: 11
+                x: 23; y: 24; width: 14; height: 14
                 source: row.modelData.type === "url" ? "" : row.application
                 mipmap: true
                 fillMode: Image.PreserveAspectFit
@@ -300,16 +300,16 @@ FocusScope {
             Button {
                 id: copier
                 x: parent.width - 32; y: 5; width: 32; height: 32
-                padding: 9
+                padding: 6
                 Accessible.name: I18n.tr("Copy") + " " + panel.title(row.modelData)
                 background: Item {
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 20; height: 20; radius: 10
+                        width: 26; height: 26; radius: 13
                         color: Qt.alpha(row.foreground, copier.hovered || copier.visualFocus ? .24 : Theme.isGlass ? .10 : .14)
                     }
                 }
-                contentItem: SymbolImage { source: "icons/copy.png"; tint: row.foreground; opacity: copier.hovered || copier.visualFocus ? 1 : .88 }
+                contentItem: SymbolImage { source: "icons/copy.png"; tint: row.chosen ? row.foreground : Theme.textPrimary; opacity: copier.hovered || copier.visualFocus ? 1 : .78 }
                 onClicked: panel.store.run("copy", row.modelData.id)
             }
         }

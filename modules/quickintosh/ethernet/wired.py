@@ -11,7 +11,7 @@ def snapshot():
               'GENERAL.HWADDR,WIRED-PROPERTIES.CARRIER,IP4.ADDRESS,IP4.GATEWAY,'
               'IP4.DNS,IP6.ADDRESS,IP6.DNS')
     text = subprocess.check_output(['nmcli', '-t', '-e', 'no', '-f', fields, 'device', 'show'],
-                                   env=dict(os.environ, LC_ALL='C'), text=True, timeout=6)
+                                   env=dict(os.environ, LC_ALL='C'), encoding='utf-8', errors='replace', timeout=6)
     result = []
     wireless = []
     for block in text.split('GENERAL.DEVICE:')[1:]:
