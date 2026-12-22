@@ -91,6 +91,34 @@ class Updates(unittest.TestCase):
             self.assertEqual(git('rev-parse','HEAD'),after)
             self.assertEqual(subprocess.check_output(['git','-C',str(u.ROOT/'updates/source.git'),'show',after+':sample'],text=True),'two')
 
+    def test_source_cache_fetch_starts_no_background_maintenance(self):
+        # git fetch spawns a detached "git maintenance run --auto" that keeps writing into the
+        # cache after source_ref returns, outside the update lock (and races any cleanup).
+        repo = self.base/'upstream'
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
+        git('init','--quiet')
+        (repo/'sample').write_text('one')
+        git('add','sample')
+        git('-c','user.name=Fixture','-c','user.email=test@example.org','commit','-qm','one')
+        target = git('rev-parse','HEAD')
+        real_run = subprocess.run
+        fetches = []
+        def run(argv, *args, **kwargs):
+            if 'fetch' in argv:
+                fetches.append(kwargs.get('env') or {})
+            return real_run(argv, *args, **kwargs)
+        with patch.object(u, 'REPOSITORY', repo.as_uri()), patch.object(u.subprocess, 'run', run), \
+                tempfile.TemporaryFile(mode='w+') as stream:
+            u.source_ref(target, stream)
+        self.assertTrue(fetches)
+        for env in fetches:
+            config = {env[f'GIT_CONFIG_KEY_{i}']: env[f'GIT_CONFIG_VALUE_{i}']
+                      for i in range(int(env.get('GIT_CONFIG_COUNT', '0')))}
+            self.assertEqual(config.get('maintenance.auto'), 'false')
+            self.assertEqual(config.get('gc.auto'), '0')
+
     def test_check_only_compares_quickintosh_revision(self):
         with patch.object(u, 'remote_revision', return_value='b'*40):
             result = u.check(True)
