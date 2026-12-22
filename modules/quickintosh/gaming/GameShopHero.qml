@@ -10,7 +10,7 @@ FocusScope {
     required property var flow
     readonly property var market:flow.market
     readonly property var host:market.host
-    readonly property var selection:flow.product
+    readonly property var selection:flow.searching ? null : flow.product
     readonly property var prefs:SettingsPreferences.accessibility
     readonly property bool simple:prefs.reduceTransparency || prefs.increaseContrast
     readonly property real u:Math.min(2,Math.max(.79,Math.min(width/1450,height/835)))*Math.min(1.4,prefs.textScale)
@@ -264,7 +264,7 @@ FocusScope {
             width:parent.width
             Copy {
                 Layout.fillWidth:true;font.weight:Font.DemiBold;font.pixelSize:Math.round(25*home.u)
-                text:home.market.term ? I18n.tr("Search results") : home.flow.filterTitle || I18n.tr(home.market.publicLoaded ? "Featured games" : "Your catalogue")
+                text:home.flow.filterTitle || I18n.tr(home.market.publicLoaded ? "Featured games" : "Your catalogue")
             }
             Copy {
                 text:(home.market.offset*24+home.flow.index+1)+"  /  "+home.market.count
@@ -276,7 +276,7 @@ FocusScope {
             width:parent.width;height:home.cardHeight
             orientation:ListView.Horizontal
             spacing:home.gap
-            model:home.market.products
+            model:home.flow.searching ? [] : home.market.products
             currentIndex:home.flow.index
             boundsBehavior:Flickable.StopAtBounds
             highlightMoveDuration:GameMotion.duration(185)

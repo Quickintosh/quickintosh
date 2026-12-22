@@ -10,7 +10,9 @@ FocusScope {
     readonly property alias sheet:detail
     readonly property alias hero:store
     readonly property var productView:productLoader.item
-    readonly property bool inHeader:store.inHeader
+    readonly property var searchPage:results.item
+    readonly property bool searching:!!market.term
+    readonly property bool inHeader:searching ? !!results.item?.inHeader : store.inHeader
     readonly property var transfers:manager.item
     readonly property bool managing:["downloads","history","accounts","sources","manage","preferences","disk","schedule"].includes(mode)
     property string focusKey:""
@@ -82,7 +84,7 @@ FocusScope {
     function restore() {
         if(typing || picker)return
         if(mode==="product")productView?.forceActiveFocus()
-        else if(mode==="store")store.forceActiveFocus()
+        else if(mode==="store")(results.item || store).forceActiveFocus()
         else if(managing)transfers?.forceActiveFocus()
         else detail.forceActiveFocus()
     }
@@ -146,7 +148,8 @@ FocusScope {
         editing="";choosing=""
         Qt.callLater(restore)
         if(key==="search") {
-            market.term=value
+            market.term=value.trim()
+            results.item?.reset()
             browse(market.favorites,market.channel,market.channelLabel)
         } else if(key==="source") {
             path=value
@@ -217,7 +220,7 @@ FocusScope {
         if(entry){entry.navigate(button);return}
         if(picker){picker.navigate(button);return}
         if(mode==="product"){productView?.navigate(button);return}
-        if(!busy && mode==="store" && store.headerInput(button))return
+        if(!busy && mode==="store" && (searching ? results.item?.handle(button) : store.headerInput(button)))return
         if(managing && transfers?.headerInput(button))return
         if(button===1){back();return}
         if(busy)return
@@ -354,7 +357,7 @@ FocusScope {
     }
     readonly property string logoKey:product?.listed && !product?.logo && market.discover &&
         SettingsPreferences.accessibility.gamingLogo && !market.playing && visible &&
-        (mode==="store" || mode==="product") ? product.steamId : ""
+        ((mode==="store" && !searching) || mode==="product") ? product.steamId : ""
     readonly property string titleLogo:product?.logo || market.logos[logoKey] || ""
     onLogoKeyChanged:logoDelay.restart()
     Timer {
@@ -380,7 +383,7 @@ FocusScope {
     GameMedia {
         id:art
         selection:flow.product
-        automatic:SettingsPreferences.accessibility.gamingOnline && flow.mode==="store" && !flow.market.playing
+        automatic:SettingsPreferences.accessibility.gamingOnline && !flow.searching && flow.mode==="store" && !flow.market.playing
         available:flow.visible && !flow.market.busy
         onResult:(context,request,data)=>{
             if(!flow.market.busy)flow.market.ask("catalog")
@@ -391,8 +394,17 @@ FocusScope {
         id:store
         anchors.fill:parent
         flow:flow
+        visible:flow.mode==="store" && !flow.searching
+        enabled:visible && !flow.editing && !flow.choosing
+    }
+    Loader {
+        id:results
+        anchors.fill:parent
+        active:flow.searching
         visible:flow.mode==="store"
-        enabled:!flow.editing && !flow.choosing
+        enabled:visible && !flow.typing
+        focus:enabled
+        sourceComponent:GameSearchResults {flow:flow}
     }
     Loader {
         id:manager

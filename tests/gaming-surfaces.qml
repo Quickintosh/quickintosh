@@ -1370,7 +1370,7 @@ ShellRoot {
             if(name==="shopKeys"){if(mode==="store" && !shop.entry){input(3);return false};return !!shop.entry}
             if(name==="shopSearch") {
                 if(shop.entry){shop.entry.field.text=market.products[0].name;shop.entry.field.accepted();return false}
-                return market.products.length===1 && !!market.term
+                return market.products.length===1 && !!market.term && !!shop.searchPage?.visible && !shop.hero.visible
             }
             if(name==="shopOptions"){if(mode==="store"){input(6);return false};return mode==="options"}
             if(name==="shopAccounts"){if(mode==="options"){shop.choose("accounts",0);return false};return mode==="accounts"}
@@ -1403,7 +1403,7 @@ ShellRoot {
                 return mode==="store" && market.sources.length===1 && shop.product?.origins.length>=2
             }
             if(name==="shopOrigin") {
-                if(mode==="store"){input(12);return false}
+                if(mode==="store"){input(shop.searching?8:12);return false}
                 return mode==="origins" && shop.product.origins[0].kind==="store" && shop.product.origins[1].kind==="https"
             }
             if(name==="shopReview") {
