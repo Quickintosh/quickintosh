@@ -58,3 +58,94 @@ for key, label in labels.items():
     context = ', "glass"' if key == 'notifpopup' else ''
     rows.append(f'        {{ id: "{key}", name: I18n.tr("{label}"{context}) }}')
 theme.write_text(text[:start] + 'readonly property var glassElements: [\n' + ',\n'.join(rows) + '\n    ' + text[end:])
+
+# Settings and the desktop are separate processes. A slider drag should not
+# wait for the JSON write, file watcher and complete adapter reload per tick.
+text = theme.read_text()
+anchor = '    function glassValue(element, key) {'
+assert text.count(anchor) == 1
+text = text.replace(anchor, r'''    readonly property string glassSocket: Quickshell.env("XDG_RUNTIME_DIR") + "/quickintosh-glass-" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") + ".sock"
+    property var previewGlass: null
+    property bool sendingGlass: false
+    signal glassEdited(string element, string key, real value)
+    function receiveGlass(line) {
+        try {
+            const [element, key, value] = JSON.parse(line)
+            if (!glassElements.some(item => item.id === element)) return
+            const spec = elementSpecs.find(item => item.key === key)
+            if (!spec || typeof value !== "number" || !isFinite(value)) return
+            const next = Object.assign({}, previewGlass || {})
+            next[element] = Object.assign({}, next[element] || {}, {[key]:Math.max(spec.min, Math.min(spec.max, value))})
+            previewGlass = next
+            expireGlass.restart()
+        } catch (_) {}
+    }
+    Timer { id: expireGlass; interval: 350; onTriggered: root.previewGlass = null }
+
+    function glassValue(element, key) {
+        if (root.previewGlass) {
+            const current = root.previewGlass[element]?.[key]
+            if (current !== undefined) return current
+            if (!root.glassOverridden(element, key) && root.previewGlass["*"]?.[key] !== undefined)
+                return root.previewGlass["*"][key]
+        }''', 1)
+anchor = '        all[element][key] = value'
+assert text.count(anchor) == 1
+text = text.replace(anchor, '''        if (root.sendingGlass) {
+            root.glassEdited(element, key, value)
+            ShellConfig.deferGlassWrite()
+        }
+        all[element][key] = value''', 1)
+theme.write_text(text)
+
+shell = root/'shell.qml'
+text = shell.read_text()
+anchor = '    id: appRoot'
+assert text.count(anchor) == 1
+shell.write_text(text.replace(anchor, anchor + '''
+    SocketServer {
+        active: Quickshell.env("XDG_RUNTIME_DIR") !== ""
+        path: Theme.glassSocket
+        handler: Socket {
+            parser: SplitParser { onRead: line => Theme.receiveGlass(line) }
+        }
+    }
+''', 1))
+
+settings = root/'settings.qml'
+text = settings.read_text()
+anchor = ' id:window'
+assert anchor in text
+settings.write_text(text.replace(anchor, anchor + r'''
+ Binding { target: Theme; property: "sendingGlass"; value: true }
+ Socket {
+  id: glassStream
+  path: Theme.glassSocket
+  property string pending: ""
+  function sendLatest() {
+   if (!connected || !pending) return
+   write(pending)
+   flush()
+   pending = ""
+  }
+  onConnectedChanged: if (connected) sendLatest()
+  onError: pending = ""
+ }
+ Connections {
+  target: Theme
+  function onGlassEdited(element, key, value) {
+   glassStream.pending = JSON.stringify([element, key, value]) + "\n"
+   if (glassStream.connected) glassStream.sendLatest()
+   else glassStream.connected = true
+  }
+ }
+''', 1))
+
+config = root/'services/ShellConfig.qml'
+text = config.read_text()
+anchor = 'Timer{id:configurationSave;interval:0;onTriggered:configFileView.writeAdapter()}'
+assert anchor in text
+config.write_text(text.replace(anchor, '''function deferGlassWrite() { glassWrite.restart() }
+    Timer { id: glassWrite; interval: 90; onTriggered: configurationSave.restart() }
+    Component.onDestruction: if (glassWrite.running) configFileView.writeAdapter()
+    ''' + anchor, 1).replace('onAdapterUpdated: configurationSave.restart()', 'onAdapterUpdated: if (!glassWrite.running) configurationSave.restart()', 1))
