@@ -286,13 +286,6 @@ ColumnLayout {
                         }
                         TahoeButton {text:I18n.tr("Choose…");onClicked:dll.open()}
                     }
-                    LabelText {
-                        Layout.fillWidth:true
-                        wrapMode:Text.Wrap
-                        font.pixelSize:12
-                        color:Theme.textSecondary
-                        text:I18n.tr("Only use trusted DLLs. Applying runs the plugin via Wine and enables automatic loading.")
-                    }
                     RowLayout {
                         visible:effect.descriptors.length>8
                         TahoeButton {

@@ -1260,7 +1260,6 @@ Missing LADSPA label|Informe o identificador LADSPA
 Invalid LV2 URI|URI do LV2 inválido
 Use a LADSPA library name without path or .so|Informe a biblioteca LADSPA sem caminho nem extensão .so
 Choose a VST2 DLL|Escolha uma DLL VST2
-Only use trusted DLLs. Applying runs the plugin via Wine and enables automatic loading.|Use apenas DLLs confiáveis. Ao aplicar, o plugin será executado pelo Wine e carregado automaticamente.
 Parameter|Parâmetro
 Add parameter|Adicionar parâmetro
 Remove last|Remover último
