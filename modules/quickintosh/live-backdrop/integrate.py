@@ -3,7 +3,7 @@ import sys
 root=Path(sys.argv[1]);here=Path(__file__).parent
 p=root/'components/glass/AnimatedBackdrop.qml';p.write_text((here/'AnimatedBackdrop.qml').read_text())
 p=root/'components/glass/qmldir';p.write_text(p.read_text()+'\nAnimatedBackdrop AnimatedBackdrop.qml\n')
-p=root/'components/glass/GlassWallpaper.qml';s=p.read_text().replace('    property string preview:', '    property var videoSinks:({})\n    function registerVideo(path,sink){const next=Object.assign({},videoSinks);next[path]=sink;videoSinks=next}\n    function unregisterVideo(path,sink){if(videoSinks[path]!==sink)return;const next=Object.assign({},videoSinks);delete next[path];videoSinks=next}\n    property double videoPosition:0\n    property bool videoPlaying:false\n    property string preview:',1);p.write_text(s)
+p=root/'components/glass/GlassWallpaper.qml';s=p.read_text().replace('    property string preview:', '    property var videoFailures:({})\n    function videoError(name,path){videoFailures=Object.assign({},videoFailures,{[name]:path})}\n    property var videoSinks:({})\n    function registerVideo(path,sink){const next=Object.assign({},videoSinks);next[path]=sink;videoSinks=next}\n    function unregisterVideo(path,sink){if(videoSinks[path]!==sink)return;const next=Object.assign({},videoSinks);delete next[path];videoSinks=next}\n    property double videoPosition:0\n    property bool videoPlaying:false\n    property string preview:',1);p.write_text(s)
 p=root/'tools/wallpaper-video-render.py';p.write_text((here/'video-render.py').read_text())
 (root/'services/playback-policy.js').write_text((here/'playback-policy.js').read_text())
 p=root/'services/WallpaperVideo.qml';p.write_text((here/'WallpaperVideo.qml').read_text().replace('@PYTHON@',sys.executable))
@@ -22,11 +22,13 @@ p=root/'components/glass/LiquidGlassBackdrop.qml';s=p.read_text().replace('     
         Loader {
             id:animatedBackground
             anchors.fill:parent
-            active:root.ready && scene.animatedPath!=='' && !root.frozenSource
+            readonly property bool requested:ShellConfig.options.wallpaper.videoEnabled && !GlassWallpaper.preview &&
+                scene.animatedPath!=='' && GlassWallpaper.videoFailures[scene.outputName]!==scene.animatedPath
+            active:requested && (root.ready || root.retained) && !root.frozenSource
             sourceComponent:AnimatedBackdrop{path:scene.animatedPath;playing:GlassWallpaper.videoPlaying && ShellConfig.options.wallpaper.videoEnabled}
         }
         WallpaperCrossfade {
-            visible:!animatedBackground.item?.hasFrame''',1);p.write_text(s)
+            visible:!animatedBackground.requested''',1);p.write_text(s)
 # A generated icon reply used to republish the entire map for each file.
 # Merge replies once per event-loop turn, keeping the renderer and pixels intact.
 p=root/'services/LayeredIcons.qml';s=p.read_text().replace(' property var origins:({})',''' property var origins:({})

@@ -35,7 +35,7 @@ edit('services/WallpaperLibrary.qml',' onUserDirChanged:if(loaded)refresh()'," o
 edit('tools/wallpaper-library.py',"entries = inventory(request['directory'])", "entries = list({i['path']:i for directory in [request['directory']]+request.get('directories',[]) for i in inventory(directory)}.values())")
 # Real wallpapers use the same fit and per-screen choices as their glass fallback.
 p='ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
-edit(p,'property string source: root.currentWallpaper',"property string source: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) || root.currentWallpaper\n            readonly property string screenVideo:WallpaperSettings.videoFor(screen.name) || (!WallpaperSettings.pathFor(screen.name) && GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:'')")
+edit(p,'property string source: root.currentWallpaper',"property string source: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) || root.currentWallpaper\n            readonly property string screenVideo:!WallpaperSettings.options.videoEnabled || GlassWallpaper.preview ? '' : WallpaperSettings.videoFor(screen.name) || (!WallpaperSettings.independent(screen.name) && GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:'')")
 edit(p,'import QtQuick','import Quickshell.Services.UPower\nimport QtQuick')
 edit(p,'color: "#000000"','color: ShellConfig.options.wallpaper.backgroundColor')
 edit(p,'active: GlassWallpaper.videoActive','active: bgWin.screenVideo!==""')

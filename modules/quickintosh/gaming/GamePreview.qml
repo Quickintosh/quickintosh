@@ -11,7 +11,7 @@ Item {
     property bool repeat: false
     property bool wallpaper: false
     property bool received: false
-    readonly property bool showing: received && player.playbackState === MediaPlayer.PlayingState
+    readonly property bool showing: received && (wallpaper || player.playbackState === MediaPlayer.PlayingState)
     signal complete()
     clip: true
     opacity: showing ? 1 : 0
@@ -31,7 +31,7 @@ Item {
         id: player
         videoOutput: frames
         loops: preview.repeat ? MediaPlayer.Infinite : 1
-        onMediaStatusChanged: if (player.mediaStatus === MediaPlayer.EndOfMedia || player.mediaStatus === MediaPlayer.InvalidMedia)
+        onMediaStatusChanged: if ((!preview.repeat && player.mediaStatus === MediaPlayer.EndOfMedia) || player.mediaStatus === MediaPlayer.InvalidMedia)
                                   preview.complete()
         onErrorOccurred: preview.complete()
         onPositionChanged: {
@@ -44,6 +44,7 @@ Item {
     }
     VideoOutput {
         id: frames
+        endOfStreamPolicy: preview.wallpaper ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         anchors.fill: parent
         fillMode: VideoOutput.PreserveAspectCrop
         onSourceRectChanged: if (sourceRect.width > 0 && sourceRect.height > 0) preview.received = true

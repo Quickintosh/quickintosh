@@ -52,12 +52,15 @@ edit('services/ShellConfig.qml','property var perDisplay:({})','''property var p
 spot='ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
 edit(spot,'id: bgWin','''id: bgWin
             WallpaperEngine { id: enginePlayer; output: bgWin.modelData.name }
+            property string failedPath: ""
+            onFailedPathChanged:GlassWallpaper.videoError(modelData.name,failedPath)
+            onScreenVideoChanged:failedPath=""
             readonly property bool liveBackground: enginePlayer.showing && !GlassWallpaper.preview
             mask: Region {}''')
 edit(spot,'color: ShellConfig.options.wallpaper.backgroundColor','color: liveBackground ? "transparent" : ShellConfig.options.wallpaper.backgroundColor')
 edit(spot,'property string source: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) || root.currentWallpaper', '''property string source: ""
             readonly property string candidate: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) ||
-                (GlassWallpaper.videoActive ? "" : GlassWallpaper.originalPath)
+                (bgWin.screenVideo && !bgWin.failedPath ? "" : GlassWallpaper.originalPath)
             Binding {
                 target: bgWin
                 property: "source"
@@ -66,6 +69,7 @@ edit(spot,'property string source: GlassWallpaper.preview || WallpaperSettings.p
                 restoreMode: Binding.RestoreNone
             }''')
 edit(spot,'id: bgContent','''id: bgContent
+                visible:!videoLayer.active || !!GlassWallpaper.preview || bgWin.failedPath===bgWin.screenVideo
                 opacity: bgWin.liveBackground ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: ShellConfig.options.wallpaper.transitionMs } }''')
 edit(spot,'visible: ShellConfig.ready && I18n.ready && bgWin.source','visible: !bgWin.liveBackground && ShellConfig.ready && I18n.ready && bgWin.source')
@@ -143,14 +147,16 @@ edit(glass,'    property var videoSinks:', '''    Instantiator {
         }
     }
     property var videoSinks:''')
-edit('components/glass/LiquidGlassBackdrop.qml','readonly property string animatedPath:WallpaperSettings.videoFor(root.monitorName)', '''readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
+edit('components/glass/LiquidGlassBackdrop.qml','readonly property string animatedPath:WallpaperSettings.videoFor(root.monitorName) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:\'\')', '''readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
         readonly property bool useEngine: !WallpaperSettings.sharedVideos[outputName] && !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
-        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(outputName)''')
+        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(outputName) || (!WallpaperSettings.independent(outputName) && GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:"")''')
 
 edit('components/VideoWallpaper.qml','property string source: ""','''property string source: ""
     signal decodeFailed(string file)''')
 edit('components/VideoWallpaper.qml','console.warn("[wallpaper video] " + errorString)', 'console.warn("[wallpaper video] " + errorString); root.decodeFailed(root.source)')
-edit(spot,'item.source = Qt.binding(function() { return bgWin.screenVideo })','''item.decodeFailed.connect(function(file) {
+edit(spot,'item.source = Qt.binding(function() { return bgWin.screenVideo })','''GlassWallpaper.videoError(bgWin.modelData.name,"")
+                    item.decodeFailed.connect(function(file) {
+                        if(file===bgWin.screenVideo)bgWin.failedPath=file
                         if (file && file === WallpaperSettings.sharedVideos[bgWin.modelData.name])
                             enginePlayer.failedVideo=enginePlayer.selectedPath
                     })

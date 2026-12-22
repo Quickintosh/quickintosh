@@ -19,15 +19,18 @@ Singleton {
     property string output:Quickshell.screens[0]?.name || ""
     readonly property int style:Number(prefs.gamingHub?.[1] || 0)
     function background(mode,photo,monitor){
-        if(!enabled)return ""
+        if(!enabled || (!prefs.reduceMotion && movie(mode,photo,monitor)))return ""
         if(mode===4)return WallpaperSettings.isVideo(photo)?"":photo || ""
         return mode===0?desktop(monitor):""
     }
-    function movie(mode,photo){
+    function movie(mode,photo,monitor=output){
         if(mode===4)return WallpaperSettings.isVideo(photo)?photo:""
         if(mode!==0 || !WallpaperSettings.options.videoEnabled)return ""
-        const path=WallpaperSettings.independent(output)?WallpaperSettings.videoFor(output):
-            GlassWallpaper.videoActive?WallpaperSettings.options.videoPath:""
+        if(GlassWallpaper.preview)return ""
+        const shared=WallpaperSettings.sharedVideos[monitor]
+        if(!shared && WallpaperSettings.projectFor(monitor))return "engine:"+monitor
+        const path=shared || WallpaperSettings.videoFor(monitor) ||
+            (!WallpaperSettings.independent(monitor) && GlassWallpaper.videoActive?WallpaperSettings.options.videoPath:"")
         if(!WallpaperSettings.isVideo(path))return ""
         return path.startsWith("/")?"file://"+path.split("/").map(encodeURIComponent).join("/"):path
     }

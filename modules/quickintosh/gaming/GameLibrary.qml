@@ -814,13 +814,14 @@ FocusScope {
         active:root.inHub
         sourceComponent:Rectangle {
             color:GameImages.shade(hub.option(1))
+            readonly property string monitor:root.Window.window?.screen?.name || GameImages.output
             readonly property url art:wallpaper.source
             readonly property bool moving:motion.showing
             readonly property bool missing:hub.option(1)===4 && (!hub.photo || motion.failed || wallpaper.status===Image.Error)
             Image {
                 id:wallpaper
                 anchors.fill:parent
-                source:GameImages.background(hub.option(1),hub.photo,root.Window.window?.screen?.name || GameImages.output)
+                source:GameImages.background(hub.option(1),hub.photo,hubScene.item?.monitor || GameImages.output)
                 sourceSize.width:Math.round(Math.min(root.width*1.4,2880))
                 fillMode:Image.PreserveAspectCrop
                 autoTransform:true
@@ -830,7 +831,7 @@ FocusScope {
             }
             GameWallpaperVideo {
                 id:motion
-                movie:GameImages.movie(hub.option(1),hub.photo)
+                movie:GameImages.movie(hub.option(1),hub.photo,hubScene.item?.monitor || GameImages.output)
                 permitted:root.present && !root.playing && !hubPicker.active
             }
             Rectangle {
@@ -1205,28 +1206,28 @@ FocusScope {
                                     anchors.fill:parent
                                     radius:Math.round(14*hub.u)
                                     color:root.transparent?"#9411151e":"#151927"
-                                    // Cache a reduced image for frosted tiles. No live scene capture in a match.
-                                    Image {
-                                        readonly property bool frost:root.inHub && root.transparent && !root.playing &&
+                                    // Sample the composited wallpaper (including live frames), never the tiles.
+                                    ShaderEffectSource {
+                                        id:frost
+                                        anchors.fill:parent
+                                        readonly property bool enabledHere:root.inHub && root.transparent && !root.playing &&
                                             (card.index===2 || card.index===4 || (card.index===0 && !hub.backdrop) || card.index===1)
-                                        source:frost?hubScene.item?.art || "":""
-                                        width:root.width;height:root.height
-                                        readonly property point origin:{
-                                            // Layout and order changes reposition the crop without reloading the image.
-                                            const offset=card.x+card.y+hub.x+hub.y+homeScroll.contentY+root.width+root.height
-                                            return card.mapToItem(root,0,0)
+                                        sourceItem:enabledHere ? hubScene.item : null
+                                        sourceRect:{
+                                            const layout=card.x+card.y+card.scale+hub.x+hub.y+homeScroll.contentY+root.width+root.height
+                                            const pos=card.mapToItem(root,0,0)
+                                            return Qt.rect(pos.x,pos.y,width*card.scale,height*card.scale)
                                         }
-                                        x:-origin.x;y:-origin.y
-                                        sourceSize.width:64
-                                        smooth:true;asynchronous:true;autoTransform:true
-                                        fillMode:Image.PreserveAspectCrop
-                                        opacity:.88
+                                        textureSize:Qt.size(Math.max(1,Math.round(width/18)),Math.max(1,Math.round(height/18)))
+                                        smooth:true
+                                        live:true
+                                        opacity:.76
                                     }
                                     GameGlass {
                                         anchors.fill:parent
-                                        visible:card.index===2 || card.index===4
+                                        visible:frost.enabledHere
                                         corner:14*hub.u
-                                        scene:null
+                                        scene:hubScene.item
                                         solid:!root.transparent
                                         light:false
                                     }
