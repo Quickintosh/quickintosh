@@ -99,7 +99,7 @@ ShellRoot {
             if not output:
                 return
             x, y = round(state['x']*scale), round(state['y']*scale)
-            region = f'{x-20},{y-16} {round(540*scale)+40}x{round(368*scale)+32}'
+            region = f'{x-20},{y-16} {round(540*scale)+40}x{round(360*scale)+32}'
             subprocess.run(['grim', '-g', region, str(Path(output)/f'{name}-{scale}.png')], check=True, env=env)
         cmd = [launcher.QS, '-p', str(app)]
         with log.open('w') as stream:
@@ -122,7 +122,7 @@ ShellRoot {
             self.fail(f'{state}\n{log.read_text()[-2500:]}')
         try:
             state = wait(lambda s: s.get('count') == 9 and s['focus'] and s['mode'] == 'light')
-            self.assertEqual((state['width'], state['height'], state['index']), (540, 368, -1))
+            self.assertEqual((state['width'], state['height'], state['index']), (540, 360, -1))
             time.sleep(.35)
             snap('light', state)
             call('theme', 'glass')

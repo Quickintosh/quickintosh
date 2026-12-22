@@ -30,7 +30,7 @@ FocusScope {
     readonly property bool previewing: !!current && !field.inputMethodComposing
     readonly property int rowHeight: 42
     readonly property int headerHeight: 60
-    implicitHeight: headerHeight + 1 + (rows.length ? Math.min(307, rows.length * rowHeight + 5) : 48)
+    implicitHeight: headerHeight + 1 + (rows.length ? Math.min(7, rows.length) * rowHeight + 5 : 48)
 
     function linear(c) { return c <= .04045 ? c/12.92 : Math.pow((c+.055)/1.055, 2.4) }
     function kind(row) {
@@ -199,7 +199,7 @@ FocusScope {
     ListView {
         id: list
         objectName: "clipboard-history"
-        x: 8; y: panel.headerHeight + 1; width: panel.width - 16; height: panel.height - y
+        x: 8; y: panel.headerHeight + 1; width: panel.width - 16; height: panel.height - y - 5
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
