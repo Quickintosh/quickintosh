@@ -82,8 +82,11 @@ void main() {
     // details without an extra blur pass or another scene capture.
     vec2 a = vec2(0.48, 0.94) * stepUV;
     vec2 b = vec2(-0.94, 0.48) * stepUV;
-    vec3 tint = 0.25 * (texture(scene, uv + a).rgb + texture(scene, uv - a).rgb
-                      + texture(scene, uv + b).rgb + texture(scene, uv - b).rgb);
+    // An uninitialized or released scene can be transparent. Preserve its
+    // alpha instead of turning missing samples into opaque black glass.
+    vec4 sampleColor = 0.25 * (texture(scene, uv + a) + texture(scene, uv - a)
+                            + texture(scene, uv + b) + texture(scene, uv - b));
+    vec3 tint = sampleColor.rgb / max(sampleColor.a, 0.001);
     if (dot(fringe, fringe) > 0.0) {
         tint.r = mix(tint.r, texture(scene, uv + fringe).r, 0.55);
         tint.b = mix(tint.b, texture(scene, uv - fringe).b, 0.55);
@@ -96,6 +99,6 @@ void main() {
     float key = dot(direction, vec2(-0.6, -0.8));
     float specular = 0.15 + 0.75 * key * key + 0.10 * key;
     tint += vec3(0.94, 0.97, 1.0) * (glint * glint * finish.y * specular);
-    float coverage = mask * qt_Opacity * mix(finish.w, 1.0, glint);
+    float coverage = mask * sampleColor.a * qt_Opacity * mix(finish.w, 1.0, glint);
     result = vec4(clamp(tint, 0.0, 1.0) * coverage, coverage);
 }

@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 import sys
 
-root, assets, arrow = map(Path, sys.argv[1:])
+root, arrow = map(Path, sys.argv[1:])
 bar = 'ui/topbar/statusarea/'
 glass = 'components/glass/'
 
@@ -30,24 +30,75 @@ edit(windows, 'onCapturingChanged:syncInventory()', '''onCapturingChanged:{
 edit(windows, 'if (!root.everLatched)\n            root.latched = false', 'root.latched = false')
 edit(windows,'if(root.expectedPending() || root.pending>0)', 'if(!root.capturing || GlassTracker.captureBlocked || root.expectedPending() || root.pending>0)')
 back = glass + 'LiquidGlassBackdrop.qml'
-edit(back,'readonly property bool captureSettled: warm &&', '''property int renderedPasses: 0
-    readonly property bool spotlight: element === "spotlight"
-    readonly property bool sourcesReady: ready && warm &&''')
-edit(back,'    readonly property string shaderDir:', '''    readonly property bool captureSettled: sourcesReady && (!spotlight || renderedPasses >= 3)
-    onSourcesReadyChanged: renderedPasses = 0
-    // Synchronize the scene and both blur passes before Prism samples them.
+edit(back,'readonly property bool captureSettled: warm &&', '''readonly property bool spotlight: element === "spotlight"
+    readonly property bool currentInventory: !spotlight || !captureWindows ||
+        GlassTracker.workspaceInventory.epoch === GlassTracker.workspaceEpoch
+    readonly property bool sourcesReady: ready && warm && currentInventory &&''')
+edit(back,'    readonly property string shaderDir:', '''    // Keep the last completed blur only within this presentation and workspace.
+    // A newly mapped client has geometry before it has a usable capture.
+    property bool presented: false
+    property int renderedPasses: 0
+    readonly property bool publishLive: !spotlight || (sourcesReady && renderedPasses >= 3)
+    readonly property bool captureSettled: spotlight
+        ? ready && !GlassTracker.captureBlocked && presented : sourcesReady
+    function discardFrame() {
+        presented = false
+        renderedPasses = 0
+        holdLimit.stop()
+    }
+    onMonitorNameChanged: if (spotlight) discardFrame()
+    onScreenSizeChanged: if (spotlight) discardFrame()
+    onSourcesReadyChanged: {
+        if (!spotlight) return
+        renderedPasses = 0
+        if (!ready || GlassTracker.captureBlocked || !RenderingState.blurEnabled) discardFrame()
+        else if (!sourcesReady && presented && !holdLimit.running) holdLimit.start()
+    }
+    Timer {
+        id: holdLimit
+        interval: 450
+        onTriggered: if (!root.publishLive) root.presented = false
+    }
     Connections {
-        target: root.Window.window
-        enabled: root.spotlight && root.sourcesReady && root.renderedPasses < 3
-        function onFrameSwapped() {
-            if (!root.sourcesReady || root.renderedPasses >= 3) return
-            fb.scheduleUpdate()
-            blurIntermediate.scheduleUpdate()
-            blurFinal.scheduleUpdate()
+        target: GlassTracker
+        enabled: root.spotlight && root.ready
+        function onTransitionEpochChanged() { root.discardFrame() }
+        function onCaptureBlockedChanged() { root.discardFrame() }
+        function onWorkspaceEpochChanged() {
+            if (root.captureWindows) Qt.callLater(GlassTracker.captureSnapshot)
+        }
+    }
+    // Prime the scene and horizontal pass, then release the vertical pass.
+    // Keep rendering even when the held output has no damage of its own.
+    FrameAnimation {
+        running: root.spotlight && root.sourcesReady && !GlassTracker.captureBlocked && root.renderedPasses < 3
+        onTriggered: {
+            if (!running) return
+            if (root.renderedPasses === 0) fb.scheduleUpdate()
+            else if (root.renderedPasses === 1 && RenderingState.blurEnabled) blurIntermediate.scheduleUpdate()
+            else if (root.renderedPasses === 2) {
+                if (RenderingState.blurEnabled) blurFinal.scheduleUpdate()
+                else root.presented = true
+            }
             root.renderedPasses++
         }
     }
+    function refreshScene() {
+        fb.scheduleUpdate()
+        blurIntermediate.scheduleUpdate()
+        if (publishLive) blurFinal.scheduleUpdate()
+    }
     readonly property string shaderDir:''')
+for prefix in ('onTriggered:{', 'onTriggered: {root.warm = true;'):
+    edit(back, prefix+'fb.scheduleUpdate();blurIntermediate.scheduleUpdate();blurFinal.scheduleUpdate()', prefix+'root.refreshScene()')
+edit(back, 'live: root.ready && RenderingState.blurEnabled\n        sourceItem: blurV', '''live: root.ready && RenderingState.blurEnabled && root.publishLive
+        onScheduledUpdateCompleted: {
+            if (root.spotlight && root.publishLive && !GlassTracker.captureBlocked) {
+                root.presented = true
+                holdLimit.stop()
+            }
+        }
+        sourceItem: blurV''')
 edit(back,'if(ready)retained=true','if (!ready && spotlight) warm=false\n        if(ready)retained=true')
 edit(glass+'GlassBackdrop.qml','if (!ready && !root.captureSettled)', 'if ((root.element==="spotlight" && !root.presentationActive) || (!ready && !root.captureSettled))')
 edit(glass+'PrismSurface.qml','    ShaderEffect {','''    Rectangle {
@@ -102,86 +153,3 @@ edit(bar+'controlcenter/ControlPrivacy.qml',' RowLayout{id:contents;', ''' RowLa
   Text{visible:MediaCaptureState.locationShown;text:I18n.tr("Location");color:Theme.textPrimary;font.pixelSize:12}
  ''')
 edit(bar+'controlcenter/ControlPrivacy.qml','Rectangle{Layout','Rectangle{visible:!!root.entry;Layout')
-lock='ui/lockscreen/LockControlCenter.qml'
-for name in ['sun','volume','volume-low']:
-    shutil.copyfile(assets/(name+'.png'),root/('assets/icons/lock-network/'+name+'.png'))
-edit(lock,'import QtQuick\n','import QtQuick\nimport QtQuick.Effects\n')
-edit(lock,'    component BoxButton:', '''    readonly property bool wired: NetworkManager.primaryLinkKind==="ethernet"
-    component LockGlyph: Image {
-        id:glyph
-        property int size:24
-        property color ink:"white"
-        width:size;height:size;mipmap:true;fillMode:Image.PreserveAspectFit
-        layer.enabled:true
-        layer.effect:MultiEffect{colorization:1;colorizationColor:glyph.ink}
-    }
-    component BoxButton:''')
-edit(lock,'property bool enabled: false','property bool selected: false')
-for key in ['btOn','focusOn']:
-    edit(lock,'enabled: root.'+key,'selected: root.'+key)
-path=root/lock
-s=path.read_text().replace('boxbutton.enabled','boxbutton.selected')
-
-def replace_content(text, widget, start, end, content):
-    i = text.index(start, text.index('id: ' + widget))
-    j = text.index(end, i)
-    return text[:i] + content + text[j:]
-
-# Share the gallery artwork and the full active disc with the unlocked
-# controls. Only the existing restricted actions are available here.
-s = replace_content(s, 'btBox', '        CFClippingRect {', '        MouseArea {', '''
-        Rectangle {
-            anchors.fill: parent
-            radius: Math.min(32, width / 2)
-            color: "white"
-            opacity: root.btOn ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: ShellMotion.fade() } }
-        }
-        GalleryPngIcon {
-            anchors.centerIn: parent
-            size: 29
-            iconName: "nearby_bt"
-            foreground: root.btOn ? "#007aff" : "#fff"
-        }
-
-''')
-s = replace_content(s, 'wifiBox', '            CFVI {', '        Column {', '''            GalleryPngIcon {
-                anchors.centerIn: parent
-                visible: !root.wired
-                size: 26
-                iconName: "nearby_wifi"
-                foreground: root.wifiOn ? "#007aff" : "#fff"
-            }
-            LockGlyph {
-                anchors.centerIn: parent
-                visible: root.wired
-                size: 25
-                source: Quickshell.shellDir + "/assets/icons/lock-network/ethernet.png"
-                ink: "#007aff"
-            }
-        }
-
-''')
-s = replace_content(s, 'focusBox', '        CFVI {', '        MouseArea {', '''        Rectangle {
-            anchors.centerIn: parent
-            width: 38; height: 38; radius: 19
-            color: "white"
-            GalleryPngIcon {
-                anchors.centerIn: parent
-                size: 25
-                iconName: "quiet"
-                foreground: root.focusOn ? "#7662e8" : "#5b5b60"
-            }
-        }
-
-''')
-s = s.replace('CFVI {','LockGlyph {')
-for old,new in [('sun-small','sun'),('sun-huge','sun'),('volume/audio-volume-1','volume-low'),('volume/audio-volume-3','volume')]:
-    s=s.replace('icon: "'+old+'.svg"', 'source: Quickshell.shellDir + "/assets/icons/lock-network/'+new+'.png"')
-s=s.replace('color: root.wifiOn ?', 'color: root.wired || root.wifiOn ?').replace('text: I18n.tr("Wi-Fi")','text: root.wired ? I18n.tr("Ethernet") : I18n.tr("Wi-Fi")').replace('text: root.wifiOn &&','text: root.wired ? I18n.tr("Connected") : root.wifiOn &&').replace('onClicked: NetworkManager.enableWifi','enabled: !root.wired\n            onClicked: NetworkManager.enableWifi')
-s=s.replace('radius: 25','radius: 21').replace('anchors.leftMargin: 40','anchors.topMargin: 17\n            anchors.leftMargin: 40')
-for widget,label in [('root.hasBacklight ? 2 : 1','Sound'),('visible: root.hasBacklight','Display')]:
-    i=s.index('        CFSlider {',s.index(widget))
-    s=s[:i]+f'''        CFText {{x:14;y:8;font.pixelSize:12;font.bold:true;text:I18n.tr("{label}");color:"white"}}
-'''+s[i:]
-path.write_text(s)

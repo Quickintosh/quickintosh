@@ -553,7 +553,8 @@ let
         --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
       # The commands above stay as the fallback of reads over the socket.
       ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/compositor_query.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/panel-review.py} $out ${./quickintosh/control-gallery/assets} ${./quickintosh/island-shelf/icons/ai/send.png}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/panel-review.py} $out ${./quickintosh/island-shelf/icons/ai/send.png}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/shared_panels.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/rendering/shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
     '';
   };
