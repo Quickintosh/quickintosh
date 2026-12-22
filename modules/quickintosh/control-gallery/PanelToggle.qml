@@ -15,6 +15,8 @@ Item {
         : NetworkManager.active?.ssid || (Hotspot.active ? I18n.tr("Mobile Hotspot") : I18n.tr("Non connecté"))
     readonly property bool compact: width < 100
 
+    readonly property bool compactFocus: compact && kind === PanelToggle.Focus
+
     function activate() {
         switch (kind) {
         case PanelToggle.Network:
@@ -41,14 +43,16 @@ Item {
         width: 38; height: 38; radius: 19
         x: tile.compact ? (tile.width - width) / 2 : 11
         anchors.verticalCenter: parent.verticalCenter
-        color: tile.kind === PanelToggle.BluetoothRadio ? "transparent"
+        color: tile.compactFocus ? (tile.active ? "white" : "transparent")
+               : tile.kind === PanelToggle.BluetoothRadio ? "transparent"
                : tile.kind === PanelToggle.Focus || tile.active || tile.wired ? "white" : "#2effffff"
         GalleryPngIcon {
             anchors.centerIn: parent
             visible: !tile.wired
-            size: tile.kind === PanelToggle.BluetoothRadio ? 29 : tile.kind === PanelToggle.Focus ? 25 : 26
+            size: tile.compactFocus ? 28 : tile.kind === PanelToggle.BluetoothRadio ? 29 : tile.kind === PanelToggle.Focus ? 25 : 26
             iconName: tile.kind === PanelToggle.BluetoothRadio ? "nearby_bt" : tile.kind === PanelToggle.Focus ? "quiet" : "nearby_wifi"
-            foreground: tile.kind === PanelToggle.Focus ? (tile.active ? "#7662e8" : "#5b5b60")
+            foreground: tile.compactFocus && !tile.active ? "white"
+                       : tile.kind === PanelToggle.Focus ? (tile.active ? "#7662e8" : "#5b5b60")
                        : tile.active ? "#007aff" : "#fff"
         }
         ConnectionIcon {

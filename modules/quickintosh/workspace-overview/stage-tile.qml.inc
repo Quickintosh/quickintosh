@@ -20,13 +20,13 @@
                                 radius: stageToggle.radius
                                 readonly property bool glass: !Theme.plainSurfaces
                                 color: StageManagerState.enabled
-                                    ? Qt.alpha(Theme.accent, glass ? 0.52 : 1)
+                                    ? Qt.alpha(Theme.accent, glass ? 0.22 : 1)
                                     : "transparent"
-                                border.width: glass ? 1 : 0
-                                border.color: "#30ffffff"
+                                // BoxGlass already supplies the refractive edge.
+                                border.width: 0
                                 antialiasing: true
                             }
-                            GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: "#ffffff" }
+                            GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: StageManagerState.enabled && !Theme.plainSurfaces ? "#b9e3ff" : "#ffffff" }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor

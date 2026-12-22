@@ -46,12 +46,22 @@ s = s.replace('    property bool controlCenterOpen: false', '''    property bool
         }
     }''', 1)
 s = s.replace('function onFailed() { passField.engaged = true;', 'function onFailed() { passInput.clear(); passField.submitPressed = false; passField.engaged = true; Qt.callLater(function() { passInput.forceActiveFocus() });')
-# Only the background glass needs rounded masking. Keep text/dots native.
+# Only the background glass needs rounded masking. Keep text and dots outside the mask.
 s = s.replace('                CFClippingRect {\n                    id: pill\n                    rasterScale:2\n                    antialiasing:true', '                Item {\n                    id: pill\n                    // Rounded geometry belongs to the glass background.')
 # Preserve the width transition; use scalable text and antialiased markers.
 a = s.index('                id: passField')
 b = s.index('            Text {\n                id: subtitleLabel', a)
-field = s[a:b].replace('renderType: Text.NativeRendering', 'renderType: Text.CurveRendering')
+b = s.index('\n            }', b)
+# The pill moves during engagement. Keep small glyphs scalable throughout.
+field = s[a:b].replace('font.family: "SF Pro Display"', 'font.family: "SF Pro Text"')
+field = field.replace('renderType: Text.NativeRendering', 'renderType: Text.QtRendering')
+field = field.replace('                            renderType: Text.QtRendering',
+                      '                            font.weight: Font.Medium\n                            renderType: Text.QtRendering\n                            renderTypeQuality: Text.VeryHighRenderTypeQuality')
+field = field.replace('                font.pixelSize: 12 * root.layoutScale',
+                      '                font.pixelSize: Math.round(13 * root.layoutScale)\n                renderTypeQuality: Text.VeryHighRenderTypeQuality')
+field = field.replace('font.pixelSize: 14 * root.layoutScale', 'font.pixelSize: Math.round(14 * root.layoutScale)')
+field = field.replace('Qt.rgba(1, 1, 1, 0.68)', 'Qt.rgba(1, 1, 1, 0.88)')
+field = field.replace('Qt.rgba(1, 1, 1, 0.65)', 'Qt.rgba(1, 1, 1, 0.85)')
 field = field.replace('                                            color: "white"', '                                            antialiasing: true\n                                            color: "white"')
 s = s[:a] + field + s[b:]
 s = s.replace("                    radius: height / 2\n\n                    Glass {", "                    readonly property real radius: height / 2\n\n                    Glass {", 1)

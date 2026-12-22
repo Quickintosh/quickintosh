@@ -88,9 +88,9 @@ class GlassMaterial(unittest.TestCase):
  }
  Timer { interval: 20; running: true; onTriggered: {
     const tint = stageToggle.children[0]
-    if (tint.color.a !== 0 || !tint.border.width) { Qt.exit(1); return }
+    if (tint.color.a !== 0 || tint.border.width) { Qt.exit(1); return }
     stage.enabled = true
-    if (!(tint.color.a > 0 && tint.color.a < 1)) { Qt.exit(2); return }
+    if (!(tint.color.a > 0 && tint.color.a < 0.3)) { Qt.exit(2); return }
     theme.plainSurfaces = true
     if (tint.color.a !== 1 || tint.border.width) { Qt.exit(3); return }
     console.log("MATERIAL_OK"); Qt.quit()
