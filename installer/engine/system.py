@@ -68,9 +68,10 @@ def wanted_groups(plan, host):
 
 class Packages:
     """The host package manager, with the few queries the journal needs. Non-interactive: the wizard already asked."""
-    def __init__(self, family, run=subprocess.run):
+    def __init__(self, family, run=subprocess.run, root=Path('/')):
         self.family = family
         self.run = run
+        self.root = Path(root)
 
     def out(self, args):
         return self.run(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, check=False).stdout
@@ -89,7 +90,7 @@ class Packages:
 
     def reasons(self):
         """Why each package is installed, in the package manager's own terms: explicit or dependency (pacman), manual
-        or auto (apt), user, dependency, weak or group (dnf)."""
+        or auto (apt), user, dependency, weak or group:ID (dnf; plain group when no group lists it)."""
         if self.family == 'arch':
             found = dict.fromkeys(self.out(['pacman', '-Qdq']).split(), 'dependency')
             found.update(dict.fromkeys(self.out(['pacman', '-Qeq']).split(), 'explicit'))
@@ -98,13 +99,31 @@ class Packages:
             words = {'User': 'user', 'External User': 'user', 'Dependency': 'dependency', 'Weak Dependency': 'weak',
                      'Group': 'group', 'Clean': 'dependency'}
             found = {}
+            groups = self.dnf_groups()
             for line in self.out(['dnf', 'repoquery', '--installed', '--queryformat', '%{name}\t%{reason}\n']).splitlines():
                 name, _, reason = line.partition('\t')
                 if reason in words:
                     found[name] = words[reason]
+                    if reason == 'Group' and name in groups:
+                        found[name] = 'group:'+groups[name]
             return found
         found = dict.fromkeys(self.out(['apt-mark', 'showauto']).split(), 'auto')
         found.update(dict.fromkeys(self.out(['apt-mark', 'showmanual']).split(), 'manual'))
+        return found
+
+    def dnf_groups(self):
+        """Package to the installed group that lists it, from dnf5's own record (a removal leaves it listed)."""
+        path = self.root/'usr/lib/sysimage/libdnf5/groups.toml'
+        try:
+            import tomllib
+            with open(path, 'rb') as f:
+                groups = tomllib.load(f).get('groups', {})
+        except (ImportError, OSError, ValueError):
+            return {}
+        found = {}
+        for group in sorted(groups):
+            for name in groups[group].get('packages', []):
+                found.setdefault(name, group)
         return found
 
     MARK = {'arch': {'explicit': ['pacman', '-D', '--asexplicit'], 'dependency': ['pacman', '-D', '--asdeps']},
@@ -121,6 +140,8 @@ class Packages:
             by_reason.setdefault(reason, []).append(name)
         for reason, names in sorted(by_reason.items()):
             command = self.MARK[self.family].get(reason)
+            if self.family == 'fedora' and reason.startswith('group:'):
+                command = ['dnf', 'mark', '-y', 'group', reason.split(':', 1)[1]]
             if command:
                 self.run(command+sorted(names), check=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
 
@@ -128,14 +149,17 @@ class Packages:
         """Mark packages as the person's, so no removal takes them as orphans."""
         self.set_reasons(dict.fromkeys(names, self.KEPT_REASON[self.family]), log)
 
-    def install(self, names, upgrade=True, log=None):
+    def install(self, names, upgrade=True, log=None, weak=True):
+        """weak=False: these names and their hard dependencies only (dnf's weak ones are left out; apt never takes
+        recommends here, pacman has none)."""
         env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
         if self.family == 'arch':
             # Arch never supports partial upgrades: installing means a full upgrade.
             command = ['pacman', '-Syu' if upgrade else '-S', '--needed', '--noconfirm', *names]
         elif self.family == 'fedora':
             # A dead third-party repository must not stop the install; the packages come from the distribution.
-            command = ['dnf', 'install', '-y', '--setopt=skip_if_unavailable=True', *names]
+            command = ['dnf', 'install', '-y', '--setopt=skip_if_unavailable=True',
+                       *([] if weak else ['--setopt=install_weak_deps=False']), *names]
         else:
             # apt-get update fails for one dead repository (an old PPA) though the others are fresh: the install
             # below fails by itself when a package really cannot be found.
@@ -258,7 +282,7 @@ class System:
         self.plan, self.host, self.root, self.run, self.log = plan, host, Path(root), run, log
         self.receipt = Receipt(self.root, run=run)
         self.family = host['family']
-        self.packages = Packages(self.family, run)
+        self.packages = Packages(self.family, run, root)
         self.user = plan['user']
         self.uid = pwd.getpwnam(self.user).pw_uid if root == Path('/') else plan.get('uid', 1000)
 
@@ -392,7 +416,7 @@ class System:
         # Asking for a package that is there makes it the person's (apt, dnf): its reason comes back with the uninstall.
         reasons = {n: r for n, r in self.packages.reasons().items() if n in set(names)}
         entry = self.receipt.record(kind='packages', installed_before=sorted(installed), folders_before=self.save_folders(),
-                                    reasons_before=reasons,
+                                    reasons_before=reasons, script_folders=self.script_folders(),
                                     started=time.time() - 1,  # file times are coarser than the clock on some filesystems
                                     state_before=sorted(self.state_entries()), accounts_before=self.accounts(),
                                     generated_before=self.generated(), selinux_before=self.selinux_modules())
@@ -468,9 +492,15 @@ class System:
     # Purge scripts empty these away though another package owns them (dh_apparmor: "rmdir /etc/apparmor.d/disable").
     SCRIPT_EMPTIED = ('/etc/apparmor.d', '/etc/apparmor.d/disable', '/etc/apparmor.d/force-complain', '/etc/apparmor.d/local')
 
-    def restore_owned_folders(self):
-        """Folders an installed package owns that a removal's scripts took: made again, as the package has them."""
-        missing = [p for p in self.SCRIPT_EMPTIED if not (self.root/p.lstrip('/')).exists()]
+    def script_folders(self):
+        """Which of those folders are there now (kept in each entry: Mint's apparmor owns one its image never had)."""
+        return [p for p in self.SCRIPT_EMPTIED if (self.root/p.lstrip('/')).is_dir()]
+
+    def restore_owned_folders(self, existed=None):
+        """Folders an installed package owns that a removal's scripts took: made again, as the package has them, if
+        they were there before (existed; entries older than that list judge by ownership alone)."""
+        missing = [p for p in self.SCRIPT_EMPTIED if not (self.root/p.lstrip('/')).exists()
+                   and (existed is None or p in existed)]
         if not missing:
             return
         owned = self.packages.owned_all()
@@ -644,10 +674,45 @@ class System:
         elif manager == 'plasmalogin':
             self.ini_key('/var/lib/plasmalogin/state.conf', 'Last', 'Session', '/usr/share/wayland-sessions/quickintosh.desktop')
             self.accounts_session()
+        elif manager == 'greetd':
+            self.greetd_session()  # its one file holds the automatic login too
         elif manager == 'none':
             self.tty_autostart()
         if self.plan.get('autologin'):
             self.autologin(manager)
+
+    GREETD = '/etc/greetd/config.toml'
+    START_COMMAND = '/usr/local/bin/start-quickintosh'
+
+    def greetd_session(self):
+        """greetd starts Quickintosh: at boot when it signs someone in ([initial_session]: asked for, or already so,
+        as Omarchy does on an encrypted disk), and from a login screen that takes the command to start. Omarchy's
+        login screen always starts Omarchy: with a sign-in at boot it stays, as the way back; without one, the
+        password is asked by agreety (greetd's own), which then starts Quickintosh."""
+        import tomllib
+        target = self.root/self.GREETD.lstrip('/')
+        text = target.read_text() if target.is_file() else ''
+        try:
+            config = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            return  # not ours to rewrite
+        sections = {}
+        autologin = self.plan.get('autologin') or 'initial_session' in config
+        if autologin:
+            sections['initial_session'] = {'command': self.START_COMMAND, 'user': self.user}
+        greeter = config.get('default_session', {})
+        command = greeter.get('command', '')
+        takes = re.compile(r'(--cmd[ =])("[^"]*"|\'[^\']*\'|\S+)')
+        if takes.search(command):
+            new = takes.sub(lambda m: m[1].replace('=', ' ')+self.START_COMMAND, command, count=1)
+        elif not autologin and (self.root/'usr/bin/agreety').exists():
+            new = f'agreety --cmd {self.START_COMMAND}'
+        else:
+            new = command
+        if new != command:
+            sections['default_session'] = {'command': new, 'user': greeter.get('user', 'greeter')}
+        if sections:
+            self.receipt.write_file(self.GREETD, toml_sections(text, sections))
 
     def first_login_records(self):
         """What a user's first login on screen creates. When that first login is Quickintosh's (or setting its
@@ -739,7 +804,7 @@ class System:
             try:
                 kept = self.packages.remove_added(entry['added'], self.log)
                 removed = [n for n in entry['added'] if n not in kept]
-                self.restore_owned_folders()
+                self.restore_owned_folders(entry.get('script_folders'))
                 there = self.packages.installed()
                 self.packages.set_reasons({n: r for n, r in entry.get('reasons_before', {}).items() if n in there}, self.log)
                 self.stop_units(files)
@@ -850,6 +915,22 @@ class System:
 ROOT_NIX_PARENTS = ('/root/.local/state', '/root/.local', '/root/.cache')
 ROOT_NIX = ('/root/.nix-defexpr', '/root/.nix-channels', '/root/.nix-profile', '/root/.cache/nix', '/root/.local/state/nix',
             *ROOT_NIX_PARENTS)
+
+
+def toml_sections(text, sections):
+    """The TOML text with these tables ({name: {key: str}}) in place of their old ones, other text kept as it was."""
+    out, skip = [], False
+    for line in text.splitlines(True):
+        header = re.match(r'^\s*\[([^\]]+)\]\s*$', line)
+        if header:
+            skip = header[1].strip() in sections
+        if not skip:
+            out.append(line)
+    body = ''.join(out).rstrip('\n')
+    for name, keys in sections.items():
+        table = ''.join(f'{key} = {json.dumps(value)}\n' for key, value in keys.items())
+        body += ('\n\n' if body else '') + f'[{name}]\n' + table
+    return body + ('' if body.endswith('\n') else '\n')
 
 
 def ini_get(text, section, key):

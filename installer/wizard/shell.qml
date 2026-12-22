@@ -56,6 +56,7 @@ ShellRoot {
                            : host.display_manager === "none" ? tr("s_default_tty")
                            : tr("s_default").replace("{}", managerName(host.display_manager))))
         if (autologin && mode !== "add") lines.push("• " + tr("s_autologin"))
+        if (others.indexOf("omarchy") >= 0 && mode !== "add") lines.push("• " + tr("omarchy_stays"))
         if (mode === "replace") remove.forEach(d => lines.push("• " + tr("s_remove").replace("{}", desktopName(d))))
         if (host.userns_restricted) lines.push("• " + tr("s_apparmor"))
         var chosen = Object.keys(apps).filter(a => apps[a]).map(a => S.apps[a])

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install Quickintosh in a fresh cloud VM, start its desktop, uninstall it, and prove the machine is back.
 
-    vmtest.py DISTRO INSTALLER [--answers FILE] [--work DIR] [--keep] [--setup DIR] [--desktop NAME [--wizard]]
+    vmtest.py DISTRO INSTALLER [--answers FILE] [--work DIR] [--keep] [--setup DIR] [--desktop NAME [--wizard]] [--login NAME]
 
 DISTRO is one of IMAGES. INSTALLER is a rendered install.sh (a release's, or a development one with --setup).
 Needs qemu-system-x86_64, qemu-img, xorriso or genisoimage, OVMF firmware, ssh, scp and /dev/kvm.
@@ -12,7 +12,9 @@ upgrades during the install aside). Screenshots and logs are written to the work
 --desktop first installs that desktop with its login screen (set to log the tester in, as people often do) and
 installs Quickintosh in place of it: the desktop must be gone after the install and back, exactly, after the
 uninstall. --wizard runs the installer inside that desktop's session, so the setup window opens and walks its
-pages (saved to the work folder) before it presses Install."""
+pages (saved to the work folder) before it presses Install. --login installs a login screen that signs the tester
+in at boot (greetd, as Omarchy has it): Quickintosh must start from it, and its file come back exactly.
+mint-27 has no cloud image: its disk is built once from the live ISO, in a throwaway Ubuntu VM."""
 import argparse
 import gzip
 import hashlib
@@ -35,10 +37,13 @@ IMAGES = {
     'fedora-45': (FEDORA.format(v=45), r'Fedora-Cloud-Base-Generic-45-[\d.]+\.x86_64\.qcow2', r'Fedora-Cloud-45-[\d.]+-x86_64-CHECKSUM'),
     'ubuntu-24.04': (UBUNTU.format(c='noble'), r'noble-server-cloudimg-amd64\.img', 'SHA256SUMS'),
     'ubuntu-26.04': (UBUNTU.format(c='resolute'), r'resolute-server-cloudimg-amd64\.img', 'SHA256SUMS'),
+    # No cloud image: a disk is built from the live ISO (mint_disk), as Mint's installer copies it.
+    'mint-27': ('https://mirrors.edge.kernel.org/linuxmint/stable/27/', r'linuxmint-27-cinnamon-64bit\.iso', 'sha256sum.txt'),
 }
 # A desktop as its own packages install it, its login screen, and that screen's automatic login.
 GDM_AUTOLOGIN = '[daemon]\nAutomaticLoginEnable=True\nAutomaticLogin=tester\n'
 SDDM_AUTOLOGIN = '[Autologin]\nUser=tester\nSession=plasma\n'
+LIGHTDM_AUTOLOGIN = '[Seat:*]\nautologin-user=tester\nautologin-session=cinnamon\n'
 DESKTOPS = {
     ('arch', 'gnome'): ('pacman -Syu --noconfirm --needed gnome-shell gdm gnome-session gnome-control-center nautilus gnome-console',
                         'gdm', '/etc/gdm/custom.conf', GDM_AUTOLOGIN, 'gnome-shell'),
@@ -52,14 +57,44 @@ DESKTOPS = {
                           'gnome-shell'),
     ('debian', 'kde'): ('apt-get update; apt-get install -y kde-plasma-desktop sddm', 'sddm', '/etc/sddm.conf.d/autologin.conf',
                         SDDM_AUTOLOGIN, 'plasma-workspace'),
+    # Mint ships it; elsewhere Ubuntu's packages.
+    ('debian', 'cinnamon'): ('dpkg -s mint-meta-cinnamon >/dev/null 2>&1 || { apt-get update; apt-get install -y '
+                             'cinnamon-desktop-environment lightdm slick-greeter; }', 'lightdm',
+                             '/etc/lightdm/lightdm.conf.d/70-autologin.conf', LIGHTDM_AUTOLOGIN, 'cinnamon'),
 }
+# A login screen without a desktop, as Omarchy has it: greetd signs the tester in at boot (Omarchy does so on an
+# encrypted disk) into a text session, and agreety asks for the password after a sign-out.
+LOGINS = {
+    ('arch', 'greetd'): 'pacman -Syu --noconfirm --needed greetd greetd-agreety',
+}
+GREETD = '''[terminal]
+vt = 1
+
+[default_session]
+command = "agreety --cmd /bin/bash"
+user = "greeter"
+
+[initial_session]
+command = "/bin/bash -l"
+user = "tester"
+'''
+# Each desktop's shell process. Its session may be Wayland (the setup window's display) or X11 (Cinnamon; Plasma's
+# default on Ubuntu 24.04).
+SHELLS = {'gnome': 'gnome-shell', 'kde': 'plasmashell', 'cinnamon': 'cinnamon'}
 # What the old desktop writes once it is back and logs in again after the uninstall: its caches and session state.
 # Only files that appear; anything changed or gone is still a problem. Default runs (no --desktop) judge these too.
 DESKTOP_NOISE = {
-    'kde': re.compile(r'^/home/tester/(\.cache/|\.local/share/kactivitymanagerd/|\.local/state/(plasma|wireplumber|kwin)(/|$))'),
+    # Plasma 5 (Ubuntu 24.04) also keeps Bluetooth and keyboard state at the end of a session, and its GTK bridge
+    # writes the window buttons for GTK apps.
+    'kde': re.compile(r'^/home/tester/(\.cache/|\.local/share/(kactivitymanagerd|kded[56])/|\.local/share/kded[56]$'
+                      r'|\.local/state/(plasma|wireplumber|kwin)(/|$)|\.config/bluedevilglobalrc$'
+                      r'|\.config/gtk-[34]\.0/(assets(/|$)|window_decorations\.css$))'),
     'gnome': re.compile(r'^/home/tester/(\.cache/|\.local/share/(gnome-shell|tracker3|evolution|recently-used|gvfs-metadata)'
                         r'|\.local/state/wireplumber/|\.config/(pulse|dconf|ibus)/|\.config/(gnome-session|update-notifier)(/|$)|\.gvfs$'
                         r'|\.local/share/nautilus/tags/)'),
+    'cinnamon': re.compile(r'^/home/tester/(\.cache/|\.local/share/(cinnamon|recently-used|gvfs-metadata|xorg)'
+                           r'|\.local/state/wireplumber/|\.config/(pulse|dconf|ibus|cinnamon-session|caja|nemo)(/|$)|\.gvfs$'
+                           r'|\.xsession-errors\.old$)'),  # Xsession keeps the last login's log as .old
 }
 FIRMWARE = ('/usr/share/edk2/x64/OVMF_CODE.4m.fd', '/usr/share/OVMF/OVMF_CODE_4M.fd', '/usr/share/OVMF/OVMF_CODE.fd',
             '/usr/share/edk2/ovmf/OVMF_CODE.fd', '/usr/share/qemu/OVMF.fd')
@@ -74,6 +109,8 @@ else dpkg-query -W -f '${Package} ${Version}\n'; fi | sort >"$d/packages"
 # Installed by the person rather than as a dependency: a reinstall that marks everything explicit is a trace too.
 if command -v pacman >/dev/null; then pacman -Qeq; elif command -v dnf >/dev/null; then dnf repoquery --userinstalled \
   --queryformat '%{name}\n' 2>/dev/null; else apt-mark showmanual; fi | sort -u >"$d/explicit"
+# dnf counts a group's packages as user-installed: its own reasons tell a group member from one installed by name.
+if command -v dnf >/dev/null; then dnf repoquery --installed --queryformat '%{name} %{reason}\n' 2>/dev/null; fi | sort -u >"$d/reasons"
 # Every packaged path with its package, in one query: an upgrade during the install moves files the comparison must
 # not count as ours.
 if command -v pacman >/dev/null; then pacman -Ql | awk '{n=$1; sub(/^[^ ]+ /, ""); sub(/\/$/, ""); print $0 "\t" n}'
@@ -133,6 +170,14 @@ def fetch(url, path):
         shutil.copyfileobj(response, out, 1 << 20)
 
 
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def image(distro, cache):
     base, pattern, sums = IMAGES[distro]
     request = urllib.request.Request(base, headers={'User-Agent': 'quickintosh-vmtest'})
@@ -146,17 +191,94 @@ def image(distro, cache):
     if not found:
         raise SystemExit(f'no checksum for {name}')
     path = cache/name
-    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != found.group(1):
+    if not path.exists() or sha256(path) != found.group(1):
         log('download', base+name)
         fetch(base+name, path.with_suffix('.part'))
-        if hashlib.sha256(path.with_suffix('.part').read_bytes()).hexdigest() != found.group(1):
+        if sha256(path.with_suffix('.part')) != found.group(1):
             raise SystemExit(f'checksum mismatch for {name}')
         path.with_suffix('.part').replace(path)
+    if distro.startswith('mint-'):
+        return mint_disk(path, found.group(1), cache)
     return path
 
 
+# The live system as Mint's installer copies it to a disk (its squashfs), then what makes it a cloud VM: cloud-init,
+# SSH, GRUB on EFI. Runs as root in a throwaway Ubuntu VM, the ISO and the new disk attached as vdc and vdb.
+MINT_BUILD = r'''set -eux
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq squashfs-tools dosfstools parted >/dev/null
+parted -s /dev/vdb mklabel gpt mkpart ESP fat32 1MiB 513MiB set 1 esp on mkpart root ext4 513MiB 100%
+udevadm settle
+mkfs.vfat -F32 -n EFI /dev/vdb1
+mkfs.ext4 -q -L mintroot /dev/vdb2
+mkdir -p /t /iso
+mount /dev/vdb2 /t
+mount -o ro /dev/vdc /iso
+unsquashfs -q -f -d /t /iso/casper/filesystem.squashfs
+mkdir -p /t/boot/efi
+mount /dev/vdb1 /t/boot/efi
+# The live system's kernel lives on the ISO, not always in the squashfs.
+ls /t/boot/vmlinuz-* >/dev/null 2>&1 || cp /iso/casper/vmlinuz "/t/boot/vmlinuz-$(ls /t/lib/modules | head -1)"
+cat >/t/etc/fstab <<FSTAB
+UUID=$(blkid -s UUID -o value /dev/vdb2) / ext4 errors=remount-ro 0 1
+UUID=$(blkid -s UUID -o value /dev/vdb1) /boot/efi vfat umask=0077 0 1
+FSTAB
+for d in dev dev/pts proc sys run; do mount --bind /$d /t/$d; done
+rm -f /t/etc/resolv.conf; cp -L /etc/resolv.conf /t/etc/resolv.conf
+chroot /t /bin/bash -eux <<'CHROOT'
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+# What the Mint installer removes from the live system.
+apt-get purge -y -qq casper 'live-installer*' 'ubiquity*' 'live-boot*' 2>/dev/null || :
+apt-get install -y -qq cloud-init openssh-server grub-efi-amd64 grub-efi-amd64-signed shim-signed >/dev/null
+mkdir -p /etc/cloud/cloud.cfg.d
+echo 'datasource_list: [NoCloud, None]' >/etc/cloud/cloud.cfg.d/90-datasource.cfg
+# Mint keeps its own sources; cloud-init would write Ubuntu ones with Mint's codename, which do not exist.
+printf 'apt:\n  preserve_sources_list: true\n' >/etc/cloud/cloud.cfg.d/91-keep-sources.cfg
+systemctl enable ssh
+update-initramfs -c -k all 2>/dev/null || update-initramfs -u -k all
+# The signed GRUB looks for its config in EFI/ubuntu; the removable copy lets the firmware find it without NVRAM.
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ubuntu --no-nvram
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
+sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/; s/^GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' /etc/default/grub
+update-grub
+apt-get clean
+: >/etc/machine-id
+rm -f /var/lib/dbus/machine-id /etc/ssh/ssh_host_*
+CHROOT
+rm -f /t/etc/resolv.conf; ln -s ../run/systemd/resolve/stub-resolv.conf /t/etc/resolv.conf
+umount -R /t
+sync
+'''
+
+
+def mint_disk(iso, digest, cache):
+    """A bootable Mint disk from its live ISO, built once per ISO (named by its checksum)."""
+    disk = cache/f'{iso.stem}-{digest[:12]}.qcow2'
+    if disk.exists():
+        return disk
+    log('build', disk.name)
+    part = disk.with_suffix('.part')
+    subprocess.run(['qemu-img', 'create', '-q', '-f', 'qcow2', str(part), '40G'], check=True)
+    work = cache/'mint-build'
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir()
+    vm = VM(work, image('ubuntu-26.04', cache), memory=3072, drives=[(part, 'qcow2', False), (iso, 'raw', True)])
+    try:
+        with open(work/'build.log', 'wb') as out:
+            vm.ssh(f'sudo bash -c {quote(MINT_BUILD)}', stdout=out, stderr=subprocess.STDOUT, timeout=3600)
+    except RuntimeError:
+        raise SystemExit('the Mint disk did not build; see '+str(work/'build.log'))
+    finally:
+        vm.stop()
+    part.replace(disk)
+    shutil.rmtree(work, ignore_errors=True)
+    return disk
+
+
 class VM:
-    def __init__(self, work, base, memory=6144, cpus=4):
+    def __init__(self, work, base, memory=6144, cpus=4, drives=()):
         self.work, self.port = work, free_port()
         self.key = work/'key'
         subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(self.key)], check=True)
@@ -184,7 +306,9 @@ growpart: {{mode: auto, devices: ['/']}}
         self.process = subprocess.Popen([
             'qemu-system-x86_64', '-enable-kvm', '-machine', 'q35', '-cpu', 'host', '-smp', str(cpus), '-m', str(memory),
             '-drive', f'if=pflash,format=raw,readonly=on,file={firmware}',
-            '-drive', f'file={work/"disk.qcow2"},if=virtio,cache=unsafe', '-drive', f'file={work/"seed.iso"},media=cdrom',
+            '-drive', f'file={work/"disk.qcow2"},if=virtio,cache=unsafe',
+            *[a for path, kind, ro in drives for a in ('-drive', f'file={path},if=virtio,format={kind}'+(',readonly=on' if ro else ''))],
+            '-drive', f'file={work/"seed.iso"},media=cdrom',
             '-netdev', f'user,id=n,hostfwd=tcp:127.0.0.1:{self.port}-:22', '-device', 'virtio-net-pci,netdev=n',
             '-device', 'virtio-vga', '-display', 'none', '-serial', f'file:{work/"serial.log"}',
             '-qmp', f'unix:{self.qmp},server,nowait'], stdout=subprocess.DEVNULL, stderr=open(work/'qemu.log', 'w'))
@@ -220,12 +344,12 @@ growpart: {{mode: auto, devices: ['/']}}
         time.sleep(settle)
 
     def session(self, desktop, limit=300):
-        """The tester's graphical session of that desktop is up: its shell runs; returns its Wayland socket name."""
-        shell = {'gnome': 'gnome-shell', 'kde': 'plasmashell'}[desktop]
+        """The tester's graphical session of that desktop is up: its shell runs; returns its Wayland socket name (x11 on X11)."""
         end = time.time()+limit
         while time.time() < end:
-            found = self.ssh(f'pgrep -u tester -x {shell} >/dev/null && cd /run/user/1000 && for s in wayland-*; do '
-                             '[ -S "$s" ] && echo "$s" && break; done', check=False, stdout=subprocess.PIPE, text=True).stdout.split()
+            found = self.ssh(f'pgrep -u tester -x {SHELLS[desktop]} >/dev/null && cd /run/user/1000 && '
+                             '{ for s in wayland-*; do [ -S "$s" ] && echo "$s" && exit; done; echo x11; }', check=False,
+                             stdout=subprocess.PIPE, text=True).stdout.split()
             if found:
                 # No lock screen in front of the setup window while Nix downloads.
                 self.ssh(f'export WAYLAND_DISPLAY={found[0]} XDG_RUNTIME_DIR=/run/user/1000 '
@@ -317,11 +441,12 @@ def compare(before, after, noise=None):
         problems.append('packages left installed: '+' '.join(added))
     if removed:
         problems.append('packages missing: '+' '.join(removed))
-    for name in ('users', 'groups', 'units', 'user-units', 'selinux-modules', 'explicit', 'look'):
+    for name in ('users', 'groups', 'units', 'user-units', 'selinux-modules', 'explicit', 'reasons', 'look'):
         extra, gone = sorted(lines(after, name) - lines(before, name)), sorted(lines(before, name) - lines(after, name))
-        if name == 'explicit':
+        if name in ('explicit', 'reasons'):
             # Packages that are no longer there at all are already reported above.
-            extra, gone = [n for n in extra if n in packages_before], [n for n in gone if n in packages_after]
+            extra = [n for n in extra if n.split(' ')[0] in packages_before]
+            gone = [n for n in gone if n.split(' ')[0] in packages_after]
         if extra or gone:
             problems.append(f'{name}: +{extra[:40]} -{gone[:40]}')
     files_added = sorted(p for p in lines(after, 'files') - lines(before, 'files')
@@ -348,6 +473,15 @@ def compare(before, after, noise=None):
             # SELinux keeps its file contexts compiled with pcre2 too: a new pcre2 compiles the same text differently.
             changed = [p for p in changed if not (p.endswith('.bin') and '/contexts/files/' in p
                                                    and sums_before.get(p[:-4]) == sums_after.get(p[:-4]) is not None)]
+    # Python's compiled copies of a package's own modules, made by its install script (py3compile) on the reinstall
+    # where the distribution's image shipped none: the package's, and its removal takes them.
+    if any('/__pycache__' in p for p in files_added):
+        sources = {p for p in owned(after) if p.endswith('.py')}
+        compiled = re.compile(r'^(.*)/__pycache__(?:/([^/]+?)\.cpython-\d+(?:\.opt-\d)?\.pyc)?$')
+        def packaged(path):
+            m = compiled.match(path)
+            return bool(m) and (f'{m[1]}/{m[2]}.py' in sources if m[2] else any(s.startswith(m[1]+'/') for s in sources))
+        files_added = [p for p in files_added if not packaged(p)]
     if files_added:
         problems.append('files left behind: '+' '.join(files_added[:40]))
     if files_gone:
@@ -359,6 +493,16 @@ def compare(before, after, noise=None):
 
 def family(distro):
     return {'arch': 'arch', 'fedora': 'fedora'}.get(distro.split('-')[0], 'debian')
+
+
+def add_login(vm, distro, login, work):
+    """Install a login screen of its own (no desktop) that signs the tester in at boot."""
+    log('install', login)
+    script = (f'set -e; {LOGINS[family(distro), login]} </dev/null; install -Dm644 /dev/stdin /etc/greetd/config.toml <<"EOF"\n'
+              f'{GREETD}EOF\nsystemctl enable greetd.service')
+    with open(work/'login-install.log', 'wb') as out:
+        vm.ssh(f'sudo bash -c {quote(script)}', stdout=out, stderr=subprocess.STDOUT, timeout=1800)
+    vm.reboot(settle=20)
 
 
 def add_desktop(vm, distro, desktop, work):
@@ -394,6 +538,7 @@ def main():
     parser.add_argument('--memory', type=int, default=6144, help='VM memory in MiB (4096 fits beside a desktop)')
     parser.add_argument('--desktop', choices=sorted({d for _, d in DESKTOPS}), help='replace this desktop')
     parser.add_argument('--wizard', action='store_true', help='answer in the setup window, inside the desktop')
+    parser.add_argument('--login', choices=sorted({l for _, l in LOGINS}), help='a login screen that signs in at boot (Omarchy\'s)')
     args = parser.parse_args()
     if args.wizard and not args.desktop:
         parser.error('--wizard needs --desktop: the window opens on a desktop')
@@ -409,6 +554,8 @@ def main():
         log('vm up on port', vm.port)
         # The first login starts the user's systemd manager, which makes folders of its own.
         vm.ssh('sleep 15', check=False)
+        if args.login:
+            add_login(vm, args.distro, args.login, work)
         if args.desktop:
             add_desktop(vm, args.distro, args.desktop, work)
         before = vm.snapshot('before')
@@ -426,6 +573,8 @@ def main():
             setup = 'QUICKINTOSH_SETUP=$HOME/.qi-test/setup '
         log('install')
         started = time.time()
+        if args.wizard and vm.wayland == 'x11':
+            raise SystemExit(f'--wizard needs a Wayland session; {args.desktop} started on X11')
         if args.wizard:
             # As from a terminal in the desktop: its display, not SSH. The window's test hook picks Replace with
             # the first removable desktop and automatic login, saves each page, and presses Install.
@@ -459,6 +608,12 @@ def main():
             package = DESKTOPS[family(args.distro), args.desktop][4]
             if vm.ssh(f'{PACKAGE_PRESENT} {package}', check=False, stdout=subprocess.DEVNULL).returncode == 0:
                 problems.append(f'{args.desktop} is still installed ({package}) after Replace')
+        # Automatic login skips the greeter: logging out shows it, so the one LightDM is set to use must be there.
+        greeter = vm.ssh("if systemctl is-active -q lightdm; then n=$(sudo lightdm --show-config 2>&1 | sed -n 's/.*greeter-session=//p' "
+                         "| tail -1); n=${n:-lightdm-greeter}; [ -e /usr/share/xgreeters/$n.desktop ] || echo $n; fi",
+                         check=False, stdout=subprocess.PIPE, text=True).stdout.split()
+        if greeter:
+            problems.append(f'the login screen has no greeter: LightDM is set to {greeter[0]}, which is not installed')
         if not running and json.loads(answers).get('desktop', 'default') != 'add':
             problems.append('Quickintosh did not start by itself after a restart; see desktop.png and login.log')
             vm.ssh('sudo tail -80 /var/log/lightdm/lightdm.log; sudo tail -40 /var/log/lightdm/seat0-greeter.log; '

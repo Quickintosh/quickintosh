@@ -156,14 +156,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        distro: [arch, fedora-45, ubuntu-24.04, ubuntu-26.04]  # 26.04: sudo-rs, as on Mint 27
-        desktop: ['']
+        # One job per entry (no axes, so no entry merges into another).
         include:
+          - {distro: arch}
+          - {distro: fedora-45}
+          - {distro: ubuntu-24.04}
+          - {distro: ubuntu-26.04}  # sudo-rs, as on Mint 27
           # Replace: the desktop and its login screen first; gone after the install, back exactly after the
           # uninstall. The window runs inside that desktop's session and walks its pages.
           - {distro: arch, desktop: kde, wizard: true}
           - {distro: fedora-45, desktop: gnome}
+          - {distro: fedora-45, desktop: kde, wizard: true}
           - {distro: ubuntu-24.04, desktop: gnome, wizard: true}
+          - {distro: ubuntu-24.04, desktop: kde}
+          # Mint's own Cinnamon and LightDM (its disk is built from the live ISO), which Quickintosh keeps.
+          - {distro: mint-27, desktop: cinnamon}
+          # Omarchy's login: greetd signing the person in at boot.
+          - {distro: arch, login: greetd}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -185,13 +194,15 @@ jobs:
           DISTRO: ${{ matrix.distro }}
           DESKTOP: ${{ matrix.desktop }}
           WIZARD: ${{ matrix.wizard }}
+          LOGIN: ${{ matrix.login }}
         run: |
           python3 tests/vm/vmtest.py "$DISTRO" release/install.sh ${DESKTOP:+--desktop "$DESKTOP"} ${WIZARD:+--wizard} \
+            ${LOGIN:+--login "$LOGIN"} \
             --work /mnt/vmtest/work --cache /mnt/vmtest/cache
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vmtest-${{ matrix.distro }}${{ matrix.desktop && '-' || '' }}${{ matrix.desktop }}
+          name: vmtest-${{ matrix.distro }}${{ matrix.desktop && '-' || '' }}${{ matrix.desktop }}${{ matrix.login && '-' || '' }}${{ matrix.login }}
           path: |
             /mnt/vmtest/work/*.png
             /mnt/vmtest/work/*.log

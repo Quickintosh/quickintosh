@@ -118,6 +118,8 @@ def summary(plan, t):
         lines.append('• '+t('s_default').format(i18n.manager_name(host['display_manager'], t)))
     if plan.get('autologin'):
         lines.append('• '+t('s_autologin'))
+    if 'omarchy' in host.get('desktops', {}) and plan['desktop'] != 'add':
+        lines.append('• '+t('omarchy_stays'))
     for name in plan.get('remove', []):
         lines.append('• '+t('s_remove').format(i18n.desktop_name(name)))
     if host.get('userns_restricted'):

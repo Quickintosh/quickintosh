@@ -334,6 +334,48 @@ class SystemEngine(Root):
         engine.uninstall()
         self.assertLess(fake.calls.index(['gpasswd', '--delete', 'tester', 'autologin']), fake.calls.index(['groupdel', 'autologin']))
 
+    OMARCHY_GREETD = ('# The login screen and autologin, written by omarchy-system-login: run it\n'
+                      '# again to change them rather than editing this file.\n\n[terminal]\nvt = 1\ntext_mode = false\n\n'
+                      '[general]\nservice = "omarchy-login"\n\n[default_session]\n'
+                      'command = "/usr/share/omarchy/default/splash/greeter tester"\nuser = "greeter"\n')
+
+    def greetd(self, text, plan):
+        fake = FakeHost('arch')
+        self.put('etc/greetd/config.toml', text)
+        self.put('usr/bin/agreety', '')
+        engine = self.engine(fake, dict({'desktop': 'default'}, **plan), manager='greetd')
+        engine.default_session()
+        import tomllib
+        return engine, tomllib.loads((self.root/'etc/greetd/config.toml').read_text())
+
+    def test_greetd_on_omarchy_starts_quickintosh_at_boot_and_keeps_its_login_screen(self):
+        # Omarchy signs the owner in at boot (the disk password is the sign-in); its login screen, after a sign-out,
+        # always starts Omarchy: the fallback.
+        text = self.OMARCHY_GREETD + '\n[initial_session]\ncommand = "/usr/share/omarchy/default/splash/login-session"\nuser = "tester"\n'
+        engine, config = self.greetd(text, {})
+        self.assertEqual(config['initial_session'], {'command': '/usr/local/bin/start-quickintosh', 'user': 'tester'})
+        self.assertEqual(config['default_session']['command'], '/usr/share/omarchy/default/splash/greeter tester')
+        self.assertEqual(config['general'], {'service': 'omarchy-login'})
+        self.assertEqual(config['terminal'], {'vt': 1, 'text_mode': False})
+        engine.uninstall()
+        self.assertEqual((self.root/'etc/greetd/config.toml').read_text(), text)
+
+    def test_greetd_with_a_password_login_on_omarchy_asks_for_it_and_starts_quickintosh(self):
+        # No sign-in at boot: Omarchy's login screen would only ever start Omarchy, and the password stays asked.
+        engine, config = self.greetd(self.OMARCHY_GREETD, {})
+        self.assertNotIn('initial_session', config)
+        self.assertEqual(config['default_session'], {'command': 'agreety --cmd /usr/local/bin/start-quickintosh', 'user': 'greeter'})
+        engine.uninstall()
+        self.assertEqual((self.root/'etc/greetd/config.toml').read_text(), self.OMARCHY_GREETD)
+
+    def test_greetd_autologin_when_asked_and_a_greeter_that_takes_a_command_gets_ours(self):
+        text = '[terminal]\nvt = 1\n\n[default_session]\ncommand = "tuigreet --time --cmd \'uwsm start hyprland.desktop\'"\nuser = "greeter"\n'
+        engine, config = self.greetd(text, {'autologin': True})
+        self.assertEqual(config['initial_session'], {'command': '/usr/local/bin/start-quickintosh', 'user': 'tester'})
+        self.assertEqual(config['default_session']['command'], 'tuigreet --time --cmd /usr/local/bin/start-quickintosh')
+        engine.uninstall()
+        self.assertEqual((self.root/'etc/greetd/config.toml').read_text(), text)
+
     def test_an_autologin_group_the_person_already_uses_stays(self):
         for family, group in (('arch', 'autologin:x:900:tester\n'), ('debian', ''), ('fedora', '')):
             fake = FakeHost(family)
@@ -380,6 +422,27 @@ class SystemEngine(Root):
         calls.clear()
         packages.set_reasons({'mutter': 'dependency', 'pipewire-pulseaudio': 'weak', 'gnome-shell': 'group'})
         self.assertEqual(calls, [['dnf', 'mark', '-y', 'dependency', 'mutter'], ['dnf', 'mark', '-y', 'weak', 'pipewire-pulseaudio']])
+
+    def test_fedora_group_reasons_come_back_with_their_group(self):
+        # dnf keeps a removed package in its group's list (groups.toml); a reinstall marks it User until
+        # "dnf mark group" gives it back to the group, as it was on a Fedora edition installed from its image.
+        calls = []
+        self.put('usr/lib/sysimage/libdnf5/groups.toml', 'version = "1.0"\n\n[groups]\n[groups.core]\npackages = ["sudo"]\n'
+                 'userinstalled = false\n\n[groups.kde-desktop]\npackage_types = ["mandatory"]\n'
+                 'packages = [\n    "plasma-desktop",\n    "dolphin",\n]\nuserinstalled = true\n')
+
+        def run(args, **kw):
+            calls.append(list(args))
+            out = 'plasma-desktop\tGroup\ndolphin\tGroup\nsudo\tGroup\nkwin\tGroup\nvim\tUser\n'
+            return subprocess.CompletedProcess(args, 0, out if args[:2] == ['dnf', 'repoquery'] else '', '')
+        packages = system.Packages('fedora', run, root=self.root)
+        reasons = packages.reasons()
+        self.assertEqual(reasons, {'plasma-desktop': 'group:kde-desktop', 'dolphin': 'group:kde-desktop', 'sudo': 'group:core',
+                                   'kwin': 'group', 'vim': 'user'})
+        self.assertEqual(packages.explicit(), {'vim'})
+        calls.clear()
+        packages.set_reasons({n: reasons[n] for n in ('plasma-desktop', 'dolphin', 'kwin')})
+        self.assertEqual(calls, [['dnf', 'mark', '-y', 'group', 'kde-desktop', 'dolphin', 'plasma-desktop']])
 
     def test_names_per_family_and_options(self):
         self.assertIn('libpam-gnome-keyring', system.package_names('debian', system.CORE))
@@ -811,7 +874,7 @@ class Leftovers(Root):
         self.put('etc/hostname', 'vm')
         self.put('var/lib/docker/x')  # existed before: never touched
         engine = SystemEngine.engine(self, fake, {'apps': {'spotify': True}})
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update({'bluez', 'flatpak'})
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update({'bluez', 'flatpak'})
         engine.install_packages()
         self.put('etc/bluetooth/main.conf.pacsave')   # left by pacman after removal
         self.put('var/lib/flatpak/repo/config')       # created by the package, not in its file list
@@ -854,6 +917,17 @@ class Front(unittest.TestCase):
         self.assertIn('default in: GDM', text)
         self.assertNotIn('LightDM', text)
 
+    def test_on_omarchy_the_summary_says_it_stays_and_why(self):
+        host = {'name': 'Omarchy', 'display_manager': 'greetd', 'desktops': {'omarchy': ['/usr/share/omarchy']}, 'omarchy': True}
+        plan = apply.default_plan(host, 'tester', 'en')
+        text = '\n'.join(apply.summary(plan, i18n.text('en')))
+        self.assertIn('Omarchy is the operating system here', text)
+        self.assertIn('omarchy_stays', i18n.STRINGS)
+        plan['desktop'] = 'add'  # beside it, nothing to explain
+        self.assertNotIn('operating system', '\n'.join(apply.summary(plan, i18n.text('en'))))
+        shell = (Path(__file__).parent.parent/'installer/wizard/shell.qml').read_text()
+        self.assertIn('tr("omarchy_stays")', shell)  # the window's summary says it too
+
 
 
 class NixRemoval(Root):
@@ -890,7 +964,7 @@ class DesktopRemoval(Root):
         self.put('home/tester/.config/monitors.xml', '<monitors/>')
         engine = SystemEngine.engine(self, fake, {'desktop': 'replace', 'remove': ['gnome']}, manager='gdm',
                                      desktops={'gnome': ['/usr/share/wayland-sessions/gnome.desktop']})
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(names)
         return fake, engine
 
     def test_gnome_removed_with_login_manager_switch_and_fully_restored(self):
@@ -924,6 +998,32 @@ class DesktopRemoval(Root):
         self.assertTrue({'gnome-shell', 'gdm', 'nautilus', 'mutter', 'gjs'} <= fake.db)
         self.assertEqual(fake.explicit & fake.db, before)
 
+    def test_the_reinstall_brings_back_only_what_was_removed(self):
+        # The removal list already holds the weak dependencies that went; dnf would add new ones of its own on the
+        # reinstall (libdnf5-plugin-expired-pgp-keys, seen on Fedora 45 after a KDE replace).
+        fake, engine = self.gnome_host()
+        asked = []
+        plain = engine.packages.install
+
+        def install(names, upgrade=True, log=None, **kw):
+            asked.append((sorted(names), kw.get('weak', True)))
+            plain(names, upgrade, log)
+        engine.packages.install = install
+        desktops.remove(engine)
+        asked.clear()
+        engine.uninstall()
+        self.assertTrue(asked and all(weak is False for names, weak in asked if 'gnome-shell' in names), asked)
+
+    def test_fedora_installs_without_weak_dependencies_when_asked(self):
+        calls = []
+        def run(args, **kw):
+            calls.append(list(args))
+            return subprocess.CompletedProcess(args, 0, '', '')
+        system.Packages('fedora', run).install(['gnome-shell'], upgrade=False, weak=False)
+        self.assertIn('--setopt=install_weak_deps=False', calls[-1])
+        system.Packages('fedora', run).install(['gnome-shell'])
+        self.assertNotIn('--setopt=install_weak_deps=False', calls[-1])
+
     def test_the_persons_settings_of_a_removed_desktop_come_back(self):
         # pacman keeps an edited config as .pacsave (rpm: .rpmsave; apt purge deletes it) and a reinstall puts the
         # default in its place: the person's login settings would be lost.
@@ -937,7 +1037,7 @@ class DesktopRemoval(Root):
         (self.root/'etc/gdm/custom.conf').rename(self.root/'etc/gdm/custom.conf.pacsave')  # what pacman -Rns does
         (self.root/'etc/pam.d/gdm-autologin').unlink()
 
-        def reinstall(names, upgrade=True, log=None):
+        def reinstall(names, upgrade=True, log=None, **kw):
             fake.db.update(names)
             self.put('etc/gdm/custom.conf', '# GDM configuration storage\n')
             self.put('etc/pam.d/gdm-autologin', 'auth required pam_permit.so\n')
@@ -955,7 +1055,7 @@ class DesktopRemoval(Root):
         self.put('etc/pam.d/sshd', 'auth include system-remote-login\n')
         plain = engine.packages.install
 
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             plain(names, upgrade, log)
             if 'lightdm' in names:
                 self.put('etc/pam.d/lightdm', 'auth include system-login\n')
@@ -989,7 +1089,7 @@ class DesktopRemoval(Root):
         self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
         engine = SystemEngine.engine(self, fake, {'desktop': 'replace', 'remove': ['kde']}, manager='sddm',
                                      desktops={'kde': ['/usr/share/wayland-sessions/plasma.desktop']})
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(names)
         with unittest.mock.patch.dict(desktops.i18n.REPLACEMENT_MANAGER, {'arch': 'sddm'}), \
                 unittest.mock.patch.dict(desktops.GREETER, {'arch': ['sddm']}):
             desktops.remove(engine)
@@ -1024,12 +1124,58 @@ class DesktopRemoval(Root):
         engine.uninstall()
         self.assertEqual(os.readlink(link), '/usr/lib/systemd/system/gdm.service')
 
+    def test_reasons_the_removal_itself_changes_on_packages_that_stay_come_back(self):
+        # Ubuntu: removing a metapackage (kde-plasma-desktop) marks what it depends on as manually installed
+        # (APT::Never-MarkAuto-Sections), so kde-baseapps and xserver-xorg stayed, now as the person's.
+        fake, engine = self.gnome_host()
+        fake.db.add('xserver-xorg')
+        fake.deps.add('xserver-xorg')
+        fake.requires['gdm'] = ['gnome-shell', 'xserver-xorg']
+        fake.explicit = {'gnome-shell', 'gdm', 'vim', 'linux'}
+        engine.packages.install = system.Packages.install.__get__(engine.packages)
+        before = fake.explicit & fake.db
+        real = engine.run
+
+        def run(args, **kw):
+            result = real(args, **kw)
+            if args[:2] == ['pacman', '-Rns'] and 'gdm' in args:
+                fake.explicit.add('xserver-xorg')  # the package manager's own doing
+                fake.db.add('xserver-xorg')
+            return result
+        engine.run = run
+        desktops.remove(engine)
+        engine.uninstall()
+        self.assertEqual(fake.explicit & fake.db, before)
+
+    def test_the_new_login_screen_is_linked_even_when_enabling_it_links_nothing(self):
+        # Ubuntu: lightdm.service has no [Install] and disabling SDDM removed the link; the purge of SDDM then deletes
+        # display-manager.service again (deb-systemd-helper). Nothing started at boot.
+        fake, engine = self.gnome_host()
+        self.put('usr/lib/systemd/system/lightdm.service', '[Unit]\n')
+        link = self.root/'etc/systemd/system/display-manager.service'
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to('/usr/lib/systemd/system/gdm.service')
+        real = engine.run
+
+        def run(args, **kw):
+            if args[:2] == ['systemctl', 'disable'] and link.is_symlink():
+                link.unlink()
+            result = real(args, **kw)
+            if args[:2] == ['pacman', '-Rns'] and 'gdm' in args and link.is_symlink():
+                link.unlink()  # the purge's own cleanup
+            return result
+        engine.run = run
+        desktops.remove(engine)
+        self.assertEqual(os.readlink(link), '/usr/lib/systemd/system/lightdm.service')
+        engine.uninstall()
+        self.assertEqual(os.readlink(link), '/usr/lib/systemd/system/gdm.service')
+
     def test_packages_that_were_there_keep_their_install_reason(self):
         # apt-get install marks a package it was asked for as manual, also one GNOME had pulled in already.
         fake = FakeHost(installed={'base', 'git', 'pipewire'})
         fake.explicit = {'base'}
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update(names)
             fake.explicit.update(names)
         engine.packages.install = install
@@ -1044,7 +1190,7 @@ class DesktopRemoval(Root):
         self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
         self.put('etc/group', 'root:x:0:\ntester:x:1000:\n')
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update(names)
             with open(self.root/'etc/passwd', 'a') as f:
                 f.write('lightdm:x:980:980::/var/lib/lightdm:/bin/false\n')
@@ -1071,7 +1217,7 @@ class DesktopRemoval(Root):
         fake.files = {'apparmor': ['/etc/apparmor.d/', '/etc/apparmor.d/disable/']}
         (self.root/'etc/apparmor.d/disable').mkdir(parents=True)
         engine = SystemEngine.engine(self, fake)
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(names)
         engine.recorded_install(['lightdm'])
         real = engine.packages.run
         def run(args, **kw):
@@ -1082,6 +1228,27 @@ class DesktopRemoval(Root):
         engine.uninstall()
         self.assertNotIn('lightdm', fake.db)
         self.assertTrue((self.root/'etc/apparmor.d/disable').is_dir())
+
+    def test_a_folder_its_package_owns_but_that_was_never_there_is_not_made(self):
+        # Mint: apparmor owns /etc/apparmor.d/disable, but Mint's image has none; the uninstall must not make it.
+        fake = FakeHost(installed={'base', 'apparmor'})
+        fake.files = {'apparmor': ['/etc/apparmor.d/', '/etc/apparmor.d/disable/']}
+        (self.root/'etc/apparmor.d').mkdir(parents=True)
+        engine = SystemEngine.engine(self, fake)
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(names)
+        engine.recorded_install(['lightdm'])
+        engine.uninstall()
+        self.assertTrue((self.root/'etc/apparmor.d').is_dir())
+        self.assertFalse((self.root/'etc/apparmor.d/disable').exists())
+
+    def test_a_desktop_removal_makes_no_folder_that_was_never_there(self):
+        fake, engine = self.gnome_host()
+        fake.db.add('apparmor')
+        fake.files['apparmor'] = ['/etc/apparmor.d/', '/etc/apparmor.d/disable/']
+        (self.root/'etc/apparmor.d').mkdir(parents=True)
+        desktops.remove(engine)
+        engine.uninstall()
+        self.assertFalse((self.root/'etc/apparmor.d/disable').exists())
 
     def test_accounts_a_purge_deletes_come_back_unchanged_before_the_reinstall(self):
         # Ubuntu: gdm3's postrm runs "deluser --system gdm"; the reinstall made gdm again with another UID, at the end.
@@ -1105,7 +1272,7 @@ class DesktopRemoval(Root):
             return result
         engine.run = run
         install = engine.packages.install
-        def reinstall(names, upgrade=True, log=None):
+        def reinstall(names, upgrade=True, log=None, **kw):
             install(names, upgrade, log)
             if 'gdm' in names and 'gdm:' not in (self.root/'etc/passwd').read_text():
                 with open(self.root/'etc/passwd', 'a') as f:  # its postinst, when the account is missing
@@ -1173,7 +1340,7 @@ class DesktopRemoval(Root):
         self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
         engine = SystemEngine.engine(self, fake, {'desktop': 'replace', 'remove': ['gnome']},
                                      desktops={'gnome': ['/usr/share/wayland-sessions/gnome.desktop']})
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(names)
         real = engine.run
         def run(args, **kw):
             if args[:3] == ['apt-get', '-s', 'purge']:
@@ -1201,7 +1368,7 @@ class Cycles(Root):
                         requires={'cairo': ['freetype2'], 'freetype2': ['harfbuzz'], 'harfbuzz': ['freetype2'],
                                   'user-app': ['libpng'], 'pango': ['cairo', 'libpng']})
         engine = SystemEngine.engine(self, fake)
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update({'pango', 'cairo', 'freetype2', 'harfbuzz', 'libpng'})
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update({'pango', 'cairo', 'freetype2', 'harfbuzz', 'libpng'})
         engine.install_packages()
         notes = engine.uninstall()
         self.assertEqual(fake.db, {'base', 'user-app', 'libpng'})
@@ -1212,7 +1379,7 @@ class Cycles(Root):
         fake = FakeHost(installed={'base'})
         engine = SystemEngine.engine(self, fake)
         on_disk = {}
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update({'git', 'pavucontrol'})
             on_disk['receipt'] = (self.root/'var/lib/quickintosh/receipt.json').read_text()  # the kill comes now
             raise KeyboardInterrupt
@@ -1226,7 +1393,7 @@ class Cycles(Root):
     def test_an_install_that_adds_nothing_leaves_no_packages_entry(self):
         fake = FakeHost(installed={'base', 'git'})
         engine = SystemEngine.engine(self, fake)
-        engine.packages.install = lambda names, upgrade=True, log=None: None
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: None
         engine.install_packages()
         self.assertFalse(engine.receipt.has('packages'))
         self.assertEqual(list((self.root/'var/lib/quickintosh').glob('folders-*')), [])
@@ -1251,7 +1418,7 @@ class Cycles(Root):
                         requires={'pavucontrol': ['libgtk', 'gsettings-backend'], 'libgtk': ['gsettings-backend'],
                                   'user-app': ['libheif'], 'libheif': ['libaom']})
         engine = SystemEngine.engine(self, fake)
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.update(
             {'pavucontrol', 'libgtk', 'gsettings-backend', 'libheif', 'libaom'})
         engine.install_packages()
         notes = engine.uninstall()
@@ -1264,7 +1431,7 @@ class Cycles(Root):
         self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
         self.put('etc/group', 'root:x:0:\n')
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.add('avahi')
             with open(self.root/'etc/passwd', 'a') as f:
                 f.write('avahi:x:900:900::/:/usr/bin/nologin\nrtkit:x:901:901::/:/usr/bin/nologin\n')
@@ -1312,7 +1479,7 @@ class Daemons(Root):
     def test_daemons_of_removed_packages_are_stopped_kept_ones_run(self):
         fake = FakeHost(installed={'base', 'user-app'}, requires={'user-app': ['dbus-lib']})
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update({'polkit', 'dbus-lib'})
             self.put('usr/lib/systemd/system/polkit.service', '[Service]')
             self.put('usr/lib/systemd/system/dbus-lib.socket', '[Socket]')
@@ -1338,7 +1505,7 @@ class GeneratedIndexes(Root):
         if tool_before:
             self.put('usr/bin/update-desktop-database', '')
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update({'desktop-file-utils', 'hicolor-icon-theme'})
             self.put('usr/bin/update-desktop-database', '')
             self.put('usr/share/applications/mimeinfo.cache', 'index')  # the package hook's output
@@ -1380,7 +1547,7 @@ class PackageLeftovers(Root):
         os.utime(self.root/'usr/share/icons/user-made-before', (old, old))
         engine = SystemEngine.engine(self, fake)
         engine.OWNED_MINIMUM = 1  # the fake database is small
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.update({'adwaita', 'pipewire', 'dconf'})
             for name in ('adwaita', 'pipewire', 'dconf'):
                 for path in fake.files[name]:
@@ -1428,7 +1595,7 @@ class PackageLeftovers(Root):
         self.put('usr/share/locale/de/LC_MESSAGES/other.mo', 'kept by another package')
         engine = SystemEngine.engine(self, fake)
         engine.OWNED_MINIMUM = 1
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.add('gtk')
             for path in fake.files['gtk']:
                 self.put(path.lstrip('/'), 'packaged')
@@ -1464,7 +1631,7 @@ class SelinuxModules(Root):
         fake.modules = {('100', 'base'), ('100', 'flatpak'), ('400', 'mine')}
         self.put('usr/sbin/semodule', '')
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.add('flatpak-selinux')
             fake.modules.add(('200', 'flatpak'))  # its scriptlet installs this and never removes it
         engine.packages.install = install
@@ -1480,7 +1647,7 @@ class SelinuxModules(Root):
         self.put('usr/libexec/selinux/varrun-convert.sh', '')
         self.put('etc/selinux/config', 'SELINUX=enforcing\nSELINUXTYPE=targeted\n')
         engine = SystemEngine.engine(self, fake)
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.add('flatpak-selinux')
             fake.modules.add(('200', 'flatpak'))
         engine.packages.install = install
@@ -1497,7 +1664,7 @@ class HardwareDatabase(Root):
         self.put('usr/bin/systemd-hwdb', '')
         self.put(where, 'compiled')
         engine = SystemEngine.engine(self, fake)
-        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.add('libmtp')
+        engine.packages.install = lambda names, upgrade=True, log=None, **kw: fake.db.add('libmtp')
         engine.install_packages()
         engine.uninstall()
         return [c for c in fake.calls if c[0] == 'systemd-hwdb']
@@ -1518,7 +1685,7 @@ class MimeDatabase(Root):
         self.put('usr/share/mime/packages/io.systemd.xml', 'source')
         engine = SystemEngine.engine(self, fake)
         engine.OWNED_MINIMUM = 1
-        def install(names, upgrade=True, log=None):
+        def install(names, upgrade=True, log=None, **kw):
             fake.db.add('shared-mime-info')
             for path in fake.files['shared-mime-info']:
                 self.put(path.lstrip('/'), 'packaged')

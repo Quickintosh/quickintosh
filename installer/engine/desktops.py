@@ -229,9 +229,9 @@ class Remover:
         manager = self.s.host['display_manager']
         replacement = i18n.REPLACEMENT_MANAGER[self.family]
         if not any(manager in OWNED_MANAGER.get(d, ()) for d in desktops):
-            return
+            return False
         if self.keeps_its_manager():
-            return  # it stays (plan() added its own greeter)
+            return False  # it stays (plan() added its own greeter)
         # LightDM runs its X server as root: its shader cache lands in root's home (GDM's Wayland greeter never did).
         root = self.s.root
         missing = [p for p in ROOT_CACHES if not os.path.lexists(root/p.lstrip('/'))]
@@ -247,8 +247,26 @@ class Remover:
         if self.family == 'debian':
             self.s.receipt.write_file('/etc/X11/default-display-manager', f'/usr/sbin/{replacement}\n')
         self.run(['systemctl', 'enable', '--force', replacement+'.service'], check=True, stdout=self.log, stderr=self.log)
+        self.link_manager(replacement)
         self.s.host['display_manager'] = replacement
         self.s.default_session()  # the new login screen's session and automatic login
+        return True
+
+    def link_manager(self, name):
+        """display-manager.service names this login screen. Debian's lightdm.service has no [Install], so enabling it
+        links nothing; and a purge of the old one (deb-systemd-helper) deletes the link it once made, whatever it
+        points to now. Undone with the display-manager entry, which puts the old link back exactly."""
+        root = self.s.root
+        unit = next((u for u in (f'usr/lib/systemd/system/{name}.service', f'lib/systemd/system/{name}.service')
+                     if (root/u).is_file()), None)
+        link = root/'etc/systemd/system/display-manager.service'
+        if not unit or (link.is_symlink() and Path(os.readlink(link)).name == f'{name}.service'):
+            return
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to('/'+unit)
+        self.run(['systemctl', 'daemon-reload'], check=False, stdout=self.log, stderr=self.log)
 
     def save_configs(self, names, label):
         """A copy of the system settings these packages own, put back over the defaults their reinstall brings."""
@@ -272,7 +290,7 @@ class Remover:
         orphans_before = self.orphans()
         self.save_configs(removal, desktop)  # before the removal entry: undone after the reinstall
         reasons = self.pkg.reasons()
-        self.s.receipt.record(kind='removed-packages', desktop=desktop, names=removal,
+        self.s.receipt.record(kind='removed-packages', desktop=desktop, names=removal, script_folders=self.s.script_folders(),
                               reasons={n: reasons[n] for n in removal if n in reasons})
         command = {'arch': ['pacman', '-Rns', '--noconfirm', *targets], 'fedora': ['dnf', 'remove', '-y', *targets],
                    'debian': ['apt-get', 'purge', '-y', '--auto-remove', *targets]}[self.family]
@@ -284,7 +302,7 @@ class Remover:
                 break
             self.save_configs(new, desktop)
             reasons = self.pkg.reasons()
-            self.s.receipt.record(kind='removed-packages', desktop=desktop, names=new,
+            self.s.receipt.record(kind='removed-packages', desktop=desktop, names=new, script_folders=self.s.script_folders(),
                                   reasons={n: reasons[n] for n in new if n in reasons})
             command = {'arch': ['pacman', '-Rns', '--noconfirm', *new], 'fedora': ['dnf', 'remove', '-y', *new],
                        'debian': ['apt-get', 'purge', '-y', *new]}[self.family]
@@ -292,12 +310,19 @@ class Remover:
 
     def purge(self, command):
         """Run a removal. System accounts its scripts delete (gdm3: "deluser --system gdm") are kept line by line,
-        after the removal entry: the uninstall puts them back before the reinstall, which then keeps their IDs."""
+        after the removal entry: the uninstall puts them back before the reinstall, which then keeps their IDs.
+        So are install reasons it changes on packages that stay (apt marks what a removed metapackage depended on as
+        manually installed)."""
         before = self.account_lines()
+        reasons_before = self.pkg.reasons()
         try:
             self.run(command, check=True, stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log,
                      env=dict(os.environ, DEBIAN_FRONTEND='noninteractive'))
         finally:
+            reasons_after = self.pkg.reasons()
+            changed = {n: r for n, r in reasons_before.items() if n in reasons_after and reasons_after[n] != r}
+            if changed:
+                self.s.receipt.record(kind='install-reason', reasons=changed)
             after = self.account_lines()
             system_names = {fields[0] for path in ('etc/passwd', 'etc/group') for fields in map(lambda l: l.split(':'), before[path])
                       if len(fields) > 3 and fields[2].isdigit() and int(fields[2]) < 1000}
@@ -371,11 +396,13 @@ def remove(system):
         raise RemovalRefused('omarchy: needs the two-step removal (boot pieces); not automatic yet')
     remover = Remover(system)
     plans = {d: remover.plan(d) for d in wanted}  # every check passes before anything is removed
-    remover.switch_manager(wanted)
+    switched = remover.switch_manager(wanted)
     for desktop, (targets, removal) in plans.items():
         if targets:
             remover.remove_packages(desktop, targets, removal)
         remover.user_settings(desktop)
+    if switched:
+        remover.link_manager(i18n.REPLACEMENT_MANAGER[system.family])  # the purges may have taken the link
     return wanted
 
 
@@ -384,9 +411,10 @@ def handlers(system):
 
     def removed_packages(entry, notes):
         names = [n for n in entry['names'] if n not in system.packages.installed()]
-        system.restore_owned_folders()  # the removal's purge scripts took them
+        system.restore_owned_folders(entry.get('script_folders'))  # the removal's purge scripts took them
         if names:
-            system.packages.install(names, upgrade=False, log=system.log)
+            # Exactly what went: the list holds the weak dependencies that went with it, and no new ones come.
+            system.packages.install(names, upgrade=False, log=system.log, weak=False)
             # Installing by name marks each one as the person's: each gets back the reason it had.
             system.packages.set_reasons({n: r for n, r in entry.get('reasons', {}).items() if n in names}, log=system.log)
 
@@ -431,13 +459,15 @@ def handlers(system):
         system.run(['systemctl', 'disable', entry.get('now', 'lightdm')+'.service'], check=False, stdout=system.log,
                    stderr=system.log)
         system.run(['systemctl', 'enable', '--force', entry['was']+'.service'], check=False, stdout=system.log, stderr=system.log)
+        link = system.root/'etc/systemd/system/display-manager.service'
         if entry.get('alias'):
-            link = system.root/'etc/systemd/system/display-manager.service'
             if link.is_symlink() or link.exists():
                 link.unlink()
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(entry['alias'])
             system.run(['systemctl', 'daemon-reload'], check=False, stdout=system.log, stderr=system.log)
+        elif 'alias' in entry and link.is_symlink() and Path(os.readlink(link)).name == entry.get('now', 'lightdm')+'.service':
+            link.unlink()  # there was none: the one made for the replacement goes
 
     def dconf(entry, notes):
         user = pwd.getpwnam(entry['user'])
