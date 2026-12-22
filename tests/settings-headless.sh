@@ -71,3 +71,21 @@ for page; do
   grim "$out/$page.png"
 done
 kill "$app_pid"
+
+# A screenshot of the fallback view is not a successful page load.
+python3 - "$out/states" "$out/log" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+states = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line.strip()]
+failed = [state["page"] for state in states if state.get("loadError") or not state.get("loaded")]
+if failed:
+    sys.exit("Settings pages failed to load: " + ", ".join(failed))
+# Nested loaders can fail even when the outer settings page is ready.
+for line in Path(sys.argv[2]).read_text(errors="replace").splitlines():
+    if "settingsapp/" in line and any(msg in line for msg in (
+            "Property value set multiple times", "unavailable", "is not a type",
+            "Cannot assign to non-existent property", "No such file or directory")):
+        sys.exit(line)
+PY
