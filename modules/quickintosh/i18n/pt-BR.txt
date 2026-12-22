@@ -1268,3 +1268,12 @@ Windows audio worker unavailable|O componente de áudio do Windows não está in
 Could not start VST2 plugin|Não foi possível iniciar o plugin VST2.
 Plugin changed. Apply again to approve.|O plugin mudou. Aplique novamente para autorizar.
 Wine startup timed out|O Wine demorou demais para iniciar.
+Listen to this microphone|Ouvir este microfone
+Monitoring output|Saída de monitoramento
+Listening · Turn off to change output|Monitoramento ativo · Desative para trocar a saída
+Waiting for the selected output|Aguardando a saída selecionada
+Use headphones to prevent feedback.|Use fones de ouvido para evitar microfonia.
+Output disconnected|Saída desconectada
+No compatible audio ports|Nenhuma porta de áudio compatível
+An external link already monitors this input|Outro aplicativo já monitora esta entrada
+Could not verify microphone monitoring|Não foi possível confirmar o monitoramento

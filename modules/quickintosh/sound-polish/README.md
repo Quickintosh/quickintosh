@@ -42,3 +42,11 @@ The bridge delays the dry signal by eight 256-frame blocks (42.67 ms at 48 kHz) 
 ## Performance verification still required
 
 Measure CPU, resident memory, wakeups, latency and missed deadlines against unchanged playback, both idle and under load. Cover native effects and both Wine architectures, with multiple sample rates, buffer sizes, concurrent inputs and outputs, device changes, plugin errors and relay failure. Verify low-end systems and each supported distribution separately. Document observed limits before recommending defaults.
+
+## Microphone monitoring
+
+Settings → Sound → Advanced Sound → Input → Listen to this microphone. Choose headphones before switching on. This routes the source capture ports directly to the selected output playback ports. The switch is independent of the equalizer. Turn it off before changing the output. Output volume and input gain apply normally. Direct monitoring has no separate gain stage.
+
+The shell requests device effects first and restores saved links after session startup or a device change. The output is pinned by node name. An absent output stays pending, with no fallback to another device. Monitoring is off by default. Mono inputs feed both front channels. Disabling removes only links marked for that input. A conflicting external link is left alone.
+
+Run `bash tests/sound-monitor-private.sh` to restart a private server and session manager with the saved profiles. The test checks the full node inventory, links, stereo levels after both preamps, repeated restore and switch-off. It does not power cycle a physical computer.

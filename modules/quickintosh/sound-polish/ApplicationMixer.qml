@@ -171,6 +171,15 @@ ColumnLayout {
                             Rectangle { width:parent.width*Math.min(1,meter.peak); height:4; radius:2; color:Theme.accent }
                         }
                     }
+                    Loader {
+                        Layout.fillWidth:true
+                        visible:active
+                        active:entry.device && !section.output && root.active && !!entry.first
+                        sourceComponent:InputMonitor {
+                            sourceNode:entry.first
+                            outputs:root.endpoints.filter(n=>n.isSink)
+                        }
+                    }
                     RowLayout {
                         visible:entry.device
                         Layout.fillWidth:true

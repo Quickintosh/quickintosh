@@ -75,10 +75,12 @@ for name in ('AudioApps', 'AudioShareSession'):
 shutil.copyfile(here/'SoundAction.qml',root/'settingsapp/SoundAction.qml')
 shutil.copytree(here/'windows',root/'settingsapp/windows',dirs_exist_ok=True,
                 ignore=shutil.ignore_patterns('*.h','*.c','__pycache__'))
+for name in ('monitor_audio.py','InputMonitor.qml'):
+    shutil.copyfile(here/name,root/'settingsapp'/name)
 shutil.copyfile(here/'soundfx.py',root/'settingsapp/soundfx.py')
 shutil.copyfile(here/'DeviceEffects.qml',root/'settingsapp/DeviceEffects.qml')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
-p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nAudioShareDestination AudioShareDestination.qml\nSoundAction SoundAction.qml\nApplicationMixer ApplicationMixer.qml\nDeviceEffects DeviceEffects.qml\n')
+p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nAudioShareDestination AudioShareDestination.qml\nSoundAction SoundAction.qml\nApplicationMixer ApplicationMixer.qml\nDeviceEffects DeviceEffects.qml\nInputMonitor InputMonitor.qml\n')
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n   model:ScriptModel{values:root.sections;objectProp: id}'
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('  Repeater{',0,s.index('values:root.sections'))
@@ -112,13 +114,30 @@ p.write_text('import Quickshell.Services.Pipewire as AudioGraph\n'+s.replace(anc
         id:restoreEffects
         running:true
         interval:1100
-        property string endpoints:""
+        property var endpoints:null
         onTriggered:{
-            const ids=AudioGraph.Pipewire.nodes.values.filter(n=>n.audio && !n.isStream).map(n=>n.id+"-"+n.name).join(",")
-            if(ids===endpoints)return
+            const nodes=AudioGraph.Pipewire.nodes.values.filter(n=>n.audio && !n.isStream)
+            if(endpoints && nodes.length===endpoints.length && nodes.every(n=>endpoints.includes(n)))return
             if(effectRestore.running){restart();return}
-            endpoints=ids
+            endpoints=nodes
+            monitorRetry.stop()
             effectRestore.running=true
+        }
+    }
+    Timer {
+        id:monitorRetry
+        property int attempt:0
+        interval:attempt?1200:50
+        onTriggered:if(monitorRestore.running)restart();else monitorRestore.running=true
+    }
+    Process {
+        id:monitorRestore
+        command:["python3",Quickshell.shellPath("settingsapp/monitor_audio.py")]
+        stdinEnabled:true
+        onStarted:{write(JSON.stringify({op:"restore"}));stdinEnabled=false}
+        onExited:code=>{
+            stdinEnabled=true
+            if(code && monitorRetry.attempt++<4)monitorRetry.restart()
         }
     }
     Process {
@@ -126,7 +145,11 @@ p.write_text('import Quickshell.Services.Pipewire as AudioGraph\n'+s.replace(anc
         command:["python3",Quickshell.shellPath("settingsapp/soundfx.py")]
         stdinEnabled:true
         onStarted:{write(JSON.stringify({op:"restore"}));stdinEnabled=false}
-        onExited:stdinEnabled=true
+        onExited:{
+            stdinEnabled=true
+            monitorRetry.attempt=0
+            monitorRetry.restart()
+        }
     }
     Timer { id: retryAudio; interval: 5000; onTriggered: shareRouter.running = true }
     Process {
