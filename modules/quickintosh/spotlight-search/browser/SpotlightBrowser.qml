@@ -203,6 +203,7 @@ Item {
             if (pair[0] === "clipboard" || prefs.sources[pair[0]]) list.push({key:pair[0],label:pair[1],icon:pair[2],divider:list.length===(apps ? 4 : 3)})
         if (host.askMode && field.text.trim()) list.push({key:"question",label:questionLabel,icon:"suggest"})
         if (prefs.searchOrAsk) list.push({key:"changeSearch",label:host.askMode ? I18n.tr("Spotlight Search") : askLabel,icon:"search",divider:true})
+        if (host.askMode) list.push({key:"assistantSettings",label:I18n.lang === "pt_BR" ? "Ajustes do assistente" : I18n.lang === "es" ? "Ajustes del asistente" : "Assistant Settings",icon:"suggest"})
         list.push({key:"settings",label:I18n.tr("Spotlight Settings"),icon:"search",divider:true})
         menu.show(more,more.width-254,more.height,list)
     }
@@ -241,6 +242,7 @@ Item {
         onClosed: if (nav.win.visible && !nav.previewing) nav.win.focusInput()
         onChosen: key => {
             if (key === "question") nav.ask(false)
+            else if (key === "assistantSettings") { nav.win.closeGracefully(); SettingsLauncher.open("ai") }
             else if (key === "changeSearch") {
                 nav.host.askMode = !nav.host.askMode
                 nav.win.clickAction("spotlight")

@@ -143,7 +143,7 @@ block=s[a:z].replace('anchors.top:            _clock.bottom','anchors.top:      
 
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text().replace("if(name==='widget-style'){WidgetState.widgetStyle=['auto','color','clear','tinted'][value];return}","if(name==='widget-style'){WidgetState.widgetStyle=['auto','color','clear','tinted'][value];ShellConfig.options.appearance.iconStyle=value===3 ? 'tinted':'color';return}")
 p.write_text(s)
-p=root/'services/TopBarStyle.qml';s=p.read_text().replace("    property var samples:({})", "    readonly property color menuBackground:ShellConfig.options.topbar.backgroundColor\n    property var samples:({})");s=s.replace("        const name=screen ?", "        if(ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.topbar.backgroundOpacity>=0.5){const c=root.menuBackground;return (0.2126*c.r+0.7152*c.g+0.0722*c.b)>0.55 ? '#17171a':'#fafafa'}\n        const name=screen ?");p.write_text(s)
+p=root/'services/TopBarStyle.qml';s=p.read_text().replace("    property var samples:({})", "    readonly property color menuBackground:ShellConfig.options.topbar.backgroundColor\n    property var samples:({})");s=s.replace("        const name=screen ?", "        if(!ShellConfig.options.topbar.liquidGlassEnabled && ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.topbar.backgroundOpacity>=0.5){const c=root.menuBackground;return (0.2126*c.r+0.7152*c.g+0.0722*c.b)>0.55 ? '#17171a':'#fafafa'}\n        const name=screen ?");p.write_text(s)
 
 # Colorization already computes luminance; desaturating afterwards erases its hue.
 for name in ['tahoedock/DockTile.qml','ui/desktop/DesktopIcon.qml','ui/topbar/statusarea/spotlight/SpotlightCategoryGrid.qml']:

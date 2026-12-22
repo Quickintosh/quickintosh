@@ -69,6 +69,8 @@ s=s[:z]+"""
 
 """+s[z:]
 s=s.replace('text:"Round background corners"','text:"Round outside corners"').replace('visible:ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.edges.roundMenuBackground','visible:(ShellConfig.options.topbar.liquidGlassEnabled || ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled) && ShellConfig.options.edges.roundMenuBackground').replace('visible:ShellConfig.options.topbar.backgroundEnabled;text:"Round outside corners"','visible:ShellConfig.options.topbar.liquidGlassEnabled || ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled;text:"Round outside corners"').replace('text:"Opacity";from:0.1','text:"Color opacity";from:0')
+for marker in ('text:"Show background"', 'label:"Background color"', 'text:"Color opacity"'):
+ s=s.replace(marker,'enabled:!ShellConfig.options.topbar.liquidGlassEnabled;'+marker)
 p.write_text(s)
 p=root/'shell.qml';s=p.read_text();s='import qs.components\n'+s
 before="""            Rectangle {
