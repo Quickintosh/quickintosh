@@ -76,26 +76,18 @@ class GlassMaterial(unittest.TestCase):
  }}
 ''')
 
-    def test_stage_tint_preserves_glass_and_plain_mode(self):
+    def test_stage_uses_shared_toggle_material(self):
         source = (Path(SOURCE) / 'ui/topbar/statusarea/controlcenter/ControlCenter.qml').read_text()
-        start = source.index('Rectangle {', source.index('id: stageToggle'))
-        overlay = source[start:source.index('GalleryPngIcon {', start)]
-        self.check_qml('''
- QtObject { id: theme; property bool plainSurfaces: false; property color accent: "#1c7aff" }
- QtObject { id: stage; property bool enabled: false }
- Item { id: stageToggle; width: 64; height: 64; property real radius: 32
- ''' + overlay.replace('Theme.', 'theme.').replace('StageManagerState.', 'stage.') + '''
- }
- Timer { interval: 20; running: true; onTriggered: {
-    const tint = stageToggle.children[0]
-    if (!tint.gradient || tint.gradient.stops[0].color.a <= tint.gradient.stops[2].color.a || tint.border.width) { Qt.exit(1); return }
-    stage.enabled = true
-    if (!(tint.gradient.stops[2].color.a > 0.7 && tint.gradient.stops[2].color.a < 1)) { Qt.exit(2); return }
-    theme.plainSurfaces = true
-    if (tint.gradient || tint.color.a !== 1 || tint.border.width) { Qt.exit(3); return }
-    console.log("MATERIAL_OK"); Qt.quit()
- }}
-''')
+        start = source.index('id: stageToggle')
+        face = source[start:source.index('MouseArea {', start)]
+        self.assertIn('delegate: BoxButton {', source[source.rindex('Repeater {', 0, start):start])
+        for layer in ('Rectangle {', 'Gradient {', 'ShaderEffect {'):
+            self.assertNotIn(layer, face)
+        reference = source[source.index('id: keepAwakeWidget'):]
+        for key in ('radius', 'light', 'rimStrength', 'color'):
+            binding = reference.split(key + ': ', 1)[1].splitlines()[0]
+            self.assertIn(key + ': ' + binding.replace('keepAwakeWidget.enabled', 'StageManagerState.enabled'), face)
+        self.assertIn('foreground: StageManagerState.enabled ? Theme.accent : "#fff"', face)
 
 
 if __name__ == '__main__':
