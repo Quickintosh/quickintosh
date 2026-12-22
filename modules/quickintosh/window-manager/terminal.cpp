@@ -26,7 +26,7 @@ using namespace Render;
 using namespace std::chrono;
 struct Options {
     bool enabled = true;
-    int height = 30, title = 1, opacity = 100, radius = 13;
+    int height = 30, title = 1, opacity = 20, radius = 13;
     bool blur = true, glass = true, doubleClick = true, light = false;
     bool operator==(const Options&) const = default;
 } config;
@@ -81,18 +81,11 @@ class Title final : public IHyprWindowDecoration {
         cairo_line_to(cr,0,2*mid);
         cairo_close_path(cr);
         cairo_clip(cr);
+        // Only a tint: the window's Liquid Glass below supplies the blur,
+        // refraction and rim, so no highlight of its own is painted here.
         const double base=config.light ? 1. : (active ? .135 : .165);
         cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,config.opacity/100.);
         cairo_paint(cr);
-        if (config.glass && config.opacity < 100) {
-            auto gradient=cairo_pattern_create_linear(0,0,0,2*mid);
-            cairo_pattern_add_color_stop_rgba(gradient,0,1,1,1,.19);
-            cairo_pattern_add_color_stop_rgba(gradient,.1,1,1,1,.06);
-            cairo_pattern_add_color_stop_rgba(gradient,1,1,1,1,0);
-            cairo_set_source(cr,gradient);
-            cairo_paint(cr);
-            cairo_pattern_destroy(gradient);
-        }
         cairo_restore(cr);
         for (int i=0;i<3;i++) {
             const auto kind=i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
@@ -223,11 +216,14 @@ class Title final : public IHyprWindowDecoration {
         fg.box=rect;
         fg.a=alpha;
         fg.workspacePresentation=presentation;
-        // As for client surfaces, avoid sampling a redirected animation
-        // framebuffer as though it were the monitor backdrop.
-        fg.blur=config.blur && config.opacity<100 && !w->effects().hasActiveTransformers();
+        // HyprGlass draws the window material through the title and marks
+        // the window noblur: Hyprland's cached blur predates decorations and
+        // would cover it. Composite over the live glass like the client body.
+        // Without Liquid Glass, use Hyprland's blur. As for client surfaces,
+        // avoid sampling a redirected animation framebuffer as the backdrop.
+        fg.blur=config.blur && (!config.glass || w->shouldBlur(presentation)) && !w->effects().hasActiveTransformers();
         fg.blurA=alpha;
-        if (config.glass) fg.blurOwner=w;
+        fg.blurOwner=w;
         g_pHyprRenderer->addPassElement(ctx,makeUnique<CTexPassElement>(fg));
     }
 };

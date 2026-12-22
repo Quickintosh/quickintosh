@@ -64,8 +64,11 @@ native Kitty title bar. The bar follows the system appearance, including
 scheduled light and dark transitions. Its default height is 30 logical pixels.
 Choose the current title beside a folder icon, a fixed Kitty label or no title.
 Height, opacity, corner radius, blur, Liquid Glass and double-click zoom are
-independent preferences. Reducing transparency or raising contrast makes the
-title bar opaque. Lower opacity to see the material behind the title.
+independent preferences. By default the title bar is a light tint over the
+window's own Liquid Glass, which HyprGlass draws up through the title, so it
+shares the body's blur, refraction and rim. With Liquid Glass off, the title
+uses the compositor blur. Raise the opacity for a solid title bar. Reducing
+transparency or raising contrast makes the title bar opaque.
 The Terminal reset restores its own defaults.
 
 The bundled Hyprland decoration reserves space above the client. It uses the

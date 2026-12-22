@@ -18,7 +18,7 @@ ScrollView{
   stdout: StdioCollector { onStreamFinished: root.chromeAvailable = text.trim().startsWith("ok ") }
  }
  function resetTerminal() {
-  chrome.enabled=true; chrome.height=30; chrome.titleMode=1; chrome.opacity=100
+  chrome.enabled=true; chrome.height=30; chrome.titleMode=1; chrome.opacity=20
   chrome.radius=13; chrome.blur=true; chrome.glass=true; chrome.doubleClick=true
  }
  property var rules:[]

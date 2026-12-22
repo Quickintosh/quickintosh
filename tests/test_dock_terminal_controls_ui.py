@@ -64,7 +64,7 @@ src=src[:a]+'''    ipc('language','pt_BR');time.sleep(.4);ipc('settings','genera
        value=json.loads(ipc('terminalTheme',mode))
        assert value==[effective,'1' if effective=='light' else '0',mode in ('day','night')],value
       v=json.loads(ipc("testTerminal"))
-      assert v==[False,44,0,64,True,30,1,100]
+      assert v==[False,44,0,64,True,30,1,20]
      time.sleep(.75)
      subprocess.run(['grim',str(a.output/f'{name}-{scale}.png')],env=e,check=True,timeout=10)
 ''' +src[b:]

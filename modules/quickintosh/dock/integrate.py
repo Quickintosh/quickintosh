@@ -129,7 +129,7 @@ s=s.replace(anchor, """            property JsonObject terminalChrome: JsonObjec
                 property bool enabled:true
                 property int height:30
                 property int titleMode:1
-                property int opacity:100
+                property int opacity:20
                 property int radius:13
                 property bool blur:true
                 property bool glass:true
