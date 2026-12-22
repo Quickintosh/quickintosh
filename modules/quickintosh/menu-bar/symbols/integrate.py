@@ -31,6 +31,9 @@ metrics = root / "services/MenuBarMetrics.qml"
 edit(metrics, "int controlPadding: 4", "int controlPadding: 8\n    readonly property int actionMenuWidth: 300")
 edit(metrics, "int controlGap: 8", "int controlGap: 2")
 status = root / "ui/topbar/statusarea/StatusArea.qml"
+# Add breathing room only when the assistant directly precedes the clock.
+edit(status, "id: _clockWrap", """id: _clockWrap
+            Layout.leftMargin: aiBtn.visible && !ShellConfig.options.topbar.weatherVisible ? 4 : 0""")
 for button in ("spotlightBtn", "aiBtn"):
     anchor = f"id: {button}\n            width:"
     edit(status, anchor + "24", anchor + "16 + 2 * MenuBarMetrics.controlPadding")
