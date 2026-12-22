@@ -16,6 +16,27 @@ class GlassMaterial(unittest.TestCase):
             output = qml.Interface.run_qml(self, directory, 'import QtQuick\nimport Quickshell\nScope {\n' + body + '\n}')
             self.assertIn('MATERIAL_OK', output)
 
+    def test_dock_uses_appearance_without_an_explicit_native_profile(self):
+        source = (Path(SOURCE) / 'tahoedock/TahoeDockSurface.qml').read_text()
+        start = source.index('readonly property bool requestDockGlass:')
+        policy = source[start:source.index('function retryDockGlass', start)]
+        self.check_qml("""
+ id: root
+ property bool nativeDockGlassAvailable: true
+ QtObject { id: theme; property bool plainSurfaces: false }
+ QtObject { id: profiles; property bool active: false; function applied(name) { return active && name === "dock" } }
+ QtObject { id: prefs; property var inputOverrides: ({}) }
+ """ + policy.replace('Theme.', 'theme.').replace('NativeGlassState.', 'profiles.').replace('SettingsPreferences.', 'prefs.') + """
+ Timer { interval: 20; running: true; onTriggered: {
+    if (requestDockGlass || nativeDockGlass) { Qt.exit(1); return }
+    profiles.active = true
+    if (!nativeDockGlass) { Qt.exit(2); return }
+    prefs.inputOverrides = ({"native-glass:dock:enabled":false})
+    if (requestDockGlass) { Qt.exit(3); return }
+    console.log("MATERIAL_OK"); Qt.quit()
+ }}
+""")
+
     def test_dock_readiness_follows_visible_renderer(self):
         source = (Path(SOURCE) / 'tahoedock/TahoeDockSurface.qml').read_text()
         start = source.index('nativeGlass:root.nativeDockGlass,')

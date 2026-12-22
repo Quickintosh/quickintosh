@@ -89,24 +89,24 @@ s=s.replace('    property int pending: 0', """    Connections {
     property int pending: 0""",1)
 p.write_text(s)
 
-# Prefer the compositor's actual scene over reconstructed window screencopies.
+# Like Control Center, use Prism unless an explicit compositor profile is applied.
 p=root/'tahoedock/TahoeDockSurface.qml';s=p.read_text()
 s=s.replace(' id:root',''' id:root
  property bool nativeDockGlassAvailable:false
  property int nativeProbeAttempts:0
- Timer{id:dockNativeRetry;interval:1500;onTriggered:if(!dockNativeProbe.running)dockNativeProbe.running=true}
+ Timer{id:dockNativeRetry;interval:1500;onTriggered:if(root.requestDockGlass && !dockNativeProbe.running)dockNativeProbe.running=true}
  Connections{target:Hyprland;function onRawEvent(event){if(['workspace','workspacev2','activespecial','activespecialv2','configreloaded'].includes(event.name)){root.nativeProbeAttempts=0;dockNativeRetry.restart()}}}
 
  // Hyprglass compiles on first draw. Publish the region while shaders are
  // pending, then let the native renderer take over from the QML backdrop.
- readonly property bool requestDockGlass:!Theme.plainSurfaces
+ readonly property bool requestDockGlass:!Theme.plainSurfaces && NativeGlassState.applied("dock")
      && SettingsPreferences.inputOverrides["native-glass:dock:enabled"] !== false
  readonly property bool nativeDockGlass:requestDockGlass && nativeDockGlassAvailable
  function retryDockGlass(){
   if(requestDockGlass && !nativeDockGlassAvailable){nativeProbeAttempts=0;dockNativeRetry.restart()}
  }
  onRequestDockGlassChanged:if(requestDockGlass)Qt.callLater(retryDockGlass)
- Process{id:dockNativeProbe;running:true;onExited:{if(!root.nativeDockGlassAvailable && ++root.nativeProbeAttempts<10)dockNativeRetry.restart()}\n command:['hyprctl','-j','hyprglass','status'];stdout:StdioCollector{onStreamFinished:{try{const status=JSON.parse(text);root.nativeDockGlassAvailable=status.active===true && status.shaders==='ready' && status.versionCheck==='match' && status.features?.layers?.active===true}catch(_){root.nativeDockGlassAvailable=false}}}}
+ Process{id:dockNativeProbe;running:root.requestDockGlass;onExited:{if(!root.nativeDockGlassAvailable && ++root.nativeProbeAttempts<10)dockNativeRetry.restart()}\n command:['hyprctl','-j','hyprglass','status'];stdout:StdioCollector{onStreamFinished:{try{const status=JSON.parse(text);root.nativeDockGlassAvailable=status.active===true && status.shaders==='ready' && status.versionCheck==='match' && status.features?.layers?.active===true}catch(_){root.nativeDockGlassAvailable=false}}}}
 ''',1)
 # Native rendering deliberately suspends the QML capture. Report the selected
 # renderer independently of whether the plate is currently on screen.
@@ -118,11 +118,11 @@ s=s.replace(anchor,'''nativeGlass:root.nativeDockGlass,nativeAvailable:root.nati
      : dockGlass.ready && dockGlass.captureSettled),''',1)
 s=s.replace('instantReveal:true;ready:!Theme.plainSurfaces && dockGlassPresence.present;', 'instantReveal:true;ready:!root.nativeDockGlass && !Theme.plainSurfaces && dockGlassPresence.present;',1)
 s=s.replace('PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}', 'PrismSurface{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}',1)
-# The compositor already draws the curved highlight. A second QML stroke
-# diverges from it at the corners, especially on fractional plate positions.
+# Both renderers supply their own rim and tint. A fixed fill would remain
+# visible even with the Appearance material opacity set to zero.
 anchor="Theme.surfaceFor('dock') : '#10ffffff';border.width:1"
 assert s.count(anchor)==1
-s=s.replace(anchor,"Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff';border.width:root.nativeDockGlass ? 0 : 1",1)
+s=s.replace(anchor,"Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'transparent';border.width:Theme.plainSurfaces ? 1 : 0",1)
 p.write_text(s)
 
 # Region geometry must follow the rendered slide, not only the plate's layout.
