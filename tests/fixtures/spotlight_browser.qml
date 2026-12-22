@@ -39,6 +39,8 @@ ShellRoot {
         function theme(value: string): void { ShellConfig.options.appearance.mode = value }
         function menu(): void { nav.options() }
         function favorites(): void { w.clickAction("favorites") }
+        function ask(): void { LauncherState.pendingAction = "ask"; LauncherState.requested() }
+        function classic(): void { spot.askMode=false; w.clickAction("spotlight") }
         function split(): void { w.actionsShown = true }
 
     }

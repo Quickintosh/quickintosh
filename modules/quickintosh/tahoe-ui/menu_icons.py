@@ -23,7 +23,7 @@ BINDINGS = {
     'batteryTextVisible': 'battery-text',
     'batteryIconVisible': 'battery-icon',
     'backgroundEnabled': 'background',
-    'liquidGlassEnabled': 'display',
+    'liquidGlassEnabled': 'desktop',
     'backgroundColor': 'bg-color',
     'backgroundOpacity': 'opacity',
     'roundMenuBackground': 'corners',

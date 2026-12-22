@@ -82,6 +82,17 @@ class Browser(unittest.TestCase):
         try:
             state(visible=True,focus=True,section='')
             snap('initial')
+            call('ask')
+            state(width=320, height=52)
+            snap('ask')
+            call('query','Local example')
+            state(width=540,focus=True)
+            snap('question')
+            call('query','')
+            state(width=320)
+            call('classic')
+            state(width=540,section='')
+
             call('split')
             time.sleep(.45)
             snap('bar')

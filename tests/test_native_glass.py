@@ -9,6 +9,13 @@ class Api:
   if isinstance(v,bool):return 'true' if v else 'false'
   return json.dumps(v)
 class GlassTests(unittest.TestCase):
+ def test_menubar_material_does_not_disable_optics_or_leak_switch_to_plugin(self):
+  for liquid in (True,False):
+   command=glass.commands(Api,{'native-glass:menubar:liquid':liquid,'native-glass:menubar:enabled':True})
+   profile=command.split('preset("quickintosh-ui-menubar",')[1].split(');')[0]
+   self.assertNotIn('"liquid"',profile)
+   self.assertIn('"refraction_strength"]='+('0.65' if liquid else '0'),profile)
+  with self.assertRaises(ValueError):glass.validate({'native-glass:menubar:liquid':1})
  def test_only_the_desktop_configuration_enables_the_window_cache(self):
   # The shell can run beside the plugin of the previous version until the next login.
   root=Path(__file__).resolve().parents[1]
