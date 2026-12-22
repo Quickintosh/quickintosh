@@ -85,7 +85,7 @@ p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n  
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('  Repeater{',0,s.index('values:root.sections'))
 assert pos>=0
-s=s[:pos]+"\n  AudioShare{visible:root.pageId==='audio-share';active:visible && !!QsWindow.window?.visible}\n  Loader{Layout.fillWidth:true;active:root.pageId==='sound-advanced';visible:active;sourceComponent:ApplicationMixer{active:visible && !!QsWindow.window?.visible}}\n"+s[pos:]
+s=s[:pos]+"\n  AudioShare{visible:root.pageId==='audio-share';active:visible && !!QsWindow.window?.visible}\n  Loader{Layout.fillWidth:true;active:root.pageId==='sound-advanced';visible:active;source:'ApplicationMixer.qml'}\n"+s[pos:]
 p.write_text(s)
 
 # Cover the speaker and its percentage without taking over either click.

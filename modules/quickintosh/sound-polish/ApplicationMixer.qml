@@ -9,7 +9,7 @@ import qs.settingsapp
 
 ColumnLayout {
     id: root
-    property bool active: false
+    property bool active: visible && !!QsWindow.window?.visible
     property int tab: 0
     readonly property bool advanced: active && tab===3
     spacing: 16

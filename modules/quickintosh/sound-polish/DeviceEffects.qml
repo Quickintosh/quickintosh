@@ -444,6 +444,6 @@ ColumnLayout {
         }
         Item {Layout.fillWidth:true}
         TahoeButton {text:panel.dirty?I18n.tr("Revert"):I18n.tr("Refresh");onClicked:{importBox.visible=false;panel.request("read")}}
-        TahoeButton {text:I18n.tr("Apply");settingsAction:true;enabled:panel.dirty;onClicked:panel.request("save")}
+        TahoeButton {text:I18n.tr("Apply");enabled:panel.dirty;onClicked:panel.request("save")}
     }
 }
