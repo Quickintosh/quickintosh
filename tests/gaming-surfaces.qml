@@ -3716,6 +3716,23 @@ ShellRoot {
                 if(lib.tools){input(lib.filter?2:3);return false}
                 return lib.filter===0 && lib.filtered.length>0 && !!lib.game
             }
+            if(name==="navStarredNext"){
+                const grid=lib.coverGrid
+                if(grid.count>1 && grid.currentIndex===0){input(14);return false}
+                return lib.favoriteShelf && grid.flow===GridView.FlowTopToBottom &&
+                    grid.currentItem?.width>50 && grid.currentItem.height>50 && grid.currentItem.x>=grid.contentX
+            }
+            if(name==="navLocalResults"){
+                if(!lib.query){lib.finishSearch("a");return false}
+                const grid=lib.coverGrid
+                if(grid.count>1 && grid.currentIndex===0){input(12);return false}
+                return lib.localResults && grid.columns===1 && grid.currentItem?.chosen &&
+                    grid.width<lib.width*.6 && lib.game===lib.filtered[grid.currentIndex]
+            }
+            if(name==="navLocalBack"){
+                if(lib.seeking){input(1);return false}
+                return lib.browsingLibrary && !lib.query && lib.coverGrid.width>lib.width*.6
+            }
             if(name==="navFind"){
                 if(!lib.keyboard){input(3);return false}
                 if(!lib.virtualKeys)return false

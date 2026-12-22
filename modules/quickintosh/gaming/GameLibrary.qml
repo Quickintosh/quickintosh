@@ -41,6 +41,7 @@ FocusScope {
     readonly property var providers:Array.from(new Set(games.map(g=>g.source).filter(Boolean))).sort()
     readonly property var collectionMembers:collections.find(c=>c.name===collectionName)?.members || []
     readonly property bool inLibrary:tab===1 || tab===2
+    readonly property bool localResults:seeking && !keyboard && !browsingApps && !browsingMedia && !!game
     readonly property bool favoriteShelf:tab===2 && !seeking && !pickingApp
     readonly property bool browsingLibrary:inLibrary && !seeking && !browsingApps
     readonly property string activeFilters:[
@@ -404,7 +405,7 @@ FocusScope {
         }
         if(b!==11)return false
         if(home && shelf===0 && heroLoader.item){heroCursor=0;return true}
-        if(!home && grid.currentIndex>=0 && grid.currentIndex<grid.columns && !browsingApps){
+        if(!home && grid.currentIndex>=0 && (favoriteShelf || grid.currentIndex<grid.columns) && !browsingApps){
             if(filterButton.visible)filterFocus=true
             else header.enter()
             return true
@@ -430,6 +431,10 @@ FocusScope {
         target:Controllers
         enabled:cursorNavigation.enabled
         function onScroll(value) {
+            if(root.favoriteShelf){
+                grid.contentX=Math.max(grid.originX,Math.min(grid.originX+grid.contentWidth-grid.width,grid.contentX+value*80))
+                return
+            }
             const view=root.home?homeScroll:grid
             view.contentY=Math.max(view.originY,Math.min(view.originY+view.contentHeight-view.height,view.contentY+value*46))
         }
@@ -494,6 +499,12 @@ FocusScope {
                 const row=shelf===0?last:stars
                 row.index=Math.max(0,Math.min(row.list.length-1,row.index+(b===13?-1:1)))
             }
+            return
+        }
+        if(favoriteShelf || localResults){
+            const step=favoriteShelf?13:11
+            if(b===step || b===step+1)
+                grid.currentIndex=Math.max(0,Math.min(grid.count-1,grid.currentIndex+(b===step?-1:1)))
             return
         }
         if (b===11 && grid.currentIndex<grid.columns && !browsingApps) organize(inLibrary?"filter":"organize")
@@ -1458,12 +1469,12 @@ FocusScope {
             }
         }
         GameLibraryHeading {
-            visible: root.catalogHeading
+            visible: root.catalogHeading && !root.favoriteShelf
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(90,Math.min(root.height*(root.favoriteShelf?.257:.215),root.width*.178,
+            Layout.preferredHeight: Math.max(90,Math.min(root.height*.215,root.width*.178,
                 (main.height - footer.height - root.fontScale*95)*.39))
             game: root.release
-            favorites:root.favoriteShelf ? root.filtered.length:0
+
             ink: root.ink
             scaleFactor: root.fontScale
             immersive: root.immersive
@@ -1521,32 +1532,140 @@ FocusScope {
                 onClicked: if(root.browsingMedia) root.go(3); else root.organize()
             }
         }
+        ColumnLayout {
+            visible:root.favoriteShelf && root.catalogHeading
+            Layout.fillWidth:true
+            Layout.maximumHeight:main.height*(root.posters?.39:.49)
+            Layout.fillHeight:true
+            spacing:main.spacing
+            RowLayout {
+                spacing:12*root.fontScale
+                GameSymbol {iconName:"heart";foreground:root.ink;size:22*root.fontScale}
+                Caption {
+                    text:I18n.tr("Favorites")
+                    font.weight:Font.DemiBold
+                    font.pixelSize:24*root.fontScale
+                }
+                Caption {text:(grid.currentIndex+1)+"  /  "+grid.count;opacity:.76}
+            }
+            Item {Layout.fillHeight:true}
+            Caption {
+                Layout.fillWidth:true
+                Layout.maximumWidth:main.width*.77
+                text:root.release?.name || ""
+                font.family:"SF Pro Display"
+                font.pixelSize:Math.min(root.height*.075,72*root.fontScale)
+                font.weight:Font.Bold
+                font.letterSpacing:-1.4
+            }
+            RowLayout {
+                spacing:13*root.fontScale
+                Pill {glyph:root.release?.available===false?"":"play";primary:true;text:root.mainAction;onClicked:root.run("launch")}
+                Pill {text:I18n.tr("Details");onClicked:root.run("edit");visible:root.release?.available!==false}
+                Caption {
+                    text:root.market?.host.community.recordedTime(root.release) || ""
+                    visible:main.width>640 && !!text
+                }
+            }
+        }
         Item {
             id: viewport
+            Layout.preferredHeight:main.height*.35
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !root.home && !!root.game
             // Give trailing covers space to pass behind the prompts while the
             // focused row stays in the fully readable part of the viewport.
-            readonly property real fade: root.keyboard || !root.transparent ? 0 : Math.min(footer.height + main.spacing + main.anchors.bottomMargin, Math.max(26, main.spacing * 1.85))
+            readonly property real fade: root.favoriteShelf || root.localResults || root.keyboard || !root.transparent ? 0 : Math.min(footer.height + main.spacing + main.anchors.bottomMargin, Math.max(26, main.spacing * 1.85))
+            ColumnLayout {
+                visible:root.localResults
+                anchors.left:grid.right
+                anchors.leftMargin:viewport.width*.05
+                anchors.right:parent.right
+                anchors.verticalCenter:parent.verticalCenter
+                spacing:main.spacing
+                GameArt {
+                    Layout.fillWidth:true
+                    Layout.preferredHeight:Math.max(0,Math.min(width*.48,viewport.height-132*root.fontScale))
+                    visible:root.localResults && viewport.height>230*root.fontScale
+                    game:visible?root.release:null
+                    feature:true
+                }
+                Caption {
+                    Layout.fillWidth:true
+                    text:root.release?.name || ""
+                    font.pixelSize:Math.min(40*root.fontScale,viewport.height*.105)
+                    font.weight:Font.Bold
+                }
+                RowLayout {
+                    spacing:12*root.fontScale
+                    Pill {glyph:root.release?.available===false?"":"play";primary:true;text:root.mainAction;onClicked:root.run("launch")}
+                    Pill {text:I18n.tr("Details");onClicked:root.run("edit");visible:viewport.width>680 && root.release?.available!==false}
+                }
+            }
+            Component {
+                id:matchRow
+                Rectangle {
+                    id:match
+                    required property var modelData
+                    required property int index
+                    readonly property bool chosen:GridView.isCurrentItem && !root.upperFocus
+                    width:grid.cellWidth-12
+                    height:grid.cellHeight-7
+                    radius:height*.18
+                    color:Qt.alpha(root.ink,chosen?.17:hovered.hovered?.1:.045)
+                    border.color:chosen?root.ink:"transparent"
+                    border.width:2
+                    Accessible.role:Accessible.Button
+                    Accessible.name:modelData.name
+                    Accessible.selected:chosen
+                    Accessible.onPressAction:{grid.currentIndex=index;root.run("launch")}
+                    function padActivate(){grid.currentIndex=index}
+                    function padContext(){grid.currentIndex=index;root.run("edit")}
+                    HoverHandler {id:hovered}
+                    TapHandler {onTapped:if(match.chosen)root.run("launch");else grid.currentIndex=match.index}
+                    RowLayout {
+                        anchors.fill:parent
+                        anchors.margins:8
+                        spacing:14*root.fontScale
+                        GameArt {
+                            game:match.modelData
+                            Layout.fillHeight:true
+                            Layout.preferredWidth:Math.min(parent.width*.32,parent.height*1.77)
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth:true
+                            Caption {Layout.fillWidth:true;text:match.modelData.name;font.weight:Font.DemiBold}
+                            Caption {
+                                Layout.fillWidth:true
+                                text:editor.sourceLabel(match.modelData.source || "")
+                                visible:!!text && match.height>65*root.fontScale
+                                opacity:.75
+                                font.pixelSize:14*root.fontScale
+                            }
+                        }
+                    }
+                }
+            }
             GridView {
                 id: grid
+                flow:root.favoriteShelf?GridView.FlowTopToBottom:GridView.FlowLeftToRight
                 readonly property real target: (root.posters ? (root.favoriteShelf?[203,282,362]:[176,234,315]) : [190,248,322])[root.density]
-                readonly property int columns: Math.max(1,Math.round(width/(target*root.fontScale)))
+                readonly property int columns: root.localResults?1:Math.max(1,Math.round(width/(target*root.fontScale)))
                 // Fit whole rows between the toolbar and the prompt bar. Keep the
                 // cover readable in short windows and let the view scroll by row.
                 readonly property real idealHeight: Math.max(106,root.posters ? cellWidth*1.46 : cellWidth*.572)
                 readonly property int rows:Math.max(1,Math.min(Math.round(viewport.height/idealHeight),
                     Math.floor(viewport.height/Math.max(94*root.fontScale,idealHeight*.8))))
-                width: parent.width
+                width: root.localResults?parent.width*.47:parent.width
                 height: parent.height + viewport.fade
                 bottomMargin: viewport.fade
                 highlightRangeMode: GridView.ApplyRange
                 preferredHighlightBegin: 0
-                preferredHighlightEnd: viewport.height
+                preferredHighlightEnd: root.favoriteShelf?width:viewport.height
                 clip: true
-                cellWidth: width/columns
-                cellHeight:Math.max(70,Math.floor(viewport.height/rows))
+                cellWidth: root.favoriteShelf?Math.max(1,Math.min(width,height*(root.posters?.69:1.75))):width/columns
+                cellHeight:root.favoriteShelf?Math.max(1,height):root.localResults?Math.max(68,Math.round(94*root.fontScale)):Math.max(70,Math.floor(viewport.height/rows))
                 snapMode: GridView.SnapToRow
                 ScrollBar.vertical: ScrollBar {policy: ScrollBar.AsNeeded}
                 interactive:!root.keyboard
@@ -1557,16 +1676,20 @@ FocusScope {
                 onCountChanged: if (count && currentIndex<0) currentIndex=0
                 onCellHeightChanged: if (visible && !root.keyboard) Qt.callLater(() => grid.positionViewAtIndex(grid.currentIndex, GridView.Contain))
                 onColumnsChanged: if (visible && !root.keyboard) Qt.callLater(() => grid.positionViewAtIndex(grid.currentIndex, GridView.Contain))
-                delegate: Tile {
-                    required property var modelData
-                    required property int index
-                    entry: modelData
-                    width: grid.cellWidth
-                    height: Math.min(grid.cellHeight,Math.round(grid.idealHeight))
-                    current: !root.upperFocus && GridView.isCurrentItem && root.tool<0 && !root.keyboard
-                    enabled: y-grid.contentY < viewport.height
-                    onChoose: { root.tool=-1; grid.currentIndex=index }
-                    onLaunch: root.run("launch")
+                delegate:root.localResults?matchRow:coverTile
+                Component {
+                    id:coverTile
+                    Tile {
+                        required property var modelData
+                        required property int index
+                        entry: modelData
+                        width: grid.cellWidth
+                        height: Math.min(grid.cellHeight,Math.round(grid.idealHeight))
+                        current: !root.upperFocus && GridView.isCurrentItem && root.tool<0 && !root.keyboard
+                        enabled: y-grid.contentY < viewport.height
+                        onChoose: { root.tool=-1; grid.currentIndex=index }
+                        onLaunch: root.run("launch")
+                    }
                 }
             }
             // Use a gradient above the covers, below the commands. This

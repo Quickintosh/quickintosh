@@ -41,7 +41,7 @@ ROUTES = {
     "keyNavigation": ("quickSearch quickSearchLaunch keyNavMove keyNavShelf keyNavLibrary keyNavMenu keyNavBack keyNavSearch "
                       "keyNavText keyNavErase keyNavReenter keyNavSubmit keyNavClear keyNavStore keyNavMedia keyNavSocial keyNavSettings "
                       "keyNavExit keyNavStay keyNavLeave keyNavConfirm quickDesktop"),
-    "navigation": ("quickGuide navHome navKeysBound navKeysClosed navHomeBound navFavorites navRecent navLibrary navOrganizer navView navPosters navFilter navStarred navAll navNoGames navReset navFind navNone navRevise navCancelEdit navNoResults navClear "
+    "navigation": ("quickGuide navHome navKeysBound navKeysClosed navHomeBound navFavorites navRecent navLibrary navOrganizer navView navPosters navFilter navStarred navStarredNext navAll navLocalResults navLocalBack navNoGames navReset navFind navNone navRevise navCancelEdit navNoResults navClear "
                    "navShop navMedia navSocial navBackMedia navBackShop navBackLibrary navBackHome "
                    "navSocialTab navSettings navFirst quickSettings quickExit quickDesktop"),
     "padConsole": ("shortcuts quickGuide quickSettings padUiOpen padUiDevice padUiSetup padUiLayout padUiTest padUiSticks "
