@@ -110,6 +110,7 @@ GameSheet {
         if(mode==="manage")return [source?.domain,source?.count===1?I18n.tr("1 game"):source?.count+" "+I18n.tr("games")].join("   ·   ")
         if(mode==="preview")return [preview?.domain,preview?.count===1?I18n.tr("1 game"):preview?.count+" "+I18n.tr("games")].join("   ·   ")
         if(mode==="accounts")return I18n.tr("Use local Heroic libraries or import your Steam game list.")
+        if(mode==="client" && flow.client.startsWith("public:") && !game?.freeSteam)return I18n.tr("Open Steam to check the price or install this game.")
         if(mode==="client")return I18n.tr("QuickGaming will close and the store will take over installation.")
         if(mode==="review")return [review?.domain || review?.source,review?.protocol.toUpperCase(),review?.digest?"SHA-256":"",
             review?.peer?I18n.tr("BitTorrent shares your IP address and pieces of the file with peers."):
@@ -146,7 +147,7 @@ GameSheet {
         }
         if(mode==="origins") {
             const options=(game?.origins || []).map((o,i)=>({id:"origin:"+i,label:o.label,icon:o.kind==="store"?"book":o.kind==="magnet"?"users":"download",
-                detail:o.kind==="store"?I18n.tr(o.provider==="steam"?"Imported library":"Local Heroic library"):[o.domain,o.kind==="magnet"?"Magnet":"HTTPS",o.verified?"SHA-256":""].filter(Boolean).join("   ·   "),
+                detail:o.kind==="store"?I18n.tr(o.provider==="public"?(game?.freeSteam?"Free to play":"View on Steam"):o.provider==="steam"?"Imported library":"Local Heroic library"):[o.domain,o.kind==="magnet"?"Magnet":"HTTPS",o.verified?"SHA-256":""].filter(Boolean).join("   ·   "),
                 value:o.size || "",
                 disabled:o.kind==="store" && market.playing}))
             if(flow.readyEntry)options.unshift(row("play","Play game","play"))

@@ -54,6 +54,9 @@ Scope {
     property int count:0
     property int offset:0
     property string term:""
+    property bool offline:false
+    property bool publicLoaded:false
+    readonly property bool discover:section==="store" && !Quickshell.env("QUICKINTOSH_ISOLATED")
     property string channel:""
     property string channelLabel:""
     property bool favorites:false
@@ -77,7 +80,10 @@ Scope {
         page=target
         section=target
         enqueue({op:"list"})
-        if(!loaded && !request.running)ask("refresh")
+        if(!loaded || discover && (!publicLoaded || offline)){
+            if(request.running)request.again=true
+            else ask("refresh")
+        }
     }
     function close() {
         if(!visible)return
@@ -93,12 +99,15 @@ Scope {
         })
     }
     function ask(op,params={}) {
-        if(request.running)return
+        if(request.running){
+            if(op==="catalog")request.again=true
+            return
+        }
         task=op
         requestEpoch=epoch
         error=""
         response=null
-        request.payload=JSON.stringify(Object.assign({op:op,term:term,page:offset,favorites:favorites,
+        request.payload=JSON.stringify(Object.assign({op:op,discover:discover,language:I18n.lang,term:term,page:offset,favorites:favorites,
                                                      channel:channel,availability:availability,sort:sort},params))
         request.running=true
     }
@@ -178,6 +187,7 @@ Scope {
     Process {
         id:request
         property string payload:""
+        property bool again:false
         command:["@python@",Quickshell.shellDir+"/tahoedock/game_shop.py"]
         stdinEnabled:true
         onStarted:{write(payload+"\n");payload=""}
@@ -188,12 +198,20 @@ Scope {
             }
         }
         onExited:code=>{
+            if(request.again && market.visible){
+                request.again=false
+                Qt.callLater(()=>market.ask("catalog"))
+                return
+            }
+            request.again=false
             const data=market.response
             if(code || !data || data.error) {
                 market.error=data?.error || "command"
                 return
             }
             if(data.products) {
+                market.offline=!!data.offline
+                market.publicLoaded=!!data.publicLoaded
                 market.products=data.products
                 market.count=data.count
                 market.offset=data.page

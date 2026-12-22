@@ -53,6 +53,41 @@ class Downloads(unittest.TestCase):
         params["signature"] = info["signature"]
         return params
 
+    def test_public_search_does_not_grant_ownership(self):
+        with patch.object(source.urllib.request,"urlopen") as get, patch.object(source,"public_art"):
+            answer = get.return_value.__enter__.return_value
+            answer.geturl.return_value = "https://store.steampowered.com/api/storesearch/"
+            answer.read.return_value = json.dumps({"items":[{"type":"app","id":620,"name":"Portal 2"},
+                {"type":"app","id":"../invalid","name":"Other"}]}).encode()
+            titles, offline = source.discover(self.db,"portal","pt_BR")
+            self.assertFalse(offline)
+            self.assertEqual(titles,{"620":"Portal 2"})
+            self.assertEqual(source.discover(self.db,"portal","pt_BR")[0],titles)
+            get.assert_called_once()
+            self.assertEqual(source.assemble(self.db,[],"portal",0,availability="owned",public=titles)["count"],0)
+            row = source.assemble(self.db,[],"portal",0,public=titles)["products"][0]
+            self.assertEqual(row["origins"][0]["id"],"public:620")
+            with patch.object(source.shutil,"which",return_value="steam"):
+                self.assertEqual(source.store_command(self.db,"public:620"),["steam","steam://store/620"])
+                with self.assertRaises(source.StoreError):
+                    source.store_command(self.db,"public:621")
+                self.db.execute("INSERT INTO listing_art VALUES (?,?,?)",("620",int(time.time()),'{"freeSteam":true}'))
+                self.assertEqual(source.store_command(self.db,"public:620"),["steam","steam://install/620"])
+            self.db.execute("UPDATE discovery SET checked=0")
+            get.side_effect=TimeoutError()
+            self.assertEqual(source.discover(self.db,"portal","pt_BR"),(titles,True))
+
+    def test_store_merge_preserves_download_and_account(self):
+        self.add()
+        source.import_steam(self.db,json.dumps({"games":[{"appid":501,"name":"Far Away"}]}))
+        with patch.object(source,"public_art"):
+            result=source.assemble(self.db,[],"",0,public={"501":"Far Away"})
+        self.assertEqual(result["count"],1)
+        options=result["products"][0]["origins"]
+        self.assertEqual(options[0]["provider"],"steam")
+        self.assertEqual(len(options),3)
+        self.assertTrue(all(o.get("provider")!="public" for o in options))
+
     def test_preview_cannot_silently_change_or_replace(self):
         preview = self.preview()
         self.assertEqual(1,preview["count"])

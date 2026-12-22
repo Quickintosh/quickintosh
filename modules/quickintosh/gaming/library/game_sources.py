@@ -32,6 +32,9 @@ ORIGIN_ORDER = ("steam", "legendary", "gog", "nile", "sources")
 STAGES = ("waiting", "active", "paused", "interrupted", "failed", "complete", "canceled", "stopping")
 LIMITS = (0, 1, 2, 5, 10, 15, 20, 30, 50, 100)
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS listing_art(app TEXT PRIMARY KEY, checked INTEGER, payload TEXT);
+CREATE TABLE IF NOT EXISTS discovery(query TEXT PRIMARY KEY, checked INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS storefront(app TEXT PRIMARY KEY, title TEXT NOT NULL, checked INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sources(
  id TEXT PRIMARY KEY, title TEXT NOT NULL, location TEXT UNIQUE NOT NULL,
  enabled INTEGER NOT NULL DEFAULT 1, checked INTEGER NOT NULL);
@@ -354,7 +357,101 @@ def refresh_accounts(db):
         db.executemany("INSERT OR IGNORE INTO accounts VALUES (?,?,?,?,?,?,0)", accounts)
 
 
-def assemble(db, library, term, page, wish=False, channel="", availability="all", sort="default"):
+def discover(db, term, language):
+    """Keep public listings separate from account grants and user sources."""
+    locale = {"pt_BR":"brazilian","es":"spanish"}.get(language,"english")
+    query = locale + ":" + term.casefold()
+    now = int(time.time())
+    cached = db.execute("SELECT * FROM discovery WHERE query=?", (query,)).fetchone()
+    if cached and now-cached["checked"] < (900 if term else 21600):
+        return json.loads(cached["payload"]), False
+    params = {"l":locale,"cc":{"brazilian":"BR","spanish":"ES"}.get(locale,"US")}
+    if term:
+        params["term"] = term
+    endpoint = "storesearch/" if term else "featuredcategories"
+    url = "https://store.steampowered.com/api/" + endpoint + "?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            if urllib.parse.urlsplit(response.geturl()).hostname != "store.steampowered.com":
+                raise ValueError()
+            raw = response.read(2**20+1)
+        if len(raw)>2**20:
+            raise ValueError()
+        data = json.loads(raw)
+        groups = [data["items"]] if term else [data[key]["items"] for key in ("top_sellers","specials","new_releases")]
+        found = {}
+        for group in groups:
+            if not isinstance(group,list):
+                raise ValueError()
+            for item in group[:50]:
+                if not isinstance(item,dict) or item.get("type") != ("app" if term else 0):
+                    continue
+                app = media_store.app_id(item.get("id"))
+                title = safe(item.get("name"))
+                if app and title and app not in found:
+                    found[app] = title
+        if not term and not found:
+            raise ValueError()
+    except (OSError, ValueError, KeyError, TypeError):
+        return (json.loads(cached["payload"]) if cached else {}), True
+    with db:
+        db.executemany("INSERT OR REPLACE INTO storefront VALUES (?,?,?)",
+                       [(app,title,now) for app,title in found.items()])
+        db.execute("INSERT OR REPLACE INTO discovery VALUES (?,?,?)",(query,now,json.dumps(found)))
+        db.execute("DELETE FROM discovery WHERE query IN (SELECT query FROM discovery WHERE query NOT LIKE '%:' ORDER BY checked DESC,rowid DESC LIMIT -1 OFFSET 48)")
+        db.execute("DELETE FROM storefront WHERE app NOT IN (SELECT steam FROM wishlist) AND checked<?",(now-30*86400,))
+    return found, False
+
+
+def public_art(db, rows, language):
+    """One bounded request per page for hashed Steam CDN paths."""
+    import game_media as media
+    now = int(time.time())
+    cached = {}
+    missing = []
+    for row in rows:
+        app = row["steamId"]
+        rec = db.execute("SELECT checked,payload FROM listing_art WHERE app=?",(app,)).fetchone()
+        if rec:
+            cached[app] = json.loads(rec["payload"])
+            if rec["checked"] < now-86400:
+                cached[app].pop("freeSteam",None)
+        if not rec or rec["checked"] < now-86400:
+            missing.append({"appid":int(app)})
+    if missing:
+        lang, country = media.LANGUAGES.get(language,media.LANGUAGES["en"])
+        body = {"ids":missing,"context":{"language":lang,"country_code":country,"steam_realm":1},
+                "data_request":{"include_assets":True}}
+        try:
+            client = media.Client()
+            client.until = time.monotonic()+4
+            result = client.query(media.BROWSE, {"input_json":json.dumps(body,separators=(",",":"))})
+            with db:
+                for entry in result["response"]["store_items"]:
+                    app = media.store.app_id(entry.get("appid"))
+                    if (not app or {"appid":int(app)} not in missing or not isinstance(entry.get("assets"),dict)
+                            or entry.get("success")!=1 or not entry.get("visible")):
+                        continue
+                    paths = media.resources(entry,app)
+                    art = {k:v[-1 if k in ("banner","cover") else 0] for k,v in paths.items() if v and k in ("banner","logo","capsule","cover")}
+                    if not (entry["assets"].get("library_logo") or entry["assets"].get("logo")):
+                        art.pop("logo",None)
+                    art["freeSteam"] = entry.get("is_free") is True and entry.get("type")==0
+                    cached[app] = art
+                    db.execute("INSERT OR REPLACE INTO listing_art VALUES (?,?,?)",(app,now,json.dumps(art)))
+                db.execute("DELETE FROM listing_art WHERE checked<?",(now-7*86400,))
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,RuntimeError):
+            pass
+    for row in rows:
+        for field,url in cached.get(row["steamId"],{}).items():
+            if field=="cover":
+                if not row.get("cover"):
+                    row.update(image=url,cover=True)
+            elif not row.get(field):
+                row[field]=url
+
+
+def assemble(db, library, term, page, wish=False, channel="", availability="all", sort="default", public=None, language="en"):
     """Group by AppID or unique name and resolve links only for visible titles."""
     entries, names, installed = {}, {}, []
     favorites = {row["id"] for row in db.execute("SELECT id FROM wishlist")}
@@ -449,6 +546,20 @@ def assemble(db, library, term, page, wish=False, channel="", availability="all"
             elif len(ids)<30:
                 ids.append(ident)
 
+    if public is not None:
+        listings = dict(public)
+        if wish:
+            listings.update(db.execute("SELECT app, storefront.title FROM storefront JOIN wishlist ON app=steam"))
+        for rank,(app,title) in enumerate(listings.items()):
+            row = product(title,normalized(title),app)
+            if not row:
+                continue
+            row["_rank"] = rank
+            if term and app in public:
+                row["_matched"] = True
+            if not any(o.get("store")=="steam" for o in row["origins"]):
+                row["publicSteam"] = True
+
     def includes(row):
         if (match and not row.get("_matched")) or (channel and not row.get("_channel")):
             return False
@@ -459,12 +570,12 @@ def assemble(db, library, term, page, wish=False, channel="", availability="all"
         if availability=="sources":
             return bool(row.get("_offers"))
         if availability=="available":
-            return not row.get("installed") and bool(row["origins"] or row.get("_offers"))
+            return not row.get("installed") and bool(row["origins"] or row.get("_offers") or row.get("publicSteam"))
         return True
 
     preferred = [row for row in entries.values() if includes(row)]
     if sort=="default":
-        preferred.sort(key=lambda row: (not (row["origins"] or row.get("_offers")), not row["favorite"]))
+        preferred.sort(key=lambda row: (row.get("_rank",999), not (row["origins"] or row.get("_offers")), not row["favorite"]))
     else:
         preferred.sort(key=lambda row: (normalized(row["name"]), row["uid"]),reverse=sort=="reverse")
     order = origin_order(db)
@@ -472,8 +583,9 @@ def assemble(db, library, term, page, wish=False, channel="", availability="all"
         order.remove("sources")
         order.append("sources")
     start = max(0, min(page, (max(len(preferred),1)-1)//24))*24
-    items = []
+    items, visible = [], []
     for item in preferred[start:start+24]:
+        listed = item.pop("_rank", None) is not None
         item.pop("_matched", None)
         item.pop("_channel", None)
         item.pop("_selectedOffers", None)
@@ -513,7 +625,14 @@ def assemble(db, library, term, page, wish=False, channel="", availability="all"
         # Preference changes the order only. It never creates a client link
         # from a cover ID or a catalogue title.
         item["origins"].sort(key=lambda origin:order.index(origin.get("store","sources")))
-        items.append(media_store.attach(item, media_store.read(item["steamId"])))
+        if item.get("publicSteam"):
+            item["origins"].append({"id":"public:"+item["steamId"],"label":"Steam","kind":"store","provider":"public"})
+        item = media_store.attach(item, media_store.read(item["steamId"]))
+        items.append(item)
+        if listed:
+            visible.append(item)
+    if visible:
+        public_art(db,visible,language)
     return {"products":items, "count":len(preferred), "page":start//24}
 
 
@@ -533,6 +652,20 @@ def get_offer(db, selected):
 
 def store_command(db, selected):
     # Only the opaque option IDs returned by assemble can start a store.
+    if selected.startswith("public:"):
+        app = media_store.app_id(selected[7:])
+        if not app or not db.execute("SELECT 1 FROM storefront WHERE app=?", (app,)).fetchone():
+            raise StoreError("missing")
+        rec = db.execute("SELECT payload FROM listing_art WHERE app=? AND checked>?",(app,int(time.time())-86400)).fetchone()
+        free = rec and json.loads(rec["payload"]).get("freeSteam") is True
+        uri = ("steam://install/" if free else "steam://store/") + app
+        if shutil.which("steam"):
+            return ["steam",uri]
+        if shutil.which("flatpak") and (Path.home()/".var/app/com.valvesoftware.Steam").is_dir():
+            return ["flatpak","run","com.valvesoftware.Steam",uri]
+        if shutil.which("xdg-open"):
+            return ["xdg-open","https://store.steampowered.com/app/"+app+"/"]
+        raise StoreError("client")
     if not re.fullmatch("account:[0-9a-f]{32}",selected):
         raise StoreError("missing")
     row=db.execute("SELECT * FROM accounts WHERE id=?",(selected[8:],)).fetchone()

@@ -34,7 +34,7 @@ FocusScope {
     readonly property var source:managingSource?flow.source:selected?.source
     readonly property var active:market.working.find(j=>j.stage==="active") || null
     readonly property string selectedId:selected?.id || ""
-    readonly property var sample:account?market.products.filter(item=>item.origins.some(o=>o.kind==="store" &&
+    readonly property var sample:account?market.products.filter(item=>item.origins.some(o=>o.kind==="store" && o.provider!=="public" &&
         (!selectedId.startsWith("store:") || o.label===selected?.label))).slice(0,3):flow.artForSource(source)
     readonly property var game:job?flow.illustration(job):sample[0] || flow.product || host.entry || host.browser?.release || null
     readonly property string image:GameImages.landscape(overlay?host.entry:game,!idleQueue && !managingSource) || GameImages.landscape(flow.product || host.entry,true)

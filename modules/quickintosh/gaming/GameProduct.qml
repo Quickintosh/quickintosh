@@ -71,7 +71,7 @@ FocusScope {
     readonly property var rows: sections[tab].items
     readonly property var current: rows[index] || null
     readonly property bool loading: info.running || artwork.running
-    readonly property var buttons: [flow.readyEntry?I18n.tr("Play game"):I18n.tr("Download"),I18n.tr("Game options")].concat(app?[I18n.tr("Refresh from Steam")]:[])
+    readonly property var buttons: [flow.readyEntry?I18n.tr("Play game"):I18n.tr(game?.origins?.[0]?.provider==="public" && !game?.freeSteam?"View on Steam":"Download"),I18n.tr("Game options")].concat(app?[I18n.tr("Refresh from Steam")]:[])
     function refresh(){
         if(!app || loading)return
         failed=artFailed=false

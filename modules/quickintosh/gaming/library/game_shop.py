@@ -160,12 +160,18 @@ def request(db, data):
             entry = source.import_catalog(db, data.get("path"), data.get("revision"), key)
             if "preview" in entry:
                 return entry
-        items = source.assemble(db, library(), source.safe(data.get("term"),120), int(data.get("page",0)),
+        term = source.safe(data.get("term"),120)
+        language = data.get("language","en")
+        public, offline = None, False
+        if data.get("discover") is True and not data.get("channel") and data.get("availability","all") in ("all","available"):
+            public, offline = ({},False) if data.get("favorites") else source.discover(db,term,language)
+        items = source.assemble(db, library(), term, int(data.get("page",0)),
                                 data.get("favorites") is True,data.get("channel",""),
-                              data.get("availability","all"),data.get("sort","default"))
+                              data.get("availability","all"),data.get("sort","default"),public,language)
         accounts = {source.STORE_NAME[r["store"]]:r["n"] for r in
                     db.execute("SELECT store, COUNT(*) AS n FROM accounts GROUP BY store")}
-        return {**items, "sources":source.sources(db), "accounts":accounts, "prefs":source.settings(db)}
+        return {**items, "publicLoaded":data.get("discover") is True,"offline":offline,
+                "sources":source.sources(db), "accounts":accounts, "prefs":source.settings(db)}
     if op=="describe":
         return {"review":describe(db,data)[0]}
     if op=="client":
