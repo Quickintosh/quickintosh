@@ -493,6 +493,7 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-indicators}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
       ${lib.optionalString supportsWineAudio ''
+        chmod u+w "$out/settingsapp/windows"
         ln -s ${wineAudio}/bin/worker{32,64}.exe $out/settingsapp/windows/
         ln -s ${wineAudio}/lib/ladspa $out/settingsapp/windows/ladspa
         ln -s ${pkgs.wineWow64Packages.stable}/bin/wine $out/settingsapp/windows/wine
