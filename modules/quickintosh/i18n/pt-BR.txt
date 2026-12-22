@@ -1271,7 +1271,6 @@ Listen to this microphone|Ouvir este microfone
 Monitoring output|Saída de monitoramento
 Listening · Turn off to change output|Monitoramento ativo · Desative para trocar a saída
 Waiting for the selected output|Aguardando a saída selecionada
-Use headphones to prevent feedback.|Use fones de ouvido para evitar microfonia.
 Output disconnected|Saída desconectada
 No compatible audio ports|Nenhuma porta de áudio compatível
 An external link already monitors this input|Outro aplicativo já monitora esta entrada

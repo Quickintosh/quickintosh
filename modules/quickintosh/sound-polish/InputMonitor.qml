@@ -112,8 +112,8 @@ ColumnLayout {
         textFormat:Text.PlainText
         font.pixelSize:12
         color:Theme.textSecondary
-        text:monitor.error || I18n.tr(monitor.saved?
-            monitor.active?"Listening · Turn off to change output":"Waiting for the selected output":
-            "Use headphones to prevent feedback.")
+        visible:text.length>0
+        text:monitor.error || (monitor.saved ? I18n.tr(monitor.active ?
+            "Listening · Turn off to change output" : "Waiting for the selected output") : "")
     }
 }
