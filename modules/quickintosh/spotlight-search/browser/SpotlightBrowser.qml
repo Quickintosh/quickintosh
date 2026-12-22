@@ -274,6 +274,7 @@ Item {
         spacing: 2
         SpotlightButton {
             visible: nav.browsing || nav.history.length > 0
+            suppressTip: true
             symbol: "back"; text: I18n.tr("Back"); onClicked: nav.back()
         }
         SpotlightButton {
