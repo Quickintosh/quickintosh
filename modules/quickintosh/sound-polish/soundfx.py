@@ -59,6 +59,11 @@ def graph(profile):
             node = dict(type="builtin",label=FILTERS[kind],
                         control=dict(Freq=number(effect["freq"],10,22000), Q=number(effect["q"],.1,30),
                                      Gain=number(effect["gain"],-30,24)))
+        elif kind=="vst2":
+            slot=effect["slot"]
+            if type(slot) is not int or slot not in range(16):
+                raise ValueError("Invalid VST2 relay slot")
+            node=dict(type="ladspa",plugin="quickintosh-vst",label=f"quickintosh_vst_{slot}")
         elif kind in ("ladspa","lv2"):
             plugin = effect["plugin"]
             if kind=="ladspa" and not re.fullmatch(r"[A-Za-z0-9_+-][A-Za-z0-9_.+-]*",plugin):
@@ -82,15 +87,33 @@ def graph(profile):
     # PipeWire adapters bound both their parameter strings and property reports.
     # Split before either buffer overflows, so each stage can be verified.
     chunks=[]
-    for offset in range(0,len(nodes),5):
-        part=nodes[offset:offset+5]
+    offset=0
+    while offset<len(nodes):
+        if len(chunks)>=7:
+            raise ValueError("Too many adapter stages")
         name="qi_"+stamp+"_"+str(len(chunks))
-        if offset:
-            part.insert(0,dict(type="builtin",label="linear",control={"Mult":1}))
-        part[0]["name"]=name
-        links=[{"output":a["name"]+":0","input":b["name"]+":0"} for a,b in zip(part,part[1:])]
-        data=json.dumps(dict(nodes=part,links=links,inputs=[name+":0"],
-                             outputs=[part[-1]["name"]+":0"]),separators=(",",":"))
+        if nodes[offset].get("plugin")=="quickintosh-vst":
+            # Native mono chains are duplicated by PipeWire. A Windows effect
+            # needs both channels in the same instance, in their original order.
+            plugin=nodes[offset]
+            offset+=1
+            part=[dict(type="builtin",label="linear",name=key,control={"Mult":1})
+                  for key in (name,name+"R")]+[plugin]
+            inputs=[node["name"]+":0" for node in part[:2]]
+            outputs=[plugin["name"]+":"+str(c) for c in range(2)]
+            links=[dict(output=inputs[c],input=outputs[c]) for c in range(2)]
+        else:
+            part=[]
+            if offset:
+                part.append(dict(type="builtin",label="linear",control={"Mult":1}))
+            while offset<len(nodes) and len(part)<5 and nodes[offset].get("plugin")!="quickintosh-vst":
+                part.append(nodes[offset])
+                offset+=1
+            part[0]["name"]=name
+            inputs=[name+":0"]
+            outputs=[part[-1]["name"]+":0"]
+            links=[dict(output=a["name"]+":0",input=b["name"]+":0") for a,b in zip(part,part[1:])]
+        data=json.dumps(dict(nodes=part,links=links,inputs=inputs,outputs=outputs),separators=(",",":"))
         if len(data)>4000:
             raise ValueError("Profile too large")
         chunks.append((data,name+":Mult"))

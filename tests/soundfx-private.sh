@@ -24,6 +24,16 @@ wireplumber >"$HOME/session" 2>&1 &
 sleep .6
 pw-loopback -n TestLoop --capture-props='media.class=Audio/Sink node.name=StudioOut audio.position=[ FL FR ]' --playback-props='media.class=Audio/Source node.name=StudioIn audio.position=[ FL FR ]' >"$HOME/loop" 2>&1 &
 sleep .6
+if [[ -n ${QI_TEST_VST:-} ]];then
+    python3 windows/relay.py "$QI_TEST_VST" "$QI_TEST_VST/gain.dll" 0 0.25 >"$HOME/ready" &
+    relay=$!
+    for i in {1..400};do
+        kill -0 "$relay"
+        if grep -q ready "$HOME/ready";then break;fi
+        sleep .1
+    done
+    grep -q ready "$HOME/ready"
+fi
 timeout 28 python3 - <<'PY'
 import array,json,math,os,subprocess as sp,threading
 import soundfx as fx
@@ -80,6 +90,14 @@ for kind,plugin,control in [('ladspa','ZamComp-ladspa',dict(Threshold=-18,Ratio=
     read=fx.handle(dict(op='read',id=i,serial=s))
     print(kind,read['controls'],flush=True)
     assert read['confirmed'] and all(.01<v<.8 for v in levels)
+if os.getenv('QI_TEST_VST'):
+    save('StudioOut',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',slot=0)]))
+    assert all(abs(v-.025)<.001 for v in capture('StudioIn',True))
+    save('StudioOut',fx.DEFAULT)
+    assert all(abs(v-.1)<.001 for v in capture('StudioIn',True))
+    save('TestMic',dict(fx.DEFAULT,enabled=True,chain=[dict(kind='vst2',slot=0)]))
+    assert all(abs(v-.25)<.002 for v in capture('TestMic'))
+    print('PASS Wine stereo via PipeWire')
 save('TestMic',fx.DEFAULT)
 assert all(abs(v-1)<.002 for v in capture('TestMic'))
 try:
@@ -97,3 +115,4 @@ for invalid in ["Include: config.txt","VSTPlugin: Library test.dll","Preamp: 90 
 assert devices()==before
 print("PASS audio, bypass, device identity")
 PY
+if [[ -n ${QI_TEST_VST:-} ]]; then kill -0 "$relay"; fi

@@ -32,5 +32,12 @@ assert array.array("f",result.stdout)==array.array("f",[s*.5 for s in signal])
 bad=subprocess.run(cmd,input=b"123",capture_output=True,timeout=15)
 assert bad.returncode==6
 PY
+    if [[ -n ${QI_TEST_BRIDGE:-} ]]; then
+        bits=32
+        [[ $arch == x86_64 ]] && bits=64
+        cp "$tmp/worker.exe" "$tmp/worker$bits.exe"
+        cc -O2 -fPIC -shared -Wall -Werror "$src/bridge.c" -o "$tmp/quickintosh-vst.so"
+        QI_TEST_VST="$tmp" LADSPA_PATH="$tmp" bash tests/soundfx-private.sh
+    fi
     echo "PASS $arch VST2 stereo gain and truncated block rejection"
 done

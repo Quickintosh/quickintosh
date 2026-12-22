@@ -31,4 +31,10 @@ Run `bash tests/soundfx-private.sh` from the repository. The test starts a priva
 
 Run `bash tests/soundfx-wine.sh` with Wine WoW64, both MinGW compilers, Python and Xvfb. This builds a trusted test effect and a separate Windows process in each architecture. The fixture checks two consecutive stereo blocks and an incomplete block. The worker takes a Windows DLL path, sample rate, block size and optional normalized parameters in index order. Its pipes carry interleaved stereo float32 frames. The private Wine prefix isolates test configuration only. It is not a security sandbox for unknown DLLs.
 
-This is an offline VST2 test path. The device editor and PipeWire adapter do not load these binaries yet. This test covers neither Windows system APO objects nor third-party plugin editor windows.
+Set QI_TEST_BRIDGE=1 and provide a native C compiler with ladspa.h to include the live adapter test. The test starts the Wine relay in a private runtime, inserts the stereo LADSPA bridge, measures gain on the output, bypasses it, then reuses the relay for the microphone. Under Wine WoW64 11 and PipeWire 1.6.8 the test DLL with gain 0.25 yielded 0.025 on a 0.1 output and 0.25 on a 1.0 input in both architectures. Device identities were unchanged.
+
+The bridge delays the dry signal by eight 256-frame blocks (42.67 ms at 48 kHz) to cover scheduling jitter. Late replies use the dry block. This is a buffering cost, not a measurement of total latency. Each active stereo effect requires a distinct relay slot. Tests use a 48 kHz graph. Packaging, device editor Windows selection, safe relay lifecycle, rate changes, Windows system APO objects and plugin editor windows remain open. Do not use this development path for live monitoring yet.
+
+## Performance verification still required
+
+Measure CPU, resident memory, wakeups, latency and missed deadlines against unchanged playback, both idle and under load. Cover native effects and both Wine architectures, with multiple sample rates, buffer sizes, concurrent inputs and outputs, device changes, plugin errors and relay failure. Verify low-end systems and each supported distribution separately. Document observed limits before recommending defaults.
