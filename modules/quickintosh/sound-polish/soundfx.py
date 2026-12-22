@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from windows import manager
 
 SLOT = "audioconvert.filter-graph.74"
 BANDS = (31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
@@ -60,6 +61,8 @@ def graph(profile):
                         control=dict(Freq=number(effect["freq"],10,22000), Q=number(effect["q"],.1,30),
                                      Gain=number(effect["gain"],-30,24)))
         elif kind=="vst2":
+            if not profile["enabled"] or not effect.get("enabled",True):
+                continue
             slot=effect["slot"]
             if type(slot) is not int or slot not in range(16):
                 raise ValueError("Invalid VST2 relay slot")
@@ -146,10 +149,10 @@ def read(path):
     return json.loads(path.read_text()) if path.exists() else DEFAULT
 
 
-def apply(identity,profile,previous):
+def apply(identity,profile,previous,force=False):
     chunks=graph(profile)
     path,params,state=dict(devices())[identity]
-    if present(profile,params) and len(chunks)>=len(graph(previous)):
+    if not force and present(profile,params) and len(chunks)>=len(graph(previous)):
         return params
     count=max(len(chunks),len(graph(previous)))
     for i in range(count):
@@ -176,13 +179,18 @@ def handle(req):
     if req["op"]=="import":
         return dict(profile=parse_apo(req["text"]))
     if req["op"]=="restore":
-        for identity,(path,params,_) in list(devices()):
+        adapters=list(devices())
+        manager.release_absent(BASE,{path for _,(path,_,_) in adapters})
+        for identity,(path,params,_) in adapters:
             if path.exists():
+                started=[]
                 try:
                     profile=read(path)
-                    if profile["enabled"] and not present(profile,params):
-                        apply(identity,profile,DEFAULT)
-                except (ValueError,KeyError,subprocess.SubprocessError):
+                    if profile["enabled"] and (not present(profile,params) or not manager.running(profile)):
+                        manager.prepare(profile,profile,path,started,restore=True)
+                        apply(identity,profile,DEFAULT,force=True)
+                except (OSError,ValueError,KeyError,subprocess.SubprocessError):
+                    manager.stop(started)
                     continue
         return {}
     identity=(req["id"],req["serial"])
@@ -190,18 +198,28 @@ def handle(req):
     profile=read(path)
     if req["op"]=="save":
         new=req["profile"]
-        graph(new)
-        with tempfile.NamedTemporaryFile(dir=BASE,mode="w",delete=False) as tmp:
-            json.dump(new,tmp,allow_nan=False)
+        started=[]
+        tmp=None
+        attempted=False
         try:
-            params=apply(identity,new,profile)
+            manager.prepare(new,profile,path,started)
+            graph(new)
+            with tempfile.NamedTemporaryFile(dir=BASE,mode="w",delete=False) as tmp:
+                json.dump(new,tmp,allow_nan=False)
+            attempted=True
+            params=apply(identity,new,profile,force=bool(started))
             os.replace(tmp.name,path)
         except Exception:
-            Path(tmp.name).unlink(missing_ok=True)
-            apply(identity,profile,new)
+            if tmp:
+                Path(tmp.name).unlink(missing_ok=True)
+            manager.stop(started)
+            if attempted:
+                apply(identity,profile,new,force=True)
             raise
+        keep={v["token"] for v in manager.effects(new)}
+        manager.stop(e for e in manager.effects(profile) if e.get("token") not in keep)
         profile=new
-    confirmed=bool(params and present(profile,params))
+    confirmed=bool(params and present(profile,params) and manager.running(profile))
     if req["op"]=="read" and state=="running" and profile["enabled"] and not confirmed:
         return dict(profile=profile,confirmed=False,failed=True)
     return dict(profile=profile,confirmed=confirmed,

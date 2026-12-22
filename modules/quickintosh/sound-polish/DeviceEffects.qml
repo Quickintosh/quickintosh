@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs as Dialogs
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
@@ -18,8 +19,8 @@ ColumnLayout {
     property string error:""
     property var controls:({})
     property var loadedChain:[]
-    readonly property var types:["PK","LS","HS","HP","LP","NO","AP","ladspa","lv2"]
-    readonly property var names:["Peak","Low shelf","High shelf","High pass","Low pass","Notch","All pass","LADSPA","LV2"]
+    readonly property var types:["PK","LS","HS","HP","LP","NO","AP","ladspa","lv2","vst2"]
+    readonly property var names:["Peak","Low shelf","High shelf","High pass","Low pass","Notch","All pass","LADSPA","LV2","Windows VST2"]
     readonly property var curves:[[0,0,0,0,0,0,0,0,0,0],[5,4,3,1,0,0,0,0,0,0],[-7,-5,-3,-1,0,2,3,2,0,-2],[2,2,0,-1,-2,-1,1,2,3,2]]
     readonly property string serial:String(device?.properties?.["object.serial"] || "")
     spacing:10
@@ -182,7 +183,7 @@ ColumnLayout {
                 text:I18n.tr("Add")
                 enabled:panel.profile.chain.length<20
                 onClicked:panel.change("chain",panel.profile.chain.concat([{kind:panel.types[kind.currentIndex],enabled:true,
-                    freq:1000,q:1,gain:0,plugin:"",label:"",control:{}}]))
+                    freq:1000,q:1,gain:0,plugin:"",label:"",control:{},values:[]}]))
             }
         }
         Repeater {
@@ -191,6 +192,7 @@ ColumnLayout {
                 id:effect
                 required property int index
                 readonly property var item:panel.profile.chain[index] || {}
+                readonly property bool windowsPlugin:item.kind==="vst2"
                 readonly property bool nativePlugin:["ladspa","lv2"].includes(item.kind)
                 function edit(key,value) {
                     const list=panel.profile.chain.slice()
@@ -214,7 +216,7 @@ ColumnLayout {
                     TahoeButton {text:I18n.tr("Remove");onClicked:effect.move(0)}
                 }
                 RowLayout {
-                    visible:!effect.nativePlugin
+                    visible:!effect.nativePlugin && !effect.windowsPlugin
                     Repeater {
                         model:["freq","gain","q"]
                         delegate:RowLayout {
@@ -228,6 +230,80 @@ ColumnLayout {
                                 Accessible.name:field.modelData
                                 onEditingFinished:effect.edit(field.modelData,Number(text.replace(",",".")))
                             }
+                        }
+                    }
+                }
+                ColumnLayout {
+                    visible:effect.windowsPlugin
+                    Layout.fillWidth:true
+                    Dialogs.FileDialog {
+                        id:dll
+                        title:I18n.tr("Choose a VST2 DLL")
+                        fileMode:Dialogs.FileDialog.OpenFile
+                        nameFilters:["VST2 (*.dll *.DLL)"]
+                        onAccepted:{
+                            const list=panel.profile.chain.slice()
+                            list[effect.index]=Object.assign({},effect.item,{
+                                plugin:decodeURIComponent(selectedFile.toString().replace(/^file:\/\//,"")),
+                                values:[],bits:0
+                            })
+                            panel.change("chain",list)
+                        }
+                    }
+                    RowLayout {
+                        LabelText {
+                            Layout.fillWidth:true
+                            elide:Text.ElideMiddle
+                            text:effect.item.plugin?.split("/").pop() || I18n.tr("Choose a VST2 DLL")
+                        }
+                        LabelText {
+                            visible:!!effect.item.bits
+                            text:effect.item.bits===64?"x64":"x86"
+                            color:Theme.textSecondary
+                        }
+                        TahoeButton {text:I18n.tr("Choose…");onClicked:dll.open()}
+                    }
+                    LabelText {
+                        Layout.fillWidth:true
+                        wrapMode:Text.Wrap
+                        font.pixelSize:12
+                        color:Theme.textSecondary
+                        text:I18n.tr("Only use trusted DLLs. Applying runs the plugin via Wine and enables automatic loading.")
+                    }
+                    Repeater {
+                        model:effect.windowsPlugin ? (effect.item.values?.length || 0) : 0
+                        delegate:RowLayout {
+                            id:parameter
+                            required property int index
+                            LabelText {text:I18n.tr("Parameter")+" "+(parameter.index+1)}
+                            TahoeSlider {
+                                Layout.fillWidth:true
+                                from:0;to:1;stepSize:.001
+                                value:effect.item.values?.[parameter.index] ?? 0
+                                Accessible.name:I18n.tr("Parameter")+" "+(parameter.index+1)
+                                onMoved:{
+                                    const list=effect.item.values.slice()
+                                    list[parameter.index]=value
+                                    effect.edit("values",list)
+                                }
+                            }
+                            LabelText {
+                                Layout.preferredWidth:54
+                                horizontalAlignment:Text.AlignRight
+                                text:Math.round((effect.item.values?.[parameter.index] || 0)*1000)/10+"%"
+                            }
+                        }
+                    }
+                    RowLayout {
+                        visible:!!effect.item.plugin
+                        TahoeButton {
+                            text:I18n.tr("Add parameter")
+                            onClicked:effect.edit("values",(effect.item.values || []).concat([.5]))
+                        }
+                        TahoeButton {
+                            text:I18n.tr("Remove last")
+                            enabled:!!effect.item.values?.length
+                            onClicked:effect.edit("values",effect.item.values.slice(0,-1))
                         }
                     }
                 }
@@ -317,7 +393,7 @@ ColumnLayout {
         wrapMode:Text.Wrap
         color:panel.error?Theme.textPrimary:Theme.textSecondary
         font.pixelSize:12
-        text:panel.error || (panel.dirty?I18n.tr("Unsaved changes"):panel.confirmed?I18n.tr("Effects active"):
+        text:helper.running?I18n.tr("Processing…"):panel.error || (panel.dirty?I18n.tr("Unsaved changes"):panel.confirmed?I18n.tr("Effects active"):
             panel.profile.enabled?I18n.tr("Waiting for audio confirmation"):I18n.tr("Effects off"))
     }
     RowLayout {

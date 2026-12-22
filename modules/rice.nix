@@ -12,6 +12,8 @@
   ...
 }:
 let
+  supportsWineAudio = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+  wineAudio = import ./quickintosh/sound-polish/windows { inherit pkgs; };
   # Keep notices with the assembled shell, including those for nested artwork.
   shellNotices = lib.fileset.toSource {
     root = ./quickintosh;
@@ -490,6 +492,11 @@ let
       ${pkgs.python3}/bin/python3 ${./quickintosh/menu-actions}/integrate.py $out ${activityMonitorPython}/bin/python3
       ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-indicators}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
+      ${lib.optionalString supportsWineAudio ''
+        ln -s ${wineAudio}/bin/worker{32,64}.exe $out/settingsapp/windows/
+        ln -s ${wineAudio}/lib/ladspa $out/settingsapp/windows/ladspa
+        ln -s ${pkgs.wineWow64Packages.stable}/bin/wine $out/settingsapp/windows/wine
+      ''}
       ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
@@ -1110,6 +1117,9 @@ in
   services.dbus.packages = [ pkgs.gvfs ];
   systemd.packages = [ pkgs.gvfs ];
   environment.sessionVariables.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libdbusmenu ];
+  systemd.user.services.pipewire.environment.LADSPA_PATH =
+    lib.mkIf (supportsWineAudio && config.services.pipewire.enable)
+      (lib.mkDefault "${wineAudio}/lib/ladspa:/run/current-system/sw/lib/ladspa:%h/.nix-profile/lib/ladspa:%h/.ladspa:/usr/local/lib/ladspa:/usr/lib64/ladspa:/usr/lib/ladspa");
   systemd.user.services.quickintosh-startup-router = {
     description = "Keep legacy Quickintosh startup on the selected user router";
     wantedBy = [ "default.target" ];

@@ -168,6 +168,17 @@ class Activation:
         generation.mkdir(parents=True)
         (generation/'bundle').symlink_to(bundle)
         if graphics: (generation/'graphics').symlink_to(graphics.resolve(strict=True))
+        # Append the native bridge to the current LADSPA search path. The
+        # service reads this on its next launch. Never restart a live server.
+        bridge=bundle/'shell/settingsapp/windows/ladspa'
+        if (bridge/'quickintosh-vst.so').is_file():
+            paths=os.environ.get('LADSPA_PATH') or (
+                '/usr/local/lib/ladspa:/usr/lib/ladspa:/usr/lib64/ladspa:'
+                '/run/current-system/sw/lib/ladspa:%h/.nix-profile/lib/ladspa:%h/.ladspa')
+            if not any(c in paths for c in ('\n','\r','"',chr(92))):
+                paths=paths.replace('%h/',str(self.home)+'/').replace('%','%%')
+                self.put(self.home/'.config/systemd/user/pipewire.service.d/60-quickintosh-audio.conf',
+                         '[Service]\nEnvironment="LADSPA_PATH='+str(bridge.resolve())+':'+paths+'"\n')
         localbin=self.home/'.local/bin'
         privatebin=self.root/'bin'
         configdir=self.home/'.config/quickintosh/hypr'

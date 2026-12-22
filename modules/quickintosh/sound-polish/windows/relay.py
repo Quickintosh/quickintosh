@@ -6,6 +6,8 @@ import socket
 import struct
 import subprocess
 import sys
+import signal
+import threading
 
 BLOCK = 256
 SIZE = BLOCK * 2 * 4
@@ -36,11 +38,35 @@ def block(worker, data):
     return result
 
 
+def supervise(endpoint, token):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as ctl:
+        ctl.bind(str(endpoint))
+        ctl.listen(4)
+        while True:
+            connection, _ = ctl.accept()
+            with connection:
+                connection.settimeout(.5)
+                try:
+                    message = connection.recv(256)
+                    if message == b"stop " + token.encode():
+                        os.kill(os.getpid(),signal.SIGTERM)
+                        return
+                    connection.sendall(token.encode())
+                except OSError:
+                    continue
+
+
+def terminate(*_):
+    raise SystemExit(0)
+
+
 def serve(args):
+    signal.signal(signal.SIGTERM,terminate)
     plugin = args.plugin.resolve(strict=True)
     binary = args.workers / f"worker{architecture(plugin)}.exe"
     dll = "Z:" + str(plugin).replace("/", "\\")
-    command = ["wine", str(binary), dll, str(args.rate), str(BLOCK), *args.params]
+    wine = args.workers / "wine"
+    command = [str(wine) if wine.exists() else "wine", str(binary), dll, str(args.rate), str(BLOCK), *args.params]
     directory = Path(os.environ["XDG_RUNTIME_DIR"]) / "quickintosh-vst"
     directory.mkdir(mode=0o700, exist_ok=True)
     endpoint = directory / str(args.slot)
@@ -51,6 +77,9 @@ def serve(args):
                 try:
                     block(worker, bytes(SIZE))
                     server.listen(4)
+                    if args.token:
+                        threading.Thread(target=supervise, args=(endpoint.with_suffix(".ctl"),args.token),
+                                         daemon=True).start()
                     print("ready", flush=True)
                     while True:
                         client, _ = server.accept()
@@ -75,6 +104,8 @@ def serve(args):
                     worker.terminate()
         finally:
             endpoint.unlink(missing_ok=True)
+            if args.token:
+                endpoint.with_suffix(".ctl").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
@@ -83,5 +114,6 @@ if __name__ == "__main__":
     parser.add_argument("plugin", type=Path)
     parser.add_argument("slot", type=int, choices=range(16))
     parser.add_argument("params", nargs="*")
+    parser.add_argument("--token")
     parser.add_argument("--rate", type=int, default=48000)
     serve(parser.parse_args())

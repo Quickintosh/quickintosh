@@ -11,7 +11,7 @@ Preamp: -3 dB
 Filter 1: ON PK Fc 440 Hz Gain -3 dB Q 1
 ```
 
-Import replaces the draft with processing off. Review and enable before applying. This is a subset of the syntax. It cannot execute Include, GraphicEQ, convolution, VSTPlugin or arbitrary configuration commands. Windows APO, Wine VST hosting and vendor editor windows are unsupported.
+Import replaces the draft with processing off. Review and enable before applying. This is a subset of the syntax. It cannot execute Include, GraphicEQ, convolution, VSTPlugin or arbitrary configuration commands. Windows system APO objects and vendor editor windows are unsupported.
 
 ## Native plugins
 
@@ -27,13 +27,17 @@ An idle adapter can defer graph creation until a stream starts. Play audio or op
 
 Run `bash tests/soundfx-private.sh` from the repository. The test starts a private PipeWire and WirePlumber, a synthetic input and a loopback, measures both channels, checks restoration and bypass, rejects stale identities and checks that the endpoints stay the same. To exercise ZamComp as well, expose the installed Zam plugins through LADSPA_PATH and LV2_PATH and set QI_TEST_ZAM=1. Tested with PipeWire 1.6.8 and Zam plugins 4.5. Physical hardware, boot-time restoration and arbitrary third-party plugins still require separate validation.
 
+## Windows stereo VST2
+
+On x86_64 Linux the Nix shell packages a native LADSPA bridge and two Windows workers. Restart PipeWire through the next login after installation to refresh the plugin path. Choose Windows VST2, Add, then Choose… and select a trusted DLL. Add normalized parameters in DLL index order as needed. Applying launches Wine with a separate audio prefix. This does not isolate untrusted code. The manager pins the DLL digest for automatic restoration. After a file change, check the replacement before applying again. Turning processing off and applying stops the associated relay. VST2 support currently requires stereo, 48 kHz, VSTPluginMain and processReplacing. Generic controls do not yet discover parameter names or ranges.
+
 ## Wine worker development
 
 Run `bash tests/soundfx-wine.sh` with Wine WoW64, both MinGW compilers, Python and Xvfb. This builds a trusted test effect and a separate Windows process in each architecture. The fixture checks two consecutive stereo blocks and an incomplete block. The worker takes a Windows DLL path, sample rate, block size and optional normalized parameters in index order. Its pipes carry interleaved stereo float32 frames. The private Wine prefix isolates test configuration only. It is not a security sandbox for unknown DLLs.
 
 Set QI_TEST_BRIDGE=1 and provide a native C compiler with ladspa.h to include the live adapter test. The test starts the Wine relay in a private runtime, inserts the stereo LADSPA bridge, measures gain on the output, bypasses it, then reuses the relay for the microphone. Under Wine WoW64 11 and PipeWire 1.6.8 the test DLL with gain 0.25 yielded 0.025 on a 0.1 output and 0.25 on a 1.0 input in both architectures. Device identities were unchanged.
 
-The bridge delays the dry signal by eight 256-frame blocks (42.67 ms at 48 kHz) to cover scheduling jitter. Late replies use the dry block. This is a buffering cost, not a measurement of total latency. Each active stereo effect requires a distinct relay slot. Tests use a 48 kHz graph. Packaging, device editor Windows selection, safe relay lifecycle, rate changes, Windows system APO objects and plugin editor windows remain open. Do not use this development path for live monitoring yet.
+The bridge delays the dry signal by eight 256-frame blocks (42.67 ms at 48 kHz) to cover scheduling jitter. Late replies use the dry block. This is a buffering cost, not a measurement of total latency. Each active stereo effect requires a distinct relay slot. Tests use a 48 kHz graph. Automatic rate changes, Windows system APO objects and plugin editor windows remain open. The relay currently checks startup, slot ownership and removal. Recovery after a worker crash still needs validation. Do not use this development path for live monitoring yet.
 
 ## Performance verification still required
 

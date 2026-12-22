@@ -73,6 +73,8 @@ for name in ('AudioApps', 'AudioShareSession'):
     p=root/'services/qmldir'
     p.write_text(p.read_text()+f'\nsingleton {name} {name}.qml\n')
 shutil.copyfile(here/'SoundAction.qml',root/'settingsapp/SoundAction.qml')
+shutil.copytree(here/'windows',root/'settingsapp/windows',dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns('*.h','*.c','__pycache__'))
 shutil.copyfile(here/'soundfx.py',root/'settingsapp/soundfx.py')
 shutil.copyfile(here/'DeviceEffects.qml',root/'settingsapp/DeviceEffects.qml')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
@@ -113,7 +115,7 @@ p.write_text('import Quickshell.Services.Pipewire as AudioGraph\n'+s.replace(anc
         property string endpoints:""
         onTriggered:{
             const ids=AudioGraph.Pipewire.nodes.values.filter(n=>n.audio && !n.isStream).map(n=>n.id+"-"+n.name).join(",")
-            if(!ids || ids===endpoints){endpoints=ids;return}
+            if(ids===endpoints)return
             if(effectRestore.running){restart();return}
             endpoints=ids
             effectRestore.running=true

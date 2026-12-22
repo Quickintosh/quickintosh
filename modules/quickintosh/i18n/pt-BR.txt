@@ -1259,3 +1259,12 @@ PipeWire did not confirm this chain|O PipeWire não confirmou a cadeia. Verifiqu
 Missing LADSPA label|Informe o identificador LADSPA
 Invalid LV2 URI|URI do LV2 inválido
 Use a LADSPA library name without path or .so|Informe a biblioteca LADSPA sem caminho nem extensão .so
+Choose a VST2 DLL|Escolha uma DLL VST2
+Only use trusted DLLs. Applying runs the plugin via Wine and enables automatic loading.|Use apenas DLLs confiáveis. Ao aplicar, o plugin será executado pelo Wine e carregado automaticamente.
+Parameter|Parâmetro
+Add parameter|Adicionar parâmetro
+Remove last|Remover último
+Windows audio worker unavailable|O componente de áudio do Windows não está instalado.
+Could not start VST2 plugin|Não foi possível iniciar o plugin VST2.
+Plugin changed. Apply again to approve.|O plugin mudou. Aplique novamente para autorizar.
+Wine startup timed out|O Wine demorou demais para iniciar.

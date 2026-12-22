@@ -15,6 +15,17 @@ class Install(unittest.TestCase):
   (self.bundle/'scripts/test.sh').write_text('#!/bin/sh\necho /home/demo\n/home/demo/scripts/other.sh\n/run/current-system/sw/bin/hyprctl version\n')
   (self.bundle/'config/shells.json').write_text('{"default":"noctalia","shells":{}}')
   (self.bundle/'config/rices.json').write_text('{}')
+ def test_audio_bridge_preserves_ladspa_and_uninstalls(self):
+  bridge=self.bundle/'shell/settingsapp/windows/ladspa'
+  bridge.mkdir(parents=True)
+  (bridge/'quickintosh-vst.so').touch()
+  a=mod.Activation(self.home,'arch')
+  path=self.home/'.config/systemd/user/pipewire.service.d/60-quickintosh-audio.conf'
+  with patch.dict(os.environ,{'LADSPA_PATH':'/opt/audio:/usr/lib/ladspa'}):
+   a.activate(self.bundle)
+  self.assertIn(str(bridge)+':/opt/audio:/usr/lib/ladspa',path.read_text())
+  a.uninstall()
+  self.assertFalse(path.exists())
  def test_private_hyprctl_preserves_arguments_without_python(self):
   cli=self.bundle/'runtime/bin/hyprctl'
   cli.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
