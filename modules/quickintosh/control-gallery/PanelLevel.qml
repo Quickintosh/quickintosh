@@ -45,8 +45,8 @@ Item {
         objectName: maximum ? "maximum-icon" : "minimum-icon"
         anchors.verticalCenter: slider.verticalCenter
         x: (maximum ? level.width - 22 : 22) - width / 2
-        width: level.sound ? (maximum ? 21 : 11) : 16
-        height: level.sound ? (maximum ? 15 : 14) : 16
+        width: level.sound ? (maximum ? 21 : 11) : (maximum ? 16 : 14)
+        height: level.sound ? (maximum ? 15 : 14) : (maximum ? 16 : 14)
         fillMode: Image.PreserveAspectFit
         smooth: true
         mipmap: true

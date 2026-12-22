@@ -105,8 +105,7 @@ s=s[:start]+block+s[end:]
 for ident in ['spotlightBtn','aiBtn']:
     start=s.index('            id: '+ident);end=endblock(s,s.rfind('        Item {',0,start));block=s[start:end]
     block=block.replace('width: 16\n            height: 16','width:24\n            height:MenuBarMetrics.controlHeight',1)
-    edge = 20 if ident == 'aiBtn' else 16
-    block=block.replace('anchors.fill: parent\n                source:',f'anchors.centerIn:parent;width:{edge};height:{edge}\n                source:',1)
+    block=block.replace('anchors.fill: parent\n                source:','anchors.centerIn:parent;width:16;height:16\n                source:',1)
     s=s[:start]+block+s[end:]
 save(n,s)
 

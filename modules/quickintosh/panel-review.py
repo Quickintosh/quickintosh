@@ -29,7 +29,15 @@ edit(windows, 'onCapturingChanged:syncInventory()', '''onCapturingChanged:{
     }''')
 edit(windows, 'if (!root.everLatched)\n            root.latched = false', 'root.latched = false')
 edit(windows,'if(root.expectedPending() || root.pending>0)', 'if(!root.capturing || GlassTracker.captureBlocked || root.expectedPending() || root.pending>0)')
+# Some compositor exports stop before the first frame without emitting
+# stopped(). Retry only pending Spotlight views, then use the normal backoff.
+edit(windows, 'property bool capturing:true', '''property bool capturing:true
+    property bool quickRecovery: false''')
+edit(windows, 'id: gate', '''id: gate
+                restartDelay: root.quickRecovery && view.inRegion && view.restartFailures < 3 ? 175 : 8000''')
 back = glass + 'LiquidGlassBackdrop.qml'
+edit(back, 'capturing:root.ready', '''capturing:root.ready
+                quickRecovery:root.spotlight''')
 edit(back,'readonly property bool captureSettled: warm &&', '''readonly property bool spotlight: element === "spotlight"
     readonly property bool currentInventory: !spotlight || !captureWindows ||
         GlassTracker.workspaceInventory.epoch === GlassTracker.workspaceEpoch
@@ -56,7 +64,7 @@ edit(back,'    readonly property string shaderDir:', '''    // Keep the last com
     }
     Timer {
         id: holdLimit
-        interval: 450
+        interval: 1500
         onTriggered: if (!root.publishLive) root.presented = false
     }
     Connections {
@@ -78,7 +86,9 @@ edit(back,'    readonly property string shaderDir:', '''    // Keep the last com
             else if (root.renderedPasses === 1 && RenderingState.blurEnabled) blurIntermediate.scheduleUpdate()
             else if (root.renderedPasses === 2) {
                 if (RenderingState.blurEnabled) blurFinal.scheduleUpdate()
-                else root.presented = true
+                // The first consumer must be visible for Qt to render its source.
+                root.presented = true
+                holdLimit.stop()
             }
             root.renderedPasses++
         }
@@ -92,14 +102,12 @@ edit(back,'    readonly property string shaderDir:', '''    // Keep the last com
 for prefix in ('onTriggered:{', 'onTriggered: {root.warm = true;'):
     edit(back, prefix+'fb.scheduleUpdate();blurIntermediate.scheduleUpdate();blurFinal.scheduleUpdate()', prefix+'root.refreshScene()')
 edit(back, 'live: root.ready && RenderingState.blurEnabled\n        sourceItem: blurV', '''live: root.ready && RenderingState.blurEnabled && root.publishLive
-        onScheduledUpdateCompleted: {
-            if (root.spotlight && root.publishLive && !GlassTracker.captureBlocked) {
-                root.presented = true
-                holdLimit.stop()
-            }
-        }
         sourceItem: blurV''')
 edit(back,'if(ready)retained=true','if (!ready && spotlight) warm=false\n        if(ready)retained=true')
+edit(glass+'GlassBackdrop.qml','onPresentationActiveChanged:syncPresentation()', '''onPresentationActiveChanged:{
+        if (spotlight && !presentationActive) discardFrame()
+        syncPresentation()
+    }''')
 edit(glass+'GlassBackdrop.qml','if (!ready && !root.captureSettled)', 'if ((root.element==="spotlight" && !root.presentationActive) || (!ready && !root.captureSettled))')
 edit(glass+'PrismSurface.qml','    ShaderEffect {','''    Rectangle {
         anchors.fill: parent
