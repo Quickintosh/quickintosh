@@ -73,7 +73,8 @@ Scope {
         anchors{top:true;bottom:true;left:true;right:true}
         color:'transparent';exclusionMode:ExclusionMode.Ignore
         WlrLayershell.namespace:'quickintosh:window-genie'
-        WlrLayershell.layer:WlrLayer.Overlay
+        // The Dock's level, ordered beneath it by its layer rule: the window passes behind the Dock.
+        WlrLayershell.layer:WlrLayer.Top
         WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
         mask:Region{}
         Item {

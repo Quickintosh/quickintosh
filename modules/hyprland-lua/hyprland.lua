@@ -1155,7 +1155,8 @@ if hl.plugin.hyprglass then
 end
 
 -- The Genie already contains composed material; never reapply glass or a layer animation.
-hl.layer_rule({name="quickintosh-window-genie",match={namespace="^quickintosh:window-genie$"},no_anim=true,blur=false})
+-- It shares the Dock's Top level; a higher order renders first, so the window passes behind the Dock.
+hl.layer_rule({name="quickintosh-window-genie",match={namespace="^quickintosh:window-genie$"},no_anim=true,blur=false,order=1})
 -- Keep the overview below Dock and menu overlays, even over fullscreen clients.
 hl.layer_rule({name="quickintosh-workspace-overview",match={namespace="^quickintosh:workspace-overview$"},no_anim=true,blur=false})
 
