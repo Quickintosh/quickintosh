@@ -118,7 +118,11 @@ s=s.replace(anchor,'''nativeGlass:root.nativeDockGlass,nativeAvailable:root.nati
      : dockGlass.ready && dockGlass.captureSettled),''',1)
 s=s.replace('instantReveal:true;ready:!Theme.plainSurfaces && dockGlassPresence.present;', 'instantReveal:true;ready:!root.nativeDockGlass && !Theme.plainSurfaces && dockGlassPresence.present;',1)
 s=s.replace('PrismSurface{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null : dockGlass;cornerRadius:24}', 'PrismSurface{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}',1)
-s=s.replace("Theme.surfaceFor('dock') : '#10ffffff'", "Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff'",1)
+# The compositor already draws the curved highlight. A second QML stroke
+# diverges from it at the corners, especially on fractional plate positions.
+anchor="Theme.surfaceFor('dock') : '#10ffffff';border.width:1"
+assert s.count(anchor)==1
+s=s.replace(anchor,"Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff';border.width:root.nativeDockGlass ? 0 : 1",1)
 p.write_text(s)
 
 # Region geometry must follow the rendered slide, not only the plate's layout.
