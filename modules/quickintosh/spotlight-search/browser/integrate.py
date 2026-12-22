@@ -413,12 +413,21 @@ s = once(s,'text:           tile.modelData.name || tile.modelData.title || ""', 
 s = s.replace('Theme.ink(parent, false)', 'Theme.textPrimary')
 save(path,s)
 
-# One shape owns the backdrop throughout the split/merge animation.
+# Use the Control Center tile material. Only the morph needs a custom silhouette.
 window = spot/'SpotlightWindow.qml'
 s = window.read_text()
 s = once(s, 'BoxGlass {\n                    id: bgPanel', 'Item {\n                    id: bgPanel')
 s = once(s, 'radius: 30; transparent: true; highlightEnabled: false; layer.enabled: true',
-         'readonly property real radius: Math.min(30, height/2)')
+         '''readonly property real radius: Math.min(30, height/2)
+                    BoxGlass {
+                        objectName: "spotlight-control-glass"
+                        anchors.fill: parent
+                        radius: bgPanel.radius
+                        color: "transparent"
+                        light: "transparent"
+                        visible: !splitGlass.visible
+                    }''')
+s = once(s, 'id: splitGlass', 'id: splitGlass\n                    visible: win.splitProgress > 0')
 s = once(s, 'baseColor: root.glassColor', '''baseColor: registered?.nativeOverride && !Theme.plainSurfaces
                         ? Qt.alpha(Theme.window, Math.max(.01,Theme.glassValue("spotlight","tintAlpha")))
                         : Theme.plainSurfaces ? root.glassColor : Theme.glassTintFor("spotlight")''')

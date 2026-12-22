@@ -11,20 +11,10 @@ Item {
     property real cornerRadius: 20
     property Item searchShape
     readonly property string section: backdrop?.element ?? ""
-    // The captured texture already includes the selected tint.
-    readonly property bool searchMaterial: section === "spotlight" || !!searchShape
-    readonly property real density: searchMaterial ? Math.min(1, Theme.glassValue("spotlight", "tintAlpha") / .9) : 0
-    // A clear search pane keeps a little of the live background. Explicit
-    // opacity/edge settings and other desktop surfaces keep their own values.
-    function searchDefault(key, value, clearValue) {
-        if (!searchShape || Theme.glassOverridden(section, key) || Theme.glassOverridden("*", key))
-            return value
-        return clearValue + (value - clearValue) * density
-    }
     property real refractionWidth: Theme.glassValue(section, "refractionWidth")
     property real highlightStrength: Theme.glassValue(section, "highlightStrength")
     property real materialOpacity: Theme.glassValue(section, "materialOpacity")
-    property real centerOpacity: searchDefault("centerOpacity", Theme.glassValue(section, "centerOpacity"), .82)
+    property real centerOpacity: Theme.glassValue(section, "centerOpacity")
     readonly property bool settled: !!backdrop?.ready && !!backdrop.captureSettled
     readonly property bool mapped: visible && !!Window.window?.visible && width > 0 && height > 0
     readonly property bool tracking: mapped && !!backdrop && !trackingPaused
@@ -91,10 +81,10 @@ Item {
             surface.refractionWidth,
             Theme.glassValue(surface.section, "magnifyGlassStrength"),
             Theme.glassValue(surface.section, "rgbDriftStrength"))
-        property vector4d finish: Qt.vector4d(surface.searchDefault("highlightWidth", Theme.glassValue(surface.section, "highlightWidth"), 1.5),
-            surface.highlightStrength * (1 - surface.density) * (1 - surface.density),
+        property vector4d finish: Qt.vector4d(Theme.glassValue(surface.section, "highlightWidth"),
+            surface.highlightStrength,
             Theme.glassValue(surface.section, "saturation"), surface.centerOpacity)
-        property vector2d shade: surface.autoDarken && !surface.searchMaterial && ShellConfig.options.appearance.glassAutoDarken
+        property vector2d shade: surface.autoDarken && ShellConfig.options.appearance.glassAutoDarken
             ? Qt.vector2d(ShellConfig.options.appearance.glassDarkenThreshold, ShellConfig.options.appearance.glassDarkenStrength)
             : Qt.vector2d(1, 0)
         property vector4d shortcut0: surface.searchShape?.budVector(0) ?? Qt.vector4d(0,0,0,0)
