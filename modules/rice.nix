@@ -527,6 +527,7 @@ let
       cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
       ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
       ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-ui}/integrate.py $out
+      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/placement}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/hotspot}/integrate.py $out
       ${pkgs.python3}/bin/python3 ${./quickintosh/settings-flow}/integrate.py $out ${quickLookPython}/bin/python3
       # Install after the tray, Settings and menus have their final structure.

@@ -12,6 +12,7 @@ ContentPage {
   SettingsRow{label:I18n.tr('Appearance');kind:'choice';choices:['Automatic','Default','Dark','Clear','Tinted','Transparent'];selection:['auto','color','dark','clear','tinted','transparent'].indexOf(WidgetState.widgetStyle);onPicked:index=>WidgetState.widgetStyle=['auto','color','dark','clear','tinted','transparent'][index]}
   SettingsRow{label:I18n.tr('Surface');kind:'choice';choices:['Liquid Glass','Solid','Transparent'];selection:['glass','solid','transparent'].indexOf(WidgetState.widgetMaterial);onPicked:index=>WidgetState.widgetMaterial=['glass','solid','transparent'][index]}
   SettingsRow{label:I18n.tr('Dim Widgets Behind Windows');kind:'switch';checked:WidgetState.dimWidgets;onToggled:value=>WidgetState.dimWidgets=value}
+  SettingsRow{label:I18n.tr('Placement Grid');description:I18n.tr('How finely widgets snap when you move them.');kind:'choice';choices:['Coarse','Fine','Finer'];selection:['coarse','fine','finer'].indexOf(WidgetState.placementGrid);onPicked:index=>WidgetState.widgetGrid=['coarse','fine','finer'][index]}
   SettingsRow{label:I18n.tr('Free Placement with Control');kind:'switch';checked:WidgetState.allowCtrlFreePlacement;onToggled:value=>WidgetState.allowCtrlFreePlacement=value}
   SettingsRow{label:I18n.tr('Avoid Desktop Icons');kind:'switch';checked:WidgetState.avoidDesktopIcons;onToggled:value=>WidgetState.avoidDesktopIcons=value;separator:false}
  }
