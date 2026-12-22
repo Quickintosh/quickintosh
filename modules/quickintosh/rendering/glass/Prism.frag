@@ -95,7 +95,13 @@ void main() {
     float glint = max(0.0, 1.0 - depth / max(finish.x, 0.001));
     float key = dot(direction, vec2(-0.6, -0.8));
     float specular = 0.15 + 0.75 * key * key + 0.10 * key;
+#ifdef SEARCH
+    // Reflect the local scene instead of adding a white wash along the capsule.
+    tint *= 1.0 + glint * glint * finish.y * specular;
+    float coverage = mask * qt_Opacity * finish.w;
+#else
     tint += vec3(0.94, 0.97, 1.0) * (glint * glint * finish.y * specular);
     float coverage = mask * qt_Opacity * mix(finish.w, 1.0, glint);
+#endif
     result = vec4(clamp(tint, 0.0, 1.0) * coverage, coverage);
 }
