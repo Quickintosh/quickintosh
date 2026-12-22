@@ -1230,3 +1230,32 @@ Connected Devices|Dispositivos conectados
 Collecting energy usage…|Calculando consumo de energia…
 No significant energy usage|Nenhum consumo significativo de energia
 Review and install a full Arch system upgrade?|Revisar e instalar a atualização completa do Arch Linux?
+Audio effects|Efeitos de áudio
+Equalizer|Equalizador
+Graphic equalizer|Equalizador gráfico
+Flat|Plano
+Bass boost|Reforço de graves
+Speech|Voz
+Preamp|Pré-amplificador
+Effects chain|Cadeia de efeitos
+Peak|Pico
+Low shelf|Prateleira de graves
+High shelf|Prateleira de agudos
+High pass|Passa-altas
+Low pass|Passa-baixas
+Notch|Rejeita-faixa
+All pass|Passa-tudo
+Plugin controls|Controles do plugin
+Invalid JSON|JSON inválido
+Effects active|Efeitos ativos
+Waiting for audio confirmation|Aguardando confirmação do áudio
+Effects off|Efeitos desativados
+Audio service unavailable|Serviço de áudio indisponível
+Enable processing|Ativar processamento
+Library name and label · mono|Biblioteca e identificador · mono
+Plugin URI · mono|URI do plugin · mono
+Device unavailable or incompatible|Dispositivo indisponível ou incompatível
+PipeWire did not confirm this chain|O PipeWire não confirmou a cadeia. Verifique os filtros e plugins.
+Missing LADSPA label|Informe o identificador LADSPA
+Invalid LV2 URI|URI do LV2 inválido
+Use a LADSPA library name without path or .so|Informe a biblioteca LADSPA sem caminho nem extensão .so

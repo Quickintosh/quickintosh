@@ -21,7 +21,7 @@ Button {
     icon.source: Qt.resolvedUrl("../island-shelf/icons/review/" + glyph + ".png")
     // Shelf artwork occupies 368 of 512 pixels, including transparent padding.
     icon.width: disclosure ? 17 : 22
-    icon.height: icon.width
+    icon.height: disclosure ? 17 : 22
     icon.color: hovered || down || visualFocus ? Theme.accent : Theme.textSecondary
     Accessible.name: label
     SettingsTip { visible: control.help && control.hovered && !control.down; text: control.label }

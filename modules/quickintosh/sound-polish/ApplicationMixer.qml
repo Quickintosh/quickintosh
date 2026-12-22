@@ -92,6 +92,7 @@ ColumnLayout {
                     readonly property var first: group[0]
                     readonly property bool device: !!modelData.device
                     property bool channelsOpen: false
+                    property bool effectsOpen: false
                     readonly property var gains: first?.audio?.volumes || []
                     property bool paired: false
                     readonly property bool synchronizedLevels: gains.length > 1 && gains.every(v=>Math.abs(v-gains[0]) < .001)
@@ -169,6 +170,29 @@ ColumnLayout {
                             PwNodePeakMonitor { id: meter; node:entry.first || null; enabled:true }
                             Rectangle { width:parent.width*Math.min(1,meter.peak); height:4; radius:2; color:Theme.accent }
                         }
+                    }
+                    RowLayout {
+                        visible:entry.device
+                        Layout.fillWidth:true
+                        Text {
+                            Layout.fillWidth:true
+                            font.pixelSize:12
+                            color:Theme.textSecondary
+                            text:I18n.tr("Audio effects")
+                        }
+                        TahoeButton {
+                            visible:entry.device
+                            text:I18n.tr("Equalizer")
+                            checkable:true
+                            checked:entry.effectsOpen
+                            onClicked:entry.effectsOpen=!entry.effectsOpen
+                        }
+                    }
+                    Loader {
+                        Layout.fillWidth:true
+                        visible:active
+                        active:entry.effectsOpen && entry.device && !!entry.first && root.active
+                        sourceComponent:DeviceEffects {device:entry.first}
                     }
                     TahoeCombo {
                         visible: !entry.device

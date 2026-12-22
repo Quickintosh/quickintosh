@@ -73,8 +73,10 @@ for name in ('AudioApps', 'AudioShareSession'):
     p=root/'services/qmldir'
     p.write_text(p.read_text()+f'\nsingleton {name} {name}.qml\n')
 shutil.copyfile(here/'SoundAction.qml',root/'settingsapp/SoundAction.qml')
+shutil.copyfile(here/'soundfx.py',root/'settingsapp/soundfx.py')
+shutil.copyfile(here/'DeviceEffects.qml',root/'settingsapp/DeviceEffects.qml')
 shutil.copyfile(here/'ApplicationMixer.qml',root/'settingsapp/ApplicationMixer.qml')
-p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nAudioShareDestination AudioShareDestination.qml\nSoundAction SoundAction.qml\nApplicationMixer ApplicationMixer.qml\n')
+p=root/'settingsapp/qmldir';p.write_text(p.read_text()+'\nAudioAppIcon AudioAppIcon.qml\nAudioShare AudioShare.qml\nAudioShareDestination AudioShareDestination.qml\nSoundAction SoundAction.qml\nApplicationMixer ApplicationMixer.qml\nDeviceEffects DeviceEffects.qml\n')
 p=root/'settingsapp/SettingsContent.qml';s=p.read_text();anchor='  Repeater{\n   model:ScriptModel{values:root.sections;objectProp: id}'
 # Append the mixer after the existing settings cards, inside the main column.
 pos=s.rfind('  Repeater{',0,s.index('values:root.sections'))
@@ -99,7 +101,31 @@ p = root/'shell.qml'
 s = p.read_text()
 anchor = 'id: appRoot'
 assert s.count(anchor) == 1
-p.write_text(s.replace(anchor, anchor+'''
+p.write_text('import Quickshell.Services.Pipewire as AudioGraph\n'+s.replace(anchor, anchor+'''
+    Connections {
+        target: AudioGraph.Pipewire.nodes
+        function onValuesChanged() { restoreEffects.restart() }
+    }
+    Timer {
+        id:restoreEffects
+        running:true
+        interval:1100
+        property string endpoints:""
+        onTriggered:{
+            const ids=AudioGraph.Pipewire.nodes.values.filter(n=>n.audio && !n.isStream).map(n=>n.id+"-"+n.name).join(",")
+            if(!ids || ids===endpoints){endpoints=ids;return}
+            if(effectRestore.running){restart();return}
+            endpoints=ids
+            effectRestore.running=true
+        }
+    }
+    Process {
+        id:effectRestore
+        command:["python3",Quickshell.shellPath("settingsapp/soundfx.py")]
+        stdinEnabled:true
+        onStarted:{write(JSON.stringify({op:"restore"}));stdinEnabled=false}
+        onExited:stdinEnabled=true
+    }
     Timer { id: retryAudio; interval: 5000; onTriggered: shareRouter.running = true }
     Process {
         id: shareRouter
