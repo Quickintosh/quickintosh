@@ -44,7 +44,7 @@ FocusScope {
     property bool expanded: false
     readonly property string studio: metadata.studio || game?.studio || art.studio || ""
     readonly property string summary: game?.summary || art.summary || metadata.description ||
-        (game?.origins || []).map(o=>o.label).filter(Boolean).join("   ·   ") ||
+        (game?.freeSteam?I18n.tr("Free to play"):"") ||
         (flow.readyEntry ? I18n.tr("In your library") : "")
     readonly property var localArt: [...new Set([game?.banner,game?.capsule,game?.cover && game?.image].filter(Boolean))]
     readonly property string score: metadata.votes ? Math.round(100*metadata.positive/metadata.votes)+"%  ·  "+Number(metadata.votes).toLocaleString(Qt.locale(),"f",0)+" "+I18n.tr("reviews") : ""
@@ -71,7 +71,7 @@ FocusScope {
     readonly property var rows: sections[tab].items
     readonly property var current: rows[index] || null
     readonly property bool loading: info.running || artwork.running
-    readonly property var buttons: [flow.readyEntry?I18n.tr("Play game"):I18n.tr(game?.origins?.[0]?.provider==="public" && !game?.freeSteam?"View on Steam":"Download"),I18n.tr("Game options")].concat(app?[I18n.tr("Refresh from Steam")]:[])
+    readonly property var buttons: [flow.readyEntry?I18n.tr("Play game"):I18n.tr(game?.origins?.[0]?.provider==="public" && !game?.freeSteam?"Purchase options":"Download"),I18n.tr("Game options")].concat(app?[I18n.tr("Refresh from Steam")]:[])
     function refresh(){
         if(!app || loading)return
         failed=artFailed=false
@@ -207,7 +207,7 @@ FocusScope {
     Image {
         id:logo
         x:page.side;y:94*page.u;width:465*page.u;height:125*page.u
-        source:page.game?.logo || page.art.logo || ""
+        source:page.flow.titleLogo || page.art.logo || ""
         horizontalAlignment:Image.AlignLeft
         fillMode:Image.PreserveAspectFit
         asynchronous:true

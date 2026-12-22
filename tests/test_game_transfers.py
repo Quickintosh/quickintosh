@@ -53,6 +53,37 @@ class Downloads(unittest.TestCase):
         params["signature"] = info["signature"]
         return params
 
+    def test_library_logo_is_localized_bounded_and_cached(self):
+        import game_media as media
+        import io
+        from PIL import Image
+        logo = {"image":{"english":"logo.png","brazilian":"a"*40+"/logo.png"}}
+        common = {"library_assets_full":{"library_logo":logo}}
+        data = {"data":{"620":{"common":common}}}
+        with patch.object(media.urllib.request,"build_opener") as opener:
+            response=opener.return_value.open.return_value.__enter__.return_value
+            response.read.side_effect=lambda limit: json.dumps(data).encode()
+            self.assertEqual(media.library_logo("620","pt_BR"),media.IMAGES+"620/"+logo["image"]["brazilian"])
+            logo["image"]["brazilian"]="../bad.png"
+            self.assertEqual(media.library_logo("620","pt_BR"),media.IMAGES+"620/logo.png")
+            logo["image"]["english"]="https://example.org/other.png"
+            with self.assertRaises(ValueError):
+                media.library_logo("620","en")
+            logo["image"]["english"]="logo.png"
+            buffer=io.BytesIO()
+            picture=Image.new("RGBA",(120,80))
+            picture.paste("white",(10,10,110,70))
+            picture.save(buffer,"PNG")
+            with patch.object(media.Client,"fetch",return_value=buffer.getvalue()) as fetch:
+                request={"action":"logo","id":"620","language":"en"}
+                self.assertEqual(media.main(request),media.main(request))
+                fetch.assert_called_once()
+                target=media.store.base()/"titles/620-en.png"
+                with Image.open(target) as cached:
+                    self.assertEqual(cached.size,(100,60))
+                media.main({"action":"clear"})
+                self.assertFalse(target.exists())
+
     def test_public_search_does_not_grant_ownership(self):
         with patch.object(source.urllib.request,"urlopen") as get, patch.object(source,"public_art"):
             answer = get.return_value.__enter__.return_value

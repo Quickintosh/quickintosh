@@ -352,6 +352,31 @@ FocusScope {
             } else if(op==="link")flow.open("linked")
         }
     }
+    readonly property string logoKey:product?.listed && !product?.logo && market.discover &&
+        SettingsPreferences.accessibility.gamingLogo && !market.playing && visible &&
+        (mode==="store" || mode==="product") ? product.steamId : ""
+    readonly property string titleLogo:product?.logo || market.logos[logoKey] || ""
+    onLogoKeyChanged:logoDelay.restart()
+    Timer {
+        id:logoDelay
+        interval:240
+        running:true
+        onTriggered:{
+            const key=flow.logoKey
+            if(key && !flow.market.logos[key])
+                titles.execute("title",{action:"logo",id:key})
+        }
+    }
+    GameMedia {
+        id:titles
+        onResult:(context,request,data)=>{
+            if(!data.logo)return
+            const cache=Object.assign({},flow.market.logos)
+            if(Object.keys(cache).length>=96)delete cache[Object.keys(cache)[0]]
+            cache[request.id]=data.logo
+            flow.market.logos=cache
+        }
+    }
     GameMedia {
         id:art
         selection:flow.product

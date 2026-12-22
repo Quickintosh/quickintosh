@@ -416,12 +416,12 @@ def public_art(db, rows, language):
             cached[app] = json.loads(rec["payload"])
             if rec["checked"] < now-86400:
                 cached[app].pop("freeSteam",None)
-        if not rec or rec["checked"] < now-86400:
+        if not rec or rec["checked"] < now-86400 or "summary" not in cached[app]:
             missing.append({"appid":int(app)})
     if missing:
         lang, country = media.LANGUAGES.get(language,media.LANGUAGES["en"])
         body = {"ids":missing,"context":{"language":lang,"country_code":country,"steam_realm":1},
-                "data_request":{"include_assets":True}}
+                "data_request":{"include_assets":True,"include_basic_info":True}}
         try:
             client = media.Client()
             client.until = time.monotonic()+4
@@ -437,6 +437,9 @@ def public_art(db, rows, language):
                     if not (entry["assets"].get("library_logo") or entry["assets"].get("logo")):
                         art.pop("logo",None)
                     art["freeSteam"] = entry.get("is_free") is True and entry.get("type")==0
+                    basic = entry.get("basic_info") or {}
+                    art["studio"] = safe(next((d.get("name") for d in basic.get("developers",[]) if isinstance(d,dict)), ""))
+                    art["summary"] = safe(basic.get("short_description"),450)
                     cached[app] = art
                     db.execute("INSERT OR REPLACE INTO listing_art VALUES (?,?,?)",(app,now,json.dumps(art)))
                 db.execute("DELETE FROM listing_art WHERE checked<?",(now-7*86400,))
@@ -630,6 +633,7 @@ def assemble(db, library, term, page, wish=False, channel="", availability="all"
         item = media_store.attach(item, media_store.read(item["steamId"]))
         items.append(item)
         if listed:
+            item["listed"] = True
             visible.append(item)
     if visible:
         public_art(db,visible,language)

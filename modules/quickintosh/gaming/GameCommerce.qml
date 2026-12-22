@@ -54,6 +54,7 @@ Scope {
     property int count:0
     property int offset:0
     property string term:""
+    property var logos:({})
     property bool offline:false
     property bool publicLoaded:false
     readonly property bool discover:section==="store" && !Quickshell.env("QUICKINTOSH_ISOLATED")

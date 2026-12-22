@@ -23,7 +23,7 @@ FocusScope {
     readonly property real tile:Math.round((width-2*side-(visibleCards-1)*gap)/visibleCards)
     readonly property real cardWidth:posters?Math.min(tile,height*.329):tile
     readonly property real cardHeight:Math.round(posters?cardWidth*1.5:Math.min(height*.191,cardWidth*.5625))
-    readonly property string action:posters?I18n.tr("Game options"):selection ? I18n.tr(flow.readyEntry ? "Play game" : selection.origins[0]?.provider==="public" && !selection.freeSteam ? "View on Steam" : "Download") : I18n.tr(market.filtered?"All games":"Add source")
+    readonly property string action:posters?I18n.tr("Game options"):selection ? I18n.tr(flow.readyEntry ? "Play game" : selection.origins[0]?.provider==="public" && !selection.freeSteam ? "Game details" : "Download") : I18n.tr(market.filtered?"All games":"Add source")
     readonly property bool ready:!market.busy && market.loaded
     function origin(product) {
         if(!product)return ""
@@ -76,6 +76,7 @@ FocusScope {
     function quickAction(){
         if(!selection)flow.navigate(0)
         else if(flow.readyEntry)flow.play()
+        else if(selection.origins[0]?.provider==="public" && !selection.freeSteam)flow.open("product")
         else flow.open("origins")
     }
     function headerInput(b){
@@ -146,7 +147,7 @@ FocusScope {
             Copy {
                 readonly property var store:home.selection?.origins.find(o=>o.kind==="store" && o.provider!=="public")
                 visible:(!!store || !!home.selection?.freeSteam) && !home.compact
-                text:store?I18n.tr("In your %1 library").arg(store.label):I18n.tr("Free to play")
+                text:store?I18n.tr("In your library"):I18n.tr("Free to play")
                 font.pixelSize:Math.round(18*home.u)
                 font.weight:Font.DemiBold
             }
@@ -157,7 +158,7 @@ FocusScope {
                     id:titleArt
                     width:Math.min(parent.width,445*home.u)
                     height:parent.height
-                    source:!home.simple && home.prefs.gamingLogo?home.selection?.logo || "":""
+                    source:!home.simple && home.prefs.gamingLogo?home.flow.titleLogo:""
                     asynchronous:true;sourceSize:Qt.size(876,365)
                     fillMode:Image.PreserveAspectFit
                     horizontalAlignment:Image.AlignLeft;verticalAlignment:Image.AlignBottom
@@ -175,9 +176,9 @@ FocusScope {
             Copy {
                 width:parent.width*(home.compact?1:.7)
                 text:home.market.error ? home.market.reason(home.market.error) :
-                    home.selection ? [home.selection.studio || "",home.selection.favorite ? I18n.tr("Wishlist"):"",home.selection.installed?I18n.tr("Installed on this computer"):"",
-                        ...(home.compact?[home.origin(home.selection)]:Array.from(new Set(home.selection.origins.map(o=>o.label))))].filter(Boolean).join("    ·    ") :
+                    home.selection ? [home.selection.studio || "",home.selection.favorite ? I18n.tr("Wishlist"):"",home.selection.installed?I18n.tr("Installed on this computer"):""].filter(Boolean).join("    ·    ") :
                     home.market.offline ? home.market.reason("network") : home.market.filtered ? I18n.tr("Try another title or remove the filters.") : I18n.tr("Find games in your accounts and download sources.")
+                visible:text.length>0
                 color:home.market.error?"#ffc4ad":"#f0f4fd"
                 font.weight:Font.Medium
             }
@@ -294,7 +295,7 @@ FocusScope {
                     width:parent.width
                     font.pixelSize:Math.round(16*home.u)
                     color:"#e1e3eb"
-                    text:home.origin(card.modelData)
+                    text:card.modelData.name
                 }
                 padding:0
             }

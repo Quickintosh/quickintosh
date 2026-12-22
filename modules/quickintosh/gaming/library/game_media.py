@@ -247,7 +247,7 @@ def cache_stats(root, current=None, clear=False):
     for folder in root.iterdir():
         if store.app_id(folder.name) and not folder.is_symlink() and folder.is_dir():
             entries.append((folder.stat().st_mtime, folder, reconcile(folder, None, clear)))
-    size = sum(entry[2] for entry in entries)
+    size = sum(entry[2] for entry in entries) + trim_titles(root,clear)
     count = 0 if clear else len(entries)
     if current:
         for _, folder, length in sorted(entries):
@@ -356,11 +356,71 @@ def product_page(client, key, language):
     return {"page": page}
 
 
+def trim_titles(root, clear=False):
+    folder = root/"titles"
+    if not folder.is_dir() or folder.is_symlink():
+        return 0
+    files = [p for p in folder.iterdir() if not p.is_symlink() and p.is_file()
+             and re.fullmatch(r"[1-9][0-9]{0,9}-(en|es|pt_BR)\.png",p.name)]
+    total = 0
+    for file in sorted(files,key=lambda p:p.stat().st_mtime,reverse=True):
+        size = file.stat().st_size
+        if clear or total+size > 24*1024**2:
+            file.unlink(missing_ok=True)
+        else:
+            total += size
+    return total
+
+
+def title_image(key, language):
+    if not key:
+        raise ValueError("Invalid AppID")
+    root = store.base()
+    folder = root/"titles"
+    if root.is_symlink() or root.parent.is_symlink() or folder.is_symlink():
+        raise ValueError("Invalid cache")
+    folder.mkdir(parents=True,exist_ok=True,mode=0o700)
+    path = folder/(key+"-"+language+".png")
+    if not path.is_symlink() and path.is_file() and time.time()-path.stat().st_mtime < 7*86400:
+        return path.as_uri()
+    image = retrieve(Client(),"logo",[library_logo(key,language)])
+    if not image:
+        raise ValueError("No usable title")
+    with os.fdopen(os.open(root/".lock",os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600),"w") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        atomic(path,image[0])
+        trim_titles(root)
+    return path.as_uri()
+
+
+def library_logo(key, language):
+    # StoreBrowse often omits library_logo. Resolve only the asset filename
+    # from public Steam appinfo, never a third-party image or arbitrary URL.
+    if not store.app_id(key):
+        raise ValueError("Invalid AppID")
+    url = "https://api.steamcmd.net/v1/info/" + key
+    with urllib.request.build_opener(NoRedirect()).open(url, timeout=4) as response:
+        raw = response.read(JSON_LIMIT+1)
+    if len(raw)>JSON_LIMIT:
+        raise ValueError("App info too large")
+    common = json.loads(raw)["data"][key]["common"]
+    logo = common["library_assets_full"]["library_logo"]
+    for size in ("image","image2x"):
+        images = logo.get(size) or {}
+        for lang in (LANGUAGES[language][0],"english"):
+            path = images.get(lang)
+            if isinstance(path,str) and ASSET.fullmatch(path) and path.endswith(".png"):
+                return IMAGES + key + "/" + path
+    raise ValueError("Missing library logo")
+
+
 def main(request):
     op = request.get("action")
     language = request.get("language", "en")
     if language not in LANGUAGES:
         raise ValueError("Unknown language")
+    if op == "logo":
+        return {"logo":title_image(store.app_id(request.get("id")), language)}
     if op == "product":
         key = store.app_id(request.get("id"))
         if not key:

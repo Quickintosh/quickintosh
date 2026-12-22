@@ -147,7 +147,7 @@ GameSheet {
         }
         if(mode==="origins") {
             const options=(game?.origins || []).map((o,i)=>({id:"origin:"+i,label:o.label,icon:o.kind==="store"?"book":o.kind==="magnet"?"users":"download",
-                detail:o.kind==="store"?I18n.tr(o.provider==="public"?(game?.freeSteam?"Free to play":"View on Steam"):o.provider==="steam"?"Imported library":"Local Heroic library"):[o.domain,o.kind==="magnet"?"Magnet":"HTTPS",o.verified?"SHA-256":""].filter(Boolean).join("   ·   "),
+                detail:o.kind==="store"?I18n.tr(o.provider==="public"?(game?.freeSteam?"Free to play":"Purchase options"):o.provider==="steam"?"Imported library":"Local Heroic library"):[o.domain,o.kind==="magnet"?"Magnet":"HTTPS",o.verified?"SHA-256":""].filter(Boolean).join("   ·   "),
                 value:o.size || "",
                 disabled:o.kind==="store" && market.playing}))
             if(flow.readyEntry)options.unshift(row("play","Play game","play"))
