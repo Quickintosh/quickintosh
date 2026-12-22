@@ -103,35 +103,85 @@ edit(bar+'controlcenter/ControlPrivacy.qml',' RowLayout{id:contents;', ''' RowLa
  ''')
 edit(bar+'controlcenter/ControlPrivacy.qml','Rectangle{Layout','Rectangle{visible:!!root.entry;Layout')
 lock='ui/lockscreen/LockControlCenter.qml'
-for name in ['bluetooth','moon','sun','volume','volume-low']:
+for name in ['sun','volume','volume-low']:
     shutil.copyfile(assets/(name+'.png'),root/('assets/icons/lock-network/'+name+'.png'))
 edit(lock,'import QtQuick\n','import QtQuick\nimport QtQuick.Effects\n')
 edit(lock,'    component BoxButton:', '''    readonly property bool wired: NetworkManager.primaryLinkKind==="ethernet"
     component LockGlyph: Image {
+        id:glyph
         property int size:24
         property color ink:"white"
         width:size;height:size;mipmap:true;fillMode:Image.PreserveAspectFit
         layer.enabled:true
-        layer.effect:MultiEffect{colorization:1;colorizationColor:parent.ink}
+        layer.effect:MultiEffect{colorization:1;colorizationColor:glyph.ink}
     }
     component BoxButton:''')
-edit(lock,'component LockGlyph: Image {','component LockGlyph: Image {\n        id:glyph')
-edit(lock,'colorizationColor:parent.ink','colorizationColor:glyph.ink')
 edit(lock,'property bool enabled: false','property bool selected: false')
 for key in ['btOn','focusOn']:
     edit(lock,'enabled: root.'+key,'selected: root.'+key)
 path=root/lock
-s=path.read_text().replace('boxbutton.enabled','boxbutton.selected').replace('CFVI {','LockGlyph {')
-for old,new in [('wifi/nm-signal-100-symbolic','wifi'),('bluetooth/bluetooth','bluetooth'),('dnd','moon'),('sun-small','sun'),('sun-huge','sun'),('volume/audio-volume-1','volume-low'),('volume/audio-volume-3','volume')]:
-    src='"'+new+'"'
-    if new=='wifi':src='(root.wired ? "ethernet":"wifi")'
-    s=s.replace('icon: "'+old+'.svg"', 'source:Quickshell.shellDir+"/assets/icons/lock-network/" + '+src+' + ".png"')
-s=s.replace('color: root.wifiOn ? Theme.accent','ink: root.wired || root.wifiOn ? Theme.accent').replace('color: root.btOn ? Theme.accent','ink: root.btOn ? Theme.accent').replace('color: root.focusOn ?', 'ink: root.focusOn ?')
+s=path.read_text().replace('boxbutton.enabled','boxbutton.selected')
+
+def replace_content(text, widget, start, end, content):
+    i = text.index(start, text.index('id: ' + widget))
+    j = text.index(end, i)
+    return text[:i] + content + text[j:]
+
+# Share the gallery artwork and the full active disc with the unlocked
+# controls. Only the existing restricted actions are available here.
+s = replace_content(s, 'btBox', '        CFClippingRect {', '        MouseArea {', '''
+        Rectangle {
+            anchors.fill: parent
+            radius: Math.min(32, width / 2)
+            color: "white"
+            opacity: root.btOn ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.fade() } }
+        }
+        GalleryPngIcon {
+            anchors.centerIn: parent
+            size: 29
+            iconName: "nearby_bt"
+            foreground: root.btOn ? "#007aff" : "#fff"
+        }
+
+''')
+s = replace_content(s, 'wifiBox', '            CFVI {', '        Column {', '''            GalleryPngIcon {
+                anchors.centerIn: parent
+                visible: !root.wired
+                size: 26
+                iconName: "nearby_wifi"
+                foreground: root.wifiOn ? "#007aff" : "#fff"
+            }
+            LockGlyph {
+                anchors.centerIn: parent
+                visible: root.wired
+                size: 25
+                source: Quickshell.shellDir + "/assets/icons/lock-network/ethernet.png"
+                ink: "#007aff"
+            }
+        }
+
+''')
+s = replace_content(s, 'focusBox', '        CFVI {', '        MouseArea {', '''        Rectangle {
+            anchors.centerIn: parent
+            width: 38; height: 38; radius: 19
+            color: "white"
+            GalleryPngIcon {
+                anchors.centerIn: parent
+                size: 25
+                iconName: "quiet"
+                foreground: root.focusOn ? "#7662e8" : "#5b5b60"
+            }
+        }
+
+''')
+s = s.replace('CFVI {','LockGlyph {')
+for old,new in [('sun-small','sun'),('sun-huge','sun'),('volume/audio-volume-1','volume-low'),('volume/audio-volume-3','volume')]:
+    s=s.replace('icon: "'+old+'.svg"', 'source: Quickshell.shellDir + "/assets/icons/lock-network/'+new+'.png"')
 s=s.replace('color: root.wifiOn ?', 'color: root.wired || root.wifiOn ?').replace('text: I18n.tr("Wi-Fi")','text: root.wired ? I18n.tr("Ethernet") : I18n.tr("Wi-Fi")').replace('text: root.wifiOn &&','text: root.wired ? I18n.tr("Connected") : root.wifiOn &&').replace('onClicked: NetworkManager.enableWifi','enabled: !root.wired\n            onClicked: NetworkManager.enableWifi')
-s=s.replace('radius: 25','radius: 21').replace('anchors.leftMargin: 40','anchors.topMargin: 17\n            anchors.leftMargin: 40').replace('glassBackdrop: root.glassBackdrop\n            focusPolicy','glassBackdrop: root.glassBackdrop\n            focusPolicy')
-for label in ['Display']:
-    s=s.replace('        CFSlider {',f'''        CFText {{x:14;y:8;font.pixelSize:12;font.bold:true;text:I18n.tr("{label}");color:"white"}}
-        CFSlider {{''',1) if label=='Display' else s
-i=s.rindex('        CFSlider {')
-s=s[:i]+s[s.index('        CFText {x:14'):s.index('        CFSlider {')].replace('"Display"','"Sound"')+s[i:]
+s=s.replace('radius: 25','radius: 21').replace('anchors.leftMargin: 40','anchors.topMargin: 17\n            anchors.leftMargin: 40')
+for widget,label in [('root.hasBacklight ? 2 : 1','Sound'),('visible: root.hasBacklight','Display')]:
+    i=s.index('        CFSlider {',s.index(widget))
+    s=s[:i]+f'''        CFText {{x:14;y:8;font.pixelSize:12;font.bold:true;text:I18n.tr("{label}");color:"white"}}
+'''+s[i:]
 path.write_text(s)

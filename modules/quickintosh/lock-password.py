@@ -4,11 +4,47 @@ import sys
 
 p = Path(sys.argv[1]) / 'ui/lockscreen/LockSurface.qml'
 s = p.read_text()
-# Keep the original grow/shrink animations, but remove by stable identity.
-s = s.replace('ListModel { id: passwordDots }', 'property int nextPasswordDotId: 0\n                ListModel { id: passwordDots }')
-s = s.replace('passwordDots.append({ dying: false })', 'passwordDots.append({ dying: false, dotId: ++passField.nextPasswordDotId })')
-s = s.replace('required property bool dying', 'required property bool dying\n                                        required property int dotId')
-s = s.replace('if (passwordDots.get(i).dying) { passwordDots.remove(i); break }', 'if (passwordDots.get(i).dotId === dotId) { passwordDots.remove(i); break }')
+# The input is authoritative. Retiring delegates on a timer can leave extra
+# dots when clearing and immediately typing again.
+start = s.index('                ListModel { id: passwordDots }')
+end = s.index('                CFClippingRect {', start)
+s = s[:start] + s[end:]
+start = s.index('                                    model: passwordDots')
+end = s.index('                                        Rectangle {', start)
+s = s[:start] + '''                                    model: passInput.length
+                                    delegate: Item {
+                                        width: 12 * root.layoutScale
+                                        height: 12 * root.layoutScale
+                                        property real grow: 0
+                                        Component.onCompleted: grow = 1
+                                        Behavior on grow { NumberAnimation { duration: root.reduceMotion ? 1 : 160; easing.type: Easing.OutCubic } }
+''' + s[end:]
+start = s.index('                                        Timer {', start)
+end = s.index('\n                                    }', start)
+s = s[:start] + s[end:]
+s = s.replace('                            passField.syncDots()\n', '', 1)
+s = s.replace('                                passField.syncDots()', '                                passInput.cursorPosition = passInput.length', 1)
+# NoEcho has no visible character positions. A click can put the cursor
+# at zero. Let Qt handle selections, IME composition and normal deletion.
+s = s.replace('                        onActiveFocusChanged: {', '''                        function moveToEnd() {
+                            if (!inputMethodComposing && selectionStart === selectionEnd)
+                                cursorPosition = length
+                        }
+                        TapHandler { onTapped: passInput.moveToEnd() }
+                        onActiveFocusChanged: {
+                            if (activeFocus) moveToEnd()''', 1)
+s = s.replace('if (!activeFocus && !root.unlocking)', 'if (enabled && !activeFocus && !root.unlocking)', 1)
+s = s.replace('                            passField.engaged = true\n                            if (event.key', '''                            passField.engaged = true
+                            if (event.key === Qt.Key_Backspace && cursorPosition === 0 && length > 0)
+                                moveToEnd()
+                            if (event.key''', 1)
+s = s.replace('    property bool controlCenterOpen: false', '''    property bool controlCenterOpen: false
+    onControlCenterOpenChanged: {
+        if (!controlCenterOpen && !root.unlocking && passInput.enabled) {
+            passInput.forceActiveFocus()
+            passInput.moveToEnd()
+        }
+    }''', 1)
 s = s.replace('function onFailed() { passField.engaged = true;', 'function onFailed() { passInput.clear(); passField.submitPressed = false; passField.engaged = true; Qt.callLater(function() { passInput.forceActiveFocus() });')
 # Only the background glass needs rounded masking. Keep text/dots native.
 s = s.replace('                CFClippingRect {\n                    id: pill\n                    rasterScale:2\n                    antialiasing:true', '                Item {\n                    id: pill\n                    // Rounded geometry belongs to the glass background.')
@@ -19,4 +55,9 @@ field = s[a:b].replace('renderType: Text.NativeRendering', 'renderType: Text.Cur
 field = field.replace('                                            color: "white"', '                                            antialiasing: true\n                                            color: "white"')
 s = s[:a] + field + s[b:]
 s = s.replace("                    radius: height / 2\n\n                    Glass {", "                    readonly property real radius: height / 2\n\n                    Glass {", 1)
+for token in ('model: passInput.length', 'onTapped: passInput.moveToEnd()', 'event.key === Qt.Key_Backspace', 'onControlCenterOpenChanged:'):
+    if s.count(token) != 1:
+        raise ValueError(f"Missing lock input binding: {token}")
+if 'passwordDots' in s or 'syncDots()' in s:
+    raise ValueError('Unexpected legacy marker state')
 p.write_text(s)
