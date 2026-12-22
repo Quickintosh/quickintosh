@@ -40,7 +40,9 @@ Item {
     }
     Rectangle {
         id: badge
-        width: 38; height: 38; radius: 19
+        width: tile.compactFocus ? tile.width : 38
+        height: tile.compactFocus ? tile.height : 38
+        radius: width / 2
         x: tile.compact ? (tile.width - width) / 2 : 11
         anchors.verticalCenter: parent.verticalCenter
         color: tile.compactFocus ? (tile.active ? "white" : "transparent")
@@ -49,8 +51,9 @@ Item {
         GalleryPngIcon {
             anchors.centerIn: parent
             visible: !tile.wired
-            size: tile.compactFocus ? 28 : tile.kind === PanelToggle.BluetoothRadio ? 29 : tile.kind === PanelToggle.Focus ? 25 : 26
-            iconName: tile.kind === PanelToggle.BluetoothRadio ? "nearby_bt" : tile.kind === PanelToggle.Focus ? "quiet" : "nearby_wifi"
+            size: tile.compactFocus ? 32 : tile.kind === PanelToggle.BluetoothRadio ? 29 : tile.kind === PanelToggle.Focus ? 25 : 26
+            colored: tile.compactFocus && !tile.active
+            iconName: tile.compactFocus ? "moon" : tile.kind === PanelToggle.BluetoothRadio ? "nearby_bt" : tile.kind === PanelToggle.Focus ? "quiet" : "nearby_wifi"
             foreground: tile.compactFocus && !tile.active ? "white"
                        : tile.kind === PanelToggle.Focus ? (tile.active ? "#7662e8" : "#5b5b60")
                        : tile.active ? "#007aff" : "#fff"

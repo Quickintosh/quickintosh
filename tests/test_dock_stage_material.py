@@ -88,11 +88,11 @@ class GlassMaterial(unittest.TestCase):
  }
  Timer { interval: 20; running: true; onTriggered: {
     const tint = stageToggle.children[0]
-    if (tint.color.a !== 0 || tint.border.width) { Qt.exit(1); return }
+    if (!tint.gradient || tint.gradient.stops[0].color.a <= tint.gradient.stops[2].color.a || tint.border.width) { Qt.exit(1); return }
     stage.enabled = true
-    if (!(tint.color.a > 0 && tint.color.a < 0.3)) { Qt.exit(2); return }
+    if (!(tint.gradient.stops[2].color.a > 0.7 && tint.gradient.stops[2].color.a < 1)) { Qt.exit(2); return }
     theme.plainSurfaces = true
-    if (tint.color.a !== 1 || tint.border.width) { Qt.exit(3); return }
+    if (tint.gradient || tint.color.a !== 1 || tint.border.width) { Qt.exit(3); return }
     console.log("MATERIAL_OK"); Qt.quit()
  }}
 ''')

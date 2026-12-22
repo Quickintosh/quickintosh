@@ -19,14 +19,22 @@
                                 anchors.fill: parent
                                 radius: stageToggle.radius
                                 readonly property bool glass: !Theme.plainSurfaces
-                                color: StageManagerState.enabled
-                                    ? Qt.alpha(Theme.accent, glass ? 0.22 : 1)
-                                    : "transparent"
-                                // BoxGlass already supplies the refractive edge.
+                                id: stageLens
+                                readonly property bool selected: StageManagerState.enabled
+                                color: selected ? Theme.accent : "transparent"
+                                // Keep the refracted scene visible through the centre.
+                                gradient: glass ? stageSheen : null
+                                Gradient {
+                                    id: stageSheen
+                                    GradientStop { position: 0; color: stageLens.selected ? "#e6ffffff" : "#60ffffff" }
+                                    GradientStop { position: 0.22; color: stageLens.selected ? "#d6ffffff" : "#28ffffff" }
+                                    GradientStop { position: 0.66; color: stageLens.selected ? "#caffffff" : "#10ffffff" }
+                                    GradientStop { position: 1; color: stageLens.selected ? "#e0ffffff" : "#38ffffff" }
+                                }
                                 border.width: 0
                                 antialiasing: true
                             }
-                            GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: StageManagerState.enabled && !Theme.plainSurfaces ? "#b9e3ff" : "#ffffff" }
+                            GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: StageManagerState.enabled && !Theme.plainSurfaces ? "#0066d6" : "#ffffff" }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
