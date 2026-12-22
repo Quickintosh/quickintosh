@@ -34,21 +34,39 @@ p.write_text(s)
 p = root / 'ui/lockscreen/LockStatusIndicators.qml'
 s = p.read_text().replace('import QtQuick\n', 'import QtQuick\nimport QtQuick.Effects\nimport Quickshell\n', 1)
 a = s.index('    CFVI {\n        visible: NetworkManager.wifiEnabled')
-b = s.index('\n    CFVI {', a + 8)
+b = s.index('\n    Row {', a)
 s = s[:a] + '''    Image {
         objectName: "lockNetworkIndicator"
         visible: SettingsPreferences.profile.showLockNetwork && NetworkManager.primaryLinkKind !== "offline"
         anchors.verticalCenter: parent.verticalCenter
-        width: 20
-        height: 20
-        source: Quickshell.shellDir + "/assets/icons/lock-network/" + (NetworkManager.primaryLinkKind === "ethernet" ? "ethernet" : "wifi") + ".png"
-        sourceSize: Qt.size(128, 128)
+        readonly property bool wired: NetworkManager.primaryLinkKind === "ethernet"
+        // The port has transparent padding. Match its visible width to the Wi-Fi arcs.
+        width: wired ? 26 : 22
+        height: width
+        source: Quickshell.shellDir + (wired ? "/assets/icons/lock-network/ethernet.png" : "/assets/control-gallery/nearby_wifi.png")
         fillMode: Image.PreserveAspectFit
         smooth: true
         mipmap: true
-        layer.enabled: true
-        layer.effect: MultiEffect { brightness: 1; shadowEnabled: true; shadowColor: "#80000000"; shadowBlur: 0.15; shadowVerticalOffset: 1 }
-        Accessible.name: NetworkManager.primaryLinkKind === "ethernet" ? I18n.tr("Ethernet") : I18n.tr("Wi-Fi")
+        // Tint only the black port PNG. Keep its thin contacts above the final resolution.
+        layer.enabled: wired
+        layer.textureSize: Qt.size(width * 4, height * 4)
+        layer.smooth: true
+        layer.mipmap: true
+        layer.effect: MultiEffect { brightness: 1 }
+        Accessible.name: wired ? I18n.tr("Ethernet") : I18n.tr("Wi-Fi")
+    }
+
+    Image {
+        objectName: "lockBluetoothIndicator"
+        visible: BluetoothState.enabled
+        anchors.verticalCenter: parent.verticalCenter
+        width: 20
+        height: width
+        source: Quickshell.shellDir + "/assets/control-gallery/nearby_bt.png"
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        mipmap: true
+        Accessible.name: I18n.tr("Bluetooth")
     }
 ''' + s[b:]
 p.write_text(s)
