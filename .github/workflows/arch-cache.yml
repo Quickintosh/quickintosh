@@ -157,6 +157,13 @@ jobs:
       fail-fast: false
       matrix:
         distro: [arch, fedora-45, ubuntu-24.04, ubuntu-26.04]  # 26.04: sudo-rs, as on Mint 27
+        desktop: ['']
+        include:
+          # Replace: the desktop and its login screen first; gone after the install, back exactly after the
+          # uninstall. The window runs inside that desktop's session and walks its pages.
+          - {distro: arch, desktop: kde, wizard: true}
+          - {distro: fedora-45, desktop: gnome}
+          - {distro: ubuntu-24.04, desktop: gnome, wizard: true}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -173,15 +180,22 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf xorriso >/dev/null
           sudo mkdir -p /mnt/vmtest && sudo chown "$USER" /mnt/vmtest
-      - name: Install and uninstall in ${{ matrix.distro }}
-        run: python3 tests/vm/vmtest.py "${{ matrix.distro }}" release/install.sh --work /mnt/vmtest/work --cache /mnt/vmtest/cache
+      - name: Install and uninstall in ${{ matrix.distro }} ${{ matrix.desktop }}
+        env:
+          DISTRO: ${{ matrix.distro }}
+          DESKTOP: ${{ matrix.desktop }}
+          WIZARD: ${{ matrix.wizard }}
+        run: |
+          python3 tests/vm/vmtest.py "$DISTRO" release/install.sh ${DESKTOP:+--desktop "$DESKTOP"} ${WIZARD:+--wizard} \
+            --work /mnt/vmtest/work --cache /mnt/vmtest/cache
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vmtest-${{ matrix.distro }}
+          name: vmtest-${{ matrix.distro }}${{ matrix.desktop && '-' || '' }}${{ matrix.desktop }}
           path: |
             /mnt/vmtest/work/*.png
             /mnt/vmtest/work/*.log
+            /mnt/vmtest/work/wizard-pages.tar
             /mnt/vmtest/work/result.json
           retention-days: 14
   promote:

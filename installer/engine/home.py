@@ -22,7 +22,10 @@ STATE = HOME/'.local/state/quickintosh-install'
 WATCHED = ('', '.config', '.local/share', '.local/state', '.cache', '.local/bin', '.var/app', '.config/systemd/user',
            '.local/share/applications', '.local/share/dbus-1/services', '.local/share/wayland-sessions',
            '.local/share/xdg-desktop-portal', '.local/share/xdg-desktop-portal/portals', '.config/xdg-desktop-portal',
-           '.config/autostart', '.config/fontconfig/conf.d', '.local/share/icons', '.local/share/themes')
+           '.config/autostart', '.config/fontconfig/conf.d', '.local/share/icons', '.local/share/themes',
+           'Pictures',  # the desktop makes Pictures/Screenshots, also inside a Pictures folder that was there
+           '.local/share/flatpak',  # listed before anything asks Flatpak: asking turns it into a repository
+           '.local/share/nautilus', '.local/share/nautilus/scripts')  # Finder's actions, also in a Nautilus folder that was there
 # Quickintosh's own paths, also when created after the install by the running desktop.
 OWNED = ('.local/share/quickintosh', '.local/state/quickintosh', '.local/state/quickintosh-arch', '.local/state/nixos-rice',
          '.local/state/quickintosh-install', '.config/quickintosh', '.cache/quickintosh', '.cache/quickshell',
@@ -39,6 +42,9 @@ SESSION_TRACES = ('.cache', '.local/share/nautilus', '.config/nautilus', '.local
                   '.config/macos-shell', '.config/matugen', '.config/noctalia-legacy', '.local/state/noctalia',
                   '.local/state/wireplumber', '.config/pulse', '.config/dconf', '.config/glib-2.0',
                   '.config/user-dirs.dirs', '.config/user-dirs.locale', '.xsession-errors', '.xsession-errors.old')
+WATCHED_ROOTS = ('', '.', '.local', '.local/share', '.config')
+# Pictures taken by releases before these were listed: what is in them is the person's.
+LISTED_LATER = ('Pictures', '.local/share/flatpak', '.local/share/nautilus', '.local/share/nautilus/scripts')
 # Launchers and service files the desktop generates point into the Nix store.
 GENERATED_IN = ('.local/share/applications', '.local/share/dbus-1/services', '.config/autostart', '.config/systemd/user',
                 '.local/share/nautilus/scripts')
@@ -111,7 +117,7 @@ def before():
                 found = {entry for entry in found if not made_by_install(entry, early)}
             except OSError:
                 pass
-        save('before.json', {'entries': sorted(found), 'flatpaks': flatpaks()})
+        save('before.json', {'entries': sorted(found), 'flatpaks': flatpaks(), 'watched': list(WATCHED)})
 
 
 def after():
@@ -154,11 +160,13 @@ def unchanged_since(path, moment):
 
 def session_trace(relative, path):
     """Something the running desktop made, never the person's own files (those are kept)."""
-    if any(relative == t or relative.startswith(t+'/') for t in SESSION_TRACES):
+    generated_folder = Path(relative).parent.as_posix() in GENERATED_IN
+    # Beside the person's own scripts and launchers only what points at Quickintosh goes (below), even in a trace folder.
+    if not generated_folder and any(relative == t or relative.startswith(t+'/') for t in SESSION_TRACES):
         return True
     if path.is_symlink():
         return os.readlink(path).startswith('/nix/store/')
-    if path.is_file() and Path(relative).parent.as_posix() in GENERATED_IN and path.stat().st_size < 65536:
+    if path.is_file() and generated_folder and path.stat().st_size < 65536:
         text = path.read_text(errors='replace')
         return '/nix/store/' in text or 'quickintosh' in text.lower()
     return False
@@ -302,6 +310,10 @@ def purge(setup):
         notes.append(f'activation: {error}')
     first = load('before.json') or {'entries': [], 'flatpaks': {}}
     existed = set(first['entries'])
+    # Folders an older picture did not list: when the folder (or one it is in) was there, all in it counts as there.
+    unlisted = {w for w in LISTED_LATER if w not in first.get('watched', [w for w in WATCHED if w not in LISTED_LATER])}
+    was_there = {w for w in unlisted if any(a in existed for a in [w, *map(str, Path(w).parents)] if a not in WATCHED_ROOTS)}
+    existed |= {e for e in entries() if os.path.dirname(e) in was_there}
     finished = load('after.json')
     # An install that failed midway never wrote after.json: what is new since before.json came from it.
     created = set(finished['created']) if finished else (set(entries()) - existed if load('before.json') else set())
@@ -326,9 +338,15 @@ def purge(setup):
                     for remote in now.get(scope+'-remotes', []):
                         if remote not in first['flatpaks'].get(scope+'-remotes', []):
                             flatpak(scope, 'remote-delete', '--force', remote)
-        # A Flatpak folder the install created goes once no app of the user is left in it.
-        if '.local/share/flatpak' in created and not flatpaks().get('--user'):
-            shutil.rmtree(HOME/'.local/share/flatpak', ignore_errors=True)
+        # A Flatpak folder the install created goes once no app of the user is left in it; in one that was there,
+        # what appeared in it since (the repository any --user question creates).
+        if not flatpaks().get('--user'):
+            if '.local/share/flatpak' in created:
+                shutil.rmtree(HOME/'.local/share/flatpak', ignore_errors=True)
+            elif (HOME/'.local/share/flatpak').is_dir():
+                for child in list((HOME/'.local/share/flatpak').iterdir()):
+                    if '.local/share/flatpak/'+child.name not in existed:
+                        shutil.rmtree(child) if child.is_dir() and not child.is_symlink() else child.unlink()
     # 3. Quickintosh's own folders go entirely. Other things the install created go only if untouched
     #    since then (a fresh home's ~/Documents keeps the user's files). Nothing that existed before.
     moment = (finished or {}).get('time', 0)  # without it nothing counts as untouched

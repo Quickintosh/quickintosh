@@ -110,7 +110,8 @@ def summary(plan, t):
     if plan['desktop'] == 'add':
         lines.append('• '+t('s_add'))
     elif i18n.switches_manager(plan):
-        lines.append('• '+t('s_switch').format(i18n.manager_name(host['display_manager'], t)))
+        lines.append('• '+t('s_switch').format(i18n.manager_name(host['display_manager'], t),
+                                               i18n.replacement_name(host.get('family'))))
     elif host['display_manager'] == 'none':
         lines.append('• '+t('s_default_tty'))
     else:

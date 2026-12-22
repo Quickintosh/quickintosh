@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Install Quickintosh in a fresh cloud VM, start its desktop, uninstall it, and prove the machine is back.
 
-    vmtest.py DISTRO INSTALLER [--answers FILE] [--work DIR] [--keep] [--setup DIR]
+    vmtest.py DISTRO INSTALLER [--answers FILE] [--work DIR] [--keep] [--setup DIR] [--desktop NAME [--wizard]]
 
 DISTRO is one of IMAGES. INSTALLER is a rendered install.sh (a release's, or a development one with --setup).
 Needs qemu-system-x86_64, qemu-img, xorriso or genisoimage, OVMF firmware, ssh, scp and /dev/kvm.
 Exit status 0 only when the install worked, the desktop started by itself, and the uninstall left nothing:
 no package, account, service, home file or system file that was not there before (the distribution's own
-upgrades during the install aside). Screenshots and logs are written to the work folder."""
+upgrades during the install aside). Screenshots and logs are written to the work folder.
+
+--desktop first installs that desktop with its login screen (set to log the tester in, as people often do) and
+installs Quickintosh in place of it: the desktop must be gone after the install and back, exactly, after the
+uninstall. --wizard runs the installer inside that desktop's session, so the setup window opens and walks its
+pages (saved to the work folder) before it presses Install."""
 import argparse
 import gzip
 import hashlib
@@ -31,6 +36,31 @@ IMAGES = {
     'ubuntu-24.04': (UBUNTU.format(c='noble'), r'noble-server-cloudimg-amd64\.img', 'SHA256SUMS'),
     'ubuntu-26.04': (UBUNTU.format(c='resolute'), r'resolute-server-cloudimg-amd64\.img', 'SHA256SUMS'),
 }
+# A desktop as its own packages install it, its login screen, and that screen's automatic login.
+GDM_AUTOLOGIN = '[daemon]\nAutomaticLoginEnable=True\nAutomaticLogin=tester\n'
+SDDM_AUTOLOGIN = '[Autologin]\nUser=tester\nSession=plasma\n'
+DESKTOPS = {
+    ('arch', 'gnome'): ('pacman -Syu --noconfirm --needed gnome-shell gdm gnome-session gnome-control-center nautilus gnome-console',
+                        'gdm', '/etc/gdm/custom.conf', GDM_AUTOLOGIN, 'gnome-shell'),
+    ('arch', 'kde'): ('pacman -Syu --noconfirm --needed plasma-desktop sddm konsole dolphin', 'sddm',
+                      '/etc/sddm.conf.d/autologin.conf', SDDM_AUTOLOGIN, 'plasma-workspace'),
+    ('fedora', 'gnome'): ('dnf install -y gnome-shell gdm gnome-session-wayland-session gnome-control-center nautilus ptyxis',
+                          'gdm', '/etc/gdm/custom.conf', GDM_AUTOLOGIN, 'gnome-shell'),
+    ('fedora', 'kde'): ('dnf install -y plasma-desktop plasma-workspace plasma-login-manager konsole dolphin', 'plasmalogin',
+                        '/etc/plasmalogin.conf.d/autologin.conf', SDDM_AUTOLOGIN, 'plasma-workspace'),
+    ('debian', 'gnome'): ('apt-get update; apt-get install -y ubuntu-desktop-minimal', 'gdm3', '/etc/gdm3/custom.conf', GDM_AUTOLOGIN,
+                          'gnome-shell'),
+    ('debian', 'kde'): ('apt-get update; apt-get install -y kde-plasma-desktop sddm', 'sddm', '/etc/sddm.conf.d/autologin.conf',
+                        SDDM_AUTOLOGIN, 'plasma-workspace'),
+}
+# What the old desktop writes once it is back and logs in again after the uninstall: its caches and session state.
+# Only files that appear; anything changed or gone is still a problem. Default runs (no --desktop) judge these too.
+DESKTOP_NOISE = {
+    'kde': re.compile(r'^/home/tester/(\.cache/|\.local/share/kactivitymanagerd/|\.local/state/(plasma|wireplumber|kwin)(/|$))'),
+    'gnome': re.compile(r'^/home/tester/(\.cache/|\.local/share/(gnome-shell|tracker3|evolution|recently-used|gvfs-metadata)'
+                        r'|\.local/state/wireplumber/|\.config/(pulse|dconf|ibus)/|\.config/gnome-session(/|$)|\.gvfs$'
+                        r'|\.local/share/nautilus/tags/)'),
+}
 FIRMWARE = ('/usr/share/edk2/x64/OVMF_CODE.4m.fd', '/usr/share/OVMF/OVMF_CODE_4M.fd', '/usr/share/OVMF/OVMF_CODE.fd',
             '/usr/share/edk2/ovmf/OVMF_CODE.fd', '/usr/share/qemu/OVMF.fd')
 # Recorded in the VM before and after; compared on this side.
@@ -41,6 +71,9 @@ runuser -u tester -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user list-un
   | awk '{print $1}' | sort >"$d/user-units"
 if command -v pacman >/dev/null; then pacman -Q; elif command -v rpm >/dev/null; then rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n'; \
 else dpkg-query -W -f '${Package} ${Version}\n'; fi | sort >"$d/packages"
+# Installed by the person rather than as a dependency: a reinstall that marks everything explicit is a trace too.
+if command -v pacman >/dev/null; then pacman -Qeq; elif command -v dnf >/dev/null; then dnf repoquery --userinstalled \
+  --queryformat '%{name}\n' 2>/dev/null; else apt-mark showmanual; fi | sort -u >"$d/explicit"
 # Every packaged path with its package, in one query: an upgrade during the install moves files the comparison must
 # not count as ours.
 if command -v pacman >/dev/null; then pacman -Ql | awk '{n=$1; sub(/^[^ ]+ /, ""); sub(/\/$/, ""); print $0 "\t" n}'
@@ -55,16 +88,39 @@ find /etc -xdev -type f -exec sha256sum {} + 2>/dev/null | sort -k2 >"$d/etc"
 cut -d: -f1 /etc/passwd | sort >"$d/users"; cut -d: -f1 /etc/group | sort >"$d/groups"
 semodule --list-modules=full 2>/dev/null | sort >"$d/selinux-modules"
 systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | sort >"$d/units"
+# The person's look as desktops read it (theme, icons, fonts, window buttons); dconf reads its file, no session needed.
+if command -v dconf >/dev/null; then for p in /org/gnome/desktop/interface/ /org/gnome/desktop/wm/preferences/; do
+  runuser -u tester -- dconf dump "$p" 2>/dev/null | grep '=' | sed "s|^|$p|"; done; fi | sort >"$d/look"
 tar -C "$d" -cf - .
 '''
 # Not the install's doing: the distribution's own bookkeeping, refreshed by any package transaction or by its
 # timers (firmware metadata, the clock's drift file). A rebuilt
 # SELinux policy binary differs even when nothing changed (seen on a fresh Fedora 45 with semodule -B alone).
 NOISE = re.compile(r'^/etc/(\.updated|ld\.so\.cache|selinux/[^/]+/policy/policy\.\d+|(passwd|shadow|group|gshadow|subuid|subgid)-|pacman\.d/gnupg/.*|ssh/ssh_host_.*)$'
-                   r'|^/var/(\.updated|crash|backups/(apt\.extended_states|aptitude\.pkgstates)\.\d|lib/ucf/hashfile\.\d'
+                   r'|^/etc/cups/subscriptions\.conf(\.O)?$|^/media/'  # cupsd's runtime state; disks the session mounted
+                   r'|^/var/(\.updated|crash|backups/(apt\.extended_states|aptitude\.pkgstates)\.\d|lib/ucf/(hashfile|registry)\.\d'
                    r'|lib/(NetworkManager|dhcpcd|dhcp|polkit-1|private|machines|portables|sss|apport|PackageKit|swcatalog'
                    r'|ubuntu-advantage|command-not-found|update-notifier|fwupd|chrony)(/|$))'
                    r'|^/home/tester/(\.ssh|install\.sh|answers\.json|\.qi-test)(/|$)')
+
+
+PACKAGE_PRESENT = ('f() { if command -v pacman >/dev/null; then pacman -Q "$1"; elif command -v rpm >/dev/null; then rpm -q "$1"; '
+                   'else dpkg-query -W -f "\\${Status}" "$1" | grep -q "ok installed"; fi; }; f')
+# While the setup window is up: the VM's real screen every 20 s (QMP), beside the window's own page images.
+WIZARD_SCREENS = r'''
+import json, socket, sys, time
+qmp, work = sys.argv[1:]
+for n in range(90):
+    time.sleep(20)
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(qmp); f = s.makefile('rw'); f.readline()
+            for m in ({'execute': 'qmp_capabilities'}, {'execute': 'send-key', 'arguments': {'keys': [{'type': 'qcode', 'data': 'shift'}]}},
+                      {'execute': 'screendump', 'arguments': {'filename': f'{work}/wizard-screen-{n:02}.png', 'format': 'png'}}):
+                f.write(json.dumps(m)+'\n'); f.flush(); f.readline()
+    except OSError:
+        pass
+'''
 
 
 def log(*args):
@@ -163,12 +219,34 @@ growpart: {{mode: auto, devices: ['/']}}
         self.wait()
         time.sleep(settle)
 
+    def session(self, desktop, limit=300):
+        """The tester's graphical session of that desktop is up: its shell runs; returns its Wayland socket name."""
+        shell = {'gnome': 'gnome-shell', 'kde': 'plasmashell'}[desktop]
+        end = time.time()+limit
+        while time.time() < end:
+            found = self.ssh(f'pgrep -u tester -x {shell} >/dev/null && cd /run/user/1000 && for s in wayland-*; do '
+                             '[ -S "$s" ] && echo "$s" && break; done', check=False, stdout=subprocess.PIPE, text=True).stdout.split()
+            if found:
+                # No lock screen in front of the setup window while Nix downloads.
+                self.ssh(f'export WAYLAND_DISPLAY={found[0]} XDG_RUNTIME_DIR=/run/user/1000 '
+                         'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; '
+                         'gsettings set org.gnome.desktop.screensaver lock-enabled false; '
+                         'gsettings set org.gnome.desktop.session idle-delay 0; '
+                         'kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false; '
+                         'kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false; '
+                         'loginctl unlock-sessions', check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                time.sleep(20)  # its own first-login work (initial setup windows, indexers)
+                return found[0]
+            time.sleep(5)
+        return None
+
     def screenshot(self, path):
         with socket.socket(socket.AF_UNIX) as qmp:
             qmp.connect(str(self.qmp))
             stream = qmp.makefile('rw')
             stream.readline()
-            for message in ({'execute': 'qmp_capabilities'},
+            # A key press wakes a screen the desktop blanked.
+            for message in ({'execute': 'qmp_capabilities'}, {'execute': 'send-key', 'arguments': {'keys': [{'type': 'qcode', 'data': 'shift'}]}},
                             {'execute': 'screendump', 'arguments': {'filename': str(path), 'format': 'png'}}):
                 stream.write(json.dumps(message)+'\n')
                 stream.flush()
@@ -200,7 +278,8 @@ def free_port():
 
 
 def lines(folder, name):
-    return set((folder/name).read_text().splitlines())
+    path = folder/name
+    return set(path.read_text().splitlines()) if path.exists() else set()  # older snapshots lack newer lists
 
 
 def owned(folder):
@@ -226,7 +305,7 @@ def upgrade_paths(owners, upgraded):
     return paths
 
 
-def compare(before, after):
+def compare(before, after, noise=None):
     """Every difference the install left behind, in words."""
     problems = []
     packages_before = dict(line.split(' ', 1) for line in lines(before, 'packages'))
@@ -238,12 +317,17 @@ def compare(before, after):
         problems.append('packages left installed: '+' '.join(added))
     if removed:
         problems.append('packages missing: '+' '.join(removed))
-    for name in ('users', 'groups', 'units', 'user-units', 'selinux-modules'):
+    for name in ('users', 'groups', 'units', 'user-units', 'selinux-modules', 'explicit', 'look'):
         extra, gone = sorted(lines(after, name) - lines(before, name)), sorted(lines(before, name) - lines(after, name))
+        if name == 'explicit':
+            # Packages that are no longer there at all are already reported above.
+            extra, gone = [n for n in extra if n in packages_before], [n for n in gone if n in packages_after]
         if extra or gone:
-            problems.append(f'{name}: +{extra} -{gone}')
-    files_added = sorted(p for p in lines(after, 'files') - lines(before, 'files') if not NOISE.match(p))
-    files_gone = sorted(p for p in lines(before, 'files') - lines(after, 'files') if not NOISE.match(p))
+            problems.append(f'{name}: +{extra[:40]} -{gone[:40]}')
+    files_added = sorted(p for p in lines(after, 'files') - lines(before, 'files')
+                         if not NOISE.match(p) and not (noise and noise.match(p)))
+    files_gone = sorted(p for p in lines(before, 'files') - lines(after, 'files')
+                        if not NOISE.match(p) and not (noise and noise.match(p)))
     sums_before = {l.split('  ', 1)[1]: l.split('  ', 1)[0] for l in lines(before, 'etc')}
     sums_after = {l.split('  ', 1)[1]: l.split('  ', 1)[0] for l in lines(after, 'etc')}
     changed = sorted(p for p in set(sums_before) & set(sums_after) if sums_before[p] != sums_after[p] and not NOISE.match(p))
@@ -260,6 +344,10 @@ def compare(before, after):
         files_added = [p for p in files_added if p not in new and os.path.dirname(p) not in new_folders]
         changed = [p for p in changed if p not in new]
         files_gone = [p for p in files_gone if p not in old and os.path.dirname(p) not in old_folders]
+        if 'pcre2' in upgraded:
+            # SELinux keeps its file contexts compiled with pcre2 too: a new pcre2 compiles the same text differently.
+            changed = [p for p in changed if not (p.endswith('.bin') and '/contexts/files/' in p
+                                                   and sums_before.get(p[:-4]) == sums_after.get(p[:-4]) is not None)]
     if files_added:
         problems.append('files left behind: '+' '.join(files_added[:40]))
     if files_gone:
@@ -267,6 +355,31 @@ def compare(before, after):
     if changed:
         problems.append('system files still changed: '+' '.join(changed[:40]))
     return problems
+
+
+def family(distro):
+    return {'arch': 'arch', 'fedora': 'fedora'}.get(distro.split('-')[0], 'debian')
+
+
+def add_desktop(vm, distro, desktop, work):
+    """Install a desktop the way its packages do, log the tester in automatically, and boot into it."""
+    install, manager, conf, autologin, _ = DESKTOPS[family(distro), desktop]
+    log('install', desktop)
+    script = (f'set -e; export DEBIAN_FRONTEND=noninteractive; {install} </dev/null; '
+              f'install -Dm644 /dev/stdin {conf} <<"EOF"\n{autologin}EOF\n'
+              f'systemctl enable {manager}.service; systemctl set-default graphical.target')
+    with open(work/'desktop-install.log', 'wb') as out:
+        vm.ssh(f'sudo bash -c {quote(script)}', stdout=out, stderr=subprocess.STDOUT, timeout=5400)
+    vm.reboot(settle=30)
+    up = vm.wayland = vm.session(desktop)
+    time.sleep(3)
+    vm.screenshot(work/'desktop-before.png')
+    if not up:
+        with open(work/'desktop-session.log', 'wb') as out:
+            vm.ssh(f'loginctl list-sessions; ls -la /run/user/1000; ps -eo user,cmd | grep -v "\\[" | tail -60; '
+                   f'sudo journalctl -b --no-pager -u {manager} | tail -80; sudo journalctl -b --no-pager -p warning | tail -80',
+                   check=False, stdout=out, stderr=subprocess.STDOUT)
+        raise SystemExit(f'{desktop} did not log the tester in; see desktop-before.png and desktop-session.log')
 
 
 def main():
@@ -279,7 +392,13 @@ def main():
     parser.add_argument('--cache', type=Path, default=Path.home()/'.cache/quickintosh-vmtest')
     parser.add_argument('--keep', action='store_true', help='leave the VM running at the end')
     parser.add_argument('--memory', type=int, default=6144, help='VM memory in MiB (4096 fits beside a desktop)')
+    parser.add_argument('--desktop', choices=sorted({d for _, d in DESKTOPS}), help='replace this desktop')
+    parser.add_argument('--wizard', action='store_true', help='answer in the setup window, inside the desktop')
     args = parser.parse_args()
+    if args.wizard and not args.desktop:
+        parser.error('--wizard needs --desktop: the window opens on a desktop')
+    if args.desktop and (family(args.distro), args.desktop) not in DESKTOPS:
+        parser.error(f'no {args.desktop} setup for {args.distro}')
     work = args.work.resolve()
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
@@ -290,9 +409,12 @@ def main():
         log('vm up on port', vm.port)
         # The first login starts the user's systemd manager, which makes folders of its own.
         vm.ssh('sleep 15', check=False)
+        if args.desktop:
+            add_desktop(vm, args.distro, args.desktop, work)
         before = vm.snapshot('before')
         vm.put(args.installer, 'install.sh')
-        answers = args.answers.read_text() if args.answers else json.dumps({'desktop': 'default', 'autologin': True})
+        default = {'desktop': 'replace', 'remove': [args.desktop]} if args.desktop else {'desktop': 'default'}
+        answers = args.answers.read_text() if args.answers else json.dumps(dict(default, autologin=True))
         (work/'answers.json').write_text(answers)
         vm.put(work/'answers.json', 'answers.json')
         setup = ''
@@ -304,10 +426,28 @@ def main():
             setup = 'QUICKINTOSH_SETUP=$HOME/.qi-test/setup '
         log('install')
         started = time.time()
+        if args.wizard:
+            # As from a terminal in the desktop: its display, not SSH. The window's test hook picks Replace with
+            # the first removable desktop and automatic login, saves each page, and presses Install.
+            command = (f'env -u SSH_CONNECTION -u SSH_CLIENT -u SSH_TTY WAYLAND_DISPLAY={vm.wayland} XDG_RUNTIME_DIR=/run/user/1000 '
+                       'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus QUICKINTOSH_WIZARD_SHOTS=$HOME/.qi-test/shots '
+                       f'{setup}bash -c "mkdir -p \\$QUICKINTOSH_WIZARD_SHOTS; exec bash install.sh --yes"')
+            screens = subprocess.Popen([sys.executable, '-c', WIZARD_SCREENS, str(vm.qmp), str(work)])
+        else:
+            command, screens = f'{setup}bash install.sh --yes --config answers.json', None
         with open(work/'install.log', 'wb') as out:
-            code = vm.ssh(f'{setup}bash install.sh --yes --config answers.json', check=False, tty=True,
-                          stdout=out, stderr=subprocess.STDOUT, timeout=7200).returncode
+            code = vm.ssh(command, check=False, tty=True, stdout=out, stderr=subprocess.STDOUT, timeout=7200).returncode
+        if screens:
+            screens.terminate()
+            vm.ssh('tar -C .qi-test/shots -cf - .', check=False, stdout=open(work/'wizard-pages.tar', 'wb'))
+            pages = subprocess.run(['tar', '-tf', str(work/'wizard-pages.tar')], stdout=subprocess.PIPE, text=True).stdout
+            shown = sorted(p for p in pages.split() if p.endswith('.png'))
+            log('wizard pages:', ' '.join(shown))
+            if len(shown) < 6:
+                problems.append(f'the setup window showed {len(shown)} of its 6 pages; see wizard-*.png')
         log(f'install exit {code} after {int(time.time()-started)} s')
+        vm.ssh("cat .local/share/quickintosh/builds/install.log", check=False,
+               stdout=open(work/'install-detail.log', 'wb'), stderr=subprocess.DEVNULL)
         if code:
             problems.append(f'install failed with {code}; see install.log')
             raise StopIteration
@@ -315,8 +455,16 @@ def main():
         vm.screenshot(work/'desktop.png')
         running = vm.ssh('pgrep -u tester -f "[r]untime/bin/Hyprland"', check=False, stdout=subprocess.DEVNULL).returncode == 0
         log('desktop running:', running)
+        if args.desktop:
+            package = DESKTOPS[family(args.distro), args.desktop][4]
+            if vm.ssh(f'{PACKAGE_PRESENT} {package}', check=False, stdout=subprocess.DEVNULL).returncode == 0:
+                problems.append(f'{args.desktop} is still installed ({package}) after Replace')
         if not running and json.loads(answers).get('desktop', 'default') != 'add':
-            problems.append('Quickintosh did not start by itself after a restart; see desktop.png')
+            problems.append('Quickintosh did not start by itself after a restart; see desktop.png and login.log')
+            vm.ssh('sudo tail -80 /var/log/lightdm/lightdm.log; sudo tail -40 /var/log/lightdm/seat0-greeter.log; '
+                   'sudo journalctl -b --no-pager | grep -iE "lightdm|gdm|sddm|pam|avc|quickintosh" | tail -80; '
+                   'sudo journalctl -b -p warning --no-pager | tail -40; sudo ls -la /etc/lightdm /etc/lightdm/lightdm.conf.d; '
+                   'sudo cat /etc/pam.d/lightdm-autologin', check=False, stdout=open(work/'login.log', 'wb'), stderr=subprocess.STDOUT)
         # The screen-sharing portal once crashed on every exit (upstream #453): start and stop it in the session, the
         # crash check below sees a core if it comes back.
         portal = vm.ssh('systemctl --user start quickintosh-portal-hyprland.service && sleep 3 && '
@@ -325,16 +473,35 @@ def main():
         if running and portal:
             problems.append('the screen-sharing portal did not start in the session')
         log('uninstall')
+        # A login made before the uninstall: if new logins break, this one still reports why.
+        watcher = subprocess.Popen(['ssh', '-q', '-i', str(vm.key), '-p', str(vm.port), '-o', 'StrictHostKeyChecking=no',
+                                    '-o', 'UserKnownHostsFile=/dev/null', 'tester@127.0.0.1',
+                                    'sleep 20; while pgrep -f "[i]nstall.sh --uninstall" >/dev/null; do sleep 2; done; sleep 2; set -x; '
+                                    'for b in /usr/bin/login /usr/lib/ssh/sshd-session /usr/lib/ssh/sshd-auth /usr/bin/sudo; do '
+                                    'ldd $b | grep -i "not found"; done; ls -la /etc/pam.d /etc/shells; tail -3 /etc/passwd; '
+                                    'ls -la /run/nologin /etc/nologin; sudo -n true && echo sudo-ok; '
+                                    'sudo journalctl -b --no-pager --since "-20min" | grep -iE "sshd|pam|login|faillock|nologin|account" | tail -60; '
+                                    'sudo ls -la /etc/pam.d; getent passwd tester; sudo getent shadow tester | cut -c1-30; '
+                                    'id tester; sudo faillock --user tester'],
+                                   stdout=open(work/'login-check.log', 'wb'), stderr=subprocess.STDOUT)
         with open(work/'uninstall.log', 'wb') as out:
             code = vm.ssh(f'{setup}bash install.sh --uninstall --yes', check=False, tty=True, stdout=out,
                           stderr=subprocess.STDOUT, timeout=3600).returncode
         if code:
             problems.append(f'uninstall failed with {code}; see uninstall.log')
-        vm.ssh('cat /tmp/quickintosh-uninstall.*/uninstall.log', check=False, stdout=open(work/'uninstall-detail.log', 'wb'),
-               stderr=subprocess.DEVNULL)
+        try:
+            watcher.wait(120)
+        except subprocess.TimeoutExpired:
+            watcher.kill()
+        detail = vm.ssh('sudo cat /tmp/quickintosh-uninstall.*/uninstall.log', check=False, stdout=subprocess.PIPE,
+                        stderr=subprocess.DEVNULL).stdout
+        (work/'uninstall-detail.log').write_bytes(detail)
+        if vm.ssh('true', check=False, stderr=subprocess.DEVNULL).returncode:
+            problems.append('nobody can log in after the uninstall (SSH refused); see login-check.log')
+            vm.screenshot(work/'login-check.png')
         vm.reboot(settle=30)
         vm.screenshot(work/'after.png')
-        problems += compare(before, vm.snapshot('after'))
+        problems += compare(before, vm.snapshot('after'), DESKTOP_NOISE.get(args.desktop))
         # Programs that dumped core (systemd-coredump) or left an apport report (Ubuntu, Mint).
         crashes = vm.ssh("sudo bash -c 'journalctl -F COREDUMP_EXE 2>/dev/null; ls /var/crash 2>/dev/null'",
                          check=False, stdout=subprocess.PIPE, text=True).stdout.split()

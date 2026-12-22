@@ -68,9 +68,9 @@ STRINGS = {
     's_packages': ('Instalar os componentes do sistema pelo gerenciador de pacotes do {}',
                    'Install system components with the {} package manager',
                    'Instalar componentes del sistema con el gestor de paquetes de {}'),
-    's_switch': ('Trocar a tela de login {} pela LightDM e abrir o Quickintosh nela',
-                 'Replace the {} login screen with LightDM and open Quickintosh there',
-                 'Cambiar la pantalla de inicio {} por LightDM y abrir Quickintosh en ella'),
+    's_switch': ('Trocar a tela de login {0} pela {1} e abrir o Quickintosh nela',
+                 'Replace the {0} login screen with {1} and open Quickintosh there',
+                 'Cambiar la pantalla de inicio {0} por {1} y abrir Quickintosh en ella'),
     's_add': ('Adicionar Quickintosh à tela de login', 'Add Quickintosh to the login screen', 'Añadir Quickintosh a la pantalla de inicio'),
     's_default': ('Tornar Quickintosh o padrão em: {}', 'Make Quickintosh the default in: {}', 'Hacer de Quickintosh el predeterminado en: {}'),
     's_default_tty': ('Abrir o Quickintosh ao entrar na tela de texto', 'Open Quickintosh when you log in on the text screen',
@@ -89,7 +89,9 @@ DESKTOPS = {'gnome': 'GNOME', 'kde': 'KDE Plasma', 'cinnamon': 'Cinnamon', 'xfce
             'lxqt': 'LXQt', 'cosmic': 'COSMIC', 'sway': 'Sway', 'hyprland': 'Hyprland', 'niri': 'niri', 'omarchy': 'Omarchy'}
 MANAGERS = {'gdm': 'GDM', 'gdm3': 'GDM', 'sddm': 'SDDM', 'plasmalogin': 'Plasma Login', 'lightdm': 'LightDM', 'greetd': 'greetd',
             'ly': 'ly', 'lxdm': 'LXDM', 'cosmic-greeter': 'COSMIC'}
-# Login managers that belong to a desktop: removing the desktop replaces them with LightDM (desktops.py).
+# Login managers that belong to a desktop: removing the desktop replaces them with REPLACEMENT_MANAGER (desktops.py).
+# Fedora: LightDM gives a Wayland session the terminal /dev/tty/N, which pam_selinux refuses (the login fails).
+REPLACEMENT_MANAGER = {'arch': 'lightdm', 'debian': 'lightdm', 'fedora': 'sddm'}
 OWNED_MANAGER = {'gnome': ['gdm', 'gdm3'], 'kde': ['sddm', 'plasmalogin'], 'cosmic': ['cosmic-greeter']}
 APPS = {'ardia': 'Ardia Browser', 'spotify': 'Spotify', 'discord': 'Discord', 'kdeconnect': 'KDE Connect', 'bluetooth': 'Bluetooth'}
 
@@ -111,6 +113,10 @@ def manager_name(name, t):
     return t('no_login_screen') if name == 'none' else MANAGERS.get(name, name)
 
 
+def replacement_name(family):
+    return MANAGERS[REPLACEMENT_MANAGER.get(family, 'lightdm')]
+
+
 def switches_manager(plan):
     """True when a desktop being removed owns the login manager."""
     manager = plan['host']['display_manager']
@@ -127,7 +133,7 @@ def javascript():
     table = {key: dict(zip(LANGS, values)) for key, values in STRINGS.items()}
     return ('.pragma library\n// Generated from installer/engine/i18n.py. Do not edit.\n'
             f'var strings = {json.dumps(table, ensure_ascii=False, indent=1)};\n'
-            f'var owned = {json.dumps(OWNED_MANAGER)};\n'
+            f'var owned = {json.dumps(OWNED_MANAGER)};\nvar replacement = {json.dumps(REPLACEMENT_MANAGER)};\n'
             f'var desktops = {json.dumps(DESKTOPS)};\nvar managers = {json.dumps(MANAGERS)};\nvar apps = {json.dumps(APPS)};\n'
             'function tr(lang, key) { var s = strings[key]; return s ? (s[lang] || s.en) : key; }\n')
 

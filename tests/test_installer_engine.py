@@ -231,6 +231,7 @@ class FakeHost:
             for name in names:
                 self.db.add(name)
                 self.db.update(self.requires.get(name, []))
+            self.explicit.update(names)  # pacman marks what it was asked for as explicitly installed
         elif (tool, args[1]) in (('pacman', '-Rp'), ('rpm', '-e')) and (args[1] == '-Rp' or args[2] == '--test'):
             names = [a for a in args[2:] if not a.startswith('-') and a != '%n']
             breaks = [(n, o) for n in names for o in self.db if o not in names and n in self.requires.get(o, [])]
@@ -249,6 +250,8 @@ class FakeHost:
             if kw.get('check') and code:
                 raise subprocess.CalledProcessError(code, args)
             return subprocess.CompletedProcess(args, code, '', err)
+        elif tool == 'apt-get' and args[1] == 'purge':
+            self.db.difference_update(a for a in args[2:] if not a.startswith('-'))
         elif tool == 'apt-get' and args[1] == 'install':
             for name in [a for a in args[2:] if not a.startswith('-')]:
                 self.db.add(name)
@@ -258,17 +261,30 @@ class FakeHost:
                 self.db.discard(name)
         elif tool == 'pacman' and args[1] == '-Sgq':
             out = '\n'.join(self.groups.get(args[2], []))
-        elif tool == 'pacman' and args[1] == '-Rns' and '--print' in args:
+        elif tool == 'pacman' and args[1].startswith('-R') and 'n' in args[1] and '--print' in args:
+            # Real pacman: "error: invalid option: '--nosave' and '--print' may not be used together".
+            if kw.get('check'):
+                raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 1, '', "error: invalid option: '--nosave' and '--print' may not be used together")
+        elif tool == 'pacman' and args[1] == '-Rs' and '--print' in args:
             names = [a for a in args[2:] if not a.startswith('-') and a != '%n']
-            out = '\n'.join(names + [d for n in names for d in self.requires.get(n, []) if d in self.db])
+            # -s takes dependencies nothing else needs, unless they were installed explicitly
+            out = '\n'.join(names + [d for n in names for d in self.requires.get(n, []) if d in self.db and d not in self.explicit])
         elif tool == 'pacman' and args[1] == '-Rns':
-            for name in [a for a in args[2:] if not a.startswith('-')]:
-                self.db.discard(name)
+            # -s also takes dependencies nothing else needs, unless they were installed explicitly
+            names = {a for a in args[2:] if not a.startswith('-')}
+            gone = names | {d for n in names for d in self.requires.get(n, []) if d not in self.explicit}
+            needed = {d for o in self.db - gone for d in self.requires.get(o, [])}
+            self.db -= gone - (needed - names)
         elif tool == 'pacman' and args[1] == '-Qdtq':
             needed = {d for n in self.db for d in self.requires.get(n, [])}
             out = '\n'.join(sorted(n for n in self.db if n in self.deps and n not in needed))
         elif tool == 'pacman' and args[1] == '-D':
-            self.explicit.update(args[3:])
+            (self.explicit.update if args[2] == '--asexplicit' else self.explicit.difference_update)(args[3:])
+        elif tool == 'pacman' and args[1] == '-Qeq':
+            out = '\n'.join(sorted(self.explicit & self.db))
+        elif tool == 'pacman' and args[1] == '-Qdq':
+            out = '\n'.join(sorted(self.db - self.explicit))
         elif tool == 'pacman' and args[1] == '-Qlq':
             names = args[2:] or sorted(self.db)  # no names: every installed package
             out = '\n'.join(f for name in names for f in self.files.get(name, []))
@@ -305,6 +321,65 @@ class SystemEngine(Root):
         self.assertEqual(system.ini_get(new, 'daemon', 'AutomaticLogin'), 'tester')
         self.assertEqual(system.ini_set(new, 'daemon', 'AutomaticLogin', None), text)
         self.assertEqual(system.ini_set('', 'Last', 'Session', 'x'), '[Last]\nSession=x\n')
+
+    def test_arch_lightdm_logs_in_only_members_of_autologin_and_the_uninstall_leaves_it(self):
+        # Arch's /etc/pam.d/lightdm-autologin asks for the password unless the user is in the autologin group.
+        fake = FakeHost('arch')
+        self.put('etc/group', 'root:x:0:\nwheel:x:998:tester\n')
+        engine = self.engine(fake, {'autologin': True}, manager='lightdm')
+        engine.autologin('lightdm')
+        self.assertIn(['groupadd', '--system', 'autologin'], fake.calls)
+        self.assertIn(['gpasswd', '--add', 'tester', 'autologin'], fake.calls)
+        fake.calls.clear()
+        engine.uninstall()
+        self.assertLess(fake.calls.index(['gpasswd', '--delete', 'tester', 'autologin']), fake.calls.index(['groupdel', 'autologin']))
+
+    def test_an_autologin_group_the_person_already_uses_stays(self):
+        for family, group in (('arch', 'autologin:x:900:tester\n'), ('debian', ''), ('fedora', '')):
+            fake = FakeHost(family)
+            self.put('etc/group', 'root:x:0:\n' + group)
+            engine = self.engine(fake, {'autologin': True}, manager='lightdm')
+            engine.autologin('lightdm')
+            engine.uninstall()
+            self.assertFalse([c for c in fake.calls if c[0] in ('groupadd', 'gpasswd', 'groupdel')], family)
+
+    def test_two_installs_each_clean_up_their_own_leftovers(self):
+        # Replace adds a second install (LightDM) to the receipt; the uninstall of each judges its own files.
+        fake = FakeHost('arch', installed={'base'})
+        fake.files = {'foo': ['/etc/foo/', '/etc/foo/foo.conf'],
+                      'lightdm': ['/etc/lightdm/', '/etc/lightdm/lightdm.conf', '/usr/lib/tmpfiles.d/lightdm.conf']}
+        self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
+        self.put('usr/share/icons/breeze/index.theme', '[Icon Theme]\n')
+        engine = self.engine(fake)
+        engine.recorded_install(['foo'])
+        self.put('etc/foo/foo.conf', 'x')
+        engine.recorded_install(['lightdm'], upgrade=False)
+        self.put('etc/lightdm/lightdm.conf', '[Seat:*]\n')
+        self.put('usr/lib/tmpfiles.d/lightdm.conf', 'd /run/lightdm 0711 lightdm lightdm -\nd /var/lib/lightdm-data 1770 lightdm lightdm -\n')
+        self.put('var/lib/lightdm-data/lightdm/.local/state/x', 'greeter state')  # made by systemd-tmpfiles and the greeter
+        self.put('usr/share/icons/breeze/icon-theme.cache', 'cache')  # GTK's hook ran while LightDM's GTK was there
+        engine.uninstall()
+        self.assertFalse((self.root/'etc/foo').exists())
+        self.assertFalse((self.root/'etc/lightdm').exists())
+        self.assertFalse((self.root/'var/lib/lightdm-data').exists())
+        self.assertFalse((self.root/'usr/share/icons/breeze/icon-theme.cache').exists())
+        self.assertTrue((self.root/'usr/share/icons/breeze/index.theme').exists())
+
+    def test_fedora_reasons_are_read_and_set_without_a_question(self):
+        # dnf mark asks "Is this ok [y/N]" and aborts without an answer; weak dependencies are their own reason.
+        calls = []
+
+        def run(args, **kw):
+            calls.append(list(args))
+            out = 'mutter\tDependency\npipewire-pulseaudio\tWeak Dependency\ngnome-shell\tGroup\nvim\tUser\n'
+            return subprocess.CompletedProcess(args, 0, out if args[:2] == ['dnf', 'repoquery'] else '', '')
+        packages = system.Packages('fedora', run)
+        self.assertEqual(packages.reasons(), {'mutter': 'dependency', 'pipewire-pulseaudio': 'weak', 'gnome-shell': 'group',
+                                              'vim': 'user'})
+        self.assertEqual(packages.explicit(), {'vim'})
+        calls.clear()
+        packages.set_reasons({'mutter': 'dependency', 'pipewire-pulseaudio': 'weak', 'gnome-shell': 'group'})
+        self.assertEqual(calls, [['dnf', 'mark', '-y', 'dependency', 'mutter'], ['dnf', 'mark', '-y', 'weak', 'pipewire-pulseaudio']])
 
     def test_names_per_family_and_options(self):
         self.assertIn('libpam-gnome-keyring', system.package_names('debian', system.CORE))
@@ -627,6 +702,80 @@ class HomePurge(Root):
                                 '.local/share/keyrings/login.keyring', 'Documents/thesis.odt'])
         self.assertEqual(sorted(p.name for p in self.home.iterdir()), ['.config', '.local', 'Documents'])
 
+    def test_the_screenshots_folder_goes_from_a_pictures_folder_that_was_there(self):
+        # A desktop being replaced made ~/Pictures; Quickintosh's first start makes Screenshots inside it.
+        (self.home/'Pictures').mkdir(parents=True)
+        self.write('Pictures/holiday.jpg', age=100)
+        self.mod.before()
+        self.mod.after()
+        (self.home/'Pictures/Screenshots').mkdir()
+        self.mod.purge(str(self.root/'nosetup'))
+        self.assertEqual(sorted(p.name for p in (self.home/'Pictures').iterdir()), ['holiday.jpg'])
+
+    def test_screenshots_the_person_took_stay(self):
+        (self.home/'Pictures').mkdir(parents=True)
+        self.mod.before()
+        self.mod.after()
+        self.write('Pictures/Screenshots/Screenshot 1.png')
+        self.mod.purge(str(self.root/'nosetup'))
+        self.assertTrue((self.home/'Pictures/Screenshots/Screenshot 1.png').exists())
+
+    def test_asking_flatpak_leaves_no_repository_in_a_flatpak_folder_that_was_there(self):
+        # GNOME made ~/.local/share/flatpak (only db/); any --user question turns it into a repository.
+        tools = self.root/'tools'
+        tools.mkdir()
+        (tools/'flatpak').write_text('#!/bin/sh\ncase "$*" in *--user*) /usr/bin/mkdir -p "$HOME/.local/share/flatpak/repo/objects" '
+                                     '"$HOME/.local/share/flatpak/exports/share"; /usr/bin/touch "$HOME/.local/share/flatpak/.changed";; esac\n')
+        (tools/'flatpak').chmod(0o755)
+        (tools/'env').symlink_to('/usr/bin/env')
+        (tools/'sudo').write_text('#!/bin/sh\nexit 0\n')
+        (tools/'sudo').chmod(0o755)
+        (self.home/'.local/share/flatpak/db').mkdir(parents=True)
+        with unittest.mock.patch.dict(os.environ, {'PATH': str(tools)}):
+            self.mod.before()
+            self.mod.after()
+            self.mod.purge(str(self.root/'nosetup'))
+        self.assertEqual(sorted(p.name for p in (self.home/'.local/share/flatpak').iterdir()), ['db'])
+
+    def test_a_picture_from_an_older_release_judges_only_the_folders_it_listed(self):
+        # Releases before 2026-12-22 did not list Pictures or the Flatpak folder: what is in them stays.
+        (self.home/'.local/share/flatpak/db').mkdir(parents=True)
+        (self.home/'Pictures/Trips').mkdir(parents=True)
+        self.mod.before()
+        first = json.loads((self.mod.STATE/'before.json').read_text())
+        first['entries'] = [e for e in first['entries'] if not e.startswith(('Pictures/', '.local/share/flatpak/'))]
+        del first['watched']
+        (self.mod.STATE/'before.json').write_text(json.dumps(first))
+        self.mod.after()
+        self.mod.purge(str(self.root/'nosetup'))
+        self.assertTrue((self.home/'.local/share/flatpak/db').is_dir())
+        self.assertTrue((self.home/'Pictures/Trips').is_dir())
+
+    def test_an_older_picture_still_cleans_a_nautilus_folder_the_desktop_made(self):
+        self.mod.before()
+        first = json.loads((self.mod.STATE/'before.json').read_text())
+        del first['watched']
+        (self.mod.STATE/'before.json').write_text(json.dumps(first))
+        self.mod.after()
+        self.write('.local/share/nautilus/tags/meta.db', 'Finder')
+        self.write('.local/share/nautilus/scripts/Send to Dynamic Island', '# Quickintosh managed file tray service\n')
+        self.mod.purge(str(self.root/'nosetup'))
+        self.assertFalse((self.home/'.local/share/nautilus').exists())
+
+    def test_finder_actions_go_from_a_nautilus_folder_that_was_there(self):
+        # Ubuntu GNOME: ~/.local/share/nautilus existed, so the Finder actions written inside it were never looked at.
+        self.write('.local/share/nautilus/tags/meta.db', 'GNOME', age=100)
+        self.write('.local/share/nautilus/scripts/Mine before', '#!/bin/sh\necho mine\n', age=100)
+        self.mod.before()
+        marker = '#!/bin/sh\n# Quickintosh managed file tray service\nexec /nix/store/x-python bridge "$@"\n'
+        self.write('.local/share/nautilus/scripts/Send to Dynamic Island', marker)
+        self.mod.after()
+        self.write('.local/share/nautilus/scripts/Mine after', '#!/bin/sh\necho mine too\n')
+        self.mod.purge(str(self.root/'nosetup'))
+        scripts = self.home/'.local/share/nautilus/scripts'
+        self.assertEqual(sorted(p.name for p in scripts.iterdir()), ['Mine after', 'Mine before'])
+        self.assertTrue((self.home/'.local/share/nautilus/tags/meta.db').exists())
+
     def test_a_session_log_from_before_the_install_stays(self):
         self.write('.xsession-errors', 'Cinnamon session log', age=100)
         self.mod.before()
@@ -762,21 +911,280 @@ class DesktopRemoval(Root):
         self.assertEqual((self.root/'home/tester/.config/monitors.xml').read_text(), '<monitors/>')
         self.assertTrue((self.root/'home/tester/.local/share/gnome-shell/extensions/e/metadata.json').exists())
 
-    def test_refuses_when_simulation_takes_the_network(self):
+    def test_install_reasons_are_exactly_as_before_after_the_uninstall(self):
+        # pacman -S marks every name it reinstalls as explicit, and the keep-list pin marks dependencies explicit:
+        # both are undone, or the package manager would never clean those dependencies up again.
         fake, engine = self.gnome_host()
-        fake.requires['gnome-shell'].append('networkmanager')
+        fake.explicit = {'gnome-shell', 'gdm', 'vim', 'linux'}
+        engine.packages.install = system.Packages.install.__get__(engine.packages)
+        before = fake.explicit & fake.db
+        desktops.remove(engine)
+        self.assertIn('networkmanager', fake.explicit)  # protected while the removal runs
+        engine.uninstall()
+        self.assertTrue({'gnome-shell', 'gdm', 'nautilus', 'mutter', 'gjs'} <= fake.db)
+        self.assertEqual(fake.explicit & fake.db, before)
+
+    def test_the_persons_settings_of_a_removed_desktop_come_back(self):
+        # pacman keeps an edited config as .pacsave (rpm: .rpmsave; apt purge deletes it) and a reinstall puts the
+        # default in its place: the person's login settings would be lost.
+        fake, engine = self.gnome_host()
+        fake.files = {'gdm': ['/etc/gdm/', '/etc/gdm/custom.conf', '/etc/pam.d/gdm-autologin', '/usr/bin/gdm']}
+        mine = '[daemon]\nAutomaticLoginEnable=True\nAutomaticLogin=tester\n'
+        self.put('etc/gdm/custom.conf', mine)
+        self.put('etc/pam.d/gdm-autologin', 'auth required pam_permit.so\n')
+        self.put('etc/pam.d/other.pacsave', 'the persons own, from long ago')
+        desktops.remove(engine)
+        (self.root/'etc/gdm/custom.conf').rename(self.root/'etc/gdm/custom.conf.pacsave')  # what pacman -Rns does
+        (self.root/'etc/pam.d/gdm-autologin').unlink()
+
+        def reinstall(names, upgrade=True, log=None):
+            fake.db.update(names)
+            self.put('etc/gdm/custom.conf', '# GDM configuration storage\n')
+            self.put('etc/pam.d/gdm-autologin', 'auth required pam_permit.so\n')
+        engine.packages.install = reinstall
+        self.assertEqual(engine.uninstall(), [])
+        self.assertEqual((self.root/'etc/gdm/custom.conf').read_text(), mine)
+        self.assertFalse((self.root/'etc/gdm/custom.conf.pacsave').exists())
+        self.assertEqual((self.root/'etc/pam.d/other.pacsave').read_text(), 'the persons own, from long ago')
+
+    def test_switching_the_login_screen_never_takes_folders_it_shares_with_the_system(self):
+        # The LightDM install once had no list of /etc before it: its uninstall deleted all of /etc/pam.d.
+        fake, engine = self.gnome_host()
+        fake.files.update({'lightdm': ['/etc/pam.d/', '/etc/pam.d/lightdm', '/etc/lightdm/', '/etc/lightdm/lightdm.conf']})
+        self.put('etc/pam.d/system-login', 'auth include system-auth\n')
+        self.put('etc/pam.d/sshd', 'auth include system-remote-login\n')
+        plain = engine.packages.install
+
+        def install(names, upgrade=True, log=None):
+            plain(names, upgrade, log)
+            if 'lightdm' in names:
+                self.put('etc/pam.d/lightdm', 'auth include system-login\n')
+                self.put('etc/lightdm/lightdm.conf', '[Seat:*]\n')
+        engine.packages.install = install
+        desktops.remove(engine)
+        greeter = [e for e in engine.receipt.data['entries'] if e['kind'] == 'packages'][-1]
+        self.assertIn('lightdm', greeter['added'])
+        self.assertIn('/etc/pam.d', greeter['state_before'])
+        engine.uninstall()
+        self.assertTrue((self.root/'etc/pam.d/system-login').is_file())
+        self.assertTrue((self.root/'etc/pam.d/sshd').is_file())
+        self.assertFalse((self.root/'etc/lightdm').exists())  # LightDM's own folder, made by the install, goes
+
+    def test_the_x_servers_cache_in_roots_home_goes_with_lightdm(self):
+        # GDM's greeter is Wayland; LightDM starts an X server as root, which keeps a shader cache in /root/.cache.
+        fake, engine = self.gnome_host()
+        self.put('root/.cache/pip/x', 'roots own')
+        desktops.remove(engine)
+        self.put('root/.cache/mesa_shader_cache/index', 'x')
+        self.put('root/.cache/mesa_shader_cache/2a/ab', 'x')
+        engine.uninstall()
+        self.assertFalse((self.root/'root/.cache/mesa_shader_cache').exists())
+        self.assertTrue((self.root/'root/.cache/pip/x').exists())
+
+    def test_a_login_screen_that_is_already_the_replacement_stays(self):
+        # Fedora KDE installs from before Plasma Login use SDDM, which is also what replaces a removed login screen.
+        fake = FakeHost('arch', installed={'base', 'linux', 'networkmanager', 'plasma-workspace', 'kwin', 'sddm'},
+                        requires={'plasma-workspace': ['kwin']})
+        fake.groups = {'plasma': ['plasma-workspace', 'kwin', 'sddm']}
+        self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
+        engine = SystemEngine.engine(self, fake, {'desktop': 'replace', 'remove': ['kde']}, manager='sddm',
+                                     desktops={'kde': ['/usr/share/wayland-sessions/plasma.desktop']})
+        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        with unittest.mock.patch.dict(desktops.i18n.REPLACEMENT_MANAGER, {'arch': 'sddm'}), \
+                unittest.mock.patch.dict(desktops.GREETER, {'arch': ['sddm']}):
+            desktops.remove(engine)
+        self.assertFalse({'plasma-workspace', 'kwin'} & fake.db)
+        self.assertIn('sddm', fake.db)
+        self.assertFalse(any(c[:2] == ['systemctl', 'disable'] and 'sddm.service' in c for c in fake.calls))
+
+    def test_system_support_the_desktop_pulled_in_stays_and_gets_its_reason_back(self):
+        # Ubuntu 24.04: removing ubuntu-desktop-minimal took printer drivers, VPN plugins, sound routing, fonts and
+        # fingerprint login with it. Those serve any desktop: kept, and as dependencies again after the uninstall.
+        fake, engine = self.gnome_host()
+        support = ['printer-driver-brlaser', 'network-manager-openvpn', 'pipewire-alsa', 'fonts-noto-cjk', 'fprintd',
+                   'power-profiles-daemon', 'xdg-utils']
+        fake.requires['gnome-shell'] += support
+        fake.db.update(support)
+        desktops.remove(engine)
+        self.assertFalse({'gnome-shell', 'mutter', 'gjs', 'gdm'} & fake.db)
+        self.assertLessEqual(set(support), fake.db)
+        engine.uninstall()
+        self.assertIn('gnome-shell', fake.db)
+        self.assertFalse(set(support) & fake.explicit)
+
+    def test_the_login_screen_link_debian_makes_by_hand_comes_back(self):
+        # Ubuntu's gdm3.service has no [Install]: its package links display-manager.service. Disabling LightDM took the
+        # only link and enabling gdm3 made none: the uninstall booted to a text console.
+        fake, engine = self.gnome_host()
+        link = self.root/'etc/systemd/system/display-manager.service'
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to('/usr/lib/systemd/system/gdm.service')
+        desktops.remove(engine)
+        link.unlink()  # what systemctl disable lightdm does
+        engine.uninstall()
+        self.assertEqual(os.readlink(link), '/usr/lib/systemd/system/gdm.service')
+
+    def test_packages_that_were_there_keep_their_install_reason(self):
+        # apt-get install marks a package it was asked for as manual, also one GNOME had pulled in already.
+        fake = FakeHost(installed={'base', 'git', 'pipewire'})
+        fake.explicit = {'base'}
+        engine = SystemEngine.engine(self, fake)
+        def install(names, upgrade=True, log=None):
+            fake.db.update(names)
+            fake.explicit.update(names)
+        engine.packages.install = install
+        engine.recorded_install(['git', 'pipewire', 'hyprland'])
+        engine.uninstall()
+        self.assertEqual(fake.db, {'base', 'git', 'pipewire'})
+        self.assertEqual(fake.explicit & fake.db, {'base'})
+
+    def test_a_system_account_still_in_use_is_freed_before_it_goes(self):
+        # Ubuntu: LightDM's greeter still ran as lightdm when its package went; userdel refused and the account stayed.
+        fake = FakeHost(installed={'base'})
+        self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
+        self.put('etc/group', 'root:x:0:\ntester:x:1000:\n')
+        engine = SystemEngine.engine(self, fake)
+        def install(names, upgrade=True, log=None):
+            fake.db.update(names)
+            with open(self.root/'etc/passwd', 'a') as f:
+                f.write('lightdm:x:980:980::/var/lib/lightdm:/bin/false\n')
+        engine.packages.install = install
+        engine.recorded_install(['lightdm'])
+        busy = {'lightdm'}
+        real = engine.run
+        def run(args, **kw):
+            if args[0] == 'userdel' and args[-1] in busy:
+                return subprocess.CompletedProcess(args, 8, '', f'userdel: user {args[-1]} is currently used by process 2974')
+            if args[:3] == ['pkill', '-KILL', '-u']:
+                busy.discard(args[3])
+            if args[0] == 'userdel':
+                text = (self.root/'etc/passwd').read_text()
+                (self.root/'etc/passwd').write_text(''.join(l for l in text.splitlines(True) if not l.startswith(args[-1]+':')))
+            return real(args, **kw)
+        engine.run = run
+        engine.uninstall()
+        self.assertNotIn('lightdm:', (self.root/'etc/passwd').read_text())
+
+    def test_folders_a_purge_script_empties_away_come_back_while_their_package_stays(self):
+        # Ubuntu: dh_apparmor's postrm in lightdm runs "rmdir /etc/apparmor.d/disable"; apparmor owns that folder.
+        fake = FakeHost(installed={'base', 'apparmor'})
+        fake.files = {'apparmor': ['/etc/apparmor.d/', '/etc/apparmor.d/disable/']}
+        (self.root/'etc/apparmor.d/disable').mkdir(parents=True)
+        engine = SystemEngine.engine(self, fake)
+        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        engine.recorded_install(['lightdm'])
+        real = engine.packages.run
+        def run(args, **kw):
+            if args[0] == 'pacman' and args[1].startswith('-R') and 'lightdm' in args and '-Rp' not in args:
+                (self.root/'etc/apparmor.d/disable').rmdir()
+            return real(args, **kw)
+        engine.packages.run = run
+        engine.uninstall()
+        self.assertNotIn('lightdm', fake.db)
+        self.assertTrue((self.root/'etc/apparmor.d/disable').is_dir())
+
+    def test_accounts_a_purge_deletes_come_back_unchanged_before_the_reinstall(self):
+        # Ubuntu: gdm3's postrm runs "deluser --system gdm"; the reinstall made gdm again with another UID, at the end.
+        fake, engine = self.gnome_host()
+        files = {'etc/passwd': 'root:x:0:0::/root:/bin/bash\ngdm:x:120:125:Gnome Display Manager:/var/lib/gdm3:/bin/false\n'
+                               'tester:x:1000:1000::/home/tester:/bin/bash\n',
+                 'etc/shadow': 'root:*:19000:0:99999:7:::\ngdm:*:19000:0:99999:7:::\ntester:$y$secret:19000:0:99999:7:::\n',
+                 'etc/group': 'root:x:0:\ngdm:x:125:\ntester:x:1000:\n',
+                 'etc/gshadow': 'root:*::\ngdm:!::\ntester:!::\n'}
+        for path, text in files.items():
+            self.put(path, text)
+        def drop_gdm():
+            for path in files:
+                lines = (self.root/path).read_text().splitlines(True)
+                (self.root/path).write_text(''.join(l for l in lines if not l.startswith('gdm:')))
+        real = engine.run
+        def run(args, **kw):
+            result = real(args, **kw)
+            if args[:2] == ['pacman', '-Rns'] and 'gdm' in args:
+                drop_gdm()  # its purge script
+            return result
+        engine.run = run
+        install = engine.packages.install
+        def reinstall(names, upgrade=True, log=None):
+            install(names, upgrade, log)
+            if 'gdm' in names and 'gdm:' not in (self.root/'etc/passwd').read_text():
+                with open(self.root/'etc/passwd', 'a') as f:  # its postinst, when the account is missing
+                    f.write('gdm:x:131:131:Gnome Display Manager:/var/lib/gdm3:/bin/false\n')
+        engine.packages.install = reinstall
+        desktops.remove(engine)
+        self.assertNotIn('gdm:', (self.root/'etc/passwd').read_text())
+        engine.uninstall()
+        for path, text in files.items():
+            self.assertEqual((self.root/path).read_text(), text, path)
+
+    def test_a_receipt_without_the_folder_list_deletes_no_folder(self):
+        # Receipts written by the release that had the bug above: their uninstall must not delete shared folders.
+        fake, engine = self.gnome_host()
+        self.put('etc/pam.d/system-login', 'auth include system-auth\n')
+        entry = {'kind': 'packages', 'added': ['lightdm']}
+        fake.files['lightdm'] = ['/etc/pam.d/lightdm']
+        self.assertEqual(engine.leftovers(entry, ['lightdm']), [])
+        self.assertTrue((self.root/'etc/pam.d/system-login').is_file())
+
+    def test_refuses_when_simulation_takes_the_network(self):
+        # The keep-list is pinned first, so only a target itself can still take it.
+        fake, engine = self.gnome_host()
+        fake.groups['gnome'].append('networkmanager')
         with self.assertRaisesRegex(desktops.RemovalRefused, 'networkmanager'):
             desktops.remove(engine)
         self.assertIn('gdm', fake.db)  # nothing removed
         self.assertFalse(any(c[:2] == ['pacman', '-Rns'] and '--print' not in c for c in fake.calls))
 
-    def test_refuses_a_debian_removal_that_would_install_a_stand_in(self):
-        # apt keeps a dependency satisfied by installing another provider; nothing would record it for the undo.
+    def stand_in_host(self, wanted, still=False):
+        """apt's preview asks for providers of what GNOME Shell provided; the install may not satisfy it."""
         engine = SystemEngine.engine(self, FakeHost('debian'))
-        plan = 'Purg gnome-shell [46]\nPurg dconf-gsettings-backend [0.40]\nInst xfconf-gsettings-backend (4.20)\n'
-        engine.run = lambda args, **kw: subprocess.CompletedProcess(args, 0, plan, '')
+        installed = []
+        engine.recorded_install = lambda names, upgrade=True: installed.append(list(names))
+        def run(args, **kw):
+            plan = 'Purg gnome-shell [46]\nPurg update-notifier-common [3]\n'
+            if still or not installed:
+                plan += ''.join(f'Inst {n} (1)\n' for n in wanted)
+            return subprocess.CompletedProcess(args, 0, plan, '')
+        engine.run = run
+        return engine, installed
+
+    def test_a_debian_removal_installs_and_records_the_stand_ins_apt_wants_first(self):
+        # Ubuntu 24.04: Software Updater stays and needs a polkit agent and a notification daemon, which GNOME Shell
+        # provided. Installed as a recorded install, the uninstall takes them away again once GNOME is back.
+        engine, installed = self.stand_in_host(['notification-daemon', 'policykit-1-gnome'])
+        removal = desktops.Remover(engine).simulate(['gnome-shell'])
+        self.assertEqual(installed, [['notification-daemon', 'policykit-1-gnome']])
+        self.assertEqual(removal, ['gnome-shell', 'update-notifier-common'])
+
+    def test_refuses_a_debian_removal_that_still_wants_to_install_after_the_stand_ins(self):
+        engine, installed = self.stand_in_host(['xfconf-gsettings-backend'], still=True)
         with self.assertRaisesRegex(desktops.RemovalRefused, 'xfconf-gsettings-backend'):
             desktops.Remover(engine).simulate(['gnome-shell'])
+
+    def test_refuses_a_debian_removal_that_wants_a_whole_other_desktop_in_its_place(self):
+        engine, installed = self.stand_in_host([f'xfce4-part{i}' for i in range(9)])
+        with self.assertRaisesRegex(desktops.RemovalRefused, 'xfce4-part0'):
+            desktops.Remover(engine).simulate(['gnome-shell'])
+        self.assertEqual(installed, [])
+
+    def test_the_stand_ins_go_after_the_desktop_is_back(self):
+        fake = FakeHost('debian', installed={'base', 'gnome-shell', 'update-manager'},
+                        requires={'update-manager': ['base']})
+        self.put('etc/passwd', 'root:x:0:0::/root:/bin/bash\ntester:x:1000:1000::/home/tester:/bin/bash\n')
+        engine = SystemEngine.engine(self, fake, {'desktop': 'replace', 'remove': ['gnome']},
+                                     desktops={'gnome': ['/usr/share/wayland-sessions/gnome.desktop']})
+        engine.packages.install = lambda names, upgrade=True, log=None: fake.db.update(names)
+        real = engine.run
+        def run(args, **kw):
+            if args[:3] == ['apt-get', '-s', 'purge']:
+                wanted = '' if 'policykit-1-gnome' in fake.db else 'Inst policykit-1-gnome (1)\n'
+                return subprocess.CompletedProcess(args, 0, 'Purg gnome-shell [46]\n'+wanted, '')
+            return real(args, **kw)
+        engine.run = run
+        desktops.remove(engine)
+        self.assertEqual(fake.db, {'base', 'update-manager', 'policykit-1-gnome'})
+        engine.uninstall()
+        self.assertEqual(fake.db, {'base', 'update-manager', 'gnome-shell'})
 
     def test_omarchy_is_never_removed_automatically(self):
         fake, engine = self.gnome_host()

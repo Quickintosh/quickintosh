@@ -48,7 +48,16 @@ def capture():
   files[name]={'link':os.readlink(p)} if p.is_symlink() else {'data':base64.b64encode(p.read_bytes()).decode()} if p.exists() else None
  try:rounding=json.loads(run('hyprctl','getoption','decoration:rounding','-j').stdout).get('int',12)
  except (ValueError,TypeError):rounding=12
- return {'rounding':rounding,'files':files,'settings':[[s,k,run('gsettings','get',s,k).stdout.strip()] for s,k in KEYS]}
+ return {'rounding':rounding,'files':files,'settings':[[s,k,run('gsettings','get',s,k).stdout.strip(),user_set(s,k)] for s,k in KEYS]}
+def user_set(schema,key):
+ # True when dconf holds the person's own value, not only the schema's default.
+ try:
+  from gi.repository import Gio
+  source=Gio.SettingsSchemaSource.get_default()
+  found=source.lookup(schema,True) if source else None
+  if found is None or not found.has_key(key):return True
+  return Gio.Settings.new_full(found,None,None).get_user_value(key) is not None
+ except Exception:return True
 def restore(snapshot):
  run('hyprctl','eval','hl.config({decoration={rounding='+str(int(snapshot.get("rounding",12)))+'}})')
  for name,value in snapshot['files'].items():
@@ -57,8 +66,12 @@ def restore(snapshot):
   elif 'link' in value:
    p.unlink(missing_ok=True);p.symlink_to(value['link'])
   else:write(p,base64.b64decode(value['data']))
- for schema,key,value in snapshot['settings']:
-  if value:run('gsettings','set',schema,key,value)
+ for entry in snapshot['settings']:
+  schema,key,value=entry[:3]
+  # A key the person never set goes back to its default, which may differ by now: Ubuntu's Yaru default comes with
+  # its desktop, so one captured while that desktop was away read as 'Adwaita'.
+  if len(entry)>3 and not entry[3]:run('gsettings','reset',schema,key)
+  elif value:run('gsettings','set',schema,key,value)
 def ini(path):
  c=configparser.ConfigParser(interpolation=None,strict=False);c.optionxform=str
  if path.exists():c.read(path)
@@ -200,7 +213,7 @@ def apply(theme_root,icon_root,color,first_entry=False):
    preferences=FINDER_DEFAULTS.copy()
    try:
     previous=json.loads((STATE/'last-quickintosh.json').read_text())
-    for schema,key,value in previous['settings']:
+    for schema,key,value,*_ in previous['settings']:
      if (schema,key) in preferences and value:preferences[schema,key]=value
    except (OSError,ValueError,KeyError):pass
    for (schema,key),value in preferences.items():run('gsettings','set',schema,key,value)

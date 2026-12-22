@@ -83,6 +83,51 @@ class Packages:
         return {line.split('\t')[0] for line in self.out(['dpkg-query', '-W', '-f', '${Package}\t${Status}\n']).splitlines()
                 if line.endswith('install ok installed')}
 
+    def explicit(self):
+        """Packages installed by the person, not pulled in as dependencies."""
+        return {name for name, reason in self.reasons().items() if reason in ('explicit', 'manual', 'user')}
+
+    def reasons(self):
+        """Why each package is installed, in the package manager's own terms: explicit or dependency (pacman), manual
+        or auto (apt), user, dependency, weak or group (dnf)."""
+        if self.family == 'arch':
+            found = dict.fromkeys(self.out(['pacman', '-Qdq']).split(), 'dependency')
+            found.update(dict.fromkeys(self.out(['pacman', '-Qeq']).split(), 'explicit'))
+            return found
+        if self.family == 'fedora':
+            words = {'User': 'user', 'External User': 'user', 'Dependency': 'dependency', 'Weak Dependency': 'weak',
+                     'Group': 'group', 'Clean': 'dependency'}
+            found = {}
+            for line in self.out(['dnf', 'repoquery', '--installed', '--queryformat', '%{name}\t%{reason}\n']).splitlines():
+                name, _, reason = line.partition('\t')
+                if reason in words:
+                    found[name] = words[reason]
+            return found
+        found = dict.fromkeys(self.out(['apt-mark', 'showauto']).split(), 'auto')
+        found.update(dict.fromkeys(self.out(['apt-mark', 'showmanual']).split(), 'manual'))
+        return found
+
+    MARK = {'arch': {'explicit': ['pacman', '-D', '--asexplicit'], 'dependency': ['pacman', '-D', '--asdeps']},
+            'debian': {'manual': ['apt-mark', 'manual'], 'auto': ['apt-mark', 'auto']},
+            # dnf asks before changing a reason. A group reason needs its group: those keep the reason dnf gives them.
+            'fedora': {'user': ['dnf', 'mark', '-y', 'user'], 'dependency': ['dnf', 'mark', '-y', 'dependency'],
+                       'weak': ['dnf', 'mark', '-y', 'weak']}}
+    KEPT_REASON = {'arch': 'explicit', 'debian': 'manual', 'fedora': 'user'}
+
+    def set_reasons(self, reasons, log=None):
+        """Mark packages with the reasons given ({name: reason}), as reasons() reports them."""
+        by_reason = {}
+        for name, reason in reasons.items():
+            by_reason.setdefault(reason, []).append(name)
+        for reason, names in sorted(by_reason.items()):
+            command = self.MARK[self.family].get(reason)
+            if command:
+                self.run(command+sorted(names), check=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+
+    def mark_kept(self, names, log=None):
+        """Mark packages as the person's, so no removal takes them as orphans."""
+        self.set_reasons(dict.fromkeys(names, self.KEPT_REASON[self.family]), log)
+
     def install(self, names, upgrade=True, log=None):
         env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
         if self.family == 'arch':
@@ -252,7 +297,18 @@ class System:
             self.run([converter, policy], check=False, stdout=self.log, stderr=self.log)
 
     def generated(self):
-        return sorted(path for path in GENERATED if (self.root/path.lstrip('/')).exists())
+        found = {path for path in GENERATED if (self.root/path.lstrip('/')).exists()}
+        # Any icon theme's cache: GTK's hook writes one for every theme installed while it is there.
+        found |= {'/'+str(p.relative_to(self.root)) for p in (self.root/'usr/share/icons').glob('*/icon-theme.cache')}
+        return sorted(found)
+
+    @staticmethod
+    def generated_tool(path):
+        if path in GENERATED:
+            return GENERATED[path]
+        if re.fullmatch(r'/usr/share/icons/[^/]+/icon-theme\.cache', path):
+            return ['gtk-update-icon-cache', '-q', '-t', '-f', os.path.dirname(path)]
+        return None
 
     def generated_leftovers(self, entry):
         """Indexes that appeared with the install: rebuilt by their tool if it stays, else deleted."""
@@ -260,7 +316,7 @@ class System:
             return
         rebuilt = []
         for path in sorted(set(self.generated()) - set(entry['generated_before'])):
-            tool = GENERATED[path]
+            tool = self.generated_tool(path)
             if tool and (self.root/'usr/bin'/tool[0]).exists():
                 if tool not in rebuilt:
                     rebuilt.append(tool)
@@ -299,8 +355,7 @@ class System:
 
     def install_packages(self):
         names = package_names(self.family, wanted_groups(self.plan, self.host))
-        self.recorded_install(names, state_before=sorted(self.state_entries()), accounts_before=self.accounts(),
-                              generated_before=self.generated(), selinux_before=self.selinux_modules())
+        self.recorded_install(names)
 
     FOLDER_ROOTS = ('usr', 'etc', 'opt', 'var/lib')
     FOLDER_SKIP = {'containers', 'docker', 'flatpak', 'snapd', 'machines', 'libvirt', 'lxd', 'lxc', 'quickintosh'}
@@ -329,13 +384,18 @@ class System:
         path = self.root/entry.get('folders_before', '/nonexistent').lstrip('/')
         return set(gzip.decompress(path.read_bytes()).decode().splitlines()) if path.is_file() else None
 
-    def recorded_install(self, names, upgrade=True, **before):
+    def recorded_install(self, names, upgrade=True):
         """Install packages, recorded before anything changes: an install killed halfway (a lost connection, a
-        restart) still leaves a receipt entry, and the uninstall works out what was added from the list kept."""
+        restart) still leaves a receipt entry, and the uninstall works out what was added from the list kept.
+        Every install takes all its lists of what was there before: the uninstall's cleanup only judges against them."""
         installed = self.packages.installed()
+        # Asking for a package that is there makes it the person's (apt, dnf): its reason comes back with the uninstall.
+        reasons = {n: r for n, r in self.packages.reasons().items() if n in set(names)}
         entry = self.receipt.record(kind='packages', installed_before=sorted(installed), folders_before=self.save_folders(),
+                                    reasons_before=reasons,
                                     started=time.time() - 1,  # file times are coarser than the clock on some filesystems
-                                    **before)
+                                    state_before=sorted(self.state_entries()), accounts_before=self.accounts(),
+                                    generated_before=self.generated(), selinux_before=self.selinux_modules())
         try:
             self.packages.install(names, upgrade=upgrade, log=self.log)
         finally:
@@ -376,7 +436,11 @@ class System:
             for name in sorted(set(now[kind]) - set(before[kind]) - declared):
                 if kind == 'user' and name == self.user:
                     continue
-                self.run([tool, name], check=False, stdout=self.log, stderr=self.log)
+                result = self.run([tool, name], check=False, stdout=self.log, stderr=self.log)
+                if kind == 'user' and result.returncode == 8:  # in use: a daemon of a removed package still runs as it
+                    self.run(['pkill', '-KILL', '-u', name], check=False, stdout=self.log, stderr=self.log)
+                    time.sleep(1)
+                    self.run([tool, name], check=False, stdout=self.log, stderr=self.log)
 
     def stop_units(self, files):
         """Daemons of removed packages keep running (and keep their users busy) until stopped.
@@ -386,17 +450,47 @@ class System:
         for unit in units:  # one by one: systemctl refuses the whole list when one unit is not loaded
             self.run(['systemctl', 'stop', unit], check=False, stdout=self.log, stderr=self.log)
 
-    def leftovers(self, entry, removed):
+    def tmpfiles_folders(self, files):
+        """Folders the packages' systemd-tmpfiles rules create (LightDM's /var/lib/lightdm-data): never in their file lists."""
+        folders = set()
+        for path in files:
+            if re.fullmatch(r'/usr/lib/tmpfiles\.d/[^/]+\.conf', path):
+                try:
+                    text = (self.root/path.lstrip('/')).read_text(errors='replace')
+                except OSError:
+                    continue
+                for line in text.splitlines():
+                    parts = line.split()
+                    if len(parts) >= 2 and parts[0].rstrip('!-') in ('d', 'D', 'v', 'q', 'Q') and parts[1].startswith('/'):
+                        folders.add(os.path.normpath(parts[1]))
+        return folders
+
+    # Purge scripts empty these away though another package owns them (dh_apparmor: "rmdir /etc/apparmor.d/disable").
+    SCRIPT_EMPTIED = ('/etc/apparmor.d', '/etc/apparmor.d/disable', '/etc/apparmor.d/force-complain', '/etc/apparmor.d/local')
+
+    def restore_owned_folders(self):
+        """Folders an installed package owns that a removal's scripts took: made again, as the package has them."""
+        missing = [p for p in self.SCRIPT_EMPTIED if not (self.root/p.lstrip('/')).exists()]
+        if not missing:
+            return
+        owned = self.packages.owned_all()
+        for path in missing:
+            if path in owned:
+                (self.root/path.lstrip('/')).mkdir(mode=0o755, parents=True, exist_ok=True)
+
+    def leftovers(self, entry, removed, declared=()):
         """Configuration and state folders that removed packages created and left behind."""
         owned = set()
-        for line in self.packages.files(removed):
+        for line in [*self.packages.files(removed), *declared]:
             parts = Path(line).parts
             for depth, top in ((2, ('etc',)), (3, ('var', 'lib'))):
                 if len(parts) > depth and parts[1:depth] == top:
                     owned.add('/'+'/'.join(parts[1:depth+1]))
+        if 'state_before' not in entry:
+            return []  # no list of what was there before: judge nothing (a missing list once meant all of /etc)
         names = set(removed)
         gone = []
-        for path in sorted(self.state_entries() - set(entry.get('state_before', []))):
+        for path in sorted(self.state_entries() - set(entry['state_before'])):
             name = Path(path).name
             if path in owned or name in names:
                 target = self.root/path.lstrip('/')
@@ -594,6 +688,19 @@ class System:
             profile = home/'.profile'
         self.receipt.append_block(str(profile), TTY_AUTOSTART)
 
+    def join_group(self, group):
+        """Add the user to a group, creating it if needed; both are undone on uninstall."""
+        path = self.root/'etc/group'
+        lines = path.read_text().splitlines() if path.is_file() else []
+        found = next((line.split(':') for line in lines if line.split(':')[0] == group), None)
+        if found and self.user in found[3].split(','):
+            return
+        if not found:
+            self.receipt.record(kind='group-created', name=group)
+            self.run(['groupadd', '--system', group], check=True, stdout=self.log, stderr=self.log)
+        self.receipt.record(kind='group-member', name=group, user=self.user)
+        self.run(['gpasswd', '--add', self.user, group], check=True, stdout=self.log, stderr=self.log)
+
     def autologin(self, manager):
         user = self.user
         if manager in ('gdm', 'gdm3'):
@@ -603,6 +710,9 @@ class System:
         elif manager == 'lightdm':
             self.receipt.write_file('/etc/lightdm/lightdm.conf.d/90-quickintosh.conf',
                                     f'[Seat:*]\nautologin-user={user}\nautologin-session=quickintosh\n')
+            if self.family == 'arch':
+                # Arch's pam.d/lightdm-autologin skips the password only for members of this group.
+                self.join_group('autologin')
         elif manager in ('sddm', 'plasmalogin'):
             directory = '/etc/sddm.conf.d' if manager == 'sddm' else '/etc/plasmalogin.conf.d'
             self.receipt.write_file(directory+'/90-quickintosh.conf', f'[Autologin]\nUser={user}\nSession=quickintosh\n')
@@ -613,23 +723,37 @@ class System:
 
     # Uninstall ------------------------------------------------------------
     def handlers(self):
+        def group_member(entry, notes):
+            self.run(['gpasswd', '--delete', entry['user'], entry['name']], check=False, stdout=self.log, stderr=self.log)
+
+        def group_created(entry, notes):
+            self.run(['groupdel', entry['name']], check=False, stdout=self.log, stderr=self.log)
+
         def packages(entry, notes):
             if 'added' not in entry:  # the install was stopped before it finished
                 entry['added'] = sorted(self.packages.installed() - set(entry['installed_before']))
             files = self.packages.files([n for n in entry['added'] if n in self.packages.installed()])
+            declared = self.tmpfiles_folders(files)  # read before the removal takes these files
+            listing = self.packages.files
             self.packages.files = lambda names, cached=files: cached  # lists are gone after removal
-            kept = self.packages.remove_added(entry['added'], self.log)
-            removed = [n for n in entry['added'] if n not in kept]
-            self.stop_units(files)
-            self.leftovers(entry, removed)
-            self.generated_leftovers(entry)
-            self.selinux_leftovers(entry)
-            if removed:
-                self.rebuild_hwdb()
-            for path in self.package_leftovers(files, entry.get('started', entry.get('time', 0)), self.saved_folders(entry)):
-                notes.append(f'kept {path}: settings someone changed')
-            self.remove_accounts(entry)
-            self.forget_folders(entry)  # last: a failed step above keeps it for the next try
+            try:
+                kept = self.packages.remove_added(entry['added'], self.log)
+                removed = [n for n in entry['added'] if n not in kept]
+                self.restore_owned_folders()
+                there = self.packages.installed()
+                self.packages.set_reasons({n: r for n, r in entry.get('reasons_before', {}).items() if n in there}, self.log)
+                self.stop_units(files)
+                self.leftovers(entry, removed, declared)
+                self.generated_leftovers(entry)
+                self.selinux_leftovers(entry)
+                if removed:
+                    self.rebuild_hwdb()
+                for path in self.package_leftovers(files, entry.get('started', entry.get('time', 0)), self.saved_folders(entry)):
+                    notes.append(f'kept {path}: settings someone changed')
+                self.remove_accounts(entry)
+                self.forget_folders(entry)  # last: a failed step above keeps it for the next try
+            finally:
+                self.packages.files = listing  # another install in the receipt lists its own files
             if kept:
                 notes.append('kept packages still needed by other software: '+' '.join(kept))
 
@@ -715,7 +839,8 @@ class System:
         import desktops
         return {'packages': packages, 'service': service, 'service-off': service_off, 'login-records': login_records,
                 'accounts': accounts, 'ini': ini, 'apparmor': apparmor,
-                'fcontext': fcontext, 'nix-installer': nix_installer, **desktops.handlers(self)}
+                'fcontext': fcontext, 'nix-installer': nix_installer, 'group-member': group_member,
+                'group-created': group_created, **desktops.handlers(self)}
 
     def uninstall(self):
         return self.receipt.undo(self.handlers())

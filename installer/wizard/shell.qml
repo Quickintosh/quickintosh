@@ -52,7 +52,7 @@ ShellRoot {
     function summary() {
         var lines = ["• " + tr("s_packages").replace("{}", host.name || "Linux")]
         var switches = mode === "replace" && remove.some(d => (S.owned[d] || []).indexOf(host.display_manager) >= 0)
-        lines.push("• " + (mode === "add" ? tr("s_add") : switches ? tr("s_switch").replace("{}", managerName(host.display_manager))
+        lines.push("• " + (mode === "add" ? tr("s_add") : switches ? tr("s_switch").replace("{0}", managerName(host.display_manager)).replace("{1}", S.managers[S.replacement[host.family] || "lightdm"])
                            : host.display_manager === "none" ? tr("s_default_tty")
                            : tr("s_default").replace("{}", managerName(host.display_manager))))
         if (autologin && mode !== "add") lines.push("• " + tr("s_autologin"))
