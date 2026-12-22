@@ -681,6 +681,19 @@ def restart_shell():
          ROOT / 'bin/rice-shell', 'restart'], timeout=100)
 
 
+def preflight_shell_state():
+    try:
+        return shell_state()
+    except subprocess.TimeoutExpired as error:
+        # Only recover a stalled shell IPC endpoint, never an unrelated
+        # compositor or wallpaper query. Do not restart during verification.
+        if list(error.cmd)[-3:] != ['call', 'rice', 'status']:
+            raise
+    print('Quickintosh is not responding. Restarting the shell before activation.', flush=True)
+    restart_shell()
+    return shell_state()
+
+
 def activate(candidate, live=False, reload_config=False):
     data = installed()
     revision(candidate['revision'])
@@ -695,7 +708,7 @@ def activate(candidate, live=False, reload_config=False):
     sys.path.insert(0, str(bundle / 'arch'))
     activation_module = module(bundle / 'arch/install.py', 'quickintosh_activation')
     activation = activation_module.Activation(HOME, data['platform'])
-    expected = shell_state() if live else None
+    expected = preflight_shell_state() if live else None
     original = RECORD.read_bytes()
     backup = activation.backup
     backup.mkdir(parents=True, exist_ok=True, mode=0o700)

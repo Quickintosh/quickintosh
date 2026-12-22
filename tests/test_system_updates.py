@@ -385,6 +385,23 @@ class ShellState(unittest.TestCase):
     def configure(self, **wallpaper):
         u.write(u.HOME/'.config/quickintosh/shell-config.json', dict(wallpaper=wallpaper))
 
+    def test_stalled_shell_restarts_once_before_live_update(self):
+        timeout = subprocess.TimeoutExpired(['quickintosh', 'ipc', 'call', 'rice', 'status'], 8)
+        with patch.object(u, 'shell_state', side_effect=[timeout, {'ready': True}, timeout, timeout]), \
+                patch.object(u, 'restart_shell') as restart:
+            self.assertEqual(u.preflight_shell_state(), {'ready': True})
+            restart.assert_called_once()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                u.preflight_shell_state()
+            self.assertEqual(restart.call_count, 2)
+
+    def test_monitor_timeout_does_not_restart_shell(self):
+        timeout = subprocess.TimeoutExpired(['hyprctl', '-j', 'monitors'], 8)
+        with patch.object(u, 'shell_state', side_effect=timeout), patch.object(u, 'restart_shell') as restart:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                u.preflight_shell_state()
+            restart.assert_not_called()
+
     def test_static_wallpaper_does_not_need_the_video_service(self):
         # The service only loads with a video. The IPC client reports a missing target on stdout and exits 0.
         loaded = u.shell_state()
