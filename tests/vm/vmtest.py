@@ -135,6 +135,7 @@ tar -C "$d" -cf - .
 # SELinux policy binary differs even when nothing changed (seen on a fresh Fedora 45 with semodule -B alone).
 NOISE = re.compile(r'^/etc/(\.updated|ld\.so\.cache|selinux/[^/]+/policy/policy\.\d+|(passwd|shadow|group|gshadow|subuid|subgid)-|pacman\.d/gnupg/.*|ssh/ssh_host_.*)$'
                    r'|^/etc/cups/subscriptions\.conf(\.O)?$|^/media/'  # cupsd's runtime state; disks the session mounted
+                   r'|^/var/lib/lightdm/\.local/share/gvfs-metadata/'  # the greeter's own GVFS journal (renamed as it rotates)
                    r'|^/var/(\.updated|crash|backups/(apt\.extended_states|aptitude\.pkgstates)\.\d|lib/ucf/(hashfile|registry)\.\d'
                    r'|lib/(NetworkManager|dhcpcd|dhcp|polkit-1|private|machines|portables|sss|apport|PackageKit|swcatalog'
                    r'|ubuntu-advantage|command-not-found|update-notifier|fwupd|chrony)(/|$))'
