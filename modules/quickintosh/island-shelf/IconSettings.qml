@@ -46,12 +46,11 @@ ColumnLayout {
   }
  }
  Text{Layout.fillWidth:true;text:qsTr('Per-event overrides');color:root.ink;font.family:ShelfStyle.textFamily;font.pixelSize:15;font.weight:Font.DemiBold}
- GridLayout{
-  Layout.fillWidth:true
-  columnSpacing:12;rowSpacing:10
-  columns:width>=customize.implicitWidth+resetButton.implicitWidth+columnSpacing ? 2 : 1
-  ShelfButton{id:customize;Layout.minimumWidth:implicitWidth;objectName:'icon-policy-customize';text:root.overridesExpanded ? qsTr('Hide event icons'):qsTr('Customize events');onClicked:root.overridesExpanded=!root.overridesExpanded}
-  ShelfButton{id:resetButton;Layout.minimumWidth:implicitWidth;objectName:'icon-policy-reset';text:qsTr('Restore defaults');onClicked:ActivityIconPolicy.reset()}
+ Row{
+  Layout.alignment:Qt.AlignLeft
+  spacing:12
+  ShelfButton{objectName:'icon-policy-customize';text:root.overridesExpanded ? qsTr('Hide event icons'):qsTr('Customize events');onClicked:root.overridesExpanded=!root.overridesExpanded}
+  ShelfButton{objectName:'icon-policy-reset';text:qsTr('Restore defaults');onClicked:ActivityIconPolicy.reset()}
  }
  Rectangle{visible:root.overridesExpanded;Layout.fillWidth:true;implicitHeight:overrides.implicitHeight+16;radius:12;color:root.settingsPage ? (Theme.isLight ? '#ffffff':'#2b2b2d'):ShelfStyle.surface
   ColumnLayout{id:overrides;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12;y:8;spacing:6
