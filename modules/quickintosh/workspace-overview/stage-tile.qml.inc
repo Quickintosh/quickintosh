@@ -16,10 +16,17 @@
                             function toggleStage() { StageManagerState.prefs.enabled = !StageManagerState.enabled }
                             Accessible.onPressAction: toggleStage()
                             Rectangle {
-                                anchors.fill: parent; radius: width / 2
-                                color: StageManagerState.enabled ? Theme.accent : "transparent"
-                                GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: "#ffffff" }
+                                anchors.fill: parent
+                                radius: stageToggle.radius
+                                readonly property bool glass: !Theme.plainSurfaces
+                                color: StageManagerState.enabled
+                                    ? Qt.alpha(Theme.accent, glass ? 0.52 : 1)
+                                    : "transparent"
+                                border.width: glass ? 1 : 0
+                                border.color: "#30ffffff"
+                                antialiasing: true
                             }
+                            GalleryPngIcon { anchors.centerIn: parent; size: 32; iconName: "stageManager"; foreground: "#ffffff" }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
