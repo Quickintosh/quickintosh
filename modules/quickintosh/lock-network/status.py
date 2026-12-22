@@ -19,7 +19,7 @@ def link_kind(devices, routes):
 
 def query(command):
     try:
-        return subprocess.check_output(command, text=True, timeout=3, stderr=subprocess.DEVNULL, env={'PATH': __import__('os').environ.get('PATH', ''), 'LC_ALL': 'C'})
+        return subprocess.check_output(command, encoding='utf-8', errors='replace', timeout=3, stderr=subprocess.DEVNULL, env={'PATH': __import__('os').environ.get('PATH', ''), 'LC_ALL': 'C'})
     except (OSError, subprocess.SubprocessError):
         return ''
 

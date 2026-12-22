@@ -8,9 +8,9 @@ import qs.services
 
 Item {
     id: root
-    // Use distance-field glyphs consistently at fractional output scales.
+    // Profile names come from nmcli; never interpret them as rich text.
+    // CFText chooses the glyph renderer for the output scale.
     component PanelText: CFText {
-        renderType: Text.QtRendering
         textFormat: Text.PlainText
     }
     signal closeRequested()

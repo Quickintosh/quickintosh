@@ -64,7 +64,7 @@ class HotspotError(Exception):
 
 def run(args, timeout=12, check=True):
     try:
-        result = subprocess.run(args, text=True, capture_output=True, timeout=timeout,
+        result = subprocess.run(args, encoding='utf-8', errors='replace', capture_output=True, timeout=timeout,
                                 env=dict(os.environ, LC_ALL='C'))
     except FileNotFoundError as error:
         if check:

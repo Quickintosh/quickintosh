@@ -46,7 +46,7 @@ INPUTS = {
 
 
 def run(args, timeout=8, check=True):
-    result = subprocess.run(args, text=True, capture_output=True, timeout=timeout, env=dict(os.environ, LC_ALL='C.UTF-8'))
+    result = subprocess.run(args, encoding='utf-8', errors='replace', capture_output=True, timeout=timeout, env=dict(os.environ, LC_ALL='C.UTF-8'))
     if check and result.returncode:
         raise RuntimeError((result.stderr or result.stdout or 'The service is unavailable.').strip()[:800])
     return result.stdout.strip()

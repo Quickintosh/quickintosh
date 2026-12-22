@@ -443,7 +443,9 @@ Item {
                 color: Theme.ink(parent, false)
                 font.pixelSize:          13
                 font.family:             "SF Pro Text"
-                renderType:              Text.NativeRendering
+                // Same glyph policy as CFText: native only at whole-pixel ratios.
+                readonly property real glyphPixelRatio: Window.window?.devicePixelRatio ?? Screen.devicePixelRatio
+                renderType:              Math.abs(glyphPixelRatio - Math.round(glyphPixelRatio)) < 0.01 ? Text.NativeRendering : Text.QtRendering
                 selectionColor:          "#50ffffff"
                 selectedTextColor:       "#ffffff"
                 placeholderTextColor:    "#60ffffff"
