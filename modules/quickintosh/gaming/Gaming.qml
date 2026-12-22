@@ -226,7 +226,7 @@ Scope {
     }
     Timer {
         id: readyFade
-        running: root.opening && !root.entry && root.library && !!root.browser?.game && !root.browser?.busy
+        running: root.opening && !root.entry && root.library && !!root.browser?.game && root.browser.settled
         interval: 320
         onTriggered: root.dismissOpening()
     }
@@ -241,7 +241,10 @@ Scope {
         if (gameVisible || (!isolated && activeWindow && !startingWindows.includes(activeWindow)))
             dismissOpening()
     }
-    onActiveWindowChanged: handoff()
+    onActiveWindowChanged: {
+        if(activeWindow!==unconfirmedWindow)unconfirmedWindow=null
+        handoff()
+    }
     onChoosingChanged: if(choosing && Controllers.managed && !Controllers.exclusive && play.running)
         play.control({overlay:true})
     Timer {
@@ -298,7 +301,8 @@ Scope {
         const process=AppRegistry.clients[String(ipc?.pid)]
         const ids=[handle?.appId,ipc?.class,ipc?.initialClass,process?.key].map(normal).filter(Boolean)
         const keys=ids.map(k=>normal(AppRegistry.entries[k]?.key)).filter(Boolean)
-        const shared=ids.concat(keys).some(k=>["steam","steam.exe","steamwebhelper","com.valvesoftware.steam",
+        const shared=ids.concat(keys).some(k=>["steam","steam.exe","steamwebhelper","steamwebhelper.exe","steamwebhelper.sh",
+            "steam.sh","steam-runtime-launcher-interface","com.valvesoftware.steam","epicgameslauncher",
             "epicgameslauncher.exe","epic-games-launcher","com.epicgames.launcher","heroic","com.heroicgameslauncher.hgl",
             "lutris","net.lutris.lutris","bottles","com.usebottles.bottles","faugus-launcher","io.github.faugus.faugus-launcher",
             "org.quickintosh.quickgaming","org.quickshell","org.quickintosh.settings"].includes(k))
@@ -347,14 +351,22 @@ Scope {
             return session.shown.includes(session.address(top))
         }
         if(attachedHandle)return handle===attachedHandle
-        const info=windowInfo(handle)
-        return (tracking && childPid>0 && info.pid===childPid) ||
-            !!entry.applications?.some(k=>normal(k) && info.ids.includes(normal(k)))
+        return launchMatches(entry,windowInfo(handle),tracking?childPid:0)
+    }
+    function launchMatches(item,info,pid) {
+        if(!item.media && info.shared)return false
+        // A launcher PID or generic class must never override a different Steam title.
+        const steam=/^steam:([1-9]\d*)$/.exec(item.uid)
+        if(steam && info.ids.some(id=>/^steam_app_[1-9]\d*$/.test(id) && id!=="steam_app_"+steam[1]))return false
+        return (pid>0 && info.pid===pid) ||
+            !!item.applications?.some(k=>normal(k) && info.ids.includes(normal(k)))
     }
     // Launcher windows and transient splash screens do not establish identity.
     // Keep direct games in control even when the desktop shortcuts are enabled.
     readonly property bool gameWindow: active && !locked && (!!activeWindow || !!Hyprland.activeToplevel) &&
-        ((!!activeWindow && activeWindow===unconfirmedWindow) || windowInfo(activeWindow,Hyprland.activeToplevel).game)
+        windowInfo(activeWindow,Hyprland.activeToplevel).game
+    // Preserve direct input on an uncertain handoff without advertising a running game.
+    Binding {target:Controllers;property:"uncertainHandoff";value:!!root.activeWindow && root.activeWindow===root.unconfirmedWindow}
     Binding {target:Controllers;property:"gameWindowReady";value:!!root.entry && root.gameVisible && !root.starting}
     Binding {target:Controllers;property:"externalGame";value:root.gameWindow}
     Binding {target:Controllers;property:"launchPending";value:root.starting}
@@ -451,7 +463,7 @@ Scope {
             handoffLimit.stop()
             return
         }
-        if(activeWindow && !startingWindows.includes(activeWindow)) unconfirmedWindow=activeWindow
+        if(activeWindow && !startingWindows.includes(activeWindow) && !windowInfo(activeWindow).shared)unconfirmedWindow=activeWindow
         suppressReturn=true
         endGame()
         if(active && !locked) Controllers.notification(I18n.tr("QuickGaming"),I18n.tr("Game window not identified. You can reopen the library."),-1)

@@ -30,7 +30,7 @@ FocusScope {
     Accessible.name: I18n.tr("Opening QuickGaming…")
     MouseArea { anchors.fill:parent }
     Keys.onPressed: event=>{
-        if (event.key===Qt.Key_Escape) cancel()
+        if (!event.isAutoRepeat && event.key===Qt.Key_Escape) cancel()
         event.accepted=true
     }
     function tryRelease() {
@@ -68,8 +68,8 @@ FocusScope {
     SequentialAnimation {
         running: !intro.still && intro.arrival>=1 && !intro.releasing
         loops:Animation.Infinite
-        NumberAnimation {target:intro;property:"pulse";to:1;duration:880;easing.type:Easing.InOutSine}
-        NumberAnimation {target:intro;property:"pulse";to:0;duration:880;easing.type:Easing.InOutSine}
+        NumberAnimation {target:intro;property:"pulse";to:1;duration:Math.max(1,GameMotion.duration(880));easing.type:Easing.InOutSine}
+        NumberAnimation {target:intro;property:"pulse";to:0;duration:Math.max(1,GameMotion.duration(880));easing.type:Easing.InOutSine}
     }
     NumberAnimation {
         id:fly

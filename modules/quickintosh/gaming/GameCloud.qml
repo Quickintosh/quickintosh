@@ -504,12 +504,14 @@ GameSheet {
             implicitHeight:36*cloud.unit
             Rectangle {width:parent.width;height:4*cloud.unit;radius:height/2;color:"#26ffffff"}
             Rectangle {
-                width:cloud.prefs.reduceMotion?parent.width:parent.width*.24;height:4*cloud.unit;radius:height/2;color:"white"
+                id:progressBar
+                width:GameMotion.scale===0?parent.width:parent.width*.24;height:4*cloud.unit;radius:height/2;color:"white"
                 SequentialAnimation on x {
-                    running:cloud.visible && !cloud.prefs.reduceMotion
+                    running:cloud.visible && GameMotion.scale>0
+                    onRunningChanged:if(!running)progressBar.x=0
                     loops:Animation.Infinite
-                    NumberAnimation {to:cloud.width*.28;duration:1300;easing.type:Easing.InOutSine}
-                    NumberAnimation {to:0;duration:1300;easing.type:Easing.InOutSine}
+                    NumberAnimation {to:cloud.width*.28;duration:Math.max(1,GameMotion.duration(1300));easing.type:Easing.InOutSine}
+                    NumberAnimation {to:0;duration:Math.max(1,GameMotion.duration(1300));easing.type:Easing.InOutSine}
                 }
             }
         }

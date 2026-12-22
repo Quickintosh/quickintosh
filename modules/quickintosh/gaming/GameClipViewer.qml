@@ -26,11 +26,12 @@ FocusScope {
     }
     Keys.onPressed:e=>{
         Controllers.method="keyboard"
+        e.accepted=true
+        if(e.isAutoRepeat && e.key!==Qt.Key_Left && e.key!==Qt.Key_Right)return
         if(e.key===Qt.Key_Escape || e.key===Qt.Key_Backspace)navigate(1)
         if(e.key===Qt.Key_Space || e.key===Qt.Key_Return || e.key===Qt.Key_Enter)navigate(0)
         if(e.key===Qt.Key_Left || e.key===Qt.Key_Right)navigate(e.key===Qt.Key_Left?13:14)
         if(e.key===Qt.Key_Q || e.key===Qt.Key_E)navigate(e.key===Qt.Key_Q?9:10)
-        e.accepted=true
     }
     Component.onCompleted:{
         forceActiveFocus()

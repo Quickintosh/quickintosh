@@ -144,7 +144,7 @@ FocusScope {
     GameSceneBackground {
         id:scene
         picture:manager.image
-        motion:GameMotion.duration(1)>0
+        motion:GameMotion.scale>0
         end:1
         leftEdge:manager.overlay?.31:.92
         rightEdge:true

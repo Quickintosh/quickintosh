@@ -13,7 +13,7 @@ Rectangle {
     radius: 24
     color: "#101116"
     focus: true
-    function show(position) {index=(position+images.length)%images.length}
+    function show(position) {if(images.length)index=(position+images.length)%images.length}
     function navigate(code) {
         if(code===1)dismissed()
         if(code===13 || code===9 || code===11)show(index-1)
@@ -21,7 +21,10 @@ Rectangle {
     }
     Keys.onPressed: event=>{
         const value=({[Qt.Key_Escape]:1,[Qt.Key_Left]:13,[Qt.Key_Right]:14,[Qt.Key_Space]:0})[event.key]
-        if(value!==undefined){navigate(value);event.accepted=true}
+        if(value!==undefined){
+            event.accepted=true
+            if(!event.isAutoRepeat || value>=11)navigate(value)
+        }
     }
     MouseArea {anchors.fill:parent}
     ColumnLayout {

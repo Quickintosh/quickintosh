@@ -27,7 +27,7 @@ Item {
     signal favorite()
 
     readonly property string titleId: game?.uid || ""
-    onTitleIdChanged: if (GameMotion.duration(1) && !enter.running) enter.start()
+    onTitleIdChanged: if (GameMotion.scale>0 && !enter.running) enter.start()
     NumberAnimation {
         id: enter
         target: heading

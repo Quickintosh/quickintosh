@@ -88,7 +88,7 @@ FocusScope {
         id:cinema
         GameSceneBackground {
             picture:GameImages.enabled?form.scene:""
-            motion:GameMotion.duration(1)>0
+            motion:GameMotion.scale>0
             end:1;leftEdge:.71;rightEdge:true;mass:.91
             Rectangle {anchors.fill:parent;color:"#7107080e"}
         }
@@ -237,7 +237,7 @@ FocusScope {
                 Keys.onPressed:event=>{
                     if((event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && event.modifiers & Qt.ControlModifier) {
                         event.accepted=true
-                        form.submit()
+                        if(!event.isAutoRepeat)form.submit()
                     }
                 }
                 onTextChanged:if(text.length>form.limit)remove(form.limit,text.length)

@@ -68,6 +68,7 @@ Singleton {
     property string quickMenu: ""
     property var surfaces: []
     property bool externalGame: false
+    property bool uncertainHandoff: false
     property bool launchPending: false
     readonly property var activeScope: {
         let best=null
@@ -78,7 +79,7 @@ Singleton {
     }
     readonly property bool surfaceFocused: !!activeScope && !page && !quickMenu
     readonly property bool externalSettings: !settingsClient && applicationId.toLowerCase()==="org.quickintosh.settings"
-    readonly property bool protectedGame: !!gameId || externalGame || launchPending
+    readonly property bool protectedGame: !!gameId || externalGame || uncertainHandoff || launchPending
     function registerScope(item) {
         surfaces=surfaces.filter(s=>s && s!==item).concat([item])
     }

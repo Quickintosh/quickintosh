@@ -28,7 +28,7 @@ FocusScope {
     readonly property bool videoMode:["monitors","resolution","frequency"].includes(section)
     readonly property bool nested:videoMode || editingShortcuts || hardware || ["recording","gallery","safe"].includes(section)
     property string section:""
-    onSectionChanged:if(visible && GameMotion.duration(1))sectionReveal.restart()
+    onSectionChanged:if(visible && GameMotion.scale>0)sectionReveal.restart()
     NumberAnimation {
         id:sectionReveal;target:page;property:"opacity";from:.62;to:1
         duration:GameMotion.duration(270);easing.type:Easing.OutCubic

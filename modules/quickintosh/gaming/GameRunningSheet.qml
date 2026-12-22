@@ -324,7 +324,7 @@ FocusScope {
     }
     GameSceneBackground {
         picture:panel.warning?GameImages.landscape(panel.target):panel.landscape(panel.game)
-        motion:GameMotion.duration(1)>0
+        motion:GameMotion.scale>0
         mass:panel.warning?.57:.9
         end:1
         leftEdge:panel.warning?.86:.82

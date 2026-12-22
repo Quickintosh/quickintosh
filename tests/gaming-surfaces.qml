@@ -341,8 +341,15 @@ ShellRoot {
         if(name==="deskExtraGone")return gaming.running.games.length===1 && gaming.gameFocused &&
             gaming.running.foreground?.uid==="manual:0"
         if(name==="deskGame")return gaming.appId==="org.example.LiveGame" && !gaming.immersive
-        if(name==="deskApp")return gaming.appId==="org.example.Spreadsheet" && !gaming.immersive &&
-                gaming.windows.some(h=>h.appId==="org.example.LiveGame")
+        if(name==="deskApp"){
+            const title={uid:"steam:42",applications:["steam_app_42","steamwebhelper.exe"]}
+            const helper=gaming.windowInfo({appId:"steamwebhelper.exe"})
+            return gaming.appId==="org.example.Spreadsheet" && !gaming.immersive &&
+                gaming.windows.some(h=>h.appId==="org.example.LiveGame") &&
+                !gaming.launchMatches(title,helper,0) &&
+                !gaming.launchMatches(title,{ids:["steam_app_43"],pid:123},123) &&
+                gaming.launchMatches(title,{ids:["steam_app_42"],pid:456},123)
+        }
         if(name==="deskLibrary"){
             if(!gaming.immersive && !gaming.attaching && !Controllers.page){Controllers.openQuickGaming();return false}
             return gaming.immersive && !gaming.running.recovering && !gaming.startingConsole &&
@@ -3723,15 +3730,20 @@ ShellRoot {
                     grid.currentItem?.width>50 && grid.currentItem.height>50 && grid.currentItem.x>=grid.contentX
             }
             if(name==="navLocalResults"){
-                if(!lib.query){lib.finishSearch("a");return false}
+                if(!lib.query){
+                    if(lib.coverGrid.count>1 && lib.coverGrid.currentIndex!==1){lib.coverGrid.currentIndex=1;return false}
+                    lib.finishSearch("  a  ")
+                    return false
+                }
                 const grid=lib.coverGrid
                 if(grid.count>1 && grid.currentIndex===0){input(12);return false}
-                return lib.localResults && grid.columns===1 && grid.currentItem?.chosen &&
+                return lib.query==="a" && lib.localResults && grid.columns===1 && grid.currentItem?.chosen &&
                     grid.width<lib.width*.6 && lib.game===lib.filtered[grid.currentIndex]
             }
             if(name==="navLocalBack"){
                 if(lib.seeking){input(1);return false}
-                return lib.browsingLibrary && !lib.query && lib.coverGrid.width>lib.width*.6
+                return lib.browsingLibrary && !lib.query && lib.coverGrid.width>lib.width*.6 &&
+                    lib.coverGrid.currentIndex===Math.min(1,lib.coverGrid.count-1)
             }
             if(name==="navFind"){
                 if(!lib.keyboard){input(3);return false}

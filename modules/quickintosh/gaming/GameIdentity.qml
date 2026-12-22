@@ -72,7 +72,7 @@ FocusScope {
     Component.onCompleted:forceActiveFocus()
     GameSceneBackground {
         id:scene
-        motion:GameMotion.duration(1)>0
+        motion:GameMotion.scale>0
         picture:!GameImages.enabled?"":(screen.mode==="background"?screen.selectedPicture:"") ||
             screen.profile.background || GameImages.landscape(screen.hub.localRecent,true)
         end:1

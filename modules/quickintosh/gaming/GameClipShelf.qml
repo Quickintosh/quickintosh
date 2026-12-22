@@ -210,7 +210,7 @@ FocusScope {
         visible:!shelf.section
         GameSceneBackground {
             id:scene
-            motion:GameMotion.duration(1)>0
+            motion:GameMotion.scale>0
             picture:GameImages.enabled?shelf.art:""
             end:1;mass:1;leftEdge:.83
             Rectangle {

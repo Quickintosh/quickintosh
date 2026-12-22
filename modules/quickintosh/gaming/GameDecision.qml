@@ -48,10 +48,10 @@ Item {
             anchors.horizontalCenter:decision.leading?undefined:parent.horizontalCenter
             size:62*decision.unit;wordmark:false;ink:"white"
             SequentialAnimation on opacity {
-                running:decision.dialog.busy && GameMotion.duration(1)>0
+                running:decision.dialog.visible && decision.dialog.busy && GameMotion.scale>0
                 loops:Animation.Infinite
-                NumberAnimation {from:1;to:.54;duration:710;easing.type:Easing.InOutSine}
-                NumberAnimation {to:1;duration:710;easing.type:Easing.InOutSine}
+                NumberAnimation {from:1;to:.54;duration:Math.max(1,GameMotion.duration(710));easing.type:Easing.InOutSine}
+                NumberAnimation {to:1;duration:Math.max(1,GameMotion.duration(710));easing.type:Easing.InOutSine}
             }
         }
         Copy {

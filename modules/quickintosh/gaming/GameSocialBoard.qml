@@ -186,7 +186,7 @@ FocusScope {
     GameSceneBackground {
         id:scene
         color:GameImages.shade(GameImages.style)
-        motion:GameMotion.duration(1)>0
+        motion:GameMotion.scale>0
         readonly property string wallpaper:board.friend?.background || (board.mine?board.person.background:"") || ""
         readonly property string art:(!board.profile && board.game?.stills?.[1]) || board.game?.banner || GameImages.landscape(board.game,true) || ""
         picture:!GameImages.enabled?"":(board.profile && board.hub.inRecent && art ? art :

@@ -40,7 +40,7 @@ FocusScope {
     onVisibleChanged:if(visible){forceActiveFocus();Qt.callLater(reveal)}else heroCursor=-1
     Component.onCompleted:{forceActiveFocus();Qt.callLater(reveal)}
     onSelectionChanged: {
-        if(GameMotion.duration(1))change.restart()
+        if(GameMotion.scale>0)change.restart()
         Qt.callLater(reveal)
     }
     Keys.onPressed:event=>{

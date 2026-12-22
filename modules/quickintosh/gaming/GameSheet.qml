@@ -249,7 +249,7 @@ FocusScope {
         anchors.fill:parent
         sourceComponent:GameSceneBackground {
             picture:sheet.prefs.gamingBackdrop ? sheet.landscape:""
-            motion:GameMotion.duration(1)>0
+            motion:GameMotion.scale>0
             end:1;leftEdge:sheet.edgeShade;rightEdge:true;mass:sheet.sceneMass
             Rectangle {anchors.fill:parent;color:sheet.sceneTint}
         }

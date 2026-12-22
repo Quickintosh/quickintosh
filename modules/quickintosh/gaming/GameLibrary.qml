@@ -88,13 +88,18 @@ FocusScope {
     readonly property bool emptyLibrary:!game && !keyboard && !mediaHome && !editing && !settingsOpen && !busy &&
         !launching && !blocked && !covered && !launchError && tool<0 && !cloudView.visible
     readonly property var backgroundGame:games.find(entry=>!entry.hidden && !entry.media) || null
+    property string beforeSearch:""
     function finishSearch(value) {
+        value=value.trim()
+        if(value && !query)beforeSearch=game?.uid || ""
         const changed=query!==value
         query=value
         seeking=!!value
         if(changed){
-            grid.currentIndex=0
-            appIndex=0
+            const restored=value ? 0 : Math.max(0,filtered.findIndex(g=>g.uid===beforeSearch))
+            grid.currentIndex=restored
+            appIndex=restored
+            if(!value)beforeSearch=""
         }
         keyboard=false
         forceActiveFocus()
@@ -270,7 +275,7 @@ FocusScope {
     function position() {
         return {tab:tab,filter:filter,category:category,shelf:shelf,alphabetical:alphabetical,seeking:seeking,
                 collection:collectionName,controllerOnly:controllerOnly,origin:originFilter,
-                search:query,edition:edition,scroll:homeScroll.contentY,uid:game?.uid || ""}
+                search:query,beforeSearch:beforeSearch,edition:edition,scroll:homeScroll.contentY,uid:game?.uid || ""}
     }
     function playFromStore(entry) {
         go(1)
@@ -529,7 +534,10 @@ FocusScope {
         if (event.key===Qt.Key_Q) b=9
         if (event.key===Qt.Key_E) b=10
         if (event.key===Qt.Key_Enter) b=0
-        if (b>=0) { navigate(b); event.accepted=true }
+        if (b>=0) {
+            event.accepted=true
+            if(!event.isAutoRepeat || b>=11)navigate(b)
+        }
     }
     Process {
         id: catalog
@@ -598,7 +606,7 @@ FocusScope {
                         root.shelf=view.shelf;root.alphabetical=view.alphabetical
                         root.controllerOnly=!!view.controllerOnly;root.originFilter=view.origin || ""
                         root.collectionName=root.collections.some(c=>c.name===view.collection)?view.collection:""
-                        root.seeking=view.seeking;root.query=view.search
+                        root.seeking=view.seeking;root.query=view.search;root.beforeSearch=view.beforeSearch || ""
                         catalog.keep=view.uid
                         root.savedView=({})
                     }

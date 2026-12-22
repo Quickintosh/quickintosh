@@ -53,6 +53,13 @@ Rectangle {
             second.source = ""
         }
     }
+    function failed(item) {
+        // A late error from a previous selection must not clear the new scene.
+        if(item.source.toString()!==desired)return
+        reveal.stop()
+        layers[item===first?1:0].source=""
+        layers[front].opacity=1
+    }
     function show(item) {
         if (item.source.toString() !== desired || item === layers[front]) return
         layers[front].z = 0
@@ -81,7 +88,10 @@ Rectangle {
         clip: true
         smooth: true
         visible: back.immersive && status === Image.Ready
-        onStatusChanged: if (status === Image.Ready) back.show(this)
+        onStatusChanged: {
+            if(status===Image.Ready)back.show(this)
+            else if(status===Image.Error)back.failed(this)
+        }
     }
     Image {
         anchors.fill: parent
