@@ -60,13 +60,13 @@ Deixe arquivos na bandeja enquanto troca de app. Conecte o Google Drive, Dropbox
 
 ## <img id="instalação-e-código" src="../../modules/quickintosh/settings-icons/assets/updates.png" width="36" align="absmiddle" alt=""> Instalação e código
 
-No Arch Linux, CachyOS, EndeavourOS ou NixOS, abra um terminal como usuário comum.
+No Arch Linux (e CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint ou NixOS, abra um terminal como usuário comum, sem sudo.
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-O instalador usa Nix e requer x86_64, systemd e sudo. Reserve dezenas de GB para a primeira compilação. A sessão inclui temas GTK MacTahoe, Finder com Nautilus personalizado, KDE Connect e integrações da Dynamic Island. A instalação prepara o Discord quando ausente e instala o Spotify pelo Flathub para o usuário atual. No Arch, solicita uma atualização completa do pacman; no NixOS, pede confirmação antes de preparar o próximo boot. [Requisitos e recuperação · PT / EN / ES](../ONE-COMMAND.md)
+O instalador usa Nix e requer x86_64, systemd e sudo. A primeira instalação baixa binários prontos (vários GB) em vez de compilar, e uma janela mostra todas as opções antes de qualquer mudança. A sessão inclui temas GTK MacTahoe, Finder com Nautilus personalizado, KDE Connect e integrações da Dynamic Island. A instalação prepara o Discord quando ausente e instala o Spotify pelo Flathub para o usuário atual. Os pacotes do sistema vêm do pacman (com atualização completa no Arch), do dnf no Fedora ou do apt no Ubuntu e no Mint; no NixOS, pede confirmação antes de preparar o próximo boot. Toda mudança fica registrada e `bash -s -- --uninstall` desfaz tudo exatamente. [Requisitos, notas por sistema e recuperação · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)

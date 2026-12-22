@@ -66,15 +66,21 @@ Find, install and update apps from [Flathub](https://flathub.org) without a term
 
 ## <img id="installation--source" src="modules/quickintosh/settings-icons/assets/updates.png" width="36" align="absmiddle" alt=""> Installation & source
 
-On Arch Linux, CachyOS, EndeavourOS or NixOS, open a terminal as your normal user.
+On Arch Linux (and CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint or NixOS, open a terminal as your normal user, without sudo.
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-Choose **1** to install or press **0** or **Enter** to cancel. The next question lets you add Ardia with macOS window buttons and a separate profile.
+Choose **1** to install Nix and the setup window (about 300 MB) or press **0** or **Enter** to cancel. The setup window shows every option before anything else changes: add Quickintosh next to your current desktop, make it the main one or replace the other desktops, and whether to add Ardia with macOS window buttons, Spotify and Discord. Cancelling there removes Nix again. On NixOS the terminal asks instead.
 
-This installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) from the Quickintosh cache instead of compiling. It only builds locally if the cache is unavailable. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On Arch it requests a complete pacman upgrade. On NixOS it asks before preparing the next boot. [Requirements and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
+This installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) from the Quickintosh cache instead of compiling. It only builds locally if the cache is unavailable. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. System packages come from your distribution's own package manager: pacman with a complete upgrade on Arch, dnf on Fedora and apt on Ubuntu and Mint. On NixOS it asks before preparing the next boot. Every change is recorded, so you can undo the install exactly:
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash -s -- --uninstall
+```
+
+[Requirements, per-system notes and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
 
 - [NixOS](docs/REPRODUCING.md)
 - [Arch Linux](docs/ARCH.md)
