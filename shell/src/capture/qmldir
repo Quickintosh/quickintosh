@@ -4,7 +4,6 @@ MagnifyWindow MagnifyWindow.qml
 CaptureIntegration CaptureIntegration.qml
 CaptureResults CaptureResults.qml
 ToolButton ToolButton.qml
-CapturePage CapturePage.qml
 CameraMirror CameraMirror.qml
 CaptureGlass CaptureGlass.qml
 CaptureActions CaptureActions.qml

@@ -3,7 +3,6 @@ singleton Categories Categories.qml
 singleton Chat Chat.qml
 singleton Design Design.qml
 singleton Fallback Fallback.qml
-singleton FileManager FileManager.qml
 singleton Ide Ide.qml
 singleton ImageViewer ImageViewer.qml
 singleton Mail Mail.qml

@@ -5,4 +5,3 @@ ControlPreview ControlPreview.qml
 ControlPrivacy ControlPrivacy.qml
 
 ControlActions ControlActions.qml
-ControlTooltip ControlTooltip.qml

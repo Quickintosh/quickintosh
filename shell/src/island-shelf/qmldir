@@ -16,7 +16,6 @@ DashboardToolShelf DashboardToolShelf.qml
 ShelfMedia ShelfMedia.qml
 ShelfFocus ShelfFocus.qml
 ShelfNotes ShelfNotes.qml
-ShelfPlayback ShelfPlayback.qml
 ShelfForecast ShelfForecast.qml
 ShelfStats ShelfStats.qml
 ShelfCamera ShelfCamera.qml

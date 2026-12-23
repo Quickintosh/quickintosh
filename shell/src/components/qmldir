@@ -1,7 +1,6 @@
 BarLogo BarLogo.qml
 CFClippingRect CFClippingRect.qml
 CFSlider CFSlider.qml
-CFSwitch CFSwitch.qml
 WifiSwitch WifiSwitch.qml
 CFText CFText.qml
 CFVI CFVI.qml

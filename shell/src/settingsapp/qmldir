@@ -7,7 +7,6 @@ SettingsContent SettingsContent.qml
 SettingsCard SettingsCard.qml
 SettingsRow SettingsRow.qml
 StoragePanel StoragePanel.qml
-SettingsWindowGlass SettingsWindowGlass.qml
 ProfileAvatar ProfileAvatar.qml
 SettingsRuntime SettingsRuntime.qml
 
@@ -15,7 +14,6 @@ WeatherPage WeatherPage.qml
 
 CompositorPage CompositorPage.qml
 
-NativeGlassPage NativeGlassPage.qml
 
 SettingsFormRow SettingsFormRow.qml
 

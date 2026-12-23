@@ -17,8 +17,6 @@ pkgs.stdenvNoCC.mkDerivation {
       "share/icons/MacTahoe" = "../../assets/icons_desktop/MacTahoe";
       "share/icons/MacTahoe-dark" = "../../assets/icons_desktop/MacTahoe-dark";
       "share/icons/MacTahoe-light" = "../../assets/icons_desktop/MacTahoe-light";
-      "tools/liquid-glass/test-shell/assets" = "../../../assets";
-      "tools/liquid-glass/test-shell/components" = "../../../components";
     } // links;
   };
   passAsFile = [ "values" ];

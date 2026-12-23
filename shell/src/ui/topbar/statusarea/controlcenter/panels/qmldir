@@ -1,7 +1,5 @@
 CCBluetoothPanel CCBluetoothPanel.qml
 CCWifiPanel CCWifiPanel.qml
 ThemeFan ThemeFan.qml
-ThemeGlyph ThemeGlyph.qml
-ThemePill ThemePill.qml
 
 EthernetPanel EthernetPanel.qml

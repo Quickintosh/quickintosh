@@ -6,7 +6,6 @@ singleton CalendarState CalendarState.qml
 singleton ControlCatalog ControlCatalog.qml
 singleton DesktopFiles DesktopFiles.qml
 singleton GameMode GameMode.qml
-singleton GeneralState GeneralState.qml
 singleton I18n I18n.qml
 singleton IconResolver IconResolver.qml
 singleton InstallerLauncher InstallerLauncher.qml
@@ -35,7 +34,6 @@ singleton TasksState TasksState.qml
 singleton Theme Theme.qml
 singleton TimerState TimerState.qml
 singleton TopBarStyle TopBarStyle.qml
-singleton TranslationState TranslationState.qml
 singleton WeatherState WeatherState.qml
 singleton WidgetRegistry WidgetRegistry.qml
 singleton WidgetState WidgetState.qml

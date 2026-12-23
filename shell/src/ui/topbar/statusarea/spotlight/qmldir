@@ -1,6 +1,5 @@
 SpotlightCategoryGrid SpotlightCategoryGrid.qml
 SpotlightResults SpotlightResults.qml
-SpotlightWallpaperPicker SpotlightWallpaperPicker.qml
 SpotlightWindow SpotlightWindow.qml
 
 SearchEditMenu SearchEditMenu.qml

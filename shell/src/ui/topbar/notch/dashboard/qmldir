@@ -9,7 +9,6 @@ NotchTabBar NotchTabBar.qml
 NotesModule NotesModule.qml
 PerformancePage PerformancePage.qml
 ProfilePhotoModule ProfilePhotoModule.qml
-RingGauge RingGauge.qml
 Sparkline Sparkline.qml
 TasksExpanded TasksExpanded.qml
 TasksModule TasksModule.qml
