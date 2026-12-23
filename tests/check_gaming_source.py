@@ -22,7 +22,7 @@ expected = {
     'services/BrightnessController.qml': ['running:!GameMode.quickGaming'],
     'services/qmldir': ['singleton Controllers Controllers.qml'],
     'services/ControlCatalog.qml': ['id: "controllersWidget"', 'id: "gameModeWidget"'],
-    'services/WidgetRegistry.qml': ['file:"ControllerBatteries"'],
+    'services/WidgetRegistry.qml': ['file: "ControllerBatteries"'],
     'ui/topbar/statusarea/controlcenter/ControlCenter.qml': [
         'id: controllersWidget', 'id: gameModeWidget', 'PadUI.ControllerQuickPanel', 'root.controllerExpanded=true'],
     'shell.qml': ['function gaming(): void','function gamingOverlay(): void',
