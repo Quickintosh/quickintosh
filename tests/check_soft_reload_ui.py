@@ -1,6 +1,6 @@
 """Full-shell reload regression, explicitly restricted to a private compositor."""
 from pathlib import Path
-import json,os,signal,subprocess,tempfile,time
+import json,os,signal,socket,subprocess,tempfile,time
 assert os.environ.get('QI_PRIVATE_MEMORY_TEST')=='1'
 assert os.environ['XDG_RUNTIME_DIR'].startswith('/tmp/')
 assert os.environ.get('DBUS_SESSION_BUS_ADDRESS')=='unix:path=/nonexistent'
@@ -32,10 +32,18 @@ with tempfile.TemporaryDirectory(prefix='qi-soft-reload-') as tmp:
   raise RuntimeError('Reload failed to become ready')
  def layers():
   data=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True,timeout=5))
-  return {layer['namespace']+':'+str(layer['address']) for monitor in data.values() for group in monitor['levels'].values() for layer in group}
+  return {layer['namespace'] for monitor in data.values() for group in monitor['levels'].values() for layer in group}
+ # The compositor reuses the addresses of closed layers, so an address that is still there proves nothing.
+ events=socket.socket(socket.AF_UNIX);events.connect(os.environ['XDG_RUNTIME_DIR']+'/hypr/'+os.environ['HYPRLAND_INSTANCE_SIGNATURE']+'/.socket2.sock');events.setblocking(False)
+ def closed_layers():
+  text=b''
+  try:
+   while part:=events.recv(65536):text+=part
+  except BlockingIOError:pass
+  return {line.partition('>>')[2] for line in text.decode(errors='replace').splitlines() if line.startswith('closelayer>>')}
  try:
   ready('one');report['coldReadyWallMs']=(time.monotonic()-started)*1000;time.sleep(5)
-  call('rice','bar');before=json.loads(call('rice','state'));assert not before['bar'];originalLayers=layers();report['pid']=app.pid;trials=[]
+  call('rice','bar');before=json.loads(call('rice','state'));assert not before['bar'];originalLayers=layers();closed_layers();report['pid']=app.pid;trials=[]
   # Changed source tests real reload rather than the no-change fast path.
   for revision in ['two','three']:
    file.write_text(text.replace("reloadRevision:'one'","reloadRevision:'"+revision+"'"))
@@ -50,8 +58,7 @@ with tempfile.TemporaryDirectory(prefix='qi-soft-reload-') as tmp:
    trials.append({'revision':revision,'readyWallMs':(time.monotonic()-start)*1000})
    assert json.loads(call('rice','state'))==before,'Persistent shell settings changed'
    time.sleep(1)
-  afterLayers=layers();report['retainedLayerSurfaces']=len(originalLayers & afterLayers);report['layerSurfacesBefore']=len(originalLayers)
-  assert originalLayers & afterLayers,'No native layer surface was retained'
+  retained=(originalLayers & layers())-closed_layers();report['retainedLayerSurfaces']=sorted(retained);report['layerSurfacesBefore']=sorted(originalLayers)
   # A malformed candidate must leave the previous usable generation alive.
   file.write_text(text+'\ninvalid QML {')
   call('rice','reload');time.sleep(1)
@@ -59,6 +66,7 @@ with tempfile.TemporaryDirectory(prefix='qi-soft-reload-') as tmp:
   file.write_text(text.replace("reloadRevision:'one'","reloadRevision:'recovered'"));call('rice','reload');ready('recovered')
   report.update(nativeGlobalShortcut=True,reloads=trials,samePid=app.poll() is None,errorKeptOldGeneration=True,recovery=True,stateUnchanged=True)
   (out/'result.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+  assert retained,'No native layer surface was retained'
  finally:
   if app.poll() is None:
    start=time.monotonic();os.killpg(app.pid,signal.SIGTERM);app.wait(timeout=15);report['stopWallMs']=(time.monotonic()-start)*1000
