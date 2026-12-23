@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../shell/src/tahoedock/AppIdentity.js'), 'utf8');
 const identity = vm.createContext({});
 vm.runInContext(source.replace(/^\.pragma library\r?\n/, ''), identity);
-const { same } = identity;
+const { same, pinnedKey } = identity;
 
 const aliases = ['settings-app', 'org.quickintosh.settings', '__settings-app__'];
 for (const a of aliases.flatMap(id => [id, id.toUpperCase()])) {
@@ -39,4 +39,15 @@ assert.equal(same('org.example.Editor', 'Editor'), true);
 assert.equal(same('org.example.Editor', 'editor'), false);
 assert.equal(same('', ''), false);
 assert.equal(same(null, 'settings-app'), false);
+for (const [entry, key] of [
+    [{ cmd: 'quickintosh-finder', name: 'Finder' }, 'org.gnome.nautilus'],
+    [{ cmd: 'Quickintosh-App-Store' }, 'io.github.kolunmi.bazaar'],
+    [{ cmd: '__launchpad__', name: 'Launchpad' }, 'launchpad'],
+    [{ cmd: '__settings-app__' }, 'settings-app'],
+    [{ cmd: '', name: 'Settings' }, 'settings-app'],
+    [{ cmd: '/usr/bin/discord-ptb --start' }, 'discord-ptb'],
+    [{ cmd: 'app', name: 'Discord Canary' }, 'discord-canary'],
+    [{ cmd: 'Kitty' }, 'kitty'],
+    [{ name: 'Unknown' }, ''],
+]) assert.equal(pinnedKey(entry), key, JSON.stringify(entry));
 console.log('Dock app identity: all assertions passed');

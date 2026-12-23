@@ -5,6 +5,15 @@ function discordKey(value) {
     for(const pair of patterns)if(new RegExp('(?:^|[/_. -])'+pair[1]+'(?:$|[/_. -])').test(text))return pair[0];
     return '';
 }
+// A pinned entry stores the command that starts the application, not its identity.
+function pinnedKey(entry) {
+    const channel=discordKey(entry.cmd) || discordKey(entry.name);
+    if(channel)return channel;
+    const command=String(entry.cmd || '').toLowerCase();
+    if(!command && entry.name==='Settings')return 'settings-app';
+    return ({'__settings-app__':'settings-app','__launchpad__':'launchpad','quickintosh-finder':'org.gnome.nautilus',
+        'quickintosh-app-store':'io.github.kolunmi.bazaar'})[command] || command;
+}
 function same(a,b) {
     if(!a || !b)return false;
     // Only Quickintosh Settings aliases share this identity; never substring-match them.

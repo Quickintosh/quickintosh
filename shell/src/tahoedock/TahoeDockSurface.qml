@@ -184,7 +184,7 @@ Scope {
  FrameAnimation{running:dock.shown && !Theme.plainSurfaces && dockGlass.captureSettled && !root.glassPresented;onTriggered:if(++root.glassFrames>=2)root.glassPresented=true}
  property bool revealed:false
  Timer{id:revealRecovery;interval:600;repeat:true;running:root.options.hoverToReveal && root.revealed && !!windowWatcher.item?.settledBlocked && !root.stackOpen && !root.stackPending && !root.controller.menuVisible && !root.dockDragging && !DockDrag.desktopDragging && !DockDrag.stackDragging;onTriggered:if(!cursorRecovery.running)cursorRecovery.running=true}
- Process{id:cursorRecovery;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text),r=windowWatcher.item?.dockRect,m=GlassTracker.monitorSnapshots.find(m=>m.name===dock.screen?.name),scale=Number(Quickshell.env('QT_SCALE_FACTOR') || 1);if(!r || !m)return;const x=m.x+r.x*scale,y=m.y+r.y*scale;if(p.x<x-8 || p.x>x+r.width*scale+8 || p.y<y-8 || p.y>y+r.height*scale+8){root.lensHovered=false;root.controller.hoverActive=false;root.hoveredIndex=-1;root.hoverLabel='';root.revealed=false}}catch(_){}}}}
+ Process{id:cursorRecovery;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text),r=windowWatcher.item?.dockRect,m=GlassTracker.monitorSnapshots.find(m=>m.name===dock.screen?.name),scale=Number(Quickshell.env('QT_SCALE_FACTOR') || 1);if(!r || !m)return;const x=m.x+r.x*scale,y=m.y+r.y*scale;if(p.x<x-8 || p.x>x+r.width*scale+8 || p.y<y-8 || p.y>y+r.height*scale+8){root.lensHovered=false;root.hoveredIndex=-1;root.hoverLabel='';root.revealed=false}}catch(_){}}}}
 
  // How far the magnified icon stands out of the plate: that part is still the icon.
  readonly property real lensOverflow:Math.ceil(Math.max(0,(Math.max(1,...lensLayout.zooms)-1)*actualSize-(thickness-actualSize)/2+options.iconOverflow))
@@ -316,7 +316,7 @@ Scope {
    return
   }
   controller.menuEntry=entry
-  controller.openContextMenu(anchor.x,anchor.y,entry.name || 'Dock',entry.key || entry.path || '',!!entry.pinned,entry.instances || [],entry.icon || '',entry.kind)
+  controller.openContextMenu(anchor.x,anchor.y,entry.name || 'Dock',entry.key || entry.path || '',entry.instances || [],entry.icon || '')
  }
  readonly property var entries:{
   let list=[];const groups=controller.groupedClients.filter(group=>!hiddenApp(group.key) && !hiddenApp(group.displayName))
@@ -449,7 +449,7 @@ PadUI.ControllerScope {
   }
   Item{id:inputRegion;x:plate.x;y:plate.y;width:plate.width;height:plate.height
    HoverHandler{id:lensHover;parent:plate;margin:root.lensOverflow
-    onHoveredChanged:{root.lensHovered=hovered;controller.hoverActive=hovered;if(hovered){root.revealed=true;hideDelay.stop()}else{if(!root.stackOpen && !root.stackPending)root.hoveredIndex=-1;root.hoverLabel='';if(options.hoverToReveal || controller.fullscreenActive)hideDelay.restart()}}
+    onHoveredChanged:{root.lensHovered=hovered;if(hovered){root.revealed=true;hideDelay.stop()}else{if(!root.stackOpen && !root.stackPending)root.hoveredIndex=-1;root.hoverLabel='';if(options.hoverToReveal || controller.fullscreenActive)hideDelay.restart()}}
     onPointChanged:{if(root.stackPending || root.stackOpen || root.controller.menuVisible)return;const p=plate.mapToItem(dock.contentItem,point.position.x,point.position.y);root.lensPointer=root.vertical ? p.y:p.x}
    }
   }

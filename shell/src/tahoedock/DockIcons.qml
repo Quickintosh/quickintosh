@@ -14,12 +14,7 @@ Singleton {
       ? LayeredIcons.resolve(icon || '',key || name,true) : icon || '')
  }
  function pinnedPng(app){
-  const command=String(app.cmd || '').toLowerCase()
-  const key=AppIdentity.discordKey(command) || AppIdentity.discordKey(app.name)
-      || (command==='quickintosh-finder' ? 'org.gnome.nautilus'
-          : command==='quickintosh-app-store' ? 'io.github.kolunmi.bazaar'
-          : command==='__launchpad__' ? 'launchpad'
-          : command==='__settings-app__' || (!command && app.name==='Settings') ? 'settings-app' : command)
+  const key=AppIdentity.pinnedKey(app)
   const icon=key==='launchpad' ? LayeredIcons.resolve('file://'+Quickshell.shellDir+'/assets/pngs/launchpad.png','launchpad')
       : key==='settings-app' ? LayeredIcons.resolve('', 'preferences-system', true)
       : byName(app.icon || '') || forAppId(key) || app.iconPath || ''

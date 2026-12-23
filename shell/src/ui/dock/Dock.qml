@@ -1,16 +1,10 @@
-import qs.services as RenderPolicy
-import qs.components
 import qs.tahoedock
 import QtQuick
 import "../../tahoedock/AppIdentity.js" as AppIdentity
-import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.services
-import qs.components.glass
 
 Scope {
     id: dockRoot
@@ -25,49 +19,22 @@ Scope {
         }
     }
 
-    readonly property int  baseIconSize: Math.round(ShellConfig.options.dockAppearance.iconSize * ShellConfig.options.dockAppearance.iconScale)
-    readonly property int  dockPadH:     14
-    readonly property int  dockPadV:     10
-    readonly property int  dockHeight:   baseIconSize + dockPadV * 2 + 12
-    readonly property int  dockRadius:   20
-    readonly property int  iconSpacing:  8
-    readonly property real magScale1:    ShellConfig.options.dockAppearance.magnificationEnabled ? ShellConfig.options.dockAppearance.magnification : 1.0
-    readonly property real magScale2:    ShellConfig.options.dockAppearance.magnificationEnabled ? (1.0 + (ShellConfig.options.dockAppearance.magnification - 1.0) * 0.5) : 1.0
-    readonly property real magScale3:    ShellConfig.options.dockAppearance.magnificationEnabled ? (1.0 + (ShellConfig.options.dockAppearance.magnification - 1.0) * 0.16) : 1.0
-    readonly property int  hoverRegionH: 4
-
     property string focusedAddress:""
     property int activeClientPid:0
     property string activeAppId: ""
-    property bool pinned:         !ShellConfig.options.dockAppearance.hoverToReveal
     property var  clientList:     []
     property string _clientsSignature: ""
     property bool fullscreenActive: false
     property var  cycleIndex:     ({})
-    property string tooltipText:    ""
-    property real   tooltipCenterX: 0
-    property bool   tooltipVisible: false
 
     property bool   menuVisible:    false
-    property string menuMode:       "app"
     property real   menuX:          0
     property real   menuY:          0
     property string menuAppName:    ""
     property var menuEntry: null
     property string menuGroupKey:   ""
-    property bool   menuIsPinned:   false
     property var    menuInstances:  []
     property string menuIconPath:   ""
-
-    property bool   submenuVisible: false
-    property string submenuKind:    ""
-    property real   submenuX:       0
-    property real   submenuY:       0
-
-    property int  dragListId:       0
-    property int  dragFromIndex:    -1
-    property int  dragToIndex:      -1
-    property bool reorderDragActive: false
 
     property var hiddenDestinations: ({})
     property var pinnedFiles: []
@@ -270,16 +237,6 @@ Scope {
     }
 
     Process {
-        id: _clipCopy
-        command: ["wl-copy", ""]
-    }
-
-    Process {
-        id: _autostartWrite
-        command: ["true"]
-    }
-
-    Process {
         id: _stateSave
         command: ["true"]
     }
@@ -322,11 +279,6 @@ Scope {
         }
     }
 
-    Process {
-        id: _trashEmpty
-        command: ["sh", "-c", "gio trash --empty 2>/dev/null"]
-    }
-
     Timer {
         id: _pollTimer
         interval: 1500
@@ -342,7 +294,6 @@ Scope {
         _hyprClients.running = true
         _hyprActive.running  = true
         _stateLoad.running   = true
-        if (!dockRoot.pinned) _hideTimer.restart()
     }
 
     function _parseClients(json) {
@@ -388,8 +339,8 @@ Scope {
             dockRoot.fullscreenActive = (d.fullscreen === 1 || d.fullscreen === 2)
             if (!wasFullscreen && dockRoot.fullscreenActive)
                 dockRoot.closeContextMenu()
-            if (!dockRoot.pinned && dockRoot.fullscreenActive)
-                _hideTimer.restart()
+            if (dockRoot.fullscreenActive && ShellConfig.options.dockAppearance.hoverToReveal)
+                _fullscreenMenuClose.restart()
         } catch (e) {
             dockRoot.fullscreenActive = false
         }
@@ -421,17 +372,7 @@ Scope {
         dockRoot.dispatchLua('hl.dsp.exec_cmd("' + cmd.replace(/"/g, '\\"') + '")')
     }
 
-    function launchSettingsApp() {
-        SettingsLauncher.open("")
-    }
-
-    function pinnedKey(entry) {
-        const channel=AppIdentity.discordKey(entry.cmd) || AppIdentity.discordKey(entry.name);if(channel)return channel
-        var cmd = entry.cmd ? entry.cmd.toLowerCase() : ""
-        if (cmd === "__settings-app__" || (cmd === "" && entry.name === "Settings")) return "settings-app"
-        if (cmd === "__launchpad__") return "launchpad"
-        return cmd === "quickintosh-finder" ? "org.gnome.nautilus" : cmd === "quickintosh-app-store" ? "io.github.kolunmi.bazaar" : cmd
-    }
+    function pinnedKey(entry) { return AppIdentity.pinnedKey(entry) }
 
     function pinnedGroupInstances(entry) {
         if (!entry) return []
@@ -446,53 +387,25 @@ Scope {
         return result
     }
 
-    property bool _dockReveal: true
-    property bool hoverActive: false
-
-    onPinnedChanged: {
-        if (!dockRoot.pinned && !dockRoot.hoverActive) {
-            _hideTimer.restart()
-        } else if (dockRoot.pinned) {
-            _hideTimer.stop()
-            dockRoot._dockReveal = true
-        }
-    }
-
+    // An auto-hiding Dock does not keep a menu open over a fullscreen window.
     Timer {
-        id: _hideTimer
+        id: _fullscreenMenuClose
         interval: 800
-        repeat:   false
-        onTriggered: {
-            if (!dockRoot.pinned) {
-                dockRoot._dockReveal = false
-                dockRoot.closeContextMenu()
-            }
-        }
+        onTriggered: dockRoot.closeContextMenu()
     }
 
-    function openContextMenu(x, y, appName, groupKey, isPinned, instances, iconPath, mode) {
+    function openContextMenu(x, y, appName, groupKey, instances, iconPath) {
         dockRoot.menuAppName    = appName
         dockRoot.menuGroupKey   = groupKey
-        dockRoot.menuIsPinned   = isPinned
         dockRoot.menuInstances  = instances
         dockRoot.menuIconPath   = iconPath
-        dockRoot.menuMode       = mode ? mode : "app"
         dockRoot.menuX          = x
         dockRoot.menuY          = y
         dockRoot.menuVisible    = true
-        dockRoot.submenuVisible = false
-        if (!dockRoot.pinned) {
-            _hideTimer.stop()
-            dockRoot._dockReveal = true
-        }
+        _fullscreenMenuClose.stop()
     }
 
-    function closeContextMenu() {
-        dockRoot.menuVisible    = false
-        dockRoot.submenuVisible = false
-        if (!dockRoot.pinned && !dockRoot.hoverActive)
-            _hideTimer.restart()
-    }
+    function closeContextMenu() { dockRoot.menuVisible = false }
 
     function toggleKeepInDock() {
         var key  = dockRoot.menuGroupKey
@@ -559,15 +472,6 @@ Scope {
         dockRoot.pinnedApps = list
     }
 
-    function reorderPinnedFiles(fromIndex, toIndex) {
-        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return
-        var list = dockRoot.pinnedFiles.slice()
-        if (fromIndex >= list.length || toIndex >= list.length) return
-        var moved = list.splice(fromIndex, 1)[0]
-        list.splice(toIndex, 0, moved)
-        dockRoot.pinnedFiles = list
-    }
-
     function pinDroppedPath(path) {
         if (!path || path === "") return
         _dropStatCheck.pendingPath = path
@@ -582,12 +486,6 @@ Scope {
 
     function emptyTrash() {
         tahoeSurface.requestEmptyTrash()
-    }
-
-    function copyCommand() {
-        if (dockRoot.menuGroupKey === "") return
-        _clipCopy.command = ["wl-copy", dockRoot.menuGroupKey]
-        _clipCopy.running = true
     }
 
     function hiddenWorkspaceName(groupKey) {
@@ -649,268 +547,4 @@ Scope {
     TahoeDockSurface {id:tahoeSurface;controller:dockRoot}
 
     DockMenu {controller:dockRoot;surface:tahoeSurface}
-
-    component DockIcon: Item {
-        id: iconItem
-
-        property string appName:       ""
-        property string appCmd:        ""
-        property string appIconPath:   ""
-        property int    instanceCount: 0
-        property int    iconIndex:     0
-        property int    totalIcons:    1
-        property bool   dockHovered:   false
-        property real   mouseXInDock:  0
-        property Item   tooltipTarget: null
-        property Item   menuTarget:    null
-        property string groupKey:      ""
-        property bool   isPinnedApp:   false
-        property var    instances:     []
-        property string menuMode:      "app"
-        property real   menuYOffset:   0
-        property bool   reorderable:   false
-        property int    orderIndex:    -1
-        property int    dragGroupId:   0
-        property int    maxOrderIndex: 0
-
-        readonly property int _visualShiftSlots: {
-            if (!iconItem.reorderable || dockRoot.dragListId !== iconItem.dragGroupId || dockRoot.dragFromIndex < 0)
-                return 0
-            var from = dockRoot.dragFromIndex
-            var to   = dockRoot.dragToIndex
-            var idx  = iconItem.orderIndex
-            if (idx === from) return to - from
-            if (from < to && idx > from && idx <= to) return -1
-            if (from > to && idx >= to && idx < from) return 1
-            return 0
-        }
-
-        transform: Translate {
-            x: iconItem._visualShiftSlots * (dockRoot.baseIconSize + dockRoot.iconSpacing)
-        }
-
-        z: (iconItem.reorderable && dockRoot.dragListId === iconItem.dragGroupId &&
-            dockRoot.dragFromIndex === iconItem.orderIndex && dockRoot.dragFromIndex >= 0) ? 100 : 0
-
-        signal clicked()
-        signal reorderRequested(int fromIndex, int toIndex)
-
-        readonly property real iconCenterX: x + dockRoot.baseIconSize / 2
-        readonly property real slotWidth:   dockRoot.baseIconSize + dockRoot.iconSpacing
-        readonly property real distSlots: {
-            if (!dockHovered) return 999
-            return Math.abs(mouseXInDock - iconCenterX) / slotWidth
-        }
-        readonly property real magFactor: {
-            if (dockRoot.reorderDragActive) return 1.0
-            if (!dockHovered) return 1.0
-            var d       = distSlots
-            var maxDist = 2.6
-            if (d >= maxDist) return 1.0
-            var t       = d / maxDist
-            var falloff = (Math.cos(t * Math.PI) + 1) / 2
-            return 1.0 + falloff * (dockRoot.magScale1 - 1.0)
-        }
-
-        width:  dockRoot.baseIconSize * magFactor
-        height: dockRoot.baseIconSize + 14
-
-        Behavior on width {
-            NumberAnimation { duration:RenderPolicy.ShellMotion.duration(90); easing.type: Easing.OutQuad }
-        }
-
-        Behavior on x {
-            enabled: !_iconMa.pressed
-            NumberAnimation { duration:RenderPolicy.ShellMotion.duration(220); easing.type: Easing.OutCubic }
-        }
-
-        Item {
-            id: _iconContainer
-            anchors {
-                bottom:           parent.bottom
-                bottomMargin:     12 + (iconItem.magFactor - 1) * 34
-                horizontalCenter: parent.horizontalCenter
-            }
-            width:           dockRoot.baseIconSize
-            height:          dockRoot.baseIconSize
-            transformOrigin: Item.Bottom
-            scale:           iconItem.magFactor
-
-            Behavior on anchors.bottomMargin {
-                NumberAnimation { duration:RenderPolicy.ShellMotion.duration(90); easing.type: Easing.OutQuad }
-            }
-
-            Behavior on scale {
-                NumberAnimation { duration:RenderPolicy.ShellMotion.duration(90); easing.type: Easing.OutQuad }
-            }
-
-            Image {
-                id: _iconImg
-                anchors.fill:    parent
-                anchors.margins: -ShellConfig.options.dockAppearance.iconOverflow
-                source:          LayeredIcons.resolve(iconItem.appIconPath,iconItem.groupKey || iconItem.appName,true)
-                fillMode:        Image.PreserveAspectFit
-                sourceSize:      Qt.size(256, 256)
-                smooth:          true
-                mipmap:          true
-                antialiasing:    true
-                visible:         status === Image.Ready && source !== ""
-                layer.enabled:false
-                layer.effect:IconTreatment{}
-            }
-
-            Rectangle {
-                anchors.fill:    parent
-                anchors.margins: 2
-                radius:          14
-                visible:         !_iconImg.visible
-                color: {
-                    var pal = ["#FF6B6B","#FF9F43","#FECA57","#48DBFB",
-                               "#1DD1A1","#54A0FF","#5F27CD","#FF9FF3","#00D2D3","#C8D6E5"]
-                    var idx = 0
-                    for (var i = 0; i < iconItem.appName.length; i++)
-                        idx = (idx + iconItem.appName.charCodeAt(i)) % pal.length
-                    return pal[idx]
-                }
-                Text {
-                    anchors.centerIn: parent
-                    text:             iconItem.appName.length > 0
-                                      ? iconItem.appName[0].toUpperCase() : "?"
-                    color: Theme.ink(parent, false)
-                    font.pixelSize:   22
-                    font.weight:      Font.Bold
-                    renderType:       Text.NativeRendering
-                }
-            }
-
-            Rectangle {
-                anchors.fill:    parent
-                anchors.margins: 2
-                radius:          14
-                color:           "#28ffffff"
-                visible:         _iconMa.containsMouse
-            }
-
-            MouseArea {
-                id: _iconMa
-                property bool _dragArmed: false
-                anchors.fill:    parent
-                hoverEnabled:    true
-                cursorShape:     Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton
-                property real _pressLocalX:    0
-                property int  _dragStartIndex: -1
-                property real _appliedOffsetPx: 0
-                onClicked: iconItem.clicked()
-                onPressed: function(mouse) {
-                    _dragArmed       = false
-                    _pressLocalX     = mouse.x
-                    _dragStartIndex  = iconItem.orderIndex
-                    _appliedOffsetPx = 0
-                }
-                onCanceled: {
-                    _dragArmed = false
-                    dockRoot.reorderDragActive = false
-                    dockRoot.dragListId        = 0
-                    dockRoot.dragFromIndex     = -1
-                    dockRoot.dragToIndex       = -1
-                }
-                onPositionChanged: function(mouse) {
-                    if (!iconItem.reorderable || !pressed) return
-                    if (!_dragArmed) {
-                        if (Math.abs(mouse.x - _pressLocalX) < 6) return
-                        _dragArmed = true
-                        dockRoot.reorderDragActive = true
-                        dockRoot.dragListId        = iconItem.dragGroupId
-                        dockRoot.dragFromIndex      = _dragStartIndex
-                        dockRoot.dragToIndex        = _dragStartIndex
-                    }
-                    var correctedX  = mouse.x + _appliedOffsetPx
-                    var deltaX      = correctedX - _pressLocalX
-                    var rawSlots    = deltaX / iconItem.slotWidth
-                    var currentSlots = dockRoot.dragToIndex - _dragStartIndex
-                    var margin      = 0.18
-                    var newSlots    = currentSlots
-                    if (rawSlots > currentSlots + 0.5 + margin || rawSlots < currentSlots - 0.5 - margin)
-                        newSlots = Math.round(rawSlots)
-                    var rawTarget  = _dragStartIndex + newSlots
-                    var clamped    = Math.max(0, Math.min(rawTarget, iconItem.maxOrderIndex))
-                    dockRoot.dragToIndex = clamped
-                    _appliedOffsetPx = (clamped - _dragStartIndex) * iconItem.slotWidth
-                }
-                onReleased: function(mouse) {
-                    var doReorder = _dragArmed && iconItem.reorderable && dockRoot.dragToIndex !== _dragStartIndex
-                    var fromIdx   = _dragStartIndex
-                    var toIdx     = dockRoot.dragToIndex
-                    var groupId   = iconItem.dragGroupId
-                    _dragArmed = false
-                    dockRoot.reorderDragActive = false
-                    dockRoot.dragListId        = 0
-                    dockRoot.dragFromIndex     = -1
-                    dockRoot.dragToIndex       = -1
-                    if (doReorder) {
-                        Qt.callLater(function() {
-                            if (groupId === 1) dockRoot.reorderPinnedApps(fromIdx, toIdx)
-                            else if (groupId === 2) dockRoot.reorderPinnedFiles(fromIdx, toIdx)
-                        })
-                    }
-                }
-                onContainsMouseChanged: {
-                    if (containsMouse) {
-                        _tipDelay.restart()
-                    } else {
-                        _tipDelay.stop()
-                        dockRoot.tooltipVisible = false
-                    }
-                }
-            }
-
-            MouseArea {
-                id: _iconMaRight
-                anchors.fill:    parent
-                acceptedButtons: Qt.RightButton
-                cursorShape:     Qt.PointingHandCursor
-                onClicked: {
-                    var pt = iconItem.mapToItem(null, iconItem.width / 2, 0)
-                    dockRoot.openContextMenu(pt.x, pt.y + iconItem.menuYOffset, iconItem.appName, iconItem.groupKey,
-                                              iconItem.isPinnedApp, iconItem.instances, iconItem.appIconPath,
-                                              iconItem.menuMode)
-                }
-            }
-
-            Timer {
-                id: _tipDelay
-                interval: 500
-                repeat:   false
-                onTriggered: {
-                    if (iconItem.tooltipTarget) {
-                        var pt = iconItem.mapToItem(iconItem.tooltipTarget,
-                                                    iconItem.width / 2, 0)
-                        dockRoot.tooltipCenterX = pt.x
-                    }
-                    dockRoot.tooltipText = iconItem.instanceCount > 1
-                        ? iconItem.appName + "  (" + iconItem.instanceCount + ")"
-                        : iconItem.appName
-                    dockRoot.tooltipVisible = true
-                }
-            }
-        }
-
-        Row {
-            anchors {
-                bottom:           parent.bottom
-                horizontalCenter: parent.horizontalCenter
-                bottomMargin:     1
-            }
-            spacing: 3
-            visible: iconItem.instanceCount > 0
-            Repeater {
-                model: Math.min(iconItem.instanceCount, 4)
-                delegate: Rectangle {
-                    width: 5; height: 5; radius: 2.5
-                    color: Theme.pick(Theme.textPrimary, "#e8e8e8"); opacity: 0.88
-                }
-            }
-        }
-    }
 }
