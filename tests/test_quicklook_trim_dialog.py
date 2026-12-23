@@ -10,7 +10,8 @@ class TrimDialog(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);services=root/'services';services.mkdir()
    (root/'TrimDialog.qml').write_bytes((ROOT/'shell/src/quicklook/TrimDialog.qml').read_bytes())
-   (services/'qmldir').write_text('module qs.services\nsingleton Theme Theme.qml\nsingleton I18n I18n.qml\n')
+   (services/'qmldir').write_text('module qs.services\nsingleton Theme Theme.qml\nsingleton I18n I18n.qml\nsingleton MenuBarMetrics MenuBarMetrics.qml\n')
+   (services/'MenuBarMetrics.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property color submenuFill:"#eee";property color submenuBorder:"#ccc"}')
    (services/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool isLight:false}')
    (services/'I18n.qml').write_text('''pragma Singleton
 import QtQuick

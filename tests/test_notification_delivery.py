@@ -21,6 +21,7 @@ function appRule(name){return name==='Blocked' ? {allowed:false}:name==='Muted' 
   'NotificationAudio':'property int played:0;function play(a,b,c){played++}function stop(){}',
   'FocusState':'function permits(n){return false}',
   'NotchState':'property bool focusActive:false',
+  'GameMode':'property bool quickGaming:false',
  }
  for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
  (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in stubs))

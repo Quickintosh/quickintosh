@@ -31,7 +31,8 @@ class ClockGeometry(unittest.TestCase):
    stubs={'Theme':"property color textPrimary:'#fff';property color accent:'#08f';property bool plainSurfaces:false",'I18n':"function tr(text){return text}",'SettingsPreferences':"property var accessibility:({reduceMotion:false})",'WidgetState':"property var desktopBackdrop:null",'AppearanceState':"property var palette:({})",'RenderingState':"property bool shadows:true;property bool ambientAnimations:true",'ShellMotion':"function duration(ms){return ms}"}
    for name,body in stubs.items():
     (services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
-   (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+name+' '+name+'.qml\n' for name in ['LockClockStyle','WidgetFonts',*stubs]))
+   (services/'CompositorQuery.qml').write_text('import QtQuick\nQtObject{property var queries;property var command;property bool running;property bool hiddenWindows;signal finished(string text);signal exited()}')
+   (services/'qmldir').write_text('module qs.services\n'+''.join('singleton '+name+' '+name+'.qml\n' for name in ['LockClockStyle','WidgetFonts',*stubs])+'CompositorQuery CompositorQuery.qml\n')
    env={'HOME':directory,'XDG_CONFIG_HOME':directory+'/.config','XDG_STATE_HOME':directory+'/.local/state','XDG_CACHE_HOME':directory+'/.cache','HYPRLAND_INSTANCE_SIGNATURE':'','DBUS_SESSION_BUS_ADDRESS':'','QSG_RHI_BACKEND':'software'}
    wrapper=Path('/run/current-system/sw/bin/quickintosh')
    if wrapper.exists():

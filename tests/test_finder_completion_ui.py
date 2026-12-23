@@ -10,7 +10,7 @@ def main():
   home=Path(tmp);(home/'.config/gtk-4.0').mkdir(parents=True)
   css=a.stylesheet.read_text().replace('@FINDER_WINDOW_ASSETS@',(a.theme/'share/themes/MacTahoe-Dark/gtk-4.0/windows-assets').as_uri());(home/'.config/gtk-4.0/quickintosh-live.css').write_text(css)
   flags=shlex.split(subprocess.check_output(['pkg-config','--cflags','--libs','gtk4'],text=True));binary=home/'completion'
-  with (a.output/'build.log').open('w') as log:subprocess.run([os.getenv('CC','cc'),'-Wall','-Wextra','-I'+str(a.finder_source),str(ROOT/'tests/fixtures/finder-completion.c'),'-o',str(binary),*flags],stdout=log,stderr=log,check=True)
+  with (a.output/'build.log').open('w') as log:subprocess.run([os.getenv('CC','cc'),'-Wall','-Wextra','-I'+str(a.finder_source),str(ROOT/'tests/fixtures/finder-completion.c'),str(a.finder_source/'focus-input.c'),'-o',str(binary),*flags],stdout=log,stderr=log,check=True)
   env.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_DATA_HOME=tmp+'/.local/share',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache',XDG_DATA_DIRS=str(a.theme/'share'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',GDK_BACKEND='wayland',GSK_RENDERER='cairo',GTK_THEME='MacTahoe-Dark',GSETTINGS_BACKEND='memory')
   for key in ['DISPLAY','LD_LIBRARY_PATH','LD_PRELOAD']:env.pop(key,None)
   metrics=a.output/'metrics.jsonl';metrics.unlink(missing_ok=True);process=None;keyboard=None
