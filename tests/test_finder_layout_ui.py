@@ -37,8 +37,17 @@ def main():
    assert w,(out/'finder.log').read_text()[-3000:];sel=json.dumps('address:'+w['address']);ctl('eval','hl.dispatch(hl.dsp.window.float({action="enable",window='+sel+'}));hl.dispatch(hl.dsp.window.resize({x=1060,y=700,window='+sel+'}));hl.dispatch(hl.dsp.focus({window='+sel+'}))');time.sleep(2)
    subprocess.run(['grim',str(out/'finder-rounded-pane.png')],env=e,check=True)
    (out/'window.json').write_text(json.dumps(w));print('READY actual private Finder',flush=True)
-   def command(action):
-    (out/'tree.txt.command').write_text(action);time.sleep(1);(out/('tree-'+action+'.txt')).write_text((out/'tree.txt').read_text());subprocess.run(['grim',str(out/(action+'.png'))],env=e,check=True)
+   def bounds(text,kind,suffix=''):
+    found=[]
+    for line in text.splitlines():
+     m=re.search(r'\b'+kind+r' (-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+) visible=1',line)
+     if m and (not suffix or suffix in line) and float(m[3])>0:found.append([float(x) for x in m.groups()])
+    return found
+   size=lambda text:bounds(text,'NautilusImage')[0][2]
+   def command(action,done=lambda text:True):
+    (out/'tree.txt.command').write_text(action);time.sleep(1);end=time.monotonic()+10
+    while not done((out/'tree.txt').read_text()) and time.monotonic()<end:time.sleep(.1)
+    (out/('tree-'+action+'.txt')).write_text((out/'tree.txt').read_text());subprocess.run(['grim',str(out/(action+'.png'))],env=e,check=True)
    command('drop');command('undrop')
    if a.pointer:
     # A Wayland popup requires a seat serial belonging to this surface. The
@@ -46,19 +55,14 @@ def main():
     current=next(c for c in json.loads(ctl('clients','-j')) if c['address']==w['address'])
     keyboard=subprocess.Popen([str(a.pointer)],env=e,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     keyboard.stdin.write('at '+str(current['at'][0]+1020)+' '+str(current['at'][1]+28)+'\n');keyboard.stdin.flush();assert keyboard.stdout.readline().strip()=='ok';time.sleep(.3)
-   command('menu');command('plus');command('minus');command('closemenu');command('frame')
-   def bounds(text,kind,suffix=''):
-    found=[]
-    for line in text.splitlines():
-     m=re.search(r'\b'+kind+r' (-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+) visible=1',line)
-     if m and (not suffix or suffix in line) and float(m[3])>0:found.append([float(x) for x in m.groups()])
-    return found
+   command('menu');initial=size((out/'tree-menu.txt').read_text())
+   # Nautilus lays out its grid again some time after the button is pressed.
+   command('plus',lambda text:size(text)>initial);command('minus',lambda text:size(text)==initial);command('closemenu');command('frame')
    before=(out/'tree-menu.txt').read_text();plus=(out/'tree-plus.txt').read_text();minus=(out/'tree-minus.txt').read_text()
    assert before.splitlines()[0]=='GSK_DEBUG='+str(a.parent_gsk_debug or '<unset>')+' parent-marker=absent',before.splitlines()[0]
    left=bounds(before,'GtkButton','action=view.zoom-out')[0];right=bounds(before,'GtkButton','action=view.zoom-in')[0]
    assert left[2:]==right[2:] and 28<=left[2]<=34 and left[3]==left[2],(left,right)
    gap=right[0]-left[0]-left[2];assert gap>=6,(left,right)
-   size=lambda text:bounds(text,'NautilusImage')[0][2]
    assert size(plus)>size(before) and size(minus)==size(before),(size(before),size(plus),size(minus))
    pane=bounds(before,'AdwBin','.sidebar-pane')[0];assert pane[0]==6 and pane[1]==6 and pane[1]+pane[3]==694,pane
    cornerChecks=[]
