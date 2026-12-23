@@ -129,8 +129,7 @@ Scope {
     Process {
         id: wallpaperConvertProc
         command: ["sh", "-c",
-            "SRC=" + JSON.stringify(root.wallpaperRawPath) + "; " +
-            "DST=" + JSON.stringify(root.wallpaperCachePath) + "; " +
+            "SRC=$1; DST=$2; " +
             "echo \"$DST\"; " +
             "TMP=\"$DST.tmp.$$\"; " +
             "if command -v magick >/dev/null 2>&1; then " +
@@ -140,7 +139,8 @@ Scope {
             "else " +
             "  echo 'NO_IMAGEMAGICK' >&2; exit 42; " +
             "fi; " +
-            "[ -f \"$DST\" ] && stat -c %Y \"$DST\""]
+            "[ -f \"$DST\" ] && stat -c %Y \"$DST\"",
+            "sh", root.wallpaperRawPath, root.wallpaperCachePath]
         stdout: StdioCollector { id: wallpaperConvertOut }
         onExited: code => {
             const out = wallpaperConvertOut.text.trim().split("\n")
