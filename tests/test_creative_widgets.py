@@ -50,7 +50,7 @@ Scope{
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);services=root/'services';services.mkdir()
    source=ROOT/'shell/src/ui/widgets/types'
-   (root/'LyricsSticker.qml').write_text((source/'LyricsSticker.qml').read_text())
+   for name in ('WidgetBase.qml','LyricsSticker.qml'):(root/name).write_text((source/name).read_text())
    (root/'CreativeText.qml').write_text("import QtQuick\nItem{property string value:'';property var options;property color ink;property bool isSnapshot;property bool animationEnabled}")
    stubs={'MprisState':"property bool hasPlayer:false;property bool isPlaying:false;property real position:0;property real length:10;property string trackTitle:'Track';property int fastWatchers:0;function watchPosition(on){}",'LyricsState':"property var lines:[];property bool synced:false;property string status:'idle';function watch(on){}",'CreativeMedia':'property bool locked:false','Theme':"property color accent:'blue';property color textPrimary:'white'"}
    for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')

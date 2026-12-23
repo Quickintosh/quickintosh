@@ -3,14 +3,10 @@ import QtQuick
 import qs.components
 import qs.services
 
-Item {
+WidgetBase {
     id: w
-    property var widgetData:null
+    fullBleed: true
 
-    property var look: null
-    property string size: "s"
-
-    readonly property bool fullBleed: true
     readonly property bool isSmall: w.size === "s"
     readonly property bool isMedium: w.size === "m"
     readonly property bool isLarge: w.size === "l"
@@ -52,7 +48,6 @@ Item {
     readonly property real lyPx: w.isLarge ? 22 : 17
     onWantLyricsChanged: LyricsState.watch(w.wantLyrics)
 
-    property bool isSnapshot:false
     readonly property bool needsPosition:visible && (!!root.Window.window?.visible && root.Window.window.contentItem.opacity>0) && !isSnapshot
     property bool positionHeld:false
     function syncPosition(){if(needsPosition===positionHeld)return;positionHeld=needsPosition;MprisState.watchPosition(positionHeld)}

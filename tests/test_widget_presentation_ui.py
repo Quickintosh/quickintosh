@@ -69,6 +69,7 @@ QtObject{
    put('WidgetColorSurface.qml',(source/'ui/widgets/WidgetColorSurface.qml').read_text())
    put('CFClippingRect.qml','import QtQuick\nRectangle{}')
    put('RasterWidgetView.qml',(source/'ui/widgets/WidgetView.qml').read_text())
+   for name in ('WidgetAppearance.qml','WidgetContent.qml'):put(name,(source/'ui/widgets'/name).read_text())
    put('WidgetPalette.qml','import QtQuick\nQtObject{property string theme;property bool fixedGlass;property color background:"#222222";property color rim:"#555555"}')
    put('types/ClockWidget.qml','import QtQuick\nItem{property string size;property var widgetData;property var look;property string variant}')
    def block(text,start):

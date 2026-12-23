@@ -43,5 +43,6 @@ TextSticker TextSticker.qml
 
 MusicSticker MusicSticker.qml
 
+WidgetBase WidgetBase.qml
 WeatherAtmosphere WeatherAtmosphere.qml
 ZoneDial ZoneDial.qml

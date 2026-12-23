@@ -2,14 +2,10 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.components
-Item{
+WidgetBase{
  id:root
- property var look:null
- property string size:'m'
- property var widgetData:null
- property bool isSnapshot:false
- property bool desktopWidget:false
- readonly property bool fullBleed:true
+ size:'m'
+ fullBleed:true
  readonly property bool allowed:desktopWidget && !isSnapshot && widgetData?.id!=='preview' && CreativeMedia.desktopActive && visible
  property var paths:['','']
  property int front:0

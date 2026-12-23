@@ -6,14 +6,10 @@ import Quickshell
 import qs.services
 import qs.components.glass
 import "../../lockscreen/mac" as LockMac
-Item {
+WidgetBase {
  id:root
- property var look:null
- property string size:'m'
- property var widgetData:null
- property bool isSnapshot:false
- property bool interactionPaused:false
- readonly property bool fullBleed:true
+ size:'m'
+ fullBleed:true
  readonly property string composition:widgetData?.variant || 'classic'
  readonly property bool stacked:composition==='stacked'
  readonly property real weight:widgetData?.clockWeight ?? (composition==='minimal' ? .25:stacked ? .4:.6)

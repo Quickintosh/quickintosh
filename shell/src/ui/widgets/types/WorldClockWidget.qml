@@ -4,12 +4,9 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-Item {
+WidgetBase {
     id: root
-    property var widgetData:null
-
-    property var look: null
-    property string size: "m"
+    size: "m"
 
     readonly property bool isLarge: root.size === "l"
     readonly property real k: Math.min(root.width / 330, root.height / (root.isLarge ? 326 : 140))
@@ -25,7 +22,6 @@ Item {
         { name: "Tokyo", tz: "Asia/Tokyo" }
     ]
     readonly property var cities:widgetData?.worldCities?.length ? widgetData.worldCities:defaultCities
-    property string variant:""
     readonly property bool dials: variant.startsWith("city")
     readonly property var shown:root.cities.slice(0,dials ? (size==="s" || variant==="cityQuarter" || variant==="cityDigital" ? 1:4) : root.isLarge ? 6:3)
     Row {
@@ -74,8 +70,6 @@ Item {
             }
         }
     }
-
-
 
     ColumnLayout {
         visible:!root.dials

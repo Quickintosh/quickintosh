@@ -3,9 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.services
 import qs.components
-Item {
+WidgetBase {
  id:root
-    property bool isSnapshot:false
 
     QtObject{
         id:resourceWatch
@@ -17,10 +16,6 @@ Item {
         Component.onDestruction:if(held)ResourcesState.watch(false)
     }
 
-    property var widgetData:null
- property var look:null
- property string size:'s'
- property string variant:''
  property string mode:'shortcuts'
  readonly property bool compact:width<190
  readonly property color foreground:look?.primary || Theme.textPrimary

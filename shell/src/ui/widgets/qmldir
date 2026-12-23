@@ -25,3 +25,7 @@ WidgetFontPicker WidgetFontPicker.qml
 WidgetDetailsEditor WidgetDetailsEditor.qml
 
 WidgetColorSurface WidgetColorSurface.qml
+
+WidgetAppearance WidgetAppearance.qml
+
+WidgetContent WidgetContent.qml

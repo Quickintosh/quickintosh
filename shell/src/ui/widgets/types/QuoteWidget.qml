@@ -3,13 +3,9 @@ import QtQuick.Layouts
 import qs.services
 import qs.ui.widgets
 
-Item {
+WidgetBase {
     id: root
-    property var widgetData:null
-
-    property var look: null
-
-    property string size: "m"
+    size: "m"
 
     readonly property real k: Math.min(root.width / 330, root.height / (root.size === "l" ? 326 : 140))
     readonly property bool isLarge: root.size === "l"

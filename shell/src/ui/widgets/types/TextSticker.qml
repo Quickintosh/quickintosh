@@ -1,13 +1,9 @@
 import QtQuick
 import qs.services
-Item{
+WidgetBase{
  id:root
- property var look:null
- property string size:'m'
- property var widgetData:null
- property bool isSnapshot:false
- property bool desktopWidget:false
- readonly property bool fullBleed:true
+ size:'m'
+ fullBleed:true
  readonly property color ink:widgetData?.textColorMode==='custom' ? widgetData.textColor || '#fff':widgetData?.textColorMode==='accent' ? Theme.accent:look?.primary || Theme.textPrimary
  CreativeText{
   anchors.fill:parent;anchors.margins:8

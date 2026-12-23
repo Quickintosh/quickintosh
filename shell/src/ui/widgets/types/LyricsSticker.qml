@@ -3,14 +3,10 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.services
-Item{
+WidgetBase{
  id:root
- property var look:null
- property string size:'m'
- property var widgetData:null
- property bool isSnapshot:false
- property bool desktopWidget:false
- readonly property bool fullBleed:true
+ size:'m'
+ fullBleed:true
  readonly property bool preview:widgetData?.id==='preview'
  readonly property bool watching:desktopWidget && !isSnapshot && visible && !CreativeMedia.locked && !preview && (widgetData?.lyricsEnabled ?? true)
  property bool held:false

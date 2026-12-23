@@ -5,9 +5,9 @@ import Quickshell.Services.UPower
 import qs.services
 import qs.ui.widgets
 
-Item {
+WidgetBase {
     id: root
-    property bool isSnapshot:false
+    fullBleed: true
 
     QtObject{
         id:resourceWatch
@@ -19,13 +19,6 @@ Item {
         Component.onDestruction:if(held)ResourcesState.watch(false)
     }
 
-    property var widgetData:null
-
-    property var look: null
-
-    property string size: "s"
-
-    readonly property bool fullBleed: true
     readonly property bool isSmall: root.size === "s"
     readonly property bool isMedium: root.size === "m"
     readonly property bool isLarge: root.size === "l" && root.visible && (!!root.Window.window?.visible && root.Window.window.contentItem.opacity>0) && !root.isSnapshot

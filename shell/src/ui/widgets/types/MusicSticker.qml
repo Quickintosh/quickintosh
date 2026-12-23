@@ -5,14 +5,10 @@ import QtMultimedia
 import Quickshell
 import qs.services
 import qs.components
-Item{
+WidgetBase{
  id:root
- property var look:null
- property string size:'m'
- property var widgetData:null
- property bool isSnapshot:false
- property bool desktopWidget:false
- readonly property bool fullBleed:true
+ size:'m'
+ fullBleed:true
  readonly property bool showCover:widgetData?.musicShowCover!==false
  readonly property bool compact:width<240 || height<220
  readonly property int inset:compact ? 10:disc ? 12:16

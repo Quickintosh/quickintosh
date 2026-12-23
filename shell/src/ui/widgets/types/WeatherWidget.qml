@@ -2,9 +2,9 @@ import QtQuick
 import qs.components
 import qs.services
 
-Item {
+WidgetBase {
     id: w
-    property bool isSnapshot:false
+    fullBleed: true
     WeatherAtmosphere{
         anchors.fill:parent;z:0
         visible:w.widgetData?.weatherBackground==='atmosphere'
@@ -18,12 +18,6 @@ Item {
         dropColor:w.widgetData?.weatherDropColor || '#9cd9ff'
     }
 
-    property var widgetData:null
-
-    property var look: null
-    property string size: "s"
-
-    readonly property bool fullBleed: true
     readonly property bool isSmall: w.size === "s"
     readonly property bool isMedium: w.size === "m"
     readonly property bool isLarge: w.size === "l"

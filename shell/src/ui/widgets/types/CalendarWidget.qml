@@ -2,14 +2,10 @@ import QtQuick
 import Quickshell
 import qs.services
 
-Item {
+WidgetBase {
     id: root
-    property var widgetData:null
+    fullBleed: true
 
-    property var look: null
-    property string size: "s"
-
-    readonly property bool fullBleed: true
     readonly property bool isSmall: root.size === "s"
     readonly property bool isMedium: root.size === "m"
     readonly property bool isLarge: root.size === "l"
