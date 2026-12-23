@@ -19,6 +19,7 @@ settings_methods='''
   function qaSoundMenuToggle():void{const row=qaFind(window.contentItem,'menubar-volume-visibility');qaReveal(row);function findSwitch(item){if(item.checkable===true && item.checked!==undefined)return item;for(const child of item.children || []){const found=findSwitch(child);if(found)return found}return null}const control=findSwitch(row);settingsPointer.mouseClick(control,control.width/2,control.height/2)}
   function qaVolume(id:string):string{const row=qaFind(window.contentItem,'settings-row-'+id);if(!row)return '{}';const slider=qaFind(row,'settings-slider-control'),label=qaFind(row,'settings-slider-value');return JSON.stringify({value:slider.value,number:row.number,text:label.text,pressed:slider.pressed,pending:slider.pending,identity:row.valueIdentity})}
   function qaDrag(id:string,fraction:real):void{const row=qaFind(window.contentItem,'settings-row-'+id);qaReveal(row);const slider=qaFind(row,'settings-slider-control');settingsPointer.mousePress(slider,slider.width*.2,slider.height/2);settingsPointer.mouseMove(slider,slider.width*fraction,slider.height/2)}
+  function qaHold(id:string,fraction:real):void{const slider=qaFind(qaFind(window.contentItem,'settings-row-'+id),'settings-slider-control');settingsPointer.mouseMove(slider,slider.width*fraction,slider.height/2)}
   function qaRelease(id:string):void{const slider=qaFind(qaFind(window.contentItem,'settings-row-'+id),'settings-slider-control');settingsPointer.mouseRelease(slider,slider.width*.72,slider.height/2)}
   function qaStale(id:string,value:real):void{if(id==='Notification Volume')SettingsPreferences.notifications.soundVolume=value;else SettingsState.data=Object.assign({},SettingsState.data,{audio:{output:{volume:value},input:{volume:value}}})}
 '''
@@ -49,7 +50,7 @@ checks=audio.checks+'''    barResults=[]
        if predicate(last):return last
       except (ValueError,subprocess.SubprocessError):pass
       time.sleep(.08)
-     raise AssertionError(last)
+     raise AssertionError((method,args,last))
     ipc('settingsShortcut');cold=settingsWait('state',lambda s:s.get('page')=='sound' and s.get('loaded') and s.get('owner',0)>0)
     settingsIPC('open','appearance');settingsWait('state',lambda s:s.get('page')=='appearance')
     ipc('settingsShortcut');warm=settingsWait('state',lambda s:s.get('page')=='sound')
@@ -57,7 +58,9 @@ checks=audio.checks+'''    barResults=[]
     row='Output volume';settingsWait('qaVolume',lambda s:s.get('identity','0')!='0',row)
     held=[]
     for row in ['Output volume','Input volume','Notification Volume']:
-     settingsIPC('qaDrag',row,.72);time.sleep(.12)
+     settingsIPC('qaDrag',row,.72)
+     # The pressed handle grows for a third of a second, which moves the value under a still pointer.
+     time.sleep(.5);settingsIPC('qaHold',row,.71);settingsIPC('qaHold',row,.72);time.sleep(.12)
      dragged=json.loads(settingsIPC('qaVolume',row));assert dragged['pressed'] and dragged['text']==str(round(dragged['value']*100))+'%' and dragged['value']>.6,dragged
      settingsIPC('qaStale',row,.1)
      if row!='Notification Volume':

@@ -48,11 +48,13 @@ GlassTracker.clientsSnapshot.reverse();update();assert.ok(z(red)>z(green),'raisi
  def test_new_pending_window_invalidates_old_latch_even_after_timeout(self):
   check=block(self.windows,'function check()')
   self.js('''let waiting=true;
-const root={latched:true,everLatched:true,monitorObject:{},visibleRegion:{width:200,height:100},requiredSnapshot:1,graceDone:true,pending:0,timedOut:true,expectedPending:()=>waiting};
-const GlassTracker={snapshotSerial:2};function check(){'''+check+'''}
+const root={capturing:true,latched:true,everLatched:true,monitorObject:{},visibleRegion:{width:200,height:100},requiredSnapshot:1,graceDone:true,pending:0,timedOut:true,expectedPending:()=>waiting};
+const GlassTracker={captureBlocked:false,snapshotSerial:2};function check(){'''+check+'''}
 check();assert.equal(root.latched,false,'timeout must not expose wallpaper instead of a real window');
 waiting=false;check();assert.equal(root.latched,true);
 root.pending=1;check();assert.equal(root.latched,false);
+root.pending=0;check();assert.equal(root.latched,true);
+GlassTracker.captureBlocked=true;check();assert.equal(root.latched,false,'a blocked capture has no window pixels');
 ''')
  def test_existing_translucent_texture_counts_as_ready(self):
   pending=block(self.windows,'function expectedPending()')

@@ -52,8 +52,12 @@ from pathlib import Path
 import inspect
 source=inspect.getsource(menus.main)
 anchor='    # Real PopupMenu -> singleton -> Python subprocess -> addressed command.'
-checks='''    ipc('settings','island');time.sleep(.5)
-    assert ipc('settingExists')=='true'
+checks='''    # A page asked for before the preferences have loaded is dropped for the last one.
+    until=time.monotonic()+15
+    while True:
+     ipc('settings','island');time.sleep(.5)
+     if ipc('settingExists')=='true':break
+     assert time.monotonic()<until,ipc('settingsState')[:1500]
     ipc('revealSetting');time.sleep(.15)
     subprocess.run(['grim',str(a.output/f'workspace-setting-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)
     assert ipc('workspaceRace')=='true';time.sleep(.3)
