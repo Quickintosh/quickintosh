@@ -13,7 +13,7 @@ menus.SHIM = menus.SHIM.replace('import json,os,sys', 'import json,os,sys,time')
 menus.QML = menus.QML.replace('import qs.services', '''import qs.components
 import qs.ui.widgets as Widgets
 import qs.components.glass
-import qs.ui.topbar.statusarea.controlcenter.panels as Fans
+import qs.ui.topbar.statusarea.controlcenter.panels as ControlPanels
 import qs.ui.topbar.statusarea.controlcenter as CC
 import "island-shelf" as Shelf
 import qs.services''', 1)
@@ -37,7 +37,7 @@ menus.QML = menus.QML.replace(' id:qa', ''' id:qa
  FloatingWindow {
   id:appearanceHost;visible:true;title:'Appearance QA';implicitWidth:320;implicitHeight:fan.implicitHeight
   color:Theme.isLight ? '#f5f5f7':'#1d1d1f'
-  Fans.ThemeFan{id:fan;anchors.fill:parent;open:qa.appearanceOpen;onBackRequested:qa.appearanceOpen=false}
+  ControlPanels.ThemeFan{id:fan;anchors.fill:parent;open:qa.appearanceOpen;onBackRequested:qa.appearanceOpen=false}
  }
  FloatingWindow {
   id:workspaceHost;visible:true;title:'Workspace QA';implicitWidth:320;implicitHeight:100;color:'#33485a'
@@ -86,7 +86,7 @@ menus.QML = menus.QML.replace('  function focusRetention()', '''  function appea
   function appearanceState():string{
    let clipped=[],pngs=[],labels=[];qa.inspectText(fan,clipped)
    function collect(item){if(item.objectName==='gallery-png-icon')pngs.push({status:item.status,source:String(item.source)});if(typeof item.text==='string' && item.text)labels.push(item.text);for(const c of item.children || [])collect(c)}collect(fan)
-   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,style:WidgetState.widgetStyle,iconsDark:AppearanceState.iconDark,desktop:desktopTest.style,gallery:galleryTest.style,custom:customTest.style,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,barEnabled:ShellConfig.options.topbar.backgroundEnabled,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
+   return JSON.stringify({open:qa.appearanceOpen,mode:Theme.mode,style:WidgetState.widgetStyle,iconsDark:AppearanceState.iconDark,desktop:desktopTest.appearance.style,gallery:galleryTest.appearance.style,custom:customTest.appearance.style,auto:SettingsPreferences.profile.autoAppearance,height:fan.implicitHeight,width:fan.width,clipped:clipped,pngs:pngs,labels:labels,text:String(Theme.textPrimary),bar:String(barBackground.paint),barAlpha:barBackground.paintOpacity,barEnabled:ShellConfig.options.topbar.backgroundEnabled,ink:String(TopBarStyle.colorFor(null,'right')),picked:['light','dark'].map(mode=>qa.find(fan,'appearance-option-'+mode).picked),rows:['light','dark'].map(mode=>{const row=qa.find(fan,'appearance-option-'+mode);return {x:row.x,y:row.y,width:row.width,height:row.height}}),blur:Theme.blurPreset})
   }
   function workspaceEvent(id:int):void{GlassTracker.workspaceEpoch++;selector.consumeWorkspaceEvent('workspacev2',id+','+id,selector.output.name)}
   function workspaceRequest():void{GlassTracker.clientsUpdated=0;GlassTracker.captureSnapshot()}
