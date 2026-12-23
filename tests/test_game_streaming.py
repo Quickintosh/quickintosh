@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch, Mock
 
 modules = Path(__file__).resolve().parents[1]/"modules/quickintosh"
-sys.path[:0] = [str(modules/"dock"), str(modules/"gaming/library")]
+sys.path[:0] = [str(modules.parents[1]/"shell/src/tahoedock"), str(modules/"gaming/library")]
 import games
 import cloud_catalog as index
 import game_cloud as cloud

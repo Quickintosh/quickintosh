@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../modules/quickintosh/controllers"
+import "../shell/src"
 
 TestCase {
     name: "ControllerTravel"

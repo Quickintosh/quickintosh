@@ -12,8 +12,6 @@ let
       ../tests/controller-layouts.cjs
       ../tests/gaming-xbox-session.cjs
       ../tests/test_display_transactions.py
-      ../modules/quickintosh/display-wallpaper/displays.py
-      ../modules/quickintosh/display-wallpaper/MonitorsPage.qml
       ../tests/tst_AccessoryPower.qml
       ../tests/tst_ControllerTimer.qml
       ../tests/tst_ControllerTravel.qml
@@ -22,9 +20,20 @@ let
       ../tools/controller_report.py
       ../modules/quickintosh/controllers
       ../modules/quickintosh/gaming
-      ../modules/quickintosh/dock/app_catalog.py
-      ../modules/quickintosh/dock/app_identity.py
-      ../modules/quickintosh/island-shelf/media_queue.py
+      ../shell/src/PadGeometry.js
+      ../shell/src/ControllerTravel.qml
+      ../shell/src/SpatialFocus.qml
+      ../shell/src/services/BatterySources.js
+      ../shell/src/services/Controllers.qml
+      ../shell/src/services/ControllerPhotos.qml
+      ../shell/src/services/ControllerTimer.qml
+      ../shell/src/island-shelf/media_queue.py
+      ../shell/src/tahoedock/app_catalog.py
+      ../shell/src/tahoedock/app_identity.py
+      ../shell/src/tahoedock/controller_files.py
+      ../shell/src/tahoedock/plumber.py
+      ../shell/src/tools/display-manager.py
+      ../shell/src/ui/settings/pages/MonitorsPage.qml
     ];
   };
   tools = pkgs.stdenv.mkDerivation {

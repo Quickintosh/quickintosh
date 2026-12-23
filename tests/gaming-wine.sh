@@ -61,7 +61,7 @@ trap cleanup EXIT
 for i in {1..100}; do [[ -s display ]] && break;sleep .1;done
 [[ $(cat display) =~ ^[0-9]+$ ]]
 export DISPLAY=":$(cat display)" LIBGL_ALWAYS_SOFTWARE=1 WINEDLLOVERRIDES="mscoree,mshtml=" WINEDEBUG=-all
-export PYTHONPATH="$2/modules/quickintosh/dock:$2/modules/quickintosh/gaming/library"
+export PYTHONPATH="$2/shell/src/tahoedock:$2/modules/quickintosh/gaming/library"
 export WINEPREFIX="$HOME/prefix"
 "$3" - "$2" <<'PY'
 import sys,os,json,subprocess

@@ -16,7 +16,7 @@ import tarfile
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"modules/quickintosh/gaming/library"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"modules/quickintosh/dock"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"shell/src/tahoedock"))
 import game_shop as shop
 import game_sources as source
 import game_transfers as transfers

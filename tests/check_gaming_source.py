@@ -49,19 +49,21 @@ for filename, fragments in expected.items():
 # A developer may have added a file without listing it in shell/gaming.txt.
 unresolved = re.compile(r"@(manager|photos|total|titles|python|gio|toxcore)@")
 services = {"GameMode", "ControllerPower", "Controllers", "ControllerPhotos", "ControllerTimer"}
-direct = {"ControllerBatteries": "ui/widgets/types", "ControllerSettings": "."}
+direct = {"ControllerBatteries", "ControllerSettings"}  # Loaded by file name.
 labels = set()
-for package in ("controllers", "gaming"):
-    for source in (modules/package).glob("*.qml"):
-        folder = root/("services" if source.stem in services else direct.get(source.stem, "."))
-        target = folder/source.name
-        text = target.read_text()
-        assert not unresolved.search(text), target
-        if source.stem not in direct:
-            module = (folder/"qmldir").read_text().splitlines()
-            prefix = "singleton " if "pragma Singleton" in text else ""
-            assert module.count(f"{prefix}{source.stem} {source.name}") == 1, source
-        labels.update(re.findall(r'I18n\.tr\(\s*"([^"\n]+)"\s*[,)]', text))
+gaming = [root/("services" if source.stem in services else ".")/source.name for source in (modules/"gaming").glob("*.qml")]
+shared = ("Controller*.qml", "services/Controller*.qml", "ui/widgets/types/Controller*.qml", "Pad*.qml", "*Calibration.qml",
+          "AccessoryRing.qml", "GameKeys.qml", "SpatialFocus.qml")
+controllers = [target for pattern in shared for target in root.glob(pattern)]
+assert len(controllers) >= 36, controllers
+for target in {*gaming, *controllers}:
+    text = target.read_text()
+    assert not unresolved.search(text), target
+    if target.stem not in direct:
+        module = (target.parent/"qmldir").read_text().splitlines()
+        prefix = "singleton " if "pragma Singleton" in text else ""
+        assert module.count(f"{prefix}{target.stem} {target.name}") == 1, target
+    labels.update(re.findall(r'I18n\.tr\(\s*"([^"\n]+)"\s*[,)]', text))
 
 for source in (modules/"gaming/library").glob("*.py"):
     target = root/"tahoedock"/source.name

@@ -12,7 +12,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, unquote, urlsplit
 
 modules = Path(__file__).resolve().parents[1]/"modules/quickintosh"
-sys.path[:0] = [str(modules/"dock"), str(modules/"gaming/library")]
+sys.path[:0] = [str(modules.parents[1]/"shell/src/tahoedock"), str(modules/"gaming/library")]
 import editor
 import games
 import gaming_session

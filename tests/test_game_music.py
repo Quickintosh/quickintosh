@@ -13,7 +13,7 @@ from unittest.mock import patch
 import wave
 
 base=Path(__file__).resolve().parents[1]/"modules/quickintosh"
-sys.path[:0]=[str(base/"gaming/library"),str(base/"island-shelf")]
+sys.path[:0]=[str(base/"gaming/library"),str(base.parents[1]/"shell/src/island-shelf")]
 from PIL import Image
 import music_library as library
 import music_player as player

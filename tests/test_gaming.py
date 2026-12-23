@@ -10,16 +10,15 @@ import unittest
 from unittest.mock import patch
 
 modules = Path(__file__).resolve().parents[1]/"modules/quickintosh"
-sys.path[:0] = [str(modules/"dock"), str(modules/"gaming/library")]
+dock = modules.parents[1]/"shell/src/tahoedock"
+sys.path[:0] = [str(dock), str(modules/"gaming/library")]
 import games
 import providers
 import editor
 sys.path.insert(0,str(modules.parents[1]/"tools"))
 import controller_report
 import controller_profiles
-sys.path.insert(0,str(modules/'controllers'))
 import controller_files
-sys.path.insert(0,str(modules/"controllers/backends"))
 sys.path.insert(0,str(modules/"controllers/native"))
 import mappings
 
@@ -363,7 +362,7 @@ class Library(unittest.TestCase):
         for approve in (False,True):
             with subprocess.Popen([sys.executable, str(modules/"gaming/library/play.py"), "manual:one", "--ready"],
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                   env=dict(os.environ, PYTHONPATH=str(modules/"dock"))) as proc:
+                                   env=dict(os.environ, PYTHONPATH=str(dock))) as proc:
                 self.assertEqual(json.loads(proc.stdout.readline()), {"ready": True})
                 result,_=proc.communicate(json.dumps({"launch":approve}).encode()+b"\n",timeout=5)
                 self.assertEqual(proc.returncode,0)
@@ -375,7 +374,7 @@ class Library(unittest.TestCase):
                     self.assertFalse((self.home/"state/quickintosh/games.json").exists())
         with subprocess.Popen([sys.executable, str(modules/"gaming/library/play.py"), "manual:one"],
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                               env=dict(os.environ, PYTHONPATH=str(modules/"dock"))) as proc:
+                               env=dict(os.environ, PYTHONPATH=str(dock))) as proc:
             self.assertTrue(json.loads(proc.stdout.readline())["launched"])
             self.assertEqual(json.loads(proc.stdout.readline()),{"finished": True})
             self.assertEqual(proc.wait(5),0)
@@ -385,7 +384,7 @@ class Library(unittest.TestCase):
             "name":"Example","argv":[sys.executable,"-c","raise SystemExit(7)"]}}}))
         with subprocess.Popen([sys.executable, str(modules/"gaming/library/play.py"), "manual:one"],
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                               env=dict(os.environ, PYTHONPATH=str(modules/"dock"))) as proc:
+                               env=dict(os.environ, PYTHONPATH=str(dock))) as proc:
             self.assertTrue(json.loads(proc.stdout.readline())["launched"])
             self.assertEqual(json.loads(proc.stdout.readline()), {"finished": True,"failed":True})
             self.assertEqual(proc.wait(5), 0)

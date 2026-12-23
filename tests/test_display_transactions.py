@@ -2,7 +2,7 @@
 import importlib.util,shutil,subprocess,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location('displays',Path(__file__).resolve().parents[1]/'modules/quickintosh/display-wallpaper/displays.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
+spec=importlib.util.spec_from_file_location('displays',Path(__file__).resolve().parents[1]/'shell/src/tools/display-manager.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
 class Displays(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.old=d.ROOT;d.ROOT=Path(self.tmp.name);self.addCleanup(setattr,d,'ROOT',self.old)
@@ -95,7 +95,7 @@ class Displays(unittest.TestCase):
    self.assertEqual(apply.call_count,2);self.assertFalse((d.ROOT/'pending.json').exists())
  @unittest.skipUnless(shutil.which('node'),'Node required to run the QML selection helper')
  def test_resolution_keeps_supported_refresh_even_if_edid_lists_60_first(self):
-  page=Path(d.__file__).with_name('MonitorsPage.qml').read_text()
+  page=(Path(d.__file__).parents[1]/'ui/settings/pages/MonitorsPage.qml').read_text()
   fn=page[page.index('function modeForResolution('):page.index('function update(p)')]
   subprocess.run(['node','-e',fn+"""
    const assert=require('node:assert/strict')

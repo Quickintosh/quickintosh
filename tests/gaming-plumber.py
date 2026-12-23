@@ -14,7 +14,7 @@ from jeepney import (DBusAddress, HeaderFields, MessageType, message_bus, new_me
 from jeepney.wrappers import unwrap_msg
 from jeepney.io.blocking import open_dbus_connection
 
-modules = Path(__file__).resolve().parents[1]/"modules/quickintosh/controllers/backends"
+modules = Path(__file__).resolve().parents[1]/"shell/src/tahoedock"
 sys.path.insert(0, str(modules))
 import plumber as ip
 

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../modules/quickintosh/controllers/BatterySources.js" as Power
+import "../shell/src/services/BatterySources.js" as Power
 
 TestCase {
     name: "AccessoryPower"

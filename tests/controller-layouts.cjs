@@ -2,13 +2,17 @@
 const fs = require("node:fs")
 const vm = require("node:vm")
 const assert = require("node:assert/strict")
-const dir = __dirname + "/../modules/quickintosh/controllers/"
-const source = file => fs.readFileSync(dir+file,"utf8")
+const root = __dirname + "/../"
+const source = file => fs.readFileSync(root+file,"utf8")
 const geometry = {}
-vm.runInNewContext(source("PadGeometry.js").replace(".pragma library",""),geometry)
-const layouts = JSON.parse(source("Controllers.qml").split("property var layouts: ")[1].split(/\n\s*function\s+/)[0])
-const native = source("native/settings.h").split("> layouts{")[1].split("};")[0]
-const catalog = JSON.parse(source("photos/catalog.json"))
+vm.runInNewContext(source("shell/src/PadGeometry.js").replace(".pragma library",""),geometry)
+const layouts = JSON.parse(source("shell/src/services/Controllers.qml").split("property var layouts: ")[1].split(/\n\s*function\s+/)[0])
+const native = source("modules/quickintosh/controllers/native/settings.h").split("> layouts{")[1].split("};")[0]
+const catalog = JSON.parse(source("modules/quickintosh/controllers/photos/catalog.json"))
+const shown = source("shell/src/services/ControllerPhotos.qml")
+const titles = JSON.parse(shown.match(/property var titles: \((.*)\)/)[1])
+assert.deepEqual(titles,Object.fromEntries(Object.entries(catalog).map(([key,photo])=>[key,photo.title])))
+assert.equal(Number(shown.match(/property int total: (\d+)/)[1]),Object.keys(catalog).length+1) // The pair of Joy-Con is composed.
 const photos = new Set([...Object.keys(catalog),"joyPair"])
 const modelSources = {asymmetric:"xbox",switch:"switchPro",f310:"symmetric"}
 const used = new Set()

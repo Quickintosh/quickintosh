@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import QtQuick.Controls.Basic
-import "../modules/quickintosh/controllers"
+import "../shell/src"
 
 Item {
     id: root
