@@ -15,7 +15,7 @@ import "comparison" as Comparison
 ShellRoot{
  id:qa
  TestCase{id:pointer;when:false;name:'PanelControls'}
- FlatBackdrop{id:flat;color:'#1d456b'}
+ Comparison.FlatBackdrop{id:flat;color:'#1d456b'}
  PanelWindow{id:window;anchors{top:true;left:true}implicitWidth:760;implicitHeight:310;color:'#102437'
   Item{id:scene;anchors.fill:parent
   Rectangle{anchors.fill:parent;color:'#102437'}
@@ -62,7 +62,7 @@ def main():
   root=Path(directory);runtime=root/'runtime';runtime.mkdir(mode=0o700);app=root/'app';app.mkdir()
   for item in a.source.iterdir():
    if item.name!='shell.qml':(app/item.name).symlink_to(item)
-  (app/'comparison').mkdir();(app/'comparison/qmldir').write_text('BeforeSlider BeforeSlider.qml\n');(app/'comparison/BeforeSlider.qml').write_text((a.baseline/'components/TahoeSlider.qml').read_text())
+  (app/'comparison').mkdir();(app/'comparison/qmldir').write_text('BeforeSlider BeforeSlider.qml\nFlatBackdrop FlatBackdrop.qml\n');(app/'comparison/FlatBackdrop.qml').write_text((Path(__file__).parent/'fixtures/FlatBackdrop.qml').read_text());(app/'comparison/BeforeSlider.qml').write_text((a.baseline/'components/TahoeSlider.qml').read_text())
   (app/'shell.qml').write_text(QML)
   env=dict(os.environ,**json.loads(a.environment.read_text()));env.update(HOME=directory,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=directory+'/config',XDG_CACHE_HOME=directory+'/cache',XDG_STATE_HOME=directory+'/state',XDG_DATA_HOME=directory+'/data',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORM='wayland',QT_SCALE_FACTOR=a.scale,QT_QPA_PLATFORMTHEME='',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_LIBINPUT_NO_DEVICES='1')
   for key in ['DISPLAY','WAYLAND_DISPLAY','SWAYSOCK','HYPRLAND_INSTANCE_SIGNATURE']:env.pop(key,None)
