@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -u
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+cmd="${1:-}"
+arg="${2:-}"
+
+svc() {
+    if command -v rc-service >/dev/null 2>&1; then rc-service "$2" "$1"; else systemctl "$1" "$2"; fi
+}
+
+case "$cmd" in
+modprobe)
+    modprobe usblp 2>/dev/null
+    exit 0
+    ;;
+
+ccpd)
+    svc stop ccpd >/dev/null 2>&1
+    for _ in 1 2 3 4 5; do
+        pidof ccpd >/dev/null 2>&1 || break
+        sleep 0.3
+    done
+    pidof ccpd >/dev/null 2>&1 && killall -9 ccpd 2>/dev/null
+    pkill -9 '^captmon' 2>/dev/null
+
+    ports=$(awk '$1 == "UI_Port" || $1 == "PDATA_Port" { print $2 }' /etc/ccpd.conf)
+    [[ -n "$ports" ]] || ports="59687 59787"
+    filter=""
+    for p in $ports; do
+        filter+="${filter:+ or }sport = :$p"
+    done
+    for _ in $(seq 1 75); do
+        [[ -z "$(ss -Htan "( $filter )" 2>/dev/null)" ]] && break
+        sleep 1
+    done
+
+    svc start ccpd >/dev/null 2>&1 || exit $?
+
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        missing=0
+        for p in $ports; do
+            [[ -n "$(ss -Hltn "sport = :$p" 2>/dev/null)" ]] || missing=1
+        done
+        (( missing )) || exit 0
+        sleep 0.3
+    done
+    echo "ccpd поднялся не на всех портах: $ports" >&2
+    exit 1
+    ;;
+
+enable)
+    [[ "$arg" =~ ^[A-Za-z0-9_-]+$ ]] || exit 1
+    cupsenable "$arg" 2>/dev/null
+    cupsaccept "$arg" 2>/dev/null
+    exit 0
+    ;;
+
+hotplug)
+    sleep 2
+    "$0" ccpd
+    for p in $(lpstat -p 2>/dev/null | awk '/^printer/ { print $2 }'); do
+        cupsenable "$p" 2>/dev/null
+        cupsaccept "$p" 2>/dev/null
+    done
+    exit 0
+    ;;
+
+*)
+    echo "print-repair: неизвестная команда '$cmd'" >&2
+    exit 64
+    ;;
+esac

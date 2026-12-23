@@ -1,0 +1,4 @@
+AboutWindow AboutWindow.qml
+AppleMenu AppleMenu.qml
+AppleMenuWindow AppleMenuWindow.qml
+PowerConfirmWindow PowerConfirmWindow.qml

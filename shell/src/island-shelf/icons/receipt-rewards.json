@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "b574aa755bb50fca02fe3a72ee8fe7147d7fa8f40b1f7c543d971c3406dd8eed",
+  "sha256": "223ed056dce5b6ab38f933213e03db6a07bd854cb15485c9bec2194cd7973450",
+  "description": "Original image-generated decorative barcode plate. Deterministic optical crop, alpha median cleanup and size normalization only; no bars are drawn by code.",
+  "size": [
+    1400,
+    100
+  ],
+  "crop": [
+    56,
+    270,
+    2116,
+    455
+  ]
+}

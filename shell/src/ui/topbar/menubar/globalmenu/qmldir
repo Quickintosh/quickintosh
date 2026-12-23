@@ -1,0 +1,4 @@
+GlobalMenuBar GlobalMenuBar.qml
+singleton GlobalMenuService GlobalMenuService.qml
+PopupMenu PopupMenu.qml
+singleton ShortcutSymbols ShortcutSymbols.qml

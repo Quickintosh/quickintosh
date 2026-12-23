@@ -1,0 +1,16 @@
+AmbientBadges AmbientBadges.qml
+CalendarExpanded CalendarExpanded.qml
+CalendarModule CalendarModule.qml
+CtrlButton CtrlButton.qml
+DashboardPage DashboardPage.qml
+FocusModule FocusModule.qml
+MediaModule MediaModule.qml
+NotchTabBar NotchTabBar.qml
+NotesModule NotesModule.qml
+PerformancePage PerformancePage.qml
+ProfilePhotoModule ProfilePhotoModule.qml
+RingGauge RingGauge.qml
+Sparkline Sparkline.qml
+TasksExpanded TasksExpanded.qml
+TasksModule TasksModule.qml
+TintedIcon TintedIcon.qml

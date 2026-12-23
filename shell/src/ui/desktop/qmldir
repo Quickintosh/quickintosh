@@ -1,0 +1,6 @@
+DesktopIcon DesktopIcon.qml
+DesktopLayer DesktopLayer.qml
+
+DesktopMenuLayer DesktopMenuLayer.qml
+
+DesktopInputMask DesktopInputMask.qml

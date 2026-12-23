@@ -1,0 +1,5 @@
+WorkspaceOverview WorkspaceOverview.qml
+DesktopTile DesktopTile.qml
+WindowCard WindowCard.qml
+WindowPreview WindowPreview.qml
+StageManager StageManager.qml

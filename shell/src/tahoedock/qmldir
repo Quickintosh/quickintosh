@@ -1,0 +1,13 @@
+singleton DockIcons DockIcons.qml
+singleton DockDrag DockDrag.qml
+DockStack DockStack.qml
+DockTile DockTile.qml
+DockResizeArea DockResizeArea.qml
+FileActions FileActions.qml
+TrashConfirm TrashConfirm.qml
+DockMenuFrame DockMenuFrame.qml
+TahoeDockSurface TahoeDockSurface.qml
+DockOptics DockOptics.qml
+DockOcclusion DockOcclusion.qml
+DockTooltip DockTooltip.qml
+DockMenu DockMenu.qml

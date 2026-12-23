@@ -1,0 +1,7 @@
+AboutPage AboutPage.qml
+DependenciesPage DependenciesPage.qml
+DoctorPage DoctorPage.qml
+InstallPage InstallPage.qml
+ToolsPage ToolsPage.qml
+UninstallPage UninstallPage.qml
+UpdatesPage UpdatesPage.qml

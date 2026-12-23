@@ -1,0 +1,4 @@
+BTDeviceTray BTDeviceTray.qml
+SysTrayItem SysTrayItem.qml
+SystemTray SystemTray.qml
+TrayContextMenuPanel TrayContextMenuPanel.qml

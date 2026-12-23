@@ -1,0 +1,9 @@
+NotifCenter NotifCenter.qml
+NotifContextMenu NotifContextMenu.qml
+NotifIcon NotifIcon.qml
+NotifItem NotifItem.qml
+NotifPopup NotifPopup.qml
+singleton NotifService NotifService.qml
+NotifStack NotifStack.qml
+
+NotifControl NotifControl.qml

@@ -1,0 +1,89 @@
+singleton ShelfStyle ShelfStyle.qml
+MediaTransport MediaTransport.qml
+MediaSeek MediaSeek.qml
+SkipGlyph SkipGlyph.qml
+CalendarEditor CalendarEditor.qml
+ShelfArtworkTint ShelfArtworkTint.qml
+ShelfScrollBar ShelfScrollBar.qml
+OpenRouterCard OpenRouterCard.qml
+AiOptions AiOptions.qml
+AiReceipt AiReceipt.qml
+SalesOptions SalesOptions.qml
+SalesReport SalesReport.qml
+StockCards StockCards.qml
+BreatherRings BreatherRings.qml
+DashboardToolShelf DashboardToolShelf.qml
+ShelfMedia ShelfMedia.qml
+ShelfFocus ShelfFocus.qml
+ShelfNotes ShelfNotes.qml
+ShelfPlayback ShelfPlayback.qml
+ShelfForecast ShelfForecast.qml
+ShelfStats ShelfStats.qml
+ShelfCamera ShelfCamera.qml
+ShelfIcon ShelfIcon.qml
+ShelfButton ShelfButton.qml
+ShelfCalendar ShelfCalendar.qml
+ShelfWeather ShelfWeather.qml
+ShelfWeatherIcon ShelfWeatherIcon.qml
+ShelfHome ShelfHome.qml
+FileTray FileTray.qml
+ClipboardShelf ClipboardShelf.qml
+LyricsShelf LyricsShelf.qml
+AudioShelf AudioShelf.qml
+WidgetLibrary WidgetLibrary.qml
+ActivitiesShelf ActivitiesShelf.qml
+FloatingMusic FloatingMusic.qml
+ShelfChoice ShelfChoice.qml
+ShelfMarkdownFormat ShelfMarkdownFormat.qml
+ShelfSlider ShelfSlider.qml
+StayAwakeShelf StayAwakeShelf.qml
+NotificationShelf NotificationShelf.qml
+FloatingTray FloatingTray.qml
+ShelfAppearance ShelfAppearance.qml
+
+HomeEditor HomeEditor.qml
+TransformWindow TransformWindow.qml
+StorageShelf StorageShelf.qml
+ShelfMenu ShelfMenu.qml
+ShelfMenuItem ShelfMenuItem.qml
+ShelfMenuSeparator ShelfMenuSeparator.qml
+DragBasket DragBasket.qml
+HomeUtility HomeUtility.qml
+CalculatorShelf CalculatorShelf.qml
+DeveloperTools DeveloperTools.qml
+Teleprompter Teleprompter.qml
+VaultShelf VaultShelf.qml
+BreatherShelf BreatherShelf.qml
+TerminalShelf TerminalShelf.qml
+TranscribeShelf TranscribeShelf.qml
+ActionRing ActionRing.qml
+RingSettings RingSettings.qml
+SelectionActions SelectionActions.qml
+SelectionSettings SelectionSettings.qml
+QueueShelf QueueShelf.qml
+JobHistory JobHistory.qml
+ShelfAudioMeter ShelfAudioMeter.qml
+ShelfTextArea ShelfTextArea.qml
+NearbyShare NearbyShare.qml
+ShelfPanelMaterial ShelfPanelMaterial.qml
+singleton ShelfNavigation ShelfNavigation.qml
+NavigationSettings NavigationSettings.qml
+TranslateShelf TranslateShelf.qml
+BatteriesShelf BatteriesShelf.qml
+
+ActivityNotification ActivityNotification.qml
+ActivitySurface ActivitySurface.qml
+ActivityData ActivityData.qml
+singleton ActivityIconPolicy ActivityIconPolicy.qml
+IconSettings IconSettings.qml
+
+ShelfRoundedSurface ShelfRoundedSurface.qml
+
+PrivacyPlacement PrivacyPlacement.qml
+
+ShelfStatsReadout ShelfStatsReadout.qml
+
+WorkspaceIndicators WorkspaceIndicators.qml
+WorkspaceTooltip WorkspaceTooltip.qml
+WorkspaceDot WorkspaceDot.qml
+MenuWorkspaces MenuWorkspaces.qml

@@ -1,0 +1,47 @@
+BatteryWidget BatteryWidget.qml
+BluetoothWidget BluetoothWidget.qml
+CalendarWidget CalendarWidget.qml
+ClockWidget ClockWidget.qml
+DigitalClockWidget DigitalClockWidget.qml
+FocusWidget FocusWidget.qml
+ImageWidget ImageWidget.qml
+MediaWidget MediaWidget.qml
+NotesWidget NotesWidget.qml
+QuoteWidget QuoteWidget.qml
+StopwatchWidget StopwatchWidget.qml
+TasksWidget TasksWidget.qml
+TimerWidget TimerWidget.qml
+VolumeWidget VolumeWidget.qml
+WeatherWidget WeatherWidget.qml
+WorldClockWidget WorldClockWidget.qml
+
+UtilityWidget UtilityWidget.qml
+
+DisplayUtility DisplayUtility.qml
+
+StorageinfoUtility StorageinfoUtility.qml
+
+SysteminfoUtility SysteminfoUtility.qml
+
+MicrophoneUtility MicrophoneUtility.qml
+
+ShortcutsUtility ShortcutsUtility.qml
+
+PersonalClock PersonalClock.qml
+
+MediaPlaylist MediaPlaylist.qml
+
+CreativeText CreativeText.qml
+
+LyricsSticker LyricsSticker.qml
+
+MediaFrame MediaFrame.qml
+
+MediaLibraryWidget MediaLibraryWidget.qml
+
+TextSticker TextSticker.qml
+
+MusicSticker MusicSticker.qml
+
+WeatherAtmosphere WeatherAtmosphere.qml
+ZoneDial ZoneDial.qml

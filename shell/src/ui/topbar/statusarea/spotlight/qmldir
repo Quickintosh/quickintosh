@@ -1,0 +1,24 @@
+SpotlightCategoryGrid SpotlightCategoryGrid.qml
+SpotlightResults SpotlightResults.qml
+SpotlightWallpaperPicker SpotlightWallpaperPicker.qml
+SpotlightWindow SpotlightWindow.qml
+
+SearchEditMenu SearchEditMenu.qml
+
+SpotlightSearch SpotlightSearch.qml
+
+ClipboardMenu ClipboardMenu.qml
+
+ClipboardHistory ClipboardHistory.qml
+
+ClipboardPanel ClipboardPanel.qml
+
+SpotlightBrowser SpotlightBrowser.qml
+
+SpotlightButton SpotlightButton.qml
+
+SpotlightFilters SpotlightFilters.qml
+
+SpotlightMenu SpotlightMenu.qml
+
+SpotlightPreview SpotlightPreview.qml

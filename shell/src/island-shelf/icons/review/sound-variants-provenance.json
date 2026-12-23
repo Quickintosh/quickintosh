@@ -1,0 +1,6 @@
+{
+  "volume-medium.png": "OpenAI image generation 2026-12-10, based on existing approved volume.png and Control Center reference. Luminance alpha cleanup, median noise cleanup, crop/downsample only.",
+  "volume-muted.png": "OpenAI image generation 2026-12-10; diagonal slash across speaker with transparent knockout. Original black background removed through luminance/alpha extraction, threshold noise cleanup, crop and downsample only; no programmatic icon geometry.",
+  "volume.png": "Existing approved Control Center high-volume asset, preserved.",
+  "volume-low.png": "Existing approved Control Center low-volume asset, preserved."
+}

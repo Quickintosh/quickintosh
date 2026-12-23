@@ -1,0 +1,14 @@
+Built-in image_gen; 2026-11-27. Transparent PNG assets.
+Tray: single filled SF-style inbox tray, shallow symmetric open tray with central notch, white flat silhouette, medium bold, no badge/text/container/shadow.
+Microphone: single SF-style microphone.fill; solid capsule, U cradle, short stem and foot; white, no sound waves, no extra marks, no background.
+Original generated files copied unchanged; alpha bounds measured for centered UI rendering.
+
+Reference revision: built-in image_gen with user crops bPviwl (laptop) and elrygH (inbox). Laptop: preserve empty outlined screen, moderately thick uniform stroke, slightly rounded top corners, protruding flat base. Inbox: preserve sloped rear rim, transparent upper opening, filled front with central concave notch, no bathtub silhouette. White transparent assets copied unchanged.
+
+2026-11-27 nearby controls, built-in image_gen: white SF-style smartphone outline with home indicator, semibold clockwise arrow, and symmetrical rounded semibold xmark; transparent PNG, no backgrounds. Each generated separately. Alpha bounds measured for optical alignment; nearby device24px, refresh17px and close13px in28px circular controls.
+
+Paperplane replacement: built-in image_gen, filled SF paperplane.fill style, strong compact solid white up-right silhouette, broad wings with narrow transparent diagonal fold, no wireframe/glow/shadow/background. Original transparent PNG copied unchanged; code only measures alpha bounds and integrates asset.
+
+Batteries assets, built-in image_gen: single white semibold SF-style over-ear headphones with robust arch and filled cups; separate filled lightning bolt, centered transparent PNGs with no backgrounds. Assets copied unchanged and alpha bounds measured for placement.
+
+Charging bolt revision: built-in image_gen, one classic filled macOS/iOS bolt.fill silhouette, vertical angular zigzag with pointed tips and clear inward notch, white transparent PNG. File copied unchanged; measured alpha bounds for alignment. Charging badge centered on ring circumference at45 degrees, with matching 44-degree interruption in track and progress.

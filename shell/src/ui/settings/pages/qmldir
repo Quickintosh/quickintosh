@@ -1,0 +1,31 @@
+AccountPage AccountPage.qml
+AiSettingsPage AiSettingsPage.qml
+AppearancePage AppearancePage.qml
+BatteryPage BatteryPage.qml
+BluetoothPage BluetoothPage.qml
+CapturePage CapturePage.qml
+ConfigSwitch ConfigSwitch.qml
+ControlCenterPage ControlCenterPage.qml
+DockPage DockPage.qml
+GeneralPage GeneralPage.qml
+LegacyAppearancePage LegacyAppearancePage.qml
+LockScreenPage LockScreenPage.qml
+MonitorsPage MonitorsPage.qml
+RosaPage RosaPage.qml
+SpotlightPage SpotlightPage.qml
+TopBarPage TopBarPage.qml
+WallpaperPage WallpaperPage.qml
+WifiPage WifiPage.qml
+
+AppearanceControls AppearanceControls.qml
+
+PrivacyIndicatorsPage PrivacyIndicatorsPage.qml
+
+RenderingSettings RenderingSettings.qml
+
+GlassFilters GlassFilters.qml
+
+EngineControls EngineControls.qml
+
+LogoSettings LogoSettings.qml
+AppIconSettings AppIconSettings.qml

@@ -1,0 +1,2 @@
+singleton FileDragState 1.0 FileDragState.qml
+SafeFileDrag 1.0 SafeFileDrag.qml

@@ -1,0 +1,7 @@
+ConfigSlider ConfigSlider.qml
+ConfigSwitch ConfigSwitch.qml
+ContentPage ContentPage.qml
+ContentSection ContentSection.qml
+PlaceholderPage PlaceholderPage.qml
+VideoThumb VideoThumb.qml
+WallpaperThumb WallpaperThumb.qml

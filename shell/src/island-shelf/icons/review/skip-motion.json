@@ -1,0 +1,20 @@
+{
+  "source": "forward.png",
+  "sourceSha256": "9b71d57796f1752b62ee6754d9deaa01c0d8e302fadd4856e351313b072a39f8",
+  "fragment": "forward-triangle.png",
+  "crop": [
+    72,
+    152,
+    247,
+    359
+  ],
+  "sha256": "668cacf285eeea4da0b49e4e863947a8474bf209bac265434aa10d458a142b55",
+  "operation": "Exact raster crop only; no glyph drawing",
+  "reference": "https://getdroppy.app/features/now-playing",
+  "referenceVideo": "https://dl.getdroppy.app/site-assets/20261203t/now-playing-20261203tr.mp4",
+  "referenceFps": 60,
+  "reviewIntervalSeconds": [
+    2.8,
+    3.7
+  ]
+}

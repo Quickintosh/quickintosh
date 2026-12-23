@@ -268,296 +268,47 @@ let
     mkdir -p "$out/bin"
     $CC -O2 -Wall -Wextra -Werror ${./quickintosh/runtime-efficiency/query.c} -o "$out/bin/quickintosh-query"
   '';
-  quickintoshRoot = pkgs.stdenvNoCC.mkDerivation {
-    pname = "quickintosh-source";
+  quickintoshRoot = import ../shell {
+    inherit pkgs;
     version = "unstable-${builtins.substring 0 8 (quickintosh-src.rev or "6e8f51b8")}";
-    src = quickintosh-src;
-    patches = [ ./quickintosh/desktop-delete.patch ./quickintosh/notch-labels.patch ./quickintosh/special-workspace-glass.patch ./quickintosh/wallpaper-directory.patch ./quickintosh/dock-visibility.patch ];
-    nativeBuildInputs = [ pkgs.qt6.qtshadertools ];
-    dontWrapQtApps = true;
-    # Keep immutable icon trees shared even during unpacking; copying these
-    # tens of thousands of files twice can exhaust inodes on updates.
-    unpackPhase = ''
-      runHook preUnpack
-      mkdir source
-      for entry in ${quickintosh-src}/*; do
-        if [ "$(basename "$entry")" = assets ]; then
-          mkdir source/assets
-          for asset in "$entry"/*; do
-            if [ "$(basename "$asset")" = icons_desktop ]; then
-              ln -s "$asset" source/assets/icons_desktop
-            else
-              cp -r "$asset" source/assets/
-            fi
-          done
-        else
-          cp -r "$entry" source/
-        fi
-      done
-      chmod -R u+w source
-      sourceRoot=source
-      runHook postUnpack
-    '';
-    dontBuild = true;
-    dontFixup = true; # QML/assets only; helper shebangs are patched explicitly.
-    installPhase = ''
-      mkdir -p $out
-      cp -r shell.qml settings.qml installer.qml services components core ui tools LICENSE $out/
-      mkdir -p $out/THIRD_PARTY_LICENSES
-      # history/ documents retired components in older source revisions.
-      for notice in THIRD_PARTY_LICENSES/*; do
-        if [ "$(basename "$notice")" != history ]; then cp -r "$notice" $out/THIRD_PARTY_LICENSES/; fi
-      done
-      cp ${../THIRD_PARTY.md} $out/THIRD_PARTY.md
-      cp ${../upstream/SOURCES.json} $out/SOURCES.json
-      cp ${../THIRD_PARTY_LICENSES}/* $out/THIRD_PARTY_LICENSES/
-      cp -r ${shellNotices} $out/THIRD_PARTY_LICENSES/quickintosh
-      mkdir -p $out/assets
-      for asset in assets/*; do
-        if [ "$(basename "$asset")" = icons_desktop ]; then
-          ln -s ${quickintosh-src}/assets/icons_desktop $out/assets/icons_desktop
-        else
-          cp -r "$asset" $out/assets/
-        fi
-      done
-      chmod -R u+w $out
-      cp ${./quickintosh/wallpapers}/* $out/assets/wallpapers/
-      # Use Qt's standard vertex stage and compile both fragment variants
-      # from the same material source for the pinned Qt runtime.
-      prism=${./quickintosh/rendering/glass}
-      cp "$prism/PrismSurface.qml" $out/components/glass/
-      mkdir -p $out/assets/shaders/prism
-      cp "$prism/Prism.frag" "$prism/build.sh" $out/assets/shaders/prism/
-      bash $out/assets/shaders/prism/build.sh
-      cp ${pkgs.writeText "quickintosh-shell.qml" (builtins.replaceStrings
-        [ "    id: appRoot" "model: appRoot.interfaceShown ? Quickshell.screens : []" "active: appRoot.interfaceShown; Dock {}" ]
-        [ ("    id: appRoot\n" + builtins.readFile ./quickintosh/ipc.qml)
-          "model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []"
-          "active: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {}" ]
-        (builtins.readFile (quickintosh-src + "/shell.qml")))} $out/shell.qml
-      substituteInPlace $out/ui/lockscreen/LockContext.qml \
-        --replace-fail 'configDirectory: Quickshell.shellDir + "/ui/lockscreen/pam.d"' 'configDirectory: "/etc/pam.d"'
-      substituteInPlace $out/ui/topbar/statusarea/spotlight/SpotlightWindow.qml \
-        --replace-fail 'function clickAction(action) {' 'function clickAction(action) { if (action === "spotlight" || action === "applications") { searchField.text = ""; if (action === "spotlight") action = "" } if (action === "emoji") { searchField.text = ">emoji "; action = "actions" } else if (action === "command") { searchField.text = ">sh "; action = "actions" }'
-      substituteInPlace $out/services/ShellConfig.qml \
-        --replace-fail 'root.seedWallpaper()' 'root.ready = true'
-      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
-      substituteInPlace $out/ui/dock/Dock.qml \
-        --replace-fail 'Quickshell.env("HOME") + "/.icons/"' 'Quickshell.shellDir + "/assets/icons_desktop/"'
-      substituteInPlace $out/services/ShellConfig.qml $out/ui/dock/Dock.qml \
-        --replace '"dolphin"' '"quickintosh-finder"' --replace '"trash:/"' '"trash:///"'
-      # The desktop configuration owns opacity, blur and window rules.
-      substituteInPlace $out/services/Theme.qml \
-        --replace-fail 'property bool applyToCompositor: true' 'property bool applyToCompositor: false'
-      mkdir -p $out/share/icons
-      for theme in $out/assets/icons_desktop/*; do
-        ln -s "../../assets/icons_desktop/$(basename "$theme")" "$out/share/icons/$(basename "$theme")"
-      done
-      ${pkgs.python3}/bin/python3 ${./quickintosh/optimize.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/fluid-glass.py} $out
-      cp -r ${rosa-src}/config/quickshell/f $out/rosa
-      chmod -R u+w $out/rosa
-      cp ${rosa-src}/LICENSE $out/rosa/LICENSE
-      cp ${rosa-src}/config/cava/config-bar $out/rosa/cava.conf
-      cp -r ${rosa-src}/config/hypr/scripts $out/rosa/helpers
-      chmod -R u+w $out/rosa
-      ${pkgs.python3}/bin/python3 ${./quickintosh/rosa-integrate.py} $out ${rosaIslandd}/bin/islandd ${./quickintosh/RosaIntegration.qml} ${./quickintosh/RosaPage.qml}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-options.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/voice}/integrate.py $out ${voicePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/interface}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/interface}/glass.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/capture}/integrate.py $out ${capturePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/responsive-panels.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/theming}/integrate.py $out ${capturePython}/bin/python3 ${noctaliaLegacyBase}/share/noctalia-shell
-      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/transient-notifications.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert ${./quickintosh/finder/window_control.py}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/quicklook}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/experience}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings}/integrate.py $out ${quickLookPython}/bin/python3 ${../arch/update.py}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-idle-hide}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-cleanup.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/profile-sync}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/corners}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/corners}/menus-glass.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/statusbar-fix}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/visual-consistency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-unification}/runtime.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/system}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/image}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/motion}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/privacy-controls}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-styles}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/layered-icons}/integrate.py $out ${iconMaterialPython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
-      ln -s ${tahoeIconBank}/layered-icons/native $out/layered-icons/native
-      ln -s ${tahoeIconBank}/layered-icons/bank.json $out/layered-icons/bank.json
-      ${pkgs.python3}/bin/python3 ${./quickintosh/performance}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-feedback}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/voice}/incoming-ui.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-sounds}/integrate.py $out
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/icon-style.frag.qsb $out/components/icon-style.frag
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/bar-tint.frag.qsb $out/components/bar-tint.frag
-
-      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/finder-menus}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/layout}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/stability}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-media}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/tray-colors}/integrate.py $out
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/components/tray-tint.frag.qsb $out/components/tray-tint.frag
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/media}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.ffmpeg}/bin/ffmpeg ${pkgs.ffmpeg}/bin/ffprobe
-      ${pkgs.python3}/bin/python3 ${./quickintosh/editor-layout}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review}/integrate.py $out ${pkgs.python3}/bin/python3 ${pkgs.tzdata}/share/zoneinfo
-      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/integrate.py $out ${./infinite-desktop/special-toggle.sh} ${pkgs.python3}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/native-app-menu}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/display-wallpaper}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock}/identity-integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/integrate.py $out ${pkgs.util-linux}/bin/setpriv
-      ${pkgs.python3}/bin/python3 ${./quickintosh/rendering}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/personalization}/integrate.py $out
-      mkdir -p $out/assets/weather-backgrounds
-      cp ${./quickintosh/island-dashboard/assets/rain.webp} $out/assets/weather-backgrounds/rain.webp
-      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor}/integrate.py $out
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/ClockColors.frag.qsb $out/assets/shaders/liquidglass/ClockColors.frag
-      for weather in cloud rain snow stars sun; do
-        qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/assets/shaders/weather/weather_$weather.frag.qsb $out/assets/shaders/weather/weather_$weather.frag
-      done
-      ${pkgs.python3}/bin/python3 ${./quickintosh/scale-geometry.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/portrait-quality}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-clock-material.py} $out
-      # Rebuild the edited sources: shipped upstream QSB blobs are otherwise stale.
-      for material in GlyphGlass LiquidGlass; do
-        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/liquidglass/$material.frag.qsb $out/assets/shaders/liquidglass/$material.frag
-      done
-      # Upstream's blobs are desktop GLSL only, so nothing inside CFClippingRect
-      # was drawn when the driver (NVIDIA) gives Qt an OpenGL ES context.
-      for shader in cliprect.frag grxframe.vert settings-glass.frag settings-frame.frag; do
-        qsb --glsl "100 es,120,150,300 es,320 es,440" --hlsl 50 --msl 12 -o $out/assets/shaders/$shader.qsb ${./quickintosh/rendering/shaders}/$shader
-      done
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/liquidglass.frag.qsb $out/ui/lockscreen/mac/liquidglass.frag
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/ui/lockscreen/mac/contourglow.frag.qsb $out/ui/lockscreen/mac/contourglow.frag
-      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-state-sync.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-network}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/locale-auth-integrate.py} $out ${./quickintosh/arch-pam.py}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-password.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/process-icons.py} $out ${./quickintosh/island-shelf/icons/review/applications-a.png}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/localize-ui.py} $out ${./quickintosh/english-ui.json}
-      cp -r ${../defaults} $out/quickintosh-defaults
-      chmod u+w $out/quickintosh-defaults
-      cp ${../profiles/current-desktop/profile.json} $out/quickintosh-defaults/appearance.json
-      ${pkgs.python3}/bin/python3 ${./quickintosh/branding.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/i18n}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-dashboard/integrate.py} $out ${./quickintosh/island-dashboard} ${./quickintosh/focus}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-shelf}/integrate.py $out ${shelfPython}/bin/python3 ${./quickintosh/island-shelf} ${spotifyQueueCli}/bin/spicetify
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/smooth-surface.frag.qsb $out/island-shelf/shaders/smooth-surface.frag
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/island-shelf/shaders/scroll-edge.frag.qsb $out/island-shelf/shaders/scroll-edge.frag
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-tahoe}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/emoji}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/calculator}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/ardia-menus}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/interface/menu-motion.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-organization}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-review}/review.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/cursor}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/dock/glass}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/live-backdrop}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files}/integrate.py $out ${quickLookPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/wallpaper-theme}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/memory-efficiency}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-polish}/free-placement.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/switcher-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-polish}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/quickintosh-menu-review}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/notification-polish}/activity_fix.py $out ${./quickintosh/island-shelf}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/branding}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-icons}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-refinement}/integrate.py $out ${./quickintosh/i18n/pt-BR.txt}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/island-reveal}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widget-review/presentation.py} $out ${./quickintosh/widget-review}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/desktop-files/presentation.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/special-workspace-ui.py} $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/status-menus.py} $out ${./quickintosh/compositor/StatusMenuState.qml}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/lock-video}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/activity}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-interaction}/integrate.py $out ${pkgs.xkeyboard_config}/share/X11/xkb/rules/evdev.xml
-      ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/integrate.py $out ${pkgs.rclone}/bin/rclone ${pkgs.fuse3}/bin/fusermount3 ${quickintoshCloud}/bin/quickintosh-cloud
-      ${pkgs.python3}/bin/python3 ${./quickintosh/file-drag}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/app-registry}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/intelligence}/integrate.py $out ${activityMonitorPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-bar/layout}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-actions}/integrate.py $out ${activityMonitorPython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-indicators}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/sound-polish}/integrate.py $out
-      ${lib.optionalString supportsWineAudio ''
-        chmod u+w "$out/settingsapp/windows"
-        ln -s ${wineAudio}/bin/worker{32,64}.exe $out/settingsapp/windows/
-        ln -s ${wineAudio}/lib/ladspa $out/settingsapp/windows/ladspa
-        ln -s ${pkgs.wineWow64Packages.stable}/bin/wine $out/settingsapp/windows/wine
-      ''}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/appearance-panel}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/window-controls}/integrate.py $out ${tahoeGtk} ${capturePython}/bin/python3
-      ${pkgs.python3}/bin/python3 ${./quickintosh/apps-icon}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search/clipboard}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/localization}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/menus.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/file-menu}/integrate.py $out ${fileActions}
-      chmod u+w $out/intelligence
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/intelligence/edge-glow.frag.qsb $out/intelligence/edge-glow.frag
-      test -s $out/intelligence/edge-glow.frag.qsb
-      ${pkgs.python3}/bin/python3 ${./quickintosh/icon-raster-quality.py} $out --late
-      ${quickLookPython}/bin/python3 ${./quickintosh/engine}/integrate.py $out ${../packages/wallpaper-engine.nix} ${../packages/wallpaper-engine} ${builtins.unsafeDiscardStringContext wallpaperEngine.outPath}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/wifi}/menus.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/ethernet}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/control-center/navigation}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/menu-bar/symbols}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/logo}/integrate.py $out ${capturePython}/bin/python3 ${pkgs.librsvg}/bin/rsvg-convert
-      ${pkgs.python3}/bin/python3 ${./quickintosh/workspace-overview}/integrate.py $out
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceGlass.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceGlass.frag
-      qsb --glsl "100 es,120,150" --hlsl 50 --msl 12 -o $out/workspaceoverview/WorkspaceBand.frag.qsb ${./quickintosh/workspace-overview}/WorkspaceBand.frag
-      ln -s ${workspaceCapture}/bin/capture $out/workspaceoverview/capture
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-consistency}/index_controls.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/macos-shortcuts}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-windows}/integrate.py $out
-      cp ${./hyprland-lua/macos-windows.lua} $out/minimize.lua
-      ${pkgs.python3}/bin/python3 ${./quickintosh/window-manager}/integrate.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
-      ${pkgs.python3}/bin/python3 ${./quickintosh/tahoe-ui}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/widgets/placement}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/hotspot}/integrate.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/settings-flow}/integrate.py $out ${quickLookPython}/bin/python3
-      # Install after the tray, Settings and menus have their final structure.
-      # The gaming integrator supplies its own offline en, pt_BR and es catalogs.
-      ${pkgs.python3}/bin/python3 ${./quickintosh/controllers}/integrate.py $out ${controllerManager}/bin/quickintosh-controllers ${gamingPython}/bin/python3 ${../tools/controller_report.py} ${../tools/controller_profiles.py} ${controllerPhotos}/bin/quickintosh-controller-photos
-      ${pkgs.python3}/bin/python3 ${./quickintosh/gaming}/integrate.py $out ${gamingPython}/bin/python3 ${pkgs.glib.bin}/bin/gio ${pkgs.libtoxcore}/lib/libtoxcore.so
-      ${pkgs.python3}/bin/python3 ${./quickintosh/spotlight-search/browser}/integrate.py $out ${quickLookPython}/bin/python3
-      patchShebangs $out/tools $out/rosa/helpers
-      ${pkgs.python3}/bin/python3 ${./quickintosh/boot-ready.py} $out ${./quickintosh/BootScreen.qml}
-      # Only the isolated Arch/NixOS bundle uses this pinned IPC protocol.
-      query='(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "${quickintoshQuery}/bin/quickintosh-query" : "hyprctl")'
-      dockInventory='["${capturePython}/bin/python3",Quickshell.shellDir+"/tahoedock/window_state.py","clients"]'
-      dockProbe='(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["${quickintoshQuery}/bin/quickintosh-query","--dock"] : [])'
-      dockActive='["sh", "-c", "hyprctl activewindow -j 2>/dev/null"]'
-      substituteInPlace $out/ui/dock/Dock.qml \
-        --replace-fail "command: $dockInventory" "command: $dockProbe.concat($dockInventory)" \
-        --replace-fail "$dockActive" '(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["${quickintoshQuery}/bin/quickintosh-query","activewindow","-j"] : '"$dockActive"')'
-      substituteInPlace $out/components/glass/GlassTracker.qml \
-        --replace-fail '"hyprctl","clients","-j"' "$query"',"clients","-j"' \
-        --replace-fail '"hyprctl", "monitors", "-j"' "$query"', "monitors", "-j"'
-      substituteInPlace $out/ui/topbar/menubar/globalmenu/GlobalMenuService.qml \
-        --replace-fail '"hyprctl","activewindow","-j"' "$query"',"activewindow","-j"'
-      substituteInPlace $out/services/PrivacyPresentation.qml \
-        --replace-fail "'hyprctl','-j','--batch','activewindow;monitors'" "$query,'-j','--batch','activewindow;monitors'"
-      # The commands above stay as the fallback of reads over the socket.
-      ${pkgs.python3}/bin/python3 ${./quickintosh/runtime-efficiency}/compositor_query.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/panel-review.py} $out ${./quickintosh/island-shelf/icons/ai/send.png}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/control-gallery}/shared_panels.py $out
-      ${pkgs.python3}/bin/python3 ${./quickintosh/rendering/shaders}/check_variants.py $out ${pkgs.qt6.qtshadertools}/bin/qsb
-    '';
+    icons = "${quickintosh-src}/assets/icons_desktop";
+    notices = shellNotices;
+    programs = {
+      python = pkgs.python3;
+      inherit capturePython quickLookPython shelfPython voicePython activityMonitorPython iconMaterialPython gamingPython;
+      inherit controllerPhotos fileActions;
+      query = quickintoshQuery;
+      cloud = quickintoshCloud;
+      controllers = controllerManager;
+      islandd = rosaIslandd;
+      spicetify = spotifyQueueCli;
+      noctalia = "${noctaliaLegacyBase}";
+      updateTool = ../arch/update.py;
+      ffmpeg = pkgs.ffmpeg.bin;
+      librsvg = pkgs.librsvg;
+      utilLinux = pkgs.util-linux.bin;
+      rclone = pkgs.rclone;
+      fuse = pkgs.fuse3.bin;
+      tzdata = pkgs.tzdata;
+      xkeyboardConfig = pkgs.xkeyboard_config;
+      # Prepared on demand: the shell names the engine without depending on it.
+      wallpaperEngine = builtins.unsafeDiscardStringContext wallpaperEngine.outPath;
+    };
+    gaming = {
+      python = "${gamingPython}/bin/python3";
+      gio = "${pkgs.glib.bin}/bin/gio";
+      toxcore = "${pkgs.libtoxcore}/lib/libtoxcore.so";
+    };
+    links = {
+      "layered-icons/native" = "${tahoeIconBank}/layered-icons/native";
+      "layered-icons/bank.json" = "${tahoeIconBank}/layered-icons/bank.json";
+      "workspaceoverview/capture" = "${workspaceCapture}/bin/capture";
+    } // lib.optionalAttrs supportsWineAudio {
+      "settingsapp/windows/worker32.exe" = "${wineAudio}/bin/worker32.exe";
+      "settingsapp/windows/worker64.exe" = "${wineAudio}/bin/worker64.exe";
+      "settingsapp/windows/ladspa" = "${wineAudio}/lib/ladspa";
+      "settingsapp/windows/wine" = "${pkgs.wineWow64Packages.stable}/bin/wine";
+    };
   };
   settingsNetworkApplet = pkgs.networkmanagerapplet.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''

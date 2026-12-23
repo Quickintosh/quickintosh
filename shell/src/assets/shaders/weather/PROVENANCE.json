@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/hieu313/noctalia-v4",
+  "revision": "e9a76a4d64e32fba0cdc41a62d272c571b4c4aef",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 noctalia-dev",
+  "sourceDirectory": "Shaders/frag",
+  "files": [
+    {
+      "path": "weather_cloud.frag",
+      "sha256": "4c5f7cd80f0c799f0aa819010e61fae3800bb4d1265b2478f3aca65a054a49d6"
+    },
+    {
+      "path": "weather_rain.frag",
+      "sha256": "3dd0707fd711c6c4c8d3c6b9e282c99c0af82ec80c626936a6b3f3d74d3bae84",
+      "upstreamSha256": "2d8c286270fd0712c27151e28b9e9503972938cd0721f9b8b11e408cc93ed26e"
+    },
+    {
+      "path": "weather_snow.frag",
+      "sha256": "a3095f38ce0eebed050dc0f0be18abe24832c62f422e16c09db8746df8c5a2f9"
+    },
+    {
+      "path": "weather_stars.frag",
+      "sha256": "f5986f2fb9f894cf905c16c3ec1e0b7742a7ec16184822d8fcb5d7e0d74b40a3"
+    },
+    {
+      "path": "weather_sun.frag",
+      "sha256": "dd19ef455d66a64787daec30fac7287ec1fcc1af21d6506928c93d5688324fd5"
+    }
+  ],
+  "modifications": "Rain preserves the approved original v4 narrow ripple field for surface shading. A broader version of that same field supplies smooth optical normals in the same noise loop; refraction saturates smoothly below 3 logical pixels and fades out within 12px of the silhouette. Bilinear source is only the original sky/photograph; foreground text and icons are never captured. Original Quickintosh palette and rain photo retained. Other v4 shaders preserved verbatim. Rain cells are selected by a stable hash threshold from WMO-category visual weights: light drizzle is sparse, heavy rain is denser; these weights are artistic, not measured precipitation. Day/night is supplied consistently by both weather presentations.",
+  "upstreamReference": "https://github.com/noctalia-dev/noctalia/commit/fef85353848c48b0694643e1edb155e51430d6de"
+}

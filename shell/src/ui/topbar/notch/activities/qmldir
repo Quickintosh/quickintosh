@@ -1,0 +1,9 @@
+AlarmActivity AlarmActivity.qml
+BatteryActivity BatteryActivity.qml
+BluetoothActivity BluetoothActivity.qml
+CaptureActivity CaptureActivity.qml
+GameModeActivity GameModeActivity.qml
+MediaActivity MediaActivity.qml
+NotificationActivity NotificationActivity.qml
+StopwatchActivity StopwatchActivity.qml
+TimerActivity TimerActivity.qml

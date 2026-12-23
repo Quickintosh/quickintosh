@@ -1,0 +1,4 @@
+QuickLookIntegration QuickLookIntegration.qml
+QuickLookWindow QuickLookWindow.qml
+QuickLookModal QuickLookModal.qml
+TrimDialog TrimDialog.qml

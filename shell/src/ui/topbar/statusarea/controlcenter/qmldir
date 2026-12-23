@@ -1,0 +1,8 @@
+ControlCenter ControlCenter.qml
+ControlGallery ControlGallery.qml
+ControlPreview ControlPreview.qml
+
+ControlPrivacy ControlPrivacy.qml
+
+ControlActions ControlActions.qml
+ControlTooltip ControlTooltip.qml

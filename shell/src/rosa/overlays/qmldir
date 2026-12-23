@@ -1,0 +1,49 @@
+Curtain Curtain.qml
+Dim Dim.qml
+Dock Dock.qml
+Draw Draw.qml
+FocusTrail FocusTrail.qml
+FullscreenFlash FullscreenFlash.qml
+Greeting Greeting.qml
+Lock Lock.qml
+NotificationCard NotificationCard.qml
+Notifications Notifications.qml
+Osd Osd.qml
+Polkit Polkit.qml
+Quick Quick.qml
+RecordingBadge RecordingBadge.qml
+Island Island.qml
+IslandWindow IslandWindow.qml
+IslandSources IslandSources.qml
+IslandBody IslandBody.qml
+IslandPill IslandPill.qml
+IslandOrb IslandOrb.qml
+IslandRim IslandRim.qml
+IslandSlot IslandSlot.qml
+IslandWave IslandWave.qml
+IslandBars IslandBars.qml
+IslandBurst IslandBurst.qml
+IslandTile IslandTile.qml
+IslandGauge IslandGauge.qml
+IslandBattery IslandBattery.qml
+IslandCheck IslandCheck.qml
+IslandWifi IslandWifi.qml
+IslandMeter IslandMeter.qml
+IslandSearch IslandSearch.qml
+LockFace LockFace.qml
+IslandSand IslandSand.qml
+LockView LockView.qml
+IslandCrab IslandCrab.qml
+WallPour WallPour.qml
+
+VoiceView VoiceView.qml
+VoiceAvatar VoiceAvatar.qml
+VoiceWave VoiceWave.qml
+
+IdleVisibility IdleVisibility.qml
+
+IslandDashboard IslandDashboard.qml
+
+LegacyActivitySlot 1.0 LegacyActivitySlot.qml
+
+HiddenEventReveal HiddenEventReveal.qml

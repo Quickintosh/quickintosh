@@ -1,0 +1,151 @@
+{
+  "source": "Original image_gen weather atlas",
+  "sourceSha256": "d706ce61b7929a31d29053341d88b95260e24e7a0a91f26da71480a2171d4fb2",
+  "processing": "Equal-cell crop; deterministic alpha noise threshold/ramp and 3px median; aspect-preserving resize into 368px optical box on transparent 512px canvas. No glyphs drawn in code.",
+  "assets": [
+    {
+      "name": "clear-day",
+      "sourceCell": 0,
+      "sourceBounds": [
+        74,
+        91,
+        344,
+        361
+      ],
+      "file": "clear-day.png",
+      "sha256": "b07850ca43d76c46d3dbdefbe6e10058f9c79d75386de1fbf8ac418e2df30da9"
+    },
+    {
+      "name": "clear-night",
+      "sourceCell": 1,
+      "sourceBounds": [
+        76,
+        115,
+        281,
+        340
+      ],
+      "file": "clear-night.png",
+      "sha256": "7dff8de7d9f9bcf51f04a6bff23340e698f5ad7ee95e737c8dbe3823d23c642f"
+    },
+    {
+      "name": "partly-day",
+      "sourceCell": 2,
+      "sourceBounds": [
+        3,
+        89,
+        310,
+        345
+      ],
+      "file": "partly-day.png",
+      "sha256": "485aa3068b660eab52e4d1e9659ff77f4dcc89284ab67d2ea2adc2e0b37c8138"
+    },
+    {
+      "name": "partly-night",
+      "sourceCell": 3,
+      "sourceBounds": [
+        0,
+        108,
+        286,
+        345
+      ],
+      "file": "partly-night.png",
+      "sha256": "38c983f3bc4f56caa57892cc5ca5418f5aa3db4ba6e909d0f81fc69703f5c0e1"
+    },
+    {
+      "name": "overcast",
+      "sourceCell": 4,
+      "sourceBounds": [
+        50,
+        88,
+        359,
+        292
+      ],
+      "file": "overcast.png",
+      "sha256": "f4037c3621146e0f670abc11107f93fe55e1f85cdebb4c2fdd3d77f5975db39d"
+    },
+    {
+      "name": "fog",
+      "sourceCell": 5,
+      "sourceBounds": [
+        55,
+        68,
+        318,
+        327
+      ],
+      "file": "fog.png",
+      "sha256": "c778af7a27ccf44307f56f5b47814f684fff86d5ee083228c1291857bb7b6577"
+    },
+    {
+      "name": "drizzle",
+      "sourceCell": 6,
+      "sourceBounds": [
+        32,
+        69,
+        313,
+        313
+      ],
+      "file": "drizzle.png",
+      "sha256": "aa9654e2ab82110e9e0a15b19a6724ddeaa427e89ff3235147c0ca661d80fb62"
+    },
+    {
+      "name": "rain",
+      "sourceCell": 7,
+      "sourceBounds": [
+        18,
+        69,
+        303,
+        313
+      ],
+      "file": "rain.png",
+      "sha256": "4679328ac4bc29e9c813b8717493a7d2d028316496124ff997d295834af52920"
+    },
+    {
+      "name": "snow",
+      "sourceCell": 8,
+      "sourceBounds": [
+        60,
+        23,
+        350,
+        297
+      ],
+      "file": "snow.png",
+      "sha256": "00cd14ef9aaebfdcf1359cdf61ece7f840b5ea2370bcd4d9d97caad2736cd5fd"
+    },
+    {
+      "name": "thunder",
+      "sourceCell": 9,
+      "sourceBounds": [
+        47,
+        23,
+        330,
+        307
+      ],
+      "file": "thunder.png",
+      "sha256": "36563d4b7d993911aab3cf9e356d47f338a81f22c26be31393097006b063ff45"
+    },
+    {
+      "name": "sleet",
+      "sourceCell": 10,
+      "sourceBounds": [
+        24,
+        24,
+        312,
+        272
+      ],
+      "file": "sleet.png",
+      "sha256": "ed33646c859446d94cbf729c59591130825e76394fdc5acc537feba706cb8290"
+    },
+    {
+      "name": "hail",
+      "sourceCell": 11,
+      "sourceBounds": [
+        14,
+        23,
+        305,
+        304
+      ],
+      "file": "hail.png",
+      "sha256": "79acfd259d1d3c6d8ae05276a6d868751a8c5497544b0d60254789f46311965a"
+    }
+  ]
+}

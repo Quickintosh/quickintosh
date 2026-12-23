@@ -1,0 +1,24 @@
+singleton Browser Browser.qml
+singleton Categories Categories.qml
+singleton Chat Chat.qml
+singleton Design Design.qml
+singleton Fallback Fallback.qml
+singleton FileManager FileManager.qml
+singleton Ide Ide.qml
+singleton ImageViewer ImageViewer.qml
+singleton Mail Mail.qml
+singleton Media Media.qml
+singleton Office Office.qml
+singleton Pdf Pdf.qml
+singleton Terminal Terminal.qml
+singleton TextEditor TextEditor.qml
+singleton VsCode VsCode.qml
+singleton Zathura Zathura.qml
+
+singleton FinderMenus FinderMenus.qml
+
+singleton CalculatorMenus CalculatorMenus.qml
+
+singleton ArdiaMenus ArdiaMenus.qml
+
+singleton SettingsMenus SettingsMenus.qml

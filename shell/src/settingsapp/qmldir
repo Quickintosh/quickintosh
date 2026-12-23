@@ -1,0 +1,67 @@
+StorageBreakdown StorageBreakdown.qml
+ShortcutList ShortcutList.qml
+SettingsSidebar SettingsSidebar.qml
+AccountAvatar AccountAvatar.qml
+SettingsSidebarIcon SettingsSidebarIcon.qml
+SettingsContent SettingsContent.qml
+SettingsCard SettingsCard.qml
+SettingsRow SettingsRow.qml
+StoragePanel StoragePanel.qml
+SettingsWindowGlass SettingsWindowGlass.qml
+ProfileAvatar ProfileAvatar.qml
+SettingsRuntime SettingsRuntime.qml
+
+WeatherPage WeatherPage.qml
+
+CompositorPage CompositorPage.qml
+
+NativeGlassPage NativeGlassPage.qml
+
+SettingsFormRow SettingsFormRow.qml
+
+SettingsPathRow SettingsPathRow.qml
+
+DockSettingsPreview DockSettingsPreview.qml
+
+LockPreview LockPreview.qml
+
+SettingsNavigation SettingsNavigation.qml
+
+AboutPage AboutPage.qml
+
+SettingsScrollBar SettingsScrollBar.qml
+
+ActivityPage ActivityPage.qml
+ActivityRuntime ActivityRuntime.qml
+
+ShortcutRecorder ShortcutRecorder.qml
+SettingsTip SettingsTip.qml
+SettingsTime SettingsTime.qml
+
+SettingsAppPicker SettingsAppPicker.qml
+
+CloudProviderIcon CloudProviderIcon.qml
+
+CloudFormField CloudFormField.qml
+
+CloudConnectionSheet CloudConnectionSheet.qml
+
+CloudDrivesPage CloudDrivesPage.qml
+
+CloudDriveDetails CloudDriveDetails.qml
+
+LiveSettingsAudio LiveSettingsAudio.qml
+
+AudioAppIcon AudioAppIcon.qml
+AudioShare AudioShare.qml
+AudioShareDestination AudioShareDestination.qml
+SoundAction SoundAction.qml
+ApplicationMixer ApplicationMixer.qml
+DeviceEffects DeviceEffects.qml
+InputMonitor InputMonitor.qml
+
+StageManagerDialog StageManagerDialog.qml
+
+StageManagerPreview StageManagerPreview.qml
+
+MenuIndicatorRow MenuIndicatorRow.qml
