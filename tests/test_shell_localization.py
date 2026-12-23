@@ -29,7 +29,7 @@ class Catalogs(unittest.TestCase):
  @unittest.skipUnless(os.environ.get('QUICKINTOSH_TEST_SOURCE'),'requires compiled shell source')
  def test_compiled_literal_calls_have_every_requested_locale(self):
   source=Path(os.environ['QUICKINTOSH_TEST_SOURCE']);tables={lang:json.loads((source/'assets/i18n'/f'{lang}.json').read_text()) for lang in ['en','pt_BR','es']}
-  for path in source.rglob('*.qml'):
+  for path in [*source.rglob('*.qml'),*source.rglob('*.js')]:
    for match in re.finditer(r"\bI18n\.tr\(\s*(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')",path.read_text()):
     try:key=ast.literal_eval(match[1])
     except (SyntaxError,ValueError):continue

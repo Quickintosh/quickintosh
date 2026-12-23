@@ -51,8 +51,7 @@
     "icon": "image-x-generic",
     "path": "~/Documents/map.png",
     "isImage": true,
-    "isVideo": false,
-    "_category": "Images"
+    "isVideo": false
    },
    {
     "_section": "Files",
@@ -62,8 +61,7 @@
     "icon": "text-x-generic",
     "path": "~/Documents/Café menu.txt",
     "isImage": false,
-    "isVideo": false,
-    "_category": "Texte"
+    "isVideo": false
    },
    {
     "_section": "Files",
@@ -73,8 +71,7 @@
     "icon": "video-x-generic",
     "path": "~/Documents/clip.mp4",
     "isImage": false,
-    "isVideo": true,
-    "_category": "Videos"
+    "isVideo": true
    },
    {
     "_section": "Files",
@@ -84,8 +81,7 @@
     "icon": "application-pdf",
     "path": "~/Documents/it's.pdf",
     "isImage": false,
-    "isVideo": false,
-    "_category": "PDF"
+    "isVideo": false
    },
    {
     "_section": "Files",
@@ -95,8 +91,7 @@
     "icon": "text-x-generic",
     "path": "~/Documents/archive.tar.gz",
     "isImage": false,
-    "isVideo": false,
-    "_category": "Archives"
+    "isVideo": false
    },
    {
     "_section": "Files",
@@ -106,8 +101,7 @@
     "icon": "text-x-generic",
     "path": "~/Documents/noextension",
     "isImage": false,
-    "isVideo": false,
-    "_category": "Other"
+    "isVideo": false
    },
    {
     "_section": "Actions",
@@ -244,8 +238,7 @@
     "icon": "image-x-generic",
     "path": "~/Documents/map.png",
     "isImage": true,
-    "isVideo": false,
-    "_category": "Images"
+    "isVideo": false
    },
    {
     "_section": "Actions",
@@ -311,8 +304,7 @@
     "icon": "application-pdf",
     "path": "~/Documents/it's.pdf",
     "isImage": false,
-    "isVideo": false,
-    "_category": "PDF"
+    "isVideo": false
    },
    {
     "_section": "Web",
@@ -336,8 +328,7 @@
     "icon": "text-x-generic",
     "path": "~/Documents/Café menu.txt",
     "isImage": false,
-    "isVideo": false,
-    "_category": "Texte"
+    "isVideo": false
    },
    {
     "_section": "Web",

@@ -1,28 +1,17 @@
 import qs.startup as Startup
 import "Library.js" as Library
-import QtQuick.Controls.impl as Impl
-import qs as PadUI
-import qs.services as PadServices
-import "ApplicationSearch.js" as ApplicationSearch
-import "Search.js" as FileSearch
-import Quickshell.Services.UPower
+import "SpotlightQuery.js" as Query
 import QtQuick
-import Quickshell.Services.UPower
 import QtQuick.Controls
-import Quickshell.Services.UPower
+import QtQuick.Controls.impl as Impl
 import QtQuick.Layouts
-import Quickshell.Services.UPower
-import QtQuick.VectorImage
-import Quickshell.Services.UPower
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import qs as PadUI
 import qs.components.glass
 import qs.services
-import "SpotlightEmojiData.js" as EmojiData
-import "SpotlightCalc.js" as Calc
 
 Scope {
     id: root
@@ -69,15 +58,13 @@ Scope {
     readonly property color textColor:  Theme.textPrimary
 
     FileIndex {
-        id: fileIndex
+        id: files
         onFound: query => {
             const win = spotlightLoader.item
             if (win && win.selectedAction === "files" && win.query === query) win.refreshFiles(query)
         }
     }
-    function queueFileSearch(query) { fileIndex.search(query, spotlightLoader.item?.fileTypes || []) }
-
-    readonly property var wallpaperList:WallpaperLibrary.personal.map(item=>({title:item.name,description:I18n.tr("Wallpaper"),path:item.path,thumb:(WallpaperLibrary.thumbnails[item.path] || "").replace(/^file:\/\//,""),isWallpaper:true,isVideo:item.video}))
+    function queueFileSearch(query) { files.search(query, spotlightLoader.item?.fileTypes || []) }
 
     property bool _spotlightLoaded: false
     Timer { interval: 650; running: true; onTriggered: root._spotlightLoaded = true }
@@ -89,8 +76,8 @@ Scope {
             if (!root.opened || Date.now() - root.lastMetadataRefresh < 10000) return
             root.lastMetadataRefresh = Date.now()
             RecentFiles.refresh()
-            root.refreshUserActions()
-            if (root.wallpaperList.length === 0) WallpaperLibrary.refresh()
+            userActionsProc.running = true
+            if (WallpaperLibrary.personal.length === 0) WallpaperLibrary.refresh()
         }
     }
 
@@ -107,7 +94,6 @@ Scope {
         }
     }
 
-
     ClipboardHistory {
         id: clipboardStore
         launcherOpen: root.opened
@@ -119,28 +105,13 @@ Scope {
         if (ShellConfig.ready) WallpaperLibrary.refresh()
     }
 
-    readonly property var systemActions: [
-        {title:"QuickGaming",description:I18n.tr("Game library"),icon:"game",controllerPage:"library",keywords:["gaming","game","jogos","juegos","games","quickgaming","quick gaming","modo de jogos","modo de juegos","gaming mode"]},
-        {title:I18n.tr("Game Controllers"),description:I18n.tr("Set up controller"),icon:"game",controllerPage:"controllers",keywords:["gamepad","joystick","controle","mando","controller"]},
-        {title:I18n.tr("Gaming Overlay"),description:I18n.tr("Game options"),icon:"game",controllerPage:"overlay",keywords:["overlay","gaming"]},
-
-        { title: I18n.tr("Screenshot région"),    description: I18n.tr("Prefix: > | Capture zone"),             group:"capture", cmd: "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png", icon: "screenshot/region.svg",  keywords: ["screenshot", "capture", "zone", "region"], instantClose: true },
-        { title: I18n.tr("Screenshot écran"),     description: I18n.tr("Prefix: > | Capture totale"),           group:"capture", cmd: "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png", icon: "screenshot/monitor.svg", keywords: ["screenshot", "capture", "ecran", "screen", "full"], instantClose: true },
-        { title: I18n.tr("Screenshot fenêtre"),   description: I18n.tr("Prefix: > | Capture fenêtre active"),   group:"capture", cmd: "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png", icon: "screenshot/monitor.svg", keywords: ["screenshot", "capture", "fenetre", "window", "active"], instantClose: true },
-        { title: I18n.tr("Sélecteur de couleur"), description: I18n.tr("Prefix: > | Copier une couleur (hex)"), group:"capture", cmd: "sleep 0.5 && hyprpicker -a", icon: "color-picker", keywords: ["color", "couleur", "picker", "hex", "pipette"], instantClose: true },
-        { title: I18n.tr("Google Lens"),          description: I18n.tr("Prefix: > | Recherche visuelle"),       group:"search", cmd: "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens", icon: "search.svg", keywords: ["lens", "image", "visuelle"], instantClose: true },
-        { title: I18n.tr("Lock"),                 description: I18n.tr("Prefix: > | Verrouiller"),              group:"power", cmd: "hyprlock", icon: "lock.svg", keywords: ["lock", "verrouiller", "verrou"] },
-        { title: I18n.tr("Sleep"),                description: I18n.tr("Prefix: > | Veille"),                   group:"power", cmd: "systemctl suspend", icon: "indicator.svg", keywords: ["sleep", "veille", "suspend"] },
-        { title: I18n.tr("Hibernate"),            description: I18n.tr("Prefix: > | Veille prolongée"),         group:"power", cmd: "systemctl hibernate", icon: "system-suspend-hibernate", keywords: ["hibernate", "hiberner", "veille prolongee"] },
-        { title: I18n.tr("Reboot"),               description: I18n.tr("Prefix: > | Redémarrer (fermeture propre des apps)"), group:"power", cmd: I18n.tr("hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'"), icon: "arrow-counterclockwise.svg", keywords: ["reboot", "redemarrer", "restart"], powerAction: "reboot" },
-        { title: I18n.tr("Redémarrer vers le BIOS"), description: I18n.tr("Prefix: > | Reboot vers le firmware/UEFI (fermeture propre des apps)"), group:"power", cmd: I18n.tr("hyprshutdown -t 'Redémarrage vers le BIOS...' --post-cmd 'systemctl reboot --firmware-setup'"), icon: "system-reboot", keywords: ["bios", "uefi", "firmware", "reboot"], powerAction: "bios" },
-        { title: I18n.tr("Shutdown"),             description: I18n.tr("Prefix: > | Éteindre (fermeture propre des apps)"),   group:"power", cmd: "hyprshutdown -t 'Extinction...' --post-cmd 'systemctl poweroff'", icon: "system-shutdown", keywords: ["shutdown", "eteindre", "poweroff", "arret"], powerAction: "poweroff" },
-        { title: I18n.tr("Déconnexion"),          description: I18n.tr("Prefix: > | Quitter la session (fermeture propre des apps)"), group:"power", cmd: I18n.tr("hyprshutdown -t 'Déconnexion...'"), icon: "system-log-out", keywords: ["logout", "deconnexion", "exit", "session"], powerAction: "logout" },
-        { title: I18n.tr("Vider le presse-papier"), description: I18n.tr("Prefix: > | Efface tout l'historique"), group:"productivity", clearClipboard: true, icon: "edit-clear-all", keywords: ["wipe", "vider", "clipboard", "presse-papier", "clear"] },
-        { title: I18n.tr("Fond d'écran aléatoire"), description: I18n.tr("Prefix: > | Change le fond d'écran au hasard"), icon: "media-playlist-shuffle", group:"appearance", randomWallpaper: true, keywords: ["random", "aleatoire", "wallpaper", "hasard", "wall"] },
-        { title: I18n.tr("Réindexer les fichiers"), description: I18n.tr("Prefix: > | Actualiser l'index de recherche"), icon: "view-refresh", reindex: true, keywords: ["reindex", "index", "actualiser", "refresh"] }
-    ]
-
+    // What a query can find; see SpotlightQuery.js.
+    readonly property var applications: DesktopEntries.applications.values
+    readonly property alias fileIndex: files
+    readonly property var wallpapers: WallpaperLibrary.personal.map(item => Query.wallpaperRow(item, WallpaperLibrary.thumbnails[item.path]))
+    readonly property var tasks: TasksState.tasks
+    readonly property var actions: Query.systemActions().concat(userActions)
+        .filter(action => ShellConfig.options.spotlight.disabledActions.indexOf(action.title) === -1)
     property var userActions: []
 
     Process {
@@ -148,183 +119,12 @@ Scope {
         running: true
         command: ["bash", "-c", "dir=~/.config/quickintosh/spotlight/actions; mkdir -p \"$dir\"; find \"$dir\" -maxdepth 1 -type f -executable -printf '%f\\n' 2>/dev/null | sort"]
         stdout: StdioCollector { id: userActionsOut }
-        onExited: {
-            var lines = userActionsOut.text.trim().split("\n")
-            var out = []
-            for (var i = 0; i < lines.length; i++) {
-                var fname = lines[i]
-                if (!fname) continue
-                var name = fname.replace(/\.[^.]+$/, "")
-                out.push({ title: name, description: I18n.tr("Action perso: >") + name.toLowerCase(), group:"custom", icon: "system-run", cmd: "~/.config/quickintosh/spotlight/actions/" + fname, keywords: [name.toLowerCase()] })
-            }
-            root.userActions = out
-        }
+        onExited: root.userActions = userActionsOut.text.trim().split("\n").filter(Boolean).map(Query.userAction)
     }
 
-    function refreshUserActions() { userActionsProc.running = true }
-
-    readonly property var allActions: root.systemActions.concat(root.userActions).filter(function(a) {
-        return ShellConfig.options.spotlight.disabledActions.indexOf(a.title) === -1
-    })
-
-    function emojiCdnUrl(emoji) {
-        var codes = []
-        var arr = Array.from(emoji)
-        for (var i = 0; i < arr.length; i++) {
-            var cp = arr[i].codePointAt(0)
-            if (cp === 0xFE0F) continue
-            codes.push(cp.toString(16))
-        }
-        return "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/" + codes.join("-") + ".png"
-    }
-
-    readonly property var calcAliases:   [ShellConfig.options.spotlight.aliases.calc,   "calc "]
-    readonly property var searchAliases: [ShellConfig.options.spotlight.aliases.search, "search "]
-    readonly property var wallAliases:   [ShellConfig.options.spotlight.aliases.wall,   "wall"]
-    readonly property var emojiAliases:  [ShellConfig.options.spotlight.aliases.emoji,  "emoji "]
-    readonly property var shellAliases:  [ShellConfig.options.spotlight.aliases.sh,     "sh "]
-    readonly property var todoAliases:   [ShellConfig.options.spotlight.aliases.todo,   "todo "]
-    readonly property var prefixWords:   ["calc ", "search ", "wall", "emoji ", "sh ", "todo "]
-
-    function extractRest(sub, aliases) {
-        var lower = sub.toLowerCase()
-        for (var i = 0; i < aliases.length; i++) {
-            if (lower.indexOf(aliases[i]) === 0) return sub.substring(aliases[i].length)
-        }
-        return null
-    }
-
-    function computeTabHint(sub) {
-        var lower = sub.toLowerCase()
-        if (lower === "") return ""
-        for (var i = 0; i < root.prefixWords.length; i++) {
-            var w = root.prefixWords[i]
-            if (w.indexOf(lower) === 0 && lower.length < w.length) return w.substring(lower.length)
-        }
-        return ""
-    }
-
-    readonly property var appCategoryOrder: [
-        I18n.tr("Réseaux sociaux"), "Internet", "Bureautique", "Finance", I18n.tr("Développement"),
-        "Graphisme", "Audio", I18n.tr("Vidéo"), "Jeux", I18n.tr("Éducation"), "Science",
-        I18n.tr("Système"), "Utilitaires", I18n.tr("Accessibilité"), I18n.tr("Autres")
-    ]
-
-    function categoryForApp(entry) {
-        var cats = (entry.categories || []).map(function(c) { return c.toLowerCase() })
-        function has(list) { for (var i = 0; i < list.length; i++) if (cats.indexOf(list[i]) !== -1) return true; return false }
-        if (has(["chat", "instantmessaging"])) return I18n.tr("Réseaux sociaux")
-        if (has(["network", "webbrowser", "email", "filetransfer", "videoconference"])) return "Internet"
-        if (has(["finance"])) return "Finance"
-        if (has(["office"])) return "Bureautique"
-        if (has(["development"])) return I18n.tr("Développement")
-        if (has(["graphics", "photography"])) return "Graphisme"
-        if (has(["audio"])) return "Audio"
-        if (has(["video", "audiovideo"])) return I18n.tr("Vidéo")
-        if (has(["game"])) return "Jeux"
-        if (has(["education"])) return I18n.tr("Éducation")
-        if (has(["science"])) return "Science"
-        if (has(["settings", "system"])) return I18n.tr("Système")
-        if (has(["accessibility"])) return I18n.tr("Accessibilité")
-        if (has(["utility"])) return "Utilitaires"
-        return I18n.tr("Autres")
-    }
-
-    readonly property var fileCategoryOrder: [
-        "PDF", "Word", "Tableurs", I18n.tr("Présentations"), "Texte", "Markdown",
-        "Web", "Code", "Scripts", "Configuration", I18n.tr("Données"), I18n.tr("Bases de données"),
-        "Images", "Images RAW", I18n.tr("Vidéos"), "Audio", "Polices",
-        "Archives", I18n.tr("Exécutables"), "Disques & ISO", I18n.tr("Livres numériques"),
-        I18n.tr("Modèles 3D"), "CAO", "SIG & Cartes", I18n.tr("Certificats & Clés"),
-        "Jeux & ROM", "IA & Machine Learning", "Torrents", I18n.tr("Autres")
-    ]
-
-    readonly property var fileCategoryMap: ({
-        pdf: "PDF", xps: "PDF", oxps: "PDF",
-        doc: "Word", docx: "Word", docm: "Word", odt: "Word", ott: "Word", rtf: "Word", wpd: "Word", pages: "Word",
-        xls: "Tableurs", xlsx: "Tableurs", xlsm: "Tableurs", xlsb: "Tableurs", ods: "Tableurs", ots: "Tableurs", csv: "Tableurs", tsv: "Tableurs", numbers: "Tableurs", gnumeric: "Tableurs",
-        ppt: I18n.tr("Présentations"), pptx: I18n.tr("Présentations"), pptm: I18n.tr("Présentations"), odp: I18n.tr("Présentations"), key: I18n.tr("Présentations"), gslides: I18n.tr("Présentations"),
-        txt: "Texte", log: "Texte", nfo: "Texte", readme: "Texte",
-        md: "Markdown", markdown: "Markdown", mkd: "Markdown", rst: "Markdown", adoc: "Markdown", asciidoc: "Markdown", org: "Markdown",
-        html: "Web", htm: "Web", xhtml: "Web", css: "Web", scss: "Web", sass: "Web", less: "Web", vue: "Web", svelte: "Web", astro: "Web",
-        js: "Code", mjs: "Code", cjs: "Code", jsx: "Code", ts: "Code", tsx: "Code",
-        c: "Code", h: "Code", cpp: "Code", hpp: "Code", cc: "Code", cs: "Code",
-        java: "Code", kt: "Code", kts: "Code", swift: "Code", qml: "Code", lua: "Code",
-        dart: "Code", scala: "Code", clj: "Code", ex: "Code", exs: "Code", erl: "Code", hrl: "Code",
-        hs: "Code", ml: "Code", mli: "Code", rkt: "Code", lisp: "Code", jl: "Code", nim: "Code",
-        fs: "Code", fsx: "Code", vb: "Code", pas: "Code", asm: "Code", s: "Code", f90: "Code", f95: "Code", cob: "Code", cbl: "Code", r: "Code",
-        sh: "Scripts", bash: "Scripts", zsh: "Scripts", fish: "Scripts", csh: "Scripts", ksh: "Scripts",
-        py: "Scripts", pyw: "Scripts", pl: "Scripts", pm: "Scripts", rb: "Scripts", rake: "Scripts",
-        ps1: "Scripts", psm1: "Scripts", bat: "Scripts", cmd: "Scripts", vbs: "Scripts", awk: "Scripts", tcl: "Scripts",
-        json: "Configuration", jsonc: "Configuration", json5: "Configuration", yaml: "Configuration", yml: "Configuration",
-        toml: "Configuration", ini: "Configuration", conf: "Configuration", cfg: "Configuration", config: "Configuration",
-        nix: "Configuration", env: "Configuration", properties: "Configuration", plist: "Configuration",
-        gitignore: "Configuration", gitattributes: "Configuration", dockerignore: "Configuration", editorconfig: "Configuration",
-        xml: I18n.tr("Données"), jsonl: I18n.tr("Données"), ndjson: I18n.tr("Données"), parquet: I18n.tr("Données"), orc: I18n.tr("Données"), avro: I18n.tr("Données"),
-        arrow: I18n.tr("Données"), feather: I18n.tr("Données"), xsd: I18n.tr("Données"), dtd: I18n.tr("Données"), rdf: I18n.tr("Données"), ttl: I18n.tr("Données"),
-        db: I18n.tr("Bases de données"), sqlite: I18n.tr("Bases de données"), sqlite3: I18n.tr("Bases de données"), mdb: I18n.tr("Bases de données"),
-        accdb: I18n.tr("Bases de données"), mdf: I18n.tr("Bases de données"), ldf: I18n.tr("Bases de données"), bak: I18n.tr("Bases de données"),
-        dbf: I18n.tr("Bases de données"), dump: I18n.tr("Bases de données"), rdb: I18n.tr("Bases de données"), sql: I18n.tr("Bases de données"),
-        png: "Images", jpg: "Images", jpeg: "Images", jfif: "Images", gif: "Images", bmp: "Images",
-        webp: "Images", avif: "Images", heic: "Images", heif: "Images", tiff: "Images", tif: "Images",
-        ico: "Images", svg: "Images", svgz: "Images", psd: "Images", xcf: "Images", kra: "Images", ora: "Images",
-        raw: "Images RAW", cr2: "Images RAW", cr3: "Images RAW", nef: "Images RAW", arw: "Images RAW",
-        dng: "Images RAW", orf: "Images RAW", rw2: "Images RAW", raf: "Images RAW", pef: "Images RAW", srw: "Images RAW",
-        mp4: I18n.tr("Vidéos"), m4v: I18n.tr("Vidéos"), mkv: I18n.tr("Vidéos"), webm: I18n.tr("Vidéos"), avi: I18n.tr("Vidéos"), mov: I18n.tr("Vidéos"), qt: I18n.tr("Vidéos"),
-        wmv: I18n.tr("Vidéos"), asf: I18n.tr("Vidéos"), mpg: I18n.tr("Vidéos"), mpeg: I18n.tr("Vidéos"), mts: I18n.tr("Vidéos"), m2ts: I18n.tr("Vidéos"), mxf: I18n.tr("Vidéos"),
-        vob: I18n.tr("Vidéos"), ogv: I18n.tr("Vidéos"), flv: I18n.tr("Vidéos"), f4v: I18n.tr("Vidéos"), "3gp": I18n.tr("Vidéos"), "3g2": I18n.tr("Vidéos"), rm: I18n.tr("Vidéos"), rmvb: I18n.tr("Vidéos"), divx: I18n.tr("Vidéos"),
-        mp3: "Audio", wav: "Audio", wave: "Audio", aiff: "Audio", aif: "Audio", flac: "Audio", alac: "Audio",
-        m4a: "Audio", aac: "Audio", ac3: "Audio", ogg: "Audio", oga: "Audio", opus: "Audio", wma: "Audio",
-        amr: "Audio", ape: "Audio", mid: "Audio", midi: "Audio",
-        ttf: "Polices", otf: "Polices", ttc: "Polices", woff: "Polices", woff2: "Polices", eot: "Polices",
-        pfb: "Polices", pfm: "Polices", fon: "Polices",
-        zip: "Archives", zipx: "Archives", rar: "Archives", "7z": "Archives", tar: "Archives", gz: "Archives",
-        tgz: "Archives", bz2: "Archives", xz: "Archives", zst: "Archives", lz4: "Archives", cab: "Archives",
-        arj: "Archives", ace: "Archives", lzh: "Archives", lha: "Archives",
-        exe: I18n.tr("Exécutables"), msi: I18n.tr("Exécutables"), msix: I18n.tr("Exécutables"), appx: I18n.tr("Exécutables"), deb: I18n.tr("Exécutables"),
-        rpm: I18n.tr("Exécutables"), appimage: I18n.tr("Exécutables"), pkg: I18n.tr("Exécutables"), apk: I18n.tr("Exécutables"), aab: I18n.tr("Exécutables"),
-        ipa: I18n.tr("Exécutables"), bin: I18n.tr("Exécutables"), run: I18n.tr("Exécutables"), com: I18n.tr("Exécutables"),
-        iso: "Disques & ISO", dmg: "Disques & ISO", vhd: "Disques & ISO", vhdx: "Disques & ISO", vdi: "Disques & ISO",
-        vmdk: "Disques & ISO", qcow: "Disques & ISO", qcow2: "Disques & ISO", cue: "Disques & ISO", nrg: "Disques & ISO", toast: "Disques & ISO",
-        epub: I18n.tr("Livres numériques"), mobi: I18n.tr("Livres numériques"), azw: I18n.tr("Livres numériques"), azw3: I18n.tr("Livres numériques"),
-        fb2: I18n.tr("Livres numériques"), cbz: I18n.tr("Livres numériques"), cbr: I18n.tr("Livres numériques"), cb7: I18n.tr("Livres numériques"),
-        cbt: I18n.tr("Livres numériques"), chm: I18n.tr("Livres numériques"), djvu: I18n.tr("Livres numériques"), djv: I18n.tr("Livres numériques"),
-        obj: I18n.tr("Modèles 3D"), fbx: I18n.tr("Modèles 3D"), gltf: I18n.tr("Modèles 3D"), glb: I18n.tr("Modèles 3D"), dae: I18n.tr("Modèles 3D"),
-        blend: I18n.tr("Modèles 3D"), "3ds": I18n.tr("Modèles 3D"), "3dm": I18n.tr("Modèles 3D"), stl: I18n.tr("Modèles 3D"), ply: I18n.tr("Modèles 3D"),
-        usd: I18n.tr("Modèles 3D"), usdz: I18n.tr("Modèles 3D"), max: I18n.tr("Modèles 3D"), c4d: I18n.tr("Modèles 3D"),
-        dwg: "CAO", dxf: "CAO", dwf: "CAO", dgn: "CAO", step: "CAO", stp: "CAO", iges: "CAO", igs: "CAO",
-        sldprt: "CAO", sldasm: "CAO", ipt: "CAO", iam: "CAO",
-        shp: "SIG & Cartes", shx: "SIG & Cartes", gpx: "SIG & Cartes", kml: "SIG & Cartes", kmz: "SIG & Cartes",
-        geojson: "SIG & Cartes", gpkg: "SIG & Cartes", mbtiles: "SIG & Cartes",
-        pem: I18n.tr("Certificats & Clés"), crt: I18n.tr("Certificats & Clés"), cer: I18n.tr("Certificats & Clés"), der: I18n.tr("Certificats & Clés"),
-        gpg: I18n.tr("Certificats & Clés"), asc: I18n.tr("Certificats & Clés"), pfx: I18n.tr("Certificats & Clés"), p12: I18n.tr("Certificats & Clés"),
-        csr: I18n.tr("Certificats & Clés"), jks: I18n.tr("Certificats & Clés"), ppk: I18n.tr("Certificats & Clés"),
-        nes: "Jeux & ROM", sfc: "Jeux & ROM", smc: "Jeux & ROM", gba: "Jeux & ROM", gbc: "Jeux & ROM", gb: "Jeux & ROM",
-        nds: "Jeux & ROM", n64: "Jeux & ROM", z64: "Jeux & ROM", unity: "Jeux & ROM", unitypackage: "Jeux & ROM",
-        uasset: "Jeux & ROM", umap: "Jeux & ROM", godot: "Jeux & ROM", pck: "Jeux & ROM",
-        onnx: "IA & Machine Learning", pt: "IA & Machine Learning", pth: "IA & Machine Learning", ckpt: "IA & Machine Learning",
-        safetensors: "IA & Machine Learning", gguf: "IA & Machine Learning", ggml: "IA & Machine Learning",
-        tflite: "IA & Machine Learning", h5: "IA & Machine Learning", keras: "IA & Machine Learning",
-        pkl: "IA & Machine Learning", pickle: "IA & Machine Learning", npy: "IA & Machine Learning", npz: "IA & Machine Learning",
-        torrent: "Torrents"
-    })
-
-    function categoryForFile(path) {
-        var name = path.split("/").pop()
-        var ext  = name.indexOf(".") > 0 ? name.split(".").pop().toLowerCase() : ""
-        return root.fileCategoryMap[ext] || I18n.tr("Autres")
-    }
+    readonly property var appCategoryOrder: Query.appCategories()
 
     property var appUsage: ({})
-
-    function cloneMap(m) { var o = {}
- for (var k in m) o[k] = m[k]; return o }
-
-    readonly property var todos: TasksState.tasks
-
-    function addTodo(text)  { TasksState.addTask(text) }
-    function toggleTodo(id) { TasksState.toggleTask(id) }
-    function removeTodo(id) { TasksState.removeTask(id) }
 
     function recordAppUsage(data) {
         if (!data || typeof data.execute !== "function") return
@@ -332,7 +132,7 @@ Scope {
         if (!key) return
         const prefs = ShellConfig.options.spotlight
         if (data.id) prefs.recentIds = [data.id].concat(Array.from(prefs.recentIds).filter(id=>id!==data.id)).slice(0,24)
-        var counts = root.cloneMap(root.appUsage)
+        const counts = Object.assign({}, root.appUsage)
         counts[key] = (counts[key] || 0) + 1
         root.appUsage = counts
         usageSaveProc.command = ["sh", "-c", "mkdir -p ~/.cache/quickshell && printf %s \"$1\" > ~/.cache/quickshell/spotlight_app_usage.json", "sh", JSON.stringify(counts)]
@@ -347,26 +147,13 @@ Scope {
             Quickshell.execDetached(["rm","-f",Quickshell.env("HOME")+"/.cache/quickshell/spotlight_app_usage.json"])
         }
     }
-    function sortAppsByUsage(apps) {
-        var usage = root.appUsage
-        return apps.slice().sort(function(a, b) {
-            var ca = usage[a.name] || 0
-            var cb = usage[b.name] || 0
-            if (ca !== cb) return cb - ca
-            return a.name.localeCompare(b.name)
-        })
-    }
 
-    readonly property var alphabeticalApps: DesktopEntries.applications.values.slice().sort(function(a, b) { return a.name.localeCompare(b.name) })
+    // Sorted twice on purpose: Qt's sort may reorder applications of the same name.
+    readonly property var alphabeticalApps: root.applications.slice().sort((a, b) => a.name.localeCompare(b.name))
     readonly property var cachedAppItems: {
-        var sorted = root.sortAppsByUsage(root.alphabeticalApps)
-        var out = []
-        for (var i = 0; i < sorted.length; i++) out.push(root.wrapApp(sorted[i], root.categoryForApp(sorted[i])))
-        return out
-    }
-
-    function wrapApp(entry, cat) {
-        return { id: entry.id, name: entry.name, icon: entry.icon, _category: cat, execute: function() { entry.execute() } }
+        const usage = root.appUsage
+        return root.alphabeticalApps.slice().sort((a, b) => (usage[b.name] || 0) - (usage[a.name] || 0) || a.name.localeCompare(b.name))
+            .map(entry => Query.appRow(entry, Query.appCategory(entry)))
     }
 
     Process {
@@ -379,19 +166,18 @@ Scope {
         }
     }
 
-    Process { id: usageSaveProc; command: ["sh", "-c", "true"] }
+    Process { id: usageSaveProc }
 
-    WallpaperLayer { id: wallpapers }
+    WallpaperLayer { id: wallpaperLayer }
 
     Loader {
         id: spotlightLoader
-        active: !Startup.Gate.pending && (root._spotlightLoaded)
+        active: !Startup.Gate.pending && root._spotlightLoaded
         asynchronous: !root.opened
         sourceComponent: Component {
             PanelWindow {
-    Binding on visible { when: Startup.Gate.pending; value: false }
-
                 id: win
+                Binding on visible { when: Startup.Gate.pending; value: false }
 
                 PadUI.ControllerScope {
                     id:spotlightPad
@@ -462,7 +248,7 @@ Scope {
                         if (win.answers.length > 0) wallPreviewDebounce.trigger(win.answers[win.currentIdx].path)
                     } else {
                         wallPreviewDebounce.stop()
-                        wallpapers.preview("")
+                        wallpaperLayer.preview("")
                     }
                 }
                 onCurrentIdxChanged: {
@@ -475,247 +261,31 @@ Scope {
                     repeat: false
                     property string pendingPath: ""
                     function trigger(path) { pendingPath = path; restart() }
-                    onTriggered: wallpapers.preview(pendingPath)
-                }
-
-                property var unifiedSections: {
-                    if (win.selectedAction !== "search") return []
-                    var t = searchField.text
-                    if (t === "") return []
-                    var tl = t.toLowerCase()
-                    var sections = []
-
-                    var apps = ShellConfig.options.spotlight.sources.applications
-                        ? ApplicationSearch.matches(DesktopEntries.applications.values, tl, root.appUsage, 5)
-                        : []
-                    if (apps.length > 0) sections.push({ title: I18n.tr("Applications"), items: apps })
-
-                    var filePaths = ShellConfig.options.spotlight.sources.files ? fileIndex.matches(t).slice(0, 6) : []
-                    if (filePaths.length > 0) {
-                        var fileEntries = []
-                        for (var fi = 0; fi < filePaths.length; fi++) fileEntries.push(win.makeFileEntry(filePaths[fi]))
-                        sections.push({ title: I18n.tr("Fichiers"), items: fileEntries })
-                    }
-
-                    var sys = ShellConfig.options.spotlight.sources.actions
-                        ? root.allActions.filter(function(a) {
-                            if (a.controllerPage === "library" && apps.some(ApplicationSearch.isQuickGaming)) return false
-
-                            if (a.title.toLowerCase().indexOf(tl) !== -1) return true
-                            if (a.keywords) {
-                                for (var ki = 0; ki < a.keywords.length; ki++) {
-                                    if (a.keywords[ki].indexOf(tl) !== -1) return true
-                                }
-                            }
-                            return false
-                        }).slice(0, 4)
-                        : []
-                    if (sys.length > 0) sections.push({ title: I18n.tr("Actions"), items: sys })
-
-                    var mathStripped = t.trim().replace(/\b(pi|tau|e|phi)\b/gi, "").replace(/\b(sqrt|cbrt|abs|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|ln|log2|log|exp|floor|ceil|round|sign|min|max|pow|atan2|hypot)\b/gi, "")
-                    if (/[0-9]/.test(t) && /^[0-9+\-*/^%!().,\s]*$/.test(mathStripped)) {
-                        var calcRes = Calc.evaluate(t)
-                        if (calcRes.ok) {
-                            sections.push({ title: I18n.tr("Calculatrice"), items: [{ title: Library.formatNumber(calcRes.value, I18n.localeName ? Qt.locale(I18n.localeName) : Qt.locale()), description: I18n.tr("Entrée pour copier"), icon: "accessories-calculator", isCalc: true, value: Library.formatNumber(calcRes.value, I18n.localeName ? Qt.locale(I18n.localeName) : Qt.locale()) }] })
-                        } else {
-                            sections.push({ title: I18n.tr("Calculatrice"), items: [{ title: calcRes.error, description: I18n.tr("Expression invalide"), icon: "dialog-error", isCalcError: true }] })
-                        }
-                    }
-
-                    if (ShellConfig.options.spotlight.sources.webSearch) {
-                        sections.push({ title: I18n.tr("Web"), items: [{ title: I18n.tr("Rechercher '") + t + "'", description: I18n.tr("Recherche"), icon: "internet-web-browser", isWeb: true, query: t }] })
-                    }
-
-                    return sections
+                    onTriggered: wallpaperLayer.preview(pendingPath)
                 }
 
                 readonly property var answers: {
                     if (nav.apps) return nav.filterApps()
-                    if (nav.actions && nav.filter) return rawAnswers.filter(row => Library.actionGroup(row) === nav.filter)
-                    return rawAnswers
+                    if (nav.actions && nav.filter) return rows.filter(row => Library.actionGroup(row) === nav.filter)
+                    return rows
                 }
-                readonly property var rawAnswers: {
-                    var t = searchField.text
-                    var action = win.selectedAction
-
-                    if (t.startsWith(">")) {
-                        var sub = t.substring(1)
-                        var out = []
-
-                        var calcRest = root.extractRest(sub, root.calcAliases)
-                        if (calcRest !== null) {
-                            var expr = calcRest.trim()
-                            if (expr !== "") {
-                                var calcRes2 = Calc.evaluate(expr)
-                                if (calcRes2.ok) {
-                                    out.push({ title: Library.formatNumber(calcRes2.value, Qt.locale(I18n.localeName)), description: I18n.tr("Calculatrice (Entrée pour copier)"), icon: "accessories-calculator", isCalc: true, value: Library.formatNumber(calcRes2.value, Qt.locale(I18n.localeName)) })
-                                } else {
-                                    out.push({ title: calcRes2.error, description: I18n.tr("Expression invalide"), icon: "dialog-error", isCalcError: true })
-                                }
-                            }
-                        }
-                        else {
-                            var searchRest = root.extractRest(sub, root.searchAliases)
-                            if (searchRest !== null) {
-                                var q = searchRest.trim()
-                                if (q !== "") {
-                                    out.push({ title: I18n.tr("Rechercher '") + q + "'", description: I18n.tr("Recherche"), icon: "internet-web-browser", isWeb: true, query: q })
-                                }
-                            }
-                            else {
-                                var wallRest = root.extractRest(sub, root.wallAliases)
-                                if (wallRest !== null) {
-                                    var wq = wallRest.trim().toLowerCase()
-                                    for (var i = 0; i < root.wallpaperList.length; i++) {
-                                        if (wq === "" || root.wallpaperList[i].title.toLowerCase().indexOf(wq) !== -1) {
-                                            out.push(root.wallpaperList[i])
-                                        }
-                                    }
-                                }
-                                else {
-                                    var emojiRest = root.extractRest(sub, root.emojiAliases)
-                                    if (emojiRest !== null) {
-                                        var eq = emojiRest.trim().toLowerCase()
-                                        var edata = EmojiData.list()
-                                        for (var ei = 0; ei < edata.length && out.length < 40; ei++) {
-                                            var erow = edata[ei]
-                                            if (eq === "" || erow[1].indexOf(eq) !== -1 || erow[2].indexOf(eq) !== -1) {
-                                                out.push({ title: erow[1], description: I18n.tr("Emoji · Entrée pour copier"), isEmoji: true, value: erow[0], emojiUrl: root.emojiCdnUrl(erow[0]) })
-                                            }
-                                        }
-                                    }
-                                    else {
-                                        var shellRest = root.extractRest(sub, root.shellAliases)
-                                        if (shellRest !== null) {
-                                            var scmd = shellRest.trim()
-                                            if (scmd !== "") {
-                                                out.push({ title: scmd, description: I18n.tr("Commande shell · Entrée pour exécuter dans un terminal"), icon: "utilities-terminal", isShellCmd: true, value: scmd })
-                                            }
-                                        }
-                                        else {
-                                            var todoRest = root.extractRest(sub, root.todoAliases)
-                                            if (todoRest !== null) {
-                                                var task = todoRest.trim()
-                                                if (task !== "") {
-                                                    out.push({ title: I18n.tr("Ajouter : '") + task + "'", description: I18n.tr("Entrée pour enregistrer"), icon: "notch/plus-circle.svg", isTodoAdd: true, value: task })
-                                                } else if (root.todos.length === 0) {
-                                                    out.push({ title: I18n.tr("Aucune tâche"), description: I18n.tr("Tape du texte après >todo pour en ajouter"), icon: "notch/list.svg", dummy: true, targetPrefix: ">todo " })
-                                                } else {
-                                                    for (var ti = 0; ti < root.todos.length; ti++) {
-                                                        var td = root.todos[ti]
-                                                        out.push({
-                                                            title: td.text,
-                                                            description: td.done ? I18n.tr("Terminé · Entrée pour supprimer") : I18n.tr("Entrée pour marquer comme terminé"),
-                                                            icon: td.done ? "notch/check-circle.svg" : "notch/circle.svg",
-                                                            isTodoItem: true,
-                                                            todoId: td.id,
-                                                            todoDone: td.done
-                                                        })
-                                                    }
-                                                }
-                                            }
-                                            else {
-                                                var filter = sub.trim().toLowerCase()
-                                                if (filter === "") {
-                                                    out.push({ title: I18n.tr("Calculatrice"),    description: I18n.tr("Prefix: >= ou >calc — pi, e, sin, sqrt, log, ^, !, %..."), icon: "accessories-calculator", dummy: true, targetPrefix: ">calc " })
-                                                    out.push({ title: I18n.tr("Recherche"), description: I18n.tr("Prefix: >? ou >search"),  icon: "internet-web-browser",   dummy: true, targetPrefix: ">search " })
-                                                    out.push({ title: I18n.tr("Fonds d'écran"),   description: I18n.tr("Prefix: >~ ou >wall"),    icon: "image-x-generic",        dummy: true, targetPrefix: ">wall " })
-                                                    out.push({ title: I18n.tr("Emoji"),           description: I18n.tr("Prefix: >: ou >emoji"),   icon: "face-smile",             dummy: true, targetPrefix: ">emoji " })
-                                                    out.push({ title: I18n.tr("Commande shell"),  description: I18n.tr("Prefix: >$ ou >sh"),      icon: "utilities-terminal",     dummy: true, targetPrefix: ">sh " })
-                                                    out.push({ title: I18n.tr("Todo"),            description: I18n.tr("Prefix: >+ ou >todo — vide pour voir la liste"),    icon: "notch/check-circle.svg",               dummy: true, targetPrefix: ">todo " })
-                                                }
-                                                var sys2 = root.allActions.filter(function(a) {
-                                                    if (filter === "") return true
-                                                    if (a.title.toLowerCase().indexOf(filter) !== -1) return true
-                                                    if (a.keywords) {
-                                                        for (var ki = 0; ki < a.keywords.length; ki++) {
-                                                            if (a.keywords[ki].indexOf(filter) !== -1) return true
-                                                        }
-                                                    }
-                                                    return false
-                                                })
-                                                for (var j = 0; j < sys2.length; j++) out.push(sys2[j])
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        return out
-                    }
-
-                    if (action === "search") {
-                        if (t === "") return []
-                        var flat = []
-                        for (var s = 0; s < win.unifiedSections.length; s++) {
-                            var sec = win.unifiedSections[s]
-                            for (var it = 0; it < sec.items.length; it++) {
-                                var item = sec.items[it]
-                                if (typeof item.execute === "function") {
-                                    flat.push(Object.assign(root.wrapApp(item,""), {_section:sec.title}))
-                                    continue
-                                }
-                                var tagged = { _section: sec.title }
-                                for (var key in item) tagged[key] = item[key]
-                                flat.push(tagged)
-                            }
-                        }
-                        return flat
-                    }
-
-                    if (action === "files")     return win.fileAnswers
-                    if (action === "clipboard") return []
-                    return []
+                readonly property var rows: {
+                    const text = searchField.text
+                    if (text.startsWith(">")) return Query.commandRows(text, root)
+                    if (win.selectedAction === "search") return Query.searchRows(text, root)
+                    return win.selectedAction === "files" ? win.fileAnswers : []
                 }
 
-                readonly property string topHitLabel: {
-                    if (searchField.text === "" || win.answers.length === 0) return ""
-                    var a = win.answers[win.currentIdx] || win.answers[0]
-                    if (!a || a.dummy) return ""
-                    if (typeof a.execute === "function") return I18n.tr("Ouvrir")
-                    if (a.isWallpaper) return "Appliquer"
-                    if (a.isCalc) return I18n.tr("Copier")
-                    if (a.isWeb) return I18n.tr("Rechercher")
-                    if (a.clipFile) return I18n.tr("Copier")
-                    if (a.clipImage) return I18n.tr("Copier")
-                    if (a.isEmoji) return I18n.tr("Copier")
-                    if (a.isShellCmd) return I18n.tr("Exécuter")
-                    if (a.isTodoAdd) return I18n.tr("Enregistrer")
-                    if (a.isTodoItem) return a.todoDone ? I18n.tr("Supprimer") : "Marquer fait"
-                    if (a.randomWallpaper) return "Changer"
-                    if (a.reindex) return I18n.tr("Actualiser")
-                    if (a.cmd) return I18n.tr("Exécuter")
-                    if (a.path) return I18n.tr("Ouvrir")
-                    return ""
-                }
+                readonly property string topHitLabel: searchField.text === "" ? "" : Query.verb(win.answers[win.currentIdx] || win.answers[0])
 
                 readonly property var appItems: root.cachedAppItems
-                property var fileItems: {
-                    if (win.selectedAction !== "files" || searchField.text !== "") return []
-                    return win.fileAnswers
-                }
-
-                function makeFileEntry(p) {
-                    var parts = p.split("/")
-                    var name  = parts[parts.length - 1]
-                    var cat   = root.categoryForFile(p)
-                    return {
-                        name: name, title: name, description: p,
-                        icon: IconResolver.fileIconName(name),
-                        path: p,
-                        isImage: Library.matchesType(p, Library.extensions.images),
-                        isVideo: Library.matchesType(p, Library.extensions.videos),
-                        _category: cat
-                    }
-                }
-
 
                 function refreshFiles(query) {
                     const prefs = ShellConfig.options.spotlight
-                    const indexed = query || nav.formats.length ? fileIndex.matches(query) : fileIndex.newest
+                    const indexed = query || nav.formats.length ? files.matches(query) : files.newest
                     const paths = Library.filePaths(RecentFiles.files,indexed,query,nav.formats,prefs.indexing.excludePaths)
                     win.fileAnswers = paths.map((path,i) => {
-                        const row = win.makeFileEntry(path)
+                        const row = Query.fileRow(path)
                         if (!query) row._section = prefs.suggestFiles && i < 6 ? I18n.tr("Suggestions") : I18n.tr("Recents")
                         return row
                     })
@@ -732,7 +302,18 @@ Scope {
                         if (nav.apps) nav.filter = "favorites"
                         return
                     }
-                     if(action==="emoji"){root.closeRequested();EmojiState.toggle();return}  if (action === "spotlight" || action === "applications") { searchField.text = ""; if (action === "spotlight") action = "" } if (action === "emoji") { searchField.text = ">emoji "; action = "actions" } else if (action === "command") { searchField.text = ">sh "; action = "actions" }
+                    if (action === "emoji") {
+                        root.closeRequested()
+                        EmojiState.toggle()
+                        return
+                    }
+                    if (action === "spotlight" || action === "applications") {
+                        searchField.text = ""
+                        if (action === "spotlight") action = ""
+                    } else if (action === "command") {
+                        searchField.text = ">sh "
+                        action = "actions"
+                    }
                     if (action === "applications" && !ShellConfig.options.spotlight.sources.applications) return
                     if (action === "files" && !ShellConfig.options.spotlight.sources.files) return
                     if (action === "actions" && !ShellConfig.options.spotlight.sources.actions) return
@@ -747,9 +328,6 @@ Scope {
                     if (action === "files") win.refreshFiles(searchField.text)
                     if (action === "actions") {
                         if (!searchField.text.startsWith(">")) searchField.text = ">"
-                    }
-                    if (action === "wallpapers") {
-                        searchField.text = ">wall "
                     }
                 }
 
@@ -912,7 +490,6 @@ Scope {
                                     width: (apps || bgPanel.compactAsk) ? 18 : 24
                                     height: width
                                     source: {
-                                        const review = Quickshell.shellDir + "/island-shelf/icons/review/"
                                         switch (category) {
                                         case "applications": return LayeredIcons.customApps ? LayeredIcons.appsSymbol : Qt.resolvedUrl("icons/apps.png")
                                         case "files": return Qt.resolvedUrl("icons/folder.png")
@@ -958,7 +535,7 @@ Scope {
                                     anchors.verticalCenter: searchField.verticalCenter
                                     id: completionHint
                                     x: searchField.textEnd + 2
-                                    text: searchField.text.startsWith(">") ? root.computeTabHint(searchField.text.substring(1)) : ""
+                                    text: Query.completion(searchField.text)
                                     visible: text !== "" && searchField.fitsAnnotation(x, implicitWidth)
                                     color:   root.textColor
                                     opacity: 0.35
@@ -1056,19 +633,18 @@ Scope {
                                             return
                                         }
                                         if (win.selectedAction === "" || win.selectedAction === "actions") {
-                                            if (t.length > 0) win.clickAction("search")
+                                            win.clickAction("search")
                                         }
                                         if (win.selectedAction === "files") win.refreshFiles(t)
-                                        if (win.clipboardMode) return
                                     }
 
                                     Keys.onPressed: function(event) {
                                         if (searchField.hasPreedit) { event.accepted = false; return }
                                         if (nav.key(event)) { event.accepted = true; return }
                                         if (event.key === Qt.Key_Tab) {
-                                            var t = searchField.text
+                                            const t = searchField.text
                                             if (t.startsWith(">")) {
-                                                var hint = root.computeTabHint(t.substring(1))
+                                                const hint = Query.completion(t)
                                                 if (hint !== "") searchField.applyPrefix(t + hint)
                                             } else if (win.topHitLabel !== "") {
                                                 var top = win.answers[win.currentIdx] || win.answers[0]
@@ -1168,16 +744,16 @@ Scope {
                                             clipboardPanel.request("clear")
                                             return
                                         }
-                                        if (data.isWallpaper) { wallpapers.apply(data.path) } else { root.recordAppUsage(data) }
+                                        if (data.isWallpaper) { wallpaperLayer.apply(data.path) } else { root.recordAppUsage(data) }
                                         if (data.instantClose) { win.doClose() } else { win.closeGracefully() }
                                     }
-                                    onReindexRequested: fileIndex.rebuild()
+                                    onReindexRequested: files.rebuild()
                                     onShellCmdRequested: command => shellOutput.run(command)
-                                    onTodoAddRequested: function(text) { root.addTodo(text); win.closeGracefully() }
+                                    onTodoAddRequested: function(text) { TasksState.addTask(text); win.closeGracefully() }
                                     onTodoItemActivated: function(id, done) {
-                                        if (done) root.removeTodo(id); else root.toggleTodo(id)
+                                        if (done) TasksState.removeTask(id); else TasksState.toggleTask(id)
                                     }
-                                    onRandomWallpaperRequested: wallpapers.applyRandom()
+                                    onRandomWallpaperRequested: wallpaperLayer.applyRandom()
                                 }
 
                                 ShellOutput {
@@ -1194,14 +770,18 @@ Scope {
                 Item {
                     anchors.fill: parent
                     opacity: bgPanel.opacity
-                    SpotlightActionBtn { bud:splitGlass.buds[0];action:"applications";iconSrc:"";textColor:root.textColor;onHovered:function(a){win.hoveredAction=a}
-onSelected:function(a){win.clickAction(a)} }
-                    SpotlightActionBtn { bud:splitGlass.buds[1];action:"files";iconSrc:"";textColor:root.textColor;onHovered:function(a){win.hoveredAction=a}
-onSelected:function(a){win.clickAction(a)} }
-                    SpotlightActionBtn { bud:splitGlass.buds[2];action:"actions";iconSrc:"";textColor:root.textColor;onHovered:function(a){win.hoveredAction=a}
-onSelected:function(a){win.clickAction(a)} }
-                    SpotlightActionBtn { bud:splitGlass.buds[3];action:"clipboard";iconSrc:"";iconSize:36;textColor:root.textColor;onHovered:function(a){win.hoveredAction=a}
-onSelected:function(a){win.clickAction(a)} }
+                    Repeater {
+                        model: ["applications", "files", "actions", "clipboard"]
+                        SpotlightActionBtn {
+                            required property string modelData
+                            required property int index
+                            action: modelData
+                            bud: splitGlass.buds[index]
+                            textColor: root.textColor
+                            onHovered: action => win.hoveredAction = action
+                            onSelected: action => win.clickAction(action)
+                        }
+                    }
                 }
 
                 GlassBackdrop {
@@ -1216,11 +796,9 @@ onSelected:function(a){win.clickAction(a)} }
     component SpotlightActionBtn: Item {
         id: btn
         required property string action
-        required property url    iconSrc
         required property var    bud
         required property color  textColor
         readonly property bool   active: btn.bud.t > 0.9
-        property int iconSize: 30
         signal hovered(string action)
         signal selected(string action)
         width: 58; height: 58
