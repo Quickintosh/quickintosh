@@ -9,6 +9,7 @@ on:
       - 'modules/quickintosh/compositor/**'
       - 'modules/quickintosh/window-manager/**'
       - 'modules/rice.nix'
+      - 'modules/packages/**'
       - 'modules/hyprland-0.57-*.patch'
       - 'nix/overlay.nix'
       - 'modules/quickintosh/islandd-*.patch'

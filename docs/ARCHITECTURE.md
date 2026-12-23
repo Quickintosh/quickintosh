@@ -2,7 +2,7 @@
 
 `flake.nix` exporta o módulo NixOS e os pacotes. `flake.lock` fixa as revisões remotas. O código da shell fica em `shell/src`, na mesma disposição em que é instalado.
 
-`shell/default.nix` monta a shell e `modules/rice.nix` a reúne com o compositor, os aplicativos e os serviços. A receita copia `shell/src`, acrescenta os arquivos do QuickGaming listados em `shell/gaming.txt` e os avisos listados em `shell/notices.txt`, compila os shaders de `shell/shaders.json` e troca as marcas `@@nome@@` pelos caminhos dos programas no Nix store (`shell/build.py`). A shell final não depende de arquivos de desenvolvimento fora do checkout.
+`shell/default.nix` monta a shell, `modules/packages/` a empacota com os aplicativos e comandos do desktop e `modules/rice.nix` instala tudo no sistema e define os serviços. A receita copia `shell/src`, acrescenta os arquivos do QuickGaming listados em `shell/gaming.txt` e os avisos listados em `shell/notices.txt`, compila os shaders de `shell/shaders.json` e troca as marcas `@@nome@@` pelos caminhos dos programas no Nix store (`shell/build.py`). A shell final não depende de arquivos de desenvolvimento fora do checkout.
 
 | Parte | Fonte |
 | --- | --- |

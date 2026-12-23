@@ -5,7 +5,7 @@ light/dark conversion is performed. The Apple system artwork is mirrored by
 MiaowCham/macOS_Tahoe_Themes_for_MDF, which attributes its official directories
 to Apple's macOS Tahoe Design Resources. Linux application counterparts use
 Scrimas/MacOS-Like; those are adaptations, not Apple originals. Both repositories
-are revision/hash pinned in rice.nix. bank.py indexes their aliases separately.
+are revision/hash pinned in modules/packages/themes.nix. bank.py indexes their aliases separately.
 
 Tinted and Clear use persistent fast-renderer.py, with Pillow/NumPy/librsvg.
 Native monochrome renditions supply surface relief for Apple system icons.

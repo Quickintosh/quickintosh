@@ -15,7 +15,7 @@ Issues are public. Read each log excerpt before posting. Replace names, home pat
 
 ## Make and test a change
 
-Fork the repository, clone your fork and start a focused branch from an up-to-date `main`. For example, run `git switch -c fix/menu-label`. The shell is in [shell/src](shell/src), QuickGaming in [modules/quickintosh/gaming](modules/quickintosh/gaming), and native components and system integration in [modules/quickintosh](modules/quickintosh). [modules/rice.nix](modules/rice.nix) builds them. See the [architecture](docs/ARCHITECTURE.md).
+Fork the repository, clone your fork and start a focused branch from an up-to-date `main`. For example, run `git switch -c fix/menu-label`. The shell is in [shell/src](shell/src), QuickGaming in [modules/quickintosh/gaming](modules/quickintosh/gaming), and native components and system integration in [modules/quickintosh](modules/quickintosh). [modules/packages](modules/packages) builds them. See the [architecture](docs/ARCHITECTURE.md).
 
 Reproduce the problem first. Add a regression test when possible, apply the fix and repeat the same steps. Run the checks that match your change from the repository root.
 

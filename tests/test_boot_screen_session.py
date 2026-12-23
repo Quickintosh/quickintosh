@@ -9,7 +9,7 @@ import unittest
 
 class BootScreenSession(unittest.TestCase):
     def test_only_first_launch_per_compositor_uses_overlay(self):
-        source = (Path(__file__).resolve().parents[1] / "modules/rice.nix").read_text()
+        source = (Path(__file__).resolve().parents[1] / "modules/packages/shell.nix").read_text()
         start = source.index('session="', source.index(' = boot-screen ]; then'))
         guard = source[start:source.index("splash=(", start)]
         guard = guard.replace("''${", "${").replace("${pkgs.coreutils}/bin/mkdir", "mkdir")
