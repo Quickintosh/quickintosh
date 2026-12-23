@@ -208,7 +208,6 @@ Scope {
             break;
         case "desk": {
             const w = Hyprland.focusedWorkspace;
-            root.hub.deskDir = 1;
             root.hub.deskMoved(1);
             root.hub.flash("desk", "󰧨", w ? String(w.id) : "1", -1, true);
             card = false;

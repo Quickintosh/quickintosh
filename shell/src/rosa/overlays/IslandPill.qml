@@ -1,5 +1,4 @@
 import qs as PadUI
-import qs.services as PadServices
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -7,7 +6,6 @@ import Quickshell.Widgets
 import QtQuick
 import "../../island-shelf"
 import QtQuick.Effects
-import QtQuick.Shapes as Vec
 import "../design"
 import "../reusables"
 import qs.rosa.services
@@ -34,21 +32,16 @@ Item {
     readonly property color eventTint:eventData.value.color || "white"
     ActivitySurface{id:eventSurface;objectName:'activity-compact';interactive:false;anchors.centerIn:parent;activity:eventData.value;width:pill.width;height:pill.height;visible:pill.newEvent && !pill.controllerNotice;onAction:(name,value)=>eventData.action(name)}
 
-
     property color tint: Colors.accent
     property string kind: ""
     property string flashKind: ""
     property string flashGlyph: ""
     property string flashText: ""
     property real flashFraction: -1
-    property string notifApp: ""
-    property string notifIconUrl: ""
     property string clipImage: ""
     property bool miniMedia: false
     property color mediaTint: Colors.accent
-    property real beat: 0
     property int stacked: 0
-    property int deskDir: 0
     property real maxWidth: 0
 
     readonly property Item markItem: mark
@@ -111,17 +104,6 @@ Item {
     }
 
     readonly property bool keysFlash: pill.flashKind === "keys"
-    readonly property var langs: ({
-        EN: { flag: "🇺🇸", name: "English" },
-        US: { flag: "🇺🇸", name: "English" },
-        RU: { flag: "🇷🇺", name: "Русский" },
-        UA: { flag: "🇺🇦", name: "Українська" },
-        DE: { flag: "🇩🇪", name: "Deutsch" },
-        FR: { flag: "🇫🇷", name: "Français" },
-        PL: { flag: "🇵🇱", name: "Polski" }
-    })
-    readonly property var lang: pill.langs[pill.flashText]
-        || { flag: "", name: pill.flashText }
 
     TextMetrics {
         id: langEm
@@ -154,28 +136,7 @@ Item {
         ? pill.deskCount * pill.dotW + (pill.deskCount - 1) * pill.dotGap
         : 0
 
-    readonly property int deskIndex: {
-        const f = Hyprland.focusedWorkspace;
-        if (!f)
-            return 0;
-        for (let i = 0; i < pill.deskList.length; i++) {
-            if (pill.deskList[i] && pill.deskList[i].id === f.id)
-                return i;
-        }
-        return 0;
-    }
-
     readonly property real markW: pill.inner
-
-    TextMetrics {
-        id: deskEm
-        font.family: "SF Pro Text"
-        font.features: { "tnum": 1 }
-        font.pixelSize: 13
-        font.weight: Font.Bold
-        text: pill.deskFlash ? pill.flashText : ""
-    }
-    readonly property real deskNumW: 0
 
     readonly property int split: 22
     readonly property real pctW: pctEm.width * 1.06
@@ -193,7 +154,7 @@ Item {
             return 0;
         let w;
         if (pill.deskFlash) {
-            w = pill.desksW + 20 + pill.deskNumW;
+            w = pill.desksW + 20;
         } else {
             w = pill.keysFlash ? 0 : pill.markW + pill.split;
             if (pill.keysFlash)
@@ -220,7 +181,6 @@ Item {
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
     readonly property real coreW:Math.max(pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
-
 
     implicitWidth: pill.controllerNotice ? Math.min(pill.controllerMaxWidth,Math.round(
         Math.max(450,Math.min(585,341+(pill.activityContext.title || "").length*9.3))*pill.controllerScale)) :
@@ -545,46 +505,6 @@ Item {
                     width: visible ? pill.markW : 0
                     height: pill.inner
 
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: pill.notifFlash
-                        radius: Math.round(height * 0.34)
-                        antialiasing: true
-                        color: pillIcon.visible ? "transparent" : Colors.alpha(pill.tint, 0.22)
-
-                        IconImage {
-                            id: pillIcon
-                            anchors.fill: parent
-                            source: pill.notifIconUrl
-                            visible: pill.notifIconUrl !== "" && status === Image.Ready
-                            asynchronous: true
-                        }
-
-                        Text {
-                            anchors.centerIn: parent
-                            visible: !pillIcon.visible
-                            text: NotifHistory.appLetter(pill.notifApp)
-                            color: pill.tint
-                            font.family: "SF Pro Text"
-                            font.features: { "tnum": 1 }
-                            font.pixelSize: Math.max(9, Math.round(parent.height * 0.52))
-                            font.weight: Font.Bold
-                        }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: pill.keysFlash
-                        radius: Math.round(height * 0.3)
-                        antialiasing: true
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: Colors.alpha(pill.tint, 0.34) }
-                            GradientStop { position: 1.0; color: Colors.alpha(pill.tint, 0.16) }
-                        }
-                        border.width: 1
-                        border.color: Colors.alpha(pill.tint, 0.4)
-                    }
-
                     ClippingRectangle {
                         anchors.fill: parent
                         visible: pill.thumbFlash
@@ -604,183 +524,10 @@ Item {
 
                     ShelfIcon {
                         anchors.centerIn: parent
-                        visible: !pill.notifFlash && !pill.osdFlash && !pill.thumbFlash
+                        visible: !pill.thumbFlash
                         icon: "notch/"+({timer:"clock",alarm:"bell",record:"video",bt:"bluetooth",btoff:"bluetooth",peri:"battery",power:"battery-charging",low:"battery",net:"wifi",vpn:"shield",print:"file-text",clip:"clipboard",keys:"command",desk:"monitor",route:"headphones",focus:"moon",cmd:"terminal",cmdfail:"alert-triangle",task:"check-circle",taskfail:"alert-triangle",shot:"camera",fail:"x",done:"check",gta:"target",rain:"cloud-rain",snow:"cloud-snow",call:"phone",launch:"external-link",download:"download",remind:"bell",sys:"cpu",weather:"cloud"}[pill.flashKind] || "bell")+".svg"
                         color:pill.tint
                         size:Math.min(16,pill.inner)
-                    }
-                }
-
-                Item {
-                    id: desks
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.deskFlash
-                    width: visible ? pill.desksW + 16 + pill.deskNumW : 0
-                    height: pill.inner
-
-                    readonly property real slot: pill.dotW + pill.dotGap
-                    readonly property real seat:
-                        pill.deskIndex * desks.slot + pill.dotW / 2
-
-                    MorphSpring {
-                        id: lead
-                        springBack: true
-                        response: 0.28
-                        damping: 0.82
-                        epsilon: 0.05
-                        target: desks.seat
-                    }
-
-                    MorphSpring {
-                        id: trail
-                        springBack: true
-                        response: 0.46
-                        damping: 0.84
-                        epsilon: 0.05
-                        target: desks.seat
-                    }
-
-                    readonly property real capH: 8
-                    readonly property real capR: 9
-
-                    readonly property real edgeL:
-                        Math.min(lead.value, trail.value) - desks.capR
-                    readonly property real edgeR:
-                        Math.max(lead.value, trail.value) + desks.capR
-                    readonly property real stretch:
-                        Math.max(0, (desks.edgeR - desks.edgeL) - desks.capR * 2)
-
-                    Row {
-                        id: dots
-                        x: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: pill.dotGap
-
-                        Repeater {
-                            model: Hyprland.workspaces
-
-                            Rectangle {
-                                required property var modelData
-                                required property int index
-
-                                readonly property real cx:
-                                    index * desks.slot + pill.dotW / 2
-                                readonly property real side:
-                                    cx < (desks.edgeL + desks.edgeR) / 2 ? -1 : 1
-                                readonly property real near: Math.max(0,
-                                    side < 0 ? desks.edgeL - cx : cx - desks.edgeR)
-                                readonly property real touch: Math.exp(-near / 8)
-
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: pill.dotW
-                                height: pill.dotW
-                                radius: height / 2
-                                antialiasing: true
-                                transform: Translate {
-                                    x: side * 3.2 * touch * desks.motion
-                                }
-                                scale: 1 + 0.25 * touch * desks.motion
-                                color: Colors.alpha(Colors.fgDim,
-                                    0.3 + 0.35 * touch * desks.motion)
-                            }
-                        }
-                    }
-
-                    readonly property real motion:
-                        Math.min(1, desks.stretch / 14)
-
-                    property real ghostX: desks.seat
-                    property int ghostDir: 0
-                    property int lastIndex: pill.deskIndex
-
-                    Connections {
-                        target: pill
-                        function onDeskIndexChanged() {
-                            if (!pill.deskFlash) {
-                                desks.lastIndex = pill.deskIndex;
-                                return;
-                            }
-                            desks.ghostDir = pill.deskIndex > desks.lastIndex ? 1 : -1;
-                            desks.ghostX = desks.lastIndex * desks.slot + pill.dotW / 2;
-                            desks.lastIndex = pill.deskIndex;
-                            ghostRun.restart();
-                            ringLater.restart();
-                        }
-                    }
-
-                    Rectangle {
-                        id: ghost
-                        property real t: 1
-                        x: 8 + desks.ghostX - width / 2 + desks.ghostDir * 16 * ghost.t
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: desks.capR * 2 * (1 + 0.9 * ghost.t)
-                        height: desks.capH * (1 - 0.35 * ghost.t)
-                        radius: height / 2
-                        antialiasing: true
-                        visible: ghost.t < 1
-                        opacity: 0.55 * (1 - ghost.t)
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: Colors.alpha(pill.tint, desks.ghostDir > 0 ? 0.0 : 1) }
-                            GradientStop { position: 1.0; color: Colors.alpha(pill.tint, desks.ghostDir > 0 ? 1 : 0.0) }
-                        }
-                        NumberAnimation {
-                            id: ghostRun
-                            target: ghost; property: "t"
-                            from: 0; to: 1; duration: 700
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
-                    Timer { id: ringLater; interval: 240; onTriggered: ringRun.restart() }
-                    Rectangle {
-                        id: ring
-                        property real t: 1
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 8 + desks.seat - width / 2
-                        width: desks.capR * 2 + 14 * ring.t
-                        height: desks.capH + 10 * ring.t
-                        radius: height / 2
-                        antialiasing: true
-                        color: "transparent"
-                        border.width: 1.2
-                        border.color: Colors.alpha(Qt.lighter(pill.tint, 1.2), 0.6 * (1 - ring.t))
-                        visible: ring.t < 1
-                        NumberAnimation {
-                            id: ringRun
-                            target: ring; property: "t"
-                            from: 0; to: 1; duration: 620
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-
-                    Rectangle {
-                        x: marker.x - 3
-                        y: marker.y - 3
-                        width: marker.width + 6
-                        height: marker.height + 6
-                        radius: height / 2
-                        antialiasing: true
-                        color: Colors.alpha(pill.tint, 0.18)
-                    }
-
-                    Rectangle {
-                        id: marker
-
-                        x: 8 + desks.edgeL
-                        width: desks.edgeR - desks.edgeL
-                        height: desks.capH
-                        radius: height / 2
-                        antialiasing: true
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: Colors.alpha(pill.tint, 0.82) }
-                            GradientStop { position: 1.0; color: pill.tint }
-                        }
                     }
                 }
 
@@ -791,98 +538,6 @@ Item {
                     spacing: 8
                     visible: !pill.deskFlash
 
-                    readonly property color ink: {
-                        switch (pill.flashKind) {
-                        case "power":
-                        case "peri":
-                        case "bt":
-                        case "vpn":
-                        case "keys":
-                        case "fail":
-                        case "done":
-                        case "cmd":
-                            return Qt.lighter(pill.tint, 1.08);
-                        case "osd":
-                            if (Feedback.flat)
-                                return Colors.warn;
-                        }
-                        return Colors.fg;
-                    }
-
-                Item {
-                    id: langCard
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.keysFlash
-                    width: visible ? pill.keysW : 0
-                    height: pill.inner
-
-                    readonly property int at: Math.max(0, pill.keyCodes.indexOf(pill.flashText))
-                    readonly property real slot: langEm.width + pill.keyGap
-
-                    MorphSpring {
-                        id: dotX
-                        springBack: true
-                        response: 0.42
-                        damping: 0.9
-                        epsilon: 0.05
-                        target: langCard.at * langCard.slot + langEm.width / 2
-                        Component.onCompleted: dotX.land()
-                    }
-
-                    Row {
-                        id: codeRow
-                        x: 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.verticalCenterOffset: -2
-                        spacing: pill.keyGap
-
-                        Repeater {
-                            model: pill.keyCodes
-
-                            Text {
-                                id: code
-                                required property string modelData
-                                required property int index
-                                readonly property bool on: index === langCard.at
-
-                                width: langEm.width
-                                horizontalAlignment: Text.AlignHCenter
-                                text: modelData
-                                color: code.on ? "white" : Colors.alpha(Colors.fg, 0.32)
-                                scale: code.on ? 1.08 : 0.94
-                                font.family: "SF Pro Text"
-                                font.features: { "tnum": 1 }
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                                font.letterSpacing: 1.2
-
-                                Behavior on color { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
-                                Behavior on scale { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
-
-                                property real haze: code.on ? 0 : 0.55
-                                Behavior on haze { NumberAnimation { duration: 460; easing.type: Easing.InOutCubic } }
-                                layer.enabled: pill.keysFlash
-                                layer.effect: MultiEffect {
-                                    blurEnabled: true
-                                    blurMax: 10
-                                    blur: code.haze
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        readonly property real stretch: Math.min(10, Math.abs(dotX.velocity) * 0.05)
-                        width: 4 + stretch
-                        height: 4
-                        radius: 2
-                        antialiasing: true
-                        x: codeRow.x + dotX.value - width / 2
-                        y: codeRow.y + codeRow.height + 1
-                        color: Qt.lighter(pill.tint, 1.15)
-                    }
-                }
-
                 Marquee {
                     id: label
                     anchors.verticalCenter: parent.verticalCenter
@@ -891,9 +546,8 @@ Item {
                     width: visible ? pill.textRoom : 0
                     height: pill.inner
                     text: pill.flashText
-                    color: tailRow.ink
-                    align: pill.notifFlash || pill.flashKind === "call"
-                           ? Text.AlignLeft : Text.AlignRight
+                    color: Colors.fg
+                    align: Text.AlignRight
                     family: Fonts.display
                     pixelSize: 13
                     weight: Font.DemiBold
@@ -910,34 +564,6 @@ Item {
                             easing.bezierCurve: Motion.isleContent
                         }
                     }
-                }
-
-                IslandMeter {
-                    id: miniMeter
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.hasMeter && Feedback.channel === "source"
-                    width: visible ? pill.meterW : 0
-                    height: 8
-                    value: pill.flashFraction
-                    tint: pill.tint
-                    live: Feedback.channel === "source" && !Feedback.flat
-                          ? MicLevel.level : -1
-
-                    Connections {
-                        target: Feedback
-                        function onPulseChanged() { miniMeter.kick(); }
-                    }
-                }
-
-                RollText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.osdFlash && pill.flashFraction >= 0
-                    text: visible ? Feedback.percent(pill.flashFraction) : ""
-                    color: Colors.fg
-                    family: Fonts.mono
-                    pixelSize: 12
-                    weight: Font.DemiBold
-                    rollDuration: 260
                 }
 
                 Item {

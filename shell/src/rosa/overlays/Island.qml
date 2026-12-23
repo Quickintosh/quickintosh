@@ -376,7 +376,6 @@ Scope {
 
     property string clipImage: ""
     property bool btOn: false
-    property int deskDir: 0
 
     readonly property bool charging: Power.plugged
     readonly property int batteryPct: Power.percent

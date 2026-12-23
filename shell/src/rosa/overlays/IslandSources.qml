@@ -60,7 +60,6 @@ Scope {
             if (!IslandConfig.s("enabled") || !IslandConfig.on("desk"))
                 return;
             const dir = w.id > was ? 1 : -1;
-            src.hub.deskDir = dir;
             src.hub.deskMoved(dir);
             src.hub.flash("desk", "󰧨",
                           w.name && w.name !== "" ? w.name : String(w.id), -1);

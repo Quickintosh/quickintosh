@@ -12,7 +12,6 @@ IslandRim IslandRim.qml
 IslandSlot IslandSlot.qml
 IslandBars IslandBars.qml
 IslandBurst IslandBurst.qml
-IslandMeter IslandMeter.qml
 IslandSand IslandSand.qml
 IslandCrab IslandCrab.qml
 

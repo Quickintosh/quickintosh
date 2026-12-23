@@ -2215,15 +2215,11 @@ PadUI.ControllerScope {
                     anchors.centerIn: parent
                     height: stage.pillH
                     maxWidth: surface.width
-                    notifApp: win.hub.notices.notifApp
-                    notifIconUrl: win.hub.notices.notifIconUrl
                     clipImage: win.hub.flashKind === "shot" && win.hub.shotPath !== ""
                         ? "file://" + win.hub.shotPath : win.hub.clipImage
-                    deskDir: win.hub.deskDir
 
                     tint: win.tint
                     mediaTint: win.mediaTint
-                    beat: win.beat
                     readonly property bool gta: win.hub.flashKind === "" && win.hub.kind === "gta"
                     readonly property bool talk: win.hub.flashKind === "" && win.hub.kind === "call"
                     flashKind: gta ? "gta" : talk ? "call" : win.hub.flashKind
