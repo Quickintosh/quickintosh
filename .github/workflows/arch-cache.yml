@@ -146,6 +146,8 @@ jobs:
       - name: Allow the tests' sandbox
         # Ubuntu denies user namespaces to programs without an AppArmor profile.
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install the settings schemas that every desktop has
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends gsettings-desktop-schemas libglib2.0-bin
       - name: Test
         run: |
           nix build --no-write-lock-file -o "$RUNNER_TEMP/bundle" .#arch

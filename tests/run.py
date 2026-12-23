@@ -80,6 +80,8 @@ def compile_helpers(directory, tools):
     (directory / "bin").mkdir(parents=True)
     if Path("/usr/bin/gsettings").exists():  # Nix's own cannot read what other programs stored.
         (directory / "bin/gsettings").symlink_to("/usr/bin/gsettings")
+    if store := shutil.which("nix-store"):
+        (directory / "bin/nix-store").symlink_to(Path(store).resolve())
     env = {**os.environ, **tools}
     fixtures = REPO / "tests/fixtures"
 
@@ -164,7 +166,7 @@ class Suite:
             "QI_PRIVATE_MEMORY_TEST": "1", "QI_PRIVATE_MENU_BUS": "1", "QI_PREVIOUS": "/bundle", "QI_CANDIDATE": "/bundle",
             **tools, **desktop, "GI_TYPELIB_PATH": typelibs,
             "PATH": f"/helpers/bin:{programs}:/usr/bin", "HOME": "/tmp/home", "USER": "test", "LANG": "C.UTF-8",
-            "XDG_RUNTIME_DIR": "/run/user/1000", "DBUS_SYSTEM_BUS_ADDRESS": "unix:path=/nonexistent",
+            "XDG_RUNTIME_DIR": f"/run/user/{os.getuid()}", "DBUS_SYSTEM_BUS_ADDRESS": "unix:path=/nonexistent",
             "XDG_DATA_DIRS": "/bundle/runtime/share:/usr/local/share:/usr/share",
             "NIX_REMOTE": "local?read-only=true", "NIX_CONFIG": "extra-experimental-features = read-only-local-store",
             "PYTHONDONTWRITEBYTECODE": "1", "QT_QPA_PLATFORM": "offscreen", "NO_COLOR": "1",
@@ -200,7 +202,7 @@ class Suite:
                    # Where every program from Nix looks for its drivers.
                    "--ro-bind", self.environment["QUICKINTOSH_TEST_MESA"], "/run/opengl-driver",
                    "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-                   "--tmpfs", "/tmp", "--dir", "/tmp/home", "--perms", "0700", "--dir", "/run/user/1000",
+                   "--tmpfs", "/tmp", "--dir", "/tmp/home", "--perms", "0700", "--dir", f"/run/user/{os.getuid()}",
                    "--ro-bind", str(self.bundle), "/bundle", "--ro-bind", str(self.helpers), "/helpers", "--bind", str(output), "/out",
                    # Where NixOS has the programs of the installed desktop.
                    "--symlink", "/bundle/runtime", "/run/current-system/sw",
