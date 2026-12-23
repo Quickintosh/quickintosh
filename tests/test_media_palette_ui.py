@@ -67,7 +67,9 @@ ShellRoot {
       if not t or t['opacity']!=0:return False
       if kind=='red':return t['found'] and t['color'][0]>t['color'][2]+.3
       if kind=='blue':return t['found'] and t['color'][2]>t['color'][0]+.3
-      return not t['found'] and s['art']==((root/'missing.png').as_uri() if kind=='missing' else '')
+      # Without a picture of its own the player shows the bundled one, which has no hue to borrow.
+      own=[(root/'missing.png').as_uri()] if kind=='missing' else []
+      return not t['found'] and (s['art'] in own or s['art'].endswith('/assets/control-gallery/music.png'))
      state=wait(changed);time.sleep(.9);state=json.loads(ipc('state'));assert changed(state),state
      tint=state[mode];assert max(tint['surface'][:3])<=.33,tint
      # Worst-case white underlay remains dark enough for ordinary white text.

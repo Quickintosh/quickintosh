@@ -118,7 +118,9 @@ ShellRoot{
      if name=='queue':wait(lambda s:s['queue'].get('supported') and len(s['queue'].get('items',[]))==2)
      capture(name)
      if name=='queue':
-      artwork=json.loads(ipc('state'))['artwork'];fallbacks=[row for row in artwork if row['visible'] and row['name'].endswith('fallback')];self.assertEqual(len(fallbacks),2,artwork);self.assertTrue(all(row['asset']=='music' and row['pngReady'] for row in fallbacks),artwork)
+      artwork=json.loads(ipc('state'))['artwork'];fallbacks=[row for row in artwork if row['visible'] and row['name'].endswith('fallback')];self.assertEqual([row['name'] for row in fallbacks],['queue-artwork-fallback'],artwork);self.assertTrue(all(row['asset']=='music' and row['pngReady'] for row in fallbacks),artwork)
+      # The player steps past a broken cover to the bundled picture.
+      self.assertTrue(any(row['name']=='media-small-art' and row['visible'] and row['status']==1 for row in artwork),artwork)
       ipc('jumpQueue');wait(lambda s:s['queue'].get('current','').endswith('/second'));actions=[json.loads(row) for row in (root/'actions').read_text().splitlines()];self.assertTrue(any(row['method']=='GoTo' and row['params']==['/org/mpris/MediaPlayer2/track/second'] for row in actions),actions);capture('queue-selected-track')
      if name=='icons':(out/'icon-info.json').write_text(ipc('iconInfo'))
     for mode,content in [('mini','player'),('player','player'),('expanded','player'),('player','queue'),('player','lyrics'),('player','outputs')]:
@@ -133,8 +135,9 @@ ShellRoot{
      def art_state(status,fallback):
       state=json.loads(ipc('state'));rows={row['name']:row for row in state['artwork']}
       return state if rows.get(prefix+'-art',{}).get('status')==status and rows.get(prefix+'-fallback',{}).get('visible')==fallback and (not fallback or rows[prefix+'-fallback']['pngReady']) else None
-     for key,url,status in [('empty','',0),('missing',(root/'missing-art.png').as_uri(),3)]:
-      ipc('artworkCase',url,str(portrait).lower());wait(lambda s:art_state(status,True));capture(prefix+'-'+key);artwork_records.append(json.loads(ipc('state'))['artwork'])
+     # A picture that cannot be opened is dropped, leaving no picture at all.
+     for key,url,status in [('empty','',0),('missing',(root/'missing-art.png').as_uri(),0)]:
+      ipc('artworkCase',url,str(portrait).lower());wait(lambda s:art_state(status,True));capture(prefix+'-'+key);self.assertTrue(art_state(status,True),key);artwork_records.append(json.loads(ipc('state'))['artwork'])
      route='/portrait.png' if portrait else '/small.png';url='http://127.0.0.1:'+str(art_server.server_address[1])+route
      ipc('artworkCase',url,str(portrait).lower());wait(lambda s:art_state(2,True));capture(prefix+'-loading');gates[route].set();wait(lambda s:art_state(1,False));capture(prefix+'-loaded');artwork_records.append(json.loads(ipc('state'))['artwork'])
     (out/'artwork-states.json').write_text(json.dumps(artwork_records,indent=2)+'\n')

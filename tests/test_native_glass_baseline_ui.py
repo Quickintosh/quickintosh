@@ -29,7 +29,7 @@ ShellRoot {
  PanelWindow{anchors{top:true;bottom:true;left:true;right:true}exclusionMode:ExclusionMode.Ignore;WlrLayershell.layer:WlrLayer.Background;color:'#071b34'
   Rectangle{anchors.left:parent.left;anchors.top:parent.top;anchors.bottom:parent.bottom;width:parent.width/2;color:'#f0f0f0'}
  }
- PanelWindow{anchors.top:true;implicitWidth:500;implicitHeight:220;exclusiveZone:-1;WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.namespace:'quickintosh-island-dashboard';color:'#05000000'}
+ PanelWindow{anchors.top:true;implicitWidth:500;implicitHeight:220;exclusiveZone:-1;WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.namespace:'quickintosh-island-dashboard';color:'#20000000'}
 }''')
   env.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent')
   try:

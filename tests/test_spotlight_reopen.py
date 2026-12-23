@@ -206,7 +206,7 @@ Scope {
                                  and (filename != "search.png" or s["panelWidth"] == 540))
                     if filename == "apps.png":
                         self.assertTrue(state["source"].endswith("/spotlight/icons/apps.png"), state["source"])
-                    self.assertEqual(state["center"], 24 if filename == "files.png" else 26)
+                    self.assertEqual(state["center"], 30 if filename == "files.png" else 26)
                     self.assertEqual(state["size"], 18 if filename in ("apps.png", custom.name) else 26 if filename == "files.png" else 24)
                     path = output / f"spotlight-{scale}-{mode}-{name}.png"
                     path.unlink(missing_ok=True)

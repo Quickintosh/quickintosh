@@ -52,8 +52,12 @@ ShellRoot{
    wait(lambda s:s['item']);ipc('setup','2');state=wait(lambda s:s['count']==2 and s['kind']=='notif' and not s['wide'] and s['height']>=20 and s['centerY']>=12);time.sleep(.5);assert state['centerY']>=12,state
    records=[]
    for dx,dy,expected in [(0,-3,2),(30,0,2),(0,12,2),(0,-12,1)]:
-    ipc('drag',str(dx),str(dy));state=wait(lambda s:s['count']==expected);records.append(state)
-   time.sleep(.4);ipc('drag','0','-12');state=wait(lambda s:s['count']==0 and s['flash']!='notif');records.append(state)
+    # A drag too short to dismiss counts as a click and opens the notice, so start each one afresh.
+    ipc('setup','2');wait(lambda s:s['count']==2 and s['kind']=='notif' and not s['wide'] and not s['forced']);time.sleep(.5)
+    ipc('drag',str(dx),str(dy));time.sleep(.3);state=wait(lambda s:s['count']==expected);records.append(state)
+   time.sleep(.4);after=json.loads(ipc('state'))
+   ipc('setup','1');wait(lambda s:s['count']==1 and not s['wide'] and not s['forced']);time.sleep(.5)
+   ipc('drag','0','-12');state=wait(lambda s:s['count']==0 and s['flash']!='notif');records.append(state)
    ipc('setup','3');wait(lambda s:s['count']==3 and not s['wide']);time.sleep(.45)
    assert ipc('scroll','120','false').strip()=='true';state=wait(lambda s:s['count']==2);records.append(state)
    ipc('scroll','120','false');assert json.loads(ipc('state'))['count']==2
@@ -66,6 +70,8 @@ ShellRoot{
    assert ipc('smoothGesture').strip()=='true';state=wait(lambda s:s['count']==1);records.append(state)
    log=(a.output/'qml.log').read_text()
    for term in ['TypeError','ReferenceError','Binding loop','Failed to load configuration']:assert term not in log,log[-4000:]
+   # Checked last so that the rest is still reported.
+   assert not after['wide'] and not after['forced'],('The swipe that dismissed one notice also opened the next',after)
    (a.output/'result.json').write_text(json.dumps(records,indent=2));print('PASS real compact owner: screen-feasible 12px upward drag, other directions ignored, actual Mouse/TouchPad QWheelEvents, 480ms smooth gesture gating, debounce and final notification removal')
   finally:app.terminate();app.wait(timeout=5)
 

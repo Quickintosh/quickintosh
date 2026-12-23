@@ -68,6 +68,8 @@ ShellRoot {
     states={}
     kinds=['media','osd','notif','timer','alarm','record','bt','btoff','peri','power','low','net','vpn','print','clip','clipimg','keys','desk','route','focus','cmd','cmdfail','task','taskfail','shot','fail','done','gta','rain','snow','stack','call','chat','urgent','photo']
     for kind in kinds:
+     # A task sits beside the clock rather than in its place.
+     ipc('sides',str(kind in ['task','taskfail']).lower(),'false')
      ipc('activity',kind);time.sleep(.65)
      states[kind]=wait(lambda s:s.get('visible') and not s.get('wide') and s.get('gap',-1)>=7.9)
      self.assertLessEqual(states[kind]['stageWidth'],states[kind]['pillWidth']+104)
