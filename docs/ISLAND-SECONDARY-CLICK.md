@@ -7,9 +7,6 @@ voice satellite participates in the same input region as the central capsule.
 Left-button activity gestures and wheel handlers keep their existing owners.
 The expanded activity retains its existing right-tap route.
 
-`secondary_click.py` runs after the shelf ownership/layout patches and is
-idempotent. It changes no drawing, material, size or call metadata.
-
 `tests/test_island_secondary_click_ui.py` instantiates the actual island owner in
 a private Wayland compositor with synthetic Stable voice metadata. The original
 handler passed 3/9 position/drift fixtures: the stationary main-capsule cases.

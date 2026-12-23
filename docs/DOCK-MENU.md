@@ -1,7 +1,7 @@
 # Dock icon menu
 
-A secondary click (or Control-click) on a Dock icon opens `dock/DockMenu.qml`.
-`dock/DockMenuModel.js` decides what it lists; it is pure data and is covered by
+A secondary click (or Control-click) on a Dock icon opens `tahoedock/DockMenu.qml`.
+`tahoedock/DockMenuModel.js` decides what it lists; it is pure data and is covered by
 `node tests/test_dock_menu.cjs`. The menu opens on press, and each icon owns half
 of the gap to its neighbours.
 

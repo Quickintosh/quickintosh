@@ -882,7 +882,7 @@ watchdogs and subprocess cancellation were exercised as described above.
 The existing card now uses condition/day-night backgrounds and Noctalia's MIT
 weather shaders beneath its original PNG icons and text. Verbatim cloud, rain,
 snow, stars and sun sources, their pinned revision, hashes and license ship with
-the bundle. See `personalization/weather-shaders/PROVENANCE.json` for attribution.
+the bundle. See `shell/src/assets/shaders/weather/PROVENANCE.json` for attribution.
 Static skies remain available when effects are disabled or a shader fails.
 
 The animation clock stops when the item/window is hidden, ambient animation is

@@ -33,4 +33,4 @@ Os padrões de aparência ficam em `defaults/`, sanitizados. Não são exportado
 
 `upstream/SOURCES.json` registra a revisão do Lickintosh que deu origem à shell. De `upstream/quickintosh` restam os temas de ícones em `assets/icons_desktop`, com seus autores e licenças.
 
-Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.
+Os nomes usados no projeto estão no [glossário](../GLOSSARY.md) e as decisões de estrutura em [docs/adr](adr/). Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.
