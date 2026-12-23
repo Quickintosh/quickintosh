@@ -23,3 +23,5 @@ SpotlightMenu SpotlightMenu.qml
 SpotlightPreview SpotlightPreview.qml
 
 WallpaperLayer WallpaperLayer.qml
+
+FileIndex FileIndex.qml

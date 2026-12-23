@@ -68,135 +68,16 @@ Scope {
     readonly property color glassColor: Theme.pick("#c0f2f2f2", "#c01e1e1e")
     readonly property color textColor:  Theme.textPrimary
 
-    property var fileIndex:  []
-    property string completedQuery:""
-    property var fileMatches:[]
-    onFileIndexChanged:fileSearchWorker.invalidate()
-    function queueFileSearch(query) {
-        const allowed = ShellConfig.options.spotlight.sources.files
-        fileSearchWorker.extensions = allowed ? spotlightLoader.item?.fileTypes || [] : []
-        fileSearchWorker.excludes = Array.from(ShellConfig.options.spotlight.indexing.excludePaths)
-        root.completedQuery = ""
-        root.fileMatches = []
-        fileSearchWorker.queue(allowed ? query : "")
-    }
-    SpotlightSearch {
-        id:fileSearchWorker
-        onResults:(query,paths)=>{
-            root.completedQuery=query
-            root.fileMatches=paths
-            const win=spotlightLoader.item
-            if(win && win.selectedAction==="files" && win.query === query)win.refreshFiles(query)
+    FileIndex {
+        id: fileIndex
+        onFound: query => {
+            const win = spotlightLoader.item
+            if (win && win.selectedAction === "files" && win.query === query) win.refreshFiles(query)
         }
     }
-    property bool indexReady: false
-
-    function _safeShellPath(p) {
-        var s = String(p)
-        var home = Quickshell.env("HOME") || ""
-        if (home !== "") {
-            if (s === "~") s = home
-            else if (s.indexOf("~/") === 0) s = home + s.slice(1)
-        }
-        return "'" + s.replace(/'/g, "'\\''") + "'"
-    }
-
-    readonly property string findExcludes: {
-        var parts = ["-name '.*'"]
-        var excludes = ShellConfig.options.spotlight.indexing.excludePaths
-        for (var i = 0; i < excludes.length; i++) {
-            var safe = String(excludes[i]).replace(/'/g, "")
-            if (safe.length > 0) parts.push("-name '" + safe + "'")
-        }
-        return "\\( " + parts.join(" -o ") + " \\) -prune -o"
-    }
-    readonly property string fileIndexCache: "~/.cache/quickintosh/spotlight_file_index.txt"
-
-    readonly property int fileIndexHead: 300
-    function applyIndexOutput(text) {
-        var lines = text.trim().split("\n")
-        var out = []
-        for (var i = 0; i < lines.length; i++) { if (lines[i]) out.push(lines[i]) }
-        root.fileIndex  = out
-        root.indexReady = true
-    }
-
-    function mergeIncrementalOutput(text) {
-        if (!root.indexReady) return
-        var lines = text.trim().split("\n")
-        var fresh = []
-        var seen = {}
-        for (var i = 0; i < lines.length; i++) {
-            var p = lines[i]
-            if (p && !seen[p]) { seen[p] = true; fresh.push(p) }
-        }
-        if (fresh.length === 0) return
-        var kept = root.fileIndex.filter(function(path) { return !seen[path] })
-        root.fileIndex = fresh.concat(kept).slice(0, root.fileIndexHead)
-    }
-
-    Process {
-        id: indexLoadProc
-        running: true
-        command: ["bash", "-c", "idx=" + root.fileIndexCache + "; [ -s \"$idx\" ] && head -n " + root.fileIndexHead + " \"$idx\" || echo __EMPTY__"]
-        stdout: StdioCollector { id: indexLoadOut }
-        onExited: {
-            var text = indexLoadOut.text.trim()
-            if (text === "" || text === "__EMPTY__") {
-                indexProc.running = true
-            } else {
-                root.applyIndexOutput(text)
-            }
-        }
-    }
-
-    Process {
-        id: indexProc
-        command: ["bash", "-c",
-            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/quickintosh; " +
-            "find ~ " + root.findExcludes + " -type f -printf '%T@ %p\\n' 2>/dev/null | sort -rn | cut -d' ' -f2- > \"$idx\"; head -n " + root.fileIndexHead + " \"$idx\""
-        ]
-        stdout: StdioCollector { id: indexOut }
-        onExited: root.applyIndexOutput(indexOut.text)
-    }
-
-    Process {
-        id: incrementalIndexProc
-        command: ["bash", "-c",
-            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/quickintosh; touch \"$idx\"; " +
-            "new=$(find ~ " + root.findExcludes + " -type f -mmin -6 -printf '%T@ %p\\n' 2>/dev/null | sort -rn | cut -d' ' -f2-); " +
-            "if [ -n \"$new\" ]; then " +
-            "tmp=$(mktemp); printf '%s\\n' \"$new\" > \"$tmp\"; " +
-            "grep -vFxf <(printf '%s\\n' \"$new\") \"$idx\" >> \"$tmp\"; " +
-            "mv \"$tmp\" \"$idx\"; " +
-            "head -n " + root.fileIndexHead + " \"$idx\"; " +
-            "fi"
-        ]
-        stdout: StdioCollector { id: incrementalIndexOut }
-        onExited: root.mergeIncrementalOutput(incrementalIndexOut.text)
-    }
-
-    function startReindex() { indexProc.running = true }
+    function queueFileSearch(query) { fileIndex.search(query, spotlightLoader.item?.fileTypes || []) }
 
     readonly property var wallpaperList:WallpaperLibrary.personal.map(item=>({title:item.name,description:I18n.tr("Wallpaper"),path:item.path,thumb:(WallpaperLibrary.thumbnails[item.path] || "").replace(/^file:\/\//,""),isWallpaper:true,isVideo:item.video}))
-
-    Timer {
-        interval: ShellConfig.options.spotlight.indexing.incrementalMinutes * 60 * 1000
-        running: true
-        repeat: true
-        onTriggered: incrementalIndexProc.running = true
-    }
-
-    Timer {
-        interval: ShellConfig.options.spotlight.indexing.fullReindexHours * 60 * 60 * 1000
-        running: true
-        repeat: true
-        onTriggered: indexProc.running = true
-    }
-
-    function searchIndex(query, limit) {
-        return query===root.completedQuery ? root.fileMatches.slice(0,limit || 30):[]
-    }
 
     property bool _spotlightLoaded: false
     Timer { interval: 650; running: true; onTriggered: root._spotlightLoaded = true }
@@ -637,7 +518,7 @@ Scope {
                         : []
                     if (apps.length > 0) sections.push({ title: I18n.tr("Applications"), items: apps })
 
-                    var filePaths = ShellConfig.options.spotlight.sources.files ? root.searchIndex(t, 6) : []
+                    var filePaths = ShellConfig.options.spotlight.sources.files ? fileIndex.matches(t).slice(0, 6) : []
                     if (filePaths.length > 0) {
                         var fileEntries = []
                         for (var fi = 0; fi < filePaths.length; fi++) fileEntries.push(win.makeFileEntry(filePaths[fi]))
@@ -859,7 +740,7 @@ Scope {
 
                 function refreshFiles(query) {
                     const prefs = ShellConfig.options.spotlight
-                    const indexed = query || nav.formats.length ? root.searchIndex(query,40) : root.fileIndex
+                    const indexed = query || nav.formats.length ? fileIndex.matches(query) : fileIndex.newest
                     const paths = Library.filePaths(RecentFiles.files,indexed,query,nav.formats,prefs.indexing.excludePaths)
                     win.fileAnswers = paths.map((path,i) => {
                         const row = win.makeFileEntry(path)
@@ -1341,7 +1222,7 @@ Scope {
                                         if (data.isWallpaper) { wallpapers.apply(data.path) } else { root.recordAppUsage(data) }
                                         if (data.instantClose) { win.doClose() } else { win.closeGracefully() }
                                     }
-                                    onReindexRequested: root.startReindex()
+                                    onReindexRequested: fileIndex.rebuild()
                                     onShellCmdRequested: function(cmd) {
                                         if (/^\s*sudo\b/.test(cmd)) {
                                             root.runShellCommand(cmd)
