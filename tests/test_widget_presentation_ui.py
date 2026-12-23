@@ -16,6 +16,8 @@ class WidgetPresentation(unittest.TestCase):
    put('Quickshell/Singleton.qml','import QtQuick\nQtObject{property string reloadableId}')
    put('Quickshell/Quickshell.qml','pragma Singleton\nimport QtQuick\nQtObject{property string shellDir:'+repr(str(source))+'}')
    put('Quickshell/Wayland/qmldir','module Quickshell.Wayland\n')
+   put('qs/qmldir','module qs\nControllerScope 1.0 ControllerScope.qml\n')
+   put('qs/ControllerScope.qml','import QtQuick\nItem{property Item scope;property bool active;property string area;property int priority;signal dismissed()}')
    put('qs/services/qmldir','module qs.services\nsingleton WidgetState 1.0 WidgetState.qml\nsingleton WidgetRegistry 1.0 WidgetRegistry.qml\nsingleton Theme 1.0 Theme.qml\nsingleton I18n 1.0 I18n.qml\nsingleton ShellMotion 1.0 ShellMotion.qml\nsingleton SettingsPreferences 1.0 SettingsPreferences.qml\n')
    put('qs/services/WidgetRegistry.qml',(source/'services/WidgetRegistry.qml').read_text())
    put('qs/services/SettingsPreferences.qml','pragma Singleton\nimport QtQuick\nQtObject{property var accessibility:({reduceMotion:false})}')

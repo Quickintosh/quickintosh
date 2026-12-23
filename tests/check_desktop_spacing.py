@@ -168,6 +168,7 @@ def main():
                     time.sleep(.08)
                     send("up")
                     time.sleep(.4)
+                # Fifteen is what one notch of a wheel sends.
                 def wheel(delta):
                     send(f"wheel 0 {delta}")
                     time.sleep(.52)
@@ -179,22 +180,22 @@ def main():
                 move(start["x"],start["y"])
                 crop=f'{start["x"]-73},{round(start["y"])-86} 448x242'
                 capture("wall-start",crop)
-                after=wheel(10)
+                after=wheel(15)
                 print("wheel",start,after,flush=True)
                 capture("wall-end",crop)
                 if baseline:
                     return
                 assert abs(after["left"]-start["step"])<1 and after["top"]==start["top"], after
-                back=wheel(-10)
+                back=wheel(-15)
                 assert back["left"]==0 and back["top"]==start["top"], back
-                assert wheel(-10)["top"]==start["top"]
+                assert wheel(-15)["top"]==start["top"]
                 # The vertical scrollbar lives outside the clipped list. Both
                 # the thumb and the empty track must move that list alone.
                 for point in ("thumbY","trackY"):
                     move(start["railX"],start[point])
-                    scrolled=wheel(10)
+                    scrolled=wheel(15)
                     assert scrolled["top"]>start["top"] and scrolled["left"]==0, scrolled
-                    returned=wheel(-10)
+                    returned=wheel(-15)
                     assert abs(returned["top"]-start["top"])<1, returned
                 move(start["railX"],start["thumbY"])
                 send("down")
@@ -205,18 +206,18 @@ def main():
                 read("strip","center")
                 time.sleep(.2)
                 move(start["x"],start["y"]-66)
-                assert wheel(10)["top"]>start["top"]
+                assert wheel(15)["top"]>start["top"]
                 time.sleep(.6)
                 read("strip","center")
                 time.sleep(.2)
                 move(start["x"],start["y"])
                 read("strip","last")
                 time.sleep(.3)
-                last=wheel(10)
+                last=wheel(15)
                 assert last["end"] and last["top"]==start["top"], last
                 read("strip","first")
                 time.sleep(.25)
-                send("wheel 10 0")
+                send("wheel 15 0")
                 time.sleep(.65)
                 horizontal=read("strip","state")
                 assert horizontal["left"]>0 and horizontal["top"]==start["top"], horizontal
@@ -229,7 +230,7 @@ def main():
                 time.sleep(.6)
                 small=read("strip","center")
                 move(small["x"],small["y"])
-                down=wheel(10)
+                down=wheel(15)
                 print("short strip",small,down,flush=True)
                 assert down["top"]>small["top"] and down["left"]==0, down
                 time.sleep(.65)

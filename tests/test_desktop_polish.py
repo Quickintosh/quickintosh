@@ -23,7 +23,7 @@ class DesktopPolish(unittest.TestCase):
                 'DesktopFiles':'property var layout:[];property bool desktopFocused:true',
                 'AppearanceState':"property color iconColor:'#0088ff'",
                 'ShellConfig':"property bool ready:false;property var options:({spotlight:{indexing:{wallpaperDir:''}}})",
-                'WidgetRegistry':"function resolve(w){return w} function sizesOf(t,v){return ['s','m','l']} property var sizeLabels:({s:'Small'})",
+                'WidgetRegistry':"function resolve(w){return w} function sizesOf(t,v){return ['s','m','l','portrait','banner','wide','tall','square']} property var sizeLabels:({s:'Small'})",
             }
             for name,body in stubs.items():
                 (services/f'{name}.qml').write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{'+body+'}')
