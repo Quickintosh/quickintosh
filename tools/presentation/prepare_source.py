@@ -55,7 +55,7 @@ print('Prepared capture-only source:',root)
 (root/"presentation-wallpaper.qml").write_text((Path(__file__).parent/"studio/presentation-wallpaper.qml").read_text())
 
 # Avoid two background video decoders: move the existing wallpaper to its own process.
-rel='ui/topbar/statusarea/spotlight/SpotlightWindow.qml'
+rel='ui/topbar/statusarea/spotlight/WallpaperLayer.qml'
 parent=root
 for part in Path(rel).parts[:-1]:
  parent=parent/part

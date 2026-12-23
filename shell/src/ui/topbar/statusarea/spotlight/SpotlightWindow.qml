@@ -179,7 +179,6 @@ Scope {
     function startReindex() { indexProc.running = true }
 
     readonly property var wallpaperList:WallpaperLibrary.personal.map(item=>({title:item.name,description:I18n.tr("Wallpaper"),path:item.path,thumb:(WallpaperLibrary.thumbnails[item.path] || "").replace(/^file:\/\//,""),isWallpaper:true,isVideo:item.video}))
-    function refreshWallpaperList(){WallpaperLibrary.refresh()}
 
     Timer {
         interval: ShellConfig.options.spotlight.indexing.incrementalMinutes * 60 * 1000
@@ -210,7 +209,7 @@ Scope {
             root.lastMetadataRefresh = Date.now()
             RecentFiles.refresh()
             root.refreshUserActions()
-            if (root.wallpaperList.length === 0) root.refreshWallpaperList()
+            if (root.wallpaperList.length === 0) WallpaperLibrary.refresh()
         }
     }
 
@@ -236,7 +235,7 @@ Scope {
     }
 
     Component.onCompleted: {
-        if (ShellConfig.ready) root.refreshWallpaperList()
+        if (ShellConfig.ready) WallpaperLibrary.refresh()
     }
 
     readonly property var systemActions: [
@@ -529,190 +528,7 @@ Scope {
 
     Process { id: usageSaveProc; command: ["sh", "-c", "true"] }
 
-    property string previewWallpaper: ""
-    property string nextRandom: ""
-
-    function pickNextRandom() {
-        var pool = root.wallpaperList.filter(function(w) { return w.path !== root.currentWallpaper })
-        root.nextRandom = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)].path : ""
-    }
-
-    onWallpaperListChanged: if (root.nextRandom === "") root.pickNextRandom()
-
-    Binding {
-        target: GlassWallpaper
-        property: "preview"
-        value: root.previewWallpaper
-    }
-
-    readonly property string currentWallpaper: root.previewWallpaper !== ""
-        ? root.previewWallpaper
-        : (GlassWallpaper.videoActive ? "" : GlassWallpaper.stillPath)
-
-    function isVideoPath(path) {
-        return /\.(mp4|webm|mkv|mov)$/i.test(path)
-    }
-
-    function setWallpaper(path, persist) {
-        var video = root.isVideoPath(path)
-        if (persist) {
-            if (video) {
-                ShellConfig.options.wallpaper.videoPath = path
-            } else {
-                ShellConfig.options.wallpaper.videoPath = ""
-                ShellConfig.options.wallpaper.path = path
-            }
-            root.previewWallpaper = ""
-            root.pickNextRandom()
-        } else if (!video) {
-            root.previewWallpaper = path
-        }
-    }
-
-    Variants {
-        model: Quickshell.screens
-        PanelWindow {
-    Binding on visible { when: Startup.Gate.pending; value: false }
-
-            id: bgWin
-            WallpaperEngine { id: enginePlayer; output: bgWin.modelData.name }
-            property string failedPath: ""
-            onFailedPathChanged:GlassWallpaper.videoError(modelData.name,failedPath)
-            onScreenVideoChanged:failedPath=""
-            readonly property bool liveBackground: enginePlayer.showing && !GlassWallpaper.preview
-            mask: Region {}
-            required property var modelData
-            screen: modelData
-            WlrLayershell.layer:     WlrLayer.Background
-            WlrLayershell.namespace: "quickshell:wallpaper"
-            exclusiveZone: -1
-            anchors { top: true; left: true; right: true; bottom: true }
-            color: liveBackground ? "transparent" : ShellConfig.options.wallpaper.backgroundColor
-
-            property string source: ""
-            readonly property string candidate: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) ||
-                (bgWin.screenVideo && !bgWin.failedPath ? "" : GlassWallpaper.originalPath)
-            Binding {
-                target: bgWin
-                property: "source"
-                value: bgWin.candidate
-                when: !enginePlayer.waiting || !!GlassWallpaper.preview
-                restoreMode: Binding.RestoreNone
-            }
-            readonly property string screenVideo:!WallpaperSettings.options.videoEnabled || GlassWallpaper.preview ? '' : WallpaperSettings.videoFor(screen.name) || (!WallpaperSettings.independent(screen.name) && GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:'')
-            property var currentImg: null
-
-            onSourceChanged: {
-                if (source === "") {
-                    currentImg = null
-                    for (var i = bgContent.children.length - 1; i >= 0; i--) bgContent.children[i].destroy()
-                    return
-                }
-                currentImg = imgComp.createObject(bgContent, { path: source })
-                if (currentImg.status === Image.Ready) GlassWallpaper.settle(currentImg.path)
-            }
-
-            Component.onCompleted: {
-                if (source !== "") {
-                    currentImg = imgComp.createObject(bgContent, { path: source })
-                    if (currentImg.status === Image.Ready) GlassWallpaper.settle(currentImg.path)
-                }
-            }
-
-            Item {
-                id: bgContent
-                visible:!videoLayer.active || !!GlassWallpaper.preview || bgWin.failedPath===bgWin.screenVideo
-                opacity: bgWin.liveBackground ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: ShellConfig.options.wallpaper.transitionMs } }
-                anchors.fill: parent
-            }
-
-            Loader {
-                id: videoLayer
-                anchors.fill: parent
-                active: bgWin.screenVideo!==""
-                source: "../../../../components/VideoWallpaper.qml"
-                onLoaded: {
-                    GlassWallpaper.videoError(bgWin.modelData.name,"")
-                    item.decodeFailed.connect(function(file) {
-                        if(file===bgWin.screenVideo)bgWin.failedPath=file
-                        if (file && file === WallpaperSettings.sharedVideos[bgWin.modelData.name])
-                            enginePlayer.failedVideo=enginePlayer.selectedPath
-                    })
-                    item.source = Qt.binding(function() { return bgWin.screenVideo })
-                    item.paused = Qt.binding(function() { return WallpaperVideo.pauseReason(bgWin.screen.name)!=='' })
-                }
-            }
-
-            Rectangle{anchors.fill:parent;color:"black";opacity:ShellConfig.options.wallpaper.dim;z:2}
-            Column {
-                anchors.centerIn: parent
-                spacing: 8
-                visible: !bgWin.liveBackground && ShellConfig.ready && I18n.ready && bgWin.source === "" && !GlassWallpaper.videoActive
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: I18n.tr("Aucun fond d'écran")
-                    color: "#ffffff"
-                    opacity: 0.9
-                    font.pixelSize: 24
-                    font.weight: Font.Medium
-                }
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: I18n.tr("Choisis une image dans Réglages › Fond d'écran, ou ajoute-en dans") + " " + ShellConfig.options.spotlight.indexing.wallpaperDir
-                    color: "#ffffff"
-                    opacity: 0.55
-                    font.pixelSize: 14
-                }
-            }
-
-            Image {
-                visible: false
-                width: 1
-                height: 1
-                source: root.nextRandom !== "" ? "file://" + root.nextRandom : ""
-                asynchronous: true
-                cache: true
-                sourceSize: Qt.size(bgWin.width * (bgWin.screen?.devicePixelRatio ?? 1),
-                                     bgWin.height * (bgWin.screen?.devicePixelRatio ?? 1))
-            }
-
-            Component {
-                id: imgComp
-                Image {
-                    id: img
-                    property string path
-                    anchors.fill: parent
-                    source: path !== "" ? "file://" + path : ""
-                    fillMode: ShellConfig.options.wallpaper.fit==='fit' ? Image.PreserveAspectFit:ShellConfig.options.wallpaper.fit==='stretch' ? Image.Stretch:ShellConfig.options.wallpaper.fit==='center' ? Image.Pad:Image.PreserveAspectCrop
-                    asynchronous: true
-
-                    cache: true
-                    sourceSize: Qt.size(bgWin.width * (bgWin.screen?.devicePixelRatio ?? 1),
-                                         bgWin.height * (bgWin.screen?.devicePixelRatio ?? 1))
-                    opacity: 0
-
-                    onStatusChanged: if (status === Image.Ready) { fadeAnim.start(); if (bgWin.currentImg === img) GlassWallpaper.settle(path) }
-
-                    NumberAnimation on opacity {
-                        id: fadeAnim
-                        running: false
-                        from: 0
-                        to: 1
-                        duration: ShellConfig.options.wallpaper.transitionMs
-                    }
-
-                    Timer {
-                        running: bgWin.currentImg !== img && bgWin.currentImg !== null && bgWin.currentImg.status === Image.Ready
-                        interval: ShellConfig.options.wallpaper.transitionMs+10
-                        onTriggered: img.destroy()
-                    }
-                }
-            }
-        }
-    }
+    WallpaperLayer { id: wallpapers }
 
     Loader {
         id: spotlightLoader
@@ -793,7 +609,7 @@ Scope {
                         if (win.answers.length > 0) wallPreviewDebounce.trigger(win.answers[win.currentIdx].path)
                     } else {
                         wallPreviewDebounce.stop()
-                        root.previewWallpaper = ""
+                        wallpapers.preview("")
                     }
                 }
                 onCurrentIdxChanged: {
@@ -806,7 +622,7 @@ Scope {
                     repeat: false
                     property string pendingPath: ""
                     function trigger(path) { pendingPath = path; restart() }
-                    onTriggered: root.setWallpaper(pendingPath, false)
+                    onTriggered: wallpapers.preview(pendingPath)
                 }
 
                 property var unifiedSections: {
@@ -1522,7 +1338,7 @@ Scope {
                                             clipboardPanel.request("clear")
                                             return
                                         }
-                                        if (data.isWallpaper) { root.setWallpaper(data.path, true) } else { root.recordAppUsage(data) }
+                                        if (data.isWallpaper) { wallpapers.apply(data.path) } else { root.recordAppUsage(data) }
                                         if (data.instantClose) { win.doClose() } else { win.closeGracefully() }
                                     }
                                     onReindexRequested: root.startReindex()
@@ -1538,12 +1354,7 @@ Scope {
                                     onTodoItemActivated: function(id, done) {
                                         if (done) root.removeTodo(id); else root.toggleTodo(id)
                                     }
-                                    onRandomWallpaperRequested: {
-                                        if (root.nextRandom === "")
-                                            root.pickNextRandom()
-                                        if (root.nextRandom !== "")
-                                            root.setWallpaper(root.nextRandom, true)
-                                    }
+                                    onRandomWallpaperRequested: wallpapers.applyRandom()
                                 }
 
                                 ColumnLayout {
