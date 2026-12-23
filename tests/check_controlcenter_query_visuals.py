@@ -17,13 +17,14 @@ for phase in os.environ.get('QI_PHASE_ORDER','baseline,candidate').split(','):
   for rel in ['ui','ui/topbar','ui/topbar/statusarea','ui/topbar/statusarea/controlcenter']:
    p=root/rel;p.unlink();p.mkdir()
    for child in (source/rel).iterdir():(p/child.name).symlink_to(child,target_is_directory=child.is_dir())
-  p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';text=p.read_text();p.unlink();text=text.replace('id: ccWindow', '''id: ccWindow
-                property double testOpenedAt:0
-                property real testOpeningMs:0
-                Connections{target:root;function onOpenedChanged(){if(root.opened){ccWindow.testOpeningMs=0;ccWindow.testOpenedAt=Date.now()}}}
-                FrameAnimation{running:root.opened && ccWindow.testOpenedAt>0;onTriggered:if(ccContent.showProgress>=.999){ccWindow.testOpeningMs=Date.now()-ccWindow.testOpenedAt;ccWindow.testOpenedAt=0}}
+  p=root/'ui/topbar/statusarea/controlcenter/ControlCenter.qml';text=p.read_text();p.unlink();text=text.replace('    property real panelVisibility: 0','''    property real panelVisibility: 0
+    property double testOpenedAt:0
+    property real testOpeningMs:0
+    Connections{target:root;function onOpenedChanged(){if(root.opened){root.testOpeningMs=0;root.testOpenedAt=Date.now()}}}
+    FrameAnimation{running:root.opened && root.testOpenedAt>0;onTriggered:if(root.panelVisibility>=.999){root.testOpeningMs=Date.now()-root.testOpenedAt;root.testOpenedAt=0}}''',1)
+  text=text.replace('id: ccWindow', '''id: ccWindow
                 IpcHandler{target:'ccFrame'
-                 function state():string{return JSON.stringify({progress:ccContent.showProgress,openingMs:ccWindow.testOpeningMs,width:ccContent.width,height:ccContent.height,title:root.musicTitle,artist:root.musicArtist,playing:root.musicPlaying,art:root.musicArt,wifi:root.wifiOn,ssid:root.wifiSSID})}
+                 function state():string{return JSON.stringify({settled:!root._ccAnimating,progress:root.panelVisibility,openingMs:root.testOpeningMs,width:ccContent.width,height:ccContent.height,title:root.musicTitle,artist:root.musicArtist,playing:root.musicPlaying,art:root.musicArt,wifi:NetworkManager.wifiEnabled,ssid:NetworkManager.active?.ssid || ''})}
                  function save(path:string):void{ccContent.grabToImage(image=>image.saveToFile(path))}
                 }''',1);p.write_text(text)
   (root/'shell.qml').write_text('''import QtQuick
@@ -33,19 +34,12 @@ import qs.ui.topbar.statusarea.controlcenter
 import qs.services
 ShellRoot{ControlCenter{id:cc;opened:true}IpcHandler{target:'ccTest';function setPanelExpanded(value:bool):void{cc.opened=value} function edit(value:bool):void{ControlCatalog.galleryOpen=value} function lifetime():string{return JSON.stringify({opened:cc.opened,active:cc._ccLoaderActive,animating:cc._ccAnimating || false,gallery:ControlCatalog.galleryOpen})}}}
 ''')
-  bin=root/'bin';bin.mkdir();player=bin/'playerctl';player.write_text('''#!/bin/sh
-case "$*" in
- 'metadata title') printf 'Test Track á';;
- 'metadata artist') printf 'Test Artist';;
- 'status') printf 'Paused';;
- 'position') printf '12.5';;
- 'metadata mpris:length') printf '200000000';;
-esac
-''');player.chmod(0o755)
+  bin=root/'bin';bin.mkdir()
   nm=bin/'nmcli';nm.write_text('''#!/bin/sh
 case "$*" in
  'radio wifi') printf 'enabled';;
- '-t -f IN-USE,SSID,SIGNAL,SECURITY,NAME device wifi list') printf '*:Test Network:95:WPA2:test-profile';;
+ '-t -f DEVICE,TYPE,STATE,CONNECTION device status') printf 'wlan0:wifi:connected:Test Network';;
+ '-g ACTIVE,SIGNAL,FREQ,SSID,BSSID,SECURITY d w') printf 'yes:95:5180 MHz:Test Network:00\\:11:WPA2';;
 esac
 ''');nm.chmod(0o755)
   env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',PATH=str(bin)+':'+os.environ['PATH']);env.pop('DISPLAY',None)
@@ -61,21 +55,28 @@ esac
    for _ in range(150):
     try:
      state=json.loads(call('ccFrame','state'))
-     if (not opening or state['openingMs']>0) and state['progress']>=.999 and state['title']=='Test Track á' and state['ssid']=='Test Network':return state
+     if (not opening or state['openingMs']>0) and state['settled'] and state['progress']>=.999 and state['title']=='Not Playing' and state['wifi'] and state['ssid']=='Test Network':return state
     except (RuntimeError,ValueError):pass
     time.sleep(.04)
-   raise RuntimeError('CC not ready '+(out/(phase+'-visual.log')).read_text()[-2000:])
-  def capture(name):
-   if os.environ.get('QI_VISUAL_SETTLE_SECONDS'):time.sleep(float(os.environ['QI_VISUAL_SETTLE_SECONDS']))
-   path=out/(phase+'-'+name+'.png');call('ccFrame','save',str(path))
+   raise RuntimeError('CC not ready '+str(state)+(out/(phase+'-visual.log')).read_text()[-2000:])
+  def picture(path):
+   path.unlink(missing_ok=True);call('ccFrame','save',str(path))
    for _ in range(100):
     if path.exists():
      try:
-      with Image.open(path) as im:im.load()
-      return
+      with Image.open(path) as im:return im.convert('RGBA')
      except OSError:pass
     time.sleep(.03)
    raise RuntimeError('No image')
+  def capture(name):
+   if os.environ.get('QI_VISUAL_SETTLE_SECONDS'):time.sleep(float(os.environ['QI_VISUAL_SETTLE_SECONDS']))
+   path=out/(phase+'-'+name+'.png');last=picture(path)
+   # Icons of a window just created fade in: wait until nothing moves.
+   for _ in range(40):
+    time.sleep(.1);now=picture(path)
+    if now.tobytes()==last.tobytes():return
+    last=now
+   raise RuntimeError('Never still')
   try:
    initial=ready();time.sleep(.4);capture('initial');times=[];qtTimes=[]
    for i in range(4):

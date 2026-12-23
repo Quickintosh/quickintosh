@@ -1,6 +1,6 @@
 """Exercise compositor focus snapshots without foreign-toplevel app handles."""
 from pathlib import Path
-import os,tempfile,subprocess,time,json,signal
+import os,re,tempfile,subprocess,time,json,signal
 assert os.environ['XDG_RUNTIME_DIR'].startswith('/tmp/')
 assert os.environ['DBUS_SESSION_BUS_ADDRESS']=='unix:path=/nonexistent'
 source=Path(os.environ['QI_QUICKLOOK_SOURCE']);qs=os.environ['QI_TEST_QS']
@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory(prefix='qi-menubar-focus-') as tmp:
   node=node/part;original=node.resolve();node.unlink();node.mkdir()
   for item in original.iterdir():(node/item.name).symlink_to(item.resolve(),target_is_directory=item.is_dir())
  focus=root/'focus.json';focus.write_text('{}')
- p=node/'GlobalMenuService.qml';s=p.read_text();p.unlink();s=s.replace('["hyprctl","activewindow","-j"]',json.dumps(['cat',str(focus)]));start=s.index('    readonly property var focusedMonitor:');end=s.index('\n',start);s=s[:start]+'''    readonly property var focusedMonitor:({name:"QA",activeWorkspace:{id:1,name:"1"},specialWorkspace:{name:""}})'''+s[end:];p.write_text(s)
+ p=node/'GlobalMenuService.qml';s=p.read_text();p.unlink();s,replaced=re.subn(r'command:\[\(Quickshell\.env\("QUICKINTOSH_ISOLATED"\).*?\),"activewindow","-j"\]',lambda _:'command:'+json.dumps(['cat',str(focus)]),s);assert replaced==1;start=s.index('    readonly property var focusedMonitor:');end=s.index('\n',start);s=s[:start]+'''    readonly property var focusedMonitor:({name:"QA",activeWorkspace:{id:1,name:"1"},specialWorkspace:{name:""}})'''+s[end:];p.write_text(s)
  (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Io

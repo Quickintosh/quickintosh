@@ -102,7 +102,8 @@ ShellRoot{
     # Hover and press the actual clear button repeatedly, rather than calling
     # the delegate's hide() helper, to cover the user's close/move sequence.
     for cycle in range(6):
-     ipc('burst','3');time.sleep(.35)
+     # Quickshell drops the connection when a reply with every sample so far gets too long.
+     ipc('reset');ipc('burst','3');time.sleep(.35)
      for remaining in (3,2,1):
       current=json.loads(ipc('state'));button=min((c for group in current['geometry'] for c in group if c['name']=='notification-banner-clear'),key=lambda c:c['y'])
       click(1920-418+button['x']+12,button['y']+12);time.sleep(.3)
