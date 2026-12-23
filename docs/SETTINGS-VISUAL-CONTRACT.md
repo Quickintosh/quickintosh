@@ -33,8 +33,7 @@ User references: original 37 screenshots, followed by the five screenshots on
   selected-font caption, preserve font choices and real lock behavior.
 - About header compact. Advanced display controls always visible, no toggle.
 
-Visual review must inspect the assembled Nix source and running Settings:
-earlier integration passes can rewrite dimensions. Build success alone is not
+Visual review must inspect the running Settings. Build success alone is not
 visual acceptance. Save screenshots outside Git; never commit personal settings.
 
 ## Page spacing correction

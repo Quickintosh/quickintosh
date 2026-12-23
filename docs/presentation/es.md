@@ -22,7 +22,7 @@
 
 Consulta descargas, cambia de canción o abre archivos desde Dynamic Island. Liquid Glass refleja los colores del fondo en los paneles del escritorio.
 
-## <img src="../../modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+## <img src="../../shell/src/assets/icons/settings-png/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Música, calendario y clima comparten un lugar. Abre un panel, cambia de función o elige tus widgets.
 
@@ -40,13 +40,13 @@ Abre **Playing Next** para ver las canciones en cola y las próximas de la playl
 
 La configuración automática está disponible solo para [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) y usa una extensión Spicetify incluida en una copia privada de la aplicación. Abre Spotify una vez para crear sus preferencias. Si es la primera vez, cierra Spotify y reinicia Quickintosh para completar la configuración. Después, abre Spotify desde el lanzador configurado en el menú de aplicaciones. Ejecutar `flatpak run com.spotify.Client` directamente omite la integración de la cola.
 
-## <img src="../../modules/quickintosh/settings-icons/assets/activity.png" width="36" align="absmiddle" alt=""> ¿Dónde pasas más tiempo?
+## <img src="../../shell/src/assets/icons/settings-png/activity.png" width="36" align="absmiddle" alt=""> ¿Dónde pasas más tiempo?
 
 Compara el uso de apps por día, semana o mes. En Ajustes, elige los controles de la barra de menús.
 
 <table><tr><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/usage.gif?v=50056a8c30f2" alt="Uso de apps" width="100%"></a><br><strong>Uso de apps</strong></td><td width="50%"><a href="https://quickintosh.github.io/es.html#workspace"><img src="../../website/assets/preferences.gif?v=4b4b54d632ff" alt="Ajustes" width="100%"></a><br><strong>Ajustes</strong></td></tr></table>
 
-## <img src="../../modules/quickintosh/apps-icon/finder.png" width="36" align="absmiddle" alt=""> Archivos locales y en la nube
+## <img src="../../shell/src/assets/icons/finder.png" width="36" align="absmiddle" alt=""> Archivos locales y en la nube
 
 Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropbox o iCloud Drive desde Servidores de archivos.
 
@@ -54,11 +54,11 @@ Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropb
 
 [Cloud drives](../CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/es.html#files) · [Liquid Glass](https://quickintosh.github.io/es.html#glass) · [Spotlight](https://quickintosh.github.io/es.html#desktop)
 
-## <img src="../../modules/quickintosh/settings-icons/assets/lock.png" width="36" align="absmiddle" alt=""> Hasta una pausa merece cuidado.
+## <img src="../../shell/src/assets/icons/settings-png/lock.png" width="36" align="absmiddle" alt=""> Hasta una pausa merece cuidado.
 
 [![Hasta una pausa merece cuidado.](../../website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/es.html#lock)
 
-## <img id="instalación-y-código" src="../../modules/quickintosh/settings-icons/assets/updates.png" width="36" align="absmiddle" alt=""> Instalación y código
+## <img id="instalación-y-código" src="../../shell/src/assets/icons/settings-png/updates.png" width="36" align="absmiddle" alt=""> Instalación y código
 
 En Arch Linux (y CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint o NixOS, abre un terminal como usuario normal, sin sudo.
 
@@ -78,7 +78,7 @@ Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión
 
 <!-- CONTRIBUTORS:START -->
 
-## <img id="colaboradores" src="../../modules/quickintosh/settings-icons/assets/users.png" width="36" align="absmiddle" alt=""> Colaboradores
+## <img id="colaboradores" src="../../shell/src/assets/icons/settings-png/users.png" width="36" align="absmiddle" alt=""> Colaboradores
 
 **4 participantes** · Gracias a quienes ayudan a crear Quickintosh. Participa probando una corrección, traduciendo un menú o compartiendo una idea.
 
@@ -104,7 +104,7 @@ Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión
 
 <!-- CONTRIBUTORS:END -->
 
-## <img id="créditos-y-licencias" src="../../modules/quickintosh/settings-icons/assets/about.png" width="36" align="absmiddle" alt=""> Créditos y licencias
+## <img id="créditos-y-licencias" src="../../shell/src/assets/icons/settings-png/about.png" width="36" align="absmiddle" alt=""> Créditos y licencias
 
 ### Inspiración visual
 

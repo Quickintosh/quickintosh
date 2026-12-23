@@ -14,7 +14,7 @@ nix build --no-link --cores 1 --max-jobs 1 -L \
 ```
 
 - `gaming-tests` verifica o gerenciador, os controles SDL virtuais, as regras de navegação, o assistente, os perfis e a recuperação. Inclui QtTest, adaptador de InputPlumber em um barramento de teste, biblioteca, executores, downloads, vídeo, música, perfis locais e dois pares de comunicação na própria máquina.
-- `gaming-shell` verifica o conteúdo depois dos integradores, os registros QML, os catálogos de idiomas, o gerenciador de produção e a abertura de um executável temporário pela biblioteca montada.
+- `gaming-shell` verifica o conteúdo da shell montada, os registros QML, os catálogos de idiomas, o gerenciador de produção e a abertura de um executável temporário pela biblioteca montada.
 - Os testes privados não acessam contas pessoais. Uma transferência usa o servidor HTTP do próprio teste. O player usa faixas locais. Um serviço MPRIS de teste oferece fila e registra as operações recebidas.
 
 ## Streaming

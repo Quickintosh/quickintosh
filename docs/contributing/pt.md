@@ -15,7 +15,7 @@ As issues são públicas. Revise cada trecho de log antes de enviar. Substitua n
 
 ## Alterar e testar o código
 
-Crie um fork, clone-o e abra uma branch para a mudança a partir da `main` atualizada. Por exemplo, execute `git switch -c fix/menu-label`. O Quickintosh monta a interface em [modules/rice.nix](../../modules/rice.nix). Procure a integração em [modules/quickintosh](../../modules/quickintosh) antes de editar o código importado.
+Crie um fork, clone-o e abra uma branch para a mudança a partir da `main` atualizada. Por exemplo, execute `git switch -c fix/menu-label`. A interface fica em [shell/src](../../shell/src), o QuickGaming em [modules/quickintosh/gaming](../../modules/quickintosh/gaming) e os componentes nativos e a integração com o sistema em [modules/quickintosh](../../modules/quickintosh). O [modules/rice.nix](../../modules/rice.nix) compila tudo. Veja a [arquitetura](../ARCHITECTURE.md).
 
 Reproduza o problema, adicione um teste de regressão quando possível, aplique a correção e repita os mesmos passos. Na raiz do repositório, execute os testes correspondentes à mudança.
 
@@ -32,7 +32,7 @@ Consulte os [testes de integração contínua](../../.github/workflows/tests.yml
 
 ## Traduzir ou melhorar a documentação
 
-Para textos da interface, consulte [authored.tsv](../../modules/quickintosh/localization/authored.tsv). Preserve a ordem `Source|Português brasileiro|Español neutro`, os prefixos de contexto, os marcadores como `%1` e as sequências como `\n`. Confira o texto na tela nos três idiomas.
+Para textos da interface, edite os catálogos em [shell/src/assets/i18n](../../shell/src/assets/i18n). Cada chave precisa de uma entrada em `en.json`, `pt_BR.json` e `es.json`. Preserve os prefixos de contexto como `clipboard::`, os marcadores como `%1` e as sequências como `\n`. Confira o texto na tela nos três idiomas.
 
 Para corrigir a apresentação, atualize as versões em [inglês](../presentation/en.md), [português](../presentation/pt.md) e [espanhol](../presentation/es.md) e o [README](../../README.md). Edite a navegação e os créditos compartilhados em [build_readme.py](../../tools/presentation/build_readme.py). Execute `python3 tools/presentation/build_readme.py`, revise as diferenças e verifique links e imagens na prévia do Markdown. Mantenha edições manuais fora dos marcadores de contribuidores.
 

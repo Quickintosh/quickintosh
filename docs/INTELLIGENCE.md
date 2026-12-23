@@ -23,7 +23,7 @@ Choose any of the nine voices in Settings; it applies to the next connection.
 
 The protocol is based on [chatgpt-web-voice](https://github.com/dyhhhhhh/chatgpt-web-voice),
 reviewed at `9eb61526118d272beeb20ed18c0df071274d73e8`; MIT attribution is under
-`modules/quickintosh/intelligence/vendor/chatgpt-web-voice`. WebRTC utilities
+`shell/src/intelligence/vendor/chatgpt-web-voice`. WebRTC utilities
 come from the separately attributed login-with-chatgpt SDK already vendored.
 
 The active popup exchanges SDP with **`https://chatgpt.com/realtime/wm?dcid=0`**.

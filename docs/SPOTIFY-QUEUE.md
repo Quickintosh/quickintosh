@@ -36,7 +36,7 @@ continue to use their own TrackList implementation.
 
 Validation: `python3 -m unittest tests/test_spotify_flatpak.py
  tests/test_spotify_bridge.py tests/test_media_queue_states.py` and
-`node --test modules/quickintosh/island-shelf/test-spotify-queue.cjs`.
+`node --test tests/test_spotify_queue_extension.cjs`.
 
 ## Reordering
 

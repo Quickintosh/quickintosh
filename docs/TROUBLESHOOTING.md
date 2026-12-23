@@ -37,7 +37,7 @@ cd ~/quickintosh
 git pull
 ```
 
-Se usa o repositório como input remoto, atualize somente o input na flake do seu sistema e reconstrua. As fontes vendorizadas da shell não mudam com `nix flake update`: substituir o upstream exige revisar os integradores. O commit de origem é registrado em `upstream/SOURCES.json`.
+Se usa o repositório como input remoto, atualize somente o input na flake do seu sistema e reconstrua. As fontes da shell em `shell/src` não mudam com `nix flake update`. O commit de origem é registrado em `upstream/SOURCES.json`.
 
 ## Ilha Dinâmica desaparecida ou vidro mostrando só o wallpaper
 

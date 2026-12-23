@@ -1,6 +1,6 @@
 # Arquitetura dos controles e do QuickGaming
 
-A montagem ocorre em [modules/rice.nix](../../modules/rice.nix). Primeiro o integrador de controles adapta as superfícies da shell. Depois o integrador de jogos registra as páginas QML, serviços e scripts e compõe os três catálogos de idioma. As alterações ficam em `modules/quickintosh`. O compositor recebe os patches de [nix/overlay.nix](../../nix/overlay.nix) na revisão selecionada por `flake.lock`.
+Os controles fazem parte da shell em `shell/src`. A montagem acrescenta os arquivos de `modules/quickintosh/gaming` listados em [shell/gaming.txt](../../shell/gaming.txt). Os componentes nativos ficam em `modules/quickintosh`. O compositor recebe os patches de [nix/overlay.nix](../../nix/overlay.nix) na revisão selecionada por `flake.lock`.
 
 ## Entrada até a interface
 

@@ -44,14 +44,13 @@ uses the actual available menubar allocation rather than guessing screen space.
 
 ## Three offline UI languages
 
-`modules/quickintosh/localization/catalogs.json` is the consolidated presentation
-catalog: English, Brazilian Portuguese and neutral Spanish. Critical short labels
-and context exceptions are in `authored.tsv`. The catalogs preserve old keys for
+The presentation catalogs are `en.json`, `pt_BR.json` and `es.json` in
+`shell/src/assets/i18n/`: English, Brazilian Portuguese and neutral Spanish.
+Context exceptions use a prefix such as `clipboard::`. The catalogs keep old keys for
 compatibility; data/route IDs, file paths, executable commands, user text and
 provider/model names are not translated. Existing French support is retained.
 
-The final build adapter runs after feature integrations, so new tools do not miss
-an earlier translation pass. Both shell implementations follow the same locale. Shared Settings models pass source labels to presentation controls exactly once; legacy translated-key aliases resolve through the canonical English key rather than reintroducing an unrelated language.
+Both shell implementations follow the same locale. Shared Settings models pass source labels to presentation controls exactly once; legacy translated-key aliases resolve through the canonical English key rather than reintroducing an unrelated language.
 The keyed island catalog retains lists and plural objects; fallback `qsTr` labels
 are bound to the same live translation API. Catalogs load locally before a language
 switch, with no online translator or runtime polling. `I18n.tr(text, context)`

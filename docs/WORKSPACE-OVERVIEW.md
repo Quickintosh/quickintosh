@@ -30,8 +30,8 @@ No shortcut is bound by default.
 
 ## Implementation
 
-`modules/quickintosh/workspace-overview/` is installed after the Control Center
-integrators. Which workspaces exist comes from the island indicators'
+The window is `shell/src/workspaceoverview/`; its native previews are built from
+`modules/quickintosh/workspace-overview/`. Which workspaces exist comes from the island indicators'
 `WorkspacePolicy.js`, so both always agree. Windows come from the shared
 GlassTracker inventory; the subscription is held only while the overview is open or
 the button is on screen. Minimized windows and special workspaces are not listed.

@@ -15,7 +15,7 @@ Issues are public. Read each log excerpt before posting. Replace names, home pat
 
 ## Make and test a change
 
-Fork the repository, clone your fork and start a focused branch from an up-to-date `main`. For example, run `git switch -c fix/menu-label`. Quickintosh assembles the shell in [modules/rice.nix](modules/rice.nix). Look for the relevant integration in [modules/quickintosh](modules/quickintosh) before editing imported sources.
+Fork the repository, clone your fork and start a focused branch from an up-to-date `main`. For example, run `git switch -c fix/menu-label`. The shell is in [shell/src](shell/src), QuickGaming in [modules/quickintosh/gaming](modules/quickintosh/gaming), and native components and system integration in [modules/quickintosh](modules/quickintosh). [modules/rice.nix](modules/rice.nix) builds them. See the [architecture](docs/ARCHITECTURE.md).
 
 Reproduce the problem first. Add a regression test when possible, apply the fix and repeat the same steps. Run the checks that match your change from the repository root.
 
@@ -32,7 +32,7 @@ See [CI checks](.github/workflows/tests.yml) for more tests. Use an isolated ses
 
 ## Translate or improve the docs
 
-For shell text, check [authored.tsv](modules/quickintosh/localization/authored.tsv). Keep the field order `Source|Português brasileiro|Español neutro`, context prefixes, placeholders like `%1` and escapes like `\n`. Check the label in context in all three languages.
+For shell text, edit the catalogs in [shell/src/assets/i18n](shell/src/assets/i18n). Every key needs an entry in `en.json`, `pt_BR.json` and `es.json`. Keep context prefixes like `clipboard::`, placeholders like `%1` and escapes like `\n`. Check the label in context in all three languages.
 
 For a tour correction, update [English](docs/presentation/en.md), [Portuguese](docs/presentation/pt.md), [Spanish](docs/presentation/es.md) and the [README](README.md). Edit shared navigation and credits in [build_readme.py](tools/presentation/build_readme.py). Run `python3 tools/presentation/build_readme.py`, inspect the diff and check links and images in the Markdown preview. Keep manual edits outside the contributor markers.
 

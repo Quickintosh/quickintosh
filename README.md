@@ -24,7 +24,7 @@ Check a download, change tracks or open your files from the Dynamic Island. Liqu
 
 Search for **QuickGaming** or hold the Guide button on a supported controller to [open the library, set up a controller and play](docs/controllers/README.md). Super + Alt + G toggles desktop game performance independently.
 
-## <img src="modules/quickintosh/settings-icons/assets/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
+## <img src="shell/src/assets/icons/settings-png/dark/island.png" width="36" align="absmiddle" alt=""> Dynamic Island
 
 Music, calendar and weather share one place. Open a panel, switch tasks or choose your widgets.
 
@@ -42,13 +42,13 @@ Open **Playing Next** to see queued tracks and upcoming songs from the current p
 
 Automatic setup is available only for the [Spotify Flatpak](https://flathub.org/apps/com.spotify.Client) and uses a bundled Spicetify extension in a private copy of the app. Open Spotify once to create its preferences. If this is your first launch, quit Spotify and restart Quickintosh so it can finish setup. Then open Spotify through the configured launcher in the applications menu. Running `flatpak run com.spotify.Client` directly bypasses the queue integration.
 
-## <img src="modules/quickintosh/settings-icons/assets/activity.png" width="36" align="absmiddle" alt=""> Where does your time go?
+## <img src="shell/src/assets/icons/settings-png/activity.png" width="36" align="absmiddle" alt=""> Where does your time go?
 
 Switch between daily, weekly and monthly app usage. Open Settings to choose which controls stay in the menu bar.
 
 <table><tr><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="website/assets/usage.gif?v=50056a8c30f2" alt="App activity" width="100%"></a><br><strong>App activity</strong></td><td width="50%"><a href="https://quickintosh.github.io/en.html#workspace"><img src="website/assets/preferences.gif?v=4b4b54d632ff" alt="Settings" width="100%"></a><br><strong>Settings</strong></td></tr></table>
 
-## <img src="modules/quickintosh/apps-icon/finder.png" width="36" align="absmiddle" alt=""> Your files, local and remote
+## <img src="shell/src/assets/icons/finder.png" width="36" align="absmiddle" alt=""> Your files, local and remote
 
 Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or iCloud Drive from File Servers.
 
@@ -56,15 +56,15 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 [Cloud drives](docs/CLOUD-DRIVES.md) · [Quick Look](https://quickintosh.github.io/en.html#files) · [Liquid Glass](https://quickintosh.github.io/en.html#glass) · [Spotlight](https://quickintosh.github.io/en.html#desktop)
 
-## <img src="modules/quickintosh/settings-icons/assets/lock.png" width="36" align="absmiddle" alt=""> Even a pause deserves care.
+## <img src="shell/src/assets/icons/settings-png/lock.png" width="36" align="absmiddle" alt=""> Even a pause deserves care.
 
 [![Even a pause deserves care.](website/assets/lock-screen.webp?v=2e1324e09781)](https://quickintosh.github.io/en.html#lock)
 
-## <img src="modules/quickintosh/apps-icon/app-store.png" width="36" align="absmiddle" alt=""> App Store
+## <img src="shell/src/assets/icons/app-store.png" width="36" align="absmiddle" alt=""> App Store
 
 Find, install and update apps from [Flathub](https://flathub.org) without a terminal or an administrator password. Based on [Bazaar](https://gitlab.gnome.org/World/bazaar). [Details](docs/APP-STORE.md)
 
-## <img id="installation--source" src="modules/quickintosh/settings-icons/assets/updates.png" width="36" align="absmiddle" alt=""> Installation & source
+## <img id="installation--source" src="shell/src/assets/icons/settings-png/updates.png" width="36" align="absmiddle" alt=""> Installation & source
 
 On Arch Linux (and CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint or NixOS, open a terminal as your normal user, without sudo.
 
@@ -92,7 +92,7 @@ Current official demos are silent recordings of a real graphical session at nati
 
 <!-- CONTRIBUTORS:START -->
 
-## <img id="contributors" src="modules/quickintosh/settings-icons/assets/users.png" width="36" align="absmiddle" alt=""> Contributors
+## <img id="contributors" src="shell/src/assets/icons/settings-png/users.png" width="36" align="absmiddle" alt=""> Contributors
 
 **4 participants** · Thank you to everyone who helps build Quickintosh. Join us by testing a fix, translating a menu or sharing an idea.
 
@@ -118,7 +118,7 @@ Current official demos are silent recordings of a real graphical session at nati
 
 <!-- CONTRIBUTORS:END -->
 
-## <img id="credits-and-licenses" src="modules/quickintosh/settings-icons/assets/about.png" width="36" align="absmiddle" alt=""> Credits and licenses
+## <img id="credits-and-licenses" src="shell/src/assets/icons/settings-png/about.png" width="36" align="absmiddle" alt=""> Credits and licenses
 
 ### Design inspiration
 

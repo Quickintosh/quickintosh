@@ -1,6 +1,6 @@
 # Quickintosh
 
-<img src="../../modules/quickintosh/branding/assets/quickintosh.png" alt="Quickintosh" width="128">
+<img src="../../shell/src/assets/branding/quickintosh.png" alt="Quickintosh" width="128">
 
 Rice completa para **NixOS + Hyprland**, inspirada no macOS Tahoe, com Dynamic Island, Finder, Quick Look e Quickshot integrados.
 
@@ -132,18 +132,18 @@ nix flake check --no-build      # avalia a configuração NixOS de exemplo
 python3 -m unittest discover -s tests/nix-cli -p test_rice_shell.py
 ```
 
-Os testes de Quick Look, Dock, privacidade, ícones, wallpapers e voz ficam junto dos respectivos componentes em `modules/quickintosh/`. Alguns exigem Pillow, PyGObject, NumPy ou websockets; use o ambiente Python declarado na receita correspondente. Os testes Node da voz não abrem o Discord:
+Os testes de Quick Look, Dock, privacidade, ícones, wallpapers e voz ficam em `tests/`. Alguns exigem Pillow, PyGObject, NumPy ou websockets; use o ambiente Python declarado na receita correspondente. Os testes Node da voz não abrem o Discord:
 
 ```sh
-node modules/quickintosh/voice/test-renderer.cjs
-node modules/quickintosh/voice/test-store-discovery.cjs
+node tests/test_voice_renderer.cjs
+node tests/test_voice_store_discovery.cjs
 ```
 
 Veja [arquitetura e fontes](../../docs/ARCHITECTURE.md), [temas](../../docs/THEMING.md) e [validação desta exportação](../../docs/VALIDATION.md). Builds não substituem testes visuais em cada GPU/monitor.
 
 ## Licenças
 
-Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](../../LICENSE), [THIRD_PARTY.md](../../THIRD_PARTY.md), `upstream/quickintosh/THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
+Código derivado da shell sob GPL-3.0-or-later; componentes de terceiros mantêm suas licenças. Consulte [LICENSE](../../LICENSE), [THIRD_PARTY.md](../../THIRD_PARTY.md), `THIRD_PARTY_LICENSES/` e os avisos nos assets. Marcas Apple/macOS pertencem aos seus titulares; este projeto não é afiliado à Apple.
 
 Desktop widgets support Liquid Glass, solid and transparent surfaces, plus per-widget overrides. Media widgets preserve full color and accept images/GIFs/videos, folder slideshows, additional portrait/wide formats, fit modes and shapes. Music, styled text and synchronized MPRIS lyrics have dedicated editors; see [creative widgets](../../docs/CREATIVE-WIDGETS.md). Hold Control while dragging a desktop widget for free placement and intentional overlap; configure this in Settings → Widgets (also linked from Desktop & Dock). Desktop context menus use an overlay above the Dock, including secondary displays and Game Mode.
 

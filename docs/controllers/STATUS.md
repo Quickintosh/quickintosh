@@ -31,7 +31,7 @@ A implementação está em andamento. O [plano original](../GAME-CONTROLLER-AND-
 | 25. Diagnósticos | Telas de hardware, recursos, entradas ao vivo, roteamento, permissões, serviços, histórico temporário e relatório. A saída do histórico e o arquivo sanitizado passaram na sessão privada. A limpeza manual do novo daemon e a leitura em hardware aguardam verificação. |
 | 26. Acessibilidade | Navegação com uma mão, gestos com tempo ajustável, repetição, modificador persistente, troca de confirmação, movimento, contraste, transparência e recuperação de navegação. Novos gestos no gerenciador aguardam execução. |
 | 27. Design system e qualidade visual | Comparador de modelos e capturas QML, por tela e região. A verificação distingue conteúdo dinâmico e diferenças de composição. Correspondência visual completa e transições ainda em revisão. |
-| 28. Arquitetura sugerida | Integradores Nix sem modificar upstream. Ver README local. |
+| 28. Arquitetura sugerida | Módulos em `modules/quickintosh/controllers` e `gaming`. Ver `ARCHITECTURE.md`. |
 | 29. Segurança, permissões e isolamento | Socket Unix privado por display, credenciais do processo, logind quando disponível, armazenamento atômico e ações validadas. Auditoria de transições de sessão em andamento. |
 | 30. Compatibilidade com Steam Input e outros softwares | Informações de Steam pelo SDL e reconhecimento de fontes virtuais, exclusão de dispositivos gerenciados da navegação e do feedback. Validação real pendente. |
 | 31. Desempenho e estabilidade | Gerenciador medido em repouso e navegação. Ensaio prolongado de 20 minutos concluído. Aceleração gráfica dentro da meta de dois quadros no ensaio inicial. Renderização por software acima da meta. Comparação das sessões completas em andamento. |

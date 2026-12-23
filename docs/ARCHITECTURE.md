@@ -1,34 +1,36 @@
 # Arquitetura
 
-`flake.nix` exporta o módulo NixOS e os pacotes. `flake.lock` fixa as revisões remotas. A árvore base do Quickintosh é vendorizada em `upstream/quickintosh`, incluindo fontes editáveis, shaders, assets e licenças; não é um binário opaco.
+`flake.nix` exporta o módulo NixOS e os pacotes. `flake.lock` fixa as revisões remotas. O código da shell fica em `shell/src`, na mesma disposição em que é instalado.
 
-`modules/rice.nix` monta a shell aplicando os integradores em ordem: otimizações e vidro, Rosa, voz, captura, temas, Dock, Quick Look, Settings, widgets, privacidade, ícones e feedback. Essa ordem faz parte do build. A shell final é produzida no Nix store, sem depender de arquivos de desenvolvimento fora do checkout.
+`shell/default.nix` monta a shell e `modules/rice.nix` a reúne com o compositor, os aplicativos e os serviços. A receita copia `shell/src`, acrescenta os arquivos do QuickGaming listados em `shell/gaming.txt` e os avisos listados em `shell/notices.txt`, compila os shaders de `shell/shaders.json` e troca as marcas `@@nome@@` pelos caminhos dos programas no Nix store (`shell/build.py`). A shell final não depende de arquivos de desenvolvimento fora do checkout.
 
 | Parte | Fonte |
 | --- | --- |
-| Dynamic Island | `modules/quickintosh/rosa-integrate.py`, `RosaPage.qml`, `voice/`, `island-idle-hide/`, input Rosa |
-| [Controles e QuickGaming](controllers/ARCHITECTURE.md) | `controllers/native/`, `controllers/Controllers.qml`, `gaming/Gaming.qml`, `gaming/library/games.py` |
-| Finder | `finder/`, `finder-glass.css`, `desktop-profile.py` |
+| Dynamic Island | `rosa/`, `RosaIntegration.qml`, `island-shelf/` |
+| [Controles e QuickGaming](controllers/ARCHITECTURE.md) | `Controller*.qml`, `Pad*.qml`; `modules/quickintosh/controllers/` e `modules/quickintosh/gaming/` |
+| Finder | `modules/quickintosh/finder/`, `finder-glass.css` e `desktop-profile.py` no mesmo módulo |
 | Quick Look | `quicklook/` |
 | Quickshot | `capture/` |
-| Dock e pilhas | `dock/` |
-| Settings | `settings/`, `tahoe-unification/`, `appearance-polish/`, demais integradores |
-| Widgets | `widgets/media/`, `widgets/image/`, `widgets/system/`, `widgets/layout/`, `widgets/motion/`, `widgets/stability/` e widgets da base |
-| Barra de menus | `menu-bar/layout/` e `menu-bar/symbols/` |
-| Navegação da Central de Controle | `control-center/navigation/` |
-| Vidro do Dock e compilação de shaders | `dock/glass/` e `rendering/shaders/` |
-| Ícones | `layered-icons/`, `icon-styles/` |
-| Temas de aplicativos | `theming/`, `defaults/` |
-| Performance | `performance/`, `optimize.py`, `fluid-glass.py` |
-| Hyprland/atalhos | `modules/hyprland-lua/`, `modules/infinite-desktop/` e patches |
+| Dock e pilhas | `ui/dock/`, `tahoedock/` |
+| Settings | `settings.qml`, `ui/settings/`, `settingsapp/` |
+| Widgets | `ui/widgets/`, `ui/desktop/` |
+| Barra de menus e Central de Controle | `ui/topbar/` |
+| Tela de bloqueio | `ui/lockscreen/` |
+| Alternador de janelas e visão geral | `ui/switcher/`, `workspaceoverview/` |
+| Serviços compartilhados | `services/`, `core/` |
+| Vidro e shaders | `components/glass/`, `assets/shaders/`, `shell/shaders/` |
+| Ícones | `assets/icons/`, `layered-icons/`; `modules/quickintosh/icon-styles/`; originais em `artwork/` |
+| Textos em cada idioma | `assets/i18n/`, `rosa/lang/` |
+| Temas de aplicativos | `theming/`; `defaults/` na raiz |
+| Hyprland e atalhos | `modules/hyprland-lua/`, `modules/infinite-desktop/`, `modules/quickintosh/compositor/` |
 | Seleção de shell | `modules/rice/rice-shell.py` |
 
-Os caminhos abreviados na tabela são relativos a `modules/quickintosh/`, exceto onde indicado. O diretório mantém o nome upstream para que patches, imports e configurações existentes continuem funcionando; a marca visível e os comandos públicos são Quickintosh.
+Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickintosh/` guarda o que não faz parte da shell: componentes nativos, patches, pacotes e integração com o sistema.
 
 O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo exportado configura o usuário indicado em `quickintosh.user`, sem fixar o monitor, resolução ou nome de usuário do desenvolvedor. Não importa módulos pessoais de rede, WireGuard, discos ou serviços privados.
 
 Os padrões de aparência ficam em `defaults/`, sanitizados. Não são exportados caches, históricos de clipboard, chamadas, recentes, fotos de perfil, contas, senhas ou a biblioteca pessoal de wallpapers. Assets de exemplo do upstream permanecem disponíveis.
 
-Ao atualizar a árvore vendorizada, preserve o inventário do Git upstream e use `git add -f upstream/quickintosh`: o `.gitignore` herdado ignora nomes como `dock/`, mesmo quando fazem parte das fontes rastreadas no upstream. Conferir esse inventário evita exportar uma shell incompleta.
+`upstream/SOURCES.json` registra a revisão do Lickintosh que deu origem à shell. De `upstream/quickintosh` restam os temas de ícones em `assets/icons_desktop`, com seus autores e licenças.
 
 Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.

@@ -10,12 +10,12 @@ Este guia reconstrói o ambiente gráfico e suas integrações. Ele não substit
 |---|---|
 | Hyprland, atalhos, fullscreen/maximização, workspaces normais e especiais | `modules/hyprland-lua/`, `modules/hyprland.nix`, `modules/infinite-desktop/` |
 | Patches do compositor e versão compatível | `nix/overlay.nix`, `modules/hyprland-0.57-*.patch`, `flake.lock` |
-| Shell, painéis, Settings e personalização | `upstream/quickintosh/`, integradores em `modules/quickintosh/`, ordem de montagem em `modules/rice.nix` |
+| Shell, painéis, Settings e personalização | `shell/src/`, montada por `shell/default.nix` e `shell/build.py`; ícones em `upstream/quickintosh/assets/icons_desktop/` |
 | Liquid Glass e correções das transições | `modules/quickintosh/compositor/hyprglass.nix` e patches referenciados por essa receita |
 | Telemetria, proteção de foco e contorno maximizado | `modules/quickintosh/rendering/geometry/` |
-| Dynamic Island, ícones, menus, widgets e utilitários | `modules/quickintosh/island-shelf/`, `island-dashboard/`, fontes, assets e integradores relacionados |
-| Finder, Enter para renomear, portal e Quick Look | `finder/`, `finder-portal/`, `desktop-files/`, `quicklook/` sob `modules/quickintosh/` |
-| Wallpaper animado, extração de quadro e cores | `live-backdrop/`, `wallpaper-theme/`, `display-wallpaper/` |
+| Dynamic Island, ícones, menus, widgets e utilitários | `rosa/`, `island-shelf/`, `ui/` e `assets/` sob `shell/src/` |
+| Finder, Enter para renomear, portal e Quick Look | `finder/` e `finder-portal/` sob `modules/quickintosh/`; `desktop-files/` e `quicklook/` sob `shell/src/` |
+| Wallpaper animado, extração de quadro e cores | `modules/quickintosh/live-backdrop/`, `modules/quickintosh/wallpaper_theme.py`; `components/glass/` e `tools/engine/` sob `shell/src/` |
 | Perfil visual opcional da revisão | `profiles/current-desktop/profile.json` |
 | Instalação NixOS / Arch | `nix/module.nix`, `examples/flake.nix`, `arch/`, `docs/ARCH.md` |
 | Diagnóstico e testes | `scripts/check-rebuild.py`, `tests/`, testes dos componentes e `docs/reviews/` |

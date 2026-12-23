@@ -90,11 +90,11 @@ reviewed. Quickintosh uses its noninteractive continuation protocol instead of
 embedding terminal prompts or adopting rclone's web interface. Authentication,
 network protocols, token refresh and VFS behavior remain rclone's responsibility.
 
-Sources: [`modules/quickintosh/cloud-drives`](../modules/quickintosh/cloud-drives).
+Sources: `cloud.py`, `Cloud*.qml` and `CloudStrings.js` in [`shell/src/settingsapp`](../shell/src/settingsapp).
 Validation and visual comparisons: [review report](validation/cloud-drives-20261203.md).
 
 ```sh
-python3 -m unittest discover -s modules/quickintosh/cloud-drives -p 'test*.py'
+python3 tests/test_cloud_drives.py
 QUICKINTOSH_TEST_RCLONE=/path/to/rclone python3 tests/test_cloud_drives_live.py
 QUICKINTOSH_TEST_RCLONE=/path/to/rclone python3 tests/test_cloud_authorization_live.py
 ```
