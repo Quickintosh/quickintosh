@@ -13,7 +13,7 @@ menus.SHIM = menus.SHIM.replace('import json,os,sys', 'import json,os,sys,time')
 menus.QML = menus.QML.replace('import qs.services', '''import qs.components
 import qs.ui.widgets as Widgets
 import qs.components.glass
-import qs.ui.topbar.statusarea.controlcenter.panels as Panels
+import qs.ui.topbar.statusarea.controlcenter.panels as Fans
 import qs.ui.topbar.statusarea.controlcenter as CC
 import "island-shelf" as Shelf
 import qs.services''', 1)
@@ -37,7 +37,7 @@ menus.QML = menus.QML.replace(' id:qa', ''' id:qa
  FloatingWindow {
   id:appearanceHost;visible:true;title:'Appearance QA';implicitWidth:320;implicitHeight:fan.implicitHeight
   color:Theme.isLight ? '#f5f5f7':'#1d1d1f'
-  Panels.ThemeFan{id:fan;anchors.fill:parent;open:qa.appearanceOpen;onBackRequested:qa.appearanceOpen=false}
+  Fans.ThemeFan{id:fan;anchors.fill:parent;open:qa.appearanceOpen;onBackRequested:qa.appearanceOpen=false}
  }
  FloatingWindow {
   id:workspaceHost;visible:true;title:'Workspace QA';implicitWidth:320;implicitHeight:100;color:'#33485a'
